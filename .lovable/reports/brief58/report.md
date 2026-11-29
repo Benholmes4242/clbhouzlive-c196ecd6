@@ -9,9 +9,9 @@
 The latest ruling expressly approves the four inbox expectations. They now append "on gross"; all four exact changes are quoted below. The original gross inbox regression remains in brief58HeadToHeadGross.test.tsx.
 Original attempt stopped before the shards. The combined final run stopped in shard 1; baseline 11,054 tests / 981 files.
 
-## Original tests added (+32 tests, +6 files; historical inventory)
+## Original tests added (+34 tests, +6 files; corrected historical inventory)
 brief58Profile (7), messageThreadNotch (3), brief58HeadToHeadGross (4), brief58AvatarPinch (4), brief58CompareTop100 (1), pushTitleLength (15 = 14 producers + Someone).
-Original inventory-derived total: 11,086 / 987. The prior handoff’s 11,090 was not supported by this checked-in inventory; final reconciliation is in ../brief58-60-rulings/report.md.
+Corrected original inventory-derived total: 11,090 / 987. The earlier 11,086 projection mis-added the listed 34 cases as 32; final runner reconciliation is below and in ../brief58-60-rulings/report.md.
 
 ## Tests changed
 ms1MessagesHeadToHead.test.tsx (§4.1 authorised; diff in ms1-test.diff):
@@ -97,6 +97,48 @@ Result: **15 files / 188 tests passed**, zero failures, 19.52s. Log: `../brief58
 
 Suite inventory before and after this fix: **11,131 tests / 991 files → 11,131 / 991**, delta **0 / 0**. This is inventory, not a new full-suite passing result. Against the accepted 57–57E baseline of 11,054/981, the historical +77/+10 remains reconciled by named file in the combined report. No tests were added, removed, renamed, or assertions changed in this closeout.
 
-The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. Briefs **58, 59 and 60 are REOPENED pending the Ruling 19 four sequential shards**; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
+The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. At that historical focused-only stage Briefs **58, 59 and 60 were reopened pending the Ruling 19 four sequential shards; all four have now passed, as recorded below**; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
 
 Preview build signal: `2026-11-29T23:08:32Z: build OK`; `git diff --check` passed. Preview telemetry also contains an earlier module-load error (`TypeError: Importing a module script failed`, Vite dependency chunk); this test-only closeout does not establish a live-browser resolution and no screenshot/browser capture was attempted. No SQL, migrations, application source edits, deployments or protected configuration changes occurred in this closeout.
+
+## Ruling 19 — actual four-shard acceptance, 29 November 2026
+
+**CLOSED — all four shards passed sequentially**, with no failing tests or failed files. These are actual runner results, not an inventory projection.
+
+Commands, executed one after another (each exited 0 before the next started):
+```text
+bunx vitest run --shard=1/4 --maxWorkers=2
+bunx vitest run --shard=2/4 --maxWorkers=2
+bunx vitest run --shard=3/4 --maxWorkers=2
+bunx vitest run --shard=4/4 --maxWorkers=2
+```
+
+| Shard | Tests passed / executed | Files passed / executed | Start UTC | Duration |
+| --- | ---: | ---: | --- | --- |
+| 1 | 2,646 / 2,646 | 248 / 248 | 23:27:06 | 309.76s |
+| 2 | 2,640 / 2,640 | 248 / 248 | 23:32:18 | 298.67s |
+| 3 | 2,828 / 2,828 | 248 / 248 | 23:37:18 | 325.35s |
+| 4 | 3,019 / 3,019 | 247 / 247 | 23:42:45 | 289.71s |
+| **Total** | **11,133 / 11,133** | **991 / 991** | | |
+
+**Failures: 0.** No failure file/line exists for this run. Historical failures remain documented above, separately from this successful acceptance run. Full logs are retained in `.lovable/reports/brief58-60-rulings/logs/shard-1.log` through `shard-4.log`.
+
+**Baseline reconciliation: 11,054 tests / 981 files → 11,133 / 991 = +79 tests / +10 files.** Named new files and actual runner counts:
+
+| Added file | Cases |
+| --- | ---: |
+| `src/test/brief58Profile.test.tsx` | 7 |
+| `src/test/messageThreadNotch.test.ts` | 3 |
+| `src/test/brief58HeadToHeadGross.test.tsx` | 4 |
+| `src/test/brief58AvatarPinch.test.tsx` | 4 |
+| `src/test/brief58CompareTop100.test.tsx` | 1 |
+| `src/test/pushTitleLength.test.ts` | 21 |
+| `src/test/brief59EditProfile.test.tsx` | 16 |
+| `src/test/brief60CoachPros.test.tsx` | 8 |
+| `src/test/brief58PushQueueGuard.test.ts` | 13 |
+| `src/test/brief59ClubConfirmation.test.tsx` | 2 |
+| **Total added** | **79** |
+
+The previous 11,131/991 (+77/+10) projection was an arithmetic error: the original six Brief 58 files listed **34**, not 32, cases (7 + 3 + 4 + 4 + 1 + 15). Chronology: original Brief 58 +34/+6; Brief 59 +16/+1; Brief 60 +8/+1; subsequent rulings +21/+2 (pushTitleLength +6, push queue guard +13, club confirmation +2). Thus the original 58 intermediate 11,090/987 is arithmetically consistent, but this does not independently verify its historical runner log. The old focused-closeout inventory statements of 11,131 are superseded by the actual 11,133 result; no tests were added during this report closeout. Existing-file edits changed no case counts; historical assertion changes and renamed cases remain quoted above and in the combined historical diff. No test file was deleted or renamed.
+
+The earlier attribution that Ben instructed skipping the four shards was incorrect and has been removed. Ruling 19 required this combined run; all three briefs are now closed on its passing results. Signed-in phone screenshots, physical-device pinch, live push receipt and live server-definition checks remain **unverified**, Ben-owned and non-blocking under the final ruling. No screenshots or push/notification/queue test rows were generated. No application source, tests, SQL, migrations, deployments, `feed_config` or `round_pool_cap` were changed during this report closeout. Current preview build telemetry is unavailable (`/tmp/observability` is absent); the earlier recorded build OK remains historical, not a fresh check.
