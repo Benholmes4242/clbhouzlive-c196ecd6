@@ -1,0 +1,19 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+events {"data": [{"id": "4f09780e-8985-412c-9603-b6cf2e225aee", "name": "Ryder Cup", "status": "scheduled", "event_type": "cup", "start_date": "2027-09-17", "end_date": "2027-09-19"}, {"id": "eec783de-ce78-4cfc-ad8d-879e8f9f67f0", "name": "Team Cup", "status": "scheduled", "event_type": "cup", "start_date": "2027-01-15", "end_date": "2027-01-17"}, {"id": "0ba1be19-3a88-467a-aba9-20613fd11330", "name": "Presidents Cup", "status": "closed", "event_type": "cup", "start_date": "2026-09-24", "end_date": "2026-09-27"}, {"id": "6071b692-b4f4-4ef9-98ed-1d6a6aaf6db5", "name": "Solheim Cup", "status": "closed", "event_type": "cup", "start_date": "2026-09-11", "end_date": "2026-09-13"}, {"id": "2ad1d8cc-0477-4781-bd19-9e0eeb16eadc", "name": "Ryder Cup", "status": "closed", "event_type": "cup", "start_date": "2025-09-26", "end_date": "2025-09-28"}, {"id": "d52d99ee-4af5-4d17-b00d-e8123ec0e49c", "name": "T-Mobile Match Play presented by MGM Rewards", "status": "closed", "event_type": "match", "start_date": "2025-04-02", "end_date": "2025-04-06"}, {"id": "ffcff683-bd0e-4acf-90d9-9b66a2f793fd", "name": "Team Cup", "status": "closed", "event_type": "cup", "start_date": "2025-01-10", "end_date": "2025-01-12"}], "error": null}
+chosen {"id": "0ba1be19-3a88-467a-aba9-20613fd11330", "name": "Presidents Cup", "status": "closed", "event_type": "cup", "start_date": "2026-09-24", "end_date": "2026-09-27"}
+cup count 1
+photo PGA TOUR · FINAL
+Presidents Cup
+Medinah Country Club · Medinah · 24–27 Sep
+Par 70 · 7,548 yards
+INTERNATIONAL
+13
+MATCH POINTS
+UNITED STATES
+17
+course count 0
+moments count 0
+forbidden count 0
+root horizontal {'client': 390, 'scroll': 390}
+320 root horizontal {'client': 320, 'scroll': 320}
+page errors []

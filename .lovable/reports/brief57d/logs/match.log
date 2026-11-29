@@ -1,0 +1,9 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+url http://localhost:8080/tourhub/tournament/d52d99ee-4af5-4d17-b00d-e8123ec0e49c
+photo LPGA TOUR · FINAL
+T-Mobile Match Play presented by MGM Rewards
+Shadow Creek Golf Course · Las Vegas · 2–6 Apr
+64 players · $2M · Par 72 · 6,765 yards
+glass 0
+forbidden 0
+errors []

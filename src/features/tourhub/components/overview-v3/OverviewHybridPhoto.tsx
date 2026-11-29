@@ -83,7 +83,8 @@ export function OverviewHybridPhoto({ tournament: tm, state, rows, image, dates,
     const unit = countdown[0];
     card = { label: 'STARTS IN', name: date, sub: [tee ? `First tee ${tee.time}` : null, fieldSize > 0 ? `${fieldSize} players` : null].filter(Boolean).join(' · '), figure: unit?.value, unit: unit ? `${unit.label.slice(0, -1)}${unit.value === 1 ? '' : 's'}`.toUpperCase() : null };
   } else if (roundState?.notStarted) card = { label: 'FIRST TEE', name: tee ? `${tee.day} ${tee.time}` : '', sub: fieldSize > 0 ? `${fieldSize} players` : null, figure: round, unit: 'ROUND' };
-  const content = tm.eventType === 'match' ? null : tm.eventType === 'cup' && upcoming ? (cupRows?.filter(e => e.team).length ?? 0) >= 2 ? <CupGlassCard rows={cupRows!.filter(e => e.team)} countdown={countdown[0]} /> : card ? <HybridGlassCard card={card} /> : null : tm.eventType === 'cup' ? rows.length >= 2 ? <CupGlassCard rows={rows} countdown={upcoming ? countdown[0] : undefined} /> : null : card ? <HybridGlassCard card={card} /> : null;
+  const cupTeams = rows.filter(e => e.team);
+  const content = tm.eventType === 'match' ? null : tm.eventType === 'cup' && upcoming ? (cupRows?.filter(e => e.team).length ?? 0) >= 2 ? <CupGlassCard rows={cupRows?.filter(e => e.team) ?? []} countdown={countdown[0]} /> : card ? <HybridGlassCard card={card} /> : null : tm.eventType === 'cup' ? cupTeams.length >= 2 ? <CupGlassCard rows={cupTeams} countdown={upcoming ? countdown[0] : undefined} /> : null : card ? <HybridGlassCard card={card} /> : null;
   return <HybridPhotoFrame title={tm.name} kicker={`${fullTourLabel(tm.tourSlug, tm.tourName)} · ${status}`} tone={tone} venue={[tm.venueName, tm.venueCity ?? tm.venueCountry, dates].filter(Boolean).join(' · ')} image={image} card={content} onOpen={onOpen} stateKey={state.kind} facts={facts} titleRef={titleRef} />;
 }
 /** Upcoming cup slides only: reads the tournament page's unchanged cup

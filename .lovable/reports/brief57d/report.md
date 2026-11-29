@@ -1,0 +1,36 @@
+# Brief 57D — Cup / Match / Team
+
+## Result
+Implemented Cup/Match hybrid pages for live and finished events; team stroke pages remain unchanged. **Not full-suite accepted:** the previously stopped Brief 57C course-floor failure still awaits Ben's ruling. Four sequential shards were not run to avoid rerunning the known unapproved failure.
+
+## Files changed
+- `TournamentPage.tsx`: detects non-stroke Cup/Match via eventFormat; passes raw leaderboard rows to the shared photo only. Course uses the selected-round query when live and combined analysis when finished, plus HybridCourse/HolesSheet and hybrid Moments. No stroke board, tiles, picks, tee times, movers, race or old champion strip on these paths. Upcoming pages unchanged.
+- `OverviewHybridPhoto.tsx`: Cup card requires two actual team rows, ignoring stray player rows. Fewer than two teams yields no glass; match remains glass-free. Removed the existing non-null assertion on the upcoming Cup rows while preserving its fallback behavior.
+- `src/test/brief57dTournamentCup.test.tsx`: eleven new tests; real providers and full existing hook-mock setup copied from Brief 57 live coverage.
+- `AGENTS.md`: cross-cutting raw-contest-row isolation rule.
+- `roadmap.md`: implementation/evidence complete, four shards blocked.
+- This report, retained logs and three real public screenshots.
+
+## Tests and counts
+Command:
+`bunx vitest run src/test/brief57dTournamentCup.test.tsx src/test/brief57TournamentLive.test.tsx src/test/brief57aTournamentFinal.test.tsx src/test/brief57bTournamentUpcoming.test.tsx src/test/tournamentV3Page.test.tsx --maxWorkers=2`
+
+**34 passed tests / 5 passed files**, zero failures; exit 0. Existing jsdom canvas-getContext diagnostic printed in Brief 57 race-label coverage (fallback is used); no unhandled error or test failure. Log: `logs/focused.log`.
+
+Coverage: live/final raw Cup points 9½ and 6½; fewer than two team rows including a stray player; live/final match no glass; live/final team pairs, two flags and stroke tiles; unavailable course omission; canonical holes-sheet opening. Existing Brief 57/57A/57B and tournament page order tests passed unchanged.
+
+No existing tests rewritten, renamed or deleted in 57D. Added eleven cases exclusively in `brief57dTournamentCup.test.tsx`. Corrected last full-suite passing baseline: **11,005 tests / 977 files** (57B). Pre-57D inventory: expected **11,014 / 978**, including nine 57C tests with one known failure. Post-57D inventory: expected **11,025 / 979** (+11/+1); this is inventory arithmetic, NOT a four-shard passing result. Difference from the last passing baseline: +9/+1 from 57C, +11/+1 from 57D.
+
+## Real public browser verification
+- Finished **Presidents Cup**, ID `0ba1be19-3a88-467a-aba9-20613fd11330`, 24–27 September 2026. Raw points shown: International 13, United States 17. Photo and points card visibly rendered at 390 and 320px; root scrollWidth equals clientWidth at each width; no forbidden contest sections or page errors. No course analysis or Moments available in this event; those populated states were checked in jsdom, not the production screenshot.
+- Finished **T-Mobile Match Play presented by MGM Rewards**, ID `d52d99ee-4af5-4d17-b00d-e8123ec0e49c`, 2–6 April 2025. Real 390px photograph/title; no glass, board, tiles, picks, tees or champion strip; no page errors.
+- Screenshots: `screenshots/real_cup_390.png`, `real_cup_320.png`, `real_match_390.png`, captured and visually inspected. Browser evidence logs retained alongside test log. No intercepted illustrative data used for these captures.
+- No live Cup/Match event available for capture. Live point/card/course and team pair paths verified in tests only.
+
+## Scope / differences
+The mock's illustrative DAY 2 and photographs are not imposed on the shared overview photo: Brief 57D expressly calls for that existing primitive. Shared live wording remains ROUND; typography, photo geometry and Cup material retain existing canon. Empty course/moments are omitted, not replaced by mock's explanatory placeholders. Frozen team stroke layouts are unchanged.
+
+Latest observed preview build: `build OK`, 2026-11-29T20:41:02Z. No SQL, migrations, deployments, feed_config change, security scan or security fixes. round_pool_cap remains 30.
+
+## Blocker
+57C `brief57cTournamentSkins.test.tsx:123:68`: `AssertionError: expected undefined to be 'Field average to par from the 4 playe…' // Object.is equality`. Shared HOLE_AVG_MIN_PLAYERS = 10 suppresses Farmers' four-player course. Waiting for explicit Skins-only exception ruling; no code/test change to resolve it in 57D. Four sequential shards and 57C acceptance remain open.

@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 57D: implementation and real Presidents Cup/Match 390px evidence complete; 34 focused tests / 5 files passed. Four sequential shards await unresolved Brief 57C course-floor ruling.
 - Brief 57C: STOPPED — new course test fails at brief57cTournamentSkins.test.tsx:123:68; shared ten-player floor suppresses Farmers four-player course. Await Ben's Skins-only exception ruling; shards/screenshots unfinished.
 - Brief 57B: report closeout complete — corrected four-shard total 11,005/977 (+6/+1); initial guard-failure stop-rule deviation explicitly recorded.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
