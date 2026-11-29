@@ -3,7 +3,7 @@
 Upcoming tournament pages share the overview's photo and hybrid band (tiles, Your players, Our picks), followed by page-owned tee times, field, last year and course. Existing overview defaults retained. Implemented in commit `283910b1e5`.
 
 ## Files
-TournamentPage.tsx; TournamentLiveHybrid.tsx; upcomingHybridRules.ts; OverviewHybridUpcoming.tsx; tournamentPage.css; tournament-v2/AGENTS.md; six tourhub locale files; tests below. Exact committed inventory: `git show --stat 283910b1e5`.
+TournamentPage.tsx; TournamentLiveHybrid.tsx; upcomingHybridRules.ts; OverviewHybridUpcoming.tsx; HybridHeroBands/HeroBoardBand.tsx; tournamentPage.css; tournament-v2/AGENTS.md; en and en-XA tourhub locale files; tests below; screenshot evidence. Exact committed inventory: `git show --stat 283910b1e5`.
 
 ## Count correction and sequential tests
 Command for each: `bunx vitest run --shard=N/4 --maxWorkers=2` (N=1,2,3,4 sequentially). Retained logs: `logs/shard1.log`–`shard4.log`.
