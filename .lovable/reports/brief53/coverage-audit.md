@@ -145,3 +145,7 @@ This is a source audit, not signed-in visual acceptance. Before means HEAD at th
 - MentionsComposerInput: local CheckCircle2 → AccountName.
 - LoopCard: local hand-drawn circular check → shared member/business wrapper.
 - No verification policy, backend endpoint, SQL, migration, deployment, feed_config or round_pool_cap change.
+
+## Ben's rulings (29 Nov 2026)
+- Reply quotes: not an account name label. MessageBubble reply-quote sender name reverted to plain text; quotes carry no tick, PRO or AM.
+- AdminVerifiedCard GOLFERS rows: reverted to `<VerifiedBadge size="sm" />`; the server catalogue already separates PROS from golfers, and the card makes no member-cache reads. MembersList change retained.

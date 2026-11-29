@@ -134,3 +134,8 @@ No security Fix all or finding mutation. This request did not run a new scanner;
 - `src/test/proVerification2B.test.tsx`
 
 Reports/evidence added under `.lovable/reports/brief53/`. No source edits after the unexpected test failures.
+
+## Rulings applied and second stop (29 Nov 2026)
+Applied: MessageBubble reply quote reverted to plain sender name (import removed); AdminVerifiedCard GOLFERS rows reverted to `<VerifiedBadge size="sm" />`. Both previously failing tests and adminMembersV3 pass unchanged (3 files / 49 tests). No test edited.
+Shard 1: 243 files / 2,624 tests, all passed. Shard 2: 1 failed / 2,580 passed (243 files). Shards 3–4 not run. Logs: s1.log, s2.log.
+STOP: `src/test/reviewExcerptTextFlow.test.tsx:19:47` — "media-first review body lead is plain text with no badge; the header keeps the AM badge": `AssertionError: expected <span class="pro-label" …(8)>…(1)</span> to be null` (an AM label, data-kind="am", rendered inside `[data-review-body]`). Brief 53 changed ReviewPostCard.tsx; not rerun or fixed, pending Ben's ruling.
