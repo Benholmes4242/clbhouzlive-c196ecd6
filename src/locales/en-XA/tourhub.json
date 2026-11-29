@@ -1109,6 +1109,7 @@
       "fieldOnly": "{{name}}, at {{rank}}, is the only top-10 player.",
       "fieldTop10": "{{n}} top-10 players are here.",
       "allPlayers": "All {{n}} players ›",
+      "worldNo": "World no. {{n}}",
       "rank": "No. {{n}}",
       "lastYear": "LAST YEAR",
       "wonInPlayoff": "won in a playoff",

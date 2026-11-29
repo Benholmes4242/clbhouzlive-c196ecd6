@@ -69,10 +69,9 @@ import {HeroBoardSection} from '../components/overview-v3/HybridHeroBands/HeroBo
 import {ChampionStrip} from '../components/overview-v3/HybridHeroBands/ChampionStrip';
 import {resolvePlayerAvatarCandidates} from '../_shared/resolvePlayerAvatar';
 import {winnerRow,championNarrative,score,words,copy,playedRounds} from './data/tournamentRules';
-import {TournamentHero,RaceSection,FieldSection,CourseV3Section,NumbersSection,TeeV3Section} from './sections/TournamentV3Sections';
+import {TournamentHero,RaceSection,CourseV3Section,NumbersSection,TeeV3Section} from './sections/TournamentV3Sections';
 import { MeasuredTournamentHead } from './sections/MeasuredTournamentHead';
 import { boardTitle, roundInPlay, boardHeadForm, sharedLeadPair } from './data/tournamentHeadRules';
-import {UpcomingLastYear} from '../components/overview-v3/UpcomingOverviewSections';
 import { usePriorEditionHistory } from '../components/overview-v3/usePriorEditionHistory';
 import {earliestTeeTime} from '../overview/boardStarted';
 import './tournamentPage.css';
@@ -89,7 +88,13 @@ import { OverviewHybridPhoto } from '../components/overview-v3/OverviewHybridPho
 import { HybridCourse } from '../components/overview-v3/OverviewHybridSections';
 import { useOverviewRoundState } from '../components/overview-v3/useOverviewRoundState';
 import { effectiveCurrentRound } from '../components/overview-v3/liveStateRules';
-import { HybridRaceSection, HybridTeeSection, HybridWonSection, HybridHoleTypes } from './sections/TournamentLiveHybrid';
+import { HybridRaceSection, HybridTeeSection, HybridWonSection, HybridHoleTypes, HybridFieldSection } from './sections/TournamentLiveHybrid';
+import { HybridLastYear, HybridUpcomingCourse } from '../components/overview-v3/OverviewHybridUpcoming';
+import { HybridTiles } from '../components/overview-v3/OverviewHybridSections';
+import { courseLeadTitle } from '../components/overview-v3/heroHeadRules';
+import { getOverviewCountdown } from '../components/overview-v3/HybridHero';
+import { heroStartDayForm, eventZone } from './data/tournamentRules';
+import { upcomingGlanceTiles } from './data/upcomingHybridRules';
 import { finalPageTiles } from './data/finalHybridRules';
 import { HolesSheet } from './sections/CourseSection';
 import { tourBucketShares } from './sections/TournamentHoleRow';
@@ -357,7 +362,9 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
   const liveHybrid = liveHybridOn;
   /* Brief 57A: the finished stroke/team page takes the overview's final hybrid layout. */
   const finalHybrid = pulse.state === 'completed' && strokeBoard && !awaitingPlayoff; // awaiting a playoff is not final: the existing page stays
-  const hybridPage = liveHybrid || finalHybrid;
+  /* Brief 57B: every upcoming page (all formats) takes the overview's upcoming hybrid layout. */
+  const upcomingHybrid = pulse.state === 'upcoming';
+  const hybridPage = liveHybrid || finalHybrid || upcomingHybrid;
   const finalHeroState: HeroState = situationState.kind === 'results' ? situationState : { kind: 'results', variant: 'standard', finishDate: meta.end_date ?? '', meta: '' } as HeroState;
   const weekPlayed = holeAnalysis?.available ? playedCourse(holeAnalysis.holes, 'completed') : null;
   const finalRounds = weekFacts?.rounds ?? playedRounds(leaderboardRows);
@@ -412,6 +419,39 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
   const glance = glanceFacts(courseHoles);
   const roundAnalysis = liveRoundAnalysis?.available ? liveRoundAnalysis : null;
   const livePlayed = roundAnalysis ? playedCourse(roundAnalysis.holes, 'live') : null;
+  /* Brief 57B: hero tiles, Your players and Our picks come from the overview's band;
+     tee times, the field, last year and the course follow from the page's own reads. */
+  const upcomingField = fieldQuery.isError ? [] : fieldQuery.data ?? [];
+  const upcomingFieldSize = heroTeeGroups.length ? new Set(heroTeeGroups.flatMap(g => g.players.map(p => p.id).filter(Boolean))).size : upcomingField.length;
+  const upcomingHeroState: HeroState = situationState.kind === 'upcoming' ? situationState : { kind: 'upcoming', variant: 'far', countdown: '', meta: '' } as HeroState;
+  const upcomingSection = upcomingHybrid ? <>
+    <HeroBoardSection
+      overviewHybrid
+      tournamentPage={{}}
+      tournamentId={tournamentId ?? meta.id}
+      eventName={meta.name ?? ''}
+      eventTourCode={tourCode}
+      eventSeasonYear={meta.start_date ? new Date(meta.start_date).getFullYear() : undefined}
+      eventEndDate={meta.end_date ?? null}
+      entries={leaderboardRows}
+      eventType={meta.event_type ?? null}
+      currentRound={meta.current_round ?? null}
+      totalRounds={scheduledRounds}
+      phase="upcoming"
+      championSrId={meta.winner_id}
+      currentRoundStatus={meta.current_round_status ?? null}
+      eventStatus={meta.status ?? null}
+      venuePar={meta.venue_par ?? null}
+      venueYardage={meta.venue_yardage ?? null}
+      purse={meta.purse ?? null}
+    />
+    {strokeBoard ? <div id="the-act"><HybridTeeSection phase="upcoming" onRound={setTeeRoundChoice} groups={teeGroups} round={selectedTeeRound} rounds={drawnRounds} onAll={() => setTeeTimesOpen(true)} meta={meta} picks={ourPickIds} follows={playerFollows.ids} field={fieldQuery.data ?? []} defender={lastYear?.[0]?.name ?? meta.defending_champion} rows={leaderboardRows} /></div> : null}
+    <HybridFieldSection field={upcomingField} tour={tourCode} />
+    <HybridLastYear rows={lastYear ?? []} facts={priorHistory.facts} entries={priorHistory.rows} year={lastYearQuery.year} tour={tourCode} />
+    {glance ? <div data-tv-section="course"><HybridUpcomingCourse holes={courseHoles} tournamentId={tournamentId ?? meta.id}
+      head={{ eyebrow: t('tournamentHead.course.eyebrow', { state: copy('atGlance') }), title: courseLeadTitle(t as never, glance.par, glance.yards) }}
+      after={<HybridTiles cells={upcomingGlanceTiles(glance)} />} /></div> : null}
+  </> : null;
   const liveSection = liveHybrid ? (
     <section id="the-act">
       <HeroBoardSection
@@ -461,10 +501,11 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
         backFallback="/tourhub?tab=schedule"
       >
       <div className="tournament-v3" style={{fontFamily:'inherit'}}>
-        {hybridPage ? <div data-tv-section="hero"><OverviewHybridPhoto tournament={heroTournament} state={finalHybrid ? finalHeroState : liveHeroState} rows={leaderboardRows} image={courseImageUrl} dates={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} startDay={null} roundState={liveHybrid ? liveRoundShared.result ?? null : null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta.course_timezone ?? meta.timezone ?? null} fieldSize={leaderboardRows.length} countdown={[]} titleRef={nameRef} facts={liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta.purse ?? null, par: glance?.par ?? meta.venue_par ?? null, yards: glance?.yards ?? meta.venue_yardage ?? null })} /></div> : <TournamentHero nameRef={nameRef} meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.isError?[]:fieldQuery.data??[]} last={lastYear??[]} wonAt={lastYearQuery.isError?null:lastYearQuery.winningScore} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} image={courseImageUrl} firstTee={earliestTeeTime(heroTeeGroups)} drawnField={heroTeeGroups.length?new Set(heroTeeGroups.flatMap(g=>g.players.map(p=>p.id).filter(Boolean))).size:null}/>}
+        {hybridPage ? <div data-tv-section="hero"><OverviewHybridPhoto tournament={heroTournament} state={upcomingHybrid ? upcomingHeroState : finalHybrid ? finalHeroState : liveHeroState} rows={leaderboardRows} image={courseImageUrl} dates={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} startDay={upcomingHybrid ? heroStartDayForm(meta).text || null : null} roundState={liveHybrid ? liveRoundShared.result ?? null : null} first={upcomingHybrid ? earliestTeeTime(heroTeeGroups) : null} zone={upcomingHybrid ? eventZone(meta) : liveRoundShared.meta?.course_timezone ?? meta.course_timezone ?? meta.timezone ?? null} fieldSize={upcomingHybrid ? upcomingFieldSize : leaderboardRows.length} countdown={upcomingHybrid && meta.start_date ? getOverviewCountdown(meta.start_date) : []} cupRows={upcomingHybrid && meta.event_type === 'cup' ? leaderboard ?? null : undefined} titleRef={nameRef} facts={liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta.purse ?? null, par: glance?.par ?? meta.venue_par ?? null, yards: glance?.yards ?? meta.venue_yardage ?? null })} /></div> : <TournamentHero nameRef={nameRef} meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.isError?[]:fieldQuery.data??[]} last={lastYear??[]} wonAt={lastYearQuery.isError?null:lastYearQuery.winningScore} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} image={courseImageUrl} firstTee={earliestTeeTime(heroTeeGroups)} drawnField={heroTeeGroups.length?new Set(heroTeeGroups.flatMap(g=>g.players.map(p=>p.id).filter(Boolean))).size:null}/>}
         {!finalHybrid && pulse.state==='completed' && champion?.player && champion.score!=null && <ChampionStrip name={champion.player.full_name} playerKey={champion.player.id} avatarCandidates={resolvePlayerAvatarCandidates({name:champion.player.full_name,photoUrl:champion.player.photo_url,tourSlug:tourCode})} score={score(champion.score)} scoreValue={champion.score} scoreLabel={runner?.score!=null?championScoreLabel(runner.score-champion.score,runner.score===champion.score):undefined} narrativeParts={championNarrative(meta,leaderboardRows)}/>}
         {liveSection}
         {finalSection}
+        {upcomingSection}
         {!hybridPage && <section id="the-act">
           {situationCopy ? <div data-tournament-situation><SituationBand segments={situationCopy} note={situationNote} /></div> : null}
           {weekBlock&&<section className="tv-section" data-tv-section="completed-week"><CompletedWeekBlock facts={weekFacts} rows={leaderboardRows} onFullBoard={openFullBoard} tourCode={tourCode}/></section>}
@@ -473,7 +514,6 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
         {!hybridPage && picksEnabled && <div data-tv-section="picks"><HeroBoardSection picksOnly currentRoundStatus={meta.current_round_status} eventStatus={meta.status} tournamentId={tournamentId??meta.id} entries={leaderboardRows} phase={pulse.state} currentRound={meta.current_round??null} championSrId={meta.winner_id} eventName={meta.name??''} eventTourCode={tourCode} eventSeasonYear={meta.start_date?new Date(meta.start_date).getFullYear():undefined} venuePar={meta.venue_par} totalRounds={scheduledRounds}/></div>}
         {!liveHybrid&&pulse.state==='live'&&strokeBoard&&<RaceSection meta={meta} phase={pulse.state} rows={leaderboardRows}/>}
         {!hybridPage&&strokeBoard&&<TeeV3Section groups={teeGroups} phase={pulse.state} round={selectedTeeRound} rounds={drawnRounds} onRound={setTeeRoundChoice} onAll={()=>setTeeTimesOpen(true)} meta={meta} picks={ourPickIds} follows={playerFollows.ids} field={fieldQuery.data??[]} defender={lastYear?.[0]?.name??meta.defending_champion} rows={leaderboardRows}/>}
-        {pulse.state==='upcoming'&&<><FieldSection field={fieldQuery.isError?[]:fieldQuery.data??[]} tour={tourCode}/><UpcomingLastYear rows={lastYear??[]} facts={priorHistory.facts} entries={priorHistory.rows} year={lastYearQuery.year} tourCode={tourCode}/></>}
         {!hybridPage&&pulse.state!=='upcoming'&&strokeBoard&&!weekBlock&&<NumbersSection meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.data?.length??0} picks={ourPickIds}/>}
         {!hybridPage&&<CourseV3Section id={tournamentId??meta.id} phase={pulse.state} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} analysis={holeAnalysis??null} rows={leaderboardRows} currentRound={meta.current_round??1}/>}
         {pulse.state!=='upcoming'&&<div data-tv-section="moments"><MomentsSection phase={pulse.state} tournamentId={tournamentId??meta.id} tourCode={tourCode} hybrid={hybridPage}/></div>}

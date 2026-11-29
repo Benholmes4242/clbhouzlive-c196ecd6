@@ -594,8 +594,11 @@ function StandardHeroBoardSection({
           {phase === 'upcoming' ? <>
             <HybridTiles cells={hybridUpcomingTiles({ field: upcoming.field.length, purse, wonAt: upcoming.winningScore, par: venuePar, yards: glanceFacts(upcoming.holes)?.yards ?? venueYardage, par5s: upcomingPar5Count(upcoming.holes) })} />
             <HybridYourPlayers followed={follows.ids} field={upcoming.field} drawn={upcoming.drawn} zone={upcoming.zone} />
+            {/* Brief 57B: the tournament page places its own last year and course after the picks. */}
+            {tournamentPage ? null : <>
             <HybridLastYear rows={upcoming.last} facts={upcoming.priorFacts} entries={upcoming.priorRows} year={upcoming.priorYear} tour={pickTourCode} />
             <HybridUpcomingCourse holes={upcoming.holes} tournamentId={tournamentId} />
+            </>}
           </> : (() => {
             const done = phase === 'completed';
             const last = done ? weekFacts?.rounds ?? Math.max(1, ...entries.flatMap(e => [e.round_1, e.round_2, e.round_3, e.round_4].map((v, i) => v != null ? i + 1 : 0))) : liveStageNow?.round ?? currentRound ?? 1;
