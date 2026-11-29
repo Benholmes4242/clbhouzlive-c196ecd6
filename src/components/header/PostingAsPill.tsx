@@ -163,7 +163,7 @@ export const PostingAsPill = forwardRef<HTMLButtonElement, PostingAsPillProps>(
               : compact ? "p-1 h-9" : "p-1.5 h-11",
             "rounded-xl transition-all duration-500",
             "max-w-[160px] min-w-0",
-            "active:scale-[0.97]",
+            "active:opacity-70",
             useGlassTheme
               ? "hover:brightness-110"
               : useLightTheme 

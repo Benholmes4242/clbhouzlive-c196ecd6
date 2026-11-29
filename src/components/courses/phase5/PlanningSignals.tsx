@@ -50,7 +50,7 @@ export const PlanningSignals: React.FC<PlanningSignalsProps> = ({
         onClick={() => setWantToPlay(!isWantToPlay)}
         disabled={isUpdating}
         className={cn(
-          "w-full flex items-center justify-between p-3 rounded-xl transition-all active:scale-[0.98]",
+          "w-full flex items-center justify-between p-3 rounded-xl transition-all active:opacity-70",
           isWantToPlay
             ? "bg-white/[0.06] border-2 border-[rgba(247,147,30,0.45)] shadow-sm"
             : "bg-white/[0.04] border border-[rgba(255,255,255,0.10)] hover:border-[rgba(247,147,30,0.35)]"

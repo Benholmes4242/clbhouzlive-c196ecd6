@@ -9,20 +9,20 @@ import { cn } from "@/lib/utils"
 // - `secondary`: default for all other buttons.
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed active:opacity-70 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         // —— PINPOINT SYSTEM ——
-        'orange':          'font-bold text-white border-none active:scale-[0.97]',
-        'dark':            'font-bold text-white border-none active:scale-[0.97]',
-        'outline':         'font-semibold bg-transparent border border-border/10 text-foreground active:scale-[0.97]',
-        'outlineOrange':   'font-semibold bg-transparent text-[#F7931E] active:scale-[0.97]',
-        'muted':           'font-semibold bg-muted text-foreground border-none active:scale-[0.97]',
-        'ghost':           'bg-transparent text-muted-foreground border-none active:scale-[0.97]',
+        'orange':          'font-bold text-white border-none active:opacity-70',
+        'dark':            'font-bold text-white border-none active:opacity-70',
+        'outline':         'font-semibold bg-transparent border border-border/10 text-foreground active:opacity-70',
+        'outlineOrange':   'font-semibold bg-transparent text-[#F7931E] active:opacity-70',
+        'muted':           'font-semibold bg-muted text-foreground border-none active:opacity-70',
+        'ghost':           'bg-transparent text-muted-foreground border-none active:opacity-70',
         // —— LEGACY ALIASES (unchanged behaviour) ——
-        primary:           'font-bold text-white border-none active:scale-[0.97]',
-        secondary:         'font-semibold bg-transparent border border-border/10 text-foreground active:scale-[0.97]',
+        primary:           'font-bold text-white border-none active:opacity-70',
+        secondary:         'font-semibold bg-transparent border border-border/10 text-foreground active:opacity-70',
         default:           'font-semibold bg-transparent border border-border/10 text-foreground',
         destructive:       'bg-red-500 text-white border border-red-500/80 shadow-sm',
         link:              'text-foreground underline-offset-4 hover:underline',

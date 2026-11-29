@@ -350,7 +350,7 @@ export const PersonalBestsSection: React.FC<Props> = ({
             key={r.key}
             type="button"
             variant="ghost"
-            className="h-auto w-full justify-start rounded-none border-0 bg-transparent text-left font-normal transition-none active:scale-100"
+            className="h-auto w-full justify-start rounded-none border-0 bg-transparent text-left font-normal transition-none"
             aria-label={[r.name, r.course, r.date, r.figure].filter(Boolean).join(' · ')}
             onClick={() => setSelectedScoreId(r.id)}
             style={{ ...rowStyle, margin: 0, background: 'transparent', font: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}

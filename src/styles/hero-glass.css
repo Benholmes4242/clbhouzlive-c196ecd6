@@ -371,7 +371,7 @@
 }
 
 .hero-cta:active {
-  transform: scale(0.97);
+  opacity: 0.7;
 }
 
 .hero-cta:hover {
@@ -410,7 +410,7 @@
 }
 
 .see-all-btn:active {
-  transform: scale(0.97);
+  opacity: 0.7;
 }
 
 .see-all-btn .cta-chevron {

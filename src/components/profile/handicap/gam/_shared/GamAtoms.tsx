@@ -60,8 +60,8 @@ export const GamCard: React.FC<{
         borderRadius: 12,
         padding: noPad ? 0 : 16,
         cursor: onClick ? 'pointer' : 'default',
-        transform: pressed ? 'scale(0.995)' : 'scale(1)',
-        transition: 'transform 0.12s ease',
+        opacity: pressed ? 0.7 : 1,
+        transition: 'opacity 0.12s ease',
         ...style,
       }}
     >

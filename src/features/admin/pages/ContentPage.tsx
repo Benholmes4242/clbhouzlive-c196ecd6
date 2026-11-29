@@ -1,3 +1,7 @@
+/**
+ * Rankings hand all row taps to TourSection, which alone resolves directory
+ * names and sheet navigation, so linked and unlinked entrypoints cannot drift.
+ */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

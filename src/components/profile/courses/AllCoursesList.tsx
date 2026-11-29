@@ -468,7 +468,7 @@ export const AllCoursesList: React.FC<AllCoursesListProps> = ({
           <p className="text-sm text-muted-foreground">Couldn't load courses</p>
           <button
             onClick={() => refetch()}
-            className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background active:scale-[0.97] transition-all"
+            className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background active:opacity-70 transition-all"
           >
             Try again
           </button>
@@ -554,7 +554,7 @@ export const AllCoursesList: React.FC<AllCoursesListProps> = ({
             {isOwnProfile && (
               <button
                 onClick={() => navigate('/courses')}
-                className="px-5 py-2.5 bg-card text-foreground border border-border/[0.06] text-sm font-semibold rounded-full hover:bg-muted transition-colors min-h-[44px] active:scale-[0.97]"
+                className="px-5 py-2.5 bg-card text-foreground border border-border/[0.06] text-sm font-semibold rounded-full hover:bg-muted transition-colors min-h-[44px] active:opacity-70"
               >
                 Log a Course
               </button>

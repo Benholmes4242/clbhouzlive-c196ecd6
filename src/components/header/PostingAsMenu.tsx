@@ -386,7 +386,7 @@ export function PostingAsMenu({ isOpen, onClose, useLightTheme = false, anchorRe
                     }}
                     className={cn(
                       "flex w-full items-center gap-2.5 rounded-sq-md px-3 py-2.5",
-                      "transition-all duration-150 active:scale-[0.98]",
+                      "transition-all duration-150 active:opacity-70",
                       useLightTheme 
                         ? isActive 
                           ? "bg-muted border border-border/10" 
@@ -574,7 +574,7 @@ export function PostingAsMenu({ isOpen, onClose, useLightTheme = false, anchorRe
               }}
               className={cn(
                 "flex w-full items-center gap-2.5 rounded-sq-md px-3 py-2.5",
-                "hover:bg-red-500/10 transition-colors active:scale-[0.98]"
+                "hover:bg-red-500/10 transition-colors active:opacity-70"
               )}
             >
               <LogOut className="h-[18px] w-[18px] text-red-500" />
@@ -648,7 +648,7 @@ const MenuRow: React.FC<MenuRowProps> = ({ icon, label, onClick, trailing, useLi
     onClick={onClick}
     className={cn(
       "flex w-full items-center justify-between rounded-sq-md px-3 h-11",
-      "transition-colors active:scale-[0.98]",
+      "transition-colors active:opacity-70",
       useLightTheme ? "hover:bg-muted/50" : "hover:bg-white/5"
     )}
   >

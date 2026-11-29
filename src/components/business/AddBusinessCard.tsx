@@ -43,7 +43,7 @@ export function AddBusinessCard({ onClick, isFirst = false }: AddBusinessCardPro
 
         <button
           onClick={onClick}
-          className="text-white min-h-[50px] px-8 text-[15px] font-semibold active:scale-[0.97] transition-all"
+          className="text-white min-h-[50px] px-8 text-[15px] font-semibold active:opacity-70 transition-all"
           style={{ background: BIZ.amber, borderRadius: BIZ.rCard }}
         >
           Create Business Profile

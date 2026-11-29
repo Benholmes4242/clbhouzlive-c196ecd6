@@ -33,7 +33,7 @@ export function SegToggle({ options, value, onChange, fill }: SegToggleProps) {
             key={o.value}
             type="button"
             onClick={() => onChange(o.value)}
-            className="transition-all active:scale-[0.98]"
+            className="transition-all active:opacity-70"
             style={{
               flex: fill ? 1 : '0 0 auto',
               minHeight: 44,

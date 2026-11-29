@@ -34,7 +34,7 @@ export const Collapsible: React.FC<{
   return <>
     {open ? rows : rows.slice(0, collapsedCount)}
     <div style={{ padding: '11px 14px', borderTop: `1px solid ${REC.BORDER}` }}>
-      <Button variant="ghost" className="h-auto rounded-none transition-none active:scale-100" type="button" onClick={() => setOpen((prev) => !prev)} style={{ background: 'transparent', border: 'none', padding: 0, fontFamily: REC.FONT, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.02em', color: REC.INK, cursor: 'pointer' }}>
+      <Button variant="ghost" className="h-auto rounded-none transition-none" type="button" onClick={() => setOpen((prev) => !prev)} style={{ background: 'transparent', border: 'none', padding: 0, fontFamily: REC.FONT, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.02em', color: REC.INK, cursor: 'pointer' }}>
         {open ? showFewerLabel : showAllLabel}
       </Button>
     </div>

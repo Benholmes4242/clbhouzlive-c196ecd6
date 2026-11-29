@@ -150,7 +150,7 @@ const ReviewOverlayCoreInner: React.FC<ReviewOverlayCoreProps> = ({
           className={cn(
             wrapperClassName,
             'w-full text-left cursor-pointer pointer-events-auto',
-            'transition-transform active:scale-[0.98]',
+            'transition-transform active:opacity-70',
           )}
           aria-label={`View ${titleName} details`}
           style={style}

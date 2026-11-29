@@ -48,7 +48,7 @@ export const TourSwitcherAffordance: React.FC<TourSwitcherAffordanceProps> = ({
           aria-label={t('picker.switchTourAria')}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="active:scale-[0.96]"
+          className="active:opacity-70"
           style={{
             height: 40,
             display: 'inline-flex',

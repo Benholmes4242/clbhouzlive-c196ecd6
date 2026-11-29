@@ -197,7 +197,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
         <p className="text-sm text-muted-foreground">{t('courses:media.errorBody')}</p>
         <button
           onClick={() => refetch()}
-          className="px-5 py-2.5 rounded-full text-sm font-semibold active:scale-[0.97] transition-all min-h-[44px]"
+          className="px-5 py-2.5 rounded-full text-sm font-semibold active:opacity-70 transition-all min-h-[44px]"
           style={{ background: A.INK, color: A.CANVAS }}
         >
           {t('common:action.retry')}

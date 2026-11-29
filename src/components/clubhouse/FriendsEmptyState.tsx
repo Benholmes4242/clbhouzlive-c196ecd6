@@ -299,7 +299,7 @@ export const FriendsEmptyState: React.FC<FriendsEmptyStateProps> = ({ userId, on
           <button
             type="button"
             onClick={onSeeYourFeed}
-            className="active:scale-[0.98]"
+            className="active:opacity-70"
             style={{
               width: '100%',
               height: 52,
@@ -513,7 +513,7 @@ const SuggestionRow: React.FC<SuggestionRowProps> = ({
         type="button"
         onClick={onFollow}
         disabled={busy || followed}
-        className="active:scale-[0.96]"
+        className="active:opacity-70"
         style={{
           minWidth: 96,
           height: 34,
@@ -573,7 +573,7 @@ const SecondaryAction: React.FC<{ icon: React.ReactNode; label: string; onClick:
   <button
     type="button"
     onClick={onClick}
-    className="active:scale-[0.98]"
+    className="active:opacity-70"
     style={{
       flex: 1,
       height: 44,

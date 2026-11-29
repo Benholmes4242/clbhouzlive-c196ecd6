@@ -124,7 +124,7 @@ const UnifiedCourseCardImpl: React.FC<UnifiedCourseCardProps> = ({
       <button
         type="button"
         onClick={handleClick}
-        className={`group w-full rounded-sq-sm overflow-hidden text-left active:scale-[0.99] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 ${className}`}
+        className={`group w-full rounded-sq-sm overflow-hidden text-left active:opacity-70 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 ${className}`}
         style={{ background: A.CANVAS, border: '1px solid rgba(255,255,255,0.10)' }}
       >
         <div className="flex">
@@ -200,7 +200,7 @@ const UnifiedCourseCardImpl: React.FC<UnifiedCourseCardProps> = ({
             decoding="async"
             width={640}
             height={380}
-            className="w-full h-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
+            className="w-full h-full object-cover transition-transform duration-500"
             onError={(e) => { e.currentTarget.src = '/placeholder.svg'; }}
           />
         ) : (

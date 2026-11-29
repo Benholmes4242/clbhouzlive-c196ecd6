@@ -883,14 +883,14 @@ const ProfilePageV2Content: React.FC = () => {
           <div className="flex gap-3">
             <button
               onClick={() => { if (resolveError) refetchResolve(); if (profileError) refetchProfile(); }}
-              className="px-6 py-2.5 text-white rounded-full text-sm font-semibold active:scale-[0.97]"
+              className="px-6 py-2.5 text-white rounded-full text-sm font-semibold active:opacity-70"
               style={{ backgroundColor: '#F7931E' }}
             >
               Retry
             </button>
             <button
               onClick={() => safeGoBack(navigate, '/clubhouse')}
-              className="px-6 py-2.5 rounded-full text-sm font-semibold border border-border/10 text-foreground active:scale-[0.97]"
+              className="px-6 py-2.5 rounded-full text-sm font-semibold border border-border/10 text-foreground active:opacity-70"
             >
               Go back
             </button>
@@ -916,7 +916,7 @@ const ProfilePageV2Content: React.FC = () => {
           </p>
           <button
             onClick={() => safeGoBack(navigate, '/clubhouse')}
-            className="px-6 py-2.5 text-white rounded-full text-sm font-semibold transition-colors active:scale-[0.97]"
+            className="px-6 py-2.5 text-white rounded-full text-sm font-semibold transition-colors active:opacity-70"
             style={{ backgroundColor: '#F7931E' }}
           >
             Go back
@@ -1190,12 +1190,12 @@ const ProfilePageV2Content: React.FC = () => {
 
             actionsRow={!isSelfView && friendshipStatus !== 'blocked' ? (
               <>
-                <button type="button" onClick={toggleFollow} disabled={followBusy} className="disabled:opacity-60 active:scale-[0.98] transition-transform" style={ACTION_PRIMARY}>
+                <button type="button" onClick={toggleFollow} disabled={followBusy} className="disabled:opacity-60 active:opacity-70 transition-transform" style={ACTION_PRIMARY}>
                   {isFollowing ? t('hero.following', 'Following') : t('hero.follow', 'Follow')}
                 </button>
             {viewerActorType !== 'business' && (
             <button 
-              className="disabled:opacity-60 active:scale-[0.98] transition-transform gap-1.5"
+              className="disabled:opacity-60 active:opacity-70 transition-transform gap-1.5"
               style={ACTION_GHOST}
               onClick={handleFriendAction}
               disabled={friendshipUpdating}
@@ -1236,7 +1236,7 @@ const ProfilePageV2Content: React.FC = () => {
               type="button"
               onClick={() => profileUserId && startConversation({ actorType: 'personal', actorId: profileUserId })}
               disabled={dmStarting}
-              className="gap-1.5 disabled:opacity-60 active:scale-[0.98] transition-transform"
+              className="gap-1.5 disabled:opacity-60 active:opacity-70 transition-transform"
               style={ACTION_GHOST}
               aria-label="Send message"
             >
@@ -1314,7 +1314,7 @@ const ProfilePageV2Content: React.FC = () => {
                   href={ensureProtocol(website)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 min-h-[44px] active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 min-h-[44px] active:opacity-70"
                   style={{
                     background: 'transparent',
                     border: `1px solid ${A.BORDER}`,
@@ -1397,7 +1397,7 @@ const ProfilePageV2Content: React.FC = () => {
                     type="button"
                     aria-label={l.label}
                     onClick={(e) => { e.preventDefault(); openExternalUrl(l.url); }}
-                    className="inline-flex items-center justify-center rounded-full min-h-[44px] min-w-[44px] transition-colors active:scale-[0.96]"
+                    className="inline-flex items-center justify-center rounded-full min-h-[44px] min-w-[44px] transition-colors active:opacity-70"
                     style={{ background: A.PANEL, border: `1px solid ${A.BORDER}`, color: A.MUTE }}
                   >
                     {l.icon}

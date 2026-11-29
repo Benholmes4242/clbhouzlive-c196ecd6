@@ -534,7 +534,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
   
   // Hover and press animation props - Phase 3: Enhanced interactions
   const hoverProps = enableAnimations && !isGhost ? { scale: 1.02, y: -2 } : {};
-  const tapProps = enableAnimations ? { scale: 0.98 } : {};
+  const tapProps = enableAnimations ? { opacity: 0.7 } : {};
   
   // Get icon data for watermark
   const iconData = getIconData(tier, isRegional, threshold);
@@ -586,7 +586,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={enableAnimations ? { scale: 1.05 } : {}}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         <img
@@ -622,7 +622,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Grand Slam badge image */}
@@ -673,7 +673,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Rookie badge image */}
@@ -724,7 +724,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Fairway badge image */}
@@ -775,7 +775,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Founders badge image */}
@@ -827,7 +827,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.98 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Subtle radial gradient behind badge */}
@@ -927,7 +927,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.99 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Grand Slam badge image as left element */}
@@ -1027,7 +1027,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.99 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Rookie badge image as left element */}
@@ -1128,7 +1128,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.99 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Fairway badge image as left element */}
@@ -1229,7 +1229,7 @@ export const EliteGameCard: React.FC<EliteGameCardProps> = memo(({
         }}
         onClick={onClick}
         whileHover={hoverProps}
-        whileTap={enableAnimations ? { scale: 0.99 } : {}}
+        whileTap={enableAnimations ? { opacity: 0.7 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       >
         {/* Founders badge image as left element */}

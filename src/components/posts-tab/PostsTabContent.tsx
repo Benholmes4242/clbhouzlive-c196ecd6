@@ -299,7 +299,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
         <p className="text-xs text-muted-foreground">Please check your connection and try again.</p>
         <button
           onClick={() => refetch()}
-          className="h-11 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 active:scale-[0.97] transition-all"
+          className="h-11 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 active:opacity-70 transition-all"
         >
           Try again
         </button>

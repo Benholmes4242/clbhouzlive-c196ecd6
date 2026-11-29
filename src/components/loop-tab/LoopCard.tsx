@@ -440,7 +440,7 @@ export const LoopCard = React.memo(function LoopCard({
             {showFriendChip && (
               <button
                 onClick={() => courseId && navigate(`/courses/${courseId}`)}
-                className="flex items-center gap-1.5 active:scale-[0.97] transition-transform"
+                className="flex items-center gap-1.5 active:opacity-70 transition-transform"
                 style={{
                   background: 'rgba(247,147,30,0.08)',
                   border: '1px solid rgba(247,147,30,0.22)',
@@ -528,7 +528,7 @@ export const LoopCard = React.memo(function LoopCard({
           {showPlayedPill && (
             <button
               onClick={() => navigate(`/courses/${courseId}`)}
-              className="active:scale-[0.97] transition-transform"
+              className="active:opacity-70 transition-transform"
               style={{
                 fontSize: 12, fontWeight: 600, color: '#006747',
                 background: 'rgba(0,103,71,0.09)',

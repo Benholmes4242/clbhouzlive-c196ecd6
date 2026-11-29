@@ -90,7 +90,7 @@ export const MuteButton: React.FC<MuteButtonProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        transition: 'transform 120ms ease',
+        transition: 'opacity 120ms ease',
       }}
     >
       <Icon size={iconSize} strokeWidth={2} />
@@ -125,15 +125,15 @@ export const MuteButton: React.FC<MuteButtonProps> = ({
       }}
       onPointerDown={(e) => {
         const el = e.currentTarget.firstElementChild as HTMLElement | null;
-        if (el) el.style.transform = 'scale(0.92)';
+        if (el) el.style.opacity = '0.7';
       }}
       onPointerUp={(e) => {
         const el = e.currentTarget.firstElementChild as HTMLElement | null;
-        if (el) el.style.transform = 'scale(1)';
+        if (el) el.style.opacity = '';
       }}
       onPointerLeave={(e) => {
         const el = e.currentTarget.firstElementChild as HTMLElement | null;
-        if (el) el.style.transform = 'scale(1)';
+        if (el) el.style.opacity = '';
       }}
     >
       {circle}
@@ -179,13 +179,13 @@ export const TapForSoundPill: React.FC<TapForSoundPillProps> = ({
         color: '#fff',
         border: 'none',
         cursor: 'pointer',
-        transition: 'transform 120ms ease',
+        transition: 'opacity 120ms ease',
         WebkitTapHighlightColor: 'transparent',
         ...style,
       }}
-      onPointerDown={(e) => { e.currentTarget.style.transform = 'scale(0.96)'; }}
-      onPointerUp={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
-      onPointerLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+      onPointerDown={(e) => { e.currentTarget.style.opacity = '0.7'; }}
+      onPointerUp={(e) => { e.currentTarget.style.opacity = ''; }}
+      onPointerLeave={(e) => { e.currentTarget.style.opacity = ''; }}
     >
       <VolumeX size={16} strokeWidth={2} />
       <span

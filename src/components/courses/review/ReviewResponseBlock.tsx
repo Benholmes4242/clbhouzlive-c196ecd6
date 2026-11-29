@@ -253,7 +253,7 @@ export const ResponseDisplay: React.FC<ResponseDisplayProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={!text.trim() || updateMutation.isPending}
-                className="bg-[#f59e0b] text-white min-h-[40px] rounded-full px-4 text-sm font-medium active:scale-[0.97] transition-transform disabled:opacity-50"
+                className="bg-[#f59e0b] text-white min-h-[40px] rounded-full px-4 text-sm font-medium active:opacity-70 transition-transform disabled:opacity-50"
               >
                 {updateMutation.isPending ? t('review.response.saving') : t('review.response.save')}
               </button>
@@ -417,7 +417,7 @@ export const ReplyForm: React.FC<ReplyFormProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={!text.trim() || isSubmitting}
-            className="bg-[#f59e0b] text-white min-h-[40px] rounded-full px-4 text-sm font-medium active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="bg-[#f59e0b] text-white min-h-[40px] rounded-full px-4 text-sm font-medium active:opacity-70 transition-transform disabled:opacity-50"
           >
             {isSubmitting ? t('review.response.posting') : t('review.response.post')}
           </button>

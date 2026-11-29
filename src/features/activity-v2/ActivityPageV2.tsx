@@ -95,7 +95,7 @@ const ChipButton: React.FC<ChipProps> = ({ active, label, count, onClick, docked
     onClick={onClick}
     role={docked ? 'tab' : undefined}
     aria-selected={docked ? active : undefined}
-    className="shrink-0 inline-flex items-center transition-all active:scale-[0.96]"
+    className="shrink-0 inline-flex items-center transition-all active:opacity-70"
     style={docked ? { height: 34, padding: '0 13px', borderRadius: 13, border: '1px solid var(--island-back-edge)', color: active ? 'var(--island-back-ink)' : INK_60, fontSize: 12.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flex: 'none' } : { ...railChipStyle(active), gap: 6 }}
   >
     {label}

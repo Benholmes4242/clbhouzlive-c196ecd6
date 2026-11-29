@@ -184,7 +184,7 @@
 
 .warm-conv-badge:active {
   background: rgba(0, 0, 0, 0.08);
-  transform: scale(0.97);
+  
 }
 
 /* ========================================
@@ -209,7 +209,7 @@
 
 .warm-suggestion-chip:active {
   background: rgba(0, 0, 0, 0.06);
-  transform: scale(0.97);
+  
 }
 
 /* ========================================
@@ -253,7 +253,7 @@
 }
 
 .warm-mic-btn:active {
-  transform: scale(0.93);
+  opacity: 0.7;
 }
 
 /* ========================================

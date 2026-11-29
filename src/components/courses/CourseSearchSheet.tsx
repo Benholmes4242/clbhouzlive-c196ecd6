@@ -377,7 +377,7 @@ function ResultRow({ course, index, onClick, isFocused, onMouseEnter, isAlreadyA
       initial={animate ? { opacity: 0, y: 8 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15, delay: Math.min(index * 0.05, 0.3) }}
-      whileTap={!isAlreadyAdded ? { scale: 0.98 } : {}}
+      whileTap={!isAlreadyAdded ? { opacity: 0.7 } : {}}
       className={cn(
         "p-3 rounded-xl cursor-pointer transition-all duration-150",
         isAlreadyAdded && "opacity-50 cursor-not-allowed",

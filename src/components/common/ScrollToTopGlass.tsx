@@ -86,7 +86,7 @@ const ScrollToTopGlass = () => {
           flex
           items-center
           justify-center
-          active:scale-95
+          active:opacity-70
           transition-transform
           duration-150
           touch-manipulation

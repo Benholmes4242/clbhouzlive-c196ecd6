@@ -40,7 +40,7 @@ function WatchMoodChipsInner({ active, onChange }: WatchMoodChipsProps) {
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(m.id)}
-              className="shrink-0 transition-colors active:scale-[0.97] flex items-center"
+              className="shrink-0 transition-colors active:opacity-70 flex items-center"
               style={{
                 height: 30,
                 padding: '0 11px',

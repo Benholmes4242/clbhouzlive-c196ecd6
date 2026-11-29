@@ -35,7 +35,7 @@ export function UnseenReviewsBanner() {
   return (
     <div
       onClick={handleTap}
-      className="relative mx-4 flex items-center gap-3 rounded-2xl border cursor-pointer active:scale-[0.98] transition-transform"
+      className="relative mx-4 flex items-center gap-3 rounded-2xl border cursor-pointer active:opacity-70 transition-transform"
       style={{
         padding: '12px 16px',
         borderColor: `${AMBER}40`,

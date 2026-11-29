@@ -76,7 +76,7 @@ export const CourseRegionPills: React.FC<CourseRegionPillsProps> = ({ value, onC
               transition: 'color 0.15s ease',
               minHeight: 34,
             }}
-            className="active:scale-[0.96]"
+            className="active:opacity-70"
           >
             {region.country ? (
               <CountryFlag country={region.country} size="sm" className="shrink-0" />

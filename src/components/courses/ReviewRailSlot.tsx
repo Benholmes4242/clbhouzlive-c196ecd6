@@ -170,7 +170,7 @@ function VideoBadge({ seconds }: { seconds: number | null }) {
 function MediaTile({ item, big, more, style, onOpen }: { item: ReviewMediaItem; big: boolean; more: number; style?: React.CSSProperties; onOpen: (item: ReviewMediaItem, el: HTMLElement) => void }) {
   const poster = item.type === 'video' ? reviewVideoPoster(item) : '';
   return (
-    <Button variant="ghost" className="active:scale-100" aria-label="Open review media" data-review-media-id={item.id}
+    <Button variant="ghost" aria-label="Open review media" data-review-media-id={item.id}
       onClick={e => { e.stopPropagation(); onOpen(item, e.currentTarget); }}
       onKeyDown={e => e.stopPropagation()}
       style={{ position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 0, padding: 0, width: '100%', height: '100%', borderRadius: 0, background: REVIEW_BG, ...style }}>

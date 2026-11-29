@@ -115,8 +115,8 @@
   transform: scale(1.05);
 }
 
-.scm__likeCenter:active .scm__heart { 
-  transform: scale(1.15);
+.scm__likeCenter:active .scm__heart {
+  opacity: 0.7;
 }
 
 .scm__likeCenter:focus-visible {

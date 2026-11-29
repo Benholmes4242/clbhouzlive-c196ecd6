@@ -49,7 +49,7 @@ const RateNudge: React.FC<Props> = ({ userId, onEmptyFallback, variant = 'card' 
             : { background: 'rgba(247,147,30,0.10)', border: '1px solid rgba(247,147,30,0.42)', borderRadius: 12 }),
           cursor: 'pointer',
         }}
-        className="active:scale-[0.97] transition-all"
+        className="active:opacity-70 transition-all"
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Star size={14} fill={AMBER} color={AMBER} strokeWidth={0} />
@@ -85,7 +85,7 @@ const RateNudge: React.FC<Props> = ({ userId, onEmptyFallback, variant = 'card' 
         cursor: 'pointer',
         textAlign: 'left',
       }}
-      className="active:scale-[0.985] transition-all"
+      className="active:opacity-70 transition-all"
     >
       {/* Thumbnail */}
       <div

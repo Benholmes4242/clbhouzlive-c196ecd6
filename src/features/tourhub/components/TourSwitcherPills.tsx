@@ -24,7 +24,7 @@ export function TourSwitcherPills({ selectedTour, onSelect, className }: TourSwi
           <button
             key={tour.key}
             onClick={() => onSelect(tour.key)}
-            className="px-4 min-h-[36px] text-sm whitespace-nowrap transition-all duration-200 active:scale-[0.97] font-semibold"
+            className="px-4 min-h-[36px] text-sm whitespace-nowrap transition-all duration-200 active:opacity-70 font-semibold"
             style={{
               borderRadius: 8,
               background: isActive ? 'hsl(var(--foreground))' : 'transparent',

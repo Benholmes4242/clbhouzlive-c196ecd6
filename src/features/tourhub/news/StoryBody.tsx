@@ -328,7 +328,7 @@ function PlayerBlock({ playerId }: { playerId: string }) {
     <button
       type="button"
       onClick={() => navigate(`/tourhub/player/${p.id}`)}
-      className="active:scale-[0.99]"
+      className="active:opacity-70"
       style={{
         display: 'block',
         width: '100%',
@@ -601,7 +601,7 @@ function StatBlock({ playerId }: { playerId: string }) {
     <button
       type="button"
       onClick={() => navigate(`/tourhub/player/${player.id}`)}
-      className="active:scale-[0.99]"
+      className="active:opacity-70"
       style={{ ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
     >
       <StatHeader player={player} kicker={t('news.season', 'THE SEASON')} subline={subline} />
@@ -690,7 +690,7 @@ function RoundBlock({ playerId, tournamentId }: { playerId: string; tournamentId
     <button
       type="button"
       onClick={() => navigate(`/tourhub/tournament/${tournamentId}`)}
-      className="active:scale-[0.99]"
+      className="active:opacity-70"
       style={{ ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
     >
       <StatHeader

@@ -42,7 +42,7 @@ export function PrivateProfileGate({
         <button
           onClick={() => onSendRequest()}
           disabled={isUpdating}
-          className="h-11 px-6 rounded-xl font-semibold text-sm transition-all active:scale-[0.97]"
+          className="h-11 px-6 rounded-xl font-semibold text-sm transition-all active:opacity-70"
           style={{
             background: isUpdating ? 'rgba(247,147,30,0.5)' : '#F7931E',
             color: '#fff',
@@ -56,7 +56,7 @@ export function PrivateProfileGate({
         <button
           onClick={() => onCancelRequest()}
           disabled={isUpdating}
-          className="h-11 px-6 rounded-xl font-semibold text-sm border transition-all active:scale-[0.97]"
+          className="h-11 px-6 rounded-xl font-semibold text-sm border transition-all active:opacity-70"
           style={{
             background: 'transparent',
             color: 'var(--muted-foreground)',

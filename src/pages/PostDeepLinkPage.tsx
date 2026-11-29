@@ -412,7 +412,7 @@ const PostDeepLinkPage: React.FC = () => {
           </div>
           <button
             onClick={() => navigate('/auth')}
-            className="w-full h-[48px] rounded-xl font-semibold text-[14px] active:scale-[0.98] transition-all"
+            className="w-full h-[48px] rounded-xl font-semibold text-[14px] active:opacity-70 transition-all"
             style={{
               background: 'white',
               color: INK_ON_LIGHT,

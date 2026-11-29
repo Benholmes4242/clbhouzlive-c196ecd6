@@ -34,7 +34,7 @@
 /* Hover/press feedback (mobile-safe) */
 .echo-btn:active,
 .echo-btn.is-pressed {
-  transform: scale(0.98);
+  
   box-shadow: 0 3px 12px rgba(0,0,0,0.22);
   background: rgba(255,255,255,0.72);
 }

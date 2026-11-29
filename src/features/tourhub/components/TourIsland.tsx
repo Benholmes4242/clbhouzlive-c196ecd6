@@ -151,7 +151,7 @@ export const TourIsland: React.FC<TourIslandProps> = ({
           type="button"
           aria-label="Back"
           onClick={onBackTap}
-          className="active:scale-[0.94]"
+          className="active:opacity-70"
           style={{
             background: 'none', border: 'none', padding: '0 0 0 8px', cursor: 'pointer',
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch',
@@ -165,7 +165,7 @@ export const TourIsland: React.FC<TourIslandProps> = ({
         aria-haspopup="dialog"
         aria-label={`${label}, ${caption} — open tour menu`}
         onClick={(e) => onOpen(e.currentTarget)}
-        className="active:scale-[0.98]"
+        className="active:opacity-70"
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'center', gap: 10, alignSelf: 'stretch',

@@ -57,7 +57,7 @@ function DiscoverExploreShellRowInner({
                 onMoodChange(m.id);
                 scrollPageToTop('smooth');
               }}
-              className="shrink-0 transition-colors active:scale-[0.97] flex items-center"
+              className="shrink-0 transition-colors active:opacity-70 flex items-center"
               style={{
                 height: 30,
                 padding: '0 11px',
@@ -84,7 +84,7 @@ function DiscoverExploreShellRowInner({
           aria-label="Filter by region"
           aria-haspopup="dialog"
           onClick={() => setSheetOpen(true)}
-          className="shrink-0 transition-colors active:scale-[0.97] flex items-center"
+          className="shrink-0 transition-colors active:opacity-70 flex items-center"
           style={{
             height: 30,
             padding: '0 11px',

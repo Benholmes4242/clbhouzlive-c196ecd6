@@ -185,7 +185,7 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className="active:scale-[0.99]"
+      className="active:opacity-70"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -421,7 +421,7 @@ function AnalyticsCourseRow({
         <button
           type="button"
           onClick={() => onOpen('row')}
-          className="active:scale-[0.99]"
+          className="active:opacity-70"
           style={{ ...shell, cursor: 'pointer' }}
         >
           {body}

@@ -5,12 +5,15 @@
  *  - Tier-mapped press feedback (card / icon / row / toggle).
  *  - Pointer-event scroll-vs-tap disambiguation (rails must keep scrolling).
  *  - iOS :active deadzone unlock (no-op touchstart).
- *  - will-change lifecycle (transient, never static on 100+ list items).
- *  - Transform on an INNER wrapper — never on a <video>, so autoplaying rail
- *    tiles never jitter.
+ *  - No will-change: press feedback never transforms.
+ *  - Press feedback is opacity or tint only, never scale (Brief 56: nothing
+ *    changes size when touched; guarded by noPressScale.test.ts). It lives on
+ *    an INNER wrapper — never on a <video>, so autoplaying rail tiles never
+ *    jitter.
  *  - Commit ordering: release pressed state SYNCHRONOUSLY (direct DOM write,
  *    no React state) before invoking onPress, so `openWithOrigin` (Phase 3
- *    FLIP) snapshots the tile at rest scale — never the pressed rect.
+ *    FLIP) snapshots the tile in its rest state. No pressed scale exists, so
+ *    the snapshot rect is always the rest rect; the ordering stays.
  *  - Haptic policy: fires per `haptic` prop only on committed presses.
  *
  * Design notes:
@@ -31,7 +34,7 @@ export type PressableHaptic = 'none' | HapticType;
 
 // Single shared transition token — used everywhere press feedback lives.
 // Return is slightly faster than press to feel snappy on release.
-const TRANSITION = 'transform 120ms cubic-bezier(0.2, 0, 0.2, 1), background-color 120ms cubic-bezier(0.2, 0, 0.2, 1)';
+const TRANSITION = 'opacity 120ms cubic-bezier(0.2, 0, 0.2, 1), background-color 120ms cubic-bezier(0.2, 0, 0.2, 1)';
 
 // Movement / time thresholds for tap-vs-scroll disambiguation.
 const MOVE_THRESHOLD_PX = 8;
@@ -43,7 +46,9 @@ const PREROUTE_FIRE_MS = 40;
 const PREROUTE_LONGPRESS_MS = 500;
 
 interface VariantSpec {
-  pressedScale: number | null;
+  /** Always null (Brief 56): no press may change size. */
+  pressedScale: null;
+  pressedOpacity: number | null;
   pressedBg: string | null;
   transition: string;
 }
@@ -51,33 +56,38 @@ interface VariantSpec {
 const VARIANTS: Record<PressableVariant, VariantSpec> = {
   // Large card / tile — feed cards, media tiles, hero, course cards.
   card: {
-    pressedScale: 0.97,
+    pressedScale: null,
+    pressedOpacity: 0.7,
     pressedBg: null,
     transition: TRANSITION,
   },
   // Small button / icon — footer like/comment/share, top-bar icons, chips.
   icon: {
-    pressedScale: 0.94,
+    pressedScale: null,
+    pressedOpacity: 0.7,
     pressedBg: null,
     // Faster return for icons.
-    transition: 'transform 90ms cubic-bezier(0.2, 0, 0.2, 1)',
+    transition: 'opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)',
   },
-  // List / sheet rows — scale in scrollers reads as jank; tint instead.
+  // List / sheet rows — tint.
   row: {
     pressedScale: null,
+    pressedOpacity: null,
     pressedBg: 'hsl(var(--muted) / 0.60)',
     transition: TRANSITION,
   },
-  // Toggles / segmented items — subtle scale + tint on commit.
+  // Toggles / segmented items — tint on commit.
   toggle: {
-    pressedScale: 0.96,
+    pressedScale: null,
+    pressedOpacity: null,
     pressedBg: 'hsl(var(--muted) / 0.60)',
     transition: TRANSITION,
   },
   // Media tile — press feedback OFF. Retains tap/scroll disambiguation,
-  // haptics, and FLIP commit ordering; just no scale/bg on press.
+  // haptics, and FLIP commit ordering; just no opacity/bg on press.
   media: {
     pressedScale: null,
+    pressedOpacity: null,
     pressedBg: null,
     transition: TRANSITION,
   },
@@ -194,9 +204,8 @@ const Pressable = forwardRef<HTMLElement, PressableProps>(function Pressable(
   const applyPressed = useCallback(() => {
     const el = innerRef.current;
     if (!el) return;
-    if (spec.pressedScale != null) {
-      el.style.willChange = 'transform';
-      el.style.transform = `scale(${spec.pressedScale})`;
+    if (spec.pressedOpacity != null) {
+      el.style.opacity = String(spec.pressedOpacity);
     }
     if (spec.pressedBg != null) {
       el.style.backgroundColor = spec.pressedBg;
@@ -206,12 +215,8 @@ const Pressable = forwardRef<HTMLElement, PressableProps>(function Pressable(
   const releasePressed = useCallback(() => {
     const el = innerRef.current;
     if (!el) return;
-    if (spec.pressedScale != null) {
-      el.style.transform = '';
-      // Drop will-change after the transition completes to avoid layer bloat.
-      window.setTimeout(() => {
-        if (innerRef.current) innerRef.current.style.willChange = '';
-      }, 200);
+    if (spec.pressedOpacity != null) {
+      el.style.opacity = '';
     }
     if (spec.pressedBg != null) {
       el.style.backgroundColor = '';
@@ -360,16 +365,16 @@ const Pressable = forwardRef<HTMLElement, PressableProps>(function Pressable(
   };
 
   const innerMergedStyle: React.CSSProperties = {
-    // Inner wrapper owns the transform so a <video> appended to outerRef
+    // Inner wrapper owns the press feedback so a <video> appended to outerRef
     // (media-tile pattern) is unaffected and never jitters.
     display: 'contents',
     transition: spec.transition,
     ...innerStyle,
   };
 
-  // `display: contents` breaks the transform origin — we need a real box.
-  // Only promote to a block wrapper if there's a scale or bg to apply.
-  const needsBox = spec.pressedScale != null || spec.pressedBg != null;
+  // `display: contents` cannot carry opacity or a background — we need a
+  // real box. Only promote to a block wrapper if there's feedback to apply.
+  const needsBox = spec.pressedOpacity != null || spec.pressedBg != null;
   if (needsBox) {
     innerMergedStyle.display = innerStyle?.display ?? 'block';
     innerMergedStyle.transformOrigin = innerStyle?.transformOrigin ?? 'center';

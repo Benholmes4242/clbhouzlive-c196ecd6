@@ -101,7 +101,7 @@ const PrimaryButton: React.FC<{
     data-claim-primary=""
     onClick={onClick}
     disabled={disabled || loading}
-    className="w-full flex items-center justify-center transition-all active:scale-[0.98]"
+    className="w-full flex items-center justify-center transition-all active:opacity-70"
     style={{
       height: 52,
       borderRadius: 14,
@@ -562,7 +562,7 @@ const ClaimCourseSheet: React.FC<ClaimCourseSheetProps> = ({
                   data-claim-profile-card=""
                   data-claim-selected={selected ? 'true' : undefined}
                   onClick={() => setSelectedId(m.business.id)}
-                  className="w-full flex items-center text-left transition-all active:scale-[0.99]"
+                  className="w-full flex items-center text-left transition-all active:opacity-70"
                   style={{
                     padding: 12,
                     borderRadius: 14,

@@ -1,4 +1,5 @@
 Cross-area rules; local rules stay in section comments.
+- Nothing changes size when touched: press feedback is opacity or tint only (slider thumbs excepted); enforced by noPressScale.test.ts.
 # Architecture rules
 
 ABSOLUTE RULES — never compress, reword or remove these.
@@ -30,7 +31,7 @@ When AGENTS.md approaches its limit, always move an architecture note into a fil
 - Handicap-index authority and reader audit: see `src/lib/handicap/resolveHandicap.ts`.
 - The admin Analytics page and its header pill read figures only from the five `get_admin_analytics_*` RPCs via `useAnalyticsLenses.ts`, never tables, because browser reads truncate at the row cap and staff filtering belongs to the server.
 - Admin Health and drawer query ownership: see src/features/admin/AdminDrawerStatus.tsx header.
-- Rankings hand all row taps to TourSection, which alone resolves directory names and sheet navigation, so linked and unlinked entrypoints cannot drift.
+- Rankings row-tap ownership: see admin ContentPage.tsx header (TourSection).
 - Review course names link only through `CourseNameLink` (see its header), so the id-or-plain-text rule and tap isolation live once.
 
 - First-sign-in uses the isolated welcome feature with opt-in partial profile saves and canonical connect-controller options; defaults preserve normal profile editing and handicap setup.

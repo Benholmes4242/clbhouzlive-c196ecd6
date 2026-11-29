@@ -127,7 +127,7 @@ export function LeadStory({ story, onOpen, compact = false, immersiveHero = true
     <button
       type="button"
       onClick={onOpen}
-      className="active:scale-[0.995]"
+      className="active:opacity-70"
       style={{
         display: 'block', width: '100%', textAlign: 'left', background: 'none',
         border: 'none', padding: 0, cursor: 'pointer', fontFamily: FONT,

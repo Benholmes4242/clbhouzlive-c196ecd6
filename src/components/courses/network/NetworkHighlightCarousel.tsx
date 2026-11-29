@@ -69,7 +69,7 @@ export const NetworkHighlightCarousel: React.FC<NetworkHighlightCarouselProps> =
             <button
               key={highlight.course_id}
               onClick={() => handleCourseClick(highlight.course_id)}
-              className="flex-shrink-0 relative overflow-hidden rounded-2xl transition-all duration-200 active:scale-[0.98] focus:outline-none"
+              className="flex-shrink-0 relative overflow-hidden rounded-2xl transition-all duration-200 active:opacity-70 focus:outline-none"
               style={{
                 width: '280px',
                 height: '160px',

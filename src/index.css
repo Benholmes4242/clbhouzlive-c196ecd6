@@ -1395,11 +1395,11 @@ html.lightbox-open {
 }
 
 .rail-btn--like:active .rail-btn-icon {
-  transform: scale(1.08);
+  opacity: 0.7;
 }
 
 .rail-btn--comment:active {
-  transform: scale(0.96);
+  opacity: 0.7;
 }
 
 .rail-btn--share:active {
@@ -3994,10 +3994,11 @@ html[data-immersive="true"] .app-shell--topSpacer {
   }
   
   .pill:active { 
-    transform: scale(0.97);
+    
     transition: transform 0.1s ease;
     box-shadow: var(--pill-shadow-hover);
-  }
+  opacity: 0.7;
+}
 
   .pill--active {
     color: var(--text-pill-active);

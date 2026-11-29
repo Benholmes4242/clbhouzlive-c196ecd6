@@ -87,7 +87,7 @@ export function SearchEmptyState({ onSelect }: Props) {
         <button
           type="button"
           onClick={() => refetch()}
-          className="active:scale-[0.97]"
+          className="active:opacity-70"
           style={{
             height: 32,
             padding: '0 16px',
@@ -418,7 +418,7 @@ function SuggestionRow({
         onClick={onFollowTap}
         onPointerDown={(e) => e.stopPropagation()}
         disabled={toggle.isPending}
-        className="active:scale-[0.96] shrink-0"
+        className="active:opacity-70 shrink-0"
         style={{
           height: 30,
           padding: '0 14px',
