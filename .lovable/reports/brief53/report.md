@@ -1,7 +1,7 @@
 # Brief 53 — STOP report
 
 ## Status
-Implementation saved, not closed. After the latest ruling, shard 3 passed and shard 4 failed unexpectedly; stopped immediately before the remaining screenshots. No failing test has been rewritten.
+Implementation saved, not closed. The single authorised Watch assertion rewrite was made, but its stylesheet-based placement check failed in jsdom. Stopped immediately before the remaining screenshots; no further test or app edit was made.
 
 ## Exact failures
 1. `src/test/messagesAmberGlassBubble.test.tsx:51:33`
@@ -160,3 +160,11 @@ STOP: `src/test/ws3WatchBottom.test.tsx:330:61` — `WS6 swipeable creator cards
 Tool: `Error: expect(element).toHaveClass("inline align-middle")`; expected classes `inline align-middle`; received `verified-badge shrink-0`.
 Assertion: `expect(label?.querySelector('[aria-label="Verified"]')).toHaveClass('inline', 'align-middle');`
 Cause: `CreatorSpotlight.tsx:163` uses `ProOrVerifiedMark` without `tickClassName`; Brief 53's canonical `VerifiedBadge` supplies `verified-badge shrink-0`, while this existing Watch test guards the previous local `inline align-middle` layout classes. This is not the body-copy pattern, so the standing ruling does not authorise a fix. Test untouched; failure not rerun; screenshots not attempted.
+
+## Authorised Watch assertion rewrite; stop 5 (shard 4)
+Test: `WS6 swipeable creator cards > WS6.1: a 30-character name is uncut with inline verification and a nonshrinking Follow pill` (`src/test/ws3WatchBottom.test.tsx:330`). Exactly one line changed; every other assertion, including `overflowWrap === 'anywhere'`, is unchanged.
+- Old assertion: `expect(label?.querySelector('[aria-label="Verified"]')).toHaveClass('inline', 'align-middle');`
+- New assertion: `expect(label?.querySelector('[aria-label="Verified"].verified-badge')).toHaveStyle({ verticalAlign: 'top' });`
+- Reason: Brief 53 deliberately replaces the old vertically centred tick with the shared badge's capital-top text-flow placement; the selector also verifies that it remains inside `[data-spotlight-name]`.
+
+Shard 4 rerun: **240 files / 2,971 tests executed; 2,970 passed, 1 failed**. The same named case now fails at `src/test/ws3WatchBottom.test.tsx:330:76` with `Error: expect(element).toHaveStyle()` and the diff `- verticalAlign: top;` under Expected, with no received value. The shared `[aria-label="Verified"].verified-badge` element was found inside the name, but jsdom did not compute `vertical-align: top` from `src/components/ui/verified-badge.css`. No further edit or rerun was made, and screenshots were not captured. All-suite executed arithmetic remains **10,962 tests / 969 files; 10,961 passed, 1 failed** (+34/+1 versus Brief 52), not a passing-suite claim.

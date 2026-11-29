@@ -327,7 +327,7 @@ describe('WS6 swipeable creator cards', () => {
     expect(label?.style.overflowWrap).toBe('anywhere');
     expect(label?.style.fontSize).toBe('17px');
     expect(label?.style.fontWeight).toBe('700');
-    expect(label?.querySelector('[aria-label="Verified"]')).toHaveClass('inline', 'align-middle');
+    expect(label?.querySelector('[aria-label="Verified"].verified-badge')).toHaveStyle({ verticalAlign: 'top' });
     const follow = document.querySelector<HTMLElement>('[data-spotlight-follow]');
     expect(follow).not.toBeNull();
     expect(follow?.style.flex).toBe('0 0 auto');
