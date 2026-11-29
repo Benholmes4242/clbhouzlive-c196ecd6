@@ -1,1 +1,2 @@
 - Live phase (Brief 57): the page renders the overview's hybrid components through opt-in props and HeroBoardSection's tournamentPage slots (sections in sections/TournamentLiveHybrid.tsx); defaults leave the Tour overview unchanged, so the two surfaces cannot fork.
+- Final phase (Brief 57A): finished stroke/team pages (not awaiting a playoff) reuse the same hybrid band with the won/afterWon/finalTiles slots; every How it was won title reads wonTitleFromFacts (heroHeadRules.ts), so page, overview and last-year heads tell one champion-path story.

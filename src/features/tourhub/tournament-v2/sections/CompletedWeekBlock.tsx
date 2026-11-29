@@ -19,7 +19,7 @@ import { getScoreColor } from '../../_shared/scoreColor';
 import './heroRoundPanel.css';
 import './completedWeek.css';
 import { HeroSectionHead } from '../../components/overview-v3/HeroSectionHead';
-import { holeTypeTitle, runnerUpTitle, weekTitle, wonTitle } from '../../components/overview-v3/heroHeadRules';
+import { holeTypeTitle, runnerUpTitle, weekTitle, wonTitleFromFacts } from '../../components/overview-v3/heroHeadRules';
 import { surnameOf } from '../../_shared/playerName';
 
 function Cell({ c }: { c: FactCell }) {
@@ -45,7 +45,7 @@ export function CompletedWeekBlock({ facts, rows, onFullBoard, tourCode = 'pga' 
   return (
     <div className="cw-block" data-completed-week>
       {chart ? <>
-        <HeroSectionHead eyebrow={copy('wasWon')} title={wonTitle(tt, chart.lines.map(l => ({ ...l, name: surnameOf(l.name) })), facts.rounds)} />
+        <HeroSectionHead eyebrow={copy('wasWon')} title={wonTitleFromFacts(tt, facts)} />
         <WonChart facts={facts} rows={rows} tourCode={tourCode} />
       </> : null}
       {holes ? <>

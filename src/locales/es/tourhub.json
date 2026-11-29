@@ -1,6 +1,8 @@
 {
   "tournamentHead": {
-    "board": { "sharedTwo": "Two share the lead" },
+    "board": {
+      "sharedTwo": "Two share the lead"
+    },
     "oneLower": "one",
     "fullBoard": "Full board",
     "race": {
@@ -487,10 +489,11 @@
         "tenth_other": "{{words}} groups, all off the 10th"
       },
       "won": {
-        "led": "{{name}} led after round {{round}}",
-        "level": "{{name}} was level after round {{round}}",
-        "within": "{{name}} got within {{gap}} after round {{round}}",
-        "nobody": "Nobody got closer than {{gap}}"
+        "playoff": "Ganó en el desempate",
+        "wire": "Líder de principio a fin",
+        "ledFrom": "Líder desde el {{day}}, nunca alcanzado",
+        "cameFrom": "Remontó desde el {{pos}} puesto el {{day}}",
+        "backInFront": "De nuevo al frente el {{day}}"
       },
       "holeType": {
         "best": "Best in the field on the par {{par}}s",

@@ -214,7 +214,7 @@ export const TournamentHoleRow: React.FC<{
             )}
             {/* YARDS on every row: a 495-yard par 5 and a 160-yard par 3 are not
                 the same hole and par alone does not say which one this is. */}
-            {row.yards != null && (
+            {!!row.yards && (
               <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
                 <span style={LABEL}>{t('courses:courseDetail.holes.yards')}</span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: A.BODY, ...FIGS }}>
@@ -259,7 +259,7 @@ export const TournamentHoleRow: React.FC<{
           <Hairline style={{ margin: '12px 0 10px' }} />
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', ...FIGS }}>
-            {row.yards != null && (
+            {!!row.yards && (
               <DetailFigure
                 label={t('courses:courseDetail.holes.yards')}
                 value={formatNumber(row.yards)}

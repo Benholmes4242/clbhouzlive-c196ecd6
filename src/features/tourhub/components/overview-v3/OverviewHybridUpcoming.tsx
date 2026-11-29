@@ -12,10 +12,9 @@ import type { CourseHole } from '../../tournament-v2/data/tournamentRules';
 import { glanceFacts } from '../../tournament-v2/data/tournamentRules';
 import { wonChart, type WeekFacts } from '../../tournament-v2/data/weekFactsRules';
 import { WonChart } from '../../tournament-v2/sections/WonChart';
-import { yourPlayersTitle, wonTitle, courseLeadTitle, par5Sentence } from './heroHeadRules';
+import { yourPlayersTitle, wonTitleFromFacts, courseLeadTitle, par5Sentence } from './heroHeadRules';
 import type { BoardEntry } from '../../leaderboard/BoardTable';
 import type { LastYearFinisher } from '../../hooks/useTournamentLastYearTop4';
-import { surnameOf } from '../../_shared/playerName';
 import { HybridHead } from './OverviewHybridSections';
 
 export function HybridYourPlayers({ followed, field, drawn, zone }: { followed: Set<string>; field: UpcomingPlayer[]; drawn: boolean; zone: string | null }) {
@@ -29,7 +28,7 @@ export function HybridYourPlayers({ followed, field, drawn, zone }: { followed: 
 export function HybridLastYear({ rows, facts, entries, year, tour }: { rows: LastYearFinisher[]; facts: WeekFacts | null; entries: BoardEntry[]; year: string | null; tour: string }) {
   const { t } = useTranslation('tourhub'); const shown = rows.slice(0, 4); const chart = facts ? wonChart(facts, entries, 335) : null;
   if (!chart && !shown.length) return null;
-  const title = chart && facts ? wonTitle(t as never, chart.lines.map(l => ({ ...l, name: surnameOf(l.name) })), facts.rounds) : lastYearListTitle(t as never, shown);
+  const title = chart && facts ? wonTitleFromFacts(t as never, facts) : lastYearListTitle(t as never, shown);
   return <section data-overview-last-year><HybridHead eyebrow={year || shown[0]?.year ? t('overview.heroHead.lastYear', { year: year ?? shown[0]?.year }) : t('overview.hero.lastYear')} title={title} /><div className="ov48-card ov48-chart-card">{chart && facts ? <WonChart facts={facts} rows={entries} tourCode={tour} /> : <>{shown.map((r, i) => <div key={`${r.name}-${r.rank}`} className="ov48-board-grid ov48-board-row ov48-last-year-row"><span className="ov48-board-pos">{i === 0 && ['1', 'T1'].includes(r.rank) ? <Trophy size={13} className="ov48-gold" /> : r.rank}</span><span className="ov48-who"><span className="ov48-name">{r.name}</span><BoardFlag country={r.country} /></span><span className={String(r.score).startsWith('-') || String(r.score).startsWith('−') ? 'ov48-total ov48-under' : 'ov48-total'}>{r.score}</span></div>)}</>}</div></section>;
 }
 export function HybridUpcomingCourse({ holes, tournamentId }: { holes: CourseHole[]; tournamentId: string }) {

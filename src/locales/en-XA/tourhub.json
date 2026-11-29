@@ -1,6 +1,8 @@
 {
   "tournamentHead": {
-    "board": { "sharedTwo": "Two share the lead" },
+    "board": {
+      "sharedTwo": "Two share the lead"
+    },
     "oneLower": "one",
     "fullBoard": "Full board",
     "race": {
@@ -773,10 +775,11 @@
         "tenth_other": "[~~{{words}} gróúps, áll óff thé 10th~~]"
       },
       "won": {
-        "led": "[~~{{name}} léd áftér róúnd {{round}}~~]",
-        "level": "[~~{{name}} wás lévél áftér róúnd {{round}}~~]",
-        "within": "[~~{{name}} gót wíthín {{gap}} áftér róúnd {{round}}~~]",
-        "nobody": "[~~Nóbódy gót clósér thán {{gap}}~~]"
+        "playoff": "[Ŵöñ îñ å þļåýöƒƒ]",
+        "wire": "[Ļéð ƒŕöɱ šţåŕţ ţö ƒîñîšĥ]",
+        "ledFrom": "[Ļéð ƒŕöɱ {{day}}, ñéṽéŕ çåûĝĥţ]",
+        "cameFrom": "[Çåɱé ƒŕöɱ {{pos}} öñ {{day}}]",
+        "backInFront": "[Ɓåçķ îñ ƒŕöñţ öñ {{day}}]"
       },
       "holeType": {
         "best": "[~~Bést ín thé fíéld ón thé pár {{par}}s~~]",
@@ -1219,7 +1222,10 @@
       "wkEasiest": "EASIEST",
       "wkHoleSub": "{{avg}} · Par {{par}}",
       "wkFullLeaderboard": "Full leaderboard",
-      "wkFieldSize": "{{n}} players"
+      "wkFieldSize": "{{n}} players",
+      "easiestPlayedNoYards": ", a par {{par}}, played easiest: {{share}} players made birdie or better.",
+      "easiestPlayingNoYards": ", a par {{par}}, is playing easiest: {{share}} players are making birdie or better.",
+      "holeDetailNoYards": "{{birdie}}% birdie or better · {{bogey}}% bogey or worse"
     }
   },
   "leaders": {

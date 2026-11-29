@@ -100,13 +100,13 @@ import { effectiveCurrentRound, initialSurname, liveFactCells } from '../liveSta
 import { HybridTiles, HybridBoard, HybridMovers, HybridCourse, HybridHead } from '../OverviewHybridSections';
 import { OverviewHybridPicks } from '../OverviewHybridPicks';
 import { HybridYourPlayers, HybridLastYear, HybridUpcomingCourse } from '../OverviewHybridUpcoming';
-import { hybridLiveTiles, hybridUpcomingTiles, hybridCompletedTiles, hybridFinalWeekday } from '../hybridOverviewRules';
+import { hybridLiveTiles, hybridUpcomingTiles, hybridCompletedTiles, hybridFinalWeekday, type HybridTile } from '../hybridOverviewRules';
 import { useTournamentHoleAnalysis } from '../../../tournament-v2/data/useTournamentHoleAnalysis';
 import { resolveChampionEntry } from '../../../_shared/boardEntity';
 import { wonChart } from '../../../tournament-v2/data/weekFactsRules';
 import { WonChart } from '../../../tournament-v2/sections/WonChart';
 import { copy } from '../../../tournament-v2/data/tournamentRules';
-import { wonTitle, leaderboardTitle, teeTimesTitle } from '../heroHeadRules';
+import { wonTitleFromFacts, leaderboardTitle, teeTimesTitle } from '../heroHeadRules';
 import { skinsBiggestPot } from '../../../skins/skinsRules';
 import { useNavigate } from 'react-router-dom';
 
@@ -237,6 +237,12 @@ export interface TournamentPageSlots {
   afterPicks?: ReactNode;
   /** The page's own course card replaces the overview course card, after afterPicks. */
   course?: ReactNode;
+  /** Brief 57A, final: How it was won replaces the overview's won section; movers are omitted. */
+  won?: ReactNode;
+  /** Brief 57A, final: after How it was won (the champion's hole types). */
+  afterWon?: ReactNode;
+  /** Brief 57A, final: maps the completed tiles (the page's week-facts tiles). */
+  finalTiles?: (base: HybridTile[]) => HybridTile[];
 }
 
 interface HeroBoardSectionProps {
@@ -595,15 +601,17 @@ function StandardHeroBoardSection({
             const last = done ? weekFacts?.rounds ?? Math.max(1, ...entries.flatMap(e => [e.round_1, e.round_2, e.round_3, e.round_4].map((v, i) => v != null ? i + 1 : 0))) : liveStageNow?.round ?? currentRound ?? 1;
             const winner = done ? resolveChampionEntry(entries, { winner_id: championSrId, event_type: eventType }) : null;
             const cut = done ? { status: 'complete', currentRound: last, cutRound: 2, cutline: weekFacts?.cut?.line ?? null } : live.cut;
-            const tiles = done ? hybridCompletedTiles(entries, winner, cut).map(c => c.key === 'margin' && weekFacts?.margin != null ? { ...c, value: weekFacts.playoff ? 'PO' : String(weekFacts.margin) } : c.key === 'field' && weekFacts?.cut ? { ...c, value: String(weekFacts.cut.made) } : c) : liveStageNow ? hybridLiveTiles({ stage: liveStageNow.stage, round: last, entries, par: venuePar ?? live.meta?.venue_par ?? null, yards: glanceFacts(live.holes)?.yards ?? venueYardage, purse, cut }, eventType === 'team') : [];
+            const baseTiles = done ? hybridCompletedTiles(entries, winner, cut).map(c => c.key === 'margin' && weekFacts?.margin != null ? { ...c, value: weekFacts.playoff ? 'PO' : String(weekFacts.margin) } : c.key === 'field' && weekFacts?.cut ? { ...c, value: String(weekFacts.cut.made) } : c) : liveStageNow ? hybridLiveTiles({ stage: liveStageNow.stage, round: last, entries, par: venuePar ?? live.meta?.venue_par ?? null, yards: glanceFacts(live.holes)?.yards ?? venueYardage, purse, cut }, eventType === 'team') : [];
+            const tiles = done && tournamentPage?.finalTiles ? tournamentPage.finalTiles(baseTiles) : baseTiles;
+            const pageFinal = done && !!tournamentPage;
             const chart = done && weekFacts ? wonChart(weekFacts, entries, 335) : null;
             return <>
               <HybridTiles cells={tiles} />
               {tournamentPage?.beforeBoard}
               {liveStageNow?.stage === 'beforeTee' ? <section><HybridHead eyebrow="Leaderboard" title={teeTimesTitle(t as never, live.firstTees)} action={onFullBoard ? `All ${entries.length} ›` : undefined} onAction={onFullBoard} /><div className="ov48-card"><LiveFirstTees inCard groups={live.firstTees} zone={live.zone} tournamentId={tournamentId} tournamentName={eventName ?? null} /></div></section> : hasBoard ? <HybridBoard tournamentId={tournamentId} entries={entries} round={last} completed={done} stage={liveStageNow?.stage} nextRound={liveStageNow?.nextRound} zone={live.zone} winnerId={winner?.id} cut={cut} onFullBoard={onFullBoard} onRowTap={onRowTap} head={tournamentPage?.boardHead} /> : null}
-              <HybridMovers cards={done ? roundMovementCards(entries, last, venuePar, pickTourCode) : movementCards} round={last} weekday={done ? hybridFinalWeekday(eventEndDate) : null} />
+              {pageFinal ? null : <HybridMovers cards={done ? roundMovementCards(entries, last, venuePar, pickTourCode) : movementCards} round={last} weekday={done ? hybridFinalWeekday(eventEndDate) : null} />}
               {tournamentPage?.afterMovers}
-              {chart && weekFacts ? <section data-hybrid-won><HybridHead eyebrow={copy('wasWon')} title={wonTitle(t as never, chart.lines.map(l => ({ ...l, name: surnameOf(l.name) })), weekFacts.rounds)} /><div className="ov48-card ov48-chart-card"><WonChart facts={weekFacts} rows={entries} tourCode={pickTourCode} /></div></section> : null}
+              {pageFinal ? <>{tournamentPage?.won}{tournamentPage?.afterWon}</> : chart && weekFacts ? <section data-hybrid-won><HybridHead eyebrow={copy('wasWon')} title={wonTitleFromFacts(t as never, weekFacts, { end: eventEndDate })} /><div className="ov48-card ov48-chart-card"><WonChart facts={weekFacts} rows={entries} tourCode={pickTourCode} /></div></section> : null}
               {tournamentPage ? null : <HybridCourse tournamentId={tournamentId} analysis={done ? weekAnalysisQuery.isError ? null : weekAnalysisQuery.data ?? null : live.analysis} completed={done} roundCount={last} />}
             </>;
           })()}

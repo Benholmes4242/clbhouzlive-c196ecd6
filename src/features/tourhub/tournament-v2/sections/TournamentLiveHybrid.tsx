@@ -6,15 +6,17 @@
  * overview components are consumed through opt-in props, never forked.
  */
 import { useTranslation } from 'react-i18next';
-import { HybridHead } from '../../components/overview-v3/OverviewHybridSections';
-import { teeTimesTitle } from '../../components/overview-v3/heroHeadRules';
+import { HybridHead, HybridTiles } from '../../components/overview-v3/OverviewHybridSections';
+import { teeTimesTitle, wonTitleFromFacts, holeTypeTitle } from '../../components/overview-v3/heroHeadRules';
+import { wonChart, holeTypeCells, holeTypeHeading, type WeekFacts } from '../data/weekFactsRules';
+import { WonChart } from './WonChart';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
 import type { TournamentMeta } from '../../leaderboard/useTournamentMeta';
 import type { BoardEntry } from '../../leaderboard/BoardTable';
 import type { PickFieldPlayer } from '../../hooks/useTournamentPick';
 import type { TeeGroup } from '../data/useTeeTimesAll';
 import { unfoldingTitle, unfoldingNarrative, unfoldingFallbackOpening } from '../data/tournamentHeadRules';
-import { copy, chartLines, playedRounds, raceNarrative, selectTeeGroups, localTime, teeCaption, ordinal, day, score } from '../data/tournamentRules';
+import { championNarrative, copy, chartLines, playedRounds, raceNarrative, selectTeeGroups, localTime, teeCaption, ordinal, day, score } from '../data/tournamentRules';
 import { Parts, RaceChart, RaceLeadTiles } from './TournamentV3Sections';
 
 /** How it's unfolding: existing heading and narrative; chart and lead tiles in one card. */
@@ -62,5 +64,32 @@ export function HybridTeeSection({ groups, round, rounds, onAll, meta, picks, fo
       <div className="tv57-tee-footer" data-hybrid-tee-footer><span>{copy(selected.all.every(g => g.players.length === 2 && g.startingHole === 1) ? 'twoBalls' : 'threeBalls')}</span><span>{copy('leadersOut', { time: localTime(last.teeTime) })}</span></div>
     </div>
     <p className="tv57-key">{teeCaption(meta.course_timezone ?? null, first.teeTime)}</p>
+  </section>;
+}
+
+/** Brief 57A, final: How it was won — existing heading rule and championNarrative,
+ * the unchanged WonChart and the after-round lead tiles (rounds 1..n−1) in one card. */
+export function HybridWonSection({ meta, facts, rows, tourCode }: { meta: TournamentMeta; facts: WeekFacts; rows: BoardEntry[]; tourCode: string }) {
+  const { t } = useTranslation('tourhub');
+  if (!wonChart(facts, rows, 335)) return null;
+  const lead = championNarrative(meta, rows), n = Math.max(0, (facts.rounds || playedRounds(rows)) - 1);
+  return <section data-tv-section="won" data-hybrid-won>
+    <HybridHead eyebrow={copy('wasWon')} title={wonTitleFromFacts(t as never, facts, { start: meta.start_date, end: meta.end_date })} />
+    {lead.length > 0 ? <p className="tv57-lead" data-hybrid-lead><Parts parts={lead} /></p> : null}
+    <div className="ov48-card tv57a-won-card" data-hybrid-won-card>
+      <WonChart facts={facts} rows={rows} tourCode={tourCode} />
+      {n > 0 ? <RaceLeadTiles rows={rows} n={n} hybrid /> : null}
+    </div>
+  </section>;
+}
+
+/** Brief 57A, final: <CHAMPION> ON EACH HOLE TYPE as three hybrid tiles. */
+export function HybridHoleTypes({ facts }: { facts: WeekFacts }) {
+  const { t } = useTranslation('tourhub');
+  const cells = holeTypeCells(facts);
+  if (!cells) return null;
+  return <section data-tv-section="hole-types" data-hybrid-hole-types>
+    <HybridHead eyebrow={holeTypeHeading(facts)} title={holeTypeTitle(t as never, facts.hole_types)} />
+    <HybridTiles cells={cells.map(c => ({ key: c.key, label: c.label, value: c.value, under: c.under }))} />
   </section>;
 }

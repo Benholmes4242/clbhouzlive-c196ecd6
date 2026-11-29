@@ -92,14 +92,14 @@ describe('live, before the first tee', () => {
   });
 });
 
-const facts: WeekFacts = { champion_player_id: 'p-Cameron Smylie', champion_surname: 'Smylie', rounds: 4, par: 72, path: [{ round: 1, position: 1, tied: false, to_par: -4, back: null, lead_by: 1 }], playoff: false, margin: 2,
+const facts: WeekFacts = { champion_player_id: 'p-Cameron Smylie', champion_surname: 'Smylie', rounds: 4, par: 72, path: [1, 2, 3, 4].map(round => ({ round, position: 1, tied: false, to_par: -4 * round, back: null, lead_by: 1 })), playoff: false, margin: 2,
   hole_types: [{ par: 3, to_par: 1, rank: 14, tied: false, field: 70 }, { par: 4, to_par: -3, rank: 6, tied: false, field: 70 }, { par: 5, to_par: -9, rank: 1, tied: false, field: 70 }],
   low_round: null, most_birdies: null, field_avg: null, field_size: 144, cut: { line: 1, made: 68 }, hardest: { hole: 17, par: 4, avg_to_par: 0.4 }, easiest: null };
 describe('finished (CompletedWeekBlock)', () => {
   it('four heads; top-three column row keeps R4/TOT under the title', () => {
     const rows = [e('Cameron Smylie', { position: 1, score: -18, round_1: -4, round_2: -4, round_3: -4, round_4: -6 }), e('Lucas Herbert', { position: 2, score: -16, round_1: -2, round_2: -4, round_3: -5, round_4: -5 }), e('Cam Davis', { position: 3, score: -14, round_1: -1, round_2: -4, round_3: -4, round_4: -5 })];
     const v = mount(<CompletedWeekBlock facts={facts} rows={rows} />);
-    expect(heads(v.container)).toEqual([['HOW IT WAS WON', 'Herbert got within one after round three'], ['SMYLIE ON EACH HOLE TYPE', 'Best in the field on the par 5s'], ['THE TOP THREE', 'Herbert second, two back'], ['THE WEEK', '68 made the cut, at +1']]);
+    expect(heads(v.container)).toEqual([['HOW IT WAS WON', 'Led from start to finish'], ['SMYLIE ON EACH HOLE TYPE', 'Best in the field on the par 5s'], ['THE TOP THREE', 'Herbert second, two back'], ['THE WEEK', '68 made the cut, at +1']]);
     const cols = v.container.querySelector('[data-cw-section="top"]')!;
     expect([...cols.children].map(c => c.textContent)).toEqual(['', '', 'R4', 'TOT']);
     expect(v.container.querySelector('.cw-kick, .cw-sub')).toBeNull();

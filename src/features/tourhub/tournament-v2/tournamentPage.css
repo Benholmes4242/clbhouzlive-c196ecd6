@@ -12,6 +12,7 @@
 /* Brief 57 — live hybrid page. Leads, chart card, tee card and moments rail. */
 .tv57-lead{margin:-4px 20px 12px;font-size:13.5px;line-height:1.45;color:rgba(248,250,252,.66)}.tv57-lead b{color:#F8FAFC;font-weight:700}
 .tv57-chart-card{padding:12px 10px 6px}.tv57-chart-card .tv-chart-axis{margin-left:2px}
+.tv57a-won-card{padding:12px 10px 6px}
 .tv57-lead-tiles.tv-lead-tiles{gap:8px;margin-top:8px;padding:0 2px 8px}
 .tv57-lead-tiles .tv-lead-tile,.tv57-lead-tiles .tv-lead-tile:last-child{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px;border:0;border-radius:14px;background:rgba(255,255,255,.04);min-width:0}
 .tv57-lead-tiles .tv-lead-tile small{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,250,252,.5)}

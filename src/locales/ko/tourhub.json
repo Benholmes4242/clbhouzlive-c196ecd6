@@ -1,6 +1,8 @@
 {
   "tournamentHead": {
-    "board": { "sharedTwo": "Two share the lead" },
+    "board": {
+      "sharedTwo": "Two share the lead"
+    },
     "oneLower": "one",
     "fullBoard": "Full board",
     "race": {
@@ -485,10 +487,11 @@
         "tenth_other": "{{words}} groups, all off the 10th"
       },
       "won": {
-        "led": "{{name}} led after round {{round}}",
-        "level": "{{name}} was level after round {{round}}",
-        "within": "{{name}} got within {{gap}} after round {{round}}",
-        "nobody": "Nobody got closer than {{gap}}"
+        "playoff": "연장전 우승",
+        "wire": "처음부터 끝까지 선두",
+        "ledFrom": "{{day}}부터 선두, 끝까지 지킴",
+        "cameFrom": "{{day}} {{pos}}위에서 역전",
+        "backInFront": "{{day}} 다시 선두"
       },
       "holeType": {
         "best": "Best in the field on the par {{par}}s",

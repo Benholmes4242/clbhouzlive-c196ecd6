@@ -1,6 +1,8 @@
 {
   "tournamentHead": {
-    "board": { "sharedTwo": "Two share the lead" },
+    "board": {
+      "sharedTwo": "Two share the lead"
+    },
     "oneLower": "one",
     "fullBoard": "Full board",
     "race": {
@@ -909,10 +911,11 @@
         "tenth_other": "{{words}} groups, all off the 10th"
       },
       "won": {
-        "led": "{{name}} led after round {{round}}",
-        "level": "{{name}} was level after round {{round}}",
-        "within": "{{name}} got within {{gap}} after round {{round}}",
-        "nobody": "Nobody got closer than {{gap}}"
+        "playoff": "Won in a playoff",
+        "wire": "Led from start to finish",
+        "ledFrom": "Led from {{day}}, never caught",
+        "cameFrom": "Came from {{pos}} on {{day}}",
+        "backInFront": "Back in front on {{day}}"
       },
       "holeType": {
         "best": "Best in the field on the par {{par}}s",
@@ -1390,7 +1393,10 @@
       "wkEasiest": "EASIEST",
       "wkHoleSub": "{{avg}} · Par {{par}}",
       "wkFullLeaderboard": "Full leaderboard",
-      "wkFieldSize": "{{n}} players"
+      "wkFieldSize": "{{n}} players",
+      "easiestPlayedNoYards": ", a par {{par}}, played easiest: {{share}} players made birdie or better.",
+      "easiestPlayingNoYards": ", a par {{par}}, is playing easiest: {{share}} players are making birdie or better.",
+      "holeDetailNoYards": "{{birdie}}% birdie or better · {{bogey}}% bogey or worse"
     }
   },
   "leaders": {

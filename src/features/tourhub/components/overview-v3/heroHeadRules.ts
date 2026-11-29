@@ -125,27 +125,41 @@ export function teeTimesTitle(t: T, groups: { startingHole: number | null | unde
   return t(k(`tees.${key}`), { count: n, words: titleCountWords(n, t) });
 }
 
-/* g) How it was won (also m, chart variant) */
-export function wonTitle(t: T, lines: { name: string; champion: boolean; values: number[] }[], rounds: number): string {
-  const champ = lines.find(l => l.champion);
-  if (!champ || rounds < 2) return '';
-  let led: { name: string; round: number } | null = null;
-  let close: { name: string; round: number; gap: number } | null = null;
-  for (const line of lines) {
-    if (line.champion) continue;
-    for (let r = 1; r <= rounds - 1; r++) {
-      const a = line.values[r - 1], c = champ.values[r - 1];
-      if (a == null || c == null) continue;
-      const gap = a - c;
-      if (gap < 0) { if (!led || r > led.round) led = { name: line.name, round: r }; continue; }
-      if (!close || gap < close.gap || (gap === close.gap && r > close.round)) close = { name: line.name, round: r, gap };
-    }
+/* g) How it was won (also m, chart variant) — Brief 57A: the champion's own
+ * story from their position after each round (1 = led, alone or tied). */
+const POS_WORDS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+export interface WonPathInput { positions: (number | null | undefined)[]; playoff: boolean; weekday: (round: number) => string }
+export function wonTitle(t: T, input: WonPathInput): string {
+  if (input.playoff) return t(k('won.playoff'));
+  const pos = input.positions;
+  const n = pos.length;
+  if (n < 2 || pos.some(p => p == null) || pos[n - 1] !== 1) return '';
+  let r = n;
+  while (r > 1 && pos[r - 2] === 1) r--;
+  if (r === 1) return t(k('won.wire'));
+  const ledBefore = pos.slice(0, r - 2).some(p => p === 1);
+  if (ledBefore) return t(k('won.backInFront'), { day: input.weekday(r) });
+  if (r === n) {
+    const prior = pos[n - 2] as number;
+    return t(k('won.cameFrom'), { pos: POS_WORDS[prior] ?? ordinalNum(prior), day: input.weekday(n) });
   }
-  if (led) return t(k('won.led'), { name: led.name, round: midWord(led.round, t) });
-  if (!close) return '';
-  if (close.gap === 0) return t(k('won.level'), { name: close.name, round: midWord(close.round, t) });
-  if (close.gap <= 3) return t(k('won.within'), { name: close.name, gap: midWord(close.gap, t), round: midWord(close.round, t) });
-  return t(k('won.nobody'), { gap: midWord(close.gap, t) });
+  return t(k('won.ledFrom'), { day: input.weekday(r) });
+}
+/** Weekday of round r: start date + r − 1; else the end date less the rounds
+ * still to come; with neither, a Sunday finish. */
+export function wonWeekday(round: number, rounds: number, startDate?: string | null, endDate?: string | null): string {
+  const valid = (d?: string | null) => !!d && Number.isFinite(Date.parse(d.slice(0, 10) + 'T12:00:00Z'));
+  const base = valid(startDate) ? new Date(startDate!.slice(0, 10) + 'T12:00:00Z') : valid(endDate) ? new Date(endDate!.slice(0, 10) + 'T12:00:00Z') : null;
+  if (base) { base.setUTCDate(base.getUTCDate() + (valid(startDate) ? round - 1 : round - rounds)); return new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(base); }
+  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][((round - rounds) % 7 + 7) % 7];
+}
+/** Every How it was won heading reads the week facts' champion path through this. */
+export function wonTitleFromFacts(t: T, f: { path: { round: number; position: number }[]; rounds: number; playoff: boolean; margin: number | null }, dates: { start?: string | null; end?: string | null } = {}): string {
+  return wonTitle(t, { positions: wonPositions(f.path, f.rounds), playoff: f.playoff || f.margin === 0, weekday: r => wonWeekday(r, f.rounds, dates.start, dates.end) });
+}
+/** Positions after each round from week-facts path entries. */
+export function wonPositions(path: { round: number; position: number }[], rounds: number): (number | null)[] {
+  return Array.from({ length: rounds }, (_, i) => path.find(p => p.round === i + 1)?.position ?? null);
 }
 
 /* h) Hole type */

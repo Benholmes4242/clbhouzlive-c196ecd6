@@ -30,7 +30,7 @@ import { wonChart, type WeekFacts } from '../../tournament-v2/data/weekFactsRule
 import { WonChart } from '../../tournament-v2/sections/WonChart';
 import { copy, score } from '../../tournament-v2/data/tournamentRules';
 import { HeroSectionHead } from './HeroSectionHead';
-import { courseLeadTitle, par5Sentence, runnerUpTitle, numericScore, wonTitle, yourPlayersTitle } from './heroHeadRules';
+import { courseLeadTitle, par5Sentence, runnerUpTitle, numericScore, wonTitleFromFacts, yourPlayersTitle } from './heroHeadRules';
 import { surnameOf } from '../../_shared/playerName';
 
 /** Count only a complete numbered par card; yardage is not a prerequisite. */
@@ -76,7 +76,7 @@ export function UpcomingLastYear({ rows, facts = null, entries = [], year = null
   if (facts && chart) {
     const shownYear = year ?? shown[0]?.year ?? null;
     return <section data-overview-last-year className="cw-block upcoming-history">
-      <HeroSectionHead eyebrow={shownYear ? t('overview.heroHead.lastYear', { year: shownYear }) : t('overview.hero.lastYear').toUpperCase()} title={wonTitle(t as never, chart.lines.map(l => ({ ...l, name: surnameOf(l.name) })), facts.rounds)} />
+      <HeroSectionHead eyebrow={shownYear ? t('overview.heroHead.lastYear', { year: shownYear }) : t('overview.hero.lastYear').toUpperCase()} title={wonTitleFromFacts(t as never, facts)} />
       <WonChart facts={facts} rows={entries} tourCode={tourCode} />
     </section>;
   }

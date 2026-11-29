@@ -90,12 +90,12 @@ describe('f) tee times', () => {
 });
 
 describe('g) how it was won', () => {
-  const champ = (values: number[]) => ({ name: 'Smylie', champion: true, values });
-  it('mock: got within one after round three', () => expect(wonTitle(t, [champ([-4, -8, -12, -16]), { name: 'Herbert', champion: false, values: [-2, -6, -11, -14] }, { name: 'Davis', champion: false, values: [-1, -5, -9, -13] }], 4)).toBe('Herbert got within one after round three'));
-  it('a chaser led: the latest such round', () => expect(wonTitle(t, [champ([-2, -5, -9, -14]), { name: 'Lee', champion: false, values: [-4, -7, -8, -12] }], 4)).toBe('Lee led after round two'));
-  it('level, ties go to the latest round', () => expect(wonTitle(t, [champ([-2, -5, -9, -14]), { name: 'Lee', champion: false, values: [-2, -5, -8, -12] }], 4)).toBe('Lee was level after round two'));
-  it('final round excluded', () => expect(wonTitle(t, [champ([-6, -12, -18, -20]), { name: 'Lee', champion: false, values: [-1, -6, -13, -21] }], 4)).toBe('Nobody got closer than five'));
-  it('four or more: nobody', () => expect(wonTitle(t, [champ([-6, -12, -18, -22]), { name: 'Lee', champion: false, values: [-2, -7, -12, -16] }], 4)).toBe('Nobody got closer than four'));
+  const w = (positions: number[], playoff = false) => wonTitle(t, { positions, playoff, weekday: r => ['Thursday', 'Friday', 'Saturday', 'Sunday'][r - 1] });
+  it('wire to wire', () => expect(w([1, 1, 1, 1])).toBe('Led from start to finish'));
+  it('mock: led from Friday, never caught', () => expect(w([3, 1, 1, 1])).toBe('Led from Friday, never caught'));
+  it('came from fourth on Sunday', () => expect(w([6, 5, 4, 1])).toBe('Came from fourth on Sunday'));
+  it('back in front', () => expect(w([1, 2, 1, 1])).toBe('Back in front on Saturday'));
+  it('playoff', () => expect(w([1, 1, 1, 1], true)).toBe('Won in a playoff'));
 });
 
 describe('h) hole type', () => {
@@ -141,7 +141,7 @@ describe('l) your players', () => {
 });
 
 describe('m) last year, chart', () => {
-  it('mock: rule (g) on the prior edition', () => expect(wonTitle(t, [{ name: 'Smylie', champion: true, values: [-3, -7, -11, -15] }, { name: 'Fleetwood', champion: false, values: [-1, -4, -9, -13] }], 4)).toBe('Fleetwood got within two after round three'));
+  it('mock: rule (g) on the prior edition', () => expect(wonTitle(t, { positions: [1, 1, 1, 1], playoff: false, weekday: () => 'Sunday' })).toBe('Led from start to finish'));
 });
 
 describe('n) course, upcoming', () => {
