@@ -1,0 +1,32 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/brief57TournamentLive.test.tsx > Brief 57 live tournament page > 1. renders the hybrid order and none of the retired live sections
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/dev-server/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at Module.measureRaceLabel (/dev-server/src/features/tourhub/tournament-v2/data/raceChartEdge.ts:7:107)
+    at map (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:338)
+    at Array.map (<anonymous>)
+    at RaceChart (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:331)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16) [90mundefined[39m
+
+ ✓ src/test/brief57TournamentLive.test.tsx (6 tests) 847ms
+   ✓ Brief 57 live tournament page > 1. renders the hybrid order and none of the retired live sections  324ms
+ ✓ src/test/brief57aTournamentFinal.test.tsx (8 tests) 588ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 7145ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  7104ms
+ ✓ src/test/brief57dTournamentCup.test.tsx (11 tests) 511ms
+ ✓ src/test/brief57eHolesSheet.test.tsx (11 tests) 507ms
+
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+   Start at  20:47:14
+   Duration  14.10s (transform 3.23s, setup 702ms, collect 8.63s, tests 9.60s, environment 3.96s, prepare 649ms)
+

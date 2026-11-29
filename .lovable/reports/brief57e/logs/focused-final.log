@@ -1,0 +1,32 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/brief57TournamentLive.test.tsx > Brief 57 live tournament page > 1. renders the hybrid order and none of the retired live sections
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/dev-server/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at Module.measureRaceLabel (/dev-server/src/features/tourhub/tournament-v2/data/raceChartEdge.ts:7:107)
+    at map (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:338)
+    at Array.map (<anonymous>)
+    at RaceChart (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:331)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16) [90mundefined[39m
+
+ ✓ src/test/brief57TournamentLive.test.tsx (6 tests) 1100ms
+   ✓ Brief 57 live tournament page > 1. renders the hybrid order and none of the retired live sections  436ms
+ ✓ src/test/brief57aTournamentFinal.test.tsx (8 tests) 749ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 8886ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  8850ms
+ ✓ src/test/brief57dTournamentCup.test.tsx (11 tests) 662ms
+ ✓ src/test/brief57eHolesSheet.test.tsx (13 tests) 793ms
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  20:49:33
+   Duration  17.80s (transform 4.01s, setup 1.07s, collect 11.08s, tests 12.19s, environment 5.37s, prepare 810ms)
+

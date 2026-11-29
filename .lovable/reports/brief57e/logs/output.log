@@ -1,0 +1,17 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+events [{"id": "c4e87703-43f7-4f48-ab3f-bf6576a45823", "name": "The Farmers Insurance Skins Game", "status": "closed"}, {"id": "a9b66471-e3bd-4f2b-a81d-516727691a53", "name": "BMW Australian PGA Championship", "status": "closed"}, {"id": "9ffcfa34-c1a0-4594-b981-39746c5e8b5e", "name": "The Skins Game", "status": "closed"}, {"id": "73ccc3a1-5906-46c1-b4f8-3e491ce679b6", "name": "BMW Australian PGA Championship", "status": "closed"}, {"id": "f4e82fab-17de-43d0-9265-e3c05cfe87d1", "name": "BMW Australian PGA Championship", "status": "closed"}]
+header THE COURSE · HOW IT PLAYED
+The 3rd played hardest
+156 players · all four rounds · tap a hole
+All
+R1
+R2
+R3
+R4
+all rows 18
+open 1
+sorted ['3', '12', '10', '2', '9', '7', '18', '16', '15', '6', '11', '1', '4', '5', '8', '13', '17', '14']
+fixed header 138.609375 138.609375
+scroll reached 700
+320 horizontal {'client': 320, 'scroll': 320}
+errors []

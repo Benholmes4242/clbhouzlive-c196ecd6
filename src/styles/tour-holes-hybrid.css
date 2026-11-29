@@ -1,0 +1,53 @@
+:root {
+  --tour-split-birdie: #E24B3F;
+  --tour-split-par: #4A4A52;
+  --tour-split-bogey: #AFC6F5;
+  --tour-split-double: #6F9BEA;
+  --tour-holes-surface: #111114;
+  --tour-holes-control: #141418;
+  --tour-holes-ink: #F8FAFC;
+  --tour-holes-inverse: #0A0A0C;
+  --tour-holes-muted: rgba(248,250,252,.55);
+  --tour-holes-sub: rgba(248,250,252,.5);
+  --tour-holes-eyebrow: rgba(248,250,252,.62);
+  --tour-holes-faint: rgba(248,250,252,.45);
+  --tour-holes-panel: rgba(255,255,255,.04);
+  --tour-holes-line: rgba(255,255,255,.06);
+  --tour-holes-tag: rgba(255,255,255,.18);
+}
+.tv57e-sheet { background:var(--tour-holes-surface)!important; overflow:hidden; }
+.tv57e-body { display:flex; flex-direction:column; max-height:calc(85dvh - 28px - env(safe-area-inset-bottom,0px)); color:var(--tour-holes-ink); }
+.tv57e-header { padding:12px 20px 8px; flex:none; }
+.tv57e-eyebrow { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--tour-holes-eyebrow); }
+.tv57e-header h2 { margin:4px 0 0; font-size:22px; font-weight:700; line-height:1.15; }
+.tv57e-sub { margin-top:4px; font-size:12px; color:var(--tour-holes-sub); }
+.tv57e-rounds { display:flex; width:max-content; max-width:100%; gap:2px; margin-top:12px; padding:3px; border-radius:12px; background:var(--tour-holes-control); }
+.tv57e-round.tv57e-round { height:auto; padding:6px 12px; border:0; border-radius:9px; background:transparent; color:var(--tour-holes-sub); font-size:11px; font-weight:600; white-space:nowrap; }
+.tv57e-round.tv57e-round[aria-pressed=true] { background:var(--tour-holes-ink); color:var(--tour-holes-inverse); }
+.tv57e-scroll { overflow-y:auto; flex:1; min-height:0; padding-bottom:20px; overscroll-behavior:contain; will-change:transform; }
+.tv57e-summary { padding:10px 14px 12px; margin-bottom:10px; }
+.tv57e-summary .ov57-split-block { border:0; margin-bottom:8px; padding-top:4px; }
+.tv57e-sorts { display:flex; gap:6px; margin:4px 16px 10px; }
+.tv57e-sort.tv57e-sort { height:auto; padding:7px 12px; border:0; border-radius:10px; background:var(--tour-holes-control); color:var(--tour-holes-muted); font-size:12px; font-weight:600; }
+.tv57e-sort.tv57e-sort[aria-pressed=true] { background:var(--tour-holes-ink); color:var(--tour-holes-inverse); }
+.tv57e-card { padding:4px 14px; margin-bottom:10px; }
+.tv57e-nine { display:flex; justify-content:space-between; align-items:center; padding:10px 0 6px; font-size:10px; font-weight:700; letter-spacing:.16em; color:var(--tour-holes-sub); }
+.tv57e-nine b { font-size:12px; letter-spacing:0; color:var(--tour-holes-ink); }
+.tv57e-row.tv57e-row { display:grid; grid-template-columns:34px minmax(0,1fr) 52px; gap:10px; align-items:center; width:100%; height:auto; padding:11px 0; border:0; border-top:1px solid var(--tour-holes-line); border-radius:0; text-align:left; background:transparent; color:var(--tour-holes-ink); }
+.tv57e-number { font-size:20px; font-weight:700; text-align:center; }
+.tv57e-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px; font-size:11.5px; line-height:1.45; color:var(--tour-holes-muted); }
+.tv57e-tag { padding:2px 6px; border:1px solid var(--tour-holes-tag); border-radius:6px; font-size:9px; font-weight:700; letter-spacing:.1em; color:var(--tour-holes-ink); }
+.tv57e-tag[data-easy] { border-color:var(--tour-split-birdie); color:var(--tour-split-birdie); }
+.tv57e-bar { display:flex; gap:2px; height:8px; }
+.tv57e-bar i { display:block; flex-basis:0; min-width:3px; height:8px; border-radius:4px; }
+.tv57e-average { text-align:right; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+.tv57e-under { color:var(--tour-split-birdie)!important; }
+.tv57e-panel { margin:0 0 10px 44px; padding:10px 12px; border-radius:14px; background:var(--tour-holes-panel); }
+.tv57e-panel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; }
+.tv57e-panel-grid b { display:block; font-size:15px; font-weight:700; }
+.tv57e-panel-grid span { display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--tour-holes-muted); }
+.tv57e-panel-grid i { flex:none; width:7px; height:7px; border-radius:2px; }
+.tv57e-detail { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; margin-top:10px; padding-top:8px; border-top:1px solid var(--tour-holes-line); font-size:11px; color:var(--tour-holes-muted); }
+.tv57e-detail b { font-size:12px; font-weight:600; color:var(--tour-holes-ink); }
+.tv57e-foot { margin:4px 20px 0; font-size:11px; line-height:1.45; color:var(--tour-holes-faint); }
+.tv57e-row:active,.tv57e-sort:active,.tv57e-round:active { opacity:.7; }

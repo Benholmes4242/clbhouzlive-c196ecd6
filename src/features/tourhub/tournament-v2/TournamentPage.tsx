@@ -344,7 +344,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
         <div className="tournament-v3" data-skins-page style={{fontFamily:'inherit'}}>
           <div data-tv-section="hero"><OverviewHybridPhoto tournament={skinsTournament} state={finished ? { kind: 'results', variant: 'standard', finishDate: meta.end_date ?? '', meta: '' } : { kind: 'live', round: liveRound, totalRounds: 1 }} rows={leaderboardRows} image={courseImageUrl} dates={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} startDay={null} roundState={null} first={null} zone={null} fieldSize={r.players.length} countdown={[]} titleRef={nameRef} skins={r} /></div>
           <SkinsHybridSections result={r} finished={finished} entryById={skins.entryById} tournamentId={tournamentId ?? meta.id} analysis={liveRoundAnalysis ?? null} onHoles={() => setHolesOpen(true)} />
-          <HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={liveRoundAnalysis?.rounds_present ?? []} />
+          <HolesSheet phase={pulse.state} currentRound={liveRound} open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={liveRoundAnalysis?.rounds_present ?? []} />
           <div data-tv-section="moments"><MomentsSection hybrid phase={finished ? 'completed' : 'live'} tournamentId={tournamentId??meta.id} tourCode={tourCode}/></div>
           <div style={{ height: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }} />
         </div>
@@ -380,7 +380,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
             lead={<p className="tv57-lead" data-hybrid-course-lead><Parts parts={playedCourseLine(t, weekPlayed.parts, weekPlayed.preview[0].avg_to_par, 'completed')} /></p>}
             shares={tourBucketShares(holeAnalysis.holes)}
             labels={{ hard: 'HARDEST THIS WEEK', easy: 'EASIEST THIS WEEK', key: `Field average to par over ${finalRounds} rounds. Lighter is harder, red is under par.` }}
-          /><HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={holeAnalysis.rounds_present ?? []} /></div> : null,
+          /><HolesSheet phase={pulse.state} currentRound={liveRound} open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={holeAnalysis.rounds_present ?? []} /></div> : null,
         }}
         tournamentId={tournamentId ?? meta.id}
         eventName={meta.name ?? ''}
@@ -422,7 +422,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
     lead={contestFinished ? <p className="tv57-lead" data-hybrid-course-lead><Parts parts={playedCourseLine(t, contestPlayed.parts, contestPlayed.preview[0].avg_to_par, 'completed')} /></p> : undefined}
     shares={tourBucketShares(contestAnalysis.holes)}
     labels={{ hard: contestFinished ? 'HARDEST THIS WEEK' : 'HARDEST TODAY', easy: contestFinished ? 'EASIEST THIS WEEK' : 'EASIEST TODAY', key: contestFinished ? `Field average to par over ${contestAnalysis.rounds_present.length} rounds. Lighter is harder, red is under par.` : `Field average to par in round ${liveRound}. Lighter is harder, red is under par.` }}
-  /><HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={contestAnalysis.rounds_present} /></div> : null;
+  /><HolesSheet phase={pulse.state} currentRound={liveRound} open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={contestAnalysis.rounds_present} /></div> : null;
 
   /* Brief 57B: hero tiles, Your players and Our picks come from the overview's band;
      tee times, the field, last year and the course follow from the page's own reads. */
@@ -472,7 +472,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
             head={{ eyebrow: t('tournamentHead.course.eyebrow', { state: copy('soFar') }), title: hardestTitle(t, livePlayed.preview[0].hole_no, 'live'), action: copy('allHoles'), onAction: () => setHolesOpen(true) }}
             shares={tourBucketShares(roundAnalysis.holes)}
             labels={{ hard: 'HARDEST TODAY', easy: 'EASIEST TODAY', key: `Field average to par in round ${liveRound}. Lighter is harder, red is under par.` }}
-          /><HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={roundAnalysis.rounds_present ?? []} /></div> : null,
+          /><HolesSheet phase={pulse.state} currentRound={liveRound} open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={roundAnalysis.rounds_present ?? []} /></div> : null,
         }}
         tournamentId={tournamentId ?? meta.id}
         eventName={meta.name ?? ''}

@@ -1,0 +1,39 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+normal course door 0
+Traceback (most recent call last):
+  File "/tmp/browser/brief57e/check_farmers.py", line 17, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/browser/brief57e/check_farmers.py", line 9, in main
+    await page.evaluate('''async()=>{const React=await import('/node_modules/.vite/deps/react.js');const dom=await import('/node_modules/.vite/deps/react-dom_client.js');const createRoot=dom.createRoot??dom.default.createRoot;const {QueryClient,QueryClientProvider}=await import('/node_modules/.vite/deps/@tanstack_react-query.js');const {MemoryRouter}=await import('/node_modules/.vite/deps/react-router-dom.js');const {HolesSheet}=await import('/src/features/tourhub/tournament-v2/sections/HolesHybridSheet.tsx');const host=document.createElement('div');document.body.append(host);createRoot(host).render(React.createElement(QueryClientProvider,{client:new QueryClient()},React.createElement(MemoryRouter,null,React.createElement(HolesSheet,{open:true,onClose:()=>{},tournamentId:'c4e87703-43f7-4f48-ab3f-bf6576a45823',roundsPresent:[1],phase:'completed',currentRound:1}))));}''')
+  File "/nix/store/a57bmbw5px0ig5a36cn1j26sy6sq1khb-sandbox-python-env/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 8887, in evaluate
+    await self._impl_obj.evaluate(
+        expression=expression, arg=mapping.to_impl(arg)
+    )
+  File "/nix/store/a57bmbw5px0ig5a36cn1j26sy6sq1khb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_page.py", line 464, in evaluate
+    return await self._main_frame.evaluate(expression, arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/a57bmbw5px0ig5a36cn1j26sy6sq1khb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 320, in evaluate
+    await self._channel.send(
+    ...<6 lines>...
+    )
+  File "/nix/store/a57bmbw5px0ig5a36cn1j26sy6sq1khb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/nix/store/a57bmbw5px0ig5a36cn1j26sy6sq1khb-sandbox-python-env/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.evaluate: TypeError: React.createElement is not a function
+    at eval (eval at evaluate (:302:30), <anonymous>:1:692)
+    at async <anonymous>:328:30
