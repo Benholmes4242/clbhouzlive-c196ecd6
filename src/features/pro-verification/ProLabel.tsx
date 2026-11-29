@@ -7,6 +7,7 @@ import { textOfNode } from '@/features/member-badge/memberBadgeRules';
 import { cachedProMember } from './proMembersCache';
 import { useVerifiedMembers } from './useVerifiedMembers';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { BusinessName } from './BusinessName';
 import './pro-label.css';
 import '@/features/member-badge/member-badge.css';
 
@@ -50,10 +51,10 @@ export function ProLabel({ size = 'small', kind = 'pro', userId, name, surface =
  * className, handlers and test ids remain on the element holding the text.
  * This component adds only a flex row and its verified-only sibling label.
  * Plain text callers may supply style/className for the fallback name span. */
-export function ProMemberName({ userId, children, style, className }: { userId?: string | null; children: ReactNode; style?: CSSProperties; className?: string }) {
+export function ProMemberName({ userId, businessId, children, style, className, verified }: { userId?: string | null; businessId?: string | null; children: ReactNode; style?: CSSProperties; className?: string; verified?: boolean | null }) {
   const { members, isLoading: proLoading } = useProMembers([userId]);
   const { members: amateurs, isLoading: amLoading } = useAmateurMembers([userId]);
-  const { members: verified } = useVerifiedMembers([userId]);
+  const { members: verifiedMembers } = useVerifiedMembers([userId]);
   const name = isValidElement(children)
     ? style || className ? cloneElement(children as ReactElement<{ style?: CSSProperties; className?: string }>, {
       ...(style ? { style } : {}), ...(className ? { className } : {}),
@@ -61,5 +62,6 @@ export function ProMemberName({ userId, children, style, className }: { userId?:
     : <span style={style} className={className}>{children}</span>;
   const Row = isValidElement(children) && (children.type === 'div' || children.type === 'p') ? 'div' : 'span';
   const text = textOfNode(children);
-  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={text} surface="name" /> : userId && !proLoading && !amLoading && verified.has(userId) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}</Row>;
+  if (businessId) return <BusinessName businessId={businessId} verified={verified}>{name}</BusinessName>;
+  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={text} surface="name" /> : userId && !proLoading && !amLoading && (verified || verifiedMembers.has(userId)) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}</Row>;
 }

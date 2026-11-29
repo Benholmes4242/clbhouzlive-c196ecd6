@@ -5,6 +5,7 @@
  * the existing `.msg-rail` class at each call site.
  */
 import React from 'react';
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { MSG } from '@/features/messaging-dark/tokens';
 
@@ -36,7 +37,7 @@ export const MemberRailTile: React.FC<Props> = ({
       <SquircleAvatar src={avatarUrl} alt={name} userId={userId ?? undefined} size={56} hairlineRing={hairlineRing} />
     </div>
     <div style={{ marginTop: nameGap, fontSize: 11, color: MSG.INK_2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-      {label}
+      <InlineProMemberName userId={userId}>{label}</InlineProMemberName>
     </div>
     {subLabel ? (
       <div style={{ marginTop: 1, fontSize: 11, color: MSG.INK_3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

@@ -10,14 +10,13 @@
  */
 
 import React, { useCallback, useRef, useState } from 'react';
-import { ProMemberName } from '@/features/pro-verification/ProLabel';
+import { AccountName } from '@/features/pro-verification/AccountName';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import {
   BellOff,
-  BadgeCheck,
   Bell,
   Archive,
   ArchiveRestore,
@@ -323,15 +322,12 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
 
         <div className="flex-1 min-w-0 flex flex-col justify-center" style={{ gap: 2 }}>
           <div className="flex items-center gap-1.5 min-w-0">
-            <ProMemberName userId={isGroup || identity.isBusiness ? null : identity.userId}><span
+            <AccountName actorType={identity.isBusiness ? 'business' : 'personal'} actorId={isGroup ? null : identity.userId} verified={identity.verified}><span
               className="truncate"
               style={{ ...MT.NAME, color: nameColor, minWidth: 0 }}
             >
               {identity.name}
-            </span></ProMemberName>
-            {identity.verified ? (
-              <BadgeCheck size={13} style={{ color: MSG.INK_2, flexShrink: 0 }} />
-            ) : null}
+            </span></AccountName>
             {muted ? <BellOff size={11} style={{ color: MSG.INK_3, flexShrink: 0 }} /> : null}
           </div>
 

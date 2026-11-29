@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { formatAgo } from '../lib/formatAgo';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -68,7 +69,7 @@ export default function PostInsightSheet({ postId, open, onClose }: Props) {
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <SquircleAvatar size={40} src={data.authorAvatarUrl ?? undefined} alt={data.authorName ?? ''} userId={data.authorId ?? undefined} hairlineRing />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ color: t.ink, fontWeight: 700, fontSize: 13 }}>{data.authorName ?? 'A member'}</div>
+              <div style={{ color: t.ink, fontWeight: 700, fontSize: 13 }}><InlineProMemberName userId={data.authorId}>{data.authorName ?? 'A member'}</InlineProMemberName></div>
               <div style={{
                 marginTop: 4, color: t.inkMuted, fontSize: 13, lineHeight: 1.4,
                 whiteSpace: 'pre-wrap', wordBreak: 'break-word',

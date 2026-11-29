@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
-import { ProLabel } from '@/features/pro-verification/ProLabel';
+import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { CourseTopTenAvatar } from './CourseTopTenAvatar';
 import { courseTenSheetLine, type CourseTopTenStanding } from './courseTopTenRules';
 
@@ -28,8 +28,7 @@ export function CourseTopTenMembersSheet({ courseId, courseName, standing, open,
           <CourseTopTenAvatar member={member} size={36} />
           <span className="course-ten-member-text">
             <span className="course-ten-member-name">
-              <span className="course-ten-member-name-text">{member.display_name}</span>
-              {member.is_pro && <ProLabel userId={member.user_id} name={member.display_name} surface="course-top-ten" />}
+              <ProMemberName userId={member.user_id}><span className="course-ten-member-name-text">{member.display_name}</span></ProMemberName>
             </span>
             <span className="course-ten-member-subline">{member.is_pinned ? 'Picked' : `From ${member.pronoun} ratings`}</span>
           </span>

@@ -113,7 +113,7 @@ export function MediaRailTile({
         )}
         <GlassDurationBadge seconds={item.duration} />
       </div>
-      {showCaption && <div style={{ marginTop: 7, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><InlineProMemberName userId={item.post.actorType === 'personal' ? item.post.userId : undefined}>{item.displayName}</InlineProMemberName></div>}
+      {showCaption && <div style={{ marginTop: 7, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><InlineProMemberName businessId={item.post.actorType === 'business' ? item.post.actorId : null} userId={item.post.actorType === 'personal' ? item.post.userId : undefined}>{item.displayName}</InlineProMemberName></div>}
     </button>
   );
 }

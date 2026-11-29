@@ -1,3 +1,4 @@
+import { AccountName } from '@/features/pro-verification/AccountName';
 // StageComposer - the shell of the P2 Stage composer.
 //
 // Modes:
@@ -1209,7 +1210,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       <div className="composer-golf-head" style={{margin:'22px 16px 10px'}}><span className="composer-golf-kicker">Sharing</span></div>
       <div data-testid="meta-panel" style={{ background:'var(--composer-golf-card)', border:'1px solid var(--composer-golf-line)', borderRadius:16, margin:'0 16px', overflow: 'hidden' }}>
         {metaRow(t('stage.postingAs'), <>
-          <span style={{minWidth:0,whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'right'}}>{authorName}</span>
+          <span style={{minWidth:0,whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'right'}}><AccountName actorType={activeActor?.type} actorId={activeActor?.id ?? profile?.id}>{authorName}</AccountName></span>
           <SquircleAvatar src={authorAvatar} alt={authorName} size={24} hairlineRing ringColor={DARK_HAIRLINE} />
         </>, () => { openDetail('actor'); setSheet('actor'); }, true)}
         {isPersonalActor && metaRow('Who can see this', visibilityLabel(visibility), () => setVisibilityOpen(true), false)}

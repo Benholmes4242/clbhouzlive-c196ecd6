@@ -1,4 +1,5 @@
 import type { ClubHit } from '../lib/searchNavigation';
+import { BusinessName } from '@/features/pro-verification/AccountName';
 import { Highlight } from './Highlight';
 import { ResultTile } from './ResultTile';
 import { ROW_BASE, S } from '../lib/tokens';
@@ -39,9 +40,9 @@ export function ClubRow({ club, query, onSelect, subline }: Props) {
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-medium truncate" style={{ color: S.INK }}>
+        <BusinessName businessId={club.id}><p className="text-[15px] font-medium truncate" style={{ color: S.INK }}>
           <Highlight text={club.name} query={query} />
-        </p>
+        </p></BusinessName>
         {sub && (
           <p className="text-[13px] truncate" style={{ color: S.QUIET }}>
             {sub}

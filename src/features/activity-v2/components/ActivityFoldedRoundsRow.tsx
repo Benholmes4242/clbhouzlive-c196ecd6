@@ -56,7 +56,7 @@ export const ActivityFoldedRoundsRow: React.FC<Props> = ({ rows, summaries, onOp
         </div>
         {best && (
           <div className="activity-fold-best" data-testid="activity-fold-best">
-            Best: <InlineProMemberName userId={bestActor?.actor_kind === 'business' ? undefined : bestActor?.actor_user_id}>{best.name}</InlineProMemberName>, {best.gross} at {best.course}
+            Best: <InlineProMemberName businessId={bestActor?.actor_kind === 'business' ? bestActor.actor_route_id : null} userId={bestActor?.actor_kind === 'business' ? undefined : bestActor?.actor_user_id}>{best.name}</InlineProMemberName>, {best.gross} at {best.course}
           </div>
         )}
         <div className="activity-fold-more">See all {rows.length} ›</div>

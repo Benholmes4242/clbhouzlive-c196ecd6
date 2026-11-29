@@ -1,3 +1,4 @@
+import { AccountName } from '@/features/pro-verification/AccountName';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE COMPOSE SHEET.
  *
@@ -364,7 +365,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               whiteSpace: 'nowrap',
             }}
           >
-            {c.name}
+            <AccountName actorType={c.actor_type} actorId={c.actor_id} verified={c.verified}>{c.name}</AccountName>
           </div>
           {/* §3.1 no context, no line. */}
           {context && (
@@ -433,7 +434,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                 }}
               >
                 <SquircleAvatar src={s.avatar_url ?? undefined} alt={s.name} size={20} hairlineRing />
-                <span>{s.name}</span>
+                <AccountName actorType={s.actor_type} actorId={s.actor_id} verified={s.verified}>{s.name}</AccountName>
                 <X size={14} color={MSG.INK_3} />
               </button>
             ))}

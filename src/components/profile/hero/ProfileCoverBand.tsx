@@ -120,7 +120,7 @@ function TickedName({ name }: { name: string }) {
   const at = Math.max(trimmed.lastIndexOf(' '), trimmed.lastIndexOf('-'));
   const head = at >= 0 ? trimmed.slice(0, at + 1) : '';
   const tail = at >= 0 ? trimmed.slice(at + 1) : trimmed;
-  return <>{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="identity-badges verified-name-tick" data-testid="identity-verified-tick"><VerifiedBadge size="lg" className="member-verified-tick" /></span></span></>;
+  return <>{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="identity-badges verified-name-tick" data-testid="identity-verified-tick"><VerifiedBadge size="lg" placement="avatar-corner" className="member-verified-tick" /></span></span></>;
 }
 
 export const ProfileCoverBand: React.FC<Props> = ({

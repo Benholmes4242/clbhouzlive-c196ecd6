@@ -392,7 +392,7 @@ const ReviewOverlayCoreInner: React.FC<ReviewOverlayCoreProps> = ({
                     textOverflow: 'ellipsis',
                   }}
                 >
-                  <InlineProMemberName userId={actorType === 'personal' ? user.id : undefined}>{user.name}</InlineProMemberName>
+                  <InlineProMemberName businessId={actorType === 'business' ? user.id : null} userId={actorType === 'personal' ? user.id : undefined}>{user.name}</InlineProMemberName>
                 </span>
               </button>
               {coursesRated != null && (

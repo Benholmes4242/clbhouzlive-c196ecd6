@@ -68,7 +68,7 @@ export function WatchFeaturedRail({ rows, onDepart }: { rows: WatchFeaturedRow[]
             {index === active ? <AutoplayLayer key={row.post_id} hlsUrl={hlsFor(hubRows[index])} poster={poster} /> : null}</>}
           corner={row.duration_seconds ? <span className="ten-score-pill ten-rail-score watch-fy-duration" data-featured-duration>{formatDuration(row.duration_seconds)}</span> : null}
           name={titleOf(row)}
-          place={<span className="watch-fy-creator"><span className="watch-fy-creator-avatar">{row.avatar_url ? <img src={row.avatar_url} alt="" /> : <PlayerSilhouette />}</span><span className="watch-fy-creator-name"><InlineProMemberName userId={personal ? row.actor_id : undefined}>{row.display_name}</InlineProMemberName></span></span>}
+          place={<span className="watch-fy-creator"><span className="watch-fy-creator-avatar">{row.avatar_url ? <img src={row.avatar_url} alt="" /> : <PlayerSilhouette />}</span><span className="watch-fy-creator-name"><InlineProMemberName businessId={row.actor_type === 'business' ? row.actor_id : null} userId={personal ? row.actor_id : undefined}>{row.display_name}</InlineProMemberName></span></span>}
           figures={[{ label: 'Likes', value: Number(row.like_count ?? 0) }, { label: 'Comments', value: Number(row.comment_count ?? 0) }]}
           story={featuredReason(row, shown, personal ? pros.members.get(row.actor_id)?.pro_kind : null)} />;
       })}

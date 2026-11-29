@@ -37,11 +37,11 @@
 
 
 import React from 'react';
-import { ProMemberName } from '@/features/pro-verification/ProLabel';
+import { AccountName } from '@/features/pro-verification/AccountName';
 import ReactDOM from 'react-dom';
 import { MentionsInput, Mention, type SuggestionDataItem } from 'react-mentions';
 
-import { CheckCircle2, Building2, AtSign } from 'lucide-react';
+import { Building2, AtSign } from 'lucide-react';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { supabase } from '@/integrations/supabase/client';
 import { Z } from '@/config/zIndex';
@@ -358,15 +358,12 @@ function renderSuggestion(
       />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <ProMemberName userId={s.kind === 'user' ? s.id.slice(2) : null}><span
+          <AccountName actorType={s.kind === 'business' ? 'business' : 'personal'} actorId={s.id.slice(2)} verified={s.isVerified}><span
             className="truncate"
             style={{ fontSize: 15, fontWeight: 600, color: INK, letterSpacing: '-0.01em' }}
           >
             {s.display}
-          </span></ProMemberName>
-          {s.isVerified && (
-            <CheckCircle2 size={12} style={{ color: AMBER, flexShrink: 0 }} strokeWidth={2.25} />
-          )}
+          </span></AccountName>
           {s.kind === 'business' && (
             <Building2 size={11} style={{ color: INK_SUBTLE, flexShrink: 0 }} strokeWidth={2} />
           )}

@@ -1,3 +1,4 @@
+import { BusinessName } from '@/features/pro-verification/AccountName';
 /**
  * CLAIM SHEET REBUILD — presentation follows claim-sheet-signed-off.html
  * exactly; the claim LOGIC is unchanged (same memberships, same
@@ -572,7 +573,7 @@ const ClaimCourseSheet: React.FC<ClaimCourseSheetProps> = ({
                 >
                   <LogoTile name={m.business.name} logoUrl={m.business.logo_url} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: INKC }}>{m.business.name}</div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: INKC }}><BusinessName businessId={m.business.id}>{m.business.name}</BusinessName></div>
                     <div style={{ fontSize: 12.5, color: MUTE, marginTop: 2 }}>
                       {t('courseDetail.claim.sheet.golfClubProfile')}
                       {businessLocation(m.business) ? ` · ${businessLocation(m.business)}` : ''}

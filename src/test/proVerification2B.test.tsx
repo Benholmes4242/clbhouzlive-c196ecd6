@@ -136,7 +136,7 @@ describe('Brief 2B mounted member names', () => {
       h.people = ids.map(id => ({ ...person(id), is_verified: id === 'ordinary' }));
       const { container } = mount(surface(name));
       await waitFor(() => expect(container.querySelector('.pro-label')).not.toBeNull());
-      expect(getByTextIn(container, 'ordinary').parentElement?.querySelector('svg.lucide-badge-check')).not.toBeNull();
+      expect(getByTextIn(container, 'ordinary').parentElement?.querySelector('svg.verified-badge')).not.toBeNull();
     });
     it(`${name}: verified pro shows PRO and no tick`, async () => {
       h.people = ids.map(id => ({ ...person(id), is_verified: id === 'pro' }));
@@ -144,7 +144,7 @@ describe('Brief 2B mounted member names', () => {
       await waitFor(() => expect(container.querySelector('.pro-label')).not.toBeNull());
       const parent = getByTextIn(container, 'pro').parentElement;
       expect(parent?.querySelector('.pro-label')).not.toBeNull();
-      expect(parent?.querySelector('svg.lucide-badge-check')).toBeNull();
+      expect(parent?.querySelector('svg.verified-badge')).toBeNull();
     });
     it(`${name}: name element is unchanged`, async () => {
       const { container } = mount(surface(name));

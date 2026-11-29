@@ -1,0 +1,14 @@
+/* Brief 53: fixed artwork tokens, independent of theme and caller text colour.
+ * Size props own geometry; inline and flex names share the capital-top inset. */
+.verified-badge.verified-badge {
+  display: inline-block;
+  align-self: flex-start;
+  vertical-align: top;
+  margin-left: 2px;
+  margin-top: .12em;
+  overflow: visible;
+}
+.verified-badge-seal { fill: var(--verified-seal); }
+.verified-badge-check { stroke: var(--verified-check); }
+.verified-badge-photo { filter: var(--verified-photo-shadow); }
+.verified-name-tick { vertical-align: top; }

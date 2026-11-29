@@ -409,7 +409,7 @@ export function FeedCard({
                   minWidth: 0,
                 }}
               >
-                <InlineProMemberName userId={feedPost.actorType === 'personal' ? feedPost.userId : null}>{feedCardAuthorName(row, feedPost)}</InlineProMemberName>
+                <InlineProMemberName businessId={feedPost.actorType === 'business' ? feedPost.actorId : null} userId={feedPost.actorType === 'personal' ? feedPost.userId : null}>{feedCardAuthorName(row, feedPost)}</InlineProMemberName>
               </span>
             ) : null}
 

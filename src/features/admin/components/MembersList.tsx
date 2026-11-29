@@ -12,7 +12,7 @@ import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import type { MembersOverview, MembersOverviewMember } from '../hooks/useMembersRadar';
 import { useEgIssueUserIds } from '../hooks/useUsers';
 import { Button } from '@/components/ui/button';
-import { ProLabel } from '@/features/pro-verification/ProLabel';
+import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { useProMembers } from '@/features/pro-verification/useProMembers';
 import { useAmateurMembers } from '@/features/amateur-ranking/useAmateurMembers';
 import type { ProMember } from '@/features/pro-verification/proMembersCache';
@@ -167,8 +167,7 @@ function MemberRow({ m, pro, amateur, chip, now, onOpen }: { m: MembersOverviewM
   return <Button variant={null} size={null} type="button" onClick={onOpen} data-member-id={m.user_id} style={{ ...rowStyle, ...NUM, width: '100%', height: 'auto', borderRadius: 0, textAlign: 'left', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderBottom: 'none', color: CC3.ink, whiteSpace: 'normal' }}>
     <SquircleAvatar size={34} src={m.photo_url} alt={name} userId={m.user_id} hairlineRing />
     <span style={{ minWidth: 0 }}><span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 }}>
-      <span style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{name}</span>
-      {pro && <ProLabel size="small" />}{!pro && amateur && <ProLabel size="small" kind="am" />}
+      <ProMemberName userId={m.user_id}><span style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{name}</span></ProMemberName>
       {memberTags(m, pro, chip).map(tag => <span key={tag.label} data-tone={tag.tone} style={{ ...TAG, color: TONES[tag.tone], ...(tag.tone === 'role' ? { padding: '1px 5px', borderRadius: 5, border: `1px solid ${CC3.line}` } : {}) }}>{tag.label}</span>)}
     </span><span style={{ display: 'block', fontSize: 11, color: CC3.faint, marginTop: 2, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{memberSubline(m, pro, chip, now)}</span>
       <span style={{ display: 'flex', gap: 3, marginTop: 5 }}>{weekDashColors(m, now).map((c, i) => <i key={i} style={{ width: 14, height: 4, borderRadius: 2, background: c }} />)}</span>

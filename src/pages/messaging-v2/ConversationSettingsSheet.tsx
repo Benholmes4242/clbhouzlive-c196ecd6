@@ -30,12 +30,12 @@ import { compareRouteFor } from '@/components/friend-sheet/useMemberTapResolver'
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
+import { AccountName } from '@/features/pro-verification/AccountName';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import {
-  BadgeCheck,
   Bell,
   BellOff,
   Archive,
@@ -508,13 +508,9 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
+                  <AccountName actorType={dmOther?.actor_type} actorId={isGroup ? null : dmOther?.actor_id} verified={!isGroup && dmOther?.verified}><span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
                     {headerTitle}
-                  </span>
-                  {!isGroup && dmOther?.verified ? (
-                    /* §5 verified is INK on this sheet — amber is the member's own figure. */
-                    <BadgeCheck size={16} style={{ color: INK }} />
-                  ) : null}
+                  </span></AccountName>
                   {isGroup && isAdmin ? (
                     <button
                       type="button"
@@ -655,7 +651,7 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <span
+                          <AccountName actorType={m.actor_type} actorId={m.actor_id} verified={m.verified}><span
                             style={{
                               ...MT.NAME,
                               color: INK,
@@ -666,10 +662,7 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                           >
                             {m.name ?? m.username ?? 'Member'}
                             {isSelf ? ' (You)' : ''}
-                          </span>
-                          {m.verified ? (
-                            <BadgeCheck size={13} style={{ color: INK, flexShrink: 0 }} />
-                          ) : null}
+                          </span></AccountName>
                         </div>
                         {roleLabel(m.role) ? (
                           <div style={{ ...MT.CONTEXT, color: HINT }}>{roleLabel(m.role)}</div>
@@ -1043,7 +1036,7 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
                   fontWeight: 600,
                 }}
               >
-                {s.name}
+                <AccountName actorType={s.actor_type} actorId={s.actor_id}>{s.name}</AccountName>
                 <X size={12} />
               </button>
             ))}
@@ -1094,7 +1087,7 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
                   hairlineRing
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ ...MT.NAME, color: INK, fontWeight: 700 }}>{c.name}</div>
+                  <div style={{ ...MT.NAME, color: INK, fontWeight: 700 }}><AccountName actorType={c.actor_type} actorId={c.actor_id}>{c.name}</AccountName></div>
                   {c.actor_type === 'business' ? (
                     <div style={{ ...MT.CONTEXT, color: HINT }}>
                       {t('messaging:context.business', { defaultValue: 'Business' })}

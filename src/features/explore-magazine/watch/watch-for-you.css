@@ -47,4 +47,4 @@
 /* Brief 46 — Clubs and brands: logo radius 12, name + business tick on one line. */
 .watch-fy-biz-logo{border-radius:12px;position:relative}
 .watch-fy-biz-name{display:flex;align-items:center;gap:4px;min-width:0}.watch-fy-biz-name>.watch-fy-coach-name{min-width:0}
-.watch-fy-biz-tick{display:inline-block;vertical-align:-2px;margin-left:3px}
+.watch-fy-biz-tick{display:inline-block;vertical-align:top;margin-left:2px}

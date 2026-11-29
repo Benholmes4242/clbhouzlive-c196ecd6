@@ -377,7 +377,7 @@ const PostDeepLinkPage: React.FC = () => {
               </div>
             )}
             <div className="flex flex-col">
-              <span className="text-white text-[14px] font-semibold leading-tight"><InlineProMemberName userId={feedPost?.actorType === 'personal' ? feedPost.userId : undefined}>{displayName}</InlineProMemberName></span>
+              <span className="text-white text-[14px] font-semibold leading-tight"><InlineProMemberName businessId={feedPost?.actorType === 'business' ? feedPost.actorId : null} userId={feedPost?.actorType === 'personal' ? feedPost.userId : undefined}>{displayName}</InlineProMemberName></span>
               {username && (
                 <span className="text-white/40 text-[12px] leading-tight">@{username}</span>
               )}

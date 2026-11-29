@@ -190,7 +190,7 @@ function Card({
             >
               {author.name ? (
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
-                  <InlineProMemberName userId={author.kind === 'personal' ? author.id : undefined}>{author.name}</InlineProMemberName>
+                  <InlineProMemberName businessId={author.kind === 'business' ? author.id : null} userId={author.kind === 'personal' ? author.id : undefined}>{author.name}</InlineProMemberName>
                 </span>
               ) : null}
 

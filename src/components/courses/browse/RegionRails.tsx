@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 /**
  * Region rails under the tile (BRIEF_WHATS_BEEN_PLAYED §4, signed-off
  * region-rails mock, revised by BRIEF_WHATS_BEEN_PLAYED_V3: home nation, one
@@ -61,7 +62,7 @@ function PlayedCard({ group, course, onOpen, autoplayGroup }: { group: CourseGro
             <>
               <span data-best-golfer="" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 7, fontSize: 11, fontWeight: 600, lineHeight: '16px', color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                 <MemberFace face={{ userId: best.user_id, photo: best.profile_photo_url, name: best.display_name }} size={16} />
-                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{best.display_name ?? ''}</span>
+                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}><InlineProMemberName userId={best.user_id}>{best.display_name ?? ''}</InlineProMemberName></span>
               </span>
               <span data-played-stat="" style={{ display: 'block', marginTop: 3, fontSize: 10.5, color: 'rgba(255,255,255,.85)', whiteSpace: 'nowrap' }}>
                 Best round <b data-best-gross="" style={{ color: '#FFFFFF', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{best.gross_score}</b>

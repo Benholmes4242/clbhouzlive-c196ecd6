@@ -27,6 +27,8 @@
 .profile-pro-tour .pv-result[data-win=true] { margin:0 -16px; padding-left:16px; padding-right:16px; }
 .profile-pro-tour .num { font-variant-numeric:tabular-nums; font-feature-settings:"kern" 1,"liga" 1; }
 /* Brief 40: the member tick sits in the PRO/AM slot; static, never taps. */
-.member-verified-tick { flex:none; color:#F7931E; pointer-events:none; }
-.pro-inline-name[data-flow="text"] .member-verified-tick { display:inline; vertical-align:-2px; margin-left:4px; }
-.identity-badges.verified-name-tick { display:inline-flex; margin-left:7px; vertical-align:-1px; }
+.member-verified-tick { flex:none; pointer-events:none; }
+.pro-member-name:has(> .verified-badge), .pro-inline-name:has(> .verified-badge) { gap:0; }
+.pro-member-name > :first-child { min-width:0; }
+.pro-inline-name[data-flow="text"] .member-verified-tick { display:inline-block; vertical-align:top; margin-left:2px; }
+.identity-badges.verified-name-tick { display:inline-flex; margin-left:0; vertical-align:top; }

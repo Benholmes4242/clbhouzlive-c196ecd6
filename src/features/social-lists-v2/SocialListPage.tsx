@@ -516,7 +516,7 @@ function PendingRow({
         hairlineRing
       />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ProMemberName userId={row.actor_type === 'business' ? null : row.actor_id}><div
+        <ProMemberName businessId={row.actor_type === 'business' ? row.actor_id : null} userId={row.actor_type === 'business' ? null : row.actor_id}><div
           style={{
             fontSize: 13.5,
             fontWeight: 700,
@@ -590,7 +590,7 @@ function RichRow({
       <RowAvatar row={row} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <ProMemberName userId={isBusiness ? null : row.actor_id}><div
+          <ProMemberName businessId={isBusiness ? row.actor_id : null} userId={isBusiness ? null : row.actor_id}><div
             style={{
               fontSize: 14,
               fontWeight: 700,

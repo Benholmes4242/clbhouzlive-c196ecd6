@@ -1025,7 +1025,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         </button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', minWidth: 0, gap: 5 }}>
-          <ProMemberName userId={post.actorType === 'business' ? null : post.actorId ?? post.userId}><button
+          <ProMemberName businessId={post.actorType === 'business' ? post.actorId : null} userId={post.actorType === 'business' ? null : post.actorId ?? post.userId}><button
             type="button"
             onClick={() => onProfile(post)}
             style={{

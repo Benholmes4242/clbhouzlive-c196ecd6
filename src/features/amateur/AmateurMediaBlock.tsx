@@ -116,7 +116,7 @@ export function VideoRow({ item, first, onPress }: { item: CommunityLibraryItem;
         </div>
         {/* §7 ROW SUB-LINE — 11 DIM. */}
         <div style={{ marginTop: 4, fontSize: 11, fontWeight: 600, color: A.DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <InlineProMemberName userId={item.post.actorType === 'personal' ? item.post.userId : undefined}>{item.displayName}</InlineProMemberName>
+          <InlineProMemberName businessId={item.post.actorType === 'business' ? item.post.actorId : null} userId={item.post.actorType === 'personal' ? item.post.userId : undefined}>{item.displayName}</InlineProMemberName>
         </div>
       </div>
     </button>

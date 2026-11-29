@@ -160,7 +160,7 @@ function SpotlightCard({ row, activity, visitKey, position, onDepart }: { row: S
           <div style={{ minWidth: 0, flex: 1 }}>
             <b data-spotlight-name style={{ display: 'block', fontSize: 17, fontWeight: 700, overflowWrap: 'anywhere' }}>
               {row.display_name}
-              {' '}<ProOrVerifiedMark userId={business ? undefined : row.actor_id} verified={row.is_verified} name={row.display_name} tickClassName="inline align-middle" />
+              <ProOrVerifiedMark userId={business ? undefined : row.actor_id} verified={row.is_verified} name={row.display_name} />
             </b>
             <span data-spotlight-line className="spotlight-line">{spotlightLine(row, vids.isError ? null : videos[0]?.created_at)}</span>
           </div>

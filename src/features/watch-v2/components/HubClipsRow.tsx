@@ -137,7 +137,7 @@ function Tile({
             textOverflow: 'ellipsis',
           }}
         >
-          <InlineProMemberName userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{postAuthor(row).name}</InlineProMemberName>
+          <InlineProMemberName businessId={postAuthor(row).kind === 'business' ? postAuthor(row).id : null} userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{postAuthor(row).name}</InlineProMemberName>
         </div>
       ) : null}
 

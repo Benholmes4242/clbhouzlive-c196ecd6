@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -107,7 +108,7 @@ function HonourRow({ row, onOpen }: { row: CourseHonour; onOpen: (r: CourseHonou
     <button type="button" data-honour-row={row.kind} className="honours-row" onClick={() => onOpen(row)}>
       <span data-honour-mark className="honours-mark">{row.strokes}</span>
       <span className="honours-nm">
-        <span className="honours-name">{row.display_name}</span>
+        <span className="honours-name"><InlineProMemberName userId={row.user_id}>{row.display_name}</InlineProMemberName></span>
         <span data-honour-sub className="honours-sub">
           {boldParts(leadText).map((p, i) => (p.bold ? <em key={i}>{p.text}</em> : <span key={i}>{p.text}</span>))}
           {yards}{par}

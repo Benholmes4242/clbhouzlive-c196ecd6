@@ -273,7 +273,7 @@ export function BusinessHomeHeader({
           <div className="min-w-0 flex-1">
             <div className="flex items-center" style={{ gap: 7, fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', color: H.ink, lineHeight: 1.2 }}>
               <span className="truncate">{business.name}</span>
-              {business.is_verified && <span data-verified-badge="" className="inline-flex shrink-0"><VerifiedBadge size="sm" className="!w-[17px] !h-[17px]" /></span>}
+              {business.is_verified && <span data-verified-badge="" className="inline-flex shrink-0 self-start"><VerifiedBadge size="sm" /></span>}
             </div>
             {listing !== 'live'
               ? <div data-subline="" style={{ marginTop: 3, fontSize: 13, color: H.mute, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><ListingStatusLine status={listing} />{loc && <span className="truncate">· {loc}</span>}</div>

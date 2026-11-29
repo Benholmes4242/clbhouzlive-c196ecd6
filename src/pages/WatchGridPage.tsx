@@ -122,7 +122,7 @@ export default function WatchGridPage({ kind }: { kind: 'region' | 'courses' }) 
                 <span data-grid-course style={{ display: 'block', marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.3, overflowWrap: 'anywhere' }}>
                   {shortCourseName(row.course_name ?? '')}
                 </span>
-                {(row.display_name || row.handle) && <span data-grid-creator style={{ display: 'block', marginTop: 2, fontSize: 12, fontWeight: 400, color: 'var(--watch-grid-creator)', lineHeight: 1.35, overflowWrap: 'anywhere' }}><InlineProMemberName userId={row.actor_type === 'personal' ? row.actor_id : undefined}>{row.display_name || row.handle}</InlineProMemberName></span>}
+                {(row.display_name || row.handle) && <span data-grid-creator style={{ display: 'block', marginTop: 2, fontSize: 12, fontWeight: 400, color: 'var(--watch-grid-creator)', lineHeight: 1.35, overflowWrap: 'anywhere' }}><InlineProMemberName businessId={row.actor_type === 'business' ? row.actor_id : null} userId={row.actor_type === 'personal' ? row.actor_id : undefined}>{row.display_name || row.handle}</InlineProMemberName></span>}
               </button>
             ))}
           </div>

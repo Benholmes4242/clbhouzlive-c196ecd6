@@ -1,3 +1,4 @@
+import { AccountName } from '@/features/pro-verification/AccountName';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
@@ -219,7 +220,7 @@ export const MessageBubble: React.FC<Props> = ({
                     lineHeight: 1.3,
                   }}
                 >
-                  {reply.sender_name ?? t('bubble.unknownSender')}
+                  <AccountName actorType={reply.sender_actor_type} actorId={reply.sender_actor_id}>{reply.sender_name ?? t('bubble.unknownSender')}</AccountName>
                 </span>
                 <span
                   className="truncate"

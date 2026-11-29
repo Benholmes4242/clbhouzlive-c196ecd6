@@ -65,11 +65,11 @@ it('ProOrVerifiedMark: tick from the cache with verified false, and from the pro
   expect(b.container.querySelector('svg')).not.toBeNull();
 });
 
-it('ProfileCoverBand: a verified member shows an 18px tick in the identity-badges slot; a pro shows PRO only', async () => {
+it('ProfileCoverBand: a verified member shows a 9px tick in the identity-badges slot; a pro shows PRO only', async () => {
   h.verified.add('v'); h.verified.add('p');
   const v = render(<ProfileCoverBand coverUrl={null} subline={null} displayName="Darren Gough" avatar={null} badgeUserId="v" />);
   await waitFor(() => expect(v.container.querySelector('.identity-badges .member-verified-tick')).not.toBeNull());
-  expect(v.container.querySelector('.identity-badges svg')?.getAttribute('width')).toBe('18');
+  expect(v.container.querySelector('.identity-badges svg')?.getAttribute('width')).toBe('9');
   const p = render(<ProfileCoverBand coverUrl={null} subline={null} displayName="Pro" avatar={null} badgeUserId="p" isPro />);
   await settle(); await flush();
   expect(p.container.querySelector('.identity-badges .pro-label')).not.toBeNull();

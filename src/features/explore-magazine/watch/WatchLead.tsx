@@ -479,7 +479,7 @@ function LeadCard({ row, onDepart }: { row: WatchLeadRow; onDepart: () => void }
               </p>
             ) : null}
             <div data-watch-lead="meta" style={{ marginTop: 3, fontSize: 12.5, color: A.MUTE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              <InlineProMemberName userId={row.actor_type === 'personal' ? row.actor_id : undefined}>{row.display_name}</InlineProMemberName>
+              <InlineProMemberName businessId={row.actor_type === 'business' ? row.actor_id : null} userId={row.actor_type === 'personal' ? row.actor_id : undefined}>{row.display_name}</InlineProMemberName>
               {row.is_verified ? ' ✓' : ''}
               {` · ${likes}`}
               {age ? ` · ${age}` : ''}

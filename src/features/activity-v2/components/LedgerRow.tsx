@@ -47,12 +47,12 @@ interface Props {
 
 
 /** Bold the leading actor_display_name in a raw body string (prefix match). */
-function renderBody(text: string, actorName: string | null | undefined, actorId?: string | null): React.ReactNode {
+function renderBody(text: string, actorName: string | null | undefined, actorId?: string | null, businessId?: string | null): React.ReactNode {
   if (!actorName || !text.startsWith(actorName)) return text;
   const rest = text.slice(actorName.length);
   return (
     <>
-      <ProMemberName userId={actorId}><span style={{ fontWeight: 700 }}>{actorName}</span></ProMemberName>
+      <ProMemberName businessId={businessId} userId={actorId}><span style={{ fontWeight: 700 }}>{actorName}</span></ProMemberName>
       {rest}
     </>
   );
@@ -435,9 +435,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
 
   // ------- Body text rendering with bold accents -------
   const proActorId = row.actor_kind === 'business' || spec.isSystem ? null : row.actor_route_id ?? row.actor_user_id;
-  const wrapActor = (name: React.ReactElement) => <ProMemberName userId={proActorId}>{name}</ProMemberName>;
+  const businessActorId = !spec.isSystem && row.actor_kind === 'business' ? row.actor_route_id : null;
+  const wrapActor = (name: React.ReactElement) => <ProMemberName businessId={businessActorId} userId={proActorId}>{name}</ProMemberName>;
   const quoted = composeCommentBody(row, wrapActor);
-  let bodyNode: React.ReactNode = quoted ?? renderBody(body, row.actor_display_name, proActorId);
+  let bodyNode: React.ReactNode = quoted ?? renderBody(body, row.actor_display_name, proActorId, businessActorId);
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (
       <>
@@ -461,7 +462,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       const at = body.indexOf(fullName);
       bodyNode = (
         <>
-          {renderBody(body.slice(0, at), row.actor_display_name, proActorId)}
+          {renderBody(body.slice(0, at), row.actor_display_name, proActorId, businessActorId)}
           <span style={{ fontWeight: 700 }}>{shortCourseName(fullName)}</span>
           {body.slice(at + fullName.length)}
         </>

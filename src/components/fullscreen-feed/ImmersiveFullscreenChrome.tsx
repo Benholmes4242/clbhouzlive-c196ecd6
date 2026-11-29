@@ -543,7 +543,7 @@ export const ImmersiveFullscreenChrome = memo(function ImmersiveFullscreenChrome
             ? { name: shot.memberName, nameNode: <InlineProMemberName userId={shot.memberUserId}>{shot.memberName}</InlineProMemberName>, avatarUrl: shot.avatarUrl, userId: shot.memberUserId ?? null, time: shotDate || null }
             : { name: activePost.displayName, avatarUrl: activePost.avatarUrl ?? null, userId: activePost.actorId ?? activePost.userId, time: timeLabel || null, onOpen: onViewProfile,
                 follow: !readOnly && !isOwnPost ? { following: isFollowed, onFollow: () => { if (!isFollowed && gateGuestAction('follow', { firstName: activePost.displayName?.split(' ')[0] })) return; onFollow(activePost, isFollowed); } } : null,
-                mark: <ProOrVerifiedMark userId={activePost.actorType === 'business' ? null : activePost.actorId ?? activePost.userId} verified={activePost.isVerified} name={activePost.displayName} /> }}
+                mark: <ProOrVerifiedMark userId={activePost.actorType === 'business' ? null : activePost.actorId ?? activePost.userId} verified={activePost.isVerified} name={activePost.displayName} tickClassName="verified-badge-photo" /> }}
           onOpenReview={!shot && activePost.isReview ? onReviewTap : null}
           extra={golfContext?.roundScoreId && onOpenScorecard ? (
             <div style={{ marginTop: 10, pointerEvents: 'auto' }}>

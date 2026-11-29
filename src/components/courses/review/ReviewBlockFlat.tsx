@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ThumbsUp, ThumbsDown, MoreHorizontal } from 'lucide-react';
@@ -119,7 +120,7 @@ export const ReviewBlockFlat: React.FC<ReviewBlockFlatProps> = ({
 
         
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.96)', lineHeight: 1.3 }}>{user.name}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.96)', lineHeight: 1.3 }}><InlineProMemberName userId={user.id}>{user.name}</InlineProMemberName></div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 1, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.62)' }}>{formatDate(createdAt)}</span>
             {review.teeLabel && (

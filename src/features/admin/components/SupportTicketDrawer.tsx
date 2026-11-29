@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { formatAgo } from '../lib/formatAgo';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
@@ -112,7 +113,7 @@ export default function SupportTicketDrawer({ ticket, onClose }: Props) {
           hairlineRing
         />
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, minWidth: 0 }}>
-          <span style={{ color: t.ink, fontSize: 14, fontWeight: 600 }}>{userName}</span>
+          <span style={{ color: t.ink, fontSize: 14, fontWeight: 600 }}><InlineProMemberName userId={ticket.user_id}>{userName}</InlineProMemberName></span>
           {ticket.profile?.username && (
             <span style={{ color: t.inkFaint, fontSize: 11 }}>@{ticket.profile.username}</span>
           )}
@@ -235,7 +236,7 @@ export default function SupportTicketDrawer({ ticket, onClose }: Props) {
                 }}
               >
                 <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', fontSize: 11 }}>
-                  <span style={{ color: t.inkMuted, fontWeight: 600 }}>{name}</span>
+                  <span style={{ color: t.inkMuted, fontWeight: 600 }}><InlineProMemberName userId={m.sender_id}>{name}</InlineProMemberName></span>
                   <span style={{ color: t.inkFaint }}>
                     {(() => { try { return format(new Date(m.created_at), 'MMM d, HH:mm'); } catch { return ''; } })()}
                   </span>

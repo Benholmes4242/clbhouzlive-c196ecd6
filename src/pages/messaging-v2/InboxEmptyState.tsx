@@ -1,3 +1,4 @@
+import { ProMemberName } from '@/features/pro-verification/ProLabel';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE EMPTY STATE.
  *
@@ -240,7 +241,7 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {m.name}
+                    <ProMemberName userId={m.userId}>{m.name}</ProMemberName>
                   </div>
                   {context ? (
                     <div

@@ -150,7 +150,7 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
           hairlineRing
         />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <ProMemberName userId={isBusiness ? null : actorId}><div
+          <ProMemberName businessId={isBusiness ? actorId : null} userId={isBusiness ? null : actorId}><div
             style={{
               fontSize: 14.5,
               fontWeight: 600,

@@ -239,7 +239,7 @@ export const MiniPlayer: React.FC = () => {
               {videoData?.title || "Loading..."}
             </div>
             <div className="text-muted-foreground text-xs truncate">
-              <InlineProMemberName userId={videoData?.actorType === 'personal' ? videoData.actorId : undefined}>{videoData?.creatorName || ''}</InlineProMemberName>
+              <InlineProMemberName businessId={videoData?.actorType === 'business' ? videoData.actorId : null} userId={videoData?.actorType === 'personal' ? videoData.actorId : undefined}>{videoData?.creatorName || ''}</InlineProMemberName>
             </div>
             {/* Queue/Next buttons removed in PR-5 with the drawer. */}
           </div>

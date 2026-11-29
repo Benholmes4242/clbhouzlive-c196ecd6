@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { formatAgo } from '../lib/formatAgo';
 import React, { useMemo, useState } from 'react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
@@ -291,7 +292,7 @@ export default function ModerationDetailDrawer({ open, onClose, row }: Props) {
                     hairlineRing
                   />
                   <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                    <span style={{ color: t.ink, fontWeight: 700, fontSize: 15 }}>{row.targetUser.display_name ?? 'Unknown'}</span>
+                    <span style={{ color: t.ink, fontWeight: 700, fontSize: 15 }}><InlineProMemberName userId={row.targetUser.id}>{row.targetUser.display_name ?? 'Unknown'}</InlineProMemberName></span>
                     <span style={{ color: t.inkMuted, fontSize: 12 }}>@{row.targetUser.username ?? '-'}</span>
                     <span style={{ color: t.inkFaint, fontSize: 11, marginTop: 2, fontFamily: 'monospace' }}>{row.targetUser.id}</span>
                   </div>
@@ -306,7 +307,7 @@ export default function ModerationDetailDrawer({ open, onClose, row }: Props) {
                     />
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
                       <span style={{ color: t.ink, fontWeight: 700, fontSize: 13 }}>
-                        {row.targetPost.author?.display_name ?? 'Unknown author'}
+                        <InlineProMemberName userId={row.targetPost.author?.id}>{row.targetPost.author?.display_name ?? 'Unknown author'}</InlineProMemberName>
                       </span>
                       <span style={{ color: t.inkFaint, fontSize: 11 }}>{formatAgo(row.targetPost.created_at, { suffix: true, empty: '-' })}</span>
                     </div>
@@ -332,7 +333,7 @@ export default function ModerationDetailDrawer({ open, onClose, row }: Props) {
                             hairlineRing
                           />
                           <span style={{ color: t.ink, fontSize: 13, fontWeight: 600 }}>
-                            {r.reporter?.display_name ?? 'Unknown reporter'}
+                            <InlineProMemberName userId={r.reporter?.id}>{r.reporter?.display_name ?? 'Unknown reporter'}</InlineProMemberName>
                           </span>
                           <span style={{ color: t.inkFaint, fontSize: 11 }}>{formatAgo(r.raw.created_at, { suffix: true, empty: '-' })}</span>
                         </div>

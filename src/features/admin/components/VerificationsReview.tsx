@@ -1,3 +1,4 @@
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { formatAgo } from '../lib/formatAgo';
@@ -793,14 +794,14 @@ function VerificationCard({
                 {row.claimCourseName ?? row.claimBusinessName ?? 'Course claim'}
               </div>
               <div style={{ fontSize: 12, color: t.inkMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                Course claim - requested by {row.displayName ?? row.username ?? '-'} - {formatAgo(row.createdAt, { suffix: true, empty: '-' })}
+                Course claim - requested by <InlineProMemberName userId={row.requestedBy}>{row.displayName ?? row.username ?? '-'}</InlineProMemberName> - {formatAgo(row.createdAt, { suffix: true, empty: '-' })}
                 {row.claimBusinessName && row.claimBusinessName !== row.claimCourseName ? ` - ${row.claimBusinessName}` : ''}
               </div>
             </>
           ) : (
             <>
               <div style={{ fontSize: 14, fontWeight: 600, color: t.ink }}>
-                {row.displayName ?? row.username ?? row.requestedBy?.slice(0, 8) ?? '-'}
+                <InlineProMemberName userId={row.requestedBy}>{row.displayName ?? row.username ?? row.requestedBy?.slice(0, 8) ?? '-'}</InlineProMemberName>
               </div>
               <div style={{ fontSize: 12, color: t.inkMuted }}>
                 {row.type === 'business' ? 'Business' : row.type === 'wagr' ? [row.wagrName, row.wagrCountry].filter(Boolean).join(' · ') : isProKind(row.kind) ? proKindLabel(row.kind) : 'Golfer'} - {formatAgo(row.createdAt, { suffix: true, empty: '-' })}

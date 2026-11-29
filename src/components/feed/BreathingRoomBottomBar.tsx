@@ -229,7 +229,7 @@ export const BreathingRoomBottomBar: React.FC<BreathingRoomBottomBarProps> = ({
                     minWidth: 0,
                   }}
                 >
-                  <InlineProMemberName userId={author.actorType === 'personal' ? author.id : undefined}>{author.displayName}</InlineProMemberName>
+                  <InlineProMemberName businessId={author.actorType === 'business' ? author.id : null} userId={author.actorType === 'personal' ? author.id : undefined}>{author.displayName}</InlineProMemberName>
                 </span>
                 {author.handicapIndex !== null && Number.isFinite(author.handicapIndex) && (
                   <span
