@@ -148,4 +148,5 @@ This is a source audit, not signed-in visual acceptance. Before means HEAD at th
 
 ## Ben's rulings (29 Nov 2026)
 - Reply quotes: not an account name label. MessageBubble reply-quote sender name reverted to plain text; quotes carry no tick, PRO or AM.
+- Review body lead: not an account name label. ReviewPostCard data-review-body-lead reverted to plain {post.displayName}; header mark kept.
 - AdminVerifiedCard GOLFERS rows: reverted to `<VerifiedBadge size="sm" />`; the server catalogue already separates PROS from golfers, and the card makes no member-cache reads. MembersList change retained.

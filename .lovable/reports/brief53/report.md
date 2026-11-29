@@ -139,3 +139,9 @@ Reports/evidence added under `.lovable/reports/brief53/`. No source edits after 
 Applied: MessageBubble reply quote reverted to plain sender name (import removed); AdminVerifiedCard GOLFERS rows reverted to `<VerifiedBadge size="sm" />`. Both previously failing tests and adminMembersV3 pass unchanged (3 files / 49 tests). No test edited.
 Shard 1: 243 files / 2,624 tests, all passed. Shard 2: 1 failed / 2,580 passed (243 files). Shards 3–4 not run. Logs: s1.log, s2.log.
 STOP: `src/test/reviewExcerptTextFlow.test.tsx:19:47` — "media-first review body lead is plain text with no badge; the header keeps the AM badge": `AssertionError: expected <span class="pro-label" …(8)>…(1)</span> to be null` (an AM label, data-kind="am", rendered inside `[data-review-body]`). Brief 53 changed ReviewPostCard.tsx; not rerun or fixed, pending Ben's ruling.
+
+## Stop 3 (shard 3)
+Ruling applied: ReviewPostCard data-review-body-lead restored to plain {post.displayName}; header kept. Shard 2: 243 files / 2,581 tests passed.
+Shard 3: 1 failed | 2,785 passed (2,786), 243 files. Shard 4 and screenshots not run.
+- src/test/proLabelMemberRows.test.tsx:43:61 "business-authored review post with a verified uploader never receives PRO": `AssertionError: expected null not to be null` (`.pro-inline-name` expected).
+Cause: Brief 53 header change passes businessId to InlineProMemberName for business posts, which renders BusinessName (no `.pro-inline-name` wrapper). This is a header label, not body text, so the standing ruling does not cover it.
