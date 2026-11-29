@@ -73,9 +73,9 @@ export function HybridMovers({ cards, round, weekday }: { cards: MovementCard[];
  * `shares` opens the card with the scoring split, `labels` replaces the list
  * labels and key line. Defaults reproduce the overview card exactly. */
 export type { HybridCourseShares } from './HybridCourseVisuals';
-export function HybridCourse({ analysis, tournamentId, completed = false, roundCount, head, shares, labels, lead }: { analysis: TournamentHoleAnalysis | null; tournamentId: string; completed?: boolean; roundCount?: number; head?: { eyebrow: string; title: string; action?: string; onAction?: () => void }; shares?: HybridCourseShares | null; labels?: { hard: string; easy: string; key: string }; lead?: ReactNode }) {
+export function HybridCourse({ analysis, tournamentId, completed = false, roundCount, head, shares, labels, lead, minPlayers }: { analysis: TournamentHoleAnalysis | null; tournamentId: string; completed?: boolean; roundCount?: number; head?: { eyebrow: string; title: string; action?: string; onAction?: () => void }; shares?: HybridCourseShares | null; labels?: { hard: string; easy: string; key: string }; lead?: ReactNode; minPlayers?: number }) {
   const { t } = useTranslation('tourhub'); const navigate = useNavigate();
-  if (!analysis?.available) return null; const avg = holeAverages(analysis.holes);
+  if (!analysis?.available) return null; const avg = holeAverages(analysis.holes, minPlayers);
   const values = avg.holes.filter(h => h.value != null); if (!values.length) return null;
   const hard = [...values].sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).slice(0, 3);
   const easy = [...values].sort((a, b) => (a.value ?? 0) - (b.value ?? 0)).slice(0, 3);

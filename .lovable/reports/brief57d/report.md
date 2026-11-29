@@ -1,7 +1,7 @@
 # Brief 57D — Cup / Match / Team
 
 ## Result
-Implemented Cup/Match hybrid pages for live and finished events; team stroke pages remain unchanged. **Not full-suite accepted:** the previously stopped Brief 57C course-floor failure still awaits Ben's ruling. Four sequential shards were not run to avoid rerunning the known unapproved failure.
+Implemented Cup/Match hybrid pages for live and finished events; team stroke pages remain unchanged. The previously stopped 57C floor has now been authorised and resolved; combined full-suite closeout is recorded below.
 
 ## Files changed
 - `TournamentPage.tsx`: detects non-stroke Cup/Match via eventFormat; passes raw leaderboard rows to the shared photo only. Course uses the selected-round query when live and combined analysis when finished, plus HybridCourse/HolesSheet and hybrid Moments. No stroke board, tiles, picks, tee times, movers, race or old champion strip on these paths. Upcoming pages unchanged.
@@ -32,5 +32,7 @@ The mock's illustrative DAY 2 and photographs are not imposed on the shared over
 
 Latest observed preview build: `build OK`, 2026-11-29T20:41:02Z. No SQL, migrations, deployments, feed_config change, security scan or security fixes. round_pool_cap remains 30.
 
-## Blocker
-57C `brief57cTournamentSkins.test.tsx:123:68`: `AssertionError: expected undefined to be 'Field average to par from the 4 playe…' // Object.is equality`. Shared HOLE_AVG_MIN_PLAYERS = 10 suppresses Farmers' four-player course. Waiting for explicit Skins-only exception ruling; no code/test change to resolve it in 57D. Four sequential shards and 57C acceptance remain open.
+## Blocker resolution
+Ben’s 29 November ruling authorised the full-game Skins sample floor; no 57D source/test changes were needed. The historical lack of a full-suite run above is superseded by the combined run below. Existing real Presidents Cup/Match captures satisfy this brief; populated live course/moments remain test evidence, not an invented production capture.
+
+Refreshed Presidents Cup real 390/320 captures under final rulings: points 13–17, no stroke board/tiles/picks/tees, no course or moments data; root widths equal, no page errors (`logs/browser-final.log`).

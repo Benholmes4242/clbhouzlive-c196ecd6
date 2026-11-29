@@ -12,6 +12,7 @@ import { hardestTitle, playedCourseLine } from '../data/tournamentHeadRules';
 import { Parts } from './TournamentV3Sections';
 import { tourBucketShares, buildTourHoleScale } from './TournamentHoleRow';
 import { HybridHeatGrid, HybridScoringSplit, HYBRID_SPLIT, splitColor } from '../../components/overview-v3/HybridCourseVisuals';
+import { numberWord } from '../../_shared/numberLanguage';
 export const holeAverage = (n: number) => `${n < 0 ? '−' : n > 0 ? '+' : ''}${Math.abs(n).toFixed(2)}`;
 
 export function HolesSheet({ open, onClose, tournamentId, roundsPresent, phase = 'live', currentRound }: { open: boolean; onClose: () => void; tournamentId: string; roundsPresent: number[]; phase?: Phase; currentRound?: number }) {
@@ -32,8 +33,7 @@ export function HolesSheet({ open, onClose, tournamentId, roundsPresent, phase =
   const scopePhase = liveScope ? 'live' : 'completed';
   const lead = playedCourse(played, scopePhase);
   const single = roundsPresent.length === 1;
-  const word = (n: number) => ['zero','one','two','three','four','five','six','seven','eight','nine'][n] ?? String(n);
-  const scope = liveScope ? `round ${round}` : single ? 'one round' : round == null ? `all ${word(roundsPresent.length)} rounds` : `round ${round}`;
+  const scope = liveScope ? `round ${round}` : single ? `${numberWord(1, t)} round` : round == null ? `all ${numberWord(roundsPresent.length, t)} rounds` : `round ${round}`;
   const totalPlayers = data?.total_players ?? 0;
   const toggle = (hole: number) => setExpanded(previous => {
     const next = new Set(previous);

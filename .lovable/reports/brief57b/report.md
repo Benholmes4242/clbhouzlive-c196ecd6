@@ -32,3 +32,5 @@ No SQL, migrations, feed_config changes or round_pool_cap change (30). Brief 57B
 
 ## 29 November rulings
 Ben accepted the 700 cap, player-headshot moment cards, SUNDAY’S TEE TIMES, end-date weekday fallback, shared Last year titles and no-yardage detail. No further 57B test rewrite or source change for these accepted items. Required real 390/320 upcoming screenshots and labelled populated supplements remain above. Joint shard results will be appended after the one sequential run completes.
+
+Refreshed real Hero World Challenge `95a2344c-0b7b-4005-b052-672d44b4b604` 390/320 top captures under the final rulings: root width/scrollWidth equal at both widths, no page errors; Last year title `Won in a playoff`. `screenshots/upcoming_hero_world_390.png` and `_320.png`. No field/draw/picks invented.

@@ -1,4 +1,5 @@
 # Open tasks
+- Briefs 57–57E rulings: source complete; 56 focused tests / 4 files passed, real Farmers page/scorecard/holes and Australian sheet verified; final four sequential shards running, reports await final totals.
 - Brief 57E: sheet/live ruling implemented; 40 focused checks passed, Australian PGA real door + Farmers isolated real-data captures saved. Four shards and Farmers page door await 57C floor ruling.
 - Brief 57D: implementation and real Presidents Cup/Match 390px evidence complete; 34 focused tests / 5 files passed. Four sequential shards await unresolved Brief 57C course-floor ruling.
 - Brief 57C: STOPPED — new course test fails at brief57cTournamentSkins.test.tsx:123:68; shared ten-player floor suppresses Farmers four-player course. Await Ben's Skins-only exception ruling; shards/screenshots unfinished.

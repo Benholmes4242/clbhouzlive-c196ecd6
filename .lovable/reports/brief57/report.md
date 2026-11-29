@@ -21,11 +21,11 @@ Four sequential shards: 2,614/244 · 2,594/244 · 2,792/244 · 2,991/243 = **10,
 - `brief47SkinsGame.test.tsx` "5. a standard event renders exactly as before": same old order → `['hero','race','tees','moments']`; MiniBoard mock now spreads the real module (HybridBoard imports `thruLabel`); TournamentLiveHybrid mocked.
 - `tourPlayoffShortenedEvents.test.tsx`: MiniBoard-on-tournament-page mock spreads the real module; no assertion changed.
 
-## Departures to rule on
-- Weights: brief asks 800 for tee time, live total and split percentages; Core memory caps weights at 700, so 700 used.
+## Departures resolved by Ben’s 29 November rulings
+- Weights: Ben confirmed the 700 cap; tee time, live total and split percentages remain 700. No weight declaration changed in this ruling pass.
 - Moments have no photo field; cover is the player's canonical headshot. Line 1 = headline, line 2 = player name (existing order).
 - Tee eyebrow keeps the existing copy "SUNDAY'S TEE TIMES" (brief example omits the 's).
-- Existing narrative copy reads "to lead by -3" (unchanged, pre-existing).
+- Existing negative historical lead is corrected: leadPhrase takes the absolute margin, spells one–ten from locale files and uses tied-for-the-lead at zero. Regression added.
 
 ## Screenshots (`screenshots/`)
 No event was live at capture time. Captures use the latest live event, BMW Australian PGA Championship (finished today), with real data and its status rewritten to in-progress in the browser only (no code or data change) — illustrative of the live state. 390 and 320: no horizontal overflow. `overview_live_390*.png`: overview live slide, course card still "The course / Guide", no facts line. Picks did not show for this DP World event (no picks data), and it has no moments; both are covered by tests.

@@ -10,6 +10,7 @@ import { resolveCutDisplay, type CutInput } from '../../_shared/cutDisplay';
 import { fmtScore } from '../../utils/fmtScore';
 import { surnameOf } from '../../_shared/playerName';
 import { isRoundDelayed, roundHasStarter } from '../../overview/roundDelay';
+import { positionNumber } from '../../_shared/numberLanguage';
 
 export type LiveStage = 'beforeTee' | 'round1' | 'inPlay' | 'between' | 'cutRound' | 'afterCut' | 'suspended' | 'final';
 
@@ -208,9 +209,10 @@ export interface HoleAvgInput { hole_no: number; avg_to_par: number; rounds: num
 export interface HoleAvgCell { hole: number; value: number | null; text: string; mark: 'hardest' | 'easiest' | null }
 export interface HoleAvgRow { holes: HoleAvgCell[]; out: number | null; in: number | null; total: number | null; hardest: number | null; easiest: number | null }
 
-export function holeAverages(holes: HoleAvgInput[] | null | undefined): HoleAvgRow {
+/** Skins pages opt into the whole game's field size; all other callers keep 10. */
+export function holeAverages(holes: HoleAvgInput[] | null | undefined, minPlayers = HOLE_AVG_MIN_PLAYERS): HoleAvgRow {
   const by = new Map<number, number>();
-  for (const h of holes ?? []) if (h && h.rounds >= HOLE_AVG_MIN_PLAYERS && Number.isFinite(h.avg_to_par)) by.set(h.hole_no, h.avg_to_par);
+  for (const h of holes ?? []) if (h && minPlayers > 0 && h.rounds >= minPlayers && Number.isFinite(h.avg_to_par)) by.set(h.hole_no, h.avg_to_par);
   let hardest: number | null = null;
   let easiest: number | null = null;
   for (let n = 1; n <= 18; n += 1) {
@@ -246,8 +248,7 @@ export function holeAvgColor(v: number | null, mark: HoleAvgCell['mark'] = null)
 }
 
 export function ordinal(n: number): string {
-  const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${s}`;
+  return positionNumber(n);
 }
 
 /* ---------- Board ---------- */

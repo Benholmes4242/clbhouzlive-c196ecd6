@@ -1,7 +1,7 @@
 # Brief 57E — All 18 Holes sheet
 
 ## Status
-Sheet implemented with Ben's state-specific live copy ruling. Focused checks passed; four sequential shards are blocked by the unresolved Brief 57C ten-player-floor failure. No full-suite acceptance claimed.
+Sheet implemented with Ben's state-specific live copy ruling. Focused checks passed; Ben’s 57C exception is now implemented and the Farmers sheet was verified through the actual page door. Combined full-suite closeout appears below.
 
 ## Changed files
 - `sections/HolesHybridSheet.tsx`: selected-scope header and lead, present-round choices, fixed header/scroller, summary, hole-order/descending difficulty, nine totals, finite-hole omission, inline four-bucket panels and unchanged expansion analytics.
@@ -31,5 +31,10 @@ Real Farmers data `c4e87703-43f7-4f48-ab3f-bf6576a45823`: **isolated real-compon
 - Actual RPC nine totals/per-hole shares differ from illustrative mock. Farmers IN total is −1.50, not mock −0.75; actual 12th −0.25/14th 0.00/16th −0.50 retained, never overwritten.
 - Shared playedCourseLine copy says `0.75 shots over par` and `100% of players` rather than mock's fraction/all-four sentence. Preserved requested shared builder, no global copy rewrite.
 - Latest scope copy resolution tested; no live production event capture.
-- Full shards, 57C Farmers page door and 57C acceptance await Ben's Skins-only threshold ruling. No test modified to remove known failure.
+- Historical threshold blocker resolved by Ben’s ruling; the prior isolated Farmers capture is retained as historical evidence, not relabelled as page-door evidence. No existing test changed.
 - No SQL, migrations, deployments, security scan or fixes. feed_config untouched; round_pool_cap 30.
+
+## Real page-door closeout captures
+Refreshed Australian PGA All (3rd open), Hardest first (3rd remains open), and 320px sorted captures via the actual page action; 18 holes and fixed header y=138.609375 before/after 700px body scroll; no page errors or horizontal overflow. `logs/browser-final.log`.
+Farmers actual All 18 holes action now works: `screenshots/farmers_sheet_390.png` and `farmers_sheet_open15_390.png`; 4 players, one round, no round control, 18 holes and no yardages, 15th expanded with 100% birdie+, 18 of 18 and −1.25. Sheet clientWidth/scrollWidth both 390. `logs/farmers-page-door.log`. These supersede the isolated-mount limitation without altering real RPC values.
+The sheet’s count words now read locale-owned numberLanguage entries; All/finished/live sentence structure and the accepted no-yardage variant are preserved. No existing test rewritten, renamed or deleted.

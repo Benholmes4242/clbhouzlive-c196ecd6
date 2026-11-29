@@ -20,10 +20,10 @@
 ## Tests
 Four sequential shards: 2,614 + 2,599 + 2,794 + 2,992 = **10,999 tests / 976 files**, zero failures (before 10,991 / 975). +8/+1 = new brief57aTournamentFinal.test.tsx (8 tests). Rewrites kept counts equal.
 
-## Departures
-- Awaiting-playoff events keep the existing page (it must not say "Final"; tourPlayoffShortenedEvents protects this).
+## Departures resolved / accepted
+- Resolved: awaiting-playoff events now take the live hybrid and shared overview PLAYOFF state line, not Final. All 18 tourPlayoffShortenedEvents tests passed unchanged.
 - Overview / Last year have no start date: weekday counts back from end date (else Sunday finish).
-- Position words are English (one–ten words, else ordinals) in all locales.
+- Resolved: positionWord/positionNumber read numberLanguage entries in all six tourhub locales; words one–ten are locale-owned.
 - holeDetail key is not rendered anywhere today; helper added and tested.
 - Live finished Australian PGA had no picks (DP World picks off) and no moments, so those aren't in captures.
 
@@ -31,3 +31,15 @@ Four sequential shards: 2,614 + 2,599 + 2,794 + 2,992 = **10,999 tests / 976 fil
 screenshots/final_390_*.png, final_320_*.png, overview_won_390.png ("Led from Friday, never caught"). No horizontal overflow at 390/320.
 
 No SQL, no migrations, feed_config untouched, round_pool_cap 30. No security scan run.
+
+## Named historical title rewrites (assertion details)
+All are the authorised Brief 57A champion-path change; no further existing test rewrite in the ruling pass.
+| File / old case → new case | Old expected assertion → new expected assertion | Why |
+|---|---|---|
+| heroHeadRules.test.ts / mock: got within one after round three → wire to wire | `toBe('Herbert got within one after round three')` → `expect(w([1,1,1,1])).toBe('Led from start to finish')` | Champion path replaces chaser gap. |
+| heroHeadRules.test.ts / a chaser led: the latest such round → mock: led from Friday, never caught | `toBe('Lee led after round two')` → `expect(w([3,1,1,1])).toBe('Led from Friday, never caught')` | Champion’s first sustained lead. |
+| heroHeadRules.test.ts / level, ties go to the latest round → came from fourth on Sunday | `toBe('Lee was level after round two')` → `expect(w([6,5,4,1])).toBe('Came from fourth on Sunday')` | Champion comeback position. |
+| heroHeadRules.test.ts / final round excluded → back in front | `toBe('Nobody got closer than five')` → `expect(w([1,2,1,1])).toBe('Back in front on Saturday')` | Champion regains lead. |
+| heroHeadRules.test.ts / four or more: nobody → playoff | `toBe('Nobody got closer than four')` → `expect(w([1,1,1,1],true)).toBe('Won in a playoff')` | Decided playoff outcome. |
+The existing `m) last year, chart > mock: rule (g) on the prior edition` keeps its name: `toBe('Fleetwood got within two after round three')` → `wonTitle(t,{positions:[1,1,1,1],playoff:false,weekday:()=> 'Sunday'}).toBe('Led from start to finish')`; same champion-path rule.
+`heroHeadRender.test.tsx > finished (CompletedWeekBlock) > four heads; top-three column row keeps R4/TOT under the title`: `expect(heads(v.container)).toEqual([['HOW IT WAS WON','Herbert got within one after round three'], ...])` → first pair `['HOW IT WAS WON','Led from start to finish']`; other three pairs unchanged. Fixture now supplies all four champion positions because the new title requires a complete path.

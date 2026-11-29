@@ -9,6 +9,7 @@
  * Every key lives under overview.heroHead in all six locales.
  */
 import { titleCountWords } from './overviewTokens';
+import { positionNumber, positionWord } from '../../_shared/numberLanguage';
 
 export type T = (key: string, opts?: Record<string, unknown>) => string;
 const k = (key: string) => `overview.heroHead.${key}`;
@@ -127,7 +128,6 @@ export function teeTimesTitle(t: T, groups: { startingHole: number | null | unde
 
 /* g) How it was won (also m, chart variant) — Brief 57A: the champion's own
  * story from their position after each round (1 = led, alone or tied). */
-const POS_WORDS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 export interface WonPathInput { positions: (number | null | undefined)[]; playoff: boolean; weekday: (round: number) => string }
 export function wonTitle(t: T, input: WonPathInput): string {
   if (input.playoff) return t(k('won.playoff'));
@@ -141,7 +141,7 @@ export function wonTitle(t: T, input: WonPathInput): string {
   if (ledBefore) return t(k('won.backInFront'), { day: input.weekday(r) });
   if (r === n) {
     const prior = pos[n - 2] as number;
-    return t(k('won.cameFrom'), { pos: POS_WORDS[prior] ?? ordinalNum(prior), day: input.weekday(n) });
+    return t(k('won.cameFrom'), { pos: positionWord(prior, t), day: input.weekday(n) });
   }
   return t(k('won.ledFrom'), { day: input.weekday(r) });
 }
@@ -149,7 +149,7 @@ export function wonTitle(t: T, input: WonPathInput): string {
  * still to come; with neither, a Sunday finish. */
 export function wonWeekday(round: number, rounds: number, startDate?: string | null, endDate?: string | null): string {
   const valid = (d?: string | null) => !!d && Number.isFinite(Date.parse(d.slice(0, 10) + 'T12:00:00Z'));
-  const base = valid(startDate) ? new Date(startDate!.slice(0, 10) + 'T12:00:00Z') : valid(endDate) ? new Date(endDate!.slice(0, 10) + 'T12:00:00Z') : null;
+  const base = startDate && valid(startDate) ? new Date(startDate.slice(0, 10) + 'T12:00:00Z') : endDate && valid(endDate) ? new Date(endDate.slice(0, 10) + 'T12:00:00Z') : null;
   if (base) { base.setUTCDate(base.getUTCDate() + (valid(startDate) ? round - 1 : round - rounds)); return new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(base); }
   return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][((round - rounds) % 7 + 7) % 7];
 }
@@ -168,12 +168,8 @@ export function holeTypeTitle(t: T, types: { par: number; to_par: number; rank: 
   const best = [...types].sort((a, b) => a.rank - b.rank || a.to_par - b.to_par || b.par - a.par)[0];
   const par = best.par;
   if (best.rank === 1) return t(k(best.tied ? 'holeType.jointBest' : 'holeType.best'), { par });
-  const rank = best.rank <= 9 ? t(k(`ordinals.${best.rank}`)) : ordinalNum(best.rank);
+  const rank = best.rank <= 9 ? t(k(`ordinals.${best.rank}`)) : positionNumber(best.rank, t);
   return best.tied ? t(k('holeType.jointRank'), { rank: best.rank <= 9 ? lower(rank) : rank, par }) : t(k('holeType.rank'), { rank, par });
-}
-function ordinalNum(n: number): string {
-  const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${s}`;
 }
 
 /* i) The top three (also m, list variant) */

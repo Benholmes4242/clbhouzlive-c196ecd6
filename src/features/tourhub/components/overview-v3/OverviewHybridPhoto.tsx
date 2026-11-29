@@ -19,9 +19,9 @@ import type { HeroState } from './HybridHero.utils';
 import type { OverviewCountdownUnit } from './HybridHeroBands/PhotoBand';
 import { HybridGlassCard, HybridPhotoFrame, type HybridCardData } from './HybridPhotoFrame';
 import { hybridFinalWeekday } from './hybridOverviewRules';
+import { numberWord } from '../../_shared/numberLanguage';
 
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-const marginWord = (n: number) => n >= 1 && n <= 9 ? WORDS[n] : String(n);
+const marginWord = (n: number) => numberWord(Math.abs(n));
 function facesFor(entry: BoardEntry, tour: string) {
   const people = entry.team ? (entry.team.members ?? []).map(m => m.player).filter(p => p != null) : entry.player ? [entry.player] : [];
   return people.map((p, i) => ({ key: p.id ?? `${entry.id}-${i}`, name: p.full_name ?? '', candidates: resolvePlayerAvatarCandidates({ name: p.full_name, photoUrl: p.photo_url, tourSlug: tour }) }));
@@ -68,15 +68,16 @@ export function CupGlassCard({ rows, countdown }: { rows: BoardEntry[]; countdow
 }
 export function OverviewHybridPhoto({ tournament: tm, state, rows, image, dates, startDay, roundState, first, zone, fieldSize, countdown, skins, cupRows, onOpen, facts, titleRef }: { tournament: HeroTournament; state: HeroState; rows: BoardEntry[]; image: string | null; dates: string | null; startDay: string | null; roundState: OverviewRoundStateResult | null; first: string | null; zone: string | null; fieldSize: number; countdown: OverviewCountdownUnit[]; skins?: SkinsResult | null; cupRows?: BoardEntry[] | null; onOpen?: () => void; facts?: string | null; titleRef?: Ref<HTMLHeadingElement> }) {
   const { t } = useTranslation('tourhub');
-  const upcoming = state.kind === 'upcoming'; const completed = state.kind === 'results';
+  const pendingPlayoff = state.kind === 'results' && state.variant === 'awaiting-playoff';
+  const upcoming = state.kind === 'upcoming'; const completed = state.kind === 'results' && !pendingPlayoff;
   const highestRound = Math.max(1, ...rows.flatMap(e => [e.round_1, e.round_2, e.round_3, e.round_4].map((v, i) => v != null ? i + 1 : 0)));
   const round = roundState?.round ?? (state.kind === 'live' || state.kind === 'suspended' ? state.round : highestRound);
   const tee = venueTee(first ?? roundState?.firstTeeTime ?? null, zone);
-  const tState = heroStateLine(t, { kind: state.kind, round, totalRounds: state.kind === 'live' || state.kind === 'suspended' ? state.totalRounds : undefined, afterRound: roundState?.afterRound, delayedRound: roundState?.delayedRound, startDay });
+  const tState = heroStateLine(t, { kind: state.kind, playoff: pendingPlayoff, round, totalRounds: state.kind === 'live' || state.kind === 'suspended' ? state.totalRounds : undefined, afterRound: roundState?.afterRound, delayedRound: roundState?.delayedRound, startDay });
   // State copy is supplied by the existing hero-state helper below, except
   // the newly specified first-tee/card and skins state variants.
-  const status = skins && !upcoming ? `SKINS GAME · ${completed ? 'FINAL' : state.kind === 'suspended' ? 'SUSPENDED' : 'LIVE'}` : completed ? 'FINAL' : upcoming ? tState : roundState?.notStarted ? `ROUND ${round} · STARTS ${tee?.time ?? ''}` : roundState?.afterRound != null ? `ROUND ${roundState.afterRound} COMPLETE` : state.kind === 'suspended' || roundState?.delayedRound != null ? tState : `${tState} · LIVE`;
-  const tone = state.kind === 'suspended' ? 'suspended' : !upcoming && !completed && !roundState?.notStarted && roundState?.afterRound == null && roundState?.delayedRound == null ? 'live' : 'dim';
+  const status = pendingPlayoff ? tState : skins && !upcoming ? `SKINS GAME · ${completed ? 'FINAL' : state.kind === 'suspended' ? 'SUSPENDED' : 'LIVE'}` : completed ? 'FINAL' : upcoming ? tState : roundState?.notStarted ? `ROUND ${round} · STARTS ${tee?.time ?? ''}` : roundState?.afterRound != null ? `ROUND ${roundState.afterRound} COMPLETE` : state.kind === 'suspended' || roundState?.delayedRound != null ? tState : `${tState} · LIVE`;
+  const tone = state.kind === 'suspended' ? 'suspended' : !pendingPlayoff && !upcoming && !completed && !roundState?.notStarted && roundState?.afterRound == null && roundState?.delayedRound == null ? 'live' : 'dim';
   let card: HybridCardData | null = skins ? overviewSkinsCard(skins, rows, tm.tourSlug, completed, tm.winnerId ?? null) : overviewStrokeCard(tm, rows, completed, round);
   if (upcoming) {
     const date = Number.isFinite(Date.parse(tm.startDate)) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(tm.startDate)) : '';

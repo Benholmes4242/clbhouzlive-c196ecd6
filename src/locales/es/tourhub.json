@@ -1,4 +1,41 @@
 {
+  "numberLanguage": {
+    "words": {
+      "0": "cero",
+      "1": "uno",
+      "2": "dos",
+      "3": "tres",
+      "4": "cuatro",
+      "5": "cinco",
+      "6": "seis",
+      "7": "siete",
+      "8": "ocho",
+      "9": "nueve",
+      "10": "diez"
+    },
+    "positions": {
+      "1": "primero",
+      "2": "segundo",
+      "3": "tercero",
+      "4": "cuarto",
+      "5": "quinto",
+      "6": "sexto",
+      "7": "séptimo",
+      "8": "octavo",
+      "9": "noveno",
+      "10": "décimo"
+    },
+    "ordinal": {
+      "st": "{{n}}.º",
+      "nd": "{{n}}.º",
+      "rd": "{{n}}.º",
+      "other": "{{n}}.º"
+    },
+    "lead": {
+      "by": "para liderar por {{words}}",
+      "tied": "empatado en el liderato"
+    }
+  },
   "tournamentHead": {
     "board": {
       "sharedTwo": "Two share the lead"
@@ -502,14 +539,14 @@
         "jointRank": "Joint {{rank}}-best on the par {{par}}s"
       },
       "ordinals": {
-        "2": "Second",
-        "3": "Third",
-        "4": "Fourth",
-        "5": "Fifth",
-        "6": "Sixth",
-        "7": "Seventh",
-        "8": "Eighth",
-        "9": "Ninth"
+        "2": "segundo",
+        "3": "tercero",
+        "4": "cuarto",
+        "5": "quinto",
+        "6": "sexto",
+        "7": "séptimo",
+        "8": "octavo",
+        "9": "noveno"
       },
       "top": {
         "lostOne": "{{name}} lost the playoff",
