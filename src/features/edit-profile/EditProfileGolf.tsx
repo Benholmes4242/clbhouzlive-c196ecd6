@@ -57,7 +57,7 @@ export const EditProfileGolf = forwardRef<GolfActions, Props>(function EditProfi
   const pick = (additional: boolean) => {
     // Brief 59 §2: one sheet at a time — the list unmounts before the search opens, and the search hands back to the list on close.
     if (additional) setSheet(null);
-    openHomeClubPicker({ keyboardSearch: true, pendingName: additional ? null : pending, ...(additional ? { title: 'Add a club', onClose: () => setSheet('additionalClubs') } : {}), onSelected: club => {
+    openHomeClubPicker({ keyboardSearch: true, pendingName: additional ? null : pending, ...(additional ? { title: 'Add a club', mode: 'additional' as const, onClose: () => setSheet('additionalClubs') } : {}), onSelected: club => {
       if (additional) {
         if (club.id === p.form.primaryClubId || clubs.some(c => c.clubId === club.id || c.name === club.name)) return;
         void save('additionalClubs', { additionalClubs: [...clubs, { id: club.id, clubId: club.id, name: club.name }] });

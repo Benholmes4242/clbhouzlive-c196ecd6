@@ -317,17 +317,17 @@ describe('inboxRecordLine', () => {
     const g = groundOf(rounds(['W', 'W', 'L'], ['W', 'W', 'L']), 9);
     const line = inboxRecordLine(g, 'Danny', t);
     expect(line.count).toBe('9 rounds together');
-    expect(line.record).toBe('you lead 2–1');
+    expect(line.record).toBe('you lead 2–1 on gross');
   });
 
   it('reads "{name} leads {l}–{w}" when the rival leads', () => {
     const g = groundOf(rounds(['L', 'L', 'W'], ['L', 'L', 'W']), 9);
-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('Danny leads 2–1');
+    expect(inboxRecordLine(g, 'Danny', t).record).toBe('Danny leads 2–1 on gross');
   });
 
   it('reads "all square {w}–{l}" when level', () => {
     const g = groundOf(rounds(['W', 'L'], ['W', 'L']), 2);
-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1');
+    expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1 on gross');
   });
 
   it('falls back to the count alone when the record is not loaded', () => {
@@ -350,7 +350,7 @@ describe('ConversationRow', () => {
     );
     const { container } = renderRow(g);
     const em = container.querySelector('em')!;
-    expect(em.textContent).toBe('you lead 2–1');
+    expect(em.textContent).toBe('you lead 2–1 on gross');
     expect(em.style.fontWeight).toBe('600');
     expect(container.textContent).toContain('9 rounds together');
   });

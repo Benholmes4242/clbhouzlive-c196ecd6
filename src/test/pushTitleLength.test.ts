@@ -17,6 +17,7 @@ const cases: [string, P.PushCopy, string[]][] = [
   ['played reminder', reminderCopy(COURSE, new Date().toISOString(), new Date()), ['Royal County Down Golf Club']],
   ['badge earned', P.badgeEarned({ title: BADGE, description: 'Described' }), [BADGE]],
   ['legend lost', P.legendLost(PERSON, COURSE, 'Lowest gross (all-time)'), [PERSON, COURSE]],
+  ['rival played', P.rivalPlayed(PERSON, COURSE), [PERSON, COURSE]],
   ['streak at risk', P.streakAtRisk('playing'), ['playing']],
   ['status at risk', P.statusAtRisk(BADGE, 12, 12), [BADGE]],
   ['status reclaimed', P.statusReclaimed(BADGE, 12), [BADGE]],
@@ -31,5 +32,20 @@ describe('push title length', () => {
   });
   it('crown lost names Someone when the holder is missing', () => {
     expect(P.crownLost('', COURSE).body.startsWith('Someone')).toBe(true);
+  });
+  it('unknown record category drops the label with taker and course', () => {
+    expect(P.legendLost(PERSON, COURSE, '').body).toBe(`${PERSON} took your ${COURSE} record.`);
+  });
+  it('unknown record category without taker names Someone', () => {
+    expect(P.legendLost('', COURSE, '').body).toBe(`Someone took your ${COURSE} record.`);
+  });
+  it('unknown record category without course uses the course-record fallback', () => {
+    expect(P.legendLost(PERSON, '', '').body).toBe('Someone took your course record.');
+  });
+  it('rival played with name only keeps the full name in the body', () => {
+    expect(P.rivalPlayed(PERSON, '').body).toBe(`${PERSON} just posted a round. See how you compare.`);
+  });
+  it('rival played without a name uses the comparison fallback', () => {
+    expect(P.rivalPlayed('', '').body).toBe('See how you compare.');
   });
 });

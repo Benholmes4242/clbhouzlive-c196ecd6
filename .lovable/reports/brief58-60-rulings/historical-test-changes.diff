@@ -1,0 +1,175 @@
+diff --git a/src/test/brief50Reminders.test.ts b/src/test/brief50Reminders.test.ts
+index c94cdfd495..19bd556f0e 100644
+--- a/src/test/brief50Reminders.test.ts
++++ b/src/test/brief50Reminders.test.ts
+@@ -16,7 +16,7 @@ describe('14 played-rating-reminders selection', () => {
+     expect(picks.map(p => p.user_id)).toEqual(['ok']);
+   });
+   it('copy and this-week wording', () => {
+-    expect(reminderCopy('Royal Portrush (Dunluce)', '2026-11-25T00:00:00Z', now)).toEqual({ title: 'Royal Portrush, how was it?', body: "You ticked it off this week. Rate it in a minute and it counts towards the golfers' order." });
+-    expect(reminderCopy('Muirfield', '2026-10-01T00:00:00Z', now).body).toBe("You ticked it off on clbhouz. Rate it in a minute and it counts towards the golfers' order.");
++    expect(reminderCopy('Royal Portrush (Dunluce)', '2026-11-25T00:00:00Z', now)).toEqual({ title: 'How was it?', body: "You ticked off Royal Portrush this week. Rate it in a minute and it counts towards the golfers' order." });
++    expect(reminderCopy('Muirfield', '2026-10-01T00:00:00Z', now).body).toBe("You ticked off Muirfield on clbhouz. Rate it in a minute and it counts towards the golfers' order.");
+   });
+ });
+diff --git a/src/test/cb116NameCoach.test.tsx b/src/test/cb116NameCoach.test.tsx
+index b92b44e410..d9730ce857 100644
+--- a/src/test/cb116NameCoach.test.tsx
++++ b/src/test/cb116NameCoach.test.tsx
+@@ -9,11 +9,11 @@ const success = vi.hoisted(() => vi.fn()); const errorToast = vi.hoisted(() => v
+ vi.mock('@/lib/toast', () => ({ toast: { success, error: errorToast } }));
+ vi.mock('@/lib/whs/hooks', () => ({ useWhsConnection: () => ({ data: { id: 'conn' }, isLoading: false, isError: false }), useHandicapTrend: () => ({ data: { current: state.current }, isLoading: false, isError: false }) }));
+ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+- rpc: async (name: string, args?: unknown) => { state.calls.push([name, args]); const values: Record<string, unknown> = { get_my_coach: state.mine, get_member_coach: state.member, get_coach_results: state.results, get_coach_golfers: state.golfers, name_coach: state.mine }; return { data: values[name] ?? null, error: state.errors[name] ?? null }; },
++ rpc: async (name: string, args?: unknown) => { state.calls.push([name, args]); const values: Record<string, unknown> = { get_my_coach: state.mine, get_member_coach: state.member, get_coach_results: state.results, get_coach_golfers: state.golfers, name_coach: state.mine, search_coaches: state.search.map(row => { const b = row as typeof business; return { kind: 'business', id: b.id, name: b.name, avatar_url: null, slug: b.slug, subtitle: b.category }; }) }; return { data: values[name] ?? null, error: state.errors[name] ?? null }; },
+  from: (table: string) => { state.filters.push(['table', table]); const q: Record<string, unknown> = {}; for (const m of ['select','ilike','eq','in','limit']) q[m] = (...args: unknown[]) => { state.filters.push([m, args]); return q; }; q.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: state.search, error: null }).then(resolve); return q; },
+ } }));
+ import { BusinessCoachInvite, BusinessCoachResults, CoachProfileLine, coachStrip, scrollToCoachResults, coachChartPoints } from '@/features/coach/BusinessCoachCards';
+-import { CoachNameSheet, CoachNamingFlow, YourCoachRow, searchCoachBusinesses } from '@/features/coach/CoachSheets';
++import { CoachNameSheet, CoachNamingFlow, YourCoachRow } from '@/features/coach/CoachSheets';
+ import { coachSentences } from '@/features/coach/copy';
+ import { coachKeys, isCoachCategory, formatCoachChange, type MyCoach } from '@/features/coach/contracts';
+ const business = { id: 'academy', name: 'Kestrel', category: 'Golf Academy', slug: 'kestrel' };
+@@ -67,7 +67,7 @@ describe('CB116 coach naming', () => {
+  it.each(['own_business','not_a_coach','not_signed_in'])('naming refusal %s keeps sheet and reports error', async message => { state.errors.name_coach = { message }; const close = vi.fn(); mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={close} onNoHandicap={() => {}} />); click('[data-coach-name-action]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(close).not.toHaveBeenCalled(); expect(success).not.toHaveBeenCalled(); });
+  it('profile coach row navigates to business', async () => { state.member = coach; mount(<CoachProfileLine profileUserId="golfer" viewerId="me" />); await waitFor(() => el('[data-coach-profile]')); click('[data-coach-profile]'); expect(el('[data-location]')).toHaveTextContent('/business/kestrel'); expect(state.calls).toContainEqual(['get_member_coach',{ p_user_id:'golfer' }]); });
+  it.each(['null','error'])('profile row absent on %s', async mode => { state.member = mode === 'error' ? coach : null; if (mode === 'error') state.errors.get_member_coach = { message:'denied' }; mount(<CoachProfileLine profileUserId="golfer" viewerId="me" />); await ready(); expect(document.querySelector('[data-coach-profile]')).toBeNull(); });
+- it('edit not-set opens find and exact category-filtered search opens name sheet', async () => { state.search=[business]; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); fireEvent.change(el('[data-coach-search]'),{ target:{ value:'Kes' } }); await waitFor(() => el('[data-coach-search-result=academy]')); expect(state.filters).toContainEqual(['eq',['is_deleted',false]]); expect(state.filters).toContainEqual(['in',['category',['Golf Academy','Coach / Instructor']]]); expect(state.filters).toContainEqual(['limit',[20]]); click('[data-coach-search-result=academy]'); await waitFor(() => el('[data-coach-name]')); });
++ it('edit not-set opens find and exact category-filtered search opens name sheet', async () => { state.search=[business]; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); fireEvent.change(el('[data-coach-search]'),{ target:{ value:'Kes' } }); await waitFor(() => el('[data-coach-search-result=academy]')); expect(state.calls).toContainEqual(['search_coaches', { p_query: 'Kes' }]); click('[data-coach-search-result=academy]'); await waitFor(() => el('[data-coach-name]')); });
+  it('options write immediately and revert on failure', async () => { state.mine=coach; state.errors.set_coach_options={ message:'denied' }; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-option=share]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(state.calls).toContainEqual(['set_coach_options',{ p_show_on_profile:null,p_share_name:true }]); expect(el('[data-coach-option=share]')).toHaveAttribute('aria-checked','false'); });
+  it('successful options invalidate the profile read', async () => { state.mine=coach; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); const invalid=vi.spyOn(client,'invalidateQueries'); click('[data-your-coach]'); click('[data-coach-option=show]'); await waitFor(() => expect(invalid).toHaveBeenCalledWith({queryKey:['get_member_coach','me']})); expect(state.calls).toContainEqual(['set_coach_options',{p_show_on_profile:false,p_share_name:null}]); });
+  it('stop calls stop_coach, closes and toasts', async () => { state.mine=coach; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-stop]'); await waitFor(() => expect(success).toHaveBeenCalled()); expect(state.calls).toContainEqual(['stop_coach',undefined]); expect(document.querySelector('[data-coach-manage]')).toBeNull(); });
+diff --git a/src/test/ms1MessagesHeadToHead.test.tsx b/src/test/ms1MessagesHeadToHead.test.tsx
+index ebeb16d708..e139c1e61a 100644
+--- a/src/test/ms1MessagesHeadToHead.test.tsx
++++ b/src/test/ms1MessagesHeadToHead.test.tsx
+@@ -151,34 +151,32 @@ describe('headToHead', () => {
+       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'L' }),
+     ];
+     const rec = headToHead(dupes)!;
+-    expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
+     expect(rec.gross).toEqual({ w: 1, l: 1, h: 0 });
+   });
+ 
+-  it('tallies points and gross independently', () => {
++  it('tallies gross only (Brief 58: points removed)', () => {
+     const rec = headToHead([
+       round({ stableford_outcome: 'W', gross_outcome: 'L' }),
+       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'W' }),
+     ])!;
+-    expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
++    expect(rec).not.toHaveProperty('points');
+     expect(rec.gross).toEqual({ w: 1, l: 1, h: 0 });
+   });
+ 
+   it('reads a tie as a half', () => {
+     const rec = headToHead([round({ stableford_outcome: 'T', gross_outcome: 'T' })])!;
+-    expect(rec.points).toEqual({ w: 0, l: 0, h: 1 });
+     expect(rec.gross).toEqual({ w: 0, l: 0, h: 1 });
+     expect(rec.lastFive).toEqual(['H']);
+   });
+ 
+   it('orders lastFive newest first and caps at five', () => {
+     const rounds = [
+-      round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
+-      round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
+-      round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
+-      round({ play_date: '2026-10-08', stableford_outcome: 'W' }),
+-      round({ play_date: '2026-10-01', stableford_outcome: 'L' }),
+-      round({ play_date: '2026-09-24', stableford_outcome: 'W' }),
++      round({ play_date: '2026-10-29', gross_outcome: 'W' }),
++      round({ play_date: '2026-10-22', gross_outcome: 'L' }),
++      round({ play_date: '2026-10-15', gross_outcome: 'T' }),
++      round({ play_date: '2026-10-08', gross_outcome: 'W' }),
++      round({ play_date: '2026-10-01', gross_outcome: 'L' }),
++      round({ play_date: '2026-09-24', gross_outcome: 'W' }),
+     ];
+     expect(headToHead(rounds)!.lastFive).toEqual(['W', 'L', 'H', 'W', 'L']);
+   });
+@@ -189,35 +187,35 @@ describe('headToHead', () => {
+ });
+ 
+ describe('HeadToHeadCard', () => {
+-  it('says "You lead on points" with the halved clause in bold ink', () => {
++  it('says "You lead on gross" with the halved clause in bold ink', () => {
+     const rec = headToHead([
+       round({}),
+       round({ play_date: '2026-10-11', stableford_outcome: 'T', gross_outcome: 'T' }),
+     ])!;
+     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
+-    expect(screen.getByTestId('h2h-points').textContent).toBe('1–0');
++    expect(screen.getByTestId('h2h-gross').textContent).toBe('1–0');
+     const p = container.querySelector('p')!;
+-    expect(p.textContent).toContain('You lead on points');
++    expect(p.textContent).toContain('You lead on gross');
+     const b = p.querySelector('b')!;
+     expect(b.textContent).toBe('1 halved');
+     expect(b.style.color).toBeTruthy();
+   });
+ 
+-  it('says "{name} leads on points" when the rival leads, with no halved clause at zero', () => {
+-    const rec = headToHead([round({ stableford_outcome: 'L' })])!;
++  it('says "{name} leads on gross" when the rival leads, with no halved clause at zero', () => {
++    const rec = headToHead([round({ gross_outcome: 'L' })])!;
+     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
+     const p = container.querySelector('p')!;
+-    expect(p.textContent).toContain('Thomas leads on points');
++    expect(p.textContent).toContain('Thomas leads on gross');
+     expect(p.querySelector('b')).toBeNull();
+   });
+ 
+-  it('says "All square on points" when level', () => {
++  it('says "All square on gross" when level', () => {
+     const rec = headToHead([
+       round({}),
+       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'L' }),
+     ])!;
+     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
+-    expect(container.querySelector('p')!.textContent).toContain('All square on points');
++    expect(container.querySelector('p')!.textContent).toContain('All square on gross');
+   });
+ 
+   it('says "last {k}" when fewer than five rounds', () => {
+@@ -228,9 +226,9 @@ describe('HeadToHeadCard', () => {
+ 
+   it('draws one tile per result, W filled and L/H outlined', () => {
+     const rec = headToHead([
+-      round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
+-      round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
+-      round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
++      round({ play_date: '2026-10-29', gross_outcome: 'W' }),
++      round({ play_date: '2026-10-22', gross_outcome: 'L' }),
++      round({ play_date: '2026-10-15', gross_outcome: 'T' }),
+     ])!;
+     render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
+     const w = screen.getByTestId('h2h-form-0');
+@@ -319,17 +317,17 @@ describe('inboxRecordLine', () => {
+     const g = groundOf(rounds(['W', 'W', 'L'], ['W', 'W', 'L']), 9);
+     const line = inboxRecordLine(g, 'Danny', t);
+     expect(line.count).toBe('9 rounds together');
+-    expect(line.record).toBe('you lead 2–1');
++    expect(line.record).toBe('you lead 2–1 on gross');
+   });
+ 
+   it('reads "{name} leads {l}–{w}" when the rival leads', () => {
+     const g = groundOf(rounds(['L', 'L', 'W'], ['L', 'L', 'W']), 9);
+-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('Danny leads 2–1');
++    expect(inboxRecordLine(g, 'Danny', t).record).toBe('Danny leads 2–1 on gross');
+   });
+ 
+   it('reads "all square {w}–{l}" when level', () => {
+     const g = groundOf(rounds(['W', 'L'], ['W', 'L']), 2);
+-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1');
++    expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1 on gross');
+   });
+ 
+   it('falls back to the count alone when the record is not loaded', () => {
+@@ -352,7 +350,7 @@ describe('ConversationRow', () => {
+     );
+     const { container } = renderRow(g);
+     const em = container.querySelector('em')!;
+-    expect(em.textContent).toBe('you lead 2–1');
++    expect(em.textContent).toBe('you lead 2–1 on gross');
+     expect(em.style.fontWeight).toBe('600');
+     expect(container.textContent).toContain('9 rounds together');
+   });

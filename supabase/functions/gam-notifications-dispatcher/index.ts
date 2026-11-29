@@ -2,7 +2,7 @@
 // Cron: every 1 minute. Applies quiet hours (21:00–07:00 local) and dedup bundling.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { badgeEarned, crownLost, crownTaken, legendLost, statusAtRisk, statusReclaimed, streakAtRisk } from "../_shared/pushCopy.ts";
+import { badgeEarned, crownLost, crownTaken, legendLost, rivalPlayed, statusAtRisk, statusReclaimed, streakAtRisk } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 export const FUNCTION_VERSION = '2026-07-23T05:12:00Z-v2-crown-templates';
@@ -287,7 +287,7 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
       const takerName = typeof p.taker_name === 'string' ? p.taker_name.trim() : '';
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
       return {
-        ...legendLost(takerName, courseName, legendLabel(p.category)),
+        ...legendLost(takerName, courseName, LEGEND_LABELS[p.category] || ''),
         data: { route: `/courses/${p.course_id}?tab=legends`, course_id: p.course_id },
       };
     }
@@ -350,17 +350,8 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
     case "rival_played": {
       const rivalName = typeof p.rival_name === 'string' ? p.rival_name.trim() : '';
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
-      const title = rivalName
-        ? `🎯 ${rivalName} just posted a round`
-        : `🎯 A rival just posted a round`;
-      const body = rivalName && courseName
-        ? `${courseName} · see how you compare`
-        : courseName
-          ? `${courseName} · see how you compare`
-          : "See how you compare.";
       return {
-        title,
-        body,
+        ...rivalPlayed(rivalName, courseName),
         data: { route: `/handicap?compare=${p.rival_user_id}` },
       };
     }

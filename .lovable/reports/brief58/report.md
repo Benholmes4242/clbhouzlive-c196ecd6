@@ -1,17 +1,17 @@
-# Brief 58 report — STOPPED at §4 clause conflict
+# Brief 58 report — rulings applied; STOPPED on the combined shard-1 failure
 
-## Stop
+## Historical stop — resolved by the latest ruling
 `src/test/ms1MessagesHeadToHead.test.tsx` — 4 failures, all from §4.3's mandated copy:
 - :320 `expect(line.record).toBe('you lead 2–1')` → received `'you lead 2–1 on gross'`
 - :325 `toBe('Danny leads 2–1')` → `'Danny leads 2–1 on gross'`
 - :330 `toBe('all square 1–1')` → `'all square 1–1 on gross'`
 - :353 `expect(em.textContent).toBe('you lead 2–1')` → `'you lead 2–1 on gross'`
-§4.3 requires "on gross"; §4.1 authorises only the listed assertions "and nothing else in that file". Not edited. Ruling needed. The new gross inbox assertion lives in brief58HeadToHeadGross.test.tsx.
-Full four shards NOT run (known failure). Baseline 11,054 tests / 981 files.
+The latest ruling expressly approves the four inbox expectations. They now append "on gross"; all four exact changes are quoted below. The original gross inbox regression remains in brief58HeadToHeadGross.test.tsx.
+Original attempt stopped before the shards. The combined final run stopped in shard 1; baseline 11,054 tests / 981 files.
 
-## Tests added (+32 tests, +6 files, focused runs pass)
+## Original tests added (+32 tests, +6 files; historical inventory)
 brief58Profile (7), messageThreadNotch (3), brief58HeadToHeadGross (4), brief58AvatarPinch (4), brief58CompareTop100 (1), pushTitleLength (15 = 14 producers + Someone).
-Expected after: 11,086 / 987 (unverified by shards).
+Original inventory-derived total: 11,086 / 987. The prior handoff’s 11,090 was not supported by this checked-in inventory; final reconciliation is in ../brief58-60-rulings/report.md.
 
 ## Tests changed
 ms1MessagesHeadToHead.test.tsx (§4.1 authorised; diff in ms1-test.diff):
@@ -27,26 +27,61 @@ brief50Reminders.test.ts:19–20 (implicitly authorised by §8 reminder rule cha
 - §6: `countTop100Played` lives in `src/hooks/countTop100Played.ts`, re-exported from useUserCourseActivity.ts, because existing tests mock useUserCourseActivity with only the hook.
 - §7: also fixed `usePinchZoomPointer.reset` being a new function each render; the lightbox's reset effect therefore snapped every pinch back to 1x (likely part of the device fault).
 - §8.5: root AGENTS.md was over its budget; the line is in `supabase/functions/AGENTS.md`.
-- §8.2 legend_lost fallback category label is "course record", so the exact body reads "…your X course record record." Ruling welcome.
+- §8.2 fallback is now label-free for unknown categories: "{taker} took your {course} record.", "Someone took your {course} record.", or "Someone took your course record." Known-category bodies stay unchanged.
 
 ## §6.3 Top 100 played surfaces
 - ProfileCoursesTab record/chip/legacy card — countTop100Played.
 - Compare sheet "Top 100 courses played" (HeadToHeadDetail via useCompareStats) — switched to countTop100Played.
-- useTop100ProgressForUser.total_played_top100 (global list; Courses tab globalPlayed, useProfileAchievements tiers) — global-list figure, not switched.
-- useFriendsTop100Progress / useTop100FriendsSnapshot / useFastClimbers total_top100_played — server global-list race figures, not switched; ruling needed.
+- useTop100ProgressForUser.total_played_top100 (global list; Courses tab globalPlayed, useProfileAchievements tiers) — global-list figure, not switched under ruling 9.
+- useFriendsTop100Progress / useTop100FriendsSnapshot / useFastClimbers total_top100_played — unchanged under ruling 9; full label/source/played-set audit in ../brief58-60-rulings/report.md.
 - admin useUsers.top100_played — counts user_courses played (not Top 100); not displayed anywhere.
 
 ## §7.5
-MediaPreviewViewer uses the default rest touch-action (`pan-x pan-y pinch-zoom`), so on device the browser takes the pinch the same way. A jsdom two-pointer test cannot show that. Not changed.
+MediaPreviewViewer retains its default rest touch-action (`pan-x pan-y pinch-zoom`). Phone gesture behaviour is unverified. Ruling 10 explicitly makes no change and delegates the device check to Ben. No mock-only pinch renderer fix was introduced.
 
 ## §8.3 SQL titles with interpolation (latest definitions)
 - notify_business_team_added — 20251218121500…:44 — `'Added to ' || v_business_name`
 - notify_reviewer_on_response — 20260209180350…:35 — `v_business_name || ' responded to your review'`
 - comments_v2_notify — 20260918143942…:168 (82–84) — `v_actor_name || v_title`; top_ten_comment v_title includes v_course_name
-Unlisted edge title also interpolating: dispatcher rival_played `🎯 {rivalName} just posted a round` (unchanged).
+Previously unlisted rival_played now has the fixed "🎯 Your rival just played" title. The final outgoing guard in process-push-queue covers interpolated database titles without changing SQL or Activity rows; deployment confirmed below.
 
 ## §8.6 Deploys
 All five deployed: gam-weekly-digest af6c8ada…, gam-evaluator d3af9b35…, sync-whs-due ef613d7e…, played-rating-reminders 41e7d274…, gam-notifications-dispatcher cf9fb564…. Live push not verified.
 
 ## Screenshots
-Not taken. They need signed-in data (Ben's threads, courses, lightbox).
+Delegated to Ben under ruling 20. The exact 390px signed-in phone checklist for all three briefs is in ../brief58-60-rulings/report.md.
+
+## Final authorized assertion changes and deploy
+- `expect(line.record).toBe('you lead 2–1')` → `expect(line.record).toBe('you lead 2–1 on gross')`.
+- `expect(inboxRecordLine(g, 'Danny', t).record).toBe('Danny leads 2–1')` → `...toBe('Danny leads 2–1 on gross')`.
+- `expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1')` → `...toBe('all square 1–1 on gross')`.
+- `expect(em.textContent).toBe('you lead 2–1')` → `expect(em.textContent).toBe('you lead 2–1 on gross')`.
+Reason for each: ruling 1 authorises the exact §4.3 gross suffix. No other assertion in that file changed in this continuation. The two previously disputed fixture sets already have the correct gross outcomes in this checkout, so they were not changed again.
+
+Reminders changes at lines 19–20 are accepted under ruling 2:
+- Original `{ title: 'Royal Portrush, how was it?', body: "You ticked it off this week. Rate it in a minute and it counts towards the golfers' order." }` → `{ title: 'How was it?', body: "You ticked off Royal Portrush this week. Rate it in a minute and it counts towards the golfers' order." }`.
+- Original `"You ticked it off on clbhouz. Rate it in a minute and it counts towards the golfers' order."` → `"You ticked off Muirfield on clbhouz. Rate it in a minute and it counts towards the golfers' order."`.
+Reason: §8 transfers the named course from title to body; no further reminders test edits.
+
+Historical MS1 rewrites under §4.1 (complete diff in ../brief58-60-rulings/historical-test-changes.diff):
+- `dedupes on (play_date, course) before tallying`: removed `expect(rec.points).toEqual({ w: 1, l: 1, h: 0 })`; gross assertion retained.
+- `tallies points and gross independently` renamed `tallies gross only (Brief 58: points removed)`; `expect(rec.points).toEqual({ w: 1, l: 1, h: 0 })` becomes `expect(rec).not.toHaveProperty('points')`.
+- `reads a tie as a half`: removed `expect(rec.points).toEqual({ w: 0, l: 0, h: 1 })`; gross/lastFive assertions retained.
+Reason for these three: points are removed by §4.1, never fabricated.
+- `orders lastFive newest first and caps at five`: fixture outcomes become `gross_outcome`; `expect(headToHead(rounds)!.lastFive).toEqual(['W', 'L', 'H', 'W', 'L'])` remains.
+- `draws one tile per result, W filled and L/H outlined`: fixture outcomes become `gross_outcome`; W/L/H assertions remain.
+Reason for both: §4.1 makes lastFive gross-owned.
+- The three lead cases were renamed from points to gross: `toContain('You lead on points')` → `toContain('You lead on gross')`; `toContain('Thomas leads on points')` → `toContain('Thomas leads on gross')`; `toContain('All square on points')` → `toContain('All square on gross')`. Rival fixture now uses `gross_outcome: 'L'`.
+- `expect(screen.getByTestId('h2h-points').textContent).toBe('1–0')` → `expect(screen.getByTestId('h2h-gross').textContent).toBe('1–0')`.
+Reason for each: §4.1 authorises the gross-only lead/readout. Case counts are unchanged; no test files deleted or renamed.
+
+These rulings add 6 cases to pushTitleLength (15 → 21) and 13 cases in new brief58PushQueueGuard.test.ts. All tests/counts for 58–60 are reconciled from 11,054/981 in the combined report.
+
+process-push-queue and gam-notifications-dispatcher redeployed successfully. Full submitted source SHA-256 values and the actual outgoing mapping/legacy reply treatment are in the combined report. Native receipt is not verified.
+
+## Combined acceptance stop (latest)
+`bunx vitest run --shard=1/4 --maxWorkers=2` ran once: 2,646 tests executed (2,645 passed, 1 failed), 248 files (247 passed, 1 failed). Shards 2–4 were not run; no rerun.
+
+`src/test/ep52SheetsCropperCoach.test.tsx:82:89` — `EP5.2 coach search states > shows the error line on failure`: `AssertionError: expected null not to be null`. Its existing error fixture still lives on the old table-search mock; search_coaches currently receives the test's hardcoded successful RPC response. The test is untouched and is outside the approved list. Ben's authorization is requested for a mock-only search_coaches fixture handoff, keeping every assertion unchanged.
+
+All requested source edits/deploys are complete; this report remains acceptance-open rather than falsely closed. Full-suite projection (not execution): 11,131 / 991 from the expressly requested 11,054 / 981 baseline (+77/+10), reconciled by file in ../brief58-60-rulings/report.md. The prior 11,090 handoff was not backed by the checked-in original Brief 58 inventory; no full-suite final total is claimed here. The phone screenshots are delegated to Ben under ruling 20 and listed in the combined report.

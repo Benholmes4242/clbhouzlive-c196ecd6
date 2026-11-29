@@ -1,4 +1,5 @@
 # Open tasks
+- Briefs 58–60 rulings: source/authorized test edits, outgoing push guard + dispatcher deploy, unchanged count audit and phone checklist DONE. Acceptance STOPPED: shard 1 ep52SheetsCropperCoach.test.tsx:82:89 fails; awaiting Ben’s approval for its search_coaches fixture-only handoff. Shards 2–4 not run; reports remain acceptance-open.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.
 - Brief 52: implementation/mock comparison complete; four sequential shards passed 10,928/968 (+15/+1), zero failures. All five requested 390/320 fixture screenshots plus ReportSheet supplement captured; written-measurement/frozen-mock differences documented. Authenticated production message acceptance unavailable because this user-managed backend cannot mint a sandbox session.

@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { routeForNotif } from '../_shared/notifRoute.ts';
+import { outgoingPushCopy } from './outgoingCopy.ts';
 
 
 import { corsFor } from '../_shared/cors.ts';
@@ -190,10 +191,11 @@ serve(async (req) => {
           ? unreadByUser.get(item.user_id) ?? null
           : null;
 
+        const copy = outgoingPushCopy(item.title, item.body || '', data.type ?? data.notif_type ?? null, data);
         const result = await sendPush(
           externalId,
-          item.title,
-          item.body || '',
+          copy.title,
+          copy.body,
           outgoingData,
           ONESIGNAL_APP_ID,
           ONESIGNAL_API_KEY,

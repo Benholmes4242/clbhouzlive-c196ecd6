@@ -15,7 +15,7 @@ vi.mock('@/features/home-club/useHomeClubSearch', () => ({ useHomeClubSearch: (q
 vi.mock('@/features/home-club/useSetHomeClub', () => ({ useSetHomeClub: () => ({ isPending: false, mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useUserTopTenCourses', () => ({ useUserTopTenCourses: () => ({ topTen: [] }) }));
 vi.mock('@/components/profile/courses/AddCourseModal', () => ({ AddCourseModal: () => null }));
-vi.mock('@/features/coach/hooks', () => ({ useMyCoach: () => ({ data: h.coach, isSuccess: true, isError: false }), useInvalidateCoach: () => vi.fn(), useCoachHandicap: () => ({ current: 1, loading: false }), coachRpc: vi.fn() }));
+vi.mock('@/features/coach/hooks', () => ({ useMyCoach: () => ({ data: h.coach, isSuccess: true, isError: false }), useInvalidateCoach: () => vi.fn(), useCoachHandicap: () => ({ current: 1, loading: false }), coachRpc: vi.fn(async (name: string) => name === 'search_coaches' ? h.hits.map(b => ({ kind: 'business', id: b.id, name: b.name, avatar_url: b.logo_url, slug: b.slug, subtitle: b.category })) : null) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => {
   const c: Record<string, unknown> = {}; for (const k of ['select', 'ilike', 'eq', 'in']) c[k] = () => c; c.limit = async () => ({ data: h.hits, error: null }); return c;
 } } }));
@@ -61,7 +61,7 @@ const row = (k: string) => fireEvent.click(document.querySelector(`[data-row="${
 const pickPark = async () => {
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Park' } });
   fireEvent.click(await screen.findByRole('button', { name: /Park Golf Club/ }));
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm home club' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add club' }));
 };
 
 describe('Brief 59 §2 Other clubs one sheet at a time', () => {

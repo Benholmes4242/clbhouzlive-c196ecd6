@@ -61,11 +61,23 @@ export const badgeEarned = (badge?: { title?: string | null; description?: strin
 });
 export const legendLost = (taker: string, course: string, category: string): PushCopy => ({
   title: '⚠️ Course record taken',
-  body: taker && course
+  body: !category
+    ? course
+      ? `${taker || 'Someone'} took your ${course} record.`
+      : 'Someone took your course record.'
+    : taker && course
     ? `${taker} took your ${course} ${category} record.`
     : course
       ? `Someone took your ${course} ${category} record.`
       : `Your ${category} record was beaten.`,
+});
+export const rivalPlayed = (name: string, course: string): PushCopy => ({
+  title: '🎯 Your rival just played',
+  body: name && course
+    ? `${name} just played ${course}. See how you compare.`
+    : name
+      ? `${name} just posted a round. See how you compare.`
+      : 'See how you compare.',
 });
 export const streakAtRisk = (label: string): PushCopy => ({
   title: '🔥 Streak at risk',
