@@ -27,11 +27,11 @@ export function useCoachHandicap(viewer?: string) {
 }
 export function useInvalidateCoach(viewer?: string) {
   const client = useQueryClient();
-  return async (businessId: string, oldBusinessId?: string) => {
+  return async (coachId: string, oldCoachId?: string) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: coachKeys.mine(viewer) }),
       client.invalidateQueries({ queryKey: ['get_member_coach', viewer] }),
-      ...Array.from(new Set([businessId, oldBusinessId].filter(Boolean))).flatMap(id => [client.invalidateQueries({ queryKey: ['get_coach_results', id] }), client.invalidateQueries({ queryKey: ['get_coach_golfers', id] })]),
+      ...Array.from(new Set([coachId, oldCoachId].filter(Boolean))).flatMap(id => [client.invalidateQueries({ queryKey: ['get_coach_results', id] }), client.invalidateQueries({ queryKey: ['get_coach_golfers', id] })]),
       client.invalidateQueries({ queryKey: ['business-you-followed', viewer] }),
     ]);
   };

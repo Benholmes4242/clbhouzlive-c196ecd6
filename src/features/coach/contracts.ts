@@ -2,7 +2,12 @@
 export const COACH_CATEGORIES = ['Golf Academy', 'Coach / Instructor'] as const;
 export const isCoachCategory = (category?: string | null) => COACH_CATEGORIES.some(c => c === category);
 export interface CoachBusiness { id: string; name: string; logo_url?: string | null; slug?: string | null; category?: string | null }
-export interface MemberCoach { business_id: string; name: string; logo_url: string | null; slug: string | null }
+/** Brief 60: search_coaches row — coaching businesses and verified teaching pros, server-ordered. */
+export interface CoachCandidate { kind: 'business' | 'pro'; id: string; name: string; avatar_url: string | null; slug: string | null; subtitle: string | null }
+/** Naming-flow target: a business, or a pro when kind is 'pro' (id is then the pro's user id). */
+export type CoachTarget = CoachBusiness & { kind?: 'business' | 'pro' };
+/** For a pro coach business_id is null; name/logo_url/slug hold the pro's display name, photo and username. */
+export interface MemberCoach { kind?: 'business' | 'pro'; business_id: string | null; coach_user_id?: string | null; name: string; logo_url: string | null; slug: string | null }
 export interface MyCoach extends MemberCoach { link_id: string; started_at: string; start_index: number; current_index: number; measured: boolean; change: number | null; show_on_profile: boolean; share_name: boolean }
 export interface CoachResults { n: number; threshold: number; avg_change?: number; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }> }
 export interface CoachGolfers { active: number; named: Array<{ user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null }> }
@@ -12,6 +17,8 @@ export const coachKeys = {
   results: (id?: string, viewer?: string) => ['get_coach_results', id ?? null, viewer ?? null] as const,
   golfers: (id?: string, viewer?: string) => ['get_coach_golfers', id ?? null, viewer ?? null] as const,
 };
+export const coachId = (c: Pick<MemberCoach, 'business_id' | 'coach_user_id'>) => c.business_id ?? c.coach_user_id ?? null;
+export const coachRoute = (c: Pick<MemberCoach, 'kind' | 'business_id' | 'coach_user_id' | 'slug'>) => c.kind === 'pro' ? `/profile/${c.slug || c.coach_user_id}` : `/business/${c.slug || c.business_id}`;
 export const formatCoachChange = (value: number) => value < 0 ? `−${Math.abs(value).toFixed(1)}` : value > 0 ? `+${value.toFixed(1)}` : '0.0';
 export function coachWhen(start: string, now = new Date()) {
   const date = new Date(start);

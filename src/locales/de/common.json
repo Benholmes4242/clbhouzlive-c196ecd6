@@ -49,6 +49,8 @@
     "connectBody": "Naming a coach measures your official handicap from today. Connect your England Golf handicap and you can name {{name}} straight after.",
     "connectAction": "Connect my handicap",
     "coachedAt": "Coached at",
+    "coachedBy": "Coached by",
+    "teachingPro": "Teaching pro",
     "yourCoach": "Your coach",
     "notSet": "Not set",
     "since": "Since {{date}}",

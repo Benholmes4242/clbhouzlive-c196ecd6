@@ -8,9 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { toast } from '@/lib/toast';
-import { supabase } from '@/integrations/supabase/client';
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { coachRpc, useInvalidateCoach, useMyCoach, useCoachHandicap } from './hooks';
-import { COACH_CATEGORIES, coachDate, type CoachBusiness, type MyCoach } from './contracts';
+import { coachDate, coachId, type CoachBusiness, type CoachCandidate, type CoachTarget, type MyCoach } from './contracts';
 import { coachProgress } from './copy';
 import './coach.css';
 import { ChevronRight } from 'lucide-react';
@@ -26,15 +26,15 @@ export function CoachConnectSheet({ business, open, onClose }: { business: Coach
   const { t } = useTranslation(); const navigate = useNavigate();
   return <BottomSheet open={open} onClose={onClose} scrollBody><div className="coach-sheet" data-coach-connect><h2>{t('coach.connectTitle')}</h2><p className="coach-lead">{t('coach.connectBody', { name: business.name })}</p><Button className="coach-action" data-coach-connect-action onClick={() => { onClose(); navigate('/manage/handicap'); }}>{t('coach.connectAction')}</Button><Button variant="ghost" className="coach-link" onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
 }
-export function CoachNameSheet({ business, current, viewerId, open, onClose, onNoHandicap }: { business: CoachBusiness; current: MyCoach | null; viewerId: string; open: boolean; onClose: () => void; onNoHandicap: () => void }) {
+export function CoachNameSheet({ business, current, viewerId, open, onClose, onNoHandicap }: { business: CoachTarget; current: MyCoach | null; viewerId: string; open: boolean; onClose: () => void; onNoHandicap: () => void }) {
   const { t } = useTranslation(); const invalidate = useInvalidateCoach(viewerId);
   const [show, setShow] = useState(true); const [share, setShare] = useState(false); const [busy, setBusy] = useState(false);
-  const switching = !!current && current.business_id !== business.id;
+  const switching = !!current && coachId(current) !== business.id;
   const submit = async () => {
     if (busy) return; setBusy(true);
     try {
-      await coachRpc<MyCoach>('name_coach', { p_business_id: business.id, p_show_on_profile: show, p_share_name: share });
-      onClose(); toast.success(t('coach.namedToast', { name: business.name })); await invalidate(business.id, current?.business_id);
+      await coachRpc<MyCoach>('name_coach', { ...(business.kind === 'pro' ? { p_coach_user_id: business.id } : { p_business_id: business.id }), p_show_on_profile: show, p_share_name: share });
+      onClose(); toast.success(t('coach.namedToast', { name: business.name })); await invalidate(business.id, current ? coachId(current) ?? undefined : undefined);
     } catch (error) {
       if (String((error as { message?: string })?.message ?? error).includes('no_handicap')) { onNoHandicap(); }
       else toast.error(t('coach.error'));
@@ -42,35 +42,34 @@ export function CoachNameSheet({ business, current, viewerId, open, onClose, onN
   };
   return <BottomSheet open={open} onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-name><h2>{t(switching ? 'coach.switchTitle' : 'coach.nameTitle', { name: business.name })}</h2>{switching && <p className="coach-lead" data-coach-switch-line>{t('coach.switchLine', { name: current.name })}</p>}<CoachSteps /><CoachOptions name={business.name} show={show} share={share} disabled={busy} onShow={setShow} onShare={setShare} /><Button className="coach-action" data-coach-name-action disabled={busy} onClick={() => void submit()}>{t(switching ? 'coach.switchAction' : 'coach.nameAction')}</Button><Button variant="ghost" className="coach-link" disabled={busy} onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
 }
-export function CoachNamingFlow({ business, current, viewerId, onClose }: { business: CoachBusiness; current: MyCoach | null; viewerId: string; onClose: () => void }) {
+export function CoachNamingFlow({ business, current, viewerId, onClose }: { business: CoachTarget; current: MyCoach | null; viewerId: string; onClose: () => void }) {
   const handicap = useCoachHandicap(viewerId); const [forceConnect, setForceConnect] = useState(false);
   if (handicap.loading) return null;
   return handicap.current == null || forceConnect
     ? <CoachConnectSheet business={business} open onClose={onClose} />
     : <CoachNameSheet business={business} current={current} viewerId={viewerId} open onClose={onClose} onNoHandicap={() => setForceConnect(true)} />;
 }
-export async function searchCoachBusinesses(search: string): Promise<CoachBusiness[]> {
-  const { data, error } = await supabase.from('business_accounts').select('id, name, logo_url, slug, category').ilike('name', `%${search}%`).eq('is_deleted', false).in('category', [...COACH_CATEGORIES]).limit(20);
-  if (error) throw error;
-  return data ?? [];
+/** Brief 60: one server search for coaching businesses and verified teaching pros; order is the server's. */
+export async function searchCoaches(search: string): Promise<CoachCandidate[]> {
+  return (await coachRpc<CoachCandidate[] | null>('search_coaches', { p_query: search })) ?? [];
 }
 function CoachFindSheet({ viewerId, current, onClose }: { viewerId: string; current: MyCoach | null; onClose: () => void }) {
-  const { t } = useTranslation(); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<CoachBusiness | null>(null);
-  const q = useQuery({ queryKey: ['coach-search', search.trim()], enabled: search.trim().length > 0, retry: false, queryFn: () => searchCoachBusinesses(search.trim()) });
+  const { t } = useTranslation(); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<CoachTarget | null>(null);
+  const q = useQuery({ queryKey: ['coach-search', search.trim()], enabled: search.trim().length > 0, retry: false, queryFn: () => searchCoaches(search.trim()) });
   if (selected) return <CoachNamingFlow key={selected.id} business={selected} current={current} viewerId={viewerId} onClose={onClose} />;
-  return <BottomSheet open onClose={onClose} scrollBody><div className="coach-sheet" data-coach-find><h2>{t('coach.findTitle')}</h2><Input className="coach-search" data-coach-search aria-label={t('coach.findTitle')} value={search} placeholder={t('coach.searchPlaceholder')} onChange={e => setSearch(e.target.value)} />{search.trim().length > 0 && (q.isError ? <p className="coach-search-state" data-coach-search-error>{t('coach.searchError')}</p> : q.isPending ? <p className="coach-search-state" role="status" data-coach-search-loading>{t('coach.searching')}</p> : q.data && q.data.length === 0 ? <div className="coach-search-state" data-coach-search-empty><p>{t('coach.searchEmpty', { query: search.trim() })}</p><p>{t('coach.searchEmptyBody')}</p></div> : null)}{!q.isError && q.data?.map(b => <Button key={b.id} variant="ghost" className="coach-person-row" data-coach-search-result={b.id} onClick={() => setSelected(b)}><SquircleAvatar size={36} src={b.logo_url} alt={b.name} hairlineRing /><span><b>{b.name}</b><small>{b.category === 'Golf Academy' ? t('business.hero.word.academy', { defaultValue: 'Golf academy' }) : t('business.hero.word.coach', { defaultValue: 'Coach' })}</small></span><span aria-hidden>›</span></Button>)}</div></BottomSheet>;
+  return <BottomSheet open onClose={onClose} scrollBody><div className="coach-sheet" data-coach-find><h2>{t('coach.findTitle')}</h2><Input className="coach-search" data-coach-search aria-label={t('coach.findTitle')} value={search} placeholder={t('coach.searchPlaceholder')} onChange={e => setSearch(e.target.value)} />{search.trim().length > 0 && (q.isError ? <p className="coach-search-state" data-coach-search-error>{t('coach.searchError')}</p> : q.isPending ? <p className="coach-search-state" role="status" data-coach-search-loading>{t('coach.searching')}</p> : q.data && q.data.length === 0 ? <div className="coach-search-state" data-coach-search-empty><p>{t('coach.searchEmpty', { query: search.trim() })}</p><p>{t('coach.searchEmptyBody')}</p></div> : null)}{!q.isError && q.data?.map(b => <Button key={b.id} variant="ghost" className="coach-person-row" data-coach-search-result={b.id} data-coach-kind={b.kind} onClick={() => setSelected({ kind: b.kind, id: b.id, name: b.name, logo_url: b.avatar_url, slug: b.slug, category: b.kind === 'business' ? b.subtitle : null })}><SquircleAvatar size={36} src={b.avatar_url} alt={b.name} hairlineRing /><span><b>{b.kind === 'pro' ? <InlineProMemberName userId={b.id}>{b.name}</InlineProMemberName> : b.name}</b><small data-coach-subtitle>{b.kind === 'pro' ? (b.subtitle ? `${t('coach.teachingPro', { defaultValue: 'Teaching pro' })} · ${b.subtitle}` : t('coach.teachingPro', { defaultValue: 'Teaching pro' })) : b.subtitle === 'Golf Academy' ? t('business.hero.word.academy', { defaultValue: 'Golf academy' }) : t('business.hero.word.coach', { defaultValue: 'Coach' })}</small></span><span aria-hidden>›</span></Button>)}</div></BottomSheet>;
 }
 function CoachManageSheet({ coach, viewerId, onClose, onChange }: { coach: MyCoach; viewerId: string; onClose: () => void; onChange: () => void }) {
   const { t } = useTranslation(); const invalidate = useInvalidateCoach(viewerId);
   const [options, setOptions] = useState({ show: coach.show_on_profile, share: coach.share_name }); const [busy, setBusy] = useState(false);
   const update = async (key: 'show' | 'share', value: boolean) => {
     if (busy) return; const previous = options; setOptions({ ...options, [key]: value }); setBusy(true);
-    try { await coachRpc('set_coach_options', { p_show_on_profile: key === 'show' ? value : null, p_share_name: key === 'share' ? value : null }); await invalidate(coach.business_id); }
+    try { await coachRpc('set_coach_options', { p_show_on_profile: key === 'show' ? value : null, p_share_name: key === 'share' ? value : null }); await invalidate(coachId(coach) ?? ''); }
     catch { setOptions(previous); toast.error(t('coach.error')); } finally { setBusy(false); }
   };
   const stop = async () => {
     if (busy) return; setBusy(true);
-    try { await coachRpc('stop_coach'); onClose(); toast.success(t('coach.stoppedToast', { name: coach.name })); await invalidate(coach.business_id); }
+    try { await coachRpc('stop_coach'); onClose(); toast.success(t('coach.stoppedToast', { name: coach.name })); await invalidate(coachId(coach) ?? ''); }
     catch { toast.error(t('coach.error')); } finally { setBusy(false); }
   };
   return <BottomSheet open onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-manage><h2>{t('coach.yourCoach')}</h2><div className="coach-pick"><SquircleAvatar size={36} src={coach.logo_url} alt={coach.name} hairlineRing /><span><b>{coach.name}</b><small>{t('coach.sinceProgress', { date: coachDate(coach.started_at), progress: coachProgress(coach.measured ? coach.change : null, t) })}</small></span></div><CoachOptions name={coach.name} show={options.show} share={options.share} disabled={busy} onShow={v => void update('show', v)} onShare={v => void update('share', v)} /><p className="coach-lead">{t('coach.stopBody')}</p><Button variant="outline" className="coach-danger" data-coach-stop disabled={busy} onClick={() => void stop()}>{t('coach.stopAction')}</Button><Button variant="ghost" className="coach-link" data-coach-change disabled={busy} onClick={onChange}>{t('coach.changeAction')}</Button></div></BottomSheet>;
