@@ -8727,6 +8727,42 @@ export type Database = {
         }
         Relationships: []
       }
+      msg_hidden_business_threads: {
+        Row: {
+          business_id: string
+          conversation_id: string
+          hidden_at: string
+          reason: string | null
+        }
+        Insert: {
+          business_id: string
+          conversation_id: string
+          hidden_at?: string
+          reason?: string | null
+        }
+        Update: {
+          business_id?: string
+          conversation_id?: string
+          hidden_at?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "msg_hidden_business_threads_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "msg_hidden_business_threads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       news_articles: {
         Row: {
           created_at: string
@@ -22615,6 +22651,16 @@ export type Database = {
         Returns: unknown
       }
       _st_within: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
+      _sundridge_review_ask: {
+        Args: { p_only_user?: string }
+        Returns: {
+          courses: string
+          greeting_name: string
+          home_member: boolean
+          push_queued: boolean
+          user_id: string
+        }[]
+      }
       accept_business_invite: { Args: { p_token: string }; Returns: Json }
       accept_golfer_verification_invite: {
         Args: { p_evidence_url?: string; p_note?: string; p_request_id: string }
