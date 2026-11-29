@@ -1,7 +1,7 @@
 # Brief 57C — Skins hybrid closeout
 
-## Status and exact failure
-Historical stopped result below is retained. Ben authorised the Skins-only full-field exception on 29 November; it is now implemented, with real Farmers page/card/scorecard/sheet verification completed. Combined shard result is recorded below when complete.
+## Historical stop and its resolution
+Historical stopped result below is retained. Ben authorised the Skins-only full-field exception on 29 November; it is now implemented, with real Farmers page/card/scorecard/sheet verification completed. Final combined passing shard results and closure are recorded below.
 
 Command: `bunx vitest run src/test/brief57cTournamentSkins.test.tsx src/test/brief47SkinsGame.test.tsx src/test/brief47aSkinsFinal.test.tsx src/test/brief47Continue.test.tsx src/test/brief57bTournamentUpcoming.test.tsx --maxWorkers=2`
 
@@ -15,15 +15,15 @@ Expected: "Field average to par from the 4 players’ rounds. Lighter is harder,
 Received: undefined
 ```
 
-Cause: `liveStateRules.ts:196` defines `HOLE_AVG_MIN_PLAYERS = 10`; `holeAverages` at line 213 suppresses every hole from a four-player field. `HybridCourse` returns null when none qualify. The brief requires the course card for four players; a Skins-only presentation exception needs Ben's ruling. The shared threshold and failed test remain unchanged. No rerun attempted.
+Cause: `liveStateRules.ts:196` defines `HOLE_AVG_MIN_PLAYERS = 10`; `holeAverages` at line 213 suppresses every hole from a four-player field. `HybridCourse` returns null when none qualify. The brief requires the course card for four players; a Skins-only presentation exception was required. At that historical stop, the shared threshold and failed test were unchanged and no rerun was attempted. Ben subsequently authorised the optional Skins floor; the default threshold and the assertion remain unchanged.
 
 ## Implemented files
 - `TournamentPage.tsx`: skins path uses OverviewHybridPhoto, selected-round analysis and SkinsHybridSections; removes PhotoBand, skins ChampionStrip and SkinsFactBand from this path; opts Moments into hybrid rendering. Upcoming skins still use Brief 57B.
 - `sections/TournamentSkinsHybrid.tsx`: shared tiles, hybrid table, unchanged hole cards, course composition and four-player-round key line. Course now opts into result.players.length as its minimum sample; all other callers retain 10.
 - `SkinsSections.tsx`: exports skinsFactCells; legacy band and hybrid tiles share unchanged figures.
 - `OverviewHybridPhoto.tsx`: completed skins kicker includes SKINS GAME; standard photo status unchanged.
-- `src/test/brief57cTournamentSkins.test.tsx`: nine new tests (eight passed, one failed).
-- `roadmap.md`: adds brief and blocked closeout status.
+- `src/test/brief57cTournamentSkins.test.tsx`: nine new tests (historically eight passed/one failed; all nine now pass).
+- `roadmap.md`: records the historical stop; now updated to closed.
 
 ## Authorised rewritten tests (none deleted)
 1. `brief47SkinsGame.test.tsx`, former `5. a skins tournament page renders hero, band, The skins, Hole by hole; no hidden sections` (renamed band → hybrid hero/tiles).
@@ -48,3 +48,20 @@ The previously failing `one-round course uses player-round count and timeless la
 Real Farmers event `c4e87703-43f7-4f48-ab3f-bf6576a45823`: 390px top and course card captured and inspected (`screenshots/farmers_top_390.png`, `farmers_course_390.png`). Koivun 7 skins, last four in playoff; course uses four players, hardest 11th +0.75 and easiest 15th −1.25. Actual skins row click opened the canonical Jackson Koivun scorecard, gross 66, with full 18-hole data (`farmers_scorecard_390.png`). Actual All 18 holes action opened the sheet with 18 rows; opened 15th and read back 100% birdie+, difficulty 18/18, −1.25. No isolated mount, intercepted data, page error or SQL. Log `logs/browser-final.log`.
 The original unexpected failure and both prior authorised test rewrites remain documented above. No additional existing test deleted, renamed or rewritten by the rulings.
 No SQL, migrations, deployment, security changes or scan; feed_config untouched; round_pool_cap remains 30.
+
+## Final combined acceptance — Briefs 57–57E
+**CLOSED.** The final completed-source run used `bunx vitest run --shard=N/4 --maxWorkers=2`, N=1,2,3,4 sequentially, once; exit 0 for every shard. Logs: `../brief57-rulings/logs/shard1.log` through `shard4.log`.
+
+| Shard | Passed tests | Passed files |
+|---|---:|---:|
+| 1 | 2,616 | 246 |
+| 2 | 2,636 | 246 |
+| 3 | 2,811 | 246 |
+| 4 | 2,991 | 243 |
+| Total | **11,054** | **981** |
+
+**Before → after:** last passing full-suite baseline **11,005 tests / 977 files** (corrected Brief 57B) → **11,054 / 981**, **+49 tests / +4 files**, zero failures and no unhandled runner errors.
+Delta by name: `brief57cTournamentSkins.test.tsx` +9/+1; `brief57dTournamentCup.test.tsx` +11/+1; `brief57eHolesSheet.test.tsx` +13/+1; `brief57Rulings.test.ts` +16/+1. No existing test deleted, renamed or rewritten during the ruling pass. Historical authorised rewrites and their reasons remain above; exact assertions/mock diffs are retained in `../brief57-rulings/historical-assertion-diffs.md`.
+
+Required captures are retained with real/illustrative labels above. The real Farmers page/course/scorecard/holes flow is now verified end-to-end; no threshold blocker remains. Pending-playoff checks passed unchanged. Latest observed preview signal before the sandbox resumed was `build OK` at 2026-11-29T21:10:20Z; observability logs are unavailable after resume, and no app source changed during this report-only closeout.
+No SQL, migrations, deployment, feed_config change or round_pool_cap change (30). Implementation/evidence commit: `80a074c1b5`; Brief 57B report-first commit: `9704a2f1e8`.
