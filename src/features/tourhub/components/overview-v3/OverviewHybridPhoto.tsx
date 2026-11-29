@@ -75,7 +75,7 @@ export function OverviewHybridPhoto({ tournament: tm, state, rows, image, dates,
   const tState = heroStateLine(t, { kind: state.kind, round, totalRounds: state.kind === 'live' || state.kind === 'suspended' ? state.totalRounds : undefined, afterRound: roundState?.afterRound, delayedRound: roundState?.delayedRound, startDay });
   // State copy is supplied by the existing hero-state helper below, except
   // the newly specified first-tee/card and skins state variants.
-  const status = completed ? 'FINAL' : upcoming ? tState : skins ? `SKINS GAME · ${state.kind === 'suspended' ? 'SUSPENDED' : 'LIVE'}` : roundState?.notStarted ? `ROUND ${round} · STARTS ${tee?.time ?? ''}` : roundState?.afterRound != null ? `ROUND ${roundState.afterRound} COMPLETE` : state.kind === 'suspended' || roundState?.delayedRound != null ? tState : `${tState} · LIVE`;
+  const status = skins && !upcoming ? `SKINS GAME · ${completed ? 'FINAL' : state.kind === 'suspended' ? 'SUSPENDED' : 'LIVE'}` : completed ? 'FINAL' : upcoming ? tState : roundState?.notStarted ? `ROUND ${round} · STARTS ${tee?.time ?? ''}` : roundState?.afterRound != null ? `ROUND ${roundState.afterRound} COMPLETE` : state.kind === 'suspended' || roundState?.delayedRound != null ? tState : `${tState} · LIVE`;
   const tone = state.kind === 'suspended' ? 'suspended' : !upcoming && !completed && !roundState?.notStarted && roundState?.afterRound == null && roundState?.delayedRound == null ? 'live' : 'dim';
   let card: HybridCardData | null = skins ? overviewSkinsCard(skins, rows, tm.tourSlug, completed, tm.winnerId ?? null) : overviewStrokeCard(tm, rows, completed, round);
   if (upcoming) {

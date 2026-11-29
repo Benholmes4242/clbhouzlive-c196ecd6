@@ -12,9 +12,9 @@ export { SkinsProgress } from './SkinsProgress';
 
 const DASH = '–';
 
-export function SkinsFactBand({ result, final = false }: { result: SkinsResult; final?: boolean }) {
+export function skinsFactCells(result: SkinsResult, final = false): Array<[string, string]> {
   /* Brief 47A: the finished band — total awarded (playoff included), ties, biggest hole pot, playoff pot. */
-  const cells: Array<[string, string]> = final ? [
+  return final ? [
     ['Skins', String(result.skinsWon)],
     ['Holes tied', String(result.holesTied)],
     ['Biggest pot', String(skinsBiggestPot(result))],
@@ -25,7 +25,9 @@ export function SkinsFactBand({ result, final = false }: { result: SkinsResult; 
     ['Next hole', result.nextWorth == null ? DASH : String(result.nextWorth)],
     ['Holes tied', String(result.holesTied)],
   ];
-  return <div className="skins-band" data-skins-band>{cells.map(([label, value]) => <div key={label} data-skins-fact={label}><b>{value}</b><i>{label}</i></div>)}</div>;
+}
+export function SkinsFactBand({ result, final = false }: { result: SkinsResult; final?: boolean }) {
+  return <div className="skins-band" data-skins-band>{skinsFactCells(result, final).map(([label, value]) => <div key={label} data-skins-fact={label}><b>{value}</b><i>{label}</i></div>)}</div>;
 }
 
 function targetOf(e: BoardEntry): ScorecardSheetTarget | null {

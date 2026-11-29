@@ -76,13 +76,10 @@ import { usePriorEditionHistory } from '../components/overview-v3/usePriorEditio
 import {earliestTeeTime} from '../overview/boardStarted';
 import './tournamentPage.css';
 import { useRetiredTourRedirect } from '../hooks/useRetiredTourRedirect';
-import { isSkinsGame, skinsHoleTitle, skinsTableTitle } from '../skins/skinsRules';
+import { isSkinsGame } from '../skins/skinsRules';
 import { useSkinsGame } from '../skins/useSkinsGame';
-import { skinsBand } from '../skins/skinsHero';
-import { SkinsFactBand, SkinsHoleByHole, SkinsTable } from '../skins/SkinsSections';
-import { PhotoBand } from '../components/overview-v3/HybridHeroBands/PhotoBand';
+import { SkinsHybridSections } from './sections/TournamentSkinsHybrid';
 import { formatOverviewDateRange } from '../components/overview-v3/HybridHero';
-import { TournamentSectionHead } from './sections/TournamentSectionHead';
 import { mapTourSlug } from '../hooks/useHeroCarouselData';
 import { OverviewHybridPhoto } from '../components/overview-v3/OverviewHybridPhoto';
 import { HybridCourse } from '../components/overview-v3/OverviewHybridSections';
@@ -210,7 +207,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
   const liveTotalRounds = roundsFromSchedule(meta?.start_date ?? null, meta?.end_date ?? null);
   const liveHeroState: Extract<HeroState, { kind: 'live' | 'suspended' }> = meta?.current_round_status === 'suspended' ? { kind: 'suspended', round: liveRound, totalRounds: liveTotalRounds, reason: '' } : { kind: 'live', round: liveRound, totalRounds: liveTotalRounds };
   const liveRoundShared = useOverviewRoundState(liveHybridOn && meta ? { id: meta.id, status: meta.status, currentRoundStatus: meta.current_round_status } : null, liveHybridOn ? liveHeroState : null, leaderboard ?? []);
-  const { data: liveRoundAnalysis } = useTournamentHoleAnalysis(liveHybridOn ? tournamentId : null, liveRound);
+  const { data: liveRoundAnalysis } = useTournamentHoleAnalysis(liveHybridOn || skinsEvent ? tournamentId : null, liveRound);
   const [holesOpen, setHolesOpen] = useState(false);
   const [teeTimesOpen, setTeeTimesOpen] = useState(false);
   const [fullBoardOpen, setFullBoardOpen] = useState(false);
@@ -337,21 +334,15 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
   if (skinsEvent && skins.result) {
     const r = skins.result;
     const finished = r.finished || pulse.state === 'completed';
-    const tourLabel = meta.tour_full_name ?? meta.tour_code?.toUpperCase() ?? null;
-    /* Brief 47A: finished — the provider's champion strip carries their skins. */
-    const done = pulse.state === 'completed' && r.finished;
-    const champ = done && champion?.player ? r.players.find((p) => p.id === champion.player!.id) ?? null : null;
+    const skinsTournament = { id: meta.id, name: meta.name ?? '', tourSlug: mapTourSlug(tourCode), tourName: meta.tour_full_name ?? '', startDate: meta.start_date ?? '', endDate: meta.end_date ?? '', venueName: meta.venue_name, venueCity: meta.venue_city, venueCountry: meta.venue_country, winnerId: meta.winner_id, eventType: meta.event_type } as HeroTournament;
     return (
       <TourHubShell immersive immersiveStatusBar>
         <TourPageShell headerB immersive background={TOUR_CANVAS} title={meta?.name ?? 'Tournament'} subtitle={meta?.venue_name ?? undefined} backFallback="/tourhub?tab=schedule">
         <div className="tournament-v3" data-skins-page style={{fontFamily:'inherit'}}>
-          <div data-tv-section="hero"><PhotoBand title={meta.name ?? ''} venueName={meta.venue_name ?? null} datesString={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} venueImageUrl={courseImageUrl} state={finished ? { kind: 'results', variant: 'standard', finishDate: meta.end_date ?? '', meta: '' } : { kind: 'live', round: 1, totalRounds: 1 }} tourLabel={tourLabel} leader={null} countdown={[]} startDay={null} titleRef={nameRef} skins={skinsBand(r, skins.entryById, tourLabel, tourCode, done)} /></div>
-          {champ && champion?.player ? <ChampionStrip skins name={champion.player.full_name} playerKey={champion.player.id} avatarCandidates={resolvePlayerAvatarCandidates({name:champion.player.full_name,photoUrl:champion.player.photo_url,tourSlug:tourCode})} score={String(champ.skins)} scoreLabel={r.playoff ? 'SKINS · PLAYOFF' : 'SKINS'} /> : null}
-          <SkinsFactBand result={r} final={done} />
-          <section className="tv-section" data-tv-section="skins"><TournamentSectionHead eyebrow="The skins" title={skinsTableTitle({ ...r, finished })} live={!finished} /><SkinsTable result={r} entryById={skins.entryById} tournamentId={tournamentId ?? meta.id} /></section>
-          <section className="tv-section" data-tv-section="hole-by-hole"><TournamentSectionHead eyebrow="Hole by hole" title={skinsHoleTitle(r)} /><SkinsHoleByHole result={r} /></section>
-          <CourseV3Section id={tournamentId??meta.id} phase={pulse.state} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} analysis={holeAnalysis??null} rows={leaderboardRows} currentRound={meta.current_round??1}/>
-          <div data-tv-section="moments"><MomentsSection phase={pulse.state} tournamentId={tournamentId??meta.id} tourCode={tourCode}/></div>
+          <div data-tv-section="hero"><OverviewHybridPhoto tournament={skinsTournament} state={finished ? { kind: 'results', variant: 'standard', finishDate: meta.end_date ?? '', meta: '' } : { kind: 'live', round: liveRound, totalRounds: 1 }} rows={leaderboardRows} image={courseImageUrl} dates={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} startDay={null} roundState={null} first={null} zone={null} fieldSize={r.players.length} countdown={[]} titleRef={nameRef} skins={r} /></div>
+          <SkinsHybridSections result={r} finished={finished} entryById={skins.entryById} tournamentId={tournamentId ?? meta.id} analysis={liveRoundAnalysis ?? null} onHoles={() => setHolesOpen(true)} />
+          <HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={liveRoundAnalysis?.rounds_present ?? []} />
+          <div data-tv-section="moments"><MomentsSection hybrid phase={finished ? 'completed' : 'live'} tournamentId={tournamentId??meta.id} tourCode={tourCode}/></div>
           <div style={{ height: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }} />
         </div>
         </TourPageShell>
