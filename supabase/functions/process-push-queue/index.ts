@@ -2,7 +2,6 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { routeForNotif } from '../_shared/notifRoute.ts';
 import { outgoingPushCopy } from './outgoingCopy.ts';
-import { activityPushActorData } from '../_shared/activityActor.ts';
 
 
 import { corsFor } from '../_shared/cors.ts';
@@ -186,7 +185,7 @@ serve(async (req) => {
             targetUrl = u.toString();
           } catch { /* leave targetUrl unchanged */ }
         }
-        const outgoingData = { ...activityPushActorData(data), route, targetUrl };
+        const outgoingData = { ...data, route, targetUrl };
 
         const badgeCount = unreadByUser.has(item.user_id)
           ? unreadByUser.get(item.user_id) ?? null

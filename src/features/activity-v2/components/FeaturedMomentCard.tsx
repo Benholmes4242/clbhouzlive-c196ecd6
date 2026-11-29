@@ -2,7 +2,6 @@ import React from 'react';
 import { Flame } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
-import { useResolvedActivityActor } from '../hooks/useActivityBusinessActors';
 
 const SF_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -58,7 +57,6 @@ function initialsOf(name?: string | null): string {
 
 export const FeaturedMomentCard: React.FC<Props> = ({ row }) => {
   const navigate = useNavigate();
-  const actor = useResolvedActivityActor(row);
 
   const likeCount = Number(row.data?.like_count ?? 0);
   const isVideoTarget = !!row.target_poster_url;
@@ -74,7 +72,7 @@ export const FeaturedMomentCard: React.FC<Props> = ({ row }) => {
     ? (row.data.recent_liker_names as string[]).filter(Boolean)
     : [];
 
-  const firstName = actor.kind === 'business' ? actor.name ?? 'A business' : names[0] ?? 'Someone';
+  const firstName = names[0] ?? 'Someone';
   const othersCount = Math.max(likeCount - 1, 0);
   const nameLine =
     othersCount > 0 ? `${firstName} and ${othersCount} others` : firstName;

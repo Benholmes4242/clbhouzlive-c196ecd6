@@ -16,7 +16,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 import { ACT } from './ledgerKinds';
-import { useResolvedActivityActor } from '../hooks/useActivityBusinessActors';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 interface Props {
@@ -42,14 +41,23 @@ export const ActivityActionsSheet: React.FC<Props> = ({ open, row, onClose }) =>
   const { user } = useSupabaseSession();
   const qc = useQueryClient();
 
-  const actor = useResolvedActivityActor(row);
   if (!row) return null;
 
   const type = row.notif_type;
-  // Brief 61: business actor muting is hidden, never mapped to its admin.
-  const isBusinessActor = actor.kind === 'business' || row.actor_kind === 'business';
-  const muteTargetId = isBusinessActor ? null : row.actor_user_id;
-  const actorName = actor.name || 'this user';
+  /**
+   * MUTE THE THING THE BUTTON NAMES. The label reads actor_display_name, which
+   * since the business-actor work is the BUSINESS on a business-sourced row,
+   * while actor_user_id stays the PERSON who acted. Writing the person's id
+   * behind a "Mute clbhouz" label silenced somebody the member never chose.
+   * So the target follows actor_kind:
+   *   business -> actor_route_id  -> muted_business_ids  (one mute covers that
+   *               business's mentions AND its posts — both carry
+   *               source_actor_type = 'business')
+   *   personal -> actor_user_id   -> muted_user_ids      (unchanged)
+   */
+  const isBusinessActor = row.actor_kind === 'business';
+  const muteTargetId = isBusinessActor ? row.actor_route_id : row.actor_user_id;
+  const actorName = row.actor_display_name || row.actor_username || 'this user';
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ['activity-v2'] });
