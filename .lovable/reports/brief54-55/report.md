@@ -29,3 +29,15 @@ Findings:
 - **Why the earlier figures were over 8s:** they were timed from navigation. The gate itself mounts only about 6–7s after DOMContentLoaded on the dev server (module loading), so a reveal at about 8–9s is not the 8s failsafe. The failsafe timer starts when the gate mounts.
 - Probe caveat: an earlier version read the alternate (uncommitted) fiber. It falsely showed one Top 100 run revealing at +7.9s with all ids true. The corrected probe reads `root.stateNode.current`.
 - I can't confirm the original Brief 55 timing runs from here, because their per-gate state was not recorded.
+
+## Shard 4 rerun (per ruling, unchanged)
+`logs/shard4-rerun.log`: 243 files, 2,991 tests passed, **exit 0**, with no unhandled errors. The four-shard total is **10,971 tests / 972 files, zero failures**. Briefs 54 and 55 are verified.
+
+## Brief 54 screenshots (390px)
+- `screenshots/390-course-ten-card.png`: real public course page (8df6dde5…). The clbhouz Ten card shows squircle avatars, the ME fallback and the standard border.
+- `screenshots/390-top100-guest.png`: guest Top 100 tab. There is no "Tick off" control (count 0). Guests do not get the Your hundred block, so this is not a capture of that block.
+- **Not captured: Activity New with one row, the signed-in Your hundred block, and the tick/untick pin recording.** All three need a signed-in session. This project's backend is user-managed, so no sandbox session can be minted (gateway refusal recorded). These remain Ben's device checks; the pin behaviour is covered by `brief54PlayedTickPin.test.ts`.
+
+Incident: during the gate diagnosis, the temporary "before" server shared `node_modules` and rewrote the Vite dependency cache. The preview then broke on course pages ("Invalid hook call"). I restarted the dev server, removed the temporary copy, and the page renders normally again. No code was involved.
+
+Status: Brief 54 CLOSED, Brief 55 CLOSED (signed-in timing and captures are Ben's device checks).
