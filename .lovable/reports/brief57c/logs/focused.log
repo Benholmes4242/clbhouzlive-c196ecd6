@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/brief47SkinsGame.test.tsx (10 tests) 330ms
+ ✓ src/test/brief57bTournamentUpcoming.test.tsx (6 tests) 372ms
+ ✓ src/test/brief47aSkinsFinal.test.tsx (7 tests) 273ms
+ ✓ src/test/brief47Continue.test.tsx (6 tests) 308ms
+ ❯ src/test/brief57cTournamentSkins.test.tsx (9 tests | 1 failed) 439ms
+   ✓ Brief 57C skins hybrid > finished order and retired bands 237ms
+   ✓ Brief 57C skins hybrid > finished playoff glass uses provider champion and skins 1ms
+   ✓ Brief 57C skins hybrid > finished non-playoff glass uses skin margin 1ms
+   ✓ Brief 57C skins hybrid > live glass carries the next-hole state 1ms
+   ✓ Brief 57C skins hybrid > finished tiles use total, ties, biggest pot and playoff 1ms
+   ✓ Brief 57C skins hybrid > live tiles use awarded, carry, next worth and tied holes 0ms
+   ✓ Brief 57C skins hybrid > champion table sits inside the shared card with playoff ending 61ms
+   × Brief 57C skins hybrid > one-round course uses player-round count and timeless labels 69ms
+     → expected undefined to be 'Field average to par from the 4 playe…' // Object.is equality
+   ✓ Brief 57C skins hybrid > standard event never renders skins composition 66ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/brief57cTournamentSkins.test.tsx > Brief 57C skins hybrid > one-round course uses player-round count and timeless labels
+AssertionError: expected undefined to be 'Field average to par from the 4 playe…' // Object.is equality
+
+[32m- Expected:[39m 
+"Field average to par from the 4 players’ rounds. Lighter is harder, red is under par."
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ src/test/brief57cTournamentSkins.test.tsx:123:68
+    121|   it('one-round course uses player-round count and timeless labels', (…
+    122|     const { container } = page();
+    123|     expect(container.querySelector('.ov48-heat-key')?.textContent).toB…
+       |                                                                    ^
+    124|     expect(Array.from(container.querySelectorAll('.ov48-heat-label')).…
+    125|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 37 passed (38)
+   Start at  20:36:16
+   Duration  11.36s (transform 3.35s, setup 754ms, collect 9.85s, tests 1.72s, environment 4.21s, prepare 648ms)
+

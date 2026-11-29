@@ -123,16 +123,15 @@ describe('Brief 47A playoff rule', () => {
 });
 
 describe('Brief 47A finished page', () => {
-  it('5. the finished skins page renders hero, champion, band, The skins, Hole by hole and the note; no hidden sections', () => {
+  it('5. the finished skins page renders hybrid hero, tiles, The skins, Hole by hole and the note; no hidden sections', () => {
     const { container } = page();
-    expect(sections(container)).toEqual(['hero', 'champion', 'skins', 'hole-by-hole', 'course', 'moments']);
-    const band = container.querySelector('[data-photo-band]')!;
-    expect(band.getAttribute('data-kicker')).toBe('PGA · SKINS GAME · FINAL');
-    expect(band.getAttribute('data-count')).toBe('null');
-    expect(band.getAttribute('data-progress')).toBe('false');
-    const champ = container.querySelector('[data-tv-section="champion"]')!;
-    expect([champ.getAttribute('data-score'), champ.getAttribute('data-label')]).toEqual(['7', 'SKINS · PLAYOFF']);
-    expect(container.querySelector('[data-skins-band]')).not.toBeNull();
+    expect(sections(container)).toEqual(['hero', 'tiles', 'skins', 'hole-by-hole', 'moments']);
+    expect(container.querySelector('[data-overview-photo-kicker-row]')?.textContent).toContain('SKINS GAME · FINAL');
+    const glass = container.querySelector('[data-overview-glass-card]');
+    expect(glass?.querySelector('.ov48-glass-name')?.textContent).toBe('Jackson Koivun');
+    expect(glass?.querySelector('.ov48-glass-figure')?.textContent).toBe('7SKINS');
+    expect(container.querySelector('[data-hybrid-tile="Playoff"] b')?.textContent).toBe('4');
+    expect(container.querySelector('[data-photo-band],[data-skins-band],[data-tv-section="champion"]')).toBeNull();
     expect(container.querySelector('[data-skins-playoff]')).not.toBeNull();
     for (const hidden of ['race', 'numbers', 'tees', 'picks', 'board', 'completed-week']) expect(sections(container)).not.toContain(hidden);
   });

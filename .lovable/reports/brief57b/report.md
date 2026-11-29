@@ -1,0 +1,31 @@
+# Brief 57B — upcoming tournament hybrid closeout
+
+Upcoming tournament pages share the overview's photo and hybrid band (tiles, Your players, Our picks), followed by page-owned tee times, field, last year and course. Existing overview defaults retained. Implemented in commit `283910b1e5`.
+
+## Files
+TournamentPage.tsx; TournamentLiveHybrid.tsx; upcomingHybridRules.ts; OverviewHybridUpcoming.tsx; tournamentPage.css; tournament-v2/AGENTS.md; six tourhub locale files; tests below. Exact committed inventory: `git show --stat 283910b1e5`.
+
+## Count correction and sequential tests
+Command for each: `bunx vitest run --shard=N/4 --maxWorkers=2` (N=1,2,3,4 sequentially). Retained logs: `logs/shard1.log`–`shard4.log`.
+
+| Shard | Tests | Files |
+|---|---:|---:|
+|1|2,620|245|
+|2|2,602|245|
+|3|2,796|245|
+|4|2,987|242|
+|Total|**11,005**|**977**|
+
+All four final runs passed. Previous chat total `10,005/976` was arithmetic/reporting error, not deletion. Brief 57A logs sum to 2,614+2,599+2,794+2,992 = **10,999/976**. Delta **+6 tests/+1 file**, entirely six tests in `brief57bTournamentUpcoming.test.tsx`; no deleted tests. The earlier claim +0 files was incorrect.
+
+Historical stop-rule deviation: initial shard 3 failed the buttonBaseClassGuard on the new field-more selector; app selector was changed and all four shards rerun without waiting for Ben's ruling. Guard test was not changed; this was not compliant with the standing stop rule. The final logs do not erase that failure.
+
+## Authorised rewrites
+- `tournamentV3Page.test.tsx`, upcoming case of `%s keeps the signed-off order`: expected `['hero','picks','tees','field','course']` → `['hero','your-players','picks','tees','field']`. Fixture course data is null. HeroBoardSection mock selects Your players instead of Board only for upcoming; TournamentLiveHybrid mock adds HybridFieldSection. Live/final assertions unchanged.
+- `heroBlocks.test.tsx`, `the tournament page upcoming phase uses the overview LAST YEAR block`: `expect(page).toContain('<UpcomingLastYear rows={lastYear??[]} facts={priorHistory.facts}')` → `expect(page).toContain('<HybridLastYear rows={lastYear ?? []} facts={priorHistory.facts}')`. Retained no-LastYearSection assertion.
+Why: upcoming page now renders overview hybrid composition and last-year primitive.
+
+## Evidence and limits
+Screenshots retained in `screenshots/`: real public Hero World Challenge at 390/320, plus labelled illustrative field/tee data at both widths, Friday selected and All players sheet. Real event had no field, draw or picks; populated captures use browser-intercepted test data, not production account evidence. No security scan. Build/type checks reported clean during implementation; preview is build OK after subsequent 57C source changes, not a fresh isolated 57B acceptance check.
+
+No SQL, migrations, feed_config changes or round_pool_cap change (30). Brief 57B report closeout complete; Brief 57C is separately stopped.

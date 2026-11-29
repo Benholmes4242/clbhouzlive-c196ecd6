@@ -149,13 +149,14 @@ const page = () => render(<QueryClientProvider client={qc()}><MemoryRouter initi
 const sections = (c: HTMLElement) => Array.from(c.querySelectorAll('[data-tv-section]')).map((n) => n.getAttribute('data-tv-section'));
 
 describe('Brief 47 surfaces', () => {
-  it('5. a skins tournament page renders hero, band, The skins, Hole by hole; no hidden sections', () => {
+  it('5. a skins tournament page renders hybrid hero, tiles, The skins, Hole by hole; no hidden sections', () => {
     const { container } = page();
     expect(container.querySelector('[data-skins-page]')).not.toBeNull();
-    expect(sections(container)).toEqual(['hero', 'skins', 'hole-by-hole', 'course', 'moments']);
-    const order = Array.from(container.querySelectorAll('[data-photo-band],[data-skins-band],[data-tv-section="skins"],[data-tv-section="hole-by-hole"]')).map((n) => n.getAttribute('data-tv-section') ?? (n.hasAttribute('data-photo-band') ? 'photo' : 'band'));
-    expect(order).toEqual(['photo', 'band', 'skins', 'hole-by-hole']);
-    expect(container.querySelector('[data-photo-band]')!.getAttribute('data-kicker')).toBe('PGA · SKINS GAME');
+    expect(sections(container)).toEqual(['hero', 'tiles', 'skins', 'hole-by-hole', 'moments']);
+    const order = Array.from(container.querySelectorAll('[data-overview-photo-band],[data-overview-hybrid-tiles],[data-tv-section="skins"],[data-tv-section="hole-by-hole"]')).map((n) => n.getAttribute('data-tv-section') ?? (n.hasAttribute('data-overview-photo-band') ? 'photo' : 'tiles'));
+    expect(order).toEqual(['photo', 'tiles', 'skins', 'hole-by-hole']);
+    expect(container.querySelector('[data-overview-photo-kicker-row]')?.textContent).toContain('SKINS GAME · LIVE');
+    expect(container.querySelector('[data-photo-band],[data-skins-band]')).toBeNull();
     for (const hidden of ['race', 'numbers', 'tees', 'picks', 'board', 'champion', 'completed-week']) expect(sections(container)).not.toContain(hidden);
   });
   it('5. a standard event renders exactly as before', () => {
