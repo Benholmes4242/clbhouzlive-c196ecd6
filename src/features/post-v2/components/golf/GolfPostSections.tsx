@@ -26,7 +26,8 @@ import { GP, chipStyle, labelAction, sectionLabel } from './golfPageTokens';
 /** Brief 23: every media tile carries an edit badge that opens the studio,
  * and a 300ms hold (≤8px travel) lifts a tile for drag-to-reorder. The strip
  * keeps no order of its own: drop calls onReorder(from, to) once and the
- * composer's state.media stays the single order source. */
+ * composer's state.media stays the single order source. Brief 56: lift uses
+ * shadow and outline only, never scale, including with reduced motion. */
 const TILE_STEP = 100; // 92px tile + 8px gap
 const HOLD_MS = 300;
 const SLOP_PX = 8;
@@ -154,8 +155,8 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
           const kind = m.type === 'video' ? 'video' : 'photo';
           const isLifted = !!lift?.lifted && lift.index === i;
           const settling = settle?.id === m.id ? settle : null;
-          const x = isLifted ? dxOf(lift!) : settling ? settling.x : shiftFor(i);
-          const transform = `translateX(${x}px)${isLifted && !reduce ? ' scale(1.06)' : ''}`;
+          const x = isLifted && lift ? dxOf(lift) : settling ? settling.x : shiftFor(i);
+          const transform = `translateX(${x}px)`;
           const transition = reduce || isLifted || (settling && !settling.animate) ? 'none' : SLIDE;
           return (
             <div key={m.id} role="button" tabIndex={0} aria-label={`Photo ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined}
@@ -166,8 +167,8 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
               style={{
                 position: 'relative', flex: 'none', width: 92, height: 116, borderRadius: 14, overflow: 'hidden', border: 0, padding: 0, cursor: 'pointer', background: GP.panel,
                 transform, transition, zIndex: isLifted ? 3 : settling ? 2 : undefined,
-                boxShadow: isLifted && !reduce ? '0 12px 28px rgba(0,0,0,0.55)' : undefined,
-                outline: isLifted ? `1.5px solid ${GP.ink}` : undefined, outlineOffset: 0,
+                boxShadow: isLifted ? 'var(--composer-drag-shadow)' : undefined,
+                outline: isLifted ? '1px solid var(--composer-drag-outline)' : undefined, outlineOffset: 0,
                 touchAction: 'pan-x', WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none',
               } as React.CSSProperties}>
               <SlideThumb item={m} glyph={22} />

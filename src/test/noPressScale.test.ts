@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 
 const ROOT = join(process.cwd(), 'src');
 const SLIDER_THUMB = /\[data-radix-slider-thumb\]|SliderPrimitive\.Thumb/;
@@ -19,10 +20,18 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const PRESS_SELECTOR = /:active|\[data-pressed|\.pressed\b|\.is-pressed\b/;
+const PRESS_SELECTOR = /:active|\[data-pressed|\.pressed\b|\.is-pressed\b|dragging|isDragging|lifted|active-drag|reorder/;
 const SCALE_BODY = /transform\s*:[^;}]*scale|(^|[;{\s])scale\s*:/;
+const DRAG_STATE = /dragging|isDragging|lifted|isLifted|active[-_]?drag|reorder/i;
+const SCALE_VALUE = /\bscale(?:[XYZ])?\s*[:(]|scale-/;
+// This exact keyed heart animation confirms a like AFTER the tap, not while
+// the finger is down. Never exempt its file, pressed styles, or other scales.
+const ALLOWED_CONFIRMATION_SCALES = [{
+  file: 'src/components/feed/FeedActionRail.tsx',
+  expression: 'animateKey ? { scale: 0.8 } : false',
+}];
 
-export function findPressScale(src: string, isCss: boolean): string[] {
+export function findPressScale(src: string, isCss: boolean, file = ''): string[] {
   const hits: string[] = [];
   const lines = src.split('\n');
   lines.forEach((line, i) => {
@@ -36,7 +45,31 @@ export function findPressScale(src: string, isCss: boolean): string[] {
     const m = line.match(/pressedScale\s*:\s*([^,}\n]+)/);
     if (m && !/^\s*null\b/.test(m[1])) hits.push(`${i + 1}: ${line.trim()}`);
   });
-  if (isCss || /:active|is-pressed|data-pressed/.test(src)) {
+  if (!isCss) {
+    // Parse conditions rather than single lines: templates, multiline style
+    // objects, short-circuit expressions and imperative drag branches count.
+    const tree = ts.createSourceFile('guard.tsx', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const visit = (node: ts.Node) => {
+      let condition: ts.Node | undefined;
+      let body: ts.Node | undefined;
+      if (ts.isConditionalExpression(node)) { condition = node.condition; body = node; }
+      else if (ts.isIfStatement(node)) { condition = node.expression; body = node.thenStatement; }
+      else if (ts.isBinaryExpression(node) && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(node.operatorToken.kind)) {
+        condition = node.left; body = node.right;
+      }
+      if (condition && body && SCALE_VALUE.test(body.getText(tree)) && (DRAG_STATE.test(condition.getText(tree)) || /\banimateKey\b/.test(condition.getText(tree)))) {
+        const expression = node.getText(tree);
+        const allowed = ALLOWED_CONFIRMATION_SCALES.some(a => a.file === file && a.expression === expression);
+        const ctx = src.slice(Math.max(0, node.getStart(tree) - 180), node.end);
+        if (!allowed && !SLIDER_THUMB.test(ctx)) {
+          hits.push(`${tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1}: ${expression}`);
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(tree);
+  }
+  if (isCss || PRESS_SELECTOR.test(src)) {
     const rule = /([^{}]+)\{([^{}]*)\}/g;
     let r: RegExpExecArray | null;
     while ((r = rule.exec(src))) {
@@ -59,12 +92,25 @@ describe('Brief 56 — no press scale anywhere in src', () => {
     expect(findPressScale('.x:active { opacity: 0.7; }', true)).toHaveLength(0);
     expect(findPressScale('.r [data-radix-slider-thumb]:active { transform: scale(1.08); }', true)).toHaveLength(0);
     expect(findPressScale('<SliderPrimitive.Thumb\n className={cn(\n "active:scale-110")} />', false)).toHaveLength(0);
+    for (const state of ['dragging', 'isDragging', 'lifted', 'isLifted', 'activeDrag', 'reorder']) {
+      expect(findPressScale(`const transform = ${state} ? 'scale(1.06)' : 'none';`, false)).toHaveLength(1);
+    }
+    expect(findPressScale('const transform = `translateX(${x}px)${isLifted && !reduce ? " scale(1.06)" : ""}`;', false)).toHaveLength(1);
+    expect(findPressScale('const style = isDragging && {\n transform: "scale(1.06)"\n};', false)).toHaveLength(1);
+    expect(findPressScale('if (dragging) { el.style.transform = "scale(1.06)"; }', false)).toHaveLength(1);
+    expect(findPressScale('.tile[data-active-drag=true] { transform: scale(1.06); }', true)).toHaveLength(1);
+    expect(findPressScale('const transform = lifted ? "translateX(10px)" : "none";', false)).toHaveLength(0);
+    const heart = '<motion.span initial={animateKey ? { scale: 0.8 } : false} />';
+    expect(findPressScale(heart, false, 'src/components/feed/FeedActionRail.tsx')).toHaveLength(0);
+    expect(findPressScale(heart, false, 'src/components/Other.tsx')).toHaveLength(1);
+    expect(findPressScale(heart.replace('0.8', '0.7'), false, 'src/components/feed/FeedActionRail.tsx')).toHaveLength(1);
+    expect(findPressScale('<motion.span whileTap={{ scale: 0.8 }} />', false, 'src/components/feed/FeedActionRail.tsx')).toHaveLength(1);
   });
 
   it('no source file contains a press scale', () => {
     const offenders: string[] = [];
     for (const f of walk(ROOT)) {
-      const hits = findPressScale(readFileSync(f, 'utf8'), f.endsWith('.css'));
+      const hits = findPressScale(readFileSync(f, 'utf8'), f.endsWith('.css'), f.replace(process.cwd() + '/', ''));
       for (const h of hits) offenders.push(`${f.replace(ROOT, 'src')} ${h}`);
     }
     expect(offenders).toEqual([]);

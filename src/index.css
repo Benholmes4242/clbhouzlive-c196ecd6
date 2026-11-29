@@ -152,6 +152,8 @@
   --composer-golf-card: #141418;
   --composer-edit-wash: rgba(255,255,255,.07);
   --composer-edit-edge: rgba(255,255,255,.14);
+  --composer-drag-shadow: 0 8px 24px rgba(0,0,0,.45);
+  --composer-drag-outline: rgba(255,255,255,.35);
   --composer-tag-glass: rgba(14,14,16,.72);
   --composer-tag-edge: rgba(255,255,255,.22);
   --composer-search-edge: rgba(255,255,255,.16);

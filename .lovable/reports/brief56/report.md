@@ -89,20 +89,37 @@ Illustrative test data for screenshots; no SQL, no migrations, feed_config untou
 Kept by rule: `src/components/ui/slider.tsx:30` thumb `active:scale-110`, `src/index.css` rating slider thumb `:active scale(1.08)`.
 `active:scale-100` (3 sites) only neutralised the old Button shrink; removed with no replacement, so those now inherit Button's base `active:opacity-70`.
 
-## Found, not changed — need a ruling
-- `src/features/post-v2/components/golf/GolfPostSections.tsx:158` — composer photo strip: a long-press-lifted tile grows `scale(1.06)` while being dragged to reorder. It is a drag lift, not a slider thumb; not in the brief's list and not caught by the guard's patterns.
-- `src/components/feed/FeedActionRail.tsx:126` — after a like, the heart pops in from `initial scale 0.8 → 1` (keyed animation). Triggered by the tap's result, not the press state.
+## Ben's rulings applied (29 November 2026)
+- `src/features/post-v2/components/golf/GolfPostSections.tsx` — removed the long-press/reorder `scale(1.06)`. Tiles now translate at natural size; lifted shadow is `0 8px 24px rgba(0,0,0,.45)` and outline is `1px solid rgba(255,255,255,.35)`, supplied through global composer tokens. Reduced-motion users retain the static lift distinction. Hold timing, drop/reorder, pointer cancellation and ownership are unchanged.
+- `src/components/feed/FeedActionRail.tsx:126` — retained the keyed heart confirmation `initial scale 0.8 → 1` unchanged. The guard's allowed list matches only the exact expression `animateKey ? { scale: 0.8 } : false` in this file; its comment explains this is after-tap confirmation, not finger-down feedback. Self-checks reject another file, another scale value and whileTap in this file.
+- Extended the guard to inspect conditional/short-circuit/imperative dragging, isDragging, lifted, isLifted, active-drag and reorder states, including multiline expressions; slider-thumb exceptions remain.
 
 ## Guard
 `src/test/noPressScale.test.ts` scans every non-test .ts/.tsx/.css under src; includes a matcher self-check. AGENTS.md line added (one of my own notes moved to `ContentPage.tsx` header to stay within budget).
 
 ## Tests
-Added `noPressScale.test.ts` (2) and `brief56PressFeedback.test.tsx` (12: 9 Button variants, 3 Pressable). No existing test asserted a press scale, so no test was rewritten or deleted.
+Added `noPressScale.test.ts` (2) and `brief56PressFeedback.test.tsx` (12: 9 Button variants, 3 Pressable). No tests deleted or renamed.
+Authorized assertion extension: `noPressScale.test.ts` > “the matcher catches each banned pattern and allows the slider thumb” keeps its original assertions and adds drag/lift/reorder and narrow confirmation-exception self-checks, including `expect(findPressScale('const style = isDragging && {\n transform: "scale(1.06)"\n};', false)).toHaveLength(1);`. Reason: Ben explicitly required detection of dragging/lifted/reorder scaling with a matcher self-check. The new assertion failed; it has not been loosened or removed.
+Authorized saved snapshot update: `src/test/__snapshots__/pf1bFeedCard.test.tsx.snap`, snapshot `PF1B feed card golf context > renders a post with no context exactly as before 1`, used by `expect(container.innerHTML).toMatchSnapshot();`. Exactly three footer-icon transition strings changed, each from `transition: transform 90ms cubic-bezier(0.2, 0, 0.2, 1)` to `transition: opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)`. Reason: direct consequence of Ben's no-size-change rule, explicitly authorized Option A. No other snapshot changed; the test source and assertion are unchanged. This snapshot passed the focused run.
 Pressable toggle: tint is not asserted because jsdom drops `hsl(var(--muted) / 0.60)`; transform-free assertion applies to all three.
 
 ## Shards — STOPPED at shard 3
 Baseline 10,971 / 972. Shard 1: 2,614 / 244 passed. Shard 2: 2,594 / 244 passed. Shard 3: 1 failed / 2,789 passed (2,790 / 244). Shard 4 cancelled at the stop.
 Unexpected failure: `src/test/pf1bFeedCard.test.tsx` > "PF1B feed card golf context > renders a post with no context exactly as before" — `Snapshot ... mismatched`. The only difference: the footer like/comment/share icon Pressables' inner style `transition: transform 90ms cubic-bezier(0.2, 0, 0.2, 1)` is now `transition: opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)` (Pressable icon variant). Not changed; awaiting a ruling.
+
+## Ruling verification — STOPPED on a new guard self-check
+Command: `bunx vitest run src/test/noPressScale.test.ts src/test/brief56PressFeedback.test.tsx src/test/brief23PostStrip.test.tsx src/test/pf1bFeedCard.test.tsx --maxWorkers=2`.
+Result: **33 executed tests / 4 files; 32 passed, 1 failed; exit 1**. Full log: `logs/rulings-focused.log`.
+
+Tool's error:
+```text
+FAIL src/test/noPressScale.test.ts > Brief 56 — no press scale anywhere in src > the matcher catches each banned pattern and allows the slider thumb
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+❯ src/test/noPressScale.test.ts:99:99
+```
+The new `isDragging && { transform: "scale(1.06)" }` self-check is counted twice: once by the new TypeScript condition scan and once by the CSS-rule scan also inspecting the JavaScript text. The all-source guard passed; unchanged reorder tests, press-feedback tests and the authorized snapshot passed. No repair or test adjustment followed the failure: stopped under Ben's instruction. Shards 3 and 4 were not started; shards 1 and 2 were not rerun.
+
+Count reconciliation: before Brief 56 **10,971 tests / 972 files**; scope after Brief 56 **10,985 / 974** (+2 tests/+1 file `noPressScale.test.ts`, +12/+1 `brief56PressFeedback.test.tsx`). This ruling adds **0 tests / 0 files**: the existing matcher self-check was extended, and one saved snapshot was updated. The full post-change suite has not completed successfully; the scope total is not a passing-run claim.
 
 ## Screenshots (390, temporary harness, test data, deleted before commit)
 `390_ten_card_rest.png`, `390_ten_card_pressed.png`. Measured card box 264×322 at (16,52) at rest and pressed; opacity 1 → 0.7; computed transform `none`.
