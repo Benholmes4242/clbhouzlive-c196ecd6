@@ -16,6 +16,6 @@ export function InlineProMemberName({ userId, businessId, children, flow }: { us
   const { members, isLoading: proLoading } = useProMembers([userId]);
   const { members: amateurs, isLoading: amLoading } = useAmateurMembers([userId]);
   const { members: verified } = useVerifiedMembers([userId]);
-  if (businessId) return <BusinessName businessId={businessId} flow={flow}><span className="pro-inline-text">{children}</span></BusinessName>;
+  if (businessId) return <BusinessName businessId={businessId} flow={flow ?? 'text'}><span className="pro-inline-text">{children}</span></BusinessName>;
   return <span className="pro-inline-name" data-flow={flow}><span className="pro-inline-text">{children}</span>{userId && members.has(userId) ? <ProLabel userId={userId} name={textOfNode(children)} surface="inline" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={textOfNode(children)} surface="inline" /> : userId && !proLoading && !amLoading && verified.has(userId) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}</span>;
 }

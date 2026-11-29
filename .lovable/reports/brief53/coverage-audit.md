@@ -150,3 +150,6 @@ This is a source audit, not signed-in visual acceptance. Before means HEAD at th
 - Reply quotes: not an account name label. MessageBubble reply-quote sender name reverted to plain text; quotes carry no tick, PRO or AM.
 - Review body lead: not an account name label. ReviewPostCard data-review-body-lead reverted to plain {post.displayName}; header mark kept.
 - AdminVerifiedCard GOLFERS rows: reverted to `<VerifiedBadge size="sm" />`; the server catalogue already separates PROS from golfers, and the card makes no member-cache reads. MembersList change retained.
+- Business review-card header: Option A applied. `InlineProMemberName`'s business path now gives `BusinessName` the inline flow by default, so the business tick stays inside the same `.pro-inline-name` structure as a personal author. Businesses never receive PRO or AM. The unchanged `proLabelMemberRows.test.tsx` case passes.
+- FeedCommentPreview: the commenter's name labels its own comment and keeps its mark. OverlayCorners: the creator name is a name label and keeps its mark.
+- Standing name-label clarification: only a name repeated inside copy that already has a labelled author above it loses the mark (reply quotes, review body leads and mentions in sentences). An author name labelling its own comment, reply or row always takes the mark.

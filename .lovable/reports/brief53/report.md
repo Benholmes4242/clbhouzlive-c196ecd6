@@ -1,7 +1,7 @@
 # Brief 53 — STOP report
 
 ## Status
-Implementation saved, not closed. Shard 1 failed twice unexpectedly; stopped immediately, without rewriting the failing tests or running shards 2–4. Preview telemetry's latest entry was **build OK**, 2026-11-29T10:10:29Z.
+Implementation saved, not closed. After the latest ruling, shard 3 passed and shard 4 failed unexpectedly; stopped immediately before the remaining screenshots. No failing test has been rewritten.
 
 ## Exact failures
 1. `src/test/messagesAmberGlassBubble.test.tsx:51:33`
@@ -145,3 +145,18 @@ Ruling applied: ReviewPostCard data-review-body-lead restored to plain {post.dis
 Shard 3: 1 failed | 2,785 passed (2,786), 243 files. Shard 4 and screenshots not run.
 - src/test/proLabelMemberRows.test.tsx:43:61 "business-authored review post with a verified uploader never receives PRO": `AssertionError: expected null not to be null` (`.pro-inline-name` expected).
 Cause: Brief 53 header change passes businessId to InlineProMemberName for business posts, which renders BusinessName (no `.pro-inline-name` wrapper). This is a header label, not body text, so the standing ruling does not cover it.
+
+## Ruling 4 applied; stop 4 (shard 4)
+Option A applied in `src/features/pro-verification/InlineProMemberName.tsx:19`: the business branch now defaults `BusinessName` to inline flow, so it renders the same `.pro-inline-name` wrapper as the personal branch and retains the business tick. No PRO/AM path was added for businesses. Because this is the shared business branch, every `InlineProMemberName businessId=…` caller receives the same structure; direct `BusinessName` callers retain their explicitly chosen flow. `src/test/proLabelMemberRows.test.tsx` passes unchanged: **5 tests / 1 file** (`pro-label-ruling.log`). No test edited.
+
+Ben also ruled that FeedCommentPreview's own-comment author label and OverlayCorners' creator name label keep their marks. The coverage audit records the clarified standing rule.
+
+- Shard 3: **243 files / 2,786 tests passed**, zero failures (`shards/s3.log`).
+- Shard 4: **240 files / 2,971 tests executed; 2,970 passed, 1 failed** (`shards/s4.log`).
+- All four shard totals across the accepted reruns: **969 files / 10,962 tests executed; 10,961 passed, 1 failed**. Versus Brief 52's 10,928/968 baseline: **+34/+1**, entirely `brief53VerifiedTick.test.tsx`. This is an executed total, not a passing-suite claim.
+- Remaining screenshots were **not captured**, under the stop rule.
+
+STOP: `src/test/ws3WatchBottom.test.tsx:330:61` — `WS6 swipeable creator cards > WS6.1: a 30-character name is uncut with inline verification and a nonshrinking Follow pill`.
+Tool: `Error: expect(element).toHaveClass("inline align-middle")`; expected classes `inline align-middle`; received `verified-badge shrink-0`.
+Assertion: `expect(label?.querySelector('[aria-label="Verified"]')).toHaveClass('inline', 'align-middle');`
+Cause: `CreatorSpotlight.tsx:163` uses `ProOrVerifiedMark` without `tickClassName`; Brief 53's canonical `VerifiedBadge` supplies `verified-badge shrink-0`, while this existing Watch test guards the previous local `inline align-middle` layout classes. This is not the body-copy pattern, so the standing ruling does not authorise a fix. Test untouched; failure not rerun; screenshots not attempted.
