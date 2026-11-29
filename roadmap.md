@@ -1,5 +1,4 @@
 # Open tasks
-- Briefs 58–60 rulings: source/authorized test edits, outgoing push guard + dispatcher deploy, unchanged count audit and phone checklist DONE. Acceptance STOPPED: shard 1 ep52SheetsCropperCoach.test.tsx:82:89 fails; awaiting Ben’s approval for its search_coaches fixture-only handoff. Shards 2–4 not run; reports remain acceptance-open.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.
 - Brief 52: implementation/mock comparison complete; four sequential shards passed 10,928/968 (+15/+1), zero failures. All five requested 390/320 fixture screenshots plus ReportSheet supplement captured; written-measurement/frozen-mock differences documented. Authenticated production message acceptance unavailable because this user-managed backend cannot mint a sandbox session.
@@ -9,6 +8,7 @@
 - ANALYTICS_V3_3_JOURNEYS: authenticated 390/320 visual acceptance unavailable; same blocker.
 
 # Closed under Ben’s acceptance
+- Briefs 58–60: CLOSED under final rulings. Approved ep52 search_coaches pending/empty/error mock handoff applied; every assertion unchanged. Focused command passed 188 tests / 15 files; inventory unchanged at 11,131/991 (+77/+10 vs 57–57E). No four-shard rerun or screenshots. Reports closed; phone/pinch/push receipt checks remain Ben-owned, unverified and non-blocking. No SQL, migrations or protected configuration changes.
 - Briefs 57–57E: CLOSED — all rulings applied; four sequential shards passed 11,054 tests / 981 files, zero failures (+49/+4 against 57B: 57C +9, 57D +11, 57E +13, rulings +16). Reports closed with named historical rewrites, real Farmers page/course/scorecard/holes and Australian/Upcoming/Cup captures; live/pending status captures explicitly illustrative. No SQL/migrations/protected configuration changes.
 - Brief 56: CLOSED — nothing changes size when touched. Four sequential shards passed 10,985 tests / 974 files (+14/+2), zero failures. Authorized changes: one saved snapshot transition string, the guard’s file+line dedupe, and the guard’s drag/lift/confirmation self-checks. See .lovable/reports/brief56/report.md.
 - Brief 53: CLOSED — four sequential shards passed 10,962 tests / 969 files (+34/+1), zero failures. All nine requested screenshots captured and inspected; two live public searches plus seven labelled real-component test-data renders. Signed-in production message capture unavailable on the user-managed backend. See .lovable/reports/brief53/report.md.

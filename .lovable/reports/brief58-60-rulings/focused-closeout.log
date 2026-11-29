@@ -1,0 +1,645 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > ConversationRow > shows the record line in the third row with the record in ink
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > ConversationRow > shows the count alone while the record is outside the batch detail limit
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > ConversationRow > keeps today's context line when there are no shared rounds
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > ConversationRow > carries exactly one time on the row
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at ConversationRow (/dev-server/src/pages/messaging-v2/ConversationRow.tsx:145:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > MemberRailTile > shows the date under the first name with no pill above the avatar
+Warning: An update to InlineProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at InlineProMemberName (/dev-server/src/features/pro-verification/InlineProMemberName.tsx:21:32)
+    at div
+    at button
+    at MemberRailTile (/dev-server/src/pages/messaging-v2/MemberRailTile.tsx:16:27)
+Warning: An update to InlineProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at InlineProMemberName (/dev-server/src/features/pro-verification/InlineProMemberName.tsx:21:32)
+    at div
+    at button
+    at MemberRailTile (/dev-server/src/pages/messaging-v2/MemberRailTile.tsx:16:27)
+Warning: An update to InlineProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at InlineProMemberName (/dev-server/src/features/pro-verification/InlineProMemberName.tsx:21:32)
+    at div
+    at button
+    at MemberRailTile (/dev-server/src/pages/messaging-v2/MemberRailTile.tsx:16:27)
+
+stdout | src/test/ms1MessagesHeadToHead.test.tsx > ThreadV2Page header > names the member at 17px with "{count} rounds together · last {d MMM}" under it
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/cb116NameCoach.test.tsx (44 tests) 981ms
+stderr | src/test/ms1MessagesHeadToHead.test.tsx > ThreadV2Page header > names the member at 17px with "{count} rounds together · last {d MMM}" under it
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at div
+    at div
+    at header
+    at div
+    at ThreadV2Page (/dev-server/src/pages/messaging-v2/ThreadV2Page.tsx:177:59)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at div
+    at div
+    at header
+    at div
+    at ThreadV2Page (/dev-server/src/pages/messaging-v2/ThreadV2Page.tsx:177:59)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to ProMemberName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at AccountName (/dev-server/src/features/pro-verification/AccountName.tsx:12:24)
+    at div
+    at div
+    at div
+    at div
+    at div
+    at header
+    at div
+    at ThreadV2Page (/dev-server/src/pages/messaging-v2/ThreadV2Page.tsx:177:59)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+ ✓ src/test/ms1MessagesHeadToHead.test.tsx (28 tests) 1260ms
+   ✓ ThreadV2Page header > names the member at 17px with "{count} rounds together · last {d MMM}" under it  1039ms
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 golf > home club selection saves name and primary id together
+Warning: An update to ForwardRef(EditProfileGolf) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 golf > adding an other club saves independently
+Warning: An update to ForwardRef(EditProfileGolf) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/brief59EditProfile.test.tsx > Brief 59 §2 Other clubs one sheet at a time > picking saves and remounts the list with the new club
+Warning: An update to ForwardRef(EditProfileGolf) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at Golf (/dev-server/src/test/brief59EditProfile.test.tsx:212:17)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual 14.2 saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual 14.2 saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual  saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual  saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual +1.8 saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > manual +1.8 saves only manual index
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > connected manual save is refused
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > home save contains both fields and no visibility
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > home save contains both fields and no visibility
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > other clubs save memberships only, without profile/visibility writes
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+stderr | src/test/ep3EditProfileGolf.test.tsx > EP3 isolated real save payloads > other clubs save memberships only, without profile/visibility writes
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (/dev-server/node_modules/@testing-library/react/dist/pure.js:328:5)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at wrapper (/dev-server/src/test/ep3EditProfileGolf.test.tsx:186:20)
+
+ ✓ src/test/ep3EditProfileGolf.test.tsx (26 tests) 717ms
+ ✓ src/test/brief59EditProfile.test.tsx (16 tests) 762ms
+ ✓ src/test/brief60CoachPros.test.tsx (8 tests) 238ms
+ ✓ src/test/brief58Profile.test.tsx (7 tests) 242ms
+ ✓ src/test/ep52SheetsCropperCoach.test.tsx (8 tests) 180ms
+ ✓ src/test/brief59ClubConfirmation.test.tsx (2 tests) 320ms
+ ✓ src/test/pushTitleLength.test.ts (21 tests) 6ms
+ ✓ src/test/brief58AvatarPinch.test.tsx (4 tests) 465ms
+ ✓ src/test/brief58PushQueueGuard.test.ts (13 tests) 9ms
+ ✓ src/test/brief58HeadToHeadGross.test.tsx (4 tests) 59ms
+ ✓ src/test/brief50Reminders.test.ts (3 tests) 10ms
+ ✓ src/test/brief58CompareTop100.test.tsx (1 test) 82ms
+ ✓ src/test/messageThreadNotch.test.ts (3 tests) 9ms
+
+ Test Files  15 passed (15)
+      Tests  188 passed (188)
+   Start at  23:08:39
+   Duration  19.52s (transform 2.37s, setup 2.14s, collect 9.15s, tests 5.34s, environment 13.48s, prepare 1.76s)
+

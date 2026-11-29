@@ -1,8 +1,8 @@
 # Briefs 58–60 — final rulings closeout
 
-Status: **STOPPED on an unexpected existing test failure in shard 1.** All requested edits are complete and both changed functions deployed, but the three briefs cannot be acceptance-closed. Shards 2–4 were not run; no rerun and no edit to the newly failing test.
+Status: **CLOSED under final rulings.** The historical shard-1 mock failure is resolved by Ben’s approved fixture-only edit; focused checks passed 188 tests / 15 files. No four-shard rerun or screenshots were attempted. Phone captures and real push receipt are unverified and do not block closeout.
 
-## Exact stop and proposed authorization
+## Historical shard-1 stop — now resolved
 `src/test/ep52SheetsCropperCoach.test.tsx:82:89` — `EP5.2 coach search states > shows the error line on failure`:
 
 ```text
@@ -10,9 +10,9 @@ AssertionError: expected null not to be null
 ```
 
 Failing assertion: `await waitFor(() => expect(document.querySelector('[data-coach-search-error]')).not.toBeNull())`.
-Its seeded error at line 80 is still returned from the old `from()` mock. Line 12's RPC mock always returns `{ data: null, error: null }`, so `search_coaches` produces a successful empty result and the page renders `data-coach-search-empty`, not the error element. This is an untouched test outside the explicitly approved list. No assertion should be removed or weakened.
+Its seeded error at line 80 is still returned from the old `from()` mock. Line 12's RPC mock always returns `{ data: null, error: null }`, so `search_coaches` produces a successful empty result and the page renders `data-coach-search-empty`, not the error element. At the original stop this was an untouched test outside the explicitly approved list; Ben has now authorized its fixture-only correction. No assertion should be removed or weakened.
 
-Proposed change awaiting Ben: route **only** `rpc('search_coaches')` to the existing `s.search` promise, leaving other RPCs returning `{ data: null, error: null }`. The existing pending/empty/error fixtures and all assertions remain unchanged. No source change is proposed; source already uses server errors correctly. A new authorization is required before this test can be edited or the suite resumed.
+Change subsequently approved and applied: route **only** `rpc('search_coaches')` to the existing `s.search` promise, leaving other RPCs returning `{ data: null, error: null }`. The existing pending/empty/error fixtures and all assertions remain unchanged. No source change is proposed; source already uses server errors correctly. Ben’s subsequent approval explicitly covers this handoff; the final focused run below confirms all three states without changing assertions.
 
 ## Applied rulings
 - Brief 58: four inbox expectations now end in "on gross". The accepted reminders assertions, stable zoom reset, separate/re-exported counting helper and functions-local push rule remain.
@@ -59,7 +59,7 @@ Requested acceptance baseline: **11,054 tests / 981 files** (57–57E).
 | `src/test/brief58PushQueueGuard.test.ts` | 13 | These rulings: 33-character example, exact-28 passthrough, nine mapped/fallback types, punctuation, legacy reply metadata |
 | `src/test/brief59ClubConfirmation.test.tsx` | 2 | These rulings: default home mutation and additional callback save ownership |
 
-Inventory-derived delta: **+77 tests / +10 files**; projected total **11,131 / 991**, **not a verified full-suite execution** because shard 1 stopped acceptance. Original 58 was +32/+6, original 59 +16/+1, original 60 +8/+1, these rulings +21/+2. The earlier handoff's 11,090/987 conflicts with original 58's checked-in +32 inventory (11,086/987); no archived runner log verifying the extra four cases exists in the current reports. Do not label that handoff total as a verified execution. The final runner total below is authoritative and anchored to the expressly requested 11,054/981 baseline.
+Inventory-derived delta: **+77 tests / +10 files**; projected total **11,131 / 991**, **not a verified full-suite execution** because shard 1 stopped acceptance. Original 58 was +32/+6, original 59 +16/+1, original 60 +8/+1, these rulings +21/+2. The earlier handoff's 11,090/987 conflicts with original 58's checked-in +32 inventory (11,086/987); no archived runner log verifying the extra four cases exists in the current reports. Do not label that handoff total as a verified execution. The inventory reconciliation below is authoritative and anchored to the expressly requested 11,054/981 baseline.
 
 No test file was deleted or renamed. Historical test edits and the one renamed case are enumerated in the individual reports and recorded in `historical-test-changes.diff` (57–57E closeout commit to this final source). New tests use the canonical full i18next mock and real providers; no pinch renderer mock was added.
 
@@ -101,3 +101,25 @@ These are **not captured or verified here**, and are delegated to Ben by ruling 
 4. A member profile with "Coached by Thomas Muchmore", PRO, linking to Thomas's profile.
 
 Native push receipt is also not claimed from deployment or unit tests. Ben may check the new fixed title and full body on his device; Activity should retain its full original title.
+
+## Final closeout — 29 November 2026
+Ben approved serving the existing pending, empty and error search fixtures through `search_coaches`, with every assertion unchanged. Applied only this mock edit in `src/test/ep52SheetsCropperCoach.test.tsx:12`:
+
+```diff
+-  rpc: async () => ({ data: null, error: null }),
++  rpc: async (name: string) => name === 'search_coaches' ? s.search : { data: null, error: null },
+```
+
+Reason: the existing fixtures must reach the server-authoritative coach search instead of the obsolete table-search path. All eight cases and all assertions in the file remain unchanged. No other existing coach test required a new fix: cb116 and brief59 already serve search_coaches; ob1 checks source structure and proStatusSurfaceCoverage substitutes the row without exercising search.
+
+Command:
+```text
+bunx vitest run src/test/brief58Profile.test.tsx src/test/messageThreadNotch.test.ts src/test/brief58HeadToHeadGross.test.tsx src/test/brief58AvatarPinch.test.tsx src/test/brief58CompareTop100.test.tsx src/test/pushTitleLength.test.ts src/test/brief59EditProfile.test.tsx src/test/brief60CoachPros.test.tsx src/test/brief58PushQueueGuard.test.ts src/test/brief59ClubConfirmation.test.tsx src/test/ep52SheetsCropperCoach.test.tsx src/test/cb116NameCoach.test.tsx src/test/ep3EditProfileGolf.test.tsx src/test/ms1MessagesHeadToHead.test.tsx src/test/brief50Reminders.test.ts --maxWorkers=2
+```
+Result: **15 files / 188 tests passed**, zero failures, 19.52s. Log: `focused-closeout.log`. Existing React act warnings were emitted; no failing assertion or worker error occurred.
+
+Suite inventory before and after this fix: **11,131 tests / 991 files → 11,131 / 991**, delta **0 / 0**. This is inventory, not a new full-suite passing result. Against the accepted 57–57E baseline of 11,054/981, the historical +77/+10 remains reconciled by named file in the combined report. No tests were added, removed, renamed, or assertions changed in this closeout.
+
+No four-shard rerun or screenshot capture was attempted, per Ben's latest instruction. The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. Briefs **58, 59 and 60 are CLOSED for implementation, tests and reports** under the final ruling; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
+
+Preview build signal: `2026-11-29T23:08:32Z: build OK`; `git diff --check` passed. Preview telemetry also contains an earlier module-load error (`TypeError: Importing a module script failed`, Vite dependency chunk); this test-only closeout does not establish a live-browser resolution and no screenshot/browser capture was attempted. No SQL, migrations, application source edits, deployments or protected configuration changes occurred in this closeout.

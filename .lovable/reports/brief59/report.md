@@ -1,6 +1,6 @@
 # Brief 59 — Edit profile: Creator tile, Other clubs search, coach label
 
-Status: STOPPED on the combined shard-1 failure; authorized edits complete, acceptance not closed.
+Status: CLOSED under final rulings; authorized fixture fix and focused checks passed. Phone evidence remains Ben-owned and does not block closeout.
 
 ## Historical stop — resolved by ruling 11
 `src/test/ep3EditProfileGolf.test.tsx:55` — "adding an other club saves independently":
@@ -39,9 +39,24 @@ Delegated to Ben under ruling 20; the complete 390px phone checklist is in ../br
 - New separate file `brief59ClubConfirmation.test.tsx`: 2 cases, default home confirms through the canonical mutation; additional confirms through the callback without mutating home.
 No test file/case was deleted or renamed. brief59EditProfile remains 16 cases. Combined inventory and final results: ../brief58-60-rulings/report.md.
 
-## Combined acceptance stop (latest)
-`bunx vitest run --shard=1/4 --maxWorkers=2` ran once: 2,646 tests executed (2,645 passed, 1 failed), 248 files (247 passed, 1 failed). Shards 2–4 were not run; no rerun.
+## Final closeout — 29 November 2026
+Ben approved serving the existing pending, empty and error search fixtures through `search_coaches`, with every assertion unchanged. Applied only this mock edit in `src/test/ep52SheetsCropperCoach.test.tsx:12`:
 
-`src/test/ep52SheetsCropperCoach.test.tsx:82:89` — `EP5.2 coach search states > shows the error line on failure`: `AssertionError: expected null not to be null`. Its existing error fixture still lives on the old table-search mock; search_coaches currently receives the test's hardcoded successful RPC response. The test is untouched and is outside the approved list. Ben's authorization is requested for a mock-only search_coaches fixture handoff, keeping every assertion unchanged.
+```diff
+-  rpc: async () => ({ data: null, error: null }),
++  rpc: async (name: string) => name === 'search_coaches' ? s.search : { data: null, error: null },
+```
 
-All requested source edits/deploys are complete; this report remains acceptance-open rather than falsely closed. Full-suite projection (not execution): 11,131 / 991 from the expressly requested 11,054 / 981 baseline (+77/+10), reconciled by file in ../brief58-60-rulings/report.md. The prior 11,090 handoff was not backed by the checked-in original Brief 58 inventory; no full-suite final total is claimed here. The phone screenshots are delegated to Ben under ruling 20 and listed in the combined report.
+Reason: the existing fixtures must reach the server-authoritative coach search instead of the obsolete table-search path. All eight cases and all assertions in the file remain unchanged. No other existing coach test required a new fix: cb116 and brief59 already serve search_coaches; ob1 checks source structure and proStatusSurfaceCoverage substitutes the row without exercising search.
+
+Command:
+```text
+bunx vitest run src/test/brief58Profile.test.tsx src/test/messageThreadNotch.test.ts src/test/brief58HeadToHeadGross.test.tsx src/test/brief58AvatarPinch.test.tsx src/test/brief58CompareTop100.test.tsx src/test/pushTitleLength.test.ts src/test/brief59EditProfile.test.tsx src/test/brief60CoachPros.test.tsx src/test/brief58PushQueueGuard.test.ts src/test/brief59ClubConfirmation.test.tsx src/test/ep52SheetsCropperCoach.test.tsx src/test/cb116NameCoach.test.tsx src/test/ep3EditProfileGolf.test.tsx src/test/ms1MessagesHeadToHead.test.tsx src/test/brief50Reminders.test.ts --maxWorkers=2
+```
+Result: **15 files / 188 tests passed**, zero failures, 19.52s. Log: `../brief58-60-rulings/focused-closeout.log` (relative from individual brief reports). Existing React act warnings were emitted; no failing assertion or worker error occurred.
+
+Suite inventory before and after this fix: **11,131 tests / 991 files → 11,131 / 991**, delta **0 / 0**. This is inventory, not a new full-suite passing result. Against the accepted 57–57E baseline of 11,054/981, the historical +77/+10 remains reconciled by named file in the combined report. No tests were added, removed, renamed, or assertions changed in this closeout.
+
+No four-shard rerun or screenshot capture was attempted, per Ben's latest instruction. The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. Briefs **58, 59 and 60 are CLOSED for implementation, tests and reports** under the final ruling; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
+
+Preview build signal: `2026-11-29T23:08:32Z: build OK`; `git diff --check` passed. Preview telemetry also contains an earlier module-load error (`TypeError: Importing a module script failed`, Vite dependency chunk); this test-only closeout does not establish a live-browser resolution and no screenshot/browser capture was attempted. No SQL, migrations, application source edits, deployments or protected configuration changes occurred in this closeout.

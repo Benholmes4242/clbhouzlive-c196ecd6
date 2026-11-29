@@ -9,7 +9,7 @@ const s = vi.hoisted(() => ({ search: Promise.resolve({ data: [] as unknown[], e
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/whs/hooks', () => ({ useWhsConnection: () => ({ data: { id: 'conn' }, isLoading: false, isError: false }), useHandicapTrend: () => ({ data: { current: 12 }, isLoading: false, isError: false }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
-  rpc: async () => ({ data: null, error: null }),
+  rpc: async (name: string) => name === 'search_coaches' ? s.search : { data: null, error: null },
   from: () => { const q: Record<string, unknown> = {}; for (const m of ['select', 'ilike', 'eq', 'in', 'limit']) q[m] = () => q; q.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => s.search.then(resolve, reject); return q; },
 } }));
 import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
