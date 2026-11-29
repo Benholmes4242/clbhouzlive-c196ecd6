@@ -28,4 +28,7 @@ Why: upcoming page now renders overview hybrid composition and last-year primiti
 ## Evidence and limits
 Screenshots retained in `screenshots/`: real public Hero World Challenge at 390/320, plus labelled illustrative field/tee data at both widths, Friday selected and All players sheet. Real event had no field, draw or picks; populated captures use browser-intercepted test data, not production account evidence. No security scan. Build/type checks reported clean during implementation; preview is build OK after subsequent 57C source changes, not a fresh isolated 57B acceptance check.
 
-No SQL, migrations, feed_config changes or round_pool_cap change (30). Brief 57B report closeout complete; Brief 57C is separately stopped.
+No SQL, migrations, feed_config changes or round_pool_cap change (30). Brief 57B report closeout complete. The subsequent 57–57E combined ruling run is recorded separately; the historical failure and correction above remain part of this report.
+
+## 29 November rulings
+Ben accepted the 700 cap, player-headshot moment cards, SUNDAY’S TEE TIMES, end-date weekday fallback, shared Last year titles and no-yardage detail. No further 57B test rewrite or source change for these accepted items. Required real 390/320 upcoming screenshots and labelled populated supplements remain above. Joint shard results will be appended after the one sequential run completes.
