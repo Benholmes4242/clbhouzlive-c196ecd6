@@ -3,7 +3,7 @@
 Status: STOPPED before the four shards. Two existing tests break, and one typecheck error remains. None of the three was edited.
 
 ## Stops
-1. `src/test/cb116NameCoach.test.tsx:16` — typecheck: `error TS2305: Module '"@/features/coach/CoachSheets"' has no exported member 'searchCoachBusinesses'.` (build log 22:40:01Z). §2.1 removes that function.
+1. `src/test/cb116NameCoach.test.tsx:16` — typecheck TS2305 on the removed `searchCoachBusinesses` import. FIXED after a platform build-error instruction: the unused name was removed from the import. No assertion changed.
 2. `src/test/cb116NameCoach.test.tsx:70` "edit not-set opens find and exact category-filtered search opens name sheet". It asserts the direct business_accounts query:
    `expect(state.filters).toContainEqual(['eq',['is_deleted',false]]); expect(state.filters).toContainEqual(['in',['category',['Golf Academy','Coach / Instructor']]]); expect(state.filters).toContainEqual(['limit',[20]]);`
    and seeds results through `state.search` on `from()`. Fails: the result never appears because the search now goes through `rpc('search_coaches')`.

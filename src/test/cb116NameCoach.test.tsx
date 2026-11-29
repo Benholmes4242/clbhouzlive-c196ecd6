@@ -13,7 +13,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
  from: (table: string) => { state.filters.push(['table', table]); const q: Record<string, unknown> = {}; for (const m of ['select','ilike','eq','in','limit']) q[m] = (...args: unknown[]) => { state.filters.push([m, args]); return q; }; q.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: state.search, error: null }).then(resolve); return q; },
 } }));
 import { BusinessCoachInvite, BusinessCoachResults, CoachProfileLine, coachStrip, scrollToCoachResults, coachChartPoints } from '@/features/coach/BusinessCoachCards';
-import { CoachNameSheet, CoachNamingFlow, YourCoachRow, searchCoachBusinesses } from '@/features/coach/CoachSheets';
+import { CoachNameSheet, CoachNamingFlow, YourCoachRow } from '@/features/coach/CoachSheets';
 import { coachSentences } from '@/features/coach/copy';
 import { coachKeys, isCoachCategory, formatCoachChange, type MyCoach } from '@/features/coach/contracts';
 const business = { id: 'academy', name: 'Kestrel', category: 'Golf Academy', slug: 'kestrel' };
