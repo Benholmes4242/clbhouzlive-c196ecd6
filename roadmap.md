@@ -1,5 +1,5 @@
 # Open tasks
-- Brief 52: STOP — new test setup type error at brief52MessageActions.test.tsx:23 (TS2769: initImmediate is not in InitOptions). Focused 20/2 and shard 1 2,610/242 passed; shards 2–4 and captures not run. Full baseline 10,913/967; inventory +15/+1, full after-total not verified. Signed-off mock awaits next attachment; authenticated messaging checks unavailable.
+- Brief 52: test setup type error corrected with initAsync:false; preview build OK and focused rerun 20/2 passed, assertions unchanged. Shard 1 passed 2,610/242; shards 2–4 and captures remain pending. Full baseline 10,913/967; inventory 10,928/968 (+15/+1), full after-total not verified. Signed-off mock awaits next attachment; authenticated messaging checks unavailable.
 - Brief 51: code/checks complete — four sequential shards passed 10,913/967; six requested real public states plus group supplements captured. Security report lists all 38 returned critical-level entries; identifying Ben’s four UI entries awaits his titles. No security changes.
 - Brief 50: CLOSED. Shards green 10,900/965; played-rating-reminders deployed (SHA 9854d737…d73d8f1b), not scheduled — Ben adds the nightly schedule. Signed-in screens are Ben's device check.
 - ANALYTICS_V3_4_SCREENS: authenticated 390/320 visual acceptance unavailable; blocked by this project’s user-managed sign-in session limitation.

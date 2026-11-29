@@ -20,7 +20,7 @@ vi.mock('@/hooks/messaging/useSignedUrl', () => ({ getSignedUrl: vi.fn() }));
 import { MessageBubble } from '@/pages/messaging-v2/MessageBubble';
 
 const i18n = createInstance();
-void i18n.init({ lng: 'en', initImmediate: false, resources: { en: { messaging: en } } });
+void i18n.init({ lng: 'en', initAsync: false, resources: { en: { messaging: en } } });
 const base: ThreadMessage = {
   id: 'last-message', conversation_id: 'club-thread', sender_actor_type: 'business',
   sender_actor_id: 'club', sender_user_id: 'club-owner', sender_name: 'The Club',

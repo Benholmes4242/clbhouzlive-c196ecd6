@@ -1,8 +1,16 @@
-# Brief 52 — stopped, not closed
+# Brief 52 — typecheck stop corrected; brief not closed
 
-## Exact stop signal
+## Typecheck correction
 
-The latest harness entry in `/tmp/observability/build-errors.log`, timestamped 2026-11-29T09:12:01Z, reports:
+The follow-up request explicitly required fixing the preview errors. Changed only the provider setup in `src/test/brief52MessageActions.test.tsx:23`, from `initImmediate: false` to the installed i18next version's supported `initAsync: false`. No test case, name or assertion was rewritten, deleted or added.
+
+Re-ran `bunx vitest run src/test/brief52MessageActions.test.tsx src/test/messagesAmberGlassBubble.test.tsx`: **20 passed / 2 files**, zero failures; output retained in `typecheck-fix-focused.log`. Preview harness telemetry at **2026-11-29T09:16:37Z** records **build OK**, clearing the reported typecheck error.
+
+Test inventory before and after this correction remains **10,928 tests / 968 files** (zero delta). The last completed full-suite baseline remains **10,913 / 967**; Brief 52's +15/+1 inventory and incomplete full-suite execution are reconciled below. Shards 2–4 and requested screenshots remain outstanding, with the signed-off mock awaiting attachment and authenticated checks unavailable. This correction does not claim Brief 52 closed.
+
+## Historical stop signal
+
+The original harness entry in `/tmp/observability/build-errors.log`, timestamped 2026-11-29T09:12:01Z, reported:
 
 ```text
 src/test/brief52MessageActions.test.tsx(23,29): error TS2769: No overload matches this call.

@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/brief52MessageActions.test.tsx (15 tests) 231ms
+stdout | src/test/messagesAmberGlassBubble.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/messagesAmberGlassBubble.test.tsx (5 tests) 80ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  09:16:41
+   Duration  4.67s (transform 808ms, setup 414ms, collect 2.38s, tests 311ms, environment 1.92s, prepare 834ms)
+
