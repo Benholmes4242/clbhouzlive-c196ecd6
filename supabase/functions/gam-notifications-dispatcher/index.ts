@@ -2,6 +2,7 @@
 // Cron: every 1 minute. Applies quiet hours (21:00–07:00 local) and dedup bundling.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { badgeEarned, crownLost, crownTaken, legendLost, statusAtRisk, statusReclaimed, streakAtRisk } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 export const FUNCTION_VERSION = '2026-07-23T05:12:00Z-v2-crown-templates';
@@ -278,22 +279,15 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
     case "badge_earned": {
       const b = badgeMap.get(p.badge_id);
       return {
-        title: b ? `🏆 Badge unlocked: ${b.title}` : "🏆 New badge unlocked",
-        body: b?.description ?? "Open the app to see what you've earned.",
+        ...badgeEarned(b),
         data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
       };
     }
     case "legend_lost": {
       const takerName = typeof p.taker_name === 'string' ? p.taker_name.trim() : '';
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
-      const title = takerName && courseName
-        ? `⚠️ ${takerName} took your ${courseName} record`
-        : courseName
-          ? `⚠️ Someone took your spot at ${courseName}`
-          : `⚠️ Someone took your course record`;
       return {
-        title,
-        body: `Your ${legendLabel(p.category)} record was beaten.`,
+        ...legendLost(takerName, courseName, legendLabel(p.category)),
         data: { route: `/courses/${p.course_id}?tab=legends`, course_id: p.course_id },
       };
     }
@@ -331,8 +325,7 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
     case "streak_at_risk": {
       const s = streakLabel(p.streak_type);
       return {
-        title: s ? `🔥 Your ${s} streak is at risk` : `🔥 Your streak is at risk`,
-        body: "Play one round to keep it alive.",
+        ...streakAtRisk(s),
         data: { route: "/handicap?gam=streaks", streak_type: p.streak_type },
       };
     }
@@ -375,8 +368,7 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
       const b = badgeMap.get(p.badge_id);
       const name = b?.title ?? "Your status";
       return {
-        title: `⚠️ ${name} at risk`,
-        body: `You're at ${p.index}, cut-off ${p.cutoff}. Time to play.`,
+        ...statusAtRisk(name, p.index, p.cutoff),
         data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
       };
     }
@@ -384,8 +376,7 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
       const b = badgeMap.get(p.badge_id);
       const name = b?.title ?? "Status";
       return {
-        title: `🎉 ${name} reclaimed`,
-        body: `Back to ${p.index}. Welcome back.`,
+        ...statusReclaimed(name, p.index),
         data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
       };
     }
@@ -408,12 +399,7 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
       // ASCII-only, no internal ids. Falls back if course_name is null.
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
       return {
-        title: courseName
-          ? `You're now the Regular at ${courseName}`
-          : `You're now a Regular`,
-        body: courseName
-          ? `Your rounds at ${courseName} lead the field.`
-          : `Your rounds at this course lead the field.`,
+        ...crownTaken(courseName),
         data: { route: p.course_id ? `/courses/${p.course_id}?tab=legends` : '/handicap',
                 course_id: p.course_id },
       };
@@ -422,13 +408,8 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
       // Loser copy — someone took your Regular crown.
       const holderName = typeof p.new_holder_name === 'string' ? p.new_holder_name.trim() : '';
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
-      const namePart = holderName || 'Someone';
-      const wherePart = courseName ? ` at ${courseName}` : '';
       return {
-        title: `${namePart} took your Regular crown${wherePart}`,
-        body: courseName
-          ? `Play a round at ${courseName} to take it back.`
-          : `Play a round to take it back.`,
+        ...crownLost(holderName, courseName),
         data: { route: p.course_id ? `/courses/${p.course_id}?tab=legends` : '/handicap',
                 course_id: p.course_id },
       };

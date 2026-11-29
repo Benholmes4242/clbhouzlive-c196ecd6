@@ -1,0 +1,64 @@
+154d153
+<     expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
+158c157
+<   it('tallies points and gross independently', () => {
+---
+>   it('tallies gross only (Brief 58: points removed)', () => {
+163c162
+<     expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
+---
+>     expect(rec).not.toHaveProperty('points');
+169d167
+<     expect(rec.points).toEqual({ w: 0, l: 0, h: 1 });
+176,181c174,179
+<       round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
+<       round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
+<       round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
+<       round({ play_date: '2026-10-08', stableford_outcome: 'W' }),
+<       round({ play_date: '2026-10-01', stableford_outcome: 'L' }),
+<       round({ play_date: '2026-09-24', stableford_outcome: 'W' }),
+---
+>       round({ play_date: '2026-10-29', gross_outcome: 'W' }),
+>       round({ play_date: '2026-10-22', gross_outcome: 'L' }),
+>       round({ play_date: '2026-10-15', gross_outcome: 'T' }),
+>       round({ play_date: '2026-10-08', gross_outcome: 'W' }),
+>       round({ play_date: '2026-10-01', gross_outcome: 'L' }),
+>       round({ play_date: '2026-09-24', gross_outcome: 'W' }),
+192c190
+<   it('says "You lead on points" with the halved clause in bold ink', () => {
+---
+>   it('says "You lead on gross" with the halved clause in bold ink', () => {
+198c196
+<     expect(screen.getByTestId('h2h-points').textContent).toBe('1–0');
+---
+>     expect(screen.getByTestId('h2h-gross').textContent).toBe('1–0');
+200c198
+<     expect(p.textContent).toContain('You lead on points');
+---
+>     expect(p.textContent).toContain('You lead on gross');
+206,207c204,205
+<   it('says "{name} leads on points" when the rival leads, with no halved clause at zero', () => {
+<     const rec = headToHead([round({ stableford_outcome: 'L' })])!;
+---
+>   it('says "{name} leads on gross" when the rival leads, with no halved clause at zero', () => {
+>     const rec = headToHead([round({ gross_outcome: 'L' })])!;
+210c208
+<     expect(p.textContent).toContain('Thomas leads on points');
+---
+>     expect(p.textContent).toContain('Thomas leads on gross');
+214c212
+<   it('says "All square on points" when level', () => {
+---
+>   it('says "All square on gross" when level', () => {
+220c218
+<     expect(container.querySelector('p')!.textContent).toContain('All square on points');
+---
+>     expect(container.querySelector('p')!.textContent).toContain('All square on gross');
+231,233c229,231
+<       round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
+<       round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
+<       round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
+---
+>       round({ play_date: '2026-10-29', gross_outcome: 'W' }),
+>       round({ play_date: '2026-10-22', gross_outcome: 'L' }),
+>       round({ play_date: '2026-10-15', gross_outcome: 'T' }),

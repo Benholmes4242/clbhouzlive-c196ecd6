@@ -134,7 +134,7 @@ function resolveContext(
 /**
  * MS1 §5 — the inbox third line when the partner has shared rounds:
  * "{count} rounds together · you lead {w}–{l}" / "{name} leads {l}–{w}" /
- * "all square {w}–{l}" from the POINTS record. The record part is ink/600.
+ * "all square {w}–{l}", each ending "on gross", from the GROSS record (Brief 58 §4). The record part is ink/600.
  * When the record isn't loaded yet (outside the batch detail limit) the line
  * is the count alone. Returns null when there are no shared rounds, so the
  * caller keeps today's context line.
@@ -150,18 +150,18 @@ export function inboxRecordLine(
   });
   const rec = ground.record;
   if (!rec) return { count, record: null };
-  const { w, l } = rec.points;
+  const { w, l } = rec.gross;
   const record =
     w > l
-      ? t('context.youLead', { w, l, defaultValue: `you lead ${w}–${l}` })
+      ? t('context.youLead', { w, l, defaultValue: `you lead ${w}–${l} on gross` })
       : l > w
         ? t('context.rivalLeads', {
             name: rivalFirstName,
             w: l,
             l: w,
-            defaultValue: `${rivalFirstName} leads ${l}–${w}`,
+            defaultValue: `${rivalFirstName} leads ${l}–${w} on gross`,
           })
-        : t('context.allSquare', { w, l, defaultValue: `all square ${w}–${l}` });
+        : t('context.allSquare', { w, l, defaultValue: `all square ${w}–${l} on gross` });
   return { count, record };
 }
 

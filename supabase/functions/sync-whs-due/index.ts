@@ -12,6 +12,7 @@
 // to prevent random external invocation.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { courseAnalyticsUpdated } from "../_shared/pushCopy.ts";
 import {
   egAuth,
   egGetUserDetails,
@@ -456,8 +457,8 @@ async function maybeEnqueueAnalyticsPush(
     actor_id: null,
     entity_type: "course",
     entity_id: latest.course_id,
-    title: `${courseName} analytics updated`,
-    message: "See where the shots go.",
+    title: courseAnalyticsUpdated(courseName).title,
+    message: courseAnalyticsUpdated(courseName).body,
     data: {
       course_id: latest.course_id,
       course_name: courseName,

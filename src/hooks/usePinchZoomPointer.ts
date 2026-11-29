@@ -1,11 +1,15 @@
 // src/hooks/usePinchZoomPointer.ts
-import { useEffect, useRef, useState, CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, CSSProperties } from "react";
 
 type UsePinchZoomPointerOpts = {
   maxScale?: number;
   minScale?: number;
   doubleTapZoom?: number; // e.g., 2
   overScrollMargin?: number; // iOS-style bounce margin
+  /** Brief 58 §7: touch-action at scale 1. Defaults to the feed/carousel
+   *  value; the avatar lightbox opts into 'none' so the browser never takes
+   *  the two-finger gesture (pointercancel) before the hook sees it. */
+  restTouchAction?: CSSProperties["touchAction"];
 };
 
 function clampPan({
@@ -46,6 +50,7 @@ export function usePinchZoomPointer(opts: UsePinchZoomPointerOpts = {}) {
     minScale = 1,
     doubleTapZoom = 2,
     overScrollMargin = 30,
+    restTouchAction = "pan-x pan-y pinch-zoom",
   } = opts;
 
   const ref = useRef<HTMLDivElement | null>(null);
@@ -102,7 +107,7 @@ export function usePinchZoomPointer(opts: UsePinchZoomPointerOpts = {}) {
   // Style: allow vertical pass-through when not zoomed
   const style: CSSProperties = {
     transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`,
-    touchAction: scale === 1 ? "pan-x pan-y pinch-zoom" : "none",
+    touchAction: scale === 1 ? restTouchAction : "none",
     transition: scale === 1 ? "transform 0.25s ease-out" : "none",
     userSelect: "none",
   } as CSSProperties & { WebkitUserDrag: string };
@@ -274,11 +279,13 @@ export function usePinchZoomPointer(opts: UsePinchZoomPointerOpts = {}) {
     };
   }, [scale, dx, dy]);
 
-  const reset = () => {
+  // Stable identity: consumers reset in effects keyed on it, and a fresh
+  // function each render would snap every pinch straight back to 1x.
+  const reset = useCallback(() => {
     setScale(1);
     setDx(0);
     setDy(0);
-  };
+  }, []);
 
   return { ref, imgRef, style, scale, setScale, dx, dy, setDx, setDy, reset };
 }

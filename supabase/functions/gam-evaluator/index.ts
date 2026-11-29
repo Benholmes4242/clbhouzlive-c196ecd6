@@ -3,6 +3,7 @@
 // Idempotent via gam_lock_for_eval + evaluator_version_last.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { ratePrompt } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { assignCompetitionRanks, crownSetDelta } from './legendRanks.ts';
@@ -2601,8 +2602,8 @@ async function maybeEmitRateCoursePrompt(
     actor_id: null,
     entity_type: "course",
     entity_id: courseId,
-    title: `How was ${trimmedName}?`,
-    message: "Rate your round and help other members.",
+    title: ratePrompt(trimmedName).title,
+    message: ratePrompt(trimmedName).body,
     data: {
       course_id: courseId,
       course_name: trimmedName,

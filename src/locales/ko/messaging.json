@@ -100,7 +100,10 @@
   "context": {
     "business": "비즈니스",
     "members": "멤버 {{count}}명",
-    "roundsTogether": "함께 {{count}}라운드"
+    "roundsTogether": "함께 {{count}}라운드",
+    "youLead": "그로스 {{w}}–{{l}} 리드",
+    "rivalLeads": "{{name}} 그로스 {{w}}–{{l}} 리드",
+    "allSquare": "그로스 {{w}}–{{l}} 동률"
   },
   "header": {
     "roundsTogether": "함께 {{count}}라운드"
@@ -127,5 +130,15 @@
   },
   "playingOff": {
     "eyebrow": "핸디캡"
+  },
+  "h2h": {
+    "labelGross": "맞대결 · 그로스",
+    "youLead": "그로스에서 리드 중",
+    "rivalLeads": "그로스에서 {{name}} 리드 중",
+    "allSquare": "그로스 동률",
+    "halved": "무승부 {{count}}회",
+    "lastFive": "최근 함께한 5라운드:",
+    "lastK": "최근 함께한 {{count}}라운드:",
+    "newestFirst": "최신순"
   }
 }

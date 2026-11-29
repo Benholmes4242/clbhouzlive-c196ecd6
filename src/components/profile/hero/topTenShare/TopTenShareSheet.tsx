@@ -20,6 +20,7 @@ import React from 'react';
 import { SECTION_TITLE } from '@/lib/tokens/type';
 import { useTranslation } from 'react-i18next';
 import { exportShareCard } from './exportShareCard';
+import { downloadImageFile, shareImageFile } from './shareImageFile';
 import { resolveSharePhoto } from './resolveSharePhotos';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { toast } from '@/lib/toast';
@@ -79,30 +80,13 @@ export const TopTenShareSheet: React.FC<Props> = ({ open, onClose, courses, iden
     return exportShareCard(el);
   };
 
-  const download = (blob: Blob) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'my-top-10.png';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = (blob: Blob) => downloadImageFile(blob, 'my-top-10.png');
 
   const handleShare = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const blob = await capture();
-      const file = new File([blob], 'my-top-10.png', { type: 'image/png' });
-      if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: t('topTen.share.cardTitle', 'My top 10') });
-          return;
-        } catch (err) {
-          if ((err as Error).name === 'AbortError') return;
-        }
-      }
-      download(blob);
+      await shareImageFile(await capture(), 'my-top-10.png', t('topTen.share.cardTitle', 'My top 10'));
     } catch {
       toast.error("Couldn't create your card");
     } finally {

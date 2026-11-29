@@ -5,6 +5,9 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { MEDAL_GOLD } from '@/lib/tokens/medals';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import type { CoursePoint } from '@/hooks/useUserCourseSummary';
+import { exportShareCard } from '@/components/profile/hero/topTenShare/exportShareCard';
+import { shareImageFile } from '@/components/profile/hero/topTenShare/shareImageFile';
+import { toast } from '@/lib/toast';
 
 export interface CourseLegacyCardProps {
   isOwnProfile: boolean;
@@ -71,7 +74,25 @@ export const CourseLegacyCard: React.FC<CourseLegacyCardProps> = ({
   isOwnProfile, coursesPlayed, countriesPlayed, top100Played, points, names, ratings, displayName, userId,
   year = new Date().getFullYear(),
 }) => {
+  const cardRef = React.useRef<HTMLDivElement>(null);
+  const busyRef = React.useRef(false);
+  const [busy, setBusy] = React.useState(false);
   if (!isOwnProfile || coursesPlayed == null) return null;
+
+  // Brief 58 §5: capture the on-screen card and share it through the Top 10 path.
+  const handleCreate = async () => {
+    if (busyRef.current || !cardRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await shareImageFile(await exportShareCard(cardRef.current), 'my-courses.png', 'My courses');
+    } catch {
+      toast.error("Couldn't create your card");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
 
   const clauses = ['courses'];
   if (countriesPlayed != null) clauses.push(`${countriesPlayed} ${countriesPlayed === 1 ? 'country' : 'countries'}`);
@@ -89,6 +110,7 @@ export const CourseLegacyCard: React.FC<CourseLegacyCardProps> = ({
     <section style={{ padding: '0 16px', fontFamily: SANS }}>
       <SectionHeader tone="amber" kicker="SHARE" title="Your card, ready to post" />
       <div
+        ref={cardRef}
         data-testid="legacy-card"
         style={{
           background: 'linear-gradient(160deg,#1b1b20,#0E0E12)',
@@ -133,13 +155,15 @@ export const CourseLegacyCard: React.FC<CourseLegacyCardProps> = ({
       </div>
       <button
         type="button"
-        onClick={() => {}}
-        style={{
+        onClick={handleCreate}
+        disabled={busy}
+        aria-busy={busy}
+        style={{ opacity: busy ? 0.6 : 1,
           marginTop: 12, width: '100%', borderRadius: 10, padding: 11, border: 0,
           background: MEDAL_GOLD, color: A.CANVAS, fontFamily: SANS, fontSize: 13, fontWeight: 700, cursor: 'pointer',
         }}
       >
-        Create card
+        {busy ? 'Creating\u2026' : 'Create card'}
       </button>
     </section>
   );

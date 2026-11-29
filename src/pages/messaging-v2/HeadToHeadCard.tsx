@@ -1,9 +1,9 @@
 /**
  * MS1 §3 — THE HEAD-TO-HEAD CARD (mock: ms1-head-to-head.html, signed off).
  *
- * Sits above the shared round cards, only when there are shared rounds. The
- * points record is the big figure on the left, gross on the right, one
- * sentence, then the last five as 22px tiles (W filled ink, L and H outlined),
+ * Sits above the shared round cards, only when there are shared rounds.
+ * Brief 58 §4: gross is the record between two golfers; points are gone. One
+ * left-aligned column: the gross figure, one sentence, then the last five as 22px tiles (W filled ink, L and H outlined),
  * newest first. NO AMBER (§9): the member's record is ink like everything
  * else on this surface.
  *
@@ -40,17 +40,17 @@ interface Props {
 
 export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen }) => {
   const { t } = useTranslation('messaging');
-  const { points, gross, lastFive } = record;
+  const { gross, lastFive } = record;
 
   const lead =
-    points.w > points.l
-      ? t('h2h.youLead', { defaultValue: 'You lead on points' })
-      : points.l > points.w
+    gross.w > gross.l
+      ? t('h2h.youLead', { defaultValue: 'You lead on gross' })
+      : gross.l > gross.w
         ? t('h2h.rivalLeads', {
             name: rivalFirstName,
-            defaultValue: `${rivalFirstName} leads on points`,
+            defaultValue: `${rivalFirstName} leads on gross`,
           })
-        : t('h2h.allSquare', { defaultValue: 'All square on points' });
+        : t('h2h.allSquare', { defaultValue: 'All square on gross' });
 
   const formLabel =
     lastFive.length >= 5
@@ -59,50 +59,29 @@ export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen
 
   const body = (
     <>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <div>
-          <div style={LABEL}>{t('h2h.labelPoints', { defaultValue: 'Head to head · points' })}</div>
-          <div
-            data-testid="h2h-points"
-            style={{
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-              fontVariantNumeric: 'tabular-nums',
-              color: MSG.INK,
-            }}
-          >
-            {points.w}
-            <span style={{ color: DIM, fontWeight: 600, margin: '0 4px' }}>–</span>
-            {points.l}
-          </div>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={LABEL}>{t('h2h.labelGross', { defaultValue: 'Gross' })}</div>
-          <div
-            data-testid="h2h-gross"
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-              fontVariantNumeric: 'tabular-nums',
-              color: MSG.INK,
-            }}
-          >
-            {gross.w}
-            <span style={{ color: DIM, fontWeight: 600, margin: '0 4px' }}>–</span>
-            {gross.l}
-          </div>
-        </div>
+      <div style={LABEL}>{t('h2h.labelGross', { defaultValue: 'Head to head · gross' })}</div>
+      <div
+        data-testid="h2h-gross"
+        style={{
+          fontSize: 26,
+          fontWeight: 700,
+          letterSpacing: '-0.03em',
+          fontVariantNumeric: 'tabular-nums',
+          color: MSG.INK,
+        }}
+      >
+        {gross.w}
+        <span style={{ color: DIM, fontWeight: 600, margin: '0 4px' }}>–</span>
+        {gross.l}
       </div>
 
       <p style={{ fontSize: 13.5, color: MUTE, margin: '6px 0 0', lineHeight: 1.45 }}>
         {lead}
-        {points.h > 0 ? (
+        {gross.h > 0 ? (
           <>
             ,{' '}
             <b style={{ color: MSG.INK, fontWeight: 600 }}>
-              {t('h2h.halved', { count: points.h, defaultValue: `${points.h} halved` })}
+              {t('h2h.halved', { count: gross.h, defaultValue: `${gross.h} halved` })}
             </b>
           </>
         ) : null}

@@ -1,3 +1,4 @@
+import { playedReminder } from '../_shared/pushCopy.ts';
 /** Brief 50 Part F — pure selection for played-rating-reminders, so the rules
  * are unit-tested without a database. One reminder per member per 7 days; the
  * newest tick at least 2 days old, never reminded, still unrated; muted
@@ -34,10 +35,5 @@ export const shortName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, '').
 
 export function reminderCopy(courseName: string, tickedAt: string, now: Date) {
   const recent = now.getTime() - new Date(tickedAt).getTime() <= 7 * DAY;
-  return {
-    title: `${shortName(courseName)}, how was it?`,
-    body: recent
-      ? "You ticked it off this week. Rate it in a minute and it counts towards the golfers' order."
-      : "You ticked it off on clbhouz. Rate it in a minute and it counts towards the golfers' order.",
-  };
+  return playedReminder(shortName(courseName), recent);
 }

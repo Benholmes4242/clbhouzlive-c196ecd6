@@ -100,7 +100,10 @@
   "context": {
     "business": "Unternehmen",
     "members": "{{count}} Mitglieder",
-    "roundsTogether": "{{count}} Runden zusammen"
+    "roundsTogether": "{{count}} Runden zusammen",
+    "youLead": "du führst {{w}}–{{l}} brutto",
+    "rivalLeads": "{{name}} führt {{w}}–{{l}} brutto",
+    "allSquare": "gleichauf {{w}}–{{l}} brutto"
   },
   "header": {
     "roundsTogether": "{{count}} Runden zusammen"
@@ -127,5 +130,15 @@
   },
   "playingOff": {
     "eyebrow": "Spielt mit"
+  },
+  "h2h": {
+    "labelGross": "Direktvergleich · brutto",
+    "youLead": "Du führst brutto",
+    "rivalLeads": "{{name}} führt brutto",
+    "allSquare": "Brutto gleichauf",
+    "halved": "{{count}} geteilt",
+    "lastFive": "Eure letzten fünf zusammen:",
+    "lastK": "Eure letzten {{count}} zusammen:",
+    "newestFirst": "neueste zuerst"
   }
 }

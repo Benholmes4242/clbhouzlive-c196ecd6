@@ -7,7 +7,9 @@
  * margin is no longer threaded in: the sheet derives it from the shared-round
  * results it already has.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchUserCourseActivity } from '@/hooks/useUserCourseActivity';
+import { countTop100Played } from '@/hooks/countTop100Played';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchTrophyAggregates, fetchHandicapHistory } from '@/lib/whs/api';
 import type { HeadToHeadStats, PlayerStats } from './h2hStats';
@@ -88,6 +90,7 @@ export function useCompareStats(
   targetUserId: string | null | undefined,
   targetName: string | null | undefined,
 ) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['handicap-compare-stats', viewerId, targetUserId],
     enabled: !!viewerId && !!viewerConnectionId && !!targetUserId,
@@ -137,8 +140,20 @@ export function useCompareStats(
         return Number.isFinite(v) ? v : null;
       };
 
+      // Brief 58 §6: the profile's Top 100 definition, shared through the
+      // Courses tab's cache so an already-opened profile costs nothing.
+      const activityFor = (id: string) =>
+        queryClient.fetchQuery({
+          queryKey: ['user-course-activity', id],
+          queryFn: () => fetchUserCourseActivity(id),
+          staleTime: 60 * 1000,
+        });
+      const [meActivity, themActivity] = await Promise.all([activityFor(viewerId), activityFor(targetUserId)]);
+
       const me = emptyPlayer();
       const them = emptyPlayer();
+      me.top100_played = countTop100Played(meActivity);
+      them.top100_played = countTop100Played(themActivity);
 
       if (meAgg) {
         me.birdies = meAgg.hole_stats.birdies_count ?? 0;
@@ -148,7 +163,6 @@ export function useCompareStats(
         me.sub_par_rounds = meAgg.hole_stats.sub_par_rounds_count ?? 0;
         me.rounds_played = meAgg.hole_stats.total_rounds_count ?? 0;
         me.lowest_gross = meAgg.hole_stats.best_gross ?? null;
-        me.top100_played = meAgg.course_stats.top100_lists?.global ?? 0;
       }
       if (themAgg) {
         them.birdies = themAgg.hole_stats.birdies_count ?? 0;
@@ -158,7 +172,6 @@ export function useCompareStats(
         them.sub_par_rounds = themAgg.hole_stats.sub_par_rounds_count ?? 0;
         them.rounds_played = themAgg.hole_stats.total_rounds_count ?? 0;
         them.lowest_gross = themAgg.hole_stats.best_gross ?? null;
-        them.top100_played = themAgg.course_stats.top100_lists?.global ?? 0;
       }
 
       const meSummary = summariseGam(gam.filter((r) => r.user_id === viewerId));

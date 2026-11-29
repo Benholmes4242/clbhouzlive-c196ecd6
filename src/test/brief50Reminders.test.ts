@@ -16,7 +16,7 @@ describe('14 played-rating-reminders selection', () => {
     expect(picks.map(p => p.user_id)).toEqual(['ok']);
   });
   it('copy and this-week wording', () => {
-    expect(reminderCopy('Royal Portrush (Dunluce)', '2026-11-25T00:00:00Z', now)).toEqual({ title: 'Royal Portrush, how was it?', body: "You ticked it off this week. Rate it in a minute and it counts towards the golfers' order." });
-    expect(reminderCopy('Muirfield', '2026-10-01T00:00:00Z', now).body).toBe("You ticked it off on clbhouz. Rate it in a minute and it counts towards the golfers' order.");
+    expect(reminderCopy('Royal Portrush (Dunluce)', '2026-11-25T00:00:00Z', now)).toEqual({ title: 'How was it?', body: "You ticked off Royal Portrush this week. Rate it in a minute and it counts towards the golfers' order." });
+    expect(reminderCopy('Muirfield', '2026-10-01T00:00:00Z', now).body).toBe("You ticked off Muirfield on clbhouz. Rate it in a minute and it counts towards the golfers' order.");
   });
 });

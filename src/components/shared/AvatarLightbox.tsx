@@ -4,7 +4,7 @@
 
 import React, { useEffect, useCallback, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, PanInfo } from 'framer-motion';
+import { motion, AnimatePresence, PanInfo, useDragControls } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
@@ -39,8 +39,27 @@ export const AvatarLightbox: React.FC<AvatarLightboxProps> = ({
   const fallbackFill = getAvatarFallbackGradient(fallbackKey);
   const [imgFailed, setImgFailed] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const { ref: zoomRef, imgRef, style: zoomStyle, scale, reset: resetZoom } = usePinchZoomPointer();
+  const { ref: zoomRef, imgRef, style: zoomStyle, scale, reset: resetZoom } = usePinchZoomPointer({ restTouchAction: 'none' });
   const isZoomed = scale > 1;
+  // Brief 58 §7: swipe-to-dismiss starts only from ONE finger at 1x. A second
+  // finger mid-swipe ends the swipe without closing and hands over to pinch.
+  const dragControls = useDragControls();
+  const activePointers = useRef<Set<number>>(new Set());
+  const pinchedDuringDrag = useRef(false);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    activePointers.current.add(e.pointerId);
+    if (activePointers.current.size === 1) {
+      pinchedDuringDrag.current = false;
+      if (!isZoomed) dragControls.start(e);
+    } else {
+      pinchedDuringDrag.current = true;
+      dragControls.stop();
+    }
+  };
+  const handlePointerEnd = (e: React.PointerEvent) => {
+    activePointers.current.delete(e.pointerId);
+  };
 
   useEffect(() => {
     setImgFailed(false);
@@ -77,6 +96,7 @@ export const AvatarLightbox: React.FC<AvatarLightboxProps> = ({
   };
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (pinchedDuringDrag.current || activePointers.current.size > 1) return;
     if (info.offset.y > 100 || info.velocity.y > 500) onClose();
   };
 
@@ -122,20 +142,28 @@ export const AvatarLightbox: React.FC<AvatarLightboxProps> = ({
 
           {/* Avatar container - draggable for swipe dismiss, disabled when zoomed */}
           <motion.div
+            data-testid="avatar-lightbox-frame"
+            data-zoomed={isZoomed ? 'true' : 'false'}
             className={cn(
-              'relative overflow-hidden shadow-2xl',
+              'relative shadow-2xl',
               'w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96',
-              shapeClass
+              // Zoomed: the frame stops clipping so the photo can grow past it.
+              isZoomed ? 'overflow-visible rounded-none' : cn('overflow-hidden', shapeClass)
             )}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             drag={isZoomed ? false : "y"}
+            dragControls={dragControls}
+            dragListener={false}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.7}
             onDragEnd={handleDragEnd}
-            style={{ touchAction: isZoomed ? 'none' : 'none' }}
+            style={{ touchAction: 'none' }}
           >
             {showFallback ? (
               fallbackInitial ? (

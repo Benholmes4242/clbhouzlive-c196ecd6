@@ -100,7 +100,10 @@
   "context": {
     "business": "ビジネス",
     "members": "メンバー{{count}}人",
-    "roundsTogether": "一緒に{{count}}ラウンド"
+    "roundsTogether": "一緒に{{count}}ラウンド",
+    "youLead": "グロスで{{w}}–{{l}}リード",
+    "rivalLeads": "{{name}}がグロスで{{w}}–{{l}}リード",
+    "allSquare": "グロスで{{w}}–{{l}}の互角"
   },
   "header": {
     "roundsTogether": "一緒に{{count}}ラウンド"
@@ -127,5 +130,15 @@
   },
   "playingOff": {
     "eyebrow": "ハンディキャップ"
+  },
+  "h2h": {
+    "labelGross": "直接対決 · グロス",
+    "youLead": "グロスであなたがリード",
+    "rivalLeads": "グロスで{{name}}がリード",
+    "allSquare": "グロスで互角",
+    "halved": "引き分け{{count}}回",
+    "lastFive": "直近5回の対戦:",
+    "lastK": "直近{{count}}回の対戦:",
+    "newestFirst": "新しい順"
   }
 }

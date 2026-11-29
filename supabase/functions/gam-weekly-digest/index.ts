@@ -15,6 +15,7 @@
 //     dispatcher is always respected.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { digestActiveWeek, digestCrownLost, digestCrownUnderThreat, digestRival } from '../_shared/pushCopy.ts';
 import { corsFor } from '../_shared/cors.ts';
 
 export const FUNCTION_VERSION = '2026-07-23T05:20:00Z-v1-weekly-digest';
@@ -318,20 +319,15 @@ function renderDigest(f: DigestFacts): Rendered | null {
   const active = f.rounds.length > 0;
 
   if (active) {
-    // Title — the user's own week. Only render numbers > 0.
-    const parts: string[] = [`${f.rounds.length} round${f.rounds.length === 1 ? '' : 's'}`];
-    if (f.birdies > 0) parts.push(`${f.birdies} birdie${f.birdies === 1 ? '' : 's'}`);
-    else if (f.eagles > 0) parts.push(`${f.eagles} eagle${f.eagles === 1 ? '' : 's'}`);
-    const title = `⛳ Your week: ${parts.join(', ')}`;
-
-    // Body — sharpest secondary fact.
+    // Brief 58 §8: fixed short title; the counts and the sentence go in the body.
     const body = pickActiveBody(f);
-    // If we have absolutely no secondary fact and the round count is the only
-    // thing to say, that is still fine for an active week — round count itself
-    // is a truthful non-empty statement.
+    const copy = digestActiveWeek(
+      f.rounds.length, f.birdies, f.eagles,
+      body ?? `Best round: ${bestRoundPhrase(f) ?? 'logged'}. Tap to review your week.`,
+    );
     return {
-      title,
-      body: body ?? `Best round: ${bestRoundPhrase(f) ?? 'logged'}. Tap to review your week.`,
+      title: copy.title,
+      body: copy.body,
       data: pickRoute(f),
       urgency: 'medium',
     };
@@ -382,23 +378,20 @@ function pickQuietBody(f: DigestFacts):
   if (f.crownsUnderThreat.length > 0) {
     const c = f.crownsUnderThreat[0];
     return {
-      title: `👑 Your ${c.course_name} crown is under threat`,
-      body: `Play a round to defend it.`,
+      ...digestCrownUnderThreat(c.course_name),
       data: { route: `/courses/${c.course_id}?tab=legends`, course_id: c.course_id },
     };
   }
   if (f.crownsLost.length > 0) {
     const c = f.crownsLost[0];
     return {
-      title: `👑 Crown lost at ${c.course_name}`,
-      body: `Take it back.`,
+      ...digestCrownLost(c.course_name),
       data: { route: `/courses/${c.course_id}?tab=legends`, course_id: c.course_id },
     };
   }
   if (f.rivalActivity && f.rivalActivity.rounds > 0) {
     return {
-      title: `🎯 ${f.rivalActivity.name} played ${f.rivalActivity.rounds} round${f.rivalActivity.rounds === 1 ? '' : 's'} this week`,
-      body: `See how you compare.`,
+      ...digestRival(f.rivalActivity.name, f.rivalActivity.rounds),
       data: { route: `/handicap` },
     };
   }

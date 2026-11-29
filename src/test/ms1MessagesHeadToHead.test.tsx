@@ -151,34 +151,32 @@ describe('headToHead', () => {
       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'L' }),
     ];
     const rec = headToHead(dupes)!;
-    expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
     expect(rec.gross).toEqual({ w: 1, l: 1, h: 0 });
   });
 
-  it('tallies points and gross independently', () => {
+  it('tallies gross only (Brief 58: points removed)', () => {
     const rec = headToHead([
       round({ stableford_outcome: 'W', gross_outcome: 'L' }),
       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'W' }),
     ])!;
-    expect(rec.points).toEqual({ w: 1, l: 1, h: 0 });
+    expect(rec).not.toHaveProperty('points');
     expect(rec.gross).toEqual({ w: 1, l: 1, h: 0 });
   });
 
   it('reads a tie as a half', () => {
     const rec = headToHead([round({ stableford_outcome: 'T', gross_outcome: 'T' })])!;
-    expect(rec.points).toEqual({ w: 0, l: 0, h: 1 });
     expect(rec.gross).toEqual({ w: 0, l: 0, h: 1 });
     expect(rec.lastFive).toEqual(['H']);
   });
 
   it('orders lastFive newest first and caps at five', () => {
     const rounds = [
-      round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
-      round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
-      round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
-      round({ play_date: '2026-10-08', stableford_outcome: 'W' }),
-      round({ play_date: '2026-10-01', stableford_outcome: 'L' }),
-      round({ play_date: '2026-09-24', stableford_outcome: 'W' }),
+      round({ play_date: '2026-10-29', gross_outcome: 'W' }),
+      round({ play_date: '2026-10-22', gross_outcome: 'L' }),
+      round({ play_date: '2026-10-15', gross_outcome: 'T' }),
+      round({ play_date: '2026-10-08', gross_outcome: 'W' }),
+      round({ play_date: '2026-10-01', gross_outcome: 'L' }),
+      round({ play_date: '2026-09-24', gross_outcome: 'W' }),
     ];
     expect(headToHead(rounds)!.lastFive).toEqual(['W', 'L', 'H', 'W', 'L']);
   });
@@ -189,35 +187,35 @@ describe('headToHead', () => {
 });
 
 describe('HeadToHeadCard', () => {
-  it('says "You lead on points" with the halved clause in bold ink', () => {
+  it('says "You lead on gross" with the halved clause in bold ink', () => {
     const rec = headToHead([
       round({}),
       round({ play_date: '2026-10-11', stableford_outcome: 'T', gross_outcome: 'T' }),
     ])!;
     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
-    expect(screen.getByTestId('h2h-points').textContent).toBe('1–0');
+    expect(screen.getByTestId('h2h-gross').textContent).toBe('1–0');
     const p = container.querySelector('p')!;
-    expect(p.textContent).toContain('You lead on points');
+    expect(p.textContent).toContain('You lead on gross');
     const b = p.querySelector('b')!;
     expect(b.textContent).toBe('1 halved');
     expect(b.style.color).toBeTruthy();
   });
 
-  it('says "{name} leads on points" when the rival leads, with no halved clause at zero', () => {
-    const rec = headToHead([round({ stableford_outcome: 'L' })])!;
+  it('says "{name} leads on gross" when the rival leads, with no halved clause at zero', () => {
+    const rec = headToHead([round({ gross_outcome: 'L' })])!;
     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
     const p = container.querySelector('p')!;
-    expect(p.textContent).toContain('Thomas leads on points');
+    expect(p.textContent).toContain('Thomas leads on gross');
     expect(p.querySelector('b')).toBeNull();
   });
 
-  it('says "All square on points" when level', () => {
+  it('says "All square on gross" when level', () => {
     const rec = headToHead([
       round({}),
       round({ play_date: '2026-10-11', stableford_outcome: 'L', gross_outcome: 'L' }),
     ])!;
     const { container } = render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
-    expect(container.querySelector('p')!.textContent).toContain('All square on points');
+    expect(container.querySelector('p')!.textContent).toContain('All square on gross');
   });
 
   it('says "last {k}" when fewer than five rounds', () => {
@@ -228,9 +226,9 @@ describe('HeadToHeadCard', () => {
 
   it('draws one tile per result, W filled and L/H outlined', () => {
     const rec = headToHead([
-      round({ play_date: '2026-10-29', stableford_outcome: 'W' }),
-      round({ play_date: '2026-10-22', stableford_outcome: 'L' }),
-      round({ play_date: '2026-10-15', stableford_outcome: 'T' }),
+      round({ play_date: '2026-10-29', gross_outcome: 'W' }),
+      round({ play_date: '2026-10-22', gross_outcome: 'L' }),
+      round({ play_date: '2026-10-15', gross_outcome: 'T' }),
     ])!;
     render(<HeadToHeadCard record={rec} rivalFirstName="Thomas" />);
     const w = screen.getByTestId('h2h-form-0');

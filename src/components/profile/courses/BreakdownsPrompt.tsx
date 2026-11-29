@@ -45,6 +45,7 @@ const BreakdownsPrompt: React.FC<BreakdownsPromptProps> = ({ missingCount, cours
           marginTop: 12,
           display: 'flex',
           gap: 10,
+          alignItems: 'flex-start',
           overflowX: 'auto',
           scrollbarWidth: 'none',
           WebkitOverflowScrolling: 'touch',
@@ -59,7 +60,7 @@ const BreakdownsPrompt: React.FC<BreakdownsPromptProps> = ({ missingCount, cours
             aria-label={c.name}
             // Same destination as the matching row in BreakdownsPickerSheet.
             onClick={() => navigate(`/courses/${c.id}/rate`)}
-            style={{ width: 100, flexShrink: 0, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
+            style={{ width: 100, flexShrink: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', padding: 0, border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
           >
             <div
               style={{
@@ -101,7 +102,7 @@ const BreakdownsPrompt: React.FC<BreakdownsPromptProps> = ({ missingCount, cours
           marginTop: 12,
           fontSize: 12,
           fontWeight: 700,
-          color: A.AMBER,
+          color: A.INK,
           background: 'transparent',
           border: 0,
           padding: 0,

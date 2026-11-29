@@ -9,7 +9,7 @@ const displayListName = (slug: string, fallback: string) =>
   slug in RANK_LIST_BY_SLUG ? RANK_LIST_LABEL[RANK_LIST_BY_SLUG[slug]] : fallback;
 
 const TRACK = 'rgba(255,255,255,0.07)';
-const ZERO_FILL = 'rgba(255,255,255,0.14)';
+export const ZERO_FILL = 'rgba(255,255,255,0.14)';
 const NUMERIC: React.CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 
 /** 7px rounded track; non-zero fills never drop below 2%, a true zero shows a neutral fill. */
@@ -41,7 +41,7 @@ export const TheChaseSection: React.FC<Props> = ({ userId }) => {
           <span style={{ width: 66, flexShrink: 0, fontSize: 11, fontWeight: 700, color: A.BODY, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {displayListName(l.listSlug, l.listName)}
           </span>
-          <ChaseBar ratio={l.total > 0 ? l.played / l.total : 0} fill={A.AMBER} />
+          <ChaseBar ratio={l.total > 0 ? l.played / l.total : 0} fill={A.INK} />
           <span style={{ width: 62, flexShrink: 0, textAlign: 'right', fontSize: 11, fontWeight: 700, color: A.BODY, ...NUMERIC }}>
             {l.played} / {l.total}
           </span>

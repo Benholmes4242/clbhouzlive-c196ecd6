@@ -135,6 +135,12 @@ export function isDarkChromeRoute(_pathname: string): boolean {
  */
 export const CANVAS_DARK_CANVAS = IMMERSIVE_FEED_CANVAS;
 
+/** Brief 58 §3: a single conversation (/messages/<id>), never the inbox. Its
+ *  header photograph runs under the notch like the Tour overview. */
+export function isMessageThreadRoute(pathname: string): boolean {
+  return /^\/messages\/[^/]+\/?$/.test(pathname);
+}
+
 export function isCanvasDarkRoute(pathname: string): boolean {
   return (
     pathname === '/messages' ||

@@ -12,6 +12,7 @@ import {
   isDarkChromeRoute,
   isImmersiveRoute,
   isLightImmersiveRoute,
+  isMessageThreadRoute,
 } from '@/components/header/globalHeaderRules';
 import {
   applyShieldColor,
@@ -125,6 +126,8 @@ export function applyRouteChrome(pathname: string, force = false): void {
   // Echo / Messages: the near-black canvas owns the notch and the home
   // indicator band. Chrome matches #05070A instead of the light default.
   const canvasDark = isCanvasDarkRoute(pathname);
+  // Thread routes keep the near-black surface but let the header photo own the notch.
+  const thread = canvasDark && isMessageThreadRoute(pathname);
 
   const surface = canvasDark
     ? CANVAS_DARK_CANVAS
@@ -133,7 +136,9 @@ export function applyRouteChrome(pathname: string, force = false): void {
     : immersive
       ? (lightImmersive ? LIGHT_ROUTE_CANVAS : IMMERSIVE_ROUTE_CANVAS)
       : LIGHT_ROUTE_CANVAS;
-  const shieldColor = canvasDark
+  const shieldColor = thread
+    ? 'transparent'
+    : canvasDark
     ? CANVAS_DARK_CANVAS
     : immersive
       ? 'transparent'
@@ -146,7 +151,9 @@ export function applyRouteChrome(pathname: string, force = false): void {
   // - darkChrome only (auth/signup/handicap)  -> opaque charcoal, white icons
   // - immersive light/dark (hero photo behind) -> transparent, dark icons
   // - default light (#F8FAFC notch)            -> opaque light, dark icons
-  const statusBar = canvasDark
+  const statusBar = thread
+    ? { style: 'light' as const, color: '00000000' }
+    : canvasDark
     ? { style: 'light' as const, color: IMMERSIVE_FEED_STATUS_BAR }
     : darkChrome
     ? (immersive

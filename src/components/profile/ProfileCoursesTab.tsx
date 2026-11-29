@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useUserAnalyticsCourses, type UserAnalyticsCourse } from '@/hooks/gam/useUserAnalyticsCourses';
 import { useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
 import { useUserCourseActivity } from '@/hooks/useUserCourseActivity';
+import { countTop100Played } from '@/hooks/countTop100Played';
 import { useTop100Distribution } from '@/hooks/gam/useTop100Distribution';
 import { useGamRecordConfig } from '@/hooks/gam/useGamRecordConfig';
 import { top100Standing } from '@/lib/gam/top100Standing';
@@ -51,7 +52,7 @@ export const ProfileCoursesTab: React.FC<ProfileCoursesTabProps> = ({
     () => (userActivity ? new Set(userActivity.filter((a) => a.is_top100).map((a) => a.course_id)) : null),
     [userActivity],
   );
-  const top100Count = top100Ids ? top100Ids.size : null;
+  const top100Count = userActivity ? countTop100Played(userActivity) : null;
 
   const mapPoints = useMemo<MapPoint[]>(
     () => (coursePoints ?? []).map((p) => ({ ...p, isTop100: !!top100Ids?.has(p.id) })),

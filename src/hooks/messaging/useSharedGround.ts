@@ -45,9 +45,8 @@ export interface SharedGround {
 
 /** MS1 §1 — W/L/H tallies; H is a halved round (the RPC's T). */
 export interface HeadToHeadRecord {
-  points: { w: number; l: number; h: number };
   gross: { w: number; l: number; h: number };
-  /** Newest first, at most five, from stableford_outcome (T → H). */
+  /** Newest first, at most five, from gross_outcome (T → H). Brief 58 §4: gross is the record. */
   lastFive: ('W' | 'L' | 'H')[];
 }
 
@@ -67,22 +66,17 @@ const EMPTY: SharedGround = {
 export function headToHead(rounds: SharedRoundResult[]): HeadToHeadRecord | null {
   const deduped = dedupeSharedRounds(rounds);
   if (deduped.length === 0) return null;
-  const points = { w: 0, l: 0, h: 0 };
   const gross = { w: 0, l: 0, h: 0 };
   for (const r of deduped) {
-    if (r.stableford_outcome === 'W') points.w++;
-    else if (r.stableford_outcome === 'L') points.l++;
-    else points.h++;
     if (r.gross_outcome === 'W') gross.w++;
     else if (r.gross_outcome === 'L') gross.l++;
     else gross.h++;
   }
   return {
-    points,
     gross,
     lastFive: deduped
       .slice(0, 5)
-      .map((r) => (r.stableford_outcome === 'T' ? 'H' : r.stableford_outcome)),
+      .map((r) => (r.gross_outcome === 'T' ? 'H' : r.gross_outcome)),
   };
 }
 

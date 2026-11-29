@@ -101,7 +101,10 @@
   "context": {
     "business": "Negocio",
     "members": "{{count}} miembros",
-    "roundsTogether": "{{count}} rondas juntos"
+    "roundsTogether": "{{count}} rondas juntos",
+    "youLead": "vas ganando {{w}}–{{l}} en gross",
+    "rivalLeads": "{{name}} va ganando {{w}}–{{l}} en gross",
+    "allSquare": "empate {{w}}–{{l}} en gross"
   },
   "header": {
     "roundsTogether": "{{count}} rondas juntos"
@@ -128,5 +131,15 @@
   },
   "playingOff": {
     "eyebrow": "Hándicap"
+  },
+  "h2h": {
+    "labelGross": "Cara a cara · gross",
+    "youLead": "Vas ganando en gross",
+    "rivalLeads": "{{name}} va ganando en gross",
+    "allSquare": "Empate en gross",
+    "halved": "{{count}} empatadas",
+    "lastFive": "Vuestras últimas cinco juntos:",
+    "lastK": "Vuestras últimas {{count}} juntos:",
+    "newestFirst": "más recientes primero"
   }
 }

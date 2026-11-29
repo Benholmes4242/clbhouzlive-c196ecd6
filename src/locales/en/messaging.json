@@ -100,7 +100,10 @@
   "context": {
     "business": "Business",
     "members": "{{count}} members",
-    "roundsTogether": "{{count}} rounds together"
+    "roundsTogether": "{{count}} rounds together",
+    "youLead": "you lead {{w}}–{{l}} on gross",
+    "rivalLeads": "{{name}} leads {{w}}–{{l}} on gross",
+    "allSquare": "all square {{w}}–{{l}} on gross"
   },
   "header": {
     "roundsTogether": "{{count}} rounds together"
@@ -127,5 +130,15 @@
   },
   "playingOff": {
     "eyebrow": "Playing off"
+  },
+  "h2h": {
+    "labelGross": "Head to head · gross",
+    "youLead": "You lead on gross",
+    "rivalLeads": "{{name}} leads on gross",
+    "allSquare": "All square on gross",
+    "halved": "{{count}} halved",
+    "lastFive": "Your last five together:",
+    "lastK": "Your last {{count}} together:",
+    "newestFirst": "newest first"
   }
 }
