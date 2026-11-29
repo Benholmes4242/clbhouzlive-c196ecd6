@@ -44,7 +44,7 @@ export function pinPlayedTick(button: HTMLButtonElement, begin: () => PlayedTick
     if (Math.abs(delta) < 1) return;
     const top = Math.max(0, scroller.scrollTop + delta);
     expectedScrollTop = top;
-    scroller.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior });
+    setScrollTop(scroller, top);
   };
 
   const watchLayout = () => {
@@ -76,4 +76,21 @@ export function pinPlayedTick(button: HTMLButtonElement, begin: () => PlayedTick
     return;
   }
   void request.catch(() => undefined).then(() => { settled = true; });
+}
+
+/** Real WebKit/Chrome use scrollTo; environments without it (jsdom) fall back
+ * to assigning scrollTop directly. A window scroller uses window.scrollTo or
+ * document.scrollingElement. */
+function setScrollTop(scroller: Element | Window, top: number): void {
+  const options = { top, left: 0, behavior: 'instant' as ScrollBehavior };
+  if (typeof (scroller as Window).scrollTo === 'function') {
+    (scroller as Window).scrollTo(options);
+    return;
+  }
+  if (scroller === window) {
+    const el = document.scrollingElement;
+    if (el) el.scrollTop = top;
+    return;
+  }
+  (scroller as Element).scrollTop = top;
 }

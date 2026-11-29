@@ -1,6 +1,6 @@
 # Open tasks
-- Brief 55: remove the unused Courses hole count, batch Top 100 progress reads, admit fresh cached progress, and measure/report before/after gate reveals with four sequential shards.
-- Brief 54: implementation saved at 59df5f13bb; STOPPED on jsdom `TypeError: scroller.scrollTo is not a function` at playedTickPin.ts:47. Four shards and captures await Ben's ruling.
+- Brief 55: code + gate diagnosis done (see .lovable/reports/brief54-55). STOPPED with Brief 54 on shard-4 vitest RPC timeout (`Timeout calling "onTaskUpdate"`); awaiting Ben.
+- Brief 54: scrollTo fallback applied per ruling. Shards 1–3 green; shard 4 all tests pass, but there is 1 unhandled vitest RPC timeout → STOPPED. Screenshots/tick recording await Ben.
 - Brief 52: implementation/mock comparison complete; four sequential shards passed 10,928/968 (+15/+1), zero failures. All five requested 390/320 fixture screenshots plus ReportSheet supplement captured; written-measurement/frozen-mock differences documented. Authenticated production message acceptance unavailable because this user-managed backend cannot mint a sandbox session.
 - Brief 51: code/checks complete — four sequential shards passed 10,913/967; six requested real public states plus group supplements captured. Security report lists all 38 returned critical-level entries; identifying Ben’s four UI entries awaits his titles. No security changes.
 - Brief 50: CLOSED. Shards green 10,900/965; played-rating-reminders deployed (SHA 9854d737…d73d8f1b), not scheduled — Ben adds the nightly schedule. Signed-in screens are Ben's device check.
