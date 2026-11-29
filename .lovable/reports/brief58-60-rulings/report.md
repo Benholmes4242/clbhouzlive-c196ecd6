@@ -1,6 +1,6 @@
 # Briefs 58–60 — final rulings closeout
 
-Status: **CLOSED under final rulings.** The historical shard-1 mock failure is resolved by Ben’s approved fixture-only edit; focused checks passed 188 tests / 15 files. No four-shard rerun or screenshots were attempted. Phone captures and real push receipt are unverified and do not block closeout.
+Status: **REOPENED — four sequential shards required by Ruling 19 are running.** The historical shard-1 mock failure is resolved by Ben’s approved fixture-only edit; focused checks passed 188 tests / 15 files. Screenshots are Ben-owned. Phone captures and real push receipt are unverified and do not block closeout.
 
 ## Historical shard-1 stop — now resolved
 `src/test/ep52SheetsCropperCoach.test.tsx:82:89` — `EP5.2 coach search states > shows the error line on failure`:
@@ -120,6 +120,6 @@ Result: **15 files / 188 tests passed**, zero failures, 19.52s. Log: `focused-cl
 
 Suite inventory before and after this fix: **11,131 tests / 991 files → 11,131 / 991**, delta **0 / 0**. This is inventory, not a new full-suite passing result. Against the accepted 57–57E baseline of 11,054/981, the historical +77/+10 remains reconciled by named file in the combined report. No tests were added, removed, renamed, or assertions changed in this closeout.
 
-No four-shard rerun or screenshot capture was attempted, per Ben's latest instruction. The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. Briefs **58, 59 and 60 are CLOSED for implementation, tests and reports** under the final ruling; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
+The earlier shard-1 failure is retained as history, now resolved by the authorized mock fix and focused run. Briefs **58, 59 and 60 are REOPENED pending the Ruling 19 four sequential shards**; absent phone captures do not block closeout. Ben owns signed-in phone and real-device pinch validation. No real push receipt, live server-definition verification or physical-device gesture result is claimed. No push/notification/queue rows were generated for testing. Protected global-list readers and MediaPreviewViewer/touch-action rules were not changed.
 
 Preview build signal: `2026-11-29T23:08:32Z: build OK`; `git diff --check` passed. Preview telemetry also contains an earlier module-load error (`TypeError: Importing a module script failed`, Vite dependency chunk); this test-only closeout does not establish a live-browser resolution and no screenshot/browser capture was attempted. No SQL, migrations, application source edits, deployments or protected configuration changes occurred in this closeout.
