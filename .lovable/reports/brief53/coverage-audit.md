@@ -129,7 +129,7 @@ This is a source audit, not signed-in visual acceptance. Before means HEAD at th
 - ledgerKinds BadgeCheck: notification event taxonomy (business approval, course claim/course added, golfer/pro verification outcomes), not marks beside a name; retained and explicitly excluded by the new source guard.
 - BusinessActivityPage verification category; DomainStep and VerificationFlowSheet checklist successes; BusinessCommandCard success; BusinessProfileLiveSuccessPage, BusinessInviteAcceptPage, ContactPage and AnalyticsDiagnostics success/status icons. Not account-name marks.
 
-## Gaps / acceptance still open at the stop
+## Remaining acceptance limitations
 
 - CommentComposer reply target has only `{ id: commentId, displayName }`, not an account ID. Left unmarked; never uses a comment ID as an account ID.
 - TopTenShareCardIdentity has no account ID. Export name left unchanged; no speculative asynchronous read during export.
@@ -137,7 +137,7 @@ This is a source audit, not signed-in visual acceptance. Before means HEAD at th
 - ShotTagCard credit exposes ownerUserId for personal attribution; business-account identity not established in this pass. Existing personal wrapper retained.
 - Static admin PRO/AM catalogue labels stay server-category-owned; AdminVerifiedCard ordinary golfer rows now use shared fallback and caused the reported proPolishAdmin call-count failure.
 - ProOrVerifiedMark retains its existing immediate verified-prop fallback while PRO/AM reads load; eventual precedence passes. Existing brief40 immediate-prop case was not rewritten. Transient readiness needs further reconciliation before claiming “a pro never shows a tick” at all loading instants.
-- Exact capital-top alignment, truncation at 320px, all requested signed-in/photo captures and full exhaustive bare-name acceptance remain open. Only the two real public search captures were completed.
+- All nine requested screenshots are complete and inspected. Two are real public searches; Messages, thread, both heroes, feed, photo and 320px truncation are labelled illustrative test-data renders of the real components. Signed-in production capture remains unavailable. Full exhaustive visual acceptance of every audited bare-name surface was not performed; this table is the source audit.
 
 ## Direct local name verification removed
 

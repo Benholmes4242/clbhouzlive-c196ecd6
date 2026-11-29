@@ -1,0 +1,12 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+messages 1 1
+long {'tick': True, 'name': 'Sundridge Park International Golf & Country Club', 'scroll': 345, 'client': 181, 'tickRect': {'x': 254, 'y': 90, 'width': 7, 'height': 7, 'top': 90, 'right': 261, 'bottom': 97, 'left': 254}}
+thread SC
+Sundridge Park Golf Club
+Business 1
+member hero ticks 1
+business hero ticks 1
+feed ticks 1
+photo ticks 1
+photo placement [{'verticalAlign': 'top', 'marginTop': '1.68px', 'filter': 'drop-shadow(rgb(10, 10, 12) 0px 1px 2px)', 'width': 7, 'height': 7}]
+PAGE_ERRORS []
