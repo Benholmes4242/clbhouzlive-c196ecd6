@@ -11,8 +11,10 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MeasuredTournamentHead } from './MeasuredTournamentHead';
 import { momentsTitle, momentsRecordHeadForm, momentsPlainHeadForm } from '../data/tournamentHeadRules';
 import type { Phase } from '../data/tournamentRules';
-import { useEventMoments, MOMENT_TYPE_CONFIG, type MomentType } from '../../hooks/useEventMoments';
+import { useEventMoments, MOMENT_TYPE_CONFIG, type MomentType, type EventMoment } from '../../hooks/useEventMoments';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
+import { HybridHead } from '../../components/overview-v3/OverviewHybridSections';
+import { resolvePlayerAvatarCandidates } from '../../_shared/resolvePlayerAvatar';
 import {
   FONT, INK, INK_MUTE, INK_FAINT, SURFACE, HAIRLINE_INK_8,
 } from '../../_shared/tokens';
@@ -24,9 +26,11 @@ interface Props {
   tournamentId: string;
   tourCode: string;
   phase?: Phase;
+  /** Brief 57: live hybrid page — HybridHead and 150×190 photo cards. */
+  hybrid?: boolean;
 }
 
-export function MomentsSection({ tournamentId, tourCode, phase = 'live' }: Props) {
+export function MomentsSection({ tournamentId, tourCode, phase = 'live', hybrid = false }: Props) {
   const { t } = useTranslation('tourhub');
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -38,8 +42,8 @@ export function MomentsSection({ tournamentId, tourCode, phase = 'live' }: Props
   const recordsTitle = momentsTitle(t,list,phase,'records');
 
   return (
-    <section className="tv-section">
-      <MeasuredTournamentHead
+    <section className={hybrid ? undefined : 'tv-section'} data-hybrid-moments={hybrid ? '' : undefined}>
+      {hybrid ? <HybridHead eyebrow={t('tournament.moments.eyebrow')} title={fullTitle} action={list.length > 4 ? t('tournament.moments.allAction') : undefined} onAction={list.length > 4 ? () => setOpen(true) : undefined} /> : <MeasuredTournamentHead
         eyebrow={t('tournament.moments.eyebrow')}
         title={fullTitle}
         fallbackTitle={recordsTitle !== fullTitle ? recordsTitle : undefined}
@@ -48,8 +52,8 @@ export function MomentsSection({ tournamentId, tourCode, phase = 'live' }: Props
         chooseFinal={momentsPlainHeadForm}
         action={list.length > 4 ? t('tournament.moments.allAction') : undefined}
         onAction={list.length > 4 ? () => setOpen(true) : undefined}
-      />
-      <div
+      />}
+      {hybrid ? <div className="tv57-moments" data-hybrid-moments-rail>{list.map((m) => <HybridMomentCard key={m.id} moment={m} tourCode={tourCode} />)}</div> : <div
         style={{
           display: 'flex', gap: 12, overflowX: 'auto',
           padding: '0 16px 8px', scrollSnapType: 'x mandatory',
@@ -60,7 +64,7 @@ export function MomentsSection({ tournamentId, tourCode, phase = 'live' }: Props
         {list.map((m) => (
           <MomentCard key={m.id} moment={m} tourCode={tourCode} />
         ))}
-      </div>
+      </div>}
       <BottomSheet
         open={open}
         onClose={() => setOpen(false)}
@@ -154,6 +158,26 @@ function MomentCard({ moment, tourCode }: { moment: ReturnType<typeof useEventMo
           {player.full_name}
         </div>
       )}
+    </button>
+  );
+}
+
+/** Brief 57: 150×190 cover card. The moment carries no photo of its own, so
+ * the cover is the player's canonical headshot; text pins bottom-left. */
+function HybridMomentCard({ moment, tourCode }: { moment: EventMoment; tourCode: string }) {
+  const navigate = useNavigate();
+  const player = moment.player;
+  const [failed, setFailed] = useState(0);
+  const candidates = player ? resolvePlayerAvatarCandidates({ name: player.full_name, photoUrl: player.photo_url ?? null, tourSlug: tourCode, headshotOverride: player.headshot_override ?? null }) : [];
+  const src = candidates[failed] ?? null;
+  return (
+    <button type="button" className="tv57-moment" data-hybrid-moment={moment.id} disabled={!player?.id} onClick={() => { if (player?.id) navigate(`/tourhub/player/${player.id}`); }}>
+      {src ? <img src={src} alt="" onError={() => setFailed((n) => n + 1)} /> : null}
+      <i className="tv57-moment-fade" aria-hidden />
+      <span className="tv57-moment-text">
+        <span className="tv57-moment-line1" data-moment-line="1">{moment.headline}</span>
+        {player ? <b className="tv57-moment-line2" data-moment-line="2">{player.full_name}</b> : null}
+      </span>
     </button>
   );
 }

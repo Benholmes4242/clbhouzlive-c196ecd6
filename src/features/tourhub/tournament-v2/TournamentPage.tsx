@@ -45,7 +45,7 @@ import { CompletedWeekBlock } from './sections/CompletedWeekBlock';
 import { useTournamentWeekFacts } from './data/useTournamentWeekFacts';
 import { championScoreLabel } from './data/weekFactsRules';
 import { SituationBand } from '../components/overview-v3/HybridHeroBands/SituationBand';
-import { deriveHeroState, roundsFromSchedule } from '../components/overview-v3/HybridHero.utils';
+import { deriveHeroState, roundsFromSchedule, type HeroState } from '../components/overview-v3/HybridHero.utils';
 import { tournamentHeadlineSegments } from '../overview/magazineCopy';
 import { shortenedApplies, shortenedTo, situationSegments, visibleSituationNote } from '../overview/situationCopy';
 import type { HeroTournament } from '../hooks/useHeroCarouselData';
@@ -84,6 +84,17 @@ import { SkinsFactBand, SkinsHoleByHole, SkinsTable } from '../skins/SkinsSectio
 import { PhotoBand } from '../components/overview-v3/HybridHeroBands/PhotoBand';
 import { formatOverviewDateRange } from '../components/overview-v3/HybridHero';
 import { TournamentSectionHead } from './sections/TournamentSectionHead';
+import { mapTourSlug } from '../hooks/useHeroCarouselData';
+import { OverviewHybridPhoto } from '../components/overview-v3/OverviewHybridPhoto';
+import { HybridCourse } from '../components/overview-v3/OverviewHybridSections';
+import { useOverviewRoundState } from '../components/overview-v3/useOverviewRoundState';
+import { effectiveCurrentRound } from '../components/overview-v3/liveStateRules';
+import { HybridRaceSection, HybridTeeSection } from './sections/TournamentLiveHybrid';
+import { HolesSheet } from './sections/CourseSection';
+import { tourBucketShares } from './sections/TournamentHoleRow';
+import { glanceFacts, playedCourse } from './data/tournamentRules';
+import { hardestTitle } from './data/tournamentHeadRules';
+import { liveFactsLine } from './data/liveHybridRules';
 
 /** Skins reads only mount for a named skins event; the standard page never calls one. */
 export function TournamentPage() {
@@ -184,6 +195,16 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
     return () => cancelAnimationFrame(frame);
   }, [searchParams, isLoading, courseHolesQuery.isLoading, courseHolesQuery.data, tournamentId]);
 
+  /* Brief 57: the live stroke/team page takes the overview's hybrid layout.
+     Its round state and current-round analysis are the overview's own reads
+     (same hooks and keys), so the hero and course agree with the Tour overview. */
+  const liveHybridOn = pulse.state === 'live' && !!meta && hasStrokeBoard(meta.event_type) && !isSkinsGame(meta.name);
+  const liveRound = effectiveCurrentRound(meta?.current_round ?? 1, leaderboard ?? []);
+  const liveTotalRounds = roundsFromSchedule(meta?.start_date ?? null, meta?.end_date ?? null);
+  const liveHeroState: Extract<HeroState, { kind: 'live' | 'suspended' }> = meta?.current_round_status === 'suspended' ? { kind: 'suspended', round: liveRound, totalRounds: liveTotalRounds, reason: '' } : { kind: 'live', round: liveRound, totalRounds: liveTotalRounds };
+  const liveRoundShared = useOverviewRoundState(liveHybridOn && meta ? { id: meta.id, status: meta.status, currentRoundStatus: meta.current_round_status } : null, liveHybridOn ? liveHeroState : null, leaderboard ?? []);
+  const { data: liveRoundAnalysis } = useTournamentHoleAnalysis(liveHybridOn ? tournamentId : null, liveRound);
+  const [holesOpen, setHolesOpen] = useState(false);
   const [teeTimesOpen, setTeeTimesOpen] = useState(false);
   const [fullBoardOpen, setFullBoardOpen] = useState(false);
   const completedStrokeEarly = pulse.state==='completed' && hasStrokeBoard(meta?.event_type);
@@ -267,7 +288,7 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
   if (isLoading || !meta || skins.isLoading) {
     return (
       <TourHubShell immersive immersiveStatusBar>
-        <TournamentPageSkeleton />
+        <TournamentPageSkeleton live={pulse.state === 'live'} />
       </TourHubShell>
     );
   }
@@ -331,6 +352,56 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
     );
   }
 
+  const liveHybrid = liveHybridOn;
+  const heroTournament = {
+    id: meta.id, name: meta.name ?? '', status: meta.status ?? '', currentRoundStatus: meta.current_round_status ?? null,
+    startDate: meta.start_date ?? '', endDate: meta.end_date ?? '',
+    tourSlug: mapTourSlug(meta.tour_code ?? ''), tourName: meta.tour_full_name ?? meta.tour_code?.toUpperCase() ?? '',
+    venueName: meta.venue_name ?? null, venueCity: meta.venue_city ?? null, venueCountry: meta.venue_country ?? null,
+    venuePar: meta.venue_par ?? null, eventType: meta.event_type ?? null, winnerId: meta.winner_id ?? null,
+  } as unknown as HeroTournament;
+  const courseHoles = courseHolesQuery.isError ? [] : courseHolesQuery.data ?? [];
+  const glance = glanceFacts(courseHoles);
+  const roundAnalysis = liveRoundAnalysis?.available ? liveRoundAnalysis : null;
+  const livePlayed = roundAnalysis ? playedCourse(roundAnalysis.holes, 'live') : null;
+  const liveSection = liveHybrid ? (
+    <section id="the-act">
+      <HeroBoardSection
+        overviewHybrid
+        tournamentPage={{
+          beforeBoard: situationCopy ? <div data-tournament-situation><SituationBand segments={situationCopy} note={situationNote} /></div> : null,
+          boardHead: { eyebrow: copy('board'), title: boardTitle(t, leaderboardRows, 'live', meta.winner_id), action: t('tournamentHead.fullBoard') },
+          afterMovers: <HybridRaceSection meta={meta} rows={leaderboardRows} />,
+          afterPicks: <HybridTeeSection groups={teeGroups} round={selectedTeeRound} rounds={drawnRounds} onAll={() => setTeeTimesOpen(true)} meta={meta} picks={ourPickIds} follows={playerFollows.ids} field={fieldQuery.data ?? []} defender={lastYear?.[0]?.name ?? meta.defending_champion} rows={leaderboardRows} />,
+          course: roundAnalysis && livePlayed ? <div data-tv-section="course"><HybridCourse
+            tournamentId={tournamentId ?? meta.id}
+            analysis={roundAnalysis}
+            head={{ eyebrow: t('tournamentHead.course.eyebrow', { state: copy('soFar') }), title: hardestTitle(t, livePlayed.preview[0].hole_no, 'live'), action: copy('allHoles'), onAction: () => setHolesOpen(true) }}
+            shares={tourBucketShares(roundAnalysis.holes)}
+            labels={{ hard: 'HARDEST TODAY', easy: 'EASIEST TODAY', key: `Field average to par in round ${liveRound}. Lighter is harder, red is under par.` }}
+          /><HolesSheet open={holesOpen} onClose={() => setHolesOpen(false)} tournamentId={tournamentId ?? meta.id} roundsPresent={roundAnalysis.rounds_present ?? []} /></div> : null,
+        }}
+        tournamentId={tournamentId ?? meta.id}
+        eventName={meta.name ?? ''}
+        eventTourCode={tourCode}
+        eventSeasonYear={meta.start_date ? new Date(meta.start_date).getFullYear() : undefined}
+        eventEndDate={meta.end_date ?? null}
+        entries={leaderboardRows}
+        onFullBoard={openFullBoard}
+        eventType={meta.event_type ?? null}
+        currentRound={meta.current_round ?? null}
+        totalRounds={liveTotalRounds}
+        phase="live"
+        liveKind={liveHeroState.kind}
+        currentRoundStatus={meta.current_round_status ?? null}
+        eventStatus={meta.status ?? null}
+        venuePar={meta.venue_par ?? null}
+        venueYardage={meta.venue_yardage ?? null}
+        purse={meta.purse ?? null}
+      />
+    </section>
+  ) : null;
+
   return (
     <TourHubShell immersive immersiveStatusBar>
       <TourPageShell
@@ -342,20 +413,21 @@ function TournamentPageContent({ skins = { result: null, isLoading: false, entry
         backFallback="/tourhub?tab=schedule"
       >
       <div className="tournament-v3" style={{fontFamily:'inherit'}}>
-        <TournamentHero nameRef={nameRef} meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.isError?[]:fieldQuery.data??[]} last={lastYear??[]} wonAt={lastYearQuery.isError?null:lastYearQuery.winningScore} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} image={courseImageUrl} firstTee={earliestTeeTime(heroTeeGroups)} drawnField={heroTeeGroups.length?new Set(heroTeeGroups.flatMap(g=>g.players.map(p=>p.id).filter(Boolean))).size:null}/>
+        {liveHybrid ? <div data-tv-section="hero"><OverviewHybridPhoto tournament={heroTournament} state={liveHeroState} rows={leaderboardRows} image={courseImageUrl} dates={meta.start_date ? formatOverviewDateRange(meta.start_date, meta.end_date) : null} startDay={null} roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta.course_timezone ?? meta.timezone ?? null} fieldSize={leaderboardRows.length} countdown={[]} titleRef={nameRef} facts={liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta.purse ?? null, par: glance?.par ?? meta.venue_par ?? null, yards: glance?.yards ?? meta.venue_yardage ?? null })} /></div> : <TournamentHero nameRef={nameRef} meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.isError?[]:fieldQuery.data??[]} last={lastYear??[]} wonAt={lastYearQuery.isError?null:lastYearQuery.winningScore} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} image={courseImageUrl} firstTee={earliestTeeTime(heroTeeGroups)} drawnField={heroTeeGroups.length?new Set(heroTeeGroups.flatMap(g=>g.players.map(p=>p.id).filter(Boolean))).size:null}/>}
         {pulse.state==='completed' && champion?.player && champion.score!=null && <ChampionStrip name={champion.player.full_name} playerKey={champion.player.id} avatarCandidates={resolvePlayerAvatarCandidates({name:champion.player.full_name,photoUrl:champion.player.photo_url,tourSlug:tourCode})} score={score(champion.score)} scoreValue={champion.score} scoreLabel={runner?.score!=null?championScoreLabel(runner.score-champion.score,runner.score===champion.score):undefined} narrativeParts={championNarrative(meta,leaderboardRows)}/>}
-        <section id="the-act">
+        {liveSection}
+        {!liveHybrid && <section id="the-act">
           {situationCopy ? <div data-tournament-situation><SituationBand segments={situationCopy} note={situationNote} /></div> : null}
           {weekBlock&&<section className="tv-section" data-tv-section="completed-week"><CompletedWeekBlock facts={weekFacts} rows={leaderboardRows} onFullBoard={openFullBoard} tourCode={tourCode}/></section>}
           {pulse.state!=='upcoming'&&hasBoard&&!weekBlock&&!(completedStroke&&weekFactsQuery.isLoading)&&<section className="tv-section" data-tv-section="board"><MeasuredTournamentHead fallbackTitle={pulse.state==='live'&&sharedLeadPair(leaderboardRows)?t('tournamentHead.board.sharedTwo'):undefined} chooseFallback={boardHeadForm} eyebrow={copy(pulse.state==='completed'?'finalBoard':'board')} title={boardTitle(t,leaderboardRows,pulse.state,meta.winner_id)} live={pulse.state==='live'&&roundInPlay(meta)} action={t('tournamentHead.fullBoard')} onAction={openFullBoard}/><MiniBoard tournamentId={tournamentId??meta.id} entries={leaderboardRows} currentRound={meta.current_round??playedRounds(leaderboardRows)} phase={pulse.state==='completed'?'completed':'live'} presentation="tournament" winnerPlayerId={champion?.player?.id??null} tourSlug={tourCode}/></section>}
-        </section>
-        {picksEnabled && <div data-tv-section="picks"><HeroBoardSection picksOnly currentRoundStatus={meta.current_round_status} eventStatus={meta.status} tournamentId={tournamentId??meta.id} entries={leaderboardRows} phase={pulse.state} currentRound={meta.current_round??null} championSrId={meta.winner_id} eventName={meta.name??''} eventTourCode={tourCode} eventSeasonYear={meta.start_date?new Date(meta.start_date).getFullYear():undefined} venuePar={meta.venue_par} totalRounds={scheduledRounds}/></div>}
-        {pulse.state==='live'&&strokeBoard&&<RaceSection meta={meta} phase={pulse.state} rows={leaderboardRows}/>}
-        {strokeBoard&&<TeeV3Section groups={teeGroups} phase={pulse.state} round={selectedTeeRound} rounds={drawnRounds} onRound={setTeeRoundChoice} onAll={()=>setTeeTimesOpen(true)} meta={meta} picks={ourPickIds} follows={playerFollows.ids} field={fieldQuery.data??[]} defender={lastYear?.[0]?.name??meta.defending_champion} rows={leaderboardRows}/>}
+        </section>}
+        {!liveHybrid && picksEnabled && <div data-tv-section="picks"><HeroBoardSection picksOnly currentRoundStatus={meta.current_round_status} eventStatus={meta.status} tournamentId={tournamentId??meta.id} entries={leaderboardRows} phase={pulse.state} currentRound={meta.current_round??null} championSrId={meta.winner_id} eventName={meta.name??''} eventTourCode={tourCode} eventSeasonYear={meta.start_date?new Date(meta.start_date).getFullYear():undefined} venuePar={meta.venue_par} totalRounds={scheduledRounds}/></div>}
+        {!liveHybrid&&pulse.state==='live'&&strokeBoard&&<RaceSection meta={meta} phase={pulse.state} rows={leaderboardRows}/>}
+        {!liveHybrid&&strokeBoard&&<TeeV3Section groups={teeGroups} phase={pulse.state} round={selectedTeeRound} rounds={drawnRounds} onRound={setTeeRoundChoice} onAll={()=>setTeeTimesOpen(true)} meta={meta} picks={ourPickIds} follows={playerFollows.ids} field={fieldQuery.data??[]} defender={lastYear?.[0]?.name??meta.defending_champion} rows={leaderboardRows}/>}
         {pulse.state==='upcoming'&&<><FieldSection field={fieldQuery.isError?[]:fieldQuery.data??[]} tour={tourCode}/><UpcomingLastYear rows={lastYear??[]} facts={priorHistory.facts} entries={priorHistory.rows} year={lastYearQuery.year} tourCode={tourCode}/></>}
-        {pulse.state!=='upcoming'&&strokeBoard&&!weekBlock&&<NumbersSection meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.data?.length??0} picks={ourPickIds}/>}
-        <CourseV3Section id={tournamentId??meta.id} phase={pulse.state} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} analysis={holeAnalysis??null} rows={leaderboardRows} currentRound={meta.current_round??1}/>
-        {pulse.state!=='upcoming'&&<div data-tv-section="moments"><MomentsSection phase={pulse.state} tournamentId={tournamentId??meta.id} tourCode={tourCode}/></div>}
+        {!liveHybrid&&pulse.state!=='upcoming'&&strokeBoard&&!weekBlock&&<NumbersSection meta={meta} phase={pulse.state} rows={leaderboardRows} field={fieldQuery.data?.length??0} picks={ourPickIds}/>}
+        {!liveHybrid&&<CourseV3Section id={tournamentId??meta.id} phase={pulse.state} holes={courseHolesQuery.isError?[]:courseHolesQuery.data??[]} analysis={holeAnalysis??null} rows={leaderboardRows} currentRound={meta.current_round??1}/>}
+        {pulse.state!=='upcoming'&&<div data-tv-section="moments"><MomentsSection phase={pulse.state} tournamentId={tournamentId??meta.id} tourCode={tourCode} hybrid={liveHybrid}/></div>}
 
         <div style={{ height: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }} />
       </div>

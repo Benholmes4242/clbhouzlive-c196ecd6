@@ -79,3 +79,12 @@
 .ov48-points-grid { display:grid; grid-template-columns:var(--ov48-columns); column-gap:12px; }
 .ov48-points-grid > .ov48-board-grid { grid-column:1/-1; grid-template-columns:subgrid; column-gap:12px; }
 @media(max-width:359px) { .ov48-points-grid { grid-template-columns:var(--ov48-narrow-columns); }.ov48-points-grid > .ov48-board-grid { grid-template-columns:subgrid; }.ov48-points-grid [data-recap-behind] { display:none; } }
+/* Brief 57 opt-ins (tournament page only; the overview never renders these classes). */
+.ov48-facts { margin-top:6px; font-size:12px; color:rgba(248,250,252,.62); }
+.ov57-split-block { padding:8px 0 2px; border-bottom:1px solid var(--ov48-border); margin-bottom:10px; }
+.ov57-split { display:flex; gap:3px; height:8px; margin:4px 0 8px; }
+.ov57-split > i { display:block; height:8px; border-radius:4px; flex-basis:0; min-width:0; }
+.ov57-split-key { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:12px; }
+.ov57-split-key b { display:block; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+.ov57-split-key span { display:flex; align-items:center; gap:5px; font-size:10.5px; color:rgba(248,250,252,.55); }
+.ov57-split-key span i { width:7px; height:7px; border-radius:2px; display:inline-block; flex:none; }

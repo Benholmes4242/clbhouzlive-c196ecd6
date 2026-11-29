@@ -123,7 +123,8 @@ vi.mock('@/features/tourhub/tournament-v2/data/useTournamentCourseHoles', () => 
 vi.mock('@/features/tourhub/tournament-v2/data/useDrawnRounds', () => ({ useDrawnRounds: () => ({ data: [1] }) }));
 vi.mock('@/features/tourhub/tournament-v2/data/useTeeTimesAll', () => ({ useTeeTimesAll: () => ({ data: [] }) }));
 vi.mock('@/features/tourhub/components/overview-v3/HybridHeroBands/ChampionStrip', () => ({ ChampionStrip: () => <div data-tv-section="champion" /> }));
-vi.mock('@/features/tourhub/tournament-v2/sections/MiniBoard', () => ({ MiniBoard: () => null }));
+vi.mock('@/features/tourhub/tournament-v2/sections/MiniBoard', async (orig) => ({ ...(await orig<object>()), MiniBoard: () => null }));
+vi.mock('@/features/tourhub/tournament-v2/sections/TournamentLiveHybrid', () => ({ HybridRaceSection: () => <div data-tv-section="race" />, HybridTeeSection: () => <div data-tv-section="tees" /> }));
 vi.mock('@/features/tourhub/tournament-v2/sections/FullBoardSheet', () => ({ FullBoardSheet: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/AllTeeTimesSheet', () => ({ AllTeeTimesSheet: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/MomentsSection', () => ({ MomentsSection: () => null }));
@@ -161,7 +162,7 @@ describe('Brief 47 surfaces', () => {
     env.name = 'BMW Australian PGA Championship';
     const { container } = page();
     expect(container.querySelector('[data-skins-page]')).toBeNull();
-    expect(sections(container)).toEqual(['hero', 'board', 'picks', 'race', 'tees', 'numbers', 'course', 'moments']);
+    expect(sections(container)).toEqual(['hero', 'race', 'tees', 'moments']);
   });
   it('7. overview board switches to the skins band and table for a skins game', () => {
     const mount = (name: string) => render(<QueryClientProvider client={qc()}><MemoryRouter><I18nextProvider i18n={i18n}><HeroBoardSection tournamentId="e" eventName={name} entries={entries} phase="completed" currentRound={1} totalRounds={1} venuePar={71} /></I18nextProvider></MemoryRouter></QueryClientProvider>);

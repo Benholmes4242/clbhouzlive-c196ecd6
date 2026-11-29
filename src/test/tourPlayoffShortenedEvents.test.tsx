@@ -154,7 +154,7 @@ vi.mock('@/features/tourhub/tournament-v2/data/useTournamentStory', () => ({ use
 vi.mock('@/features/tourhub/tournament-v2/sections/HeroSection', () => ({ HeroSection: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/ContestSection', () => ({ ContestSection: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/MoveSection', () => ({ MoveSection: () => null }));
-vi.mock('@/features/tourhub/tournament-v2/sections/MiniBoard', () => ({ MiniBoard: () => null }));
+vi.mock('@/features/tourhub/tournament-v2/sections/MiniBoard', async (orig) => ({ ...(await orig<object>()), MiniBoard: () => null }));
 vi.mock('@/features/tourhub/_shared/OnTheCourse', () => ({ OnTheCourse: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/AllTeeTimesSheet', () => ({ AllTeeTimesSheet: () => null }));
 vi.mock('@/features/tourhub/tournament-v2/sections/TeeTimesRail', () => ({ TeeTimesRail: () => null }));

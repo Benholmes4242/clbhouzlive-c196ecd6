@@ -48,7 +48,7 @@ import { overviewQueryReady, OverviewReadinessBand } from '../overviewShells';
  * placeholder or reserved height.
  */
 
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 
@@ -226,9 +226,26 @@ function StatCell({
   );
 }
 
+export interface TournamentPageSlots {
+  /** Situation band between the tiles and the board. */
+  beforeBoard?: ReactNode;
+  /** Board heading on the tournament page. */
+  boardHead?: { eyebrow: string; title: string; action?: string };
+  /** How it's unfolding, after the movers. */
+  afterMovers?: ReactNode;
+  /** Tee times, after the picks rail. */
+  afterPicks?: ReactNode;
+  /** The page's own course card replaces the overview course card, after afterPicks. */
+  course?: ReactNode;
+}
+
 interface HeroBoardSectionProps {
   /** Briefs 48–48B: only OverviewHero opts in; tournament defaults stay frozen. */
   overviewHybrid?: boolean;
+  /** Brief 57: the tournament page's live hybrid layout (with overviewHybrid).
+   * Picks read this tournament, never the overview's viewing selection.
+   * Absent on the overview, whose order and sections are unchanged. */
+  tournamentPage?: TournamentPageSlots;
   eventEndDate?: string | null;
   tournamentId: string;
   eventName?: string;
@@ -379,6 +396,7 @@ function StandardHeroBoardSection({
   now,
   overviewHybrid = false,
   eventEndDate = null,
+  tournamentPage,
 }: HeroBoardSectionProps) {
   const { t } = useTranslation('tourhub');
   /* LIVE STATES: one stage decision for facts, board, course and picks. */
@@ -399,7 +417,7 @@ function StandardHeroBoardSection({
 
   const { viewingTournamentId, viewingTourSlug } = useTourSelection();
   const pickTourCode = eventTourCode ?? viewingTourSlug ?? 'pga';
-  const picksTid = picksOnly ? tournamentId : (viewingTournamentId ?? tournamentId);
+  const picksTid = picksOnly || tournamentPage ? tournamentId : (viewingTournamentId ?? tournamentId);
   const picksEnabled = picksEnabledForTour(pickTourCode);
   const predictionsQuery = useAIPredictions(picksEnabled ? picksTid : null);
   const predictions = predictionsQuery.data;
@@ -581,13 +599,16 @@ function StandardHeroBoardSection({
             const chart = done && weekFacts ? wonChart(weekFacts, entries, 335) : null;
             return <>
               <HybridTiles cells={tiles} />
-              {liveStageNow?.stage === 'beforeTee' ? <section><HybridHead eyebrow="Leaderboard" title={teeTimesTitle(t as never, live.firstTees)} action={onFullBoard ? `All ${entries.length} ›` : undefined} onAction={onFullBoard} /><div className="ov48-card"><LiveFirstTees inCard groups={live.firstTees} zone={live.zone} tournamentId={tournamentId} tournamentName={eventName ?? null} /></div></section> : hasBoard ? <HybridBoard tournamentId={tournamentId} entries={entries} round={last} completed={done} stage={liveStageNow?.stage} nextRound={liveStageNow?.nextRound} zone={live.zone} winnerId={winner?.id} cut={cut} onFullBoard={onFullBoard} onRowTap={onRowTap} /> : null}
+              {tournamentPage?.beforeBoard}
+              {liveStageNow?.stage === 'beforeTee' ? <section><HybridHead eyebrow="Leaderboard" title={teeTimesTitle(t as never, live.firstTees)} action={onFullBoard ? `All ${entries.length} ›` : undefined} onAction={onFullBoard} /><div className="ov48-card"><LiveFirstTees inCard groups={live.firstTees} zone={live.zone} tournamentId={tournamentId} tournamentName={eventName ?? null} /></div></section> : hasBoard ? <HybridBoard tournamentId={tournamentId} entries={entries} round={last} completed={done} stage={liveStageNow?.stage} nextRound={liveStageNow?.nextRound} zone={live.zone} winnerId={winner?.id} cut={cut} onFullBoard={onFullBoard} onRowTap={onRowTap} head={tournamentPage?.boardHead} /> : null}
               <HybridMovers cards={done ? roundMovementCards(entries, last, venuePar, pickTourCode) : movementCards} round={last} weekday={done ? hybridFinalWeekday(eventEndDate) : null} />
+              {tournamentPage?.afterMovers}
               {chart && weekFacts ? <section data-hybrid-won><HybridHead eyebrow={copy('wasWon')} title={wonTitle(t as never, chart.lines.map(l => ({ ...l, name: surnameOf(l.name) })), weekFacts.rounds)} /><div className="ov48-card ov48-chart-card"><WonChart facts={weekFacts} rows={entries} tourCode={pickTourCode} /></div></section> : null}
-              <HybridCourse tournamentId={tournamentId} analysis={done ? weekAnalysisQuery.isError ? null : weekAnalysisQuery.data ?? null : live.analysis} completed={done} roundCount={last} />
+              {tournamentPage ? null : <HybridCourse tournamentId={tournamentId} analysis={done ? weekAnalysisQuery.isError ? null : weekAnalysisQuery.data ?? null : live.analysis} completed={done} roundCount={last} />}
             </>;
           })()}
           {hasPicks ? <OverviewHybridPicks picks={picks} tour={pickTourCode} phase={phase} entries={entries} tees={pickTees ?? null} round={liveStageNow?.round ?? currentRound} par={venuePar} zone={phase === 'upcoming' ? upcoming.zone : live.zone} intro={picksIntroData} results={pickResults} championIds={championIds} onOpen={id => { setTappedPick(id); setPicksOpen(true); }} onRecord={() => phase === 'completed' ? setRecordOpen(true) : setPicksOpen(true)} /> : null}
+          {tournamentPage ? <>{tournamentPage.afterPicks}{tournamentPage.course}</> : null}
         </> : null}
       </> : liveStageNow ? <>
         <LiveFacts cells={liveCells} />

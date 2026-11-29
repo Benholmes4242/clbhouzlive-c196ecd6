@@ -1,0 +1,1 @@
+- Live phase (Brief 57): the page renders the overview's hybrid components through opt-in props and HeroBoardSection's tournamentPage slots (sections in sections/TournamentLiveHybrid.tsx); defaults leave the Tour overview unchanged, so the two surfaces cannot fork.
