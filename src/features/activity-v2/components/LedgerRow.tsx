@@ -23,7 +23,7 @@ import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { useSharePromptFor, type SharePromptCandidate } from '../hooks/useSharePrompt';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 import { getActivityLink } from '../utils/activityLinks';
-import { getActorRouteByType } from '@/types/actor';
+import { useResolvedActivityActor } from '../hooks/useActivityBusinessActors';
 import { resolveKind, composeCommentBody, ACT, type KindSpec } from './ledgerKinds';
 import { activityRoundId, type ActivityRoundSummary } from '../hooks/useActivityRoundSummaries';
 import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent';
@@ -69,9 +69,10 @@ const StackedLikers: React.FC<{
   actorUrl?: string | null;
   actorName?: string | null;
   actorUserId?: string | null;
+  businessActor?: boolean;
   /** Where the ACTOR face goes when it is the front avatar. */
   onActorPress?: () => void;
-}> = ({ urls, actorUrl, actorName, actorUserId, onActorPress }) => {
+}> = ({ urls, actorUrl, actorName, actorUserId, businessActor, onActorPress }) => {
   const list = urls.filter(Boolean).slice(0, 2);
   const frontIsLiker = !!list[0];
   const front = list[0] ?? actorUrl ?? null;
@@ -92,6 +93,7 @@ const StackedLikers: React.FC<{
         <SquircleAvatar
           size={34}
           src={front}
+          surface={!frontIsLiker && businessActor ? 'canvas' : 'tile'}
           alt={frontIsLiker ? '' : (actorName ?? '')}
           /* userId here is NOT a route — it only seeds the deterministic
              fallback colour. Navigation comes from onActorPress. */
@@ -126,9 +128,10 @@ const IconTile: React.FC<{ spec: NonNullable<KindSpec['tile']> }> = ({ spec }) =
 };
 
 // -- Follow-back pill (reuses useFollowState / useToggleFollow) --------
-const FollowBackPill: React.FC<{ targetUserId: string; name: string }> = ({
+const FollowBackPill: React.FC<{ targetUserId: string; name: string; targetActorType?: 'personal' | 'business' }> = ({
   targetUserId,
   name,
+  targetActorType = 'personal',
 }) => {
   const { user } = useSupabaseSession();
   const { activeActor } = useActiveActor();
@@ -136,7 +139,7 @@ const FollowBackPill: React.FC<{ targetUserId: string; name: string }> = ({
   const viewerActorId = activeActor?.id ?? user?.id;
   const toggle = useToggleFollow();
   const { isFollowing: cached } = useFollowState({
-    targetActorType: 'personal',
+    targetActorType,
     targetActorId: targetUserId,
     viewerActorType,
     viewerActorId,
@@ -149,9 +152,9 @@ const FollowBackPill: React.FC<{ targetUserId: string; name: string }> = ({
         if (!user?.id || !viewerActorId) return;
         try {
           await toggle.mutateAsync({
-            targetActorType: 'personal',
+            targetActorType,
             targetActorId: targetUserId,
-            targetUserId,
+            targetUserId: targetActorType === 'personal' ? targetUserId : undefined,
             viewerActorType,
             viewerActorId,
             viewerUserId: user.id,
@@ -270,6 +273,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const navigate = useNavigate();
   const location = useLocation();
   const spec = resolveKind(row);
+  const actor = useResolvedActivityActor(row);
   const isRound = !!activityRoundId(row);
   const isTour = spec.isSystem && (row.notif_type === 'tour_preview' || row.notif_type === 'tour_roundup');
   const tourShortName = typeof row.data?.tour_short_name === 'string' && row.data.tour_short_name.trim() ? row.data.tour_short_name : 'Tour';
@@ -277,7 +281,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const sharePrompt = useSharePromptFor(row.notif_id);
 
   const isUnread = !row.is_read;
-  const rawBody = row.message ?? row.title ?? '';
+  const originalBody = row.message ?? row.title ?? '';
+  const storedName = typeof row.data?.actor_name === 'string' ? row.data.actor_name : typeof row.data?.follower_name === 'string' ? row.data.follower_name : row.actor_display_name;
+  const rawBody = actor.kind === 'business' && actor.name && storedName && originalBody.startsWith(storedName)
+    ? actor.name + originalBody.slice(storedName.length) : originalBody;
   /* CELEBRATE ON ROUNDS (lib/reactionKind). The trigger still writes
      "{name} liked your round"; a round's reaction reads as "celebrated", so
      the sentence is re-voiced here at display time. The SQL copy is Ben's to
@@ -341,22 +348,15 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   };
 
 
-  /* THE ACTOR'S DESTINATION IS THE ACTOR THAT IS SHOWN. A business-sourced
-     notification renders the business logo and name, so its avatar opens the
-     BUSINESS profile. actor_user_id remains the person for blocking, muting and
-     the friends filter; actor_kind + actor_route_id are navigation only. */
-  const actorRoute = (() => {
-    const id = row.actor_route_id ?? row.actor_user_id;
-    if (!id) return null;
-    return getActorRouteByType(row.actor_kind ?? 'personal', id);
-  })();
+  // Business data owns the displayed identity; live page logos own its route.
+  const actorRoute = actor.route;
   /* stopPropagation: the row itself is tappable, so an avatar tap must not also
      fire the row's own destination. */
   const goToActor = actorRoute
     ? (e?: React.MouseEvent) => {
         e?.stopPropagation();
         if (heldRef.current) return;
-        navigate(actorRoute, row.actor_kind === 'business' ? { state: { source: 'activity' } } : undefined);
+        navigate(actorRoute, actor.kind === 'business' ? { state: { source: 'activity' } } : undefined);
       }
     : undefined;
 
@@ -371,9 +371,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
     leftVisual = (
       <StackedLikers
         urls={urls}
-        actorUrl={row.actor_avatar_url}
-        actorName={row.actor_display_name}
-        actorUserId={row.actor_user_id}
+        actorUrl={actor.avatarUrl}
+        actorName={actor.name}
+        actorUserId={actor.id}
+        businessActor={actor.kind === 'business'}
         onActorPress={goToActor}
       />
     );
@@ -381,10 +382,11 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
     leftVisual = (
       <SquircleAvatar
         size={40}
-        src={row.actor_avatar_url}
-        alt={row.actor_display_name ?? ''}
+        src={actor.avatarUrl}
+        surface={actor.kind === 'business' ? 'canvas' : 'tile'}
+        alt={actor.name ?? ''}
         /* userId seeds the fallback colour only — see goToActor for routing. */
-        userId={row.actor_user_id}
+        userId={actor.id}
         onClick={goToActor}
         hairlineRing
       />
@@ -414,8 +416,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
         />
       );
     }
-  } else if (spec.right === 'follow_back' && row.actor_user_id) {
-    rightEl = <FollowBackPill targetUserId={row.actor_user_id} name={row.actor_display_name || 'them'} />;
+  } else if (spec.right === 'follow_back' && actor.id) {
+    rightEl = <FollowBackPill targetUserId={actor.id} name={actor.name || 'them'} targetActorType={actor.kind} />;
   } else if (spec.right === 'resolve') {
     rightEl = <ResolvePill />;
   } else if (spec.right === 'rating' && row.target_review_rating != null) {
@@ -434,11 +436,11 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   }
 
   // ------- Body text rendering with bold accents -------
-  const proActorId = row.actor_kind === 'business' || spec.isSystem ? null : row.actor_route_id ?? row.actor_user_id;
-  const businessActorId = !spec.isSystem && row.actor_kind === 'business' ? row.actor_route_id : null;
+  const proActorId = actor.kind === 'business' || row.actor_kind === 'business' || spec.isSystem ? null : row.actor_route_id ?? row.actor_user_id;
+  const businessActorId = !spec.isSystem && (actor.kind === 'business' || row.actor_kind === 'business') ? actor.id : null;
   const wrapActor = (name: React.ReactElement) => <ProMemberName businessId={businessActorId} userId={proActorId}>{name}</ProMemberName>;
-  const quoted = composeCommentBody(row, wrapActor);
-  let bodyNode: React.ReactNode = quoted ?? renderBody(body, row.actor_display_name, proActorId, businessActorId);
+  const quoted = composeCommentBody({ ...row, actor_display_name: actor.name }, wrapActor);
+  let bodyNode: React.ReactNode = quoted ?? renderBody(body, actor.name, proActorId, businessActorId);
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (
       <>
@@ -462,7 +464,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       const at = body.indexOf(fullName);
       bodyNode = (
         <>
-          {renderBody(body.slice(0, at), row.actor_display_name, proActorId, businessActorId)}
+          {renderBody(body.slice(0, at), actor.name, proActorId, businessActorId)}
           <span style={{ fontWeight: 700 }}>{shortCourseName(fullName)}</span>
           {body.slice(at + fullName.length)}
         </>
@@ -503,7 +505,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
     >
       {leftVisual}
       <div style={{ flex: 1, minWidth: 0 }}>
-        {isRound ? <ActivityRoundContent actor={row.actor_display_name ?? row.actor_username ?? 'Someone'} wrapActor={wrapActor} summary={roundSummary} time={relativeTime(row.created_at)} /> : <>
+        {isRound ? <ActivityRoundContent actor={actor.name ?? 'Someone'} wrapActor={wrapActor} summary={roundSummary} time={relativeTime(row.created_at)} /> : <>
         <div
           style={{
             // BODY. The action sentence is prose, so it reads at the body tier (14),

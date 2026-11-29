@@ -40,6 +40,7 @@ import { IslandBackCapsule } from '@/features/chrome-v2/IslandBackCapsule';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { useSetChromeLeftSlot } from '@/features/chrome-v2/leftOverride';
 import { getPrimaryScrollElement } from '@/lib/getScrollParent';
+import { ActivityBusinessActorsContext, useActivityBusinessActors } from './hooks/useActivityBusinessActors';
 
 const SF_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -253,6 +254,8 @@ export const ActivityPageV2: React.FC = () => {
     [feed.data],
   );
 
+
+  const businessActors = useActivityBusinessActors(allRows);
 
   // Visit snapshot: capture notif_ids that were unread at any point during
   // this visit. Keeps them presented as "New" even after auto-read + a
@@ -536,6 +539,7 @@ export const ActivityPageV2: React.FC = () => {
 
 
   return (
+    <ActivityBusinessActorsContext.Provider value={businessActors}>
     <ManagePageShell
       title="Activity"
       headerB
@@ -642,6 +646,7 @@ export const ActivityPageV2: React.FC = () => {
         />
       </div>
     </ManagePageShell>
+    </ActivityBusinessActorsContext.Provider>
   );
 };
 

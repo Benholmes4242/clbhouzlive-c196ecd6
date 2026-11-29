@@ -4,6 +4,7 @@
 import { activityRoundId, type ActivityRoundSummary } from './hooks/useActivityRoundSummaries';
 import type { ActivityFeedRowV2 } from './hooks/useActivityFeedV2';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
+import { resolveActivityActor } from './utils/resolveActivityActor';
 
 export type FoldSegment =
   | { kind: 'row'; row: ActivityFeedRowV2 }
@@ -60,7 +61,7 @@ export function bestRoundLine(
   }
   if (!best) return null;
   return {
-    name: best.row.actor_display_name ?? best.row.actor_username ?? 'Someone',
+    name: resolveActivityActor(best.row).name ?? 'Someone',
     gross: best.summary.gross,
     course: shortCourseName(best.summary.course_name),
   };

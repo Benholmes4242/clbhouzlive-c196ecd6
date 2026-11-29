@@ -37,6 +37,7 @@ import { handicapTabRoute } from '@/lib/handicap/handicapTabRoute';
  */
 
 import { getActorRouteByType } from '@/types/actor';
+import { resolveActivityActor } from './resolveActivityActor';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 
 /** Reaction notifications whose target can be a ROUND post. */
@@ -78,6 +79,8 @@ const FOLLOW_TYPES = new Set([
  * no actor_kind, so this collapses to /profile/:actor_user_id exactly as before.
  */
 function actorProfileRoute(row: ActivityFeedRowV2): string | null {
+  const actor = resolveActivityActor(row);
+  if (actor.kind === 'business') return actor.id ? `/business/${actor.id}` : null;
   const id = row.actor_route_id ?? row.actor_user_id;
   if (!id) return null;
   return getActorRouteByType(row.actor_kind ?? 'personal', id);
@@ -345,6 +348,8 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
   // --- follow / friend -------------------------------------------------
   if (FOLLOW_TYPES.has(type)) {
     if (type === 'follow') {
+      const actor = resolveActivityActor(row);
+      if (actor.kind === 'business') return actor.id ? `/business/${actor.id}` : '';
       const fType = data.follower_actor_type;
       const fId = data.follower_actor_id;
       if (fType === 'business' && fId) return `/business/${fId}`;
