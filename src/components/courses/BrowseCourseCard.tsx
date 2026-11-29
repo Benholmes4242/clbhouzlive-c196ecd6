@@ -48,12 +48,14 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
   const location = [row.region, row.sub_country].filter(Boolean).join(', ') || row.country;
   const record = holder && row.course_record != null && holder.holderName.trim() &&
     (top100 ? Boolean(recordHolder) : holder.recordGross === row.course_record) ? holder : null;
-  const noRounds = top100 && row.rounds === 0;
+  const noRounds = top100 && row.all_rounds === 0;
   const faces = players.slice(0, 3);
   // The same number never prints twice: a rounds lead pairs with members.
   const leadIsRounds = /^rounds?$/.test(lead.label);
-  const sideCount = leadIsRounds ? row.members : row.rounds;
-  const sideWord = leadIsRounds ? (row.members === 1 ? 'member' : 'members') : (row.rounds === 1 ? 'round' : 'rounds');
+  const sideCount = effectiveLens === 'played' ? (row.all_rounds > 0 ? row.played_members : 0) : leadIsRounds ? row.members : row.rounds;
+  const sideWord = effectiveLens === 'played'
+    ? (row.played_members === 1 ? 'member' : 'members')
+    : leadIsRounds ? (row.members === 1 ? 'member' : 'members') : (row.rounds === 1 ? 'round' : 'rounds');
   const card = <Button variant="ghost" type="button" className="course-list-card" onClick={onClick}
     aria-label={`View ${row.name}`} style={{ '--course-list-under': TOPAR_RED } as React.CSSProperties}>
     <div className="course-list-photo" style={{ height: top100 ? TOP100_PHOTO_H : PHOTO_H }}>

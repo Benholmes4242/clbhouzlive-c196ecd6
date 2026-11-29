@@ -48,6 +48,8 @@ export interface StatBrowseRow {
   regional_rank: number | null;
   rounds: number;
   members: number;
+  all_rounds: number;
+  played_members: number;
   avg_to_par: number | null;
   total_yards: number | null;
   tee_label: string | null;
@@ -82,6 +84,7 @@ export interface StatBrowseFacets {
     lens_counts: LensCounts | null;
   }>;
   played_total: number;
+  scored_total: number;
   /** Distinct mapped course ids in every round state; not browse eligibility. */
   all_played_total: number;
   /** Distinct courses carrying an aggregate community rating. */
@@ -108,6 +111,8 @@ function normaliseRow(raw: Record<string, unknown>): StatBrowseRow {
     regional_rank: num(raw.regional_rank),
     rounds: num(raw.rounds) ?? 0,
     members: num(raw.members) ?? 0,
+    all_rounds: num(raw.all_rounds) ?? 0,
+    played_members: num(raw.played_members) ?? 0,
     avg_to_par: num(raw.avg_to_par),
     total_yards: num(raw.total_yards),
     tee_label: (raw.tee_label as string) ?? null,
@@ -145,6 +150,8 @@ export interface StatBrowseBaseRow {
   region: string | null;
   sub_country: string | null;
   rounds: number | string | null;
+  all_rounds: number;
+  played_members: number;
   image_url: string | null;
   name: string | null;
 }
@@ -152,8 +159,9 @@ export interface StatBrowseBaseRow {
 /**
  * The list head's three figures for one scope, from the SAME rows
  * `groupBrowseRegions` groups into the By region tiles, with the SAME
- * arithmetic: course count, summed rounds, rounds-weighted `avg_to_par`.
- * So a region's header equals that region's tile to the last decimal.
+ * arithmetic: every played course, all 18-hole rounds (scored or unscored),
+ * and average to par weighted only by scored rounds. Region tiles retain
+ * their scored-round measures; the list head counts all logged rounds.
  * Scope precedence matches the header's caption: a region wins over an area,
  * an area wins over everything.
  */
@@ -175,7 +183,7 @@ export function browseFiguresForScope(
     if (!matches(row)) continue;
     const r = Number(row.rounds ?? 0) || 0;
     courses += 1;
-    rounds += r;
+    rounds += Number(row.all_rounds) || 0;
     if (row.avg_to_par != null && Number.isFinite(Number(row.avg_to_par))) {
       parSum += Number(row.avg_to_par) * r;
       parN += r;
@@ -243,7 +251,8 @@ export function groupBrowseRegions(
  * ratedTotal: courses carrying a non-mock aggregate community rating.
  * allPlayedTotal: distinct mapped course ids appearing in gam_round_stats,
  * regardless of score/par/hole completeness.
- * stat_browse_facets.played_total: analytics-ready 18-hole scored courses only.
+ * stat_browse_facets.played_total: every course played by rating, any round or tick.
+ * stat_browse_facets.scored_total: courses with scored 18-hole rounds.
  * directoryTotal / playedCount / roundsTotal / holesPlayed: the Courses page
  * list head reads these four figures from here and relies on the 10-minute
  * staleTime for freshness; no interval, subscription or refetch loop.
@@ -257,7 +266,7 @@ export function useCourseBrowseTruth() {
     queryFn: async () => {
       const [facetsResult, difficultyResult, holesResult] = await Promise.all([
         supabase.rpc('get_stat_browse_facets' as never),
-        supabase.from('stat_browse_base' as never).select('course_id, avg_to_par, region, sub_country, rounds, image_url, name').gt('rounds', 0).range(0, 9999),
+        supabase.from('stat_browse_base' as never).select('course_id, avg_to_par, region, sub_country, rounds, all_rounds, played_members, image_url, name').range(0, 9999),
         Promise.resolve(
           supabase.from('whs_score_holes' as never).select('*', { count: 'exact', head: true }).eq('played' as never, true as never),
         ).catch(() => null),
@@ -288,7 +297,7 @@ export function useCourseBrowseTruth() {
       const dirRaw = facetData.directory_total;
       const directoryTotal = dirRaw == null || !Number.isFinite(Number(dirRaw)) ? null : Number(dirRaw);
       const playedCount = baseRows.length;
-      const roundsTotal = baseRows.reduce((sum, r) => sum + (Number(r.rounds) || 0), 0);
+      const roundsTotal = baseRows.reduce((sum, r) => sum + (Number(r.all_rounds) || 0), 0);
       const holesPlayed =
         holesResult && !holesResult.error && typeof holesResult.count === 'number' ? holesResult.count : null;
       return { allPlayedTotal, ratedTotal, difficultyPercentiles, regions, directoryTotal, playedCount, roundsTotal, holesPlayed, baseRows };
@@ -340,6 +349,7 @@ export function useStatBrowseFacets() {
           lens_counts: normaliseLensCounts(r.lens_counts),
         })),
         played_total: Number(d.played_total ?? 0),
+        scored_total: Number(d.scored_total ?? 0),
         all_played_total: Number(d.all_played_total ?? 0),
         rated_total: Number(d.rated_total ?? 0),
         directory_total: Number(d.directory_total ?? 0),

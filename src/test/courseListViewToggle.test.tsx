@@ -12,7 +12,7 @@ const f = vi.hoisted(() => ({ track:vi.fn() }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents:{ track:f.track } }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type:'3rdParty', init:() => {} }, useTranslation:() => ({ t:(_k:string,o?:{ defaultValue?:string }) => o?.defaultValue ?? '' }) }));
 const row = { course_id:'one', name:'Ballybunion Golf Club (Old)', region:'Kerry', sub_country:'Ireland', country:'Ireland', image_url:null,
-  rounds:869, members:0, community_rating:8.3, review_count:2, avg_to_par:-2.4, course_record:63, total_yards:6400, open_crowns:4,
+  rounds:869, members:0, all_rounds:900, played_members:2, community_rating:8.3, review_count:2, avg_to_par:-2.4, course_record:63, total_yards:6400, open_crowns:4,
   design_score:null, condition_score:null, clubhouse_score:null, facilities_score:null, memberships:[] } as unknown as StatBrowseRow;
 beforeEach(() => { vi.restoreAllMocks(); localStorage.clear(); f.track.mockClear(); });
 describe('shared course view preference', () => {
@@ -46,7 +46,7 @@ describe('shared course view preference', () => {
   });
 });
 describe('compact list figures', () => {
-  it.each([['played','ROUNDS','869'],['rated','RATING','8.3'],['toughest','AVG','−2.4'],['scoreable','AVG','−2.4'],['lowest','RECORD','63'],['longest','YARDS','6,400'],['chase','CROWNS','4']] as const)('%s column and figure', (lens,label,value) => {
+  it.each([['played','ROUNDS','900'],['rated','RATING','8.3'],['toughest','AVG','−2.4'],['scoreable','AVG','−2.4'],['lowest','RECORD','63'],['longest','YARDS','6,400'],['chase','CROWNS','4']] as const)('%s column and figure', (lens,label,value) => {
     expect(courseListColumnLabel(lens)).toBe(label);
     const view=render(<><CourseListColumns lens={lens} /><CourseListRow row={row} lens={lens} rank={2} onClick={() => {}} /></>);
     expect(view.container.querySelector('.course-list-row-figure')?.textContent).toBe(value);
@@ -63,7 +63,7 @@ describe('compact list figures', () => {
     expect(view.container.querySelector('.course-list-row-figure')?.textContent).toBe('63');
   });
   it('Top 100 no rounds has no figure or record', () => {
-    const view=render(<CourseListRow row={{...row,rounds:0}} lens="rated" top100 onClick={() => {}} />);
+    const view=render(<CourseListRow row={{...row,rounds:0,all_rounds:0}} lens="rated" top100 onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-row-figure')?.textContent).toBe('—');
     expect(view.container.querySelector('.course-list-row-record')).toBeNull();
   });

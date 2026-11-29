@@ -443,7 +443,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
       if (lens === 'toughest' || lens === 'scoreable') {
         text = t('statBrowse.sample.rounds', { count: row.rounds });
       } else if (lens === 'played') {
-        text = t('statBrowse.sample.members', { count: row.members });
+        text = t('statBrowse.sample.members', { count: row.played_members });
       } else if (lens === 'longest') {
         text = row.tee_label ? t('statBrowse.sample.tees', { tee: row.tee_label }) : null;
       } else if (lens === 'rated') {
@@ -534,7 +534,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
       if (l === 'rated' || l === 'longest' || l === 'chase') {
         return t(`statBrowse.lensUnavailable.${l}`);
       }
-      // played/toughest/scoreable cannot be 0 while the area has courses.
+      // Scored lenses can be empty even when rated, ticked or unscored courses exist.
       return t('statBrowse.lensUnavailable.nothing');
     },
     [lens, scopeLensCounts, t],
@@ -559,7 +559,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
   /**
    * Area items grouped by macro-region (facets.countries[].country). Groups are
    * ordered by their largest member's course count DESC, never alphabetically.
-   * Within a group the RPC's own order is preserved. Entries with a missing
+   * Britain & Ireland stays first; areas within each group use course count DESC. Entries with a missing
    * country (e.g. a cached payload predating the RPC change) fall into a final
    * unlabelled group.
    */
@@ -576,10 +576,12 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
     return [...map.entries()]
       .map(([countryKey, list]) => ({
         country: countryKey,
-        entries: list,
+        entries: [...list].sort((a, b) => b.courses - a.courses),
         peak: list.reduce((m, e) => Math.max(m, e.courses), 0),
       }))
       .sort((a, b) => {
+        if (a.country === 'Britain & Ireland') return -1;
+        if (b.country === 'Britain & Ireland') return 1;
         if (!a.country) return 1;
         if (!b.country) return -1;
         return b.peak - a.peak;
@@ -867,7 +869,9 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
               marginRight: 'auto',
             }}
           >
-            {country
+            {country && ['toughest', 'scoreable', 'lowest', 'chase'].includes(lens)
+              ? `No scored rounds in ${region ?? country} yet.`
+              : country
               ? t('statBrowse.empty.lensBody', {
                   count: trackedInArea ?? 0,
                   formatted: formatNumber(trackedInArea ?? 0),

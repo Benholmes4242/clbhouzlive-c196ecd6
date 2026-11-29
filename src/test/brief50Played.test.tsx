@@ -64,7 +64,7 @@ const entry = (p: Partial<PlayedEntry> & { course_id: string }): PlayedEntry => 
 });
 const browseRow = (id = 'c1', name = 'Muirfield'): StatBrowseRow => ({
   course_id: id, name, region: 'East Lothian', sub_country: 'Scotland', country: 'Scotland', image_url: null,
-  community_rating: null, review_count: 0, global_rank: null, regional_rank: null, rounds: 0, members: 0,
+  community_rating: null, review_count: 0, global_rank: null, regional_rank: null, rounds: 0, members: 0, all_rounds: 0, played_members: 0,
   avg_to_par: null, total_yards: null, tee_label: null, course_record: null, open_crowns: 0, total_count: 0,
   design_score: null, condition_score: null, clubhouse_score: null, facilities_score: null, difficulty_percentile: null, memberships: [],
 } as StatBrowseRow);

@@ -19,8 +19,8 @@ export function CourseListRow(props: CourseListRowProps) {
     : <CourseListRowBody {...props} tick={OFF_TICK} />;
 }
 function CourseListRowBody({ row, lens, rank, top100 = false, onClick, tick }: CourseListRowProps & { tick: Tick }) {
-  const noRounds = top100 && row.rounds === 0;
-  const figure = noRounds ? null : courseListLead(lens, row, false);
+  const noRounds = top100 && row.all_rounds === 0;
+  const figure = noRounds || (lens === 'played' && row.all_rounds === 0) ? null : courseListLead(lens, row, false);
   const area = row.region || row.sub_country || row.country;
   const rowEl = <Button variant="ghost" className="course-list-row" aria-label={`View ${row.name}`} onClick={onClick} style={{ '--course-list-under': TOPAR_RED } as React.CSSProperties}>
     <span className="course-list-row-position">{rank ?? ''}</span>
@@ -31,7 +31,7 @@ function CourseListRowBody({ row, lens, rank, top100 = false, onClick, tick }: C
         <span className="course-list-row-area">{area}</span><PlayedPill status={tick.pill} />
       </span>
     </span>
-    <span className="course-list-row-figure" data-tone={figure?.tone ?? 'missing'}>{figure?.value ?? '—'}</span>
+    <span className="course-list-row-figure" data-tone={figure?.tone ?? 'missing'}>{figure?.value ?? (lens === 'played' ? '–' : '—')}</span>
   </Button>;
   if (!tick.on) return rowEl;
   return <div className="pl-wrap" data-row data-played-row>{rowEl}<PlayedTickButton courseId={row.course_id} name={row.name} variant="row" tick={tick} /></div>;

@@ -10,7 +10,7 @@ import { CourseListRow } from '@/components/courses/CourseListRow';
 import type { StatBrowseRow, StatLens } from '@/components/courses/useStatBrowse';
 
 const row = { course_id: 'one', name: 'Royal Ashdown', region: 'Kent', sub_country: 'England', country: 'England', image_url: null,
-  rounds: 27, members: 5, community_rating: 9.9, review_count: 2, avg_to_par: 3.1, course_record: 66, total_yards: 6400, open_crowns: 1,
+  rounds: 27, members: 5, all_rounds: 36, played_members: 2, community_rating: 9.9, review_count: 2, avg_to_par: 3.1, course_record: 66, total_yards: 6400, open_crowns: 1,
   design_score: 8.1, condition_score: 7.4, clubhouse_score: null, facilities_score: 6.2, memberships: [] } as unknown as StatBrowseRow;
 const players = [1, 2, 3].map(n => ({ id: `p${n}`, name: `P${n}`, photoUrl: null }));
 const css = readFileSync('src/components/courses/courseListCard.css', 'utf8');
@@ -37,10 +37,10 @@ describe('course card v3', () => {
   it('played lens shows members on the right, never the rounds again', () => {
     const view = render(<BrowseCourseCard row={row} lens="played" onClick={() => {}} />);
     const side = lead(view.container).querySelector('.course-list-members');
-    expect(side?.textContent).toBe('5 members');
+    expect(side?.textContent).toBe('2 members');
   });
   it('shows nothing on the right when the side count is zero', () => {
-    const view = render(<BrowseCourseCard row={{ ...row, members: 0 }} lens="played" onClick={() => {}} />);
+    const view = render(<BrowseCourseCard row={{ ...row, played_members: 0 }} lens="played" onClick={() => {}} />);
     expect(lead(view.container).querySelector('.course-list-members')).toBeNull();
   });
   it('the breakdown is four centred columns in order with no lead inside', () => {

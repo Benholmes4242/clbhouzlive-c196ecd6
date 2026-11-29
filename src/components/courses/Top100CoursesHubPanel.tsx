@@ -124,6 +124,8 @@ function toBrowseRow(
     regional_rank: course.regional_rank ?? null,
     rounds: data?.roundsTracked ?? 0,
     members: data?.playerCount ?? 0,
+    all_rounds: data?.allRounds ?? 0,
+    played_members: data?.playedMembers ?? 0,
     avg_to_par: hasRounds ? data?.avgOverPar ?? null : null,
     total_yards: null,
     tee_label: null,

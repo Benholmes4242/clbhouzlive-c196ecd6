@@ -12,6 +12,8 @@ import { readMemberFaces } from '@/lib/members/readMemberFaces';
  * keyed on the whole id set, results handed to the list as a Map.
  *
  * Sources:
+ *  - stat_browse_base              all 18-hole rounds and played members,
+ *                                  separate from scored context statistics
  *  - course_rating_aggregates      member rating + rating count
  *  - get_post_course_context RPC   rounds tracked, avg over par, your rounds,
  *                                  member count, course record, player ids
@@ -31,6 +33,9 @@ export interface Top100Enrichment {
   rating: number | null;
   ratingCount: number;
   roundsTracked: number;
+  /** All logged 18-hole rounds, including unscored rounds abroad. */
+  allRounds?: number;
+  playedMembers?: number;
   avgOverPar: number | null;
   yourRounds: number;
   yourBest: number | null;
@@ -93,7 +98,7 @@ export function useTop100Enrichment(
     queryFn: async (): Promise<Top100Enrichment[]> => {
       const ids = courseIds;
 
-      const [aggRes, ctxRes, mineRes, actRes] = await Promise.all([
+      const [aggRes, ctxRes, mineRes, actRes, playedRes] = await Promise.all([
         supabase
           .from('course_rating_aggregates' as any)
           .select('course_id, avg_overall_score, review_count, avg_design_score, avg_condition_score, avg_facilities_score, avg_clubhouse_score')
@@ -113,8 +118,11 @@ export function useTop100Enrichment(
               .eq('user_id', userId)
               .in('course_id', ids)
           : Promise.resolve({ data: [], error: null } as any),
+        supabase.from('stat_browse_base' as never)
+          .select('course_id, all_rounds, played_members').in('course_id', ids),
       ]);
 
+      if (playedRes.error) throw playedRes.error;
       if (aggRes.error) throw aggRes.error;
       if (ctxRes.error) throw ctxRes.error;
       if (mineRes.error) throw mineRes.error;
@@ -127,6 +135,8 @@ export function useTop100Enrichment(
           rating: null,
           ratingCount: 0,
           roundsTracked: 0,
+          allRounds: 0,
+          playedMembers: 0,
           avgOverPar: null,
           yourRounds: 0,
           yourBest: null,
@@ -154,6 +164,13 @@ export function useTop100Enrichment(
           facilities: num(row.avg_facilities_score),
           clubhouse: num(row.avg_clubhouse_score),
         };
+      }
+
+      for (const row of (playedRes.data ?? []) as Array<{ course_id: string; all_rounds: number; played_members: number }>) {
+        const entry = map.get(row.course_id);
+        if (!entry) continue;
+        entry.allRounds = Number(row.all_rounds ?? 0);
+        entry.playedMembers = Number(row.played_members ?? 0);
       }
 
       const faceIds = new Set<string>();

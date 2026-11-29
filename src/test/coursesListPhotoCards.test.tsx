@@ -20,15 +20,15 @@ vi.mock('@/integrations/supabase/client', () => ({
  *  while the imports below are being evaluated, can read them. */
 const fx = vi.hoisted(() => {
   const baseRows = [
-    { course_id: 'a', avg_to_par: -2.4, region: 'Kent', sub_country: 'England', rounds: 40, image_url: null, name: 'A' },
-    { course_id: 'b', avg_to_par: 1.6, region: 'Kent', sub_country: 'England', rounds: 10, image_url: null, name: 'B' },
-    { course_id: 'c', avg_to_par: null, region: 'Yorkshire', sub_country: 'England', rounds: 5, image_url: null, name: 'C' },
-    { course_id: 'd', avg_to_par: 4, region: null, sub_country: 'England', rounds: 2, image_url: null, name: 'D' },
+    { course_id: 'a', avg_to_par: -2.4, region: 'Kent', sub_country: 'England', rounds: 40, all_rounds: 44, played_members: 2, image_url: null, name: 'A' },
+    { course_id: 'b', avg_to_par: 1.6, region: 'Kent', sub_country: 'England', rounds: 10, all_rounds: 12, played_members: 2, image_url: null, name: 'B' },
+    { course_id: 'c', avg_to_par: null, region: 'Yorkshire', sub_country: 'England', rounds: 5, all_rounds: 8, played_members: 2, image_url: null, name: 'C' },
+    { course_id: 'd', avg_to_par: 4, region: null, sub_country: 'England', rounds: 2, all_rounds: 3, played_members: 2, image_url: null, name: 'D' },
   ];
   const row = (over: Record<string, unknown>) => ({
     course_id: 'a', name: 'Royal Ashdown', region: 'Kent', sub_country: 'England', country: 'England',
     image_url: null, community_rating: 8.7, review_count: 24, global_rank: null, regional_rank: null,
-    rounds: 40, members: 12, avg_to_par: -2.4, total_yards: 6400, tee_label: 'White', course_record: 62,
+    rounds: 40, members: 12, all_rounds: 44, played_members: 14, avg_to_par: -2.4, total_yards: 6400, tee_label: 'White', course_record: 62,
     open_crowns: 0, total_count: 4, design_score: 8.4, condition_score: 8.1, clubhouse_score: 7.9,
     facilities_score: 8, difficulty_percentile: 92, memberships: [{ list_slug: 'top100', rank: 12 }],
     ...over,
@@ -37,7 +37,7 @@ const fx = vi.hoisted(() => {
     row({}),
     row({
       course_id: 'b', name: 'Sunningdale', region: 'Berkshire', community_rating: null, review_count: 0,
-      rounds: 0, members: 0, avg_to_par: null, course_record: null, design_score: null, condition_score: null,
+      rounds: 0, members: 0, all_rounds: 0, played_members: 0, avg_to_par: null, course_record: null, design_score: null, condition_score: null,
       clubhouse_score: null, facilities_score: null, difficulty_percentile: null, memberships: [],
     }),
   ];
@@ -119,26 +119,27 @@ describe('courses list photo cards — the list head', () => {
     expect(h.textContent).toContain('Rounds');
     expect(h.textContent).toContain('Holes');
     expect(h.textContent).not.toContain('Plays to');
-    // Whole scope: 4 courses, 40+10+5+2 = 57 rounds, 57 × 18 = 1,026 holes.
+    // Whole scope: 4 courses, 44+12+8+3 = 67 all rounds, 67 × 18 = 1,206 holes.
     expect(h.textContent).toContain('4');
-    expect(h.textContent).toContain('57');
-    expect(h.textContent).toContain('1,026');
+    expect(h.textContent).toContain('67');
+    expect(h.textContent).toContain('1,206');
     expect(h.style.position).not.toBe('sticky');
     const bar = container.querySelector('[role="tablist"]') as HTMLElement;
     // eslint-disable-next-line no-bitwise
     expect(h.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('a region scope captions the head with the region and figures it exactly like that region tile', () => {
+  it('a region scope counts all rounds while retaining the region tile scored average', () => {
     const { container } = renderBrowse('/courses?country=England&region=Kent');
     const h = head(container);
     expect(h.textContent).toContain('Every course in Kent');
-    const tile = groupBrowseRegions(fx.baseRows).find((r) => r.region === 'Kent')!;
+    const tile = groupBrowseRegions(fx.baseRows).find((r) => r.region === 'Kent');
+    expect(tile).toBeDefined();
     const figures = browseFiguresForScope(fx.baseRows, { region: 'Kent' });
-    expect(figures).toEqual({ courses: tile.courses, rounds: tile.rounds, holes: tile.rounds * 18, avgToPar: tile.avgToPar });
-    expect(h.textContent).toContain(String(tile.courses));
-    expect(h.textContent).toContain(String(tile.rounds));
-    expect(h.textContent).toContain(String(tile.rounds * 18));
+    expect(figures).toEqual({ courses: 2, rounds: 56, holes: 1008, avgToPar: tile?.avgToPar });
+    expect(h.textContent).toContain('2');
+    expect(h.textContent).toContain('56');
+    expect(h.textContent).toContain('1,008');
     expect(h.textContent).not.toContain('\u22121.6');
   });
 
@@ -237,7 +238,7 @@ describe('courses list photo cards — the card body', () => {
 
   it('Top 100 replaces its members best-by line and photo height', () => {
     const view = render(<BrowseCourseCard row={fx.rows[0] as StatBrowseRow} variant="top100" recordHolder="Thomas" holder={RECORD_HOLDER} players={[]} onClick={() => {}} />);
-    expect(view.container.textContent).toContain('12 members');
+    expect(view.container.textContent).toContain('14 members');
     expect(view.container.textContent).not.toMatch(/Best 62 by Thomas/);
     expect(view.container.querySelector('.course-list-record')).not.toBeNull();
     expect((view.container.querySelector('.course-list-photo') as HTMLElement).style.height).toBe('190px');

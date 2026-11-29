@@ -1,5 +1,6 @@
 /** V2 list leads are display-only: server ordering and eligibility stay authoritative.
- * Positions are taken from the full loaded list before name filtering. */
+ * Played leads use all logged 18-hole rounds and played members; other lenses
+ * retain scored-round samples and fallbacks. Positions are taken from the full loaded list before name filtering. */
 import type { StatBrowseRow, StatLens } from './useStatBrowse';
 import { fmtCount, fmtToPar } from './browse/format';
 
@@ -9,6 +10,10 @@ export function courseListLead(lens: StatLens, row: StatBrowseRow, fallbackToRou
   const rounds = { value: fmtCount(row.rounds), label: row.rounds === 1 ? 'round' : 'rounds', tone: 'ink' };
   const missing = fallbackToRounds ? rounds : null;
   switch (lens) {
+    case 'played':
+      return row.all_rounds > 0
+        ? { value: fmtCount(row.all_rounds), label: row.all_rounds === 1 ? 'round' : 'rounds', tone: 'ink' }
+        : { value: fmtCount(row.played_members), label: row.played_members === 1 ? 'member played' : 'members played', tone: 'ink' };
     case 'rated':
       return row.community_rating == null ? missing : { value: row.community_rating.toFixed(1), label: `${fmtCount(row.review_count)} ${row.review_count === 1 ? 'rating' : 'ratings'}`, tone: 'ink' };
     case 'toughest':

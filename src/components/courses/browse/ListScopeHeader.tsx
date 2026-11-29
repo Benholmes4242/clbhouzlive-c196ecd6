@@ -13,8 +13,8 @@ import { fmtCount } from './format';
  * The mock's 16px caption gutter is already the page's own gutter: StatBrowse
  * sits inside CoursesContent's px-4 wrapper, so nothing here adds it a second time.
  *
- * Figures come from `browseFiguresForScope`, which uses the same arithmetic as
- * `groupBrowseRegions` — so a region's header equals that region's By region tile.
+ * Figures come from `browseFiguresForScope`: every played course and every
+ * logged 18-hole round. Region tiles retain their scored-round statistics.
  */
 
 const CAPTION: React.CSSProperties = {

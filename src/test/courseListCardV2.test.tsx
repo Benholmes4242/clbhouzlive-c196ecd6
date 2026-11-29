@@ -11,14 +11,14 @@ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: ()
 const row: StatBrowseRow = {
   course_id: 'one', name: 'Ballybunion Golf Club (Old)', region: 'Kerry', sub_country: 'Ireland', country: 'Ireland',
   image_url: null, community_rating: 8.3, review_count: 2, global_rank: null, regional_rank: null,
-  rounds: 869, members: 41, avg_to_par: 6.2, total_yards: 6400, tee_label: null, course_record: 63,
+  rounds: 869, members: 41, all_rounds: 900, played_members: 45, avg_to_par: 6.2, total_yards: 6400, tee_label: null, course_record: 63,
   open_crowns: 4, total_count: 2, design_score: 7.7, condition_score: 8.2, clubhouse_score: 5.7,
   facilities_score: 6.7, difficulty_percentile: null, memberships: [],
 };
 const holder = { courseId: 'one', holderId: 'h', holderName: 'A very long holder name', recordGross: 63, photoUrl: null };
 describe('Course list V2 lead rules', () => {
   it.each([
-    ['played', '869', 'rounds'], ['rated', '8.3', '2 ratings'],
+    ['played', '900', 'rounds'], ['rated', '8.3', '2 ratings'],
     ['toughest', '+6.2', 'on average'], ['scoreable', '+6.2', 'on average'],
     ['lowest', '63', 'course record'], ['longest', '6,400', 'yards'], ['chase', '4', 'open crowns'],
   ] as const)('%s has the sort figure', (lens, value, label) => {
@@ -28,7 +28,7 @@ describe('Course list V2 lead rules', () => {
     expect(courseListLead(lens, { ...row, community_rating: null, avg_to_par: null, course_record: null, total_yards: null, open_crowns: null } as unknown as StatBrowseRow)).toMatchObject({ value: '869', label: 'rounds' });
   });
   it('one round and one rating have singular labels', () => {
-    expect(courseListLead('played', { ...row, rounds: 1 }).label).toBe('round');
+    expect(courseListLead('played', { ...row, all_rounds: 1 }).label).toBe('round');
     expect(courseListLead('rated', { ...row, review_count: 1 }).label).toBe('1 rating');
   });
   it('under par uses true minus and the under tone', () => {
@@ -50,7 +50,7 @@ describe('Course list V2 conditional content', () => {
     const view = render(<BrowseCourseCard row={{ ...row, name }} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-name')?.textContent).toBe(shortCoursePart(name));
   });
-  it.each([[undefined, '869'], [12, '8.3']] as const)('Top 100 order with official reference %s leads with %s', (officialRank, value) => {
+  it.each([[undefined, '900'], [12, '8.3']] as const)('Top 100 order with official reference %s leads with %s', (officialRank, value) => {
     const view = render(<BrowseCourseCard variant="top100" row={row} officialRank={officialRank} rank={1} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-figure')?.textContent).toBe(value);
   });
@@ -66,11 +66,11 @@ describe('Course list V2 conditional content', () => {
     expect(view.container.querySelectorAll('[data-category]')).toHaveLength(4);
   });
   it('zero members suppresses supplied faces and count', () => {
-    const view = render(<BrowseCourseCard row={{ ...row, members: 0 }} players={[{ id: 'h', name: 'Ada', photoUrl: null }]} onClick={() => {}} />);
+    const view = render(<BrowseCourseCard row={{ ...row, played_members: 0 }} players={[{ id: 'h', name: 'Ada', photoUrl: null }]} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-members')).toBeNull();
   });
   it('Top 100 no rounds suppresses lead, faces and record', () => {
-    const view = render(<BrowseCourseCard variant="top100" row={{ ...row, rounds: 0 }} holder={holder} recordHolder="Ada" onClick={() => {}} />);
+    const view = render(<BrowseCourseCard variant="top100" row={{ ...row, rounds: 0, all_rounds: 0 }} holder={holder} recordHolder="Ada" onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-no-rounds')).not.toBeNull();
     expect(view.container.querySelector('.course-list-lead')).toBeNull();
     expect(view.container.querySelector('.course-list-record')).toBeNull();

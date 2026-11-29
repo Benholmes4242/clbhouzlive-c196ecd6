@@ -1,0 +1,223 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/brief51PlayedReads.test.tsx (4 tests) 250ms
+ ✓ src/test/courseCardV3.test.tsx (9 tests) 147ms
+ ✓ src/test/courseListCardV2.test.tsx (25 tests) 160ms
+ ✓ src/test/courseListViewToggle.test.tsx (21 tests) 319ms
+stdout | src/test/brief50Played.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/brief51EveryPlayedCourse.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/coursesListPhotoCards.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ❯ src/test/brief51EveryPlayedCourse.test.tsx (9 tests | 1 failed) 735ms
+   × Brief 51 every played course > groups Portugal, Spain and Texas after Britain & Ireland by course counts 562ms
+     → Unable to find an accessible element with the role "option" and name "Texas"
+
+Here are the accessible roles:
+
+  option:
+
+  Name "Texas Texas":
+  [36m<div[39m
+    [33maria-labelledby[39m=[32m"radix-:rp:"[39m
+    [33maria-selected[39m=[32m"false"[39m
+    [33mclass[39m=[32m"relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 outline-none text-foreground/80 hover:bg-muted data-[state=checked]:bg-muted data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>span:last-child]:w-full"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"unchecked"[39m
+    [33mrole[39m=[32m"option"[39m
+    [33mstyle[39m=[32m"color: rgb(248, 250, 252);"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Texas":
+  [36m<span[39m
+    [33maria-label[39m=[32m"Texas"[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center shrink-0 rounded-sm border border-border/10 bg-muted text-muted-foreground w-4 h-3 "[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"font-size: 6px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;"[39m
+    [33mtitle[39m=[32m"Texas"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-:ro:"[39m
+  [33mrole[39m=[32m"group"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"text-body-sm font-semibold flex w-full items-center py-2 pl-8 pr-2"[39m
+    [33mid[39m=[32m"radix-:ro:"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mstyle[39m=[32m"font-size: 11px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(248, 250, 252, 0.42);"[39m
+    [36m>[39m
+      [0mUSA[0m
+    [36m</span>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33maria-labelledby[39m=[32m"radix-:rp:"[39m
+    [33maria-selected[39m=[32m"false"[39m
+    [33mclass[39m=[32m"relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 outline-none text-foreground/80 hover:bg-muted data-[state=checked]:bg-muted data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>span:last-child]:w-full"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"unchecked"[39m
+    [33mrole[39m=[32m"option"[39m
+    [33mstyle[39m=[32m"color: rgb(248, 250, 252);"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"absolute left-2 flex h-3.5 w-3.5 items-center justify-center"[39m
+    [36m/>[39m
+    [36m<span[39m
+      [33mid[39m=[32m"radix-:rp:"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex w-full items-center gap-2"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-label[39m=[32m"Texas"[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center shrink-0 rounded-sm border border-border/10 bg-muted text-muted-foreground w-4 h-3 "[39m
+          [33mrole[39m=[32m"img"[39m
+          [33mstyle[39m=[32m"font-size: 6px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;"[39m
+          [33mtitle[39m=[32m"Texas"[39m
+        [36m>[39m
+          [0mTEX[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"flex-1 min-w-0 truncate"[39m
+        [36m>[39m
+          [0mTexas[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</span>[39m
+  [36m</div>[39m
+[36m</div>[39m
+   ✓ Brief 51 every played course > Most played uses 36 all rounds and two played members, not scored counts 12ms
+   ✓ Brief 51 every played course > rated-only course leads with one member played and no side count 8ms
+   ✓ Brief 51 every played course > multiple members with no rounds use members played 7ms
+   ✓ Brief 51 every played course > Most played list column is a dash for zero all rounds 4ms
+   ✓ Brief 51 every played course > Toughest side sample and missing-stat fallback still use scored rounds 5ms
+   ✓ Brief 51 every played course > Top 100 unscored rounds do not show the no-rounds state 3ms
+   ✓ Brief 51 every played course > scope rounds sum all rounds, holes multiply by 18, average uses scored rounds 0ms
+   ✓ Brief 51 every played course > Portugal Toughest identifies missing scored rounds and switches to Most played 118ms
+ ✓ src/test/coursesListPhotoCards.test.tsx (20 tests) 878ms
+ ✓ src/test/brief50Played.test.tsx (19 tests) 571ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/brief51EveryPlayedCourse.test.tsx > Brief 51 every played course > groups Portugal, Spain and Texas after Britain & Ireland by course counts
+TestingLibraryElementError: Unable to find an accessible element with the role "option" and name "Texas"
+
+Here are the accessible roles:
+
+  option:
+
+  Name "Texas Texas":
+  [36m<div[39m
+    [33maria-labelledby[39m=[32m"radix-:rp:"[39m
+    [33maria-selected[39m=[32m"false"[39m
+    [33mclass[39m=[32m"relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 outline-none text-foreground/80 hover:bg-muted data-[state=checked]:bg-muted data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>span:last-child]:w-full"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"unchecked"[39m
+    [33mrole[39m=[32m"option"[39m
+    [33mstyle[39m=[32m"color: rgb(248, 250, 252);"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  img:
+
+  Name "Texas":
+  [36m<span[39m
+    [33maria-label[39m=[32m"Texas"[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center shrink-0 rounded-sm border border-border/10 bg-muted text-muted-foreground w-4 h-3 "[39m
+    [33mrole[39m=[32m"img"[39m
+    [33mstyle[39m=[32m"font-size: 6px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;"[39m
+    [33mtitle[39m=[32m"Texas"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-:ro:"[39m
+  [33mrole[39m=[32m"group"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"text-body-sm font-semibold flex w-full items-center py-2 pl-8 pr-2"[39m
+    [33mid[39m=[32m"radix-:ro:"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mstyle[39m=[32m"font-size: 11px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(248, 250, 252, 0.42);"[39m
+    [36m>[39m
+      [0mUSA[0m
+    [36m</span>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33maria-labelledby[39m=[32m"radix-:rp:"[39m
+    [33maria-selected[39m=[32m"false"[39m
+    [33mclass[39m=[32m"relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 outline-none text-foreground/80 hover:bg-muted data-[state=checked]:bg-muted data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>span:last-child]:w-full"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"unchecked"[39m
+    [33mrole[39m=[32m"option"[39m
+    [33mstyle[39m=[32m"color: rgb(248, 250, 252);"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"absolute left-2 flex h-3.5 w-3.5 items-center justify-center"[39m
+    [36m/>[39m
+    [36m<span[39m
+      [33mid[39m=[32m"radix-:rp:"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex w-full items-center gap-2"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-label[39m=[32m"Texas"[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center shrink-0 rounded-sm border border-border/10 bg-muted text-muted-foreground w-4 h-3 "[39m
+          [33mrole[39m=[32m"img"[39m
+          [33mstyle[39m=[32m"font-size: 6px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;"[39m
+          [33mtitle[39m=[32m"Texas"[39m
+        [36m>[39m
+          [0mTEX[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"flex-1 min-w-0 truncate"[39m
+        [36m>[39m
+          [0mTexas[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</span>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByRole node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/brief51EveryPlayedCourse.test.tsx:66:30
+     64|     ]);
+     65|     expect(within(groups[1]).getAllByRole('option').map(option => opti…
+     66|     expect(within(groups[2]).getByRole('option', { name: 'Texas' })).t…
+       |                              ^
+     67|   });
+     68|   it('Most played uses 36 all rounds and two played members, not score…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 106 passed (107)
+   Start at  08:37:58
+   Duration  9.58s (transform 5.08s, setup 2.08s, collect 19.59s, tests 3.06s, environment 12.71s, prepare 1.91s)
+
