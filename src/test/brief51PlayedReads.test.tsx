@@ -24,12 +24,17 @@ describe('Brief 51 played source reads', () => {
     await waitFor(() => expect(result.current.data.get('south')?.allRounds).toBe(36));
     expect(result.current.data.get('south')).toMatchObject({ playedMembers: 2, roundsTracked: 0, playerCount: 0 });
   });
-  it('truth retains unscored rows and requests the new base-row fields', async () => {
-    f.rpc.mockResolvedValue({ data: { played_total: 1, scored_total: 0 }, error: null });
+  it('Brief 55 truth keeps every figure without requesting whs_score_holes', async () => {
+    f.reads.length = 0;
+    f.rpc.mockResolvedValue({ data: { played_total: 1, scored_total: 0, directory_total: 42 }, error: null });
     const { result } = renderHook(() => useCourseBrowseTruth(), { wrapper });
     await waitFor(() => expect(result.current.data?.roundsTotal).toBe(36));
-    expect(result.current.data?.playedCount).toBe(1);
+    expect(result.current.data).toMatchObject({ directoryTotal: 42, playedCount: 1, roundsTotal: 36 });
+    expect(result.current.data?.regions).toHaveLength(1);
+    expect(result.current.data?.difficultyPercentiles).toBeInstanceOf(Map);
+    expect(result.current.data).not.toHaveProperty('holesPlayed');
     expect(f.reads.find(read => read.columns.includes('avg_to_par'))?.columns).toContain('all_rounds, played_members');
+    expect(f.reads.some(read => read.table === 'whs_score_holes')).toBe(false);
   });
   it('facets retain the distinct scored total', async () => {
     f.rpc.mockResolvedValue({ data: { played_total: 67, scored_total: 10 }, error: null });

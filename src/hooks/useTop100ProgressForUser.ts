@@ -5,6 +5,8 @@ import { applyMyJourneyDebug } from '@/lib/top100DebugHelpers';
 import { getTop100Club, getNextTop100Club } from '@/lib/top100Club';
 import type { Top100TierId } from '@/lib/top100Club';
 
+export const TOP100_PROGRESS_STALE_TIME = 5 * 60 * 1000;
+
 /**
  * ============================================================================
  * DATE FIELD USAGE (Canonical Reference)
@@ -80,6 +82,13 @@ export function datedRecentTop100<T extends { course_id: string; played_at?: str
   return rows.filter(a => top100.has(a.course_id) && a.played_at != null).slice(0, 25);
 }
 
+function compareDatesDesc(a: string | null | undefined, b: string | null | undefined): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  return Date.parse(b) - Date.parse(a);
+}
+
 export function useTop100ProgressForUser(userId: string | undefined | null) {
   const { state: debugState } = useTop100Debug();
   
@@ -103,41 +112,32 @@ export function useTop100ProgressForUser(userId: string | undefined | null) {
         };
       }
 
-      // Fetch all Top 100 lists (for stable ordering + any list not yet in view rows)
-      const { data: lists, error: listsError } = await supabase
-        .from('top100_lists')
-        .select('id, slug, name')
-        .eq('is_active', true)
-        .order('sort_order');
-
+      // Round 1 starts all three independent reads together. The one activity
+      // result supplies played ids plus recent, year and streak derivations.
+      const [listsResult, viewResult, activityResult] = await Promise.all([
+        supabase.from('top100_lists').select('id, slug, name').eq('is_active', true).order('sort_order'),
+        supabase.from('user_top100_progress_view' as any)
+          .select('list_id, list_slug, list_name, total_courses_in_list, courses_rated_in_list, courses_played_in_list')
+          .eq('user_id', userId),
+        supabase.from('user_course_activity' as any)
+          .select('course_id, played_at, first_activity_at, rating_value')
+          .eq('user_id', userId),
+      ]);
+      const { data: lists, error: listsError } = listsResult;
+      const { data: viewRows, error: viewError } = viewResult;
+      const { data: userActivity, error: activityError } = activityResult;
       if (listsError) throw listsError;
-
-      // CANONICAL COUNT SOURCE: user_top100_progress_view. courses_played_in_list = rated OR a
-      // logged WHS round (the same definition as get_top100_list_progress and
-      // get_career_leaderboard); courses_rated_in_list = rated only. Every active list returns
-      // a row, zeros included, and the view applies can_view_top100. Do not re-derive counts
-      // client-side.
-      const { data: viewRows, error: viewError } = await supabase
-        .from('user_top100_progress_view' as any)
-        .select('list_id, list_slug, list_name, total_courses_in_list, courses_rated_in_list, courses_played_in_list')
-        .eq('user_id', userId);
-
       if (viewError) throw viewError;
+      if (activityError) throw activityError;
 
+      // CANONICAL COUNT SOURCE: user_top100_progress_view. Every active list
+      // returns a row, zeros included; never re-derive counts client-side.
       const viewByListId = new Map<string, any>(
         (viewRows || []).map((r: any) => [r.list_id, r]),
       );
       const viewBySlug = new Map<string, any>(
         (viewRows || []).map((r: any) => [r.list_slug, r]),
       );
-
-      // Fetch user's course activity (kept for recent/year/streak round display below)
-      const { data: userActivity, error: activityError } = await supabase
-        .from('user_course_activity' as any)
-        .select('course_id')
-        .eq('user_id', userId);
-
-      if (activityError) throw activityError;
 
       const playedCourseIds = new Set((userActivity || []).map((a: any) => a.course_id));
 
@@ -205,63 +205,34 @@ export function useTop100ProgressForUser(userId: string | undefined | null) {
       }
 
 
-      // === FETCH RECENT ROUNDS ===
-      // Order: played_at DESC, first_activity_at DESC, course_id ASC (stable tie-breaker)
-      // Limit 25 after filtering to Top 100 courses
-      const { data: recentActivity, error: recentError } = await supabase
-        .from('user_course_activity' as any)
-        .select('course_id, played_at, first_activity_at, rating_value')
-        .eq('user_id', userId)
-        .order('played_at', { ascending: false, nullsFirst: false })
-        .order('first_activity_at', { ascending: false, nullsFirst: false })
-        .order('course_id', { ascending: true })
-        .limit(100); // Get more to filter to Top 100 only
+      // Match the former three queries exactly: played_at DESC nulls last,
+      // first_activity_at DESC nulls last, course_id ASC. The recent 100-row
+      // limit still applies BEFORE the Top 100 filter and final 25-row cap.
+      const orderedActivity = [...((userActivity || []) as any[])].sort((a, b) => {
+        const played = compareDatesDesc(a.played_at, b.played_at);
+        if (played) return played;
+        const first = compareDatesDesc(a.first_activity_at, b.first_activity_at);
+        if (first) return first;
+        return a.course_id < b.course_id ? -1 : a.course_id > b.course_id ? 1 : 0;
+      });
+      const recentTop100Activity = datedRecentTop100(orderedActivity.slice(0, 100), playedTop100Courses);
 
-      if (recentError) throw recentError;
-
-      // Filter to only Top 100 courses, limit 25
-      const recentTop100Activity = datedRecentTop100((recentActivity || []) as any[], playedTop100Courses);
-
-      // === FETCH YEAR-SCOPED DATA (for timeline/year summary) ===
       const currentYear = new Date().getFullYear();
       const yearStart = `${currentYear}-01-01T00:00:00.000Z`;
       const yearEnd = `${currentYear + 1}-01-01T00:00:00.000Z`;
+      const yearTop100Activity = orderedActivity.filter((a: any) =>
+        playedTop100Courses.has(a.course_id)
+        && a.played_at != null
+        && Date.parse(a.played_at) >= Date.parse(yearStart)
+        && Date.parse(a.played_at) < Date.parse(yearEnd));
 
-      const { data: yearActivity, error: yearError } = await supabase
-        .from('user_course_activity' as any)
-        .select('course_id, played_at, first_activity_at, rating_value')
-        .eq('user_id', userId)
-        .gte('played_at', yearStart)
-        .lt('played_at', yearEnd)
-        .order('played_at', { ascending: false, nullsFirst: false })
-        .order('first_activity_at', { ascending: false, nullsFirst: false })
-        .order('course_id', { ascending: true });
-
-      if (yearError) throw yearError;
-
-      // Filter to Top 100 only for year rounds
-      const yearTop100Activity = (yearActivity || [])
-        .filter((a: any) => playedTop100Courses.has(a.course_id));
-
-      // === FETCH STREAK DATA (last 18 months) ===
       const eighteenMonthsAgo = new Date();
       eighteenMonthsAgo.setMonth(eighteenMonthsAgo.getMonth() - 18);
       const streakStart = eighteenMonthsAgo.toISOString();
-
-      const { data: streakActivity, error: streakError } = await supabase
-        .from('user_course_activity' as any)
-        .select('course_id, played_at, first_activity_at, rating_value')
-        .eq('user_id', userId)
-        .gte('played_at', streakStart)
-        .order('played_at', { ascending: false, nullsFirst: false })
-        .order('first_activity_at', { ascending: false, nullsFirst: false })
-        .order('course_id', { ascending: true });
-
-      if (streakError) throw streakError;
-
-      // Filter to Top 100 only for streak
-      const streakTop100Activity = (streakActivity || [])
-        .filter((a: any) => playedTop100Courses.has(a.course_id));
+      const streakTop100Activity = orderedActivity.filter((a: any) =>
+        playedTop100Courses.has(a.course_id)
+        && a.played_at != null
+        && Date.parse(a.played_at) >= Date.parse(streakStart));
 
       // === FETCH COURSE DETAILS ===
       // Collect all unique course IDs we need details for
@@ -359,7 +330,7 @@ export function useTop100ProgressForUser(userId: string | undefined | null) {
         club_ring: club.tierId,
       };
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: TOP100_PROGRESS_STALE_TIME,
     gcTime: 10 * 60 * 1000,
   });
   

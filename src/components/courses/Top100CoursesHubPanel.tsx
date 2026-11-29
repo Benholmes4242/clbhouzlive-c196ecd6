@@ -30,7 +30,7 @@ import { ArgumentShell, Top100CardListShell, Top100PageShell } from './top100/to
 /** Card view only: tiles sit 10px apart; list rows keep 0. */
 export const TOP100_CARD_GAP = 10;
 import { argumentGroups, compareRows, MIN_QUALIFYING } from './top100/theArgument';
-import { useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
+import { TOP100_PROGRESS_STALE_TIME, useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
 import { useTop100GolferBaseline } from '@/hooks/top100/useTop100GolferBaseline';
 import { Top100OneRatingAway, oneRatingAway } from './top100/Top100OneRatingAway';
 import './top100/top100Compare.css';
@@ -237,7 +237,11 @@ const Top100CoursesHubPanel: React.FC = () => {
     data: progress,
     isLoading: progressLoading,
     isFetchedAfterMount: progressFetchedAfterMount,
+    dataUpdatedAt: progressUpdatedAt,
   } = useTop100ProgressForUser(user?.id);
+  // Fresh cached figures may reveal immediately; older cached figures retain
+  // the refetch hold so last season's totals never paint as current.
+  const progressReady = Boolean(progress && (progressFetchedAfterMount || Date.now() - progressUpdatedAt < TOP100_PROGRESS_STALE_TIME));
   const viewerList = progress?.lists.find((list) => list.listSlug === renderedList);
 
   /* The tab opens where the member's golf is. This runs ONCE, only when nothing has been chosen — a saved list or a tap in this mount both win over it, because a default that overrides a member's own choice is not a default, it is a bug. A tie for the most played, or none played at all, falls back to Global. It is safe to change the list here because PageLoadGate is already waiting on 'progress', so the page has not painted yet. */
@@ -268,7 +272,7 @@ const Top100CoursesHubPanel: React.FC = () => {
   const shapeWritten = useRef(new Set<string>());
   useEffect(() => {
     if (!revealed || isPlaceholderData || isLoading || enrichmentLoading) return;
-    if (user?.id ? !progressFetchedAfterMount : progressLoading) return;
+    if (user?.id ? !progressReady : progressLoading) return;
     if (shapeWritten.current.has(renderedList)) return;
     shapeWritten.current.add(renderedList);
     try {
@@ -356,7 +360,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       <div className="t100b">
       <GateReport id="list" ready={!isLoading} />
       {/* isLoading false does not mean the server has answered — it means we have something to draw. For a member's own figures those are different things, and the gap between them is how a member gets shown last season's totals with no loading state. */}
-      <GateReport id="progress" ready={user?.id ? progressFetchedAfterMount : !progressLoading} />
+      <GateReport id="progress" ready={user?.id ? progressReady : !progressLoading} />
       <GateReport id="enrichment" ready={!enrichmentLoading} />
       {comparisonRows.length >= MIN_QUALIFYING ? (
         <TheArgumentSection
@@ -379,7 +383,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       }} />
       <WaitingForRating courses={waitingCourses} />
       <Top100Leaderboard viewerId={memberId} list={renderedList as RankListSlug} listSize={viewerList?.total} />
-      <YourHundredBlock memberId={memberId} listSlug={renderedList} played={viewerList?.played ?? 0} rated={viewerList?.rated ?? 0} total={viewerList?.total ?? 0} ready={memberId ? progressFetchedAfterMount : false} />
+      <YourHundredBlock memberId={memberId} listSlug={renderedList} played={viewerList?.played ?? 0} rated={viewerList?.rated ?? 0} total={viewerList?.total ?? 0} ready={memberId ? progressReady : false} />
       <section className="t100b-section">
         <div className="t100b-list-head"><div><div className="t100b-kicker">THE LIST</div><div className="t100b-title">{heading}</div></div><div className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</div></div>
         {ranking === 'community' ? <div className="t100b-note">Ranked by golfers' average rating across the {community.rated.length} courses with two or more ratings. The rest follow in official order.</div> : null}

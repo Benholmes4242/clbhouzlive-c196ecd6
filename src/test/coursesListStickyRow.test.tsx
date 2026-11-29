@@ -46,7 +46,7 @@ const fx = vi.hoisted(() => {
   ]);
   const truth = {
     allPlayedTotal: 57, ratedTotal: 3, difficultyPercentiles: new Map([['a', 92]]),
-    regions: [], directoryTotal: 4, playedCount: 4, roundsTotal: 57, holesPlayed: 72, baseRows,
+    regions: [], directoryTotal: 4, playedCount: 4, roundsTotal: 57, baseRows,
   };
   return { baseRows, rows, holders, truth };
 });

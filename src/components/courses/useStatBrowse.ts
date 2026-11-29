@@ -253,23 +253,19 @@ export function groupBrowseRegions(
  * regardless of score/par/hole completeness.
  * stat_browse_facets.played_total: every course played by rating, any round or tick.
  * stat_browse_facets.scored_total: courses with scored 18-hole rounds.
- * directoryTotal / playedCount / roundsTotal / holesPlayed: the Courses page
- * list head reads these four figures from here and relies on the 10-minute
- * staleTime for freshness; no interval, subscription or refetch loop.
- * holesPlayed is a real head-only count of played whs_score_holes, null when
- * the read fails or is refused (never 0, never rounds x 18).
+ * directoryTotal / playedCount / roundsTotal: the Courses page list head
+ * reads these figures from here and relies on the 10-minute staleTime for
+ * freshness; no interval, subscription or refetch loop. Holes are derived in
+ * browseFiguresForScope as rounds × 18, so no whs_score_holes count is read.
  */
 export function useCourseBrowseTruth() {
   return useQuery({
     queryKey: ['course-browse-truth'],
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      const [facetsResult, difficultyResult, holesResult] = await Promise.all([
+      const [facetsResult, difficultyResult] = await Promise.all([
         supabase.rpc('get_stat_browse_facets' as never),
         supabase.from('stat_browse_base' as never).select('course_id, avg_to_par, region, sub_country, rounds, all_rounds, played_members, image_url, name').range(0, 9999),
-        Promise.resolve(
-          supabase.from('whs_score_holes' as never).select('*', { count: 'exact', head: true }).eq('played' as never, true as never),
-        ).catch(() => null),
       ]);
       if (facetsResult.error) throw facetsResult.error;
       if (difficultyResult.error) throw difficultyResult.error;
@@ -298,9 +294,7 @@ export function useCourseBrowseTruth() {
       const directoryTotal = dirRaw == null || !Number.isFinite(Number(dirRaw)) ? null : Number(dirRaw);
       const playedCount = baseRows.length;
       const roundsTotal = baseRows.reduce((sum, r) => sum + (Number(r.all_rounds) || 0), 0);
-      const holesPlayed =
-        holesResult && !holesResult.error && typeof holesResult.count === 'number' ? holesResult.count : null;
-      return { allPlayedTotal, ratedTotal, difficultyPercentiles, regions, directoryTotal, playedCount, roundsTotal, holesPlayed, baseRows };
+      return { allPlayedTotal, ratedTotal, difficultyPercentiles, regions, directoryTotal, playedCount, roundsTotal, baseRows };
     },
   });
 }
