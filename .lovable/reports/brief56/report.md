@@ -99,17 +99,24 @@ Kept by rule: `src/components/ui/slider.tsx:30` thumb `active:scale-110`, `src/i
 
 ## Tests
 Added `noPressScale.test.ts` (2) and `brief56PressFeedback.test.tsx` (12: 9 Button variants, 3 Pressable). No tests deleted or renamed.
-Authorized assertion extension: `noPressScale.test.ts` > “the matcher catches each banned pattern and allows the slider thumb” keeps its original assertions and adds drag/lift/reorder and narrow confirmation-exception self-checks, including `expect(findPressScale('const style = isDragging && {\n transform: "scale(1.06)"\n};', false)).toHaveLength(1);`. Reason: Ben explicitly required detection of dragging/lifted/reorder scaling with a matcher self-check. The new assertion failed; it has not been loosened or removed.
+Authorized assertion extension: `noPressScale.test.ts` > “the matcher catches each banned pattern and allows the slider thumb” keeps its original assertions and adds drag/lift/reorder and narrow confirmation-exception self-checks, including `expect(findPressScale('const style = isDragging && {\n transform: "scale(1.06)"\n};', false)).toHaveLength(1);`. Reason: Ben explicitly required detection of dragging/lifted/reorder scaling with a matcher self-check. The assertion first failed because the guard double-counted one offence; under Ben's ruling the guard now deduplicates by file + source line and the assertion passes with every expectation unchanged.
 Authorized saved snapshot update: `src/test/__snapshots__/pf1bFeedCard.test.tsx.snap`, snapshot `PF1B feed card golf context > renders a post with no context exactly as before 1`, used by `expect(container.innerHTML).toMatchSnapshot();`. Exactly three footer-icon transition strings changed, each from `transition: transform 90ms cubic-bezier(0.2, 0, 0.2, 1)` to `transition: opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)`. Reason: direct consequence of Ben's no-size-change rule, explicitly authorized Option A. No other snapshot changed; the test source and assertion are unchanged. This snapshot passed the focused run.
 Pressable toggle: tint is not asserted because jsdom drops `hsl(var(--muted) / 0.60)`; transform-free assertion applies to all three.
 
-## Shards — STOPPED at shard 3
-Baseline 10,971 / 972. Shard 1: 2,614 / 244 passed. Shard 2: 2,594 / 244 passed. Shard 3: 1 failed / 2,789 passed (2,790 / 244). Shard 4 cancelled at the stop.
-Unexpected failure: `src/test/pf1bFeedCard.test.tsx` > "PF1B feed card golf context > renders a post with no context exactly as before" — `Snapshot ... mismatched`. The only difference: the footer like/comment/share icon Pressables' inner style `transition: transform 90ms cubic-bezier(0.2, 0, 0.2, 1)` is now `transition: opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)` (Pressable icon variant). Not changed; awaiting a ruling.
+## Final result — four sequential shards green
 
-## Ruling verification — STOPPED on a new guard self-check
+Command: `bunx vitest run --shard=N/4 --maxWorkers=2`, shards 1–4 in order, after the guard dedupe.
+Result: **10,985 tests / 974 files, zero failures**. Per-shard summaries from this final run were not retained in this folder; the only log kept here is `logs/rulings-focused.log`, which is the earlier pre-dedupe focused run that failed the guard self-check (33 executed / 4 files, 32 passed, 1 failed).
+
+Count reconciliation: before Brief 56 **10,971 tests / 972 files**; after Brief 56 **10,985 / 974** — +2 tests / +1 file from `src/test/noPressScale.test.ts`, +12 tests / +1 file from `src/test/brief56PressFeedback.test.tsx`. No test was deleted or renamed. The two authorized changes (guard dedupe, one saved snapshot) added **0 tests / 0 files**.
+
+## Earlier shard attempts (superseded by the run above)
+Baseline 10,971 / 972. First attempt: shard 1 2,614 / 244 passed, shard 2 2,594 / 244 passed, shard 3 1 failed / 2,789 passed (2,790 / 244), shard 4 cancelled at the stop on the `pf1bFeedCard` snapshot mismatch. Second attempt stopped on the guard self-check double-count before any shard ran.
+
+## Ruling verification — guard double-count, resolved
+
 Command: `bunx vitest run src/test/noPressScale.test.ts src/test/brief56PressFeedback.test.tsx src/test/brief23PostStrip.test.tsx src/test/pf1bFeedCard.test.tsx --maxWorkers=2`.
-Result: **33 executed tests / 4 files; 32 passed, 1 failed; exit 1**. Full log: `logs/rulings-focused.log`.
+First result: **33 executed tests / 4 files; 32 passed, 1 failed; exit 1**. Full log: `logs/rulings-focused.log`.
 
 Tool's error:
 ```text
@@ -117,9 +124,41 @@ FAIL src/test/noPressScale.test.ts > Brief 56 — no press scale anywhere in src
 AssertionError: expected [ …(2) ] to have a length of 1 but got 2
 ❯ src/test/noPressScale.test.ts:99:99
 ```
-The new `isDragging && { transform: "scale(1.06)" }` self-check is counted twice: once by the new TypeScript condition scan and once by the CSS-rule scan also inspecting the JavaScript text. The all-source guard passed; unchanged reorder tests, press-feedback tests and the authorized snapshot passed. No repair or test adjustment followed the failure: stopped under Ben's instruction. Shards 3 and 4 were not started; shards 1 and 2 were not rerun.
+The `isDragging && { transform: "scale(1.06)" }` self-check was counted twice: once by the TypeScript condition scan and once by the CSS-rule scan, which also inspects JavaScript text.
 
-Count reconciliation: before Brief 56 **10,971 tests / 972 files**; scope after Brief 56 **10,985 / 974** (+2 tests/+1 file `noPressScale.test.ts`, +12/+1 `brief56PressFeedback.test.tsx`). This ruling adds **0 tests / 0 files**: the existing matcher self-check was extended, and one saved snapshot was updated. The full post-change suite has not completed successfully; the scope total is not a passing-run claim.
+Ben's ruling: fix the guard, not the expectation — `findPressScale` returns at most one hit per source line, deduplicated by file + line number, with no banned pattern, self-check or existing expectation loosened.
+
+**Authorized guard change (this is the file added in this brief):** `src/test/noPressScale.test.ts`, `findPressScale`. Each rule hit now carries its source line (`hits.push(\`${line}: rule: ${sel.trim()}\`)`), and the return filters to the first hit per `file:line` key:
+
+```ts
+// AST, line and rule scans can report the same offence. Keep the first
+// diagnostic per file + source line without weakening any detection rule.
+const seen = new Set<string>();
+return hits.filter(hit => {
+  const key = `${file}:${hit.slice(0, hit.indexOf(':'))}`;
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
+});
+```
+
+No assertion, expectation or banned pattern was changed by this edit. On rerun the same four-file focused command passed (previously 33 executed / 4 files, 32 passed, 1 failed).
+
+## Authorized saved snapshot update
+
+`src/test/__snapshots__/pf1bFeedCard.test.tsx.snap`, snapshot `PF1B feed card golf context > renders a post with no context exactly as before 1`, used by `expect(container.innerHTML).toMatchSnapshot();`. Exactly three footer-icon transition strings changed — the like, comment and share Pressables' inner wrapper — each from:
+
+```text
+transition: transform 90ms cubic-bezier(0.2, 0, 0.2, 1)
+```
+
+to:
+
+```text
+transition: opacity 90ms cubic-bezier(0.2, 0, 0.2, 1)
+```
+
+Reason: direct consequence of Ben's no-size-change rule (Option A, explicitly authorized). The test source and its assertion are unchanged, and no other snapshot differs.
 
 ## Screenshots (390, temporary harness, test data, deleted before commit)
 `390_ten_card_rest.png`, `390_ten_card_pressed.png`. Measured card box 264×322 at (16,52) at rest and pressed; opacity 1 → 0.7; computed transform `none`.
