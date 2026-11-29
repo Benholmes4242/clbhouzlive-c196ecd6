@@ -2698,7 +2698,8 @@ export type Database = {
       }
       coach_links: {
         Row: {
-          business_id: string
+          business_id: string | null
+          coach_user_id: string | null
           created_at: string
           end_index: number | null
           ended_at: string | null
@@ -2710,7 +2711,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          business_id: string
+          business_id?: string | null
+          coach_user_id?: string | null
           created_at?: string
           end_index?: number | null
           ended_at?: string | null
@@ -2722,7 +2724,8 @@ export type Database = {
           user_id: string
         }
         Update: {
-          business_id?: string
+          business_id?: string | null
+          coach_user_id?: string | null
           created_at?: string
           end_index?: number | null
           ended_at?: string | null
@@ -2740,6 +2743,48 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "business_accounts"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_coach_user_id_fkey"
+            columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "coach_links_user_id_fkey"
@@ -24226,8 +24271,14 @@ export type Database = {
           years: Json
         }[]
       }
-      get_coach_golfers: { Args: { p_business_id: string }; Returns: Json }
-      get_coach_results: { Args: { p_business_id: string }; Returns: Json }
+      get_coach_golfers: {
+        Args: { p_business_id?: string; p_coach_user_id?: string }
+        Returns: Json
+      }
+      get_coach_results: {
+        Args: { p_business_id?: string; p_coach_user_id?: string }
+        Returns: Json
+      }
       get_competition_boards: {
         Args: {
           p_limit?: number
@@ -29253,7 +29304,8 @@ export type Database = {
       my_rounds_export_summary: { Args: never; Returns: Json }
       name_coach: {
         Args: {
-          p_business_id: string
+          p_business_id?: string
+          p_coach_user_id?: string
           p_share_name?: boolean
           p_show_on_profile?: boolean
         }
@@ -29681,6 +29733,17 @@ export type Database = {
       save_checked_poster: {
         Args: { p_media_id: string; p_poster_url?: string }
         Returns: boolean
+      }
+      search_coaches: {
+        Args: { p_query: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          kind: string
+          name: string
+          slug: string
+          subtitle: string
+        }[]
       }
       search_course_ids: {
         Args: { p_limit?: number; p_query: string }
