@@ -74,10 +74,22 @@ export function findPressScale(src: string, isCss: boolean, file = ''): string[]
     let r: RegExpExecArray | null;
     while ((r = rule.exec(src))) {
       const sel = r[1].replace(/\/\*[\s\S]*?\*\//g, '');
-      if (PRESS_SELECTOR.test(sel) && SCALE_BODY.test(r[2]) && !SLIDER_THUMB.test(sel)) hits.push(`rule: ${sel.trim()}`);
+      if (PRESS_SELECTOR.test(sel) && SCALE_BODY.test(r[2]) && !SLIDER_THUMB.test(sel)) {
+        const start = r.index + r[1].search(/\S/);
+        const line = src.slice(0, start).split('\n').length;
+        hits.push(`${line}: rule: ${sel.trim()}`);
+      }
     }
   }
-  return hits;
+  // AST, line and rule scans can report the same offence. Keep the first
+  // diagnostic per file + source line without weakening any detection rule.
+  const seen = new Set<string>();
+  return hits.filter(hit => {
+    const key = `${file}:${hit.slice(0, hit.indexOf(':'))}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 describe('Brief 56 — no press scale anywhere in src', () => {
