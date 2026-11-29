@@ -623,7 +623,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
                 style={{ color: INK }}
               >
                 <span className="flex w-full items-center gap-2">
-                  <CountryFlag country={c.sub_country} size="sm" />
+                  <span aria-hidden="true"><CountryFlag country={c.sub_country} size="sm" /></span>
                   <span className="flex-1 min-w-0 truncate">{c.sub_country}</span>
                 </span>
               </SelectItem>

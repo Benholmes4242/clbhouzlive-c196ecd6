@@ -1,9 +1,9 @@
-# Brief 51 — STOP report
+# Brief 51 — final report
 
 ## Status
-Implementation is saved but Brief 51 is **not closed**. Work stopped on the first unexpected failure, in a newly added regression test. The failing assertion has not been changed or rerun. Four shards and browser captures have not been run.
+Brief 51 implementation and requested public-screen checks are complete. Ben ruled that the doubled flag/name is an app accessibility fault; area-option flags are now decorative only inside StatBrowse. CountryFlag defaults and the Texas assertion are unchanged. The existing case adds `expect(within(groups[0]).getByRole('option', { name: 'England' })).toHaveAccessibleName('England')`; no case-count change. All four sequential shards passed, and real public Courses captures are saved. Security findings are reported, not changed.
 
-## Exact failure
+## Original stop — retained history
 `src/test/brief51EveryPlayedCourse.test.tsx:66:30`
 
 Case: `Brief 51 every played course > groups Portugal, Spain and Texas after Britain & Ireland by course counts`
@@ -20,7 +20,7 @@ Assertion:
 expect(within(groups[2]).getByRole('option', { name: 'Texas' })).toBeInTheDocument();
 ```
 
-The existing CountryFlag adds an accessible Texas label to the option's visible Texas label. The dropdown grouping/order assertions before this line passed, but the case as a whole failed. No component was changed to accommodate the test. Proposed narrowly scoped correction, awaiting Ben: change this new assertion's accessible name to `Texas Texas`, preserving its role and USA-group scope.
+The original failure exposed the doubled accessible name. Ben rejected changing the Texas expectation; the correction wraps only area-option flags in `aria-hidden="true"`. The Texas expectation remains exactly as quoted, and England now has one exact accessible name too.
 
 Full original output: `focused.log`.
 
@@ -47,12 +47,22 @@ bunx vitest run src/test/brief51EveryPlayedCourse.test.tsx src/test/brief51Playe
 
 Focused result: **107 executed, 106 passed, 1 failed; 7 files, 6 passed and 1 failed**. Build telemetry at 2026-11-29T08:38:12Z: **build OK**. Intermediate missing-field errors from the earlier incomplete edit were resolved before the tests ran.
 
-Full-suite after total: **not executed or verified**. Expected scope, based on added cases only: **10,913 / 967**, a delta of **+13 tests / +2 files**:
-- `brief51EveryPlayedCourse.test.tsx`: +9 cases (8 passed, 1 failed in focused run).
+Full-suite after total: **10,913 tests / 967 files, all passed**, a delta of **+13 tests / +2 files**:
+- `brief51EveryPlayedCourse.test.tsx`: +9 cases (all passed in shard 1; original focused failure retained above).
 - `brief51PlayedReads.test.tsx`: +4 cases (all passed).
 - Existing files: no count delta. No tests deleted. One case display name changed as listed below; the parameterized Top 100 case name interpolates the newly authorized value.
 
-Four sequential shards: **not started**, per STOP rule; no full-suite pass claim.
+Four sequential shards, run one after another with `bunx vitest run --shard=N/4`:
+
+| Shard | Passed files | Passed tests |
+|---|---:|---:|
+| 1/4 | 242 | 2,610 |
+| 2/4 | 242 | 2,589 |
+| 3/4 | 242 | 2,773 |
+| 4/4 | 241 | 2,941 |
+| Total | 967 | 10,913 |
+
+Zero failures. Complete logs: `shards/s1.log` through `shards/s4.log`. Latest preview telemetry: **build OK**, 2026-11-29T09:07:50Z. No manual build/typecheck was run.
 
 ## Authorized existing test changes (same case counts)
 Brief 51 expressly authorizes old played-lead, scored-head-total and base-row-shape test updates. All modified fixture shapes add distinct all-round/played-member values where needed to distinguish populations. No unrelated assertions were changed.
@@ -104,9 +114,168 @@ Brief 51 expressly authorizes old played-lead, scored-head-total and base-row-sh
 - .lovable/reports/brief51/report.md (new)
 - .lovable/reports/brief51/focused.log (new)
 
-## Pending / blockers
-- Exact new-test correction awaits Ben's authorization; do not rerun or edit it silently.
-- Four sequential shards await that correction.
-- All six requested capture states (390 dropdown/all groups, Portugal Most played, Portugal Toughest, Texas Top rated, All areas header; 320 dropdown) remain unverified/not captured.
-- No real-user or public browser end-to-end verification has been performed; data-read checks above are jsdom fixtures only.
-- No security scan was run; no findings were altered or “Fix all” invoked.
+## Real public browser verification and screenshots
+- No fixture session, no stubbed reads, no guest minting, no SQL. Real public Courses data at localhost:8080.
+- Exact England and Texas option names each found once at 390 and 320.
+- `screenshots/area-dropdown-390.png` and `area-dropdown-320.png`; six supplemental `area-group-N-390.png` captures cover all macro-group endpoints. Actual groups: Britain & Ireland, Continental Europe, USA, Middle East, Oceania, Rest of World. The dropdown scrolls; no layout change was made to flatten every option into one screenshot.
+- `portugal-played-390.png`: Quinta do Lago (South), 36 rounds. Live side count is **11 members**, not the brief's two-member example; the regression fixture separately asserts 36 rounds / 2 members.
+- `portugal-toughest-390.png`: “No scored rounds in Portugal yet.”; existing Most played switch was clicked and returned to the played lens.
+- `texas-rated-390.png`: Big Easy Ranch, rating 8.6, one rating.
+- `all-areas-header-390.png`: 561 courses, 6,920 rounds, 124,560 holes (live capture, not hardcoded copy).
+- Screenshots were inspected; final Portugal/Texas captures wait for settled real results. Signed-in checks are unavailable: `lovable auth-session --json --self` refused with `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it`. Public captures do not claim signed-in verification.
+
+## Security — read only
+Ben reports four critical findings in the UI. `security.get_scan_results(force=true)` returned **38 `error`-level database findings**, 96 warnings and 108 informational findings, not an identifiable four-item set. All 38 are enumerated below by title, table/function and scanner statement rather than guessing which four Ben sees. No Fix all, ignore, security mutation, SQL or migration was used. The database scanner is marked complete/up to date; the separate agent security scan is unknown/not up to date, so this is not a comprehensive clean-security claim. Ben was asked which four UI titles are shown; that identification remains outstanding.
+
+### 1. Any user or guest can add any record to business_profile_events
+- **Table/function or storage rule:** `public|business_profile_events`
+- **What it says:** An access rule on business_profile_events only checks that someone is signed in, and guest sign-ins are on, so any user or guest can add any record to it.
+
+### 2. Any user or guest can add any record to business_accounts
+- **Table/function or storage rule:** `public|business_accounts`
+- **What it says:** An access rule on business_accounts only checks that someone is signed in, and guest sign-ins are on, so any user or guest can add any record to it.
+
+### 3. Anyone can read, change and delete all of major_tournaments
+- **Table/function or storage rule:** `public|major_tournaments`
+- **What it says:** No access rules protect major_tournaments, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 4. Anyone can read, change and delete all of geo_region_aliases
+- **Table/function or storage rule:** `public|geo_region_aliases`
+- **What it says:** No access rules protect geo_region_aliases, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 5. Anyone can read, change and delete all of _fn_backup_20261117
+- **Table/function or storage rule:** `public|_fn_backup_20261117`
+- **What it says:** No access rules protect _fn_backup_20261117, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 6. Anyone can read, change and delete all of tour_push_rotation
+- **Table/function or storage rule:** `public|tour_push_rotation`
+- **What it says:** No access rules protect tour_push_rotation, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 7. Anyone can read, change and delete all of this table
+- **Table/function or storage rule:** `public|_feed_v3_backup_20261126`
+- **What it says:** No access rules protect _feed_v3_backup_20261126, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 8. Anyone can read, change and delete all of this table
+- **Table/function or storage rule:** `public|_new_post_notif_backup_20261125`
+- **What it says:** No access rules protect _new_post_notif_backup_20261125, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 9. Anyone can read, change and delete all of spatial_ref_sys
+- **Table/function or storage rule:** `public|spatial_ref_sys`
+- **What it says:** No access rules protect spatial_ref_sys, so anyone using your app can read, change and delete every record in it, and add new ones.
+
+### 10. Anyone can read every record in user_badge_pins
+- **Table/function or storage rule:** `public|user_badge_pins`
+- **What it says:** An access rule on user_badge_pins lets anyone read every record in it, with no limit on which ones they can see.
+
+### 11. Anyone can read every record in prediction_audit_log
+- **Table/function or storage rule:** `public|prediction_audit_log`
+- **What it says:** An access rule on prediction_audit_log lets anyone read every record in it, with no limit on which ones they can see.
+
+### 12. Anyone can read every record in sr_player_statistics_snapshots
+- **Table/function or storage rule:** `public|sr_player_statistics_snapshots`
+- **What it says:** An access rule on sr_player_statistics_snapshots lets anyone read every record in it, with no limit on which ones they can see.
+
+### 13. Anyone can read every record in sr_player_profiles
+- **Table/function or storage rule:** `public|sr_player_profiles`
+- **What it says:** An access rule on sr_player_profiles lets anyone read every record in it, with no limit on which ones they can see.
+
+### 14. Anyone can read every record in user_presence
+- **Table/function or storage rule:** `public|user_presence`
+- **What it says:** An access rule on user_presence lets anyone read every record in it, with no limit on which ones they can see.
+
+### 15. Anyone can read every record in user_relationships
+- **Table/function or storage rule:** `public|user_relationships`
+- **What it says:** An access rule on user_relationships lets anyone read every record in it, with no limit on which ones they can see.
+
+### 16. Anyone can read every record in user_exploration_stats
+- **Table/function or storage rule:** `public|user_exploration_stats`
+- **What it says:** An access rule on user_exploration_stats lets anyone read every record in it, with no limit on which ones they can see.
+
+### 17. Any user or guest can read every record in this table
+- **Table/function or storage rule:** `public|whs_friend_handicap_snapshots`
+- **What it says:** An access rule on whs_friend_handicap_snapshots lets any user or guest read every record in it, with no limit on which ones they can see.
+
+### 18. Any user or guest can read every record in mentions
+- **Table/function or storage rule:** `public|mentions`
+- **What it says:** An access rule on mentions lets any user or guest read every record in it, with no limit on which ones they can see.
+
+### 19. Anyone can read every record in user_badges
+- **Table/function or storage rule:** `public|user_badges`
+- **What it says:** An access rule on user_badges lets anyone read every record in it, with no limit on which ones they can see.
+
+### 20. Anyone can read every record in sr_scorecards
+- **Table/function or storage rule:** `public|sr_scorecards`
+- **What it says:** An access rule on sr_scorecards lets anyone read every record in it, with no limit on which ones they can see.
+
+### 21. Anyone can read every record in business_team_members
+- **Table/function or storage rule:** `public|business_team_members`
+- **What it says:** An access rule on business_team_members lets anyone read every record in it, with no limit on which ones they can see.
+
+### 22. Anyone can change any record in ai_predictions
+- **Table/function or storage rule:** `public|ai_predictions`
+- **What it says:** An access rule on ai_predictions lets anyone change any record in it, including ones they did not create. The technical details list 2 more.
+
+### 23. Anyone can read every record in sr_player_statistics
+- **Table/function or storage rule:** `public|sr_player_statistics`
+- **What it says:** An access rule on sr_player_statistics lets anyone read every record in it, with no limit on which ones they can see.
+
+### 24. Any user or guest can read every record in user_friends
+- **Table/function or storage rule:** `public|user_friends`
+- **What it says:** An access rule on user_friends lets any user or guest read every record in it, with no limit on which ones they can see.
+
+### 25. Any user or guest can read every record in pickem_picks
+- **Table/function or storage rule:** `public|pickem_picks`
+- **What it says:** An access rule on pickem_picks lets any user or guest read every record in it, with no limit on which ones they can see.
+
+### 26. Anyone can change any record in player_ratings
+- **Table/function or storage rule:** `public|player_ratings`
+- **What it says:** An access rule on player_ratings lets anyone change any record in it, including ones they did not create. The technical details list 3 more.
+
+### 27. Anyone can read every record in sr_tee_times
+- **Table/function or storage rule:** `public|sr_tee_times`
+- **What it says:** An access rule on sr_tee_times lets anyone read every record in it, with no limit on which ones they can see.
+
+### 28. Anyone can read every record in sr_players
+- **Table/function or storage rule:** `public|sr_players`
+- **What it says:** An access rule on sr_players lets anyone read every record in it, with no limit on which ones they can see.
+
+### 29. Anyone can add any record to ping_matches
+- **Table/function or storage rule:** `public|ping_matches`
+- **What it says:** An access rule on ping_matches lets anyone add any record to it without any check on what it contains.
+
+### 30. Anyone can read every record in sr_tee_time_players
+- **Table/function or storage rule:** `public|sr_tee_time_players`
+- **What it says:** An access rule on sr_tee_time_players lets anyone read every record in it, with no limit on which ones they can see.
+
+### 31. A file storage rule does not tie files to who uploaded them
+- **Table/function or storage rule:** `storage|objects|Authenticated users can update course images`
+- **What it says:** This file storage rule does not tie the files it covers in course-images to whoever uploaded them, but other limits on it decide what the people it covers can actually reach.
+
+### 32. A rule lets anyone delete files in avatars
+- **Table/function or storage rule:** `storage|objects|Anyone can delete images in avatars`
+- **What it says:** On its own, this file storage rule lets anyone delete the files it covers in avatars regardless of who uploaded them.
+
+### 33. A rule lets anyone replace files in avatars
+- **Table/function or storage rule:** `storage|objects|Anyone can update images in avatars`
+- **What it says:** On its own, this file storage rule lets anyone replace the files it covers in avatars regardless of who uploaded them.
+
+### 34. A file storage rule does not tie files to who uploaded them
+- **Table/function or storage rule:** `storage|objects|Authenticated users can delete course images`
+- **What it says:** This file storage rule does not tie the files it covers in course-images to whoever uploaded them, but other limits on it decide what the people it covers can actually reach.
+
+### 35. A rule lets anyone replace files in player-headshots
+- **Table/function or storage rule:** `storage|objects|Service role can update player headshots`
+- **What it says:** On its own, this file storage rule lets anyone replace the files it covers in player-headshots regardless of who uploaded them.
+
+### 36. A rule lets anyone delete files in player-headshots
+- **Table/function or storage rule:** `storage|objects|Service role can delete player headshots`
+- **What it says:** On its own, this file storage rule lets anyone delete the files it covers in player-headshots regardless of who uploaded them.
+
+### 37. A rule lets anyone download files in comment-images
+- **Table/function or storage rule:** `storage|objects|Anyone can view comment images`
+- **What it says:** On its own, this file storage rule lets anyone download the files it covers in comment-images regardless of who uploaded them.
+
+### 38. A rule lets anyone download files in message-media
+- **Table/function or storage rule:** `storage|objects|Anyone can view message media`
+- **What it says:** On its own, this file storage rule lets anyone download the files it covers in message-media regardless of who uploaded them.
+

@@ -64,6 +64,7 @@ describe('Brief 51 every played course', () => {
     ]);
     expect(within(groups[1]).getAllByRole('option').map(option => option.textContent)).toEqual(['Portugal', 'Spain']);
     expect(within(groups[2]).getByRole('option', { name: 'Texas' })).toBeInTheDocument();
+    expect(within(groups[0]).getByRole('option', { name: 'England' })).toHaveAccessibleName('England');
   });
   it('Most played uses 36 all rounds and two played members, not scored counts', () => {
     const { container } = render(<BrowseCourseCard row={row} lens="played" onClick={vi.fn()} />);
