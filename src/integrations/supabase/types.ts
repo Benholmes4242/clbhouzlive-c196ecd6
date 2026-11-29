@@ -22118,6 +22118,7 @@ export type Database = {
       }
       stat_browse_base: {
         Row: {
+          all_rounds: number | null
           avg_to_par: number | null
           community_rating: number | null
           country: string | null
@@ -22128,6 +22129,7 @@ export type Database = {
           members: number | null
           name: string | null
           open_crowns: number | null
+          played_members: number | null
           region: string | null
           regional_rank: number | null
           review_count: number | null
@@ -27103,6 +27105,7 @@ export type Database = {
           p_region?: string
         }
         Returns: {
+          all_rounds: number
           avg_to_par: number
           community_rating: number
           country: string
@@ -27113,6 +27116,7 @@ export type Database = {
           members: number
           name: string
           open_crowns: number
+          played_members: number
           region: string
           regional_rank: number
           review_count: number
