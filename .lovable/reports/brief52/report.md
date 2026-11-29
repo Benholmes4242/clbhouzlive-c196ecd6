@@ -1,4 +1,43 @@
-# Brief 52 — typecheck stop corrected; brief not closed
+# Brief 52 — implementation and fixture checks complete
+
+## Signed-off mock and final verification
+
+The signed-off `mock52_club_message_actions.html` was received and inspected. Existing implementation matches the requested action/time-line measurements; no further application changes were needed during this comparison.
+
+**Written measurements versus mock:** there is no discrepancy in the changed action rows or Report line: body-to-first-rule is 8px; rows are full width, minimum 40px, 10px vertical padding with 4px at the last row's bottom, 0.5px top rule, 13px/700 labels, 14px chevrons with stroke 2.5; Report is 11px/500, 6px gaps, enlarged tap area. Browser measurements record first two-row action height 40.5px and last action 40px, with exactly 8px from body to first row at 390 and 320.
+
+**Frozen surrounding differences retained under “bubble unchanged”:** the mock hardcodes `18px 18px 18px 6px` corners even for a single bubble; the existing run-aware single bubble remains `18px` on all corners and stacked runs retain their existing 6px inner corners. The mock loads Inter; the app retains its canonical system stack. The mock omits the incoming bubble edge, whereas the existing 0.5px incoming edge stays unchanged. Header, crest, composer and decorative phone frame are outside Brief 52; none were copied into the app. Captures use the actual MessageBubble and SquircleAvatar with an illustrative thread frame, not a recreated full production thread.
+
+### Four sequential shards — final run
+
+| Command | Tests passed | Files passed |
+| --- | ---: | ---: |
+| `bunx vitest run --shard=1/4` | 2,610 | 242 |
+| `bunx vitest run --shard=2/4` | 2,589 | 242 |
+| `bunx vitest run --shard=3/4` | 2,773 | 242 |
+| `bunx vitest run --shard=4/4` | 2,956 | 242 |
+| **Full suite** | **10,928** | **968** |
+
+All four ran one after another; zero failures. Retained complete output: `shards/final-s1.log` through `final-s4.log`. Before: **10,913 tests / 967 files** (Brief 51); after: **10,928 / 968**, **+15 / +1**, entirely the new `brief52MessageActions.test.tsx` cases inventoried below. No tests were deleted, renamed or rewritten; the only setup correction was `initAsync:false`, with every assertion unchanged. Latest available preview entry: **build OK**, 2026-11-29T09:18:22Z.
+
+### Requested screenshots — explicitly test data
+
+All screenshots use real MessageBubble rendering with fixture messages; none is a signed-in production conversation:
+
+- `screenshots/two-390.png`: note plus East/West rows; `08:50 · Report`.
+- `screenshots/one-390.png`: note plus one East row; `08:50 · Report`.
+- `screenshots/nudge-390.png`: legacy single-action onboarding nudge.
+- `screenshots/run-390.png`: three ordinary incoming messages, one Report only below the final bubble.
+- `screenshots/two-320.png`: two-row message at 320px, no overflow or overlapping controls.
+- `screenshots/report-open-390.png`: supplemental real ReportSheet opening (not submitted).
+
+All six images were visually inspected. `measurements.json` records row geometry, 14px chevrons, one Report per run, no flag icons and no horizontal overflow. Browser fixture navigation read back `/courses/east?tab=reviews` and `/courses/west?tab=reviews`; Report opened the real sheet. No report was submitted and no production data was written. Final fixture runs had no page errors. The capture apparatus initially needed JSON-module, React-export, refresh-preamble and provider-version corrections; these changed only the temporary harness, not the app or tests.
+
+The repeated `lovable auth-session --json --self` check refused for the user-managed backend, so signed-in production message checks remain unavailable. This is fixture verification, not authenticated end-to-end acceptance. No SQL, migration, backend deployment, scheduling, security changes or protected-config changes.
+
+## Historical progress and stop record
+
+The sections below retain the earlier stop and partial-run evidence; final status and totals are the ones above.
 
 ## Typecheck correction
 

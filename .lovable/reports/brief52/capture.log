@@ -1,0 +1,355 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+console debug [vite] connecting...
+console debug [vite] connected.
+console info %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+console info [chrome] statusbar.set skipped (bridge-down) {style: dark, color: FF0A0A0C, overlay: true, blur: false}
+diagnostics [] ‹
+SC
+Sundridge Park Golf Club
+Business
+SC
+Morning Richard. Just a quick note from us as your home golf club. Reviews help us get feedback and develop the club, so when you have a chance, please review both of our courses, with or without photos.
+Review the East Course
+Review the West Course
+08:50
+·
+Report
+Message
+console debug [vite] connecting...
+console debug [vite] connected.
+console info %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+console info [chrome] statusbar.set skipped (bridge-down) {style: dark, color: FF0A0A0C, overlay: true, blur: false}
+diagnostics [] ‹
+SC
+Sundridge Park Golf Club
+Business
+SC
+Morning Andrew. Just a quick note from us as your home golf club. Reviews help us get feedback and develop the club, so when you have a chance, please review our East Course, with or without photos.
+Review the East Course
+08:50
+·
+Report
+Message
+console debug [vite] connecting...
+console debug [vite] connected.
+console info %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+console info [chrome] statusbar.set skipped (bridge-down) {style: dark, color: FF0A0A0C, overlay: true, blur: false}
+diagnostics [] ‹
+C
+clbhouz
+C
+Connect your handicap to see your rounds in one place.
+Connect your handicap
+08:50
+·
+Report
+Message
+console debug [vite] connecting...
+console debug [vite] connected.
+console info %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+console info [chrome] statusbar.set skipped (bridge-down) {style: dark, color: FF0A0A0C, overlay: true, blur: false}
+diagnostics [] ‹
+TH
+Thomas Holmes
+Morning! Are you playing on Saturday?
+I can make the early tee time.
+TH
+Shall we meet at the clubhouse at eight?
+08:50
+·
+Report
+Message
+console debug [vite] connecting...
+console debug [vite] connected.
+console info %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+console info [chrome] statusbar.set skipped (bridge-down) {style: dark, color: FF0A0A0C, overlay: true, blur: false}
+diagnostics [] ‹
+SC
+Sundridge Park Golf Club
+Business
+SC
+Morning Richard. Just a quick note from us as your home golf club. Reviews help us get feedback and develop the club, so when you have a chance, please review both of our courses, with or without photos.
+Review the East Course
+Review the West Course
+08:50
+·
+Report
+Message
+[
+  {
+    "bubbles": [
+      {
+        "rect": {
+          "x": 68,
+          "y": 134,
+          "width": 266.75,
+          "height": 224.0625,
+          "top": 134,
+          "right": 334.75,
+          "bottom": 358.0625,
+          "left": 68
+        },
+        "radius": "18px",
+        "padding": "8px 12px",
+        "buttons": [
+          {
+            "label": "Review the East Course",
+            "rect": {
+              "x": 81,
+              "y": 268.5625,
+              "width": 240.75,
+              "height": 40.5,
+              "top": 268.5625,
+              "right": 321.75,
+              "bottom": 309.0625,
+              "left": 81
+            },
+            "padding": "10px 0px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          },
+          {
+            "label": "Review the West Course",
+            "rect": {
+              "x": 81,
+              "y": 309.0625,
+              "width": 240.75,
+              "height": 40,
+              "top": 309.0625,
+              "right": 321.75,
+              "bottom": 349.0625,
+              "left": 81
+            },
+            "padding": "10px 0px 4px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          }
+        ],
+        "bodyToRows": 8
+      }
+    ],
+    "reportButtons": 1,
+    "flags": 0,
+    "overflow": false,
+    "width": 390,
+    "kind": "two",
+    "errors": [],
+    "navigation": "East and West routes verified",
+    "reportSheet": "opened, no submission"
+  },
+  {
+    "bubbles": [
+      {
+        "rect": {
+          "x": 68,
+          "y": 134,
+          "width": 266.75,
+          "height": 183.5625,
+          "top": 134,
+          "right": 334.75,
+          "bottom": 317.5625,
+          "left": 68
+        },
+        "radius": "18px",
+        "padding": "8px 12px",
+        "buttons": [
+          {
+            "label": "Review the East Course",
+            "rect": {
+              "x": 81,
+              "y": 268.5625,
+              "width": 240.75,
+              "height": 40,
+              "top": 268.5625,
+              "right": 321.75,
+              "bottom": 308.5625,
+              "left": 81
+            },
+            "padding": "10px 0px 4px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          }
+        ],
+        "bodyToRows": 8
+      }
+    ],
+    "reportButtons": 1,
+    "flags": 0,
+    "overflow": false,
+    "width": 390,
+    "kind": "one",
+    "errors": []
+  },
+  {
+    "bubbles": [
+      {
+        "rect": {
+          "x": 68,
+          "y": 132.1875,
+          "width": 266.75,
+          "height": 105.1875,
+          "top": 132.1875,
+          "right": 334.75,
+          "bottom": 237.375,
+          "left": 68
+        },
+        "radius": "18px",
+        "padding": "8px 12px",
+        "buttons": [
+          {
+            "label": "Connect your handicap",
+            "rect": {
+              "x": 81,
+              "y": 188.375,
+              "width": 240.75,
+              "height": 40,
+              "top": 188.375,
+              "right": 321.75,
+              "bottom": 228.375,
+              "left": 81
+            },
+            "padding": "10px 0px 4px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          }
+        ],
+        "bodyToRows": 8
+      }
+    ],
+    "reportButtons": 1,
+    "flags": 0,
+    "overflow": false,
+    "width": 390,
+    "kind": "nudge",
+    "errors": []
+  },
+  {
+    "bubbles": [
+      {
+        "rect": {
+          "x": 68,
+          "y": 132.1875,
+          "width": 247.234375,
+          "height": 57.1875,
+          "top": 132.1875,
+          "right": 315.234375,
+          "bottom": 189.375,
+          "left": 68
+        },
+        "radius": "18px 18px 18px 6px",
+        "padding": "8px 12px",
+        "buttons": [],
+        "bodyToRows": null
+      },
+      {
+        "rect": {
+          "x": 68,
+          "y": 192.375,
+          "width": 199.875,
+          "height": 57.1875,
+          "top": 192.375,
+          "right": 267.875,
+          "bottom": 249.5625,
+          "left": 68
+        },
+        "radius": "6px 18px 18px 6px",
+        "padding": "8px 12px",
+        "buttons": [],
+        "bodyToRows": null
+      },
+      {
+        "rect": {
+          "x": 68,
+          "y": 252.5625,
+          "width": 255.078125,
+          "height": 57.1875,
+          "top": 252.5625,
+          "right": 323.078125,
+          "bottom": 309.75,
+          "left": 68
+        },
+        "radius": "6px 18px 18px",
+        "padding": "8px 12px",
+        "buttons": [],
+        "bodyToRows": null
+      }
+    ],
+    "reportButtons": 1,
+    "flags": 0,
+    "overflow": false,
+    "width": 390,
+    "kind": "run",
+    "errors": []
+  },
+  {
+    "bubbles": [
+      {
+        "rect": {
+          "x": 68,
+          "y": 162.5,
+          "width": 212.15625,
+          "height": 263.25,
+          "top": 162.5,
+          "right": 280.15625,
+          "bottom": 425.75,
+          "left": 68
+        },
+        "radius": "18px",
+        "padding": "8px 12px",
+        "buttons": [
+          {
+            "label": "Review the East Course",
+            "rect": {
+              "x": 81,
+              "y": 336.25,
+              "width": 186.15625,
+              "height": 40.5,
+              "top": 336.25,
+              "right": 267.15625,
+              "bottom": 376.75,
+              "left": 81
+            },
+            "padding": "10px 0px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          },
+          {
+            "label": "Review the West Course",
+            "rect": {
+              "x": 81,
+              "y": 376.75,
+              "width": 186.15625,
+              "height": 40,
+              "top": 376.75,
+              "right": 267.15625,
+              "bottom": 416.75,
+              "left": 81
+            },
+            "padding": "10px 0px 4px",
+            "fontSize": "13px",
+            "fontWeight": "700",
+            "lineHeight": "19.5px",
+            "icon": "14px"
+          }
+        ],
+        "bodyToRows": 8
+      }
+    ],
+    "reportButtons": 1,
+    "flags": 0,
+    "overflow": false,
+    "width": 320,
+    "kind": "two",
+    "errors": []
+  }
+]
