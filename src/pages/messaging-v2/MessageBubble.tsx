@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
-import { Check, AlertCircle, Clock, Flag, ChevronRight } from 'lucide-react';
+import { Check, AlertCircle, Clock, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ReportSheet } from "@/components/moderation/ReportSheet";
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
-import type { ThreadMessage, MessageReaction, MessageAttachment, MessageAction } from '@/types/messaging';
+import type { ThreadMessage, MessageReaction, MessageAttachment } from '@/types/messaging';
+import { Button } from '@/components/ui/button';
+import { messageActions } from './messageActionRules';
 import { MessageImage } from './MessageImage';
 import { VoiceNote } from './VoiceNote';
 import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
@@ -111,24 +113,7 @@ export const MessageBubble: React.FC<Props> = ({
 
   const reactions = groupReactions(message.reactions ?? []);
 
-  /**
-   * BRIEF_NUDGE_MESSAGES_AND_ACTIONS S2 — a server-authored action row.
-   * The route must be RELATIVE and INTERNAL: an absolute URL (or a
-   * protocol-relative one) is rendered INERT rather than followed, because a
-   * message that can open arbitrary URLs on tap is an injection surface. The
-   * prose in `body` is always rendered regardless, so an old client that does
-   * not know this type still shows a usable message.
-   */
-  const action: MessageAction | null = (() => {
-    if (isDeleted) return null;
-    const raw = (message.metadata as { action?: unknown } | null)?.action as
-      | Partial<MessageAction>
-      | undefined;
-    if (!raw || typeof raw.label !== 'string' || typeof raw.route !== 'string') return null;
-    const route = raw.route.trim();
-    if (!route.startsWith('/') || route.startsWith('//') || route.includes('://')) return null;
-    return { label: raw.label, route };
-  })();
+  const actions = messageActions(message.metadata, isDeleted);
 
   const atts: MessageAttachment[] = Array.isArray(message.attachments)
     ? (message.attachments as unknown as MessageAttachment[])
@@ -321,15 +306,19 @@ export const MessageBubble: React.FC<Props> = ({
               </span>
             ) : null}
 
-            {action ? (
-              <button
+            {actions.length > 0 ? (
+              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column' }}>
+              {actions.map((action, index) => (
+              <Button
+                key={`${index}:${action.route}`}
                 type="button"
+                variant="ghost"
                 onClick={() => navigate(action.route)}
-                className="w-full active:opacity-60"
+                className="w-full h-auto rounded-none active:opacity-60 [&_svg]:size-[14px]"
                 style={{
                   position: 'relative',
-                  marginTop: 6,
-                  paddingTop: 8,
+                  minHeight: 40,
+                  padding: index === actions.length - 1 ? '10px 0 4px' : '10px 0',
                   borderTop: `0.5px solid ${isOutgoing ? 'rgba(247,147,30,0.35)' : HAIRLINE}`,
                   background: 'transparent',
                   border: 'none',
@@ -348,8 +337,10 @@ export const MessageBubble: React.FC<Props> = ({
                 }}
               >
                 <span>{action.label}</span>
-                <ChevronRight size={14} strokeWidth={2.5} />
-              </button>
+                <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+              </Button>
+              ))}
+              </div>
             ) : null}
           </>
 
@@ -388,16 +379,6 @@ export const MessageBubble: React.FC<Props> = ({
         paddingLeft: isOutgoing ? 0 : 16,
       }}
     >
-      {!isOutgoing && !isDeleted && (
-        <button
-          type="button"
-          onClick={() => setShowReport(true)}
-          aria-label={t('a11y.reportMessage')}
-          style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", background: "transparent", border: "none", padding: 1, color: HINT, cursor: "pointer" }}
-        >
-          <Flag size={14} />
-        </button>
-      )}
       {/* MS1 §7 — incoming bubbles sit beside the sender's 28px avatar (shown
           on the last bubble of a run; the slot is reserved either way so the
           bubbles of one sender stay aligned, in group threads too). */}
@@ -497,6 +478,21 @@ export const MessageBubble: React.FC<Props> = ({
           <span style={{ position: "relative",  ...FIGS, color: HINT, fontSize: 11, lineHeight: 1 }}>
             {formatTime(message.created_at)}
           </span>
+          {!isOutgoing && !isDeleted ? (
+            <>
+              <span aria-hidden="true" style={{ color: HINT, fontSize: 11, lineHeight: 1 }}>·</span>
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-auto rounded-none"
+                aria-label={t('a11y.reportMessage')}
+                onClick={() => setShowReport(true)}
+                style={{ color: HINT, fontSize: 11, lineHeight: 1, fontWeight: 500, background: 'transparent', border: 'none', textDecoration: 'none', padding: '8px 4px', margin: '-8px -4px' }}
+              >
+                {t('bubble.report')}
+              </Button>
+            </>
+          ) : null}
           {showTicks && !isFailed && !isSending ? (
             <DoubleCheck color={HINT} />
           ) : null}

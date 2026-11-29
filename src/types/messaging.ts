@@ -27,6 +27,12 @@ export interface MessageAction {
   route: string;
 }
 
+/** Server-authored metadata; actions takes precedence over the legacy action. */
+export interface MessageActionMetadata {
+  action?: MessageAction;
+  actions?: MessageAction[];
+}
+
 export interface InboxParticipant {
   actor_type: ActorType;
   actor_id: string;

@@ -35,6 +35,7 @@
     "businessTitle": "Business messaging"
   },
   "bubble": {
+    "report": "Denunciar",
     "deleted": "Message deleted",
     "edited": "(edited)",
     "failedTapRetry": "Failed — tap to retry",
