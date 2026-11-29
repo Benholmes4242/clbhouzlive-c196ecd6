@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CreatorSwitch } from '@/features/creator/CreatorSwitch';
 import { analyticsEvents } from '@/utils/analyticsEvents';
+export const CREATOR_OFF_LINE = 'Post golf videos? Turn this on and your profile opens on your videos, each round shows the video you filmed that day, and you can be picked for Creators to follow.';
+export const CREATOR_ON_LINE = 'Your profile opens on your videos and each round shows the video from that day. Turn it off any time; your videos stay in Posts.';
 export function EditProfileType({ isCreator, onSave }: { isCreator: boolean; onSave: (on: boolean) => Promise<boolean> }) {
   const [checked, setChecked] = useState(isCreator);
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,13 @@ export function EditProfileType({ isCreator, onSave }: { isCreator: boolean; onS
   };
   return <>
     <div className="ep-group">Profile type</div>
-    <div className="ep-rows" data-testid="ep-profile-type"><div className="ep-row"><span className="ep-creator-label">Creator profile</span><CreatorSwitch checked={checked} disabled={busy} onCheckedChange={on => void toggle(on)} /></div></div>
-    <p className="ep-creator-note">Shows a Creator label, opens your profile on your videos, and puts the video from the day next to each round. Turn it off to go back to a standard profile; your videos stay in Posts.</p>
+    {/* Brief 59 §1: mirrors EditProfilePro's row; only the switch toggles. 12px card gap. */}
+    <div className="ep-rows" data-testid="ep-profile-type" style={{ marginBottom: 12 }}><div className="ep-row">
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Creator profile</span>
+        <span data-testid="ep-creator-sub" style={{ display: 'block', marginTop: 3, fontSize: 12.5, color: 'var(--ep-mute)', lineHeight: 1.4 }}>{checked ? CREATOR_ON_LINE : CREATOR_OFF_LINE}</span>
+      </span>
+      <span style={{ flex: 'none', display: 'inline-flex', alignItems: 'center' }}><CreatorSwitch checked={checked} disabled={busy} onCheckedChange={on => void toggle(on)} /></span>
+    </div></div>
   </>;
 }

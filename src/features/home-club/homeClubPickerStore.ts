@@ -13,6 +13,10 @@ type State = {
   onSelected?: (club: { id: string; name: string }) => void;
   keyboardSearch?: boolean;
   pendingName?: string | null;
+  /** Brief 59: sheet title, default "Home club". */
+  title?: string;
+  /** Brief 59: runs once after the picker closes (picked or dismissed). */
+  onClose?: () => void;
 };
 
 let state: State = { open: false };
@@ -22,14 +26,16 @@ function emit() {
   for (const l of listeners) l();
 }
 
-export function openHomeClubPicker(opts?: { onSelected?: (club: { id: string; name: string }) => void; keyboardSearch?: boolean; pendingName?: string | null }) {
-  state = { open: true, onSelected: opts?.onSelected, keyboardSearch: opts?.keyboardSearch, pendingName: opts?.pendingName };
+export function openHomeClubPicker(opts?: { onSelected?: (club: { id: string; name: string }) => void; keyboardSearch?: boolean; pendingName?: string | null; title?: string; onClose?: () => void }) {
+  state = { open: true, onSelected: opts?.onSelected, keyboardSearch: opts?.keyboardSearch, pendingName: opts?.pendingName, title: opts?.title, onClose: opts?.onClose };
   emit();
 }
 
 export function closeHomeClubPicker() {
+  const after = state.onClose;
   state = { open: false };
   emit();
+  after?.();
 }
 
 function subscribe(cb: () => void) {

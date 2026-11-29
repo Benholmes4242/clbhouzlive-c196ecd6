@@ -54,12 +54,16 @@ export const EditProfileGolf = forwardRef<GolfActions, Props>(function EditProfi
     setBusy(true);
     try { return await p.onSave(fields, patch); } finally { setBusy(false); }
   };
-  const pick = (additional: boolean) => openHomeClubPicker({ keyboardSearch: true, pendingName: additional ? null : pending, onSelected: club => {
-    if (additional) {
-      if (club.id === p.form.primaryClubId || clubs.some(c => c.clubId === club.id || c.name === club.name)) return;
-      void save('additionalClubs', { additionalClubs: [...clubs, { id: club.id, clubId: club.id, name: club.name }] });
-    } else void save('homeClub', { homeClubName: club.name, primaryClubId: club.id });
-  } });
+  const pick = (additional: boolean) => {
+    // Brief 59 §2: one sheet at a time — the list unmounts before the search opens, and the search hands back to the list on close.
+    if (additional) setSheet(null);
+    openHomeClubPicker({ keyboardSearch: true, pendingName: additional ? null : pending, ...(additional ? { title: 'Add a club', onClose: () => setSheet('additionalClubs') } : {}), onSelected: club => {
+      if (additional) {
+        if (club.id === p.form.primaryClubId || clubs.some(c => c.clubId === club.id || c.name === club.name)) return;
+        void save('additionalClubs', { additionalClubs: [...clubs, { id: club.id, clubId: club.id, name: club.name }] });
+      } else void save('homeClub', { homeClubName: club.name, primaryClubId: club.id });
+    } });
+  };
   const row = (key: string, label: string, value: React.ReactNode, prompt: boolean, onClick: () => void, tail?: string) => (
     <Button variant="ghost" className="ep-row" data-row={key} onClick={onClick}>
       <span className="ep-row-label">{label}</span><span className={`ep-row-value${prompt ? ' ph' : ''}`} data-testid={`ep-golf-${key}`}>{value}</span>
@@ -71,7 +75,7 @@ export const EditProfileGolf = forwardRef<GolfActions, Props>(function EditProfi
     <div className="ep-rows" data-testid="ep-golf">
       {!p.isPro && row('handicap', 'Handicap', resolved.value != null ? <>{formatHcp(resolved.value)}{resolved.source === 'whs' ? ` · ${body}` : <span className="ep-golf-mute"> Your own</span>}</> : 'Connect your handicap', resolved.value == null, () => setSheet('handicap'), resolved.source === 'whs' && resolved.value != null ? 'Synced' : undefined)}
       {row('homeClub', 'Home club', pending ? <>{pending} · <span className="ep-golf-mute">pending</span></> : p.form.homeClubName || 'Add your home club', !pending && !p.form.homeClubName, () => pick(false))}
-      {row('additionalClubs', 'Other clubs', clubs.length ? <>{clubs[0]?.name}{clubs.length > 1 && <span className="ep-golf-mute"> +{clubs.length - 1}</span>}</> : 'Add a club', !clubs.length, () => setSheet('additionalClubs'))}
+      {row('additionalClubs', 'Other clubs', clubs.length ? <>{clubs[0]?.name}{clubs.length > 1 && <span className="ep-golf-mute"> +{clubs.length - 1}</span>}</> : 'Add a club', !clubs.length, () => clubs.length ? setSheet('additionalClubs') : pick(true))}
       <YourCoachRow ref={coachRow} viewerId={p.userId} appearance="editProfile" />
       {row('topTen', 'Top 10', topTen.length ? `${topTen.length} of 10 chosen` : 'Pick your ten courses', !topTen.length, () => setSheet('topTen'))}
     </div>

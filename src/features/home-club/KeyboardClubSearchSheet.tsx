@@ -9,7 +9,7 @@ import KeyboardSearchSheet from '@/features/composer-flow/KeyboardSearchSheet';
 import { useHomeClubSearch, type HomeClubHit } from './useHomeClubSearch';
 import { useSetHomeClub } from './useSetHomeClub';
 
-export function KeyboardClubSearchSheet(p: { open: boolean; onClose: () => void; onSelected?: (club: { id: string; name: string }) => void; pendingName?: string | null }) {
+export function KeyboardClubSearchSheet(p: { open: boolean; onClose: () => void; onSelected?: (club: { id: string; name: string }) => void; pendingName?: string | null; title?: string }) {
   const [query, setQuery] = useState('');
   const [candidate, setCandidate] = useState<HomeClubHit | null>(null);
   const results = useHomeClubSearch(query);
@@ -23,7 +23,7 @@ export function KeyboardClubSearchSheet(p: { open: boolean; onClose: () => void;
     else await setter.mutateAsync(club);
     p.onClose();
   };
-  return <KeyboardSearchSheet mode="club" open={p.open} onClose={p.onClose} title="Home club" closeLabel="Close" clearLabel="Clear search" placeholder="Search clubs" query={query} onQueryChange={value => { setQuery(value); setCandidate(null); }} testId="ep-sheet-homeClub">
+  return <KeyboardSearchSheet mode="club" open={p.open} onClose={p.onClose} title={p.title ?? 'Home club'} closeLabel="Close" clearLabel="Clear search" placeholder="Search clubs" query={query} onQueryChange={value => { setQuery(value); setCandidate(null); }} testId="ep-sheet-homeClub">
     {candidate ? <div className="rcs-section">
       <Button variant="ghost" className="rcs-row" onClick={() => setCandidate(null)}><ChevronLeft size={16} />Back to search</Button>
       <p>Set this as your home club?</p>

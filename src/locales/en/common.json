@@ -764,6 +764,8 @@
     },
     "hero": {
       "word": {
+        "coach": "Coach",
+        "academy": "Golf academy",
         "travel": "Golf travel"
       },
       "planTrip": "Plan a trip",
