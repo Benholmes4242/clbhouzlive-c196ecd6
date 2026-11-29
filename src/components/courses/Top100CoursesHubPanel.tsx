@@ -379,7 +379,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       }} />
       <WaitingForRating courses={waitingCourses} />
       <Top100Leaderboard viewerId={memberId} list={renderedList as RankListSlug} listSize={viewerList?.total} />
-      <YourHundredBlock memberId={memberId} listSlug={renderedList} played={viewerList?.played ?? 0} rated={viewerList?.rated ?? 0} total={viewerList?.total ?? 0} />
+      <YourHundredBlock memberId={memberId} listSlug={renderedList} played={viewerList?.played ?? 0} rated={viewerList?.rated ?? 0} total={viewerList?.total ?? 0} ready={memberId ? progressFetchedAfterMount : false} />
       <section className="t100b-section">
         <div className="t100b-list-head"><div><div className="t100b-kicker">THE LIST</div><div className="t100b-title">{heading}</div></div><div className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</div></div>
         {ranking === 'community' ? <div className="t100b-note">Ranked by golfers' average rating across the {community.rated.length} courses with two or more ratings. The rest follow in official order.</div> : null}

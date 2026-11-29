@@ -8,21 +8,38 @@ import { useSetCoursePlayed } from '@/hooks/played/useSetCoursePlayed';
 import { isPlayed, viewerPill, youLine, type TickSource } from '@/hooks/played/playedRules';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { CheckIcon } from './PlayedIcons';
+import { pinPlayedTick } from './playedTickPin';
 import './played.css';
 
 export type PlayedTickSource = Extract<TickSource, 'courses_list' | 'top100_list'>;
 
 export function usePlayedTick(courseId: string, source: PlayedTickSource | undefined) {
   const played = usePlayedCourses();
-  const { toggle } = useSetCoursePlayed();
+  const { toggle, toggleAndSettle } = useSetCoursePlayed();
   const on = Boolean(source) && Boolean(played.userId);
   const entry = played.get(courseId);
-  return { on, entry, source, pill: on ? viewerPill(entry) : null, toggle };
+  return {
+    on,
+    entry,
+    source,
+    pill: on ? viewerPill(entry) : null,
+    ready: played.isSuccess || !played.userId,
+    toggle,
+    toggleAndSettle,
+  };
 }
 export type Tick = ReturnType<typeof usePlayedTick>;
 
 /** No opt-in: no hooks, no tick, no pill. */
-export const OFF_TICK: Tick = { on: false, entry: undefined, source: undefined, pill: null, toggle: () => false };
+export const OFF_TICK: Tick = {
+  on: false,
+  entry: undefined,
+  source: undefined,
+  pill: null,
+  ready: true,
+  toggle: () => false,
+  toggleAndSettle: () => false,
+};
 
 /** Mounts the played hooks only for opted-in cards (Ben ruling, Brief 50). */
 export function WithPlayedTick({ courseId, source, render }: { courseId: string; source: PlayedTickSource; render: (tick: Tick) => React.ReactElement }) {
@@ -37,10 +54,10 @@ export function PlayedPill({ status }: { status: 'rated' | 'played' | null }) {
 export function PlayedTickButton({ courseId, name, variant, tick }: { courseId: string; name: string; variant: 'card' | 'row'; tick: Tick }) {
   if (!tick.on || !tick.source) return null;
   const active = isPlayed(tick.entry);
-  const onClick = (e: React.MouseEvent) => {
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     e.preventDefault();
-    tick.toggle(tick.entry, courseId, name, tick.source!);
+    pinPlayedTick(e.currentTarget, () => tick.toggleAndSettle(tick.entry, courseId, name, tick.source!));
   };
   return variant === 'card'
     ? <button type="button" className="pl-tk" data-on={active} aria-pressed={active} aria-label={active ? `${name} played` : `Mark ${name} as played`} onClick={onClick}>
@@ -51,13 +68,34 @@ export function PlayedTickButton({ courseId, name, variant, tick }: { courseId: 
       </button>;
 }
 
+/** The first arrived played state owns this card's line slot for the mount.
+ * Existing slots retain their measured height and hide their content on
+ * untick; cards without an initial line never grow one mid-visit. */
 export function PlayedYouLine({ courseId, tick }: { courseId: string; tick: Tick }) {
   const navigate = useNavigate();
-  if (!tick.on) return null;
-  const line = youLine(tick.entry);
-  if (!line) return null;
-  if (line.kind === 'rated') return <div className="pl-you" data-you-line="rated"><span>You rated it <span className="sc">{line.rating}</span></span></div>;
-  return <div className="pl-you" data-you-line="unrated"><span>{line.text}</span>
-    <button type="button" onClick={(e) => { e.stopPropagation(); analyticsEvents.track('played_rate_tap', { course_id: courseId, source: tick.source }); navigate(`/courses/${courseId}/rate`); }}>Rate it ›</button>
+  const line = tick.on ? youLine(tick.entry) : null;
+  const initialHasLine = React.useRef<boolean | null>(null);
+  if (initialHasLine.current === null && tick.ready) initialHasLine.current = Boolean(line);
+  const keepSlot = initialHasLine.current === true;
+  const slotRef = React.useRef<HTMLDivElement>(null);
+  const [slotHeight, setSlotHeight] = React.useState<number | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (!keepSlot || slotHeight !== null || !slotRef.current) return;
+    const height = slotRef.current.getBoundingClientRect().height;
+    if (height > 0) setSlotHeight(height);
+  }, [keepSlot, slotHeight]);
+
+  if (!tick.on || !keepSlot) return null;
+  const style: React.CSSProperties = {
+    visibility: line ? 'visible' : 'hidden',
+    ...(slotHeight !== null ? { height: slotHeight, boxSizing: 'border-box', overflow: 'hidden' } : null),
+  };
+  return <div ref={slotRef} className="pl-you" data-you-line={line?.kind ?? 'empty'} aria-hidden={line ? undefined : true} style={style}>
+    {line?.kind === 'rated' ? <span>You rated it <span className="sc">{line.rating}</span></span> : null}
+    {line?.kind === 'unrated' ? <>
+      <span>{line.text}</span>
+      <button type="button" onClick={(e) => { e.stopPropagation(); analyticsEvents.track('played_rate_tap', { course_id: courseId, source: tick.source }); navigate(`/courses/${courseId}/rate`); }}>Rate it ›</button>
+    </> : null}
   </div>;
 }

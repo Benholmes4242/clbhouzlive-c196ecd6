@@ -39,6 +39,7 @@ import { IslandDock } from '@/features/chrome-v2/IslandDock';
 import { IslandBackCapsule } from '@/features/chrome-v2/IslandBackCapsule';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { useSetChromeLeftSlot } from '@/features/chrome-v2/leftOverride';
+import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 
 const SF_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -394,13 +395,26 @@ export const ActivityPageV2: React.FC = () => {
 
   // -- Infinite sentinel ----------------------------------------------
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [hasUserScrolled, setHasUserScrolled] = useState(false);
+  useEffect(() => {
+    const scroller = getPrimaryScrollElement();
+    if (!scroller) return;
+    const onScroll = () => setHasUserScrolled(true);
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // New reads the unfiltered All feed. Rows are newest-first, so a loaded read
+  // row proves no older page can add another unread row to the visible list.
+  const oldestLoadedRow = allRows[allRows.length - 1];
+  const canFetchNextPage = chip !== 'new' || Boolean(oldestLoadedRow && !oldestLoadedRow.is_read);
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting && feed.hasNextPage && !feed.isFetchingNextPage) {
+          if (e.isIntersecting && canFetchNextPage && feed.hasNextPage && !feed.isFetchingNextPage) {
             feed.fetchNextPage();
           }
         }
@@ -409,7 +423,7 @@ export const ActivityPageV2: React.FC = () => {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [feed.hasNextPage, feed.isFetchingNextPage, feed.fetchNextPage]);
+  }, [canFetchNextPage, feed.hasNextPage, feed.isFetchingNextPage, feed.fetchNextPage]);
 
   const chips = (docked = false) => (
     <div data-activity-chips={docked ? 'docked' : 'in-place'} role={docked ? 'tablist' : undefined} className={docked ? 'flex overflow-x-auto scrollbar-none' : 'px-4 flex overflow-x-auto scrollbar-none'} style={{ gap: RAIL_CHIP_GAP, paddingTop: docked ? 0 : 10, paddingBottom: docked ? 0 : 12, willChange: 'transform' }}>
@@ -613,7 +627,7 @@ export const ActivityPageV2: React.FC = () => {
             )}
 
             <div ref={sentinelRef} style={{ height: 1 }} />
-            {feed.isFetchingNextPage && (
+            {feed.isFetchingNextPage && hasUserScrolled && chip !== 'new' && feed.hasNextPage && (
               <div style={{ padding: '8px 0' }}>
                 <ActivityRowsSkeleton buckets={1} />
               </div>

@@ -168,14 +168,19 @@ describe('AC2 crown and legend rows', () => {
 
 describe('AC2 page folding', () => {
   const originalIO = window.IntersectionObserver;
+  let intersect: (() => void) | undefined;
   beforeEach(() => {
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) {
+        intersect = () => callback([{ isIntersecting: true }]);
+      }
       observe() {}
       unobserve() {}
       disconnect() {}
     };
   });
   afterEach(() => {
+    intersect = undefined;
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = originalIO;
   });
 
@@ -280,5 +285,28 @@ describe('AC2 page folding', () => {
     fireEvent.click(screen.getByRole('button', { name: /New/ }));
     expect(screen.queryByTestId('activity-fold-row')).toBeNull();
     expect(screen.getAllByText(/shared a round/)).toHaveLength(3);
+  });
+
+  it('Brief 54 New stops paging after a read row loads and never shows the paging skeleton', () => {
+    const fetchNextPage = vi.fn();
+    h.feed = { data: { pages: [[round('unread', { is_read: false })], [round('read')]] }, isLoading: false, isError: false, hasNextPage: true, isFetchingNextPage: false, fetchNextPage, refetch: vi.fn() };
+    const view = mountPage();
+    fireEvent.click(screen.getByRole('button', { name: /New/ }));
+    intersect?.();
+    expect(fetchNextPage).not.toHaveBeenCalled();
+
+    h.feed = { data: { pages: [[round('unread', { is_read: false })], [round('read')]] }, isLoading: false, isError: false, hasNextPage: true, isFetchingNextPage: true, fetchNextPage, refetch: vi.fn() };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    view.rerender(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/notificationmessages']}><ActivityPageV2 /></MemoryRouter></QueryClientProvider>);
+    fireEvent.scroll(document.getElementById('root') ?? document.documentElement);
+    expect(view.container.querySelector('.clb-shimmer-dark')).toBeNull();
+  });
+
+  it('Brief 54 All never shows the paging skeleton before the user scrolls', () => {
+    h.feed = { ...feedFor([round('read')]), hasNextPage: true, isFetchingNextPage: true };
+    const view = mountPage();
+    expect(view.container.querySelector('.clb-shimmer-dark')).toBeNull();
+    fireEvent.scroll(document.getElementById('root') ?? document.documentElement);
+    expect(view.container.querySelector('.clb-shimmer-dark')).not.toBeNull();
   });
 });

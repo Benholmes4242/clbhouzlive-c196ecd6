@@ -19,21 +19,11 @@
 .pl-yhn{margin-top:4px;font-size:15px;color:rgba(248,250,252,.7)}
 .pl-yhn b{color:#F8FAFC;font-size:18px;font-weight:700}
 .pl-dot{color:rgba(248,250,252,.3)}
-.pl-ghost{flex:none;white-space:nowrap;height:34px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#F8FAFC;font-size:12.5px;font-weight:600}
 .pl-bar{position:relative;margin:10px 16px 0;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .pl-bar i{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:rgba(248,250,252,.45)}
 .pl-bar i[data-r]{background:#3DDC97}
-/* Tick off sheet */
-.pl-sheet{display:flex;flex-direction:column;height:100%;padding:10px 16px 0;background:#121216;color:#F8FAFC}
-.pl-grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 12px;flex:none}
+/* Shared played sheet rows (WaitingForRating). */
 .pl-sh-ti{margin-top:4px;font-size:20px;font-weight:700;letter-spacing:-.03em}
-.pl-sh-sub{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:rgba(248,250,252,.55)}
-.pl-search{margin-top:10px;height:38px;border-radius:12px;background:#1c1c22;display:flex;align-items:center;gap:8px;padding:0 12px;flex:none}
-.pl-search input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:13px;color:#F8FAFC}
-.pl-search input::placeholder{color:rgba(248,250,252,.45)}
-.pl-blist{flex:1;min-height:0;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
-.pl-br{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:50px;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent;color:inherit;text-align:left;padding:0}
-.pl-brk{font-size:12px;font-weight:700;color:rgba(248,250,252,.45)}
 .pl-brn{min-width:0}
 .pl-brn b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-brn small{display:block;font-size:11.5px;color:rgba(248,250,252,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -41,11 +31,6 @@
 .pl-cb svg{width:14px;height:14px;color:transparent}
 .pl-cb[data-on="true"]{background:#3DDC97;border-color:#3DDC97}
 .pl-cb[data-on="true"] svg{color:#0A0A0C}
-.pl-lockd{text-align:right;min-width:44px}
-.pl-lockd b{display:block;font-size:14px;font-weight:600;color:#F8FAFC}
-.pl-lockd small{font-size:8.5px;font-weight:700;letter-spacing:.12em;color:rgba(248,250,252,.45)}
-.pl-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 calc(30px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(248,250,252,.65)}
-.pl-foot b{color:#F8FAFC}
 /* Waiting rail */
 .pl-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:24px 20px 12px}
 .pl-ti{margin-top:4px;font-size:20px;font-weight:700;letter-spacing:-.03em;color:#F8FAFC}

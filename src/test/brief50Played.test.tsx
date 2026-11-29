@@ -15,7 +15,6 @@ const f = vi.hoisted(() => ({
   toast: vi.fn(),
   toastErr: vi.fn(),
   wantSet: vi.fn(),
-  listRows: {} as Record<string, unknown[]>,
   tables: {} as Record<string, unknown[]>,
 }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -24,7 +23,6 @@ vi.mock('@/features/guest/useIsGuest', () => ({ isGuestUser: () => false }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 vi.mock('@/lib/toast', () => ({ toast: Object.assign((...a: unknown[]) => f.toast(...a), { error: (...a: unknown[]) => f.toastErr(...a), success: vi.fn() }) }));
 vi.mock('@/components/ui/BottomSheet', () => ({ BottomSheet: ({ children, open }: { children: React.ReactNode; open: boolean }) => open ? <div role="dialog">{children}</div> : null }));
-vi.mock('@/hooks/gam/useTop100ListProgress', () => ({ useTop100ListProgress: (slug: string) => ({ data: f.listRows[slug] ?? [] }) }));
 vi.mock('@/hooks/useCoursePersonalStatus', async (orig) => ({
   ...(await orig<typeof import('@/hooks/useCoursePersonalStatus')>()),
   useCoursePersonalStatus: () => ({ setWantToPlay: f.wantSet }),
@@ -48,7 +46,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 import { BrowseCourseCard } from '@/components/courses/BrowseCourseCard';
 import { CourseListRow } from '@/components/courses/CourseListRow';
 import { YourHundredBlock } from '@/features/played/YourHundredBlock';
-import { TickOffSheet } from '@/features/played/TickOffSheet';
 import { CoursePlayedRow } from '@/features/played/CoursePlayedRow';
 import { WaitingForRating, type WaitingCourse } from '@/features/played/WaitingForRating';
 import { waitingForRating, waitingSubLine, youLine } from '@/hooks/played/playedRules';
@@ -79,7 +76,7 @@ const wrap = (ui: React.ReactElement, path = '/') => (qc = new QueryClient({ def
 ));
 beforeEach(() => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  f.user = { id: 'me' }; f.played = []; f.listRows = {}; f.tables = {};
+  f.user = { id: 'me' }; f.played = []; f.tables = {};
   f.toast.mockReset(); f.toastErr.mockReset(); f.wantSet.mockReset();
   f.rpc.mockReset();
   f.rpc.mockImplementation((name: string, args?: { p_course_id: string; p_played: boolean }) => {
@@ -140,6 +137,34 @@ describe('3 you-line', () => {
     expect(screen.queryByRole('button', { name: /as played/ })).toBeNull();
     void container;
   });
+
+  it('Brief 54 freezes the line slot: played keeps its height after untick; unplayed never grows one', async () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 100, height: 38 } as DOMRect);
+    try {
+      f.played = [entry({ course_id: 'c1', via_tick: true })];
+      const playedView = wrap(<BrowseCourseCard row={browseRow()} onClick={vi.fn()} playedTick="courses_list" />);
+      expect(await screen.findByRole('button', { name: 'Rate it ›' })).toBeInTheDocument();
+      const slot = playedView.container.querySelector('[data-you-line]') as HTMLElement;
+      await waitFor(() => expect(slot.style.height).toBe('38px'));
+      fireEvent.click(screen.getByRole('button', { name: 'Muirfield played' }));
+      await waitFor(() => expect(slot).toHaveAttribute('data-you-line', 'empty'));
+      expect(playedView.container.querySelector('[data-you-line]')).toBe(slot);
+      expect(slot.style.height).toBe('38px');
+      expect(slot.style.visibility).toBe('hidden');
+      playedView.unmount();
+
+      f.played = [];
+      f.rpc.mockClear();
+      const unplayedView = wrap(<BrowseCourseCard row={browseRow()} onClick={vi.fn()} playedTick="courses_list" />);
+      await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('get_my_played_courses', {}));
+      await act(async () => { await Promise.resolve(); });
+      fireEvent.click(screen.getByRole('button', { name: 'Mark Muirfield as played' }));
+      expect(await screen.findByRole('button', { name: 'Muirfield played' })).toHaveAttribute('data-on', 'true');
+      expect(unplayedView.container.querySelector('[data-you-line]')).toBeNull();
+    } finally {
+      rect.mockRestore();
+    }
+  });
 });
 
 describe('4 pill and scope', () => {
@@ -183,52 +208,38 @@ describe('4 pill and scope', () => {
 });
 
 describe('5 Your hundred', () => {
-  it('counts and bar; below five shows the prompt; signed out hidden', () => {
-    const { container, rerender } = wrap(<YourHundredBlock memberId="me" listSlug="gb-i" played={62} rated={18} total={100} />);
+  it('below five and signed out render nothing; from five shows only the eyebrow, figures and bar', () => {
+    const below = render(<YourHundredBlock memberId="me" listSlug="gb-i" played={4} rated={1} total={100} />);
+    expect(below.container.querySelector('[data-your-hundred]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tick off courses' })).toBeNull();
+    expect(screen.queryByText('Played any of these?')).toBeNull();
+    below.unmount();
+
+    const shown = render(<YourHundredBlock memberId="me" listSlug="gb-i" played={62} rated={18} total={100} />);
     expect(screen.getByText('YOUR HUNDRED · GB&I')).toBeInTheDocument();
-    const bars = container.querySelectorAll('[data-your-hundred-bar] i');
+    expect(shown.container.querySelector('.pl-yhn')).toHaveTextContent('62 played · 18 rated');
+    const bars = shown.container.querySelectorAll('[data-your-hundred-bar] i');
     expect((bars[0] as HTMLElement).style.width).toBe('62%');
     expect((bars[1] as HTMLElement).style.width).toBe('18%');
-    cleanup();
-    wrap(<YourHundredBlock memberId="me" listSlug="gb-i" played={4} rated={1} total={100} />);
-    expect(screen.getByText('Played any of these?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Tick off courses' })).toBeInTheDocument();
-    expect(document.querySelector('[data-your-hundred-bar]')).toBeNull();
-    cleanup();
-    const r = wrap(<YourHundredBlock memberId={undefined} listSlug="gb-i" played={62} rated={18} total={100} />);
-    expect(r.container.querySelector('[data-your-hundred]')).toBeNull();
-    void rerender;
-  });
-});
+    expect(screen.queryByRole('button', { name: 'Tick off courses' })).toBeNull();
+    expect(screen.queryByText('Played any of these?')).toBeNull();
+    shown.unmount();
 
-describe('6 Tick off sheet', () => {
-  it('switches list, searches, ticks rows live, locks rated and rounds rows, Done closes', async () => {
-    f.listRows = {
-      'gb-i': [
-        { course_id: 'a', course_name: 'Royal County Down', region: 'Down', rank: 1 },
-        { course_id: 'b', course_name: 'Muirfield', region: 'East Lothian', rank: 2 },
-        { course_id: 'd', course_name: 'Royal Portrush', region: 'Antrim', rank: 4 },
-      ],
-      global: [{ course_id: 'z', course_name: 'Pine Valley', region: 'New Jersey', rank: 1 }],
-    };
-    f.played = [entry({ course_id: 'a', via_rating: true, rating: 9.6, can_untick: false }), entry({ course_id: 'd', via_round: true, rounds: 2, can_untick: false })];
-    const close = vi.fn();
-    wrap(<TickOffSheet open onClose={close} initialList="gb-i" />);
-    const foot = () => document.querySelector('[data-tick-foot]')!.textContent;
-    await waitFor(() => expect(foot()).toContain('2 of 3 played · 1 rated'));
-    expect(screen.getByText('RATED')).toBeInTheDocument();
-    expect(screen.getByText('ROUNDS')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('listitem', { name: 'Mark Muirfield as played' }));
-    await waitFor(() => expect(foot()).toContain('3 of 3 played'));
-    expect(f.toast).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('listitem', { name: 'Royal County Down played' }));
-    expect(f.rpc).not.toHaveBeenCalledWith('set_course_played', expect.objectContaining({ p_course_id: 'a' }));
-    fireEvent.change(screen.getByPlaceholderText('Search the GB&I 100'), { target: { value: 'port' } });
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    fireEvent.click(screen.getByText('Global'));
-    await waitFor(() => expect(screen.getByPlaceholderText('Search the Global 100')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(close).toHaveBeenCalled();
+    const signedOut = render(<YourHundredBlock memberId={undefined} listSlug="gb-i" played={62} rated={18} total={100} />);
+    expect(signedOut.container.querySelector('[data-your-hundred]')).toBeNull();
+  });
+
+  it('freezes first arrived visibility while figures update in place', () => {
+    const hidden = render(<YourHundredBlock memberId="me" listSlug="gb-i" played={4} rated={1} total={100} />);
+    hidden.rerender(<YourHundredBlock memberId="me" listSlug="gb-i" played={5} rated={2} total={100} />);
+    expect(hidden.container.querySelector('[data-your-hundred]')).toBeNull();
+    hidden.unmount();
+
+    const shown = render(<YourHundredBlock memberId="me" listSlug="gb-i" played={5} rated={2} total={100} />);
+    shown.rerender(<YourHundredBlock memberId="me" listSlug="gb-i" played={4} rated={1} total={100} />);
+    expect(shown.container.querySelector('[data-your-hundred]')).not.toBeNull();
+    expect(shown.container.querySelector('.pl-yhn')).toHaveTextContent('4 played · 1 rated');
+    expect(shown.container.querySelector('[data-your-hundred-bar]')).not.toBeNull();
   });
 });
 

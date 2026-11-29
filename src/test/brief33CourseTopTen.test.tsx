@@ -95,6 +95,12 @@ describe('Brief 33 course clbhouz Ten standing', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/profile/thomas?tab=courses&course=course-1');
   });
 
+  it('Brief 54 renders canonical SquircleAvatar fallbacks without the retired Ten avatar element', () => {
+    const { container } = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
+    expect(container.querySelectorAll('.course-ten-avatar-stack-item [data-avatar-fallback]')).toHaveLength(4);
+    expect(container.querySelector('.course-ten-avatar')).toBeNull();
+  });
+
   it('opens the Brief 32 Everyone chart highlighted on this course', () => {
     render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'See chart ›' }));
