@@ -45,3 +45,12 @@ Unconfirmed: iOS Safari search-row centring (News), real-phone views.
 - Shard 3: 2,855 / 1 / 0, 253 files — STOP. Shard 4 not run.
 - Failure: `src/test/brief18EyebrowInk.test.tsx:180:68`, "every Part 1 eyebrow declaration computes to rgb(248, 250, 252)": `AssertionError: src/features/tourhub/overview/sections/WorldRankings.tsx [world-rankings-1] is found exactly once: expected +0 to be 1`.
 - Cause: Brief 65 (f9050a55ba) moved the climb label's colour from inline `INK` to the `ov65-climb-label` class at 50% (accepted in ruling 3), so the fixture site `world-rankings-1` in `src/test/fixtures/brief18EyebrowSites.json` no longer locates an inline colour. No test or fixture edited.
+
+## Second eyebrow ruling — commits 401f8d83e4, 33a4a57194
+- Removed site: `{ "file": "src/features/tourhub/schedule-v2/ScheduleTab.tsx", "key": "schedule.nextMajor.label" }` (with world-rankings-1: 112 → 110).
+- Added `data-eyebrow="canon-section-head"` at `src/features/tourhub/_shared/CanonSectionHead.tsx:30` (attribute only) and site `{ "file": "src/features/tourhub/_shared/CanonSectionHead.tsx", "eyebrow": "canon-section-head" }`; `toHaveLength(111)`. Covers every HybridHead/HeroSectionHead eyebrow, including World rankings and News. Sites are one test case, so the file count is unchanged.
+
+### Shard run on 33a4a57194 — STOPPED at shard 4
+- 1/4: 2,715 / 0 / 0 (253 files); 2/4: 2,692 / 0 / 0 (253); 3/4: 2,856 / 0 / 0 (253); 4/4: 3,083 passed / 1 failed / 0 skipped (251).
+- Failure: `src/test/brief50Played.test.tsx:163:71`, "3 you-line Brief 54 freezes the line slot: played keeps its height after untick; unplayed never grows one": `AssertionError: expected <div class="pl-you" …(2)>…(2)</div> to be null`.
+- The test file and BrowseCourseCard are unchanged since 36c663d8df. Not rerun, no edit (stop rule). Reconciliation withheld until a ruling.
