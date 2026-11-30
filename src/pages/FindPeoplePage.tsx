@@ -13,7 +13,8 @@
  * name. IslandDock owns chip visibility only; both copies use onTab so URL
  * selection cannot drift. Search and useHideBottomNav remain page-owned.
  */
-import { useContext, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { avatarFallbackFill, AVATAR_FALLBACK_INK } from '@/lib/avatarFallback';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { ProOrVerifiedMark } from '@/features/pro-verification/ProOrVerifiedMark';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -64,6 +65,13 @@ const CHIP_BORDER = 'rgba(255,255,255,0.14)';
 export function GolfersToFollowRedirect() {
   const { search } = useLocation();
   return <Navigate to={`/find-people${search}`} replace />;
+}
+
+/** Bottom padding for the scroll content: the measured Invite footer height
+ * (which already includes env(safe-area-inset-bottom) through its padding) plus
+ * 16px. Until the footer is measured, the previous 120px holds. */
+export function findPeopleBottomPad(footerHeight: number): number {
+  return footerHeight > 0 ? Math.ceil(footerHeight) + 16 : 120;
 }
 
 export default function FindPeoplePage() {
@@ -153,6 +161,7 @@ export default function FindPeoplePage() {
     ? kindQ.isLoading
     : peopleQ.isLoading || bizQ.isLoading;
 
+  const [footerH, setFooterH] = useState(0);
   const tabs = (docked = false) => (['suggested', 'golfers', 'businesses'] as FindPeopleTab[]).map((id) => {
     const on = tab === id;
     return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => onTab(id)}
@@ -168,7 +177,9 @@ export default function FindPeoplePage() {
         background: A.CANVAS,
         color: A.INK,
         fontFamily: ROW_FONT,
-        paddingBottom: 120,
+        // Viewer fixes §4: the measured footer (its own padding already holds
+        // the safe-area inset) plus 16px, so the last row always clears it.
+        paddingBottom: findPeopleBottomPad(footerH),
         paddingTop: CHROME_CLEARANCE,
       }}
     >
@@ -284,7 +295,7 @@ export default function FindPeoplePage() {
         )}
       </div>
 
-      <InviteFooter />
+      <InviteFooter onHeight={setFooterH} />
     </div>
   );
 }
@@ -576,39 +587,7 @@ function BusinessRow({
         onOpen={(id) => navigate(`/post/${id}`)}
       >
         <ActiveRing active={!!activity} surface="canvas">
-          {biz.logo_url ? (
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: '34%',
-                overflow: 'hidden',
-                background: '#F8FAFC',
-                flexShrink: 0,
-              }}
-            >
-              <img src={biz.logo_url} alt={biz.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-          ) : (
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: '34%',
-                background: '#F8FAFC',
-                color: A.CANVAS,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 14,
-                fontWeight: 700,
-                lineHeight: 1,
-                flexShrink: 0,
-              }}
-            >
-              {businessInitials(biz.name)}
-            </div>
-          )}
+          <FindPeopleBusinessAvatar id={biz.business_id} name={biz.name} logoUrl={biz.logo_url} />
         </ActiveRing>
       </ActiveAvatarDoor>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -877,29 +856,7 @@ function SearchResults({
       ))}
       {clubs.map((c, i) => (
         <button key={c.id} type="button" onClick={() => navClub(navigate, c)} style={rowStyle(i > 0 || people.length > 0)}>
-          {c.logo_url ? (
-            <div style={{ width: 44, height: 44, borderRadius: '34%', overflow: 'hidden', background: '#F8FAFC', flexShrink: 0 }}>
-              <img src={c.logo_url} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-          ) : (
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: '34%',
-                background: '#F8FAFC',
-                color: A.CANVAS,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 14,
-                fontWeight: 700,
-                flexShrink: 0,
-              }}
-            >
-              {businessInitials(c.name)}
-            </div>
-          )}
+          <FindPeopleBusinessAvatar id={c.id} name={c.name} logoUrl={c.logo_url} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div
               style={{
@@ -926,14 +883,54 @@ function SearchResults({
   );
 }
 
+/* ── business avatar ────────────────────────────────────────────────── */
+
+/** Viewer fixes §4: the one business avatar for every Find people surface.
+ * The white plate shows only under a real logo; without one it is the search
+ * overlay's dark fallback, exactly as ClubRow draws it. */
+export function FindPeopleBusinessAvatar({ id, name, logoUrl }: { id: string; name: string; logoUrl?: string | null }) {
+  if (logoUrl) {
+    return (
+      <div data-business-avatar="logo" style={{ width: 44, height: 44, borderRadius: '34%', overflow: 'hidden', background: '#F8FAFC', flexShrink: 0 }}>
+        <img src={logoUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      </div>
+    );
+  }
+  return (
+    <div
+      data-business-avatar="fallback"
+      style={{
+        width: 44, height: 44, borderRadius: '34%', flexShrink: 0,
+        background: avatarFallbackFill(id), border: `1px solid ${A.BORDER}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}
+    >
+      <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1, color: AVATAR_FALLBACK_INK }}>{businessInitials(name)}</span>
+    </div>
+  );
+}
+
 /* ── invite footer ──────────────────────────────────────────────────── */
 
 /** Pinned to the bottom above the safe area: hairline, canvas ground. */
-function InviteFooter() {
+function InviteFooter({ onHeight }: { onHeight?: (px: number) => void }) {
   const { t } = useTranslation('common');
   const invite = useContext(InviteSheetContext);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !onHeight) return;
+    const report = () => onHeight(el.getBoundingClientRect().height);
+    report();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [onHeight]);
   return (
     <div
+      ref={ref}
+      data-find-people-footer
       style={{
         position: 'fixed',
         left: 0,

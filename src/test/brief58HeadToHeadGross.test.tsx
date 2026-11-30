@@ -35,6 +35,6 @@ describe('gross-led head to head', () => {
   });
   it('inbox line reads gross with "on gross"', () => {
     const g: SharedGround = { rounds: dedupeSharedRounds(rounds), count: 4, lastCourseName: 'X', lastPlayDate: null, record: headToHead(rounds) };
-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('you lead 2–1 on gross');
+    expect(inboxRecordLine(g, 'Danny', t).record).toBe('You lead 2–1 on gross');
   });
 });

@@ -90,6 +90,10 @@
 .ov57-split-key span i { width:7px; height:7px; border-radius:2px; display:inline-block; flex:none; }
 /* News fixes: clearIslands opt-in (News lead and story heroes). The blurred
    backdrop fills the notch/island strip; the sharp photo starts at the
-   islands' bottom edge and fades its top 40px into the backdrop. */
-.ov48-photo-backdrop { position:absolute; top:0; left:0; width:100%; object-fit:cover; object-position:50% 30%; filter:blur(28px) brightness(.45) saturate(1.1); transform:scale(1.15); pointer-events:none; }
-.ov48-photo-image.ov48-photo-image--clear { inset:auto 0 auto 0; bottom:0; object-position:50% 30%; -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 40px); mask-image:linear-gradient(to bottom, transparent 0, #000 40px); }
+   islands' bottom edge + 24px and fades its top 56px into the backdrop. */
+.ov48-photo-backdrop { position:absolute; top:0; left:0; width:100%; object-fit:cover; object-position:50% 30%; filter:blur(24px) brightness(.62) saturate(1.05); transform:scale(1.15); pointer-events:none; }
+.ov48-photo-image.ov48-photo-image--clear { inset:auto 0 auto 0; bottom:0; object-position:50% 30%; -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 56px); mask-image:linear-gradient(to bottom, transparent 0, #000 56px); }
+/* Island-legibility shade: the backdrop strip only, never the sharp photo. */
+.ov48-photo-strip-shade { position:absolute; top:0; left:0; right:0; background:linear-gradient(180deg, rgba(10,10,12,.15) 0%, rgba(10,10,12,0) 100%); pointer-events:none; }
+/* Bottom content fade: same strength at the text, starting no higher than 55%. */
+.ov48-photo-clear-fade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(10,10,12,0) 0%, rgba(10,10,12,0) 55%, rgba(10,10,12,.62) 70%, rgba(10,10,12,.97) 88%, rgba(10,10,12,1) 100%); }

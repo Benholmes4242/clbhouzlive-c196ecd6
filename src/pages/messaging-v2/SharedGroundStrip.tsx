@@ -6,7 +6,7 @@
  * played together. Cards are 150px on #17171B, the course is the SHORT name
  * (shortCourseName), both gross scores are 18px with the LOWER score in ink
  * and the higher dimmed (a tie leaves both ink), and the line under reads
- * "{d MMM} · you won" / "{name} won" / "halved" from gross_outcome.
+ * "{d MMM} · You won" / "{name} won" / "halved" from gross_outcome.
  * MS1 §9 — NO AMBER: the member's own score is no longer amber; ink/dim
  * carries the result.
  *
@@ -78,7 +78,7 @@ export const SharedGroundStrip: React.FC<Props> = ({ ground, rivalFirstName }) =
           const youWon = r.gross_outcome === 'W';
           const outcome =
             r.gross_outcome === 'W'
-              ? t('shared.youWon', { defaultValue: 'you won' })
+              ? t('shared.youWon', { defaultValue: 'You won' })
               : r.gross_outcome === 'L'
                 ? t('shared.rivalWon', {
                     name: rivalFirstName,

@@ -265,7 +265,7 @@ describe('SharedGroundStrip', () => {
     // Winner ink, loser dimmed to rgba(248,250,252,0.42).
     expect((scores[0] as HTMLElement).style.color).not.toBe('rgba(248, 250, 252, 0.42)');
     expect((scores[1] as HTMLElement).style.color).toBe('rgba(248, 250, 252, 0.42)');
-    expect(card.textContent).toContain('you won');
+    expect(card.textContent).toContain('You won');
     expect(container.innerHTML).not.toContain(EC.AMBER);
   });
 
@@ -317,7 +317,7 @@ describe('inboxRecordLine', () => {
     const g = groundOf(rounds(['W', 'W', 'L'], ['W', 'W', 'L']), 9);
     const line = inboxRecordLine(g, 'Danny', t);
     expect(line.count).toBe('9 rounds together');
-    expect(line.record).toBe('you lead 2–1 on gross');
+    expect(line.record).toBe('You lead 2–1 on gross');
   });
 
   it('reads "{name} leads {l}–{w}" when the rival leads', () => {
@@ -327,7 +327,7 @@ describe('inboxRecordLine', () => {
 
   it('reads "all square {w}–{l}" when level', () => {
     const g = groundOf(rounds(['W', 'L'], ['W', 'L']), 2);
-    expect(inboxRecordLine(g, 'Danny', t).record).toBe('all square 1–1 on gross');
+    expect(inboxRecordLine(g, 'Danny', t).record).toBe('All square 1–1 on gross');
   });
 
   it('falls back to the count alone when the record is not loaded', () => {
@@ -350,7 +350,7 @@ describe('ConversationRow', () => {
     );
     const { container } = renderRow(g);
     const em = container.querySelector('em')!;
-    expect(em.textContent).toBe('you lead 2–1 on gross');
+    expect(em.textContent).toBe('You lead 2–1 on gross');
     expect(em.style.fontWeight).toBe('600');
     expect(container.textContent).toContain('9 rounds together');
   });

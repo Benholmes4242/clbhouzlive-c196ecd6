@@ -101,16 +101,19 @@
     "business": "Business",
     "members": "{{count}} members",
     "roundsTogether": "{{count}} rounds together",
-    "youLead": "you lead {{w}}–{{l}} on gross",
+    "youLead": "You lead {{w}}–{{l}} on gross",
     "rivalLeads": "{{name}} leads {{w}}–{{l}} on gross",
-    "allSquare": "all square {{w}}–{{l}} on gross"
+    "allSquare": "All square {{w}}–{{l}} on gross"
   },
   "header": {
     "roundsTogether": "{{count}} rounds together"
   },
   "shared": {
     "eyebrow": "Played with {{name}} · {{count}}",
-    "you": "You"
+    "you": "You",
+    "youWon": "You won",
+    "lastNTogether_one": "Last {{count}} round together",
+    "lastNTogether_other": "Last {{count}} rounds together"
   },
   "compose": {
     "playedWith": "Played with",

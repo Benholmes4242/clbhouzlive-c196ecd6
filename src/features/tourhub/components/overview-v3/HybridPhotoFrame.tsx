@@ -9,6 +9,10 @@ import { PhotoBandFade } from './HybridHeroBands/photoBandMaterial';
 import type React from 'react';
 import '@/styles/tour-overview-hybrid.css';
 
+/** Viewer fixes §2 (clearIslands only): the sharp photo starts 24px below the
+ * islands, fades in over 56px, and the top shade covers only the backdrop strip. */
+export const CLEAR_PHOTO_TOP = `calc(${CHROME_CLEARANCE} + 24px)`;
+export const CLEAR_FADE_PX = 56;
 export interface HybridCardData {
   label: string; name: string; sub?: string | null; figure?: ReactNode; unit?: string | null;
   under?: boolean; champion?: boolean;
@@ -40,9 +44,11 @@ export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, ca
     if (event.key === ' ') { event.preventDefault(); onOpen(); }
   } } : {})}>
     {image && clearIslands ? <>
-      <img className="ov48-photo-backdrop" data-photo-backdrop src={image} alt="" aria-hidden style={{ height: `calc(${CHROME_CLEARANCE} + 40px)` }} />
-      <img className="ov48-photo-image ov48-photo-image--clear" data-photo-clear src={image} alt="" style={{ top: CHROME_CLEARANCE, height: `calc(100% - ${CHROME_CLEARANCE})` }} />
-    </> : image ? <img className="ov48-photo-image" src={image} alt="" /> : null}<PhotoBandFade />
+      <img className="ov48-photo-backdrop" data-photo-backdrop src={image} alt="" aria-hidden style={{ height: `calc(${CLEAR_PHOTO_TOP} + ${CLEAR_FADE_PX}px)` }} />
+      <div className="ov48-photo-strip-shade" data-photo-strip-shade aria-hidden style={{ height: CLEAR_PHOTO_TOP }} />
+      <img className="ov48-photo-image ov48-photo-image--clear" data-photo-clear src={image} alt="" style={{ top: CLEAR_PHOTO_TOP, height: `calc(100% - ${CLEAR_PHOTO_TOP})` }} />
+      <div className="ov48-photo-clear-fade" data-photo-band-fade data-photo-clear-fade aria-hidden />
+    </> : image ? <><img className="ov48-photo-image" src={image} alt="" /><PhotoBandFade /></> : <PhotoBandFade />}
     <div className="ov48-photo-content" data-overview-photo-text>
       <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : tone === 'dim' && kickerDot ? <i className="nw64-dot" aria-hidden /> : null}{kicker}</div>
       <h1 ref={titleRef} className="ov48-title">{title}</h1>

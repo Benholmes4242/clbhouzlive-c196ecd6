@@ -57,7 +57,7 @@ export function CoursePlayedRow({ courseId, courseName }: { courseId: string; co
           <Bookmark aria-hidden /><span>Want to play</span>
         </button>
         {rated
-          ? <button type="button" className="pl-act" onClick={rate}><Star aria-hidden /><span>Rated {formatRating(entry?.rating)}</span></button>
+          ? <button type="button" className="pl-act" data-rated="true" onClick={rate}><Star aria-hidden /><span>Rated {formatRating(entry?.rating)}</span></button>
           : <button type="button" className="pl-act" data-prim="true" onClick={rate}><Star aria-hidden /><span>Rate it</span></button>}
       </div>
       {isOn && !rated ? (

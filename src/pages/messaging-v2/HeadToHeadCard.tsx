@@ -36,9 +36,13 @@ interface Props {
   record: HeadToHeadRecord;
   rivalFirstName: string;
   onOpen?: () => void;
+  /** Viewer fixes §3: optional foot inside the card (the rounds toggle). The
+   * card then becomes a container and only its body opens the compare route,
+   * so the toggle is never a button inside a button. */
+  foot?: React.ReactNode;
 }
 
-export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen }) => {
+export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen, foot }) => {
   const { t } = useTranslation('messaging');
   const { gross, lastFive } = record;
 
@@ -128,6 +132,17 @@ export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen
     display: 'block',
   };
 
+  if (foot != null) {
+    const bodyStyle: React.CSSProperties = { display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 'none', padding: 0, color: 'inherit' };
+    return (
+      <div style={style} data-testid="h2h-card">
+        {onOpen
+          ? <button type="button" onClick={onOpen} className="active:opacity-60" style={bodyStyle}>{body}</button>
+          : <div>{body}</div>}
+        {foot}
+      </div>
+    );
+  }
   if (!onOpen) return <div style={style}>{body}</div>;
   return (
     <button type="button" onClick={onOpen} className="active:opacity-60" style={style}>

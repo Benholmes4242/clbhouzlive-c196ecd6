@@ -24,7 +24,7 @@ import type {
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useSharedGroundOne } from '@/hooks/messaging/useSharedGround';
 import { useRoundShareCards } from '@/hooks/messaging/useRoundShareCards';
-import { useMessagesStagePhoto } from '@/hooks/messaging/useMessagesStagePhoto';
+import { RoundsTogetherToggle } from './RoundsTogetherToggle';
 import { SharedGroundStrip } from './SharedGroundStrip';
 import { HeadToHeadCard } from './HeadToHeadCard';
 import { PlayingOffRail } from './PlayingOffRail';
@@ -338,11 +338,12 @@ const ThreadV2Page: React.FC = () => {
   const { ground } = useSharedGroundOne(user?.id, rivalUserId);
   const rivalFirstName = (header.name ?? '').trim().split(/\s+/)[0] || header.name;
 
-  // §2.2 THE PHOTOGRAPH IS THE SHARED COURSE OR IT IS ABSENT. The fallback to
-  // the member's own most-played course is WITHDRAWN (BRIEF_MESSAGES_DARK §2.3):
-  // a thread with no shared golf gets the plain dark header.
-  const stage = useMessagesStagePhoto(ground.lastCourseName);
-  const [photoIn, setPhotoIn] = useState(false);
+  // Viewer fixes §3: the header never carries a course photograph; it is the
+  // plain dark canvas for every thread. The rounds rail starts collapsed each
+  // time a thread opens (the page remounts per conversation id).
+  const [roundsOpen, setRoundsOpen] = useState(false);
+  useEffect(() => { setRoundsOpen(false); }, [conversationId]);
+  const roundsShown = Math.min(ground.rounds.length, 12);
 
 
   return (
@@ -354,9 +355,8 @@ const ThreadV2Page: React.FC = () => {
         width: '100%',
       }}
     >
-      {/* §5 HEADER: the SHARED course photograph where one exists, avatar, name,
-          and the golf you have played together. The scrim only exists to carry
-          legibility over a photograph, so it renders only with one. */}
+      {/* §5 HEADER: plain dark canvas (viewer fixes §3: no photograph), avatar,
+          name, and the golf you have played together. */}
       <header
         style={{
           position: 'relative',
@@ -365,17 +365,6 @@ const ThreadV2Page: React.FC = () => {
           flexShrink: 0,
         }}
       >
-        {stage.imageUrl ? (
-          <img
-            src={stage.imageUrl}
-            alt=""
-            aria-hidden
-            className={`msg-photo${photoIn ? ' msg-photo--in' : ''}`}
-            onLoad={() => setPhotoIn(true)}
-            draggable={false}
-          />
-        ) : null}
-        {stage.imageUrl ? <div className="msg-scrim" aria-hidden /> : null}
 
         <div style={{ position: 'relative' }}>
           <div
@@ -478,9 +467,10 @@ const ThreadV2Page: React.FC = () => {
                   record={ground.record}
                   rivalFirstName={rivalFirstName}
                   onOpen={rivalUserId ? () => navigate(compareRouteFor(rivalUserId)) : undefined}
+                  foot={roundsShown > 0 ? <RoundsTogetherToggle count={roundsShown} open={roundsOpen} onToggle={() => setRoundsOpen(o => !o)} controlsId="thread-rounds-rail" /> : null}
                 />
               ) : null}
-              <SharedGroundStrip ground={ground} rivalFirstName={rivalFirstName} />
+              {roundsOpen || !ground.record ? <div id="thread-rounds-rail"><SharedGroundStrip ground={ground} rivalFirstName={rivalFirstName} /></div> : null}
             </>
           ) : (detail?.type ?? conv?.type) === 'group' ? (
             <PlayingOffRail

@@ -24,8 +24,8 @@ describe('News fixes', () => {
     expect(sharp.className).toBe('ov48-photo-image ov48-photo-image--clear');
     expect(container.querySelectorAll('img')).toHaveLength(2);
     const hybrid = readFileSync(resolve(__dirname, '../styles/tour-overview-hybrid.css'), 'utf8');
-    expect(hybrid).toContain('filter:blur(28px) brightness(.45) saturate(1.1); transform:scale(1.15)');
-    expect(hybrid).toContain('mask-image:linear-gradient(to bottom, transparent 0, #000 40px)');
+    expect(hybrid).toContain('filter:blur(24px) brightness(.62) saturate(1.05); transform:scale(1.15)');
+    expect(hybrid).toContain('mask-image:linear-gradient(to bottom, transparent 0, #000 56px)');
   });
   it('the default frame renders the single unchanged photo', () => {
     const { container } = render(<HybridPhotoFrame {...props} />);

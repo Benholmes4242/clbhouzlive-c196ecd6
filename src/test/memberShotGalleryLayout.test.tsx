@@ -71,7 +71,7 @@ describe('member-shot gallery layout', () => {
     expect(container.querySelector('[data-index="0"]')).not.toHaveClass('course-gallery-slide');
     expect(container.querySelector('.course-gallery-media-gradient')).toBeNull();
     expect(container.querySelector('[data-fullscreen-notch-scrim]')).not.toBeNull();
-    expect(backdrop?.style.inset).toBe('0');
-    expect(backdrop?.style.filter).toBe('blur(40px) brightness(0.5) saturate(1.2)');
+    expect(backdrop?.style.inset).toBe('-40px');
+    expect(backdrop?.style.filter).toBe('blur(36px) brightness(0.45) saturate(1.2)');
   });
 });

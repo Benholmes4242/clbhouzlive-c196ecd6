@@ -135,7 +135,7 @@ export const FeedSlide = memo(function FeedSlide({
     const bm = media?.[openIdx] ?? media?.[0];
     if (!bm) return null;
     if (bm.type === 'image') return bm.imageUrl || bm.thumbnailUrl || '';
-    if (bm.type === 'video' && isActive) return bm.thumbnailUrl || '';
+    if (bm.type === 'video' && isActive) return bm.thumbnailUrl || (bm as { posterUrl?: string | null }).posterUrl || '';
     return null;
   })();
 
@@ -1952,7 +1952,6 @@ const FullscreenPagerPage: React.FC<{
  * Crossfades over 180ms when the source changes.
  */
 const FullscreenBackdrop: React.FC<{ src: string }> = ({ src }) => {
-  const galleryLayout = usesGalleryLayout(useFullscreenFeedStore.getState());
   const [layers, setLayers] = useState<Array<{ src: string; key: number }>>(
     () => (src ? [{ src, key: 0 }] : []),
   );
@@ -1986,9 +1985,12 @@ const FullscreenBackdrop: React.FC<{ src: string }> = ({ src }) => {
           decoding="async"
           draggable={false}
           style={{
-            position: 'absolute', inset: galleryLayout ? -40 : 0, width: galleryLayout ? 'calc(100% + 80px)' : '100%', height: galleryLayout ? 'calc(100% + 80px)' : '100%',
+            // One backdrop for every entrypoint (viewer fixes §1): the course
+            // Media overscan, so the blur never fades to a hard edge at the
+            // screen's bottom.
+            position: 'absolute', inset: -40, width: 'calc(100% + 80px)', height: 'calc(100% + 80px)',
             objectFit: 'cover',
-            filter: galleryLayout ? 'blur(36px) brightness(0.45) saturate(1.2)' : 'blur(40px) brightness(0.5) saturate(1.2)',
+            filter: 'blur(36px) brightness(0.45) saturate(1.2)',
             transform: 'scale(1.2)',
             opacity: l.key === shown || layers.length === 1 ? 1 : 0,
             transition: 'opacity 180ms linear',

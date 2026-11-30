@@ -11,20 +11,22 @@
  *   Examples: 9:16 portrait = 0.5625, 1:1 square = 1.0, 16:9 landscape = 1.78.
  *
  * Ratified product rule: NOTHING IS EVER CROPPED IN THE FULLSCREEN VIEWER.
- *   the bottom of the usable area is the comment band (fullscreenBand.ts), not just the home indicator.
+ *   No bottom band is reserved: the usable area ends at the home-indicator
+ *   inset for every entrypoint (feed, profile, reviews, search, course Media),
+ *   and the chrome's comment bar floats over the media under the 62vh shade.
  *   • VIDEO and IMAGES both rest CONTAIN. Tall portrait media with
  *     mediaAspect ≤ 0.6 anchors to y=0, bleeding
- *     under the notch without crossing the comment band. All other known
+ *     under the notch. All other known
  *     aspects stay centred inside the SAFE area. `mediaType` does not affect
  *     the outcome (kept in the signature for call-site stability).
- *   • The blurred self-backdrop underlay fills the letterbox bars.
+ *   • The blurred self-backdrop underlay fills everything outside the media,
+ *     to the screen's bottom edge; nothing is drawn as a solid band.
  *
  * When dims are unknown (0), the full viewport is returned with `contain`:
  * object-fit contain letterboxes from the media's own intrinsic aspect, so
  * the whole frame is visible. A caller may re-invoke on `loadedmetadata` and
  * animate a corrective tween to the exact rect.
  */
-import { bandHeightPx } from './fullscreenBand';
 
 export interface Viewport {
   w: number;
@@ -152,7 +154,8 @@ export function readSafeAreaInsets(): Insets {
 }
 
 /** Convenience: build a Viewport for the current window.
- * safeBottom includes the fullscreen comment band; callers are fullscreen media paths.
+ * safeBottom is the home-indicator inset only (no reserved comment band);
+ * synthetic member-shot media uses 0, as before.
  *
  * iOS/WKWebView: window.innerHeight is the layout viewport, which can lag
  * the visible viewport during boot, dynamic-toolbar transitions, and
@@ -173,8 +176,9 @@ export function getCurrentViewport(syntheticPosts = false): Viewport {
     w: hasWin ? (vvSane ? vv!.width : window.innerWidth) : 0,
     h: hasWin ? (vvSane ? vv!.height : window.innerHeight) : 0,
     ...insets,
-    // Synthetic member-shot media has no reserved footer, including its safe padding.
-    safeBottom: syntheticPosts ? 0 : bandHeightPx(insets.safeBottom),
+    // No entrypoint reserves a comment band (viewer fixes §1); synthetic
+    // member-shot media keeps its zero footer, including its safe padding.
+    safeBottom: syntheticPosts ? 0 : insets.safeBottom,
   };
 }
 

@@ -153,7 +153,7 @@ export function inboxRecordLine(
   const { w, l } = rec.gross;
   const record =
     w > l
-      ? t('context.youLead', { w, l, defaultValue: `you lead ${w}–${l} on gross` })
+      ? t('context.youLead', { w, l, defaultValue: `You lead ${w}–${l} on gross` })
       : l > w
         ? t('context.rivalLeads', {
             name: rivalFirstName,
@@ -161,7 +161,7 @@ export function inboxRecordLine(
             l: w,
             defaultValue: `${rivalFirstName} leads ${l}–${w} on gross`,
           })
-        : t('context.allSquare', { w, l, defaultValue: `all square ${w}–${l} on gross` });
+        : t('context.allSquare', { w, l, defaultValue: `All square ${w}–${l} on gross` });
   return { count, record };
 }
 
