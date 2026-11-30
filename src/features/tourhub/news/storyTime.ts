@@ -35,6 +35,13 @@ export function storyDateline(iso: string | null | undefined): string {
   return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS_TITLE[d.getMonth()]}`;
 }
 
+/** Brief 64B: local calendar date, without weekday; relative-time readers stay unchanged. */
+export function storyDayMonth(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  return Number.isFinite(date.getTime()) ? `${date.getDate()} ${MONTHS_TITLE[date.getMonth()]}` : '';
+}
+
 /** Join clauses with a middot, dropping empty ones so no separator strays. */
 export function joinDateline(parts: Array<string | null | undefined>): string {
   return parts.map((p) => (p ?? '').trim()).filter(Boolean).join(' · ');

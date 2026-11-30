@@ -99,6 +99,7 @@ export function isImmersiveRoute(pathname: string): boolean {
   if (pathname === WHS_CONNECT_PATH) return whsConnectImmersive;
   if (isBusinessProfilePath(pathname)) return true;
   if (/^\/tourhub\/tournament\/[^/]+\/?$/.test(pathname)) return true;
+  if (/^\/tour\/news\/[^/]+\/?$/.test(pathname)) return true;
   const exactMatch = (IMMERSIVE_EXACT_ROUTES as readonly string[]).some(
     (r) => pathname === r
   );

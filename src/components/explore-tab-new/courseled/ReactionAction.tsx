@@ -2,6 +2,8 @@ import React from 'react';
 import { ReactionGlyph, CELEBRATE_GLYPH_SIZE, celebrateFigureSize, REACTED, type ReactionKind } from '@/lib/reactionKind';
 
 import { A, FIGS, SANS } from './tokens';
+import { Button } from '@/components/ui/button';
+import { Heart } from 'lucide-react';
 
 /**
  * REACTION ACTION (BRIEF_DISCOVER_REACTIONS, section 2).
@@ -56,6 +58,8 @@ interface Props {
    *  gap 6, 13.5px/600 count) in the given colours instead of the zero-footprint
    *  hit area; reacted takes reactedColor. Unset keeps every other caller as is. */
   footerBox?: { color: string; reactedColor: string };
+  /** Brief 64B: labelled story-card action; absent keeps all existing output unchanged. */
+  cardLabel?: string;
 }
 
 export function ReactionAction({
@@ -72,8 +76,14 @@ export function ReactionAction({
   kind = 'like',
   hitBias = 'center',
   footerBox,
+  cardLabel,
 }: Props) {
   if (hidden) return null;
+  if (cardLabel !== undefined) {
+    const content = <><Heart size={sizeProp ?? 18} aria-hidden fill={!readOnly && reacted ? 'currentColor' : 'none'} /><span>{cardLabel}{count > 0 ? ` · ${count}` : ''}</span></>;
+    return readOnly ? <span className="st64-eng-action" aria-label={label} data-story-like-readonly>{content}</span>
+      : <Button type="button" variant={null} size={null} className="st64-eng-action" aria-label={label} aria-pressed={reacted} data-story-like onClick={event => { event.stopPropagation(); event.preventDefault(); onToggle(); }}>{content}</Button>;
+  }
   if (footerBox && !readOnly) {
     const c = reacted ? footerBox.reactedColor : footerBox.color;
     return (

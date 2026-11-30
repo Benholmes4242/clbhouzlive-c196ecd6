@@ -48,3 +48,33 @@
 .nw64 .nw64-search-results > .nw64-archive-row:first-child { border-top:0; }
 .nw64 .nw64-archive-row mark { background:none; color:var(--ov48-ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--nw64-mark-line); text-underline-offset:3px; }
 .nw64 .nw64-search-foot { margin:10px 24px 0; font-size:11px; line-height:1.45; color:var(--nw64-foot); text-align:center; }
+/* Brief 64B: Wire-only article and opt-in engagement cards. Defaults/Amateur have none of these classes. */
+.nw64 { --st64-paragraph:rgba(248,250,252,.74); --st64-quote-mark:rgba(248,250,252,.22); --st64-caption:rgba(248,250,252,.55); --st64-credit:rgba(248,250,252,.38); --st64-action-bg:rgba(255,255,255,.04); }
+.nw64 .st64-standfirst { margin:4px 20px 0; font-size:17px; font-weight:600; line-height:1.45; color:var(--ov48-ink); white-space:pre-wrap; }
+.nw64 .st64-paragraph { margin:14px 20px 0; font-size:16px; line-height:1.62; color:var(--st64-paragraph); white-space:pre-wrap; }
+.nw64 .st64-heading { margin:26px 20px 0; font-size:19px; font-weight:700; letter-spacing:-.015em; color:var(--ov48-ink); }
+.nw64 .st64-quote { margin-top:18px; margin-bottom:0; padding:16px 18px; position:relative; color:var(--ov48-ink); }
+.nw64 .st64-quote-mark { position:absolute; top:4px; left:14px; font-size:44px; font-weight:700; line-height:1; color:var(--st64-quote-mark); }
+.nw64 .st64-quote p { margin:18px 0 0; font-size:18px; font-weight:600; line-height:1.4; letter-spacing:-.01em; white-space:pre-wrap; }
+.nw64 .st64-attribution { margin-top:10px; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-label); }
+.nw64 .st64-embed-head { padding:20px 20px 8px; display:flex; align-items:center; gap:6px; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-label); }
+.nw64 .st64-live-dot { width:6px; height:6px; flex:none; border-radius:50%; background:var(--ov48-live); }
+.nw64 .st64-full-board { display:block; width:calc(100% + 28px); height:auto; margin:0 -14px; padding:11px 14px 9px; background:none; border:0; border-top:1px solid var(--ov48-border); border-radius:0; font-size:12.5px; font-weight:600; color:var(--nw64-action); text-align:left; }
+.nw64 .st64-full-board:active,.nw64 .st64-player:active,.nw64 .st64-eng-action:active,.nw64 .st64-discussion:active { opacity:.7; }
+.nw64 .st64-player { display:flex; width:calc(100% - 32px); height:auto; margin-top:18px; padding:14px; gap:12px; align-items:center; justify-content:flex-start; text-align:left; color:var(--ov48-ink); white-space:normal; }
+.nw64 .st64-player-copy { flex:1; min-width:0; }
+.nw64 .st64-player-name { display:flex; align-items:center; gap:6px; min-width:0; }
+.nw64 .st64-player-name b { font-size:14.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nw64 .st64-player-copy small { display:block; margin-top:2px; font-size:11.5px; font-weight:400; color:var(--ov48-label); }
+.nw64 .st64-player-score { flex:none; text-align:right; }
+.nw64 .st64-player-score b { display:block; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.nw64 .st64-player-score small { display:block; font-size:9px; font-weight:700; letter-spacing:.12em; color:var(--ov48-label); }
+.nw64 .st64-image { margin:20px 0 0; }
+.nw64 .st64-image img { display:block; width:calc(100% - 32px); height:auto; margin:0 16px; border-radius:20px; }
+.nw64 .st64-image figcaption { margin:8px 20px 0; font-size:12px; line-height:1.45; color:var(--st64-caption); }
+.nw64 .st64-image figcaption span { color:var(--st64-credit); }
+.nw64 .st64-stat { display:block; width:calc(100% - 32px); margin-top:18px; padding:14px; text-align:left; cursor:pointer; color:var(--ov48-ink); }
+.nw64 .st64-eng-actions { margin-top:28px; padding:6px; display:flex; gap:10px; }
+.nw64 .st64-eng-action { display:flex; flex:1; justify-content:center; align-items:center; gap:6px; min-width:0; height:auto; padding:10px 0; border:0; border-radius:16px; background:var(--st64-action-bg); color:var(--ov48-ink); font-size:13px; font-weight:600; }
+.nw64 .st64-discussion { display:flex; width:calc(100% - 32px); margin-top:8px; padding:14px; height:auto; justify-content:space-between; align-items:center; gap:12px; color:var(--nw64-action); font-size:12.5px; font-weight:600; text-align:left; text-decoration:none; white-space:normal; }
+.nw64 .st64-discussion svg { flex:none; color:var(--nw64-mark-line); }

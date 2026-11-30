@@ -10,7 +10,7 @@ import { HybridGlassCard, type HybridCardData } from '../components/overview-v3/
 import { overviewStrokeCard } from '../components/overview-v3/OverviewHybridPhoto';
 import type { BoardEntry } from '../leaderboard/BoardTable';
 import { displayEventName } from '../overview/sections/ComingUp';
-import { eventStartLine } from './newsPageRules';
+import { eventStartLine, storyGlassSub } from './newsPageRules';
 import { useNewsEventBoard } from './newsPageData';
 
 export function newsGlassTournament(row: Record<string, unknown>): HeroTournament {
@@ -50,6 +50,6 @@ export function NewsEventGlass({ tournamentId, variant }: { tournamentId: string
   return <Button type="button" variant={null} size={null} className="nw64-glass" data-news-event-glass={variant} aria-label={`${displayEventName(tm.name)} leaderboard`}
     onClick={e => { e.stopPropagation(); navigate(`/tourhub/tournament/${tournamentId}`); }}
     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); navigate(`/tourhub/tournament/${tournamentId}`); } }}>
-    <HybridGlassCard card={card} />
+    <HybridGlassCard card={variant === 'story' ? { ...card, sub: storyGlassSub(card, state.kind === 'results') } : card} />
   </Button>;
 }

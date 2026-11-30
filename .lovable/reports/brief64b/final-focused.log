@@ -1,0 +1,33 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/tourNewsPage.test.tsx (31 tests) 1804ms
+   ✓ News search read > reads the server once after 250ms from the second character, within the lens  365ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 9994ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  9958ms
+ ✓ src/test/brief64News.test.tsx (35 tests) 817ms
+stdout | src/test/tourNewsCard.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/tourNewsCard.test.tsx (8 tests) 536ms
+   ✓ news card masthead > no user-facing string in src or the English locale says "from the wire"  363ms
+ ✓ src/test/adminContentV3Newsroom.test.tsx (20 tests) 599ms
+ ✓ src/test/fixTourNotif1.test.tsx (6 tests) 587ms
+ ✓ src/test/brief64Story.test.tsx (30 tests) 588ms
+ ✓ src/test/contentReactionsActor.test.tsx (4 tests) 497ms
+ ✓ src/test/newsIslands.test.tsx (11 tests) 324ms
+ ✓ src/test/tourOverviewHybrid48.test.tsx (37 tests) 210ms
+ ✓ src/test/storyEngagementActor.test.tsx (2 tests) 154ms
+ ✓ src/test/overviewHybridPhotoNavigation.test.tsx (2 tests) 148ms
+ ✓ src/test/reactionReadersActor.test.tsx (3 tests) 149ms
+ ✓ src/test/newsBottomClearance.test.ts (3 tests) 8ms
+ ✓ src/test/tourOverviewHybrid48d.test.tsx (8 tests) 10ms
+
+ Test Files  15 passed (15)
+      Tests  202 passed (202)
+   Start at  12:27:16
+   Duration  36.91s (transform 8.14s, setup 2.61s, collect 27.10s, tests 16.42s, environment 15.10s, prepare 2.37s)
+

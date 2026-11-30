@@ -1848,7 +1848,15 @@
     "commentsEmpty": "Be the first to comment",
     "viewComment": "View 1 comment",
     "viewComments": "View all {{count}} comments",
-    "guestPrompt": "Join clbhouz to see the discussion"
+    "guestPrompt": "Join clbhouz to see the discussion",
+    "cards": {
+      "like": "Like",
+      "comment": "Comment",
+      "empty": "Be the first to comment",
+      "read_one": "Read 1 comment",
+      "read_other": "Read all {{count}} comments",
+      "guest": "Join clbhouz to see the discussion"
+    }
   },
   "gate": {
     "head": {

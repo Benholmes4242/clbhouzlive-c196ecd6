@@ -415,7 +415,7 @@ export default function WireStoryEditor({
               }}
             >
               <div style={{ paddingBottom: 20 }}>
-                <StoryArticle story={preview} />
+                <StoryArticle story={preview} hybrid />
               </div>
             </div>
 

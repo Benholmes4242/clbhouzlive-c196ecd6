@@ -23,7 +23,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MessageCircle } from 'lucide-react';
 
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
@@ -46,9 +46,16 @@ const JOIN_ROUTE = '/join';
 interface Props {
   targetType: StoryTargetType;
   storyId: string;
+  /** Brief 64B: two framed actions/discussion cards; default preserves Amateur output. */
+  variant?: 'default' | 'cards';
 }
 
-export function StoryEngagementBlock({ targetType, storyId }: Props) {
+/** Pure locale descriptor; comments remain live server-owned counts. */
+export function storyCardComments(count: number) {
+  return { key: count === 0 ? 'story.cards.empty' : count === 1 ? 'story.cards.read_one' : 'story.cards.read_other', values: { count } };
+}
+
+export function StoryEngagementBlock({ targetType, storyId, variant = 'default' }: Props) {
   const { t } = useTranslation('common');
   const { user } = useSupabaseSession();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -67,6 +74,19 @@ export function StoryEngagementBlock({ targetType, storyId }: Props) {
   const commentCount = engagementFor(storyId).commentCount;
 
   const signedIn = !!viewerId;
+
+  if (variant === 'cards') {
+    const discussion = storyCardComments(commentCount);
+    return <div className="st64-engagement" data-story-engagement-cards>
+      {!unavailable || signedIn ? <div className="ov48-card st64-eng-actions" data-story-actions>
+        <ReactionAction count={like.count} reacted={like.mine} onToggle={() => toggle(targetType, storyId)} label={like.mine ? t('story.unlikeAria', 'Unlike this story') : t('story.likeAria', 'Like this story')} readOnly={!signedIn} hidden={unavailable} cardLabel={t('story.cards.like')} />
+        {signedIn ? <Button type="button" variant={null} size={null} className="st64-eng-action" data-story-comment onClick={() => setSheetOpen(true)}><MessageCircle size={18} aria-hidden /><span>{t('story.cards.comment')}{commentCount > 0 ? ` · ${commentCount}` : ''}</span></Button> : null}
+      </div> : null}
+      {signedIn ? <Button type="button" variant={null} size={null} className="ov48-card st64-discussion" data-story-discussion={commentCount} onClick={() => setSheetOpen(true)}><span>{t(discussion.key, discussion.values)}</span><ChevronRight size={16} aria-hidden /></Button>
+        : <Link to={JOIN_ROUTE} className="ov48-card st64-discussion" data-story-join><span>{t('story.cards.guest')}</span><ChevronRight size={16} aria-hidden /></Link>}
+      {signedIn ? <CommentsSheetV2 isOpen={sheetOpen} onClose={() => setSheetOpen(false)} targetType={targetType} targetId={storyId} /> : null}
+    </div>;
+  }
 
   return (
     <div style={{ marginTop: 26, fontFamily: FONT }}>

@@ -25,6 +25,10 @@ export function newsPlayersTitle(players: Array<NewsPresentation['followedPlayer
 export function newsTopTitle(stories: TourStory[], now = new Date()) {
   return { key: storiesThisWeek(stories, now) === stories.length ? 'news.hybrid.topWeek' : 'news.hybrid.topStories', values: { count: capitalCount(stories.length) } };
 }
+/** Brief 64B: same week boundary/count grammar; independent story locale namespace. */
+export function newsStoryMoreTitle(stories: TourStory[], now = new Date()) {
+  return { key: storiesThisWeek(stories, now) === stories.length ? 'news.hybrid.story.moreWeek' : 'news.hybrid.story.moreStories', values: { count: capitalCount(stories.length) } };
+}
 export function newsEventTitle(event: string, count: number) {
   return { key: /^the /i.test(event) ? 'news.hybrid.eventThe' : 'news.hybrid.event', values: { event, count: capitalCount(count) } };
 }

@@ -36,7 +36,7 @@ export function HybridTiles({ cells }: { cells: HybridTile[] }) {
     </div>)}
   </div>;
 }
-export function HybridBoard({ tournamentId, entries, round, completed = false, stage, nextRound, zone, winnerId, cut, onFullBoard, onRowTap, head }: { tournamentId: string; entries: BoardEntry[]; round: number; completed?: boolean; stage?: LiveStage; nextRound?: number | null; zone?: string | null; winnerId?: string | null; cut: CutInput; onFullBoard?: () => void; onRowTap?: (id: string) => void; /** Brief 57: tournament page heading (eyebrow/title/action); absent keeps the overview heading. */ head?: { eyebrow: string; title: string; action?: string } }) {
+export function HybridBoard({ tournamentId, entries, round, completed = false, stage, nextRound, zone, winnerId, cut, onFullBoard, onRowTap, head, embed = false }: { tournamentId: string; entries: BoardEntry[]; round: number; completed?: boolean; stage?: LiveStage; nextRound?: number | null; zone?: string | null; winnerId?: string | null; cut: CutInput; onFullBoard?: () => void; onRowTap?: (id: string) => void; /** Brief 64B: omit the head and add a full-board door inside the card; default unchanged. */ embed?: boolean; /** Brief 57: tournament page heading (eyebrow/title/action); absent keeps the overview heading. */ head?: { eyebrow: string; title: string; action?: string } }) {
   const { t } = useTranslation('tourhub'); const [target, setTarget] = useState<ScorecardSheetTarget | null>(null);
   const teeQuery = useTeeTimesAll(tournamentId, nextRound ?? 1, { enabled: !completed && stage === 'between' && nextRound != null });
   const tees = new Map<string, string>();
@@ -49,7 +49,7 @@ export function HybridBoard({ tournamentId, entries, round, completed = false, s
   const footer = hybridCutFooter(cut, entries);
   const hidden = (n: number) => completed ? n < Math.max(1, round - 1) : false;
   return <section data-overview-hybrid-board>
-    <HybridHead eyebrow={head?.eyebrow ?? (completed ? 'Final leaderboard' : 'Leaderboard')} title={head?.title ?? title} live={!completed && stage !== 'between' && stage !== 'suspended'} action={head?.action ? onFullBoard ? head.action : undefined : onFullBoard ? `All ${completed ? entries.filter(e => e.position != null && !['MC', 'CUT', 'WD', 'DQ', 'DNS'].includes((e.status ?? '').toUpperCase())).length : entries.length} ›` : undefined} onAction={onFullBoard} />
+    {!embed ? <HybridHead eyebrow={head?.eyebrow ?? (completed ? 'Final leaderboard' : 'Leaderboard')} title={head?.title ?? title} live={!completed && stage !== 'between' && stage !== 'suspended'} action={head?.action ? onFullBoard ? head.action : undefined : onFullBoard ? `All ${completed ? entries.filter(e => e.position != null && !['MC', 'CUT', 'WD', 'DQ', 'DNS'].includes((e.status ?? '').toUpperCase())).length : entries.length} ›` : undefined} onAction={onFullBoard} /> : null}
     <div className="ov48-card" style={{ '--ov48-columns': columns, '--ov48-narrow-columns': narrow } as CSSProperties}>
       <div className="ov48-board-grid ov48-board-header"><span>POS</span><span>{team ? 'TEAM' : 'PLAYER'}</span>{!completed ? <span>THRU</span> : null}{rounds.map(n => <span key={n} className={hidden(n) ? 'ov48-round-hidden' : undefined}>R{n}</span>)}<span>TOT</span></div>
       {rows.map(e => {
@@ -62,6 +62,7 @@ export function HybridBoard({ tournamentId, entries, round, completed = false, s
         return pid ? <Button key={e.id} variant={null} size={null} className="ov48-board-grid ov48-board-row" data-hero-board-row={e.id} data-hybrid-board-row onClick={onOpen} aria-label={name}>{content}</Button> : <div key={e.id} className="ov48-board-grid ov48-board-row" data-hero-board-row={e.id} data-hybrid-board-row>{content}</div>;
       })}
       {footer ? <div className="ov48-cut" data-hybrid-cut={footer.kind}><span>{footer.kind === 'projected' ? 'Projected cut' : 'Cut'}</span><b>{footer.line} · {footer.count} {footer.kind === 'projected' ? 'players' : 'made it'}</b></div> : null}
+      {embed && onFullBoard ? <Button type="button" variant={null} size={null} className="st64-full-board" data-story-full-board onClick={onFullBoard}>{t('news.hybrid.story.fullBoard')}</Button> : null}
     </div><ScorecardSheet open={!!target} onClose={() => setTarget(null)} tournamentId={tournamentId} target={target} />
   </section>;
 }

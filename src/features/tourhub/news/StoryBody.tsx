@@ -9,6 +9,9 @@
  * An unrecognised block never reaches this component: parseStoryBlocks drops it,
  * so a new server-side block type is invisible on an old client and breaks
  * nothing.
+ * Brief 64B: hybrid blocks own gutters/material; legacy output is the default.
+ * Player event figures reuse the exact useTourLeaderboard/useTournamentMeta
+ * cache keys used by leaderboard blocks; no alternative board read is allowed.
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +25,10 @@ import CountryFlag from '@/components/ui/country-flag';
 import { BoardTable, type BoardEntry, type CutState } from '../leaderboard/BoardTable';
 import { useTournamentMeta } from '../leaderboard/useTournamentMeta';
 import { useTourLeaderboard } from '../hooks/useTourHubData';
-import { resolveCutDisplay } from '../_shared/cutDisplay';
+import { resolveCutDisplay, tournamentIsFinished } from '../_shared/cutDisplay';
+import { resolveChampionEntry } from '../_shared/boardEntity';
+import { HybridBoard } from '../components/overview-v3/OverviewHybridSections';
+import { Button } from '@/components/ui/button';
 import { resolvePlayerAvatarCandidates } from '../_shared/resolvePlayerAvatar';
 import { getScoreColor } from '../_shared/scoreColor';
 import { fmtScore } from '../utils/fmtScore';
@@ -75,7 +81,11 @@ function Heading({ text }: { text: string }) {
  * only full-bleed element on the page, and that distinction is what stops a
  * six-image story reading as a slideshow with paragraphs wedged between.
  */
-function ImageBlock({ url, caption, credit }: { url: string; caption?: string | null; credit?: string | null }) {
+function ImageBlock({ url, caption, credit, hybrid = false }: { url: string; caption?: string | null; credit?: string | null; hybrid?: boolean }) {
+  if (hybrid) return <figure className="st64-image">
+    <img src={url} alt={caption ?? ''} loading="lazy" />
+    {caption || credit ? <figcaption>{caption}{credit ? <>{caption ? ' ' : null}<span>{credit}</span></> : null}</figcaption> : null}
+  </figure>;
   return (
     <figure style={{ margin: '4px 0 18px' }}>
       <img
@@ -98,7 +108,8 @@ function ImageBlock({ url, caption, credit }: { url: string; caption?: string | 
   );
 }
 
-function Quote({ text, attribution }: { text: string; attribution?: string | null }) {
+function Quote({ text, attribution, hybrid = false }: { text: string; attribution?: string | null; hybrid?: boolean }) {
+  if (hybrid) return <blockquote className="ov48-card st64-quote" data-story-quote><span className="st64-quote-mark" aria-hidden>“</span><p>{text}</p>{attribution ? <div className="st64-attribution">{attribution}</div> : null}</blockquote>;
   return (
     <blockquote
       style={{
@@ -133,7 +144,7 @@ function Quote({ text, attribution }: { text: string; attribution?: string | nul
  * live one — the rows are the same stored rows either way, so the only thing
  * status changes is the label above them.
  */
-function LeaderboardBlock({ tournamentId }: { tournamentId: string }) {
+function LeaderboardBlock({ tournamentId, hybrid = false }: { tournamentId: string; hybrid?: boolean }) {
   const { t } = useTranslation('tourhub');
   const navigate = useNavigate();
   const { data: meta } = useTournamentMeta(tournamentId, { live: true });
@@ -179,6 +190,12 @@ function LeaderboardBlock({ tournamentId }: { tournamentId: string }) {
     return <Skeleton style={{ height: 220, width: '100%', margin: '18px 0', borderRadius: 12 }} />;
   }
   if (shown.length === 0) return null;
+
+  if (hybrid) return <section data-story-board>
+    <div className="st64-embed-head">{isLive ? <i className="st64-live-dot" aria-hidden /> : null}<span>{isLive ? t('news.liveRound', { n: currentRound }) : t('news.hybrid.story.finalBoard')}</span></div>
+    <HybridBoard embed tournamentId={tournamentId} entries={shown} round={boardRound ?? 1} completed={tournamentIsFinished(status)}
+      winnerId={meta ? resolveChampionEntry(rows, meta)?.id : null} cut={{}} onFullBoard={() => navigate(`/tourhub/tournament/${tournamentId}`)} />
+  </section>;
 
   return (
     <section
@@ -286,7 +303,7 @@ function LeaderboardBlock({ tournamentId }: { tournamentId: string }) {
   );
 }
 
-function PlayerBlock({ playerId }: { playerId: string }) {
+function PlayerBlock({ playerId, hybrid = false, boardEntry, champion = false }: { playerId: string; hybrid?: boolean; boardEntry?: BoardEntry; champion?: boolean }) {
   const navigate = useNavigate();
   const { t } = useTranslation('tourhub');
   const { data } = useQuery({
@@ -323,6 +340,12 @@ function PlayerBlock({ playerId }: { playerId: string }) {
     photoUrl: p.photo_url ?? null,
     tourSlug: primaryTour,
   });
+
+  if (hybrid) return <Button type="button" variant={null} size={null} className="ov48-card st64-player" data-story-player={playerId} onClick={() => navigate(`/tourhub/player/${p.id}`)}>
+    <SquircleAvatar size={40} srcCandidates={avatarCandidates} alt={name} userId={p.id} hideRing />
+    <div className="st64-player-copy"><div className="st64-player-name"><b>{name}</b><CountryFlag country={p.country ?? p.country_code ?? null} size="sm" /></div>{subline ? <small>{subline}</small> : null}</div>
+    {boardEntry?.score != null ? <span className="st64-player-score" data-story-player-figure data-story-player-champion={champion || undefined}><b style={{ color: getScoreColor(boardEntry.score, 'dark') }}>{fmtScore(boardEntry.score)}</b><small>{champion ? t('news.hybrid.story.winner') : ['MC', 'CUT', 'WD', 'DQ', 'DNS'].includes((boardEntry.status ?? '').toUpperCase()) ? boardEntry.status : boardEntry.position != null ? `${boardEntry.position_tied ? 'T' : ''}${boardEntry.position}` : ''}</small></span> : null}
+  </Button>;
 
   return (
     <button
@@ -388,6 +411,16 @@ function PlayerBlock({ playerId }: { playerId: string }) {
       </div>
     </button>
   );
+}
+
+/** Mounted only for a hybrid player with a story event; shares the board block's cache. */
+function HybridPlayerBoard({ playerId, tournamentId }: { playerId: string; tournamentId: string }) {
+  const board = useTourLeaderboard(tournamentId);
+  const meta = useTournamentMeta(tournamentId, { live: true });
+  const rows = board.data ?? [];
+  const entry = rows.find(row => row.player?.id === playerId);
+  const champion = meta.data && tournamentIsFinished(meta.data.status) ? resolveChampionEntry(rows, meta.data) : null;
+  return <PlayerBlock hybrid playerId={playerId} boardEntry={board.isError ? undefined : entry} champion={!!entry && !meta.isError && champion?.id === entry.id} />;
 }
 
 /* ------------------------------------------------------------------ *
@@ -529,7 +562,7 @@ const signed = (v: unknown, places: number): string | null => {
  * A player can hold a row per season, so the LATEST season wins. Nothing is
  * frozen at parse time: only the player id is stored (S3.6).
  */
-function StatBlock({ playerId }: { playerId: string }) {
+function StatBlock({ playerId, hybrid = false }: { playerId: string; hybrid?: boolean }) {
   const navigate = useNavigate();
   const { t } = useTranslation('tourhub');
   const { data } = useQuery({
@@ -601,8 +634,8 @@ function StatBlock({ playerId }: { playerId: string }) {
     <button
       type="button"
       onClick={() => navigate(`/tourhub/player/${player.id}`)}
-      className="active:opacity-70"
-      style={{ ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
+      className={hybrid ? 'ov48-card st64-stat active:opacity-70' : 'active:opacity-70'}
+      style={hybrid ? undefined : { ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
     >
       <StatHeader player={player} kicker={t('news.season', 'THE SEASON')} subline={subline} />
       <FigureGrid figures={figures} />
@@ -622,7 +655,7 @@ function StatBlock({ playerId }: { playerId: string }) {
  * reading hole 7 would return nothing at all and look like missing data. So the
  * query filters hole_number = 1 and each returned row IS one round.
  */
-function RoundBlock({ playerId, tournamentId }: { playerId: string; tournamentId: string }) {
+function RoundBlock({ playerId, tournamentId, hybrid = false }: { playerId: string; tournamentId: string; hybrid?: boolean }) {
   const navigate = useNavigate();
   const { t } = useTranslation('tourhub');
   const { data } = useQuery({
@@ -690,8 +723,8 @@ function RoundBlock({ playerId, tournamentId }: { playerId: string; tournamentId
     <button
       type="button"
       onClick={() => navigate(`/tourhub/tournament/${tournamentId}`)}
-      className="active:opacity-70"
-      style={{ ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
+      className={hybrid ? 'ov48-card st64-stat active:opacity-70' : 'active:opacity-70'}
+      style={hybrid ? undefined : { ...CARD, display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer' }}
     >
       <StatHeader
         player={data.player}
@@ -703,28 +736,28 @@ function RoundBlock({ playerId, tournamentId }: { playerId: string; tournamentId
   );
 }
 
-export function StoryBody({ blocks }: { blocks: StoryBlock[] }) {
+export function StoryBody({ blocks, hybrid = false, tournamentId }: { blocks: StoryBlock[]; hybrid?: boolean; tournamentId?: string | null }) {
   return (
 
     <div style={{ fontFamily: FONT }}>
       {blocks.map((b, i) => {
         switch (b.type) {
           case 'paragraph':
-            return <Paragraph key={i} text={b.text} />;
+            return hybrid ? <p key={i} className="st64-paragraph">{b.text}</p> : <Paragraph key={i} text={b.text} />;
           case 'heading':
-            return <Heading key={i} text={b.text} />;
+            return hybrid ? <h2 key={i} className="st64-heading">{b.text}</h2> : <Heading key={i} text={b.text} />;
           case 'image':
-            return <ImageBlock key={i} url={b.url} caption={b.caption} credit={b.credit} />;
+            return <ImageBlock key={i} url={b.url} caption={b.caption} credit={b.credit} hybrid={hybrid} />;
           case 'quote':
-            return <Quote key={i} text={b.text} attribution={b.attribution} />;
+            return <Quote key={i} text={b.text} attribution={b.attribution} hybrid={hybrid} />;
           case 'leaderboard':
-            return <LeaderboardBlock key={i} tournamentId={b.tournament_id} />;
+            return <LeaderboardBlock key={i} tournamentId={b.tournament_id} hybrid={hybrid} />;
           case 'player':
-            return <PlayerBlock key={i} playerId={b.player_id} />;
+            return hybrid && tournamentId ? <HybridPlayerBoard key={i} playerId={b.player_id} tournamentId={tournamentId} /> : <PlayerBlock key={i} playerId={b.player_id} hybrid={hybrid} />;
           case 'stat':
-            return <StatBlock key={i} playerId={b.player_id} />;
+            return <StatBlock key={i} playerId={b.player_id} hybrid={hybrid} />;
           case 'round':
-            return <RoundBlock key={i} playerId={b.player_id} tournamentId={b.tournament_id} />;
+            return <RoundBlock key={i} playerId={b.player_id} tournamentId={b.tournament_id} hybrid={hybrid} />;
 
           default:
             return null;

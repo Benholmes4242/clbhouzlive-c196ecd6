@@ -3,6 +3,16 @@
  * and the event-card copy. No reads, no locale, no DOM — dates are injected. */
 import type { TourStory } from './useTourStories';
 import { storyPlayerIds } from '../overview/sections/overviewNewsRules';
+import type { HybridCardData } from '../components/overview-v3/HybridPhotoFrame';
+
+/** Brief 64B: story-only door copy from the canonical card; scores/winners stay upstream-owned. */
+export function storyGlassSub(card: HybridCardData, completed: boolean): string {
+  const clauses = (card.sub ?? '').split(' · ').map(clause => clause.trim());
+  const margin = completed ? clauses.find(clause => /^Won (by |in a playoff)/.test(clause))
+    : clauses.find(clause => /^(Leads? by |Tied for the lead)/.test(clause))
+      ?? (/^\d+ tied$/.test(card.name) ? 'Tied for the lead' : undefined);
+  return margin ? `${margin} · tap for the full board` : 'Tap for the full board';
+}
 
 export const NEWS_PAGE_SIZE = 10;
 export const YOUR_PLAYERS_DAYS = 30;

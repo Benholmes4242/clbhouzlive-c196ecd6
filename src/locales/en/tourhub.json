@@ -2009,6 +2009,14 @@
         "empty": "No stories match “{{query}}”",
         "allScope": "Searches every published story, on every tour",
         "tourScope": "Searches every published {{tour}} story"
+      },
+      "story": {
+        "finalBoard": "Final leaderboard",
+        "fullBoard": "Full leaderboard ›",
+        "winner": "WINNER",
+        "more": "More tour news",
+        "moreWeek": "{{count}} more from this week",
+        "moreStories": "{{count}} more stories"
       }
     },
     "masthead": "TOUR NEWS",

@@ -3,29 +3,34 @@
  * shareable, and it MUST render for a guest: a share that hits a login wall is
  * worthless. Nothing on this page reads the viewing member.
  *
- * A story about an event carries that event's leaderboard strip between the
- * standfirst and the first paragraph, so the reader starts already oriented.
+ * Brief 64B: live Wire and its admin preview opt into the canonical hybrid
+ * article. Amateur/default callers retain the legacy article and event strip.
+ * Story-body embeds own cached board reads; More reads history without recording a visit.
  */
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
-import { NewsChromeBridge } from './NewsChromeBridge';
 import { NAV_CLEARANCE } from '@/lib/navClearance';
+import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 
 import { useMoreFromTheWire, useTourStory, type TourStory } from './useTourStories';
 import StoryLeaderboardStrip from './StoryLeaderboardStrip';
-import { MORE_HEADING, WorkhorseRow } from './StoryShapes';
 import { StoryEngagementBlock } from '@/features/stories/StoryEngagementBlock';
 import { useStoryEngagement } from '@/features/stories/useStoryEngagement';
 import { StoryBody } from './StoryBody';
-import { storyTime } from './storyTime';
-import { markNewsOpened } from './newsVisit';
+import { storyTime, storyDayMonth, joinDateline } from './storyTime';
+import { markNewsOpened, isNewStory, readNewsVisit } from './newsVisit';
+import { HybridPhotoFrame } from '../components/overview-v3/HybridPhotoFrame';
+import { HybridHead } from '../components/overview-v3/OverviewHybridSections';
+import { NewsEventGlass } from './NewsEventGlass';
+import { NewsListRow } from './NewsListRow';
+import { newsStoryMoreTitle } from './newsHybridRules';
+import './news64.css';
 import { OVERVIEW_HERO_HEIGHT } from '../components/overview-v3/OverviewHero';
 import { HERO_CANON_WASH } from '../_shared/heroGradient';
 import {
   FONT,
-  HAIRLINE_INK_10,
   INK,
   INK_FAINT,
   INK_MUTE,
@@ -80,8 +85,10 @@ function readingMinutes(story: TourStory) {
  * Everything above it (the sticky masthead, the loading state, MORE FROM THE
  * WIRE) belongs to the page, not the article.
  */
-export function StoryArticle({ story, immersiveHero = false, tagLabel }: {
+export function StoryArticle({ story, immersiveHero = false, tagLabel, hybrid = false }: {
   story: TourStory;
+  /** Brief 64B: canonical Wire presentation; false preserves Amateur/default output. */
+  hybrid?: boolean;
   immersiveHero?: boolean;
   /**
    * The tag beside the timestamp, when the caller knows it better than the tour
@@ -92,6 +99,14 @@ export function StoryArticle({ story, immersiveHero = false, tagLabel }: {
   tagLabel?: string | null;
 }) {
   const tag = tagLabel ?? (story.tour_slug ? TOUR_TAG[story.tour_slug] ?? null : null);
+
+  if (hybrid) return <article className="nw64 st64" data-story-hybrid>
+    <HybridPhotoFrame title={story.headline} kicker={joinDateline([story.kicker, tag])} tone="dim" image={story.image_url} stateKey="story"
+      facts={joinDateline([storyDayMonth(story.published_at), `${readingMinutes(story)} min read`, story.image_credit ? `Photo: ${story.image_credit}` : null])}
+      card={story.tournament_id ? <NewsEventGlass tournamentId={story.tournament_id} variant="story" /> : null} />
+    {story.standfirst ? <p className="st64-standfirst">{story.standfirst}</p> : null}
+    {story.body_blocks.length > 0 ? <StoryBody blocks={story.body_blocks} hybrid tournamentId={story.tournament_id} /> : null}
+  </article>;
 
   return (
     <>
@@ -209,6 +224,8 @@ export function StoryPage() {
     'tour_story',
     React.useMemo(() => (more ?? []).map((s) => s.id), [more]),
   );
+  const moreTitle = newsStoryMoreTitle(more ?? []);
+  const visit = readNewsVisit();
 
   return (
     <div
@@ -218,38 +235,29 @@ export function StoryPage() {
         fontFamily: FONT,
       }}
     >
-      <NewsChromeBridge label="Tour News" mode="back" backFallback="/tour/news" />
-
-
-      <div style={{ paddingTop: 'var(--news-header-h)' }}>
+      <div className="nw64">
         {isLoading ? (
-          <div style={{ padding: 14 }}>
+          <div style={{ padding: 14, paddingTop: CHROME_CLEARANCE }}>
             <Skeleton style={{ height: 232, width: '100%' }} />
             <Skeleton style={{ height: 22, width: '80%', marginTop: 14 }} />
             <Skeleton style={{ height: 90, width: '100%', marginTop: 12 }} />
           </div>
         ) : !story ? (
-          <div style={{ padding: '18px 14px', fontSize: 13, color: INK_MUTE }}>
+          <div style={{ padding: '18px 14px', paddingTop: CHROME_CLEARANCE, fontSize: 13, color: INK_MUTE }}>
             {t('news.notFound', 'This story is no longer available.')}
           </div>
         ) : (
           <>
-            <StoryArticle story={story} immersiveHero={false} />
+            <StoryArticle story={story} hybrid />
 
           {/* Below the article, above MORE FROM THE WIRE. */}
-          <StoryEngagementBlock targetType="tour_story" storyId={story.id} />
+          <StoryEngagementBlock targetType="tour_story" storyId={story.id} variant="cards" />
 
           {(more?.length ?? 0) > 0 && (
-            <div style={{ marginTop: 28 }}>
-              <div style={{ ...MORE_HEADING, color: INK, padding: '0 14px 6px' }}>
-                {t('news.more', 'MORE TOUR NEWS')}
-              </div>
-              {(more ?? []).map((s, i) => (
-                <div key={s.id} style={{ borderTop: `1px solid ${HAIRLINE_INK_10}`, padding: '0 14px' }}>
-                  <WorkhorseRow story={s} onOpen={() => navigate(`/tour/news/${s.slug}`)} engagement={engagementFor(s.id)} />
-                </div>
-              ))}
-            </div>
+            <section data-story-more>
+              <HybridHead eyebrow={t('news.hybrid.story.more')} title={t(moreTitle.key, moreTitle.values)} />
+              <div className="ov48-card nw64-list">{(more ?? []).map(s => <NewsListRow key={s.id} story={s} isNew={isNewStory(s, visit)} likes={engagementFor(s.id).likeCount} onOpen={() => navigate(`/tour/news/${s.slug}`)} />)}</div>
+            </section>
           )}
           <div
             aria-hidden
