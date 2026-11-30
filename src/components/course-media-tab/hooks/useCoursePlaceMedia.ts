@@ -28,7 +28,7 @@ export async function submitCoursePlaceMedia(courseId: string, memberId: string,
     media_url: owned.url, media_type: owned.mediaType,
     file_name: new URL(owned.url).pathname.split('/').pop() || (owned.mediaType === 'video' ? 'video' : 'photo'),
     width: owned.width, height: owned.height, stream_id: owned.streamId,
-    poster_url: persistedPoster([owned.posterUrl], owned.streamId), duration_seconds: owned.durationSeconds,
+    poster_url: persistedPoster([owned.posterUrl], owned.streamId), duration_seconds: owned.mediaType === 'video' ? null : owned.durationSeconds,
   }).select('*').single();
   if (error) throw error;
   return data;

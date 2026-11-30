@@ -1,6 +1,6 @@
 import { VERDICT_KICKER_INK, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
 import { SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useCoursePlaceMedia, type PlaceMedia } from './hooks/useCoursePlaceMedia';
 import { CoursePlaceTiles } from './CoursePlaceTiles';
 import { useCourseGallery } from './hooks/useCourseGallery';
+import { everythingPosts } from '@/lib/courseMedia/courseGallery';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { PLACE_LABELS } from './ShotTagChoices';
 import { fetchOwnMediaSources } from '@/lib/courseMedia/holePhotoData';
@@ -196,6 +197,16 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
   const ownHoleTags = user ? (tagging.tags.data ?? []).filter(row => row.user_id === user.id && row.status !== 'rejected').map(row => row.hole_no) : [];
   const addShot = useAddShotFlow({ courseId, memberId: user?.id, knownHoles, ownHoleTags });
   const hasTags = (tagging.tags.data ?? []).some(row => row.status === 'approved') || (places.tags.data ?? []).some(row => row.status === 'approved');
+  // Brief 62 addendum §B: Everything = gallery shot set; tag-only extras add to the server counts.
+  const everything = useMemo(() => everythingPosts(posts, tagging.tags.data ?? [], places.tags.data ?? [], courseId, courseName ?? '', user?.id, activeFilter === 'photos' || activeFilter === 'videos' ? activeFilter : 'all'), [posts, tagging.tags.data, places.tags.data, courseId, courseName, user?.id, activeFilter]);
+  const shownCounts = useMemo(() => {
+    const extra = everythingPosts([], tagging.tags.data ?? [], places.tags.data ?? [], courseId, courseName ?? '', user?.id).filter(post => {
+      const key = holeMediaKey(post.mediaItems[0]);
+      return !posts.some(row => row.mediaItems.some(item => holeMediaKey(item) === key));
+    });
+    const videos = extra.filter(post => post.mediaItems[0]?.type === 'video').length;
+    return { photos: mediaCounts.photos + extra.length - videos, videos: mediaCounts.videos + videos, total: mediaCounts.total + extra.length };
+  }, [posts, tagging.tags.data, places.tags.data, courseId, courseName, user?.id, mediaCounts]);
   const openGallery = useCourseGallery({ courseId, courseName: courseName ?? '', userId: user?.id,
     holes: walkHoles?.holes ?? [], scored: walkHoles?.scored ?? false,
     holeTags: tagging.tags.data ?? [], placeTags: places.tags.data ?? [], pagePosts: posts,
@@ -248,9 +259,9 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
       </section>}
       {countsReady && mediaCounts.total > 0 && photoState !== 'B' && photoState !== 'C' && <div className="media-v3-everything media-v2-head" data-media-everything><h3 style={{ ...SECTION_TITLE, minWidth: 0, overflowWrap: 'anywhere' }}>{t(hasTags ? 'media.v2.everything' : 'media.v2.allShots', { defaultValue: hasTags ? 'Everything' : 'All shots' })}</h3><Button variant="ghost" className="media-v3-add" aria-label={t('media.v3.add', { defaultValue: 'Add a photo or video' })} onClick={() => navigate(`/courses/${courseId}/rate`)}><Plus size={17} strokeWidth={2.4} /></Button></div>}
       {countsReady && mediaCounts.photos > 0 && mediaCounts.videos > 0 && photoState !== 'B' && photoState !== 'C' && <div className="media-v3-filters"><RailChips ariaLabel={t('media.v3.filters', { defaultValue: 'Media filters' })} options={[
-        { id: 'all', label: t('media.v3.all', { defaultValue: 'All' }), value: mediaCounts.total },
-        { id: 'photos', label: t('media.v3.photos', { defaultValue: 'Photos' }), value: mediaCounts.photos },
-        { id: 'videos', label: t('media.v3.videos', { defaultValue: 'Videos' }), value: mediaCounts.videos },
+        { id: 'all', label: t('media.v3.all', { defaultValue: 'All' }), value: shownCounts.total },
+        { id: 'photos', label: t('media.v3.photos', { defaultValue: 'Photos' }), value: shownCounts.photos },
+        { id: 'videos', label: t('media.v3.videos', { defaultValue: 'Videos' }), value: shownCounts.videos },
       ]} value={activeFilter} onChange={next => handleFilterChange(next as CourseMediaFilter)} /></div>}
       {tagsReady && untaggedCount != null && untaggedCount > 0 && (
         <section>
@@ -263,7 +274,7 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
       <AdminHoleTagging key={courseId} courseId={courseId} knownHoles={knownHoles} />
       {photoState !== 'B' && photoState !== 'C' && <div className="media-v3-grid"><CourseMediaCanonGrid
         ref={gridRef}
-        posts={posts}
+        posts={everything}
         onOpenGallery={(post, origin) => { const item = post.mediaItems[0]; void openGallery('all', item?.id, origin, 'everything', undefined, item ? holeMediaKey(item) : undefined); }}
         postsForFullscreen={postsForFullscreen}
         isLoading={isLoading}

@@ -272,3 +272,6 @@ verify_jwt = false
 
 [functions.played-rating-reminders]
 verify_jwt = false
+
+[functions.reconcile-course-videos]
+verify_jwt = false

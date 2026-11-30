@@ -104,3 +104,9 @@ export const crownLost = (holder: string, course: string): PushCopy => {
       : `${who} took your Regular crown. Play a round to take it back.`,
   };
 };
+
+/** Brief 62 addendum §C: reconcile-course-videos failure notice. */
+export const courseVideoFailed = (course: string, where: string): PushCopy => ({
+  title: "Your video didn't upload",
+  body: `Your ${course} ${where} video couldn't be processed. Please try adding it again.`,
+});

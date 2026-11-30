@@ -32,12 +32,13 @@ export function approvedTagsByKey<T extends { status: string; media_url: string;
   }
   return map;
 }
-export function galleryShots(posts: readonly FeedPost[], holeTags: readonly HolePhoto[], placeTags: readonly PlaceMedia[]): GalleryShot[] {
+/** keepOwnProcessing: Everything only (Brief 62 addendum §B) — the uploader keeps their own unready shot; nobody else sees it. */
+export function galleryShots(posts: readonly FeedPost[], holeTags: readonly HolePhoto[], placeTags: readonly PlaceMedia[], keepOwnProcessing?: string | null): GalleryShot[] {
   const seen = new Set<string>();
   const holes = approvedTagsByKey(holeTags); const places = approvedTagsByKey(placeTags);
   return posts.flatMap(post => post.mediaItems.flatMap(item => {
     const key = holeMediaKey(item);
-    if (seen.has(key) || item.isProcessing) return [];
+    if (seen.has(key) || (item.isProcessing && !(keepOwnProcessing && post.userId === keepOwnProcessing))) return [];
     seen.add(key);
     const holeTag = holes.get(key);
     const placeTag = places.get(key);
@@ -82,3 +83,30 @@ export function galleryPost(shots: readonly GalleryShot[], options: CourseGaller
         courseId: options.courseId, courseName: options.courseName,
         sourcePostId: shot.item.memberShot?.sourcePostId ?? (!shot.post.id.startsWith('shots:') && !shot.post.id.startsWith('library:') ? shot.post.id : null) } })) }];
 }
+/** Page-known shots: Everything posts already loaded, plus approved tag rows not among them. */
+export function pageGalleryShots(posts: readonly FeedPost[], holeTags: readonly HolePhoto[], placeTags: readonly PlaceMedia[], courseId: string, courseName: string, keepOwnProcessing?: string | null): GalleryShot[] {
+  const known = new Set(posts.flatMap(post => post.mediaItems.map(item => holeMediaKey(item))));
+  const extra: FeedPost[] = [...holeTags, ...placeTags].filter(row => row.status === 'approved').flatMap(row => {
+    const item = { id: row.id, type: (row.media_type === 'video' ? 'video' : 'image') as 'video' | 'image', imageUrl: row.media_url, streamId: row.stream_id ?? undefined,
+      thumbnailUrl: (row as { poster_url?: string | null }).poster_url ?? undefined, width: 0, height: 0,
+      duration: row.duration_seconds ?? undefined, isProcessing: row.media_type === 'video' && row.duration_seconds == null };
+    const key = holeMediaKey(item);
+    if (known.has(key)) return [];
+    known.add(key);
+    return [{ id: `library:${row.id}`, userId: row.user_id, actorId: row.user_id, actorType: 'personal', displayName: '', avatarUrl: '', username: '', isVerified: false, creatorRelation: 'none',
+      caption: '', createdAt: row.added_at, courseId, courseName, mediaItems: [item], likeCount: 0, commentCount: 0, shareCount: 0, review: null, isReview: false, isLikedByMe: false, isFollowedByMe: false } as unknown as FeedPost];
+  });
+  return galleryShots([...posts, ...extra], holeTags, placeTags, keepOwnProcessing);
+}
+
+/** Brief 62 addendum §B: Everything renders the gallery's shot set — loaded posts plus
+ * approved tag-only shots, one per holeMediaKey, newest first by addedAt; unready
+ * videos only for their uploader. One single-media post per tile so counts equal tiles. */
+export function everythingPosts(posts: readonly FeedPost[], holeTags: readonly HolePhoto[], placeTags: readonly PlaceMedia[], courseId: string, courseName: string, viewerId?: string | null, kind: 'all' | 'photos' | 'videos' = 'all'): FeedPost[] {
+  return pageGalleryShots(posts, holeTags, placeTags, courseId, courseName, viewerId)
+    .filter(shot => kind === 'all' || (kind === 'videos') === (shot.item.type === 'video'))
+    .map((shot, order) => ({ shot, order, at: Date.parse(shot.addedAt) || 0 }))
+    .sort((a, b) => b.at - a.at || a.order - b.order)
+    .map(({ shot }) => shot.post.mediaItems.length === 1 && shot.post.mediaItems[0] === shot.item ? shot.post : { ...shot.post, mediaItems: [shot.item] });
+}
+

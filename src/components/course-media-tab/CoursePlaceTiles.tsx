@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SECTION_TITLE } from '@/lib/tokens/type';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,9 @@ export function approvedPlaceGroups(rows: readonly PlaceMedia[], viewerId?: stri
 }
 export function CoursePlaceTiles({ rows, onOpen, viewerId }: { rows: readonly PlaceMedia[]; viewerId?: string | null; onOpen: (place: CoursePlace, rows: PlaceMedia[], origin: HTMLElement) => void }) {
   const { t } = useTranslation('courses');
-  const groups = approvedPlaceGroups(rows, viewerId);
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const drop = useCallback((place: string) => setGone(prev => prev.has(place) ? prev : new Set([...prev, place])), []);
+  const groups = approvedPlaceGroups(rows, viewerId).filter(group => !gone.has(group.id));
   if (!groups.length) return null;
   const count = groups.reduce((sum, group) => sum + group.shots.length, 0);
   return <section className="media-v2-places">
@@ -35,7 +38,7 @@ export function CoursePlaceTiles({ rows, onOpen, viewerId }: { rows: readonly Pl
       const label = t(`media.v2.places.${id}`, { defaultValue: PLACE_LABELS[id] });
       const age = placeAge(shots[0].added_at);
       return <Button variant="ghost" className="media-v2-place-tile" key={id} aria-label={label} onClick={event => onOpen(id, shots, event.currentTarget)}>
-        <ReadyShotCover shots={shots} viewerId={viewerId} />
+        <ReadyShotCover shots={shots} viewerId={viewerId} onUnavailable={() => drop(id)} />
         <Icon className="media-v3-place-icon" size={17} strokeWidth={2} />
         <span className="media-v2-place-caption"><b>{label}</b><span>{t('media.v3.shots', { count: shots.length, defaultValue: `${shots.length} ${shots.length === 1 ? 'shot' : 'shots'}` })}</span></span>
         {id === 'conditions' && <span className="media-v2-condition media-v2-label">{t(`media.v2.age.${age.key}`, { count: age.count, defaultValue: age.key === 'today' ? 'Today' : age.key === 'yesterday' ? 'Yesterday' : `${age.count} ${age.key} ago` })}</span>}

@@ -18,7 +18,7 @@ import type { RpcClient } from '@/features/watch-v2/hooks/useHubMixedGrid';
 import type { CourseHole } from '@/hooks/gam/useCourseHoleAnalysis';
 import { holeMediaQuery } from '@/lib/courseMedia/holeMediaQuery';
 import { holeShotsToFeedPosts, placeShotsToFeedPosts } from '@/lib/courseMedia/memberShotPosts';
-import { approvedTagsByKey, filteredGallery, galleryPost, galleryShots, type GalleryFilter, type GalleryShot } from '@/lib/courseMedia/courseGallery';
+import { approvedTagsByKey, filteredGallery, galleryPost, galleryShots, pageGalleryShots, type GalleryFilter, type GalleryShot } from '@/lib/courseMedia/courseGallery';
 import { holeMediaKey, type HolePhoto } from '@/lib/courseMedia/holePhotoData';
 import type { PlaceMedia } from './useCoursePlaceMedia';
 import { openWithOrigin } from '@/lib/openWithOrigin';
@@ -76,20 +76,8 @@ export async function buildCourseGallery(cache: QueryClient, a: BuildArgs): Prom
   });
 }
 
-/** Page-known shots: Everything posts already loaded, plus approved tag rows not among them. */
-export function pageGalleryShots(posts: readonly FeedPost[], holeTags: readonly HolePhoto[], placeTags: readonly PlaceMedia[], courseId: string, courseName: string): GalleryShot[] {
-  const known = new Set(posts.flatMap(post => post.mediaItems.map(item => holeMediaKey(item))));
-  const extra: FeedPost[] = [...holeTags, ...placeTags].filter(row => row.status === 'approved').flatMap(row => {
-    const item = { id: row.id, type: (row.media_type === 'video' ? 'video' : 'image') as 'video' | 'image', imageUrl: row.media_url, streamId: row.stream_id ?? undefined,
-      thumbnailUrl: (row as { poster_url?: string | null }).poster_url ?? undefined, width: 0, height: 0 };
-    const key = holeMediaKey(item);
-    if (known.has(key)) return [];
-    known.add(key);
-    return [{ id: `library:${row.id}`, userId: row.user_id, actorId: row.user_id, actorType: 'personal', displayName: '', avatarUrl: '', username: '', isVerified: false, creatorRelation: 'none',
-      caption: '', createdAt: row.added_at, courseId, courseName, mediaItems: [item], likeCount: 0, commentCount: 0, shareCount: 0, review: null, isReview: false, isLikedByMe: false, isFollowedByMe: false } as unknown as FeedPost];
-  });
-  return galleryShots([...posts, ...extra], holeTags, placeTags);
-}
+// Page-known shots and Everything live in courseGallery (re-exported for existing importers).
+export { pageGalleryShots, everythingPosts } from '@/lib/courseMedia/courseGallery';
 
 export const findStart = (list: readonly GalleryShot[], startShotId?: string, holeNo?: number, startKey?: string) =>
   (startShotId ? list.find(shot => shot.id === startShotId || shot.holeTag?.id === startShotId || shot.placeTag?.id === startShotId) : undefined)

@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SECTION_TITLE } from '@/lib/tokens/type';
 import { Plus } from 'lucide-react';
@@ -28,8 +29,11 @@ export function HoleWalk({ available, holes, rows, viewerId, onAddFirst, onChoos
   scored?: boolean; viewerId?: string | null;
 }) {
   const { t } = useTranslation('courses');
+  // Brief 62 addendum §A.3: a hole whose every cover failed drops out of the strip and count.
+  const [gone, setGone] = useState<ReadonlySet<number>>(new Set());
+  const drop = useCallback((hole: number) => setGone(prev => prev.has(hole) ? prev : new Set([...prev, hole])), []);
   if (!available || !holes.length) return null;
-  const walk = deriveHoleWalk(holes, viewerVisibleShots(rows, viewerId));
+  const walk = deriveHoleWalk(holes, viewerVisibleShots(rows, viewerId).filter(row => !gone.has(row.hole_no)));
   if (!walk.photographed) return null;
   return <div className="hole-walk"><section>
     <div className="media-v2-hole-head">
@@ -39,7 +43,7 @@ export function HoleWalk({ available, holes, rows, viewerId, onAddFirst, onChoos
         onClick={event => item.photos.length ? onOpen?.(item.hole.hole_no, event.currentTarget, 'coverage') : onAddFirst(item.hole.hole_no)}><i /><span>{item.hole.hole_no}</span></Button>)}</div>
     </div>
     <div className="media-v2-hole-rail">{walk.tiles.filter(item => item.photos.length).map(item => <Button key={item.hole.hole_no} variant="ghost" className="media-v2-hole-card" aria-label={`Hole ${item.hole.hole_no}`} onClick={event => onOpen?.(item.hole.hole_no, event.currentTarget, 'hole-card')}>
-      <ReadyShotCover shots={item.photos} viewerId={viewerId} /><span className="media-v2-hole-number">{item.hole.hole_no}</span><span className="media-v2-hole-count">{t('media.v2.shots', { count: item.photos.length, defaultValue: `${item.photos.length} ${item.photos.length === 1 ? 'shot' : 'shots'}` })}</span>
+      <ReadyShotCover shots={item.photos} viewerId={viewerId} onUnavailable={() => drop(item.hole.hole_no)} /><span className="media-v2-hole-number">{item.hole.hole_no}</span><span className="media-v2-hole-count">{t('media.v2.shots', { count: item.photos.length, defaultValue: `${item.photos.length} ${item.photos.length === 1 ? 'shot' : 'shots'}` })}</span>
     </Button>)}
     {walk.openCount > 0 && <Button variant="ghost" className="media-v2-add-card" onClick={onChooseFirst} disabled={!onChooseFirst}><i><Plus size={16} /></i><b>{t('media.v2.holesToGo', { count: walk.openCount, defaultValue: `${walk.openCount} ${walk.openCount === 1 ? 'hole' : 'holes'} to go` })}</b><span>{t('media.v2.addFirstShot', { defaultValue: 'Add the first shot of one' })}</span></Button>}
     </div>

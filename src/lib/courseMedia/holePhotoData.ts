@@ -173,7 +173,7 @@ export async function submitHolePhoto(post: FeedPost, courseId: string, memberId
     course_id: courseId, user_id: memberId, hole_no: hole, media_url: canonicalUrl,
     file_name: name, width: source.width || media.width || null, height: source.height || media.height || null,
     media_type: media.type,
-    ...(media.type === 'video' ? { stream_id: source.streamId, poster_url: persistedPoster([source.posterUrl], source.streamId), duration_seconds: source.durationSeconds } : {}), ...verdict,
+    ...(media.type === 'video' ? { stream_id: source.streamId, poster_url: persistedPoster([source.posterUrl], source.streamId), duration_seconds: null } : {}), ...verdict,
   }).select('*').single();
   if (error) throw error;
   return data;

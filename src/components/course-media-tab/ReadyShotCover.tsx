@@ -14,7 +14,7 @@ export function viewerVisibleShots<T extends CoverShot>(shots: readonly T[], vie
 }
 /** Tagger sources are already eligible; only their thumbnails bypass processing.
  * Public hole/place cards and gallery squares retain the default ready-cover gate. */
-export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null }) {
+export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId, onUnavailable }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null; onUnavailable?: () => void }) {
   const { t } = useTranslation('courses');
   const candidates = [...new Set((alreadyEligible ? shots : readyCoverShots(shots)).flatMap(shot => {
     const poster = holeMediaPoster(shot);
@@ -29,7 +29,10 @@ export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyE
   useEffect(() => {
     if (image.current?.complete && image.current.naturalWidth > 0) setState({ identity, index: current.index, loaded: true });
   }, [identity, current.index]);
-  if (!src) return fallbackIcon ? <span className="course-gallery-thumb-fallback">{shots[0]?.media_type === 'video' ? <Video size={16} /> : <Camera size={16} />}</span> : viewerId && shots.some(shot => shot.user_id === viewerId) ? <span className="media-v2-preparing" data-media-preparing><span className="media-v2-cover-shimmer clb-shimmer-dark" /><span className="media-v2-preparing-label">{t('media.v2.preparing', { defaultValue: 'Preparing your video' })}</span></span> : null;
+  const own = !!viewerId && shots.some(shot => shot.user_id === viewerId);
+  const unavailable = !src && !fallbackIcon && !own;
+  useEffect(() => { if (unavailable) onUnavailable?.(); }, [unavailable, onUnavailable]);
+  if (!src) return fallbackIcon ? <span className="course-gallery-thumb-fallback">{shots[0]?.media_type === 'video' ? <Video size={16} /> : <Camera size={16} />}</span> : own ? <span className="media-v2-preparing" data-media-preparing><span className="media-v2-cover-shimmer clb-shimmer-dark" /><span className="media-v2-preparing-label">{t('media.v2.preparing', { defaultValue: 'Preparing your video' })}</span></span> : null;
   return <>
     {!current.loaded && <span className="media-v2-cover-shimmer clb-shimmer-dark" />}
     <img ref={image} className={`media-v2-cover${current.loaded ? ' is-loaded' : ''}`} src={src} alt={alt}

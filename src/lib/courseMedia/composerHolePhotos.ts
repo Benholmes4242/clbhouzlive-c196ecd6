@@ -58,7 +58,7 @@ export async function writeComposerHolePhoto(job: ComposerHoleJob | undefined, u
       media_type: 'video', stream_id: streamId,
       media_url: generateStreamHlsUrl(streamId),
       poster_url: persistedPoster([item.posterUrl], streamId),
-      duration_seconds: item.durationSeconds ?? null,
+      duration_seconds: null, // Brief 62 addendum §A: only Stream (webhook/reconcile) sets it.
       width: item.width ?? null, height: item.height ?? null,
       file_name: item.file?.name ?? null, ...verdict,
     } : {
