@@ -40,3 +40,15 @@ export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyE
       onError={() => setState({ identity, index: current.index + 1, loaded: false })} />
   </>;
 }
+/** Rulings §3: the uploader's own unfinished tag-only video in the Everything
+ * grid renders this gallery tile, never the shared feed card's "Processing". */
+export function PreparingVideoTile() {
+  const { t } = useTranslation('courses');
+  return <div className="relative" style={{ aspectRatio: '9 / 14', borderRadius: 4, overflow: 'hidden' }} data-testid="everything-preparing">
+    <span className="media-v2-preparing" data-media-preparing><span className="media-v2-cover-shimmer clb-shimmer-dark" /><span className="media-v2-preparing-label">{t('media.v2.preparing', { defaultValue: 'Preparing your video' })}</span></span>
+  </div>;
+}
+/** Tag-only gallery posts (`library:` ids) that still await Stream. Everything
+ * keeps such rows only for their uploader (pageGalleryShots keepOwnProcessing). */
+export const isOwnPreparingTile = (post?: { id?: string; mediaItems?: readonly { type?: string; isProcessing?: boolean }[] }) =>
+  !!post?.id?.startsWith('library:') && post.mediaItems?.length === 1 && post.mediaItems[0]?.type === 'video' && !!post.mediaItems[0]?.isProcessing;

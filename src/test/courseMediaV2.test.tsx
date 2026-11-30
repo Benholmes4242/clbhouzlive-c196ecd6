@@ -50,9 +50,11 @@ describe('Media place catalogue and readiness', () => {
   it('exhausted covers and processing-only rows render the nonblank processing state', () => {
     const view = render(<ReadyShotCover shots={[row('a', 'views')]} />);
     const image = view.container.querySelector('img'); if (!image) throw new Error('Missing cover');
-    fireEvent.error(image); expect(view.container.querySelector('.media-v2-processing')).not.toBeNull();
-    view.rerender(<ReadyShotCover shots={[{ ...row('b', 'views'), media_type: 'video', duration_seconds: null }]} />);
-    expect(view.container.querySelector('img')).toBeNull(); expect(view.container.querySelector('.media-v2-processing')).not.toBeNull();
+    fireEvent.error(image); expect(view.container.querySelector('img')).toBeNull(); expect(view.container.querySelector('.media-v2-processing')).toBeNull();
+    view.rerender(<ReadyShotCover shots={[{ ...row('b', 'views'), media_type: 'video', duration_seconds: null }]} viewerId="other" />);
+    expect(view.container.querySelector('img')).toBeNull(); expect(view.container.querySelector('.media-v2-processing')).toBeNull(); expect(view.container.querySelector('[data-media-preparing]')).toBeNull();
+    view.rerender(<ReadyShotCover shots={[{ ...row('b', 'views'), media_type: 'video', duration_seconds: null }]} viewerId="member" />);
+    expect(view.container.querySelector('[data-media-preparing]')).not.toBeNull(); expect(view.container.querySelector('.media-v2-processing')).toBeNull();
   });
   it('place viewer is one ready-only newest-first run with each member credited', () => {
     const posts = placeShotsToFeedPosts([

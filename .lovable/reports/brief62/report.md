@@ -71,3 +71,49 @@ C.3: 5 Deno tests pass (ready, error, under 24h, over 24h, no duplicate).
 ## Tests
 New: `src/test/brief62AddendumMedia.test.tsx` (5). Focused run of the 44 affected files: 582 tests, 4 failures (above). Build OK.
 Four shards: NOT run (stop). Expected once resolved: 11,145 / 993 (Brief 62 +7/+1, addendum +5/+1).
+
+## Rulings for Brief 62 and addendum (30 Nov 2026)
+Status: **OPEN — awaiting four sequential shards** (updated below).
+
+### R1 `src/test/courseMediaV2.test.tsx:50` (approved)
+Before:
+```
+fireEvent.error(image); expect(view.container.querySelector('.media-v2-processing')).not.toBeNull();
+view.rerender(<ReadyShotCover shots={[{ ...row('b', 'views'), media_type: 'video', duration_seconds: null }]} />);
+expect(view.container.querySelector('img')).toBeNull(); expect(view.container.querySelector('.media-v2-processing')).not.toBeNull();
+```
+After (a: no image, no label; b: non-uploader no label, uploader sees Preparing tile):
+```
+fireEvent.error(image); expect(view.container.querySelector('img')).toBeNull(); expect(view.container.querySelector('.media-v2-processing')).toBeNull();
+view.rerender(<ReadyShotCover shots={[…video, duration_seconds: null]} viewerId="other" />);
+expect(…'img').toBeNull(); expect(…'.media-v2-processing').toBeNull(); expect(…'[data-media-preparing]').toBeNull();
+view.rerender(<ReadyShotCover shots={[…video, duration_seconds: null]} viewerId="member" />);
+expect(…'[data-media-preparing]').not.toBeNull(); expect(…'.media-v2-processing').toBeNull();
+```
+Test title unchanged.
+
+### R2 duration expectations (approved; only the value changed)
+- `holeMediaVideos.test.tsx:41`: `duration_seconds: 42` → `duration_seconds: null`.
+- `composerHoleTags.test.tsx:259` (test at :257): `duration_seconds: 75,` → `duration_seconds: null,`.
+- `composerHoleTags.test.tsx:304`: `duration_seconds: 75 })` → `duration_seconds: null })`.
+These mocks expose no confirmed duration elsewhere (the holeMediaVideos chain has no `limit`, so the lookup safely falls back to null), so null is the correct ruling-§4 result.
+
+### R3 Everything grid — uploader's own unfinished tag-only video
+`CourseMediaCanonGrid` now renders `PreparingVideoTile` (`media.v2.preparing`, in `ReadyShotCover.tsx`) for `library:` tag-only posts whose single video is unfinished; Everything keeps those only for their uploader. No tag button on that tile. Shared feed card unchanged.
+
+Where the shared `VideoProcessingCard` ("Processing / This video will be ready shortly") can show: it is rendered by `InlineVideo` (feed card, `src/components/feed/InlineVideo.tsx:466`) and `FeedSlide` (fullscreen overlay, `FeedSlide.tsx:292`) whenever a MediaItem has `isProcessing`. Mappers that set it, and for whom (from client code):
+- `feedMapper.ts` (Clubhouse/home and other post feeds, course media grid posts): any viewer the server returns the row to — no author check client-side.
+- `activityPostMapper.ts` (profile/activity posts): any viewer of that profile — no author check.
+- `useCommunityLibrary.ts` (Explore Community): **any viewer** — no author check.
+- `useMomentsOfTheWeek.ts` (Moments rail): **any viewer** — no author check.
+- `useDiscoverMediaPreview.ts` (Discover preview lead): **any viewer** — no author check.
+- Course gallery (`courseGallery.ts:41`) and Everything: uploader only.
+So the client can show "Processing" to members other than the uploader on the feed, activity, Community, Moments and Discover surfaces whenever the server returns an unready video. Whether those server reads already exclude other people's unready videos I can't confirm without SQL.
+
+### R4 already-finished videos
+New `src/lib/courseMedia/confirmedStreamDuration.ts`: copies a duration only from a `post_media` row with that stream_id whose processing_status is not pending/processing/error and processing_error is null, or a `course_hole_media`/`course_place_media` row with that stream_id and non-null duration; else null; any read error → null; never the phone figure. Used at insert by `writeComposerHolePhoto`, `submitHolePhoto`, `submitCoursePlaceMedia`. Library uploads (new Stream ids) stay null. Tests: `src/test/brief62RulingsDuration.test.tsx` (5): post-confirmed copy, tag-row copy, unconfirmed → null, nothing/no id → null, Preparing tile.
+
+### R5 place failure wording: approved as shipped.
+
+### R6 admin RPCs
+`admin_tag_hole_media` / `admin_tag_place_media`: no definition exists anywhere in `supabase/migrations` (1,052 files searched, plus all of `supabase/`); they appear only in `src/integrations/supabase/types.ts`. So I cannot report what duration_seconds they write from the migrations; their live definitions must be read from the database (Claude/Ben). Nothing changed.

@@ -256,7 +256,7 @@ describe('COMPOSER_HOLES_1_R2 independent job writes', () => {
     expect(f.insert).toHaveBeenCalledTimes(1);
     expect(f.insert).toHaveBeenCalledWith(expect.objectContaining({
       course_id: 'course', hole_no: 9, user_id: 'member', media_type: 'video', stream_id: 'stream-1',
-      media_url: generateStreamHlsUrl('stream-1'), poster_url: '/poster.jpg', duration_seconds: 75,
+      media_url: generateStreamHlsUrl('stream-1'), poster_url: '/poster.jpg', duration_seconds: null,
     }));
     expect(f.exif).not.toHaveBeenCalled();
   });
@@ -301,7 +301,7 @@ describe('COMPOSER_HOLES_1_R2 independent job writes', () => {
     f.rpc.mockResolvedValue({ data: 'rating', error: null });
     const outcome = await uploadAndPublishReview('video-tags', 'member', 'pending', [{ id: 'v', type: 'video', file: video.file as File, durationSeconds: 75 }], undefined, { ...job, assignments: { v: 9 } });
     expect(outcome.ok).toBe(true);
-    await waitFor(() => expect(f.insert).toHaveBeenCalledWith(expect.objectContaining({ media_type: 'video', stream_id: 'stream-1', hole_no: 9, duration_seconds: 75 })));
+    await waitFor(() => expect(f.insert).toHaveBeenCalledWith(expect.objectContaining({ media_type: 'video', stream_id: 'stream-1', hole_no: 9, duration_seconds: null })));
   });
   it('the media pipeline passes a video through with its stream id and poster', async () => {
     const { result } = renderHook(() => useReviewMediaPipeline({ userId: 'member', existingMedia: [{ id: 'm1', media_url: generateStreamHlsUrl('stream-1'), media_type: 'video', poster_url: '/poster.jpg', stream_id: 'stream-1' }] }), { wrapper });

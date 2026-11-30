@@ -9,6 +9,7 @@
  * and the same chosen-round proof; a video without a stream id never writes.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { confirmedStreamDuration } from '@/lib/courseMedia/confirmedStreamDuration';
 import { generateStreamHlsUrl } from '@/config/cloudflareStream';
 import { persistedPoster } from '@/features/review-v2/lib/persistedPoster';
 import { readHolePhotoExif, type HolePhotoExif } from './holePhotoExif';
@@ -53,12 +54,13 @@ export async function writeComposerHolePhoto(job: ComposerHoleJob | undefined, u
     const read = streamId ? base.or(`media_url.eq.${url},stream_id.eq.${streamId}`) : base.eq('media_url', url);
     const { data: existing, error: readError } = await read.limit(1);
     if (readError || existing?.length) return;
+    const confirmed = video && streamId ? await confirmedStreamDuration(streamId) : null;
     await supabase.from('course_hole_media').insert(video && streamId ? {
       course_id: job.courseId, hole_no: hole, user_id: userId,
       media_type: 'video', stream_id: streamId,
       media_url: generateStreamHlsUrl(streamId),
       poster_url: persistedPoster([item.posterUrl], streamId),
-      duration_seconds: null, // Brief 62 addendum §A: only Stream (webhook/reconcile) sets it.
+      duration_seconds: confirmed, // Rulings §4: confirmed Stream duration elsewhere, else null (§A.2).
       width: item.width ?? null, height: item.height ?? null,
       file_name: item.file?.name ?? null, ...verdict,
     } : {

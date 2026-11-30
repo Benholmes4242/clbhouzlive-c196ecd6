@@ -27,6 +27,8 @@ import { AMBER } from '@/features/courses/_shared/tokens';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { MEMBER_CELL } from '@/lib/tokens/surfaces';
 import { HolePhotoTagButton } from './HolePhotoTagButton';
+import { PreparingVideoTile, isOwnPreparingTile } from './ReadyShotCover';
+import './media-v2.css';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { spellPhotoCount } from '@/lib/courseMedia/holePhotoData';
@@ -244,7 +246,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
   if (noHolePreviewCount != null && !showAll) {
     return <div ref={setGridRef}>
       <div className="media-empty-mosaic">{cardRows.slice(0, 4).map((item, i) => <div key={posts[i]?.mediaItems[0]?.id ?? `${item.post_id}-${i}`} className="media-empty-mosaic-tile">
-        <FeedCard row={item} feedPost={posts[i]} posts={posts} flatIndex={i} isAutoplayActive={activeIndices.has(i)} openedFrom="course-media" hideCourseAttribution hideFormatBadge bareTile onOpenMedia={onOpenGallery} hideLikeCount />
+        {isOwnPreparingTile(posts[i]) ? <PreparingVideoTile /> : <FeedCard row={item} feedPost={posts[i]} posts={posts} flatIndex={i} isAutoplayActive={activeIndices.has(i)} openedFrom="course-media" hideCourseAttribution hideFormatBadge bareTile onOpenMedia={onOpenGallery} hideLikeCount />}
       </div>)}</div>
       <Button variant="ghost" className="media-empty-see-all" onClick={() => { setShowAll(true); if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}>See all {spellPhotoCount(noHolePreviewCount)}</Button>
     </div>;
@@ -270,7 +272,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
             const tileKey = posts[i]?.mediaItems[0]?.id ?? `${item.post_id}-${i}`;
             return (
               <div key={tileKey} className="relative">
-              <FeedCard
+              {isOwnPreparingTile(posts[i]) ? <PreparingVideoTile /> : <FeedCard
                 row={item}
                 feedPost={posts[i]}
                 posts={posts}
@@ -282,8 +284,8 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
               bareTile
                 onOpenMedia={onOpenGallery}
                 hideLikeCount
-              />
-              {tagging && <HolePhotoTagButton post={posts[i]} {...tagging} />}
+              />}
+              {tagging && !isOwnPreparingTile(posts[i]) && <HolePhotoTagButton post={posts[i]} {...tagging} />}
               </div>
             );
           })}
@@ -293,7 +295,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
             const tileKey = posts[i]?.mediaItems[0]?.id ?? `${item.post_id}-${i}`;
             return (
               <div key={tileKey} className="relative">
-              <FeedCard
+              {isOwnPreparingTile(posts[i]) ? <PreparingVideoTile /> : <FeedCard
                 row={item}
                 feedPost={posts[i]}
                 posts={posts}
@@ -305,8 +307,8 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
               bareTile
                 onOpenMedia={onOpenGallery}
                 hideLikeCount
-              />
-              {tagging && <HolePhotoTagButton post={posts[i]} {...tagging} />}
+              />}
+              {tagging && !isOwnPreparingTile(posts[i]) && <HolePhotoTagButton post={posts[i]} {...tagging} />}
               </div>
             );
           })}

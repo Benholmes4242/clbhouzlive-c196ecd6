@@ -6,6 +6,7 @@
  * download media to manufacture a File; only library uploads parse originals.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { confirmedStreamDuration } from '@/lib/courseMedia/confirmedStreamDuration';
 import type { Database } from '@/integrations/supabase/types';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { readHolePhotoExif } from './holePhotoExif';
@@ -169,11 +170,12 @@ export async function submitHolePhoto(post: FeedPost, courseId: string, memberId
   const name = new URL(canonicalUrl).pathname.split('/').pop() || kind;
   const { exif } = await prepareHolePhoto(canonicalUrl);
   const verdict = holePhotoVerdict(exif, memberId, courseId, []);
+  const confirmed = media.type === 'video' ? await confirmedStreamDuration(source.streamId) : null;
   const { data, error } = await supabase.from('course_hole_media').insert({
     course_id: courseId, user_id: memberId, hole_no: hole, media_url: canonicalUrl,
     file_name: name, width: source.width || media.width || null, height: source.height || media.height || null,
     media_type: media.type,
-    ...(media.type === 'video' ? { stream_id: source.streamId, poster_url: persistedPoster([source.posterUrl], source.streamId), duration_seconds: null } : {}), ...verdict,
+    ...(media.type === 'video' ? { stream_id: source.streamId, poster_url: persistedPoster([source.posterUrl], source.streamId), duration_seconds: confirmed } : {}), ...verdict,
   }).select('*').single();
   if (error) throw error;
   return data;

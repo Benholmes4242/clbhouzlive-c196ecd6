@@ -2,6 +2,7 @@
  * is checked against the complete existing member-source read before insertion;
  * deletion removes only the caller's tag, never the underlying media. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { confirmedStreamDuration } from '@/lib/courseMedia/confirmedStreamDuration';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { fetchOwnMediaSources, holeMediaKey, readAllPages, type OwnMediaSource } from '@/lib/courseMedia/holePhotoData';
@@ -23,12 +24,13 @@ export async function submitCoursePlaceMedia(courseId: string, memberId: string,
   const sources = await fetchOwnMediaSources(courseId, memberId);
   const owned = sources.find(item => holeMediaKey(item) === holeMediaKey(source) && item.mediaType === source.mediaType);
   if (!owned) throw new Error('This shot is not yours at this course.');
+  const confirmed = owned.mediaType === 'video' ? await confirmedStreamDuration(owned.streamId) : null;
   const { data, error } = await supabase.from('course_place_media').insert({
     course_id: courseId, user_id: memberId, place, status: 'approved',
     media_url: owned.url, media_type: owned.mediaType,
     file_name: new URL(owned.url).pathname.split('/').pop() || (owned.mediaType === 'video' ? 'video' : 'photo'),
     width: owned.width, height: owned.height, stream_id: owned.streamId,
-    poster_url: persistedPoster([owned.posterUrl], owned.streamId), duration_seconds: owned.mediaType === 'video' ? null : owned.durationSeconds,
+    poster_url: persistedPoster([owned.posterUrl], owned.streamId), duration_seconds: owned.mediaType === 'video' ? confirmed : owned.durationSeconds,
   }).select('*').single();
   if (error) throw error;
   return data;
