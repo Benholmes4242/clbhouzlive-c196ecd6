@@ -24,9 +24,11 @@
 .sc66 .sc66-n { display:block; margin-top:4px; font-size:15px; font-weight:700; line-height:1.25; letter-spacing:-.01em; overflow-wrap:anywhere; }
 .sc66 .sc66-venue { display:block; margin-top:3px; font-size:11.5px; color:rgba(248,250,252,.5); }
 .sc66 .sc66-dt { display:block; margin-top:2px; font-size:11.5px; color:rgba(248,250,252,.4); font-variant-numeric:tabular-nums; }
-.sc66 .sc66-who { display:flex; align-items:center; gap:7px; margin-top:8px; min-width:0; }
+.sc66 .sc66-who { display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin-top:8px; min-width:0; }
 .sc66 .sc66-who small { flex:none; min-width:52px; font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); white-space:nowrap; }
-.sc66 .sc66-who b { min-width:0; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+/* The name prints in full: when it cannot fit beside the label and face it
+   moves to its own line rather than breaking mid-word (320px). */
+.sc66 .sc66-who b { min-width:0; font-size:13px; font-weight:700; overflow-wrap:break-word; }
 .sc66 .sc66-who > span:not([data-face]) { flex:none; }
 .sc66 .sc66-you { display:block; margin-top:6px; font-size:11.5px; font-weight:600; color:var(--sc66-ink); }
 .sc66 .sc66-played { display:block; margin-top:6px; font-size:11.5px; font-weight:600; color:#F7931E; }

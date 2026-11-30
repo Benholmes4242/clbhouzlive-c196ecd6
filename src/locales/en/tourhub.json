@@ -368,7 +368,9 @@
       "tailNearlyEvents_one": "Nearly twice anyone else's total, with {{count}} event left.",
       "tailNearlyEvents_other": "Nearly twice anyone else's total, with {{count}} events left.",
       "tailEvents_one": "With {{count}} event left.",
-      "tailEvents_other": "With {{count}} events left."
+      "tailEvents_other": "With {{count}} events left.",
+      "colHash": "#",
+      "colPts": "PTS"
     },
     "alsoThisWeek": {
       "title": "Also this week",

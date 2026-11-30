@@ -91,11 +91,11 @@ function ColumnHeader({ third, comparisonDate }: { third: ThirdColumn; compariso
   const { t } = useTranslation('tourhub');
   return (
     <div data-col-header className="ov65-rk-head ov65-rk-grid" data-third={third ?? 'none'} style={{ whiteSpace: 'nowrap' }}>
-      <span>{t('overview.rankings.colRank')}</span>
+      <span>{t('overview.rankings.colHash', { defaultValue: '#' })}</span>
       <span />
       <span>{t('overview.rankings.colPlayer')}</span>
       {third ? <span data-col="third" style={{ textAlign: 'right' }}>{third === 'wins' ? t('overview.rankings.colWins') : t('overview.rankings.colSince', { date: comparisonDate ? sinceLabel(comparisonDate) : '' })}</span> : null}
-      <span>{t('overview.rankings.colPoints')}</span>
+      <span>{t('overview.rankings.colPts', { defaultValue: 'PTS' })}</span>
     </div>
   );
 }
