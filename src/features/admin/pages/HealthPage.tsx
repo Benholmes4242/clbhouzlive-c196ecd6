@@ -16,6 +16,7 @@ import AppLens from '../components/health/AppLens';
 import JobsLens from '../components/health/JobsLens';
 import { HEALTH_LENSES, canonicalHealthParams, healthViewOf, type HealthLens } from '../components/health/healthLens';
 import VideoPerfPage from './VideoPerfPage';
+import AdminLoading from '../components/AdminLoading';
 
 const COLUMN: React.CSSProperties = {
   padding: '10px 12px 24px', display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 1280, margin: '0 auto',
@@ -23,15 +24,21 @@ const COLUMN: React.CSSProperties = {
 };
 
 export default function HealthPage() {
-  const { role } = usePanelRole();
+  const { role, loading } = usePanelRole();
+  // Every usePanelRole instance starts at 'none'; deciding before the role
+  // resolves (or after a failed check, 'unknown') would redirect full admins.
+  const pending = loading || role === 'unknown';
   const can = panelCan(role);
   const [params, setParams] = useSearchParams();
   const view = healthViewOf(params, can.manageAdmins);
 
   useEffect(() => {
+    if (pending) return;
     const next = canonicalHealthParams(params, view);
     if (next) setParams(next, { replace: true });
-  }, [params, view, setParams]);
+  }, [pending, params, view, setParams]);
+
+  if (pending) return <div style={COLUMN}><AdminLoading /></div>;
 
   // Settings is its own route since BRIEF_ADMIN_SETTINGS; the old tab redirects.
   if (view.kind === 'settings') return <Navigate to="/admin-v2/settings" replace />;
