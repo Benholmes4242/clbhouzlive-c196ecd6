@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 62: STOPPED — edits done; courseMediaV2.test.tsx:53 expects the retired "Processing" label. Awaiting authorisation; shards not run.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.
 - Brief 52: implementation/mock comparison complete; four sequential shards passed 10,928/968 (+15/+1), zero failures. All five requested 390/320 fixture screenshots plus ReportSheet supplement captured; written-measurement/frozen-mock differences documented. Authenticated production message acceptance unavailable because this user-managed backend cannot mint a sandbox session.

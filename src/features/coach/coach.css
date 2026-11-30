@@ -25,10 +25,15 @@
 .coach-option b { display:block;font-size:14.5px;font-weight:600; }
 .coach-option small { display:block;font-size:12.5px;color:var(--club-you-muted);margin-top:2px; }
 .coach-danger { width:100%;height:46px;border-radius:999px;border:1px solid var(--coach-control-hair);background:transparent;color:var(--coach-danger);margin-top:10px;font-size:15px;font-weight:600;white-space:normal; }
-.coach-person-row { display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--club-you-hair);background:transparent;border-radius:0;width:100%;height:auto;text-align:left;color:var(--club-you-ink); }
-.coach-person-row>span { flex:1;min-width:0; }
-.coach-person-row b { display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.coach-person-row small { display:block;color:var(--club-you-muted);font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px;white-space:normal; }
+.coach-person-row { display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--club-you-hair);background:transparent;border-radius:0;width:100%;height:auto !important;min-height:56px;white-space:normal !important;text-align:left;color:var(--club-you-ink); }
+[data-coach-find] .coach-search + .coach-person-row, [data-coach-find] .coach-search + .coach-search-state { margin-top:12px; }
+.coach-person-row>.coach-person-text { flex:1 1 auto;min-width:0;display:block; }
+.coach-person-row>.coach-person-chev { flex:none;align-self:center;margin-left:auto; }
+.coach-person-row b { display:block;min-width:0;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.coach-person-row b .pro-inline-name { display:flex;align-items:center;min-width:0;max-width:100%; }
+.coach-person-row b .pro-inline-text { flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.coach-person-row b .pro-inline-name > :not(.pro-inline-text) { flex:none; }
+.coach-person-row small { display:block;color:var(--club-you-muted);font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .coach-pick { display:flex;gap:12px;align-items:center;padding:12px; }
 .coach-pick b { display:block;font-size:14.5px;font-weight:600; }
 .coach-pick small { display:block;font-size:12.5px;color:var(--club-you-muted); }

@@ -3,13 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { holeMediaPoster } from '@/lib/courseMedia/holePhotoData';
 import { Camera, Video } from 'lucide-react';
 
-export interface CoverShot { id: string; media_url: string; media_type?: string; stream_id?: string | null; poster_url?: string | null; duration_seconds?: number | null }
+export interface CoverShot { id: string; media_url: string; media_type?: string; stream_id?: string | null; poster_url?: string | null; duration_seconds?: number | null; user_id?: string | null }
 export function readyCoverShots<T extends CoverShot>(shots: readonly T[]): T[] {
   return shots.filter(shot => shot.media_type !== 'video' || shot.duration_seconds != null);
 }
+/** Brief 62: an unready video is visible only to its uploader (shot/tag user_id). */
+export function viewerVisibleShots<T extends CoverShot>(shots: readonly T[], viewerId: string | null | undefined): T[] {
+  const ready = new Set(readyCoverShots(shots));
+  return shots.filter(shot => ready.has(shot) || (!!viewerId && shot.user_id === viewerId));
+}
 /** Tagger sources are already eligible; only their thumbnails bypass processing.
  * Public hole/place cards and gallery squares retain the default ready-cover gate. */
-export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean }) {
+export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null }) {
   const { t } = useTranslation('courses');
   const candidates = [...new Set((alreadyEligible ? shots : readyCoverShots(shots)).flatMap(shot => {
     const poster = holeMediaPoster(shot);
@@ -24,7 +29,7 @@ export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyE
   useEffect(() => {
     if (image.current?.complete && image.current.naturalWidth > 0) setState({ identity, index: current.index, loaded: true });
   }, [identity, current.index]);
-  if (!src) return fallbackIcon ? <span className="course-gallery-thumb-fallback">{shots[0]?.media_type === 'video' ? <Video size={16} /> : <Camera size={16} />}</span> : <span className="media-v2-processing">{t('media.v2.processing', { defaultValue: "Processing" })}</span>;
+  if (!src) return fallbackIcon ? <span className="course-gallery-thumb-fallback">{shots[0]?.media_type === 'video' ? <Video size={16} /> : <Camera size={16} />}</span> : viewerId && shots.some(shot => shot.user_id === viewerId) ? <span className="media-v2-preparing" data-media-preparing><span className="media-v2-cover-shimmer clb-shimmer-dark" /><span className="media-v2-preparing-label">{t('media.v2.preparing', { defaultValue: 'Preparing your video' })}</span></span> : null;
   return <>
     {!current.loaded && <span className="media-v2-cover-shimmer clb-shimmer-dark" />}
     <img ref={image} className={`media-v2-cover${current.loaded ? ' is-loaded' : ''}`} src={src} alt={alt}
