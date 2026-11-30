@@ -29,14 +29,6 @@ export function RichText({ rich, boldColor = P.INK, boldWeight = 700 }: { rich: 
   return <>{rich.map((r, i) => (r.bold ? <b key={i} style={{ color: boldColor, fontWeight: boldWeight }}>{r.text}</b> : <span key={i}>{r.text}</span>))}</>;
 }
 
-export function SearchButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return (
-    <button type="button" aria-label={label} onClick={onClick} style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: `1px solid ${P.HAIR2}`, background: 'transparent', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', cursor: 'pointer', padding: 0 }}>
-      <Search size={16} color={P.INK} />
-    </button>
-  );
-}
-
 /** Brief 67: the hero kicker reads the season's state. */
 export function heroKicker(title: string, race: { status: string | null; closes_on: string | null; phase_label?: string | null } | null, today: string): string {
   const status = effectiveStatus(race, today);

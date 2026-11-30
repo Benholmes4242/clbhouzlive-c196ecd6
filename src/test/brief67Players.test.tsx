@@ -280,3 +280,62 @@ describe('Brief 67B', () => {
     expect(all.nextElementSibling!.className).toBe('pl67-cap');
   });
 });
+
+// ── Brief 67C ────────────────────────────────────────────────────────────
+import { FullField } from '@/features/tourhub/players-v2/field/FullField';
+
+describe('Brief 67C All players', () => {
+  const st = (p: number) => ({ label: String(p), position: p, missed: false, date: '2026-11-01', eventName: 'E' });
+  function field(lens: 'standings' | 'form' | 'stats', over: Partial<PageData> = {}, search = '') {
+    const onSearch = vi.fn();
+    const players = Array.from({ length: 110 }, (_, i) => player(i + 1, { followed: i === 4, source: { pga: { scoring_average: 69 + i / 100 } } as never }));
+    const d = data({ players, form: [{ row: players[0], avg: 2.4, starts: [st(1), st(2), st(3), st(4), st(5)], formRank: 1 }] as never, ...over });
+    const ref = { current: null };
+    const v = render(<MemoryRouter><div className="pl67"><FullField data={d} actions={{ openAll: vi.fn(), goPlayer: vi.fn() }} lens={lens} stat="scoring_avg" onLens={vi.fn()} onStat={vi.fn()} onBack={vi.fn()}
+      search={search} onSearch={onSearch} searchOpen={false} onSearchOpen={vi.fn()} searchRef={ref} query={search.toLowerCase()} /></div></MemoryRouter>);
+    return { ...v, onSearch };
+  }
+  const css = () => fs.readFileSync('src/features/tourhub/players-v2/players67.css', 'utf8');
+
+  it('head: back, eyebrow, title; the board field always shows and clears', () => {
+    const { container, onSearch } = field('standings', {}, 'pl');
+    expect(container.querySelector('.pl67-ah [aria-label="Back"]')).not.toBeNull();
+    expect(container.querySelector('[data-field-eyebrow]')!.textContent).toBe('FedEx Cup');
+    expect(container.querySelector('.pl67-ah-title')!.textContent).toBe('All 110 players');
+    expect(container.querySelector('[data-field-search] [data-search-variant="board"]')).not.toBeNull();
+    expect((container.querySelector('[data-field-search] input') as HTMLInputElement).placeholder).toBe('Search all 110 players');
+    fireEvent.click(container.querySelector('[data-field-search] [aria-label="Clear"]')!);
+    expect(onSearch).toHaveBeenCalledWith('');
+  });
+  it('the selected lens chip carries aria-selected and the white fill', () => {
+    const { container } = field('form');
+    const sel = container.querySelector('[role="tablist"] [aria-selected="true"]')!;
+    expect(sel.className).toBe('lb63-chip');
+    expect(sel.textContent).toBe('Form');
+    expect(css()).toContain(".pl67 .lb63-chip[aria-selected='true'] { background:#F8FAFC; border-color:#F8FAFC; }");
+  });
+  it('pills take the new skin and Yours is not amber', () => {
+    const { container } = field('standings');
+    const yours = container.querySelector('[data-pill="yours"]') as HTMLElement;
+    expect(yours.className).toBe('pl67-pill');
+    expect(yours.style.color).toBe('');
+    expect(css()).toContain('.pl67 .pl67-pill { flex:none; height:30px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:none; font-size:12.5px; font-weight:600; color:rgba(248,250,252,.72);');
+  });
+  it('the header row for each lens', () => {
+    const cells = (lens: 'standings' | 'form' | 'stats') => { const v = field(lens); const r = [...v.container.querySelector('[data-cols]')!.children].map((c) => c.textContent); cleanup(); return r; };
+    expect(cells('standings')).toEqual(['#', '', 'PLAYER', 'MOVE', 'PTS']);
+    expect(cells('form')).toEqual(['#', '', 'PLAYER', 'LAST FIVE · LATEST RIGHT']);
+    expect(cells('stats').slice(0, 3)).toEqual(['#', '', 'PLAYER']);
+  });
+  it('the drawn line label follows its stake row', () => {
+    const { container } = field('standings');
+    const row = container.querySelector('[data-field-row="100"]')!;
+    expect(row.nextElementSibling!.getAttribute('data-field-line')).toBe('100');
+    expect(row.nextElementSibling!.textContent).toBe('The 100 line · 1,000 PTS');
+  });
+  it('form list rows use FormTiles at 22', () => {
+    const { container } = field('form');
+    const tile = container.querySelector('[data-field-row] [data-form-tile]') as HTMLElement;
+    expect(tile.style.width).toBe('22px');
+  });
+});

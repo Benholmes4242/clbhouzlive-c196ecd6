@@ -70,3 +70,21 @@
 .pl67 .pl67-all > span:first-child { font-size:14.5px; font-weight:700; }
 .pl67 .pl67-all > span:last-child { font-size:13px; font-weight:600; color:rgba(248,250,252,.62); }
 .pl67 .pl67-cap { margin:14px 24px 0; text-align:center; font-size:11px; color:rgba(248,250,252,.4); }
+/* Brief 67C: All players. */
+.pl67 .pl67-ah { display:flex; align-items:flex-end; gap:12px; padding:6px 20px 0; }
+.pl67 .pl67-bk { width:36px; height:36px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:none; display:flex; align-items:center; justify-content:center; flex:none; margin-bottom:2px; padding:0; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-bk:active, .pl67 .pl67-pill:active { opacity:.7; }
+.pl67 .pl67-ah-eb { font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#F8FAFC; }
+.pl67 .pl67-ah-title { margin:4px 0 0; font-size:24px; font-weight:700; letter-spacing:-.03em; color:#F8FAFC; }
+.pl67 .pl67-field-sentence { margin:8px 20px 0; font-size:13px; line-height:1.4; color:rgba(248,250,252,.62); }
+.pl67 .pl67-field-search { margin:14px 16px 10px; }
+.pl67 .lb63-chip[aria-selected='true'] { background:#F8FAFC; border-color:#F8FAFC; }
+.pl67 .lb63-chip[aria-selected='true'] b { color:#0A0A0C; }
+.pl67 .pl67-pills { display:flex; gap:8px; padding:0 16px 12px; overflow-x:auto; scrollbar-width:none; }
+.pl67 .pl67-pills::-webkit-scrollbar { display:none; }
+.pl67 .pl67-pill { flex:none; height:30px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:none; font-size:12.5px; font-weight:600; color:rgba(248,250,252,.72); white-space:nowrap; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-pill[aria-pressed='true'] { background:#F8FAFC; border-color:#F8FAFC; color:#0A0A0C; }
+.pl67 .pl67-cols { display:grid; gap:10px; align-items:end; padding:9px 0 7px; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); white-space:nowrap; }
+.pl67 .pl67-cols + .pl67-row { border-top:0; }
+.pl67 .pl67-form-key { margin:0 20px 12px; display:flex; flex-wrap:wrap; gap:8px 14px; font-size:11px; color:rgba(248,250,252,.42); }
+.pl67 .pl67-field-cap { margin:10px 24px 0; font-size:11px; line-height:1.45; color:rgba(248,250,252,.42); text-align:center; }
