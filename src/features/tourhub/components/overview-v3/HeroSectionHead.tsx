@@ -6,6 +6,7 @@
  * (--hero-head-side: 20, 16 under 340); sections that already pad their
  * sides pass inset={false}. Eyebrows stay on one line (ellipsis is only a
  * safety net); titles wrap and never ellipsize.
+ * titleAttrs (Brief 67A) is an opt-in, default off, used only by the picks title for data-picks-title.
  */
 import { CanonSectionHead } from '../../_shared/CanonSectionHead';
 import { AMBER } from '../../_shared/tokens';
@@ -31,7 +32,7 @@ export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset 
   return (
     <CanonSectionHead
       eyebrow={eyebrow} title={title} live={live} action={action} onAction={onAction}
-      trailing={note && !action ? <span data-hero-head-note style={{ display: 'block', fontSize: 12, color: 'rgba(248,250,252,.45)', whiteSpace: 'nowrap', paddingBottom: 3, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span> : undefined}
+      trailing={note && !action ? <span data-hero-head-note style={{ display: 'block', fontSize: 12, color: 'rgba(248,250,252,.45)', whiteSpace: 'nowrap', paddingBottom: 3, maxWidth: '45vw', overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span> : undefined}
       liveDot={<span data-hero-head-live aria-hidden style={{ width: 7, height: 7, flex: 'none', borderRadius: '50%', background: '#22C55E', boxShadow: '0 0 0 3px rgba(34,197,94,.18)' }} />}
       wrapperStyle={{ paddingTop: 'var(--hero-head-gap)', ...(inset ? { paddingLeft: 'var(--hero-head-side)', paddingRight: 'var(--hero-head-side)' } : {}) }}
       eyebrowTextStyle={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...(tone === 'you' ? { color: AMBER } : {}) }}

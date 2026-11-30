@@ -60,6 +60,13 @@ describe('Brief 67 shared opt-ins', () => {
     const two = render(<HybridHead eyebrow="E" title="T" note="N" action="All" onAction={() => {}} />);
     expect(two.container.querySelector('[data-hero-head-note]')).toBeNull();
   });
+  it('the note span is capped at 45vw and keeps nowrap and ellipsis', () => {
+    const { container } = render(<HybridHead eyebrow="E" title="T" note="N" />);
+    const note = container.querySelector('[data-hero-head-note]') as HTMLElement;
+    expect(note.style.maxWidth).toBe('45vw');
+    expect(note.style.whiteSpace).toBe('nowrap');
+    expect(note.style.textOverflow).toBe('ellipsis');
+  });
 });
 
 describe('Brief 67 hero, tiles and search', () => {
@@ -228,7 +235,8 @@ describe('Brief 67A picks section', () => {
 
 // ── Brief 67B ────────────────────────────────────────────────────────────
 import { FormTiles } from '@/features/tourhub/players-v2/field/FormTiles';
-import { formTitle, statLeadersTitle } from '@/features/tourhub/players-v2/playersRules';
+import { formTitle, statLeadersTitle, PGA_TILE_KEYS } from '@/features/tourhub/players-v2/playersRules';
+import { statList } from '@/features/tourhub/players-v2/playersModel';
 
 describe('Brief 67B', () => {
   it('the you tone colours the eyebrow amber; the default does not', () => {
@@ -271,6 +279,10 @@ describe('Brief 67B', () => {
     const leader = player(1, { source: { pga: { scoring_average: 69.1 } } as never });
     const { container } = mount(data({ players: [leader, ...Array.from({ length: 20 }, (_, i) => player(i + 2))] }));
     const tiles = container.querySelectorAll('[data-front-card="stat_leaders"] [data-stat-tile]');
+    const fixture = [leader, ...Array.from({ length: 20 }, (_, i) => player(i + 2))];
+    const expected = PGA_TILE_KEYS.filter((k) => statList(k, fixture, true, undefined).length > 0).length;
+    expect(expected).toBeGreaterThan(0);
+    expect(tiles.length).toBe(expected);
     for (const t of tiles) expect(t.className).toBe('pl67-stat');
   });
   it('All players is a card and the caption follows', () => {
