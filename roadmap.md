@@ -18,3 +18,4 @@
 
 - Brief 63 live tab: STOPPED — 12 existing live-tab tests await a ruling (see .lovable/reports/brief63/report.md); shards not run.
 - Brief 63A between rounds: built; STOPPED with Brief 63 (same 12 tests) and one cut-authority ruling — see .lovable/reports/brief63a/report.md.
+- Brief 63B starts today: built; shards held with Brief 63; five mock differences await rulings — see .lovable/reports/brief63b/report.md.

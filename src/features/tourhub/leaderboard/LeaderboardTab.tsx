@@ -52,6 +52,15 @@ import './leaderboard.css';
 import { isRetiredTour } from '../constants/tourMap';
 import { isDemotedStatus } from '../_shared/resultStatus';
 import { stripEventSponsorClause } from '../_shared/eventName';
+import { useTeeTimesAll } from '../tournament-v2/data/useTeeTimesAll';
+import { useTournamentLastYearTop4 } from '../hooks/useTournamentLastYearTop4';
+import { earliestTeeTime } from '../overview/boardStarted';
+import { HybridTeeSection } from '../tournament-v2/sections/TournamentLiveHybrid';
+import { AllTeeTimesSheet } from '../tournament-v2/sections/AllTeeTimesSheet';
+import { hybridUpcomingTiles } from '../components/overview-v3/hybridOverviewRules';
+import { venueTee } from '../components/overview-v3/upcomingOverviewRules';
+import { teeTimesTitle } from '../components/overview-v3/heroHeadRules';
+import { localTime } from '../tournament-v2/data/tournamentRules';
 import { OverviewHybridPhoto } from '../components/overview-v3/OverviewHybridPhoto';
 import { HybridHead, HybridTiles } from '../components/overview-v3/OverviewHybridSections';
 import { hybridCutFooter, type HybridTile } from '../components/overview-v3/hybridOverviewRules';
@@ -282,7 +291,13 @@ export function LeaderboardTab() {
   /* Brief 63: live-state reads, mounted unconditionally (hook order) and
      enabled only while the selected event is in progress. They are the
      tournament page's own reads, so the hero matches the Tour overview. */
-  const liveOn = hookLive;
+  /* Brief 63B: in the live list but nobody has a score (preTournament) — the
+     tournament page's round-1 tee groups and last-year read, tab-only. */
+  const startsToday = preTournament && !!selected;
+  const liveOn = hookLive || startsToday;
+  const { data: r1Groups = [] } = useTeeTimesAll(startsToday ? selected?.id : null, 1, { enabled: startsToday });
+  const lastYearQuery = useTournamentLastYearTop4(startsToday ? selected?.id : null);
+  const [allTeesOpen, setAllTeesOpen] = useState(false);
   const imageAdapter = useMemo(() => selected && liveOn ? [{ id: selected.id, venue_name: meta?.venue_name ?? selected.venue_name ?? meta?.name ?? null, venue_course_name: meta?.venue_course_name ?? null, venue_city: meta?.venue_city ?? selected.venue_city ?? null, venue_country: meta?.venue_country ?? selected.venue_country ?? null, venue_state: meta?.venue_state ?? null }] : [], [selected, liveOn, meta]);
   const { data: imageMap } = useBatchCourseImages(imageAdapter);
   const fieldQuery = usePickField(liveOn ? selected?.id ?? '' : '');
@@ -492,7 +507,7 @@ export function LeaderboardTab() {
     });
   };
 
-  if (isLive) {
+  if (isLive || startsToday) {
     /* BRIEF 63 — live state (mock63). Hero = the tournament page's live
        OverviewHybridPhoto, unchanged; chips, tiles, Your players and the
        board card are tab-only. */
@@ -560,11 +575,28 @@ export function LeaderboardTab() {
     const headTitle = between ? firstTee ? t('liveTab.between.title', { n: (afterRound ?? 0) + 1, time: firstTee }) : '' : boardTitle(t as never, boardEntries, 'live', meta?.winner_id ?? null);
     const rowsProps = { movementEntries: boardEntries, currentRound: boardRound, followedIds: follows.ids, pickIds, teeTimes, onRow: openScorecard, between };
 
+    /* BRIEF 63B — starts today (mock63b). */
+    const firstIso = startsToday ? earliestTeeTime(r1Groups) : null;
+    const firstCourse = venueTee(firstIso, teeZone);
+    const threes = r1Groups.some(g => g.players.length >= 3);
+    const startsTodayCard = startsToday ? {
+      name: firstCourse ? city ? t('liveTab.startsToday.name', { time: firstCourse.time, city }) : t('liveTab.startsToday.nameNoCity', { time: firstCourse.time }) : '',
+      sub: firstIso ? t(threes ? 'liveTab.startsToday.subThree' : 'liveTab.startsToday.subTwo', { time: localTime(firstIso), n: r1Groups.length }) : '',
+      today: t('liveTab.startsToday.today'),
+    } : null;
+    const startsField = r1Groups.length ? new Set(r1Groups.flatMap(g => g.players.map(p => p.id).filter(Boolean))).size : fieldQuery.data?.length ?? 0;
+    const startsTiles: HybridTile[] = startsToday ? hybridUpcomingTiles({ field: startsField, purse: meta?.purse ?? selected.purse ?? null, wonAt: lastYearQuery.isError ? null : lastYearQuery.winningScore ?? null, par: null, yards: null, par5s: null }) : [];
+    const searchButton63 = <button type="button" className="lb63-search" data-lb63-search aria-label={searchOpen ? t('board.search.closeAria') : t('board.search.openAria')}
+      onClick={() => { if (searchOpen) setSearchQuery(''); setSearchOpen(!searchOpen); }}>
+      {searchOpen ? <X size={16} /> : <Search size={16} />}
+    </button>;
+
     return (
       <div className="tour-board-shell lb63" data-lb63 style={{ minHeight: '60vh' }}>
         <DockBlur visible={dock.stuck} rowHeight={dock.height} />
         <div data-lb63-hero>
-          <OverviewHybridPhoto tournament={heroTournament} state={liveHeroState} rows={boardEntries} image={imageMap?.get(selected.id) ?? null} dates={heroDates} startDay={null}
+          <OverviewHybridPhoto tournament={heroTournament} state={startsToday ? { kind: 'upcoming', variant: 'far', countdown: '', meta: '' } as HeroState : liveHeroState} rows={boardEntries} image={imageMap?.get(selected.id) ?? null} dates={heroDates} startDay={startsToday ? t('liveTab.startsToday.day') : null}
+            startsTodayTab={startsTodayCard}
             roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta?.course_timezone ?? meta?.timezone ?? null}
             fieldSize={boardEntries.length} countdown={[]} facts={facts}
             betweenTab={between ? { sub: liveTabBetweenSub(t as never, boardEntries, afterRound as number) } : null} />
@@ -575,19 +607,24 @@ export function LeaderboardTab() {
             const who = tt.leaderToPar == null ? '' : tt.leaderCount > 1 ? `${tt.leaderCount} tied` : surnameOf(tt.leaderName ?? '');
             return <button key={tt.id} type="button" className="lb63-chip" aria-pressed={on} onClick={() => onSelectEvent(tt.id)}>
               <b>{shortEventName(tt.name)}</b>
-              {tt.leaderToPar != null ? <small>{who} <em className={tt.leaderToPar < 0 ? 'lb63-under' : undefined} style={{ color: getScoreColor(tt.leaderToPar, 'dark') }}>{fmtScore(tt.leaderToPar)}</em></small> : null}
+              {on && startsToday ? <small data-lb63b-chip-starts>{t('liveTab.startsToday.chip')}</small> : tt.leaderToPar != null ? <small>{who} <em className={tt.leaderToPar < 0 ? 'lb63-under' : undefined} style={{ color: getScoreColor(tt.leaderToPar, 'dark') }}>{fmtScore(tt.leaderToPar)}</em></small> : null}
             </button>;
           })}
         </div>}
-        <HybridTiles cells={tiles} />
-        {!between && fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
+        <HybridTiles cells={startsToday ? startsTiles : tiles} />
+        {startsToday ? <>
+          <HybridTeeSection groups={r1Groups} round={1} rounds={[1]} onAll={() => setAllTeesOpen(true)} meta={meta as never} picks={pickIds} follows={follows.ids} field={fieldQuery.data ?? []} defender={null} rows={[]}
+            tab={{ head: <div className="lb63-head-row" data-lb63b-tee-head><HybridHead eyebrow={t('liveTab.startsToday.eyebrow')} title={teeTimesTitle(t as never, r1Groups)} />{searchButton63}</div>, zone: teeZone, more: (n, threes) => t(threes ? 'liveTab.startsToday.moreThree' : 'liveTab.startsToday.moreTwo', { n }), zoneLabel: city ? t('liveTab.startsToday.cityTime', { city }) : t('liveTab.startsToday.courseTime') }} />
+          <AllTeeTimesSheet open={allTeesOpen} onClose={() => setAllTeesOpen(false)} tournamentId={selected.id} tournamentName={meta?.name ?? selected.name ?? ''} defaultRound={1} maxAvailableRound={1} drawnRounds={[1]} entries={boardEntries} />
+        </> : null}
+        {!startsToday && !between && fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
 
-        {mine.length > 0 ? <section data-lb63-your-players>
+        {!startsToday && mine.length > 0 ? <section data-lb63-your-players>
           <HybridHead eyebrow={t('liveTab.yourPlayers.eyebrow')} title={yourTitle} />
           <div className="ov48-card lb63-card"><LiveTabRows {...rowsProps} rows={mine} below={below} /></div>
         </section> : null}
 
-        <section data-lb63-board>
+        {startsToday ? null : <section data-lb63-board>
           <div className="lb63-head-row">
             <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={headTitle} live={!between} />
             <button type="button" className="lb63-search" data-lb63-search aria-label={searchOpen ? t('board.search.closeAria') : t('board.search.openAria')}
@@ -611,7 +648,7 @@ export function LeaderboardTab() {
             </div>
             <div className="lb63-foot" data-lb63-foot>{footLine}</div>
           </>}
-        </section>
+        </section>}
         <ScorecardSheet open={sheetTarget != null} onClose={() => setSheetTarget(null)} tournamentId={selected?.id ?? null} target={sheetTarget} />
       </div>
     );

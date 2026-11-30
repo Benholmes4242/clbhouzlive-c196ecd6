@@ -45,3 +45,7 @@
 .lb63-cut b { color:#F2A33A; letter-spacing:.06em; font-weight:700; }
 .lb63-cut + .lb63-row { border-top:0; }
 .lb63-foot { margin:10px 24px 0; font-size:11px; line-height:1.45; color:rgba(248,250,252,.42); text-align:center; }
+/* Brief 63B: starts today — the glass "Today" slot and the tee-sheet "more" link. */
+.ov48-glass-figure .lb63b-today { font-size:20px; font-weight:700; color:#F8FAFC; letter-spacing:normal; }
+.lb63b-more { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; transition:opacity 120ms ease; }
+.lb63b-more:active { opacity:.7; }

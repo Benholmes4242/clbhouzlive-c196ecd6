@@ -1811,6 +1811,20 @@
       "clear": "{{words}} clear",
       "tied": "Tied for the lead",
       "teeCity": "Tee times are {{city}} time"
+    },
+    "startsToday": {
+      "day": "TODAY",
+      "name": "{{time}} {{city}} time",
+      "nameNoCity": "{{time}}",
+      "subTwo": "{{time}} your time · {{n}} two-balls",
+      "subThree": "{{time}} your time · {{n}} three-balls",
+      "today": "Today",
+      "chip": "Starts today",
+      "eyebrow": "Round 1 tee times",
+      "moreTwo": "And {{n}} more two-balls ›",
+      "moreThree": "And {{n}} more three-balls ›",
+      "cityTime": "{{city}} time",
+      "courseTime": "Course time"
     }
   }
 }

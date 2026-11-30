@@ -5,7 +5,7 @@
  * only the rendering moves into the overview's card language. The shared
  * overview components are consumed through opt-in props, never forked.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -44,21 +44,23 @@ export function HybridRaceSection({ meta, rows }: { meta: TournamentMeta; rows: 
 type TeeTag = 'ourPick' | 'following' | 'defending';
 /** <Day> tee times in one hybrid card. TeeV3Section's selection, tags and copy, unchanged. */
 /** Brief 57B: phase 'upcoming' keeps TeeV3Section's upcoming selection/footer, never prints scores, and shows its Thursday/Friday switch (R1 and R2 drawn) as a segmented control under the heading. */
-export function HybridTeeSection({ groups, round, rounds, onAll, meta, picks, follows, field, defender, rows, phase = 'live', onRound }: { groups: TeeGroup[]; round: number; rounds: number[]; onAll: () => void; meta: TournamentMeta; picks: Set<string>; follows: Set<string>; field: PickFieldPlayer[]; defender: string | null; rows: BoardEntry[]; phase?: 'live' | 'upcoming'; onRound?: (n: number) => void }) {
+function zonedTime(iso: string, zone: string) { try { const d = new Date(iso); return Number.isNaN(+d) ? '' : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zone }).format(d); } catch { return localTime(iso); } }
+export function HybridTeeSection({ groups, round, rounds, onAll, meta, picks, follows, field, defender, rows, phase = 'live', onRound, tab }: { groups: TeeGroup[]; round: number; rounds: number[]; onAll: () => void; meta: TournamentMeta; picks: Set<string>; follows: Set<string>; field: PickFieldPlayer[]; defender: string | null; rows: BoardEntry[]; phase?: 'live' | 'upcoming'; onRound?: (n: number) => void; /** Brief 63B: Leaderboards tab only. Replaces the head, shows three groups in the course zone and the "And n more" / city-time footer; absent keeps the tournament page unchanged. */ tab?: { head: ReactNode; zone: string | null; more: (n: number, threes: boolean) => string; zoneLabel: string } }) {
   const { t } = useTranslation('tourhub');
   if (!rounds.includes(round) || !groups.length) return null;
   const upcoming = phase === 'upcoming';
   const selected = selectTeeGroups(groups, phase, picks, follows, field, defender);
   const first = selected.all[0], last = selected.all[selected.all.length - 1];
   if (!first || !last) return null;
-  const shown = [...selected.your, ...selected.feature];
+  const shown = tab ? [...new Set([...selected.your, ...selected.feature])].slice(0, 3) : [...selected.your, ...selected.feature];
+  const timeOf = (iso: string) => tab?.zone ? zonedTime(iso, tab.zone) : localTime(iso);
   const tagOf = (p: TeeGroup['players'][number]): TeeTag | null => p.id && picks.has(p.id) ? 'ourPick' : p.id && follows.has(p.id) ? 'following' : p.id === defender || p.name.toLowerCase() === defender?.toLowerCase() ? 'defending' : null;
   return <section data-tv-section="tees" data-hybrid-tees>
-    <HybridHead eyebrow={upcoming ? copy('teeTimes') : copy('dayTees', { day: day(meta.start_date, round).toUpperCase() })} title={teeTimesTitle(t as never, groups)} action={copy('allTees')} onAction={onAll} />
-    {upcoming && onRound && rounds.includes(1) && rounds.includes(2) ? <div className="tv57b-switch" role="group" data-hybrid-tee-switch>{[1, 2].map(n => <Button key={n} variant={null} size={null} aria-pressed={round === n} onClick={() => onRound(n)}>{day(meta.start_date, n).slice(0, 3).toUpperCase()}</Button>)}</div> : null}
+    {tab ? tab.head : <HybridHead eyebrow={upcoming ? copy('teeTimes') : copy('dayTees', { day: day(meta.start_date, round).toUpperCase() })} title={teeTimesTitle(t as never, groups)} action={copy('allTees')} onAction={onAll} />}
+    {!tab && upcoming && onRound && rounds.includes(1) && rounds.includes(2) ? <div className="tv57b-switch" role="group" data-hybrid-tee-switch>{[1, 2].map(n => <Button key={n} variant={null} size={null} aria-pressed={round === n} onClick={() => onRound(n)}>{day(meta.start_date, n).slice(0, 3).toUpperCase()}</Button>)}</div> : null}
     <div className="ov48-card tv57-tee-card">
       {shown.map((g, i) => <div className="tv57-tee-group" key={`${g.teeTime}-${i}`} data-hybrid-tee-group>
-        <div className="tv57-tee-time"><b>{localTime(g.teeTime)}</b><small>{copy('tee', { n: ordinal(g.startingHole).toUpperCase() })}</small></div>
+        <div className="tv57-tee-time"><b>{timeOf(g.teeTime)}</b><small>{copy('tee', { n: ordinal(g.startingHole).toUpperCase() })}</small></div>
         <div className="tv57-tee-players">{g.players.filter(p => p.id && p.name).map(p => {
           const tag = tagOf(p), total = upcoming ? null : rows.find(r => r.player?.id === p.id)?.score;
           return <div className="tv57-tee-player" key={p.id} data-hybrid-tee-player={p.id}>
@@ -69,9 +71,9 @@ export function HybridTeeSection({ groups, round, rounds, onAll, meta, picks, fo
           </div>;
         })}</div>
       </div>)}
-      <div className="tv57-tee-footer" data-hybrid-tee-footer>{upcoming ? <><span>{copy('firstLast', { first: localTime(first.teeTime), last: localTime(last.teeTime) })}</span><span>{copy('groups', { n: selected.all.length })}</span></> : <><span>{copy(selected.all.every(g => g.players.length === 2 && g.startingHole === 1) ? 'twoBalls' : 'threeBalls')}</span><span>{copy('leadersOut', { time: localTime(last.teeTime) })}</span></>}</div>
+      <div className="tv57-tee-footer" data-hybrid-tee-footer>{tab ? <>{selected.all.length > shown.length ? <button type="button" className="lb63b-more" data-lb63b-more onClick={onAll}>{tab.more(selected.all.length - shown.length, selected.all.some(g => g.players.length >= 3))}</button> : <span />}<span>{tab.zoneLabel}</span></> : upcoming ? <><span>{copy('firstLast', { first: localTime(first.teeTime), last: localTime(last.teeTime) })}</span><span>{copy('groups', { n: selected.all.length })}</span></> : <><span>{copy(selected.all.every(g => g.players.length === 2 && g.startingHole === 1) ? 'twoBalls' : 'threeBalls')}</span><span>{copy('leadersOut', { time: localTime(last.teeTime) })}</span></>}</div>
     </div>
-    <p className="tv57-key">{teeCaption(meta.course_timezone ?? null, first.teeTime)}</p>
+    {tab ? null : <p className="tv57-key">{teeCaption(meta.course_timezone ?? null, first.teeTime)}</p>}
   </section>;
 }
 
