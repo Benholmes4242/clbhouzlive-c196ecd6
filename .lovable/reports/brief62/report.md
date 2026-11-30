@@ -117,3 +117,18 @@ New `src/lib/courseMedia/confirmedStreamDuration.ts`: copies a duration only fro
 
 ### R6 admin RPCs
 `admin_tag_hole_media` / `admin_tag_place_media`: no definition exists anywhere in `supabase/migrations` (1,052 files searched, plus all of `supabase/`); they appear only in `src/integrations/supabase/types.ts`. So I cannot report what duration_seconds they write from the migrations; their live definitions must be read from the database (Claude/Ben). Nothing changed.
+
+## Four sequential shards (after rulings)
+- Shard 1: 2,660 / 2,660 tests, 249 files, exit 0
+- Shard 2: 2,634 / 2,634 tests, 249 files, exit 0
+- Shard 3: 2,833 / 2,833 tests, 249 files, exit 0
+- Shard 4: 3,023 / 3,023 tests, 247 files, exit 0
+- Total: **11,150 tests passed, 994 files, zero failures.**
+
+Reconciliation from 11,133 / 991 (+17 tests, +3 files):
+- `brief62CoachRowMedia.test.tsx`: +7
+- `brief62AddendumMedia.test.tsx`: +5
+- `brief62RulingsDuration.test.tsx`: +5 (added under ruling 4)
+Edited existing tests (courseMediaV2, holeMediaVideos, composerHoleTags) kept their test counts. The earlier 11,145 / 993 projection predates the ruling-4 file.
+
+Status: **Brief 62 and addendum closed.** Not verified: signed-in phone screenshots, live Stream states for the two Ashford rows, reconciler schedule (unscheduled), admin RPC live definitions.
