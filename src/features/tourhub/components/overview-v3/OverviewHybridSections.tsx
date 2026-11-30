@@ -31,7 +31,7 @@ export function HybridTiles({ cells }: { cells: HybridTile[] }) {
   const ring = cells.some(c => c.finished != null);
   return <div className="ov48-tiles" data-overview-hybrid-tiles style={{ gridTemplateColumns: ring && cells.length > 1 ? `1.4fr repeat(${cells.length - 1},minmax(0,1fr))` : `repeat(${cells.length},minmax(0,1fr))` }}>
     {cells.map(c => <div key={c.key} className={c.finished != null ? 'ov48-tile ov48-ring-tile' : 'ov48-tile'} data-hybrid-tile={c.key}>
-      {c.finished != null ? <svg viewBox="0 0 64 64" aria-label={`${c.finished} of ${c.playing ?? 0} finished`}><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-track)" strokeWidth="6" /><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-live)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.min(1, (c.playing ?? 0) > 0 ? c.finished / (c.playing ?? 1) : 0) * 163.36} 163.36`} transform="rotate(-90 32 32)" /></svg> : null}
+      {c.finished != null ? <svg viewBox="0 0 64 64" aria-label={`${c.label}: ${c.finished} of ${c.playing ?? 0}`}><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-track)" strokeWidth="6" /><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-live)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.min(1, (c.playing ?? 0) > 0 ? c.finished / (c.playing ?? 1) : 0) * 163.36} 163.36`} transform="rotate(-90 32 32)" /></svg> : null}
       <div><b className={c.under ? 'ov48-under' : c.key === 'Next hole' ? 'ov48-live-value' : undefined}>{c.value}{c.finished != null ? <small>/{c.playing}</small> : null}</b><div className="ov48-tile-label">{c.label}</div></div>
     </div>)}
   </div>;

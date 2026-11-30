@@ -46,6 +46,8 @@ export function liveTabYourPlayersTitle(t: NumberTranslator, mine: BoardEntry[],
   const sorted = [...mine].sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity));
   const inside = sorted.find(e => !below(e) && e.position != null);
   const outside = sorted.find(e => below(e));
+  /* Rulings 63–63E item 3: everyone followed below the cut. */
+  if (mine.length > 0 && mine.every(below)) return mine.length === 1 ? t('liveTab.yourPlayers.wrongSide', { name: name(mine[0]) }) : t('liveTab.yourPlayers.wrongSideMany', { n: mine.length });
   const parts = [
     inside ? t('liveTab.yourPlayers.position', { name: name(inside), pos: liveTabPositionWords(inside, t) }) : null,
     outside ? t('liveTab.yourPlayers.wrongSide', { name: name(outside) }) : null,
@@ -94,3 +96,4 @@ export function liveTabBetweenRing(entries: BoardEntry[], cutMade: boolean): { k
 export function liveTabSearchFoot(t: NumberTranslator, n: number, query: string): string {
   return t(n === 1 ? 'liveTab.search.matchOne' : 'liveTab.search.matchOther', { n, query });
 }
+

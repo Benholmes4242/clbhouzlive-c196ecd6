@@ -61,7 +61,8 @@ describe('Leaderboards page — top block', () => {
   it('the title wraps with no nowrap or ellipsis', () => {
     f.entries = [entry('a')];
     const v = mountTab();
-    const h1 = v.container.querySelector<HTMLElement>('.tour-board-title');
+    // Rulings 63–63E item 1: repointed at the Brief 63 board head title.
+    const h1 = v.container.querySelector<HTMLElement>('[data-lb63-board] [data-hero-head-title]');
     expect(h1).not.toBeNull();
     expect(h1?.style.whiteSpace).not.toBe('nowrap');
     expect(h1?.style.textOverflow).not.toBe('ellipsis');
@@ -72,23 +73,14 @@ describe('Leaderboards page — top block', () => {
     expect(v.container.querySelector('.tour-event-title-line')).toBeNull();
     expect(v.container.querySelector('.tour-board-stats')).toBeNull();
   });
-  it('live below the field gate shows ON COURSE and LOW TODAY, no lead and no average', () => {
-    f.entries = Array.from({ length: 19 }, (_, i) => ({ ...entry(`p${i}`, i + 1), thru: 18 }));
-    f.entries.push({ ...entry('out', 20), thru: 3 });
-    const v = mountTab();
-    expect(v.container.querySelector('[data-stat="lead"]')).toBeNull();
-    expect(v.container.querySelector('[data-stat="oncourse"]')).not.toBeNull();
-    const low = v.container.querySelector<HTMLElement>('[data-stat="low"]');
-    expect(low).not.toBeNull();
-    expect(low?.querySelector('b')?.firstChild?.textContent).toBe('−2');
-    expect(v.container.querySelector('[data-stat="average"]')).toBeNull();
-  });
+  // Rulings 63–63E item 1: 'live below the field gate shows ON COURSE and LOW TODAY…' retired; covered by brief63LiveTab 'tiles render from the board data: finished ring and low today; field average absent below the gate'.
   it('live at the gate adds FIELD AVERAGE TODAY as the third cell', () => {
     f.entries = Array.from({ length: 20 }, (_, i) => ({ ...entry(`p${i}`, i + 1), thru: 18 }));
     f.entries.push({ ...entry('out', 21), thru: 3 });
     const v = mountTab();
-    const cells = v.container.querySelectorAll('.tour-board-figures > div[data-stat]');
-    expect(v.container.querySelector('[data-stat="average"]')).not.toBeNull();
+    // Rulings 63–63E item 1: repointed at the Brief 63 tiles (Finished today, Low today, Field today).
+    const cells = v.container.querySelectorAll('[data-overview-hybrid-tiles] > [data-hybrid-tile]');
+    expect(v.container.querySelector('[data-hybrid-tile="field"]')).not.toBeNull();
     expect(cells.length).toBe(3);
   });
   it('finished shows WON BY / FIELD, ROUND n / LOW ROUND', () => {
@@ -111,21 +103,22 @@ describe('Leaderboards page — section head and search', () => {
   it('LEADERBOARD is ink, not amber', () => {
     f.entries = [entry('a')];
     const v = mountTab();
-    expect(v.container.querySelector('.tour-board-section-title')).not.toBeNull();
+    // Rulings 63–63E item 1: repointed at the Brief 63 HybridHead eyebrow in the board section.
+    expect(v.container.querySelector('[data-lb63-board] [data-hero-head-eyebrow]')).not.toBeNull();
     const css = source('src/features/tourhub/leaderboard/leaderboard.css');
-    expect(v.container.querySelector('[data-board-pos-header] .tour-board-section-title')).not.toBeNull();
     expect(css).toContain('.tour-board-section-title { margin:0; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--tour-board-ink); white-space:nowrap; }');
   });
   it('the search button toggles the SearchFieldBox row above the column-header row', () => {
     f.entries = [entry('a')];
     const v = mountTab();
     expect(v.container.querySelector('input')).toBeNull();
-    fireEvent.click(v.container.querySelector('.tour-board-search-btn') as HTMLElement);
+    // Rulings 63–63E item 1: repointed at the Brief 63 search button and sticky head.
+    fireEvent.click(v.container.querySelector('[data-lb63-board] .lb63-search') as HTMLElement);
     const input = v.container.querySelector('input');
     expect(input).not.toBeNull();
-    const header = v.container.querySelector('[data-board-sticky-header]') as HTMLElement;
+    const header = v.container.querySelector('[data-lb63-head]') as HTMLElement;
     expect(input!.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(v.container.querySelector('.tour-board-search-btn') as HTMLElement);
+    fireEvent.click(v.container.querySelector('[data-lb63-board] .lb63-search') as HTMLElement);
     expect(v.container.querySelector('input')).toBeNull();
   });
 });
@@ -178,22 +171,14 @@ describe('Leaderboards page — the board at the overview board sizes', () => {
 describe('Leaderboards page — between rounds and not-yet-started rounds', () => {
   const r1Only = (id: string, position: number): BoardEntry => ({ id, position, score: -2, thru: null, today: null, today_round: null, round_1: -2, round_2: null, player: { id, full_name: `Player ${id}` } });
   const legend = (c: HTMLElement) => c.querySelector('.tour-board-legend-caption');
-  it('(a) between rounds: AFTER ROUND 1 kicker, no LIVE marker, no figure row, no legend', () => {
-    f.meta = { current_round: 2, status: 'inprogress', start_date: '2026-11-19', end_date: '2026-11-22' };
-    f.entries = [r1Only('a', 1), { ...r1Only('b', 2), round_1: -1, score: -1 }];
-    const v = mountTab();
-    expect(v.container.querySelectorAll('.tour-board-movement').length).toBe(0);
-    expect(v.container.querySelector('.tour-board-kicker-row')?.textContent).toContain('STATE:live:2:1');
-    expect(v.container.querySelector('.tour-board-live')).toBeNull();
-    expect(v.container.querySelector('.tour-board-figures')).toBeNull();
-    expect(legend(v.container)).toBeNull();
-  });
+  // Rulings 63–63E item 1: '(a) between rounds: AFTER ROUND 1 kicker…' retired; covered by brief63aBetween 'switches the hero, tiles, TEE column, title and MC rows after the cut'.
   it('(b) between rounds with tee times: venue-zone time in THRU; a started row shows thru', () => {
     f.meta = { current_round: 2, status: 'inprogress', start_date: '2026-11-19', end_date: '2026-11-22', course_timezone: 'America/New_York' };
     f.entries = [r1Only('a', 1), { ...r1Only('b', 2), today: -1, today_round: 2, thru: 4 }];
     f.tees = [{ tee_time: '2026-11-20T17:10:00Z', players: [{ player: { id: 'a' } }] }];
     const v = mountTab();
-    const cells = Array.from(v.container.querySelectorAll<HTMLElement>('[data-board-thru-cell]')).map(c => c.textContent);
+    // Rulings 63–63E item 1: repointed at the Brief 63 THRU cells.
+    const cells = Array.from(v.container.querySelectorAll<HTMLElement>('[data-lb63-row] .lb63-thru')).map(c => c.textContent);
     expect(cells).toContain('12:10');
     expect(cells).toContain('4');
   });
@@ -202,32 +187,17 @@ describe('Leaderboards page — between rounds and not-yet-started rounds', () =
     f.entries = [{ ...entry('a'), thru: 9 }, r1Only('b', 2)];
     f.tees = [{ tee_time: '2026-11-20T18:30:00Z', players: [{ player: { id: 'b' } }] }];
     const v = mountTab();
-    const cells = Array.from(v.container.querySelectorAll<HTMLElement>('[data-board-thru-cell]')).map(c => c.textContent);
+    // Rulings 63–63E item 1: repointed at the Brief 63 THRU cells; the kicker/LIVE assertions are
+    // retired, covered by brief63LiveTab 'the hero is the shared OverviewHybridPhoto with live state and no height override'.
+    const cells = Array.from(v.container.querySelectorAll<HTMLElement>('[data-lb63-row] .lb63-thru')).map(c => c.textContent);
     expect(cells).toEqual(expect.arrayContaining(['9', '13:30']));
-    expect(v.container.querySelector('.tour-board-kicker-row')?.textContent).toContain('STATE:live:2:');
-    expect(v.container.querySelector('.tour-board-kicker-row')?.textContent).not.toContain('STATE:live:2:1');
-    expect(v.container.querySelector('.tour-board-live')).not.toBeNull();
   });
   it('(d) WON BY unit is singular at one shot, plural otherwise', () => {
     expect(wonByUnitKey(1)).toBe('rebuilt.shot');
     expect(wonByUnitKey(3)).toBe('rebuilt.shots');
     expect(source('src/features/tourhub/leaderboard/LeaderboardTab.tsx')).toContain('small: t(wonByUnitKey(lead.lead))');
   });
-  it('(e) the movement legend renders only when a movement mark exists', () => {
-    const moved = [{ ...entry('a', 1), round_1: 2, round_2: -8, score: -6 }, { ...entry('b', 2), round_1: -4, round_2: 0, score: -4 }];
-    expect(boardHasMovementMark(moved, 2)).toBe(true);
-    f.entries = moved;
-    const v = mountTab();
-    expect(v.container.querySelectorAll('.tour-board-movement').length).toBeGreaterThan(0);
-    expect(legend(v.container)).not.toBeNull();
-    cleanup();
-    const still = [{ ...entry('a', 1), round_1: -4, round_2: -2 }, { ...entry('b', 2), round_1: -2, round_2: -2, score: -4 }];
-    expect(boardHasMovementMark(still, 2)).toBe(false);
-    f.entries = still;
-    const w = mountTab();
-    expect(w.container.querySelectorAll('.tour-board-movement').length).toBe(0);
-    expect(legend(w.container)).toBeNull();
-  });
+  // Rulings 63–63E item 1: '(e) the movement legend renders only when a movement mark exists' retired; covered by brief63LiveTab 'the footnote drops clauses whose marks are absent' and 'movement marks: up, down, unchanged, and dashes before round 2'.
 });
 
 describe('Leaderboards page — top spacing and title in the board header', () => {

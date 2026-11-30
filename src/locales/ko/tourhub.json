@@ -1231,7 +1231,8 @@
     "yourPlayers": {
       "eyebrow": "Your players",
       "position": "{{name}} {{pos}}",
-      "wrongSide": "{{name}} on the wrong side of the cut"
+      "wrongSide": "{{name}} on the wrong side of the cut",
+      "wrongSideMany": "{{n}} of yours on the wrong side of the cut"
     },
     "board": {
       "eyebrow": "Leaderboard"
@@ -1273,7 +1274,8 @@
       "leadAfter": "{{lead}} after {{holes}} holes",
       "clear": "{{words}} clear",
       "tied": "Tied for the lead",
-      "teeCity": "Tee times are {{city}} time"
+      "teeCity": "Tee times are {{city}} time",
+      "teeCourse": "Tee times are course time"
     },
     "startsToday": {
       "day": "TODAY",

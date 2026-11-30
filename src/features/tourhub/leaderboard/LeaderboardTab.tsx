@@ -36,7 +36,6 @@ import { SearchFieldBox } from '@/features/search-v2/components/SearchField';
 import { resolveVenuePlace } from './venuePlace';
 import { Button } from '@/components/ui/button';
 import { LiveBoard } from './LiveBoard';
-import { NothingLive } from './NothingLive';
 import { fieldAverageToday, leaderSummary, eventLeaderLabel, lowRoundScore } from './leaderboardRules';
 import { surnameOf } from '../_shared/playerName';
 import { getScoreColor } from '../_shared/scoreColor';
@@ -334,7 +333,14 @@ export function LeaderboardTab() {
         </div>
       );
     }
-    return <NothingLive />;
+    return (
+      <EditorialEmpty
+        tint="slate"
+        eyebrow={t('empty.leaderboard.noLive.eyebrow')}
+        title={t('empty.leaderboard.noLive.title')}
+        body={t('empty.leaderboard.noLive.body')}
+      />
+    );
   }
 
   const boardEntries: BoardEntry[] = boardRaw ?? [];
@@ -561,9 +567,9 @@ export function LeaderboardTab() {
     });
     const city = meta?.venue_city ?? selected.venue_city ?? null;
     const footText: string[] = between
-      ? [...(city ? [t('liveTab.between.teeCity', { city })] : []), ...footKeys.filter(k => k === 'following' || k === 'pick').map(k => t(`liveTab.foot.${k}`))]
+      ? [city ? t('liveTab.between.teeCity', { city }) : t('liveTab.between.teeCourse'), ...footKeys.filter(k => k === 'following' || k === 'pick').map(k => t(`liveTab.foot.${k}`))]
       : [];
-    if (between && (afterRound ?? 1) > 1 && boardHasMovementMark(boardEntries, afterRound)) footText.splice(city ? 1 : 0, 0, t('liveTab.foot.arrows', { round: (afterRound ?? 1) - 1 }));
+    if (between && (afterRound ?? 1) > 1 && boardHasMovementMark(boardEntries, afterRound)) footText.splice(1, 0, t('liveTab.foot.arrows', { round: (afterRound ?? 1) - 1 }));
     const footLine = between ? footText.join(' \u00B7 ') : footKeys.map(k => t(`liveTab.foot.${k}`, { round: (currentRound ?? 1) - 1 })).join(' \u00B7 ');
     const firstTee = between ? liveTabFirstTee(teeTimes) : null;
     const headTitle = between ? firstTee ? t('liveTab.between.title', { n: (afterRound ?? 0) + 1, time: firstTee }) : '' : boardTitle(t as never, boardEntries, 'live', meta?.winner_id ?? null);
@@ -627,7 +633,7 @@ export function LeaderboardTab() {
               {searchOpen ? <X size={16} /> : <Search size={16} />}
             </button>
           </div>
-          {searchOpen ? <div className="lb63-search-field"><SearchFieldBox ref={searchInputRef} value={searchQuery} onChange={setSearchQuery} placeholder={t('board.search.placeholder')} /></div> : null}
+          {searchOpen ? <div className="lb63-search-field"><SearchFieldBox ref={searchInputRef} value={searchQuery} onChange={setSearchQuery} placeholder={t('board.search.placeholder')} variant="board" /></div> : null}
           {boardLoading && filteredEntries.length === 0 ? <LeaderboardSkeleton /> : boardError ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '32px 16px' }}>
               <EditorialEmpty tint="slate" eyebrow={t('empty.leaderboard.error.eyebrow')} title={t('empty.leaderboard.error.title')} body={t('empty.leaderboard.error.body')} />

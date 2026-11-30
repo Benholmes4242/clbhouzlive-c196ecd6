@@ -57,7 +57,8 @@ describe('Brief 63B starts today', () => {
     expect(v.container.querySelector('[data-lb63b-tee-head]')).not.toBeNull();
     expect(v.container.querySelectorAll('[data-hybrid-tee-group]').length).toBe(3);
     expect(v.container.querySelector('[data-lb63b-more]')).not.toBeNull();
-    expect(v.container.querySelector('[data-hybrid-tee-group] b')?.textContent).toBe('13:30');
+    // Rulings 63–63E item 7: the tab lists latest first, so the last group out (20:30Z, 15:30 Nassau) is the top row.
+    expect(v.container.querySelector('[data-hybrid-tee-group] b')?.textContent).toBe('15:30');
     expect(v.container.querySelector('[data-lb63-board]')).toBeNull();
   });
   it('omits a tile with no value', () => {

@@ -101,7 +101,8 @@ describe('Tour dock frost corrections', () => {
 
   it('LeaderboardTab opts its real BoardTable into page frost and reports measured header height', () => {
     const card = mount(<LeaderboardTab />);
-    const header = card.container.querySelector('[data-board-sticky-header]');
+    // Rulings 63–63E item 1: repointed at the Brief 63 sticky board head (§5.2 keeps DockBlur).
+    const header = card.container.querySelector('[data-lb63-head]');
     expect(header).toHaveAttribute('data-dock-blur-enabled', 'true');
     const blur = card.container.querySelector('[data-dock-blur]');
     expect(card.container.querySelectorAll('[data-dock-blur]')).toHaveLength(1);

@@ -15,6 +15,8 @@ interface SearchFieldBoxProps {
   onChange: (v: string) => void;
   onSubmit?: () => void;
   placeholder?: string;
+  /** Brief 63D: opt-in Leaderboards board skin (40px, #18181D, 15px/500 text, bare 13px clear). Default is unchanged. */
+  variant?: 'default' | 'board';
 }
 
 /**
@@ -33,21 +35,23 @@ interface SearchFieldBoxProps {
  */
 
 export const SearchFieldBox = forwardRef<HTMLInputElement, SearchFieldBoxProps>(function SearchFieldBox(
-  { value, onChange, onSubmit, placeholder = 'Search clbhouz' },
+  { value, onChange, onSubmit, placeholder = 'Search clbhouz', variant = 'default' },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
+  const board = variant === 'board';
   return (
     <div
-      className="flex-1 flex items-center gap-2 px-3 rounded-sq-sm"
-      style={{
+      className={board ? 'flex-1 flex items-center' : 'flex-1 flex items-center gap-2 px-3 rounded-sq-sm'}
+      data-search-variant={board ? 'board' : undefined}
+      style={board ? { height: 40, borderRadius: 14, background: '#18181D', border: '1px solid rgba(255,255,255,0.12)', padding: '0 14px', gap: 10 } : {
         height: 44,
         background: focused ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.06)',
         border: `1px solid ${focused ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.10)'}`,
         transition: 'background 140ms ease, border-color 140ms ease',
       }}
     >
-      <Search className="w-4 h-4 shrink-0" style={{ color: S.QUIET }} />
+      <Search className="w-4 h-4 shrink-0" style={{ color: board ? 'rgba(248,250,252,0.5)' : S.QUIET }} />
       <input
         ref={ref}
         type="text"
@@ -59,12 +63,16 @@ export const SearchFieldBox = forwardRef<HTMLInputElement, SearchFieldBoxProps>(
           if (e.key === 'Enter' && onSubmit) onSubmit();
         }}
         placeholder={placeholder}
-        className="flex-1 bg-transparent text-sm outline-none placeholder:text-[rgba(255,255,255,0.38)]"
-        style={{ color: 'rgba(255,255,255,0.96)' }}
+        className={board ? 'flex-1 min-w-0 bg-transparent outline-none placeholder:text-[rgba(255,255,255,0.38)]' : 'flex-1 bg-transparent text-sm outline-none placeholder:text-[rgba(255,255,255,0.38)]'}
+        style={board ? { color: 'rgba(255,255,255,0.96)', fontSize: 15, fontWeight: 500 } : { color: 'rgba(255,255,255,0.96)' }}
         autoComplete="off"
         spellCheck="false"
       />
-      {value.length > 0 && (
+      {value.length > 0 && board ? (
+        <button type="button" onClick={() => onChange('')} className="shrink-0 flex items-center justify-center min-h-[40px] min-w-[24px]" aria-label="Clear">
+          <X style={{ width: 13, height: 13, color: 'rgba(248,250,252,0.5)' }} strokeWidth={2.5} />
+        </button>
+      ) : value.length > 0 && (
         <button
           type="button"
           onClick={() => onChange('')}

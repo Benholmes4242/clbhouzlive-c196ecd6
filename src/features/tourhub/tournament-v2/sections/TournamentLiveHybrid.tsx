@@ -52,7 +52,9 @@ export function HybridTeeSection({ groups, round, rounds, onAll, meta, picks, fo
   const selected = selectTeeGroups(groups, phase, picks, follows, field, defender);
   const first = selected.all[0], last = selected.all[selected.all.length - 1];
   if (!first || !last) return null;
-  const shown = tab ? [...new Set([...selected.your, ...selected.feature])].slice(0, 3) : [...selected.your, ...selected.feature];
+  /* Rulings 63–63E item 7: on the tab the last group out leads and the three list latest first; the tournament page is unchanged. */
+  const lastOut = tab ? [...selected.all].sort((a, b) => Date.parse(b.teeTime) - Date.parse(a.teeTime))[0] : undefined;
+  const shown = tab ? [...new Set([...(lastOut ? [lastOut] : []), ...selected.your, ...selected.feature])].slice(0, 3).sort((a, b) => Date.parse(b.teeTime) - Date.parse(a.teeTime)) : [...selected.your, ...selected.feature];
   const timeOf = (iso: string) => tab?.zone ? zonedTime(iso, tab.zone) : localTime(iso);
   const tagOf = (p: TeeGroup['players'][number]): TeeTag | null => p.id && picks.has(p.id) ? 'ourPick' : p.id && follows.has(p.id) ? 'following' : p.id === defender || p.name.toLowerCase() === defender?.toLowerCase() ? 'defending' : null;
   return <section data-tv-section="tees" data-hybrid-tees>

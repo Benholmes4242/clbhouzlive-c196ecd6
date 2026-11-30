@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -42,7 +43,8 @@ describe('boards without hole marks', () => {
   });
   it('Space opens the sheet and a row without player id is not tappable', () => {
     f.entries = [entry, { ...entry, id: 'team', player: null }]; const v = mount(<LeaderboardTab />);
-    const inert = v.container.querySelector('[data-board-row="team"]');
+    // Rulings 63–63E item 1: repointed at the Brief 63 row.
+    const inert = v.container.querySelector('[data-lb63-row="team"]');
     expect(inert).not.toHaveAttribute('role', 'button'); expect(inert).not.toHaveAttribute('tabindex');
     if (!inert) throw new Error('Missing inert row'); fireEvent.click(inert);
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -51,11 +53,10 @@ describe('boards without hole marks', () => {
   });
   it('leaderboard is single-line at the overview board sizes, no marks/key and no board hole read', () => {
     f.entries = [entry]; const v = mount(<LeaderboardTab />);
-    const row = v.container.querySelector<HTMLElement>('[data-board-row]');
+    // Rulings 63–63E item 1: repointed at the Brief 63 row — single line, 42px from liveTab63.css.
+    const row = v.container.querySelector<HTMLElement>('[data-lb63-row]');
     expect(row?.style.gridTemplateRows).toBe(''); expect(row?.style.rowGap).toBe('');
-    // LEADERBOARDS PAGE (8 Nov 2026): rows take the overview board's sizes —
-    // min-height 31 with 4px vertical padding (was 12px).
-    expect(row?.style.minHeight).toBe('31px'); expect(row?.style.paddingTop).toBe('4px'); expect(row?.style.paddingBottom).toBe('4px');
+    expect(fs.readFileSync('src/features/tourhub/leaderboard/liveTab63.css', 'utf8')).toContain('.lb63-row { display:grid; gap:4px; align-items:center; height:42px;');
     expect(v.container.querySelector('[data-hole-marks], [data-hole-marks-key]')).toBeNull();
     expect(f.holes).not.toHaveBeenCalled();
   });

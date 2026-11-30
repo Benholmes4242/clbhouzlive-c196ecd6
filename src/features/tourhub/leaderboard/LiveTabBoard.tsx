@@ -98,7 +98,7 @@ export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, 
   };
 
   return <>
-    {header ? <div ref={headRef} className="lb63-row lb63-head" data-lb63-head style={{ gridTemplateColumns: columns, top: CHROME_CLEARANCE }}>
+    {header ? <div ref={headRef} className="lb63-row lb63-head" data-lb63-head data-dock-blur-enabled={!!onDockChange} style={{ gridTemplateColumns: columns, top: CHROME_CLEARANCE, background: 'transparent' }}>
       <span>{t('liveTab.columns.pos')}</span><span aria-hidden />
       <span>{t('liveTab.columns.player')}</span><span>{between ? t('liveTab.between.teeColumn') : t('liveTab.columns.thru')}</span>
       {rounds.map(r => <span key={r}>{t('liveTab.columns.round', { n: r })}</span>)}
