@@ -1,5 +1,5 @@
 import React from 'react';
-import { isNativeAppSync, isPreviewHost, waitForNativeBridge } from '@/utils/native/isNativeApp';
+import { isCertainBrowser, isNativeAppSync, isPreviewHost, waitForNativeBridge } from '@/utils/native/isNativeApp';
 
 /**
  * Shared env status store — single source of truth for whether the app is
@@ -13,6 +13,8 @@ export type EnvStatus = 'pending' | 'native' | 'preview' | 'web';
 const initial: EnvStatus = (() => {
   if (isNativeAppSync()) return 'native';
   if (isPreviewHost()) return 'preview';
+  // WEB_FIX: an ordinary browser goes straight to the homepage (no BootHold).
+  if (isCertainBrowser()) return 'web';
   return 'pending';
 })();
 

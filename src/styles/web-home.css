@@ -240,3 +240,6 @@
   .web-home .step.on .bar{animation:none;transform:scaleX(1)}
   .web-home .fan .ph,.web-home .quote,.web-home .qa button svg{transition:none}
 }
+/* WEB_FIX: white wordmark on the dark nav/footer (matches BootHold), and section anchors clear the sticky nav. */
+.web-home .brand .word{filter:invert(1)}
+.web-home section[id]{scroll-margin-top:76px}

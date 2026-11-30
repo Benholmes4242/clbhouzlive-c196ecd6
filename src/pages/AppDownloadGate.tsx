@@ -22,6 +22,7 @@ import { CourseLookup } from './gate/home/CourseLookup';
 import { ProofSection } from './gate/home/ProofSection';
 import { WhySection } from './gate/home/WhySection';
 import { Brand, BusinessSection, FaqSection, FinalSection, HomeFooter, HomeNav, HowSection } from './gate/home/HomeSections';
+import { detectPlatform, scrollToSection } from './gate/home/scrollToSection';
 import '@/styles/web-home.css';
 const MARK = '/lovable-uploads/29e83040-b5c5-48e4-84d7-3f99640e4a80.png';
 /** Both fallbacks stand on failed/mocked responses; no device detection. */
@@ -30,7 +31,8 @@ function useStoreLinks() {
   React.useEffect(() => { let alive = true; fetchStoreLinks().then(l => { if (alive && l) setLinks({appStore:l.appStore ?? FALLBACK_STORE_URL,play:l.play ?? FALLBACK_PLAY_URL,business:l.business ?? null}); }).catch(() => {}); return () => { alive=false; }; },[]);
   return links;
 }
-const trackStoreTap = (store: 'app_store' | 'play_store', placement: 'hero' | 'final') => { void analyticsEvents.track('store_link_tapped',{surface:'download_gate',store,placement}); };
+type Placement = 'hero' | 'final' | 'nav' | 'how' | 'lookup';
+const trackStoreTap = (store: 'app_store' | 'play_store', placement: Placement) => { void analyticsEvents.track('store_link_tapped',{surface:'download_gate',store,placement}); };
 function StoreBadges({ appStore,play,placement }: { appStore:string; play:string; placement:'hero'|'final' }) {
   const { t } = useTranslation('common');
   return <div className="badges" data-store-badges="" id={placement === 'hero' ? 'get' : undefined} style={{display:'flex',flexWrap:'wrap',justifyContent:placement === 'hero' ? 'center' : 'flex-start',gap:10}}>{(['app_store','play_store'] as const).map(store => { const apple=store === 'app_store'; const label=t(apple ? 'gate.appStore' : 'gate.googlePlay',{defaultValue:apple ? 'Download clbhouz on the App Store' : 'Get clbhouz on Google Play'}); return <a key={store} href={apple ? appStore : play} aria-label={label} onClick={() => trackStoreTap(store,placement)}><img src={apple ? '/brand/apple-app-store-badge.svg' : '/brand/google-play-badge.svg'} alt={label} style={{display:'block',height:52,width:'auto'}} draggable={false}/></a>; })}</div>;
@@ -40,6 +42,11 @@ const AppDownloadGate: React.FC = () => {
   const state=React.useMemo(() => resolveGateState(location.pathname),[location.pathname]); const {data:ctx}=useGateContext(state);
   const links=useStoreLinks(); const figures=useWebHomeFigures();
   React.useEffect(() => { if (state.kind === 'invite' && state.code) safeLocalStorage.set('clbhouz_invite_ref',state.code); },[state]);
+  /** One shared Get the app action: store on phones/tablets, badges elsewhere. */
+  const getApp=(placement:Placement) => (e:React.MouseEvent) => { e.preventDefault(); const os=detectPlatform();
+    if (os === 'other') { scrollToSection('download'); return; }
+    const store=os === 'ios' ? 'app_store' : 'play_store'; trackStoreTap(store,placement); window.location.assign(os === 'ios' ? links.appStore : links.play); };
+  React.useEffect(() => { const id=decodeURIComponent(window.location.hash.slice(1)); if (!id) return; const raf=requestAnimationFrame(() => { scrollToSection(id,{instant:true}); }); return () => cancelAnimationFrame(raf); },[]);
   const say=(key:string,text:string) => t(`webHome.${key}`,{defaultValue:text});
   const first=ctx?.found ? (ctx.first_name || ctx.display_name?.trim().split(/\s+/)[0]) : null;
   const name=ctx?.found ? (ctx.display_name || ctx.username) : null;
@@ -49,10 +56,10 @@ const AppDownloadGate: React.FC = () => {
   else if (state.kind === 'profile' && name) { headSoft=undefined; head=say('profileHead',`${name} is on clbhouz.`); lede=say('profileLede','Follow their rounds, see where they play, and compare on the courses you share. Free on iPhone and Android.'); }
   const usable=!figures.isError && !!figures.data && Number(figures.data.courses_total) > 0; const count=usable && figures.data ? fmt(Number(figures.data.courses_total),locale) : null;
   const brand=<Brand mark={MARK} word={wordmark.url}/>;
-  return <div className="web-home"><HomeNav brand={brand}/>
+  return <div className="web-home"><HomeNav brand={brand} onGetApp={getApp('nav')}/>
     <HomeHero head={head} headSoft={headSoft} lede={lede} badges={<StoreBadges {...links} placement="hero"/>} fine={say('fine','No handicap needed.')}/>
-    <RecentBelt/><CourseLookup count={count}/><ProofSection figures={usable && figures.data ? figures.data : null}/><WhySection/>
-    <BusinessSection href={links.business ?? '#get'}/><HowSection/><FaqSection/><FinalSection badges={<StoreBadges {...links} placement="final"/>}/>
+    <RecentBelt/><CourseLookup count={count} onGetApp={getApp('lookup')}/><ProofSection figures={usable && figures.data ? figures.data : null}/><WhySection/>
+    <BusinessSection/><HowSection onGetApp={getApp('how')}/><FaqSection/><FinalSection badges={<StoreBadges {...links} placement="final"/>}/>
     <HomeFooter brand={brand} terms={t('gate.terms',{defaultValue:'Terms'})} privacy={t('gate.privacy',{defaultValue:'Privacy'})}/></div>;
 };
 export default AppDownloadGate;

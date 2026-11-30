@@ -4,7 +4,7 @@ import { courseArea, useWebCourseCard, useWebPopular, useWebPopularCards, useWeb
 import { WebCourseCard } from './WebCourseCard';
 /** Popular five open on the first card with a read (else the featured card); search opens on its first hit.
  * React Query keys by query/id, so stale responses never replace the current selection. */
-export function CourseLookup({ count }: { count: string | null }) {
+export function CourseLookup({ count, onGetApp }: { count: string | null; onGetApp: (e: React.MouseEvent) => void }) {
   const [text, setText] = useState(''); const [query, setQuery] = useState(''); const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => { const timer = setTimeout(() => { const q = text.trim(); setQuery(q.length >= 2 ? q : ''); setChosen(null); }, 250); return () => clearTimeout(timer); }, [text]);
   const popular = useWebPopular(5); const pop = popular.data ?? [];
@@ -28,5 +28,5 @@ export function CourseLookup({ count }: { count: string | null }) {
       {!searching && <div className="hitlabel">Popular on clbhouz</div>}
       <div className="lhits" style={searching ? { marginTop: 22 } : undefined}>{hits.length ? hits.map(hit => <button type="button" key={hit.id} className={`hit ${selected === hit.id ? 'on' : ''}`} aria-pressed={selected === hit.id} onClick={() => { setChosen(hit.id); void analyticsEvents.track('web_course_card_viewed', { course_id: hit.id, source: searching ? 'search' : 'popular' }); }}><b>{hit.name}</b><span>{courseArea(hit)}</span></button>) : searching && !search.isPending ? <div className="hit empty"><b>No course found</b></div> : null}</div>
     </div><div className="lcard">{shown && <WebCourseCard course={shown}/>}</div></div>
-    <a className="cta" href="#get" style={{ marginTop: 48 }}>Get the full read in the app</a></div></section>;
+    <a className="cta" href="#download" onClick={onGetApp} style={{ marginTop: 48 }}>Get the full read in the app</a></div></section>;
 }

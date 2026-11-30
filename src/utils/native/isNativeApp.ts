@@ -127,3 +127,27 @@ export function waitForNativeBridge(timeoutMs = 2000): Promise<boolean> {
     const timeoutId = window.setTimeout(() => done(false), timeoutMs);
   });
 }
+
+/**
+ * WEB_FIX: synchronous "this is certainly an ordinary browser" check, so a web
+ * visitor skips BootHold. Callers must evaluate it only after every native
+ * check above has said no. Webviews, in-app browsers and unknown agents return
+ * false and keep the bounded bridge wait.
+ */
+export function isCertainBrowser(
+  ua: string = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '',
+  touchPoints: number = typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0,
+): boolean {
+  if (!ua || NATIVE_UA_RE.test(ua)) return false;
+  // In-app browsers that otherwise carry browser tokens.
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|LinkedInApp|Twitter|GSA\//i.test(ua)) return false;
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const android = /Android/i.test(ua);
+  if (ios) return /CriOS\/|FxiOS\/|EdgiOS\//.test(ua) || (/Version\//.test(ua) && /Safari\//.test(ua));
+  if (android) return /Chrome\//.test(ua) && !/; wv\)/.test(ua) && !/Version\/4\.0/.test(ua);
+  if (/Macintosh/i.test(ua) && touchPoints > 1) {
+    // iPadOS reporting as a Mac: Safari carries Version/ + Safari/; WKWebView does not.
+    return /Version\//.test(ua) && /Safari\//.test(ua);
+  }
+  return /Chrome\/|Firefox\/|Edg\/|Safari\//.test(ua);
+}
