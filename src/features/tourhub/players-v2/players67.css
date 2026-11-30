@@ -44,3 +44,29 @@
 .pl67 .pl67-row.pl67-caller { grid-template-columns:26px 36px minmax(0,1fr) 46px; }
 .pl67 .pl67-caller-name { display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pl67 .pl67-amber { color:#F7931E; }
+/* Brief 67B: you card, In form rows, stat tiles, All players card, caption. */
+.pl67 .pl67-you { padding:14px; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-you:active, .pl67 .pl67-form-row:active, .pl67 .pl67-stat:active, .pl67 .pl67-all:active { opacity:.7; }
+.pl67 .pl67-stack { display:flex; gap:4px; height:10px; }
+.pl67 .pl67-stack > i { display:block; height:100%; border-radius:5px; flex-basis:0; }
+.pl67 .pl67-stl { display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:rgba(248,250,252,.5); font-variant-numeric:tabular-nums; }
+.pl67 .pl67-yr { display:grid; grid-template-columns:52px 1fr 1fr 64px; align-items:end; padding:11px 0; border-top:1px solid rgba(255,255,255,.06); }
+.pl67 .pl67-yl { font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.5); padding-bottom:14px; }
+.pl67 .pl67-yv { font-size:17px; font-weight:700; color:#F8FAFC; font-variant-numeric:tabular-nums; }
+.pl67 .pl67-yv > small { display:block; margin-top:3px; font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); }
+.pl67 .pl67-yv.pl67-yr-right { text-align:right; }
+.pl67 .pl67-yv.pl67-yr-right > small { font-size:11px; font-weight:500; letter-spacing:0; }
+.pl67 .pl67-you .pl67-foot { margin:0 -14px -14px; }
+.pl67 .pl67-form-row { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:10px; align-items:center; padding:11px 0; width:100%; background:none; border:0; border-top:1px solid rgba(255,255,255,.05); text-align:left; color:#F8FAFC; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-form-row:first-child { border-top:0; }
+.pl67 .pl67-form-name { display:block; font-size:14px; font-weight:600; line-height:1.2; }
+.pl67 .pl67-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 16px; }
+.pl67 .pl67-stat { background:var(--ov48-tile); border-radius:18px; border:0; padding:12px 12px 11px; text-align:left; min-width:0; color:#F8FAFC; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-stat-label { font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl67 .pl67-stat-value { margin-top:6px; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pl67 .pl67-stat-who { margin-top:8px; display:flex; align-items:center; gap:7px; min-width:0; }
+.pl67 .pl67-stat-who > span:last-child { font-size:12px; color:rgba(248,250,252,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl67 .pl67-all { width:calc(100% - 32px); margin:22px 16px 0; padding:15px 16px; display:flex; justify-content:space-between; align-items:center; color:#F8FAFC; font-family:inherit; cursor:pointer; text-align:left; transition:opacity 120ms; }
+.pl67 .pl67-all > span:first-child { font-size:14.5px; font-weight:700; }
+.pl67 .pl67-all > span:last-child { font-size:13px; font-weight:600; color:rgba(248,250,252,.62); }
+.pl67 .pl67-cap { margin:14px 24px 0; text-align:center; font-size:11px; color:rgba(248,250,252,.4); }

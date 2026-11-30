@@ -13,19 +13,20 @@ const TONE: Record<string, React.CSSProperties> = {
 
 export function Tile({ tone, label, size = 24 }: { tone: keyof typeof TONE; label?: string; size?: number }) {
   return (
-    <span data-form-tile={tone} style={{ width: size, height: size, borderRadius: size === 24 ? 7 : 5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', fontSize: size === 24 ? 10 : 0, fontWeight: 700, boxSizing: 'border-box', ...TONE[tone] }}>
+    <span data-form-tile={tone} style={{ width: size, height: size, borderRadius: size === 24 || size === 22 ? 7 : 5, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', fontSize: size === 24 || size === 22 ? 10 : 0, fontWeight: 700, boxSizing: 'border-box', ...TONE[tone] }}>
       {label}
     </span>
   );
 }
 
-export function FormTiles({ starts }: { starts: Start[] }) {
+/** Brief 67B: optional size (default 24, unchanged); at 22 the labels still show. */
+export function FormTiles({ starts, size = 24 }: { starts: Start[]; size?: number }) {
   const last = starts.slice(-5);
   const empty = 5 - last.length;
   return (
-    <span data-form-tiles style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 24px)', gap: 3, justifyContent: 'end' }}>
-      {Array.from({ length: empty }).map((_, i) => <Tile key={`e${i}`} tone="none" />)}
-      {last.map((s, i) => <Tile key={i} tone={tileTone(s)} label={s.label} />)}
+    <span data-form-tiles style={{ display: 'grid', gridTemplateColumns: `repeat(5, ${size}px)`, gap: 3, justifyContent: 'end' }}>
+      {Array.from({ length: empty }).map((_, i) => <Tile key={`e${i}`} tone="none" {...(size !== 24 ? { size } : {})} />)}
+      {last.map((s, i) => <Tile key={i} tone={tileTone(s)} label={s.label} {...(size !== 24 ? { size } : {})} />)}
     </span>
   );
 }

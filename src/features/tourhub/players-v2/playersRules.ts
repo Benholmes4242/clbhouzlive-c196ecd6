@@ -644,3 +644,23 @@ export function footerCaption(n: number, title: string, updated: string | null, 
   }
   return `${n} players with ${title} points${when}`;
 }
+
+/** Brief 67B: In form head title. */
+export function formTitle(lead: { row: { name: string }; avg: number; starts: unknown[] }): string {
+  const starts = Math.min(5, lead.starts.length);
+  return `${surname(lead.row.name)} averages ${lead.avg.toFixed(1)} over ${numberWord(starts)} ${plural(starts, 'start', 'starts')}`;
+}
+
+/** Brief 67B: Stat leaders head title from the player leading the most tiles. */
+export function statLeadersTitle(tiles: Array<{ leaderKey: string; leaderName: string }>): string {
+  const n = tiles.length;
+  const counts = new Map<string, { k: number; name: string }>();
+  for (const t of tiles) {
+    const c = counts.get(t.leaderKey) ?? { k: 0, name: t.leaderName };
+    c.k += 1; counts.set(t.leaderKey, c);
+  }
+  let best: { k: number; name: string } | null = null;
+  for (const c of counts.values()) if (!best || c.k > best.k) best = c;
+  if (best && best.k >= 2) return `${surname(best.name)} leads ${numberWord(best.k)} of ${numberWord(n)}`;
+  return `${numberWord(n, true)} different ${plural(n, 'leader', 'leaders')}`;
+}

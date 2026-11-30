@@ -5,14 +5,13 @@
  * your players, in form, stat leaders, the All-players button and the footer.
  * Every sentence comes from playersRules; nothing here invents a line.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Search } from 'lucide-react';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
-import { AMBER } from '../../_shared/tokens';
-import { Headshot, PlayerCell, useHeadshot } from '../PlayerCell';
+import { Headshot, useHeadshot } from '../PlayerCell';
 import { FormTiles } from '../field/FormTiles';
-import { P, FIG } from '../playersTokens';
-import { PlayersRow } from '../PlayersRow';
+import { P } from '../playersTokens';
+import { PlayersRow, RowFace } from '../PlayersRow';
 import { HybridPhotoFrame } from '../../components/overview-v3/HybridPhotoFrame';
 import { HybridHead, HybridTiles } from '../../components/overview-v3/OverviewHybridSections';
 import type { HybridTile } from '../../components/overview-v3/hybridOverviewRules';
@@ -23,7 +22,7 @@ import { LinePicksCard } from '../picks/LinePicksCard';
 import { YouAndTourCard } from '../you/YouAndTourCard';
 import {
   barPct, effectiveStatus, todayIso, featuredStakes, fmtInt, fmtWeekdayDate, footerCaption, heroHeadline, heroSub, lineGap, lineHead,
-  ordinal, OTHER_TILE_KEYS, PGA_TILE_KEYS, raceTitle, situationSentence, STAT_DEFS, type Rich, type Stake,
+  ordinal, OTHER_TILE_KEYS, PGA_TILE_KEYS, raceTitle, formTitle, statLeadersTitle, situationSentence, STAT_DEFS, type Rich, type Stake,
 } from '../playersRules';
 
 export function RichText({ rich, boldColor = P.INK, boldWeight = 700 }: { rich: Rich; boldColor?: string; boldWeight?: number }) {
@@ -35,27 +34,6 @@ export function SearchButton({ onClick, label }: { onClick: () => void; label: s
     <button type="button" aria-label={label} onClick={onClick} style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: `1px solid ${P.HAIR2}`, background: 'transparent', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', cursor: 'pointer', padding: 0 }}>
       <Search size={16} color={P.INK} />
     </button>
-  );
-}
-
-const kickStyle: CSSProperties = { fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', color: P.INK, textTransform: 'uppercase' };
-const moreStyle: CSSProperties = { fontSize: 12, fontWeight: 700, color: P.MUTE, background: 'none', border: 0, padding: 0, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'inherit' };
-const chStyle: CSSProperties = { margin: '4px 0 0', fontSize: 13, lineHeight: 1.4, color: P.MUTE };
-
-function Card({ first, children, name }: { first?: boolean; children: ReactNode; name: string }) {
-  return (
-    <section data-front-card={name} style={{ margin: `${first ? 20 : 14}px 16px 0`, padding: '14px 16px 12px', borderRadius: 18, background: P.CARD, border: `1px solid ${P.CARD_BORDER}` }}>
-      {children}
-    </section>
-  );
-}
-
-function Kick({ left, right, amber }: { left: string; right?: ReactNode; amber?: boolean }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-      <span style={{ ...kickStyle, color: amber ? AMBER : P.INK }}>{left}</span>
-      {typeof right === 'string' ? <span style={{ fontSize: 11.5, color: P.DIM, whiteSpace: 'nowrap' }}>{right}</span> : right}
-    </div>
   );
 }
 
@@ -198,50 +176,54 @@ function RaceSection({ data, actions }: { data: PageData; actions: PageActions }
   );
 }
 
-function InFormCard({ data, actions }: { data: PageData; actions: PageActions }) {
+/** Brief 67B: In form section. */
+function InFormSection({ data, actions }: { data: PageData; actions: PageActions }) {
   const top = data.form.slice(0, 3);
   if (!top.length) return null;
   return (
-    <Card name="in_form">
-      <Kick left="IN FORM" right={<button type="button" style={moreStyle} onClick={() => actions.openAll({ from: 'form', lens: 'form' })}>All ›</button>} />
-      <p style={chStyle}>Last five starts, latest on the right.</p>
-      <div style={{ marginTop: 8 }}>
-        {top.map((e, i) => (
-          <button key={e.row.key} type="button" data-form-row onClick={() => actions.goPlayer(e.row, 'in_form')}
-            style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 135px', columnGap: 10, alignItems: 'center', minHeight: 52, padding: 0, border: 0, borderTop: i ? `1px solid ${P.HAIR}` : 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', color: P.INK }}>
-            <PlayerCell rawName={e.row.rawName} name={e.row.name} tourCode={e.row.tourCode} country={e.row.country} followed={e.row.followed} nameSize={14} sub={`Avg finish ${e.avg.toFixed(1)}`} />
-            <FormTiles starts={e.starts} />
+    <section data-front-card="in_form">
+      <HybridHead eyebrow="In form" title={formTitle(top[0])} action="All" onAction={() => actions.openAll({ from: 'form', lens: 'form' })} />
+      <p className="pl67-lede">Last five starts, latest on the right.</p>
+      <div className="ov48-card pl67-card">
+        {top.map((e) => (
+          <button key={e.row.key} type="button" data-form-row className="pl67-form-row" onClick={() => actions.goPlayer(e.row, 'in_form')}>
+            <RowFace rawName={e.row.rawName} name={e.row.name} tourCode={e.row.tourCode} country={e.row.country} />
+            <span className="pl67-who">
+              <span className="pl67-form-name"><span data-player-name>{e.row.name}</span>{e.row.followed ? <i data-followed-star className="pl67-star" style={{ fontStyle: 'normal' }}>★</i> : null}</span>
+              <span data-player-sub className="pl67-sub">Avg finish {e.avg.toFixed(1)}</span>
+            </span>
+            <FormTiles starts={e.starts} size={22} />
           </button>
         ))}
       </div>
-    </Card>
+    </section>
   );
 }
 
-function StatLeadersCard({ data, actions }: { data: PageData; actions: PageActions }) {
+/** Brief 67B: Stat leaders section. */
+function StatLeadersSection({ data, actions }: { data: PageData; actions: PageActions }) {
   const keys = data.isPga ? PGA_TILE_KEYS : OTHER_TILE_KEYS;
   const tiles = keys
     .map((k) => ({ k, d: STAT_DEFS[k], lead: statList(k, data.players, data.isPga, data.scorecard)[0] }))
     .filter((t) => t.lead);
   if (!tiles.length) return null;
   return (
-    <Card name="stat_leaders">
-      <Kick left="STAT LEADERS" right={<button type="button" style={moreStyle} onClick={() => actions.openAll({ from: 'stats', lens: 'stats' })}>All stats ›</button>} />
-      <p style={chStyle}>{data.isPga ? 'Players with 15 or more starts.' : 'Players with 30 or more rounds.'}</p>
-      <div style={{ margin: '10px 0 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+    <section data-front-card="stat_leaders">
+      <HybridHead eyebrow="Stat leaders" title={statLeadersTitle(tiles.map((t) => ({ leaderKey: t.lead!.row.key, leaderName: t.lead!.row.name })))} action="All stats" onAction={() => actions.openAll({ from: 'stats', lens: 'stats' })} />
+      <p className="pl67-lede">{data.isPga ? 'Players with 15 or more starts.' : 'Players with 30 or more rounds.'}</p>
+      <div className="pl67-stats">
         {tiles.map(({ k, d, lead }) => (
-          <button key={k} type="button" data-stat-tile={k} onClick={() => actions.openAll({ from: 'stats', lens: 'stats', stat: k })}
-            style={{ padding: '12px 12px 11px', borderRadius: 14, border: `1px solid ${P.HAIR2}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', minWidth: 0, fontFamily: 'inherit', color: P.INK }}>
-            <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', color: P.DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'uppercase' }}>{d.label}</div>
-            <div style={{ marginTop: 6, fontSize: 22, fontWeight: 700, lineHeight: 1, ...FIG }}>{lead!.display}</div>
-            <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
-              <Headshot rawName={lead!.row.rawName} name={lead!.row.name} tourCode={lead!.row.tourCode} size={22} radius={7} />
-              <span style={{ fontSize: 12.5, color: P.MUTE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lead!.row.name}</span>
+          <button key={k} type="button" data-stat-tile={k} className="pl67-stat" onClick={() => actions.openAll({ from: 'stats', lens: 'stats', stat: k })}>
+            <div className="pl67-stat-label">{d.label}</div>
+            <div className="pl67-stat-value">{lead!.display}</div>
+            <div className="pl67-stat-who">
+              <Headshot rawName={lead!.row.rawName} name={lead!.row.name} tourCode={lead!.row.tourCode} size={20} radius={7} />
+              <span>{lead!.row.name}</span>
             </div>
           </button>
         ))}
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -268,14 +250,13 @@ export function FrontPage({ data, actions }: { data: PageData; actions: PageActi
       ))}
       <RaceSection data={data} actions={actions} />
       <YouAndTourCard data={data} />
-      <InFormCard data={data} actions={actions} />
-      <StatLeadersCard data={data} actions={actions} />
-      <button type="button" data-all-players onClick={() => actions.openAll({ from: 'button', lens: 'standings' })}
-        style={{ margin: '18px 16px 0', width: 'calc(100% - 32px)', height: 50, borderRadius: 14, border: `1px solid ${P.HAIR2}`, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', cursor: 'pointer', fontFamily: 'inherit', color: P.INK }}>
-        <span style={{ fontSize: 14.5, fontWeight: 700 }}>All {n} players</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: P.MUTE }}>Standings, form, stats ›</span>
+      <InFormSection data={data} actions={actions} />
+      <StatLeadersSection data={data} actions={actions} />
+      <button type="button" data-all-players className="ov48-card pl67-all" onClick={() => actions.openAll({ from: 'button', lens: 'standings' })}>
+        <span>All {n} players</span>
+        <span>Standings, form, stats ›</span>
       </button>
-      <div style={{ margin: '18px 24px 0', textAlign: 'center', fontSize: 11, color: P.DIM }}>{footerCaption(n, data.title, data.updatedAt)}</div>
+      <div data-players-caption className="pl67-cap">{footerCaption(n, data.title, data.updatedAt)}</div>
     </div>
   );
 }

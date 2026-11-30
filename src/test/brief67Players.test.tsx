@@ -225,3 +225,58 @@ describe('Brief 67A picks section', () => {
     expect(q(container, '[data-picks-line]')!.textContent).toMatch(/^Settled /);
   });
 });
+
+// ── Brief 67B ────────────────────────────────────────────────────────────
+import { FormTiles } from '@/features/tourhub/players-v2/field/FormTiles';
+import { formTitle, statLeadersTitle } from '@/features/tourhub/players-v2/playersRules';
+
+describe('Brief 67B', () => {
+  it('the you tone colours the eyebrow amber; the default does not', () => {
+    const a = render(<HybridHead tone="you" eyebrow="E" title="T" />);
+    expect((a.container.querySelector('[data-hero-head-eyebrow] > span') as HTMLElement).style.color).toBe('rgb(247, 147, 30)');
+    cleanup();
+    const b = render(<HybridHead eyebrow="E" title="T" />);
+    expect((b.container.querySelector('[data-hero-head-eyebrow] > span') as HTMLElement).style.color).toBe('');
+  });
+  it('the you card has no amber border and its head reads the total and rounds', () => {
+    const src = fs.readFileSync('src/features/tourhub/players-v2/you/YouAndTourCard.tsx', 'utf8');
+    expect(src).not.toContain('rgba(247,147,30');
+    expect(src).toContain('title={`You give away ${b.total.toFixed(1)} shots a round`}');
+    expect(src).toContain('note={`Your last ${me.rounds} rounds`}');
+  });
+  it('formTitle and statLeadersTitle', () => {
+    expect(formTitle({ row: { name: 'Scottie Scheffler' }, avg: 3.4, starts: [1, 2, 3, 4, 5] })).toBe('Scheffler averages 3.4 over five starts');
+    const t = (keys: string[]) => keys.map((k) => ({ leaderKey: k, leaderName: `Tom ${k}` }));
+    expect(statLeadersTitle(t(['a', 'a', 'a', 'b', 'c', 'd']))).toBe('a leads three of six');
+    expect(statLeadersTitle(t(['a', 'b', 'c', 'd', 'e', 'f']))).toBe('Six different leaders');
+  });
+  it('In form rows use 22px tiles with labels; FormTiles default unchanged', () => {
+    const st = (p: number) => ({ label: String(p), position: p, missed: false, date: '2026-11-01', eventName: 'E' });
+    const form = [{ row: player(1), avg: 3.4, starts: [st(1), st(2), st(3), st(4), st(5)] }];
+    const { container } = mount(data({ form: form as never }));
+    const row = container.querySelector('[data-front-card="in_form"] [data-form-row]')!;
+    const tile = row.querySelector('[data-form-tile]') as HTMLElement;
+    expect(tile.style.width).toBe('22px');
+    expect(tile.style.fontSize).toBe('10px');
+    expect(tile.textContent).toBe('1');
+    cleanup();
+    const d = render(<FormTiles starts={[st(1)]} />);
+    const dt = d.container.querySelector('[data-form-tile="win"]') as HTMLElement;
+    expect(dt.style.width).toBe('24px');
+    expect((d.container.querySelector('[data-form-tiles]') as HTMLElement).style.gridTemplateColumns).toBe('repeat(5, 24px)');
+  });
+  it('stat tiles carry the tile material', () => {
+    const css = fs.readFileSync('src/features/tourhub/players-v2/players67.css', 'utf8');
+    expect(css).toContain('.pl67 .pl67-stat { background:var(--ov48-tile); border-radius:18px; border:0; padding:12px 12px 11px;');
+    const leader = player(1, { source: { pga: { scoring_average: 69.1 } } as never });
+    const { container } = mount(data({ players: [leader, ...Array.from({ length: 20 }, (_, i) => player(i + 2))] }));
+    const tiles = container.querySelectorAll('[data-front-card="stat_leaders"] [data-stat-tile]');
+    for (const t of tiles) expect(t.className).toBe('pl67-stat');
+  });
+  it('All players is a card and the caption follows', () => {
+    const { container } = mount(data());
+    const all = container.querySelector('[data-all-players]')!;
+    expect(all.className).toBe('ov48-card pl67-all');
+    expect(all.nextElementSibling!.className).toBe('pl67-cap');
+  });
+});

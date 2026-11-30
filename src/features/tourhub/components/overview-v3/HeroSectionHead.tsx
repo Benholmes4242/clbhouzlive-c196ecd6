@@ -8,6 +8,7 @@
  * safety net); titles wrap and never ellipsize.
  */
 import { CanonSectionHead } from '../../_shared/CanonSectionHead';
+import { AMBER } from '../../_shared/tokens';
 import './heroSectionHead.css';
 
 export interface HeroSectionHeadProps {
@@ -22,16 +23,18 @@ export interface HeroSectionHeadProps {
   note?: string;
   /** Brief 67A: extra data attributes on the title (picks only); absent changes nothing. */
   titleAttrs?: Record<string, string | boolean | undefined>;
+  /** Brief 67B: 'you' colours the eyebrow text amber; absent changes nothing. */
+  tone?: 'you';
 }
 
-export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true, note, titleAttrs }: HeroSectionHeadProps) {
+export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true, note, titleAttrs, tone }: HeroSectionHeadProps) {
   return (
     <CanonSectionHead
       eyebrow={eyebrow} title={title} live={live} action={action} onAction={onAction}
       trailing={note && !action ? <span data-hero-head-note style={{ display: 'block', fontSize: 12, color: 'rgba(248,250,252,.45)', whiteSpace: 'nowrap', paddingBottom: 3, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span> : undefined}
       liveDot={<span data-hero-head-live aria-hidden style={{ width: 7, height: 7, flex: 'none', borderRadius: '50%', background: '#22C55E', boxShadow: '0 0 0 3px rgba(34,197,94,.18)' }} />}
       wrapperStyle={{ paddingTop: 'var(--hero-head-gap)', ...(inset ? { paddingLeft: 'var(--hero-head-side)', paddingRight: 'var(--hero-head-side)' } : {}) }}
-      eyebrowTextStyle={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+      eyebrowTextStyle={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...(tone === 'you' ? { color: AMBER } : {}) }}
       attrs={{ head: { 'data-hero-head': true }, eyebrow: { 'data-hero-head-eyebrow': true }, title: { 'data-hero-head-title': true, ...titleAttrs }, action: { 'data-hero-head-action': true } }}
     />
   );
