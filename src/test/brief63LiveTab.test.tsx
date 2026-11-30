@@ -98,7 +98,8 @@ describe('Brief 63 live tab', () => {
     expect(liveTabMovement(4, 1)).toEqual({ text: '–', tone: 'none' });
   });
   it('leader wash, projected cut row position and copy, and opacity below the cut', () => {
-    f.live = [event('a')]; f.entries = [row('p1', 1, -5), row('p2', 2, -1), row('p3', 3, 2)];
+    // Item 4 final ruling: this is live, not a completed cut round; assertions unchanged.
+    f.live = [event('a')]; f.entries = [row('p1', 1, -5, { thru: 12, today: -5 }), row('p2', 2, -1, { thru: 15, today: -1 }), row('p3', 3, 2)];
     const v = mount();
     const board = v.container.querySelector('[data-lb63-board]')!;
     const rows = board.querySelectorAll('[data-lb63-row]');

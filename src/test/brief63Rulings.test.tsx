@@ -1,4 +1,4 @@
-/** Rulings for Briefs 63–63E: items 3 and 5. Structure only; the
+/** Rulings for Briefs 63–63E: items 3, 4 and 5. Structure only; the
  * react-i18next mock is the canonical one (t returns defaultValue or ''). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
@@ -6,7 +6,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { BoardEntry } from '@/features/tourhub/leaderboard/BoardTable';
 import { LeaderboardTab } from '@/features/tourhub/leaderboard/LeaderboardTab';
-import { liveTabYourPlayersTitle } from '@/features/tourhub/leaderboard/liveTabRules';
+import { liveTabCutInput, liveTabYourPlayersTitle } from '@/features/tourhub/leaderboard/liveTabRules';
+import { resolveCutDisplay } from '@/features/tourhub/_shared/cutDisplay';
+import { hybridCutFooter } from '@/features/tourhub/components/overview-v3/hybridOverviewRules';
 import { HybridTiles } from '@/features/tourhub/components/overview-v3/OverviewHybridSections';
 
 const f = vi.hoisted(() => ({
@@ -36,6 +38,22 @@ const base = { current_round: 2, status: 'inprogress', cut_round: 2, start_date:
 afterEach(() => { cleanup(); f.hero.mockClear(); f.teeRound.mockClear(); f.tees = []; });
 
 describe('Rulings 63–63E', () => {
+  it('item 4: completed cut round with null cutline uses the projection as the actual cut in the between tab only', () => {
+    f.meta = { ...base, cutline: null, projected_cutline: -1 };
+    f.entries = [row('p1', 1, -13), row('p2', 2, -10), row('p3', null, 0, { status: 'MC' })];
+    const input = { status: 'inprogress', currentRound: 2, cutRound: 2, cutline: null, projectedCutline: -1 };
+    expect(resolveCutDisplay(input)).toEqual({ kind: 'projected', cutline: -1 });
+    expect(hybridCutFooter(liveTabCutInput(input, 2), f.entries)).toEqual({ kind: 'actual', line: '−1', count: 2 });
+    expect(liveTabCutInput(input, null)).toEqual(input);
+    expect(liveTabCutInput(input, 1)).toEqual(input);
+    const v = mount();
+    const board = v.container.querySelector('[data-lb63-board]');
+    const cut = board?.querySelector('[data-lb63-cut="actual"]');
+    expect(cut).not.toBeNull();
+    expect(cut?.nextElementSibling?.getAttribute('data-lb63-row')).toBe('p3');
+    expect(board?.querySelector('[data-lb63-cut="projected"]')).toBeNull();
+    expect(v.container.querySelector('[data-hybrid-tile="madeCut"] b')?.textContent).toBe('2/3');
+  });
   it('item 3: every followed player below the cut', () => {
     const t = (k: string, o?: Record<string, unknown>) => k === 'liveTab.yourPlayers.wrongSide' ? `${o?.name} wrong` : k === 'liveTab.yourPlayers.wrongSideMany' ? `${o?.n} wrong` : k === 'liveTab.yourPlayers.position' ? `${o?.name} ${o?.pos}` : k.startsWith('numberLanguage.positions.') ? `pos${k.split('.').pop()}` : k;
     const all = () => true;

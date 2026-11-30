@@ -79,7 +79,7 @@ import { useTourPlayerFollows } from './useTourPlayerFollows';
 import { useAIPredictions } from '../hooks/useAIPredictions';
 import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
 import { LiveTabRows } from './LiveTabBoard';
-import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabSearchFoot, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabSearchFoot, liveTabCutInput, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
 import './liveTab63.css';
 
 
@@ -523,7 +523,7 @@ export function LeaderboardTab() {
     const heroDates = startDate ? formatOverviewDateRange(startDate, meta?.end_date ?? selected.end_date) : null;
     const facts = liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta?.purse ?? selected.purse ?? null, par: glance?.par ?? par ?? null, yards: glance?.yards ?? yardage ?? null });
 
-    const cutInput = { status: metaStatus, currentRound, cutRound, cutline, projectedCutline };
+    const cutInput = liveTabCutInput({ status: metaStatus, currentRound, cutRound, cutline, projectedCutline }, afterRound);
     const cutIndex = liveTabCutIndex(boardEntries, cutInput);
     const belowIds = new Set(cutIndex == null ? [] : boardEntries.slice(cutIndex).map(e => e.id));
     const below = (e: BoardEntry) => belowIds.has(e.id);

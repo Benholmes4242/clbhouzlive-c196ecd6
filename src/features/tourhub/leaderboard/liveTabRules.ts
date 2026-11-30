@@ -1,7 +1,8 @@
 /** Brief 63: pure rules for the Leaderboards tab's live presentation only.
  * Cut authority (resolveCutDisplay via hybridCutFooter), movement
  * (movementFromRounds) and position grammar (numberLanguage) stay in their
- * canonical owners; FullBoardSheet never reads this module. */
+ * canonical owners; FullBoardSheet never reads this module. The tab-only
+ * completed-cut override feeds those helpers without changing other callers. */
 import type { BoardEntry } from './BoardTable';
 import { resolveCutDisplay, type CutInput } from '../_shared/cutDisplay';
 import { isActiveEntry, missedCut } from '../components/overview-v3/liveStateRules';
@@ -20,6 +21,13 @@ export type MovementTone = 'up' | 'down' | 'none';
 export function liveTabMovement(delta: number | null | undefined, currentRound: number | null | undefined): { text: string; tone: MovementTone } {
   if ((currentRound ?? 1) <= 1 || delta == null || delta === 0) return { text: '\u2013', tone: 'none' };
   return delta > 0 ? { text: `\u25B2${delta}`, tone: 'up' } : { text: `\u25BC${Math.abs(delta)}`, tone: 'down' };
+}
+
+/** Ruling 4: only the tab's between-rounds view treats the completed cut
+ * round as final, even before the provider advances current_round. */
+export function liveTabCutInput(cut: CutInput, afterRound: number | null): CutInput {
+  if (afterRound == null || cut.cutRound == null || afterRound < cut.cutRound) return cut;
+  return { ...cut, currentRound: afterRound + 1, cutline: cut.cutline ?? cut.projectedCutline, projectedCutline: null };
 }
 
 /** Index of the first row below the projected/actual cut in board order, or null. */

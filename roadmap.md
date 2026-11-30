@@ -16,8 +16,4 @@
 - Brief 48D: corrections at 24ae14a1e9; four sequential shards passed 10,867 tests / 961 files (+8/+1), zero failures; named rewrite/delta report and all five requested real 390/320 captures completed, with 375 supplements.
 - Briefs 48–48C and 49: accepted code/tests/deploy, all requested real/test-data screenshots and separate final reports completed. Combined accepted run: 10,859 tests / 960 files, zero failures. Real native Top 10 push receipt and authenticated production landing were not available; Ben authorised explicitly labelled test data instead.
 
-- Brief 63 live tab: STOPPED — 12 existing live-tab tests await a ruling (see .lovable/reports/brief63/report.md); shards not run.
-- Brief 63A between rounds: built; STOPPED with Brief 63 (same 12 tests) and one cut-authority ruling — see .lovable/reports/brief63a/report.md.
-- Brief 63B starts today: built; shards held with Brief 63; five mock differences await rulings — see .lovable/reports/brief63b/report.md.
-- Brief 63C suspended: built; shards held with Brief 63 — see .lovable/reports/brief63c/report.md.
-- Brief 63D search: built; shards held with Brief 63 — see .lovable/reports/brief63d/report.md.
+- Briefs 63–63D: OPEN — all rulings applied, including item 4's authorized live fixture correction and tab-only completed-cut override; rerun all four sequential shards after this change, reconcile from 11,150/994, then close only if every shard passes. Prior run is superseded; preserve its logs. Brief 63E remains reverted under ruling 12.
