@@ -192,3 +192,81 @@ describe('Brief 64B engagement cards and More', () => {
     expect(more?.querySelector('[data-news-live], [data-news-followed]')).toBeNull(); expect(localStorage.getItem(NEWS_LAST_SEEN)).toBe('100');
   });
 });
+
+describe('Brief 64C no-event feature story', () => {
+  const feature = (extra: Record<string, unknown> = {}) => story({
+    tour_slug: null, image_credit: null, kicker: 'THE CLUBHOUSE',
+    headline: 'Fire tears through the clubhouse at Conwy, 93 years after the last',
+    published_at: '2026-11-02T12:00:00', ...extra,
+  });
+  it('no tournament mounts no glass or reserved card child and no board or player figure', () => {
+    const view = mount(<StoryArticle story={feature() as any} hybrid />);
+    const content = view.container.querySelector('.ov48-photo-content');
+    expect(content?.children).toHaveLength(3);
+    expect(content?.lastElementChild?.hasAttribute('data-hybrid-photo-facts')).toBe(true);
+    expect(view.container.querySelector('[data-news-event-glass], [data-overview-glass-card], [data-story-board], [data-story-player-figure]')).toBeNull();
+    expect(h.boardRead).not.toHaveBeenCalled();
+  });
+  it('no tour tag leaves the story kicker alone without a separator or dot', () => {
+    const view = mount(<StoryArticle story={feature() as any} hybrid />);
+    const kicker = view.container.querySelector('[data-overview-photo-kicker-row]');
+    expect(kicker?.textContent).toBe(feature().kicker);
+    expect(kicker?.children).toHaveLength(0);
+  });
+  it('no photo credit leaves exactly the date and calculated reading time facts', () => {
+    const view = mount(<StoryArticle story={feature() as any} hybrid />);
+    const facts = view.container.querySelector('[data-hybrid-photo-facts]')?.textContent?.split(' · ');
+    expect(facts).toHaveLength(2);
+    expect(facts?.[0]).toBe(storyDayMonth(feature().published_at));
+    expect(facts?.[1]).toBe('1 min read');
+  });
+  it('no image still mounts the canonical band and fade without a photo', () => {
+    const view = mount(<StoryArticle story={feature({ image_url: null }) as any} hybrid />);
+    const band = view.container.querySelector('[data-overview-photo-state="story"]');
+    expect(band).not.toBeNull();
+    expect(band?.querySelector('.ov48-photo-image')).toBeNull();
+    expect(band?.querySelector('[data-photo-band-fade]')).not.toBeNull();
+    expect(band?.querySelector('h1')?.textContent).toBe(feature().headline);
+  });
+  it('image caption and credited source are inline within one figure', () => {
+    const caption = 'The links at Conwy, which is unaffected by the fire.';
+    const view = mount(<StoryBody hybrid blocks={[{ type: 'image', url: '/conwy.jpg', caption, credit: 'Conwy Golf Club' }]} />);
+    const figure = view.container.querySelector('figure');
+    expect(figure?.children).toHaveLength(2);
+    expect(figure?.querySelector('img')?.getAttribute('src')).toBe('/conwy.jpg');
+    const text = figure?.querySelector('figcaption');
+    expect(text?.firstChild?.textContent).toBe(caption);
+    expect(text?.querySelector('span')?.textContent).toBe('Photo: Conwy Golf Club');
+    expect(text?.querySelector('span')?.previousSibling?.textContent).toBe(' ');
+  });
+  it('a failed inline image removes the figure and its caption together', () => {
+    const view = mount(<StoryBody hybrid blocks={[{ type: 'image', url: '/conwy.jpg', caption: 'Caption', credit: 'Club' }]} />);
+    const image = view.container.querySelector('img');
+    expect(image).not.toBeNull();
+    if (image) fireEvent.error(image);
+    expect(view.container.querySelector('figure, figcaption, img')).toBeNull();
+  });
+  it('an already-prefixed image credit is not prefixed twice', () => {
+    const view = mount(<StoryBody hybrid blocks={[{ type: 'image', url: '/conwy.jpg', credit: 'Photo: Conwy Golf Club' }]} />);
+    expect(view.container.querySelector('figcaption span')?.textContent).toBe('Photo: Conwy Golf Club');
+  });
+  it('zero-count member cards have two uncounted actions and the empty-discussion descriptor', () => {
+    h.viewer = 'member';
+    const view = mount(<StoryEngagementBlock targetType="tour_story" storyId="story" variant="cards" />);
+    expect(view.container.querySelectorAll('.ov48-card')).toHaveLength(2);
+    const actions = view.container.querySelector('[data-story-actions]');
+    expect(actions?.children).toHaveLength(2);
+    expect(actions?.querySelector('[data-story-like] span')?.textContent).toBe('');
+    expect(actions?.querySelector('[data-story-comment] span')?.textContent).toBe('');
+    expect(view.container.querySelector('[data-story-discussion]')?.getAttribute('data-story-discussion')).toBe('0');
+    expect(storyCardComments(0)).toEqual({ key: 'story.cards.empty', values: { count: 0 } });
+    expect(view.container.querySelector('[data-story-join]')).toBeNull();
+  });
+  it('zero-count guest sees an uncounted read-only like and join, without any comments', () => {
+    const view = mount(<StoryEngagementBlock targetType="tour_story" storyId="story" variant="cards" />);
+    expect(view.container.querySelector('[data-story-actions]')?.children).toHaveLength(1);
+    expect(view.container.querySelector('[data-story-like-readonly] span')?.textContent).toBe('');
+    expect(view.container.querySelector('[data-story-comment], [data-story-discussion], [data-comments-target]')).toBeNull();
+    expect(view.container.querySelector('[data-story-join]')?.getAttribute('href')).toBe('/join');
+  });
+});

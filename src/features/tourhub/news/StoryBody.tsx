@@ -12,6 +12,8 @@
  * Brief 64B: hybrid blocks own gutters/material; legacy output is the default.
  * Player event figures reuse the exact useTourLeaderboard/useTournamentMeta
  * cache keys used by leaderboard blocks; no alternative board read is allowed.
+ * Brief 64C: hybrid image failure removes the entire figure/caption; legacy
+ * image output stays unchanged. Credits are displayed once with a Photo prefix.
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -82,9 +84,11 @@ function Heading({ text }: { text: string }) {
  * six-image story reading as a slideshow with paragraphs wedged between.
  */
 function ImageBlock({ url, caption, credit, hybrid = false }: { url: string; caption?: string | null; credit?: string | null; hybrid?: boolean }) {
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
+  if (hybrid && failedUrl === url) return null;
   if (hybrid) return <figure className="st64-image">
-    <img src={url} alt={caption ?? ''} loading="lazy" />
-    {caption || credit ? <figcaption>{caption}{credit ? <>{caption ? ' ' : null}<span>{credit}</span></> : null}</figcaption> : null}
+    <img src={url} alt={caption ?? ''} loading="lazy" onError={() => setFailedUrl(url)} />
+    {caption || credit ? <figcaption>{caption}{credit ? <>{caption ? ' ' : null}<span>{/^Photo:/i.test(credit) ? credit : `Photo: ${credit}`}</span></> : null}</figcaption> : null}
   </figure>;
   return (
     <figure style={{ margin: '4px 0 18px' }}>

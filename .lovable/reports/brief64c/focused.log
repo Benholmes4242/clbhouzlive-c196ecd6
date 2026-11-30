@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/brief64Story.test.tsx (39 tests) 585ms
+ ✓ src/test/brief64News.test.tsx (35 tests) 838ms
+ ✓ src/test/newsIslands.test.tsx (11 tests) 417ms
+
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  12:34:11
+   Duration  13.17s (transform 4.99s, setup 809ms, collect 12.60s, tests 1.84s, environment 3.54s, prepare 490ms)
+
