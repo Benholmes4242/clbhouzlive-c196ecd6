@@ -61,11 +61,20 @@ export function liveTabFootnoteKeys(marks: { finished: boolean; movement: boolea
 /** Brief 63A between rounds: "{Lead words} after {holes} holes" from the
  * shared number grammar (numberWord); a shared lead reads the tied phrase. */
 export function liveTabBetweenSub(t: NumberTranslator, rows: BoardEntry[], afterRound: number): string | null {
+  const lead = liveTabLeadWords(t, rows);
+  return lead ? t('liveTab.between.leadAfter', { lead, holes: afterRound * 18 }) : null;
+}
+/** Brief 63C: "{Lead words} when play stopped" for the suspended leader card. */
+export function liveTabSuspendedSub(t: NumberTranslator, rows: BoardEntry[]): string | null {
+  const lead = liveTabLeadWords(t, rows);
+  return lead ? t('liveTab.suspended.leadStopped', { lead }) : null;
+}
+function liveTabLeadWords(t: NumberTranslator, rows: BoardEntry[]): string | null {
   const scored = rows.filter(e => isActiveEntry(e) && e.score != null).sort((a, b) => (a.score as number) - (b.score as number));
   if (!scored.length) return null;
   const margin = scored.length > 1 ? (scored[1].score as number) - (scored[0].score as number) : null;
   const lead = margin === 0 ? t('liveTab.between.tied') : margin == null ? null : (() => { const w = numberWord(margin, t); return t('liveTab.between.clear', { words: w.charAt(0).toUpperCase() + w.slice(1) }); })();
-  return lead ? t('liveTab.between.leadAfter', { lead, holes: afterRound * 18 }) : null;
+  return lead;
 }
 
 /** Earliest next-round tee label (24h "HH:MM" from teeTimeLabels). */

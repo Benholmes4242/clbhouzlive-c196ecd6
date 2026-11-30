@@ -1289,6 +1289,11 @@
       "moreThree": "And {{n}} more three-balls ›",
       "cityTime": "{{city}} time",
       "courseTime": "Course time"
+    },
+    "suspended": {
+      "leadStopped": "{{lead}} when play stopped",
+      "title": "Play is suspended",
+      "body": "Scores stay where they stopped and pick up the moment play resumes."
     }
   }
 }

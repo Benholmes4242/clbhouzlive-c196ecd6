@@ -79,7 +79,7 @@ import { useTourPlayerFollows } from './useTourPlayerFollows';
 import { useAIPredictions } from '../hooks/useAIPredictions';
 import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
 import { LiveTabRows } from './LiveTabBoard';
-import { liveTabBetweenRing, liveTabBetweenSub, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
 import './liveTab63.css';
 
 
@@ -599,8 +599,9 @@ export function LeaderboardTab() {
             startsTodayTab={startsTodayCard}
             roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta?.course_timezone ?? meta?.timezone ?? null}
             fieldSize={boardEntries.length} countdown={[]} facts={facts}
-            betweenTab={between ? { sub: liveTabBetweenSub(t as never, boardEntries, afterRound as number) } : null} />
+            betweenTab={between ? { sub: liveTabBetweenSub(t as never, boardEntries, afterRound as number) } : suspended ? { sub: liveTabSuspendedSub(t as never, boardEntries) } : null} />
         </div>
+        {suspended ? <div className="lb63c-note" data-lb63c-note role="status"><b>{t('liveTab.suspended.title')}</b><p>{t('liveTab.suspended.body')}</p></div> : null}
         {showTabs && <div className="lb63-chips" data-lb63-chips aria-label={t('leaderboard.a11y.events')}>
           {liveTournaments.map(tt => {
             const on = selected.id === tt.id;
@@ -626,7 +627,7 @@ export function LeaderboardTab() {
 
         {startsToday ? null : <section data-lb63-board>
           <div className="lb63-head-row">
-            <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={headTitle} live={!between} />
+            <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={headTitle} live={!between && !suspended} />
             <button type="button" className="lb63-search" data-lb63-search aria-label={searchOpen ? t('board.search.closeAria') : t('board.search.openAria')}
               onClick={() => { if (searchOpen) setSearchQuery(''); setSearchOpen(!searchOpen); }}>
               {searchOpen ? <X size={16} /> : <Search size={16} />}
