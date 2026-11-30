@@ -160,10 +160,6 @@
     "eyebrow": "line-picks-card-1"
   },
   {
-    "file": "src/features/tourhub/schedule-v2/ScheduleTab.tsx",
-    "key": "schedule.nextMajor.label"
-  },
-  {
     "file": "src/features/tourhub/news/NewsTab.tsx",
     "key": "news.page.searchResults"
   },
@@ -442,5 +438,9 @@
   {
     "file": "src/styles/post-flow.css",
     "selector": ".pf-best-head > span:first-child"
+  },
+  {
+    "file": "src/features/tourhub/_shared/CanonSectionHead.tsx",
+    "eyebrow": "canon-section-head"
   }
 ]

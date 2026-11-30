@@ -27,7 +27,7 @@ export interface CanonSectionHeadProps {
 export function CanonSectionHead({ eyebrow, title, live, action, onAction, trailing, liveDot, wrapperStyle, eyebrowTextStyle, attrs }: CanonSectionHeadProps) {
   return (
     <div {...attrs.head} style={{ fontFamily: FONT, ...wrapperStyle }}>
-      <div {...attrs.eyebrow} style={{ ...SECTION_EYEBROW, color: INK, display: 'flex', alignItems: 'center', gap: 7 }}>
+      <div {...attrs.eyebrow} data-eyebrow="canon-section-head" style={{ ...SECTION_EYEBROW, color: INK, display: 'flex', alignItems: 'center', gap: 7 }}>
         <span style={eyebrowTextStyle}>{eyebrow}</span>
         {live ? liveDot : null}
       </div>
