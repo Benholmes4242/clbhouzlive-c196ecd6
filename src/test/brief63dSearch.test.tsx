@@ -35,7 +35,8 @@ const mount = () => render(<QueryClientProvider client={new QueryClient({ defaul
 afterEach(() => cleanup());
 const setup = () => {
   f.meta = { current_round: 2, status: 'inprogress', cut_round: 2, projected_cutline: 0, start_date: '2026-11-26', end_date: '2026-11-29', course_timezone: 'Australia/Sydney', venue_city: 'Sydney' };
-  f.entries = [row('p1', 1, -13, 'Jordan Smith'), row('p2', 2, -10, 'Adam Scott'), row('p3', 3, 2, 'Cam Smith')];
+  // Live-state search fixture: the cut round is still in progress; assertions unchanged.
+  f.entries = [{ ...row('p1', 1, -13, 'Jordan Smith'), thru: 12, today: -13 }, { ...row('p2', 2, -10, 'Adam Scott'), thru: 15, today: -10 }, row('p3', 3, 2, 'Cam Smith')];
 };
 const open = (v: ReturnType<typeof mount>) => fireEvent.click(v.container.querySelector('[data-lb63-search]')!);
 const type = (v: ReturnType<typeof mount>, q: string) => fireEvent.change(v.container.querySelector('.lb63-search-field input')!, { target: { value: q } });

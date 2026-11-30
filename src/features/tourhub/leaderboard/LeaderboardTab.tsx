@@ -79,7 +79,7 @@ import { useTourPlayerFollows } from './useTourPlayerFollows';
 import { useAIPredictions } from '../hooks/useAIPredictions';
 import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
 import { LiveTabRows } from './LiveTabBoard';
-import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabSearchFoot, liveTabCutInput, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabSearchFoot, liveTabCutInput, liveTabCutEntries, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
 import './liveTab63.css';
 
 
@@ -524,10 +524,11 @@ export function LeaderboardTab() {
     const facts = liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta?.purse ?? selected.purse ?? null, par: glance?.par ?? par ?? null, yards: glance?.yards ?? yardage ?? null });
 
     const cutInput = liveTabCutInput({ status: metaStatus, currentRound, cutRound, cutline, projectedCutline }, afterRound);
-    const cutIndex = liveTabCutIndex(boardEntries, cutInput);
+    const cutEntries = liveTabCutEntries(boardEntries, cutInput, afterRound);
+    const cutIndex = liveTabCutIndex(cutEntries, cutInput);
     const belowIds = new Set(cutIndex == null ? [] : boardEntries.slice(cutIndex).map(e => e.id));
     const below = (e: BoardEntry) => belowIds.has(e.id);
-    const footer = hybridCutFooter(cutInput, boardEntries);
+    const footer = hybridCutFooter(cutInput, cutEntries);
     const filteredCutIndex = cutIndex == null || searchQuery.trim() ? null : cutIndex;
     const cutRow = footer && filteredCutIndex != null ? <div className="lb63-cut" data-lb63-cut={footer.kind}>
       <span>{t(footer.kind === 'actual' ? 'liveTab.cut.actual' : 'liveTab.cut.projected')}</span>
@@ -546,7 +547,7 @@ export function LeaderboardTab() {
     const between = afterRound != null;
     const boardRound = between ? afterRound : currentRound;
     const cutMade = resolveCutDisplay(cutInput).kind === 'actual' || boardEntries.some(missedCut);
-    const ring = between ? liveTabBetweenRing(boardEntries, cutMade) : null;
+    const ring = between ? liveTabBetweenRing(cutEntries, cutMade) : null;
     const lowDone = between ? lowRoundScore(boardEntries, afterRound) : null;
     const fieldDone = between ? fieldAverageToday(boardEntries, afterRound) : null;
     const tiles: HybridTile[] = between ? [

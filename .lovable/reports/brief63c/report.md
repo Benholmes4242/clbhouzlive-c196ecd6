@@ -1,6 +1,37 @@
 # Brief 63C — Live tab, suspended (report)
 
-Status: **OPEN — STOPPED on the actual shard-4 failure below.**
+## Two-step shard-4 ruling — implemented; four-shard rerun pending
+
+1. Rendered the exact original `brief63dSearch` fixture without opening search: current_round 2, cut_round 2, projected_cutline 0, all three rows thru 18. The tab was between rounds (`betweenTab` present), but no `.lb63-cut` or `[data-lb63-cut]` rendered. The actual cut index relied only on provider MC/inactive status, so the +2 active row did not establish a boundary; the shared actual count also counted all three unflagged rows.
+2. Fixed only the tab's completed-cut-round calculation: score-above-line rows are represented as MC in temporary calculation copies for the cut boundary/count and Made-the-cut ring. Stored/source rows and shared `resolveCutDisplay`/`hybridCutFooter` are unchanged; later rounds retain provider-status authority. The existing cut row carries `data-lb63-cut="actual"`. The original fixture now produces `{kind: 'actual', line: 'E', count: 2}` and a cut row before p3, with ring 2/3.
+3. Before altering the search fixture, ran its original four tests plus the existing three ruling tests and the new regression: **8/8 passed across 3 files**.
+4. Then changed only shared `setup()` in `brief63dSearch.test.tsx`: p1 thru 12/today −13; p2 thru 15/today −10. This corrects all three setup-using cases ("opens, filters and clears", "hides the cut line while searching", "shows the no-match state inside the card"). Every assertion is unchanged; the fourth pure-footnote case does not use setup and is untouched. Exact quote:
+
+```diff
+diff --git a/src/test/brief63dSearch.test.tsx b/src/test/brief63dSearch.test.tsx
+index 48afc53850..00b1b7610a 100644
+--- a/src/test/brief63dSearch.test.tsx
++++ b/src/test/brief63dSearch.test.tsx
+@@ -35,7 +35,8 @@ const mount = () => render(<QueryClientProvider client={new QueryClient({ defaul
+ afterEach(() => cleanup());
+ const setup = () => {
+   f.meta = { current_round: 2, status: 'inprogress', cut_round: 2, projected_cutline: 0, start_date: '2026-11-26', end_date: '2026-11-29', course_timezone: 'Australia/Sydney', venue_city: 'Sydney' };
+-  f.entries = [row('p1', 1, -13, 'Jordan Smith'), row('p2', 2, -10, 'Adam Scott'), row('p3', 3, 2, 'Cam Smith')];
++  // Live-state search fixture: the cut round is still in progress; assertions unchanged.
++  f.entries = [{ ...row('p1', 1, -13, 'Jordan Smith'), thru: 12, today: -13 }, { ...row('p2', 2, -10, 'Adam Scott'), thru: 15, today: -10 }, row('p3', 3, 2, 'Cam Smith')];
+ };
+ const open = (v: ReturnType<typeof mount>) => fireEvent.click(v.container.querySelector('[data-lb63-search]')!);
+ const type = (v: ReturnType<typeof mount>, q: string) => fireEvent.change(v.container.querySelector('.lb63-search-field input')!, { target: { value: q } });
+```
+
+New `src/test/brief63CutBoundary.test.tsx`: one regression, "renders the actual even-par cut with two made it for the original search fixture", preserving the original all-thru-18 fixture. It asserts the actual E/count-2 calculation, between view, actual-kind attribute, boundary before p3, ring 2/3, source-row immutability, and unchanged behavior outside the completed cut round.
+
+Final focused command: `bunx vitest run src/test/brief63LiveTab.test.tsx src/test/brief63aBetween.test.tsx src/test/brief63bStartsToday.test.tsx src/test/brief63cSuspended.test.tsx src/test/brief63dSearch.test.tsx src/test/brief63Rulings.test.tsx src/test/brief63CutBoundary.test.tsx --maxWorkers=2`: **31 tests / 7 files passed**. Latest build log: build OK.
+
+Inventory: previous attempt executed 11,177/1,000; this request adds only the one named regression (+1/+1), with no retirement or assertion change. From Brief 62 baseline 11,150/994: seven new files +31 tests, authorized legacy retirements −3 tests = **+28 tests/+7 files**, expected inventory **11,178/1,001**, not yet a passing full-suite claim. Reports stay OPEN until the four new sequential shards pass.
+
+
+Status: **OPEN — two-step correction verified; new sequential four-shard run pending.**
 
 ## Actual post-item-4 four-shard result — STOP (30 Nov 2026)
 

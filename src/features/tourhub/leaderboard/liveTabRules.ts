@@ -30,6 +30,16 @@ export function liveTabCutInput(cut: CutInput, afterRound: number | null): CutIn
   return { ...cut, currentRound: afterRound + 1, cutline: cut.cutline ?? cut.projectedCutline, projectedCutline: null };
 }
 
+/** At the just-completed cut round only, score identifies the cut boundary
+ * before provider MC flags arrive. These copies feed tab cut/ring calculations,
+ * never stored rows or other boards; later rounds retain server status authority. */
+export function liveTabCutEntries(entries: BoardEntry[], cut: CutInput, afterRound: number | null): BoardEntry[] {
+  const shown = resolveCutDisplay(cut);
+  if (afterRound == null || afterRound !== cut.cutRound || shown.kind !== 'actual' || shown.cutline == null) return entries;
+  const line = shown.cutline;
+  return entries.map(e => isActiveEntry(e) && e.score != null && e.score > line ? { ...e, status: 'MC' } : e);
+}
+
 /** Index of the first row below the projected/actual cut in board order, or null. */
 export function liveTabCutIndex(entries: BoardEntry[], cut: CutInput): number | null {
   const shown = resolveCutDisplay(cut);
