@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('@/utils/native/isNativeApp', () => ({
   isNativeAppSync: () => h.native,
+  isCertainBrowser: () => false,
   isPreviewHost: () => h.preview,
   waitForNativeBridge: (timeout: number) => {
     h.bridge(timeout);

@@ -36,3 +36,25 @@ styles/web-home.css, utils/native/isNativeApp.ts (isCertainBrowser), utils/nativ
 New src/test/webHomeFixes.test.tsx (29 cases). No existing test changed (no assertion encoded the business
 button or `#get` hrefs). Nav/footer "Courses"/"Look up a course" cases check no router change only, because
 `#look` does not render with the mocked empty popular list.
+
+## Ruling on the guestStage3 stop (Option 2)
+
+Stand-in completion under the AGENTS.md "copy the whole thing" rule: the `isNativeApp` mocks lacked the new `isCertainBrowser` export.
+
+`src/test/guestStage3.test.tsx` factory before:
+```ts
+vi.mock('@/utils/native/isNativeApp', () => ({
+  isNativeAppSync: () => h.native,
+  isPreviewHost: () => h.preview,
+  waitForNativeBridge: (timeout: number) => { ... },
+}));
+```
+After: identical, with `isCertainBrowser: () => false,` added directly after `isNativeAppSync`.
+
+Other files mocking `@/utils/native/isNativeApp` (grep): only `src/test/guestStage2.test.tsx`.
+Before: `vi.mock('@/utils/native/isNativeApp', () => ({ isPreviewHost: () => h.preview }));`
+After: `vi.mock('@/utils/native/isNativeApp', () => ({ isPreviewHost: () => h.preview, isCertainBrowser: () => false }));`
+
+No assertion, fixture or other mock changed in either file. Returning false keeps those tests on the pending-wait path; the real `isCertainBrowser` is covered by `webHomeFixes.test.tsx`.
+
+Terms/Privacy double tap: not reproduced, no change; unconfirmed on a real iPhone.
