@@ -34,7 +34,8 @@
     "lead": {
       "by": "{{words}}타 차로 선두",
       "tied": "공동 선두"
-    }
+    },
+    "tied": "tied {{pos}}"
   },
   "tournamentHead": {
     "board": {
@@ -1224,6 +1225,41 @@
       "searchPlaceholder": "Search stories",
       "showOlder": "Show older stories",
       "read": "✓ Read"
+    }
+  },
+  "liveTab": {
+    "yourPlayers": {
+      "eyebrow": "Your players",
+      "position": "{{name}} {{pos}}",
+      "wrongSide": "{{name}} on the wrong side of the cut"
+    },
+    "board": {
+      "eyebrow": "Leaderboard"
+    },
+    "tiles": {
+      "finished": "Finished today",
+      "low": "Low today",
+      "field": "Field today"
+    },
+    "cut": {
+      "projected": "Projected cut",
+      "actual": "Cut",
+      "inside": "{{line}} · {{count}} inside",
+      "madeIt": "{{line}} · {{count}} made it"
+    },
+    "columns": {
+      "pos": "POS",
+      "player": "PLAYER",
+      "thru": "THRU",
+      "round": "R{{n}}",
+      "tot": "TOT"
+    },
+    "foot": {
+      "tap": "Tap a player for their scorecard",
+      "finished": "F finished",
+      "arrows": "arrows are places since round {{round}}",
+      "following": "★ following",
+      "pick": "◎ our pick"
     }
   }
 }

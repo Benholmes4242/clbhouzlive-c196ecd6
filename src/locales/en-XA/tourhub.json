@@ -34,7 +34,8 @@
     "lead": {
       "by": "[~~to lead by {{words}}~~]",
       "tied": "[~~tied for the lead~~]"
-    }
+    },
+    "tied": "tied {{pos}}"
   },
   "tournamentHead": {
     "board": {
@@ -1762,5 +1763,40 @@
     "writeFailed": "[~~Ĉőúļđ ñőţ úƥđáţé ýőúř ţéé-őƒƒ áļéřţ. Ƥļéášé ţřý áĝáíñ.~~]",
     "pushTitle": "[~~{{players}} ářé ţééíñĝ őƒƒ~~]",
     "pushBody": "[~~{{players}} ţéé őƒƒ áţ {{time}}.~~]"
+  },
+  "liveTab": {
+    "yourPlayers": {
+      "eyebrow": "Your players",
+      "position": "{{name}} {{pos}}",
+      "wrongSide": "{{name}} on the wrong side of the cut"
+    },
+    "board": {
+      "eyebrow": "Leaderboard"
+    },
+    "tiles": {
+      "finished": "Finished today",
+      "low": "Low today",
+      "field": "Field today"
+    },
+    "cut": {
+      "projected": "Projected cut",
+      "actual": "Cut",
+      "inside": "{{line}} · {{count}} inside",
+      "madeIt": "{{line}} · {{count}} made it"
+    },
+    "columns": {
+      "pos": "POS",
+      "player": "PLAYER",
+      "thru": "THRU",
+      "round": "R{{n}}",
+      "tot": "TOT"
+    },
+    "foot": {
+      "tap": "Tap a player for their scorecard",
+      "finished": "F finished",
+      "arrows": "arrows are places since round {{round}}",
+      "following": "★ following",
+      "pick": "◎ our pick"
+    }
   }
 }

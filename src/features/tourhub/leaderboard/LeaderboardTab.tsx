@@ -40,7 +40,7 @@ import { fieldAverageToday, leaderSummary, eventLeaderLabel, lowRoundScore } fro
 import { surnameOf } from '../_shared/playerName';
 import { getScoreColor } from '../_shared/scoreColor';
 import { fmtScore } from '../utils/fmtScore';
-import { computeBoardColumns } from './BoardTable';
+import { computeBoardColumns, boardHasMovementMark } from './BoardTable';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { DockBlur } from '../_shared/DockBlur';
 import { MASTHEAD_KICKER } from '@/components/courses/CourseMasthead';
@@ -52,6 +52,26 @@ import './leaderboard.css';
 import { isRetiredTour } from '../constants/tourMap';
 import { isDemotedStatus } from '../_shared/resultStatus';
 import { stripEventSponsorClause } from '../_shared/eventName';
+import { OverviewHybridPhoto } from '../components/overview-v3/OverviewHybridPhoto';
+import { HybridHead, HybridTiles } from '../components/overview-v3/OverviewHybridSections';
+import { hybridCutFooter, type HybridTile } from '../components/overview-v3/hybridOverviewRules';
+import { useOverviewRoundState } from '../components/overview-v3/useOverviewRoundState';
+import { effectiveCurrentRound, missedCut } from '../components/overview-v3/liveStateRules';
+import { formatOverviewDateRange } from '../components/overview-v3/HybridHero';
+import type { HeroState } from '../components/overview-v3/HybridHero.utils';
+import { mapTourSlug, type HeroTournament } from '../hooks/useHeroCarouselData';
+import { useBatchCourseImages } from '../hooks/useBatchCourseImages';
+import { usePickField } from '../hooks/useTournamentPick';
+import { useTournamentCourseHoles } from '../tournament-v2/data/useTournamentCourseHoles';
+import { glanceFacts } from '../tournament-v2/data/tournamentRules';
+import { liveFactsLine } from '../tournament-v2/data/liveHybridRules';
+import { boardTitle } from '../tournament-v2/data/tournamentHeadRules';
+import { useTourPlayerFollows } from './useTourPlayerFollows';
+import { useAIPredictions } from '../hooks/useAIPredictions';
+import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
+import { LiveTabRows } from './LiveTabBoard';
+import { liveTabCutIndex, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import './liveTab63.css';
 
 
 
@@ -259,6 +279,21 @@ export function LeaderboardTab() {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
+  /* Brief 63: live-state reads, mounted unconditionally (hook order) and
+     enabled only while the selected event is in progress. They are the
+     tournament page's own reads, so the hero matches the Tour overview. */
+  const liveOn = hookLive;
+  const imageAdapter = useMemo(() => selected && liveOn ? [{ id: selected.id, venue_name: meta?.venue_name ?? selected.venue_name ?? meta?.name ?? null, venue_course_name: meta?.venue_course_name ?? null, venue_city: meta?.venue_city ?? selected.venue_city ?? null, venue_country: meta?.venue_country ?? selected.venue_country ?? null, venue_state: meta?.venue_state ?? null }] : [], [selected, liveOn, meta]);
+  const { data: imageMap } = useBatchCourseImages(imageAdapter);
+  const fieldQuery = usePickField(liveOn ? selected?.id ?? '' : '');
+  const courseHolesQuery = useTournamentCourseHoles(liveOn ? selected?.id : undefined);
+  const liveRound = effectiveCurrentRound(hookRound ?? 1, hookEntries);
+  const liveHeroState: Extract<HeroState, { kind: 'live' | 'suspended' }> = meta?.current_round_status === 'suspended' ? { kind: 'suspended', round: liveRound, totalRounds, reason: '' } : { kind: 'live', round: liveRound, totalRounds };
+  const liveRoundShared = useOverviewRoundState(liveOn && selected ? { id: selected.id, status: meta?.status ?? selected.status, currentRoundStatus: meta?.current_round_status } : null, liveOn ? liveHeroState : null, hookEntries);
+  const follows = useTourPlayerFollows(liveOn);
+  const tourSlugForPicks = selected?.tourSlug ?? null;
+  const { data: predictions } = useAIPredictions(liveOn && picksEnabledForTour(tourSlugForPicks) ? selected?.id ?? null : null);
+
   if (liveLoading && liveTournaments.length === 0) {
     return <LeaderboardSkeleton variant="page" />;
   }
@@ -440,6 +475,128 @@ export function LeaderboardTab() {
     params.set('event', id);
     setSearchParams(params, { replace: true });
   };
+
+  const openScorecard = (row: BoardEntry) => {
+    if (!row.player?.id) return;
+    setSheetTarget({
+      playerId: row.player.id,
+      playerName: row.player.full_name || t('board.unknownPlayer'),
+      countryCode: row.player.country_code ?? row.player.country ?? null,
+      position: row.position,
+      positionTied: row.position_tied ?? false,
+      total: row.score,
+      today: todayFromEntry(row, currentRound),
+      thru: row.thru,
+      status: row.status ?? null,
+      playerPhotoUrl: row.player?.photo_url ?? null,
+    });
+  };
+
+  if (isLive) {
+    /* BRIEF 63 — live state (mock63). Hero = the tournament page's live
+       OverviewHybridPhoto, unchanged; chips, tiles, Your players and the
+       board card are tab-only. */
+    const heroTournament = {
+      id: selected.id, name: meta?.name ?? selected.name ?? '', status: meta?.status ?? selected.status ?? '', currentRoundStatus: meta?.current_round_status ?? null,
+      startDate: meta?.start_date ?? selected.start_date ?? '', endDate: meta?.end_date ?? selected.end_date ?? '',
+      tourSlug: mapTourSlug(meta?.tour_code ?? selected.tourSlug ?? ''), tourName: meta?.tour_full_name ?? selected.tour_name ?? meta?.tour_code?.toUpperCase() ?? '',
+      venueName: meta?.venue_name ?? selected.venue_name ?? null, venueCity: meta?.venue_city ?? selected.venue_city ?? null, venueCountry: meta?.venue_country ?? selected.venue_country ?? null,
+      venuePar: par ?? null, eventType: meta?.event_type ?? null, winnerId: meta?.winner_id ?? null,
+    } as unknown as HeroTournament;
+    const glance = glanceFacts(courseHolesQuery.isError ? [] : courseHolesQuery.data ?? []);
+    const startDate = meta?.start_date ?? selected.start_date;
+    const heroDates = startDate ? formatOverviewDateRange(startDate, meta?.end_date ?? selected.end_date) : null;
+    const facts = liveFactsLine({ field: fieldQuery.isError ? null : fieldQuery.data?.length ?? null, purse: meta?.purse ?? selected.purse ?? null, par: glance?.par ?? par ?? null, yards: glance?.yards ?? yardage ?? null });
+
+    const cutInput = { status: metaStatus, currentRound, cutRound, cutline, projectedCutline };
+    const cutIndex = liveTabCutIndex(boardEntries, cutInput);
+    const belowIds = new Set(cutIndex == null ? [] : boardEntries.slice(cutIndex).map(e => e.id));
+    const below = (e: BoardEntry) => belowIds.has(e.id);
+    const footer = hybridCutFooter(cutInput, boardEntries);
+    const filteredCutIndex = cutIndex == null || searchQuery.trim() ? null : cutIndex;
+    const cutRow = footer && filteredCutIndex != null ? <div className="lb63-cut" data-lb63-cut={footer.kind}>
+      <span>{t(footer.kind === 'actual' ? 'liveTab.cut.actual' : 'liveTab.cut.projected')}</span>
+      <b>{t(footer.kind === 'actual' ? 'liveTab.cut.madeIt' : 'liveTab.cut.inside', { line: footer.line, count: footer.count })}</b>
+    </div> : null;
+
+    const pickIds = new Set((picksEnabledForTour(selected.tourSlug) ? predictions?.topContenders ?? [] : []).map(p => p.playerId));
+    const mine = boardEntries.filter(e => e.player?.id && follows.ids.has(e.player.id)).sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity));
+    const yourTitle = liveTabYourPlayersTitle(t as never, mine, below);
+
+    const playing = boardEntries.filter(e => !missedCut(e));
+    const finishedToday = playing.filter(e => todayFromEntry(e, liveRound) != null && (e.thru ?? 0) >= 18).length;
+    const lowLive = lowRoundScore(boardEntries, liveRound);
+    const fieldLive = fieldAverageToday(boardEntries, liveRound);
+    const tiles: HybridTile[] = [
+      ...(playing.length ? [{ key: 'finished', label: t('liveTab.tiles.finished'), value: String(finishedToday), finished: finishedToday, playing: playing.length }] : []),
+      ...(lowLive ? [{ key: 'low', label: t('liveTab.tiles.low'), value: fmtScore(lowLive.low), under: lowLive.low < 0 }] : []),
+      ...(fieldLive ? [{ key: 'field', label: t('liveTab.tiles.field'), value: fmtAvgToPar(fieldLive.avg), under: Math.round(fieldLive.avg * 10) < 0 }] : []),
+    ];
+
+    const footKeys = liveTabFootnoteKeys({
+      finished: boardEntries.some(e => !isDemotedStatus(e.status) && todayFromEntry(e, currentRound) != null && (e.thru ?? 0) >= 18),
+      movement: (currentRound ?? 1) > 1 && boardHasMovementMark(boardEntries, currentRound),
+      following: boardEntries.some(e => e.player?.id && follows.ids.has(e.player.id)),
+      pick: boardEntries.some(e => e.player?.id && pickIds.has(e.player.id)),
+    });
+    const footText = footKeys.map(k => t(`liveTab.foot.${k}`, { round: (currentRound ?? 1) - 1 })).join(' \u00B7 ');
+    const rowsProps = { movementEntries: boardEntries, currentRound, followedIds: follows.ids, pickIds, teeTimes, onRow: openScorecard };
+
+    return (
+      <div className="tour-board-shell lb63" data-lb63 style={{ minHeight: '60vh' }}>
+        <DockBlur visible={dock.stuck} rowHeight={dock.height} />
+        <div data-lb63-hero>
+          <OverviewHybridPhoto tournament={heroTournament} state={liveHeroState} rows={boardEntries} image={imageMap?.get(selected.id) ?? null} dates={heroDates} startDay={null}
+            roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta?.course_timezone ?? meta?.timezone ?? null}
+            fieldSize={boardEntries.length} countdown={[]} facts={facts} />
+        </div>
+        {showTabs && <div className="lb63-chips" data-lb63-chips aria-label={t('leaderboard.a11y.events')}>
+          {liveTournaments.map(tt => {
+            const on = selected.id === tt.id;
+            const who = tt.leaderToPar == null ? '' : tt.leaderCount > 1 ? `${tt.leaderCount} tied` : surnameOf(tt.leaderName ?? '');
+            return <button key={tt.id} type="button" className="lb63-chip" aria-pressed={on} onClick={() => onSelectEvent(tt.id)}>
+              <b>{shortEventName(tt.name)}</b>
+              {tt.leaderToPar != null ? <small>{who} <em className={tt.leaderToPar < 0 ? 'lb63-under' : undefined} style={{ color: getScoreColor(tt.leaderToPar, 'dark') }}>{fmtScore(tt.leaderToPar)}</em></small> : null}
+            </button>;
+          })}
+        </div>}
+        <HybridTiles cells={tiles} />
+        {fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
+
+        {mine.length > 0 ? <section data-lb63-your-players>
+          <HybridHead eyebrow={t('liveTab.yourPlayers.eyebrow')} title={yourTitle} />
+          <div className="ov48-card lb63-card"><LiveTabRows {...rowsProps} rows={mine} below={below} /></div>
+        </section> : null}
+
+        <section data-lb63-board>
+          <div className="lb63-head-row">
+            <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={boardTitle(t as never, boardEntries, 'live', meta?.winner_id ?? null)} live />
+            <button type="button" className="lb63-search" data-lb63-search aria-label={searchOpen ? t('board.search.closeAria') : t('board.search.openAria')}
+              onClick={() => { if (searchOpen) setSearchQuery(''); setSearchOpen(!searchOpen); }}>
+              {searchOpen ? <X size={16} /> : <Search size={16} />}
+            </button>
+          </div>
+          {searchOpen ? <div className="lb63-search-field"><SearchFieldBox ref={searchInputRef} value={searchQuery} onChange={setSearchQuery} placeholder={t('board.search.placeholder')} /></div> : null}
+          {boardLoading && filteredEntries.length === 0 ? <LeaderboardSkeleton /> : boardError ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '32px 16px' }}>
+              <EditorialEmpty tint="slate" eyebrow={t('empty.leaderboard.error.eyebrow')} title={t('empty.leaderboard.error.title')} body={t('empty.leaderboard.error.body')} />
+              <button type="button" onClick={() => refetchBoard()} style={{ background: INK, color: TOUR_CANVAS, border: 'none', borderRadius: 999, padding: '10px 20px', fontFamily: F, fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>{t('board.retry')}</button>
+            </div>
+          ) : filteredEntries.length === 0 ? (
+            <EditorialEmpty tint="slate" eyebrow={t('empty.leaderboard.noPlayersMatch.eyebrow')}
+              title={searchQuery.trim() ? t('empty.leaderboard.noPlayersMatch.title') : t('empty.leaderboard.notPosted.title')}
+              body={searchQuery.trim() ? t('empty.leaderboard.noPlayersMatch.body') : t('empty.leaderboard.notPosted.body')} />
+          ) : <>
+            <div className="ov48-card lb63-card">
+              <LiveTabRows {...rowsProps} rows={filteredEntries} header cutIndex={filteredCutIndex} cutRow={cutRow} below={below} onDockChange={onDockChange} />
+            </div>
+            <div className="lb63-foot" data-lb63-foot>{footText}</div>
+          </>}
+        </section>
+        <ScorecardSheet open={sheetTarget != null} onClose={() => setSheetTarget(null)} tournamentId={selected?.id ?? null} target={sheetTarget} />
+      </div>
+    );
+  }
 
   return (
     <div className="tour-board-shell" style={{minHeight:'60vh', paddingTop: CHROME_CLEARANCE}}>

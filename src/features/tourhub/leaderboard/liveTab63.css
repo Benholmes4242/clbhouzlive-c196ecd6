@@ -1,0 +1,47 @@
+/* Brief 63: Leaderboards tab live state (mock63). Tab-only selectors; weights cap at 700. */
+.lb63 { font-variant-numeric: tabular-nums; color: #F8FAFC; }
+.lb63-chips { display:flex; gap:8px; padding:0 16px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.lb63-chips::-webkit-scrollbar { display:none; }
+.lb63-chip { flex:none; display:flex; flex-direction:column; align-items:flex-start; padding:8px 12px; border-radius:14px; background:#18181D; border:1px solid rgba(255,255,255,.1); color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.lb63-chip:active { opacity:.7; }
+.lb63-chip b { font-size:12.5px; font-weight:700; color:#F8FAFC; white-space:nowrap; }
+.lb63-chip small { margin-top:2px; font-size:11px; color:rgba(248,250,252,.6); white-space:nowrap; }
+.lb63-chip small em { font-style:normal; font-weight:700; }
+.lb63-chip[aria-pressed='true'] { background:#F8FAFC; border-color:#F8FAFC; }
+.lb63-chip[aria-pressed='true'] b { color:#0A0A0C; }
+.lb63-chip[aria-pressed='true'] small { color:rgba(10,10,12,.6); }
+.lb63-chip[aria-pressed='true'] small em { color:inherit !important; }
+.lb63-chip[aria-pressed='true'] small em.lb63-under { color:#C9362B !important; }
+.lb63-head-row { display:flex; align-items:flex-end; }
+.lb63-head-row > .ov48-head { flex:1 1 auto; min-width:0; }
+.lb63-search { flex:none; width:34px; height:34px; margin:0 20px 12px 0; border-radius:12px; display:grid; place-items:center; background:#18181D; border:1px solid rgba(255,255,255,.1); color:rgba(248,250,252,.8); padding:0; cursor:pointer; transition:opacity 120ms ease; }
+.lb63-search:active { opacity:.7; }
+.lb63-search-field { padding:0 16px 12px; }
+.lb63-card.ov48-card { padding:4px 14px; }
+.lb63-row { display:grid; gap:4px; align-items:center; height:42px; font-weight:600; }
+.lb63-row + .lb63-row { border-top:1px solid rgba(255,255,255,.05); }
+.lb63-row > span:nth-child(n+4) { text-align:right; }
+.lb63-row[role='button'] { cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.lb63-row[role='button']:active { opacity:.7; }
+.lb63-head { height:30px; position:sticky; z-index:2; font-size:9.5px; font-weight:700; letter-spacing:.1em; color:rgba(248,250,252,.5); }
+.lb63-head > span:nth-child(3) { text-align:left; }
+.lb63-pos { font-size:12px; font-weight:700; color:rgba(248,250,252,.5); }
+.lb63-mv { font-size:9.5px; font-weight:700; letter-spacing:-.02em; text-align:left; }
+.lb63-mv-up { color:#3DDC97; } .lb63-mv-down { color:#E24B3F; } .lb63-mv-none { color:rgba(248,250,252,.25); }
+.lb63-who { display:flex; align-items:center; gap:6px; min-width:0; }
+.lb63-name { min-width:0; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lb63-flag { flex:none; display:inline-flex; }
+.lb63-flag > * { border-radius:2px; overflow:hidden; }
+.lb63-star { flex:none; font-style:normal; font-size:10px; color:#F8FAFC; }
+.lb63-pick { flex:none; display:inline-flex; opacity:.7; }
+.lb63-thru { font-size:12px; color:rgba(248,250,252,.4); }
+.lb63-thru.lb63-tee { font-size:11px; font-weight:700; color:rgba(248,250,252,.62); }
+.lb63-rd { font-size:12.5px; font-weight:600; }
+.lb63-tot { font-size:17px; font-weight:700; }
+.lb63-under { color:#E24B3F; } .lb63-even { color:rgba(248,250,252,.5); } .lb63-over { color:rgba(248,250,252,.7); } .lb63-rd.lb63-none { color:rgba(248,250,252,.5); }
+.lb63-lead { background:rgba(248,250,252,.04); margin:0 -14px; padding:0 14px; border-radius:12px; }
+.lb63-out { opacity:.45; }
+.lb63-cut { display:flex; justify-content:space-between; align-items:center; margin:0 -14px; padding:10px 14px; border-top:1px dashed rgba(242,163,58,.5); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.lb63-cut b { color:#F2A33A; letter-spacing:.06em; font-weight:700; }
+.lb63-cut + .lb63-row { border-top:0; }
+.lb63-foot { margin:10px 24px 0; font-size:11px; line-height:1.45; color:rgba(248,250,252,.42); text-align:center; }
