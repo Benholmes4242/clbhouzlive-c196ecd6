@@ -1,3 +1,4 @@
 - Leaderboards tab live state (Brief 63) renders the tournament page's OverviewHybridPhoto and tab-only LiveTabRows (liveTabRules.ts); FullBoardSheet keeps LiveBoard, so the two boards cannot fork.
 - Brief 63A between rounds: OverviewHybridPhoto `betweenTab` (opt-in) and LiveTabRows `between` carry the tab-only kicker/sub/TEE column; the overview passes neither, so it stays unchanged.
 - Brief 63B starts today: OverviewHybridPhoto `startsTodayTab` and HybridTeeSection `tab` are tab-only opt-ins; the tournament page and overview pass neither.
+- Brief 63E nothing live: NothingLive.tsx reads the overview's Coming up source (useComingUp + selectComingUpRail); error/retry branch stays in LeaderboardTab.

@@ -36,6 +36,7 @@ import { SearchFieldBox } from '@/features/search-v2/components/SearchField';
 import { resolveVenuePlace } from './venuePlace';
 import { Button } from '@/components/ui/button';
 import { LiveBoard } from './LiveBoard';
+import { NothingLive } from './NothingLive';
 import { fieldAverageToday, leaderSummary, eventLeaderLabel, lowRoundScore } from './leaderboardRules';
 import { surnameOf } from '../_shared/playerName';
 import { getScoreColor } from '../_shared/scoreColor';
@@ -333,14 +334,7 @@ export function LeaderboardTab() {
         </div>
       );
     }
-    return (
-      <EditorialEmpty
-        tint="slate"
-        eyebrow={t('empty.leaderboard.noLive.eyebrow')}
-        title={t('empty.leaderboard.noLive.title')}
-        body={t('empty.leaderboard.noLive.body')}
-      />
-    );
+    return <NothingLive />;
   }
 
   const boardEntries: BoardEntry[] = boardRaw ?? [];
