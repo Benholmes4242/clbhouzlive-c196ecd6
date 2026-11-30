@@ -1,0 +1,1 @@
+- Leaderboards tab live state (Brief 63) renders the tournament page's OverviewHybridPhoto and tab-only LiveTabRows (liveTabRules.ts); FullBoardSheet keeps LiveBoard, so the two boards cannot fork.
