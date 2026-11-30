@@ -1,6 +1,6 @@
 # Brief 64A — Hybrid Tour News search
 
-Status: implementation and focused verification complete; full-suite acceptance pending the four sequential shards once after 64C, as required by this brief.
+Status: implementation complete; batch 64–64C full-suite acceptance running on e489c747d0. Earlier focused counts below are historical; final batch accounting is in ../brief64c/report.md.
 
 ## Result
 - Reused `SearchFieldBox variant="board"` with one opt-in `trailingControl` prop, replacing its clear control with Cancel. All existing callers are untouched; without the prop the default output/clear behavior is unchanged. News alone supplies scoped input/placeholder colors and field margins.

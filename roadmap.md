@@ -1,5 +1,6 @@
 # Open tasks
 - Brief 64C and batch 64–64C: complete no-event/image-error/zero-engagement checks; run four sequential shards on one commit, reconcile from 11,178/1,001, and close only if all pass.
+- Brief 64 (Tour News hybrid): implementation/focused checks complete; batch full-suite acceptance running with 64A–64C on e489c747d0.
 - Brief 64B: implementation/focused checks complete — 202 tests / 15 files passed; real Australian PGA story, guest shared islands, event door and scorecard verified at 390/320/1280; build OK. New brief64Story +30/+1; cumulative projected 11,243/1,003 (not full-suite). Shards deferred until after 64C; signed-in engagement remains device-unverified.
 - Brief 64A: implementation and focused checks complete — 112 tests / 8 files passed; real search/singular/lens/empty/Cancel verified at 390/320/1280, build OK. brief64News 23 → 35 (+12, no files added); cumulative projected 11,213/1,002, not a full-suite result. Four sequential shards deferred until after 64C.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
@@ -20,4 +21,3 @@
 - Briefs 48–48C and 49: accepted code/tests/deploy, all requested real/test-data screenshots and separate final reports completed. Combined accepted run: 10,859 tests / 960 files, zero failures. Real native Top 10 push receipt and authenticated production landing were not available; Ben authorised explicitly labelled test data instead.
 
 - Briefs 63–63D: CLOSED — four sequential shards passed 11,178 tests / 1,001 files (shard 1 passed on its one authorised rerun; no test edited). Reconciled +28/+7 from 11,150/994. Brief 63E stays reverted.
-- Brief 64 (Tour News hybrid): implementation/report complete; 77 focused tests / 6 files passed, build OK, signed-out 390/320/1280 News/search verified. Approved sr_id + photo_url read preserves shared champion authority. Baseline 11,178/1,001 → projected 11,201/1,002 (+23/+1 brief64News). Full-suite acceptance waits for 64C; four sequential shards once after 64C.
