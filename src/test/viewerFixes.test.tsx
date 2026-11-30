@@ -18,8 +18,6 @@ vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailShee
 import { resolveRestingRect, getCurrentViewport } from '@/lib/media/resolveRestingRect';
 import { useFullscreenFeedStore } from '@/store/fullscreenFeedStore';
 import { resolveViewerRect } from '@/components/feed/FeedSlide';
-import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
-import { HybridPhotoFrame, CLEAR_PHOTO_TOP, CLEAR_FADE_PX } from '@/features/tourhub/components/overview-v3/HybridPhotoFrame';
 import { inboxRecordLine } from '@/pages/messaging-v2/ConversationRow';
 import { SharedGroundStrip } from '@/pages/messaging-v2/SharedGroundStrip';
 import { HeadToHeadCard } from '@/pages/messaging-v2/HeadToHeadCard';
@@ -74,26 +72,6 @@ describe('1 viewer: one geometry everywhere', () => {
     const tab = src('components/courses/course-detail/CourseReviewsTab.tsx');
     expect(tab).toContain("openedFrom: 'course-reviews'");
     expect(tab).toContain('openWithOrigin({');
-  });
-});
-
-describe('2 News heroes clearIslands', () => {
-  const props = { title: 'story', kicker: 'kicker', image: 'https://x.test/p.jpg', stateKey: 'news-lead' };
-  it('starts the sharp photo 24px below the islands and shades only the backdrop strip', () => {
-    const { container } = render(<HybridPhotoFrame {...props} clearIslands />);
-    const sharp = container.querySelector('[data-photo-clear]') as HTMLElement;
-    const strip = container.querySelector('[data-photo-strip-shade]') as HTMLElement;
-    expect(CLEAR_PHOTO_TOP).toBe(`calc(${CHROME_CLEARANCE} + 24px)`);
-    expect(CLEAR_FADE_PX).toBe(56);
-    expect(sharp).not.toBeNull();
-    expect(strip).not.toBeNull();
-    // The legacy full-frame fade (with its top shade) is not drawn over the sharp photo.
-    expect(container.querySelectorAll('[data-photo-band-fade]')).toHaveLength(1);
-    expect(container.querySelector('[data-photo-clear-fade]')).not.toBeNull();
-    const css = src('styles/tour-overview-hybrid.css');
-    expect(css).toContain('filter:blur(24px) brightness(.62) saturate(1.05); transform:scale(1.15)');
-    expect(css).toContain('#000 56px');
-    expect(css).toContain('rgba(10,10,12,0) 55%');
   });
 });
 

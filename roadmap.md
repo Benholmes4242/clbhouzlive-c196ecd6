@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 68: stack Tour News lead/story photos below the islands; remove clearIslands, add focused coverage, run four sequential shards and commit the report.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.

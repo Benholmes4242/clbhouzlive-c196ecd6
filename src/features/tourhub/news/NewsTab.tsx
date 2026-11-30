@@ -20,12 +20,11 @@
  * LeadStory / StoryRow below are legacy exports kept for their existing
  * importers (amateur surfaces); the rebuilt page does not use them.
  *
- * NEWS ISLANDS (10 Nov 2026): the `islands` prop (default false) converts the
- * page for the shared-island hub — the lead photo bleeds into the notch at
- * 500px with the "Tour News" head overlaid at CHROME_CLEARANCE, the fresh
- * line moves directly below the photo, and search/empty/loading start at
- * CHROME_CLEARANCE. WireNewsPage (/tour/news) and every other caller keep the
- * default and are visually unchanged.
+ * NEWS ISLANDS (10 Nov 2026; Brief 68 stacked photo): the `islands` prop
+ * (default false) converts the page for the shared-island hub — the lead photo
+ * starts below the islands with its copy following on the canvas, and
+ * search/empty/loading start at CHROME_CLEARANCE. WireNewsPage (/tour/news)
+ * and every other caller keep the default and are visually unchanged.
  */
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -359,8 +358,8 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
 
   if (isLoading) {
     return (
-      /* NEWS ISLANDS (10 Nov 2026): under the shared islands every non-lead
-         state starts at CHROME_CLEARANCE; only the lead photo bleeds. */
+      /* NEWS ISLANDS: under the shared islands every loading/empty/search
+         state starts at CHROME_CLEARANCE; the lead uses the same clearance. */
       <div style={{ fontFamily: FONT, paddingTop: islands ? CHROME_CLEARANCE : 0 }}>
         <Skeleton style={{ height: 340, width: '100%', borderRadius: 0 }} />
         <div style={{ padding: '0 14px' }}>
@@ -548,7 +547,7 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
           </div>
         ) : (
           <>
-            <HybridPhotoFrame title={lead.headline} kicker={joinDateline([lead.kicker, storyTime(lead.published_at)])} tone="dim" kickerDot={isNewStory(lead, visit)} venue={lead.standfirst} image={lead.image_url} stateKey="news-lead" clearIslands onOpen={() => open(lead)}
+            <HybridPhotoFrame title={lead.headline} kicker={joinDateline([lead.kicker, storyTime(lead.published_at)])} tone="dim" kickerDot={isNewStory(lead, visit)} venue={lead.standfirst} image={lead.image_url} stateKey="news-lead" layout="stacked" onOpen={() => open(lead)}
               facts={joinDateline([`${readingMinutes(lead.body_blocks)} min read`, engagementFor(lead.id).likeCount > 0 ? t('overview.news.likes', { count: engagementFor(lead.id).likeCount }) : null, engagementFor(lead.id).commentCount > 0 ? t('overview.news.comments', { count: engagementFor(lead.id).commentCount }) : null])}
               card={lead.tournament_id ? <NewsEventGlass tournamentId={lead.tournament_id} variant="news" /> : null} />
             <HybridTiles cells={cells} />
