@@ -79,7 +79,7 @@ import { useTourPlayerFollows } from './useTourPlayerFollows';
 import { useAIPredictions } from '../hooks/useAIPredictions';
 import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
 import { LiveTabRows } from './LiveTabBoard';
-import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import { liveTabBetweenRing, liveTabBetweenSub, liveTabSuspendedSub, liveTabSearchFoot, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
 import './liveTab63.css';
 
 
@@ -620,7 +620,7 @@ export function LeaderboardTab() {
         </> : null}
         {!startsToday && !between && fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
 
-        {!startsToday && mine.length > 0 ? <section data-lb63-your-players>
+        {!startsToday && !searchQuery.trim() && mine.length > 0 ? <section data-lb63-your-players>
           <HybridHead eyebrow={t('liveTab.yourPlayers.eyebrow')} title={yourTitle} />
           <div className="ov48-card lb63-card"><LiveTabRows {...rowsProps} rows={mine} below={below} /></div>
         </section> : null}
@@ -640,14 +640,16 @@ export function LeaderboardTab() {
               <button type="button" onClick={() => refetchBoard()} style={{ background: INK, color: TOUR_CANVAS, border: 'none', borderRadius: 999, padding: '10px 20px', fontFamily: F, fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>{t('board.retry')}</button>
             </div>
           ) : filteredEntries.length === 0 ? (
+            <div className={searchQuery.trim() ? 'ov48-card lb63-card lb63d-empty' : undefined} data-lb63d-empty={searchQuery.trim() ? '' : undefined}>
             <EditorialEmpty tint="slate" eyebrow={t('empty.leaderboard.noPlayersMatch.eyebrow')}
               title={searchQuery.trim() ? t('empty.leaderboard.noPlayersMatch.title') : t('empty.leaderboard.notPosted.title')}
               body={searchQuery.trim() ? t('empty.leaderboard.noPlayersMatch.body') : t('empty.leaderboard.notPosted.body')} />
+            </div>
           ) : <>
             <div className="ov48-card lb63-card">
               <LiveTabRows {...rowsProps} rows={filteredEntries} header cutIndex={filteredCutIndex} cutRow={cutRow} below={below} onDockChange={onDockChange} />
             </div>
-            <div className="lb63-foot" data-lb63-foot>{footLine}</div>
+            <div className="lb63-foot" data-lb63-foot>{searchQuery.trim() ? liveTabSearchFoot(t as never, filteredEntries.length, searchQuery.trim()) : footLine}</div>
           </>}
         </section>}
         <ScorecardSheet open={sheetTarget != null} onClose={() => setSheetTarget(null)} tournamentId={selected?.id ?? null} target={sheetTarget} />

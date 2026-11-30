@@ -16,7 +16,14 @@
 .lb63-head-row > .ov48-head { flex:1 1 auto; min-width:0; }
 .lb63-search { flex:none; width:34px; height:34px; margin:0 20px 12px 0; border-radius:12px; display:grid; place-items:center; background:#18181D; border:1px solid rgba(255,255,255,.1); color:rgba(248,250,252,.8); padding:0; cursor:pointer; transition:opacity 120ms ease; }
 .lb63-search:active { opacity:.7; }
-.lb63-search-field { padding:0 16px 12px; }
+.lb63-search-field { margin:0 16px 10px; display:flex; }
+/* Brief 63D: tab-scoped skin over the shared SearchFieldBox (inline styles need !important). */
+.lb63-search-field > div { height:40px !important; border-radius:14px !important; background:#18181D !important; border:1px solid rgba(255,255,255,.12) !important; padding:0 14px !important; gap:10px !important; }
+.lb63-search-field > div > svg { color:rgba(248,250,252,.5) !important; }
+.lb63-search-field input { font-size:15px; font-weight:500; }
+.lb63-search-field button > div { width:auto !important; height:auto !important; background:none !important; }
+.lb63-search-field button svg { width:13px !important; height:13px !important; color:rgba(248,250,252,.5) !important; }
+.lb63d-empty { padding:8px 0; }
 .lb63-card.ov48-card { padding:4px 14px; }
 .lb63-row { display:grid; gap:4px; align-items:center; height:42px; font-weight:600; }
 .lb63-row + .lb63-row { border-top:1px solid rgba(255,255,255,.05); }

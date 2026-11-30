@@ -89,3 +89,8 @@ export function liveTabBetweenRing(entries: BoardEntry[], cutMade: boolean): { k
     ? { key: 'madeCut', count: entries.filter(e => !missedCut(e)).length, field: entries.length }
     : { key: 'underPar', count: entries.filter(e => isActiveEntry(e) && e.score != null && e.score < 0).length, field: entries.length };
 }
+
+/** Brief 63D: search footnote — "{n} players match “{query}”…", singular at one. */
+export function liveTabSearchFoot(t: NumberTranslator, n: number, query: string): string {
+  return t(n === 1 ? 'liveTab.search.matchOne' : 'liveTab.search.matchOther', { n, query });
+}

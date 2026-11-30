@@ -2092,6 +2092,10 @@
       "leadStopped": "{{lead}} when play stopped",
       "title": "Play is suspended",
       "body": "Scores stay where they stopped and pick up the moment play resumes."
+    },
+    "search": {
+      "matchOne": "1 player matches “{{query}}” · clear the search to see everyone",
+      "matchOther": "{{n}} players match “{{query}}” · clear the search to see everyone"
     }
   }
 }
