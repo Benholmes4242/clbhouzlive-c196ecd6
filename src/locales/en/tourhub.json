@@ -1980,6 +1980,27 @@
     "fieldInline": "Field {{v}} from {{n}}"
   },
   "news": {
+    "hybrid": {
+      "new": "New since your visit",
+      "aboutPlayers": "About your players",
+      "week": "This week",
+      "searchPlaceholder": "Search every story",
+      "yourPlayers": "Your players",
+      "playerOne": "{{first}} in the news",
+      "playerTwo": "{{first}} and {{second}} in the news",
+      "playerMany": "{{count}} of your players in the news",
+      "top": "Top stories",
+      "topWeek": "{{count}} more from this week",
+      "topStories": "{{count}} more stories",
+      "byEvent": "By event",
+      "event": "{{count}} stories from the {{event}}",
+      "eventThe": "{{count}} stories from {{event}}",
+      "all": "All",
+      "storyCount_one": "{{count}} story",
+      "storyCount_other": "{{count}} stories",
+      "archive": "The archive",
+      "archiveTitle": "Everything else, newest first"
+    },
     "masthead": "TOUR NEWS",
     "allStories": "ALL STORIES",
     "amateurNews": "AMATEUR NEWS",

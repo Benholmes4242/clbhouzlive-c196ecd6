@@ -1,0 +1,39 @@
+/* Brief 64: every selector is scoped to the opt-in News surface. Existing
+   ov48 semantic materials are reused; local alpha roles match mock64. */
+.nw64 { --nw64-body:rgba(248,250,252,.72); --nw64-placeholder:rgba(248,250,252,.45); --nw64-line:rgba(255,255,255,.12); --nw64-field:#18181D; --nw64-action:rgba(248,250,252,.62); color:var(--ov48-ink); }
+.nw64 .ov48-title { font-size:28px; line-height:1.08; }
+.nw64 .ov48-venue { margin-top:8px; font-size:13.5px; line-height:1.45; color:var(--nw64-body); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nw64 .nw64-dot { width:7px; height:7px; border-radius:50%; background:var(--ov48-live); display:inline-block; flex:none; }
+.nw64 .nw64-glass { display:block; width:100%; height:auto; background:none; border:0; padding:0; text-align:left; color:inherit; border-radius:0; }
+.nw64 .nw64-glass:active { opacity:.7; }
+.nw64 .ov48-tile b { font-size:20px; font-weight:700; }
+.nw64 .nw64-search { display:flex; width:calc(100% - 32px); margin:14px 16px 10px; height:40px; border-radius:14px; background:var(--nw64-field); border:1px solid var(--nw64-line); padding:0 14px; gap:10px; justify-content:flex-start; color:var(--ov48-label); font-size:15px; font-weight:500; }
+.nw64 .nw64-search span { color:var(--nw64-placeholder); }
+.nw64 .nw64-list { padding:2px 14px; }
+.nw64 .nw64-row { display:flex; gap:12px; align-items:flex-start; justify-content:flex-start; padding:13px 0; width:100%; height:auto; border:0; background:none; border-radius:0; text-align:left; white-space:normal; color:var(--ov48-ink); }
+.nw64 .nw64-row + .nw64-row { border-top:1px solid var(--ov48-border); }
+.nw64 .nw64-row-copy { flex:1; min-width:0; }
+.nw64 .nw64-kicker { display:flex; align-items:center; gap:6px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-label); }
+.nw64 .nw64-row b,.nw64 .nw64-pair-card b { display:block; margin-top:5px; font-size:14.5px; font-weight:700; line-height:1.25; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.nw64 .nw64-meta { margin-top:5px; font-size:11.5px; font-weight:400; color:var(--ov48-label); }
+.nw64 .nw64-player { color:var(--ov48-ink); font-weight:600; }
+.nw64 .nw64-live { color:var(--ov48-live); }
+.nw64 .nw64-likes { display:inline-flex; gap:4px; align-items:center; }
+.nw64 .nw64-likes svg { width:11px; height:11px; }
+.nw64 .nw64-thumb { flex:none; width:64px; height:64px; border-radius:12px; object-fit:cover; }
+.nw64 .nw64-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0 16px 8px; }
+.nw64 .nw64-pair-card { display:block; height:auto; min-width:0; padding:0; border-radius:20px; overflow:hidden; background:var(--ov48-card); border:1px solid var(--ov48-border); white-space:normal; color:var(--ov48-ink); text-align:left; }
+.nw64 .nw64-pair-image { display:block; height:110px; width:100%; object-fit:cover; }
+.nw64 .nw64-pair-copy { padding:10px 12px 12px; }
+.nw64 .nw64-pair-card b { font-size:13.5px; }
+.nw64 .nw64-archive { padding:4px 14px; }
+.nw64 .nw64-group { padding:12px 0 4px; font-size:9.5px; font-weight:700; letter-spacing:.14em; color:var(--nw64-placeholder); }
+.nw64 .nw64-archive-row { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; width:100%; padding:11px 0; border:0; border-top:1px solid var(--ov48-border); border-radius:0; background:none; text-align:left; color:var(--ov48-ink); }
+.nw64 .nw64-group + .nw64-archive-row { border-top:0; }
+.nw64 .nw64-date { text-align:center; }
+.nw64 .nw64-date b { display:block; font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+.nw64 .nw64-date small { font-size:9px; font-weight:700; letter-spacing:.12em; color:var(--nw64-placeholder); }
+.nw64 .nw64-archive-row h4 { margin:0; font-size:14px; font-weight:600; line-height:1.3; }
+.nw64 .nw64-archive-row.read h4 { color:var(--ov48-label); }
+.nw64 .nw64-older { display:block; width:calc(100% + 28px); height:auto; margin:4px -14px 0; padding:12px 14px 10px; border:0; border-top:1px solid var(--ov48-border); background:none; border-radius:0; font-size:12.5px; font-weight:600; color:var(--nw64-action); text-align:center; }
+.nw64 .lb63-chips { will-change:transform; }

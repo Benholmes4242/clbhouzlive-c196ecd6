@@ -38,7 +38,7 @@ export function useNewsEventBoard(tournamentId: string | null, enabled: boolean)
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sr_leaderboards')
-        .select('id,tournament_id,position,position_tied,score,today,today_round,thru,status,round_1,round_2,round_3,round_4,player:sr_players!sr_leaderboards_player_id_fkey(id,full_name,last_name)')
+        .select('id,tournament_id,position,position_tied,score,today,today_round,thru,status,round_1,round_2,round_3,round_4,player:sr_players!sr_leaderboards_player_id_fkey(id,sr_id,full_name,last_name,photo_url)')
         .eq('tournament_id', tournamentId as string)
         .order('position', { ascending: true })
         .limit(200);

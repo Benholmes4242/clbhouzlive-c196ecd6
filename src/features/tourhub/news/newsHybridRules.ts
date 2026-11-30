@@ -1,0 +1,26 @@
+/** Brief 64 presentation only. Story pools remain newsPageRules-owned; these
+ * descriptors expose dynamic title inputs without forking translation copy. */
+import type { TourStory } from './useTourStories';
+import type { NewsPresentation } from '../overview/sections/overviewNewsRules';
+import { numberWord } from '../_shared/numberLanguage';
+import { storiesThisWeek } from './newsPageRules';
+
+const capitalCount = (n: number) => { const word = numberWord(n); return word[0].toUpperCase() + word.slice(1); };
+export function newsPlayersTitle(players: Array<NewsPresentation['followedPlayer']>) {
+  const distinct = [...new Map(players.flatMap(p => p ? [[p.id, p.surname] as const] : [])).values()];
+  const key = distinct.length === 1 ? 'playerOne' : distinct.length === 2 ? 'playerTwo' : 'playerMany';
+  return { key: `news.hybrid.${key}`, values: { first: distinct[0] ?? '', second: distinct[1] ?? '', count: capitalCount(distinct.length) }, count: distinct.length };
+}
+export function newsTopTitle(stories: TourStory[], now = new Date()) {
+  return { key: storiesThisWeek(stories, now) === stories.length ? 'news.hybrid.topWeek' : 'news.hybrid.topStories', values: { count: capitalCount(stories.length) } };
+}
+export function newsEventTitle(event: string, count: number) {
+  return { key: /^the /i.test(event) ? 'news.hybrid.eventThe' : 'news.hybrid.event', values: { event, count: capitalCount(count) } };
+}
+export function newsHybridTiles(available: boolean, newCount: number, member: boolean, yourCount: number, weekCount: number) {
+  return [
+    available && newCount > 0 ? { key: 'new', labelKey: 'news.hybrid.new', value: newCount } : null,
+    member && yourCount > 0 ? { key: 'players', labelKey: 'news.hybrid.aboutPlayers', value: yourCount } : null,
+    weekCount > 0 ? { key: 'week', labelKey: 'news.hybrid.week', value: weekCount } : null,
+  ].filter(cell => cell != null);
+}

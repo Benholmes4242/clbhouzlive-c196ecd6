@@ -29,6 +29,7 @@ export const IMMERSIVE_EXACT_ROUTES = [
      Handicap page does. The '/explore' entry stays: it is the redirect shim
      into /amateur, not a surface of its own. */
   '/tourhub',
+  '/tour/news',
 ] as const;
 
 export const LIGHT_IMMERSIVE_EXACT_ROUTES = [

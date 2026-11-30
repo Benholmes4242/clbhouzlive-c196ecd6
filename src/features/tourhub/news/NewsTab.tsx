@@ -53,6 +53,16 @@ import { NEWS_TOUR_LABELS, type NewsPresentation } from '../overview/sections/ov
 import { displayEventName } from '../overview/sections/ComingUp';
 import { readingMinutes } from './readingTime';
 import { NewsEventCard } from './NewsEventCard';
+import { Button } from '@/components/ui/button';
+import { HybridPhotoFrame } from '../components/overview-v3/HybridPhotoFrame';
+import { HybridHead, HybridTiles } from '../components/overview-v3/OverviewHybridSections';
+import { NewsEventGlass } from './NewsEventGlass';
+import { NewsListRow } from './NewsListRow';
+import { NewsPairCard } from './NewsPairCard';
+import { joinDateline, storyTime } from './storyTime';
+import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle } from './newsHybridRules';
+import './news64.css';
+import '../leaderboard/liveTab63.css';
 import { useNewsEventNames, useNewsSearch } from './newsPageData';
 import {
   archiveDay,
@@ -65,6 +75,7 @@ import {
   highlightSegments,
   NEWS_PAGE_SIZE,
   storyDay,
+  storiesThisWeek,
   yourPlayersStories,
 } from './newsPageRules';
 
@@ -240,13 +251,19 @@ export function StoryRow({ story, onOpen, compact = false, engagement }: { story
 /** THE ARCHIVE ROW. Date block (day over weekday; day over MONTH in search
  * results), headline, then the tour label (or the story's kicker when it has
  * no tour) and the reading time — or "✓ Read" once opened. */
-function ArchiveRow({ story, read, query, onOpen }: { story: TourStory; read: boolean; query?: string; onOpen: () => void }) {
+function ArchiveRow({ story, read, query, onOpen, hybrid = false }: { story: TourStory; read: boolean; query?: string; onOpen: () => void; hybrid?: boolean }) {
   const { t } = useTranslation('tourhub');
   const date = storyDay(story.published_at);
   const label = NEWS_TOUR_LABELS[story.tour_slug ?? ''] || story.kicker?.trim() || '';
   const headline = query
     ? highlightSegments(story.headline, query).map((seg, i) => (seg.match ? <mark key={i}>{seg.text}</mark> : <Fragment key={i}>{seg.text}</Fragment>))
     : story.headline;
+  if (hybrid) return (
+    <Button type="button" variant={null} size={null} className={`nw64-archive-row${read ? ' read' : ''}`} onClick={onOpen} aria-label={`Read ${story.headline}`} data-news-archive-row={story.id}>
+      <div className="nw64-date"><b>{date ? archiveDay(date) : ''}</b><small>{date ? (query ? archiveMonthShort(date) : archiveWeekday(date)) : ''}</small></div>
+      <div><h4>{headline}</h4><div className="nw64-meta">{label ? <>{label}<span aria-hidden> · </span></> : null}{read ? <span data-news-read>{t('news.page.read', '✓ Read')}</span> : <span>{t('news.minRead', { n: readingMinutes(story.body_blocks) })}</span>}</div></div>
+    </Button>
+  );
   return (
     <button type="button" className={`tour-news-ar${read ? ' read' : ''}`} onClick={onOpen} aria-label={`Read ${story.headline}`}>
       <div className="tour-news-ar-date">
@@ -492,15 +509,21 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
     </>
   );
 
-  /* NEWS ISLANDS (10 Nov 2026): with `islands` the lead photo bleeds into the
-     notch like the Tour overview hero — 500px at y=0 behind the status bar
-     and the islands, the "Tour News" head overlaid at CHROME_CLEARANCE, and
-     the fresh line directly below the photo. The lead becomes a div with
-     button semantics because the overlaid search button cannot nest inside a
-     <button>. Without `islands` the page renders exactly as before. */
+  /* Brief 64: islands alone share the canonical photo, glass and section
+     heads. Pools, visit tracking and the non-islands branch stay unchanged.
+     NewsListRow/NewsEventGlass own reusable grammar for the story follow-up. */
   if (islands) {
+    const playersTitle = newsPlayersTitle(yourPlayers.map(s => presentationFor(s).followedPlayer));
+    const topTitle = newsTopTitle([...pair, ...rows]);
+    const firstChip = railChips[0];
+    const eventTitle = newsEventTitle(displayEventName(eventNames?.get(firstChip?.id ?? '') ?? ''), firstChip?.count ?? 0);
+    const cells = newsHybridTiles(visit.available, newCount, !!viewerId, yourPlayers.length, storiesThisWeek(lensStories)).map(cell => ({ ...cell, value: String(cell.value), label: t(cell.labelKey) }));
+    const rowProps = (s: TourStory) => {
+      const p = presentationFor(s);
+      return { story: s, onOpen: () => open(s), isNew: p.isNew, likes: p.engagement?.likes ?? 0, liveRound: p.liveRound, followedName: p.followedPlayer?.surname };
+    };
     return (
-      <div ref={visitRef as React.MutableRefObject<HTMLDivElement | null>} className="tour-news tour-news--islands" style={{ fontFamily: FONT }}>
+      <div ref={visitRef as React.MutableRefObject<HTMLDivElement | null>} className="tour-news tour-news--islands nw64" style={{ fontFamily: FONT }}>
         {searchOpen ? (
           <div style={{ paddingTop: CHROME_CLEARANCE }}>
             {searchBar}
@@ -508,26 +531,33 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
           </div>
         ) : (
           <>
-            <div
-              role="button"
-              tabIndex={0}
-              className="tour-news-lead"
-              onClick={() => open(lead)}
-              onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(lead); } }}
-              aria-label={`Read ${lead.headline}`}
-              data-testid="tour-news-lead"
-            >
-              {lead.image_url && <img src={lead.image_url} alt="" loading="eager" decoding="async" />}
-              <header className="tour-news-head" style={{ position: 'absolute', top: CHROME_CLEARANCE, left: 24, right: 24, padding: 0, zIndex: 2 }}>
-                <h1>Tour News</h1>
-                <button type="button" className="tour-news-search-btn" aria-label="Search stories" onClick={(e) => { e.stopPropagation(); setSearchOpen(true); }}>
-                  <Search size={17} aria-hidden />
-                </button>
-              </header>
-              {leadCopy}
-            </div>
-            {freshLine}
-            {belowLead}
+            <HybridPhotoFrame title={lead.headline} kicker={joinDateline([lead.kicker, storyTime(lead.published_at)])} tone="dim" kickerDot={isNewStory(lead, visit)} venue={lead.standfirst} image={lead.image_url} stateKey="news-lead" onOpen={() => open(lead)}
+              facts={joinDateline([`${readingMinutes(lead.body_blocks)} min read`, engagementFor(lead.id).likeCount > 0 ? t('overview.news.likes', { count: engagementFor(lead.id).likeCount }) : null, engagementFor(lead.id).commentCount > 0 ? t('overview.news.comments', { count: engagementFor(lead.id).commentCount }) : null])}
+              card={lead.tournament_id ? <NewsEventGlass tournamentId={lead.tournament_id} variant="news" /> : null} />
+            <HybridTiles cells={cells} />
+            <Button type="button" variant={null} size={null} className="nw64-search" aria-label="Search stories" onClick={() => setSearchOpen(true)}><Search size={16} aria-hidden /><span>{t('news.hybrid.searchPlaceholder')}</span></Button>
+            {viewerId && yourPlayers.length > 0 ? <section data-news-your-players data-news-player-count={playersTitle.count}>
+              <HybridHead eyebrow={t('news.hybrid.yourPlayers')} title={t(playersTitle.key, playersTitle.values)} />
+              <div className="ov48-card nw64-list">{yourPlayers.map(s => <NewsListRow key={s.id} {...rowProps(s)} />)}</div>
+            </section> : null}
+            {pair.length + rows.length > 0 ? <section data-news-top-stories>
+              <HybridHead eyebrow={t('news.hybrid.top')} title={t(topTitle.key, topTitle.values)} />
+              {pair.length === 2 ? <div className="nw64-pair">{pair.map(s => <NewsPairCard key={s.id} {...rowProps(s)} />)}</div> : null}
+              {rows.length > 0 ? <div className="ov48-card nw64-list">{rows.map(s => <NewsListRow key={s.id} {...rowProps(s)} />)}</div> : null}
+            </section> : null}
+            {railChips.length >= EVENT_CHIP_MIN && eventNames ? <section data-news-by-event>
+              <HybridHead eyebrow={t('news.hybrid.byEvent')} title={t(eventTitle.key, eventTitle.values)} />
+              <div className="lb63-chips" role="group" aria-label="By event">
+                <Button type="button" variant={null} size={null} className="lb63-chip" aria-pressed={activeEvent === null} onClick={() => { setEventFilter(null); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{t('news.hybrid.all')}</b><small>{t('news.hybrid.storyCount', { count: archivePool.length })}</small></Button>
+                {railChips.map(chip => <Button key={chip.id} type="button" variant={null} size={null} className="lb63-chip" aria-pressed={activeEvent === chip.id} onClick={() => { setEventFilter(chip.id); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{displayEventName(eventNames.get(chip.id) ?? '')}</b><small>{t('news.hybrid.storyCount', { count: chip.count })}</small></Button>)}
+              </div>
+            </section> : null}
+            {groups.length > 0 ? <section data-news-archive>
+              <HybridHead eyebrow={t('news.hybrid.archive')} title={t('news.hybrid.archiveTitle')} />
+              <div className="ov48-card nw64-archive">{groups.map(group => <Fragment key={group.key}><div className="nw64-group" data-news-group={group.key}>{group.label}</div>{group.stories.map(s => <ArchiveRow key={s.id} story={s} read={visit.openedIds.includes(s.id)} hybrid onOpen={() => open(s)} />)}</Fragment>)}
+                {visibleArchive.length < archiveStories.length ? <Button type="button" variant={null} size={null} className="nw64-older" onClick={() => setArchiveLimit(current => current + NEWS_PAGE_SIZE)}>{t('news.page.showOlder', 'Show older stories')}</Button> : null}
+              </div>
+            </section> : null}
           </>
         )}
         <ScrollToTopGlass />

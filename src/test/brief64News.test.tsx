@@ -1,0 +1,196 @@
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { readFileSync } from 'node:fs';
+
+vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+const h = vi.hoisted(() => ({ stories: [] as any[], viewer: null as { id: string } | null, follows: new Set<string>(), presentations: new Map(), names: new Map(), tournament: null as Record<string, unknown> | null, board: [] as any[], pending: false }));
+vi.mock('@/features/tourhub/news/useTourStories', async original => ({ ...await original<typeof import('@/features/tourhub/news/useTourStories')>(), useTourStories: () => ({ stories: h.stories, isLoading: false }) }));
+vi.mock('@/features/stories/useStoryEngagement', () => ({ useStoryEngagement: () => ({ engagementFor: () => ({ likeCount: 0, commentCount: 0 }) }) }));
+vi.mock('@/features/tourhub/leaderboard/useTourPlayerFollows', () => ({ useTourPlayerFollows: () => ({ ids: h.follows }) }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: h.viewer }) }));
+vi.mock('@/features/guest/useIsGuest', () => ({ useIsGuest: () => false }));
+vi.mock('@/features/tourhub/hooks/useTourLensFromPicker', () => ({ useTourLensFromPicker: () => {} }));
+vi.mock('@/features/tourhub/hooks/useTourSelection', () => ({ readStoredTour: () => null }));
+vi.mock('@/features/tourhub/overview/sections/useOverviewNewsData', () => ({ useOverviewNewsData: () => h.presentations }));
+vi.mock('@/features/tourhub/news/newsPageData', () => ({ useNewsEventNames: () => ({ data: h.names }), useNewsSearch: () => ({ active: false, results: [] }), useNewsEventBoard: () => ({ data: h.board, isPending: h.pending }) }));
+vi.mock('@/features/tourhub/hooks/useTourHubData', async original => ({ ...await original<typeof import('@/features/tourhub/hooks/useTourHubData')>(), useTourTournament: () => ({ data: h.tournament, isPending: h.pending }) }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
+
+import type { TourStory } from '@/features/tourhub/news/useTourStories';
+import { HybridPhotoFrame } from '@/features/tourhub/components/overview-v3/HybridPhotoFrame';
+import { NewsTab } from '@/features/tourhub/news/NewsTab';
+import { NewsListRow } from '@/features/tourhub/news/NewsListRow';
+import { NewsPairCard } from '@/features/tourhub/news/NewsPairCard';
+import { NewsEventGlass, newsEventGlassCard, newsGlassTournament } from '@/features/tourhub/news/NewsEventGlass';
+import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle } from '@/features/tourhub/news/newsHybridRules';
+import { archiveGroups, storiesThisWeek } from '@/features/tourhub/news/newsPageRules';
+import { NEWS_LAST_SEEN, NEWS_OPENED } from '@/features/tourhub/news/newsVisit';
+import { resolveChrome } from '@/features/chrome-v2/registry';
+import { isImmersiveRoute } from '@/components/header/globalHeaderRules';
+
+function story(id: string, extra: Partial<TourStory> = {}): TourStory {
+  return { id, slug: id, headline: id, kicker: id, standfirst: id, body_blocks: [], image_url: '/image.jpg', image_credit: null, tour_slug: 'pga', tournament_id: null, published_at: new Date().toISOString(), ...extra };
+}
+const tournament = () => ({ id: 'event', name: 'Australian PGA', status: 'closed', start_date: '2026-11-26', end_date: '2026-11-29', tour_code: 'euro', current_round: 4, event_type: 'stroke', venue_par: 72, winner_id: 'sr-winner' });
+const board = () => [
+  { id: 'winner', position: 1, score: -16, today: 0, today_round: 4, thru: 18, round_4: 0, player: { id: 'winner', sr_id: 'sr-winner', full_name: 'Nicolai Von Dellingshausen', photo_url: null } },
+  { id: 'runner', position: 2, score: -14, player: { id: 'runner', full_name: 'Runner Up' } },
+];
+function Location() { return <output data-location>{useLocation().pathname}</output>; }
+function mount() { return render(<MemoryRouter><NewsTab islands immersiveHero={false} /></MemoryRouter>); }
+beforeEach(() => {
+  cleanup(); localStorage.clear(); h.stories = [story('lead')]; h.viewer = null; h.follows = new Set(); h.presentations = new Map(); h.names = new Map(); h.tournament = null; h.board = []; h.pending = false;
+});
+
+describe('Brief 64 News rules and shared controls', () => {
+  it('freshness dot requires the explicit opt-in and dim tone', () => {
+    const props = { title: 'story', kicker: 'kicker', image: null, stateKey: 'news-lead' };
+    const v = render(<HybridPhotoFrame {...props} />);
+    expect(v.container.querySelector('.nw64-dot')).toBeNull();
+    v.rerender(<HybridPhotoFrame {...props} kickerDot />);
+    expect(v.container.querySelectorAll('.nw64-dot')).toHaveLength(1);
+    v.rerender(<HybridPhotoFrame {...props} kickerDot tone="suspended" />);
+    expect(v.container.querySelector('.nw64-dot')).toBeNull();
+    v.rerender(<HybridPhotoFrame {...props} kickerDot tone="live" />);
+    expect(v.container.querySelector('.nw64-dot')).toBeNull();
+    expect(v.container.querySelector('.ov48-live-dot')).not.toBeNull();
+  });
+  it('the new tile requires available visit storage and a positive count', () => {
+    expect(newsHybridTiles(true, 3, false, 0, 0).map(c => [c.key, c.value])).toEqual([['new', 3]]);
+    expect(newsHybridTiles(false, 3, false, 0, 0)).toEqual([]);
+    expect(newsHybridTiles(true, 0, false, 0, 0)).toEqual([]);
+  });
+  it('the players tile requires a member and positive story count', () => {
+    expect(newsHybridTiles(true, 0, true, 2, 0).map(c => [c.key, c.value])).toEqual([['players', 2]]);
+    expect(newsHybridTiles(true, 0, false, 2, 0)).toEqual([]);
+    expect(newsHybridTiles(true, 0, true, 0, 0)).toEqual([]);
+  });
+  it('the week tile is positive-only and follows new and players', () => {
+    expect(newsHybridTiles(true, 3, true, 2, 14).map(c => [c.key, c.value])).toEqual([['new', 3], ['players', 2], ['week', 14]]);
+    expect(newsHybridTiles(true, 0, false, 0, 0)).toEqual([]);
+  });
+  it('all-zero tiles leave no row and an opened lead has no freshness dot', () => {
+    h.stories = [story('lead', { published_at: '2020-01-01' })];
+    localStorage.setItem(NEWS_LAST_SEEN, String(Date.now() - 1000));
+    localStorage.setItem(NEWS_OPENED, JSON.stringify(['lead']));
+    const v = mount();
+    expect(v.container.querySelector('[data-overview-hybrid-tiles]')).toBeNull();
+    expect(v.container.querySelector('.nw64-dot')).toBeNull();
+  });
+  it('one distinct followed player selects the one-player title inputs', () => {
+    const p = { id: 's', surname: 'Smith', followed: true, live: false };
+    expect(newsPlayersTitle([p, p])).toMatchObject({ key: 'news.hybrid.playerOne', count: 1, values: { first: 'Smith' } });
+  });
+  it('two players preserve story order in the title inputs', () => {
+    expect(newsPlayersTitle([{ id: 's', surname: 'Smith', followed: true, live: false }, { id: 'sc', surname: 'Scheffler', followed: true, live: false }])).toMatchObject({ key: 'news.hybrid.playerTwo', count: 2, values: { first: 'Smith', second: 'Scheffler' } });
+  });
+  it('three distinct players select the count-led title', () => {
+    expect(newsPlayersTitle(['s', 'sc', 'r'].map(id => ({ id, surname: id, followed: true, live: false })))).toMatchObject({ key: 'news.hybrid.playerMany', count: 3, values: { count: 'Three' } });
+  });
+  it('top title uses the week descriptor only when every story qualifies', () => {
+    const now = new Date(2026, 10, 30, 12);
+    const current = story('current', { published_at: new Date(2026, 10, 30, 0).toISOString() });
+    const old = story('old', { published_at: new Date(2026, 10, 29, 23).toISOString() });
+    expect(newsTopTitle([current, current], now)).toEqual({ key: 'news.hybrid.topWeek', values: { count: 'Two' } });
+    expect(newsTopTitle([current, old], now).key).toBe('news.hybrid.topStories');
+  });
+  it('event title drops its extra article for names starting with The', () => {
+    expect(newsEventTitle('The Open', 6)).toEqual({ key: 'news.hybrid.eventThe', values: { event: 'The Open', count: 'Six' } });
+    expect(newsEventTitle('Australian PGA', 6).key).toBe('news.hybrid.event');
+  });
+  it('Monday midnight is included and Sunday immediately before is excluded', () => {
+    const now = new Date(2026, 10, 30, 12);
+    const stories = [story('sun', { published_at: new Date(2026, 10, 29, 23, 59, 59).toISOString() }), story('mon', { published_at: new Date(2026, 10, 30, 0).toISOString() })];
+    expect(storiesThisWeek(stories, now)).toBe(1);
+    expect(archiveGroups(stories, now).find(g => g.key === 'this-week')?.stories.map(s => s.id)).toEqual(['mon']);
+  });
+  it('archive groups contain read rows with older paging last and chips filter only archive', () => {
+    h.stories = Array.from({ length: 20 }, (_, i) => story(String(i), { tournament_id: `e${i % 3}` }));
+    h.names = new Map([['e0', 'The Open'], ['e1', 'Event one'], ['e2', 'Event two']]);
+    localStorage.setItem(NEWS_OPENED, JSON.stringify(['6']));
+    const v = mount();
+    const archive = v.container.querySelector('.nw64-archive');
+    expect(archive?.querySelector('[data-news-group]')).not.toBeNull();
+    expect(archive?.querySelector('[data-news-archive-row="6"].read [data-news-read]')).not.toBeNull();
+    expect(archive?.querySelectorAll('[data-news-archive-row]')).toHaveLength(10);
+    expect(archive?.lastElementChild?.classList.contains('nw64-older')).toBe(true);
+    const older = archive?.querySelector('.nw64-older');
+    if (older) fireEvent.click(older);
+    expect(archive?.querySelectorAll('[data-news-archive-row]')).toHaveLength(14);
+    const chip = v.container.querySelectorAll('.lb63-chip')[1];
+    fireEvent.click(chip);
+    expect(v.container.querySelectorAll('[data-news-archive-row]')).toHaveLength(5);
+    expect(v.container.querySelectorAll('[data-news-pair]')).toHaveLength(2);
+  });
+  it('chip counts have locale singular and plural definitions', () => {
+    const locale = JSON.parse(readFileSync('src/locales/en/tourhub.json', 'utf8'));
+    expect(Object.keys(locale.news.hybrid)).toContain('storyCount_one');
+    expect(Object.keys(locale.news.hybrid)).toContain('storyCount_other');
+  });
+  it('list meta omits empty parts and unmounts a failed thumbnail', () => {
+    const onOpen = vi.fn();
+    const v = render(<NewsListRow story={story('row')} onOpen={onOpen} isNew likes={4} liveRound={2} followedName="Smith" />);
+    expect(v.container.querySelectorAll('[data-news-live], [data-news-followed], [data-news-minutes], [data-news-likes]')).toHaveLength(4);
+    expect(v.container.querySelector('.nw64-dot')).not.toBeNull();
+    const image = v.container.querySelector('img');
+    expect(image).not.toBeNull(); if (image) fireEvent.error(image);
+    expect(v.container.querySelector('img')).toBeNull();
+    v.rerender(<NewsListRow story={story('row')} onOpen={onOpen} isNew={false} likes={0} />);
+    expect(v.container.querySelector('[data-news-live], [data-news-followed], [data-news-likes]')).toBeNull();
+    fireEvent.click(v.getByRole('button')); expect(onOpen).toHaveBeenCalledOnce();
+  });
+  it('pair photo unmounts on error rather than leaving a placeholder', () => {
+    const v = render(<NewsPairCard story={story('pair')} onOpen={() => {}} isNew={false} likes={0} />);
+    const image = v.container.querySelector('img'); expect(image).not.toBeNull(); if (image) fireEvent.error(image);
+    expect(v.container.querySelector('img')).toBeNull();
+    expect(v.container.querySelector('.nw64-pair-copy')).not.toBeNull();
+  });
+  it('results use the canonical champion with FINAL event label', () => {
+    const tm = newsGlassTournament(tournament());
+    const card = newsEventGlassCard(tm, { kind: 'results', variant: 'standard', finishDate: tm.endDate, meta: '' }, board());
+    expect(card).toMatchObject({ label: 'Australian PGA · FINAL', champion: true, figure: '−16', under: true });
+    expect(card?.faces?.[0].key).toBe('winner');
+  });
+  it('live card uses the event and current round, never champion', () => {
+    const card = newsEventGlassCard(newsGlassTournament(tournament()), { kind: 'live', round: 2, totalRounds: 4 }, board());
+    expect(card?.label).toBe('Australian PGA · ROUND 2'); expect(card?.champion).toBe(false);
+  });
+  it('suspended card has the suspended event label without champion', () => {
+    const card = newsEventGlassCard(newsGlassTournament(tournament()), { kind: 'suspended', round: 2, totalRounds: 4, reason: null }, board());
+    expect(card?.label).toBe('Australian PGA · SUSPENDED'); expect(card?.champion).toBe(false);
+  });
+  it('upcoming glass omits figures and faces, and empty board carries a field clause', () => {
+    const tm = newsGlassTournament({ ...tournament(), start_date: '2027-01-01' });
+    const state = { kind: 'upcoming', variant: 'far', countdown: '', meta: '' } as const;
+    const empty = newsEventGlassCard(tm, state, []); const populated = newsEventGlassCard(tm, state, board());
+    expect(empty?.figure).toBeUndefined(); expect(empty?.faces).toBeUndefined();
+    expect(empty?.sub?.length).toBeGreaterThan(populated?.sub?.length ?? 0);
+    expect(empty?.name).toContain('1 Jan');
+  });
+  it('cancelled and scoreless live cards render no glass', () => {
+    const tm = newsGlassTournament(tournament());
+    expect(newsEventGlassCard(tm, { kind: 'results', variant: 'cancelled', finishDate: '', meta: '' }, board())).toBeNull();
+    expect(newsEventGlassCard(tm, { kind: 'live', round: 2, totalRounds: 4 }, [])).toBeNull();
+  });
+  it('glass clicks and Enter/Space stop propagation and navigate to the tournament', () => {
+    h.tournament = tournament(); h.board = board();
+    const behind = vi.fn();
+    const v = render(<MemoryRouter initialEntries={['/tour/news']}><div onClick={behind} onKeyDown={behind}><NewsEventGlass tournamentId="event" variant="news" /></div><Location /></MemoryRouter>);
+    const glass = v.getByRole('button');
+    expect(glass.querySelector('.ov48-gold')).not.toBeNull();
+    fireEvent.keyDown(glass, { key: 'Enter' }); fireEvent.keyDown(glass, { key: ' ' }); fireEvent.click(glass);
+    expect(behind).not.toHaveBeenCalled();
+    expect(v.container.querySelector('[data-location]')?.textContent).toBe('/tourhub/tournament/event');
+  });
+  it('pending event reads reserve no space', () => {
+    h.tournament = tournament(); h.board = board(); h.pending = true;
+    const v = render(<MemoryRouter><NewsEventGlass tournamentId="event" variant="news" /></MemoryRouter>);
+    expect(v.container.childElementCount).toBe(0);
+  });
+  it('standalone News uses the immersive dark history-back registry', () => {
+    expect(resolveChrome('/tour/news', new URLSearchParams())).toMatchObject({ chrome: 'island', left: { kind: 'back', title: null, backTarget: 'history', backFallback: '/tourhub?tab=news' }, tone: 'dark', bleed: true, scrim: 'soft' });
+    expect(isImmersiveRoute('/tour/news')).toBe(true);
+  });
+});

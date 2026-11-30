@@ -25,7 +25,7 @@ export function HybridGlassCard({ card }: { card: HybridCardData }) {
 /** Brief 57 opt-ins (tournament page only): `facts` adds the field/purse/par/yards
  * line under the venue, `titleRef` exposes the h1 to the island, and an absent
  * `onOpen` makes the band inert. The overview passes none, so it is unchanged. */
-export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement> }) {
+export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef, kickerDot = false }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement>; /** Brief 64: freshness dot, opt-in only; never adds a dot to other tones. */ kickerDot?: boolean }) {
   const [ready, setReady] = useState(!image);
   useEffect(() => {
     if (!image) { setReady(true); return; }
@@ -40,7 +40,7 @@ export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, ca
   } } : {})}>
     {image ? <img className="ov48-photo-image" src={image} alt="" /> : null}<PhotoBandFade />
     <div className="ov48-photo-content" data-overview-photo-text>
-      <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : null}{kicker}</div>
+      <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : tone === 'dim' && kickerDot ? <i className="nw64-dot" aria-hidden /> : null}{kicker}</div>
       <h1 ref={titleRef} className="ov48-title">{title}</h1>
       {venue ? <div className="ov48-venue">{venue}</div> : null}{facts ? <div className="ov48-facts" data-hybrid-photo-facts>{facts}</div> : null}{card}{footer}
     </div>

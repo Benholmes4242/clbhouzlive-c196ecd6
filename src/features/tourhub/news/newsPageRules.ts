@@ -36,6 +36,17 @@ export interface ArchiveGroup {
   stories: TourStory[];
 }
 
+/** Brief 64: the same local Monday boundary as archiveGroups; injected clock
+ * makes Monday midnight and the tile/title decisions testable together. */
+export function storiesThisWeek(stories: TourStory[], now: Date = new Date()): number {
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const weekStart = todayStart - ((now.getDay() + 6) % 7) * DAY_MS;
+  return stories.filter(story => {
+    const date = storyDay(story.published_at);
+    return date != null && date.getTime() >= weekStart;
+  }).length;
+}
+
 /** THIS WEEK (Mon–Sun of the current week), LAST WEEK, then each earlier
  * month by name, with the year when it is not the current year. */
 export function archiveGroups(stories: TourStory[], now: Date = new Date()): ArchiveGroup[] {

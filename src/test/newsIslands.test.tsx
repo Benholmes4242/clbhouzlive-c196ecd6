@@ -26,6 +26,8 @@ vi.mock('react-i18next', () => ({
 
 const h = vi.hoisted(() => ({
   stories: [] as import('@/features/tourhub/news/useTourStories').TourStory[],
+  tournament: null as Record<string, unknown> | null,
+  board: [] as unknown[],
   search: { debounced: '', active: false, results: [] as unknown[], isLoading: false, settled: false },
 }));
 
@@ -48,12 +50,12 @@ vi.mock('@/features/tourhub/news/newsPageData', async (importOriginal) => {
     ...orig,
     useNewsEventNames: () => ({ data: new Map() }),
     useNewsSearch: () => h.search,
-    useNewsEventBoard: () => ({ data: undefined }),
+    useNewsEventBoard: () => ({ data: h.board, isPending: false }),
   };
 });
 vi.mock('@/features/tourhub/hooks/useTourHubData', async (importOriginal) => {
   const orig = await importOriginal<typeof import('@/features/tourhub/hooks/useTourHubData')>();
-  return { ...orig, useTourTournament: () => ({ data: null, isPending: false }) };
+  return { ...orig, useTourTournament: () => ({ data: h.tournament, isPending: false }) };
 });
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
 
@@ -91,6 +93,7 @@ beforeEach(() => {
   localStorage.clear();
   // Stories publish an hour ago; last visit a day ago → the fresh line shows.
   localStorage.setItem(NEWS_LAST_SEEN, String(Date.now() - 24 * 3600e3));
+  h.tournament = null; h.board = [];
   h.stories = [story('lead'), story('second'), story('third')];
   h.search = { debounced: '', active: false, results: [], isLoading: false, settled: false };
 });
@@ -112,67 +115,58 @@ describe('News tab on the shared islands — hub wiring', () => {
 });
 
 describe('News tab on the shared islands — lead bleed', () => {
-  it('the lead is the first element and contains the head and search button', () => {
+  it('the photo band is first, without an overlaid News head or search button', () => {
     const { container } = mount(true);
-    const root = container.querySelector('.tour-news--islands')!;
-    const lead = root.querySelector('[data-testid="tour-news-lead"]')!;
-    expect(root.firstElementChild).toBe(lead);
-    const head = lead.querySelector('.tour-news-head')!;
-    expect(head.querySelector('h1')!.textContent).toBe('Tour News');
-    expect(head.querySelector('[aria-label="Search stories"]')).not.toBeNull();
-    // jsdom drops var() declarations from inline styles; pin the top in source.
-    expect(source('src/features/tourhub/news/NewsTab.tsx')).toContain('top: CHROME_CLEARANCE');
+    const root = container.querySelector('.tour-news--islands');
+    const band = root?.querySelector('[data-overview-photo-band]');
+    expect(band).not.toBeNull();
+    expect(root?.firstElementChild).toBe(band);
+    expect(band?.querySelector('.tour-news-head')).toBeNull();
+    expect(band?.querySelector('[aria-label="Search stories"]')).toBeNull();
   });
 
-  it('the lead is 500 tall with the top shade ahead of the shared wash', () => {
-    const css = source('src/index.css');
-    expect(css).toContain('.tour-news--islands .tour-news-lead { height:500px; }');
-    expect(css).toContain('.tour-news--islands .tour-news-lead::after { background:linear-gradient(180deg, rgba(10,10,12,0.40) 0%, rgba(10,10,12,0) 30%), var(--news-hero-wash); }');
-    // The shared rule is untouched.
-    expect(css).toContain('.tour-news-lead { position:relative; display:block; width:100%; height:440px;');
+  it('islands renders HybridPhotoFrame and leaves the shared 440px lead rule untouched', () => {
+    const tab = source('src/features/tourhub/news/NewsTab.tsx');
+    expect(tab.slice(tab.indexOf('  if (islands) {'))).toContain('<HybridPhotoFrame');
+    expect(source('src/index.css')).toContain('.tour-news-lead { position:relative; display:block; width:100%; height:440px;');
   });
 
-  it('tapping the search button opens search and does not open the story', () => {
+  it('tapping the Search stories row opens search and removes the band', () => {
     const { container } = mount(true);
-    const lead = container.querySelector('[data-testid="tour-news-lead"]')!;
-    fireEvent.click(lead.querySelector('[aria-label="Search stories"]')!);
+    const search = container.querySelector('[aria-label="Search stories"]');
+    expect(search).not.toBeNull();
+    if (search) fireEvent.click(search);
     expect(container.querySelector('[data-testid="tour-news-searchbar"]')).not.toBeNull();
-    // The story did not open: still on the hub URL, lead hidden while searching.
-    expect(container.querySelector('[data-testid="tour-news-lead"]')).toBeNull();
+    expect(container.querySelector('[data-overview-photo-band]')).toBeNull();
   });
 
-  it('Enter on the overlaid search button opens search and never opens the story', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/tourhub?tab=news']}>
-        <NewsTab immersiveHero={false} islands />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-    const lead = container.querySelector('[data-testid="tour-news-lead"]')!;
-    fireEvent.keyDown(lead.querySelector('[aria-label="Search stories"]')!, { key: 'Enter' });
-    // The keypress on the button must not bubble into the lead's handler.
-    expect(container.querySelector('[data-testid="loc"]')!.textContent).toBe('/tourhub');
-    expect(container.querySelector('[data-testid="tour-news-lead"]')).not.toBeNull();
+  it('Enter on the glass card opens the tournament and never the story', () => {
+    h.stories[0] = story('lead', { tournament_id: 'event' });
+    h.tournament = { id: 'event', name: 'Event', status: 'inprogress', current_round: 2, start_date: '2026-11-27', end_date: '2026-11-30', event_type: 'stroke' };
+    h.board = [{ id: 'row', position: 1, score: -3, thru: 12, player: { id: 'p', full_name: 'Player One' } }];
+    const { container } = render(<MemoryRouter initialEntries={['/tourhub?tab=news']}><NewsTab immersiveHero={false} islands /><LocationProbe /></MemoryRouter>);
+    const glass = container.querySelector('[data-news-event-glass]');
+    expect(glass).not.toBeNull();
+    if (glass) fireEvent.keyDown(glass, { key: 'Enter' });
+    expect(container.querySelector('[data-testid="loc"]')?.textContent).toBe('/tourhub/tournament/event');
   });
 
   it('Enter on the lead itself opens the story', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/tourhub?tab=news']}>
-        <NewsTab immersiveHero={false} islands />
-        <LocationProbe />
-      </MemoryRouter>,
-    );
-    fireEvent.keyDown(container.querySelector('[data-testid="tour-news-lead"]')!, { key: 'Enter' });
-    expect(container.querySelector('[data-testid="loc"]')!.textContent).toBe('/tour/news/lead');
+    const { container } = render(<MemoryRouter initialEntries={['/tourhub?tab=news']}><NewsTab immersiveHero={false} islands /><LocationProbe /></MemoryRouter>);
+    const band = container.querySelector('[data-overview-photo-band]');
+    expect(band).not.toBeNull();
+    if (band) fireEvent.keyDown(band, { key: 'Enter' });
+    expect(container.querySelector('[data-testid="loc"]')?.textContent).toBe('/tour/news/lead');
   });
 
-  it('the fresh line renders directly below the lead', () => {
+  it('tiles render directly below the band and omit a zero player tile', () => {
     const { container } = mount(true);
-    const lead = container.querySelector('[data-testid="tour-news-lead"]')!;
-    const fresh = container.querySelector('.tour-news-fresh');
-    expect(fresh).not.toBeNull();
-    expect(lead.compareDocumentPosition(fresh!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(lead.nextElementSibling).toBe(fresh);
+    const band = container.querySelector('[data-overview-photo-band]');
+    const tiles = container.querySelector('[data-overview-hybrid-tiles]');
+    expect(tiles).not.toBeNull();
+    expect(band?.nextElementSibling).toBe(tiles);
+    expect(tiles?.querySelector('[data-hybrid-tile="new"]')).not.toBeNull();
+    expect(tiles?.querySelector('[data-hybrid-tile="players"]')).toBeNull();
   });
 
   it('with search open, the search bar starts under the islands', () => {

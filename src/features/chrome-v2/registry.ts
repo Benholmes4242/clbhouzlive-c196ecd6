@@ -266,9 +266,11 @@ export const CHROME_REGISTRY: ChromeRule[] = [
     match: { exact: '/tour/news' },
     spec: {
       chrome: 'island',
+      left: { kind: 'back', title: null, backTarget: 'history', backFallback: '/tourhub?tab=news' },
       tone: 'dark',
-      bleed: false,
-      note: 'wire index — menu + fixed section label, no picker',
+      bleed: true,
+      scrim: 'soft',
+      note: 'Brief 64: hybrid News photo under shared islands; history back with News tab fallback',
     },
   },
   {
