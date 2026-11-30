@@ -6,8 +6,8 @@
  * venue, dates, then the person line (WON / DEFENDS / LEADS · R2, 22px face,
  * full name; a tie keeps "{n} tied"), the white ★ field line and the amber
  * "You've played here" (amber is about you). Right: the winner's or live
- * leader's score in the score colour, or PURSE over the amount when there is
- * no person line; otherwise empty. What each event shows is unchanged.
+ * leader's score in the score colour; an upcoming event with a purse shows
+ * PURSE over the amount, with or without a defender line (Brief 66 ruling 2).
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -150,12 +150,11 @@ const PersonLine: React.FC<{ rc: RightColumn; followedId: string | null }> = ({ 
   );
 };
 
-/** The winner's / live leader's score, PURSE when no person line, else empty. */
+/** The winner's / live leader's score, or PURSE for any upcoming purse, else empty. */
 const RightFigure: React.FC<{ rc: RightColumn }> = ({ rc }) => {
   const { t } = useTranslation('tourhub');
-  /* Brief 66 §4 and mock66 leave a defender row's right column empty; the
-     brief's scope keeps "purse" among what each event shows, so the purse
-     stays under a defender until that conflict is ruled (see report). */
+  /* Ruling 2 (Briefs 65–66B): the purse shows whether or not the row has a
+     defender; the defender stays on its person line. */
   const purse = rc.kind === 'purse' ? rc.purse : rc.kind === 'defends' ? rc.purse : null;
   if (purse) {
     return <span className="sc66-r" data-row-right="purse"><small>{t('schedule.row.purse')}</small><b className="sc66-pu">{purse}</b></span>;

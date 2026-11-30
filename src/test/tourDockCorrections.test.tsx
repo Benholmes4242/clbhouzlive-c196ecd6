@@ -90,12 +90,12 @@ describe('Tour dock frost corrections', () => {
   it('week headers retain their normal backgrounds until stuck, then become transparent', () => {
     const card = mount(<ScheduleTab />);
     const headers = card.container.querySelectorAll('[data-week-header]');
-    expect(headers[0]).toHaveStyle({ background: '#0E0E11' });
+    expect(headers[0]).toHaveStyle({ background: TOUR_CANVAS });
     expect(headers[1]).toHaveStyle({ background: TOUR_CANVAS });
     top = 119; fireEvent.scroll(window); flush();
     for (const header of headers) expect(header).toHaveStyle({ background: 'transparent' });
     top = 200; fireEvent.scroll(window); flush();
-    expect(headers[0]).toHaveStyle({ background: '#0E0E11' });
+    expect(headers[0]).toHaveStyle({ background: TOUR_CANVAS });
     expect(headers[1]).toHaveStyle({ background: TOUR_CANVAS });
   });
 
