@@ -4,6 +4,17 @@ import type { TourStory } from './useTourStories';
 import type { NewsPresentation } from '../overview/sections/overviewNewsRules';
 import { numberWord } from '../_shared/numberLanguage';
 import { storiesThisWeek } from './newsPageRules';
+import { tourDisplayLabel } from '../components/tourIslandRules';
+
+/** Brief 64A: title/scope inputs only; useNewsSearch retains all read ownership. */
+export function newsSearchTitle(count: number, query: string) {
+  return { key: `news.hybrid.search.${count === 0 ? 'empty' : count === 1 ? 'matches_one' : 'matches_other'}`, values: { count, query } };
+}
+export function newsSearchScope(tourLens: string | null) {
+  return tourLens && tourLens !== 'all'
+    ? { key: 'news.hybrid.search.tourScope', values: { tour: tourDisplayLabel(tourLens) } }
+    : { key: 'news.hybrid.search.allScope', values: {} };
+}
 
 const capitalCount = (n: number) => { const word = numberWord(n); return word[0].toUpperCase() + word.slice(1); };
 export function newsPlayersTitle(players: Array<NewsPresentation['followedPlayer']>) {

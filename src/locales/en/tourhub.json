@@ -1999,7 +1999,17 @@
       "storyCount_one": "{{count}} story",
       "storyCount_other": "{{count}} stories",
       "archive": "The archive",
-      "archiveTitle": "Everything else, newest first"
+      "archiveTitle": "Everything else, newest first",
+      "search": {
+        "placeholder": "Search every story",
+        "cancel": "Cancel",
+        "eyebrow": "Search",
+        "matches_one": "{{count}} story matches “{{query}}”",
+        "matches_other": "{{count}} stories match “{{query}}”",
+        "empty": "No stories match “{{query}}”",
+        "allScope": "Searches every published story, on every tour",
+        "tourScope": "Searches every published {{tour}} story"
+      }
     },
     "masthead": "TOUR NEWS",
     "allStories": "ALL STORIES",

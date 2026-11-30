@@ -37,3 +37,14 @@
 .nw64 .nw64-archive-row.read h4 { color:var(--ov48-label); }
 .nw64 .nw64-older { display:block; width:calc(100% + 28px); height:auto; margin:4px -14px 0; padding:12px 14px 10px; border:0; border-top:1px solid var(--ov48-border); background:none; border-radius:0; font-size:12.5px; font-weight:600; color:var(--nw64-action); text-align:center; }
 .nw64 .lb63-chips { will-change:transform; }
+/* Brief 64A: opt-in field overrides cannot reach existing board/default callers. */
+.nw64 { --nw64-cancel:rgba(248,250,252,.7); --nw64-foot:rgba(248,250,252,.42); --nw64-mark-line:rgba(248,250,252,.4); }
+.nw64 .nw64-search-open { display:flex; margin:6px 16px 10px; }
+.nw64 .nw64-search-open > div { min-width:0; }
+.nw64 .nw64-search-open input { color:var(--ov48-ink) !important; }
+.nw64 .nw64-search-open input::placeholder { color:var(--nw64-placeholder) !important; }
+.nw64 .nw64-cancel { flex:none; min-height:40px; padding:0; border:0; border-radius:0; background:none; color:var(--nw64-cancel); font-size:13px; font-weight:600; }
+.nw64 .nw64-cancel:active { opacity:.7; }
+.nw64 .nw64-search-results > .nw64-archive-row:first-child { border-top:0; }
+.nw64 .nw64-archive-row mark { background:none; color:var(--ov48-ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--nw64-mark-line); text-underline-offset:3px; }
+.nw64 .nw64-search-foot { margin:10px 24px 0; font-size:11px; line-height:1.45; color:var(--nw64-foot); text-align:center; }

@@ -1,0 +1,23 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/leaderboardsPage.test.tsx (19 tests) 616ms
+ ✓ src/test/tourNewsPage.test.tsx (31 tests) 1359ms
+   ✓ News search read > reads the server once after 250ms from the second character, within the lens  350ms
+stdout | src/test/tourNewsCard.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/tourNewsCard.test.tsx (8 tests) 414ms
+ ✓ src/test/brief64News.test.tsx (35 tests) 619ms
+ ✓ src/test/newsIslands.test.tsx (11 tests) 313ms
+ ✓ src/test/brief63dSearch.test.tsx (4 tests) 344ms
+ ✓ src/test/overviewHybridPhotoNavigation.test.tsx (2 tests) 118ms
+
+ Test Files  7 passed (7)
+      Tests  110 passed (110)
+   Start at  12:13:14
+   Duration  15.15s (transform 4.83s, setup 870ms, collect 14.68s, tests 3.78s, environment 5.15s, prepare 824ms)
+

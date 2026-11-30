@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useState, type ReactNode } from 'react';
 import { Search, X } from 'lucide-react';
 import { S } from '../lib/tokens';
 
@@ -17,6 +17,8 @@ interface SearchFieldBoxProps {
   placeholder?: string;
   /** Brief 63D: opt-in Leaderboards board skin (40px, #18181D, 15px/500 text, bare 13px clear). Default is unchanged. */
   variant?: 'default' | 'board';
+  /** Brief 64A: replaces clear only when supplied; all default callers retain their existing output. */
+  trailingControl?: ReactNode;
 }
 
 /**
@@ -35,7 +37,7 @@ interface SearchFieldBoxProps {
  */
 
 export const SearchFieldBox = forwardRef<HTMLInputElement, SearchFieldBoxProps>(function SearchFieldBox(
-  { value, onChange, onSubmit, placeholder = 'Search clbhouz', variant = 'default' },
+  { value, onChange, onSubmit, placeholder = 'Search clbhouz', variant = 'default', trailingControl },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -68,7 +70,7 @@ export const SearchFieldBox = forwardRef<HTMLInputElement, SearchFieldBoxProps>(
         autoComplete="off"
         spellCheck="false"
       />
-      {value.length > 0 && board ? (
+      {trailingControl !== undefined ? trailingControl : value.length > 0 && board ? (
         <button type="button" onClick={() => onChange('')} className="shrink-0 flex items-center justify-center min-h-[40px] min-w-[24px]" aria-label="Clear">
           <X style={{ width: 13, height: 13, color: 'rgba(248,250,252,0.5)' }} strokeWidth={2.5} />
         </button>

@@ -5,16 +5,16 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
-const h = vi.hoisted(() => ({ stories: [] as any[], viewer: null as { id: string } | null, follows: new Set<string>(), presentations: new Map(), names: new Map(), tournament: null as Record<string, unknown> | null, board: [] as any[], pending: false }));
+const h = vi.hoisted(() => ({ stories: [] as any[], viewer: null as { id: string } | null, follows: new Set<string>(), presentations: new Map(), names: new Map(), tournament: null as Record<string, unknown> | null, board: [] as any[], pending: false, lens: null as string | null, search: { active: false, settled: false, debounced: '', results: [] as any[] } }));
 vi.mock('@/features/tourhub/news/useTourStories', async original => ({ ...await original<typeof import('@/features/tourhub/news/useTourStories')>(), useTourStories: () => ({ stories: h.stories, isLoading: false }) }));
 vi.mock('@/features/stories/useStoryEngagement', () => ({ useStoryEngagement: () => ({ engagementFor: () => ({ likeCount: 0, commentCount: 0 }) }) }));
 vi.mock('@/features/tourhub/leaderboard/useTourPlayerFollows', () => ({ useTourPlayerFollows: () => ({ ids: h.follows }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: h.viewer }) }));
 vi.mock('@/features/guest/useIsGuest', () => ({ useIsGuest: () => false }));
 vi.mock('@/features/tourhub/hooks/useTourLensFromPicker', () => ({ useTourLensFromPicker: () => {} }));
-vi.mock('@/features/tourhub/hooks/useTourSelection', () => ({ readStoredTour: () => null }));
+vi.mock('@/features/tourhub/hooks/useTourSelection', () => ({ readStoredTour: () => h.lens }));
 vi.mock('@/features/tourhub/overview/sections/useOverviewNewsData', () => ({ useOverviewNewsData: () => h.presentations }));
-vi.mock('@/features/tourhub/news/newsPageData', () => ({ useNewsEventNames: () => ({ data: h.names }), useNewsSearch: () => ({ active: false, results: [] }), useNewsEventBoard: () => ({ data: h.board, isPending: h.pending }) }));
+vi.mock('@/features/tourhub/news/newsPageData', () => ({ useNewsEventNames: () => ({ data: h.names }), useNewsSearch: () => h.search, useNewsEventBoard: () => ({ data: h.board, isPending: h.pending }) }));
 vi.mock('@/features/tourhub/hooks/useTourHubData', async original => ({ ...await original<typeof import('@/features/tourhub/hooks/useTourHubData')>(), useTourTournament: () => ({ data: h.tournament, isPending: h.pending }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
 
@@ -24,7 +24,9 @@ import { NewsTab } from '@/features/tourhub/news/NewsTab';
 import { NewsListRow } from '@/features/tourhub/news/NewsListRow';
 import { NewsPairCard } from '@/features/tourhub/news/NewsPairCard';
 import { NewsEventGlass, newsEventGlassCard, newsGlassTournament } from '@/features/tourhub/news/NewsEventGlass';
-import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle } from '@/features/tourhub/news/newsHybridRules';
+import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle, newsSearchTitle, newsSearchScope } from '@/features/tourhub/news/newsHybridRules';
+import { SearchFieldBox } from '@/features/search-v2/components/SearchField';
+import { tourDisplayLabel } from '@/features/tourhub/components/tourIslandRules';
 import { archiveGroups, storiesThisWeek } from '@/features/tourhub/news/newsPageRules';
 import { NEWS_LAST_SEEN, NEWS_OPENED } from '@/features/tourhub/news/newsVisit';
 import { resolveChrome } from '@/features/chrome-v2/registry';
@@ -42,6 +44,97 @@ function Location() { return <output data-location>{useLocation().pathname}</out
 function mount() { return render(<MemoryRouter><NewsTab islands immersiveHero={false} /></MemoryRouter>); }
 beforeEach(() => {
   cleanup(); localStorage.clear(); h.stories = [story('lead')]; h.viewer = null; h.follows = new Set(); h.presentations = new Map(); h.names = new Map(); h.tournament = null; h.board = []; h.pending = false;
+  h.lens = null; h.search = { active: false, settled: false, debounced: '', results: [] };
+});
+
+function openSearch() {
+  const view = mount();
+  fireEvent.click(view.getByRole('button', { name: 'Search stories' }));
+  return view;
+}
+
+describe('Brief 64A hybrid News search', () => {
+  it('opens a board field with focused input, Cancel and no clear control', () => {
+    const view = openSearch();
+    const field = view.getByTestId('tour-news-searchbar');
+    expect(field.querySelector('[data-search-variant="board"]')).not.toBeNull();
+    expect(document.activeElement).toBe(view.getByRole('textbox'));
+    expect(field.querySelector('[aria-label="Cancel"]')).not.toBeNull();
+    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Smith' } });
+    expect(field.querySelector('[aria-label="Clear"]')).toBeNull();
+    expect(view.container.querySelector('[data-overview-photo-band], [data-news-top-stories], [data-news-archive]')).toBeNull();
+  });
+  it('Cancel clears the query, closes search, restores the band and returns the page to top', () => {
+    const root = document.createElement('div'); root.id = 'root'; document.body.appendChild(root);
+    const scrollTo = vi.fn(); root.scrollTo = scrollTo;
+    try {
+      const view = openSearch();
+      fireEvent.change(view.getByRole('textbox'), { target: { value: 'Smith' } });
+      fireEvent.click(view.getByRole('button', { name: 'Cancel' }));
+      expect(view.queryByTestId('tour-news-searchbar')).toBeNull();
+      expect(view.container.querySelector('[data-overview-photo-band]')).not.toBeNull();
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+      fireEvent.click(view.getByRole('button', { name: 'Search stories' }));
+      expect((view.getByRole('textbox') as HTMLInputElement).value).toBe('');
+    } finally { root.remove(); }
+  });
+  it('one result selects the singular title with numeric count and debounced query', () => {
+    expect(newsSearchTitle(1, 'smith')).toEqual({ key: 'news.hybrid.search.matches_one', values: { count: 1, query: 'smith' } });
+  });
+  it('multiple results select the plural title with digits, never number words', () => {
+    expect(newsSearchTitle(4, 'smith')).toEqual({ key: 'news.hybrid.search.matches_other', values: { count: 4, query: 'smith' } });
+  });
+  it('settled rows share one card, month below day, highlighted matches and read state', () => {
+    h.search = { active: true, settled: true, debounced: 'smith', results: [story('s1', { headline: 'Cameron Smith', published_at: '2026-11-24T12:00:00Z' }), story('s2', { headline: 'Jordan Smith', published_at: '2026-11-18T12:00:00Z' })] };
+    localStorage.setItem(NEWS_OPENED, JSON.stringify(['s2']));
+    const view = openSearch();
+    const result = view.container.querySelector('[data-news-search-results]');
+    expect(result?.getAttribute('data-news-search-query')).toBe('smith');
+    expect(result?.querySelector('[data-hero-head-title]')).not.toBeNull();
+    expect(result?.querySelectorAll('.ov48-card')).toHaveLength(1);
+    const card = result?.querySelector('.nw64-search-results');
+    expect(card?.querySelectorAll('[data-news-archive-row]')).toHaveLength(2);
+    expect(card?.querySelector('.nw64-date b + small')).not.toBeNull();
+    expect(card?.querySelectorAll('mark')).toHaveLength(2);
+    expect(card?.querySelector('[data-news-archive-row="s2"].read [data-news-read]')).not.toBeNull();
+    expect(card?.querySelector('[data-news-group]')).toBeNull();
+  });
+  it('the all-tour footnote uses the global scope descriptor', () => {
+    h.search = { active: true, settled: true, debounced: 'smith', results: [story('match')] };
+    expect(newsSearchScope(null)).toEqual({ key: 'news.hybrid.search.allScope', values: {} });
+    expect(openSearch().container.querySelector('[data-news-search-scope="all"]')).not.toBeNull();
+  });
+  it('a lens footnote uses the same tour name as the island', () => {
+    h.lens = 'euro'; h.search = { active: true, settled: true, debounced: 'smith', results: [story('match')] };
+    expect(newsSearchScope('euro')).toEqual({ key: 'news.hybrid.search.tourScope', values: { tour: tourDisplayLabel('euro') } });
+    expect(openSearch().container.querySelector('[data-news-search-scope="euro"]')).not.toBeNull();
+  });
+  it('no matches render the empty head and footnote without a card', () => {
+    h.search = { active: true, settled: true, debounced: 'missing', results: [] };
+    expect(newsSearchTitle(0, 'missing')).toEqual({ key: 'news.hybrid.search.empty', values: { count: 0, query: 'missing' } });
+    const section = openSearch().container.querySelector('[data-news-search-results]');
+    expect(section?.querySelector('[data-hero-head-title]')).not.toBeNull();
+    expect(section?.querySelector('.ov48-card')).toBeNull();
+    expect(section?.querySelector('[data-news-search-scope]')).not.toBeNull();
+  });
+  it.each([{ active: false, settled: false }, { active: true, settled: false }])('omits everything below the field when active=$active and settled=$settled', state => {
+    h.search = { ...state, debounced: 's', results: [] };
+    expect(openSearch().container.querySelector('[data-news-search-results]')).toBeNull();
+  });
+  it('opening a result marks it opened and navigates through the existing story path', () => {
+    h.search = { active: true, settled: true, debounced: 'smith', results: [story('smith-result')] };
+    const view = render(<MemoryRouter><NewsTab islands /><Location /></MemoryRouter>);
+    fireEvent.click(view.getByRole('button', { name: 'Search stories' }));
+    fireEvent.click(view.getByRole('button', { name: 'Read smith-result' }));
+    expect(JSON.parse(localStorage.getItem(NEWS_OPENED) ?? '[]')).toContain('smith-result');
+    expect(view.container.querySelector('[data-location]')?.textContent).toBe('/tour/news/smith-result');
+  });
+  it('SearchFieldBox retains its default clear control without the opt-in', () => {
+    const onChange = vi.fn();
+    const view = render(<SearchFieldBox variant="board" value="smith" onChange={onChange} />);
+    fireEvent.click(view.getByRole('button', { name: 'Clear' }));
+    expect(onChange).toHaveBeenCalledWith('');
+  });
 });
 
 describe('Brief 64 News rules and shared controls', () => {

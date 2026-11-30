@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 64A: implementation and focused checks complete — 112 tests / 8 files passed; real search/singular/lens/empty/Cancel verified at 390/320/1280, build OK. brief64News 23 → 35 (+12, no files added); cumulative projected 11,213/1,002, not a full-suite result. Four sequential shards deferred until after 64C.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.

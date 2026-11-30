@@ -27,7 +27,7 @@
  * CHROME_CLEARANCE. WireNewsPage (/tour/news) and every other caller keep the
  * default and are visually unchanged.
  */
-import React, { Fragment, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
@@ -54,13 +54,15 @@ import { displayEventName } from '../overview/sections/ComingUp';
 import { readingMinutes } from './readingTime';
 import { NewsEventCard } from './NewsEventCard';
 import { Button } from '@/components/ui/button';
+import { SearchFieldBox } from '@/features/search-v2/components/SearchField';
+import { scrollPageToTop } from '@/lib/getScrollParent';
 import { HybridPhotoFrame } from '../components/overview-v3/HybridPhotoFrame';
 import { HybridHead, HybridTiles } from '../components/overview-v3/OverviewHybridSections';
 import { NewsEventGlass } from './NewsEventGlass';
 import { NewsListRow } from './NewsListRow';
 import { NewsPairCard } from './NewsPairCard';
 import { joinDateline, storyTime } from './storyTime';
-import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle } from './newsHybridRules';
+import { newsEventTitle, newsHybridTiles, newsPlayersTitle, newsTopTitle, newsSearchTitle, newsSearchScope } from './newsHybridRules';
 import './news64.css';
 import '../leaderboard/liveTab63.css';
 import { useNewsEventNames, useNewsSearch } from './newsPageData';
@@ -319,6 +321,7 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const search = useNewsSearch(query, tourLens);
+  const focusSearchInput = useCallback((input: HTMLInputElement | null) => input?.focus(), []);
 
   const presentationFor = (story: TourStory): NewsPresentation => {
     const base = presentations.get(story.id);
@@ -511,8 +514,12 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
 
   /* Brief 64: islands alone share the canonical photo, glass and section
      heads. Pools, visit tracking and the non-islands branch stay unchanged.
-     NewsListRow/NewsEventGlass own reusable grammar for the story follow-up. */
+     NewsListRow/NewsEventGlass own reusable grammar for the story follow-up.
+     Brief 64A: only this branch opts into SearchFieldBox's trailing control;
+     title/scope descriptors never alter useNewsSearch's read or ordering. */
   if (islands) {
+    const searchTitle = newsSearchTitle(search.results.length, search.debounced);
+    const searchScope = newsSearchScope(tourLens);
     const playersTitle = newsPlayersTitle(yourPlayers.map(s => presentationFor(s).followedPlayer));
     const topTitle = newsTopTitle([...pair, ...rows]);
     const firstChip = railChips[0];
@@ -526,8 +533,17 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
       <div ref={visitRef as React.MutableRefObject<HTMLDivElement | null>} className="tour-news tour-news--islands nw64" style={{ fontFamily: FONT }}>
         {searchOpen ? (
           <div style={{ paddingTop: CHROME_CLEARANCE }}>
-            {searchBar}
-            {searchResults}
+            <div className="nw64-search-open" data-testid="tour-news-searchbar">
+              <SearchFieldBox ref={focusSearchInput} variant="board" value={query} onChange={setQuery} placeholder={t('news.hybrid.search.placeholder')}
+                trailingControl={<Button type="button" variant={null} size={null} className="nw64-cancel" aria-label="Cancel" onClick={() => { setQuery(''); setSearchOpen(false); scrollPageToTop(); }}>{t('news.hybrid.search.cancel')}</Button>} />
+            </div>
+            {search.active && search.settled ? <section data-news-search-results data-news-search-count={search.results.length} data-news-search-query={search.debounced}>
+              <HybridHead eyebrow={t('news.hybrid.search.eyebrow')} title={t(searchTitle.key, searchTitle.values)} />
+              {search.results.length > 0 ? <div className="ov48-card nw64-archive nw64-search-results">
+                {search.results.map(s => <ArchiveRow key={s.id} story={s} read={visit.openedIds.includes(s.id)} hybrid query={search.debounced} onOpen={() => open(s)} />)}
+              </div> : null}
+              <div className="nw64-search-foot" data-news-search-scope={tourLens ?? 'all'}>{t(searchScope.key, searchScope.values)}</div>
+            </section> : null}
           </div>
         ) : (
           <>
