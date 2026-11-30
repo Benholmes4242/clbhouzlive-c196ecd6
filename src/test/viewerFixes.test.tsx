@@ -163,7 +163,7 @@ describe('4 Find people', () => {
 describe('5 course actions', () => {
   it('Rated takes the white active state', () => {
     const css = src('features/played/played.css');
-    expect(css).toContain('.pl-act[data-rated="true"]{background:rgba(248,250,252,.10);border-color:rgba(248,250,252,.55);color:#F8FAFC;font-weight:700;box-shadow:0 0 12px rgba(248,250,252,.18)}');
+    expect(css).toContain('.pl-act[data-rated="true"]{background:rgba(248,250,252,.10);border-color:rgba(248,250,252,.55);color:#F8FAFC;font-weight:700}');
     expect(css).toContain('.pl-act[data-rated="true"] svg{fill:#F8FAFC');
     expect(src('features/played/CoursePlayedRow.tsx')).toContain('data-rated="true"');
   });
