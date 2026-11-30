@@ -45,6 +45,7 @@ import { FrontPage, FrontSkeleton } from './front/FrontPage';
 import { FullField } from './field/FullField';
 import type { CardName, PageActions, PageData } from './pageModel';
 import { P } from './playersTokens';
+import './players67.css';
 
 export function PlayersTab() {
   const { t } = useTranslation('tourhub');
@@ -240,7 +241,7 @@ export function PlayersTab() {
   }, [view, players.length, liveMap]);
 
   return (
-    <div data-players-page={view} style={{ background: TOUR_CANVAS, minHeight: '100vh', fontFamily: FONT, color: P.INK }}>
+    <div data-players-page={view} className="pl67" style={{ background: TOUR_CANVAS, minHeight: '100vh', fontFamily: FONT, color: P.INK }}>
       {rankingLoading ? (
         <FrontSkeleton />
       ) : rankingError ? (

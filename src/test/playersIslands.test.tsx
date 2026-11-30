@@ -44,6 +44,7 @@ vi.mock('@/features/tourhub/hooks/useTourSelection', () => ({ readStoredTour: ()
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 
 import { PlayersTab } from '@/features/tourhub/players-v2/PlayersTab';
+import { heroHeadline } from '@/features/tourhub/players-v2/playersRules';
 
 const source = (relativePath: string) =>
   fs.readFileSync(path.resolve(process.cwd(), relativePath), 'utf8');
@@ -80,35 +81,30 @@ describe('Players tab on the shared islands', () => {
     expect(tab).toContain('<ScrollToTopGlass />');
   });
 
-  it('the hero is the first child of the front page, 420 tall with no top margin', () => {
+  // Brief 67: authorised rewrite (hero is HybridPhotoFrame; 420px/margin dropped).
+  it('the hero is the first child of the front page and holds the photo band', () => {
     const { container } = mount();
     const front = container.querySelector('[data-players-front]')!;
     const hero = front.firstElementChild as HTMLElement;
     expect(hero.getAttribute('data-players-hero')).not.toBeNull();
-    expect(hero.style.height).toBe('420px');
-    expect(hero.style.marginTop).toBe('0px');
+    expect(hero.querySelector('[data-overview-photo-band]')).not.toBeNull();
   });
 
-  it('the title and search button sit inside the hero under the islands', () => {
+  // Brief 67: authorised rewrite (title moves to the kicker; search becomes a row under the tiles).
+  it('the headline sits in the hero h1, the title in the kicker and search follows the tiles', () => {
     const { container } = mount();
     const hero = container.querySelector('[data-players-hero]')!;
-    const h1 = hero.querySelector('h1')!;
-    expect(h1.textContent).toBe('FedEx Cup');
-    const row = h1.parentElement as HTMLElement;
-    expect(row.style.left).toBe('24px');
-    expect(row.style.right).toBe('24px');
-    expect(row.querySelector('[aria-label="Search players"]')).not.toBeNull();
-    // No title row above the hero any more.
-    const front = container.querySelector('[data-players-front]')!;
-    expect((front.firstElementChild as HTMLElement).contains(h1)).toBe(true);
-    // jsdom drops var() declarations from inline styles; pin the top in source.
-    const front2 = source('src/features/tourhub/players-v2/front/FrontPage.tsx');
-    expect(front2).toContain('top: CHROME_CLEARANCE');
+    expect(hero.querySelector('h1')!.textContent).toBe(heroHeadline({ status: 'live', leaderPts: 4990, secondPts: 4980, leaderName: 'Player 1' }));
+    expect(hero.querySelector('[data-overview-photo-kicker-row]')!.textContent).toContain('FedEx Cup');
+    expect(hero.querySelector('[aria-label="Search players"]')).toBeNull();
+    const tiles = container.querySelector('[data-overview-hybrid-tiles]')!;
+    expect(tiles.nextElementSibling!.hasAttribute('data-players-search')).toBe(true);
   });
 
-  it('the hero wash carries the top shade for the status bar and title', () => {
+  // Brief 67: authorised rewrite (the old wash layers go; the backdrop gradient stays).
+  it('the hero backdrop carries the Players gradient', () => {
     const front = source('src/features/tourhub/players-v2/front/FrontPage.tsx');
-    expect(front).toContain('linear-gradient(180deg, rgba(10,10,12,0.35) 0%, rgba(10,10,12,0) 32%), linear-gradient(90deg');
+    expect(front).toContain('linear-gradient(180deg,#59606B 0%,#2A2D33 55%,#0A0A0C 100%)');
   });
 
   it('the all-players view starts under the islands', () => {

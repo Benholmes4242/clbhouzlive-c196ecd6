@@ -224,6 +224,18 @@ export function situationSentence(args: {
   return out;
 }
 
+/** Brief 67: a line section's head. Note is the side, else the explainer
+ * without its full stop; the lede is the explainer only when side is set. */
+export function lineHead(stake: Stake, gap: number | null): { eyebrow: string; title: string; note: string | null; lede: string | null } {
+  const L = stake.after_position;
+  return {
+    eyebrow: stake.kicker ?? stake.line_label,
+    title: gap != null ? `${fmtInt(gap)} ${plural(gap, 'point', 'points')} between ${ordinal(L)} and ${ordinal(L + 1)}` : stake.line_label,
+    note: stake.side ?? (stake.explainer ? stake.explainer.replace(/\.\s*$/, '') : null),
+    lede: stake.side ? stake.explainer : null,
+  };
+}
+
 /** "{explainer} {gap} point(s) between {Nth} and {N+1th}." */
 export function lineCardLine(stake: Stake, gap: number | null): Rich {
   const out: Rich = [];

@@ -30,7 +30,7 @@ export function HybridGlassCard({ card }: { card: HybridCardData }) {
 /** Brief 57 opt-ins (tournament page only): `facts` adds the field/purse/par/yards
  * line under the venue, `titleRef` exposes the h1 to the island, and an absent
  * `onOpen` makes the band inert. The overview passes none, so it is unchanged. */
-export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef, kickerDot = false, clearIslands = false }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement>; /** Brief 64: freshness dot, opt-in only; never adds a dot to other tones. */ kickerDot?: boolean; /** News fixes: opt-in, News lead and story heroes only. The sharp photo starts at the islands' bottom edge over a blurred backdrop of the same image; geometry and text are unchanged. */ clearIslands?: boolean }) {
+export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef, kickerDot = false, clearIslands = false, backdrop }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement>; /** Brief 64: freshness dot, opt-in only; never adds a dot to other tones. */ kickerDot?: boolean; /** News fixes: opt-in, News lead and story heroes only. The sharp photo starts at the islands' bottom edge over a blurred backdrop of the same image; geometry and text are unchanged. */ clearIslands?: boolean; /** Brief 67 (Players only): drawn in place of a null image, with no PhotoBandFade; absent keeps every path unchanged. */ backdrop?: ReactNode }) {
   const [ready, setReady] = useState(!image);
   useEffect(() => {
     if (!image) { setReady(true); return; }
@@ -48,7 +48,7 @@ export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, ca
       <div className="ov48-photo-strip-shade" data-photo-strip-shade aria-hidden style={{ height: CLEAR_PHOTO_TOP }} />
       <img className="ov48-photo-image ov48-photo-image--clear" data-photo-clear src={image} alt="" style={{ top: CLEAR_PHOTO_TOP, height: `calc(100% - ${CLEAR_PHOTO_TOP})` }} />
       <div className="ov48-photo-clear-fade" data-photo-band-fade data-photo-clear-fade aria-hidden />
-    </> : image ? <><img className="ov48-photo-image" src={image} alt="" /><PhotoBandFade /></> : <PhotoBandFade />}
+    </> : image ? <><img className="ov48-photo-image" src={image} alt="" /><PhotoBandFade /></> : backdrop ? <div data-photo-backdrop-slot style={{ position: 'absolute', inset: 0 }}>{backdrop}</div> : <PhotoBandFade />}
     <div className="ov48-photo-content" data-overview-photo-text>
       <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : tone === 'dim' && kickerDot ? <i className="nw64-dot" aria-hidden /> : null}{kicker}</div>
       <h1 ref={titleRef} className="ov48-title">{title}</h1>

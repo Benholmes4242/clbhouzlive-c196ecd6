@@ -18,12 +18,15 @@ export interface HeroSectionHeadProps {
   onAction?: () => void;
   /** Apply the band's side padding (default). Off inside already-padded sections. */
   inset?: boolean;
+  /** Brief 67: trailing note, shown only without an action; absent changes nothing. */
+  note?: string;
 }
 
-export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true }: HeroSectionHeadProps) {
+export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true, note }: HeroSectionHeadProps) {
   return (
     <CanonSectionHead
       eyebrow={eyebrow} title={title} live={live} action={action} onAction={onAction}
+      trailing={note && !action ? <span data-hero-head-note style={{ display: 'block', fontSize: 12, color: 'rgba(248,250,252,.45)', whiteSpace: 'nowrap', paddingBottom: 3, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{note}</span> : undefined}
       liveDot={<span data-hero-head-live aria-hidden style={{ width: 7, height: 7, flex: 'none', borderRadius: '50%', background: '#22C55E', boxShadow: '0 0 0 3px rgba(34,197,94,.18)' }} />}
       wrapperStyle={{ paddingTop: 'var(--hero-head-gap)', ...(inset ? { paddingLeft: 'var(--hero-head-side)', paddingRight: 'var(--hero-head-side)' } : {}) }}
       eyebrowTextStyle={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}

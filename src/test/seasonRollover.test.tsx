@@ -131,7 +131,10 @@ describe('rollover', () => {
     expect(container.querySelector('[data-front-card="line"]')).not.toBeNull();
     expect(container.querySelector('[data-race-clock]')).toBeNull();
     expect(container.querySelector('[data-picks-state]')!.getAttribute('data-picks-state')).toBe('settled');
-    expect(container.querySelector('[data-situation]')!.textContent).toBe('The season is over. Full card for 2027.');
+    // Brief 67: authorised change — final shows no situation sentence; the kicker and line note carry it.
+    expect(container.querySelector('[data-situation]')).toBeNull();
+    expect(container.querySelector('[data-players-hero] [data-overview-photo-kicker-row]')!.textContent).toContain('Final standings');
+    expect(container.querySelector('[data-front-card="line"] [data-hero-head-note]')!.textContent).toBe('Full card for 2027');
     expect(container.textContent).toContain('finished on top');
   });
 });

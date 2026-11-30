@@ -1,6 +1,7 @@
 /**
- * FrontPage — the Players front page (signed-off build 1 mock): title row,
- * season hero, situation sentence, race clock, featured line cards, the race,
+ * FrontPage — the Players front page (signed-off build 1 mock). Brief 67: the
+ * top is the Tour hybrid (HybridPhotoFrame hero with a backdrop, tiles, search
+ * row, line sections through PlayersRow); the rest awaits 67A–67C. Season hero, situation sentence, race clock, featured line cards, the race,
  * your players, in form, stat leaders, the All-players button and the footer.
  * Every sentence comes from playersRules; nothing here invents a line.
  */
@@ -11,13 +12,17 @@ import { AMBER } from '../../_shared/tokens';
 import { Headshot, Move, PlayerCell, PointsBar, useHeadshot } from '../PlayerCell';
 import { FormTiles } from '../field/FormTiles';
 import { P, FIG } from '../playersTokens';
+import { PlayersRow } from '../PlayersRow';
+import { HybridPhotoFrame } from '../../components/overview-v3/HybridPhotoFrame';
+import { HybridHead, HybridTiles } from '../../components/overview-v3/OverviewHybridSections';
+import type { HybridTile } from '../../components/overview-v3/hybridOverviewRules';
 import type { PageActions, PageData, CardName } from '../pageModel';
 import type { PlayerView } from '../playersModel';
 import { statList } from '../playersModel';
 import { LinePicksCard } from '../picks/LinePicksCard';
 import { YouAndTourCard } from '../you/YouAndTourCard';
 import {
-  barPct, effectiveStatus, todayIso, featuredStakes, fmtInt, fmtWeekdayDate, footerCaption, heroHeadline, heroSub, lineCardLine, lineGap,
+  barPct, effectiveStatus, todayIso, featuredStakes, fmtInt, fmtWeekdayDate, footerCaption, heroHeadline, heroSub, lineGap, lineHead,
   ordinal, OTHER_TILE_KEYS, PGA_TILE_KEYS, raceCardLine, situationSentence, STAT_DEFS, type Rich, type Stake,
 } from '../playersRules';
 
@@ -75,46 +80,57 @@ function Minis({ children }: { children: ReactNode }) {
   return <div data-minis style={{ marginTop: 8, display: 'flex', flexDirection: 'column' }}>{children}</div>;
 }
 
+/** Brief 67: the hero kicker reads the season's state. */
+export function heroKicker(title: string, race: { status: string | null; closes_on: string | null; phase_label?: string | null } | null, today: string): string {
+  const status = effectiveStatus(race, today);
+  if (status === 'final') return `${title} · Final standings`;
+  if (status === 'live' && race?.phase_label) return `${title} · ${race.phase_label}`;
+  return `${title} · Standings`;
+}
+
+export const PLAYERS_HERO_WASH = 'linear-gradient(180deg,#59606B 0%,#2A2D33 55%,#0A0A0C 100%)';
+
+function leaderScoring(data: PageData, leader: PlayerView): string | null {
+  if (data.isPga) {
+    const v = leader.source.pga?.scoring_average;
+    return v != null && Number(v) > 0 ? Number(v).toFixed(2) : null;
+  }
+  const c = leader.playerId ? data.scorecard?.get(leader.playerId) : undefined;
+  return c && c.rounds >= 30 && c.scoring_avg ? c.scoring_avg.toFixed(2) : null;
+}
+
+/** Brief 67 §4: points and wins, plus scoring only when today's rule gives a value. */
+export function heroTiles(data: PageData, leader: PlayerView): HybridTile[] {
+  const scoring = leaderScoring(data, leader);
+  const cells: HybridTile[] = [
+    { key: 'points', value: leader.points != null ? fmtInt(leader.points) : '–', label: `${data.title} points` },
+    { key: 'wins', value: String(leader.wins ?? 0), label: 'Wins' },
+  ];
+  if (scoring) cells.push({ key: 'scoring', value: scoring, label: 'Scoring' });
+  return cells;
+}
+
 function Hero({ data, actions }: { data: PageData; actions: PageActions }) {
   const [leader, second] = data.players;
   if (!leader) return null;
+  const today = todayIso();
   const gap = leader.points != null && second?.points != null ? Math.round(leader.points - second.points) : null;
-  const headline = heroHeadline({ status: effectiveStatus(data.race, todayIso()), leaderPts: leader.points, secondPts: second?.points ?? null, leaderName: leader.name });
+  const headline = heroHeadline({ status: effectiveStatus(data.race, today), leaderPts: leader.points, secondPts: second?.points ?? null, leaderName: leader.name });
   const sub = heroSub({ wins: leader.wins, top10s: leader.top10s, events: leader.events, gap, secondName: second?.name ?? null });
-  let scoring: string | null = null;
-  if (data.isPga) {
-    const v = leader.source.pga?.scoring_average;
-    if (v != null && Number(v) > 0) scoring = Number(v).toFixed(2);
-  } else {
-    const c = leader.playerId ? data.scorecard?.get(leader.playerId) : undefined;
-    if (c && c.rounds >= 30 && c.scoring_avg) scoring = c.scoring_avg.toFixed(2);
-  }
-  const figs: Array<[string, string]> = [[leader.points != null ? fmtInt(leader.points) : '–', 'PTS'], [String(leader.wins ?? 0), 'WINS']];
-  if (scoring) figs.push([scoring, 'SCORING']);
   return (
-    <section data-players-hero style={{ position: 'relative', marginTop: 0, height: 420, overflow: 'hidden', background: 'linear-gradient(180deg, #59606B 0%, #2A2D33 55%, #0A0A0C 100%)' }}>
-      <HeroPortrait p={leader} />
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,10,12,0.35) 0%, rgba(10,10,12,0) 32%), linear-gradient(90deg, rgba(10,10,12,0.55) 0%, rgba(10,10,12,0.15) 60%, rgba(10,10,12,0) 100%), linear-gradient(180deg, rgba(10,10,12,0) 55%, rgba(10,10,12,0.85) 100%)' }} />
-      {/* PLAYERS ISLANDS (10 Nov 2026): the title row lives INSIDE the hero,
-          just under the shared islands, above the wash. */}
-      <div style={{ position: 'absolute', top: CHROME_CLEARANCE, left: 24, right: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, zIndex: 1 }}>
-        <h1 style={{ margin: 0, fontSize: 22, lineHeight: 1.15, fontWeight: 700, color: P.INK }}>{data.title}</h1>
-        <SearchButton label="Search players" onClick={() => actions.openAll({ from: 'search', search: true })} />
+    <>
+      <div data-players-hero>
+        <HybridPhotoFrame
+          title={headline} kicker={heroKicker(data.title, data.race, today)} tone="dim" venue={sub || null} image={null} stateKey="players"
+          backdrop={<div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: PLAYERS_HERO_WASH }}><HeroPortrait p={leader} /></div>}
+        />
       </div>
-      <div style={{ position: 'absolute', left: 24, right: 24, bottom: 22 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(248,250,252,0.72)' }}>THE SEASON</div>
-        <h2 data-hero-headline style={{ margin: '8px 0 0', maxWidth: 240, fontSize: 28, lineHeight: 1.08, fontWeight: 700, color: P.INK }}>{headline}</h2>
-        {sub ? <p style={{ margin: '8px 0 0', maxWidth: 250, fontSize: 13, lineHeight: 1.4, color: 'rgba(248,250,252,0.78)' }}>{sub}</p> : null}
-        <div style={{ marginTop: 14, display: 'flex', gap: 22 }}>
-          {figs.map(([v, l]) => (
-            <div key={l}>
-              <b style={{ display: 'block', fontSize: 22, fontWeight: 700, lineHeight: 1, color: P.INK, ...FIG }}>{v}</b>
-              <span style={{ display: 'block', marginTop: 5, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.14em', color: 'rgba(248,250,252,0.6)' }}>{l}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      <HybridTiles cells={heroTiles(data, leader)} />
+      <button type="button" data-players-search className="pl67-search" onClick={() => actions.openAll({ from: 'search', search: true })}>
+        <Search size={16} color="rgba(248,250,252,.5)" aria-hidden="true" style={{ flex: 'none' }} />
+        <span>Search all {data.players.length} players</span>
+      </button>
+    </>
   );
 }
 
@@ -125,9 +141,9 @@ function HeroPortrait({ p }: { p: PlayerView }) {
 function HeroImg({ rawName, name, tourCode }: { rawName: string; name: string; tourCode: string | null }) {
   const { src, onError } = useHeadshot(rawName, name, tourCode);
   if (!src) return null;
-  const mask = 'linear-gradient(90deg, transparent 0%, #000 28%), linear-gradient(180deg, #000 70%, transparent 100%)';
+  const mask = 'linear-gradient(90deg, transparent 0%, #000 30%), linear-gradient(180deg, #000 72%, transparent 100%)';
   return (
-    <img src={src} alt="" aria-hidden="true" onError={onError} style={{ position: 'absolute', right: -60, bottom: 0, height: `min(250px, calc(420px - ${CHROME_CLEARANCE} - 52px))`, width: 'auto', WebkitMaskImage: mask, maskImage: mask, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties} />
+    <img src={src} alt="" aria-hidden="true" onError={onError} style={{ position: 'absolute', right: -34, bottom: 96, height: `min(250px, calc(100% - ${CHROME_CLEARANCE} - 104px))`, width: 'auto', WebkitMaskImage: mask, maskImage: mask, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties} />
   );
 }
 
@@ -137,7 +153,7 @@ function Clock({ data }: { data: PageData }) {
   const left = data.events.filter((e) => !e.finished);
   const next = left[0];
   return (
-    <div data-race-clock style={{ margin: '16px 24px 0' }}>
+    <div data-race-clock style={{ margin: '16px 20px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <span data-eyebrow="front-page-1" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', color: P.INK, textTransform: 'uppercase' }}>{race.phase_label ?? ''}</span>
         <span data-clock-left style={{ fontSize: 11.5, fontWeight: 600, color: P.MUTE }}>{left.length} to go</span>
@@ -155,32 +171,28 @@ function Clock({ data }: { data: PageData }) {
 }
 
 function TheLine({ label }: { label: string }) {
-  return (
-    <div data-drawn-line style={{ height: 26, display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ flex: 1, height: 1, background: P.RULE }} />
-      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', color: P.INK, whiteSpace: 'nowrap' }}>{label}</span>
-      <span style={{ flex: 1, height: 1, background: P.RULE }} />
-    </div>
-  );
+  return <div data-drawn-line className="pl67-line"><i /><span>{label}</span><i /></div>;
 }
 
-function LineCard({ stake, data, actions, first }: { stake: Stake; data: PageData; actions: PageActions; first: boolean }) {
+/** Brief 67 §7: one hybrid section per featured stake. */
+function LineSection({ stake, data, actions }: { stake: Stake; data: PageData; actions: PageActions }) {
   const L = stake.after_position;
   const above = data.players.slice(Math.max(0, L - 3), L);
   const below = data.players.slice(L, L + 3);
   const at = data.players[L - 1];
-  const gap = lineGap(data.players, L);
+  const head = lineHead(stake, lineGap(data.players, L));
+  const row = (p: PlayerView) => <PlayersRow key={p.key} p={p} attrs={{ 'data-mini-row': p.rank }} onClick={() => actions.goPlayer(p, 'line')} />;
   return (
-    <Card first={first} name="line">
-      <Kick left={stake.kicker ?? stake.line_label} right={stake.side ?? undefined} />
-      <p style={chStyle}><RichText rich={lineCardLine(stake, gap)} /></p>
-      <Minis>
-        {above.map((p, i) => <MiniRow key={p.key} first={i === 0} p={p} actions={actions} card="line" />)}
+    <section data-front-card="line">
+      <HybridHead eyebrow={head.eyebrow} title={head.title} note={head.note ?? undefined} />
+      {head.lede ? <p className="pl67-lede" data-line-lede>{head.lede}</p> : null}
+      <div className="ov48-card pl67-card" data-minis>
+        {above.map(row)}
         <TheLine label={`${ordinal(L)} · ${at?.points != null ? fmtInt(at.points) : '–'} PTS`} />
-        {below.map((p, i) => <MiniRow key={p.key} first={i === 0} p={p} actions={actions} card="line" />)}
-      </Minis>
-      {stake.foot ? <div data-card-foot style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${P.HAIR}`, fontSize: 12, color: P.MUTE }}>{stake.foot}</div> : null}
-    </Card>
+        {below.map(row)}
+        {stake.foot ? <div data-card-foot className="pl67-foot">{stake.foot}</div> : null}
+      </div>
+    </section>
   );
 }
 
@@ -271,14 +283,15 @@ export function FrontPage({ data, actions }: { data: PageData; actions: PageActi
     lines: lines.map((stake) => ({ stake, gap: lineGap(data.players, stake.after_position) })),
   });
   const n = data.players.length;
+  const inSeason = effectiveStatus(data.race, todayIso()) === 'live' && !!data.race?.phase_start;
   return (
     <div data-players-front>
       <Hero data={data} actions={actions} />
-      {sentence ? <p data-situation style={{ margin: '18px 24px 0', fontSize: 13.5, lineHeight: 1.45, color: P.MUTE }}><RichText rich={sentence} /></p> : null}
+      {inSeason && sentence ? <p data-situation className="pl67-lede" style={{ margin: '4px 20px 0' }}><RichText rich={sentence} /></p> : null}
       <Clock data={data} />
-      {lines.map((stake, i) => (
+      {lines.map((stake) => (
         <div key={stake.after_position} style={{ display: 'contents' }}>
-          <LineCard stake={stake} data={data} actions={actions} first={i === 0} />
+          <LineSection stake={stake} data={data} actions={actions} />
           {stake.picks ? <LinePicksCard stake={stake} data={data} /> : null}
         </div>
       ))}

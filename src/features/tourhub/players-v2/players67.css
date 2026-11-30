@@ -1,0 +1,37 @@
+/* Brief 67: Players in the Tour hybrid language. Every selector is scoped
+   under .pl67 (PlayersTab root). Weights cap at 700; press is opacity only. */
+.pl67 .pl67-row { display:grid; grid-template-columns:26px 36px minmax(0,1fr) 30px 46px; gap:10px; align-items:center; padding:10px 0; width:100%; background:none; border:0; border-top:1px solid rgba(255,255,255,.05); text-align:left; color:#F8FAFC; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-row:first-child, .pl67 [data-drawn-line] + .pl67-row, .pl67 .pl67-grp + .pl67-row { border-top:0; }
+.pl67 .pl67-row:active, .pl67 .pl67-search:active { opacity:.7; }
+.pl67 .pl67-rank { font-size:13px; font-weight:700; color:rgba(248,250,252,.5); text-align:center; font-variant-numeric:tabular-nums; }
+.pl67 .pl67-rank[data-lead] { color:#F8FAFC; }
+.pl67 .pl67-av { position:relative; width:34px; height:34px; }
+.pl67 .pl67-flag { position:absolute; right:-3px; bottom:-2px; width:14px; height:10px; border-radius:2px; overflow:hidden; line-height:0; box-shadow:0 0 0 1.5px #131317; }
+.pl67 .pl67-flag > * { width:14px !important; height:10px !important; }
+.pl67 .pl67-who { min-width:0; }
+.pl67 .pl67-name { display:flex; align-items:center; min-width:0; font-size:14px; font-weight:600; }
+.pl67 .pl67-name > span:first-child { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl67 .pl67-star { flex:none; margin-left:4px; font-size:11px; color:#F8FAFC; }
+.pl67 .pl67-sub { display:block; margin-top:3px; font-size:11.5px; color:rgba(248,250,252,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl67 .pl67-bar { display:block; margin-top:6px; height:3px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+.pl67 .pl67-bar > span { display:block; height:100%; border-radius:2px; background:rgba(248,250,252,.5); }
+.pl67 .pl67-bar[data-lead] > span { background:#F8FAFC; }
+.pl67 .pl67-mv { font-size:11px; font-weight:700; text-align:right; }
+.pl67 .pl67-mv[data-move="up"] { color:#3DDC97; }
+.pl67 .pl67-mv[data-move="down"] { color:rgba(248,250,252,.5); }
+.pl67 .pl67-mv[data-move="none"] { color:rgba(248,250,252,.25); }
+.pl67 .pl67-pts { font-size:15px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.pl67 .pl67-line { height:30px; display:flex; align-items:center; gap:10px; }
+.pl67 .pl67-line > i { flex:1; height:1px; background:rgba(248,250,252,.35); }
+.pl67 .pl67-line > span { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#F8FAFC; white-space:nowrap; }
+.pl67 .pl67-foot { margin:0 -14px; padding:11px 14px 12px; border-top:1px solid rgba(255,255,255,.06); font-size:12px; line-height:1.45; color:rgba(248,250,252,.55); }
+.pl67 .pl67-foot b, .pl67 .pl67-lede b { color:#F8FAFC; font-weight:700; }
+.pl67 .pl67-lede { margin:-2px 20px 12px; font-size:13px; line-height:1.4; color:rgba(248,250,252,.62); }
+.pl67 .pl67-card { padding:2px 14px; }
+/* Hero text clears the cutout. */
+.pl67 [data-players-hero] .ov48-title { font-size:28px; line-height:1.08; max-width:250px; }
+.pl67 [data-players-hero] .ov48-venue { margin-top:8px; font-size:13.5px; line-height:1.45; color:rgba(248,250,252,.72); max-width:260px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.pl67 .ov48-tile b { font-size:20px; }
+.pl67 .ov48-tile-label { margin-top:4px; font-size:9.5px; letter-spacing:.12em; }
+.pl67 .pl67-search { width:calc(100% - 32px); margin:14px 16px 10px; height:40px; border-radius:14px; background:#18181D; border:1px solid rgba(255,255,255,.12); padding:0 14px; display:flex; align-items:center; gap:10px; text-align:left; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
+.pl67 .pl67-search > span { font-size:15px; font-weight:500; color:rgba(248,250,252,.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
