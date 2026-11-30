@@ -62,7 +62,11 @@ export function lockBodyScroll() {
       : null;
     document.body.style.overflow = 'hidden';
     document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
+    /* News fixes 6: when #root is the scroller its own scrollTop already holds
+       the offset; shifting the body by it as well pushed the whole page off
+       screen, so a sheet opened low on a #root page showed only black. */
+    const rootScrolls = !!scroller && scroller !== document.body && scroller !== document.documentElement;
+    document.body.style.top = rootScrolls ? '0px' : `-${scrollY}px`;
     document.body.style.left = '0';
     document.body.style.right = '0';
     document.body.style.width = '100%';

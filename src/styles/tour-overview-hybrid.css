@@ -88,3 +88,8 @@
 .ov57-split-key b { display:block; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
 .ov57-split-key span { display:flex; align-items:center; gap:5px; font-size:10.5px; color:rgba(248,250,252,.55); }
 .ov57-split-key span i { width:7px; height:7px; border-radius:2px; display:inline-block; flex:none; }
+/* News fixes: clearIslands opt-in (News lead and story heroes). The blurred
+   backdrop fills the notch/island strip; the sharp photo starts at the
+   islands' bottom edge and fades its top 40px into the backdrop. */
+.ov48-photo-backdrop { position:absolute; top:0; left:0; width:100%; object-fit:cover; object-position:50% 30%; filter:blur(28px) brightness(.45) saturate(1.1); transform:scale(1.15); pointer-events:none; }
+.ov48-photo-image.ov48-photo-image--clear { inset:auto 0 auto 0; bottom:0; object-position:50% 30%; -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 40px); mask-image:linear-gradient(to bottom, transparent 0, #000 40px); }

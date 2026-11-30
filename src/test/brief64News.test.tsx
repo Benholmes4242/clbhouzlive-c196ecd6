@@ -160,8 +160,8 @@ describe('Brief 64 News rules and shared controls', () => {
     expect(newsHybridTiles(true, 0, false, 2, 0)).toEqual([]);
     expect(newsHybridTiles(true, 0, true, 0, 0)).toEqual([]);
   });
-  it('the week tile is positive-only and follows new and players', () => {
-    expect(newsHybridTiles(true, 3, true, 2, 14).map(c => [c.key, c.value])).toEqual([['new', 3], ['players', 2], ['week', 14]]);
+  it('the tiles are new and players only; This week is gone', () => {
+    expect(newsHybridTiles(true, 3, true, 2, 14).map(c => [c.key, c.value])).toEqual([['new', 3], ['players', 2]]);
     expect(newsHybridTiles(true, 0, false, 0, 0)).toEqual([]);
   });
   it('all-zero tiles leave no row and an opened lead has no freshness dot', () => {

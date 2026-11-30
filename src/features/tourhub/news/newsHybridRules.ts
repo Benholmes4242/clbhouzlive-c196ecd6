@@ -32,10 +32,11 @@ export function newsStoryMoreTitle(stories: TourStory[], now = new Date()) {
 export function newsEventTitle(event: string, count: number) {
   return { key: /^the /i.test(event) ? 'news.hybrid.eventThe' : 'news.hybrid.event', values: { event, count: capitalCount(count) } };
 }
-export function newsHybridTiles(available: boolean, newCount: number, member: boolean, yourCount: number, weekCount: number) {
+/** News fixes: the "This week" tile is gone; storiesThisWeek still feeds section titles.
+ * The fifth argument is accepted and ignored so existing callers stay valid. */
+export function newsHybridTiles(available: boolean, newCount: number, member: boolean, yourCount: number, _weekCount?: number) {
   return [
     available && newCount > 0 ? { key: 'new', labelKey: 'news.hybrid.new', value: newCount } : null,
     member && yourCount > 0 ? { key: 'players', labelKey: 'news.hybrid.aboutPlayers', value: yourCount } : null,
-    weekCount > 0 ? { key: 'week', labelKey: 'news.hybrid.week', value: weekCount } : null,
   ].filter(cell => cell != null);
 }

@@ -77,7 +77,6 @@ import {
   highlightSegments,
   NEWS_PAGE_SIZE,
   storyDay,
-  storiesThisWeek,
   yourPlayersStories,
 } from './newsPageRules';
 
@@ -526,7 +525,7 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
     const topTitle = newsTopTitle([...pair, ...rows]);
     const firstChip = railChips[0];
     const eventTitle = newsEventTitle(displayEventName(eventNames?.get(firstChip?.id ?? '') ?? ''), firstChip?.count ?? 0);
-    const cells = newsHybridTiles(visit.available, newCount, !!viewerId, yourPlayers.length, storiesThisWeek(lensStories)).map(cell => ({ ...cell, value: String(cell.value), label: t(cell.labelKey) }));
+    const cells = newsHybridTiles(visit.available, newCount, !!viewerId, yourPlayers.length).map(cell => ({ ...cell, value: String(cell.value), label: t(cell.labelKey) }));
     const rowProps = (s: TourStory) => {
       const p = presentationFor(s);
       return { story: s, onOpen: () => open(s), isNew: p.isNew, likes: p.engagement?.likes ?? 0, liveRound: p.liveRound, followedName: p.followedPlayer?.surname };
@@ -549,7 +548,7 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
           </div>
         ) : (
           <>
-            <HybridPhotoFrame title={lead.headline} kicker={joinDateline([lead.kicker, storyTime(lead.published_at)])} tone="dim" kickerDot={isNewStory(lead, visit)} venue={lead.standfirst} image={lead.image_url} stateKey="news-lead" onOpen={() => open(lead)}
+            <HybridPhotoFrame title={lead.headline} kicker={joinDateline([lead.kicker, storyTime(lead.published_at)])} tone="dim" kickerDot={isNewStory(lead, visit)} venue={lead.standfirst} image={lead.image_url} stateKey="news-lead" clearIslands onOpen={() => open(lead)}
               facts={joinDateline([`${readingMinutes(lead.body_blocks)} min read`, engagementFor(lead.id).likeCount > 0 ? t('overview.news.likes', { count: engagementFor(lead.id).likeCount }) : null, engagementFor(lead.id).commentCount > 0 ? t('overview.news.comments', { count: engagementFor(lead.id).commentCount }) : null])}
               card={lead.tournament_id ? <NewsEventGlass tournamentId={lead.tournament_id} variant="news" /> : null} />
             <HybridTiles cells={cells} />

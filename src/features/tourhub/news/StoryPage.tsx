@@ -101,7 +101,7 @@ export function StoryArticle({ story, immersiveHero = false, tagLabel, hybrid = 
   const tag = tagLabel ?? (story.tour_slug ? TOUR_TAG[story.tour_slug] ?? null : null);
 
   if (hybrid) return <article className="nw64 st64" data-story-hybrid>
-    <HybridPhotoFrame title={story.headline} kicker={joinDateline([story.kicker, tag])} tone="dim" image={story.image_url} stateKey="story"
+    <HybridPhotoFrame title={story.headline} kicker={joinDateline([story.kicker, tag])} tone="dim" image={story.image_url} stateKey="story" clearIslands
       facts={joinDateline([storyDayMonth(story.published_at), `${readingMinutes(story)} min read`, story.image_credit ? `Photo: ${story.image_credit}` : null])}
       card={story.tournament_id ? <NewsEventGlass tournamentId={story.tournament_id} variant="story" /> : null} />
     {story.standfirst ? <p className="st64-standfirst">{story.standfirst}</p> : null}

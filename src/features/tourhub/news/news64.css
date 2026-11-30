@@ -83,4 +83,16 @@
    This scope cannot alter shared controls on Overview or Amateur surfaces. */
 .nw64 button:is(.nw64-archive-row,.nw64-search,.nw64-older,.nw64-row,.nw64-pair-card,.nw64-glass,.st64-player,.st64-full-board,.st64-eng-action,.st64-discussion) { transition:opacity 120ms ease; }
 .nw64 button:is(.nw64-archive-row,.nw64-search,.nw64-older,.nw64-row,.nw64-pair-card,.nw64-glass,.st64-player,.st64-full-board,.st64-eng-action,.st64-discussion):active { opacity:.7; }
-.nw64 button:is(.nw64-archive-row,.nw64-search,.nw64-older,.nw64-row,.nw64-pair-card,.nw64-glass,.st64-player,.st64-full-board,.st64-eng-action,.st64-discussion):focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:-2px; }
+.nw64 button:is(.nw64-archive-row,.nw64-search,.nw64-older,.nw64-row,.nw64-pair-card,.nw64-glass,.st64-player,.st64-full-board,.st64-eng-action,.st64-discussion):focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:-2px; }/* News fixes 2: the islands News page ends with the Tour overview's visual
+   bottom; both sit inside PageRoot's var(--bottom-nav-height) padding, and the
+   overview's last rows carry 16px of their own space below the ink. */
+.tour-news--islands.nw64 { padding-bottom:16px; }
+/* News fixes 4: centred 40px search row and open field (glyph 16px box, text line-height 1). */
+.nw64 .nw64-search { height:40px; align-items:center; line-height:1; }
+.nw64 .nw64-search svg, .nw64 .nw64-search-open svg { width:16px; height:16px; flex:none; }
+.nw64 .nw64-search span { line-height:1; }
+.nw64 .nw64-search-open [data-search-variant="board"] { height:40px; display:flex; align-items:center; }
+.nw64 .nw64-search-open input { height:100%; padding-top:0; padding-bottom:0; line-height:1; }
+/* News fixes 5: pair cards stack from the top, photo flush, spare space below the copy. */
+.nw64 .nw64-pair-card { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; text-align:left; }
+.nw64 .nw64-pair-image { flex:none; }
