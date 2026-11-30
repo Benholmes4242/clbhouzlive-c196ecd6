@@ -47,9 +47,11 @@ export interface LiveTabRowsProps {
   cutRow?: ReactNode;
   below?: (entry: BoardEntry) => boolean;
   onDockChange?: (stuck: boolean, height: number) => void;
+  /** Brief 63A: between rounds THRU becomes TEE (next-round tee times); currentRound is the round just finished. */
+  between?: boolean;
 }
 
-export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, pickIds, teeTimes, onRow, header = false, cutIndex = null, cutRow, below, onDockChange }: LiveTabRowsProps) {
+export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, pickIds, teeTimes, onRow, header = false, cutIndex = null, cutRow, below, onDockChange, between = false }: LiveTabRowsProps) {
   const { t } = useTranslation('tourhub');
   const narrow = useNarrowBoard();
   const rounds = liveTabRoundColumns(currentRound, narrow);
@@ -71,14 +73,14 @@ export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, 
     const pid = e.player?.id ?? null;
     const demoted = isDemotedStatus(e.status);
     const today = todayFromEntry(e, currentRound);
-    const tee = today == null && pid ? teeTimes?.[pid] : undefined;
+    const tee = between ? (!demoted && pid ? teeTimes?.[pid] ?? '' : undefined) : today == null && pid ? teeTimes?.[pid] : undefined;
     const mv = liveTabMovement(demoted ? null : pid ? moves.get(pid) : null, currentRound);
     const pos = demoted ? statusWord(e.status) : e.position == null ? '' : `${e.position_tied ? 'T' : ''}${e.position}`;
     const leader = !demoted && e.position === 1;
     const tappable = !!pid;
     const open = () => { if (tappable) onRow(e); };
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } };
-    const cls = ['lb63-row', leader ? 'lb63-lead' : '', below?.(e) ? 'lb63-out' : ''].filter(Boolean).join(' ');
+    const cls = ['lb63-row', leader ? 'lb63-lead' : '', below?.(e) || (between && demoted) ? 'lb63-out' : ''].filter(Boolean).join(' ');
     return <div key={e.id} className={cls} style={{ gridTemplateColumns: columns }} data-lb63-row={pid ?? e.id} data-leader={leader || undefined} data-below-cut={below?.(e) || undefined}
       role={tappable ? 'button' : undefined} aria-label={tappable ? e.player?.full_name ?? undefined : undefined} tabIndex={tappable ? 0 : undefined} onClick={open} onKeyDown={tappable ? onKey : undefined}>
       <span className="lb63-pos">{pos}</span>
@@ -89,7 +91,7 @@ export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, 
         {pid && followedIds.has(pid) ? <i className="lb63-star" data-following aria-label={t('rebuilt.following')}>★</i> : null}
         {pid && pickIds.has(pid) ? <span className="lb63-pick" data-pick><ClbhouzPickMark size={11} label={t('overview.board.clbhouzPick')} /></span> : null}
       </span>
-      <span className={tee ? 'lb63-thru lb63-tee' : 'lb63-thru'}>{demoted ? '' : tee ?? (today != null ? fmtThru(e.thru) : '')}</span>
+      <span className={tee || between ? 'lb63-thru lb63-tee' : 'lb63-thru'} data-tee={between || undefined}>{demoted ? '' : tee ?? (today != null ? fmtThru(e.thru) : '')}</span>
       {rounds.map(r => { const v = hybridRoundValue(e, r); return <span key={r} className={`lb63-rd lb63-${scoreTone(v)}`} data-round={r}>{v == null ? '\u2013' : fmtScore(v)}</span>; })}
       <span className={`lb63-tot lb63-${scoreTone(e.score)}`}>{e.score == null ? '' : fmtScore(e.score)}</span>
     </div>;
@@ -98,7 +100,7 @@ export function LiveTabRows({ rows, movementEntries, currentRound, followedIds, 
   return <>
     {header ? <div ref={headRef} className="lb63-row lb63-head" data-lb63-head style={{ gridTemplateColumns: columns, top: CHROME_CLEARANCE }}>
       <span>{t('liveTab.columns.pos')}</span><span aria-hidden />
-      <span>{t('liveTab.columns.player')}</span><span>{t('liveTab.columns.thru')}</span>
+      <span>{t('liveTab.columns.player')}</span><span>{between ? t('liveTab.between.teeColumn') : t('liveTab.columns.thru')}</span>
       {rounds.map(r => <span key={r}>{t('liveTab.columns.round', { n: r })}</span>)}
       <span>{t('liveTab.columns.tot')}</span>
     </div> : null}

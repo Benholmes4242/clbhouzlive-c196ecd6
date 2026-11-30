@@ -5,7 +5,7 @@
 import type { BoardEntry } from './BoardTable';
 import { resolveCutDisplay, type CutInput } from '../_shared/cutDisplay';
 import { isActiveEntry, missedCut } from '../components/overview-v3/liveStateRules';
-import { positionWord, type NumberTranslator } from '../_shared/numberLanguage';
+import { numberWord, positionWord, type NumberTranslator } from '../_shared/numberLanguage';
 import { surnameOf } from '../_shared/playerName';
 
 /** Previous round plus current round; R1 alone in round one; previous dropped at ≤340px. */
@@ -56,4 +56,27 @@ export function liveTabYourPlayersTitle(t: NumberTranslator, mine: BoardEntry[],
 /** Footnote clauses; a clause whose mark appears nowhere on the board is dropped. */
 export function liveTabFootnoteKeys(marks: { finished: boolean; movement: boolean; following: boolean; pick: boolean }): string[] {
   return ['tap', ...(marks.finished ? ['finished'] : []), ...(marks.movement ? ['arrows'] : []), ...(marks.following ? ['following'] : []), ...(marks.pick ? ['pick'] : [])];
+}
+
+/** Brief 63A between rounds: "{Lead words} after {holes} holes" from the
+ * shared number grammar (numberWord); a shared lead reads the tied phrase. */
+export function liveTabBetweenSub(t: NumberTranslator, rows: BoardEntry[], afterRound: number): string | null {
+  const scored = rows.filter(e => isActiveEntry(e) && e.score != null).sort((a, b) => (a.score as number) - (b.score as number));
+  if (!scored.length) return null;
+  const margin = scored.length > 1 ? (scored[1].score as number) - (scored[0].score as number) : null;
+  const lead = margin === 0 ? t('liveTab.between.tied') : margin == null ? null : (() => { const w = numberWord(margin, t); return t('liveTab.between.clear', { words: w.charAt(0).toUpperCase() + w.slice(1) }); })();
+  return lead ? t('liveTab.between.leadAfter', { lead, holes: afterRound * 18 }) : null;
+}
+
+/** Earliest next-round tee label (24h "HH:MM" from teeTimeLabels). */
+export function liveTabFirstTee(teeTimes: Record<string, string> | undefined): string | null {
+  const v = Object.values(teeTimes ?? {}).filter(Boolean).sort();
+  return v[0] ?? null;
+}
+
+/** Ring cell between rounds: Made the cut after an actual cut, else Under par; both out of the whole field. */
+export function liveTabBetweenRing(entries: BoardEntry[], cutMade: boolean): { key: 'madeCut' | 'underPar'; count: number; field: number } {
+  return cutMade
+    ? { key: 'madeCut', count: entries.filter(e => !missedCut(e)).length, field: entries.length }
+    : { key: 'underPar', count: entries.filter(e => isActiveEntry(e) && e.score != null && e.score < 0).length, field: entries.length };
 }

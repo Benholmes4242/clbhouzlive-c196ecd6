@@ -17,3 +17,4 @@
 - Briefs 48–48C and 49: accepted code/tests/deploy, all requested real/test-data screenshots and separate final reports completed. Combined accepted run: 10,859 tests / 960 files, zero failures. Real native Top 10 push receipt and authenticated production landing were not available; Ben authorised explicitly labelled test data instead.
 
 - Brief 63 live tab: STOPPED — 12 existing live-tab tests await a ruling (see .lovable/reports/brief63/report.md); shards not run.
+- Brief 63A between rounds: built; STOPPED with Brief 63 (same 12 tests) and one cut-authority ruling — see .lovable/reports/brief63a/report.md.

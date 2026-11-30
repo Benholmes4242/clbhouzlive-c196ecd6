@@ -1264,6 +1264,20 @@
       "arrows": "arrows are places since round {{round}}",
       "following": "★ following",
       "pick": "◎ our pick"
+    },
+    "between": {
+      "teeColumn": "TEE",
+      "tiles": {
+        "madeCut": "Made the cut",
+        "underPar": "Under par",
+        "low": "Low round",
+        "field": "Field, R{{n}}"
+      },
+      "title": "Round {{n}} tees off from {{time}}",
+      "leadAfter": "{{lead}} after {{holes}} holes",
+      "clear": "{{words}} clear",
+      "tied": "Tied for the lead",
+      "teeCity": "Tee times are {{city}} time"
     }
   }
 }

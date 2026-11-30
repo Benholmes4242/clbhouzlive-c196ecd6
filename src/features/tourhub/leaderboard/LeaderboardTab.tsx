@@ -70,7 +70,7 @@ import { useTourPlayerFollows } from './useTourPlayerFollows';
 import { useAIPredictions } from '../hooks/useAIPredictions';
 import { picksEnabledForTour } from '../_shared/picksEnabledForTour';
 import { LiveTabRows } from './LiveTabBoard';
-import { liveTabCutIndex, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
+import { liveTabBetweenRing, liveTabBetweenSub, liveTabCutIndex, liveTabFirstTee, liveTabFootnoteKeys, liveTabYourPlayersTitle } from './liveTabRules';
 import './liveTab63.css';
 
 
@@ -270,7 +270,7 @@ export function LeaderboardTab() {
   const done = betweenRounds(hookEntries, hookRound, meta?.current_round_status);
   const afterRound = hookLive && done != null && done < totalRounds ? done : null;
   const someoneUnstarted = hookLive && hookRound != null && hookEntries.some(e => !isDemotedStatus(e.status) && todayFromEntry(e, hookRound) == null);
-  const teeRound = preTournament ? 1 : (afterRound != null || someoneUnstarted) ? hookRound ?? null : null;
+  const teeRound = preTournament ? 1 : afterRound != null ? afterRound + 1 : someoneUnstarted ? hookRound ?? null : null;
   const { data: teeTimeRows } = useTourTeeTimesEnriched(teeRound != null ? selected?.id ?? '' : '', teeRound ?? 1);
   const teeZone = meta?.course_timezone ?? meta?.timezone ?? null;
   const teeTimes = useMemo(() => teeTimeLabels(teeTimeRows as any[] | undefined, teeZone), [teeTimeRows, teeZone]);
@@ -527,7 +527,18 @@ export function LeaderboardTab() {
     const finishedToday = playing.filter(e => todayFromEntry(e, liveRound) != null && (e.thru ?? 0) >= 18).length;
     const lowLive = lowRoundScore(boardEntries, liveRound);
     const fieldLive = fieldAverageToday(boardEntries, liveRound);
-    const tiles: HybridTile[] = [
+    /* BRIEF 63A — between rounds (the shared afterRound rule above). */
+    const between = afterRound != null;
+    const boardRound = between ? afterRound : currentRound;
+    const cutMade = resolveCutDisplay(cutInput).kind === 'actual' || boardEntries.some(missedCut);
+    const ring = between ? liveTabBetweenRing(boardEntries, cutMade) : null;
+    const lowDone = between ? lowRoundScore(boardEntries, afterRound) : null;
+    const fieldDone = between ? fieldAverageToday(boardEntries, afterRound) : null;
+    const tiles: HybridTile[] = between ? [
+      ...(ring && ring.field ? [{ key: ring.key, label: t(`liveTab.between.tiles.${ring.key}`), value: String(ring.count), finished: ring.count, playing: ring.field }] : []),
+      ...(lowDone ? [{ key: 'low', label: t('liveTab.between.tiles.low'), value: fmtScore(lowDone.low), under: lowDone.low < 0 }] : []),
+      ...(fieldDone ? [{ key: 'field', label: t('liveTab.between.tiles.field', { n: afterRound }), value: fmtAvgToPar(fieldDone.avg), under: Math.round(fieldDone.avg * 10) < 0 }] : []),
+    ] : [
       ...(playing.length ? [{ key: 'finished', label: t('liveTab.tiles.finished'), value: String(finishedToday), finished: finishedToday, playing: playing.length }] : []),
       ...(lowLive ? [{ key: 'low', label: t('liveTab.tiles.low'), value: fmtScore(lowLive.low), under: lowLive.low < 0 }] : []),
       ...(fieldLive ? [{ key: 'field', label: t('liveTab.tiles.field'), value: fmtAvgToPar(fieldLive.avg), under: Math.round(fieldLive.avg * 10) < 0 }] : []),
@@ -539,8 +550,15 @@ export function LeaderboardTab() {
       following: boardEntries.some(e => e.player?.id && follows.ids.has(e.player.id)),
       pick: boardEntries.some(e => e.player?.id && pickIds.has(e.player.id)),
     });
-    const footText = footKeys.map(k => t(`liveTab.foot.${k}`, { round: (currentRound ?? 1) - 1 })).join(' \u00B7 ');
-    const rowsProps = { movementEntries: boardEntries, currentRound, followedIds: follows.ids, pickIds, teeTimes, onRow: openScorecard };
+    const city = meta?.venue_city ?? selected.venue_city ?? null;
+    const footText: string[] = between
+      ? [...(city ? [t('liveTab.between.teeCity', { city })] : []), ...footKeys.filter(k => k === 'following' || k === 'pick').map(k => t(`liveTab.foot.${k}`))]
+      : [];
+    if (between && (afterRound ?? 1) > 1 && boardHasMovementMark(boardEntries, afterRound)) footText.splice(city ? 1 : 0, 0, t('liveTab.foot.arrows', { round: (afterRound ?? 1) - 1 }));
+    const footLine = between ? footText.join(' \u00B7 ') : footKeys.map(k => t(`liveTab.foot.${k}`, { round: (currentRound ?? 1) - 1 })).join(' \u00B7 ');
+    const firstTee = between ? liveTabFirstTee(teeTimes) : null;
+    const headTitle = between ? firstTee ? t('liveTab.between.title', { n: (afterRound ?? 0) + 1, time: firstTee }) : '' : boardTitle(t as never, boardEntries, 'live', meta?.winner_id ?? null);
+    const rowsProps = { movementEntries: boardEntries, currentRound: boardRound, followedIds: follows.ids, pickIds, teeTimes, onRow: openScorecard, between };
 
     return (
       <div className="tour-board-shell lb63" data-lb63 style={{ minHeight: '60vh' }}>
@@ -548,7 +566,8 @@ export function LeaderboardTab() {
         <div data-lb63-hero>
           <OverviewHybridPhoto tournament={heroTournament} state={liveHeroState} rows={boardEntries} image={imageMap?.get(selected.id) ?? null} dates={heroDates} startDay={null}
             roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta?.course_timezone ?? meta?.timezone ?? null}
-            fieldSize={boardEntries.length} countdown={[]} facts={facts} />
+            fieldSize={boardEntries.length} countdown={[]} facts={facts}
+            betweenTab={between ? { sub: liveTabBetweenSub(t as never, boardEntries, afterRound as number) } : null} />
         </div>
         {showTabs && <div className="lb63-chips" data-lb63-chips aria-label={t('leaderboard.a11y.events')}>
           {liveTournaments.map(tt => {
@@ -561,7 +580,7 @@ export function LeaderboardTab() {
           })}
         </div>}
         <HybridTiles cells={tiles} />
-        {fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
+        {!between && fieldLive && <FieldAverageTracker count={fieldLive.count} tournamentId={selected.id} round={liveRound} />}
 
         {mine.length > 0 ? <section data-lb63-your-players>
           <HybridHead eyebrow={t('liveTab.yourPlayers.eyebrow')} title={yourTitle} />
@@ -570,7 +589,7 @@ export function LeaderboardTab() {
 
         <section data-lb63-board>
           <div className="lb63-head-row">
-            <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={boardTitle(t as never, boardEntries, 'live', meta?.winner_id ?? null)} live />
+            <HybridHead eyebrow={t('liveTab.board.eyebrow')} title={headTitle} live={!between} />
             <button type="button" className="lb63-search" data-lb63-search aria-label={searchOpen ? t('board.search.closeAria') : t('board.search.openAria')}
               onClick={() => { if (searchOpen) setSearchQuery(''); setSearchOpen(!searchOpen); }}>
               {searchOpen ? <X size={16} /> : <Search size={16} />}
@@ -590,7 +609,7 @@ export function LeaderboardTab() {
             <div className="ov48-card lb63-card">
               <LiveTabRows {...rowsProps} rows={filteredEntries} header cutIndex={filteredCutIndex} cutRow={cutRow} below={below} onDockChange={onDockChange} />
             </div>
-            <div className="lb63-foot" data-lb63-foot>{footText}</div>
+            <div className="lb63-foot" data-lb63-foot>{footLine}</div>
           </>}
         </section>
         <ScorecardSheet open={sheetTarget != null} onClose={() => setSheetTarget(null)} tournamentId={selected?.id ?? null} target={sheetTarget} />
