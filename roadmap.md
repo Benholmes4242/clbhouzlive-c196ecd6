@@ -16,4 +16,5 @@
 - Brief 48D: corrections at 24ae14a1e9; four sequential shards passed 10,867 tests / 961 files (+8/+1), zero failures; named rewrite/delta report and all five requested real 390/320 captures completed, with 375 supplements.
 - Briefs 48–48C and 49: accepted code/tests/deploy, all requested real/test-data screenshots and separate final reports completed. Combined accepted run: 10,859 tests / 960 files, zero failures. Real native Top 10 push receipt and authenticated production landing were not available; Ben authorised explicitly labelled test data instead.
 
-- Briefs 63–63D: OPEN / STOP — two-step cut fix and fixture-only correction saved at 771d46f283; focused 31/7 passed. New sequential rerun stopped at shard 1: src/test/noPressScale.test.ts:122:3, “Error: Test timed out in 15000ms.” Actual 2,664 passed +1 failed / 250 passed files +1 failed; shards 2–4 not run. No tests/timeouts/config edited or retry attempted. Expected inventory 11,178/1,001 (+28/+7 from 11,150/994), not a full-suite pass. Brief 63E stays reverted.
+- Briefs 63–63D: CLOSED — four sequential shards passed 11,178 tests / 1,001 files (shard 1 passed on its one authorised rerun; no test edited). Reconciled +28/+7 from 11,150/994. Brief 63E stays reverted.
+- Brief 64 (Tour News hybrid): received; 64A–64C follow; shards once after 64C.
