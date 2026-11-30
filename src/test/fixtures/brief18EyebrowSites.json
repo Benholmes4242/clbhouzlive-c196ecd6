@@ -156,10 +156,6 @@
     "eyebrow": "scorecard-parts-1"
   },
   {
-    "file": "src/features/tourhub/players-v2/picks/LinePicksCard.tsx",
-    "eyebrow": "line-picks-card-1"
-  },
-  {
     "file": "src/features/tourhub/news/NewsTab.tsx",
     "key": "news.page.searchResults"
   },

@@ -104,11 +104,14 @@ describe('Players front page', () => {
 
   it('hides Your players with no follows and shows it with one', () => {
     const { container, unmount } = mount();
-    expect(container.querySelector('[data-front-card="your_players"]')).toBeNull();
+    // Brief 67A: authorised — Your players is a group inside the race section.
+    expect(container.querySelector('[data-front-card="race"] [data-your-players]')).toBeNull();
     unmount();
     h.follows = new Set(['p11']);
     const second = mount();
-    expect(second.container.querySelector('[data-front-card="your_players"]')).not.toBeNull();
+    const group = second.container.querySelector('[data-front-card="race"] [data-your-players]');
+    expect(group).not.toBeNull();
+    expect(group!.nextElementSibling!.getAttribute('data-mini-row')).toBe('11');
   });
 
   it('the clock counts finished against remaining events', () => {
@@ -217,7 +220,8 @@ describe('You and the tour placement', () => {
     const o1 = order(a.container);
     const you1 = o1.indexOf('you_and_tour');
     expect(you1).toBeGreaterThan(-1);
-    expect(o1.slice(you1 - 1, you1 + 2)).toEqual(['your_players', 'you_and_tour', 'in_form']);
+    // Brief 67A: authorised — Your players folds into the race section.
+    expect(o1.slice(you1 - 1, you1 + 2)).toEqual(['race', 'you_and_tour', 'in_form']);
     a.unmount();
     h.follows = new Set();
     const o2 = order(mount().container);

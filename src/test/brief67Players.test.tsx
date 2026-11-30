@@ -7,6 +7,11 @@ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: ()
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: null, session: null, loading: false }) }));
 vi.mock('@/features/tourhub/players-v2/you/useYouAndTour', () => ({ useTourHoleAverages: () => ({ data: null }), useMyHoleScoring: () => ({ data: null }) }));
 
+const lp = vi.hoisted(() => ({ picks: [] as unknown[], result: null as unknown, callers: [] as unknown[] }));
+vi.mock('@/features/tourhub/players-v2/picks/useLinePicks', () => ({ useLinePicks: () => ({ picks: { data: lp.picks }, result: { data: lp.result }, callers: { data: lp.callers }, toggle: { mutate: vi.fn() } }) }));
+vi.mock('@/features/guest/useGuestActionGate', () => ({ useGuestActionGate: () => () => false }));
+vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
+
 import { HybridPhotoFrame } from '@/features/tourhub/components/overview-v3/HybridPhotoFrame';
 import { HybridHead } from '@/features/tourhub/components/overview-v3/OverviewHybridSections';
 import { FrontPage, heroKicker, heroTiles } from '@/features/tourhub/players-v2/front/FrontPage';
@@ -125,5 +130,98 @@ describe('Brief 67 in season only', () => {
     const s = container.querySelector('[data-situation]');
     expect(s).not.toBeNull();
     expect(s!.nextElementSibling!.hasAttribute('data-race-clock')).toBe(true);
+  });
+});
+
+// ── Brief 67A ────────────────────────────────────────────────────────────
+import { splitFirstSentence, settledTitle } from '@/features/tourhub/players-v2/picks/linePicksRules';
+import { raceTitle } from '@/features/tourhub/players-v2/playersRules';
+
+describe('Brief 67A helpers', () => {
+  it('splitFirstSentence, settledTitle and raceTitle', () => {
+    expect(splitFirstSentence('The RSM Classic is under way. Settled when it finishes on Sunday 22 Nov.')).toEqual(['The RSM Classic is under way', 'Settled when it finishes on Sunday 22 Nov.']);
+    expect(splitFirstSentence('One sentence.')).toEqual(['One sentence', '']);
+    expect(settledTitle({ all_correct: 4, total_pickers: 37 })).toBe('4 of 37 members called all three');
+    const rows = [player(1), player(2, { points: 1900 }), player(3), player(4), player(5, { points: 1166 })];
+    expect(raceTitle(rows, 'FedEx Cup standings')).toBe('Only 734 points cover 2nd to 5th');
+    expect(raceTitle([player(1)], 'FedEx Cup standings')).toBe('FedEx Cup standings');
+  });
+});
+
+describe('Brief 67A race section', () => {
+  it('no group with no follows or only top-five follows; group with behind sub otherwise', () => {
+    const a = mount(data());
+    expect(a.container.querySelector('[data-your-players]')).toBeNull();
+    cleanup();
+    const players = Array.from({ length: 110 }, (_, i) => player(i + 1, { followed: i + 1 === 2 }));
+    const b = mount(data({ players }));
+    expect(b.container.querySelector('[data-your-players]')).toBeNull();
+    expect(b.container.querySelector('[data-front-card="race"] [data-mini-row="2"] [data-followed-star]')).not.toBeNull();
+    cleanup();
+    const players2 = Array.from({ length: 110 }, (_, i) => player(i + 1, { followed: [2, 12].includes(i + 1) }));
+    const c = mount(data({ players: players2 }));
+    const g = c.container.querySelector('[data-front-card="race"] [data-your-players]')!;
+    expect(g.textContent).toBe('Your players · 2 followed');
+    expect(g.nextElementSibling!.getAttribute('data-mini-row')).toBe('12');
+    expect(g.nextElementSibling!.querySelector('[data-player-sub]')!.textContent).toBe('110 behind');
+  });
+  it('there is no Your players card', () => {
+    const players = Array.from({ length: 110 }, (_, i) => player(i + 1, { followed: i === 20 }));
+    const { container } = mount(data({ players }));
+    expect(container.querySelector('[data-front-card="your_players"]')).toBeNull();
+    expect(fs.readFileSync('src/features/tourhub/players-v2/front/FrontPage.tsx', 'utf8')).not.toContain('YourPlayersCard');
+  });
+});
+
+import { LinePicksCard } from '@/features/tourhub/players-v2/picks/LinePicksCard';
+
+describe('Brief 67A picks section', () => {
+  const PSTAKE: Stake = { ...STAKE, picks: true, picks_title: 'WHO KEEPS THEIR CARD?', settled_at: null };
+  const RACE = { ...LIVE, picks_close_at: '2026-11-19T12:00:00Z' };
+  const pk = (rank: number, mine = false, extra: Record<string, unknown> = {}) => ({ player_key: `p${rank}`, player_name: `Player ${rank}`, pickers: 10, total_pickers: 37, mine, position_at_pick: rank, result: null, final_position: null, ...extra });
+  const caller = (rank: number, viewer = false) => ({ user_id: `u${rank}`, username: `u${rank}`, display_name: `User ${rank}`, profile_photo_url: '', rank, correct: 3, picks: 3, last_picked_at: '2026-11-03T10:00:00Z', is_viewer: viewer });
+  const card = (stake: Stake, race: object, now: Date) => render(<MemoryRouter><div className="pl67"><LinePicksCard stake={stake} data={data({ race: race as never, events: [{ id: 'e', name: 'The RSM Classic', startDate: '2026-11-19', endDate: '2026-11-22', finished: false }] as never })} now={now} /></div></MemoryRouter>);
+  const q = (c: HTMLElement, s2: string) => c.querySelector(s2);
+  beforeEach(() => { lp.picks = [pk(98), pk(99), pk(100), pk(101), pk(102), pk(103)]; lp.result = null; lp.callers = []; });
+
+  it('open: title, lede and closes note', () => {
+    const { container } = card(PSTAKE, RACE, new Date('2026-11-10T12:00:00Z'));
+    expect(q(container, '[data-picks-title]')!.textContent).toBe('Pick up to three players from 98th to 103rd to finish inside the top 100');
+    expect(q(container, '[data-picks-line]')!.textContent).toBe('The bar is how many clbhouz members picked them.');
+    expect(q(container, '[data-hero-head-note]')!.textContent).toMatch(/^Closes /);
+    expect(container.querySelectorAll('[data-pick-row]')).toHaveLength(6);
+    expect(container.querySelector('[data-pick-rows] [data-drawn-line]')!.textContent).toBe('The line');
+  });
+  it('closed: title, lede and Picks closed note', () => {
+    const { container } = card(PSTAKE, RACE, new Date('2026-11-20T12:00:00Z'));
+    expect(q(container, '[data-picks-title]')!.textContent).toBe('The RSM Classic is under way');
+    expect(q(container, '[data-hero-head-note]')!.textContent).toBe('Picks closed');
+  });
+  it('settled for a picker: verdicts, then the group label, then callers', () => {
+    lp.picks = [pk(100, true, { final_position: 99, result: 'kept' })];
+    lp.result = { total_pickers: 37, all_correct: 4, viewer_picks: 1, viewer_correct: 1, settled: true };
+    lp.callers = [caller(1), caller(2, true)];
+    const { container } = card({ ...PSTAKE, settled_at: '2026-11-23T06:00:00Z' }, { ...RACE, status: 'final' }, new Date('2026-11-24T12:00:00Z'));
+    expect(q(container, '[data-picks-title]')!.textContent).toBe('4 of 37 members called all three');
+    expect(q(container, '[data-hero-head-note]')).toBeNull();
+    expect(q(container, '[data-picks-line]')!.textContent).toMatch(/^You called 1 of 1\. Settled .+\. Ranked by correct picks, then by who picked first\.$/);
+    expect(q(container, '[data-card-foot]')).toBeNull();
+    const kids = [...q(container, '.ov48-card')!.children];
+    expect(kids[0].hasAttribute('data-verdict-row')).toBe(true);
+    expect(kids[1].textContent).toBe('Who called it');
+    expect(kids[2].getAttribute('data-caller-row')).toBe('1');
+    const me = q(container, '[data-caller-viewer]')!;
+    expect(me.querySelector('[data-caller-figure]')!.textContent).toBe('3/3');
+    expect(me.querySelector('[data-caller-sub]')!.textContent).toMatch(/^Picked \w{3} \d{1,2} \w{3}$/);
+    expect(me.querySelector('.pl67-caller-name')!.className).toContain('pl67-amber');
+  });
+  it('settled for a non-picker: callers directly, no label', () => {
+    lp.picks = [];
+    lp.result = { total_pickers: 37, all_correct: 4, viewer_picks: 0, viewer_correct: 0, settled: true };
+    lp.callers = [caller(1), caller(2)];
+    const { container } = card({ ...PSTAKE, settled_at: '2026-11-23T06:00:00Z' }, { ...RACE, status: 'final' }, new Date('2026-11-24T12:00:00Z'));
+    expect(q(container, '[data-picks-group]')).toBeNull();
+    expect(q(container, '.ov48-card')!.firstElementChild!.getAttribute('data-caller-row')).toBe('1');
+    expect(q(container, '[data-picks-line]')!.textContent).toMatch(/^Settled /);
   });
 });

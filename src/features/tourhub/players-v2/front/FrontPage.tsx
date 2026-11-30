@@ -9,21 +9,21 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { AMBER } from '../../_shared/tokens';
-import { Headshot, Move, PlayerCell, PointsBar, useHeadshot } from '../PlayerCell';
+import { Headshot, PlayerCell, useHeadshot } from '../PlayerCell';
 import { FormTiles } from '../field/FormTiles';
 import { P, FIG } from '../playersTokens';
 import { PlayersRow } from '../PlayersRow';
 import { HybridPhotoFrame } from '../../components/overview-v3/HybridPhotoFrame';
 import { HybridHead, HybridTiles } from '../../components/overview-v3/OverviewHybridSections';
 import type { HybridTile } from '../../components/overview-v3/hybridOverviewRules';
-import type { PageActions, PageData, CardName } from '../pageModel';
+import type { PageActions, PageData } from '../pageModel';
 import type { PlayerView } from '../playersModel';
 import { statList } from '../playersModel';
 import { LinePicksCard } from '../picks/LinePicksCard';
 import { YouAndTourCard } from '../you/YouAndTourCard';
 import {
   barPct, effectiveStatus, todayIso, featuredStakes, fmtInt, fmtWeekdayDate, footerCaption, heroHeadline, heroSub, lineGap, lineHead,
-  ordinal, OTHER_TILE_KEYS, PGA_TILE_KEYS, raceCardLine, situationSentence, STAT_DEFS, type Rich, type Stake,
+  ordinal, OTHER_TILE_KEYS, PGA_TILE_KEYS, raceTitle, situationSentence, STAT_DEFS, type Rich, type Stake,
 } from '../playersRules';
 
 export function RichText({ rich, boldColor = P.INK, boldWeight = 700 }: { rich: Rich; boldColor?: string; boldWeight?: number }) {
@@ -57,27 +57,6 @@ function Kick({ left, right, amber }: { left: string; right?: ReactNode; amber?:
       {typeof right === 'string' ? <span style={{ fontSize: 11.5, color: P.DIM, whiteSpace: 'nowrap' }}>{right}</span> : right}
     </div>
   );
-}
-
-function MiniRow({ p, actions, card, sub, race, leaderPts, first }: { p: PlayerView; actions: PageActions; card: CardName; sub?: ReactNode; race?: boolean; leaderPts?: number | null; first?: boolean }) {
-  return (
-    <button
-      type="button"
-      data-mini-row={p.rank}
-      onClick={() => actions.goPlayer(p, card)}
-      style={{ width: '100%', display: 'grid', gridTemplateColumns: race ? '28px minmax(0,1fr) 36px 52px' : '28px minmax(0,1fr) auto 52px', columnGap: 10, alignItems: 'center', minHeight: race ? 52 : 40, padding: 0, border: 0, borderTop: first ? 'none' : `1px solid ${P.HAIR}`, background: 'transparent', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', color: P.INK }}
-    >
-      <span style={{ fontSize: 12.5, fontWeight: 700, color: P.MUTE, ...FIG }}>{p.rank}</span>
-      <PlayerCell rawName={p.rawName} name={p.name} tourCode={p.tourCode} country={p.country} followed={p.followed} nameSize={14} sub={sub}
-        bar={race ? <PointsBar pct={barPct(p.points, leaderPts ?? null)} lead={p.rank === 1} mt={6} /> : undefined} />
-      <Move moved={p.moved} size={11} />
-      <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 700, ...FIG }}>{p.points != null ? fmtInt(p.points) : ''}</span>
-    </button>
-  );
-}
-
-function Minis({ children }: { children: ReactNode }) {
-  return <div data-minis style={{ marginTop: 8, display: 'flex', flexDirection: 'column' }}>{children}</div>;
 }
 
 /** Brief 67: the hero kicker reads the season's state. */
@@ -196,34 +175,26 @@ function LineSection({ stake, data, actions }: { stake: Stake; data: PageData; a
   );
 }
 
-function RaceCard({ data, actions, first }: { data: PageData; actions: PageActions; first: boolean }) {
+/** Brief 67A: the race section, with Your players folded in as a group of
+ * followed players outside the top five. */
+function RaceSection({ data, actions }: { data: PageData; actions: PageActions }) {
   const top = data.players.slice(0, 5);
   if (!top.length) return null;
-  const line = raceCardLine(data.players);
   const leaderPts = data.players[0]?.points ?? null;
-  return (
-    <Card first={first} name="race">
-      <Kick left="THE RACE" right={<button type="button" style={moreStyle} onClick={() => actions.openAll({ from: 'race', lens: 'standings' })}>Full standings ›</button>} />
-      {line ? <p style={chStyle}><RichText rich={line} /></p> : null}
-      <Minis>{top.map((p, i) => <MiniRow key={p.key} first={i === 0} p={p} actions={actions} card="race" race leaderPts={leaderPts} />)}</Minis>
-    </Card>
-  );
-}
-
-function YourPlayersCard({ data, actions }: { data: PageData; actions: PageActions }) {
   const followed = data.players.filter((p) => p.followed);
-  if (!followed.length) return null;
-  const leaderPts = data.players[0]?.points ?? null;
+  const outside = followed.filter((p) => p.rank > 5).sort((x, y) => x.rank - y.rank).slice(0, 5);
   return (
-    <Card name="your_players">
-      <Kick left="YOUR PLAYERS" right={`${followed.length} followed`} />
-      <Minis>
-        {followed.slice(0, 5).map((p, i) => (
-          <MiniRow key={p.key} first={i === 0} p={p} actions={actions} card="your_players"
-            sub={p.rank === 1 ? 'Leading' : leaderPts != null && p.points != null ? `${fmtInt(leaderPts - p.points)} behind` : undefined} />
+    <section data-front-card="race">
+      <HybridHead eyebrow="The race" title={raceTitle(data.players, `${data.title} standings`)} action="Full standings" onAction={() => actions.openAll({ from: 'race', lens: 'standings' })} />
+      <div className="ov48-card pl67-card" data-minis>
+        {top.map((p) => <PlayersRow key={p.key} p={p} bar={barPct(p.points, leaderPts)} attrs={{ 'data-mini-row': p.rank }} onClick={() => actions.goPlayer(p, 'race')} />)}
+        {outside.length ? <div className="pl67-group" data-your-players>Your players · {followed.length} followed</div> : null}
+        {outside.map((p) => (
+          <PlayersRow key={p.key} p={p} bar={barPct(p.points, leaderPts)} attrs={{ 'data-mini-row': p.rank }} onClick={() => actions.goPlayer(p, 'your_players')}
+            sub={leaderPts != null && p.points != null ? `${fmtInt(leaderPts - p.points)} behind` : undefined} />
         ))}
-      </Minis>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -295,8 +266,7 @@ export function FrontPage({ data, actions }: { data: PageData; actions: PageActi
           {stake.picks ? <LinePicksCard stake={stake} data={data} /> : null}
         </div>
       ))}
-      <RaceCard data={data} actions={actions} first={lines.length === 0} />
-      <YourPlayersCard data={data} actions={actions} />
+      <RaceSection data={data} actions={actions} />
       <YouAndTourCard data={data} />
       <InFormCard data={data} actions={actions} />
       <StatLeadersCard data={data} actions={actions} />

@@ -247,6 +247,12 @@ export function lineCardLine(stake: Stake, gap: number | null): Rich {
   return out;
 }
 
+/** Brief 67A: the race head title — raceCardLine's text without its full stop. */
+export function raceTitle(rows: StandingRow[], fallback: string): string {
+  const line = raceCardLine(rows);
+  return line ? line.map((r) => r.text).join('').replace(/\.\s*$/, '') : fallback;
+}
+
 export function raceCardLine(rows: StandingRow[]): Rich | null {
   const a = rows[1]?.points;
   const b = rows[4]?.points;

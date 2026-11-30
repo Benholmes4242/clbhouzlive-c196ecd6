@@ -166,7 +166,7 @@ function locate(site: Site): ts.PropertyAssignment[] {
 }
 
 it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
-  expect(sites).toHaveLength(111);
+  expect(sites).toHaveLength(110);
   for (const site of sites as Site[]) {
     let colour: unknown;
     if (site.selector) {

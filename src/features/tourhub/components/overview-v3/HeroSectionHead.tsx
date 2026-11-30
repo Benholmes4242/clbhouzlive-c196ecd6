@@ -20,9 +20,11 @@ export interface HeroSectionHeadProps {
   inset?: boolean;
   /** Brief 67: trailing note, shown only without an action; absent changes nothing. */
   note?: string;
+  /** Brief 67A: extra data attributes on the title (picks only); absent changes nothing. */
+  titleAttrs?: Record<string, string | boolean | undefined>;
 }
 
-export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true, note }: HeroSectionHeadProps) {
+export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset = true, note, titleAttrs }: HeroSectionHeadProps) {
   return (
     <CanonSectionHead
       eyebrow={eyebrow} title={title} live={live} action={action} onAction={onAction}
@@ -30,7 +32,7 @@ export function HeroSectionHead({ eyebrow, title, live, action, onAction, inset 
       liveDot={<span data-hero-head-live aria-hidden style={{ width: 7, height: 7, flex: 'none', borderRadius: '50%', background: '#22C55E', boxShadow: '0 0 0 3px rgba(34,197,94,.18)' }} />}
       wrapperStyle={{ paddingTop: 'var(--hero-head-gap)', ...(inset ? { paddingLeft: 'var(--hero-head-side)', paddingRight: 'var(--hero-head-side)' } : {}) }}
       eyebrowTextStyle={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-      attrs={{ head: { 'data-hero-head': true }, eyebrow: { 'data-hero-head-eyebrow': true }, title: { 'data-hero-head-title': true }, action: { 'data-hero-head-action': true } }}
+      attrs={{ head: { 'data-hero-head': true }, eyebrow: { 'data-hero-head-eyebrow': true }, title: { 'data-hero-head-title': true, ...titleAttrs }, action: { 'data-hero-head-action': true } }}
     />
   );
 }

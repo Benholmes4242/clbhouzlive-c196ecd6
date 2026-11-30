@@ -180,7 +180,9 @@ describe('Closed state', () => {
     await waitFor(() => expect(container.querySelectorAll('[data-your-pick]').length).toBe(3));
     expect(container.querySelectorAll('[data-pick-button]')).toHaveLength(0);
     expect([...container.querySelectorAll('[data-pick-row]')].filter((r) => r.querySelector('[data-your-pick]')).map((r) => r.getAttribute('data-pick-row'))).toEqual(['100', '101', '103']);
-    expect(container.querySelector('[data-picks-line]')!.textContent).toBe('The RSM Classic is under way. Settled when it finishes on Sunday 22 Nov.');
+    // Brief 67A: authorised — the first sentence is the head title, the rest the lede.
+    expect(container.querySelector('[data-picks-title]')!.textContent).toBe('The RSM Classic is under way');
+    expect(container.querySelector('[data-picks-line]')!.textContent).toBe('Settled when it finishes on Sunday 22 Nov.');
     expect(container.querySelector('[data-card-foot]')!.textContent).toBe('312 members picked. You picked 3.');
   });
 });
@@ -197,7 +199,7 @@ describe('Settled state', () => {
     h.callers = callers(5, 58);
     const { container } = mount(<LinePicksCard stake={stake('2026-11-23T06:00:00Z')} data={pageData({ status: 'final' })} now={NOW} />);
     await waitFor(() => expect(container.querySelectorAll('[data-caller-row]').length).toBe(6));
-    expect(container.querySelector('[data-picks-kicker]')!.textContent).toBe('WHO KEPT THEIR CARD?');
+    expect(container.querySelector('[data-front-card="picks"] [data-hero-head-eyebrow]')!.textContent).toBe('WHO KEPT THEIR CARD?');
     expect([...container.querySelectorAll('[data-verdict-row]')].map((r) => [r.getAttribute('data-verdict-row'), r.getAttribute('data-verdict')])).toEqual([['k101', 'kept'], ['k103', 'kept'], ['k100', 'missed']]);
     const rows = [...container.querySelectorAll('[data-caller-row]')];
     expect(rows[5].hasAttribute('data-caller-viewer')).toBe(true);

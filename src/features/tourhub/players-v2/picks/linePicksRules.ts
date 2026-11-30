@@ -121,3 +121,15 @@ export function callersList<T extends { is_viewer: boolean; rank: number }>(rows
   if (meInTop) return sorted.slice(0, limit);
   return [...top, me];
 }
+
+/** Brief 67A: "A. B. C." → ["A", "B. C."]; one sentence → [it without its full stop, '']. */
+export function splitFirstSentence(text: string): [string, string] {
+  const m = /^(.*?)\.\s+([\s\S]*)$/.exec(text.trim());
+  if (m) return [m[1], m[2]];
+  return [text.trim().replace(/\.\s*$/, ''), ''];
+}
+
+/** Brief 67A: settledLine's all-callers clause without its full stop. */
+export function settledTitle(r: { all_correct: number; total_pickers: number }): string {
+  return `${r.all_correct.toLocaleString('en-GB')} of ${r.total_pickers.toLocaleString('en-GB')} members called all three`;
+}

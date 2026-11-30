@@ -35,3 +35,12 @@
 .pl67 .ov48-tile-label { margin-top:4px; font-size:9.5px; letter-spacing:.12em; }
 .pl67 .pl67-search { width:calc(100% - 32px); margin:14px 16px 10px; height:40px; border-radius:14px; background:#18181D; border:1px solid rgba(255,255,255,.12); padding:0 14px; display:flex; align-items:center; gap:10px; text-align:left; font-family:inherit; cursor:pointer; transition:opacity 120ms; }
 .pl67 .pl67-search > span { font-size:15px; font-weight:500; color:rgba(248,250,252,.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Brief 67A: group labels, pick rows and caller rows. */
+.pl67 .pl67-group { margin:0 -14px; padding:12px 14px 4px; border-top:1px solid rgba(255,255,255,.06); font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pl67 .pl67-group + .pl67-row { border-top:0; }
+.pl67 .pl67-row.pl67-pk { grid-template-columns:26px 36px minmax(0,1fr) auto; cursor:default; }
+.pl67 .pl67-row.pl67-pk:active { opacity:1; }
+.pl67 .pl67-pk-end { display:flex; align-items:center; justify-content:flex-end; }
+.pl67 .pl67-row.pl67-caller { grid-template-columns:26px 36px minmax(0,1fr) 46px; }
+.pl67 .pl67-caller-name { display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pl67 .pl67-amber { color:#F7931E; }
