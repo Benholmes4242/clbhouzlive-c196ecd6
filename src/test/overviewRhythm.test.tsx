@@ -20,7 +20,7 @@ vi.mock('@/features/tourhub/overview/sections/useOverviewNewsData', () => ({ use
 vi.mock('@/features/tourhub/components/overview-v3/OverviewHero', () => ({ OverviewHero: () => <div data-order="hero" /> }));
 vi.mock('@/features/tourhub/overview/sections/AlsoThisWeek', () => ({ AlsoThisWeek: () => <div data-order="week" /> }));
 vi.mock('@/features/tourhub/overview/sections/WorldRankings', () => ({ WorldRankings: () => <div data-order="rankings" /> }));
-vi.mock('@/features/tourhub/overview/sections/OverviewNews', async orig => ({ ...(await orig<typeof import('@/features/tourhub/overview/sections/OverviewNews')>()), OverviewNews: ({ excludeIds }: { excludeIds: string[] }) => <div data-order="news" data-excluded={excludeIds.join(',')} /> }));
+vi.mock('@/features/tourhub/overview/sections/OverviewNews', async orig => ({ ...(await orig<typeof import('@/features/tourhub/overview/sections/OverviewNews')>()), OverviewNewsSection: ({ items }: { items: { lead: { id: string } | null; pair: { id: string }[]; rows: { id: string }[] } }) => <div data-order="news" data-lead={items.lead?.id ?? ''} data-pair={items.pair.map(s => s.id).join(',')} data-rows={items.rows.map(s => s.id).join(',')} /> }));
 vi.mock('@/hooks/useNetworkStatus', () => ({ useNetworkStatus: () => ({ isOnline: true }) }));
 vi.mock('@/components/common/ScrollToTopGlass', () => ({ default: () => null }));
 vi.mock('@/components/chrome/StickySafeAreaScrim', () => ({ StickySafeAreaScrim: () => null, useStickySafeAreaState: () => ({ sentinelRef: () => {}, stuck: false }) }));
@@ -129,23 +129,30 @@ describe('Overview rhythm story slot', () => {
     const selection = selectOverviewNews([story('band'), story('slot'), ...Array.from({ length: 7 }, (_, i) => story(`news${i}`))], ['band', 'slot']);
     expect(selection.hero?.id).toBe('news0'); expect(selection.features.map(s => s.id)).toEqual(['news1', 'news2']); expect(selection.rows.map(s => s.id)).toEqual(['news3', 'news4', 'news5']);
   });
-  it('page order is hero week coming-up band slot rankings News', () => {
+  it('page order is hero week coming-up News rankings (Brief 65)', () => {
     state.stories = [{ ...story('band'), tournament_id: 'hero' }, story('slot', 'lpga')]; state.rows = [event('next')];
     const { container } = mount(<OverviewPageV3 />);
-    expect([...container.querySelectorAll('[data-order], [data-overview-story-band], [data-overview-band="comingUp"]')].map(e => e.getAttribute('data-order') ?? e.getAttribute('data-overview-story-band') ?? 'coming-up')).toEqual(['hero', 'week', 'coming-up', 'band', 'slot', 'rankings', 'news']);
-    expect(container.querySelector('[data-order="news"]')).toHaveAttribute('data-excluded', 'band,slot');
+    expect([...container.querySelectorAll('[data-order], [data-overview-band="comingUp"]')].map(e => e.getAttribute('data-order') ?? 'coming-up')).toEqual(['hero', 'week', 'coming-up', 'news', 'rankings']);
+    expect(container.querySelector('[data-overview-story-band]')).toBeNull();
+    const news = container.querySelector('[data-order="news"]');
+    expect(news).toHaveAttribute('data-lead', 'band');
+    expect(news).toHaveAttribute('data-rows', 'slot');
   });
   it('slot uses the News tour lens while first band selection stays unchanged', () => {
     state.tour = 'lpga'; state.stories = [{ ...story('band'), tournament_id: 'hero' }, story('unrelated', 'euro'), story('lpga', 'lpga')];
     const { container } = mount(<OverviewPageV3 />);
-    expect(container.querySelector('[data-overview-photo-slot]')).toHaveAttribute('data-overview-photo-slot', 'lpga');
-    expect(container.querySelector('[data-overview-story-band]')).toHaveAttribute('data-overview-story-band', 'band');
+    const news = container.querySelector('[data-order="news"]');
+    expect(news).toHaveAttribute('data-lead', 'band');
+    expect(news?.getAttribute('data-rows')?.split(',')[0]).toBe('lpga');
   });
   it('page has no slot when no fresh unused story remains', () => {
     state.stories = [{ ...story('band'), tournament_id: 'hero' }];
     const { container } = mount(<OverviewPageV3 />);
     expect(container.querySelector('[data-overview-photo-slot]')).toBeNull();
-    expect(container.querySelector('[data-order="week"]')?.nextElementSibling).toBe(container.querySelector('[data-overview-story-band]'));
-    expect(container.querySelector('[data-overview-story-band]')?.nextElementSibling).toBe(container.querySelector('[data-order="rankings"]'));
+    const news = container.querySelector('[data-order="news"]');
+    expect(news).toHaveAttribute('data-lead', 'band');
+    expect(news).toHaveAttribute('data-rows', '');
+    expect(news?.nextElementSibling).toBe(container.querySelector('[data-order="rankings"]'));
   });
 });
+

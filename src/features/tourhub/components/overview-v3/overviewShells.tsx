@@ -104,8 +104,9 @@ export function ShapeAfterReveal({ lens, root }: { lens: string | null; root: Re
       const lineHeight = parseFloat(getComputedStyle(textElement).lineHeight);
       return Number.isFinite(lineHeight) && lineHeight > 0 ? Math.max(1, Math.min(max, Math.round(height / lineHeight))) : 1;
     };
-    const newsItem = (node: Element): NewsItemShape => ({ headline: lines(node.querySelector('h3'), 3) as 1 | 2 | 3, details: lines(node.querySelector('.overview-news-details'), 2) as 1 | 2 });
-    const pair = [...content.querySelectorAll('[data-news-shape="pair"]')].slice(0, 2).map(newsItem);
+    const newsItem = (node: Element): NewsItemShape => ({ headline: lines(node.querySelector('h3, b'), 3) as 1 | 2 | 3, details: lines(node.querySelector('.overview-news-details, .nw64-meta'), 2) as 1 | 2 });
+    // Brief 65: the overview pair and rows use Brief 64's NewsPairCard/NewsListRow.
+    const pair = [...content.querySelectorAll('[data-news-shape="pair"], [data-overview-news-pair] [data-news-pair]')].slice(0, 2).map(newsItem);
     const comingMonths: Array<Array<1 | 2>> = [];
     content.querySelectorAll('[data-coming-month], [data-coming-up-item]').forEach(node => {
       if (node.hasAttribute('data-coming-month')) comingMonths.push([]);
@@ -124,7 +125,7 @@ export function ShapeAfterReveal({ lens, root }: { lens: string | null; root: Re
       comingNext: next ? { lastLines: lines(next.querySelector('.coming-last-text'), 3) as 1 | 2 | 3, nameLines: lines(next.querySelector('.coming-name'), 3) as 1 | 2 | 3 } : null, comingMonths: comingMonths.slice(0, 3),
       rankingsRows: count('[data-rank-row]', 5), climb: has('[data-climb-card]'),
       newsLead: has('[data-news-shape="hero"]'), newsPair: pair.length === 2 ? [pair[0], pair[1]] : null,
-      newsList: [...content.querySelectorAll('[data-news-shape="row"]')].slice(0, 3).map(newsItem),
+      newsList: [...content.querySelectorAll('[data-news-shape="row"], [data-overview-news-rows] [data-news-list-row]')].slice(0, 3).map(newsItem),
     });
   }, [revealed, lens, root]);
   return null;
@@ -240,5 +241,5 @@ export function TourOverviewShell({ shape }: { shape: OverviewShape }) {
 `}</style><HybridOverviewShell shape={shape}><div data-shell-below-column style={{ display: 'flex', flexDirection: 'column', gap: 32, paddingTop: below ? 32 : 0 }}>
 {shape.alsoEvents.length > 0 ? <section data-tour-shell="alsoThisWeek"><Head /><div className="ov48-rail" data-shell-also-events>{shape.alsoEvents.map((_, i) => <div className="ov48-also-card ov48-also-card" key={i} data-shell-also-event><Line width={110} font={9.5} /><Line width="90%" font={15} /><Line width="70%" font={15} /><Line width="95%" font={13} /><Line width="80%" font={13} /></div>)}</div></section> : null}
 {(shape.hybridComingRows || shape.comingNext || shape.comingMonths.length > 0) ? <section data-tour-shell="comingUp"><Head /><div className="ov48-card ov48-list-card">{Array.from({ length: shape.hybridComingRows ?? Math.min(5, (shape.comingNext ? 1 : 0) + shape.comingMonths.flat().length) }, (_, i) => <div key={i} className="ov48-list-row" data-shell-coming-row><div style={{ minWidth: 0, flex: 1 }}><Line width={90} font={9.5} /><Line width="90%" font={14.5} /><Line width="75%" font={11.5} /></div><Line width={45} font={15} /></div>)}</div></section> : null}
-{shape.storyBand ? <StoryShell /> : null}{(shape.rankingsRows > 0 || shape.climb) && <RankingsShell rows={shape.rankingsRows} climb={shape.climb} />}{(shape.newsLead || shape.newsPair || shape.newsList.length > 0) && <NewsShell lead={shape.newsLead} pair={shape.newsPair} list={shape.newsList} />}</div></HybridOverviewShell></div>;
+{shape.storyBand ? <StoryShell /> : null}{(shape.newsLead || shape.newsPair || shape.newsList.length > 0) && <NewsShell lead={shape.newsLead} pair={shape.newsPair} list={shape.newsList} />}{(shape.rankingsRows > 0 || shape.climb) && <RankingsShell rows={shape.rankingsRows} climb={shape.climb} />}</div></HybridOverviewShell></div>;
 }

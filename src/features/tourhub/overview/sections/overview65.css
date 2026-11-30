@@ -28,7 +28,7 @@
 .ov65 .ov65-rk-row { width:100%; padding:10px 0; border:0; background:none; color:var(--ov65-ink); text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
 .ov65 .ov65-rk-row:disabled { cursor:default; }
 .ov65 .ov65-rk-row:active:not(:disabled) { opacity:.7; }
-.ov65 .ov65-rk-row + .ov65-rk-row { border-top:1px solid rgba(255,255,255,.05); }
+.ov65 .ov65-rk-head + .ov65-rk-row, .ov65 .ov65-rk-row + .ov65-rk-row { border-top:1px solid rgba(255,255,255,.05); }
 .ov65 .ov65-rk-pos { font-size:13px; font-weight:700; color:rgba(248,250,252,.5); text-align:center; font-variant-numeric:tabular-nums; }
 .ov65 .ov65-rk-pos[data-leader] { color:var(--ov65-ink); }
 .ov65 .ov65-rk-av { position:relative; width:34px; height:34px; }

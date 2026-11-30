@@ -2,11 +2,11 @@
  * OverviewPageV3 - Tour Hub Overview
  *
  * Hero: the self-contained Hero River carousel. Sections are independently absent.
- * Story selection lives here; both bands share StoryBand, the slot uses the
- * News lens and both story ids are excluded from News's unchanged composition.
+ * Story selection lives here (band, slot, then News, unchanged); Brief 65 renders
+ * them as one News section (lead card, pair, rows) above World rankings.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageLoadGate, settled, useSectionReady } from '@/components/courses/browse/PageLoadGate';
 import { TOUR_OVERVIEW_GATE_IDS, TourOverviewShell, readOverviewShape, ShapeAfterReveal } from '../overview-v3/overviewShells';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,10 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { ComingUpSlot } from '../overview-v3/ComingUpSlot';
 import { AlsoThisWeek } from '../../overview/sections/AlsoThisWeek';
 import { WorldRankings } from '../../overview/sections/WorldRankings';
-import { OverviewNews, selectOverviewNews } from '../../overview/sections/OverviewNews';
+import { OverviewNewsSection, buildOverviewNewsItems, selectOverviewNews } from '../../overview/sections/OverviewNews';
 import { useOverviewNewsData } from '../../overview/sections/useOverviewNewsData';
-import { StoryBand, selectOverviewBandStory, selectOverviewSlotStory } from '../../overview/sections/StoryBand';
-import { OverviewPhotoSlot } from '../overview-v3/OverviewPhotoSlot';
+import { selectOverviewBandStory, selectOverviewSlotStory } from '../../overview/sections/StoryBand';
 import { useTourStories } from '../../news/useTourStories';
 
 import { OverviewHero } from '../overview-v3/OverviewHero';
@@ -53,7 +52,21 @@ export function OverviewPageV3() {
   const slotStory = selectOverviewSlotStory(newsStories, bandStory ? [bandStory.id] : [], bandStory?.tour_slug);
   const excludedStoryIds = [bandStory, slotStory].flatMap(story => story ? [story.id] : []);
   const newsSelection = selectOverviewNews(newsStories, excludedStoryIds);
-  const newsPresentation = useOverviewNewsData(newsSelection.hero ? [newsSelection.hero, ...newsSelection.features, ...newsSelection.rows] : []);
+  // Brief 65: band, slot and News selection now render as one News section.
+  const newsItems = buildOverviewNewsItems(bandStory, slotStory, newsSelection);
+  const newsPresentation = useOverviewNewsData(newsItems.lead ? [newsItems.lead, ...newsItems.pair, ...newsItems.rows] : []);
+  // The lead card's photo takes the retired band's place in the stories gate:
+  // ready once it has loaded or failed (a 4s ceiling keeps a stalled image
+  // from holding the page).
+  const [leadSettledId, setLeadSettledId] = useState<string | null>(null);
+  const onLeadSettled = useCallback((id: string) => setLeadSettledId(id), []);
+  const leadId = newsItems.lead?.id ?? null;
+  useEffect(() => {
+    if (!leadId) return;
+    const timer = window.setTimeout(() => setLeadSettledId(leadId), 4000);
+    return () => window.clearTimeout(timer);
+  }, [leadId]);
+  const leadReady = leadId == null || leadSettledId === leadId;
 
   // Stories remain inside the shared gate context via the readiness child below.
 
@@ -103,7 +116,7 @@ export function OverviewPageV3() {
             See OverviewHero.tsx. */}
         <PageLoadGate expect={TOUR_OVERVIEW_GATE_IDS} fallback={<TourOverviewShell shape={shape} />}>
         <div ref={contentRef}>
-        <StoriesReady ready={settled(storiesQuery) && (newsSelection.hero == null || newsPresentation.ready)} />
+        <StoriesReady ready={settled(storiesQuery) && leadReady && (leadId == null || newsPresentation.ready)} />
         <ShapeAfterReveal lens={selectedTourSlug} root={contentRef} />
         <OverviewHero />
 
@@ -121,10 +134,8 @@ export function OverviewPageV3() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 32, paddingTop: 32 }}>
               <AlsoThisWeek />
               <ComingUpSlot />
-              {bandStory ? <StoryBand story={bandStory} /> : null}
-              <OverviewPhotoSlot content={slotStory ? { kind: 'story', story: slotStory } : null} />
+              <OverviewNewsSection items={newsItems} presentations={newsPresentation} onLeadSettled={onLeadSettled} />
               <WorldRankings />
-              <OverviewNews stories={newsStories} excludeIds={excludedStoryIds} presentations={newsPresentation} />
 
               {/* The shared page shell reserves the measured bottom-nav clearance. */}
             </div>

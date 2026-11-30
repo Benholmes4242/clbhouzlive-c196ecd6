@@ -81,8 +81,10 @@ describe('Brief 7 eyebrow colour canon', () => {
     expect(colour(container, '[data-explore-kicker-scope]')).toBe('rgb(248, 250, 252)');
   });
 
-  it('YOUR PLAYERS followed-pros eyebrow computes to ink', () => {
+  it('YOUR PLAYERS followed-pros group label takes the Brief 65 card label class, never amber', () => {
     const { container } = mount(<WorldRankings />);
-    expect(colour(container, '[data-your-players] > div')).toBe('rgb(248, 250, 252)');
+    const label = container.querySelector('[data-your-players] > div') as HTMLElement;
+    expect(label.className).toBe('ov65-rk-group');
+    expect(label.style.color).toBe('');
   });
 });

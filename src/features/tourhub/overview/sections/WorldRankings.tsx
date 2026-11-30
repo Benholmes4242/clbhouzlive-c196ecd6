@@ -2,7 +2,6 @@ import { OverviewReadinessBand, overviewQueryReady, useOverviewBandReady } from 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { RailChips } from '@/components/ui/RailChips';
 import CountryFlag from '@/components/ui/country-flag';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { resolvePlayerAvatarCandidates } from '../../_shared/resolvePlayerAvatar';
@@ -12,7 +11,9 @@ import { useFollowedBoardRows } from '../data/useFollowedBoardRows';
 import { useClimberRankHistory } from '../data/useClimberRankHistory';
 import { useTourPlayerFollows } from '../../leaderboard/useTourPlayerFollows';
 import { movementFrom } from '../../_shared/movement';
-import { AMBER, FONT, INK, INK_FAINT, INK_MUTE, TREND_UP } from '../../_shared/tokens';
+import { INK_FAINT, TREND_UP } from '../../_shared/tokens';
+import '../../leaderboard/liveTab63.css';
+import './overview65.css';
 import { RankingsLead } from './RankingsLead';
 import {
   fmtPoints,
@@ -27,10 +28,8 @@ import {
 const BOARDS: { id: RankingsBoard; label: string }[] = [{ id: 'owgr', label: 'World' }, ...([{ id: 'r2d', label: 'Race to Dubai', tour: 'euro' }, { id: 'cme', label: 'LPGA', tour: 'lpga' }, { id: 'kft', label: 'Korn Ferry', tour: 'pgad' }] as const).filter(board => isActiveTour(board.tour))];
 
 const UNMOVED_INK = 'rgba(248,250,252,0.3)';
-const FOLLOWED_WASH = 'rgba(247,147,30,0.06)';
-const BAR_TRACK = 'rgba(255,255,255,0.06)';
-const BAR_FILL = 'rgba(248,250,252,0.55)';
-const HAIRLINE = 'rgba(255,255,255,0.06)';
+/** Brief 65 climb sparkline green (mock65 #3DDC97). */
+const CLIMB_GREEN = '#3DDC97';
 
 /**
  * Rank rises retain TREND_UP; falls are muted. Red only means under par on
@@ -50,6 +49,14 @@ export function hasMovement(rows: RankingsRow[]): boolean {
   return rows.some((r) => r.movement != null && r.movement !== 0);
 }
 
+/** Brief 65: the rankings card's movement cell. Same tones as Movement; the
+ * colours come from overview65.css (rise #3DDC97, fall .5, unchanged .25), so
+ * the shared Movement keeps its other callers' colours. */
+function RankMovement({ value }: { value: number | null }) {
+  const up = value != null && value > 0; const down = value != null && value < 0;
+  return <span className="ov65-rk-mv" data-movement-tone={up ? 'rise' : down ? 'fall' : 'unchanged'}>{up ? `▲${value}` : down ? `▼${Math.abs(value)}` : '–'}</span>;
+}
+
 type ThirdColumn = 'movement' | 'wins' | null;
 
 function RankingRow({ row, onOpen, third, followed, leaderPoints }: {
@@ -62,41 +69,33 @@ function RankingRow({ row, onOpen, third, followed, leaderPoints }: {
   const barPct = row.points != null && leaderPoints != null && leaderPoints > 0
     ? Math.round((row.points / leaderPoints) * 100)
     : null;
-  return <button type="button" disabled={!onOpen} onClick={onOpen} data-rank-row data-followed={followed || undefined} style={{ width: '100%', minHeight: 58, padding: '9px 24px', display: 'grid', gridTemplateColumns: third ? '26px minmax(0,1fr) 58px 48px' : '26px minmax(0,1fr) 48px', columnGap: 10, alignItems: 'center', border: 0, background: followed ? FOLLOWED_WASH : 'transparent', color: INK, textAlign: 'left', fontFamily: FONT, cursor: onOpen ? 'pointer' : 'default' }}>
-    <span style={{ fontSize: 14, fontWeight: 700, color: row.rank === 1 ? INK : INK_MUTE, fontVariantNumeric: 'tabular-nums' }}>{row.rank}</span>
-    <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 11 }}>
-      <span style={{ position: 'relative', width: 34, height: 34, flex: 'none' }}>
-        <SquircleAvatar size={34} hideRing alt={row.playerName} srcCandidates={resolvePlayerAvatarCandidates({ name: row.playerName, photoUrl: row.photoUrl })} />
-        <span data-flag style={{ position: 'absolute', right: -4, bottom: -3, width: 16, height: 12, borderRadius: 2, overflow: 'hidden', display: 'block', lineHeight: 0 }}>
-          <CountryFlag country={row.country} size="sm" className="border-none" />
-        </span>
-      </span>
-      <span style={{ minWidth: 0, flex: 1 }}>
-        <span style={{ display: 'block', fontSize: 14.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {row.playerName}{followed ? <span data-followed-star style={{ color: AMBER, fontSize: 11, marginLeft: 4 }}>★</span> : null}
-        </span>
-        {barPct != null ? (
-          <span data-points-bar style={{ display: 'block', marginTop: 6, height: 3, borderRadius: 2, background: BAR_TRACK, overflow: 'hidden' }}>
-            <i data-points-fill style={{ display: 'block', height: '100%', borderRadius: 2, width: `${barPct}%`, background: row.rank === 1 ? INK : BAR_FILL }} />
-          </span>
-        ) : null}
-      </span>
+  const leader = row.rank === 1;
+  return <button type="button" className="ov65-rk-row ov65-rk-grid" data-third={third ?? 'none'} disabled={!onOpen} onClick={onOpen} data-rank-row data-followed={followed || undefined}>
+    <span className="ov65-rk-pos" data-leader={leader || undefined}>{row.rank}</span>
+    <span className="ov65-rk-av">
+      <SquircleAvatar size={34} hideRing alt={row.playerName} srcCandidates={resolvePlayerAvatarCandidates({ name: row.playerName, photoUrl: row.photoUrl })} />
+      <span data-flag className="ov65-rk-flag"><CountryFlag country={row.country} size="sm" className="border-none" /></span>
     </span>
-    {third === 'movement' ? <Movement value={row.movement} /> : null}
-    {third === 'wins' ? <span data-wins style={{ textAlign: 'right', fontSize: 12, fontWeight: 700, color: INK_MUTE, fontVariantNumeric: 'tabular-nums' }}>{row.wins == null ? '' : row.wins}</span> : null}
-    <span style={{ textAlign: 'right', fontSize: 15, fontWeight: 700, color: INK, fontVariantNumeric: 'tabular-nums' }}>{row.points == null ? '' : fmtPoints(row.points)}</span>
+    <span className="ov65-rk-who">
+      <b>{row.playerName}{followed ? <i data-followed-star className="ov65-rk-star">★</i> : null}</b>
+      {barPct != null ? <span data-points-bar className="ov65-rk-bar"><i data-points-fill data-leader={leader || undefined} style={{ width: `${barPct}%` }} /></span> : null}
+    </span>
+    {third === 'movement' ? <RankMovement value={row.movement} /> : null}
+    {third === 'wins' ? <span data-wins className="ov65-rk-mv">{row.wins == null ? '' : row.wins}</span> : null}
+    <span className="ov65-rk-pts">{row.points == null ? '' : fmtPoints(row.points)}</span>
   </button>;
 }
 
-/** Brief 15: the lead itself moved into the section title; this line keeps only the tail. */
+/** Brief 65: the card's header row; the lead itself is the section title. */
 function ColumnHeader({ third, comparisonDate }: { third: ThirdColumn; comparisonDate: string | null }) {
   const { t } = useTranslation('tourhub');
   return (
-    <div data-col-header style={{ whiteSpace: 'nowrap', display: 'grid', gridTemplateColumns: third ? '26px minmax(0,1fr) 58px 48px' : '26px minmax(0,1fr) 48px', columnGap: 10, alignItems: 'end', margin: '16px 24px 0', paddingBottom: 6, borderBottom: `1px solid ${HAIRLINE}`, fontFamily: FONT, fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', color: INK_FAINT, textTransform: 'uppercase' }}>
+    <div data-col-header className="ov65-rk-head ov65-rk-grid" data-third={third ?? 'none'} style={{ whiteSpace: 'nowrap' }}>
       <span>{t('overview.rankings.colRank')}</span>
+      <span />
       <span>{t('overview.rankings.colPlayer')}</span>
-      {third ? <span style={{ textAlign: 'right' }}>{third === 'wins' ? t('overview.rankings.colWins') : t('overview.rankings.colSince', { date: comparisonDate ? sinceLabel(comparisonDate) : '' })}</span> : null}
-      <span style={{ textAlign: 'right' }}>{t('overview.rankings.colPoints')}</span>
+      {third ? <span data-col="third" style={{ textAlign: 'right' }}>{third === 'wins' ? t('overview.rankings.colWins') : t('overview.rankings.colSince', { date: comparisonDate ? sinceLabel(comparisonDate) : '' })}</span> : null}
+      <span>{t('overview.rankings.colPoints')}</span>
     </div>
   );
 }
@@ -114,12 +113,12 @@ function ClimbCard({ rows, basisDays, comparisonDate, latestDate, onOpen }: {
   if (!climber || climber.movement == null || !climber.playerId) return null;
   const line = sparkline(history.data ?? []);
   return (
-    <button type="button" data-climb-card onClick={() => onOpen(climber.playerId as string)} style={{ margin: '14px 16px 0', padding: '12px 14px', borderRadius: 14, background: '#141418', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: 12, width: 'calc(100% - 32px)', fontFamily: FONT, color: INK, textAlign: 'left', cursor: 'pointer' }}>
+    <button type="button" data-climb-card className="ov65-climb" onClick={() => onOpen(climber.playerId as string)}>
       <span style={{ minWidth: 0 }}>
-        <span data-eyebrow="world-rankings-1" style={{ display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: '0.14em', color: INK, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
+        <span data-eyebrow="world-rankings-1" className="ov65-climb-label" style={{ textTransform: 'uppercase' }}>
           <Trans ns="tourhub" i18nKey="overview.rankings.climbLabel" />
         </span>
-        <span style={{ display: 'block', marginTop: 3, fontSize: 14, fontWeight: 600 }}>
+        <span className="ov65-climb-line">
           <Trans
             ns="tourhub"
             i18nKey="overview.rankings.climbLine"
@@ -130,16 +129,16 @@ function ClimbCard({ rows, basisDays, comparisonDate, latestDate, onOpen }: {
               date: comparisonDate ? sinceLabel(comparisonDate) : '',
             }}
             components={{
-              up: <span style={{ color: TREND_UP, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} />,
-              m: <span style={{ color: INK_MUTE, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }} />,
+              up: <span data-up />,
+              m: <span />,
             }}
           />
         </span>
       </span>
       {line ? (
         <svg data-climb-line width={84} height={30} viewBox="0 0 84 30" aria-hidden="true" style={{ marginLeft: 'auto', flex: 'none' }}>
-          <polyline points={line.points} fill="none" stroke={TREND_UP} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={line.last.x} cy={line.last.y} r={3} fill={TREND_UP} />
+          <polyline points={line.points} fill="none" stroke={CLIMB_GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={line.last.x} cy={line.last.y} r={3} fill={CLIMB_GREEN} />
         </svg>
       ) : null}
     </button>
@@ -190,46 +189,43 @@ export function WorldRankings() {
 
   return (
 <OverviewReadinessBand id="rankings" hero base={overviewQueryReady(rankingsQuery)} expect={board === 'owgr' ? ['climber'] : []}>
-    <section data-overview-band="rankings">
-      <RankingsLead sentence={leadSentence(rows, board === 'owgr' ? null : data?.eventsLeft ?? null)} boardName={BOARDS.find(b => b.id === board)?.label ?? t('overview.rankings.sectionEyebrow')} eyebrow={t('overview.rankings.sectionEyebrow')} action={t('overview.rankings.linkLabel')} onAction={() => navigate('/tourhub?tab=players&view=all&lens=stats&stat=world_rank')}>
-        <RailChips options={BOARDS} value={board} onChange={(next) => setBoard(next as RankingsBoard)} ariaLabel={t('overview.rankings.sectionEyebrow')} distribute style={{ margin: 0, padding: '0 24px' }} />
+    <section data-overview-band="rankings" className="ov65">
+      <RankingsLead hybrid sentence={leadSentence(rows, board === 'owgr' ? null : data?.eventsLeft ?? null)} boardName={BOARDS.find(b => b.id === board)?.label ?? t('overview.rankings.sectionEyebrow')} eyebrow={t('overview.rankings.sectionEyebrow')} action={t('overview.rankings.linkLabel')} onAction={() => navigate('/tourhub?tab=players&view=all&lens=stats&stat=world_rank')}>
+        <div className="lb63-chips" role="group" aria-label={t('overview.rankings.sectionEyebrow')} data-rankings-chips>
+          {BOARDS.map(option => <button key={option.id} type="button" className="lb63-chip" aria-pressed={option.id === board} onClick={() => setBoard(option.id)}><b>{option.label}</b></button>)}
+        </div>
       </RankingsLead>
-      <ColumnHeader third={third} comparisonDate={data?.comparisonDate ?? null} />
-      {rows.length > 0 ? (
-        <div>
-          {rows.map((row) => (
-            <RankingRow
-              key={`${row.rank}-${row.playerId ?? row.playerName}`}
-              row={row}
-              third={third}
-              followed={isFollowed(row)}
-              leaderPoints={leaderPoints}
-              onOpen={row.playerId ? () => openPlayer(row.playerId as string) : undefined}
-            />
-          ))}
-        </div>
-      ) : null}
-      {belowFive.length > 0 ? (
-        <div data-your-players>
-          <div style={{ margin: '14px 24px 2px', display: 'flex', justifyContent: 'space-between', fontFamily: FONT, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.16em', color: INK }}>
-            <span>{t('overview.rankings.yourPlayers')}</span>
-            <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: 0, color: INK_FAINT }}>{t('overview.rankings.followedCount', { count: followedCount })}</span>
+      <div className="ov48-card ov65-rk-card" data-rankings-card>
+        <ColumnHeader third={third} comparisonDate={data?.comparisonDate ?? null} />
+        {rows.map((row) => (
+          <RankingRow
+            key={`${row.rank}-${row.playerId ?? row.playerName}`}
+            row={row}
+            third={third}
+            followed={isFollowed(row)}
+            leaderPoints={leaderPoints}
+            onOpen={row.playerId ? () => openPlayer(row.playerId as string) : undefined}
+          />
+        ))}
+        {belowFive.length > 0 ? (
+          <div data-your-players>
+            <div className="ov65-rk-group">{t('overview.rankings.yourPlayers')} · {t('overview.rankings.followedCount', { count: followedCount })}</div>
+            {belowFive.map((row) => (
+              <RankingRow
+                key={`mine-${row.rank}-${row.playerId ?? row.playerName}`}
+                row={row}
+                third={third}
+                followed
+                leaderPoints={leaderPoints}
+                onOpen={row.playerId ? () => openPlayer(row.playerId as string) : undefined}
+              />
+            ))}
           </div>
-          {belowFive.map((row) => (
-            <RankingRow
-              key={`mine-${row.rank}-${row.playerId ?? row.playerName}`}
-              row={row}
-              third={third}
-              followed
-              leaderPoints={leaderPoints}
-              onOpen={row.playerId ? () => openPlayer(row.playerId as string) : undefined}
-            />
-          ))}
-        </div>
-      ) : null}
-      {board === 'owgr' ? (
-        <ClimbCard rows={allRows} basisDays={basisDays} comparisonDate={data?.comparisonDate ?? null} latestDate={data?.latestDate ?? null} onOpen={openPlayer} />
-      ) : null}
+        ) : null}
+        {board === 'owgr' ? (
+          <ClimbCard rows={allRows} basisDays={basisDays} comparisonDate={data?.comparisonDate ?? null} latestDate={data?.latestDate ?? null} onOpen={openPlayer} />
+        ) : null}
+      </div>
     </section>
     </OverviewReadinessBand>
   );

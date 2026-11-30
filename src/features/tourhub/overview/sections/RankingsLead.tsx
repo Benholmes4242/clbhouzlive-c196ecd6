@@ -12,6 +12,7 @@ import { OverviewSectionHead } from './OverviewSectionHead';
 import { rankingsTail, rankingsTitle } from './overviewHeadTitles';
 import { levelHeadForm, type LeadSentence } from './worldRankingsRules';
 import { measureTitleLines } from './measureTitleLines';
+import { HybridHead } from '../../components/overview-v3/OverviewHybridSections';
 
 interface Props {
   sentence: LeadSentence | null;
@@ -21,9 +22,11 @@ interface Props {
   onAction: () => void;
   /** The board chips, between the head and the lead line. */
   children?: ReactNode;
+  /** Brief 65: hybrid head (ov48) and the .ov65-lede tail; default unchanged. */
+  hybrid?: boolean;
 }
 
-export function RankingsLead({ sentence, boardName, eyebrow, action, onAction, children }: Props) {
+export function RankingsLead({ sentence, boardName, eyebrow, action, onAction, children, hybrid = false }: Props) {
   const { t } = useTranslation('tourhub');
   const headRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<'names' | 'count'>('names');
@@ -35,7 +38,7 @@ export function RankingsLead({ sentence, boardName, eyebrow, action, onAction, c
   useLayoutEffect(() => {
     if (!pair) { if (form !== 'names') setForm('names'); return; }
     if (form !== 'names') return;
-    const el = headRef.current?.querySelector<HTMLElement>('[data-overview-title]');
+    const el = headRef.current?.querySelector<HTMLElement>('[data-overview-title], [data-hero-head-title]');
     if (!el) return;
     const next = levelHeadForm(measureTitleLines(el));
     if (next !== form) setForm(next);
@@ -63,10 +66,11 @@ export function RankingsLead({ sentence, boardName, eyebrow, action, onAction, c
   return (
     <>
       <div ref={headRef} data-rankings-head data-level-form={pair ? form : undefined}>
-        <OverviewSectionHead eyebrow={eyebrow} title={title} action={action} onAction={onAction} />
+        {hybrid ? <HybridHead eyebrow={eyebrow} title={title} action={action} onAction={onAction} /> : <OverviewSectionHead eyebrow={eyebrow} title={title} action={action} onAction={onAction} />}
       </div>
       {children}
-      {tail ? (
+      {tail && hybrid ? <div data-lead-sentence className="ov65-lede">{tail}</div> : null}
+      {tail && !hybrid ? (
         <div data-lead-sentence style={{ margin: '16px 24px 0', fontFamily: FONT, fontSize: 13.5, lineHeight: 1.4, color: INK_MUTE }}>
           {tail}
         </div>

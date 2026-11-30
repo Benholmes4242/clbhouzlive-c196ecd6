@@ -187,33 +187,33 @@ describe('WorldRankings rebuilt section', () => {
     setup({ board: boardResult({ rows: WORLD_ROWS.map((r) => ({ ...r, movement: 0 })) }) });
     const header = document.querySelector('[data-col-header]') as HTMLElement;
     expect(header.textContent).not.toContain('Since');
-    expect(header.children).toHaveLength(3);
+    expect(header.children).toHaveLength(4);
   });
 
   it('season boards label the third column WINS only when a drawn row has a wins figure', () => {
     const first = setup();
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
     expect((document.querySelector('[data-col-header]') as HTMLElement).textContent).toContain('Wins');
     first.unmount();
     setup({ seasonBoard: boardResult({ rows: SEASON_ROWS.map((r) => ({ ...r, wins: null })), basisDays: null, comparisonDate: null, latestDate: null, comparisonRanks: null, eventsLeft: null }) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
     const header = document.querySelector('[data-col-header]') as HTMLElement;
     expect(header.textContent).not.toContain('Wins');
-    expect(header.children).toHaveLength(3);
+    expect(header.children).toHaveLength(4);
   });
 
   it('renders the lead sentence with surname and figures in bold ink', () => {
     setup();
     const sentence = document.querySelector('[data-lead-sentence]') as HTMLElement;
-    expect(document.querySelector('[data-overview-title]')?.textContent).toBe('Scheffler leads by 343 points');
+    expect(document.querySelector('[data-hero-head-title]')?.textContent).toBe('Scheffler leads by 343 points');
     expect(sentence.textContent).toBe('Nearly twice anyone else\'s total.');
     expect(sentence.querySelectorAll('strong')).toHaveLength(0);
   });
 
   it('season boards add the events-left clause in place of the full stop', () => {
     setup();
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
-    expect(document.querySelector('[data-overview-title]')?.textContent).toBe('McIlroy leads by 822 points');
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
+    expect(document.querySelector('[data-hero-head-title]')?.textContent).toBe('McIlroy leads by 822 points');
     expect((document.querySelector('[data-lead-sentence]') as HTMLElement).textContent).toBe('With 2 events left.');
   });
 
@@ -224,14 +224,14 @@ describe('WorldRankings rebuilt section', () => {
 
   it('zero season events ends the sentence at the full stop', () => {
     setup({ seasonBoard: boardResult({ rows: SEASON_ROWS, eventsLeft: 0 }) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
-    expect(document.querySelector('[data-overview-title]')?.textContent).toBe('McIlroy leads by 822 points');
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
+    expect(document.querySelector('[data-hero-head-title]')?.textContent).toBe('McIlroy leads by 822 points');
     expect(document.querySelector('[data-lead-sentence]')).toBeNull();
   });
 
   it.each([1, 2])('selects the events-left plural form from count %i', (count) => {
     setup({ seasonBoard: boardResult({ rows: SEASON_ROWS, eventsLeft: count }) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
     const sentence = document.querySelector('[data-lead-sentence]');
     expect(sentence?.textContent).toBe(`With ${count} ${count === 1 ? 'event' : 'events'} left.`);
   });
@@ -240,14 +240,9 @@ describe('WorldRankings rebuilt section', () => {
     setup();
     const flag = document.querySelector('[data-rank-row] [data-flag]') as HTMLElement;
     expect(flag).not.toBeNull();
-    expect(flag.style.width).toBe('16px');
-    expect(flag.style.height).toBe('12px');
-    expect(flag.style.right).toBe('-4px');
-    expect(flag.style.bottom).toBe('-3px');
-    // No border, ring or shadow; overflow hidden only rounds the corners.
-    expect(flag.style.border).toBe('');
-    expect(flag.style.boxShadow).toBe('');
-    expect(flag.style.overflow).toBe('hidden');
+    // Brief 65: 14×10 badge at the avatar's bottom right, from overview65.css.
+    expect(flag.className).toBe('ov65-rk-flag');
+    expect(flag.parentElement?.className).toBe('ov65-rk-av');
     // The flag itself is the wrapper's own 16×12 (CountryFlag sm = w-4 h-3),
     // so nothing is cropped; its own chip border is removed for this use.
     const inner = flag.firstElementChild as HTMLElement;
@@ -261,9 +256,9 @@ describe('WorldRankings rebuilt section', () => {
     const fills = [...document.querySelectorAll('[data-points-fill]')] as HTMLElement[];
     expect(fills).toHaveLength(5);
     expect(fills[0].style.width).toBe('100%');
-    expect(fills[0].style.background).toBe('rgb(248, 250, 252)');
+    expect(fills[0].dataset.leader).toBe('true');
     expect(fills[1].style.width).toBe('51%'); // 357 / 700
-    expect(fills[1].style.background).toBe('rgba(248, 250, 252, 0.55)');
+    expect(fills[1].dataset.leader).toBeUndefined();
   });
 
   it('draws no bar and reserves no space when a row has no points', () => {
@@ -274,22 +269,23 @@ describe('WorldRankings rebuilt section', () => {
 
   it('wins renders blank when null and the figure 0 when zero', () => {
     setup({ seasonBoard: boardResult({ rows: [{ ...SEASON_ROWS[0] }, { ...SEASON_ROWS[1], wins: null }, { ...SEASON_ROWS[4], rank: 3 }], basisDays: null, comparisonDate: null, latestDate: null, comparisonRanks: null, eventsLeft: null }) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
     const wins = [...document.querySelectorAll('[data-wins]')] as HTMLElement[];
     expect(wins.map((w) => w.textContent)).toEqual(['3', '', '0']);
   });
 
   it('formats points with en-GB separators', () => {
     setup();
-    fireEvent.click(screen.getByRole('tab', { name: 'Race to Dubai' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Race to Dubai' }));
     expect(screen.getByText('4,210')).toBeDefined();
   });
 
-  it('marks followed players inside the five with the amber wash and star', () => {
+  it('marks followed players inside the five with the white star and no amber wash', () => {
     setup({ follows: ['m', 'c'], followedRows: [row({ rank: 2, playerId: 'm', playerName: 'Rory McIlroy', points: 357 }), row({ rank: 5, playerId: 'c', playerName: 'Wyndham Clark', points: 306 })] });
     const marked = [...document.querySelectorAll('[data-rank-row][data-followed]')];
     expect(marked).toHaveLength(2);
-    expect((marked[0] as HTMLElement).style.background).toBe('rgba(247, 147, 30, 0.06)');
+    expect((marked[0] as HTMLElement).style.background).toBe('');
+    expect((document.querySelector('[data-followed-star]') as HTMLElement).className).toBe('ov65-rk-star');
     expect(document.querySelectorAll('[data-followed-star]')).toHaveLength(2);
     expect(document.querySelector('[data-your-players]')).toBeNull(); // none below the five -> no kicker
   });
