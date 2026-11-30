@@ -1,5 +1,34 @@
 # Brief 63B — Live tab, starts today (report)
 
+## Latest rerun — STOP on shard 1 (30 Nov 2026)
+
+Revision: `771d46f283ff5c99752ae2ca4bd84565fe7182bc` (unchanged during the run).
+Command: `bunx vitest run --shard=1/4 --maxWorkers=2`.
+Actual result: **2,664 passed, 1 failed / 250 files passed, 1 failed**; 2,665 tests executed in 251 files; exit 1, duration 452.06s. Shards 2–4 did not run: the sequential command stopped immediately on this failure. No test, timeout or configuration was edited, and no retry was attempted.
+
+Tool's own words:
+
+```text
+FAIL  src/test/noPressScale.test.ts > Brief 56 — no press scale anywhere in src > no source file contains a press scale
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/noPressScale.test.ts:122:3
+    120|   });
+    121|
+    122|   it('no source file contains a press scale', () => {
+       |   ^
+    123|     const offenders: string[] = [];
+    124|     for (const f of walk(ROOT)) {
+
+ Test Files  1 failed | 250 passed (251)
+      Tests  1 failed | 2664 passed (2665)
+   Start at  11:08:56
+   Duration  452.06s
+```
+
+**Briefs 63–63D remain OPEN / STOPPED.** There is no new full-suite result to report; expected inventory 11,178/1,001 is not an all-pass claim. The 31/7 focused result and named +28/+7 reconciliation remain recorded below. Raw log: `/tmp/brief63-final-rerun/shard-1.log` (also retained under `.lovable/reports/brief63-rulings/cut-boundary-rerun/shard-1.log`). The prior failed four-shard attempt is historical, not combined with this incomplete rerun.
+
+
 ## Two-step shard-4 ruling — implemented; four-shard rerun pending
 
 1. Rendered the exact original `brief63dSearch` fixture without opening search: current_round 2, cut_round 2, projected_cutline 0, all three rows thru 18. The tab was between rounds (`betweenTab` present), but no `.lb63-cut` or `[data-lb63-cut]` rendered. The actual cut index relied only on provider MC/inactive status, so the +2 active row did not establish a boundary; the shared actual count also counted all three unflagged rows.
