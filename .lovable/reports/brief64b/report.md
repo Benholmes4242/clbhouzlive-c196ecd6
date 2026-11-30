@@ -1,6 +1,6 @@
 # Brief 64B — Hybrid event story
 
-Status: implementation complete; batch 64–64C full-suite acceptance running on e489c747d0. Earlier focused counts below are historical; final batch accounting is in ../brief64c/report.md.
+Status: implementation complete; first batch attempt stopped on the chip defect. Authorized fix and new sequential acceptance run on 6cba82ed21 are in ../brief64c-fix/report.md; earlier focused counts below are historical. Batch remains open.
 
 ## Result
 - `/tour/news/:slug` uses shared bleeding dark islands with history back and `/tour/news` fallback. StoryPage no longer imports NewsChromeBridge or mounts the news-header padding wrapper. Loading/not-found start at CHROME_CLEARANCE; existing copy and exact bottom-nav spacer remain.

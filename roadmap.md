@@ -1,9 +1,5 @@
 # Open tasks
-- Brief 64C chip fix: native All/event chips and audited batch layout controls; structural regression, browser stack/filter check, four sequential shards from shard 1 on one new commit; guard/KNOWN/liveTab63.css frozen.
-- Brief 64C and batch 64–64C: complete no-event/image-error/zero-engagement checks; run four sequential shards on one commit, reconcile from 11,178/1,001, and close only if all pass.
-- Brief 64 (Tour News hybrid): implementation/focused checks complete; batch full-suite acceptance running with 64A–64C on e489c747d0.
-- Brief 64B: implementation/focused checks complete — 202 tests / 15 files passed; real Australian PGA story, guest shared islands, event door and scorecard verified at 390/320/1280; build OK. New brief64Story +30/+1; cumulative projected 11,243/1,003 (not full-suite). Shards deferred until after 64C; signed-in engagement remains device-unverified.
-- Brief 64A: implementation and focused checks complete — 112 tests / 8 files passed; real search/singular/lens/empty/Cancel verified at 390/320/1280, build OK. brief64News 23 → 35 (+12, no files added); cumulative projected 11,213/1,002, not a full-suite result. Four sequential shards deferred until after 64C.
+- Batch 64–64C plus chip fix: code/focused/browser checks complete — 90 tests / 5 files including unchanged guards; real 438/320 chips stack/align/filter correctly. First attempt stopped shard 3 on native-chip defect, no test edited. Four sequential shards running from 1 on 6cba82ed21; close only if all pass. Baseline 11,178/1,001 → projected 11,253/1,003 (+75/+2: brief64News 36, brief64Story 39), not a full-suite result. Guard/KNOWN/liveTab63.css frozen; member production engagement remains unverified.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
 - Brief 54: CLOSED — public Ten-card capture done; Activity/Your hundred/tick recording need sign-in (unavailable) — Ben's device check.

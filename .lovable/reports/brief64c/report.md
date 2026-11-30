@@ -1,6 +1,6 @@
 # Brief 64C — No-event feature story and batch 64–64C acceptance
 
-Status: implementation and focused/browser checks complete; four sequential shards running on **e489c747d0**. Close only after all four pass.
+Status: implementation complete; first attempt on e489c747d0 stopped on the real chip defect in shard 3. The authorized native-button fix and new acceptance run on 6cba82ed21 are recorded in ../brief64c-fix/report.md. Batch remains open pending all four shards.
 
 ## Result
 - The existing opt-in StoryArticle already omits event glass and its space when tournament_id is absent; the canonical band contains only kicker, full unclamped headline and facts. Without a tour tag, the kicker stands alone. Without credit, facts have only local day/month and existing computed reading time. Without image_url the canonical fade remains on the canvas.

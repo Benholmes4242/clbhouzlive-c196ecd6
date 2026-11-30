@@ -1,6 +1,6 @@
 # Brief 64 — Tour News hybrid
 
-Status: implementation complete; batch 64–64C full-suite acceptance running on e489c747d0. Earlier focused counts below are historical; final batch accounting is in ../brief64c/report.md.
+Status: implementation complete; first batch attempt stopped on the chip defect. Authorized fix and new sequential acceptance run on 6cba82ed21 are in ../brief64c-fix/report.md; earlier focused counts below are historical. Batch remains open.
 
 ## Result and scope
 - Islands News uses unchanged canonical HybridPhotoFrame geometry/fade, opt-in dim freshness dot, shared event glass, positive-only tiles, below-photo search entry, shared headings, list/pair cards, Brief 63 event chips and grouped archive.
