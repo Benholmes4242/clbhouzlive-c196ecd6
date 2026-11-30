@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 64C chip fix: native All/event chips and audited batch layout controls; structural regression, browser stack/filter check, four sequential shards from shard 1 on one new commit; guard/KNOWN/liveTab63.css frozen.
 - Brief 64C and batch 64–64C: complete no-event/image-error/zero-engagement checks; run four sequential shards on one commit, reconcile from 11,178/1,001, and close only if all pass.
 - Brief 64 (Tour News hybrid): implementation/focused checks complete; batch full-suite acceptance running with 64A–64C on e489c747d0.
 - Brief 64B: implementation/focused checks complete — 202 tests / 15 files passed; real Australian PGA story, guest shared islands, event door and scorecard verified at 390/320/1280; build OK. New brief64Story +30/+1; cumulative projected 11,243/1,003 (not full-suite). Shards deferred until after 64C; signed-in engagement remains device-unverified.

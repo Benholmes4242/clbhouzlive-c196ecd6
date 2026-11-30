@@ -80,9 +80,9 @@ export function StoryEngagementBlock({ targetType, storyId, variant = 'default' 
     return <div className="st64-engagement" data-story-engagement-cards>
       {!unavailable || signedIn ? <div className="ov48-card st64-eng-actions" data-story-actions>
         <ReactionAction count={like.count} reacted={like.mine} onToggle={() => toggle(targetType, storyId)} label={like.mine ? t('story.unlikeAria', 'Unlike this story') : t('story.likeAria', 'Like this story')} readOnly={!signedIn} hidden={unavailable} cardLabel={t('story.cards.like')} />
-        {signedIn ? <Button type="button" variant={null} size={null} className="st64-eng-action" data-story-comment onClick={() => setSheetOpen(true)}><MessageCircle size={18} aria-hidden /><span>{t('story.cards.comment')}{commentCount > 0 ? ` · ${commentCount}` : ''}</span></Button> : null}
+        {signedIn ? <button type="button" className="st64-eng-action" data-story-comment onClick={() => setSheetOpen(true)}><MessageCircle size={18} aria-hidden /><span>{t('story.cards.comment')}{commentCount > 0 ? ` · ${commentCount}` : ''}</span></button> : null}
       </div> : null}
-      {signedIn ? <Button type="button" variant={null} size={null} className="ov48-card st64-discussion" data-story-discussion={commentCount} onClick={() => setSheetOpen(true)}><span>{t(discussion.key, discussion.values)}</span><ChevronRight size={16} aria-hidden /></Button>
+      {signedIn ? <button type="button" className="ov48-card st64-discussion" data-story-discussion={commentCount} onClick={() => setSheetOpen(true)}><span>{t(discussion.key, discussion.values)}</span><ChevronRight size={16} aria-hidden /></button>
         : <Link to={JOIN_ROUTE} className="ov48-card st64-discussion" data-story-join><span>{t('story.cards.guest')}</span><ChevronRight size={16} aria-hidden /></Link>}
       {signedIn ? <CommentsSheetV2 isOpen={sheetOpen} onClose={() => setSheetOpen(false)} targetType={targetType} targetId={storyId} /> : null}
     </div>;

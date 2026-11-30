@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/buttonBaseClassGuard.test.ts (2 tests) 202ms
+Browserslist: browsers data (caniuse-lite) is 17 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/brief64News.test.tsx (36 tests) 676ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 6824ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  6789ms
+ ✓ src/test/newsIslands.test.tsx (11 tests) 265ms
+ ✓ src/test/brief64Story.test.tsx (39 tests) 447ms
+
+ Test Files  5 passed (5)
+      Tests  90 passed (90)
+   Start at  13:01:26
+   Duration  12.38s (transform 3.29s, setup 766ms, collect 8.88s, tests 8.41s, environment 4.03s, prepare 516ms)
+

@@ -2,7 +2,6 @@ import React from 'react';
 import { ReactionGlyph, CELEBRATE_GLYPH_SIZE, celebrateFigureSize, REACTED, type ReactionKind } from '@/lib/reactionKind';
 
 import { A, FIGS, SANS } from './tokens';
-import { Button } from '@/components/ui/button';
 import { Heart } from 'lucide-react';
 
 /**
@@ -82,7 +81,7 @@ export function ReactionAction({
   if (cardLabel !== undefined) {
     const content = <><Heart size={sizeProp ?? 18} aria-hidden fill={!readOnly && reacted ? 'currentColor' : 'none'} /><span>{cardLabel}{count > 0 ? ` · ${count}` : ''}</span></>;
     return readOnly ? <span className="st64-eng-action" aria-label={label} data-story-like-readonly>{content}</span>
-      : <Button type="button" variant={null} size={null} className="st64-eng-action" aria-label={label} aria-pressed={reacted} data-story-like onClick={event => { event.stopPropagation(); event.preventDefault(); onToggle(); }}>{content}</Button>;
+      : <button type="button" className="st64-eng-action" aria-label={label} aria-pressed={reacted} data-story-like onClick={event => { event.stopPropagation(); event.preventDefault(); onToggle(); }}>{content}</button>;
   }
   if (footerBox && !readOnly) {
     const c = reacted ? footerBox.reactedColor : footerBox.color;

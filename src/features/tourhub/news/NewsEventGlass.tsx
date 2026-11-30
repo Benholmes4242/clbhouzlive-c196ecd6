@@ -2,7 +2,6 @@
  * own score/winner rules. Reads remain those of NewsEventCard; no followed rows.
  * Child pointer and keyboard events stop at this tournament door. */
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { useTourTournament } from '../hooks/useTourHubData';
 import type { HeroTournament } from '../hooks/useHeroCarouselData';
 import { deriveHeroState, type HeroState } from '../components/overview-v3/HybridHero.utils';
@@ -47,9 +46,9 @@ export function NewsEventGlass({ tournamentId, variant }: { tournamentId: string
   if (isPending || board.isPending || !tm || !state) return null;
   const card = newsEventGlassCard(tm, state, board.data ?? []);
   if (!card) return null;
-  return <Button type="button" variant={null} size={null} className="nw64-glass" data-news-event-glass={variant} aria-label={`${displayEventName(tm.name)} leaderboard`}
+  return <button type="button" className="nw64-glass" data-news-event-glass={variant} aria-label={`${displayEventName(tm.name)} leaderboard`}
     onClick={e => { e.stopPropagation(); navigate(`/tourhub/tournament/${tournamentId}`); }}
     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); navigate(`/tourhub/tournament/${tournamentId}`); } }}>
     <HybridGlassCard card={variant === 'story' ? { ...card, sub: storyGlassSub(card, state.kind === 'results') } : card} />
-  </Button>;
+  </button>;
 }

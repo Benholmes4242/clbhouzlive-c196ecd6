@@ -2,7 +2,6 @@
  * is display-only, and selection/ordering remain the caller's responsibility. */
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { TourStory } from './useTourStories';
 import { joinDateline, storyTime } from './storyTime';
 import { readingMinutes } from './readingTime';
@@ -25,8 +24,8 @@ export function NewsRowMeta({ story, likes, liveRound, followedName }: Omit<News
 }
 export function NewsListRow({ story, onOpen, isNew, likes, liveRound, followedName }: NewsListRowProps) {
   const [failed, setFailed] = useState(false);
-  return <Button type="button" variant={null} size={null} className="nw64-row" onClick={onOpen} data-news-list-row={story.id}>
+  return <button type="button" className="nw64-row active:opacity-70" onClick={onOpen} data-news-list-row={story.id}>
     <div className="nw64-row-copy"><NewsRowKicker story={story} isNew={isNew} /><b>{story.headline}</b><NewsRowMeta story={story} likes={likes} liveRound={liveRound} followedName={followedName} /></div>
     {story.image_url && !failed ? <img className="nw64-thumb" src={story.image_url} alt="" loading="lazy" onError={() => setFailed(true)} /> : null}
-  </Button>;
+  </button>;
 }

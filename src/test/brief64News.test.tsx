@@ -222,6 +222,29 @@ describe('Brief 64 News rules and shared controls', () => {
     expect(Object.keys(locale.news.hybrid)).toContain('storyCount_one');
     expect(Object.keys(locale.news.hybrid)).toContain('storyCount_other');
   });
+  it('All and event chips are native buttons with canonical b-small children and no Button base classes', () => {
+    h.stories = Array.from({ length: 20 }, (_, i) => story(String(i), { tournament_id: `e${i % 3}` }));
+    h.names = new Map([['e0', 'The Open'], ['e1', 'Event one'], ['e2', 'Event two']]);
+    const view = mount();
+    const chips = Array.from(view.container.querySelectorAll('.lb63-chip'));
+    expect(chips).toHaveLength(4);
+    for (const chip of chips) {
+      expect(chip.tagName).toBe('BUTTON');
+      expect(chip.getAttribute('type')).toBe('button');
+      expect(chip.className).toBe('lb63-chip');
+      expect(Array.from(chip.children, child => child.tagName)).toEqual(['B', 'SMALL']);
+      for (const base of ['inline-flex', 'items-center', 'justify-center', 'gap-2']) {
+        expect(chip.classList.contains(base)).toBe(false);
+      }
+    }
+    expect(chips.map(chip => chip.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+    fireEvent.click(chips[1]);
+    expect(chips.map(chip => chip.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false']);
+    expect(view.container.querySelectorAll('[data-news-archive-row]')).toHaveLength(5);
+    fireEvent.click(chips[0]);
+    expect(chips[0].getAttribute('aria-pressed')).toBe('true');
+    expect(view.container.querySelectorAll('[data-news-archive-row]')).toHaveLength(10);
+  });
   it('list meta omits empty parts and unmounts a failed thumbnail', () => {
     const onOpen = vi.fn();
     const v = render(<NewsListRow story={story('row')} onOpen={onOpen} isNew likes={4} liveRound={2} followedName="Smith" />);

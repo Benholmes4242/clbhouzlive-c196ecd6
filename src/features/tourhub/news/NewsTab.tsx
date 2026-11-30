@@ -261,10 +261,10 @@ function ArchiveRow({ story, read, query, onOpen, hybrid = false }: { story: Tou
     ? highlightSegments(story.headline, query).map((seg, i) => (seg.match ? <mark key={i}>{seg.text}</mark> : <Fragment key={i}>{seg.text}</Fragment>))
     : story.headline;
   if (hybrid) return (
-    <Button type="button" variant={null} size={null} className={`nw64-archive-row${read ? ' read' : ''}`} onClick={onOpen} aria-label={`Read ${story.headline}`} data-news-archive-row={story.id}>
+    <button type="button" className={`nw64-archive-row active:opacity-70${read ? ' read' : ''}`} onClick={onOpen} aria-label={`Read ${story.headline}`} data-news-archive-row={story.id}>
       <div className="nw64-date"><b>{date ? archiveDay(date) : ''}</b><small>{date ? (query ? archiveMonthShort(date) : archiveWeekday(date)) : ''}</small></div>
       <div><h4>{headline}</h4><div className="nw64-meta">{label ? <>{label}<span aria-hidden> · </span></> : null}{read ? <span data-news-read>{t('news.page.read', '✓ Read')}</span> : <span>{t('news.minRead', { n: readingMinutes(story.body_blocks) })}</span>}</div></div>
-    </Button>
+    </button>
   );
   return (
     <button type="button" className={`tour-news-ar${read ? ' read' : ''}`} onClick={onOpen} aria-label={`Read ${story.headline}`}>
@@ -516,7 +516,9 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
      heads. Pools, visit tracking and the non-islands branch stay unchanged.
      NewsListRow/NewsEventGlass own reusable grammar for the story follow-up.
      Brief 64A: only this branch opts into SearchFieldBox's trailing control;
-     title/scope descriptors never alter useNewsSearch's read or ordering. */
+     title/scope descriptors never alter useNewsSearch's read or ordering.
+     Brief 64C fix: stylesheet-owned layout controls are native buttons, so
+     shared Button utilities cannot override the canonical chip/row geometry. */
   if (islands) {
     const searchTitle = newsSearchTitle(search.results.length, search.debounced);
     const searchScope = newsSearchScope(tourLens);
@@ -551,7 +553,7 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
               facts={joinDateline([`${readingMinutes(lead.body_blocks)} min read`, engagementFor(lead.id).likeCount > 0 ? t('overview.news.likes', { count: engagementFor(lead.id).likeCount }) : null, engagementFor(lead.id).commentCount > 0 ? t('overview.news.comments', { count: engagementFor(lead.id).commentCount }) : null])}
               card={lead.tournament_id ? <NewsEventGlass tournamentId={lead.tournament_id} variant="news" /> : null} />
             <HybridTiles cells={cells} />
-            <Button type="button" variant={null} size={null} className="nw64-search" aria-label="Search stories" onClick={() => setSearchOpen(true)}><Search size={16} aria-hidden /><span>{t('news.hybrid.searchPlaceholder')}</span></Button>
+            <button type="button" className="nw64-search active:opacity-70" aria-label="Search stories" onClick={() => setSearchOpen(true)}><Search size={16} aria-hidden /><span>{t('news.hybrid.searchPlaceholder')}</span></button>
             {viewerId && yourPlayers.length > 0 ? <section data-news-your-players data-news-player-count={playersTitle.count}>
               <HybridHead eyebrow={t('news.hybrid.yourPlayers')} title={t(playersTitle.key, playersTitle.values)} />
               <div className="ov48-card nw64-list">{yourPlayers.map(s => <NewsListRow key={s.id} {...rowProps(s)} />)}</div>
@@ -564,14 +566,14 @@ export function NewsTab({ immersiveHero = true, islands = false }: { immersiveHe
             {railChips.length >= EVENT_CHIP_MIN && eventNames ? <section data-news-by-event>
               <HybridHead eyebrow={t('news.hybrid.byEvent')} title={t(eventTitle.key, eventTitle.values)} />
               <div className="lb63-chips" role="group" aria-label="By event">
-                <Button type="button" variant={null} size={null} className="lb63-chip" aria-pressed={activeEvent === null} onClick={() => { setEventFilter(null); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{t('news.hybrid.all')}</b><small>{t('news.hybrid.storyCount', { count: archivePool.length })}</small></Button>
-                {railChips.map(chip => <Button key={chip.id} type="button" variant={null} size={null} className="lb63-chip" aria-pressed={activeEvent === chip.id} onClick={() => { setEventFilter(chip.id); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{displayEventName(eventNames.get(chip.id) ?? '')}</b><small>{t('news.hybrid.storyCount', { count: chip.count })}</small></Button>)}
+                <button type="button" className="lb63-chip" aria-pressed={activeEvent === null} onClick={() => { setEventFilter(null); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{t('news.hybrid.all')}</b><small>{t('news.hybrid.storyCount', { count: archivePool.length })}</small></button>
+                {railChips.map(chip => <button key={chip.id} type="button" className="lb63-chip" aria-pressed={activeEvent === chip.id} onClick={() => { setEventFilter(chip.id); setArchiveLimit(NEWS_PAGE_SIZE); }}><b>{displayEventName(eventNames.get(chip.id) ?? '')}</b><small>{t('news.hybrid.storyCount', { count: chip.count })}</small></button>)}
               </div>
             </section> : null}
             {groups.length > 0 ? <section data-news-archive>
               <HybridHead eyebrow={t('news.hybrid.archive')} title={t('news.hybrid.archiveTitle')} />
               <div className="ov48-card nw64-archive">{groups.map(group => <Fragment key={group.key}><div className="nw64-group" data-news-group={group.key}>{group.label}</div>{group.stories.map(s => <ArchiveRow key={s.id} story={s} read={visit.openedIds.includes(s.id)} hybrid onOpen={() => open(s)} />)}</Fragment>)}
-                {visibleArchive.length < archiveStories.length ? <Button type="button" variant={null} size={null} className="nw64-older" onClick={() => setArchiveLimit(current => current + NEWS_PAGE_SIZE)}>{t('news.page.showOlder', 'Show older stories')}</Button> : null}
+                {visibleArchive.length < archiveStories.length ? <button type="button" className="nw64-older active:opacity-70" onClick={() => setArchiveLimit(current => current + NEWS_PAGE_SIZE)}>{t('news.page.showOlder', 'Show older stories')}</button> : null}
               </div>
             </section> : null}
           </>

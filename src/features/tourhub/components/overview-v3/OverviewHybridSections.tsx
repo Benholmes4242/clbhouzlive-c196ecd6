@@ -62,7 +62,7 @@ export function HybridBoard({ tournamentId, entries, round, completed = false, s
         return pid ? <Button key={e.id} variant={null} size={null} className="ov48-board-grid ov48-board-row" data-hero-board-row={e.id} data-hybrid-board-row onClick={onOpen} aria-label={name}>{content}</Button> : <div key={e.id} className="ov48-board-grid ov48-board-row" data-hero-board-row={e.id} data-hybrid-board-row>{content}</div>;
       })}
       {footer ? <div className="ov48-cut" data-hybrid-cut={footer.kind}><span>{footer.kind === 'projected' ? 'Projected cut' : 'Cut'}</span><b>{footer.line} · {footer.count} {footer.kind === 'projected' ? 'players' : 'made it'}</b></div> : null}
-      {embed && onFullBoard ? <Button type="button" variant={null} size={null} className="st64-full-board" data-story-full-board onClick={onFullBoard}>{t('news.hybrid.story.fullBoard')}</Button> : null}
+      {embed && onFullBoard ? <button type="button" className="st64-full-board" data-story-full-board onClick={onFullBoard}>{t('news.hybrid.story.fullBoard')}</button> : null}
     </div><ScorecardSheet open={!!target} onClose={() => setTarget(null)} tournamentId={tournamentId} target={target} />
   </section>;
 }

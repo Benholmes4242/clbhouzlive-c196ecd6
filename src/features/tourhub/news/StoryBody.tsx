@@ -30,7 +30,6 @@ import { useTourLeaderboard } from '../hooks/useTourHubData';
 import { resolveCutDisplay, tournamentIsFinished } from '../_shared/cutDisplay';
 import { resolveChampionEntry } from '../_shared/boardEntity';
 import { HybridBoard } from '../components/overview-v3/OverviewHybridSections';
-import { Button } from '@/components/ui/button';
 import { resolvePlayerAvatarCandidates } from '../_shared/resolvePlayerAvatar';
 import { getScoreColor } from '../_shared/scoreColor';
 import { fmtScore } from '../utils/fmtScore';
@@ -345,11 +344,11 @@ function PlayerBlock({ playerId, hybrid = false, boardEntry, champion = false }:
     tourSlug: primaryTour,
   });
 
-  if (hybrid) return <Button type="button" variant={null} size={null} className="ov48-card st64-player" data-story-player={playerId} onClick={() => navigate(`/tourhub/player/${p.id}`)}>
+  if (hybrid) return <button type="button" className="ov48-card st64-player" data-story-player={playerId} onClick={() => navigate(`/tourhub/player/${p.id}`)}>
     <SquircleAvatar size={40} srcCandidates={avatarCandidates} alt={name} userId={p.id} hideRing />
     <div className="st64-player-copy"><div className="st64-player-name"><b>{name}</b><CountryFlag country={p.country ?? p.country_code ?? null} size="sm" /></div>{subline ? <small>{subline}</small> : null}</div>
     {boardEntry?.score != null ? <span className="st64-player-score" data-story-player-figure data-story-player-champion={champion || undefined}><b style={{ color: getScoreColor(boardEntry.score, 'dark') }}>{fmtScore(boardEntry.score)}</b><small>{champion ? t('news.hybrid.story.winner') : ['MC', 'CUT', 'WD', 'DQ', 'DNS'].includes((boardEntry.status ?? '').toUpperCase()) ? boardEntry.status : boardEntry.position != null ? `${boardEntry.position_tied ? 'T' : ''}${boardEntry.position}` : ''}</small></span> : null}
-  </Button>;
+  </button>;
 
   return (
     <button
