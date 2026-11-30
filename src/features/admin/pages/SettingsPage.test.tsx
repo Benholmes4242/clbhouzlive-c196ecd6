@@ -73,14 +73,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('BRIEF_ADMIN_SETTINGS page', () => {
-  it('a full admin sees all six sections', async () => {
+  it('a full admin sees all five sections', async () => {
     f.role.mockReturnValue({ role: 'full', loading: false });
     mount();
     expect(await screen.findByText('Benjamin Holmes')).toBeInTheDocument();
-    expect(screen.getByText('Platform')).toBeInTheDocument();
+    expect(screen.getByText('Maintenance')).toBeInTheDocument();
     expect(screen.getByText('Get the app')).toBeInTheDocument();
-    expect(screen.getByText('Staff accounts')).toBeInTheDocument();
-    expect(screen.getByText('Admin access')).toBeInTheDocument();
+    expect(screen.getByText('Team')).toBeInTheDocument();
     expect(screen.getByText('This device')).toBeInTheDocument();
   });
 
@@ -89,10 +88,9 @@ describe('BRIEF_ADMIN_SETTINGS page', () => {
     mount('limited');
     expect(await screen.findByText('Benjamin Holmes')).toBeInTheDocument();
     expect(screen.getByText('This device')).toBeInTheDocument();
-    expect(screen.queryByText('Platform')).not.toBeInTheDocument();
+    expect(screen.queryByText('Maintenance')).not.toBeInTheDocument();
     expect(screen.queryByText('Get the app')).not.toBeInTheDocument();
-    expect(screen.queryByText('Staff accounts')).not.toBeInTheDocument();
-    expect(screen.queryByText('Admin access')).not.toBeInTheDocument();
+    expect(screen.queryByText('Team')).not.toBeInTheDocument();
   });
 
   it('the maintenance switch opens the confirm sheet and does not call setConfig', () => {
@@ -127,21 +125,21 @@ describe('BRIEF_ADMIN_SETTINGS page', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it("the on status reads 'On since 16:24 · by you'", () => {
+  it("the on status reads 'Members see the wall. On since 19 Oct, 16:24 by you.'", () => {
     f.role.mockReturnValue({ role: 'full', loading: false });
     f.settings.mockReturnValue({
       data: { ...SETTINGS, maintenance: { on: true, message: SETTINGS.maintenance.message, changed_at: '2026-10-19T15:24:00.000Z', changed_by: { user_id: 'ben-id', name: 'Benjamin Holmes' } } },
       isLoading: false, isError: false, setConfig: f.setConfig, setStaff: f.setStaff,
     });
     mount();
-    expect(screen.getByText('On since 16:24 · by you')).toBeInTheDocument();
+    expect(screen.getByText('Members see the wall. On since 19 Oct, 16:24 by you.')).toBeInTheDocument();
   });
 
-  it("an unset Google Play link shows 'Not set: the download page uses the default Play link' and 'Add'", () => {
+  it("an unset Google Play link shows 'Not set' and 'The download page uses the default Play link.'", () => {
     f.role.mockReturnValue({ role: 'full', loading: false });
     mount();
-    expect(screen.getByText('Not set: the download page uses the default Play link')).toBeInTheDocument();
-    expect(screen.getByText('Add')).toBeInTheDocument();
+    expect(screen.getByText('Not set')).toBeInTheDocument();
+    expect(screen.getByText('The download page uses the default Play link.')).toBeInTheDocument();
   });
 
   it('unflagging a staff row calls setStaff with false', () => {
@@ -151,10 +149,12 @@ describe('BRIEF_ADMIN_SETTINGS page', () => {
     expect(f.setStaff).toHaveBeenCalledWith('thomas-id', false);
   });
 
-  it("Admin access shows 'You · active now' for the viewer", () => {
+  it("Team shows the viewer as You · active now", () => {
     f.role.mockReturnValue({ role: 'full', loading: false });
     mount();
-    expect(screen.getByText('You · active now')).toBeInTheDocument();
+    const row = document.querySelector('[data-team-row="ben-id"]') as HTMLElement;
+    expect(row.textContent).toContain('active now');
+    expect(row.textContent).toContain(' You');
   });
 
   it("Copy diagnostics writes text containing 'build:' and 'role: full'", async () => {
