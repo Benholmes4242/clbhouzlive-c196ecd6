@@ -31,3 +31,17 @@ Added: src/test/brief65Overview.test.tsx (14), src/test/brief66Schedule.test.tsx
 ## Phone widths (Chromium, 320 and 430)
 The lead card is 288/398×300 with its photo; the rankings card fits; no horizontal overflow; Schedule rows don't overflow. "Von Dellingshausen" moves to its own line in full at 320; a MAJOR badge row was checked. Island reads "3 events this week", matching THIS WEEK (3).
 Unconfirmed: iOS Safari search-row centring (News), real-phone views.
+
+## Rulings close-out (30 Nov 2026) — commit 6c94d06b14
+
+1. `src/test/tourDockCorrections.test.tsx` lines 93 and 98 (authorised). Before: `expect(headers[0]).toHaveStyle({ background: '#0E0E11' });` After: `expect(headers[0]).toHaveStyle({ background: TOUR_CANVAS });`. The transparent-when-docked assertions (94, 99) are unchanged.
+2. Purse: already in the right column for every upcoming event with a purse, defender or not (PURSE 9px/700/.12em rgba(.45) over 14px/700 rgba(.8)); finished = winning score, live = leader's score. Only header/inline comments changed. Row-data test unchanged and passing.
+3. Rankings group labels at 45%/50%: accepted as built.
+4. Major detection: new `hasKeyword` whole-word matcher in `tournamentClassification.ts`, applied to CROSS_TOUR, PGA, LPGA and CHAMPIONS major keyword lists. LPGA `'us women'` had the same substring fault (would match "…mauritius women…"). Signature/playoff lists left as substring. New `src/test/majorWholeWord.test.ts` (9 tests). U.S./US Women's Open tested under LPGA Tour, since the cross-tour branch deliberately excludes "women". Loaded schedule (517 rows from 2025): only AfrAsia Bank Mauritius Open (18 Dec 2025, 10 Dec 2026) changes, MAJOR CHAMPIONSHIP → DP WORLD TOUR EVENT.
+
+### Shard run — STOPPED at shard 3
+- Shard 1: 2,715 passed / 0 failed / 0 skipped, 253 files
+- Shard 2: 2,692 / 0 / 0, 253 files
+- Shard 3: 2,855 / 1 / 0, 253 files — STOP. Shard 4 not run.
+- Failure: `src/test/brief18EyebrowInk.test.tsx:180:68`, "every Part 1 eyebrow declaration computes to rgb(248, 250, 252)": `AssertionError: src/features/tourhub/overview/sections/WorldRankings.tsx [world-rankings-1] is found exactly once: expected +0 to be 1`.
+- Cause: Brief 65 (f9050a55ba) moved the climb label's colour from inline `INK` to the `ov65-climb-label` class at 50% (accepted in ruling 3), so the fixture site `world-rankings-1` in `src/test/fixtures/brief18EyebrowSites.json` no longer locates an inline colour. No test or fixture edited.
