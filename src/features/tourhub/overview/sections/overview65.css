@@ -1,0 +1,55 @@
+/* Brief 65: Tour overview below Coming up (News + World rankings). Scoped to
+   .ov65; values from the signed-off mock65 (ovn-*, rk-*, ov-lede). Weights cap
+   at 700; press feedback is opacity only. Brief 64's nw64 list/pair grammar is
+   reused through the .nw64 class on the pair and list containers only. */
+.ov65 { --ov65-ink:#F8FAFC; --ov65-new:#3DDC97; --ov65-rise:#3DDC97; }
+.ov65 .ov65-lead { position:relative; display:block; width:calc(100% - 32px); height:300px; margin:0 16px 8px; padding:0; border-radius:22px; overflow:hidden; border:1px solid rgba(255,255,255,.06); background:var(--ov48-card); color:var(--ov65-ink); text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.ov65 .ov65-lead:active { opacity:.7; }
+.ov65 .ov65-lead:focus-visible, .ov65 .ov65-rk-row:focus-visible, .ov65 .ov65-climb:focus-visible { outline:2px solid rgba(248,250,252,.8); outline-offset:-2px; }
+.ov65 .ov65-lead-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 35%; display:block; }
+.ov65 .ov65-lead-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,10,12,0) 35%,rgba(10,10,12,.55) 62%,rgba(10,10,12,.92) 100%); pointer-events:none; }
+.ov65 .ov65-lead-copy { position:absolute; left:16px; right:16px; bottom:16px; z-index:1; }
+.ov65 .ov65-lead[data-lead-plain] { height:auto; }
+.ov65 .ov65-lead[data-lead-plain] .ov65-lead-copy { position:static; padding:16px; }
+.ov65 .ov65-lead-kicker { display:flex; align-items:center; gap:6px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.72); }
+.ov65 .ov65-dot { width:7px; height:7px; border-radius:50%; background:var(--ov65-new); display:inline-block; flex:none; }
+.ov65 .ov65-lead-title { margin:7px 0 0; font-size:22px; font-weight:700; letter-spacing:-.03em; line-height:1.1; overflow-wrap:anywhere; }
+.ov65 .ov65-lead-standfirst { margin:6px 0 0; font-size:13px; line-height:1.42; color:rgba(248,250,252,.72); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ov65 .ov65-lead-facts { margin-top:8px; font-size:11.5px; color:rgba(248,250,252,.55); }
+.ov65 .ov65-list { padding:2px 14px; }
+/* World rankings */
+.ov65 .ov65-lede { margin:-2px 20px 12px; font-size:13px; line-height:1.4; color:rgba(248,250,252,.62); }
+.ov65 .ov65-rk-card { padding:2px 14px; }
+.ov65 .ov65-rk-grid { display:grid; grid-template-columns:20px 36px minmax(0,1fr) 34px 40px; gap:10px; align-items:center; }
+.ov65 .ov65-rk-grid[data-third='none'] { grid-template-columns:20px 36px minmax(0,1fr) 40px; }
+.ov65 .ov65-rk-head { padding:9px 0 7px; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.ov65 .ov65-rk-head > span[data-col='third'] { text-align:right; white-space:nowrap; margin-left:-40px; }
+.ov65 .ov65-rk-head > span:last-child { text-align:right; }
+.ov65 .ov65-rk-row { width:100%; padding:10px 0; border:0; background:none; color:var(--ov65-ink); text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.ov65 .ov65-rk-row:disabled { cursor:default; }
+.ov65 .ov65-rk-row:active:not(:disabled) { opacity:.7; }
+.ov65 .ov65-rk-row + .ov65-rk-row { border-top:1px solid rgba(255,255,255,.05); }
+.ov65 .ov65-rk-pos { font-size:13px; font-weight:700; color:rgba(248,250,252,.5); text-align:center; font-variant-numeric:tabular-nums; }
+.ov65 .ov65-rk-pos[data-leader] { color:var(--ov65-ink); }
+.ov65 .ov65-rk-av { position:relative; width:34px; height:34px; }
+.ov65 .ov65-rk-flag { position:absolute; right:-3px; bottom:-2px; width:14px; height:10px; border-radius:2px; overflow:hidden; line-height:0; box-shadow:0 0 0 1.5px #131317; }
+.ov65 .ov65-rk-flag > * { width:14px !important; height:10px !important; }
+.ov65 .ov65-rk-who { min-width:0; }
+.ov65 .ov65-rk-who b { display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ov65 .ov65-rk-star { font-style:normal; font-size:11px; color:var(--ov65-ink); margin-left:4px; }
+.ov65 .ov65-rk-bar { display:block; margin-top:6px; height:3px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+.ov65 .ov65-rk-bar i { display:block; height:100%; border-radius:2px; background:rgba(248,250,252,.5); }
+.ov65 .ov65-rk-bar i[data-leader] { background:var(--ov65-ink); }
+.ov65 .ov65-rk-mv { font-size:11px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.ov65 .ov65-rk-mv[data-movement-tone='rise'] { color:var(--ov65-rise); }
+.ov65 .ov65-rk-mv[data-movement-tone='fall'], .ov65 .ov65-rk-mv[data-wins] { color:rgba(248,250,252,.5); }
+.ov65 .ov65-rk-mv[data-movement-tone='unchanged'] { color:rgba(248,250,252,.25); }
+.ov65 .ov65-rk-pts { font-size:15px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.ov65 .ov65-rk-group { padding:12px 0 4px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.ov65 .ov65-rk-group + .ov65-rk-row { border-top:0; }
+.ov65 .ov65-climb { display:flex; align-items:center; justify-content:space-between; gap:12px; width:calc(100% + 28px); margin:0 -14px; padding:12px 14px 13px; border:0; border-top:1px solid rgba(255,255,255,.06); background:none; color:var(--ov65-ink); text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.ov65 .ov65-climb:active { opacity:.7; }
+.ov65 .ov65-climb-label { display:block; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.ov65 .ov65-climb-line { display:block; margin-top:5px; font-size:13.5px; color:rgba(248,250,252,.72); }
+.ov65 .ov65-climb-line b { color:var(--ov65-ink); font-weight:700; }
+.ov65 .ov65-climb-line [data-up] { color:var(--ov65-rise); font-weight:700; font-variant-numeric:tabular-nums; }
