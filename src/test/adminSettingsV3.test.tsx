@@ -152,4 +152,13 @@ describe('ADMIN_SETTINGS_V3', () => {
     expect(src.split('\n').filter((l) => l.includes('monospace')).length).toBe(1);
     expect(src).toMatch(/const DIAG_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';/);
   });
+  it('(i) every member name may wrap and no button or link icon can shrink', () => {
+    mount();
+    const names = [...document.querySelectorAll('.pro-inline-name')];
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n.getAttribute('data-flow')).toBe('text');
+    const icons = [...document.querySelectorAll('button svg, a svg')] as SVGElement[];
+    expect(icons.length).toBeGreaterThan(0);
+    for (const svg of icons) expect(svg.style.flexShrink).toBe('0');
+  });
 });

@@ -265,7 +265,7 @@ function YouPanel({ role }: { role: 'full' | 'limited' | 'moderator' }) {
       </div>
       <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
         <Link to="/clubhouse" style={BIG_BTN}>
-          <ArrowLeft size={14} aria-hidden />Back to app
+          <ArrowLeft size={14} style={{ flexShrink: 0 }} aria-hidden />Back to app
         </Link>
         <button type="button" onClick={signOut} style={{ ...BIG_BTN, color: CC3.bad, border: `1px solid ${BAD_LINE}` }}>
           Sign out
@@ -519,7 +519,7 @@ function TeamPanel({ settings, setStaff, viewerId }: {
               <Initials text={initialsOf(p.name || p.email || 'M')} size={36} />
               <span style={{ minWidth: 0 }}>
                 <span style={NAME}>
-                  <InlineProMemberName userId={p.user_id}>{p.name}</InlineProMemberName>
+                  <InlineProMemberName userId={p.user_id} flow="text">{p.name}</InlineProMemberName>
                   {isYou ? <span style={{ fontSize: 11, fontWeight: 600, color: CC3.faint }}> You</span> : null}
                 </span>
                 {p.email ? <span style={LINE2}>{p.email}</span> : null}
@@ -567,7 +567,7 @@ function TeamPanel({ settings, setStaff, viewerId }: {
           fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: CC3.mute, cursor: 'pointer', fontFamily: 'inherit',
         }}
       >
-        <Plus size={13} aria-hidden />Flag another account
+        <Plus size={13} style={{ flexShrink: 0 }} aria-hidden />Flag another account
       </button>
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} label="Flag another account">
@@ -594,7 +594,7 @@ function TeamPanel({ settings, setStaff, viewerId }: {
                 display: 'block', textAlign: 'left', cursor: 'pointer', color: t.ink, fontFamily: 'inherit',
               }}
             >
-              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, ...WRAP }}><InlineProMemberName userId={m.user_id}>{m.display_name || m.username || 'Member'}</InlineProMemberName></span>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, ...WRAP }}><InlineProMemberName userId={m.user_id} flow="text">{m.display_name || m.username || 'Member'}</InlineProMemberName></span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 12, color: t.inkFaint, ...WRAP }}>{m.email ?? (m.username ? `@${m.username}` : '')}</span>
             </button>
           ))}
@@ -645,7 +645,7 @@ function GetTheAppPanel({ settings, setConfig }: {
           <span style={LINE2}>{sub}</span>
         </span>
         {status(live)}
-        <ChevronRight size={14} color="var(--cc3-faint)" aria-hidden />
+        <ChevronRight size={14} style={{ flexShrink: 0 }} color="var(--cc3-faint)" aria-hidden />
       </button>
     </div>
   );
