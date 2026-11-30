@@ -21,7 +21,9 @@ import { useFollowedBoardRows } from '@/features/tourhub/overview/data/useFollow
 import { useClimberRankHistory } from '@/features/tourhub/overview/data/useClimberRankHistory';
 import { useTourPlayerFollows } from '@/features/tourhub/leaderboard/useTourPlayerFollows';
 import pageSource from '@/features/tourhub/components/tabs/OverviewPageV3.tsx?raw';
-import css from '@/features/tourhub/overview/sections/overview65.css?raw';
+import { readFileSync } from 'node:fs';
+// ?raw CSS imports load empty under the test CSS pipeline; read the file itself.
+const css = readFileSync('src/features/tourhub/overview/sections/overview65.css', 'utf8');
 import rankingsSource from '@/features/tourhub/overview/sections/WorldRankings.tsx?raw';
 
 const story = (id: string, image: string | null = `/${id}.jpg`): TourStory => ({ id, slug: id, headline: id, standfirst: 'Deck', kicker: 'K', body_blocks: [], image_url: image, image_credit: null, tour_slug: 'pga', tournament_id: null, published_at: '2026-11-03T12:00:00Z' });

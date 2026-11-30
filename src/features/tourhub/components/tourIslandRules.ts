@@ -78,13 +78,23 @@ export function singleTourCaption(
  * All tours: "{n} live" when any tour row this week is live, otherwise
  * "{n} events this week" over rows with a live, completed or upcoming slide.
  */
-export function allToursCaption(rows: TourPickerRow[]): TourCaption {
+export function allToursCaption(rows: TourPickerRow[], weekCount?: number | null): TourCaption {
   const liveCount = rows.filter(r => r.status === 'live').length;
   if (liveCount > 0) return { text: `${liveCount} live`, live: true };
+  // Brief 66 §5: with the shared count, the events figure is events STARTING
+  // this Monday→Sunday week (the Schedule's THIS WEEK), not tour rows with a
+  // slide. Without it (older callers) the row rule is unchanged.
+  if (weekCount != null) return weekCaption(weekCount);
   const events = rows.filter(r => r.status === 'completed' || r.status === 'upcoming').length;
   // Settled with nothing on: never print a bare "0 events this week".
   if (events === 0) return { text: 'No events this week', live: false };
   return { text: `${events} events this week`, live: false };
+}
+
+/** "{n} events this week" with the one shared count; one reads "1 event". */
+export function weekCaption(count: number): TourCaption {
+  if (count === 0) return { text: 'No events this week', live: false };
+  return { text: `${count} ${count === 1 ? 'event' : 'events'} this week`, live: false };
 }
 
 export interface IslandDescriptor {
@@ -115,6 +125,9 @@ export function islandDescriptor(args: {
   rowsReady?: boolean;
   /** useLiveTournaments settled; gates only the Leaderboards caption. */
   liveReady?: boolean;
+  /** Brief 66 §5: events starting this week (useThisWeekCount) for the tour in
+   * view; null/absent keeps the previous captions. */
+  weekCount?: number | null;
 }): IslandDescriptor {
   const { activeTab, activeTourSlug, rows, liveCount, major, liveRound } = args;
   const rowsReady = args.rowsReady ?? true;
@@ -126,7 +139,7 @@ export function islandDescriptor(args: {
   }
   if (activeTourSlug === 'all') {
     if (!rowsReady) return { label: TOUR_DISPLAY.all, caption: '', captionLive: false, logoSlug: null, glyph: 'globe' };
-    const c = allToursCaption(rows);
+    const c = allToursCaption(rows, args.weekCount);
     return { label: TOUR_DISPLAY.all, caption: c.text, captionLive: c.live, logoSlug: null, glyph: 'globe' };
   }
   if (activeTourSlug === 'major') {
@@ -137,6 +150,11 @@ export function islandDescriptor(args: {
     return { label: TOUR_DISPLAY.major, caption: c.text, captionLive: c.live, logoSlug: null, glyph: 'trophy' };
   }
   if (!rowsReady) return { label: tourDisplayLabel(activeTourSlug), caption: '', captionLive: false, logoSlug: activeTourSlug, glyph: null };
+  // Brief 66B §3: on the Schedule the single-tour island reads this week's count.
+  if (activeTab === 'schedule' && args.weekCount != null) {
+    const c = weekCaption(args.weekCount);
+    return { label: tourDisplayLabel(activeTourSlug), caption: c.text, captionLive: c.live, logoSlug: activeTourSlug, glyph: null };
+  }
   const row = rows.find(r => r.slug === activeTourSlug);
   const status = row && row.status !== 'all' ? row.status : 'none';
   const c = singleTourCaption(

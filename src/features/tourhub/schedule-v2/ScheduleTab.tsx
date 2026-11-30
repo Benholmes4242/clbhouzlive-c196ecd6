@@ -2,11 +2,13 @@
  * schedule-v2/ScheduleTab — the rebuilt Tour Schedule
  * (BRIEF_TOUR_SCHEDULE_REBUILT, schedule-signed-off.html).
  *
- * Weeks, not months: events group into Monday→Sunday weeks with sticky
- * LAST/THIS/NEXT WEEK headers; THIS WEEK is lightly shaded and is the anchor
- * the page opens on. A next-major card sits above the list when an upcoming
- * major exists for the current lens. The "This week" pill appears only when
- * the THIS WEEK section is fully off screen and smooth-scrolls back to it.
+ * Brief 66–66B (hybrid): a HybridHead ("{Three} events this week") and three
+ * HybridTiles (played ring, left, next major or next season) replace the old
+ * header figures and next-major card. Last, this and next week stay weeks;
+ * every other event groups by start month (schedule66Rules). All tours adds
+ * one year divider before next year; a single tour shows one season-break
+ * card per boundary. THIS WEEK's card is lifted and is the anchor the page
+ * opens on; the "This week" pill appears only when that section is off screen.
  *
  * The tour chip row is this page's ONLY tour control by design —
  * TourSelectionContext is scoped to the overview hero. ?tour= is honoured once
@@ -32,7 +34,6 @@ import { SeasonRow, type SeasonRowYou } from './SeasonRow';
 import { useScheduleFieldPlayers } from './useScheduleFieldPlayers';
 import { useTourPlayerFollows } from '../leaderboard/useTourPlayerFollows';
 import { useComingUpOwnRounds } from '../overview/data/useComingUpOwnRounds';
-import { displayEventName } from '../overview/sections/ComingUp';
 import { getScrollAncestor, scrollElementIntoView } from '@/lib/getScrollParent';
 import { CHROME_CLEARANCE, chromeClearancePx } from '@/lib/chromeClearance';
 import { useDockedStuck } from '@/lib/useDockedStuck';
@@ -41,35 +42,26 @@ import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 import { currentWeekKey, weekRelation } from './timelineUtils';
 import {
   followedFieldNames,
-  nextMajorDateLabel,
   seasonBreakBoundaries,
-  venueLine,
   weekRangeLabel,
   type SeasonBreak as SeasonBreakModel,
 } from './scheduleRules';
+import { scheduleHeadTitle, scheduleSections, scheduleTiles, type ScheduleSection } from './schedule66Rules';
+import { HybridHead, HybridTiles } from '../components/overview-v3/OverviewHybridSections';
+import { numberWord } from '../_shared/numberLanguage';
+import './schedule66.css';
 import { formatDayMonthShortGB } from '@/i18n/format';
-import {
-  AMBER,
-  FONT,
-  HAIRLINE_INK_10,
-  INK,
-  INK_FAINT,
-  INK_MUTE,
-  TOUR_CANVAS,
-  WHITE_ALPHA_06,
-} from '../_shared/tokens';
-
-const PANEL = '#141418';
-const THIS_WEEK_BG = 'rgba(255,255,255,0.025)';
-const THIS_WEEK_HEADER_BG = '#0E0E11';
+import { FONT, INK, TOUR_CANVAS } from '../_shared/tokens';
 
 /** Each week owns its sticky observation; the page owns ONE frost sibling.
  * The first row still publishes --tour-week-h through the existing ref. */
-function DockedWeekHeader({ weekKey, publishedRef, onDock, style, children }: {
+function DockedWeekHeader({ weekKey, publishedRef, onDock, style, className, dataThis, children }: {
   weekKey: string;
   publishedRef?: React.MutableRefObject<HTMLDivElement | null>;
   onDock: (key: string, stuck: boolean) => void;
   style: React.CSSProperties;
+  className?: string;
+  dataThis?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -79,113 +71,39 @@ function DockedWeekHeader({ weekKey, publishedRef, onDock, style, children }: {
     return () => onDock(weekKey, false);
   }, [weekKey, stuck, onDock]);
   return <div ref={el => { ref.current = el; if (publishedRef) publishedRef.current = el; }}
-    data-week-header={weekKey} data-docked={stuck}
+    data-week-header={weekKey} data-docked={stuck} className={className} data-this={dataThis || undefined}
     style={{ ...style, background: stuck ? 'transparent' : style.background }}>{children}</div>;
 }
 
-/* Season break (schedule-across-seasons-signed-off.html): the ending
-   season's closing line, then the next season's amber-headed opener. */
-const SEASON_KICKER: React.CSSProperties = {
-  display: 'block',
-  fontSize: 10.5,
-  fontWeight: 700,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-};
-
-const SeasonBreakBlock: React.FC<{ brk: SeasonBreakModel }> = ({ brk }) => {
+/* Brief 66B: one season-break card (single tour). seasonBreakBoundaries
+   still decides where it goes; counts come from the same season summaries,
+   "played" and "First up" from the events already loaded. No amber. */
+const SeasonBreakCard: React.FC<{ section: Extract<ScheduleSection, { kind: 'break' }> }> = ({ section }) => {
   const { t } = useTranslation('tourhub');
+  const { brk, played, firstUp } = section;
   const startDate = brk.starting.firstStart
     ? formatDayMonthShortGB(new Date(`${brk.starting.firstStart.slice(0, 10)}T12:00:00Z`))
     : null;
   return (
-    <div data-season-break={`${brk.ending.year}-${brk.starting.year}`}>
-      <div
-        style={{
-          padding: '22px 22px 14px',
-        }}
-      >
-        <span style={{ ...SEASON_KICKER, color: INK_MUTE }}>
-          {t('schedule.seasonBreak.end', {
-            year: brk.ending.year,
-            defaultValue: `END OF THE ${brk.ending.year} SEASON`,
-          })}
-        </span>
-        <span
-          className="num"
-          style={{ display: 'block', marginTop: 3, fontSize: 12.5, color: INK_MUTE, fontVariantNumeric: 'tabular-nums' }}
-        >
-          {t('schedule.seasonBreak.eventCount', {
-            count: brk.ending.eventCount,
-            defaultValue_one: '{{count}} event',
-            defaultValue_other: '{{count}} events',
-          })}
-        </span>
-      </div>
-      <div
-        style={{
-          padding: '16px 22px 14px',
-          borderTop: '1px solid rgba(247,147,30,0.45)',
-          background: 'linear-gradient(180deg, rgba(247,147,30,0.08), rgba(247,147,30,0))',
-        }}
-      >
-        <span style={{ ...SEASON_KICKER, color: INK }}>
-          {t('schedule.seasonBreak.season', {
-            year: brk.starting.year,
-            defaultValue: `${brk.starting.year} SEASON`,
-          })}
-        </span>
-        <span
-          className="num"
-          style={{ display: 'block', marginTop: 4, fontSize: 17, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
-        >
-          {startDate
-            ? t('schedule.seasonBreak.from', {
-                count: brk.starting.eventCount,
-                date: startDate,
-                defaultValue_one: '{{count}} event, from {{date}}',
-                defaultValue_other: '{{count}} events, from {{date}}',
-              })
-            : t('schedule.seasonBreak.eventCount', {
-                count: brk.starting.eventCount,
-                defaultValue_one: '{{count}} event',
-                defaultValue_other: '{{count}} events',
-              })}
-        </span>
-        {brk.starting.tourName ? (
-          <span style={{ display: 'block', marginTop: 3, fontSize: 12.5, color: INK_MUTE }}>
-            {brk.starting.tourName}
-          </span>
-        ) : null}
-      </div>
+    <div className="ov48-card sc66-break" data-season-break={`${brk.ending.year}-${brk.starting.year}`}>
+      <span className="sc66-bk">{t('schedule.seasonBreak.end', { year: brk.ending.year, defaultValue: `END OF THE ${brk.ending.year} SEASON` })}</span>
+      <span className="sc66-bt" data-break-ending>{t('schedule.hybrid.breakEnding', { count: brk.ending.eventCount, played, defaultValue_one: '{{count}} event · {{played}} played', defaultValue_other: '{{count}} events · {{played}} played' })}</span>
+      <div className="sc66-bh" aria-hidden />
+      <span className="sc66-bk">{t('schedule.seasonBreak.season', { year: brk.starting.year, defaultValue: `${brk.starting.year} SEASON` })}</span>
+      <span className="sc66-bn" data-break-starting>
+        {startDate
+          ? t('schedule.seasonBreak.from', { count: brk.starting.eventCount, date: startDate, defaultValue_one: '{{count}} event, from {{date}}', defaultValue_other: '{{count}} events, from {{date}}' })
+          : t('schedule.seasonBreak.eventCount', { count: brk.starting.eventCount, defaultValue_one: '{{count}} event', defaultValue_other: '{{count}} events' })}
+      </span>
+      <span className="sc66-bf" data-break-first-up>{firstUp.venueName
+        ? t('schedule.hybrid.firstUp', { name: firstUp.name, venue: firstUp.venueName, defaultValue: 'First up: {{name}}, {{venue}}' })
+        : t('schedule.hybrid.firstUpName', { name: firstUp.name, defaultValue: 'First up: {{name}}' })}</span>
     </div>
   );
 };
 
-const KICKER: React.CSSProperties = {
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.16em',
-  textTransform: 'uppercase',
-  color: INK,
-};
-
-const LABEL: React.CSSProperties = {
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.13em',
-  textTransform: 'uppercase',
-  color: INK_FAINT,
-};
-
-const FIGURE: React.CSSProperties = {
-  fontSize: 21,
-  fontWeight: 700,
-  letterSpacing: '-0.02em',
-  color: INK,
-  lineHeight: 1,
-  fontVariantNumeric: 'tabular-nums lining-nums',
-};
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export function ScheduleTab() {
   const { t } = useTranslation('tourhub');
@@ -482,36 +400,40 @@ export function ScheduleTab() {
     () => allEvents.filter((e) => e.inCurrentSeason !== false),
     [allEvents],
   );
-  const yearLabel = timeline?.seasonYear ?? new Date().getFullYear();
-  const played = useMemo(
-    () => currentSeasonEvents.filter((e) => e.state === 'completed').length,
-    [currentSeasonEvents],
-  );
-  const remaining = useMemo(
-    () => currentSeasonEvents.filter((e) => e.state === 'upcoming').length,
-    [currentSeasonEvents],
-  );
-  const nextMajor = useMemo(
-    () =>
-      currentSeasonEvents.find(
-        (e) => e.state === 'upcoming' && e.isMajor && e.daysAway !== null,
-      ) ?? null,
-    [currentSeasonEvents],
-  );
+  const currentYear = timeline?.seasonYear ?? new Date().getFullYear();
 
-  // Season breaks: event id → the boundary that renders before it.
+  // Season breaks (single tour only): event id → the boundary before it.
   const seasonBreaks = useMemo(
     () =>
-      timeline?.seasons && timeline.seasons.length > 1
+      tourLens !== null && timeline?.seasons && timeline.seasons.length > 1
         ? seasonBreakBoundaries(allEvents, timeline.seasons)
         : new Map<string, SeasonBreakModel>(),
-    [allEvents, timeline?.seasons],
+    [allEvents, timeline?.seasons, tourLens],
   );
 
-  const progressPct = useMemo(() => {
-    if (!timeline || timeline.totalEvents === 0) return 0;
-    return Math.max(0, Math.min(1, played / timeline.totalEvents));
-  }, [timeline, played]);
+  // Brief 66 §3 sections; 66A year divider (All tours only); 66B break cards.
+  const sections = useMemo(
+    () => (timeline ? scheduleSections(timeline.weeks, { currentYear, breaks: seasonBreaks, yearDivider: tourLens === null }) : []),
+    [timeline, currentYear, seasonBreaks, tourLens],
+  );
+
+  // Brief 66 §1 head: this week's count is the THIS WEEK section's own events
+  // (the shared isThisWeekStart definition the island counts with).
+  const thisWeekEvents = sections.find((section) => section.kind === 'week' && section.relation === 'this');
+  const head = scheduleHeadTitle(thisWeekEvents && thisWeekEvents.kind === 'week' ? thisWeekEvents.events.length : 0, allEvents);
+  const headTitleText = head.kind === 'count'
+    ? t('schedule.hybrid.title', { count: head.count, word: capitalise(numberWord(head.count)), defaultValue_one: 'One event this week', defaultValue_other: '{{word}} events this week' })
+    : head.kind === 'next'
+      ? t('schedule.hybrid.nextEvent', { date: formatDayMonthShortGB(new Date(`${head.date}T12:00:00Z`)), defaultValue: 'Next event {{date}}' })
+      : t('schedule.hybrid.none', { defaultValue: 'No events this week' });
+
+  // Brief 66 §2 tiles: current season only (current calendar year on All tours).
+  const tileCells = scheduleTiles({ currentSeasonEvents, total: timeline?.totalEvents ?? 0, allEvents }).map((tile) => {
+    if (tile.key === 'played') return { key: 'played', value: String(tile.played), finished: tile.played, playing: tile.total, label: t('schedule.hybrid.played', { year: currentYear, defaultValue: 'Played in {{year}}' }) };
+    if (tile.key === 'left') return { key: 'left', value: String(tile.remaining), label: t('schedule.hybrid.left', { year: currentYear, defaultValue: 'Left in {{year}}' }) };
+    if (tile.key === 'major') return { key: 'major', value: `${tile.days} ${t('schedule.stats.daysSuffix')}`, label: t('schedule.hybrid.nextMajor', { defaultValue: 'Next major' }) };
+    return { key: 'nextSeason', value: formatDayMonthShortGB(new Date(`${tile.date}T12:00:00Z`)), label: t('schedule.hybrid.seasonStarts', { year: tile.year, defaultValue: '{{year}} starts' }) };
+  });
 
   const hasTimeline = !!timeline && timeline.totalEvents > 0;
 
@@ -531,6 +453,7 @@ export function ScheduleTab() {
 
   return (
     <div
+      className="sc66"
       style={{
         background: TOUR_CANVAS,
         minHeight: '100vh',
@@ -543,133 +466,12 @@ export function ScheduleTab() {
       {/* No tour-pills row: the island's left capsule owns the tour control
           (BRIEF_TOUR_HEADER_ONE_ROW). --tour-chips-h is written as 0 above. */}
 
-      {/* HEADER */}
-
-      <div style={{ padding: '16px 24px 12px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            marginBottom: 12,
-          }}
-        >
-          <span style={KICKER}>{t('schedule.eyebrow.season')}</span>
-          <span style={{ ...LABEL, fontVariantNumeric: 'tabular-nums lining-nums' }}>
-            {tourLens
-              ? `${yearLabel} · ${TOUR_CONFIG[tourLens]?.name ?? tourLens}`
-              : `${yearLabel}`}
-          </span>
-        </div>
-
-        {isLoading ? (
-          <div>
-            <Skeleton className="h-6 w-full rounded mb-2" />
-            <Skeleton className="h-1 w-full rounded-full" />
-          </div>
-        ) : hasTimeline ? (
-          <div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-around',
-                gap: 12,
-                marginBottom: 12,
-              }}
-            >
-              <StatCell label={t('schedule.stats.played')} value={String(played)} />
-              <StatCell
-                label={t('schedule.stats.remaining')}
-                value={String(remaining)}
-              />
-            </div>
-            {timeline!.totalEvents > 0 && (
-              <div
-                style={{
-                  height: 3,
-                  background: HAIRLINE_INK_10,
-                  borderRadius: 2,
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    width: `${Math.round(progressPct * 100)}%`,
-                    height: '100%',
-                    background: INK,
-                    transition: 'width 240ms ease',
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        ) : null}
-      </div>
-
-      {/* NEXT MAJOR — takes the former header figure's place (§2). */}
-      {!isLoading && nextMajor ? (
-        <button
-          type="button"
-          onClick={() => onSelectEvent(nextMajor)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 14,
-            width: 'calc(100% - 32px)',
-            margin: '18px 16px 6px',
-            padding: 14,
-            borderRadius: 16,
-            background: PANEL,
-            border: '1px solid rgba(255,255,255,0.08)',
-            color: INK,
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontFamily: FONT,
-          }}
-        >
-          <span style={{ flex: 'none', width: 64, textAlign: 'center' }}>
-            <span
-              className="num"
-              style={{ display: 'block', fontSize: 26, fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}
-            >
-              {nextMajor.daysAway}
-            </span>
-            <span
-              style={{
-                display: 'block',
-                marginTop: 4,
-                fontSize: 9,
-                fontWeight: 700,
-                letterSpacing: '0.14em',
-                color: INK_FAINT,
-              }}
-            >
-              {t('schedule.nextMajor.days', { count: nextMajor.daysAway ?? 0 })}
-            </span>
-          </span>
-          <span style={{ minWidth: 0 }}>
-            <span
-              style={{
-                display: 'block',
-                fontSize: 9.5,
-                fontWeight: 700,
-                letterSpacing: '0.14em',
-                color: INK,
-              }}
-            >
-              {t('schedule.nextMajor.label')}
-            </span>
-            <span style={{ display: 'block', marginTop: 3, fontSize: 16, fontWeight: 700 }}>
-              {displayEventName(nextMajor.name)}
-            </span>
-            <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: INK_MUTE }}>
-              {[nextMajor.venueName, nextMajorDateLabel(nextMajor.startDate)]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          </span>
-        </button>
+      {/* HEAD + TILES (Brief 66 §1–2) */}
+      {hasTimeline ? (
+        <>
+          <HybridHead eyebrow={t('schedule.hybrid.eyebrow', { defaultValue: 'Schedule' })} title={headTitleText} />
+          <div data-schedule-tiles><HybridTiles cells={tileCells} /></div>
+        </>
       ) : null}
 
       {/* BODY — page owns the scroll (no inner scroller). */}
@@ -715,94 +517,62 @@ export function ScheduleTab() {
           <TourHubEmptyState variant="schedule" />
         ) : (
           <>
-            {timeline!.weeks.map((group) => {
+            {sections.map((section) => {
+              if (section.kind === 'break') return <SeasonBreakCard key={section.key} section={section} />;
+              if (section.kind === 'year') {
+                return (
+                  <div key={section.key} className="sc66-year" data-year-divider={section.year}>
+                    <b>{section.year}</b>
+                    <span>{t('schedule.hybrid.toursStart', { count: section.tours, word: capitalise(numberWord(section.tours)), month: MONTH_NAMES[section.month - 1], defaultValue_one: '{{word}} tour starts in {{month}}', defaultValue_other: '{{word}} tours start in {{month}}' })}</span>
+                  </div>
+                );
+              }
               const attachRef = !weekHeaderAttached;
               if (attachRef) weekHeaderAttached = true;
-              const relation = weekRelation(group.key);
-              const isThis = relation === 'this';
-              const leftLabel =
-                relation === 'last'
-                  ? t('schedule.week.last')
-                  : relation === 'this'
-                    ? t('schedule.week.this')
-                    : relation === 'next'
-                      ? t('schedule.week.next')
-                      : weekRangeLabel(group.key);
-              const rightLabel =
-                relation === 'other'
-                  ? null
-                  : `${weekRangeLabel(group.key)}${
-                      isThis
-                        ? ` · ${t('schedule.week.events', { count: group.events.length })}`
-                        : ''
-                    }`;
-              const weekBreak = group.events[0]
-                ? seasonBreaks.get(group.events[0].id)
-                : undefined;
+              const isThis = section.kind === 'week' && section.relation === 'this';
+              const count = t('schedule.week.events', { count: section.events.length });
+              const leftLabel = section.kind === 'week'
+                ? t(`schedule.week.${section.relation}`)
+                : MONTH_NAMES[section.month - 1].toUpperCase();
+              const rightLabel = section.kind === 'week'
+                ? `${weekRangeLabel(section.weekKey)} · ${count}`
+                : section.year !== currentYear ? `${section.year} · ${count}` : count;
               return (
-                <React.Fragment key={group.key}>
-                {weekBreak ? <SeasonBreakBlock brk={weekBreak} /> : null}
                 <section
+                  key={section.key}
                   id={isThis ? 'sv2-week-this' : undefined}
-                  style={isThis ? { background: THIS_WEEK_BG } : undefined}
+                  data-schedule-section={section.kind}
+                  data-section-relation={section.kind === 'week' ? section.relation : undefined}
                 >
                   <DockedWeekHeader
-                    weekKey={group.key}
+                    weekKey={section.key}
                     publishedRef={attachRef ? weekHeaderRef : undefined}
                     onDock={onWeekDock}
+                    className="sc66-wh"
+                    dataThis={isThis}
                     style={{
                       position: 'sticky',
                       top: `calc(${CHROME_CLEARANCE} - 1px)`,
                       zIndex: 2,
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      justifyContent: 'space-between',
-                      background: isThis ? THIS_WEEK_HEADER_BG : TOUR_CANVAS,
-                      padding: '22px 24px 8px',
-                      borderBottom: `1px solid ${WHITE_ALPHA_06}`,
+                      background: TOUR_CANVAS,
                     }}
                   >
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
-                        color: isThis ? INK : INK_MUTE,
-                      }}
-                    >
-                      {leftLabel}
-                    </span>
-                    {rightLabel ? (
-                      <span
-                        className="num"
-                        style={{ fontSize: 12, fontWeight: 600, color: INK_FAINT, fontVariantNumeric: 'tabular-nums' }}
-                      >
-                        {rightLabel}
-                      </span>
-                    ) : null}
+                    <b>{leftLabel}</b>
+                    <span className="num">{rightLabel}</span>
                   </DockedWeekHeader>
-                  <div>
-                    {group.events.map((evt, eventIndex) => {
-                      const isAnchor = evt.id === timeline!.anchorEventId;
-                      const rowBreak =
-                        eventIndex > 0 ? seasonBreaks.get(evt.id) : undefined;
-                      return (
-                        <div key={evt.id} id={`sv2-row-${evt.id}`}>
-                          {rowBreak ? <SeasonBreakBlock brk={rowBreak} /> : null}
-                          <SeasonRow
-                            event={evt}
-                            you={youByEvent.get(evt.id)}
-                            isAnchor={isAnchor}
-                            last={eventIndex === group.events.length - 1}
-                            onSelect={onSelectEvent}
-                          />
-                        </div>
-                      );
-                    })}
+                  <div className="ov48-card sc66-card" data-this={isThis || undefined} data-schedule-card>
+                    {section.events.map((evt) => (
+                      <div key={evt.id} id={`sv2-row-${evt.id}`} data-sc66-row>
+                        <SeasonRow
+                          event={evt}
+                          you={youByEvent.get(evt.id)}
+                          isAnchor={evt.id === timeline!.anchorEventId}
+                          onSelect={onSelectEvent}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </section>
-                </React.Fragment>
               );
             })}
             <div
@@ -866,31 +636,5 @@ export function ScheduleTab() {
     </div>
   );
 }
-
-const StatCell: React.FC<{ label: string; value: string; suffix?: string }> = ({
-  label,
-  value,
-  suffix,
-}) => (
-  <div
-    style={{
-      flex: 1,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: 6,
-    }}
-  >
-    <span style={LABEL}>{label}</span>
-    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
-      <span style={FIGURE}>{value}</span>
-      {suffix && (
-        <span style={{ fontSize: 11, fontWeight: 700, color: INK_MUTE }}>
-          {suffix}
-        </span>
-      )}
-    </span>
-  </div>
-);
 
 export default ScheduleTab;

@@ -1,0 +1,47 @@
+/* Brief 66–66B: Tour Schedule in the hybrid. Scoped to .sc66; values from the
+   signed-off mock66/66a/66b (sc-*, b-tile, nw-*, hd). Weights cap at 700;
+   press feedback is opacity only. */
+.sc66 { --sc66-ink:#F8FAFC; }
+/* The ring tile's arc is white here; the overview's green ring is untouched. */
+.sc66 .ov48-ring-tile svg circle + circle { stroke:#F8FAFC; }
+.sc66 .sc66-wh { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:26px 20px 10px; }
+.sc66 .sc66-wh b { font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(248,250,252,.55); white-space:nowrap; }
+.sc66 .sc66-wh span { font-size:12px; color:rgba(248,250,252,.45); font-variant-numeric:tabular-nums; text-align:right; }
+.sc66 .sc66-wh[data-this] b { color:var(--sc66-ink); }
+.sc66 .sc66-wh[data-this] span { color:rgba(248,250,252,.62); }
+.sc66 .sc66-card { margin:0 16px; padding:2px 14px; }
+.sc66 .sc66-card[data-this] { background:linear-gradient(180deg,#1C1C22,#151519); border-color:rgba(255,255,255,.16); }
+.sc66 .sc66-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:12px; align-items:start; width:100%; padding:13px 0; border:0; background:none; color:var(--sc66-ink); text-align:left; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity 120ms ease; }
+.sc66 .sc66-row:active { opacity:.7; }
+.sc66 .sc66-row:focus-visible { outline:2px solid rgba(248,250,252,.8); outline-offset:-2px; }
+.sc66 [data-sc66-row] + [data-sc66-row] .sc66-row { border-top:1px solid rgba(255,255,255,.06); }
+.sc66 .sc66-ad { text-align:center; padding-top:2px; }
+.sc66 .sc66-ad b { display:block; font-size:19px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+.sc66 .sc66-ad small { display:block; margin-top:4px; font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); }
+.sc66 .sc66-c { min-width:0; }
+.sc66 .sc66-k { display:block; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.5); white-space:nowrap; }
+.sc66 .sc66-badge { display:inline-block; line-height:1.2; margin-left:8px; padding:2px 6px; border:1px solid rgba(248,250,252,.35); border-radius:6px; font-size:8.5px; font-weight:700; letter-spacing:.12em; color:var(--sc66-ink); }
+.sc66 .sc66-n { display:block; margin-top:4px; font-size:15px; font-weight:700; line-height:1.25; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.sc66 .sc66-venue { display:block; margin-top:3px; font-size:11.5px; color:rgba(248,250,252,.5); }
+.sc66 .sc66-dt { display:block; margin-top:2px; font-size:11.5px; color:rgba(248,250,252,.4); font-variant-numeric:tabular-nums; }
+.sc66 .sc66-who { display:flex; align-items:center; gap:7px; margin-top:8px; min-width:0; }
+.sc66 .sc66-who small { flex:none; min-width:52px; font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); white-space:nowrap; }
+.sc66 .sc66-who b { min-width:0; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.sc66 .sc66-who > span:not([data-face]) { flex:none; }
+.sc66 .sc66-you { display:block; margin-top:6px; font-size:11.5px; font-weight:600; color:var(--sc66-ink); }
+.sc66 .sc66-played { display:block; margin-top:6px; font-size:11.5px; font-weight:600; color:#F7931E; }
+.sc66 .sc66-r { display:flex; flex-direction:column; align-items:flex-end; gap:4px; padding-top:16px; text-align:right; }
+.sc66 .sc66-r small { font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); }
+.sc66 .sc66-r em { font-style:normal; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sc66 .sc66-pu { font-size:14px; font-weight:700; color:rgba(248,250,252,.8); font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* Brief 66A year divider (All tours) */
+.sc66 .sc66-year { display:flex; align-items:baseline; gap:12px; padding:8px 20px 0; }
+.sc66 .sc66-year b { font-size:30px; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.sc66 .sc66-year span { font-size:13px; color:rgba(248,250,252,.55); }
+/* Brief 66B season break card (single tour) */
+.sc66 .sc66-break { margin:22px 16px 0; padding:14px; }
+.sc66 .sc66-bk { display:block; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.sc66 .sc66-bt { display:block; margin-top:4px; font-size:14px; font-weight:600; color:rgba(248,250,252,.72); font-variant-numeric:tabular-nums; }
+.sc66 .sc66-bh { height:1px; background:rgba(255,255,255,.06); margin:12px -14px; }
+.sc66 .sc66-bn { display:block; margin-top:4px; font-size:18px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.sc66 .sc66-bf { display:block; margin-top:3px; font-size:11.5px; color:rgba(248,250,252,.5); }

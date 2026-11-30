@@ -54,40 +54,33 @@ function rightColumn(container: HTMLElement): HTMLElement {
 }
 
 describe('SeasonRow rebuilt grammar', () => {
-  it('renders the date block, kicker, two-line name, venue and date span in the signed-off grid', () => {
-    const { container } = render(<SeasonRow event={event()} onSelect={() => {}} />);
+  it('renders the date block, kicker, name, venue and date span in the Brief 66 grid', () => {
+    render(<SeasonRow event={event()} onSelect={() => {}} />);
     const button = screen.getByRole('button');
-    expect(button.style.gridTemplateColumns).toBe('40px minmax(0,1fr) 104px');
-    expect(button.style.padding).toBe('14px 24px');
+    expect(button.className).toBe('sc66-row');
     // Date block: two-digit day over the weekday.
     const dateBlock = button.children[0] as HTMLElement;
     expect(dateBlock.textContent).toBe('10THU');
-    expect((dateBlock.children[0] as HTMLElement).style.fontSize).toBe('20px');
-    expect((dateBlock.children[1] as HTMLElement).style.letterSpacing).toBe('0.12em');
-    // Middle: tour label, name, venue, dates.
+    expect(dateBlock.className).toBe('sc66-ad');
+    expect([...dateBlock.children].map(c => c.tagName)).toEqual(['B', 'SMALL']);
+    // Copy column: tour label, name, venue, dates.
     expect(screen.getByText('Korn Ferry')).toBeInTheDocument();
-    const name = screen.getByText('Simmons Bank Open for the Snedeker Foundation');
-    expect(name.style.fontSize).toBe('15px');
-    expect(name.style.display).toBe('-webkit-box'); // two-line clamp (jsdom drops -webkit-line-clamp)
-    const venue = screen.getByText('Trump International Golf Links (Ireland) · Clare');
-    expect(venue.style.textOverflow).toBe('ellipsis');
+    expect(screen.getByText('Simmons Bank Open for the Snedeker Foundation').className).toBe('sc66-n');
+    expect(screen.getByText('Trump International Golf Links (Ireland) · Clare').className).toBe('sc66-venue');
     expect(screen.getByText('Thu 10 – Sun 13 Sept')).toBeInTheDocument();
   });
 
-  it('completed: WON stack with headshot, surname and score coloured by getScoreColor', () => {
+  it('completed: WON person line with headshot and surname; score coloured by getScoreColor on the right', () => {
     const { container } = render(<SeasonRow event={event()} onSelect={() => {}} />);
-    const rc = rightColumn(container);
-    const label = rc.querySelector('span') as HTMLElement;
-    expect(label.style.letterSpacing).toBe('0.12em');
-    expect(label.style.color).toBe(INK_FAINT);
-    expect(rc.textContent).toContain('Ortiz');
-    const score = rc.children[2] as HTMLElement;
+    const who = container.querySelector('[data-row-person="won"]') as HTMLElement;
+    expect(who.querySelector('[data-face]')).not.toBeNull();
+    expect(who.textContent).toContain('Ortiz');
+    const score = rightColumn(container).querySelector('em') as HTMLElement;
     expect(score.textContent).toBe('−26');
-    expect(score.style.fontSize).toBe('16px');
     expect(score.style.color).toBe('rgb(226, 75, 63)'); // TOPAR_UNDER_DARK
   });
 
-  it('upcoming with a defending champion: DEFENDS stack plus the short purse', () => {
+  it('upcoming with a defending champion: DEFENDS person line plus the short purse', () => {
     const { container } = render(
       <SeasonRow
         event={event({
@@ -100,9 +93,8 @@ describe('SeasonRow rebuilt grammar', () => {
         onSelect={() => {}}
       />,
     );
-    const rc = rightColumn(container);
-    expect(rc.textContent).toContain('Lowry');
-    expect(rc.textContent).toContain('$3.25m');
+    expect((container.querySelector('[data-row-person="defends"]') as HTMLElement).textContent).toContain('Lowry');
+    expect(rightColumn(container).textContent).toContain('$3.25m');
   });
 
   it('upcoming without a defender shows the purse alone; neither known shows nothing', () => {
@@ -124,7 +116,7 @@ describe('SeasonRow rebuilt grammar', () => {
     expect(rightColumn(empty).textContent).toBe('');
   });
 
-  it('live outright leader: green label with the live dot, surname and score', () => {
+  it('live outright leader: LEADS person line with surname, score on the right', () => {
     const { container } = render(
       <SeasonRow
         event={event({
@@ -146,17 +138,12 @@ describe('SeasonRow rebuilt grammar', () => {
         onSelect={() => {}}
       />,
     );
-    const rc = rightColumn(container);
-    const label = rc.querySelector('span') as HTMLElement;
-    expect(label.style.color).toBe(LIVE_GREEN);
-    const dot = label.querySelector('span') as HTMLElement;
-    expect(dot.style.borderRadius).toBe('50%');
-    expect(dot.style.background).toBe(LIVE_GREEN);
-    expect(rc.textContent).toContain('Fleetwood');
-    expect(rc.textContent).toContain('−15');
+    const who = container.querySelector('[data-row-person="leads"]') as HTMLElement;
+    expect(who.textContent).toContain('Fleetwood');
+    expect(rightColumn(container).textContent).toContain('−15');
   });
 
-  it('live tied: no headshot, the tied count line in muted ink', () => {
+  it('live tied: no headshot, the tied count in the name place', () => {
     const { container } = render(
       <SeasonRow
         event={event({
@@ -178,39 +165,40 @@ describe('SeasonRow rebuilt grammar', () => {
         onSelect={() => {}}
       />,
     );
-    const rc = rightColumn(container);
-    expect(rc.querySelector('img')).toBeNull();
-    const tiedLine = rc.children[1] as HTMLElement;
-    expect(tiedLine.style.fontWeight).toBe('600');
-    expect(tiedLine.style.color).toBe('rgba(248, 250, 252, 0.62)');
+    const who = container.querySelector('[data-row-person="tied"]') as HTMLElement;
+    expect(who.querySelector('[data-face]')).toBeNull();
+    expect(who.querySelector('img')).toBeNull();
+    expect([...who.children].map(c => c.tagName)).toEqual(['SMALL', 'B']);
   });
 
-  it('one neutral tag by priority, never amber', () => {
+  it('one neutral outline badge by priority, never amber', () => {
     const { container, unmount } = render(
       <SeasonRow event={event({ isMajor: true, isPlayoff: true, eventType: 'team' })} onSelect={() => {}} />,
     );
-    let tags = container.querySelectorAll('button span[style*="0.24"]');
+    let tags = container.querySelectorAll('.sc66-badge');
     expect(tags.length).toBe(1);
-    expect((tags[0] as HTMLElement).style.color).toBe(INK);
+    expect((tags[0] as HTMLElement).getAttribute('data-row-badge')).toBe('major');
+    expect((tags[0] as HTMLElement).style.color).toBe('');
     unmount();
 
     const { container: finale } = render(
       <SeasonRow event={event({ name: 'DP World Tour Championship', isPlayoff: true })} onSelect={() => {}} />,
     );
-    tags = finale.querySelectorAll('button span[style*="0.24"]');
+    tags = finale.querySelectorAll('.sc66-badge');
     expect(tags.length).toBe(1); // SEASON FINALE beats PLAYOFFS
+    expect((tags[0] as HTMLElement).getAttribute('data-row-badge')).toBe('seasonFinale');
     unmount();
 
     const { container: team } = render(
       <SeasonRow event={event({ name: 'Solheim Cup', eventType: 'team' })} onSelect={() => {}} />,
     );
-    tags = team.querySelectorAll('button span[style*="0.24"]');
+    tags = team.querySelectorAll('.sc66-badge');
     expect(tags.length).toBe(1);
   });
 
   it('no tag for an ordinary event', () => {
     const { container } = render(<SeasonRow event={event()} onSelect={() => {}} />);
-    expect(container.querySelectorAll('button span[style*="0.24"]').length).toBe(0);
+    expect(container.querySelectorAll('.sc66-badge').length).toBe(0);
   });
 
   it('venue line drops region words and falls back to the country only when there is no city', () => {
@@ -225,7 +213,7 @@ describe('SeasonRow rebuilt grammar', () => {
     expect(screen.getByText('Trump International Golf Links (Ireland)')).toBeInTheDocument();
   });
 
-  it('amber: a followed winner takes the star and amber; field and played-here lines render in amber', () => {
+  it('a followed winner takes the white star; the field line is white and played-here stays amber', () => {
     const { container } = render(
       <SeasonRow
         event={event()}
@@ -233,13 +221,13 @@ describe('SeasonRow rebuilt grammar', () => {
         onSelect={() => {}}
       />,
     );
-    const rc = rightColumn(container);
-    const who = rc.children[1] as HTMLElement;
-    expect(who.style.color).toBe(AMBER);
-    expect(who.textContent).toContain('★ Ortiz');
+    const name = container.querySelector('[data-row-person="won"] b') as HTMLElement;
+    expect(name.textContent).toContain('★ Ortiz');
+    expect(name.style.color).toBe('');
+    expect((container.querySelector('[data-row-field]') as HTMLElement).style.color).toBe('');
     const amberLines = container.querySelectorAll('button span[style*="rgb(247, 147, 30)"]');
-    // who line + field line + played-here line
-    expect(amberLines.length).toBe(3);
+    // played-here line only
+    expect(amberLines.length).toBe(1);
   });
 
   it('guests (no you prop) get no amber lines and no star', () => {
@@ -248,9 +236,9 @@ describe('SeasonRow rebuilt grammar', () => {
     expect(container.textContent).not.toContain('★');
   });
 
-  it('surnames never wrap in the right column', () => {
+  it('surnames sit in the copy column person line, never the right column', () => {
     const { container } = render(<SeasonRow event={event()} onSelect={() => {}} />);
-    const who = rightColumn(container).children[1] as HTMLElement;
-    expect(who.style.whiteSpace).toBe('nowrap');
+    expect(rightColumn(container).textContent).not.toContain('Ortiz');
+    expect((container.querySelector('.sc66-who b') as HTMLElement).textContent).toBe('Ortiz');
   });
 });

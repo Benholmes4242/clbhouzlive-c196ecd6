@@ -22,6 +22,7 @@ import { getTourLogo } from '../utils/tourLogos';
 import { TourIcon, TourLiveDot } from './tourIslandIcons';
 import { islandDescriptor, type IslandDescriptor } from './tourIslandRules';
 import { useTourPickerRows } from '../hooks/useTourPickerRows';
+import { useThisWeekCount } from '../schedule-v2/useThisWeekCount';
 import { useActiveMensMajor } from '../hooks/useActiveMensMajor';
 import { useLiveTournaments } from '../hooks/useLiveTournaments';
 import { useTourSelection } from '../context/TourSelectionContext';
@@ -49,6 +50,11 @@ export function useTourIslandDescriptor(activeTab: string): IslandDescriptor {
     : [];
   const liveRoundById = useEffectiveRounds(liveRows.map((tt) => ({ id: tt.id, currentRound: tt.currentRound, live: true })));
   const activeTourSlug = appliedTourSlug ?? selectedTourSlug ?? viewingTourSlug ?? 'all';
+  // Brief 66 §5: one shared "this week" count. All tours on every tab; a single
+  // tour only on the Schedule (other tabs keep their live/starts captions).
+  const countTour = activeTourSlug === 'all' ? null : activeTourSlug;
+  const wantsCount = activeTab !== 'live' && activeTourSlug !== 'major' && (activeTourSlug === 'all' || activeTab === 'schedule');
+  const weekCount = useThisWeekCount(countTour, wantsCount);
   return islandDescriptor({
     activeTab,
     activeTourSlug,
@@ -58,6 +64,7 @@ export function useTourIslandDescriptor(activeTab: string): IslandDescriptor {
     liveRound: (id) => (id ? liveRoundById.get(id) ?? null : null),
     rowsReady,
     liveReady: settled(liveQuery),
+    weekCount: wantsCount ? weekCount : null,
   });
 }
 

@@ -40,7 +40,7 @@ import type {
   EventState,
 } from './useSeasonTimeline';
 
-interface MergedRow {
+export interface MergedRow {
   id: string;
   season_id: string;
   name: string;
@@ -59,22 +59,23 @@ interface MergedRow {
 }
 
 
-export function useMergedSchedule(options?: { enabled?: boolean }): {
-  data: SeasonTimeline | null;
-  isLoading: boolean;
-  error: Error | null;
-  refetch: () => void;
-} {
-  const enabled = options?.enabled ?? true;
-  const year = new Date().getFullYear();
+/** Brief 66A: the merged window runs from 1 January of the current year to
+ * the end of next year, so All tours reaches into next season. The island's
+ * "this week" count reads this same query (one event set, Brief 66 §5). */
+export function mergedScheduleWindow(year: number): { start: string; end: string } {
+  return { start: `${year}-01-01`, end: `${year + 2}-01-01` };
+}
+export function mergedScheduleKey(year: number) {
+  return ['schedule-v2', 'merged-all-tours', year, year + 1] as const;
+}
 
-  const rowsQuery = useQuery({
-    queryKey: ['schedule-v2', 'merged-all-tours', year],
+export function useMergedScheduleRows(enabled = true, year = new Date().getFullYear()) {
+  return useQuery({
+    queryKey: mergedScheduleKey(year),
     enabled,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<MergedRow[]> => {
-      const start = `${year}-01-01`;
-      const end = `${year + 1}-01-01`;
+      const { start, end } = mergedScheduleWindow(year);
       const { data, error } = await supabase
         .from('sr_tournaments')
         .select(
@@ -91,23 +92,40 @@ export function useMergedSchedule(options?: { enabled?: boolean }): {
       return (data ?? []) as unknown as MergedRow[];
     },
   });
+}
+
+/** Deduped, retired-filtered merged rows in date order (the list's own filter). */
+export function mergedScheduleEvents(rawRows: MergedRow[]): MergedRow[] {
+  const seen = new Set<string>();
+  const out: MergedRow[] = [];
+  for (const r of [...rawRows].sort((a, b) => a.start_date.localeCompare(b.start_date))) {
+    if (seen.has(r.id) || isRetiredTour(r.season?.tour_name) || isRetiredTour(r.season?.tour_full_name)) continue;
+    seen.add(r.id);
+    out.push(r);
+  }
+  return out;
+}
+
+export function mergedRowTourSlug(r: Pick<MergedRow, 'season'>) {
+  return mapTourSlug(r.season?.tour_full_name ?? r.season?.tour_name ?? '');
+}
+
+export function useMergedSchedule(options?: { enabled?: boolean }): {
+  data: SeasonTimeline | null;
+  isLoading: boolean;
+  error: Error | null;
+  refetch: () => void;
+} {
+  const enabled = options?.enabled ?? true;
+  const year = new Date().getFullYear();
+
+  const rowsQuery = useMergedScheduleRows(enabled, year);
 
   const rawRows = rowsQuery.data ?? [];
 
   // Sort chronologically (query already sorts, this is defensive) and
   // dedupe by id in case the same tournament ends up multi-seasoned.
-  const events = useMemo(() => {
-    const seen = new Set<string>();
-    const out: MergedRow[] = [];
-    for (const r of [...rawRows].sort((a, b) =>
-      a.start_date.localeCompare(b.start_date),
-    )) {
-      if (seen.has(r.id) || isRetiredTour(r.season?.tour_name) || isRetiredTour(r.season?.tour_full_name)) continue;
-      seen.add(r.id);
-      out.push(r);
-    }
-    return out;
-  }, [rawRows]);
+  const events = useMemo(() => mergedScheduleEvents(rawRows), [rawRows]);
 
   const liveIds = events
     .filter((e) => LIVE_STATUSES.has((e.status ?? '').toLowerCase()))
@@ -185,6 +203,8 @@ export function useMergedSchedule(options?: { enabled?: boolean }): {
         daysAway: state === 'upcoming' ? daysUntil(r.start_date) : null,
         contextLabel: label,
         eventNumber: idx + 1,
+        // Brief 66A: the tiles describe the current calendar year only.
+        inCurrentSeason: Number(r.start_date.slice(0, 4)) === year,
       };
 
       if (state === 'completed') {
@@ -268,7 +288,7 @@ export function useMergedSchedule(options?: { enabled?: boolean }): {
       seasonName: null,
       seasonYear: year,
       weeks,
-      totalEvents: decorated.length,
+      totalEvents: decorated.filter((e) => e.inCurrentSeason).length,
       currentEventNumber,
       anchorEventId: anchorId,
     };

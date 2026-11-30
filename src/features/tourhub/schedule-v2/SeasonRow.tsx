@@ -1,13 +1,13 @@
 /**
- * SeasonRow — one event row in the rebuilt Tour Schedule
- * (BRIEF_TOUR_SCHEDULE_REBUILT §4/§5, schedule-signed-off.html).
+ * SeasonRow — one event row in the Tour Schedule (Brief 66, mock66).
  *
- * Grid 40px | minmax(0,1fr) | 104px. Left: two-digit start day over the
- * weekday. Middle: tour label + one neutral tag, two-line name, venue·city,
- * date span, then the member's amber lines. Right: DEFENDS+PURSE / LEADS /
- * LEAD tied / WON with a 22px SquircleAvatar headshot; scores through the
- * canonical getScoreColor. Tags are neutral outlines — never amber; the old
- * amber CHAMPION label and the venue-line LIVE word are gone.
+ * Grid 40px | minmax(0,1fr) | auto, styled by schedule66.css under .sc66.
+ * Left: start day over the weekday. Copy: tour kicker + outline badge, name,
+ * venue, dates, then the person line (WON / DEFENDS / LEADS · R2, 22px face,
+ * full name; a tie keeps "{n} tied"), the white ★ field line and the amber
+ * "You've played here" (amber is about you). Right: the winner's or live
+ * leader's score in the score colour, or PURSE over the amount when there is
+ * no person line; otherwise empty. What each event shows is unchanged.
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,17 +24,8 @@ import {
   venueLine,
   type RightColumn,
 } from './scheduleRules';
-import {
-  AMBER,
-  FONT,
-  INK,
-  INK_FAINT,
-  INK_MUTE,
-  WHITE_ALPHA_06,
-} from '../_shared/tokens';
-
-const LIVE_GREEN = '#3DDC97';
-const TAG_BORDER = 'rgba(255,255,255,0.24)';
+import { AMBER } from '../_shared/tokens';
+import './schedule66.css';
 
 export interface SeasonRowYou {
   /** Followed leader/winner player id — the who line turns amber with ★. */
@@ -82,7 +73,6 @@ export const SeasonRow: React.FC<SeasonRowProps> = ({
   event,
   you,
   anchorRef,
-  last = false,
   onSelect,
 }) => {
   const { t } = useTranslation('tourhub');
@@ -110,275 +100,70 @@ export const SeasonRow: React.FC<SeasonRowProps> = ({
 
   return (
     <div ref={anchorRef}>
-      <button
-        type="button"
-        onClick={() => onSelect(event)}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '40px minmax(0,1fr) 104px',
-          gap: 12,
-          alignItems: 'start',
-          width: '100%',
-          padding: '14px 24px',
-          border: 0,
-          borderBottom: last ? 'none' : `1px solid ${WHITE_ALPHA_06}`,
-          background: 'transparent',
-          color: INK,
-          textAlign: 'left',
-          cursor: 'pointer',
-          fontFamily: FONT,
-        }}
-      >
-        {/* Date block */}
-        <span style={{ textAlign: 'center', paddingTop: 2 }}>
-          <span
-            className="num"
-            style={{ display: 'block', fontSize: 20, fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}
-          >
-            {startDay(event.startDate)}
-          </span>
-          <span
-            style={{
-              display: 'block',
-              marginTop: 4,
-              fontSize: 9,
-              fontWeight: 700,
-              letterSpacing: '0.12em',
-              color: INK_FAINT,
-            }}
-          >
-            {startWeekday(event.startDate)}
-          </span>
+      <button type="button" className="sc66-row" onClick={() => onSelect(event)}>
+        <span className="sc66-ad">
+          <b>{startDay(event.startDate)}</b>
+          <small>{startWeekday(event.startDate)}</small>
         </span>
-
-        {/* Middle */}
-        <span style={{ minWidth: 0 }}>
-          <span
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 7,
-              fontSize: 9.5,
-              fontWeight: 700,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: INK_MUTE,
-            }}
-          >
-            <span>{tourLabel}</span>
-            {tag ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  height: 16,
-                  padding: '0 5px',
-                  borderRadius: 5,
-                  border: `1px solid ${TAG_BORDER}`,
-                  color: INK,
-                  fontSize: 8.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {t(`schedule.tag.${tag}`)}
-              </span>
-            ) : null}
+        <span className="sc66-c">
+          <span className="sc66-k" data-row-kicker>
+            {tourLabel}
+            {tag ? <span className="sc66-badge" data-row-badge={tag}>{t(`schedule.tag.${tag}`)}</span> : null}
           </span>
-          <span
-            style={{
-              display: '-webkit-box',
-              marginTop: 4,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              WebkitBoxOrient: 'vertical',
-              WebkitLineClamp: 2,
-              fontSize: 15,
-              fontWeight: 700,
-              lineHeight: 1.25,
-            }}
-          >
-            {event.name}
-          </span>
-          {venue ? (
-            <span
-              style={{
-                display: 'block',
-                marginTop: 3,
-                fontSize: 12,
-                color: INK_MUTE,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {venue}
-            </span>
-          ) : null}
-          <span
-            className="num"
-            style={{ display: 'block', marginTop: 2, fontSize: 11.5, color: INK_FAINT, fontVariantNumeric: 'tabular-nums' }}
-          >
-            {dateSpanLabel(event.startDate, event.endDate)}
-          </span>
-          {fieldNames.length > 0 ? (
-            <span style={{ display: 'block', marginTop: 7, fontSize: 12, fontWeight: 600, color: AMBER }}>
-              {fieldLine}
-            </span>
-          ) : null}
-          {you?.playedHere ? (
-            <span style={{ display: 'block', marginTop: fieldNames.length > 0 ? 3 : 7, fontSize: 12, fontWeight: 600, color: AMBER }}>
-              {t('schedule.you.playedHere')}
-            </span>
-          ) : null}
+          <span className="sc66-n">{event.name}</span>
+          {venue ? <span className="sc66-venue">{venue}</span> : null}
+          <span className="sc66-dt">{dateSpanLabel(event.startDate, event.endDate)}</span>
+          <PersonLine rc={rc} followedId={followedId} />
+          {fieldNames.length > 0 ? <span className="sc66-you" data-row-field>{fieldLine}</span> : null}
+          {you?.playedHere ? <span className="sc66-played" data-row-played style={{ color: AMBER }}>{t('schedule.you.playedHere')}</span> : null}
         </span>
-
-        {/* Right column */}
-        <RightStack rc={rc} followedId={followedId} />
+        <RightFigure rc={rc} />
       </button>
     </div>
   );
 };
 
-const RightStack: React.FC<{ rc: RightColumn; followedId: string | null }> = ({
-  rc,
-  followedId,
-}) => {
+/** WON / DEFENDS / LEADS · R2 (or LEAD · R2 with "{n} tied"), face, full name. */
+const PersonLine: React.FC<{ rc: RightColumn; followedId: string | null }> = ({ rc, followedId }) => {
   const { t } = useTranslation('tourhub');
-  if (rc.kind === 'none') return <span />;
-
-  const labelStyle: React.CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 5,
-    fontSize: 9,
-    fontWeight: 700,
-    letterSpacing: '0.12em',
-    color: INK_FAINT,
-  };
-
-  if (rc.kind === 'purse') {
-    return (
-      <span style={{ textAlign: 'right', paddingTop: 1 }}>
-        <span style={labelStyle}>{t('schedule.row.purse')}</span>
-        <span
-          className="num"
-          style={{ display: 'block', marginTop: 5, fontSize: 12, fontWeight: 600, color: INK_MUTE, fontVariantNumeric: 'tabular-nums' }}
-        >
-          {rc.purse}
-        </span>
-      </span>
-    );
-  }
-
-  if (rc.kind === 'defends') {
-    return (
-      <span style={{ textAlign: 'right', paddingTop: 1 }}>
-        <span style={labelStyle}>{t('schedule.row.defends')}</span>
-        <span
-          style={{
-            marginTop: 5,
-            whiteSpace: 'nowrap',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: 6,
-            fontSize: 13,
-            fontWeight: 700,
-          }}
-        >
-          <Headshot name={rc.fullName} photoUrl={rc.photoUrl} tourCode={null} />
-          {rc.name}
-        </span>
-        {rc.purse ? (
-          <span
-            className="num"
-            style={{ display: 'block', marginTop: 3, fontSize: 12, fontWeight: 600, color: INK_MUTE, fontVariantNumeric: 'tabular-nums' }}
-          >
-            {rc.purse}
-          </span>
-        ) : null}
-      </span>
-    );
-  }
-
-  // won / leads / tied
-  const isLive = rc.kind === 'leads' || rc.kind === 'tied';
-  const followed =
-    followedId !== null && 'playerId' in rc && rc.playerId !== null && rc.playerId === followedId;
+  if (rc.kind === 'none' || rc.kind === 'purse') return null;
   const label =
     rc.kind === 'won'
       ? t('schedule.row.won')
-      : rc.kind === 'leads'
-        ? t('schedule.row.leads', { round: rc.round ?? 1 })
-        : t('schedule.row.lead', { round: rc.round ?? 1 });
-
+      : rc.kind === 'defends'
+        ? t('schedule.row.defends')
+        : rc.kind === 'leads'
+          ? t('schedule.row.leads', { round: rc.round ?? 1 })
+          : t('schedule.row.lead', { round: rc.round ?? 1 });
+  if (rc.kind === 'tied') {
+    return <span className="sc66-who" data-row-person="tied"><small>{label}</small><b>{t('schedule.row.tied', { count: rc.tiedCount })}</b></span>;
+  }
+  const followed = rc.kind !== 'defends' && followedId !== null && rc.playerId !== null && rc.playerId === followedId;
   return (
-    <span style={{ textAlign: 'right', paddingTop: 1 }}>
-      <span style={{ ...labelStyle, color: isLive ? LIVE_GREEN : INK_FAINT }}>
-        {isLive ? (
-          <span
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              background: LIVE_GREEN,
-              boxShadow: '0 0 0 3px rgba(61,220,151,0.16)',
-              display: 'inline-block',
-            }}
-          />
-        ) : null}
-        {label}
+    <span className="sc66-who" data-row-person={rc.kind}>
+      <small>{label}</small>
+      <span data-face style={{ flex: 'none', lineHeight: 0 }}>
+        <Headshot name={rc.fullName} photoUrl={rc.photoUrl} tourCode={rc.kind === 'defends' ? null : rc.tourCode} />
       </span>
-      {rc.kind === 'tied' ? (
-        <span
-          className="num"
-          style={{
-            marginTop: 5,
-            display: 'block',
-            whiteSpace: 'nowrap',
-            fontSize: 13,
-            fontWeight: 600,
-            color: INK_MUTE,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {t('schedule.row.tied', { count: rc.tiedCount })}
-        </span>
-      ) : (
-        <span
-          style={{
-            marginTop: 5,
-            whiteSpace: 'nowrap',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: 6,
-            fontSize: 13,
-            fontWeight: 700,
-            color: followed ? AMBER : INK,
-          }}
-        >
-          <Headshot name={rc.fullName} photoUrl={rc.photoUrl} tourCode={rc.tourCode} />
-          {followed ? `★ ${rc.name}` : rc.name}
-        </span>
-      )}
-      <span
-        className="num"
-        style={{
-          display: 'block',
-          marginTop: 3,
-          fontSize: 16,
-          fontWeight: 700,
-          color: getScoreColor(rc.score, 'dark'),
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
-        {rc.scoreText}
-      </span>
+      <b data-followed={followed || undefined}>{followed ? `★ ${rc.name}` : rc.name}</b>
     </span>
   );
+};
+
+/** The winner's / live leader's score, PURSE when no person line, else empty. */
+const RightFigure: React.FC<{ rc: RightColumn }> = ({ rc }) => {
+  const { t } = useTranslation('tourhub');
+  /* Brief 66 §4 and mock66 leave a defender row's right column empty; the
+     brief's scope keeps "purse" among what each event shows, so the purse
+     stays under a defender until that conflict is ruled (see report). */
+  const purse = rc.kind === 'purse' ? rc.purse : rc.kind === 'defends' ? rc.purse : null;
+  if (purse) {
+    return <span className="sc66-r" data-row-right="purse"><small>{t('schedule.row.purse')}</small><b className="sc66-pu">{purse}</b></span>;
+  }
+  if (rc.kind === 'won' || rc.kind === 'leads' || rc.kind === 'tied') {
+    return <span className="sc66-r" data-row-right="score"><em style={{ color: getScoreColor(rc.score, 'dark') }}>{rc.scoreText}</em></span>;
+  }
+  return <span className="sc66-r" data-row-right="none" />;
 };
 
 export default SeasonRow;

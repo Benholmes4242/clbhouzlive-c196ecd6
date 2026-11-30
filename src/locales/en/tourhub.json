@@ -286,6 +286,23 @@
       "inFieldTwo": "★ {{a}} and {{b}} in the field",
       "inFieldMany": "★ {{a}}, {{b}} and {{count}} others in the field",
       "playedHere": "You've played here"
+    },
+    "hybrid": {
+      "eyebrow": "Schedule",
+      "title_one": "One event this week",
+      "title_other": "{{word}} events this week",
+      "nextEvent": "Next event {{date}}",
+      "none": "No events this week",
+      "played": "Played in {{year}}",
+      "left": "Left in {{year}}",
+      "nextMajor": "Next major",
+      "seasonStarts": "{{year}} starts",
+      "toursStart_one": "{{word}} tour starts in {{month}}",
+      "toursStart_other": "{{word}} tours start in {{month}}",
+      "breakEnding_one": "{{count}} event · {{played}} played",
+      "breakEnding_other": "{{count}} events · {{played}} played",
+      "firstUp": "First up: {{name}}, {{venue}}",
+      "firstUpName": "First up: {{name}}"
     }
   },
   "overview": {
