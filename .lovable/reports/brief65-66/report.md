@@ -54,3 +54,11 @@ Unconfirmed: iOS Safari search-row centring (News), real-phone views.
 - 1/4: 2,715 / 0 / 0 (253 files); 2/4: 2,692 / 0 / 0 (253); 3/4: 2,856 / 0 / 0 (253); 4/4: 3,083 passed / 1 failed / 0 skipped (251).
 - Failure: `src/test/brief50Played.test.tsx:163:71`, "3 you-line Brief 54 freezes the line slot: played keeps its height after untick; unplayed never grows one": `AssertionError: expected <div class="pl-you" …(2)>…(2)</div> to be null`.
 - The test file and BrowseCourseCard are unchanged since 36c663d8df. Not rerun, no edit (stop rule). Reconciliation withheld until a ruling.
+
+## Close-out — brief50Played ruling (30 Nov 2026)
+
+- Timing flake recorded: `src/test/brief50Played.test.tsx` — "3 you-line Brief 54 freezes the line slot: played keeps its height after untick; unplayed never grows one". One failure in shard 4/4 on `33a4a57194` (`AssertionError: expected <div class="pl-you" …(2)>…(2)</div> to be null`). Three standalone runs at HEAD `ddc4aeb3dd` (code identical to `33a4a57194`; diff is report/shard JSON only): 20/20, 20/20, 20/20. No test edited.
+- Shard 4/4 rerun alone (json reporter, `shards/shard4-rerun.json`): 3,084 passed, 0 failed, 0 skipped, 251 files.
+- Final: shards 1–3 (2,715 / 2,692 / 2,856) + rerun shard 4 (3,084) = **11,347 passed / 1,010 files**, 0 failed, 0 skipped.
+- By-name reconciliation from 11,304 / 1,007 (`test-count-reconcile/now-*.json`): only differences are new files `brief65Overview.test.tsx` +14, `brief66Schedule.test.tsx` +20, `majorWholeWord.test.ts` +9. Every other file count identical. Authorised edits (tourDockCorrections lines 93/98, brief18EyebrowSites entries and toHaveLength 111) are quoted above and change no test counts.
+- Briefs 65–66B closed. iOS Safari search-row centring remains unconfirmed.
