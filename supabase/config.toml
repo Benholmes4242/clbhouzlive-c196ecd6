@@ -275,3 +275,6 @@ verify_jwt = false
 
 [functions.reconcile-course-videos]
 verify_jwt = false
+
+[functions.notify-handicap-waitlist]
+verify_jwt = false

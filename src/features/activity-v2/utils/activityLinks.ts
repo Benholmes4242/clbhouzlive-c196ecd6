@@ -279,6 +279,9 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     }
   }
 
+  // Brief 77E: a waitlisted country opening lands on the connect flow.
+  if (type === 'handicap_country_live') return '/manage/handicap';
+
   // Brief 50: a played-course rating reminder opens the rating flow.
   if (type === 'rate_played_course') {
     const cid = data.course_id ?? (entity_type === 'course' ? entity_id : null);

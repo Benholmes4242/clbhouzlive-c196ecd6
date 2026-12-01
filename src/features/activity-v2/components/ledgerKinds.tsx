@@ -197,6 +197,11 @@ export function resolveKind(row: {
     return { left: 'actor', right: row.target_course_image ? 'thumb' : 'none', bold: 'course_name' };
   }
 
+  // HANDICAP WAITLIST (Brief 77E) -----------------------------------
+  if (t === 'handicap_country_live') {
+    return { left: 'tile', right: 'none', tile: { icon: Flag, fg: ACT.AMBER_DEEP, bg: ACT.AMBER_SOFT }, isSystem: true };
+  }
+
   // GAME / CROWNS ---------------------------------------------------
   if (t === 'crown_taken' || t === 'legend_earned') {
     return {
