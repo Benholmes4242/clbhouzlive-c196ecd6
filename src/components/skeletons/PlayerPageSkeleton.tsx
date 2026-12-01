@@ -22,6 +22,8 @@ const CUTOUT_MASK = 'linear-gradient(90deg, transparent 0%, #000 30%), linear-gr
 const TILE = '#141418';
 /* Measured kicker row with a flag and no college stamp (16.5px); the stamp row is 20px, so loaded names only move down. */
 const KICKER_ROW = 16.5;
+/* Just under four body lines (13.5 × 1.45 × 4 = 78.3) so sub-pixel rounding never puts tiles below the loaded ones. */
+const BODY_H = 77;
 
 function Bone({ w, h, radius = 6, dark = false }: { w: number | string; h: number; radius?: number; dark?: boolean }) {
   return (
@@ -39,20 +41,24 @@ export function PlayerPageSkeleton() {
           band from y=0 (immersive route, no chrome padding), content from
           HERO_CONTENT_TOP, cutout box at CHROME_CLEARANCE/right -14/240 tall with
           the cutout's mask. Bones are the smallest loaded shape so the page only
-          grows downward when data lands: kicker row = flag line, body = 2 lines. */}
+          grows downward when data lands: kicker row = flag line, name = 1 line. */}
       <div data-player-skeleton-band style={{ position: 'relative', overflow: 'hidden', background: PLAYER_BACKDROP, paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }}>
         <div data-player-skeleton-cutout style={{ position: 'absolute', top: CHROME_CLEARANCE, right: -14, height: 240, width: 180, WebkitMaskImage: CUTOUT_MASK, maskImage: CUTOUT_MASK, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties}>
           <Skeleton variant="dark" style={{ width: '100%', height: '100%', borderRadius: 0 }} />
         </div>
         <div style={{ position: 'relative', margin: '0 16px', minWidth: 0 }}>
           <div data-player-skeleton-kicker style={{ height: KICKER_ROW, display: 'flex', alignItems: 'center' }}><Bone w={150} h={10} dark /></div>
-          <div data-player-skeleton-name style={{ marginTop: 8, maxWidth: 200, height: 30 * 1.02 * 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
-            <Bone w={190} h={24} dark />
-            <Bone w={130} h={24} dark />
+          <div data-player-skeleton-name style={{ marginTop: 8, maxWidth: 200, height: 30 * 1.02, display: 'flex', alignItems: 'center' }}>
+            <Bone w={170} h={24} dark />
           </div>
-          <div data-player-skeleton-body style={{ marginTop: 6, maxWidth: 260, height: 13.5 * 1.45 * 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
+          {/* Brief 71A ruling: one-line name and BODY_H sized to the shortest loaded
+              case (John Parry: body 255, tiles 363.2, section 481.5) so every
+              later element only moves down when data lands. */}
+          <div data-player-skeleton-body style={{ marginTop: 6, maxWidth: 260, height: BODY_H, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
             <Bone w={250} h={11} dark />
-            <Bone w={170} h={11} dark />
+            <Bone w={240} h={11} dark />
+            <Bone w={250} h={11} dark />
+            <Bone w={150} h={11} dark />
           </div>
         </div>
       </div>
