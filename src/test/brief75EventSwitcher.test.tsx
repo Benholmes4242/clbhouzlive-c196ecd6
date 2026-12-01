@@ -128,5 +128,7 @@ describe('Brief 75 event switcher', () => {
   });
   it('(f) chipOptions no longer exists in OverviewHero.tsx', () => {
     expect(readFileSync('src/features/tourhub/components/overview-v3/OverviewHero.tsx', 'utf8')).not.toContain('chipOptions');
+    const rule = readFileSync('src/styles/tour-overview-hybrid.css', 'utf8').match(/\.ov48-switcher-events > button \{[^}]*\}/)?.[0] ?? '';
+    expect(rule.replace(/\s/g, '')).toContain('gap:0');
   });
 });
