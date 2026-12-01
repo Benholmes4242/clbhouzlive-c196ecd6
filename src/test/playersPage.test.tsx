@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -77,7 +77,10 @@ function mount(path = '/tourhub?tab=players') {
 
 const search = () => new URLSearchParams(screen.getByTestId('loc').getAttribute('data-search') ?? '');
 
+// The fixture race closes on 2026-11-30, so the file runs on that date and the in-season assertions do not expire.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));
   cleanup();
   h.tour = 'pga';
   h.follows = new Set();
@@ -86,6 +89,9 @@ beforeEach(() => {
   h.holeAverages = null;
   h.form = new Map();
   h.race = raceWith([stake(60, 2), stake(100, 1), stake(110, 3, false)], [{ finished: true }, { finished: true }, { finished: false }, { finished: false }, { finished: false }]);
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('Players front page', () => {
