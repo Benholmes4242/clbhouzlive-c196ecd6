@@ -26,11 +26,12 @@ import { tournamentRoute } from '../../routes';
 import { HybridHeatGrid, HybridScoringSplit, type HybridCourseShares } from './HybridCourseVisuals';
 
 export function HybridHead(props: HeroSectionHeadProps) { return <div className="ov48-head"><HeroSectionHead {...props} action={props.action?.replace(/\s*›$/, '')} /></div>; }
-export function HybridTiles({ cells }: { cells: HybridTile[] }) {
+/** Brief 69: `tileAttr` (player page) mirrors each key onto one extra data attribute; absent changes nothing. */
+export function HybridTiles({ cells, tileAttr }: { cells: HybridTile[]; tileAttr?: string }) {
   if (!cells.length) return null;
   const ring = cells.some(c => c.finished != null);
   return <div className="ov48-tiles" data-overview-hybrid-tiles style={{ gridTemplateColumns: ring && cells.length > 1 ? `1.4fr repeat(${cells.length - 1},minmax(0,1fr))` : `repeat(${cells.length},minmax(0,1fr))` }}>
-    {cells.map(c => <div key={c.key} className={c.finished != null ? 'ov48-tile ov48-ring-tile' : 'ov48-tile'} data-hybrid-tile={c.key}>
+    {cells.map(c => <div key={c.key} className={c.finished != null ? 'ov48-tile ov48-ring-tile' : 'ov48-tile'} data-hybrid-tile={c.key} {...(tileAttr ? { [tileAttr]: c.key } : {})}>
       {c.finished != null ? <svg viewBox="0 0 64 64" aria-label={`${c.label}: ${c.finished} of ${c.playing ?? 0}`}><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-track)" strokeWidth="6" /><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ov48-live)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.min(1, (c.playing ?? 0) > 0 ? c.finished / (c.playing ?? 1) : 0) * 163.36} 163.36`} transform="rotate(-90 32 32)" /></svg> : null}
       <div><b className={c.under ? 'ov48-under' : c.key === 'Next hole' ? 'ov48-live-value' : undefined}>{c.value}{c.finished != null ? <small>/{c.playing}</small> : null}</b><div className="ov48-tile-label">{c.label}</div></div>
     </div>)}

@@ -61,11 +61,19 @@ describe('FIX_GRID_1 source guards', () => {
     expect(rowPassesThrough).toBe(true);
     expect(rowPassesThrough && !/pointer-events\s*:\s*auto\s*;/.test(backRule())).toBe(false);
   });
-  it.each(['src/pages/WatchGridPage.tsx', 'src/pages/RoundsPage.tsx', 'src/pages/FindPeoplePage.tsx', 'src/components/manage/ManagePageShell.tsx', 'src/features/tourhub/player-v2/PlayerPage.tsx'])('%s consumes measured clearance instead of the old reservation', file => {
+  it.each(['src/pages/WatchGridPage.tsx', 'src/pages/RoundsPage.tsx', 'src/pages/FindPeoplePage.tsx', 'src/components/manage/ManagePageShell.tsx'])('%s consumes measured clearance instead of the old reservation', file => {
     const source = read(file);
     expect(source).toMatch(/import\s*\{\s*CHROME_CLEARANCE\s*\}\s*from\s*['"]@\/lib\/chromeClearance['"]/);
     expect(source).not.toContain(oldClearance);
     expect(source).toMatch(/paddingTop:\s*(?:headerB\s*\?\s*)?CHROME_CLEARANCE/);
+  });
+  it('Brief 69: PlayerPage renders HybridPhotoFrame and reserves clearance only on its error state', () => {
+    const page = read('src/features/tourhub/player-v2/PlayerPage.tsx'), hero = read('src/features/tourhub/player-v2/sections/HeroSection.tsx');
+    expect(page).toContain('<HeroSection');
+    expect(hero).toMatch(/<HybridPhotoFrame\b/);
+    const error = page.slice(page.indexOf("t('player.error.loadFailed')") - 200, page.indexOf("t('player.error.loadFailed')"));
+    expect(error).toMatch(/paddingTop:\s*CHROME_CLEARANCE/);
+    expect(page).not.toMatch(/className="player-v3 pv9"[^>]*paddingTop/);
   });
   it('Activity alone opts into the shell branch with measured root padding', () => {
     const callers = [...files].filter(file => /<ManagePageShell\b[^>]*\bheaderB\b/s.test(read(file)));

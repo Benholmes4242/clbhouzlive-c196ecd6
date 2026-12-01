@@ -109,4 +109,16 @@ export function cleanPlace(place:string|null,country:string|null):string|null {
 export function sectionVisibility(starts:number,stats:PlayerStat[],holes:PlayerHoles|null,tour:TourAverages|null,mine:MyScoring|null,member:boolean) {
   const shots=!!(holes&&holes.rounds>=10&&tour&&tour.players>0);
   return {form:starts>=3,season:starts>=5,game:stats.length>0,shots,you:shots&&stats.length>0&&member&&!!mine&&mine.rounds>=5,rounds:starts>=3};
+}/** Brief 69: Form title from the last starts (newest first); pronoun follows the tour. */
+export function formTitle(last: PlayerResult[], tour: string): string {
+  const his = pronouns(tour).possessive.toLowerCase(), n = last.length, count = wordNumber(n);
+  const wins = last.filter(r => r.is_winner).length;
+  if (wins > 0) return `${cap(wordNumber(wins))} ${wins === 1 ? 'win' : 'wins'} in ${his} last ${count} starts`;
+  const top10 = last.filter(r => { const p = displayRank(r.display_position); return p != null && p <= 10; }).length;
+  if (top10 > 0) return `Top 10 in ${wordNumber(top10)} of ${his} last ${count}`;
+  const best = bestFinish(last);
+  return `Best finish ${best?.display_position ?? '—'} in ${his} last ${count}`;
 }
+/** Brief 69: next-start card label; "In our picks" only when he is one of the picks. */
+export const nextStartLabel = (inPicks: boolean) => inPicks ? 'Next start · In our picks' : 'Next start';
+export const formNote = (n: number) => `Last ${n} starts`;

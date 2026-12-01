@@ -2,14 +2,13 @@
  * never fall back across seasons; only the unchanged live strip is live-owned.
  * Race ranks retain their existing source through the isolated header-year reader.
  * Shared picks/you-and-tour helpers remain authoritative; old sections are retired.
- * Player roots remain non-immersive, but route-hub CSS zeroes shell padding.
- * CHROME_CLEARANCE owns the root reservation with no exceptions; the hero's
- * own identity padding remains unchanged. */
+ * Brief 69: the hero runs under the islands and owns its clearance, so the root
+ * has no CHROME_CLEARANCE; only the error state reserves it. The live card sits
+ * in the hero's card slot. Hybrid styles live in playerHybrid.css under .pv9. */
 import { useEffect,useRef,useState } from 'react';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { motion,AnimatePresence } from 'framer-motion';
 import { TourHubShell } from '../components/TourHubShell';
 import { TourPageShell } from '../components/TourPageShell';
 import { useTourPlayer } from '../hooks/useTourHubData';
@@ -34,6 +33,7 @@ import { TournamentsSection } from './sections/TournamentsSection';
 import { AboutSection } from './sections/AboutSection';
 import { OurRecordSheet } from '../components/overview-v3/HybridHeroBands/OurRecordSheet';
 import './playerPage.css';
+import './playerHybrid.css';
 export function PlayerPage() {
  const {t}=useTranslation('tourhub'),{playerId=''}=useParams<{playerId:string}>();const playerQuery=useTourPlayer(playerId),headerQuery=usePlayerHeader(playerId);
  const header=headerQuery.isError?null:headerQuery.data??null,year=header?.season_year??null,tour=tourFor(header,playerQuery.data?.tour_codes);
@@ -46,12 +46,11 @@ export function PlayerPage() {
  useEffect(()=>{scrollPageToTop('auto');setRecordOpen(false);},[playerId]);
  if(playerQuery.isLoading||headerQuery.isLoading||year!=null&&resultsQuery.isLoading)return <TourHubShell><PlayerPageSkeleton/></TourHubShell>;
  const player=playerQuery.data;
- if(playerQuery.isError||!player||headerQuery.isError)return <TourHubShell><div className="player-v3 px-5 py-20"><p>{t('player.error.loadFailed')}</p><Button onClick={()=>{void playerQuery.refetch();void headerQuery.refetch();}}>{t('player.error.retry')}</Button></div></TourHubShell>;
+ if(playerQuery.isError||!player||headerQuery.isError)return <TourHubShell><div className="player-v3 px-5 py-20" style={{paddingTop:CHROME_CLEARANCE}}><p>{t('player.error.loadFailed')}</p><Button onClick={()=>{void playerQuery.refetch();void headerQuery.refetch();}}>{t('player.error.retry')}</Button></div></TourHubShell>;
  const results=resultsQuery.isError?[]:resultsQuery.data??[],stats=statsQuery.isError?[]:statsQuery.data??[],holes=holesQuery.isError?null:holesQuery.data??null,tourHoles=tourQuery.isError?null:tourQuery.data??null,mine=mineQuery.isError?null:mineQuery.data??null;
  const visible=sectionVisibility(results.length,stats,holes,tourHoles,mine,!!user&&!guest&&!user.is_anonymous),liveId=state.state==='live'?state.liveData?.tournamentId??null:null;
- return <TourHubShell><TourPageShell headerB immersive background="var(--player-canvas)" title={player.full_name} backFallback="/tourhub?tab=players"><div className="player-v3" style={{paddingTop:CHROME_CLEARANCE}}>
- <HeroSection nameRef={nameRef} player={player} header={header} results={results} tour={tour} race={raceQuery.isError?null:raceQuery.data??null} following={follows.ids.has(player.id)} busy={follows.busy} onFollow={()=>follows.toggle(player.id)} nextStartDate={nextQuery.data?.start_date}/>
- <AnimatePresence initial={false}>{state.state==='live'&&state.liveData&&<motion.div key="live-now" initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:.25,ease:'easeOut'}} style={{overflow:'hidden'}}><LiveNowStrip liveData={state.liveData} playerName={player.full_name}/></motion.div>}</AnimatePresence>
+ return <TourHubShell><TourPageShell headerB immersive background="var(--player-canvas)" title={player.full_name} backFallback="/tourhub?tab=players"><div className="player-v3 pv9">
+ <HeroSection nameRef={nameRef} player={player} header={header} results={results} tour={tour} race={raceQuery.isError?null:raceQuery.data??null} following={follows.ids.has(player.id)} busy={follows.busy} onFollow={()=>follows.toggle(player.id)} nextStartDate={nextQuery.data?.start_date} inPicks={!!nextQuery.data?.picks.some(p=>p.playerId===player.id)} liveCard={state.state==='live'&&state.liveData?<LiveNowStrip liveData={state.liveData} playerName={player.full_name}/>:undefined}/>
  {year!=null&&<PlayerForm results={results} year={year} name={player.full_name} tour={tour}/>}
  {visible.game&&<PlayerGame stats={stats} tour={tour} label={playerTourLabel(tour)}/>}
  {visible.shots&&holes&&tourHoles&&<PlayerShots him={holes} tour={tourHoles} mine={visible.you?mine:null} code={tour}/>}

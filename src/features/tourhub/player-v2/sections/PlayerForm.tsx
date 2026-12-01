@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { PlayerResult } from '../data/usePlayerData';
-import { newest, displayRank } from '../playerRules';
+import { newest, displayRank, formTitle, formNote } from '../playerRules';
 import { isAnyMajor } from '../../utils/majorScope';
 import { tournamentRoute } from '../../routes';
 import { PlayerSection } from './PlayerSection';
@@ -11,7 +11,7 @@ export function PlayerForm({results,year,name,tour}:{results:PlayerResult[];year
  const W=350,H=150,L=26,T=6,B=22;const start=Date.UTC(year,0,1),end=Date.UTC(year,11,31);
  const x=(d:string)=>L+(new Date(d).getTime()-start)/(end-start)*(W-L-4);
  const y=(p:string)=>T+Math.log(Math.min(200,displayRank(p)??200))/Math.log(200)*(H-T-B);
- return <>{rows.length>=3&&<PlayerSection id="form" title={copy('form')} right={copy('lastStarts',{count:last.length})} divided={false}><div className="pv-form num" style={{gridTemplateColumns:`repeat(${Math.max(last.length,5)},1fr)`}}>{last.map(r=><div key={r.tournament_id} data-tone={resultTone(r)}>{r.display_position}</div>)}</div><div className="pv-form-label"><span>{copy('latest')}</span><span>{last.at(-1)&&new Intl.DateTimeFormat('en-GB',{month:'short'}).format(new Date(last.at(-1)?.end_date??'')).toUpperCase()}</span></div></PlayerSection>}
+ return <>{rows.length>=3&&<PlayerSection id="form" title={copy('form')} finding={formTitle(last,tour)} note={formNote(last.length)}><div className="ov48-card pv9-pad"><div className="pv9-form num" style={{gridTemplateColumns:`repeat(${Math.max(last.length,5)},1fr)`}}>{last.map(r=><i key={r.tournament_id} data-tone={resultTone(r)}>{r.display_position}</i>)}</div><div className="pv9-form-label"><span>{copy('latest')}</span><span>{last.at(-1)&&new Intl.DateTimeFormat('en-GB',{month:'short'}).format(new Date(last.at(-1)?.end_date??'')).toUpperCase()}</span></div></div></PlayerSection>}
  {rows.length>=5&&<PlayerSection id="season" title={copy('season',{possessive:tour==='lpga'?'HER':'HIS'})} right={copy('finishByStart')} divided={false}><svg className="pv-chart num" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label={copy('chartLabel')}>
  {[['1','1'],['10','10'],['50','50'],['MC','MC']].map(([pos,label])=><g key={pos}><line x1={L} x2={W} y1={y(pos)} y2={y(pos)} className={pos==='10'?'pv-ten':''}/><text x={0} y={y(pos)+3.5}>{label}</text></g>)}
  {[0,2,4,6,8,10].map(m=><text key={m} x={x(`${year}-${String(m+1).padStart(2,'0')}-01`)} y={H-4}>{new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(year,m,1))).toUpperCase()}</text>)}

@@ -30,7 +30,7 @@ export function HybridGlassCard({ card }: { card: HybridCardData }) {
  * line under the venue, `titleRef` exposes the h1 to the island, and an absent
  * `onOpen` makes the band inert. Brief 68's stacked layout is News-only;
  * default overlay output and the overview remain unchanged. */
-export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef, kickerDot = false, layout = 'overlay', backdrop }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement>; /** Brief 64: freshness dot, opt-in only; never adds a dot to other tones. */ kickerDot?: boolean; /** Brief 68 (Tour News only): the photo and copy stack below the islands; stacked wins over backdrop. */ layout?: 'overlay' | 'stacked'; /** Brief 67 (Players only): drawn in place of a null image, with no PhotoBandFade; absent keeps every path unchanged. */ backdrop?: ReactNode }) {
+export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, card, footer, onOpen, stateKey, facts, titleRef, kickerDot = false, layout = 'overlay', backdrop, kickerExtra, venueNode }: { title: string; kicker: string; tone?: 'live' | 'suspended' | 'dim'; venue?: string | null; image: string | null; card?: ReactNode; footer?: ReactNode; onOpen?: () => void; stateKey: string; facts?: string | null; titleRef?: Ref<HTMLHeadingElement>; /** Brief 64: freshness dot, opt-in only; never adds a dot to other tones. */ kickerDot?: boolean; /** Brief 68 (Tour News only): the photo and copy stack below the islands; stacked wins over backdrop. */ layout?: 'overlay' | 'stacked'; /** Brief 67 (Players only): drawn in place of a null image, with no PhotoBandFade; absent keeps every path unchanged. */ backdrop?: ReactNode; /** Brief 69 (player only): appended to the kicker row after a 3px dot; absent changes nothing. */ kickerExtra?: ReactNode; /** Brief 69 (player only): drawn in place of the venue string inside .ov48-venue; absent changes nothing. */ venueNode?: ReactNode }) {
   const [ready, setReady] = useState(!image);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   useEffect(() => {
@@ -48,9 +48,9 @@ export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, ca
   } } : {})}>
     {stacked ? stackedImage ? <img className="ov48-photo-stacked" data-photo-stacked src={stackedImage} alt="" onError={() => setFailedImage(stackedImage)} /> : <PhotoBandFade /> : image ? <><img className="ov48-photo-image" src={image} alt="" /><PhotoBandFade /></> : backdrop ? <div data-photo-backdrop-slot style={{ position: 'absolute', inset: 0 }}>{backdrop}</div> : <PhotoBandFade />}
     <div className="ov48-photo-content" data-overview-photo-text>
-      <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : tone === 'dim' && kickerDot ? <i className="nw64-dot" aria-hidden /> : null}{kicker}</div>
+      <div className={`ov48-kicker ov48-kicker-${tone}`} data-overview-photo-kicker-row>{tone === 'live' ? <i className="ov48-live-dot" aria-hidden /> : tone === 'dim' && kickerDot ? <i className="nw64-dot" aria-hidden /> : null}{kicker}{kickerExtra ? <><i data-kicker-extra-dot aria-hidden style={{ width: 3, height: 3, borderRadius: '50%', background: 'currentColor', flex: 'none' }} />{kickerExtra}</> : null}</div>
       <h1 ref={titleRef} className="ov48-title">{title}</h1>
-      {venue ? <div className="ov48-venue">{venue}</div> : null}{facts ? <div className="ov48-facts" data-hybrid-photo-facts>{facts}</div> : null}{card}{footer}
+      {venueNode ? <div className="ov48-venue">{venueNode}</div> : venue ? <div className="ov48-venue">{venue}</div> : null}{facts ? <div className="ov48-facts" data-hybrid-photo-facts>{facts}</div> : null}{card}{footer}
     </div>
   </div>;
 }
