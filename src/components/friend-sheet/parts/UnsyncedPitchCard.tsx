@@ -19,7 +19,7 @@ interface Props {
 const DEFAULT_PERKS: Perk[] = [
   { icon: <ArrowLeftRight size={16} strokeWidth={2.2} />, title: 'Head-to-heads', sub: 'Compare on shared rounds' },
   { icon: <TrendingUp size={16} strokeWidth={2.2} />, title: 'Form & trends', sub: 'Handicaps side by side' },
-  { icon: <Trophy size={16} strokeWidth={2.2} />, title: 'Course records', sub: 'Who holds what, where' },
+  { icon: <Trophy size={16} strokeWidth={2.2} />, title: 'Lowest gross scores', sub: 'Who holds what, where' },
   { icon: <Star size={16} strokeWidth={2.2} />, title: 'Birdies & streaks', sub: 'Yearly tallies vs theirs' },
 ];
 

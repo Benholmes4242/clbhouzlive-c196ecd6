@@ -32,47 +32,47 @@ async function mount(node: React.ReactNode, translated: boolean) {
 
 describe('RC3 member-best wording', () => {
   it.each(['lowest_gross_women_90d', 'lowest_gross_women_all_time'] as const)('women’s category %s', category => {
-    expect(legendCategoryLabel[category]).toBe("Women's course record");
+    expect(legendCategoryLabel[category]).toBe("Women's lowest gross");
   });
   it.each([false, true])('women’s shelf reason, locale loaded: %s', async translated => {
     const { container } = await mount(<PeopleShelf viewerId="viewer" clubId="club" clubName="Club" enabled pos={1} />, translated);
-    expect(container.textContent).toContain("Women's course record");
+    expect(container.textContent).toContain("Women's lowest gross");
   });
   it.each([false, true])('gross achievement, locale loaded: %s', async translated => {
     const { container } = await mount(<AchievementCalloutPanel callout={{ kind: 'record', margin: null }} locale="en" />, translated);
-    expect(container.textContent).toContain('New course record');
+    expect(container.textContent).toContain('New lowest gross');
   });
   it.each([false, true])('net achievement, locale loaded: %s', async translated => {
     const { container } = await mount(<AchievementCalloutPanel callout={{ kind: 'net_record' }} locale="en" />, translated);
-    expect(container.textContent).toContain('New net course record');
+    expect(container.textContent).toContain('New lowest net');
   });
   it('friends insight uses the member-best noun', () => {
-    expect(insightFor({ is_course_record: true } as never, (_key, opts) => String(opts?.defaultValue ?? ''))?.text).toBe('A new course record here');
+    expect(insightFor({ is_course_record: true } as never, (_key, opts) => String(opts?.defaultValue ?? ''))?.text).toBe('A new lowest gross here');
   });
   it('benchmark retains its measured gap and pro prediction', () => {
     const result = pickProBenchmark({ pros: [{ slug: 'ann', full_name: 'Ann Golfer', initials: 'AG', tour_code: 'pga', scoring_avg: 70, birdies_per_round: 4, eagles_per_round: 0.1, tour_cr_baseline: 72 }], courseId: 'course', course: { cr: 72, slope: 113, par: 72, yards: 7200 }, viewerRounds: 1, eligibleBases: ['lowest_gross'], recordGross: 73, visitN: 0, courseName: 'Club' });
-    expect(result?.chaseLine).toBe("The course record is 3 shy of Ann's predicted 70");
+    expect(result?.chaseLine).toBe("The lowest gross is 3 shy of Ann's predicted 70");
   });
   it.each([
-    ['amateur.stream.kicker.courseRecord', 'Course record'],
-    ['amateur.stream.list.eventRecord', 'New course record'],
-    ['courseDetail.featured.courseRecord', 'Course record'],
-    ['courseDetail.featured.courseRecordJoint', 'Joint course record'],
-    ['discover.golfThisWeek.moment.label.courseRecord', 'Course record'],
+    ['amateur.stream.kicker.courseRecord', 'Lowest gross'],
+    ['amateur.stream.list.eventRecord', 'New lowest gross'],
+    ['courseDetail.featured.courseRecord', 'Lowest gross'],
+    ['courseDetail.featured.courseRecordJoint', 'Joint lowest gross'],
+    ['discover.golfThisWeek.moment.label.courseRecord', 'Lowest gross'],
   ])('English value %s', (key, expected) => {
     const value = key.split('.').reduce<unknown>((node, part) => node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined, en);
     expect(value).toBe(expected);
   });
   it.each([
-    [false, null, null, 'Ann took the course record with a 68.'],
-    [false, -4, null, 'Ann took the course record with a 68, four under par.'],
-    [false, -4, 71, 'Ann took the course record with a 68, four under par. Your best here is 71.'],
-    [true, null, null, 'You took the course record with a 68.'],
-    [true, -4, null, 'You took the course record with a 68, four under par.'],
+    [false, null, null, 'Ann took the lowest gross with a 68.'],
+    [false, -4, null, 'Ann took the lowest gross with a 68, four under par.'],
+    [false, -4, 71, 'Ann took the lowest gross with a 68, four under par. Your best here is 71.'],
+    [true, null, null, 'You took the lowest gross with a 68.'],
+    [true, -4, null, 'You took the lowest gross with a 68, four under par.'],
   ] as const)('record-taken headline own=%s par=%s best=%s', (own, par, best, expected) => {
     expect(headlineFor({ kind: 'round', subject: {}, who: { display_name: 'Ann', is_viewer: own }, facts: { gross: 68, to_par: par, is_course_record: true } } as never, t, 'en', { viewerBest: best })).toBe(expected);
   });
   it('record-lost headline retains the viewer best without a date', () => {
-    expect(headlineFor({ kind: 'round', subject: {}, who: { display_name: 'Ann' }, facts: { gross: 68 }, consequence: { kind: 'record_lost' } } as never, t, 'en', { viewerBest: 71 })).toBe('Ann took the course record from you with a 68. Your best here is 71.');
+    expect(headlineFor({ kind: 'round', subject: {}, who: { display_name: 'Ann' }, facts: { gross: 68 }, consequence: { kind: 'record_lost' } } as never, t, 'en', { viewerBest: 71 })).toBe('Ann took the lowest gross from you with a 68. Your best here is 71.');
   });
 });

@@ -154,7 +154,7 @@ export function AchievementCalloutPanel({
       case 'record':
         return {
           icon: <AchievementEmoji glyph="🏆" tier={tier} />,
-          title: t('amateur.stream.callout.record', 'New course record'),
+          title: t('amateur.stream.callout.record', 'New lowest gross'),
           subline: callout.margin != null && callout.margin > 0
             ? t('amateur.stream.callout.recordMargin', {
                 count: callout.margin,
@@ -166,7 +166,7 @@ export function AchievementCalloutPanel({
       case 'net_record':
         return {
           icon: <AchievementEmoji glyph="⭐" tier={tier} />,
-          title: t('amateur.stream.callout.netRecord', 'New net course record'),
+          title: t('amateur.stream.callout.netRecord', 'New lowest net'),
           subline: null,
         };
       case 'rank_up':
@@ -381,19 +381,19 @@ export function RoundStatStrip({
       case 'record': return {
         icon: <AchievementEmoji glyph="🏆" tier={tier} />,
         tag: t('amateur.stream.callout.tagNew', 'NEW'),
-        label: t('amateur.stream.callout.courseRecord', 'Course record'),
+        label: t('amateur.stream.callout.courseRecord', 'Lowest gross'),
         subline: callout.margin != null && callout.margin > 0
           ? t('amateur.stream.callout.recordMargin', {
               count: callout.margin,
-              defaultValue_one: '{{count}} shot better than the previous course record',
-              defaultValue_other: '{{count}} shots better than the previous course record',
+              defaultValue_one: '{{count}} shot better than the previous lowest gross',
+              defaultValue_other: '{{count}} shots better than the previous lowest gross',
             })
           : null,
       };
       case 'net_record': return {
         icon: <AchievementEmoji glyph="⭐" tier={tier} />,
         tag: t('amateur.stream.callout.tagNew', 'NEW'),
-        label: t('amateur.stream.callout.netCourseRecord', 'Net course record'),
+        label: t('amateur.stream.callout.netCourseRecord', 'Lowest net'),
         subline: null,
       };
       case 'rank_up': return {

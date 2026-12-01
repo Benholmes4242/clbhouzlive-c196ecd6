@@ -50,7 +50,7 @@ export default function JoinLandingPage() {
 
 const REASONS: Array<[string, string]> = [
   ['Nothing to type in', 'Connect your England Golf handicap and every round arrives by itself.'],
-  ['Records to chase', 'Course records, leaderboards and the Top 100, against the golfers you play with.'],
+  ['Records to chase', 'Lowest gross scores, leaderboards and the Top 100, against the golfers you play with.'],
   ['23,000 courses, measured from real rounds', 'How each one plays, hole by hole, and what the golfers who played it made of it.'],
 ];
 

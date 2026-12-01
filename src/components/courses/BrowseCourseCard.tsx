@@ -85,7 +85,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
       </div>
       {record ? <div className="course-list-record">
         <SquircleAvatar src={record.photoUrl} userId={record.holderId} size={26} alt={top100 ? recordHolder ?? record.holderName : record.holderName} surface="canvas" hairlineRing />
-        <div className="course-list-holder"><div className="course-list-record-label">COURSE RECORD</div><div className="course-list-holder-name">{top100 ? recordHolder : record.holderName}</div></div>
+        <div className="course-list-holder"><div className="course-list-record-label">LOWEST GROSS</div><div className="course-list-holder-name">{top100 ? recordHolder : record.holderName}</div></div>
         {effectiveLens !== 'lowest' ? <div className="course-list-record-score" style={{ flex: 'none', whiteSpace: 'nowrap' }}><div className="course-list-gross">{row.course_record}</div><div className="course-list-gross-label">GROSS</div></div> : null}
       </div> : null}
     </>}

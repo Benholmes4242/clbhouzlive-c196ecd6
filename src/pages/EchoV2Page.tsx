@@ -155,7 +155,7 @@ const EchoV2Page: React.FC = () => {
     const out: string[] = [];
     if (data.sources('rounds')) out.push(t('chat.sources.rounds', 'Your rounds here'));
     if (data.sources('holes')) out.push(t('chat.sources.holes', 'The hole data'));
-    if (data.sources('course')) out.push(t('chat.sources.course', 'Course records'));
+    if (data.sources('course')) out.push(t('chat.sources.course', 'Lowest gross scores'));
     if (data.sources('tour')) out.push(t('chat.sources.tour', 'This week on tour'));
     return out;
   }, [data, t]);

@@ -306,7 +306,7 @@ function CoursesPageHeroInner() {
                 ) : recordRow ? (
                   <div className="course-list-record" data-hero-record="" style={{ marginTop: blurb ? 0 : 5, width: '100%' }}>
                     <SquircleAvatar src={recordRow.photoUrl} userId={recordRow.holderId} size={26} alt={recordRow.holderName} surface="canvas" hairlineRing />
-                    <div className="course-list-holder"><div className="course-list-record-label">COURSE RECORD</div><div className="course-list-holder-name" style={{ color: A.INK }}>{recordRow.holderName}</div></div>
+                    <div className="course-list-holder"><div className="course-list-record-label">LOWEST GROSS</div><div className="course-list-holder-name" style={{ color: A.INK }}>{recordRow.holderName}</div></div>
                     <div className="course-list-record-score" style={{ flex: 'none', whiteSpace: 'nowrap' }}><div className="course-list-gross">{recordRow.recordGross}</div><div className="course-list-gross-label">GROSS</div></div>
                   </div>
                 ) : factLine && (

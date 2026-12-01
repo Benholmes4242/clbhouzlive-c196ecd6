@@ -15,7 +15,7 @@
         },
         "leaderboards": {
           "title": "Take your place on the leaderboards",
-          "line": "Course records, crowns and champions."
+          "line": "Resultados brutos más bajos, coronas y campeones."
         },
         "topTen": {
           "title": "Rate your top 10",
@@ -89,7 +89,7 @@
     "recordsUncontested": "SIN RIVALES",
     "recordsHeld": "RECORDS",
     "recordsDefinition": "Un récord se gana cuando alguien más ha jugado el campo. El resto se mantienen porque nadie ha estado allí todavía.",
-    "recordsNoFieldData": "Récords de campo en tu poder. Cuántos se ganaron ante rivales aún no se mide.",
+    "recordsNoFieldData": "Resultados brutos más bajos en tu poder. Cuántos se ganaron ante rivales aún no se mide.",
     "recordsWonAgainst": "Ganado ante {{n}} otros golfistas aquí",
     "recordsOneOther": "Ganado ante 1 otro golfista aquí",
     "recordsNobodyElse": "Nadie más ha jugado aquí todavía",

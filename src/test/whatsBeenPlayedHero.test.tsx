@@ -24,7 +24,7 @@ describe('hero record row', () => {
     const { container } = show();
     const row = container.querySelector('[data-hero-record]') as HTMLElement;
     expect(row.className).toBe('course-list-record');
-    expect(row.querySelector('.course-list-record-label')?.textContent).toBe('COURSE RECORD');
+    expect(row.querySelector('.course-list-record-label')?.textContent).toBe('LOWEST GROSS');
     expect(row.querySelector('.course-list-holder-name')?.textContent).toBe('Alex Turner');
     expect(row.querySelector('.course-list-gross')?.textContent).toBe('68');
     expect(row.querySelector('.course-list-gross-label')?.textContent).toBe('GROSS');

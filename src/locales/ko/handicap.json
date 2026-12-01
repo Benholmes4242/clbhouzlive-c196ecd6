@@ -15,7 +15,7 @@
         },
         "leaderboards": {
           "title": "Take your place on the leaderboards",
-          "line": "Course records, crowns and champions."
+          "line": "최저 그로스, 크라운, 챔피언."
         },
         "topTen": {
           "title": "Rate your top 10",
@@ -83,13 +83,13 @@
   },
   "career": {
     "seasonBestScoped": "BEST {{year}}",
-    "recordsKicker": "COURSE RECORDS",
+    "recordsKicker": "최저 그로스",
     "recordsCourses": "{{n}} COURSES",
     "recordsWon": "WON",
     "recordsUncontested": "UNCONTESTED",
     "recordsHeld": "RECORDS HELD",
     "recordsDefinition": "A record is won where someone else has played the course too. The rest are held because nobody has been there yet.",
-    "recordsNoFieldData": "Course records held. How many were won against a field is not measured yet.",
+    "recordsNoFieldData": "보유 중인 최저 그로스. 필드를 상대로 얻은 수는 아직 측정되지 않았습니다.",
     "recordsWonAgainst": "Won against {{n}} other golfers here",
     "recordsOneOther": "Won against 1 other golfer here",
     "recordsNobodyElse": "Nobody else has played here yet",

@@ -22,7 +22,7 @@ const HOW = [
   { t: 'Download clbhouz', p: 'Free on iPhone and Android. Join with your email, Google or Apple in a few seconds.', i: big(<><rect x="18" y="6" width="28" height="52" rx="7"/><path d="M28 50h8"/></>) },
   { t: 'Find your course', p: 'Pick your home course and the people you play with, and your feed fills up straight away.', i: big(<><path d="M20 58V8"/><path d="M20 10l26 9-26 9"/><ellipse cx="32" cy="57" rx="20" ry="4"/></>) },
   { t: 'Play and share', p: 'Connect your handicap and rounds post themselves, or share photos, video and reviews any time.', i: big(<><circle cx="32" cy="32" r="22"/><path d="M26 22l14 10-14 10z"/></>) },
-  { t: 'See how you compare', p: 'Against your friends, the course record and how the course really plays for everyone.', i: big(<><path d="M8 50l14-14 10 8 20-22"/><path d="M40 22h12v12"/></>) },
+  { t: 'See how you compare', p: 'Against your friends, the lowest gross and how the course really plays for everyone.', i: big(<><path d="M8 50l14-14 10 8 20-22"/><path d="M40 22h12v12"/></>) },
 ];
 export function HowSection({ onGetApp }: { onGetApp: (e: React.MouseEvent) => void }) {
   return <section className="how" id="how"><div className="wrap"><h2 className="disp"><Dotted text="How it works."/></h2>

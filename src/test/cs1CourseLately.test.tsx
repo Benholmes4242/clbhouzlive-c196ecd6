@@ -192,6 +192,6 @@ describe('CS1 Lately here', () => {
 
   it('(j) hero label reads Course record', () => {
     render(<HeroCourseRecord holders={[{ user_id: 'a', user_display_name: 'Lennon Hill', value: 65 } as never]} />);
-    expect(screen.getByText('Course record')).toBeTruthy();
+    expect(screen.getByText('Lowest gross')).toBeTruthy();
   });
 });

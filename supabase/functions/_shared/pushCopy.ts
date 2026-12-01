@@ -60,11 +60,11 @@ export const badgeEarned = (badge?: { title?: string | null; description?: strin
     : "Open the app to see what you've earned.",
 });
 export const legendLost = (taker: string, course: string, category: string): PushCopy => ({
-  title: '⚠️ Course record taken',
+  title: '⚠️ Lowest gross taken',
   body: !category
     ? course
       ? `${taker || 'Someone'} took your ${course} record.`
-      : 'Someone took your course record.'
+      : 'Someone took your lowest gross.'
     : taker && course
     ? `${taker} took your ${course} ${category} record.`
     : course

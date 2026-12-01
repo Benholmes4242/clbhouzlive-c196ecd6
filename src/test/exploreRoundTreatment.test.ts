@@ -23,7 +23,7 @@ describe('treatmentFor', () => {
     ['an eagle draws the line', { eagles: 1 }, shape([-2, 0, 0]), 'line'],
     ['five birdies draws the line', { birdies: 5 }, shape([-1, -1, -1, -1, -1]), 'line'],
     ['under par draws the line even when flat', { to_par: -1 }, shape([-1, 0, 0]), 'line'],
-    ['a course record draws the line', { is_course_record: true }, shape([0, 0, 0]), 'line'],
+    ['a lowest gross draws the line', { is_course_record: true }, shape([0, 0, 0]), 'line'],
     /* Every settled score shape now draws, regardless of movement. */
     ['median movement alone draws the line', { to_par: 10 }, shape([1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), 'line'],
     ['small movement still draws the line', { to_par: 3 }, shape([1, 1, 1]), 'line'],

@@ -11,18 +11,18 @@ const t = ((_k: string, d: string, o?: Record<string, unknown>) =>
 
 describe('RC2_WORDING course record', () => {
   it('named record headline', () => {
-    expect(courseHeadline(t, { event: 'record', lowGross: 68, lowBy: 'Ann' } as never)).toBe('Course record — Ann shot 68 here.');
+    expect(courseHeadline(t, { event: 'record', lowGross: 68, lowBy: 'Ann' } as never)).toBe('Lowest gross — Ann shot 68 here.');
   });
   it('joint record headline', () => {
-    expect(courseHeadline(t, { event: 'record', lowGross: 68, lowBy: null } as never)).toBe('Course record — 68.');
+    expect(courseHeadline(t, { event: 'record', lowGross: 68, lowBy: null } as never)).toBe('Lowest gross — 68.');
   });
   it('club analytics record row', () => {
     render(<RecordBookSection data={{ record_book: { lowest_gross: { value: 69, attained_at: null } } } as never} />);
-    expect(screen.getByText('Course record')).toBeTruthy();
+    expect(screen.getByText('Lowest gross')).toBeTruthy();
   });
   it('English locale values match', () => {
     const a = (en as any).amateur;
-    expect(a.shelf.recordReason.courseRecordHolder).toBe('Course record');
-    expect(a.stream.callout.courseRecord).toBe('Course record');
+    expect(a.shelf.recordReason.courseRecordHolder).toBe('Lowest gross');
+    expect(a.stream.callout.courseRecord).toBe('Lowest gross');
   });
 });

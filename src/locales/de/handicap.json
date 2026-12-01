@@ -15,7 +15,7 @@
         },
         "leaderboards": {
           "title": "Take your place on the leaderboards",
-          "line": "Course records, crowns and champions."
+          "line": "Niedrigste Bruttoscores, Kronen und Champions."
         },
         "topTen": {
           "title": "Rate your top 10",
@@ -83,13 +83,13 @@
   },
   "career": {
     "seasonBestScoped": "BESTE {{year}}",
-    "recordsKicker": "PLATZREKORDE",
+    "recordsKicker": "NIEDRIGSTE BRUTTOSCORES",
     "recordsCourses": "{{n}} PLÄTZE",
     "recordsWon": "GEWONNEN",
     "recordsUncontested": "OHNE GEGNER",
     "recordsHeld": "REKORDE",
     "recordsDefinition": "Ein Rekord ist gewonnen, wenn auch andere den Platz gespielt haben. Die übrigen bestehen, weil noch niemand dort war.",
-    "recordsNoFieldData": "Gehaltene Platzrekorde. Wie viele gegen ein Feld gewonnen wurden, ist noch nicht gemessen.",
+    "recordsNoFieldData": "Gehaltene niedrigste Bruttoscores. Wie viele gegen ein Feld gewonnen wurden, ist noch nicht gemessen.",
     "recordsWonAgainst": "Gegen {{n}} andere Golfer hier gewonnen",
     "recordsOneOther": "Gegen 1 anderen Golfer hier gewonnen",
     "recordsNobodyElse": "Sonst hat hier noch niemand gespielt",

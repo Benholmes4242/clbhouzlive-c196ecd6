@@ -80,7 +80,7 @@ const EMPTY_COPY: Record<ChipKey, { title: string; sub: string }> = {
   new: { title: 'All caught up', sub: 'Nothing new since your last visit.' },
   mentions: { title: 'No mentions yet', sub: 'When someone @-mentions you, it shows up here.' },
   friends: { title: 'No friend activity yet', sub: 'Follow people and their moves will appear here.' },
-  crowns: { title: 'No records yet', sub: 'Course records, crowns, tiers and streaks land here as you play.' },
+  crowns: { title: 'No records yet', sub: 'Lowest gross scores, crowns, tiers and streaks land here as you play.' },
 };
 
 interface ChipProps {

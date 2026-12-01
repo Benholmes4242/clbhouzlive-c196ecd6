@@ -40,7 +40,7 @@ describe('push title length', () => {
     expect(P.legendLost('', COURSE, '').body).toBe(`Someone took your ${COURSE} record.`);
   });
   it('unknown record category without course uses the course-record fallback', () => {
-    expect(P.legendLost(PERSON, '', '').body).toBe('Someone took your course record.');
+    expect(P.legendLost(PERSON, '', '').body).toBe('Someone took your lowest gross.');
   });
   it('rival played with name only keeps the full name in the body', () => {
     expect(P.rivalPlayed(PERSON, '').body).toBe(`${PERSON} just posted a round. See how you compare.`);

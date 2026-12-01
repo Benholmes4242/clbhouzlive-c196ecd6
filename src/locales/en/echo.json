@@ -42,7 +42,7 @@
     "sources": {
       "rounds": "Your rounds here",
       "holes": "The hole data",
-      "course": "Course records",
+      "course": "Lowest gross scores",
       "tour": "This week on tour"
     },
     "basis": {

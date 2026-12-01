@@ -22,7 +22,7 @@ export function courseListLead(lens: StatLens, row: StatBrowseRow, fallbackToRou
       return par == null ? missing : { value: par === 'level' ? 'Level' : par, label: 'on average', tone: par.startsWith('−') ? 'under' : 'ink' };
     }
     case 'lowest':
-      return row.course_record == null ? missing : { value: String(row.course_record), label: 'course record', tone: 'record' };
+      return row.course_record == null ? missing : { value: String(row.course_record), label: 'lowest gross', tone: 'record' };
     case 'longest':
       return row.total_yards == null ? missing : { value: fmtCount(row.total_yards), label: 'yards', tone: 'ink' };
     case 'chase':

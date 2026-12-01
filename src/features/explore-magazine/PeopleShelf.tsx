@@ -166,8 +166,8 @@ function clubRecordReason(
   t: (key: string, fallback?: string) => string,
 ): string {
   const labels: Record<ClubRecordCategory, [string, string]> = {
-    lowest_gross_all_time: ['courseRecordHolder', 'Course record'],
-    lowest_gross_women_all_time: ['womensCourseRecordHolder', "Women's course record"],
+    lowest_gross_all_time: ['courseRecordHolder', 'Lowest gross'],
+    lowest_gross_women_all_time: ['womensCourseRecordHolder', "Women's lowest gross"],
     most_birdies_all_time: ['allTimeBirdieLeader', 'All-time birdie leader'],
     most_eagles_all_time: ['allTimeEagleLeader', 'All-time eagle leader'],
     most_aces_all_time: ['allTimeAceLeader', 'All-time ace leader'],

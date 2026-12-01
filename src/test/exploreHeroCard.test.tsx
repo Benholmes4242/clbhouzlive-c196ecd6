@@ -402,7 +402,7 @@ describe('Explore card shapes', () => {
 
     expect(callout).not.toBeNull();
     expect(callout?.querySelector('[data-explore-achievement-tag="true"]')?.textContent).toBe('NEW');
-    expect(callout?.querySelector('[data-explore-achievement-label="true"]')?.textContent).toBe('Course record');
+    expect(callout?.querySelector('[data-explore-achievement-label="true"]')?.textContent).toBe('Lowest gross');
     expect(headline).toBeNull();
   });
 

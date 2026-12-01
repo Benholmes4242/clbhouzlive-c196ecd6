@@ -20,7 +20,7 @@ describe('Course list V2 lead rules', () => {
   it.each([
     ['played', '900', 'rounds'], ['rated', '8.3', '2 ratings'],
     ['toughest', '+6.2', 'on average'], ['scoreable', '+6.2', 'on average'],
-    ['lowest', '63', 'course record'], ['longest', '6,400', 'yards'], ['chase', '4', 'open crowns'],
+    ['lowest', '63', 'lowest gross'], ['longest', '6,400', 'yards'], ['chase', '4', 'open crowns'],
   ] as const)('%s has the sort figure', (lens, value, label) => {
     expect(courseListLead(lens, row)).toMatchObject({ value, label });
   });

@@ -87,7 +87,7 @@ describe('achievement callout', () => {
       .toMatchObject({ kind: 'eagle', hole: null, count: 1, tier: 'ink' });
   });
 
-  /* "NEW COURSE RECORD" IS A CLAIM ABOUT NOW. A record that has since been
+  /* "NEW LOWEST GROSS" IS A CLAIM ABOUT NOW. A record that has since been
      beaten must draw no crown, whoever beat it. */
   it('draws no crown for a beaten record', () => {
     /* Another member beat it later: the round's own stored flag is stale and is

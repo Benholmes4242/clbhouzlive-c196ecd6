@@ -175,7 +175,7 @@ describe('courses list photo cards — the record row', () => {
 
   it('names the holder and the gross when the RPC record equals the row record', () => {
     const view = render(<BrowseCourseCard row={fx.rows[0] as StatBrowseRow} holder={holder} onClick={() => {}} />);
-    expect(view.container.textContent).toContain('COURSE RECORD');
+    expect(view.container.textContent).toContain('LOWEST GROSS');
     expect(view.container.textContent).toContain('Thomas Reed');
     expect(view.container.textContent).toContain('GROSS');
     expect(view.container.textContent).toContain('62');
@@ -189,18 +189,18 @@ describe('courses list photo cards — the record row', () => {
       { ...holder, recordGross: 63 },
     ]) {
       const view = render(<BrowseCourseCard row={fx.rows[0] as StatBrowseRow} holder={h} onClick={() => {}} />);
-      expect(view.container.textContent).not.toContain('COURSE RECORD');
+      expect(view.container.textContent).not.toContain('LOWEST GROSS');
       expect(view.container.textContent).not.toContain('Thomas Reed');
     }
   });
 
   it('the list shows the record row on exactly the card whose holder read came back', () => {
     const { container } = renderBrowse();
-    expect(screen.getAllByText('COURSE RECORD')).toHaveLength(1);
+    expect(screen.getAllByText('LOWEST GROSS')).toHaveLength(1);
     expect(screen.getByText('Thomas Reed')).toBeInTheDocument();
     // The other card keeps its own layout: no record row of its own.
     const other = screen.getByRole('button', { name: 'View Sunningdale' });
-    expect(other.textContent).not.toContain('COURSE RECORD');
+    expect(other.textContent).not.toContain('LOWEST GROSS');
     expect(other.textContent).not.toContain('Thomas Reed');
   });
 
@@ -226,7 +226,7 @@ describe('courses list photo cards — the card body', () => {
     expect(PHOTO_H).toBe(190);
     expect(TOP100_PHOTO_H).toBe(190);
     expect(view.container.textContent).not.toContain('Plays to');
-    expect(view.container.textContent).not.toContain('COURSE RECORD');
+    expect(view.container.textContent).not.toContain('LOWEST GROSS');
   });
 
   it('browse cards sit 10px apart in card view', () => {

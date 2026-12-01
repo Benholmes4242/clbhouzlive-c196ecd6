@@ -73,11 +73,11 @@ describe('Course headers match the Tour material', () => {
     expect(title.style.fontSize).toBe('26px');
     const overlay = title.closest('h1')?.parentElement?.parentElement?.parentElement?.parentElement;
     expect(overlay?.style.margin).toBe('0px 20px'); expect(overlay?.style.position).toBe('relative'); expect(overlay?.style.bottom).toBe('');
-    expect(Boolean(screen.queryByText('Course record'))).toBe(record);
+    expect(Boolean(screen.queryByText('Lowest gross'))).toBe(record);
   });
   it('keeps gold record,24px hairline avatars and21px gross', () => {
     const { container } = render(<HeroCourseRecord holders={[holder('Lennon Hill', 'a')]} />);
-    const label = screen.getByText('Course record'); const score = screen.getByText('65');
+    const label = screen.getByText('Lowest gross'); const score = screen.getByText('65');
     const probe = document.createElement('div'); probe.style.color = MEDAL_GOLD;
     expect(label.style.color).toBe(probe.style.color); expect(score.style.color).toBe(probe.style.color);
     expect(label.style.fontSize).toBe('10px'); expect(label.style.letterSpacing).toBe('0.13em'); expect(score.style.fontSize).toBe('21px');

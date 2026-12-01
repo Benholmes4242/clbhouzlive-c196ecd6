@@ -138,7 +138,7 @@ describe('BRIEF_FEED_SCORE_PILL round stat strip', () => {
     const sentence = container.querySelector<HTMLElement>('[data-explore-achievement-sentence="true"]');
     expect(sentence).not.toBeNull();
     const subline = container.querySelector<HTMLElement>('[data-explore-achievement-subline="true"]');
-    expect(subline?.textContent).toBe('2 shots better than the previous course record');
+    expect(subline?.textContent).toBe('2 shots better than the previous lowest gross');
     expect(subline?.style.color).toBe('rgba(248, 250, 252, 0.62)');
     expect(subline?.style.whiteSpace).toBe('');
     expect(subline?.style.overflow).toBe('');
@@ -171,13 +171,13 @@ describe('amended achievement priority', () => {
       { gross: 66, record_margin: 2 },
       { consequence: { kind: 'record_taken', n: 66 } },
     );
-    expect(record.querySelector('[data-explore-achievement-subline="true"]')?.textContent).toBe('2 shots better than the previous course record');
+    expect(record.querySelector('[data-explore-achievement-subline="true"]')?.textContent).toBe('2 shots better than the previous lowest gross');
 
     const singular = renderCard(
       { gross: 67, record_margin: 1 },
       { consequence: { kind: 'record_taken', n: 67 } },
     );
-    expect(singular.querySelector('[data-explore-achievement-subline="true"]')?.textContent).toBe('1 shot better than the previous course record');
+    expect(singular.querySelector('[data-explore-achievement-subline="true"]')?.textContent).toBe('1 shot better than the previous lowest gross');
 
     const noRunnerUp = renderCard(
       { gross: 66, record_margin: null },
@@ -196,7 +196,7 @@ describe('amended achievement priority', () => {
 
   it('keeps net record without a subline', () => {
     const container = renderCard({ gross: 66, net_record: true, record_margin: 2 });
-    expect(container.querySelector('[data-explore-achievement-label="true"]')?.textContent).toBe('Net course record');
+    expect(container.querySelector('[data-explore-achievement-label="true"]')?.textContent).toBe('Lowest net');
     expect(container.querySelector('[data-explore-achievement-subline="true"]')).toBeNull();
   });
 });
@@ -208,8 +208,8 @@ describe('achievement tag and label copy', () => {
     tag: string | null;
     label: string;
   }> = [
-    { consequence: { kind: 'record_taken' }, tag: 'NEW', label: 'Course record' },
-    { facts: { net_record: true }, tag: 'NEW', label: 'Net course record' },
+    { consequence: { kind: 'record_taken' }, tag: 'NEW', label: 'Lowest gross' },
+    { facts: { net_record: true }, tag: 'NEW', label: 'Lowest net' },
     { consequence: { kind: 'rank_up', n: 2 }, tag: 'MOVED UP', label: 'Now 2nd' },
     { consequence: { kind: 'rank_up', n: null }, tag: null, label: 'Moved up the board' },
     // BRIEF_FEED_SCORE_PILL §2 — rare feats carry RARE in the NEW tag slot;

@@ -71,7 +71,7 @@ const card = (patch = {}) => <FeaturedRoundCard round={{ ...featured, ...patch }
 describe('Featured round Option B', () => {
   it('(a) course record kicker and gold gross fourth cell replace AWARDS', () => {
     const v = mount(card());
-    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Featured · Course record');
+    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Featured · Lowest gross');
     const cell = v.container.querySelector('[data-round-score-feat]');
     if (!(cell instanceof HTMLElement)) throw new Error('Missing feat cell');
     expect(cell.textContent).toBe('74Record');
@@ -89,7 +89,7 @@ describe('Featured round Option B', () => {
   });
   it('(c) Home rail keeps Round of the week and its own like/comment row', () => {
     const v = mount(<HomeRail kind="featuredRound" viewerId="viewer" pos={0} />);
-    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Round of the week · Course record');
+    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Round of the week · Lowest gross');
     expect(v.container.querySelector('[data-featured-engagement]')).not.toBeNull();
     expect(v.getByRole('button', { name: 'Comments, 1' })).toBeInTheDocument();
     expect(v.container.querySelector('[data-feed-footer]')).toBeNull();
