@@ -1,9 +1,5 @@
 # Open tasks
-- Brief 69A: season/game built and browser-checked at 390/320; 254 focused tests pass, report written. Ruled 1 Dec: no marker on the old Shots heading — brief21PlayerEyebrows stays untouched and its two Brief 21 A cases stay failing (expected 5 >= 7) until Brief 69B converts Shots and applies the authorised selector change. Shards deferred until 69F, after 69B.
-- Brief 69B: shots/you sections built, brief21 authorised selector applied (now passing), +4 tests, 100 focused pass; you section not browser-checked (needs signed-in member). Shards after 69F; projected 11,420/1,014.
-- Brief 69C: rounds/majors built, authorised brief18 site removal (109→108), +5 tests, 106 focused pass. Shards after 69F; projected 11,425/1,014.
-- Brief 69D: picks/results built, two authorised playerRebuildPage name changes, +4 tests, 188 focused pass. Shards after 69F; projected 11,429/1,014.
-- Brief 69E: about built, +2 tests, focused pass. Shards after 69F; projected 11,431/1,014.
+- Briefs 69–69F: CLOSED — four sequential shards 11,434/1,014, zero failed/skipped; +36 all brief69Player. Report .lovable/reports/brief69f/report.md. Real Cheng Jin page not browser-captured.
 - Brief 68: stack Tour News lead/story photos below the islands; remove clearIslands, add focused coverage, run four sequential shards and commit the report.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.
