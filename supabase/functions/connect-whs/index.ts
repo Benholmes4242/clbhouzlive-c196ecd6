@@ -55,6 +55,8 @@ function classify(err: unknown): { kind: string; status: number | null; detail: 
   return { kind: "unknown_error", status: null, detail: String(err) };
 }
 
+import { membershipShape, withOneAuthRetry, type MembershipShape } from "./attemptRules.ts";
+
 // =============================================================================
 // Request / response shapes
 // =============================================================================
@@ -368,6 +370,7 @@ Deno.serve(async (req) => {
    * The single failure exit. Logs the OUTCOME line at error level and writes the
    * reason onto the attempt row before returning the member-facing error.
    */
+  let submittedShape: MembershipShape | null = null;
   const fail = async (
     errorCode: ConnectError["error_code"],
     message: string,
@@ -376,6 +379,7 @@ Deno.serve(async (req) => {
     egStatus: number | null = null,
   ): Promise<Response> => {
     const ms = Date.now() - startedAt;
+    // Shape only — never the membership number itself, never the password.
     logLine("error", runId, "outcome", {
       ok: false,
       user_id: user.id,
@@ -383,6 +387,7 @@ Deno.serve(async (req) => {
       reason,
       eg_status: egStatus,
       ms,
+      ...(submittedShape ?? {}),
     });
     await finishAttempt(admin, attemptId, {
       outcome: "failure",
@@ -401,6 +406,11 @@ Deno.serve(async (req) => {
       body = await req.json();
     } catch {
       return await fail("invalid_request", "Invalid JSON body", 400, "malformed json body");
+    }
+    submittedShape = membershipShape(body?.membership_number);
+    // Trim before anything uses it: a pasted trailing space is invisible to the member.
+    if (typeof body.membership_number === "string") {
+      body.membership_number = body.membership_number.trim();
     }
     if (!body.membership_number || !body.password) {
       return await fail(
@@ -445,7 +455,14 @@ Deno.serve(async (req) => {
     let egToken: string;
     let passportId: number;
     try {
-      const auth = await egAuth(body.membership_number, body.password);
+      // One retry on a transient/5xx auth failure only; never on 401/403 and
+      // never after this step, because later steps write data.
+      const auth = await withOneAuthRetry(
+        () => egAuth(body.membership_number, body.password),
+        classify,
+        (firstStatus) =>
+          logLine("warn", runId, "eg_auth_retry", { user_id: user.id, first_status: firstStatus }),
+      );
       egToken = auth.token;
       passportId = auth.decoded.passportId;
       logLine("info", runId, "eg_auth", { user_id: user.id, status: 200, kind: "ok" });
