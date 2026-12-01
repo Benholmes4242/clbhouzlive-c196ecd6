@@ -59,3 +59,30 @@
 .connect-ghost:active, .connect-leave:active { opacity: .7; }
 .connect-eyebrow-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 26px 20px 10px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F8FAFC; }
 .connect-eyebrow-note { letter-spacing: .14em; color: rgba(248,250,252,.55); white-space: nowrap; }
+
+/* Brief 77C — sign in */
+.connect-fit { margin: 14px 16px 0; padding: 12px 14px; border-radius: 14px; background: #141418; border: 1px solid rgba(255,255,255,.08); font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.72); }
+.connect-fit-link { all: unset; color: #F8FAFC; text-decoration: underline; cursor: pointer; }
+.connect-fields { padding: 18px 16px 0; }
+.connect-field + .connect-field { margin-top: 16px; }
+.connect-field-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,250,252,.55); }
+.connect-field-box { height: 50px; box-sizing: border-box; display: flex; align-items: center; padding: 0 14px; border-radius: 14px; background: #141418; border: 1px solid rgba(255,255,255,.10); }
+.connect-field-box[data-invalid="true"] { border-color: rgba(226,75,63,.6); }
+.connect-error { margin: 16px 16px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(226,75,63,.45); background: rgba(226,75,63,.08); }
+.connect-error > b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #F8FAFC; }
+.connect-error > span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.72); }
+.connect-error-link { all: unset; display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #F8FAFC; cursor: pointer; }
+.connect-trust-card, .connect-steps-card { margin: 0 16px; padding: 0 14px; }
+.connect-trust-row { padding: 12px 0; }
+.connect-trust-row + .connect-trust-row, .connect-step + .connect-step { border-top: 1px solid rgba(255,255,255,.08); }
+.connect-trust-row > b { display: block; font-size: 14px; font-weight: 700; color: #F8FAFC; }
+.connect-trust-row > span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: rgba(248,250,252,.6); }
+
+/* Brief 77C — connecting */
+.connect-step { height: 52px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #F8FAFC; }
+.connect-step-dot { width: 22px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+.connect-step[data-step-state="done"] .connect-step-dot { background: #F8FAFC; color: #0A0A0C; }
+.connect-step[data-step-state="current"] .connect-step-dot { border: 1.5px solid #F8FAFC; box-shadow: 0 0 0 4px rgba(248,250,252,.12); }
+.connect-step[data-step-state="todo"] .connect-step-dot { border: 1.5px solid rgba(255,255,255,.25); }
+.connect-step[data-step-state="todo"] { color: rgba(248,250,252,.45); }
+.connect-steps-note { margin: 10px 16px 0; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.55); text-align: left; }

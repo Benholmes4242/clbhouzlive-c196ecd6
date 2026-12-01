@@ -114,10 +114,10 @@ describe('setup connect in flight', () => {
     const onSyncingChange = vi.fn();
     const { container } = renderConnect({ setupEmbedded: true, onSyncingChange });
     fillAndSubmit();
-    await screen.findByText('', { selector: '.animate-spin' });
+    await screen.findByText('', { selector: '[data-step-state="current"] .connect-step-dot' });
     // The form is gone; the four-step sync list is showing.
     expect(screen.queryByLabelText('Membership number')).toBeNull();
-    expect(container.querySelectorAll('.animate-spin').length).toBe(1);
+    expect(container.querySelectorAll('[data-step-state="current"]').length).toBe(1);
     expect(onSyncingChange).toHaveBeenLastCalledWith(true);
   });
 
@@ -125,7 +125,7 @@ describe('setup connect in flight', () => {
     const onSyncingChange = vi.fn();
     renderConnect({ setupEmbedded: true, onSyncingChange });
     fillAndSubmit();
-    await screen.findByText('', { selector: '.animate-spin' });
+    await screen.findByText('', { selector: '[data-step-state="current"] .connect-step-dot' });
     await act(async () => {
       mockApi.state.deferred!.resolve({ ok: false, error_code: 'eg_auth_failed' });
     });
@@ -139,7 +139,7 @@ describe('setup connect in flight', () => {
     const onConnected = vi.fn();
     renderConnect({ setupEmbedded: true, onConnected });
     fillAndSubmit();
-    await screen.findByText('', { selector: '.animate-spin' });
+    await screen.findByText('', { selector: '[data-step-state="current"] .connect-step-dot' });
     await act(async () => {
       mockApi.state.deferred!.resolve({ ok: true, name: 'Ben Holmes', handicap_index: 12.4, home_club: null });
     });
@@ -155,7 +155,7 @@ describe('profile flow (no setupEmbedded) is unchanged', () => {
     expect(h1).not.toBeNull();
     expect(h1!.textContent).toBe('Sign in once.');
     const stage = container.querySelector('form')!.firstElementChild as HTMLElement;
-    expect(stage.style.paddingLeft).toBe('24px');
+    expect(stage.style.paddingLeft).toBe('0px');
     // The FooterBar keeps its 24px sides (OB1.5.1 only applies to setupEmbedded).
     const footer = container.querySelector('form')!.lastElementChild as HTMLElement;
     expect(footer.style.paddingLeft).toBe('24px');
@@ -164,7 +164,7 @@ describe('profile flow (no setupEmbedded) is unchanged', () => {
     expect(screen.getByRole('button', { name: 'Connect to England Golf' })).not.toHaveClass('welcome-primary');
     // In flight, the sync stage shows exactly as before.
     fillAndSubmit();
-    await screen.findByText('', { selector: '.animate-spin' });
+    await screen.findByText('', { selector: '[data-step-state="current"] .connect-step-dot' });
     expect(screen.queryByLabelText('Membership number')).toBeNull();
     await act(async () => {
       mockApi.state.deferred!.resolve({ ok: false, error_code: 'eg_auth_failed' });

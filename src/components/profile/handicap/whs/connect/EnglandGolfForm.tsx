@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fieldPaint, FIELD_HEIGHT, FIELD_INK } from '@/lib/tokens/field';
-import { MUTE, DIM, BAD, FONT, LABEL_LG, INK, BORDER, PANEL } from './designTokens';
-import { PrimaryButton, FooterBar, Action, Stage, StageHead } from './Primitives';
+import { FIELD_INK } from '@/lib/tokens/field';
+import { MUTE, DIM, FONT } from './designTokens';
+import { PrimaryButton, FooterBar, Action, Stage } from './Primitives';
+import { ConnectBand } from './ConnectBand';
+import { EyebrowHead } from './CountryScreen';
+import './connect-seat.css';
 
 /** Derived from the server's error_code in WhsConnectScreen. Never from copy. */
 export type FormErrorKind = 'rejected' | 'refreshing' | 'linked_elsewhere' | 'other' | null;
@@ -39,45 +42,23 @@ const Field: React.FC<{
   invalid?: boolean;
   input: (handlers: { onFocus: () => void; onBlur: () => void }) => React.ReactNode;
   first?: boolean;
-}> = ({ label, labelAside, hint, hintColor, invalid, input, first }) => {
-  const [focused, setFocused] = useState(false);
-  const paint = fieldPaint(focused);
-  return (
-    <div style={{ paddingTop: first ? 0 : 30 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
-        <div style={LABEL_LG}>{label}</div>
-        {labelAside}
-      </div>
-      <div
-        style={{
-          ...paint,
-          ...(invalid ? { border: `1px solid ${BAD}` } : null),
-          height: FIELD_HEIGHT,
-          boxSizing: 'border-box',
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 14px',
-        }}
-      >
-        {input({ onFocus: () => setFocused(true), onBlur: () => setFocused(false) })}
-      </div>
-      {hint ? (
-        <div style={{ fontSize: 12.5, color: hintColor ?? DIM, marginTop: 10, lineHeight: 1.5 }}>
-          {hint}
-        </div>
-      ) : null}
+}> = ({ label, labelAside, hint, hintColor, invalid, input }) => (
+  /* Brief 77C: 11px/700/.16em labels; 50px #141418 inputs, radius 14; red border on any error. */
+  <div className="connect-field" data-connect-field>
+    <div className="connect-field-label">
+      <span>{label}</span>
+      {labelAside}
     </div>
-  );
-};
-
-const TRUST_LABEL: React.CSSProperties = {
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.15em',
-  textTransform: 'uppercase',
-  color: INK,
-};
-const TRUST_BODY: React.CSSProperties = { fontSize: 12.5, lineHeight: 1.5, color: MUTE, marginTop: 6 };
+    <div className="connect-field-box" data-invalid={invalid ? 'true' : undefined}>
+      {input({ onFocus: () => {}, onBlur: () => {} })}
+    </div>
+    {hint ? (
+      <div style={{ fontSize: 12.5, color: hintColor ?? DIM, marginTop: 8, lineHeight: 1.5 }}>
+        {hint}
+      </div>
+    ) : null}
+  </div>
+);
 
 /* TRUST COPY. Every sentence is verified against the edge functions
    (connect-whs vault_create_secret; sync-whs-due / sync-whs-one /
@@ -106,7 +87,7 @@ const inputStyle: React.CSSProperties = {
   border: 'none',
   outline: 'none',
   background: 'transparent',
-  fontSize: 15,
+  fontSize: 16,
   fontWeight: 400,
   color: FIELD_INK,
   fontFamily: FONT,
@@ -129,6 +110,7 @@ export const EnglandGolfForm: React.FC<Props> = ({
   bodyName = 'England Golf',
   errorKind = null,
   setupEmbedded = false,
+  onChangeCountry,
 }) => {
   const { t } = useTranslation('handicap');
   const [membershipNumber, setMembershipNumber] = useState('');
@@ -154,39 +136,36 @@ export const EnglandGolfForm: React.FC<Props> = ({
       className="flex flex-col flex-1 min-h-0"
       style={{ fontFamily: FONT }}
     >
-      <Stage fill style={setupEmbedded ? { padding: '10px 0 0', background: 'transparent', border: 'none' } : undefined}>
+      <Stage fill style={setupEmbedded ? { padding: '10px 0 0', background: 'transparent', border: 'none' } : { padding: 0 }}>
         {!setupEmbedded && (
-          <StageHead
-            small
+          <ConnectBand
             kicker={t('whsConnect.steps.form', { body: bodyName })}
-            headline="Sign in once."
-            lead={`The same details you use for the ${bodyName} app.`}
+            title={t('whsConnect.form.title77', { defaultValue: 'Sign in once.' })}
+            sub={t('whsConnect.form.sub77', { defaultValue: 'The membership number and password you use for the England Golf app, iGolf or iPlay.' })}
           />
+        )}
+        {!setupEmbedded && (
+          <div className="connect-fit" data-connect-fit>
+            {t('whsConnect.form.fitLead', { defaultValue: 'Only for handicaps held in England. If yours is held elsewhere, ' })}
+            <button type="button" className="connect-fit-link" data-connect-fit-link onClick={onChangeCountry}>{t('whsConnect.form.fitLink', { defaultValue: 'choose your country' })}</button>.
+          </div>
         )}
 
         {refreshing ? (
-          <div
-            role="status"
-            style={{
-              background: PANEL,
-              border: `1px solid ${BORDER}`,
-              borderRadius: 14,
-              padding: 14,
-              marginTop: 30,
-            }}
-          >
-            <div style={TRUST_LABEL}>This one is ours</div>
-            <div style={TRUST_BODY}>
+          <div role="status" className="connect-error" data-connect-error="refreshing" style={{ margin: setupEmbedded ? '16px 0 0' : undefined }}>
+            <b>This one is ours</b>
+            <span>
               Our connection to {bodyName} is being refreshed — this is on our side, not yours. Leave
               your details exactly as they are and try again shortly.
-            </div>
+            </span>
           </div>
         ) : null}
 
-        <div style={{ marginTop: refreshing ? 30 : setupEmbedded ? 24 : 36 }}>
+        <div className="connect-fields" style={setupEmbedded ? { padding: 0, marginTop: 6 } : undefined}>
           <Field
             first
             label="Membership number"
+            invalid={!!error}
             hint="Ten digits, on your member card"
             input={(h) => (
               <input
@@ -203,9 +182,7 @@ export const EnglandGolfForm: React.FC<Props> = ({
 
           <Field
             label="Password"
-            invalid={rejected}
-            hintColor={rejected ? BAD : DIM}
-            hint={rejected ? `${bodyName} did not accept those details.` : undefined}
+            invalid={!!error}
             labelAside={
               <button
                 type="button"
@@ -213,9 +190,11 @@ export const EnglandGolfForm: React.FC<Props> = ({
                 aria-pressed={reveal}
                 aria-label={reveal ? 'Hide password' : 'Show password'}
                 style={{
-                  ...LABEL_LG,
-                  letterSpacing: '0.13em',
-                  color: INK,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  color: MUTE,
                   background: 'none',
                   border: 'none',
                   padding: 0,
@@ -240,10 +219,16 @@ export const EnglandGolfForm: React.FC<Props> = ({
             )}
           />
 
-          {error && !rejected && !refreshing ? (
-            <div data-connect-error={errorKind ?? 'other'} style={{ fontSize: 13.5, color: BAD, marginTop: 24, lineHeight: 1.5 }}>{error}{errorKind === 'linked_elsewhere' && <span style={{ display: 'block', marginTop: 4 }}>Sign in to that account to see it, or use a different membership number.</span>}</div>
+        </div>
+          {error && !refreshing ? (
+            <div role="alert" className="connect-error" data-connect-error={errorKind ?? 'other'} style={setupEmbedded ? { margin: '16px 0 0' } : undefined}>
+              <b>{error}</b>
+              {rejected ? <span>{t('whsConnect.form.rejectedBody', { body: bodyName, defaultValue: `Check them in the ${bodyName} app. If your handicap is with Golf Ireland or another federation, it can\u2019t be connected here yet.` })}</span> : null}
+              {errorKind === 'linked_elsewhere' ? <span>Sign in to that account to see it, or use a different membership number.</span> : null}
+              {rejected && onChangeCountry ? <button type="button" className="connect-error-link" data-connect-error-link onClick={onChangeCountry}>{t('whsConnect.form.chooseCountry', { defaultValue: 'Choose your country \u203A' })}</button> : null}
+            </div>
           ) : null}
-
+        <div className={setupEmbedded ? undefined : 'connect-fields'} style={setupEmbedded ? undefined : { paddingTop: 0 }}>
           {rejected ? (
             <div style={{ marginTop: 24 }}>
               <Action
@@ -257,17 +242,17 @@ export const EnglandGolfForm: React.FC<Props> = ({
             </div>
           ) : null}
         </div>
-        <div style={{ marginTop: 'auto', paddingTop: 36 }}>
-          {trustRows(bodyName).map((row, i) => (
-            <div
-              key={row.label}
-              style={{ padding: '14px 0', borderTop: i === 0 ? 'none' : `1px solid ${BORDER}` }}
-            >
-              <div style={TRUST_LABEL}>{row.label}</div>
-              <div style={TRUST_BODY}>{row.body}</div>
-            </div>
-          ))}
-        </div>
+        <section data-connect-trust style={setupEmbedded ? { marginTop: 'auto' } : undefined}>
+          <EyebrowHead eyebrow={t('whsConnect.form.trustEyebrow', { defaultValue: 'Your password' })} />
+          <div className="ov48-card connect-trust-card" style={setupEmbedded ? { margin: 0 } : undefined}>
+            {trustRows(bodyName).map((row) => (
+              <div key={row.label} className="connect-trust-row">
+                <b>{row.label}</b>
+                <span>{row.body}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <div style={{ height: 28, flexShrink: 0 }} />
       </Stage>
 

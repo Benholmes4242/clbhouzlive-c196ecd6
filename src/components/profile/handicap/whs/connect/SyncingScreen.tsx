@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { CANVAS, INK, MUTE, BORDER, STEP_WAIT_RING, STEP_WAIT_INK } from './designTokens';
-import { Stage, StageHead } from './Primitives';
+import { Stage } from './Primitives';
+import { ConnectBand } from './ConnectBand';
+import { EyebrowHead } from './CountryScreen';
+import './connect-seat.css';
 
 /**
  * STAGE 4 - SYNCING. NO PROGRESS RING, NO FIGURE.
@@ -24,16 +26,6 @@ const STEP_KEYS = ['step1', 'step2', 'step3', 'step4'] as const;
 const STEP_DELAYS_MS = [1500, 4000, 9000] as const;
 const LAST = STEP_KEYS.length - 1;
 
-const MARK: React.CSSProperties = {
-  width: 18,
-  height: 18,
-  borderRadius: 999,
-  flexShrink: 0,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  boxSizing: 'border-box',
-};
 
 export const SyncingScreen: React.FC<{
   /** OB1.5: embedded in /welcome setup. No StageHead (the host owns the one
@@ -55,69 +47,35 @@ export const SyncingScreen: React.FC<{
     return () => ids.forEach(clearTimeout);
   }, []);
 
+  /* Brief 77C: band + eyebrow head + one card of four 52px rows; no figure anywhere. */
   return (
-    <Stage style={setupEmbedded ? { padding: '10px 0 0', background: 'transparent', border: 'none' } : undefined}>
+    <Stage style={setupEmbedded ? { padding: '10px 0 0', background: 'transparent', border: 'none' } : { padding: 0 }}>
       {!setupEmbedded && (
-        <StageHead
+        <ConnectBand
           kicker={t('whsConnect.steps.sync')}
-          headline={t('whsConnect.sync.headline')}
-          lead={t('whsConnect.sync.sub')}
+          title={t('whsConnect.sync.headline')}
+          sub={t('whsConnect.sync.sub')}
         />
       )}
-
-      <div style={{ marginTop: setupEmbedded ? 36 : 40, paddingBottom: 28 }}>
-        {STEP_KEYS.map((key, i) => {
-          const passed = i < current;
-          const isCurrent = i === current;
-          return (
-            <div
-              key={key}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                padding: i === 0 ? '0 0 16px' : '16px 0',
-                borderTop: i === 0 ? undefined : `1px solid ${BORDER}`,
-              }}
-            >
-              {passed ? (
-                <span style={{ ...MARK, background: INK }}>
-                  <Check size={11} strokeWidth={3.4} color={CANVAS} />
+      <section data-connect-steps style={{ paddingBottom: 28 }}>
+        <EyebrowHead eyebrow={t('whsConnect.sync.eyebrow', { defaultValue: 'What we\u2019re building' })} />
+        <div className="ov48-card connect-steps-card" style={setupEmbedded ? { margin: 0 } : undefined}>
+          {STEP_KEYS.map((key, i) => {
+            const state = i < current ? 'done' : i === current ? 'current' : 'todo';
+            return (
+              <div key={key} className="connect-step" data-step-state={state}>
+                <span className="connect-step-dot" aria-hidden="true">
+                  {state === 'done' ? <Check size={12} strokeWidth={3.4} /> : null}
                 </span>
-              ) : isCurrent ? (
-                <span style={MARK}>
-                  <svg width="100%" height="100%" viewBox="0 0 18 18" aria-hidden="true">
-                    <circle
-                      className="animate-spin motion-reduce:animate-none"
-                      cx={9}
-                      cy={9}
-                      r={7.6}
-                      fill="none"
-                      stroke={INK}
-                      strokeWidth={1.9}
-                      strokeLinecap="round"
-                      strokeDasharray="15 33"
-                      style={{ animationDuration: '1.05s', transformOrigin: '50% 50%' }}
-                    />
-                  </svg>
-                </span>
-              ) : (
-                <span style={{ ...MARK, border: `1.5px solid ${STEP_WAIT_RING}` }} />
-              )}
-              <span
-                style={{
-                  fontSize: 15,
-                  fontWeight: isCurrent ? 700 : 400,
-                  letterSpacing: '-0.01em',
-                  color: isCurrent ? INK : passed ? MUTE : STEP_WAIT_INK,
-                }}
-              >
-                {t(`whsConnect.sync.${key}`)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+                <span>{t(`whsConnect.sync.${key}`)}</span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="connect-steps-note" style={setupEmbedded ? { marginLeft: 0 } : undefined}>
+          {t('whsConnect.sync.orderNote', { defaultValue: 'The ticks show the order of the work, not how far along it is.' })}
+        </p>
+      </section>
     </Stage>
   );
 };

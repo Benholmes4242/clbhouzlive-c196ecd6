@@ -59,7 +59,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_request: 'Please fill in both your membership number and password.',
   already_connected: 'Your England Golf account is already linked. Pull down to refresh.',
   eg_auth_failed:
-    "England Golf didn't recognise that membership number and password. Double-check them in your MyEG app.",
+    "England Golf didn't recognise those details.",
   eg_connection_refreshing:
     'Our connection to England Golf is being refreshed. This is on our side, not yours. Try again shortly.',
   eg_unavailable: 'England Golf is temporarily unreachable. Please try again in a few minutes.',
@@ -434,6 +434,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
             bodyName={country?.body}
             bodyShort={country?.bodyShort ?? country?.body}
             setupEmbedded={setupEmbedded}
+            onChangeCountry={BACKS.form}
           />
         );
     }

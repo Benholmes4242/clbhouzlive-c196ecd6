@@ -11,7 +11,7 @@ import './connect-seat.css';
 
 /** Brief 77B: eyebrow-only head (mock .sh). HybridHead always renders a title row, which
  * pushes the right note onto its own line, so these title-less heads draw the mock directly. */
-const EyebrowHead: React.FC<{ eyebrow: string; note?: string }> = ({ eyebrow, note }) => (
+export const EyebrowHead: React.FC<{ eyebrow: string; note?: string }> = ({ eyebrow, note }) => (
   <div className="connect-eyebrow-head" data-hero-head-eyebrow-only>
     <div data-eyebrow="canon-section-head">{eyebrow}</div>
     {note ? <div className="connect-eyebrow-note">{note}</div> : null}
