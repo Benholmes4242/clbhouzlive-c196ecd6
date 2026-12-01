@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { PlayerResult } from '../data/usePlayerData';
-import { newest,scoreText } from '../playerRules';
+import { newest,scoreText,resultsTitle } from '../playerRules';
 import { isAnyMajor } from '../../utils/majorScope';
 import { tournamentRoute } from '../../routes';
 import { PlayerSection } from './PlayerSection';
@@ -21,6 +21,6 @@ export function TournamentsSection({results,playerId,playerName,liveTournamentId
  const {t}=useTranslation('tourhub');const [open,setOpen]=useState(false);if(!results.length)return null;const rows=newest(results);
  const show=()=>{setOpen(true);void analyticsEvents.track('tour_player_full_season_opened',{player_id:playerId,results:rows.length});};
  const renderRows=(list:PlayerResult[],from:'section'|'sheet')=>list.map(r=><PlayerResultRow key={r.tournament_id} result={r} playerId={playerId} playerName={playerName} isLive={r.tournament_id===liveTournamentId} from={from}/>);
- return <><PlayerSection id="results" title={t('player.v3.results')} right={rows.length>8?<Button variant="ghost" className="pv-link" onClick={show}>{t('player.v3.fullSeason')}</Button>:null}>{renderRows(rows.slice(0,8),'section')}{rows.length>8&&<Button variant="ghost" className="pv-link pv-more" onClick={show}>{t('player.v3.allStarts',{count:rows.length})}</Button>}</PlayerSection>
- <BottomSheet open={open} onClose={()=>setOpen(false)} scrollBody className="player-season-sheet" ariaLabelledBy="player-season-title"><div className="pv-sec"><h2 id="player-season-title">{playerName}</h2>{renderRows(rows,'sheet')}</div></BottomSheet></>;
+ return <><PlayerSection id="results" title={t('player.v3.results')} finding={resultsTitle(rows)} action={rows.length>8?{label:t('player.v3.hybrid.fullSeason'),onClick:show}:undefined}><div className="ov48-card pv9-results-card">{renderRows(rows.slice(0,8),'section')}{rows.length>8&&<Button variant="ghost" className="pv-link pv-more" onClick={show}>{t('player.v3.allStarts',{count:rows.length})}</Button>}</div></PlayerSection>
+ <BottomSheet open={open} onClose={()=>setOpen(false)} scrollBody className="player-season-sheet pv9" ariaLabelledBy="player-season-title"><div className="pv-sec"><h2 id="player-season-title">{playerName}</h2>{renderRows(rows,'sheet')}</div></BottomSheet></>;
 }

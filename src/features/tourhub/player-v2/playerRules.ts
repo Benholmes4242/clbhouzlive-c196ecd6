@@ -91,6 +91,16 @@ export function majorsLine(rows: PlayerResult[]): string {
   return `${cap(wordNumber(majors.length))} ${majors.length===1?'major':'majors'} this season: ${majors.map(r=>`${r.display_position==='MC'?'a missed cut':r.display_position} at ${eventWithArticle(majorShortName(r.name))}`).join(' and ')}.`;
 }
 export function majorShortName(name:string) { const lower=name.toLowerCase();return lower.includes('masters')?'Masters':lower.includes('pga')?'PGA':lower.includes('u.s.')?'U.S. Open':lower.includes('the open')?'The Open':name; }
+/** Brief 69D: Results section title; win authority is is_winner. */
+export function resultsTitle(rows: PlayerResult[]): string {
+  const starts=rows.length,wins=rows.filter(r=>r.is_winner).length,st=`${wordNumber(starts)} ${starts===1?'start':'starts'}`;
+  if(wins>0) return `${cap(wordNumber(wins))} ${wins===1?'win':'wins'} from ${st}`;
+  if(starts&&rows.every(r=>r.display_position==='MC')) return `${cap(st)}, ${wordNumber(starts)} ${starts===1?'missed cut':'missed cuts'}`;
+  const top10=rows.filter(r=>{const n=displayRank(r.display_position);return n!=null&&n<=10;}).length;
+  if(top10>0) return `${cap(wordNumber(top10))} ${top10===1?'top 10':'top 10s'} from ${st}`;
+  const best=bestFinish(rows);
+  return best ? `Best finish ${best.display_position} from ${st}` : cap(st);
+}
 export function pickHistoryLine(history:PlayerPickHistory,tour:string):CopyLine {
   const p=pronouns(tour),rows=newest(history.picks),count=rows.length,wins=rows.filter(r=>r.won).length;
   const best=[...rows].filter(r=>displayRank(r.position)!=null).sort((a,b)=>Number(displayRank(a.position))-Number(displayRank(b.position)))[0];

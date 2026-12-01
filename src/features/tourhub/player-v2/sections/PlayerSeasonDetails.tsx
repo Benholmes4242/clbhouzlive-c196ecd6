@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import type { PlayerResult,PlayerPickHistory } from '../data/usePlayerData';
 import { roundAnalysis,roundLead,scoreText,majorsLine,majorShortName,pickHistoryLine,newest } from '../playerRules';
 import { pronouns } from '../../components/overview-v3/HybridHeroBands/pickInsightRules';
@@ -25,5 +24,6 @@ export function PlayerMajors({results,year}:{results:PlayerResult[];year:number}
 export function PlayerPicks({history,tour,onRecord}:{history:PlayerPickHistory|null;tour:string;onRecord:()=>void}) {
  const {t}=useTranslation('tourhub');const copy=(k:string,o:Record<string,unknown>={})=>t(`player.v3.${k}`,o);if(!history?.picks.length)return null;
  const p=pronouns(tour),line=pickHistoryLine(history,tour);
- return <PlayerSection id="picks" title={copy('inOurPicks')} right={copy('thisSeason')}><div className="pv-ours"><p>{copy('pickedBefore',{object:p.object})}<b>{line.bold}</b>{copy('pickedAfter')} {line.rest}</p><div className="pv-ours-row num">{newest(history.picks).slice(0,3).map(r=><div key={r.tournament_id}><small>{r.name}</small><b className={r.won?'pv-win':''}>{r.position}</b></div>)}</div><Button variant="ghost" className="pv-link" onClick={onRecord}>{copy('ourRecord')}</Button></div></PlayerSection>;
+ const shown=newest(history.picks).slice(0,3);
+ return <PlayerSection id="picks" title={copy('inOurPicks')} finding={copy('hybrid.pickedTitle',{object:p.object.toLowerCase(),times:line.bold})} lede={line.rest||undefined} action={{label:copy('hybrid.ourRecord'),onClick:onRecord}}><div className="pv9-pick-tiles num" style={{gridTemplateColumns:`repeat(${Math.min(shown.length,3)},minmax(0,1fr))`}}>{shown.map(r=><div key={r.tournament_id} data-pick-tile><small>{r.name}</small><b className={r.won?'pv-win':''} data-won={r.won||undefined}>{r.position}</b></div>)}</div></PlayerSection>;
 }

@@ -13,9 +13,10 @@ import { PlayerCutout } from '@/features/tourhub/player-v2/sections/PlayerCutout
 import { PlayerForm } from '@/features/tourhub/player-v2/sections/PlayerForm';
 import { formTitle, nextStartLabel, seasonTitle, gameTitle } from '@/features/tourhub/player-v2/playerRules';
 import { PlayerGame } from '@/features/tourhub/player-v2/sections/PlayerGame';
+import { PlayerResultRow } from '@/features/tourhub/player-v2/sections/TournamentsSection';
 import { PlayerShots, calloutLede, youFootValues, boldRuns } from '@/features/tourhub/player-v2/sections/PlayerShots';
-import { holeCallout, youAgainst, roundLead, roundAnalysis } from '@/features/tourhub/player-v2/playerRules';
-import { PlayerRoundByRound, PlayerMajors, roundsLede, majorsHead } from '@/features/tourhub/player-v2/sections/PlayerSeasonDetails';
+import { holeCallout, youAgainst, roundLead, roundAnalysis, resultsTitle } from '@/features/tourhub/player-v2/playerRules';
+import { PlayerPicks, PlayerRoundByRound, PlayerMajors, roundsLede, majorsHead } from '@/features/tourhub/player-v2/sections/PlayerSeasonDetails';
 import { createInstance } from 'i18next';
 import enTour from '@/locales/en/tourhub.json';
 import type { TourPlayer } from '@/features/tourhub/hooks/useTourHubData';
@@ -229,5 +230,46 @@ describe('Brief 69C — round by round and majors', () => {
     const won = container.querySelectorAll('[data-player-section=majors] b[data-won]');
     expect(won).toHaveLength(1);
     expect(won[0].textContent).toBe('1');
+  });
+});
+
+describe('Brief 69D — in our picks and results', () => {
+  const res = (pos: string, win = false, i = 1) => ({ tournament_id: `r${i}`, name: `Event ${i}`, end_date: '2026-08-10', display_position: pos, is_winner: win, beat_percent: 50 }) as PlayerResult;
+  it('picks head comes from pickHistoryLine and a won pick is the white tile', () => {
+    const history = { picks: [{ won: false, name: 'BMW Championship', position: 'T12', end_date: '2026-08-23', tournament_id: 'a' }, { won: true, name: 'FedEx St. Jude', position: '1', end_date: '2026-08-16', tournament_id: 'b' }], member_picks: 3 } as never;
+    const { container } = wrap(<PlayerPicks history={history} tour="pga" onRecord={vi.fn()} />);
+    const sec = container.querySelector('[data-player-section=picks]')!;
+    expect(sec.querySelector('[data-hero-head-title]')).not.toBeNull();
+    expect(sec.querySelector('.pv-ours')).toBeNull();
+    expect(sec.querySelectorAll('[data-pick-tile]')).toHaveLength(2);
+    const won = sec.querySelectorAll('b[data-won]');
+    expect(won).toHaveLength(1);
+    expect(won[0].textContent).toBe('1');
+  });
+  it('resultsTitle covers wins, all missed cuts, top 10s and neither', () => {
+    expect(resultsTitle([res('1', true, 1), res('T12', false, 2), res('1', true, 3)])).toBe('Two wins from three starts');
+    expect(resultsTitle([res('MC', false, 1), res('MC', false, 2)])).toBe('Two starts, two missed cuts');
+    expect(resultsTitle([res('T4', false, 1), res('T30', false, 2), res('9', false, 3)])).toBe('Two top 10s from three starts');
+    expect(resultsTitle([res('T30', false, 1), res('MC', false, 2), res('T22', false, 3)])).toBe('Best finish T22 from three starts');
+  });
+  const css = readFileSync('src/features/tourhub/player-v2/playerPage.css', 'utf8') + readFileSync('src/features/tourhub/player-v2/playerHybrid.css', 'utf8');
+  const withCss = (ui: React.ReactElement) => { const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style); const r = wrap(ui); return { ...r, done: () => style.remove() }; };
+  it('under .pv9 a win row has no wash and a white position tile', () => {
+    const { container, done } = withCss(<div className="pv9"><PlayerResultRow result={res('1', true)} playerId="p" playerName="P" isLive={false} from="section" /></div>);
+    const row = container.querySelector('.pv-result[data-win=true]') as HTMLElement;
+    expect(getComputedStyle(row).background).toBe('none');
+    expect(getComputedStyle(row).marginLeft).toBe('0px');
+    expect(row.querySelector('.pv-position b.pv-win')?.textContent).toBe('1');
+    done();
+  });
+  it("ProfileTourTab's row has no .pv9 ancestor and keeps the wash", () => {
+    const src = readFileSync('src/features/pro-verification/ProfileTourTab.tsx', 'utf8');
+    expect(src).not.toContain('pv9');
+    const { container, done } = withCss(<div className="pt"><PlayerResultRow result={res('1', true)} playerId="p" playerName="P" isLive={false} from="section" /></div>);
+    const row = container.querySelector('.pv-result[data-win=true]') as HTMLElement;
+    expect(row.closest('.pv9')).toBeNull();
+    expect(getComputedStyle(row).marginLeft).toBe('-20px');
+    expect(getComputedStyle(row).background).not.toBe('none');
+    done();
   });
 });

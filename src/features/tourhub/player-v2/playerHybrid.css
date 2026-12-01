@@ -90,3 +90,27 @@
 .pv9 .pv9-major-tiles b.pv-out { color:rgba(248,250,252,.45); }
 .pv9 .pv9-major-tiles b[data-empty=true] { font-size:13px; color:rgba(248,250,252,.45); }
 .pv9 .pv9-major-tiles span { margin-top:2px; font-size:12px; font-weight:700; }
+/* Brief 69D: picks tiles and results card (mock69d). PlayerResultRow markup is shared with
+   ProfileTourTab, so every rule stays under .pv9 (page and the full-season sheet). */
+.pv9 .pv9-pick-tiles { display:grid; gap:8px; padding:0 16px; }
+.pv9 .pv9-pick-tiles > div { min-width:0; padding:12px; border-radius:18px; background:#141418; text-align:left; }
+.pv9 .pv9-pick-tiles small { display:block; font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv9 .pv9-pick-tiles b { display:block; margin-top:6px; font-size:20px; font-weight:700; }
+.pv9 .pv9-pick-tiles b[data-won] { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:#F8FAFC; color:#0A0A0C; font-size:15px; }
+.pv9 .ov48-card.pv9-results-card { padding:2px 14px; }
+.pv9 .pv-result { grid-template-columns:34px minmax(0,1fr) auto; gap:12px; padding:12px 0; border-top:0; }
+.pv9 .pv-result + .pv-result { border-top:1px solid var(--player-hybrid-row-rule); }
+.pv9 .pv-result[data-win=true] { margin:0; padding-left:0; padding-right:0; background:none; }
+.pv9 .pv-result:active { opacity:.7; }
+.pv9 .pv-date b { font-size:16px; font-weight:700; }
+.pv9 .pv-date span { font-size:9px; font-weight:700; letter-spacing:.12em; color:rgba(248,250,252,.45); }
+.pv9 .pv-event { font-size:14px; font-weight:600; }
+.pv9 .pv-event small { font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pv9 .pv-event small.pv-win { padding:2px 5px; border-radius:5px; background:#F8FAFC; color:#0A0A0C; }
+.pv9 .pv-result-rounds > span { min-width:26px; height:20px; border-radius:6px; background:rgba(255,255,255,.06); font-size:11px; font-weight:700; color:rgba(248,250,252,.72); }
+.pv9 .pv-result-rounds > span.pv-under { color:var(--pick-under); }
+.pv9 .pv-position b { font-size:16px; font-weight:700; }
+.pv9 .pv-position b.pv-win { display:inline-grid; place-items:center; min-width:24px; height:24px; border-radius:7px; background:#F8FAFC; color:#0A0A0C; font-size:14px; }
+.pv9 .pv-position b.pv-out { color:rgba(248,250,252,.45); }
+.pv9 .pv-position > span { margin-top:4px; font-size:13px; font-weight:700; }
+.pv9 .pv-more.pv-more { margin:0 -14px; width:calc(100% + 28px); padding:12px 14px 10px; border-top:1px solid rgba(255,255,255,.06); font-size:12.5px; font-weight:600; color:rgba(248,250,252,.62); justify-content:flex-start; }
