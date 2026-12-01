@@ -82,7 +82,7 @@ describe('overlay layers', () => {
   it('RegionRails spreads its layer into the scrim, count badge and text block', () => {
     const s = src('src/components/courses/browse/RegionRails.tsx');
     expect(s).toContain("const LAYER: React.CSSProperties = { transform: 'translateZ(0)' }");
-    expect((s.match(/\.\.\.LAYER/g) ?? []).length).toBe(3);
+    expect((s.match(/\.\.\.LAYER/g) ?? []).length).toBe(4);
   });
   it('LatestHoleCard overlays do not', () => {
     expect(src('src/components/courses/browse/LatestHolesSection.tsx')).not.toContain('translateZ');

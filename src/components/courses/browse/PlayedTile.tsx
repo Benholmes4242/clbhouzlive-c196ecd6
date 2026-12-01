@@ -83,7 +83,8 @@ export function PlayedTile({ group, course, tile, faces = NO_FACES, onNavigate, 
   const openLately = () => go(courseLatelyHref(course.id));
   const { short } = shareCourseName(course.name);
   const title = shortCoursePart(course.name);
-  const review = group.rows.length === 0 ? group.reviews[0] ?? null : null;
+  // Brief 78 §5: the latest review shows beside Rounds lately too.
+  const review = group.reviews[0] ?? null;
   const reviewer = review ? group.faces.find((f) => f.userId === review.user_id) ?? null : null;
   const openReview = () => {
     if (!review) return;

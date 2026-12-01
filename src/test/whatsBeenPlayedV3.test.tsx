@@ -29,7 +29,6 @@ vi.mock('@/components/courses/browse/usePlayedRounds', async () => {
 import { WhoPlayingSection, groupActivity } from '@/components/courses/browse/WhoPlayingSection';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { RING_ROW_PAD_TOP } from '@/components/courses/browse/WhoPlayingSection';
 import { mediaLine } from '@/components/courses/browse/RegionRails';
 import { buildRails, railHeading, type HomePlace, type PlacedCourse } from '@/components/courses/browse/playedRings';
 
@@ -61,68 +60,7 @@ const base = () => setHook({
   courses: [kentA, surrey, fife, kerry, spain], faces,
 });
 
-describe('V3 §1 ring count on the corner', () => {
-  it('V6 §2: rings carry no count in any state', () => {
-    const went = c('went', { region: 'Surrey', subCountry: 'England', name: 'Wentworth Club' });
-    setHook({ rounds: [round('1', 'kenta', 'ann', 71), round('3', 'surrey', 'cy', 80, '2026-11-08'), round('6', 'went', 'gus', 75, '2026-11-01')], courses: [kentA, surrey, went] });
-    const { container } = mount();
-    fireEvent.click(container.querySelectorAll('[data-played-ring]')[1]);
-    const rings = [...container.querySelectorAll('[data-played-ring]')] as HTMLElement[];
-    expect(new Set(rings.map((r) => r.getAttribute('data-played-ring')))).toEqual(new Set(['selected', 'seen', 'new']));
-    expect(container.querySelectorAll('[data-ring-count]')).toHaveLength(0);
-  });
-  it('the ring row takes 10px top padding', () => {
-    base();
-    const { container } = mount();
-    expect(RING_ROW_PAD_TOP).toBe(10);
-    expect((container.querySelector('[data-played-rings]') as HTMLElement).style.padding.startsWith('10px')).toBe(true);
-  });
-});
-
-describe('V3 §2 tile', () => {
-  it('ROUNDS LATELY kicker is ink; to par sits beside the score, red under, dim over; day alone', () => {
-    setHook({ rounds: [round('1', 'kenta', 'ann', 71), round('2', 'kenta', 'bob', 72, '2026-11-09'), round('3', 'kenta', 'cy', 80)], courses: [kentA] });
-    const { container } = mount();
-    expect((container.querySelector('[data-best-kicker]') as HTMLElement).style.color).toBe('rgb(248, 250, 252)');
-    const entries = [...container.querySelectorAll('[data-best-entry]')] as HTMLElement[];
-    const pars = entries.map((e) => e.querySelector('[data-to-par]') as HTMLElement);
-    expect((container.querySelector('[data-best-kicker]') as HTMLElement).textContent).toBe('ROUNDS LATELY');
-    expect(pars.map((p) => p.textContent)).toEqual(['+8', '\u22121']);
-    expect(pars[0].style.color).toBe('rgba(248, 250, 252, 0.42)');
-    expect(pars[1].style.color).toBe('rgb(240, 84, 74)');
-    expect(pars[1].previousElementSibling?.textContent).toBe('71');
-    expect((pars[1].parentElement as HTMLElement).style.alignItems).toBe('baseline');
-    expect(entries[0].lastElementChild?.textContent).not.toContain('\u00B7');
-  });
-  it('captions carry face and full name; course photos keep the day; COURSE tag white', () => {
-    setHook({ rounds: [round('1', 'kenta', 'ann', 71)], courses: [kentA], faces });
-    f.tile = { ready: true, hardestHole: null,
-      holes: [{ kind: 'hole', key: 'h:1', holeNo: 18, addedAt: '2026-11-10', imageUrl: 'a.jpg', par: 4, yards: 441, memberName: null, memberId: 'tom', memberPhoto: null, sourcePostId: null }],
-      photos: [{ kind: 'course', key: 'c:1', createdAt: '2026-11-09T10:00:00Z', imageUrl: 'b.jpg', caption: 'What a great presentation', memberName: 'Danny Holmes', memberId: 'dan', memberPhoto: null }] };
-    const { container } = mount();
-    const hole = container.querySelector('[data-tile-photo="hole"]') as HTMLElement;
-    const course = container.querySelector('[data-tile-photo="course"]') as HTMLElement;
-    expect(hole.querySelector('[data-photo-credit] [data-face]')).not.toBeNull();
-    expect(hole.querySelector('[data-photo-credit]')?.textContent).toBe('Thomas Holmes');
-    expect(course.querySelector('[data-photo-credit]')?.textContent).toMatch(/^Danny Holmes \u00B7 /);
-    expect(container.textContent).not.toMatch(/by (Thomas|Danny)/);
-    const tag = [...course.querySelectorAll('span')].find((s) => s.textContent === 'COURSE') as HTMLElement;
-    expect(tag.style.color).toBe('rgb(255, 255, 255)');
-  });
-});
-
 describe('V3 §3 rail cards', () => {
-  it('count is white; a played course names its best golfer and a white Best round', () => {
-    base();
-    const { container } = mount();
-    const rail = container.querySelector('[data-region-rail="home"]') as HTMLElement;
-    const card = rail.querySelector('[data-rail-card="played"]') as HTMLElement;
-    expect((card.querySelector('[data-rail-count]') as HTMLElement).style.color).toBe('rgb(255, 255, 255)');
-    expect(card.querySelector('[data-best-golfer]')?.textContent).toBe('dee Smith');
-    expect(card.querySelector('[data-best-golfer] [data-face]')).not.toBeNull();
-    expect(card.querySelector('[data-played-stat]')?.textContent).toBe('Best round 78');
-    expect((card.querySelector('[data-best-gross]') as HTMLElement).style.color).toBe('rgb(255, 255, 255)');
-  });
   it('media wording: both, one, none; no star', () => {
     expect(mediaLine(2, 5)).toBe('2 videos & 5 photos');
     expect(mediaLine(1, 1)).toBe('1 video & 1 photo');
@@ -131,8 +69,10 @@ describe('V3 §3 rail cards', () => {
     expect(mediaLine(0, 0)).toBeNull();
     base(); f.videos = 2; f.counts = 3;
     const { container } = mount();
-    const stat = container.querySelector('[data-activity-stat]') as HTMLElement;
-    expect(stat.textContent).toBe('2 videos & 3 photos');
+    // Brief 78 §3: a review-only course leads with its review, not the media line.
+    const fifeCard = container.querySelector('[data-rail-card][data-rail-course="fife"]') as HTMLElement;
+    expect(fifeCard.getAttribute('data-card-lead')).toBe('review');
+    expect(fifeCard.querySelector('[data-activity-stat]')).toBeNull();
     expect(container.querySelector('[data-region-rails]')?.textContent).not.toContain('\u2605');
   });
   it('no top-ups: no NOT PLAYED LATELY card', () => {
@@ -148,11 +88,11 @@ describe('V3 §4 one rest-of rail', () => {
     base();
     const { container } = mount();
     const rails = [...container.querySelectorAll('[data-region-rail]')] as HTMLElement[];
-    expect(rails.map((r) => r.getAttribute('data-region-rail'))).toEqual(['home', 'rest']);
-    expect(rails[1].textContent).toContain('BEYOND ENGLAND');
-    expect(rails[1].textContent).toContain('The rest of GB&I');
-    expect(rails[1].querySelectorAll('[data-rail-card]')).toHaveLength(2);
-    expect(rails[1].querySelector('[data-rail-see-all]')).toBeNull();
+    expect(rails.map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured', 'county', 'home', 'rest']);
+    expect(rails[3].textContent).toContain('BEYOND ENGLAND');
+    expect(rails[3].textContent).toContain('The rest of GB&I');
+    expect(rails[3].querySelectorAll('[data-rail-card]')).toHaveLength(2);
+    expect(rails[3].querySelector('[data-rail-see-all]')).toBeNull();
   });
   it('rest rail is capped at ten, busiest first, never See all; other groupings say Played lately', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ ...c(`s${i}`, { subCountry: i % 2 ? 'Scotland' : 'Wales' }) }));

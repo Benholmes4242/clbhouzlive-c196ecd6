@@ -82,16 +82,6 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('FIX_LATEST_REVIEW_TAP', () => {
-  it('the main tile card opens the tapped review in the review sheet and never navigates', () => {
-    const r = mount();
-    fireEvent.click(r.getByRole('tab', { name: 'Kent' })); // V6 §3: Featured leads; Kent holds sun
-    fireEvent.click(r.container.querySelector('[data-played-tile="sun"] [data-latest-review]')!);
-    expect(f.reviews).toHaveLength(1);
-    expect(f.reviews[0].reviewId).toBe('v1');
-    expect(f.reviews[0].courseId).toBe('sun');
-    expect(f.reviews[0].user.id).toBe('raj');
-    expect(where(r.container)).toBe('/courses');
-  });
   it('from the rail sheet: the tile sheet closes, then the review sheet opens, no navigation', async () => {
     const r = mount();
     fireEvent.click(r.container.querySelector('[data-rail-card]')!);
@@ -100,10 +90,5 @@ describe('FIX_LATEST_REVIEW_TAP', () => {
     expect(f.reviews.map((a) => a.reviewId)).toEqual(['v2']);
     await waitFor(() => expect(document.querySelector('[data-played-sheet]')).toBeNull());
     expect(where(r.container)).toBe('/courses');
-  });
-  it('the LATEST REVIEW kicker is ink, like BEST LATELY', () => {
-    const r = mount();
-    const kicker = Array.from(r.container.querySelectorAll('[data-latest-review] span')).find((s) => s.textContent === 'LATEST REVIEW') as HTMLElement;
-    expect(kicker.style.color).toBe('rgb(248, 250, 252)');
   });
 });

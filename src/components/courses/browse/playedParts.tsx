@@ -8,6 +8,8 @@ import React from 'react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
+/** Brief 78 sub-line box: 12.5px at line-height 1.2. */
+export const PLAYED_SUBLINE_LINE = 15;
 export const PLAYED_SCRIM = 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,.82) 100%)';
 export const GOLD = '#E2B04A';
 export const UNDER_RED = '#F0544A';

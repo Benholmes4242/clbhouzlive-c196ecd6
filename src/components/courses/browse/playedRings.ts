@@ -119,55 +119,69 @@ export function isNewRing(g: RingGroup, seen: SeenMap | null): boolean {
 }
 
 /* ── §4 region rails (BRIEF_WHATS_BEEN_PLAYED_V3 §4) ──────────────────── */
-export type RailKind = 'home' | 'rest' | 'abroad';
-export interface RailPlan { key: string; kind: RailKind; nations: string[]; kicker: string; title: string; courseIds: string[]; playedTotal: number; activity: number }
+export type RailKind = 'featured' | 'county' | 'home' | 'rest' | 'abroad';
+export interface RailPlan { key: string; kind: RailKind; nations: string[]; region?: string | null; kicker: string; title: string; courseIds: string[]; playedTotal: number; activity: number }
 
 const isIreland = (n: string | null) => !!n && (IRELAND_NATIONS as readonly string[]).includes(n);
 /** Nation key inside the grouping: the nation, Ireland merged. */
 export const nationKey = (n: string | null) => (isIreland(n) ? 'ireland' : n);
 
-/** Rail headings. `nation` is the home nation (rest rail) or the rail's nation (home rail). */
-export function railHeading(kind: RailKind, nation: string | null, grouping: string = UKI_GROUPING): { kicker: string; title: string } {
+/** Rail headings. `nation` is the home nation (rest rail) or the rail's nation (home rail);
+ *  `region` is the home county (Brief 78 county rail). */
+export function railHeading(kind: RailKind, nation: string | null, grouping: string = UKI_GROUPING, region: string | null = null): { kicker: string; title: string } {
   if (kind === 'abroad') return { kicker: 'FURTHER AFIELD', title: 'Abroad' };
+  if (kind === 'county') return { kicker: `IN ${(region ?? '').toUpperCase()}`, title: 'Your county' };
   const label = (nation ?? '').toUpperCase();
-  if (kind === 'home') return { kicker: `ACROSS ${label}`, title: 'Played lately' };
+  if (kind === 'home') return { kicker: `ACROSS ${label}`, title: 'Around the country' };
   const title = grouping === UKI_GROUPING ? 'The rest of GB&I' : 'Played lately';
   // No home nation: nothing to be "beyond"; the rail covers the whole grouping.
   return { kicker: nation ? `BEYOND ${label}` : (grouping === UKI_GROUPING ? 'ACROSS GB&I' : `ACROSS ${grouping.toUpperCase()}`), title };
 }
 
+export interface BuildRailsOptions {
+  /** Brief 78: lead with the home county rail (home.region); the nation rail excludes it. */
+  county?: boolean;
+  /** Brief 78: the load-time seen snapshot; unseen courses lead inside every rail. */
+  seen?: SeenMap | null;
+}
+
 /**
- * Every active course outside the first tab: the home nation rail, ONE rail
- * for every other nation in the home's grouping (no home → Britain & Ireland),
- * then one Abroad rail. Each holds its courses busiest first (ties to most
- * recent), capped at RAIL_MAX. A rail shows only when it has a course.
+ * Brief 78: the county rail (opt-in), the home nation rail, ONE rail for every
+ * other nation in the home's grouping (no home → Britain & Ireland), then one
+ * Abroad rail. Courses in `tabCourseIds` are skipped (legacy first-tab
+ * exclusion; Brief 78 passes none). Each course lands in exactly one rail;
+ * a grouping course with no nation joins the rest rail. Inside a rail:
+ * busiest first (ties to most recent), unseen first when `seen` is given,
+ * capped at RAIL_MAX. A rail shows only when it has a course.
  */
-export function buildRails<T extends RingGroup>(courses: PlacedCourse[], groups: T[], tabCourseIds: ReadonlySet<string>, home: HomePlace | null): RailPlan[] {
+export function buildRails<T extends RingGroup>(courses: PlacedCourse[], groups: T[], tabCourseIds: ReadonlySet<string>, home: HomePlace | null, opts: BuildRailsOptions = {}): RailPlan[] {
   const grouping = home?.country ?? UKI_GROUPING;
   const homeKey = home ? nationKey(home.subCountry) : null;
+  const county = opts.county && home?.region ? home.region : null;
   const byId = new Map(courses.map((c) => [c.id, c]));
   const buckets: Record<RailKind, { nations: Set<string>; groups: T[] }> = {
-    home: { nations: new Set(), groups: [] }, rest: { nations: new Set(), groups: [] }, abroad: { nations: new Set(), groups: [] },
+    featured: { nations: new Set(), groups: [] }, county: { nations: new Set(), groups: [] }, home: { nations: new Set(), groups: [] }, rest: { nations: new Set(), groups: [] }, abroad: { nations: new Set(), groups: [] },
   };
   for (const g of groups) {
     if (tabCourseIds.has(g.courseId)) continue;
     const c = byId.get(g.courseId);
     if (!c) continue;
     const key = nationKey(c.subCountry);
-    const kind: RailKind = c.country !== grouping ? 'abroad' : homeKey && key === homeKey ? 'home' : 'rest';
-    if (kind !== 'abroad' && !key) continue;
+    const kind: RailKind = county && c.region === county ? 'county'
+      : c.country !== grouping ? 'abroad' : homeKey && key === homeKey ? 'home' : 'rest';
     if (c.subCountry) buckets[kind].nations.add(c.subCountry);
     buckets[kind].groups.push(g);
   }
   const homeLabel = homeKey === 'ireland' ? 'Ireland' : home?.subCountry ?? null;
   const plans: RailPlan[] = [];
-  for (const kind of ['home', 'rest', 'abroad'] as const) {
+  for (const kind of ['county', 'home', 'rest', 'abroad'] as const) {
     const b = buckets[kind];
     if (b.groups.length === 0) continue;
     const nations = kind === 'home' && homeKey === 'ireland' ? [...IRELAND_NATIONS] : kind === 'home' ? [homeKey as string] : [...b.nations];
-    const ordered = orderRings(b.groups);
+    const busiest = orderRings(b.groups);
+    const ordered = opts.seen !== undefined ? unseenFirst(busiest, opts.seen) : busiest;
     plans.push({
-      key: kind, kind, nations, ...railHeading(kind, kind === 'abroad' ? null : homeLabel, grouping),
+      key: kind, kind, nations, region: kind === 'county' ? county : null, ...railHeading(kind, kind === 'abroad' ? null : homeLabel, grouping, county),
       courseIds: ordered.slice(0, RAIL_MAX).map((g) => g.courseId),
       playedTotal: ordered.length,
       activity: b.groups.reduce((n, g) => n + g.activity, 0),
@@ -176,8 +190,39 @@ export function buildRails<T extends RingGroup>(courses: PlacedCourse[], groups:
   return plans;
 }
 
-/** "See all ›": the home nation rail only, more active courses than a rail shows. */
-export const railShowsSeeAll = (p: RailPlan) => p.kind === 'home' && p.playedTotal > RAIL_MAX;
+/** "See all ›": the county and home nation rails only, more active courses than a rail shows. */
+export const railShowsSeeAll = (p: RailPlan) => (p.kind === 'home' || p.kind === 'county') && p.playedTotal > RAIL_MAX;
+
+/* ── Brief 78 card rules ──────────────────────────────────────────────── */
+const countWord = (n: number, one: string, many: string) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+export type CardLead = 'rounds' | 'review' | 'posts';
+/** The card's count chip, lead block and footer (the things the card isn't showing). */
+export function cardSummary(g: { rows: unknown[]; reviews: unknown[]; posts: number }, shownRounds = 2): { chip: string; lead: CardLead; footer: string | null } {
+  const r = g.rows.length; const v = g.reviews.length; const p = g.posts;
+  const chip = r > 0 ? countWord(r, 'round', 'rounds') : v > 0 ? countWord(v, 'review', 'reviews') : countWord(p, 'post', 'posts');
+  const lead: CardLead = r > 0 ? 'rounds' : v > 0 ? 'review' : 'posts';
+  const parts: string[] = [];
+  if (lead === 'rounds' && r > shownRounds) parts.push(`+${countWord(r - shownRounds, 'round', 'rounds')}`);
+  if (lead === 'rounds' && v > 0) parts.push(countWord(v, 'review', 'reviews'));
+  if (lead !== 'posts' && p > 0) parts.push(countWord(p, 'post', 'posts'));
+  return { chip, lead, footer: parts.length ? parts.join(' \u00B7 ') : null };
+}
+
+export interface CardMediaRow { media_type: string; post_user_id: string | null; post_actor_type?: string | null; post_created_at: string | null }
+/**
+ * Brief 78 §4 background: (1) newest photo or video by a golfer named on the
+ * card, (2) else newest member video, (3) else newest member photo, all inside
+ * the window; (4) null → the course's own image. Business-actor posts are not members.
+ */
+export function pickCardBackground<T extends CardMediaRow>(rows: readonly T[], namedIds: ReadonlySet<string>, sinceIso: string): T | null {
+  const inWindow = rows
+    .filter((r) => !!r.post_created_at && r.post_created_at >= sinceIso && r.post_actor_type !== 'business' && (r.media_type === 'video' || r.media_type === 'image'))
+    .sort((a, b) => (b.post_created_at as string).localeCompare(a.post_created_at as string));
+  return inWindow.find((r) => !!r.post_user_id && namedIds.has(r.post_user_id))
+    ?? inWindow.find((r) => r.media_type === 'video')
+    ?? inWindow.find((r) => r.media_type === 'image')
+    ?? null;
+}
 
 /* ── §3 tile rules ─────────────────────────────────────────────────────── */
 export interface ScoredRound { whs_score_id: string; user_id: string; play_date: string; gross_score: number | null }

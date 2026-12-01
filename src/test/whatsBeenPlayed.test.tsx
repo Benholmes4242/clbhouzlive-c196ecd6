@@ -75,7 +75,7 @@ describe('region rails', () => {
     expect(buildRails([spain, fife], [g('spain', 1), g('fife', 1)], new Set(), null).map((r) => r.kind)).toEqual(['rest', 'abroad']);
   });
   it('maps the headings', () => {
-    expect(railHeading('home', 'England')).toEqual({ kicker: 'ACROSS ENGLAND', title: 'Played lately' });
+    expect(railHeading('home', 'England')).toEqual({ kicker: 'ACROSS ENGLAND', title: 'Around the country' });
     expect(railHeading('rest', 'England')).toEqual({ kicker: 'BEYOND ENGLAND', title: 'The rest of GB&I' });
     expect(railHeading('rest', 'California', 'Rest of World')).toEqual({ kicker: 'BEYOND CALIFORNIA', title: 'Played lately' });
     expect(railHeading('abroad', null)).toEqual({ kicker: 'FURTHER AFIELD', title: 'Abroad' });
@@ -137,40 +137,10 @@ describe('section', () => {
       [placed(near, 'Sundridge Park Golf Club (East Course)'), placed(kent, 'Knole Park Golf Club'), placed(fife, 'St Andrews Links (Old Course)')]);
   });
   afterEach(cleanup);
-  it('rings follow the tab; the first ring is selected and its tile shows', () => {
-    const { container } = mount();
-    expect([...container.querySelectorAll('[data-played-ring]')].map((n) => n.getAttribute('data-played-ring'))).toEqual(['selected', 'new', 'new']);
-    expect(container.querySelector('[data-played-tile]')?.getAttribute('data-played-tile')).toBe('near');
-    fireEvent.click(screen.getByRole('tab', { name: 'GB&I' }));
-    expect(container.querySelectorAll('[data-played-ring]')).toHaveLength(3);
-    expect(container.querySelector('[data-played-tile]')?.getAttribute('data-played-tile')).toBe('fife');
-  });
-  it('rounds lately shows the latest two with to par beside the score, under par red, otherwise dim (V6 §4)', () => {
-    const { container } = mount();
-    const entries = [...container.querySelectorAll('[data-best-entry]')];
-    expect(entries).toHaveLength(2);
-    const pars = [...container.querySelectorAll('[data-to-par]')] as HTMLElement[];
-    expect(pars.map((p) => p.textContent)).toEqual(['+8', '\u22121']);
-    expect(pars[0].style.color).toBe('rgba(248, 250, 252, 0.42)');
-    expect(pars[1].style.color).toBe('rgb(240, 84, 74)');
-  });
-  it('no photos shows the add tile', () => {
-    const { container } = mount();
-    expect(container.querySelector('[data-tile-add]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-tile-photo]')).toHaveLength(0);
-  });
-  it('selecting a ring stores its newest round as seen', () => {
-    const { container } = mount();
-    fireEvent.click(screen.getByRole('tab', { name: 'Kent' }));
-    expect([...container.querySelectorAll('[data-played-ring]')].map((n) => n.getAttribute('data-played-ring'))).toEqual(['selected', 'seen']);
-    expect(JSON.parse(window.localStorage.getItem(seenKey('me')) ?? '{}')).toEqual({ near: ['round:3', 'round:1', 'round:2'], kent: ['round:4'] });
-    fireEvent.click(container.querySelectorAll('[data-played-ring]')[1]);
-    expect(container.querySelectorAll('[data-played-ring]')[0].getAttribute('data-played-ring')).toBe('seen');
-  });
   it('rest-of rail card with no top-ups (V3 §3, §4)', () => {
     f.counts = 0;
     const { container } = mount();
-    const rail = container.querySelector('[data-region-rail]') as HTMLElement;
+    const rail = container.querySelector('[data-region-rail="rest"]') as HTMLElement;
     expect(rail.textContent).toContain('BEYOND ENGLAND');
     expect(rail.querySelectorAll('[data-rail-card="played"]')).toHaveLength(1);
     expect(rail.querySelector('[data-rail-card="not-played"]')).toBeNull();
@@ -181,8 +151,7 @@ describe('section', () => {
     const { container } = mount();
     const section = container.querySelector('[data-whats-been-played]') as HTMLElement;
     expect(section.style.overflow).toBe('hidden');
-    for (const sel of ['[data-played-rings]', '[data-tile-row]']) expect((container.querySelector(sel) as HTMLElement).style.overflowX).toBe('auto');
-    expect((container.querySelector('[data-tile-explore]') as HTMLElement).style.width).toBe('100%');
+    for (const row of container.querySelectorAll('[data-region-rail] > .scrollbar-hide')) expect((row as HTMLElement).style.overflowX).toBe('auto');
   });
   it('groups rounds busiest first with distinct faces', () => {
     const groups = groupRounds(f.hook.rounds.data);
@@ -206,48 +175,6 @@ describe('BRIEF_WHATS_BEEN_PLAYED_FIXES', () => {
     expect(screen.getAllByRole('tab').length).toBeGreaterThan(0);
   };
   const photo = { kind: 'course', key: 'c:1', createdAt: '2026-11-10', imageUrl: 'x.jpg', caption: '', memberName: null };
-  it('a ring selected with pending photo reads stays mounted with two placeholders, then swaps', () => {
-    const { container, rerender } = mount();
-    fireEvent.click(screen.getByRole('tab', { name: 'Kent' }));
-    const rails = container.querySelector('[data-whats-been-played]')!.lastElementChild;
-    f.tile = { holes: [], photos: [], hardestHole: null, ready: false };
-    fireEvent.click(container.querySelectorAll('[data-played-ring]')[1]);
-    present(container);
-    expect(container.querySelectorAll('[data-tile-pending]')).toHaveLength(2);
-    expect(container.querySelector('[data-whats-been-played]')!.lastElementChild).toBe(rails);
-    f.tile = { holes: [], photos: [photo], hardestHole: null, ready: true };
-    rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
-    expect(container.querySelectorAll('[data-tile-pending]')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-tile-photo]')).toHaveLength(1);
-  });
-  it('a tab change with pending reads behaves the same', () => {
-    const { container } = mount();
-    f.tile = { holes: [], photos: [], hardestHole: null, ready: false };
-    fireEvent.click(screen.getByRole('tab', { name: 'GB&I' }));
-    present(container);
-    expect(container.querySelectorAll('[data-tile-pending]')).toHaveLength(2);
-  });
-  it('a session resolving after cached rounds keeps the stored seen map', () => {
-    window.localStorage.setItem(seenKey('me'), JSON.stringify({ fife: '5' }));
-    setHook([row('1', 'near', 'ann', 71), row('2', 'near', 'bob', 77, '2026-11-08'), row('3', 'near', 'cy', 80), row('4', 'kent', 'ann', 72), row('5', 'fife', 'dee', 79)],
-      [placed(near, 'Sundridge Park Golf Club (East Course)'), placed(kent, 'Knole Park Golf Club'), placed(fife, 'St Andrews Links (Old Course)')]);
-    f.session = { user: null, loading: true };
-    const { rerender } = mount();
-    expect(window.localStorage.getItem(seenKey(null))).toBeNull();
-    f.session = { user: { id: 'me' }, loading: false };
-    rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
-    expect(JSON.parse(window.localStorage.getItem(seenKey('me')) ?? '{}')).toEqual({ fife: ['5'], near: ['round:3', 'round:1', 'round:2'] });
-    expect(window.localStorage.getItem(seenKey(null))).toBeNull();
-  });
-  it('the ring whose tile is showing counts as seen on load and after a tab change', () => {
-    setHook([row('1', 'near', 'ann', 71), row('2', 'kent', 'bob', 70, '2026-11-08'), row('3', 'kent', 'cy', 75, '2026-11-12'), row('6', 'fife', 'dee', 80), row('7', 'fife', 'ed', 81), row('8', 'fife', 'fi', 82, '2026-11-13')],
-      [placed(near, 'Sundridge Park Golf Club (East Course)'), placed(kent, 'Knole Park Golf Club'), placed(fife, 'St Andrews Links (Old Course)')]);
-    const { container } = mount();
-    expect(JSON.parse(window.localStorage.getItem(seenKey('me')) ?? '{}')).toEqual({ fife: ['round:8', 'round:7', 'round:6'] });
-    fireEvent.click(screen.getByRole('tab', { name: 'GB&I' }));
-    expect(JSON.parse(window.localStorage.getItem(seenKey('me')) ?? '{}')).toEqual({ fife: ['round:8', 'round:7', 'round:6'], kent: ['round:3', 'round:2'] });
-    expect([...container.querySelectorAll('[data-played-ring]')].map((r) => r.getAttribute('data-played-ring'))).toEqual(['selected', 'new', 'seen']);
-  });
 });
 
 describe('hardest hole minimum', () => {

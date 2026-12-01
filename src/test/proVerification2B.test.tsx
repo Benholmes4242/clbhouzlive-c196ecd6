@@ -57,9 +57,10 @@ const proReadIds = (): string[] | undefined => {
   return call ? call[1]?.p_user_ids as string[] : undefined;
 };
 const ids = ['pro', 'ordinary', 'pending'];
-// What's been played mounts names only in the selected course's BEST LATELY
-// card (the two lowest rounds there); every other surface mounts all three ids.
-const mountedIds = (name: string) => (name === 'course members' ? ids.slice(0, 2) : ids);
+// Brief 78: What's been played names every round golfer on its rail cards, and
+// the pro's course sits in Picked for you and in its area rail (two labels).
+const mountedIds = (_name: string) => ids;
+const labelCount = (name: string) => (name === 'course members' ? 2 : 1);
 const SIBLING_SURFACES = ['rail', 'find people'];
 const getByTextIn = (root: HTMLElement, text: string) => within(root).getByText(text, { selector: 'span' });
 const person = (id: string) => ({ user_id: id, display_name: id, username: id, profile_photo_url: null, reason_type: 'club', reason_club_name: 'Club', reason_course_name: null, reason_date: null, mutual_count: null, recent_rounds: null, rounds_total: 3, handicap_index: null, is_verified: false });
@@ -95,7 +96,7 @@ describe('Brief 2B mounted member names', () => {
   for (const name of ['rail', 'find people', 'suggested block', 'suggested row', 'friend requests', 'course members', 'people shelf', 'grid card']) {
     it(`${name}: verified-only labels with one batched screen read`, async () => {
       const { container } = mount(surface(name));
-      await waitFor(() => expect(container.querySelectorAll('.pro-label')).toHaveLength(1));
+      await waitFor(() => expect(container.querySelectorAll('.pro-label')).toHaveLength(labelCount(name)));
       expect(h.rpc.mock.calls.filter((c: unknown[]) => c[0] === 'get_pro_members')).toHaveLength(1);
       expect(proReadIds()?.sort()).toEqual([...mountedIds(name)].sort());
       if (SIBLING_SURFACES.includes(name)) {
@@ -106,7 +107,7 @@ describe('Brief 2B mounted member names', () => {
       const labelled = container.querySelector('.pro-inline-name:has(.pro-label)');
       expect(labelled?.querySelector('.pro-inline-text')?.textContent).toBe('pro');
       expect([...container.querySelectorAll('.pro-inline-name')].filter(node => node.querySelector('.pro-inline-text')?.textContent !== 'pro').every(node => !node.querySelector('.pro-label'))).toBe(true);
-      if (name === 'course members') expect(container.querySelectorAll('[data-best-entry]').length).toBe(2);
+      if (name === 'course members') expect(container.querySelectorAll('[data-card-round]').length).toBe(6);
     });
   }
   it('business grid names never enter the pro read', () => {

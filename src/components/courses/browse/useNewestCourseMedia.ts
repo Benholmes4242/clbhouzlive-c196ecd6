@@ -62,3 +62,42 @@ export function useNewestCourseMedia(courseId: string, userId: string | null, en
     },
   });
 }
+
+/* ── Brief 78 §4 card background ─────────────────────────────────────── */
+/** A small page, enough to apply pickCardBackground's order. */
+export const CARD_MEDIA_PAGE = 24;
+export const cardMediaKey = (courseId: string, userId: string | null, actorType?: string, actorId?: string) =>
+  ['course-card-media', courseId, userId, actorType ?? null, actorId ?? null] as const;
+/** get_course_media_v2 rows (filter 'all') mapped for the card; ordering is applied by pickCardBackground. */
+export function useCardMediaRows(courseId: string, userId: string | null, enabled: boolean) {
+  const { activeActor } = useActiveActor();
+  return useQuery({
+    queryKey: cardMediaKey(courseId, userId, activeActor?.type, activeActor?.id),
+    enabled: enabled && !!courseId,
+    staleTime: 2 * 60 * 1000,
+    queryFn: async (): Promise<CardMediaItem[]> => {
+      const params: Record<string, unknown> = { p_user_id: userId, p_course_id: courseId, p_filter: 'all', p_page_size: CARD_MEDIA_PAGE };
+      if (userId) {
+        params.p_viewer_actor_type = activeActor?.type ?? 'personal';
+        params.p_viewer_actor_id = activeActor?.id ?? userId;
+      }
+      const { data, error } = await (supabase as unknown as RpcClient).rpc('get_course_media_v2', params);
+      if (error) throw error;
+      return ((data ?? []) as Array<Record<string, unknown>>)
+        .filter((r) => typeof r.media_url === 'string' && !!r.media_url)
+        .map((r) => ({
+          media_type: r.media_type === 'video' ? 'video' : 'image',
+          media_url: r.media_url as string,
+          stream_id: (r.stream_id as string | null) ?? null,
+          poster_url: (r.poster_url as string | null) ?? null,
+          duration_seconds: (r.duration_seconds as number | null) ?? null,
+          width: typeof r.width === 'number' ? r.width : null,
+          height: typeof r.height === 'number' ? r.height : null,
+          post_user_id: (r.post_user_id as string | null) ?? null,
+          post_actor_type: (r.post_actor_type as string | null) ?? null,
+          post_created_at: (r.post_created_at as string | null) ?? null,
+        }));
+    },
+  });
+}
+export interface CardMediaItem extends NewestCourseMedia { post_user_id: string | null; post_actor_type: string | null; post_created_at: string | null }

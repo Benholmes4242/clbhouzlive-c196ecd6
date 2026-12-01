@@ -1,55 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
-import { RailChips } from '@/components/ui/RailChips';
-import { shareCourseName } from '@/lib/courses/shareCourseName';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useSectionReady } from './PageLoadGate';
 import { settled } from './PageLoadGate';
 import { WhoPlayingShell } from './sectionShells';
-import { buildAreaTabs, buildRails, featuredCourses, FEATURED_TAB_ID, isNewRing, NO_SIGNALS, orderRings, readSeen, ringKeys, unseenFirst, writeSeen, type FeaturedSignals, type RingGroup, type SeenMap } from './playedRings';
+import { buildRails, featuredCourses, NO_SIGNALS, orderRings, readSeen, ringKeys, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
 import { useFeaturedSignals } from './useFeaturedSignals';
-/** V5 §1 G1: a NEW ring's border is an amber gradient (V6 §2: rings carry no count). */
-export const NEW_RING_BG = 'linear-gradient(#0A0A0C, #0A0A0C) padding-box, linear-gradient(225deg, #FFC069 0%, #F7931E 40%, #8C4512 100%) border-box';
-export const NEW_COUNT = '#FFB24D';
+import { FEATURED_CAP } from './playedRings';
 
 type MemberFacesMap = Map<string, { displayName: string | null; username: string | null; photoUrl: string | null }>;
 const NO_FACES: MemberFacesMap = new Map();
 import { postCourseIds, usePlayedRounds, type PlayedCourse, type PlayedPostRow, type PlayedReviewRow, type PlayedRoundRow } from './usePlayedRounds';
-import { usePlayedTile } from './usePlayedTile';
-import { PlayedHead, type Face } from './playedParts';
-import { PlayedTile } from './PlayedTile';
+import { PLAYED_SUBLINE_LINE, PlayedHead, type Face } from './playedParts';
 import { RegionRails } from './RegionRails';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
 /**
- * SECTION 01 — WHAT'S BEEN PLAYED (BRIEF_WHATS_BEEN_PLAYED, three signed-off
- * mocks, revised by BRIEF_WHATS_BEEN_PLAYED_V2). Tabs from the home county
- * outwards, course rings busiest by activity first,
- * the selected ring's tile, then region rails for every active course outside
- * the first tab.
- * Reads: usePlayedRounds (rounds, course geography, home), usePlayedTile (the
- * selected course's photos). All of them gate 'whoPlaying'.
+ * SECTION 01 — WHAT'S BEEN PLAYED (Brief 78, signed-off rails mock). The head,
+ * one line, then a stack of rails that all use PlayedCard: Picked for you, the
+ * home county, the home nation, the rest of the grouping, Abroad. A card opens
+ * that course's tile in PlayedTileSheet; opening it is the ONLY seen write.
+ * Rail order reads the seen snapshot taken on load, so nothing moves while the
+ * member is on the page.
+ * Reads: usePlayedRounds, useFeaturedSignals. Both gate 'whoPlaying'.
  * Guests see nothing (get_recent_rounds is 401 signed out).
  */
-/* Geometry, read by the section AND WhoPlayingShell. Whole pixels only. */
-export const RING_ITEM_W = 72;
-export const RING_SIZE = 64;
-export const RING_GAP = 8;
-export const RING_BORDER = 1.5;
-export const RING_RADIUS = 21.76;
-export const RING_INSET = 2.5;
-export const RING_PHOTO_RADIUS = 17.76;
-export const RING_ROW_TOP = 14;
-/** V3 §1 row top padding, kept by V6 §2 after the corner count's removal. */
-export const RING_ROW_PAD_TOP = 10;
-export const RING_LABEL_GAP = 9;
-export const RING_LABEL_LINE = 13;
-export const RING_VARIANT_LINE = 12;
-export const BADGE_RADIUS = 6;
-export const TABS_TOP = 12;
-export const TAB_H = 34;
-const SEEN_EDGE = 'rgba(255,255,255,.16)';
+/** Brief 78 sub-line under the head. */
+export const PLAYED_SUBLINE = 'The last 30 days, nearest first.';
 
 export interface CourseGroup extends RingGroup {
   rows: PlayedRoundRow[];
@@ -108,13 +84,11 @@ export function WhoPlayingSection() {
     [played.rounds.data, postRows, reviewRows, faceMap, courseMap],
   );
   const courses = useMemo(() => groups.map((g) => courseMap?.get(g.courseId)).filter((c): c is PlayedCourse => !!c), [groups, courseMap]);
-  const areaTabs = useMemo(() => buildAreaTabs(courses, played.home), [courses, played.home]);
   const [seen, setSeen] = useState<SeenMap | null>(() => readSeen(userId));
-  // V6 §2: the seen state the row is LAID OUT with — taken on load (mount or
-  // member change) and on a tab switch, never while tapping through the row.
+  // Brief 78: the seen state the rails are LAID OUT with — taken on load (mount
+  // or member change) only, never while the member is on the page.
   const [layoutSeen, setLayoutSeen] = useState<SeenMap | null>(() => readSeen(userId));
   useEffect(() => { const s = readSeen(userId); setSeen(s); setLayoutSeen(s); }, [userId]);
-  // V6 §3: Featured first, scored for the viewer.
   const postIds = useMemo(() => (postRows ?? []).map((p) => p.id), [postRows]);
   const groupIds = useMemo(() => groups.map((g) => g.courseId), [groups]);
   const sig = useFeaturedSignals(userId, groupIds, postIds);
@@ -130,41 +104,25 @@ export function WhoPlayingSection() {
     const homeCourseIds = new Set(homeClubId ? courses.filter((c) => c.clubId === homeClubId).map((c) => c.id) : []);
     return { homeCourseIds, playedIds, top100Ids: sig.top100 ?? new Set(), reviewedIds: sig.reviewed ?? new Set(), connectedIds, likedIds: likedCourses };
   }, [userId, played, postRows, sig.likedPosts, sig.played, sig.connected, sig.top100, sig.reviewed, groups, courses]);
-  const tabs = useMemo(() => {
-    if (groups.length === 0) return areaTabs;
-    const featured = featuredCourses(groups, signals, layoutSeen);
-    return [{ id: FEATURED_TAB_ID, label: 'Featured', courseIds: featured.map((g) => g.courseId) }, ...areaTabs];
-  }, [groups, signals, layoutSeen, areaTabs]);
-  const [tabId, setTabId] = useState<string | null>(null);
-  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0] ?? null;
-  const ringGroups = useMemo(() => {
-    if (!tab) return [];
-    const byId = new Map(groups.map((g) => [g.courseId, g]));
-    // Featured keeps its score order; area tabs keep busiest-then-recent (groups' order).
-    const inTab = tab.id === FEATURED_TAB_ID
-      ? tab.courseIds.map((id) => byId.get(id)).filter((g): g is CourseGroup => !!g)
-      : groups.filter((g) => tab.courseIds.includes(g.courseId));
-    return unseenFirst(inTab, layoutSeen);
-  }, [groups, tab, layoutSeen]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const current = ringGroups.find((g) => g.courseId === selected) ?? ringGroups[0] ?? null;
 
-  // §2 (BRIEF_WHATS_BEEN_PLAYED_FIXES): the ring whose tile is showing counts as
-  // seen. One owner writes it — the default on load, the default after a tab
-  // change and a tap all land here — once per change of selection. The selected
-  // ring still draws as selected; it reads as seen as soon as another is picked.
-  // V4 §4: a rail card's sheet showing a course's tile counts as seen through
-  // this same owner (one stamp per shown course).
+  // Rail a: Picked for you, in featured score order (capped at FEATURED_CAP).
+  // Rails b–e: every active course once, unseen first from the load snapshot.
+  const rails = useMemo<RailPlan[]>(() => {
+    const area = buildRails(courses, groups, new Set(), played.home, { county: true, seen: layoutSeen });
+    if (groups.length === 0) return area;
+    const featured = featuredCourses(groups, signals, layoutSeen).slice(0, FEATURED_CAP);
+    if (featured.length === 0) return area;
+    return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }, ...area];
+  }, [courses, groups, played.home, layoutSeen, signals]);
+
+  // Brief 21 E / Brief 78 §2: one owner for every seen write — the sheet. Courses
+  // opened this session are remembered; nothing is written until every activity
+  // read has settled, and each later change rewrites every opened course's full
+  // current key set, so a key that lands late can never read as new.
   const [sheetId, setSheetId] = useState<string | null>(null);
   const sheetGroup = sheetId ? groups.find((g) => g.courseId === sheetId) ?? null : null;
-  // Brief 21 E: one owner for every seen write (selected ring, default ring on
-  // load, rail sheet). Courses shown this session are remembered; nothing is
-  // written until every activity read (rounds, posts, reviews) has settled, and
-  // each later change rewrites every shown course's full current key set, so a
-  // key that lands late can never read as new on the next open.
   const shownIds = useRef<{ userId: string | undefined; ids: Set<string> }>({ userId, ids: new Set() });
   if (shownIds.current.userId !== userId) shownIds.current = { userId, ids: new Set() };
-  if (current) shownIds.current.ids.add(current.courseId);
   if (sheetGroup) shownIds.current.ids.add(sheetGroup.courseId);
   const optional = (q: Parameters<typeof settled>[0] | undefined) => !q || settled(q);
   const activityReady = settled(played.rounds) && optional(played.posts) && optional(played.reviews);
@@ -183,66 +141,26 @@ export function WhoPlayingSection() {
     if (!next) return;
     setSeen(next);
     writeSeen(userId, next);
-  }, [groups, activityReady, current?.courseId, sheetGroup?.courseId, userId]);
+  }, [groups, activityReady, sheetGroup?.courseId, userId]);
 
-  // §6: rails hold every active course outside the first AREA tab (V6 §3: not Featured).
-  const tabIds = useMemo(() => new Set(areaTabs[0]?.courseIds ?? []), [areaTabs]);
-  const rails = useMemo(() => buildRails(courses, groups, tabIds, played.home), [courses, groups, tabIds, played.home]);
-  const tile = usePlayedTile(current?.courseId ?? null, userId);
-
-  const opt = (q: Parameters<typeof settled>[0] | undefined) => !q || settled(q);
-  const roundsReady = settled(played.rounds) && opt(played.posts) && opt(played.reviews)
+  const roundsReady = settled(played.rounds) && optional(played.posts) && optional(played.reviews)
     && (played.ids.length === 0 || settled(played.courses))
-    && (!played.memberIds?.length || opt(played.faces));
-  const firstReady = !sessionLoading && (!user || (roundsReady && played.homeReady && sig.ready && (!current || tile.ready)));
-  // Latched: after the first ready the section never returns to the shell;
-  // later selections re-render in place and only the photo row waits.
+    && (!played.memberIds?.length || optional(played.faces));
+  const firstReady = !sessionLoading && (!user || (roundsReady && played.homeReady && sig.ready));
+  // Latched: after the first ready the section never returns to the shell.
   const everReady = useRef(false);
   if (firstReady) everReady.current = true;
   const ready = everReady.current;
   useSectionReady('whoPlaying', ready);
 
   if (!ready) return <WhoPlayingShell />;
-  if (!user || groups.length === 0 || !tab) return null;
-
-  const select = (g: CourseGroup) => { setSelected(g.courseId); };
+  if (!user || groups.length === 0 || rails.length === 0) return null;
 
   return (
     <section data-whats-been-played="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
       <PlayedHead kicker="RECENTLY" title="What's been played" />
-      <RailChips
-        size="tile"
-        ariaLabel="Choose area"
-        options={tabs.map((t) => ({ id: t.id, label: t.label }))}
-        value={tab.id}
-        onChange={(id) => { setTabId(id); setSelected(null); setLayoutSeen(seen); }}
-        style={{ marginTop: TABS_TOP, padding: '0 16px' }}
-      />
-      <div className="scrollbar-hide" data-played-rings="" style={{ display: 'flex', alignItems: 'flex-start', gap: RING_GAP, overflowX: 'auto', scrollbarWidth: 'none', marginTop: RING_ROW_TOP, padding: `${RING_ROW_PAD_TOP}px 16px 2px` }}>
-        {ringGroups.map((g) => {
-          const c = courseMap?.get(g.courseId);
-          const { short, variant } = shareCourseName(c?.name ?? '');
-          const isSel = current?.courseId === g.courseId;
-          const isNew = isNewRing(g, seen);
-          const edge = isSel ? A.INK : isNew ? 'transparent' : SEEN_EDGE;
-          const state = isSel ? 'selected' : isNew ? 'new' : 'seen';
-          return (
-            <button key={g.courseId} type="button" data-played-ring={state} aria-pressed={isSel} onClick={() => select(g)}
-              style={{ flex: 'none', width: RING_ITEM_W, padding: 0, background: 'none', border: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', alignSelf: 'flex-start', textAlign: 'center', cursor: 'pointer', color: A.INK }}>
-              <span style={{ position: 'relative', display: 'block', width: RING_SIZE, height: RING_SIZE, margin: '0 4px', boxSizing: 'border-box', borderRadius: RING_RADIUS, border: `${RING_BORDER}px solid ${edge}`, ...(state === 'new' ? { background: NEW_RING_BG } : null) }}>
-                <CourseImageFallback courseId={g.courseId} courseName={c?.name} imageUrl={c?.imageUrl} initialsSize={14}
-                  style={{ position: 'absolute', inset: RING_INSET, borderRadius: RING_PHOTO_RADIUS, overflow: 'hidden' }} />
-              </span>
-              <span style={{ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden', marginTop: RING_LABEL_GAP, fontSize: 10.5, fontWeight: 600, lineHeight: `${RING_LABEL_LINE}px`, color: state === 'seen' ? A.MUTE : A.INK, overflowWrap: 'anywhere' }}>{short}</span>
-              {variant ? <span style={{ display: 'block', marginTop: 1, fontSize: 9.5, fontWeight: 600, lineHeight: `${RING_VARIANT_LINE}px`, color: A.DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{variant}</span> : null}
-            </button>
-          );
-        })}
-      </div>
-      {current && courseMap?.get(current.courseId) ? (
-        <PlayedTile group={current} course={courseMap.get(current.courseId) as PlayedCourse} tile={tile} faces={faceMap ?? NO_FACES} viewerId={userId} />
-      ) : null}
-      <RegionRails rails={rails} groups={groups} courseMap={courseMap} onOpen={setSheetId} />
+      <p data-played-subline="" style={{ margin: '6px 16px 0', fontSize: 12.5, lineHeight: `${PLAYED_SUBLINE_LINE}px`, color: 'rgba(248,250,252,.55)' }}>{PLAYED_SUBLINE}</p>
+      <RegionRails rails={rails} groups={groups} courseMap={courseMap} seen={seen} onOpen={setSheetId} />
       {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
         <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />
       ) : null}

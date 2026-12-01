@@ -98,26 +98,9 @@ describe('V6 §2 ring order', () => {
   it('a seen course with new activity returns to the front', () => {
     expect(ids(unseenFirst([g('a', 5, '2026-11-10', ['round:a', 'post:new']), g('b', 4)], { a: ['round:a'] }))).toEqual(['a', 'b']);
   });
-  it('tapping through the row does not reorder it until a tab switch, then seen rings sit at the back', () => {
-    const { container, getByRole } = mount();
-    const rings = () => [...container.querySelectorAll<HTMLElement>('[data-played-ring]')];
-    expect(rings().map((r) => r.getAttribute('data-played-ring'))).toEqual(['selected', 'new']);
-    fireEvent.click(rings()[1]);
-    expect(rings().map((r) => r.getAttribute('data-played-ring'))).toEqual(['seen', 'selected']);
-    fireEvent.click(getByRole('tab', { name: 'England' }));
-    fireEvent.click(getByRole('tab', { name: 'Featured' }));
-    // Both now seen: the row keeps its order among seen rings.
-    expect(rings().map((r) => r.getAttribute('data-played-ring'))).toEqual(['selected', 'seen']);
-    expect(container.querySelectorAll('[data-ring-count]')).toHaveLength(0);
-  });
 });
 
 describe('V6 §3 Featured', () => {
-  it('is the first tab and selected on load', () => {
-    const { getAllByRole } = mount();
-    expect(getAllByRole('tab')[0].textContent).toBe('Featured');
-    expect(getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true');
-  });
   it('scores each signal: +10 home, played, Top 100, unseen; +5 reviewed, connected; +2 liked', () => {
     const x = g('x', 1);
     const seen = { x: ['round:x'] };
@@ -140,47 +123,6 @@ describe('V6 §3 Featured', () => {
     const seenAll = { a: ['round:a'], b: ['round:b'] };
     expect(ids(featuredCourses([g('a', 1), g('b', 2)], S({ top100Ids: new Set() }), seenAll))).toEqual(['b', 'a']);
     expect(ids(featuredCourses([g('a', 1), g('b', 2)], S({ top100Ids: new Set(['a']) }), seenAll))).toEqual(['a', 'b']);
-  });
-  it('rails still exclude the home county, not the Featured set', () => {
-    const { container } = mount();
-    expect(container.querySelector('[data-region-rail]')?.textContent ?? '').not.toContain('Sundridge');
-    expect(container.querySelector('[data-region-rail="home"]')?.textContent).toContain('Walton Heath');
-  });
-});
-
-describe('V6 §4 tile', () => {
-  it('ROUNDS LATELY shows the latest two, the same golfer allowed, with the footer', () => {
-    const r = (id: string, user: string, d: string) => ({ whs_score_id: id, user_id: user, play_date: d });
-    expect(roundsLately([r('1', 'nl', '2026-11-08'), r('2', 'nl', '2026-11-12'), r('3', 'ab', '2026-11-01')]).map((x) => x.whs_score_id)).toEqual(['2', '1']);
-    expect(roundsLately([r('a', 'x', '2026-11-12'), r('b', 'y', '2026-11-12')]).map((x) => x.whs_score_id)).toEqual(['b', 'a']);
-    f.hook.rounds = q([round('1', 'sun', 'nl', 88, '2026-11-12'), round('2', 'sun', 'nl', 91, '2026-11-08'), round('3', 'sun', 'ab', 70, '2026-11-01')]);
-    const { container } = mount();
-    const card = container.querySelector('[data-best-lately]') as HTMLElement;
-    expect(card.querySelector('[data-best-kicker]')?.textContent).toBe('ROUNDS LATELY');
-    expect([...card.querySelectorAll('[data-best-entry]')].map((e) => e.textContent?.slice(0, 2))).toEqual(['88', '91']);
-    expect(card.textContent).toContain('3 rounds lately \u203A');
-  });
-  it('the add tile shows only with no photos at all, with its wording and tap', () => {
-    const a = mount();
-    expect(a.container.querySelector('[data-tile-add]')).toBeNull();
-    cleanup();
-    f.tile = { holes: [], photos: [], hardestHole: null, ready: true };
-    window.localStorage.clear();
-    const b = mount();
-    const add = b.container.querySelector('[data-tile-add]') as HTMLElement;
-    expect([add.style.width, add.style.height, add.style.borderRadius, add.style.background]).toEqual(['156px', '216px', '16px', 'rgba(247, 147, 30, 0.12)']);
-    expect(add.querySelector('[data-tile-add-text]')?.textContent).toBe('Add a photo or video of Sundridge Park');
-    fireEvent.click(add);
-    expect(where(b.container)).toBe('/courses/sun');
-  });
-  it('faces line names the golfers, with no chevron', () => {
-    expect(golfersLine(['Andrew Yetzes'], false, 1, true)).toEqual({ bold: 'Andrew Yetzes', rest: ' played here lately' });
-    expect(golfersLine(['Andrew Yetzes', 'Ben Hall', 'Tom Lee', 'A B', 'C D', 'E F', 'G H', 'I J', 'K L', 'M N', 'O P'], false, 11, true)).toEqual({ bold: 'Andrew, Ben and 9 others', rest: ' played here lately' });
-    expect(golfersLine(['Andrew Yetzes', 'Ben Hall'], false, 2, false)).toEqual({ bold: 'Andrew and Ben', rest: ' shared it lately' });
-    const { container } = mount();
-    const faces = container.querySelector('[data-tile-faces]')?.textContent ?? '';
-    expect(faces).toBe('ann and bob played here lately');
-    expect(faces).not.toContain('\u203A');
   });
 });
 

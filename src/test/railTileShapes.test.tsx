@@ -37,7 +37,7 @@ it.each([
   [null, 1000, 156], [1000, null, 156], [0, 1000, 156], [1000, 0, 156], [NaN, 1000, 156], [1000, NaN, 156], [Infinity, 1000, 156], [1000, Infinity, 156],
 ])('railTileWidth(%s, %s) returns %s', (w, h, result) => { expect(railTileWidth(w, h)).toBe(result); });
 it.each([[4032, 3024, 252], [1080, 1920, 156], [null, null, 156]])('region member media %s x %s uses %s by 216', async (width, height, expected) => {
-  f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', width, height }];
+  f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width, height }];
   const v = mountRail();
   await waitFor(() => expect(v.container.querySelector('[data-rail-media]')).not.toBeNull());
   expect(card(v.container).style.width).toBe(`${expected}px`); expect(card(v.container).style.height).toBe('216px');
@@ -47,16 +47,16 @@ it('region fallback without member media stays 156 by 216', async () => {
   expect(card(v.container).style.height).toBe('216px'); expect(v.container.querySelector('[data-rail-media]')).toBeNull();
 });
 it('region card widens once on deferred media settlement and never on image load', async () => {
-  f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', width: 4032, height: 3024 }];
+  f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width: 4032, height: 3024 }];
   const v = mountRail(); expect(card(v.container).style.width).toBe('156px');
   await waitFor(() => expect(card(v.container).style.width).toBe('252px'));
   const img = v.container.querySelector('[data-rail-media] img'); if (!img) throw new Error('member image absent');
   fireEvent.load(img); expect(card(v.container).style.width).toBe('252px');
   expect(v.container.querySelector('[data-rail-count]')).not.toBeNull(); expect(card(v.container)).toHaveTextContent(course.name);
-  expect(v.container.querySelector('[data-best-gross]')).toHaveTextContent('70');
+  expect(v.container.querySelector('[data-card-round] b')).toHaveTextContent('70');
 });
 it('region video width uses the media row geometry, not its poster', async () => {
-  f.result = [{ media_url: 'https://video/manifest.m3u8', media_type: 'video', poster_url: 'https://portrait/poster.jpg', width: 1920, height: 1080 }];
+  f.result = [{ media_url: 'https://video/manifest.m3u8', media_type: 'video', poster_url: 'https://portrait/poster.jpg', post_created_at: new Date().toISOString(), width: 1920, height: 1080 }];
   const v = mountRail(); await waitFor(() => expect(v.container.querySelector('[data-video]')).not.toBeNull()); expect(card(v.container).style.width).toBe('252px');
 });
 const tile: ReturnType<typeof usePlayedTile> = { ready: true, hardestHole: null, coursePosts: [], holes: [

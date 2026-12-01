@@ -72,54 +72,10 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('V4 §2 tile head', () => {
-  it('titles the full course name in two clamped lines, plain sub line, no county', () => {
-    const { container } = mount();
-    const title = container.querySelector('[data-tile-title]') as HTMLElement;
-    expect(title.textContent).toBe('Sundridge Park (East Course)');
-    expect(title.style.webkitLineClamp || (title.style as any).WebkitLineClamp).toBe('2');
-    expect(title.style.lineHeight).toBe('22px');
-    expect(container.querySelector('[data-tile-sub]')).toBeNull();
-    expect(container.querySelector('[data-tile-place]')).toBeNull();
-    expect(container.querySelector('[data-tile-explore]')?.textContent).toBe('Explore Sundridge Park \u203A');
-  });
-});
-
-describe('V4 §3 tile taps', () => {
-  it('Rounds lately and the faces line open the course page at Lately', () => {
-    const a = mount();
-    fireEvent.click(a.container.querySelector('[data-best-lately]')!);
-    expect(where(a.container)).toBe(courseLatelyHref('sun'));
-    cleanup();
-    window.localStorage.clear(); // V6 §2: a seen course moves to the back on reload
-    const b = mount();
-    fireEvent.click(b.container.querySelector('[data-tile-faces]')!);
-    expect(where(b.container)).toBe('/courses/sun?tab=course&section=lately');
-  });
-  it('tapping the 3rd photo opens one page per source in rail order (BRIEF 20 B), on the tapped photo', async () => {
-    const { container } = mount();
-    const tiles = container.querySelectorAll('[data-tile-photo]');
-    expect(tiles).toHaveLength(3);
-    fireEvent.click(tiles[2]);
-    expect(where(container)).toBe('/courses');
-    await waitFor(() => expect(f.opened).toHaveLength(1));
-    const o = f.opened[0];
-    expect(o.posts.map((p: any) => p.mediaItems.map((m: any) => m.id))).toEqual([['m1', 'm2'], ['mi1']]);
-    expect(o.index).toBe(0);
-    expect(o.mediaId).toBe('m2');
-    expect(o.options.zIndex).toBeUndefined();
-  });
-  it('Explore opens the course page top', () => {
-    const { container } = mount();
-    fireEvent.click(container.querySelector('[data-tile-explore]')!);
-    expect(where(container)).toBe('/courses/sun');
-  });
-});
-
 describe('V4 §4 rail card sheet', () => {
   const openSheet = () => {
     const r = mount();
-    fireEvent.click(r.container.querySelector('[data-rail-card]')!);
+    fireEvent.click(r.container.querySelector('[data-rail-card][data-rail-course="surrey"]')!);
     return r;
   };
   it('opens that course\u2019s tile in a sheet, marks it seen and does not navigate', () => {

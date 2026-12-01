@@ -17,6 +17,7 @@ vi.mock('@/components/course-media-tab/HoleInlineVideo', () => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: (name: string, params: any) => { f.rpc.push([name, params]); return f.pending ? new Promise(() => {}) : Promise.resolve({ data: f.result, error: null }); } },
 }));
+import { CARD_MEDIA_PAGE } from '@/components/courses/browse/useNewestCourseMedia';
 import { RegionRails } from '@/components/courses/browse/RegionRails';
 import { PlayedTile } from '@/components/courses/browse/PlayedTile';
 
@@ -28,7 +29,7 @@ const group = { courseId: 'yas', activity: 21, rows: [], reviews: [], posts: 21,
 const rail = { key: 'abroad', kind: 'abroad', nations: ['United Arab Emirates'], kicker: 'FURTHER AFIELD', title: 'Abroad', courseIds: ['yas'], playedTotal: 1, activity: 21 } as any;
 const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 const rails = (onOpen = vi.fn()) => wrap(<RegionRails rails={[rail]} groups={[group]} courseMap={new Map([['yas', course]])} onOpen={onOpen} />);
-const img = { media_id: 'm', media_type: 'image', media_url: 'https://media/member.jpg', stream_id: null, poster_url: null, duration_seconds: null, source_review_id: 'r1' };
+const img = { media_id: 'm', media_type: 'image', media_url: 'https://media/member.jpg', stream_id: null, poster_url: null, duration_seconds: null, source_review_id: 'r1', post_user_id: 'poster', post_actor_type: 'personal', post_created_at: new Date().toISOString() };
 const vid = { ...img, media_type: 'video', media_url: 'https://stream/abc/manifest/video.m3u8', stream_id: 'abc', poster_url: 'https://stream/abc/thumb.jpg', duration_seconds: 12 };
 
 let origIO: any;
@@ -47,7 +48,7 @@ describe('rail card member media', () => {
     const { container } = rails();
     near();
     await waitFor(() => expect(container.querySelector('[data-rail-media="image"] img')).not.toBeNull());
-    expect(f.rpc[0]).toEqual(['get_course_media_v2', expect.objectContaining({ p_user_id: null, p_course_id: 'yas', p_filter: 'all', p_page_size: 1 })]);
+    expect(f.rpc[0]).toEqual(['get_course_media_v2', expect.objectContaining({ p_user_id: null, p_course_id: 'yas', p_filter: 'all', p_page_size: CARD_MEDIA_PAGE })]);
     expect(container.querySelector('[data-rail-media] img')!.getAttribute('src')).toBe('https://media/member.jpg');
   });
 
