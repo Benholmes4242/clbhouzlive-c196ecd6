@@ -84,7 +84,7 @@ export function TenRail({ block, signedIn, openOnCourseId = null, openBandOnCour
   return <div ref={container} className={className} style={styles} data-ten-rail>
     <div className="clb-ten-rail" ref={rail} data-open={!!selected} onPointerDown={() => { touched.current = true; }} onTouchStart={() => { touched.current = true; }}
       onScroll={event => setActive(Math.max(0, Math.min(topTen.length - 1, Math.round(event.currentTarget.scrollLeft / (size.width + RAIL_GAP)))))}>
-      {topTen.map(c => <TenRailCard key={c.course_id} rank={c.position} courseId={c.course_id} name={c.name} imageUrl={c.thumbnail_image} place={tenLocation(c)}
+      {topTen.map(c => <TenRailCard key={c.course_id} rank={c.position} courseId={c.course_id} name={c.name} imageUrl={c.thumbnail_image} media={c.owner_media ?? null} place={tenLocation(c)}
         ariaLabel={`#${c.position} ${c.name}${c.member_score == null ? '' : `, ${c.member_score.toFixed(1)}`}`}
         figures={railFigures(c, block, signedIn)}
         story={storyOverride?.courseId === c.course_id ? storyOverride.text : c.chart_rank != null ? `#${c.chart_rank} on the clbhouz ten` : null}

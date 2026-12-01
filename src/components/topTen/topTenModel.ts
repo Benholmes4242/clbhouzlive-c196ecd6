@@ -16,6 +16,8 @@ export interface TenCourse {
   chart_rank: number | null;
   in_tens: number;
   comment_count: number;
+  /** Brief 70: the owner's own upload for this course; absent/null means the stock photograph. */
+  owner_media?: { type: 'image' | 'video'; url: string; poster: string | null; stream_id: string | null } | null;
 }
 export interface TenBlockData {
   owner: { user_id: string; display_name: string; first_name: string; username: string; avatar_url: string | null; is_pro: boolean; pronoun: 'his' | 'her' | 'their' };
