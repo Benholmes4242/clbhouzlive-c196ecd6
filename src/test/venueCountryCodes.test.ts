@@ -11,5 +11,6 @@ describe('venue country codes', () => {
       expect(name, code).not.toBe(code);
     }
     expect(countryName('ZAF')).toBe('South Africa');
+    expect(countryName('HKG')).toBe('Hong Kong');
   });
 });

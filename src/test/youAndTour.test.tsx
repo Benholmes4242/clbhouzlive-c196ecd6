@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -77,9 +77,10 @@ describe('foot', () => {
 });
 
 describe('card placement', () => {
+  let YouAndTourCard: typeof import('@/features/tourhub/players-v2/you/YouAndTourCard')['YouAndTourCard'];
+  beforeAll(async () => { ({ YouAndTourCard } = await import('@/features/tourhub/players-v2/you/YouAndTourCard')); }, 60_000);
   beforeEach(() => { h.user = null; h.mine = null; h.tour = null; });
   async function renderCard() {
-    const { YouAndTourCard } = await import('@/features/tourhub/players-v2/you/YouAndTourCard');
     const data = { tour: 'pga', isPga: true, title: 'FedExCup', players: [], race: null, stakes: [], events: [], scorecard: undefined, form: [], live: {}, updatedAt: null, season: 2027 } as never;
     return render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><YouAndTourCard data={data} /></MemoryRouter></QueryClientProvider>);
   }
