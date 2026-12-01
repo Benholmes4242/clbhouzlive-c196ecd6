@@ -1,7 +1,7 @@
 # Brief 69A — season and game
 
 ## Status
-Season/game implementation and all runnable focused checks complete. **Scoped hold:** the two Brief 21 A eyebrow cases need a ruling on a marker-only addition to the existing Shots heading. No shards run, as instructed; full run remains after 69F. No unexpected test failures or build errors occurred.
+Season/game implementation and all runnable focused checks complete. **Ruled (1 Dec 2026, 08:03 UTC):** no marker is added to the old Shots heading; the authorised Brief 21 change moves to Brief 69B, and `brief21PlayerEyebrows.test.tsx` stays untouched until then. The two Brief 21 A cases therefore fail on the current tree (`AssertionError: expected 5 to be greater than or equal to 7` at `src/test/brief21PlayerEyebrows.test.tsx:20`), so the full run must follow 69B. No shards run, as instructed; full run remains after 69F.
 
 ## Files touched
 - `src/index.css`: semantic player-hybrid tokens; existing tokens unchanged.
@@ -19,12 +19,28 @@ Local module headers record the section ownership; no SQL, migrations, feed_conf
 
 ## Authorised test changes
 1. `src/test/brief18EyebrowInk.test.tsx`, **every Part 1 eyebrow declaration computes to rgb(248, 250, 252)**: old assertion `expect(sites).toHaveLength(110);` → `expect(sites).toHaveLength(109);`. One fixture site removed because `.pv-duo small` is now a 50%-ink tile label, not a section eyebrow. The case count stays one; all remaining colour assertions unchanged.
-2. `src/test/brief21PlayerEyebrows.test.tsx`, **pga: every section eyebrow and pv-you small equals its upper case** and **lpga: every section eyebrow and pv-you small equals its upper case**: **held, not edited**. Authorised old selector: `container.querySelectorAll('.pv-head h2, .pv-head > span, .pv-duo small, .pv-you > small')`; old minimum assertion `expect(nodes.length).toBeGreaterThanOrEqual(7);`. Requested selector `[data-hero-head-eyebrow], .pv-duo small` with minimum four cannot yet match two section eyebrows: Game has the hybrid marker; Shots does not. The request to add a marker to Shots without changing its appearance is pending. Upper-case assertions remain untouched, as do all percentile/Scheffler cases.
+2. `src/test/brief21PlayerEyebrows.test.tsx`, **pga: every section eyebrow and pv-you small equals its upper case** and **lpga: every section eyebrow and pv-you small equals its upper case**: **held, not edited**. Authorised old selector: `container.querySelectorAll('.pv-head h2, .pv-head > span, .pv-duo small, .pv-you > small')`; old minimum assertion `expect(nodes.length).toBeGreaterThanOrEqual(7);`. Requested selector `[data-hero-head-eyebrow], .pv-duo small` with minimum four cannot yet match two section eyebrows: Game has the hybrid marker; Shots does not. Ruled on 1 Dec: the marker is **not** added to the old Shots heading. The change lands as part of Brief 69B, where `PlayerShots` gains its hybrid `finding`. Upper-case assertions remain untouched, as do all percentile/Scheffler cases.
 
 No existing test deleted or renamed. No other existing assertion changed.
 
 ## Scoped clause not met
 Brief 69A line 17 requests two section eyebrows plus two duo labels under the new selector. `src/features/tourhub/player-v2/sections/PlayerShots.tsx:10` still passes no `finding` to PlayerSection; `sections/PlayerSection.tsx:16` renders the legacy `<h2>{title}</h2>` without `data-hero-head-eyebrow`. The requested selector would find **three**, not the required four. The current old selector also loses the Game legacy heading/right note once Game becomes hybrid, so running those two cases before a ruling would knowingly fail. Neither test was run or weakened. Tool source words: `src/test/brief21PlayerEyebrows.test.tsx:20:  expect(nodes.length).toBeGreaterThanOrEqual(7);`. This is a source-level prerequisite hold, not a reported test failure; no invented failure message.
+
+### Ruling — 1 Dec 2026, 08:03 UTC
+
+The marker is not added to the old Shots heading. `src/test/brief21PlayerEyebrows.test.tsx` is left exactly as committed; no assertion in it was edited this turn.
+
+Running the file unchanged on the current tree gives two failures, with the other nine cases passing (11 total):
+
+```text
+src/test/brief21PlayerEyebrows.test.tsx
+  Brief 21 A — player eyebrows are all capitals pga: every section eyebrow and pv-you small equals its upper case
+    AssertionError: expected 5 to be greater than or equal to 7   (line 20)
+  Brief 21 A — player eyebrows are all capitals lpga: every section eyebrow and pv-you small equals its upper case
+    AssertionError: expected 5 to be greater than or equal to 7   (line 20)
+```
+
+The change is made as part of Brief 69B instead: once `PlayerShots` becomes a hybrid section, the selector `[data-hero-head-eyebrow], .pv-duo small` finds His game, His shots and You against him plus the two duo labels — five nodes, above the minimum of four. Until 69B is built, these two cases stay failing and the full-suite run must not be treated as a clean baseline.
 
 ## New cases — brief69Player.test.tsx, +9
 - seasonTitle counts top tens and all starts in digits
