@@ -13,6 +13,10 @@ import { PlayerCutout } from '@/features/tourhub/player-v2/sections/PlayerCutout
 import { PlayerForm } from '@/features/tourhub/player-v2/sections/PlayerForm';
 import { formTitle, nextStartLabel, seasonTitle, gameTitle } from '@/features/tourhub/player-v2/playerRules';
 import { PlayerGame } from '@/features/tourhub/player-v2/sections/PlayerGame';
+import { PlayerShots, calloutLede, youFootValues, boldRuns } from '@/features/tourhub/player-v2/sections/PlayerShots';
+import { holeCallout, youAgainst } from '@/features/tourhub/player-v2/playerRules';
+import { createInstance } from 'i18next';
+import enTour from '@/locales/en/tourhub.json';
 import type { TourPlayer } from '@/features/tourhub/hooks/useTourHubData';
 import type { PlayerHeader, PlayerResult, PlayerStat } from '@/features/tourhub/player-v2/data/usePlayerData';
 afterEach(cleanup);
@@ -147,5 +151,43 @@ describe('Form', () => {
     const { container } = wrap(<PlayerForm results={[row(1, '1', true), row(2, 'T4'), row(3, '30'), row(4, 'MC')]} year={2026} name="S" tour="pga" />);
     const tones = [...container.querySelectorAll('[data-player-section=form] .pv9-form i')].map(n => n.getAttribute('data-tone')).sort();
     expect(tones).toEqual(['other', 'out', 'top10', 'win']);
+  });
+});
+
+describe('Brief 69B — his shots and you against him', () => {
+  const him = { rounds: 62, holes_par3: 248, holes_par4: 682, holes_par5: 186, par3: -0.03, par4: -0.14, par5: -0.56, bogey_rate: 0.102 } as never;
+  const tourAvg = { players: 150, par3: -0.02, par4: -0.07, par5: -0.52, bogey_rate: 0.141 } as never;
+  const mine = { rounds: 20, holes_par3: 4, holes_par4: 11, holes_par5: 3, par3: 0.35, par4: 0.40, par5: -0.2, bogey_rate: 0.4 } as never;
+  it('the shots head takes the callout bold and the lede its rest, with no callout card', () => {
+    const line = holeCallout(him, tourAvg, 'pga');
+    const { container } = render(<PlayerShots him={him} tour={tourAvg} mine={null} code="pga" />);
+    const sec = container.querySelector('[data-player-section=shots]')!;
+    expect(sec.querySelector('[data-hero-head-title]')?.textContent).toBe(line.bold);
+    expect(sec.querySelector('.ov-lede')?.textContent).toBe(calloutLede(line.rest));
+    expect(calloutLede(line.rest).startsWith(',')).toBe(false);
+    expect(calloutLede(line.rest)[0]).toBe(calloutLede(line.rest)[0].toUpperCase());
+    expect(container.querySelector('.pv-callout')).toBeNull();
+  });
+  it('the you section has the you-tone eyebrow, no amber border, three tiles and a foot', () => {
+    const { container } = render(<PlayerShots him={him} tour={tourAvg} mine={mine} code="pga" />);
+    const sec = container.querySelector('[data-player-section=you][data-you-against]') as HTMLElement;
+    expect(sec).not.toBeNull();
+    expect((sec.querySelector('[data-hero-head-eyebrow]') as HTMLElement).innerHTML).toContain('color: rgb(247, 147, 30)');
+    expect(sec.querySelector('.pv-you')).toBeNull();
+    expect(sec.querySelectorAll('[data-you-tile]')).toHaveLength(3);
+    expect(sec.querySelector('[data-you-foot]')).not.toBeNull();
+  });
+  it('the new foot names the mix and the widest gap, with two bold runs', () => {
+    const i18n = createInstance(); void i18n.init({ lng: 'en', resources: { en: { tourhub: enTour } }, interpolation: { escapeValue: false }, initAsync: false });
+    const you = youAgainst(mine, him);
+    const text = i18n.t('player.v3.hybrid.youFoot', { ns: 'tourhub', ...youFootValues(you, him, mine, 'pga') });
+    expect(text).toBe('Over his round of 4 par 3s, 11 par 4s and 3 par 5s. The gap is widest on par 4s: he plays them <b>−0.14</b>, you play them <b>+0.40</b>.');
+    const { container } = render(<p>{boldRuns(text)}</p>);
+    expect([...container.querySelectorAll('b')].map(b => b.textContent)).toEqual(['−0.14', '+0.40']);
+  });
+  it('a guest renders no you section', () => {
+    const { container } = render(<PlayerShots him={him} tour={tourAvg} mine={null} code="pga" />);
+    expect(container.querySelector('[data-player-section=you]')).toBeNull();
+    expect(container.querySelector('[data-you-against]')).toBeNull();
   });
 });

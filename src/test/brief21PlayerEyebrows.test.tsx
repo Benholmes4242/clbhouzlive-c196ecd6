@@ -15,9 +15,9 @@ afterEach(cleanup);
 describe('Brief 21 A — player eyebrows are all capitals',()=>{
  for(const tour of ['pga','lpga'])it(`${tour}: every section eyebrow and pv-you small equals its upper case`,()=>{
   const {container}=render(<I18nextProvider i18n={i18n}><PlayerGame stats={stats(tour)} tour={tour} label={tour.toUpperCase()}/><PlayerShots him={him} tour={tourAvg} mine={mine} code={tour}/></I18nextProvider>);
-  const nodes=[...container.querySelectorAll('.pv-head h2, .pv-head > span, .pv-duo small, .pv-you > small')];
+  const nodes=[...container.querySelectorAll('[data-hero-head-eyebrow], .pv-duo small')];
   expect(container.querySelector('[data-you-against]')).not.toBeNull();
-  expect(nodes.length).toBeGreaterThanOrEqual(7);
+  expect(nodes.length).toBeGreaterThanOrEqual(4);
   for(const n of nodes)expect(n.textContent).toBe((n.textContent??'').toUpperCase());
  });
 });

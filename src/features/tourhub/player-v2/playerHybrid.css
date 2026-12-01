@@ -50,3 +50,21 @@
 .pv9 .pv-duo small { color:var(--player-hybrid-muted); letter-spacing:.12em; text-transform:uppercase; }
 .pv9 .pv-duo b { font-size:14px; margin-top:6px; }
 .pv9 .pv-duo span { color:var(--player-hybrid-copy); line-height:1.35; }
+/* Brief 69B: shots card and you section (mock69b pv8-hole / pv8-you). */
+.pv9 .ov48-card.pv9-shots-card { padding:2px 14px; }
+.pv9 .pv9-shots-card .pv-hole { grid-template-columns:56px minmax(0,1fr) 54px 50px; gap:8px; padding:11px 0; border-top:1px solid var(--player-hybrid-row-rule); }
+.pv9 .pv9-shots-card .pv-hole > b { font-size:14px; font-weight:600; }
+.pv9 .pv9-shots-card .pv-hole > strong { font-size:15px; font-weight:700; }
+.pv9 .pv9-shots-card .pv-hole > span { font-size:13px; font-weight:700; color:var(--player-hybrid-muted); }
+.pv9 .pv9-shots-card .pv-hole-head { padding:10px 0 4px; border:0; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pv9 .pv9-shots-card .pv-hole-head > span { font-size:9px; color:inherit; }
+.pv9 .pv9-shots-card .pv-gap i { border-radius:4px; background:var(--player-hybrid-fill); }
+.pv9 .pv9-shots-card .pv-gap i[data-worse=true] { background:rgba(248,250,252,.35); }
+.pv9 .pv9-shots-card .pv-gap .pv-axis { top:-4px; bottom:-4px; width:1px; background:var(--player-hybrid-mid); }
+.pv9 .ov48-card.pv9-you-card { padding:14px; border:0; }
+.pv9 .pv9-you-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.pv9 .pv9-you-tiles > div { min-width:0; padding:12px; border-radius:18px; background:rgba(255,255,255,.04); text-align:left; }
+.pv9 .pv9-you-tiles small { display:block; font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.pv9 .pv9-you-tiles b { display:block; margin-top:4px; font-size:20px; font-weight:700; }
+.pv9 .pv9-you-card .pl-foot { margin:14px -14px -14px; }
+.pv9 .pv9-you-card .pl-foot b { color:#F8FAFC; font-weight:700; }

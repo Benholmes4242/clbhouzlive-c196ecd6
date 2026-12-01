@@ -1832,6 +1832,11 @@
       "heBeatsYou": "{{subject}}'d beat you by about {{n}} shots a round",
       "youBeatHim": "You'd beat {{object}} by about {{n}} shots a round",
       "youFoot": "From your last {{rounds}} full rounds against {{possessive}}, hole for hole, over a round of {{mix}} par 3s, 4s and 5s. Hole for hole, the gap is widest on par {{n}}s: {{subject}} plays them {{his}}, you play them {{yours}}.",
+      "hybrid": {
+        "roundsNote": "{{count}} rounds",
+        "youNote": "Your last {{count}} rounds",
+        "youFoot": "Over {{his}} round of {{a}} par 3s, {{b}} par 4s and {{c}} par 5s. The gap is widest on par {{n}}s: {{he}} plays them <b>{{hisValue}}</b>, you play them <b>{{yours}}</b>."
+      },
       "roundByRound": "ROUND BY ROUND",
       "averageToPar": "AVERAGE TO PAR",
       "bestRounds": "BEST ROUNDS",
