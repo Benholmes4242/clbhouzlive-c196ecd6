@@ -11,11 +11,6 @@
 .pv-kicker i { width:3px; height:3px; border-radius:50%; background:var(--pick-dim); flex:none; }
 .pv-country { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
 .pv-name { margin:8px 0 0; font-size:30px; line-height:1.05; font-weight:700; overflow-wrap:normal; }
-.pv-photo { width:118px; height:124px; flex:none; }
-.pv-photo [data-avatar-fallback] { font-size:38px!important; font-weight:700!important; letter-spacing:0!important; }
-.pv-photo [data-avatar-fallback]:first-child { background:var(--player-fallback); }
-.pv-photo > div { width:118px!important; height:124px!important; }
-.pv-photo > div > div:first-child { background:var(--player-fallback)!important; }
 .pv-line { margin:8px 0 0; font-size:13.5px; line-height:1.45; color:var(--pick-soft); }
 .pv-line b,.pv-lead b,.pv-callout b { color:var(--player-white); font-weight:700; }
 .pv-figs { margin-top:18px; display:grid; border-top:1px solid var(--pick-rule); border-bottom:1px solid var(--pick-rule); }

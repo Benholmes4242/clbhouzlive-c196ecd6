@@ -2,10 +2,24 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, render, fireEvent } from '@testing-library/react';
+import { cleanup, render, fireEvent, waitFor } from '@testing-library/react';
+import { Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PlayerPage } from '@/features/tourhub/player-v2/PlayerPage';
 import { MemoryRouter } from 'react-router-dom';
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/components/profile/CollegeStamp', () => ({ default: () => <span data-college-stamp /> }));
+const pm = vi.hoisted(() => ({ rpc: vi.fn(), player: null as unknown }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: pm.rpc, from: () => { const q: Record<string, unknown> = {}; for (const n of ['select', 'eq', 'ilike', 'order', 'limit']) q[n] = () => q; q.maybeSingle = async () => ({ data: null, error: null }); return q; } } }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: null }) }));
+vi.mock('@/features/guest/useIsGuest', () => ({ useIsGuest: () => true }));
+vi.mock('@/features/guest/useGuestActionGate', () => ({ useGuestActionGate: () => () => true, assertNotGuestWrite: () => {} }));
+vi.mock('@/features/tourhub/leaderboard/useTourPlayerFollows', () => ({ useTourPlayerFollows: () => ({ ids: new Set(), busy: false, toggle: () => {} }) }));
+vi.mock('@/features/tourhub/hooks/useTourHubData', () => ({ useTourPlayer: () => ({ data: pm.player, isLoading: false }) }));
+vi.mock('@/features/tourhub/hooks/usePlayerState', () => ({ usePlayerState: () => ({ state: 'idle', liveData: null }) }));
+vi.mock('@/features/tourhub/components/TourHubShell', () => ({ TourHubShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.mock('@/features/tourhub/components/TourPageShell', () => ({ TourPageShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.mock('@/lib/getScrollParent', async (orig) => ({ ...(await orig<Record<string, unknown>>()), scrollPageToTop: vi.fn() }));
 import { HybridPhotoFrame } from '@/features/tourhub/components/overview-v3/HybridPhotoFrame';
 import { HeroSection } from '@/features/tourhub/player-v2/sections/HeroSection';
 import { LiveNowStrip } from '@/features/tourhub/player-v2/sections/LiveNowStrip';
@@ -295,5 +309,38 @@ describe('Brief 69E — about', () => {
     for (const el of places) expect(getComputedStyle(el).gridColumn).toBe('1/-1');
     expect(container.querySelector('[data-player-section=about] [data-hero-head-title]')?.textContent).toBe('Born in Ridgewood, lives in Dallas');
     style.remove();
+  });
+});
+
+describe('Brief 69F — no photo and few starts', () => {
+  const cheng = { id: 'cj', full_name: 'Cheng Jin', country: 'China', country_code: 'CN', college: 'USC', birth_place: 'Beijing, China', residence: 'Beijing, China', photo_url: 'https://x/missing.png', tour_codes: ['dpwt'] } as unknown as TourPlayer;
+  const mc = (i: number, name: string, date: string) => ({ tournament_id: `c${i}`, name, start_date: date, end_date: date, tour: 'dpwt', display_position: 'MC', is_winner: false, score: 3, round_1: 1, round_2: 2, round_3: null, round_4: null, beat_percent: 20 }) as unknown as PlayerResult;
+  const twoStarts = [mc(1, 'Hainan Classic', '2026-04-27'), mc(2, 'Volvo China Open', '2026-04-20')];
+  const noNext = { season_year: 2026, main_tour: 'dpwt', world_rank: null, next_tournament_id: null, next_name: null, next_tee_time: null } as unknown as PlayerHeader;
+  it('every failing candidate leaves no img and no avatar fallback in the hero', () => {
+    const { container } = wrap(<HeroSection player={cheng} header={noNext} results={twoStarts} tour="dpwt" race={null} following={false} busy={false} onFollow={vi.fn()} />);
+    const hero = container.querySelector('[data-player-hero]')!;
+    for (let i = 0; i < 20 && hero.querySelector('img'); i++) fireEvent.error(hero.querySelector('img')!);
+    expect(hero.querySelector('img')).toBeNull();
+    expect(hero.querySelector('[data-avatar-fallback]')).toBeNull();
+    expect(hero.querySelector('[data-player-backdrop]')).not.toBeNull();
+  });
+  it('no card in the hero without a next start or a live round', () => {
+    const { container } = wrap(<HeroSection player={cheng} header={noNext} results={twoStarts} tour="dpwt" race={null} following={false} busy={false} onFollow={vi.fn()} />);
+    const hero = container.querySelector('[data-player-hero]')!;
+    expect(hero.querySelector('[data-next-start]')).toBeNull();
+    expect(hero.querySelector('.ov48-glass')).toBeNull();
+  });
+  it('a two-start player renders only the results and about sections', async () => {
+    pm.player = cheng;
+    pm.rpc.mockReset().mockImplementation(async (name: string) => ({ data: name === 'get_player_header' ? [noNext] : name === 'get_player_season_results' ? twoStarts : name === 'get_player_pick_history' ? { picks: [], member_picks: 0 } : [], error: null }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const { container } = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/tourhub/player/cj']}><Routes><Route path="/tourhub/player/:playerId" element={<PlayerPage />} /></Routes></MemoryRouter></QueryClientProvider>);
+    await waitFor(() => expect(container.querySelector('[data-player-section=results]')).not.toBeNull());
+    expect([...container.querySelectorAll('[data-player-section]')].map(n => n.getAttribute('data-player-section'))).toEqual(['results', 'about']);
+    expect(container.querySelector('[data-player-section=results] [data-hero-head-title]')?.textContent).toBe('Two starts, two missed cuts');
+    expect(container.querySelector('[data-player-section=results] .pv-more')).toBeNull();
+    expect(container.querySelector('[data-player-section=results] [data-hero-head-action]')).toBeNull();
+    expect(container.querySelector('[data-player-section=about] [data-hero-head-title]')?.textContent).toBe('Born and lives in Beijing');
   });
 });
