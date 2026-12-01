@@ -13,9 +13,10 @@ import { PlayerCutout } from '@/features/tourhub/player-v2/sections/PlayerCutout
 import { PlayerForm } from '@/features/tourhub/player-v2/sections/PlayerForm';
 import { formTitle, nextStartLabel, seasonTitle, gameTitle } from '@/features/tourhub/player-v2/playerRules';
 import { PlayerGame } from '@/features/tourhub/player-v2/sections/PlayerGame';
+import { AboutSection } from '@/features/tourhub/player-v2/sections/AboutSection';
 import { PlayerResultRow } from '@/features/tourhub/player-v2/sections/TournamentsSection';
 import { PlayerShots, calloutLede, youFootValues, boldRuns } from '@/features/tourhub/player-v2/sections/PlayerShots';
-import { holeCallout, youAgainst, roundLead, roundAnalysis, resultsTitle } from '@/features/tourhub/player-v2/playerRules';
+import { holeCallout, youAgainst, roundLead, roundAnalysis, resultsTitle, aboutTitle } from '@/features/tourhub/player-v2/playerRules';
 import { PlayerPicks, PlayerRoundByRound, PlayerMajors, roundsLede, majorsHead } from '@/features/tourhub/player-v2/sections/PlayerSeasonDetails';
 import { createInstance } from 'i18next';
 import enTour from '@/locales/en/tourhub.json';
@@ -271,5 +272,28 @@ describe('Brief 69D — in our picks and results', () => {
     expect(getComputedStyle(row).marginLeft).toBe('-20px');
     expect(getComputedStyle(row).background).not.toBe('none');
     done();
+  });
+});
+
+describe('Brief 69E — about', () => {
+  const base = { full_name: 'Scottie Scheffler', country: 'USA', college: null, turned_pro: null, birth_place: null, residence: null };
+  it('aboutTitle covers same city, different cities, born only, lives only, college and pro, and nothing', () => {
+    expect(aboutTitle({ ...base, birth_place: 'Dallas, TX, USA', residence: 'Dallas, TX, USA' })).toBe('Born and lives in Dallas');
+    expect(aboutTitle({ ...base, birth_place: 'Ridgewood, NJ, USA', residence: 'Dallas, TX, USA' })).toBe('Born in Ridgewood, lives in Dallas');
+    expect(aboutTitle({ ...base, birth_place: 'Ridgewood, NJ, USA' })).toBe('Born in Ridgewood');
+    expect(aboutTitle({ ...base, residence: 'Dallas, TX, USA' })).toBe('Lives in Dallas');
+    expect(aboutTitle({ ...base, college: 'Texas', turned_pro: 2018 })).toBe('Texas, pro since 2018');
+    expect(aboutTitle(base)).toBe('Scottie Scheffler');
+  });
+  it('place rows span both columns inside the card', () => {
+    const css = readFileSync('src/features/tourhub/player-v2/playerPage.css', 'utf8') + readFileSync('src/features/tourhub/player-v2/playerHybrid.css', 'utf8');
+    const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+    const p = { ...player, birth_place: 'Ridgewood, NJ, USA', residence: 'Dallas, TX, USA', turned_pro: 2018 } as unknown as TourPlayer;
+    const { container } = render(<div className="pv9"><AboutSection player={p} /></div>);
+    const places = [...container.querySelectorAll('[data-player-section=about] .pv9-about-card [data-place=true]')];
+    expect(places).toHaveLength(2);
+    for (const el of places) expect(getComputedStyle(el).gridColumn).toBe('1/-1');
+    expect(container.querySelector('[data-player-section=about] [data-hero-head-title]')?.textContent).toBe('Born in Ridgewood, lives in Dallas');
+    style.remove();
   });
 });

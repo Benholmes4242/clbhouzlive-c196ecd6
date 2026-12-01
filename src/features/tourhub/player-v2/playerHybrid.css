@@ -114,3 +114,8 @@
 .pv9 .pv-position b.pv-out { color:rgba(248,250,252,.45); }
 .pv9 .pv-position > span { margin-top:4px; font-size:13px; font-weight:700; }
 .pv9 .pv-more.pv-more { margin:0 -14px; width:calc(100% + 28px); padding:12px 14px 10px; border-top:1px solid rgba(255,255,255,.06); font-size:12.5px; font-weight:600; color:rgba(248,250,252,.62); justify-content:flex-start; }
+/* Brief 69E: about facts card (mock69e pv8-ab). */
+.pv9 .ov48-card.pv9-about-card { padding:14px; }
+.pv9 .pv9-about-card .pv-about { gap:14px 12px; }
+.pv9 .pv9-about-card .pv-about small { font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pv9 .pv9-about-card .pv-about b { margin-top:4px; font-size:15px; font-weight:700; }

@@ -146,3 +146,14 @@ export function gameTitle(stats: PlayerStat[]): string {
   const name = statLabel[statKey(best)].toLowerCase();
   return k === 1 && best.percentile === 100 ? `Best on tour at ${name}` : `${percentileLabel(best.percentile)} at ${name}`;
 }
+
+/** Brief 69E: About title from the first part of each cleanPlace result. */
+export function aboutTitle(player:{birth_place?:string|null;residence?:string|null;country?:string|null;college?:string|null;turned_pro?:number|string|null;full_name:string}):string {
+  const city=(v:string|null)=>v?v.split(',')[0].trim()||null:null;
+  const born=city(cleanPlace(player.birth_place??null,player.country??null)),lives=city(cleanPlace(player.residence??null,player.country??null));
+  if(born&&lives) return born.toLowerCase()===lives.toLowerCase()?`Born and lives in ${born}`:`Born in ${born}, lives in ${lives}`;
+  if(born) return `Born in ${born}`;
+  if(lives) return `Lives in ${lives}`;
+  if(player.college&&player.turned_pro) return `${player.college}, pro since ${player.turned_pro}`;
+  return player.full_name;
+}
