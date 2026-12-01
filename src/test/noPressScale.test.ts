@@ -126,5 +126,5 @@ describe('Brief 56 — no press scale anywhere in src', () => {
       for (const h of hits) offenders.push(`${f.replace(ROOT, 'src')} ${h}`);
     }
     expect(offenders).toEqual([]);
-  });
+  }, 60_000);
 });

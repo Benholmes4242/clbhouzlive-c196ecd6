@@ -316,7 +316,6 @@ export function OverviewHero({ height }: OverviewHeroProps) {
     navigate(target.to, { state: target.state });
   }, [navigate, viewingTid]);
 
-  const chipRowRef = useRef<HTMLDivElement>(null);
   const onChipChange = useCallback(
     (id: string) => {
       const idx = slides.findIndex((s) => s.tournament.id === id);
@@ -325,20 +324,6 @@ export function OverviewHero({ height }: OverviewHeroProps) {
     [slides, activeIndex],
   );
 
-  /* The selected chip ALWAYS follows the active slide — swipe, island jump or
-     first load — and scrolls fully into view without moving the page. */
-  useEffect(() => {
-    const row = chipRowRef.current?.firstElementChild as HTMLElement | null;
-    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !chip) return;
-    const left = chip.offsetLeft;
-    const right = left + chip.offsetWidth;
-    if (left < row.scrollLeft) {
-      row.scrollTo({ left: left - 20, behavior: 'smooth' });
-    } else if (right > row.scrollLeft + row.clientWidth) {
-      row.scrollTo({ left: right - row.clientWidth + 20, behavior: 'smooth' });
-    }
-  }, [activeIndex, idSignature]);
 
   const firstPaintReady = overviewQueryReady(carouselQuery) && overviewQueryReady(fallbackQuery, !carouselLoading && OVERVIEW_TOUR_ORDER.some(tour => !carouselSlides.some(slide => slide.tournament.tourSlug === tour))) && overviewQueryReady(recapsQuery, !carouselLoading) && overviewQueryReady(boardQuery, !!boardTournamentId) && overviewQueryReady(recapQuery, !!activeRecap && activeRecap.last.seasonYear != null && !!activeRecap.last.endDate);
   if (isLoading || count === 0 || !heroState) {

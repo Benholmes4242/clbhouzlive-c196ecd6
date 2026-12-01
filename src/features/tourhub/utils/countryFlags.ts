@@ -157,6 +157,16 @@ const IOC_TO_ISO: Record<string, string> = {
   'URU': 'UY', 'PUR': 'PR', 'ZIM': 'ZW',
 };
 
+/** ISO 3166 alpha-3 → ISO-2 for sr_tournaments.venue_country codes the IOC
+ *  map lacks (Brief 75 ruling). Read after IOC_TO_ISO, so IOC codes keep
+ *  their existing meaning. */
+const ISO3_TO_ISO: Record<string, string> = {
+  'ARE': 'AE', 'BHR': 'BH', 'BHS': 'BS', 'BMU': 'BM', 'CHE': 'CH', 'CHL': 'CL',
+  'DEU': 'DE', 'DNK': 'DK', 'DOM': 'DO', 'HKG': 'HK', 'KEN': 'KE', 'MAR': 'MA',
+  'MUS': 'MU', 'MYS': 'MY', 'NLD': 'NL', 'PAN': 'PA', 'PRI': 'PR', 'PRT': 'PT',
+  'QAT': 'QA', 'SAU': 'SA', 'SGP': 'SG', 'TUR': 'TR', 'ZAF': 'ZA',
+};
+
 /** Convert ISO-2 code to regional indicator emoji */
 function isoToEmoji(iso: string): string {
   return String.fromCodePoint(
@@ -180,6 +190,8 @@ export function countryCodeToFlag(code: string | null | undefined): string {
   // 2. IOC-3 → ISO-2 (e.g., "USA" → "US")
   const fromIOC = IOC_TO_ISO[upper];
   if (fromIOC) return isoToEmoji(fromIOC);
+  const fromIso3 = ISO3_TO_ISO[upper];
+  if (fromIso3) return isoToEmoji(fromIso3);
 
   // 3. If exactly 2 characters, assume ISO-2 and convert directly
   if (upper.length === 2) return isoToEmoji(upper);
