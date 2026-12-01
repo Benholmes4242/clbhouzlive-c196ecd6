@@ -1,5 +1,5 @@
 /**
- * PlayerPageSkeleton — matches the P1 anatomy: dark hero block + section
+ * PlayerPageSkeleton — matches the hybrid (.pv9) hero (Brief 71A) + section
  * bones. Canonical shimmer via the base Skeleton (dark variant on the hero band).
  *
  * Eager-imported (used as the Suspense route fallback and as the in-page
@@ -8,11 +8,20 @@
  */
 
 import { Skeleton } from '@/components/ui/skeleton';
+import type { CSSProperties } from 'react';
 import { MEMBER_PANEL, PAGE_CANVAS } from '@/lib/tokens/surfaces';
+import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
+import { HERO_CONTENT_BOTTOM, HERO_CONTENT_TOP } from '@/lib/heroHeights';
 
 const SLATE_50 = PAGE_CANVAS;
 const SURFACE = MEMBER_PANEL;
 const HAIRLINE_INK_8 = 'rgba(255,255,255,0.10)';
+/* Mirrors HeroSection PLAYER_BACKDROP, PlayerCutout mask and --ov48-tile; inlined to stay off the tourhub chunk. */
+const PLAYER_BACKDROP = 'linear-gradient(180deg,#59606B 0%,#2A2D33 55%,#0A0A0C 100%)';
+const CUTOUT_MASK = 'linear-gradient(90deg, transparent 0%, #000 30%), linear-gradient(180deg, #000 72%, transparent 100%)';
+const TILE = '#141418';
+/* Measured kicker row with a flag and no college stamp (16.5px); the stamp row is 20px, so loaded names only move down. */
+const KICKER_ROW = 16.5;
 
 function Bone({ w, h, radius = 6, dark = false }: { w: number | string; h: number; radius?: number; dark?: boolean }) {
   return (
@@ -25,27 +34,36 @@ function Bone({ w, h, radius = 6, dark = false }: { w: number | string; h: numbe
 
 export function PlayerPageSkeleton() {
   return (
-    <div style={{ background: SLATE_50, minHeight: '100vh', paddingTop: 'var(--chrome-total-h, 0px)' }}>
-      {/* Hero bone — same anatomy as HeroSection: 268px canvas band, 80x84
-          squircle pinned right and centred, bottom-aligned text column. */}
-      <div style={{ position: 'relative', minHeight: 268, overflow: 'hidden', background: PAGE_CANVAS }}>
-        <div style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}>
-          <Skeleton variant="dark" style={{ width: 80, height: 84, borderRadius: '34%' }} />
+    <div data-player-skeleton style={{ background: SLATE_50, minHeight: '100vh' }}>
+      {/* Brief 71A — hybrid hero bone. Same boxes as HeroSection/HybridPhotoFrame:
+          band from y=0 (immersive route, no chrome padding), content from
+          HERO_CONTENT_TOP, cutout box at CHROME_CLEARANCE/right -14/240 tall with
+          the cutout's mask. Bones are the smallest loaded shape so the page only
+          grows downward when data lands: kicker row = flag line, body = 2 lines. */}
+      <div data-player-skeleton-band style={{ position: 'relative', overflow: 'hidden', background: PLAYER_BACKDROP, paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }}>
+        <div data-player-skeleton-cutout style={{ position: 'absolute', top: CHROME_CLEARANCE, right: -14, height: 240, width: 180, WebkitMaskImage: CUTOUT_MASK, maskImage: CUTOUT_MASK, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties}>
+          <Skeleton variant="dark" style={{ width: '100%', height: '100%', borderRadius: 0 }} />
         </div>
-        <div style={{ position: 'relative', minHeight: 268, padding: '24px 16px 16px', paddingRight: 114, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', boxSizing: 'border-box' }}>
-          <Bone w={200} h={10} dark />
-          <div style={{ marginTop: 10 }}><Bone w={220} h={30} dark /></div>
-          <div style={{ marginTop: 10 }}><Bone w={260} h={12} dark /></div>
-          <div style={{ marginTop: 6 }}><Bone w={180} h={12} dark /></div>
-          <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.18)', display: 'flex', gap: 32 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><Bone w={36} h={21} dark /><Bone w={48} h={10} dark /></div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><Bone w={36} h={21} dark /><Bone w={56} h={10} dark /></div>
+        <div style={{ position: 'relative', margin: '0 16px', minWidth: 0 }}>
+          <div data-player-skeleton-kicker style={{ height: KICKER_ROW, display: 'flex', alignItems: 'center' }}><Bone w={150} h={10} dark /></div>
+          <div data-player-skeleton-name style={{ marginTop: 8, maxWidth: 200, height: 30 * 1.02 * 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
+            <Bone w={190} h={24} dark />
+            <Bone w={130} h={24} dark />
+          </div>
+          <div data-player-skeleton-body style={{ marginTop: 6, maxWidth: 260, height: 13.5 * 1.45 * 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
+            <Bone w={250} h={11} dark />
+            <Bone w={170} h={11} dark />
           </div>
         </div>
       </div>
+      <div data-player-skeleton-tiles style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, padding: '16px 16px 0' }}>
+        {[0, 1, 2, 3].map((i) => <div key={i} style={{ height: 68, borderRadius: 18, background: TILE }} />)}
+      </div>
+      {/* Follow pill row (.pv9-act: 14px top + 36px pill). */}
+      <div style={{ padding: '14px 16px 0' }}><Bone w={96} h={36} radius={999} /></div>
 
-      {/* Season cards bone */}
-      <div style={{ padding: '16px 16px 12px' }}>
+      {/* Season cards bone — top sits where the first loaded section starts. */}
+      <div data-player-skeleton-first-section style={{ padding: '16px 16px 12px' }}>
         <Bone w={90} h={10} />
         <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
           {[0, 1, 2, 3].map((i) => (
