@@ -10,10 +10,12 @@ export function chartRows(rows: ArgumentRow[]): ArgumentRow[] {
   return rows.length > 12 ? [...rows].sort((a,b) => Math.abs(b.divergence)-Math.abs(a.divergence) || a.publishedRank-b.publishedRank).slice(0,10).sort((a,b) => a.listRank-b.listRank) : [...rows].sort((a,b) => a.listRank-b.listRank);
 }
 /** Opens inside the tapped row, under its track; a tap anywhere on the row except View course toggles it. */
-function Detail({ row, n, onOpen }: { row: ArgumentRow; n:number; onOpen:(id:string)=>void }) {
+function Detail({ row, n, onOpen, baseline }: { row: ArgumentRow; n:number; onOpen:(id:string)=>void; baseline?: Map<string, number> }) {
+  /* Brief 73: positive = golfers moved it up over the last four weeks; zero or unknown renders nothing. */
+  const move = baseline?.has(row.id) ? (baseline.get(row.id) as number) - row.memberRank : 0;
   return <div className="t100b-detail" data-compare-detail>
     <span className="t100b-thumb"><CourseImageFallback courseId={row.id} courseName={row.name} imageUrl={row.imageUrl} style={{ height: '100%' }} /></span>
-    <span className="t100b-detail-copy"><span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span><span className="t100b-why">{whyLine(row,n)}</span><button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button></span>
+    <span className="t100b-detail-copy"><span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span><span className="t100b-why">{whyLine(row,n)}</span>{move > 0 ? <span className="t100b-move" data-tone="up">↑{move} this month</span> : move < 0 ? <span className="t100b-move" data-tone="down">↓{Math.abs(move)} this month</span> : null}<button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button></span>
   </div>;
 }
 /** A position's centre on the track, inset by the 6px half-width of the widest mark. */
@@ -21,7 +23,7 @@ function position(p: number, n: number) {
   return `calc((100% - 12px) * ${(p - 1) / Math.max(1, n - 1)} + 6px)`;
 }
 /** Option C: the full name and the gap above, the two positions and their numbers on the track. */
-function CompareRow({ row, n, selected, onSelect, onOpen }: { row: ArgumentRow; n: number; selected: string | null; onSelect: (id: string) => void; onOpen: (id: string) => void }) {
+function CompareRow({ row, n, selected, onSelect, onOpen, baseline }: { row: ArgumentRow; n: number; selected: string | null; onSelect: (id: string) => void; onOpen: (id: string) => void; baseline?: Map<string, number> }) {
   const agree = row.divergence === 0;
   const up = row.divergence > 0;
   const fill = agree ? '' : up ? 't100b-green' : 't100b-red';
@@ -40,20 +42,20 @@ function CompareRow({ row, n, selected, onSelect, onOpen }: { row: ArgumentRow; 
       <em className="t100b-num" style={{ left: position(row.listRank, n) }}>{row.listRank}</em>
       {agree ? null : <em className={tone ? `t100b-num ${tone}` : 't100b-num'} style={{ left: position(row.memberRank, n) }}>{row.memberRank}</em>}
     </span>
-  </button>{isSelected ? <Detail row={row} n={n} onOpen={onOpen} /> : null}</div>;
+  </button>{isSelected ? <Detail row={row} n={n} onOpen={onOpen} baseline={baseline} /> : null}</div>;
 }
-function Chart({ rows,n,selected,onSelect,onOpen,onSeeAll }: { rows:ArgumentRow[];n:number;selected:string|null;onSelect:(id:string)=>void;onOpen:(id:string)=>void;onSeeAll?:()=>void }) {
+function Chart({ rows,n,selected,onSelect,onOpen,onSeeAll,baseline }: { rows:ArgumentRow[];n:number;selected:string|null;onSelect:(id:string)=>void;onOpen:(id:string)=>void;onSeeAll?:()=>void;baseline?:Map<string, number> }) {
   /* "Golfers agree" joins the key only when a row actually on screen agrees,
      so the page's capped ten and the see-all sheet are checked separately. */
   const agrees = rows.some(r => r.divergence === 0);
-  return <><div className="t100b-keyrow"><div className="t100b-key"><span className="t100b-key-item"><i className="t100b-dot t100b-official t100b-key-dot" />Official rank</span>{agrees ? <span className="t100b-key-item"><i className="t100b-agree t100b-key-dot" />Golfers agree</span> : null}</div>{onSeeAll ? <button type="button" className="t100b-see-all" onClick={onSeeAll}>SEE ALL {n}<ChevronRight size={12} aria-hidden /></button> : null}</div><div className="t100b-axis"><span>1st</span><span>{ordinal(n)}</span></div>{rows.map(row => <CompareRow key={row.id} row={row} n={n} selected={selected} onSelect={onSelect} onOpen={onOpen} />)}</>;
+  return <><div className="t100b-keyrow"><div className="t100b-key"><span className="t100b-key-item"><i className="t100b-dot t100b-official t100b-key-dot" />Official rank</span>{agrees ? <span className="t100b-key-item"><i className="t100b-agree t100b-key-dot" />Golfers agree</span> : null}</div>{onSeeAll ? <button type="button" className="t100b-see-all" onClick={onSeeAll}>SEE ALL {n}<ChevronRight size={12} aria-hidden /></button> : null}</div><div className="t100b-axis"><span>1st</span><span>{ordinal(n)}</span></div>{rows.map(row => <CompareRow key={row.id} row={row} n={n} selected={selected} onSelect={onSelect} onOpen={onOpen} baseline={baseline} />)}</>;
 }
 /** Selection is local to each list-keyed chart; sheet course taps close before navigation. */
-export function Top100CompareChart({ rows,onOpenCourse }: { rows:ArgumentRow[];onOpenCourse:(id:string)=>void }) {
+export function Top100CompareChart({ rows,onOpenCourse,baseline }: { rows:ArgumentRow[];onOpenCourse:(id:string)=>void;baseline?:Map<string, number> }) {
   const [selected,setSelected]=useState<string|null>(null), [all,setAll]=useState(false);
   const select=(id:string) => setSelected(current => current===id ? null : id);
   const n=rows.length, capped=n>12;
-  return <div className="t100b-chart">{capped ? <div className="t100b-caption">The 10 biggest gaps of the {n}, in official order</div> : null}<Chart rows={chartRows(rows)} n={n} selected={selected} onSelect={select} onOpen={onOpenCourse} onSeeAll={capped ? () => setAll(true) : undefined} />
-    {all ? <BottomSheet open onClose={() => setAll(false)} scrollBody ariaLabelledBy="t100b-all-title"><div className="t100b"><div className="t100b-sheet"><div className="t100b-kicker">GOLFERS VERSUS THE OFFICIAL LIST</div><div id="t100b-all-title" className="t100b-title">All {n} compared</div><div className="t100b-sub">In official order. Tap a course to see why.</div><div className="t100b-chart"><Chart rows={[...rows].sort((a,b)=>a.listRank-b.listRank)} n={n} selected={selected} onSelect={select} onOpen={id => { setAll(false); onOpenCourse(id); }} /></div></div></div></BottomSheet> : null}
+  return <div className="t100b-chart"><div className="t100b-caption">{capped ? `The 10 biggest gaps of the ${n}, in official order. Tap a course to see why.` : 'In official order. Tap a course to see why.'}</div><Chart rows={chartRows(rows)} baseline={baseline} n={n} selected={selected} onSelect={select} onOpen={onOpenCourse} onSeeAll={capped ? () => setAll(true) : undefined} />
+    {all ? <BottomSheet open onClose={() => setAll(false)} scrollBody ariaLabelledBy="t100b-all-title"><div className="t100b"><div className="t100b-sheet"><div className="t100b-kicker">GOLFERS VERSUS THE OFFICIAL LIST</div><div id="t100b-all-title" className="t100b-title">All {n} compared</div><div className="t100b-sub">In official order. Tap a course to see why.</div><div className="t100b-chart"><Chart rows={[...rows].sort((a,b)=>a.listRank-b.listRank)} baseline={baseline} n={n} selected={selected} onSelect={select} onOpen={id => { setAll(false); onOpenCourse(id); }} /></div></div></div></BottomSheet> : null}
   </div>;
 }

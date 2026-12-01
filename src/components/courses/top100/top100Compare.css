@@ -34,3 +34,7 @@
 .t100b-lb-rv{flex:none;font-size:20px;font-weight:700;color:var(--t100b-ink);min-width:28px;text-align:right}
 .t100b-lb-yc{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 0;font-size:14px;color:var(--t100b-mute)}
 .t100b-lb-yc b{color:var(--t100b-ink);font-weight:700}
+/* Brief 73: the month's move inside the Detail panel; .t100b-view keeps its 8px below it. */
+.t100b-move{margin-top:3px;font-size:12px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.t100b-move[data-tone="up"]{color:var(--t100b-green)}
+.t100b-move[data-tone="down"]{color:var(--t100b-red)}

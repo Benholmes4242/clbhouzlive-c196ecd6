@@ -29,7 +29,7 @@ import { ArgumentShell, Top100CardListShell, Top100PageShell } from './top100/to
 /** Gap between cards in the Top 100 list; its shell reads this (BRIEF_COURSES_SKELETONS_3A). */
 /** Card view only: tiles sit 10px apart; list rows keep 0. */
 export const TOP100_CARD_GAP = 10;
-import { argumentGroups, compareRows, MIN_QUALIFYING } from './top100/theArgument';
+import { compareRows, MIN_QUALIFYING } from './top100/theArgument';
 import { TOP100_PROGRESS_STALE_TIME, useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
 import { useTop100GolferBaseline } from '@/hooks/top100/useTop100GolferBaseline';
 import { Top100OneRatingAway, oneRatingAway } from './top100/Top100OneRatingAway';
@@ -256,7 +256,6 @@ const Top100CoursesHubPanel: React.FC = () => {
     const e = enrichment.get(c.id);
     return { id: c.id, name: c.name ?? '', imageUrl: c.thumbnail_image ?? null, publishedRank: rankFor(c, renderedList), rating: e?.rating ?? null, ratingCount: e?.ratingCount ?? 0, subScores:e?.subScores, ratedByYou:e?.ratedByYou ?? false };
   });
-  const { higher: argumentHigher, lower: argumentLower } = argumentGroups(argumentInputs);
   const comparisonRows = compareRows(argumentInputs);
   const listLabel = LISTS.find(l => l.id === renderedList)?.label ?? renderedList;
   /* BRIEF_TOP100_MONTHLY_MOVE: the golfers' order four weeks ago, for the
@@ -368,10 +367,7 @@ const Top100CoursesHubPanel: React.FC = () => {
           rows={comparisonRows}
           renderedList={renderedList}
           listLabel={listLabel}
-          higher={argumentHigher}
-          lower={argumentLower}
           baseline={argumentBaseline}
-          ratedCount={comparisonRows.length}
           onOpenCourse={openCourse}
         />
       ) : isLoading || enrichmentLoading ? (

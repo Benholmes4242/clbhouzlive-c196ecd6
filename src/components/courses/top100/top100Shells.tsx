@@ -8,7 +8,7 @@
  *  - A top100 card's text block is entirely conditional (members row,
  *    plays-to line, no-round line, and CategoryScores returns null with no
  *    scores), so the smallest settled card is its photo alone.
- *  - The Argument holds up to ARGUMENT_ROWS rows and can settle on one.
+ *  - The Argument is the chart alone (Brief 73); its lists are gone.
  *
  * Top100PageShell is the tab's PageLoadGate fallback, in page order. Each
  * section shell draws its SMALLEST settled state, and a section the list was
@@ -24,7 +24,6 @@ import {
 import { TOP100_PHOTO_H } from '../BrowseCourseCard';
 import { CourseListRowsShell } from '../CourseListRow';
 import { TOP100_CARD_GAP } from '../Top100CoursesHubPanel';
-import { ARGUMENT_ROW_GAP, ARGUMENT_THUMB } from './TheArgumentSection';
 import './top100Compare.css';
 
 
@@ -53,21 +52,11 @@ export function YourHundredShell() {
   </div>;
 }
 
-/** The Argument: one row (its smallest settled count). */
+/** The Argument: the chart rows only (Brief 73 removed the argument lists). */
 export function ArgumentShell() {
   return (
     <Head>
       <div className="t100b-chart-shell">{Array.from({length:10},(_,i) => <div className="t100b-shell-row" key={i}><Bar className="t100b-shell-name" /><Bar className="t100b-shell-track" /></div>)}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: ARGUMENT_ROW_GAP }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: ARGUMENT_ROW_GAP }}>
-          <Bar style={{ width: ARGUMENT_THUMB.size, height: ARGUMENT_THUMB.size, borderRadius: ARGUMENT_THUMB.radius, flexShrink: 0 }} />
-          <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 6 }}>
-            <Bar style={{ height: 11, width: '60%' }} />
-            <Bar style={{ height: 9, width: '45%' }} />
-            <Bar style={{ height: 9, width: '35%' }} />
-          </div>
-        </div>
-      </div>
     </Head>
   );
 }
@@ -88,13 +77,14 @@ function Line({ className, w, style }: { className?: string; w: number | string;
   return <div className={className} style={style}><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: w, height: '0.72em' }} />{' '}</div>;
 }
 
-/** Golfers versus the official list at its smallest settled state: three chart rows, no caption, no see-all, one argument row. */
+/** Golfers versus the official list at its smallest settled state: the always-present one-line caption, then three chart rows, no see-all. */
 export function ComparisonShell() {
   return (
     <section aria-hidden className="t100b-section" data-comparison-shell>
       <Line className="t100b-kicker" w={220} />
       <div className="t100b-title"><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '86%', height: '0.72em' }} />{' '}<br /><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '52%', height: '0.72em' }} />{' '}</div>
       <div className="t100b-chart">
+        <Line className="t100b-caption" w={240} />
         <div className="t100b-keyrow"><Line className="t100b-key" w={92} /></div>
         <div className="t100b-axis"><Bar style={{ width: 18, height: 7 }} /><Bar style={{ width: 26, height: 7 }} /></div>
         {[0, 1, 2].map(i => (
@@ -103,17 +93,6 @@ export function ComparisonShell() {
             <span className="t100b-track" />
           </div>
         ))}
-      </div>
-      <div style={{ marginTop: 18 }}>
-        <Line style={{ fontSize: 11, lineHeight: 1 }} w={150} />
-        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: ARGUMENT_ROW_GAP }}>
-          <Bar style={{ width: ARGUMENT_THUMB.size, height: ARGUMENT_THUMB.size, borderRadius: ARGUMENT_THUMB.radius, flexShrink: 0 }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <Line style={{ fontSize: 13.5 }} w="58%" />
-            <Line style={{ marginTop: 3, fontSize: 11.5, lineHeight: 1.35 }} w="82%" />
-            <Line className="t100b-why" w="48%" />
-          </div>
-        </div>
       </div>
     </section>
   );

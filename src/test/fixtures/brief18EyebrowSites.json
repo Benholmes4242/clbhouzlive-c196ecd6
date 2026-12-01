@@ -236,10 +236,6 @@
     "eyebrow": "your-rounds-sheet-2"
   },
   {
-    "file": "src/components/courses/top100/TheArgumentSection.tsx",
-    "eyebrow": "the-argument-section-1"
-  },
-  {
     "file": "src/components/courses/Top100CoursesHubPanel.tsx",
     "eyebrow": "top100-courses-hub-panel-1"
   },

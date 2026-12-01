@@ -172,6 +172,7 @@ describe('BRIEF_TOP100_GOLFERS_VS_OFFICIAL — panel wiring', () => {
     // Global: four qualify; c4 rises (members 2nd, list 4th), c2 falls.
     expect(document.querySelectorAll('[data-golfers-versus]')).toHaveLength(1);
     expect(screen.getAllByText('Course 4').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Course 4' }));
     expect(screen.getByText((_, el) => el?.textContent === 'Officially ranked 4th, but golfers rank it 2nd')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'GB&I' }));
     // GB&I: c4 is not on the list, so three qualify and the groups recompute.
@@ -179,7 +180,8 @@ describe('BRIEF_TOP100_GOLFERS_VS_OFFICIAL — panel wiring', () => {
     expect(sections).toHaveLength(1);
     expect(sections[0].querySelector('.t100b-sub')).toBeNull();
     expect(screen.queryByText('Course 4')).toBeNull();
-    expect(screen.getByText((_, el) => el?.textContent === 'Officially ranked 3rd, but golfers rank it 2nd')).toBeInTheDocument();
+    const lines = [...document.querySelectorAll('.t100b-crow')].map(b => { fireEvent.click(b); const t = document.querySelector('.t100b-detail-line')?.textContent; fireEvent.click(b); return t; });
+    expect(lines).toContain('Officially ranked 3rd, but golfers rank it 2nd');
   });
 
 });
@@ -197,6 +199,7 @@ describe('BRIEF_TOP100_MONTHLY_MOVE — panel wiring', () => {
     // Global qualifying set: c1 members 1st, c4 members 2nd (list 4th) — c4 is the riser.
     f.baseline.mockReturnValue(new Map([['c4', 4]]));
     mountWithArgument();
+    fireEvent.click(screen.getByRole('button', { name: 'Course 4' }));
     expect(screen.getByText('↑2 this month')).toBeInTheDocument();
   });
 
@@ -217,8 +220,9 @@ describe('BRIEF_TOP100_OFFICIAL_RANK_AND_TAP — panel navigation', () => {
     Object.defineProperty(root, 'scrollTop', { value: 237, configurable: true });
     try {
       mountWithArgument();
+      fireEvent.click(screen.getByRole('button', { name: 'Course 4' }));
       expect(screen.getByText((_, el) => el?.textContent === 'Officially ranked 4th, but golfers rank it 2nd')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Course 4, open course' }));
+      fireEvent.click(screen.getByRole('button', { name: 'View course ›' }));
       expect(sessionStorage.getItem('top100-scroll')).toBe('237');
       expect(screen.getByTestId('course-location')).toHaveTextContent('/courses/c4');
     } finally {
