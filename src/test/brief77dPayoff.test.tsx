@@ -1,7 +1,7 @@
 /** Brief 77D: payoff tiles, par-type floor and unknown figures. Structure only. */
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -26,6 +26,7 @@ beforeEach(() => { cleanup(); f.counts = { rounds: 235, courses: 48, friends: 0 
 
 describe('Brief 77D payoff', () => {
   it('below the floor the par tiles are absent and the floor line shows', () => {
+    f.counts = { rounds: 5, courses: 4, friends: 0 };
     f.breakdown = { complete_rounds: 3, par3: par(0.4, 10), par4: par(0.6, 40), par5: par(-0.1, 10) };
     const r = mount();
     expect(r.container.querySelector('[data-done-par-tiles]')).toBeNull();
@@ -46,5 +47,23 @@ describe('Brief 77D payoff', () => {
     const r = mount();
     const keys = [...r.container.querySelectorAll('[data-done-index] [data-hybrid-tile]')].map((e) => e.getAttribute('data-hybrid-tile'));
     expect(keys).toEqual(['index', 'courses']);
+  });
+  it('ruling 9: a genuinely thin imported record shows the floor line', () => {
+    f.counts = { rounds: 6, courses: 3, friends: 0 };
+    f.breakdown = { complete_rounds: 0, par3: null, par4: null, par5: null };
+    const r = mount();
+    expect(r.container.querySelector('[data-done-floor]')).not.toBeNull();
+  });
+
+  it('ruling 9: a full record with few complete rounds keeps still reading until the ceiling, then the floor line', () => {
+    vi.useFakeTimers();
+    try {
+      f.breakdown = { complete_rounds: 3, par3: par(0.4, 10), par4: par(0.6, 40), par5: par(-0.1, 10) };
+      const r = mount();
+      expect(r.container.querySelector('[data-done-floor]')).toBeNull();
+      expect(r.container.querySelector('.connect-done-line')).not.toBeNull();
+      act(() => { vi.advanceTimersByTime(180_000); });
+      expect(r.container.querySelector('[data-done-floor]')).not.toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });

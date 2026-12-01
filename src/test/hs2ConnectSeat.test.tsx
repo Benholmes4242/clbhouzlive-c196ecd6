@@ -154,4 +154,21 @@ describe('HS2 circle seat', () => {
     await screen.findByTestId('connect-seat-list');
     expect(container.querySelector('[data-connect-seat-line]')?.textContent).toBe(line);
   });
+  it('Brief 77A ruling 2: the intro names no federation before the country step', async () => {
+    for (const connected of [27, 0]) {
+      st.connected = connected;
+      const { container, unmount } = mount();
+      await waitFor(() => expect(screen.queryByTestId('connect-seat-skeleton')).toBeNull());
+      for (const name of ['England Golf', 'iGolf', 'iPlay']) expect(container.textContent).not.toContain(name);
+      unmount();
+    }
+  });
+  it('Brief 77A ruling 3: with no circle the band kicker never repeats the title', async () => {
+    st.connected = 0;
+    const { container } = mount();
+    await waitFor(() => expect(screen.queryByTestId('connect-seat-headline')).toBeInTheDocument());
+    const kicker = container.querySelector('[data-connect-band] .ov48-kicker')?.textContent ?? '';
+    expect(kicker.length).toBeGreaterThan(0);
+    expect(kicker).not.toBe(screen.getByTestId('connect-seat-headline').textContent);
+  });
 });

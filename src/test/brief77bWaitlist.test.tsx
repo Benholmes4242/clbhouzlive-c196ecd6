@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CountryScreen } from '@/components/profile/handicap/whs/connect/CountryScreen';
 import { ComingSoonScreen } from '@/components/profile/handicap/whs/connect/ComingSoonScreen';
 import { WHS_COUNTRIES } from '@/lib/whs/whsCountries';
+import { WelcomeHandicap } from '@/features/onboarding/WelcomeHandicap';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'member' }, loading: false }) }));
@@ -71,5 +72,17 @@ describe('Brief 77B waiting list', () => {
     const { container } = wrap(<CountryScreen onSelect={vi.fn()} />);
     const card = container.querySelector('[data-country-live="gb-eng"]');
     expect(card?.querySelectorAll('[data-country-who] > div')).toHaveLength(2);
+  });
+  it('(f) onboarding: a second tap on a joined row never calls leave()', async () => {
+    const agreed = WHS_COUNTRIES.find(c => !c.supported && c.comingSoon)!;
+    wrap(<WelcomeHandicap userId="member" connectCountryId={null} onOpenConnect={vi.fn()} onConnected={vi.fn()} />);
+    const button = await screen.findByRole('button', { name: agreed.name });
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
+    expect(st.upsert).toHaveBeenCalledTimes(1);
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
+    expect(st.del).not.toHaveBeenCalled();
+    expect(st.upsert).toHaveBeenCalledTimes(1);
   });
 });

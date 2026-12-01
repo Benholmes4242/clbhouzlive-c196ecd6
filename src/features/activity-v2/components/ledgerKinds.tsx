@@ -199,7 +199,7 @@ export function resolveKind(row: {
 
   // HANDICAP WAITLIST (Brief 77E) -----------------------------------
   if (t === 'handicap_country_live') {
-    return { left: 'tile', right: 'none', tile: { icon: Flag, fg: ACT.AMBER_DEEP, bg: ACT.AMBER_SOFT }, isSystem: true };
+    return { left: 'tile', right: 'none', tile: { icon: Flag, fg: ACT.INK_60, bg: ACT.NEUTRAL }, isSystem: true }; // Brief 77 ruling 13: amber is reserved for "you"
   }
 
   // GAME / CROWNS ---------------------------------------------------

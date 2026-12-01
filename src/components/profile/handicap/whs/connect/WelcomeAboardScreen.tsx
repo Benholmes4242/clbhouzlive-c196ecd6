@@ -118,8 +118,10 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
   /* The hole-by-hole flag lands after this screen does. Poll for it, bounded. */
   const completeRounds = breakdown?.complete_rounds ?? 0;
   const [breakdownCeilingHit, setBreakdownCeilingHit] = useState(false);
+  /* Brief 77 ruling 9: keep the bounded wait running until the floor is reached, not the first round. */
+  const breakdownWaiting = completeRounds < RINGS_MIN_COMPLETE_ROUNDS;
   useEffect(() => {
-    if (completeRounds > 0) return;
+    if (!breakdownWaiting) return;
     const stop = setTimeout(() => setBreakdownCeilingHit(true), BREAKDOWN_CEILING_MS);
     const poll = setInterval(() => {
       queryClient.invalidateQueries({ queryKey: ['scoring-breakdown-all-courses'] });
@@ -129,7 +131,7 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
       clearTimeout(stop);
       clearInterval(poll);
     };
-  }, [completeRounds, queryClient]);
+  }, [breakdownWaiting, queryClient]);
 
   const { years, sinceYear } = useMemo(() => {
     const pts = (history ?? []).filter((p) => Number.isFinite(p.handicap_index));
@@ -186,9 +188,11 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
   const holesReady = holes.length > 0;
 
   /* Still arriving vs genuinely thin. Only the second gets the floor line. */
-  /* Brief 77D: once any complete round has landed the lag is over, so a record
-     still under the floor gets the floor line rather than "still reading". */
-  const breakdownSettled = breakdownCeilingHit || completeRounds > 0;
+  /* Brief 77 ruling 9: the floor line is for a genuinely thin record — the imported
+     total itself under the floor. A big record whose complete rounds are still under
+     the floor keeps "still reading" until the existing ceiling, then the floor line. */
+  const genuinelyThin = counts?.rounds != null && counts.rounds < RINGS_MIN_COMPLETE_ROUNDS;
+  const breakdownSettled = genuinelyThin || breakdownCeilingHit;
   const breakdownLanding = !ringsReady && !breakdownSettled;
   const belowFloor = !ringsReady && breakdownSettled;
 

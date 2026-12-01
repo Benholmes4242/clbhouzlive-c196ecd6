@@ -103,4 +103,10 @@ describe('Brief 77C sign in and connecting', () => {
     expect(container.textContent).not.toMatch(/\d\s*%|percent/i);
     expect(container.querySelector('[role="progressbar"], progress')).toBeNull();
   });
+  it('ruling 8: a failed sign-in keeps the membership number and clears only the password', async () => {
+    renderConnect();
+    await failWith('eg_auth_failed');
+    expect(screen.getByLabelText('Membership number')).toHaveValue('1234567890');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+  });
 });

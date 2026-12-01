@@ -204,7 +204,7 @@ export const EmptyStateScreen: React.FC<Props> = ({ onPickCountry, onDecline, la
       {!settled ? <div data-testid="connect-seat-skeleton" aria-busy="true" className="connect-seat-skeleton" style={embedded ? undefined : { paddingTop: CONNECT_BAND_TOP }}><span /><span /></div> : <>
         <ConnectBand
           embedded={embedded}
-          kicker={t('whsConnect.intro.bandKicker', { defaultValue: 'Connect your handicap' })}
+          kicker={circleShown ? t('whsConnect.intro.bandKicker', { defaultValue: 'Connect your handicap' }) : t('whsConnect.intro.bandKickerEmpty', { defaultValue: 'Official handicap' })}
           titleAttrs={{ 'data-testid': 'connect-seat-headline', 'data-connected': circleShown ? preview?.connected : 0 }}
           title={circleShown ? t('whsConnect.intro.seatHeadline', { count: preview?.connected, defaultValue: preview?.connected === 1 ? '1 golfer you follow is already here' : `${preview?.connected} golfers you follow are already here` }) : t('whsConnect.intro.seatEmptyHeadline', { defaultValue: 'Connect your handicap' })}
           sub={<span className="connect-seat-lede">{circleShown ? t('whsConnect.intro.seatLede', { defaultValue: 'Connect your official handicap and take your seat.' }) : t('whsConnect.intro.seatEmptyLede', { defaultValue: "Your index, every round you've posted, and how you score hole by hole." })}</span>}

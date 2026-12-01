@@ -213,6 +213,8 @@ export const WhsConnectScreen: React.FC<Props> = ({
   stepRef.current = step;
   const succeededRef = useRef(false);
   const justJoinedRef = useRef(false);
+  /* Brief 77 ruling 8: the number survives a failed sign-in remount; the password never does. */
+  const lastMembershipRef = useRef('');
   useEffect(() => {
     return () => {
       if (!succeededRef.current) {
@@ -258,6 +260,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
   };
 
   const handleSubmit = async (membershipNumber: string, password: string) => {
+    lastMembershipRef.current = membershipNumber;
     setSubmitting(true);
     setError(null);
     setErrorKind(null);
@@ -428,6 +431,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
         return (
           <EnglandGolfForm
             onSubmit={handleSubmit}
+            initialMembershipNumber={lastMembershipRef.current}
             error={error}
             errorKind={errorKind}
             submitting={completeOnSuccess && submitting}

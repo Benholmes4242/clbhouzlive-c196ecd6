@@ -39,7 +39,7 @@ vi.mock('@/features/social-suggestions/NobodySawThatRound', () => ({ NobodySawTh
 vi.mock('@/features/activity-v2/components/FeaturedMomentCard', () => ({ FeaturedMomentCard: () => null, pickFeaturedRow: () => null }));
 vi.mock('@/features/activity-v2/components/ActivityActionsSheet', () => ({ ActivityActionsSheet: () => null }));
 import { LedgerRow } from '@/features/activity-v2/components/LedgerRow';
-import { resolveKind } from '@/features/activity-v2/components/ledgerKinds';
+import { ACT, resolveKind } from '@/features/activity-v2/components/ledgerKinds';
 import { getActivityLink } from '@/features/activity-v2/utils/activityLinks';
 import type { ActivityFeedRowV2 } from '@/features/activity-v2/hooks/useActivityFeedV2';
 import { WHS_COUNTRIES } from '@/lib/whs/whsCountries';
@@ -79,6 +79,8 @@ describe('Brief 77E waitlist notify', () => {
     const spec = resolveKind(row);
     expect(spec.left).toBe('tile');
     expect(spec.isSystem).toBe(true);
+    expect(spec.tile?.bg).toBe(ACT.NEUTRAL);
+    expect(spec.tile?.fg).toBe(ACT.INK_60);
     expect(getActivityLink(row as never)).toBe('/manage/handicap');
     const { container } = render(<MemoryRouter><LedgerRow row={row} onMarkRead={vi.fn()} onLongPress={vi.fn()} /></MemoryRouter>);
     expect(container.textContent).toContain(copy.message);

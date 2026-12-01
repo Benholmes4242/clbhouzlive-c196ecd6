@@ -308,18 +308,6 @@
     "eyebrow": "streaks-sheet-1"
   },
   {
-    "file": "src/components/profile/handicap/whs/connect/CountryScreen.tsx",
-    "declaration": "GROUP_LABEL"
-  },
-  {
-    "file": "src/components/profile/handicap/whs/connect/CountryScreen.tsx",
-    "eyebrow": "country-screen-1"
-  },
-  {
-    "file": "src/components/profile/handicap/whs/connect/CountryScreen.tsx",
-    "eyebrow": "country-screen-2"
-  },
-  {
     "file": "src/components/profile/handicap/whs/sections/compare/CompareSheet.tsx",
     "eyebrow": "compare-sheet-1"
   },

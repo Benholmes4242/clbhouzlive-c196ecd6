@@ -26,6 +26,8 @@ interface Props {
    *  20px edges, and the submit button is the welcome primary pill in the
    *  setup footer position. Passed only by WelcomeHandicap. */
   setupEmbedded?: boolean;
+  /** Brief 77 ruling 8: prefill after a failed sign-in; the password always starts empty. */
+  initialMembershipNumber?: string;
 }
 
 /**
@@ -111,9 +113,10 @@ export const EnglandGolfForm: React.FC<Props> = ({
   errorKind = null,
   setupEmbedded = false,
   onChangeCountry,
+  initialMembershipNumber = '',
 }) => {
   const { t } = useTranslation('handicap');
-  const [membershipNumber, setMembershipNumber] = useState('');
+  const [membershipNumber, setMembershipNumber] = useState(initialMembershipNumber);
   const [password, setPassword] = useState('');
   const [reveal, setReveal] = useState(false);
 
