@@ -28,9 +28,9 @@ export function connectWrapperBackground(_stage: string): string {
 }
 
 /**
- * Top chrome. Every stage wears BackRow except 'done': the member has
- * connected and cannot go back, so done gets a bare spacer that keeps
- * BackRow's notch clearance (top + 4px bottom) but not its 44px control.
+ * Top chrome. Brief 77F: on the immersive host it floats (position absolute) over
+ * the band on every stage and never takes flow space or paints a ground. 'done'
+ * has no back control, so it renders an empty floating layer; no spacer anywhere.
  */
 export const ConnectTopChrome: React.FC<{
   stage: string;
@@ -39,16 +39,7 @@ export const ConnectTopChrome: React.FC<{
   immersive: boolean;
 }> = ({ stage, title, onBack, immersive }) => {
   if (stage === 'done') {
-    return (
-      <div
-        aria-hidden
-        data-testid="connect-done-spacer"
-        style={{
-          paddingTop: immersive ? 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px)' : 6,
-          paddingBottom: 4,
-        }}
-      />
-    );
+    return immersive ? <div aria-hidden data-connect-island-chrome style={{ position: 'absolute', top: 0, left: 0, width: 0, height: 0 }} /> : null;
   }
   return <BackRow title={title} onBack={onBack} immersive={immersive} />;
 };
@@ -462,9 +453,6 @@ export const WhsConnectScreen: React.FC<Props> = ({
       }}
     >
       {!hideChrome && <ConnectTopChrome stage={stage} title={HEADER_TITLE} onBack={BACKS[stage]} immersive={immersive} />}
-      {/* Brief 77A: the island floats on the immersive host. Stages not yet on the band
-          (later 77 briefs) keep the old in-flow clearance so nothing slides under it. */}
-      {!hideChrome && immersive && stage !== 'done' && stage !== 'intro' && stage !== 'country' && stage !== 'comingSoon' ? <div aria-hidden data-connect-chrome-spacer style={{ flexShrink: 0, height: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px + 48px)' }} /> : null}
       {activeScreen}
     </div>
   );

@@ -150,7 +150,7 @@ const CircleList: React.FC<{ rows: Array<CirclePerson | 'you'> }> = ({ rows }) =
     {rows.map(row => row === 'you' ?
       <div className="connect-seat-row connect-seat-you" key="you" data-seat-person="you">
         <span className="connect-seat-avatar">?</span>
-        <div className="connect-seat-name"><b>{t('whsConnect.intro.circleYou', { defaultValue: 'You' })}</b><span>{t('whsConnect.intro.seatYouLine', { defaultValue: 'your index goes here' })}</span></div>
+        <div className="connect-seat-name"><b>{t('whsConnect.intro.circleYou', { defaultValue: 'You' })}</b><span>{t('whsConnect.intro.seatYouLine', { defaultValue: 'Your index goes here' })}</span></div>
         <span className="connect-seat-slot" aria-hidden="true" />
       </div> :
       <div className="connect-seat-row" key={row.user_id} data-seat-person={row.user_id}>
