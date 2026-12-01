@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  INK, MUTE, DIM, PANEL, BORDER, GOOD, BAD,
-  LABEL_LG, CAPTION, HERO_FIG, NUM, TRACK,
-} from './designTokens';
-import { PrimaryButton, FooterBar, Stage, StageHead } from './Primitives';
+import { PrimaryButton, FooterBar, Stage } from './Primitives';
+import { formatNumber } from '@/i18n/format';
+import { ConnectBand } from './ConnectBand';
+import { EyebrowHead } from './CountryScreen';
+import { HybridHead } from '@/features/tourhub/components/overview-v3/OverviewHybridSections';
+import './connect-seat.css';
 import { useImportedCounts } from './useImportedCounts';
 import {
   useHandicapHistory,
@@ -13,9 +14,7 @@ import {
   useNemesisHoles,
 } from '@/lib/whs/hooks';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import ParRings from './ParRings';
 import { stripClubSuffix } from './useConnectIntroCourse';
-import { useRingSize } from './useRingSize';
 import { bodyNameForProvider } from '@/lib/whs/whsCountries';
 
 interface Props {
@@ -69,13 +68,13 @@ const RINGS_MIN_HOLES_PER_PAR = 20;
 
 const MINUS = '\u2212';
 
-/** Signed 2dp figure for the damaging-holes block: +x, MINUS x, or bare 0.00. */
-function signed(v: number): string {
-  if (v > 0) return `+${v.toFixed(2)}`;
-  if (v < 0) return `${MINUS}${Math.abs(v).toFixed(2)}`;
-  return v.toFixed(2);
-}
 const DASH = '\u2014';
+/** Brief 77D: signed one-decimal figure with a true minus. */
+function signed1(v: number): string {
+  if (v > 0) return `+${v.toFixed(1)}`;
+  if (v < 0) return `${MINUS}${Math.abs(v).toFixed(1)}`;
+  return v.toFixed(1);
+}
 
 const fmtIndex = (h: number | null) => {
   if (h === null || h === undefined) return DASH;
@@ -83,8 +82,8 @@ const fmtIndex = (h: number | null) => {
 };
 
 /**
- * STAGE 5 - THE PAYOFF. The index IS the screen: a HERO_FIG on SURFACE, then
- * where the shots go, then the holes that cost most. No card carries the index.
+ * STAGE 5 - THE PAYOFF (Brief 77D). Band, record tiles, par-type tiles under the
+ * floor, then the most damaging holes in one card. Delta display retired with the hero figure.
  */
 export const WelcomeAboardScreen: React.FC<Props> = ({
   handicapIndex,
@@ -95,7 +94,6 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
   const { t } = useTranslation('handicap');
   const { user } = useSupabaseSession();
   const queryClient = useQueryClient();
-  const ringSize = useRingSize(92, 78);
   const { data: counts, isFetching: countsFetching } = useImportedCounts(connectionId, { allowZero: true });
   const { data: history, isFetching: historyFetching } = useHandicapHistory(
     connectionId ?? undefined,
@@ -133,7 +131,7 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
     };
   }, [completeRounds, queryClient]);
 
-  const { delta, years, sinceYear } = useMemo(() => {
+  const { years, sinceYear } = useMemo(() => {
     const pts = (history ?? []).filter((p) => Number.isFinite(p.handicap_index));
     if (pts.length === 0) {
       return { delta: null as number | null, years: null as number | null, sinceYear: null as number | null };
@@ -153,8 +151,6 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
     return { delta: d, years: spanYears, sinceYear: new Date(first).getFullYear() };
   }, [history, handicapIndex]);
 
-  const improved = delta !== null && delta < 0;
-  const deltaColor = delta === null ? MUTE : improved ? GOOD : BAD;
 
   /* The copy must not assert completion the member cannot see. While the
      figures are still landing the headline states what is happening. */
@@ -190,199 +186,77 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
   const holesReady = holes.length > 0;
 
   /* Still arriving vs genuinely thin. Only the second gets the floor line. */
-  const breakdownLanding = !ringsReady && !breakdownCeilingHit;
-  const belowFloor = !ringsReady && breakdownCeilingHit;
+  /* Brief 77D: once any complete round has landed the lag is over, so a record
+     still under the floor gets the floor line rather than "still reading". */
+  const breakdownSettled = breakdownCeilingHit || completeRounds > 0;
+  const breakdownLanding = !ringsReady && !breakdownSettled;
+  const belowFloor = !ringsReady && breakdownSettled;
+
+  const providerName = bodyNameForProvider(provider);
+  const sub = !countersPending && !emptyRecord && sinceYear
+    ? `${t('whsConnect.done.since', { year: sinceYear, defaultValue: `On your record since ${sinceYear}.` })} ${lead}`
+    : lead;
+
+  /* Brief 77D: a figure not known yet is left out, never a dash. */
+  const indexKnown = handicapIndex != null;
+  const recordTiles: ConnectTile[] = [
+    indexKnown ? { key: 'index', value: fmtIndex(handicapIndex), label: t('whsConnect.done.tileIndex', { defaultValue: 'Handicap index' }) } : null,
+    counts?.rounds != null && !emptyRecord ? { key: 'rounds', value: formatNumber(counts.rounds), label: t('whsConnect.done.tileRounds', { defaultValue: 'Rounds' }) } : null,
+    counts?.courses != null && !emptyRecord ? { key: 'courses', value: formatNumber(counts.courses), label: t('whsConnect.done.tileCourses', { defaultValue: 'Courses' }) } : null,
+  ].filter(Boolean) as ConnectTile[];
+
+  const parTiles: ConnectTile[] = ringsReady
+    ? ([['par3', par3!], ['par4', par4!], ['par5', par5!]] as const).map(([k, v]) => ({
+        key: k,
+        value: signed1(v.avg_over),
+        label: t(`whsConnect.rings.${k}`),
+        sub: t('whsConnect.done.holesCount', { n: formatNumber(v.holes_played), defaultValue: `${formatNumber(v.holes_played)} holes` }),
+      }))
+    : [];
 
   return (
     <>
-      <Stage>
-        <StageHead
-          kicker={t('whsConnect.done.kicker')}
-          headline={headline}
-          lead={lead}
+      <Stage style={{ padding: 0 }}>
+        <ConnectBand
+          kicker={t('whsConnect.done.kicker77', { provider: providerName, defaultValue: `Connected · ${providerName}` })}
+          title={headline}
+          sub={sub}
         />
 
-        {/* a. THE INDEX. No card - the figure is the screen. */}
-        {(!emptyRecord || handicapIndex != null) && <div data-done-index="" style={{ marginTop: 40 }}>
-          <div style={{ ...LABEL_LG, marginBottom: 12 }}>{t('whsConnect.done.indexLabel')}</div>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
-            <div style={HERO_FIG}>
-              {countersPending && handicapIndex === null ? DASH : fmtIndex(handicapIndex)}
-            </div>
-            {delta !== null ? (
-              <div style={{ paddingBottom: 8 }}>
-                <div
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 700,
-                    color: deltaColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    ...NUM,
-                  }}
-                >
-                  <span aria-hidden>{improved ? '\u25BC' : '\u25B2'}</span>
-                  {`${improved ? MINUS : '+'}${Math.abs(delta).toFixed(1)}`}
-                </div>
-                <div style={{ ...LABEL_LG, marginTop: 6 }}>{t('whsConnect.done.span')}</div>
-              </div>
-            ) : null}
-          </div>
-          {!emptyRecord && counts?.courses && sinceYear ? (
-            <div style={{ ...LABEL_LG, color: DIM, marginTop: 14 }}>
-              {t('whsConnect.done.coursesSince', { courses: counts.courses, year: sinceYear })}
-            </div>
-          ) : null}
-        </div>}
+        <ConnectTiles tiles={recordTiles} attr="data-done-index" />
 
-        {/* b. WHERE YOUR SHOTS GO */}
-        {!emptyRecord && ringsReady ? (
-          <div style={{ marginTop: 44 }}>
-            <div style={{ ...LABEL_LG, marginBottom: 6 }}>{t('whsConnect.done.shotsLabel')}</div>
-            <div style={{ ...CAPTION, color: MUTE, marginBottom: 22 }}>
-              {t('whsConnect.rings.caption')}
-            </div>
-            <ParRings
-              par3={{ value: par3!.avg_over, holes: par3!.holes_played }}
-              par4={{ value: par4!.avg_over, holes: par4!.holes_played }}
-              par5={{ value: par5!.avg_over, holes: par5!.holes_played }}
-              size={ringSize}
-              labels={{
-                par3: t('whsConnect.rings.par3'),
-                par4: t('whsConnect.rings.par4'),
-                par5: t('whsConnect.rings.par5'),
-              }}
-              holesLabel={(n) => t('whsConnect.rings.holes', { n })}
-            />
-          </div>
+        {!emptyRecord && (ringsReady || breakdownLanding || belowFloor) ? (
+          <section data-done-shots>
+            <HybridHead eyebrow={t('whsConnect.done.shotsLabel')} title={t('whsConnect.done.shotsTitle', { defaultValue: 'Over par, on average' })} />
+            {ringsReady ? <ConnectTiles tiles={parTiles} attr="data-done-par-tiles" /> : null}
+            {breakdownLanding ? <p className="connect-done-line">{t('whsConnect.done.shotsLanding')}</p> : null}
+            {belowFloor ? <p className="connect-done-line" data-done-floor>{t('whsConnect.done.floor')}</p> : null}
+          </section>
         ) : null}
 
-        {/* STILL LANDING: the flag on each score flips after this screen mounts. */}
-        {!emptyRecord && breakdownLanding ? (
-          <div style={{ marginTop: 44 }}>
-            <div style={{ ...LABEL_LG, marginBottom: 10 }}>{t('whsConnect.done.shotsLabel')}</div>
-            <div style={{ ...CAPTION, color: MUTE }}>{t('whsConnect.done.shotsLanding')}</div>
-          </div>
-        ) : null}
-
-        {/* GENUINELY THIN: one honest line. No empty rings, no zero bars. */}
-        {!emptyRecord && belowFloor ? (
-          <div style={{ ...CAPTION, color: MUTE, marginTop: 44 }}>
-            {t('whsConnect.done.floor')}
-          </div>
-        ) : null}
-
-        {/* c. THE HOLES THAT COST MOST. White squares on SURFACE. */}
         {!emptyRecord && holesReady ? (
-          <div style={{ marginTop: 44 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                marginBottom: 14,
-              }}
-            >
-              <div style={LABEL_LG}>{t('whsConnect.done.damagingLabel')}</div>
-              <div style={LABEL_LG}>{t('whsConnect.done.damagingAside')}</div>
+          <section data-done-holes>
+            <EyebrowHead eyebrow={t('whsConnect.done.damagingLabel')} note={t('whsConnect.done.damagingAside')} />
+            <div className="ov48-card connect-holes-card">
+              {holes.slice(0, 3).map((h) => {
+                const plays = t('whsConnect.done.plays', { count: h.times_played });
+                const stat = h.field_avg_over == null
+                  ? t('whsConnect.done.holeStatNoField', { you: signed1(h.my_avg_over), plays })
+                  : t('whsConnect.done.holeStat', { you: signed1(h.my_avg_over), field: signed1(h.field_avg_over), plays });
+                const course = h.course_name ? stripClubSuffix(h.course_name) : t('whsConnect.done.courseUnknown');
+                return (
+                  <div key={`${h.course_id}-${h.hole_no}`} className="connect-hole-row" data-done-hole>
+                    <span className="connect-hole-no">{h.hole_no}</span>
+                    <div className="connect-hole-copy">
+                      <b>{t('whsConnect.done.holeTitle', { n: h.hole_no, course, defaultValue: `Hole ${h.hole_no} · ${course}` })}</b>
+                      <span>{`Par ${h.par} · ${stat}`}</span>
+                    </div>
+                    <span className="connect-hole-you">{signed1(h.my_avg_over)}</span>
+                  </div>
+                );
+              })}
             </div>
-            {holes.slice(0, 3).map((h) => {
-              const gap = h.field_avg_over == null ? h.my_avg_over : h.my_avg_over - h.field_avg_over;
-              const plays = t('whsConnect.done.plays', { count: h.times_played });
-              return (
-              <div
-                key={`${h.course_id}-${h.hole_no}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 14,
-                  background: PANEL,
-                  border: `1px solid ${BORDER}`,
-                  borderRadius: 14,
-                  padding: 14,
-                  marginBottom: 10,
-                }}
-              >
-                {/* The raised square: the hole number, nothing else. */}
-                <div
-                  style={{
-                    width: 52,
-                    height: 52,
-                    flexShrink: 0,
-                    borderRadius: 12,
-                    background: TRACK,
-                    border: `1px solid ${BORDER}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 2,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 20,
-                      fontWeight: 700,
-                      letterSpacing: '-0.03em',
-                      color: INK,
-                      ...NUM,
-                    }}
-                  >
-                    {h.hole_no}
-                  </span>
-                  <span style={{ ...LABEL_LG, fontSize: 11 }}>{`PAR ${h.par}`}</span>
-                </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 700,
-                      letterSpacing: '-0.015em',
-                      color: INK,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {h.course_name ? stripClubSuffix(h.course_name) : t('whsConnect.done.courseUnknown')}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 11.5,
-                      fontWeight: 500,
-                      letterSpacing: 0,
-                      color: DIM,
-                      marginTop: 5,
-                      ...NUM,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {h.field_avg_over == null
-                      ? t('whsConnect.done.holeStatNoField', { you: signed(h.my_avg_over), plays })
-                      : t('whsConnect.done.holeStat', { you: signed(h.my_avg_over), field: signed(h.field_avg_over), plays })}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    fontSize: 20,
-                    fontWeight: 700,
-                    letterSpacing: '-0.03em',
-                    color: gap > 0 ? BAD : MUTE,
-                    flexShrink: 0,
-                    ...NUM,
-                  }}
-                >
-                  {signed(gap)}
-                </div>
-              </div>
-              );
-            })}
-          </div>
+          </section>
         ) : null}
         <div style={{ height: 28 }} />
       </Stage>
@@ -393,5 +267,22 @@ export const WelcomeAboardScreen: React.FC<Props> = ({
     </>
   );
 };
+
+interface ConnectTile { key: string; value: string; label: string; sub?: string }
+/** Brief 77D: hybrid tile look with an optional third line; plain ink values, no colour classes. */
+const ConnectTiles: React.FC<{ tiles: ConnectTile[]; attr: string }> = ({ tiles, attr }) =>
+  tiles.length ? (
+    <div className="ov48-tiles connect-done-tiles" {...{ [attr]: '' }} style={{ gridTemplateColumns: `repeat(${tiles.length},minmax(0,1fr))` }}>
+      {tiles.map((c) => (
+        <div key={c.key} className="ov48-tile" data-hybrid-tile={c.key}>
+          <div>
+            <b>{c.value}</b>
+            <div className="ov48-tile-label">{c.label}</div>
+            {c.sub ? <div className="connect-tile-sub">{c.sub}</div> : null}
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : null;
 
 export default WelcomeAboardScreen;

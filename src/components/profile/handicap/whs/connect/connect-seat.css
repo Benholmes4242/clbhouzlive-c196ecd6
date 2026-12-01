@@ -86,3 +86,17 @@
 .connect-step[data-step-state="todo"] .connect-step-dot { border: 1.5px solid rgba(255,255,255,.25); }
 .connect-step[data-step-state="todo"] { color: rgba(248,250,252,.45); }
 .connect-steps-note { margin: 10px 16px 0; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.55); text-align: left; }
+
+/* Brief 77D — payoff */
+.connect-done-tiles { padding: 16px 16px 0; }
+.connect-done-tiles .ov48-tile b { color: #F8FAFC; }
+.connect-tile-sub { margin-top: 3px; font-size: 11px; color: rgba(248,250,252,.45); }
+.connect-done-line { margin: 12px 16px 0; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.6); }
+.connect-holes-card { margin: 0 16px; padding: 4px 14px; }
+.connect-hole-row { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.connect-hole-row + .connect-hole-row { border-top: 1px solid rgba(255,255,255,.05); }
+.connect-hole-no { flex: none; width: 36px; height: 36px; border-radius: 12px; background: #141418; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #F8FAFC; font-variant-numeric: tabular-nums; }
+.connect-hole-copy { flex: 1; min-width: 0; }
+.connect-hole-copy > b { display: block; font-size: 14.5px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connect-hole-copy > span { display: block; margin-top: 2px; font-size: 12px; color: rgba(248,250,252,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.connect-hole-you { flex: none; font-size: 17px; font-weight: 700; color: #F8FAFC; font-variant-numeric: tabular-nums; }
