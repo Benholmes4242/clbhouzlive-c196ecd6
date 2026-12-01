@@ -14,7 +14,8 @@ import { PlayerForm } from '@/features/tourhub/player-v2/sections/PlayerForm';
 import { formTitle, nextStartLabel, seasonTitle, gameTitle } from '@/features/tourhub/player-v2/playerRules';
 import { PlayerGame } from '@/features/tourhub/player-v2/sections/PlayerGame';
 import { PlayerShots, calloutLede, youFootValues, boldRuns } from '@/features/tourhub/player-v2/sections/PlayerShots';
-import { holeCallout, youAgainst } from '@/features/tourhub/player-v2/playerRules';
+import { holeCallout, youAgainst, roundLead, roundAnalysis } from '@/features/tourhub/player-v2/playerRules';
+import { PlayerRoundByRound, PlayerMajors, roundsLede, majorsHead } from '@/features/tourhub/player-v2/sections/PlayerSeasonDetails';
 import { createInstance } from 'i18next';
 import enTour from '@/locales/en/tourhub.json';
 import type { TourPlayer } from '@/features/tourhub/hooks/useTourHubData';
@@ -189,5 +190,44 @@ describe('Brief 69B — his shots and you against him', () => {
     const { container } = render(<PlayerShots him={him} tour={tourAvg} mine={null} code="pga" />);
     expect(container.querySelector('[data-player-section=you]')).toBeNull();
     expect(container.querySelector('[data-you-against]')).toBeNull();
+  });
+});
+
+describe('Brief 69C — round by round and majors', () => {
+  const ev = (i: number, name: string, r: [number, number, number, number], extra: Record<string, unknown> = {}) => ({ tournament_id: `e${i}`, name, end_date: `2026-0${i}-10`, display_position: 'T4', is_winner: false, beat_percent: 80, round_1: r[0], round_2: r[1], round_3: r[2], round_4: r[3], ...extra }) as unknown as PlayerResult;
+  const results = [ev(1, 'Event A', [-2, -3, -4, -5]), ev(2, 'Event B', [-1, -10, -3, -4]), ev(3, 'Event C', [-3, -2, -3, -6])];
+  it('rounds head and lede come from roundLead', () => {
+    const lead = roundLead(roundAnalysis(results).averages, 'pga')!;
+    const { container } = render(<PlayerRoundByRound results={results} tour="pga" />);
+    const sec = container.querySelector('[data-player-section=rounds]')!;
+    expect(sec.querySelector('[data-hero-head-title]')?.textContent).toBe(lead.bold);
+    expect(sec.querySelector('.ov-lede')?.textContent).toBe(roundsLede(lead.rest));
+    expect(roundsLede(lead.rest).startsWith(':')).toBe(false);
+  });
+  it('only the lowest round bar is marked best', () => {
+    const { container } = render(<PlayerRoundByRound results={results} tour="pga" />);
+    const bars = [...container.querySelectorAll('.pv-rounds > div')];
+    expect(bars).toHaveLength(4);
+    expect(bars.filter(b => b.getAttribute('data-best') === 'true')).toHaveLength(1);
+    expect(bars[roundAnalysis(results).lowest!].getAttribute('data-best')).toBe('true');
+  });
+  it('best rounds sit inside the card under a group label with the short round label', () => {
+    const { container } = render(<PlayerRoundByRound results={results} tour="pga" />);
+    const card = container.querySelector('[data-player-section=rounds] .pv9-rounds-card')!;
+    expect(card.querySelector('[data-best-rounds]')).not.toBeNull();
+    expect(card.querySelectorAll('.pv-best-row')).toHaveLength(3);
+    expect(container.querySelector('.pv-best')).toBeNull();
+    expect(readFileSync('src/locales/en/tourhub.json', 'utf8')).toContain('"roundMonth": "R{{n}} · {{month}}"');
+  });
+  it('majors split at ", and " and keep the whole line otherwise', () => {
+    expect(majorsHead('Three top 5s from four majors, and second at the Masters.')).toEqual({ title: 'Three top 5s from four majors', lede: 'Second at the Masters.' });
+    expect(majorsHead('Best finish T30 at the Open.')).toEqual({ title: 'Best finish T30 at the Open', lede: null });
+  });
+  it('a won major is the white tile', () => {
+    const m = [ev(4, 'Masters Tournament', [-1, -1, -1, -1], { display_position: '1', is_winner: true, score: -11 }), ev(5, 'PGA Championship', [0, 0, 0, 0], { display_position: 'MC' })];
+    const { container } = render(<PlayerMajors results={m} year={2026} />);
+    const won = container.querySelectorAll('[data-player-section=majors] b[data-won]');
+    expect(won).toHaveLength(1);
+    expect(won[0].textContent).toBe('1');
   });
 });

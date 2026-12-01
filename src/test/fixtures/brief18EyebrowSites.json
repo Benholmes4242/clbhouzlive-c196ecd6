@@ -136,10 +136,6 @@
     "selector": ".tv-subtitle"
   },
   {
-    "file": "src/features/tourhub/player-v2/playerPage.css",
-    "selector": ".pv-best > small"
-  },
-  {
     "file": "src/features/tourhub/components/overview-v3/HybridHeroBands/pickPanels.css",
     "selector": ".pick-panel-label"
   },
