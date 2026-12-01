@@ -363,7 +363,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
       : undefined,
     country: () => setStep('intro'),
     form: () => setStep('country'),
-    comingSoon: () => { if (country && justJoinedRef.current) toast.success(`You\u2019re on the list for ${country.name}`); justJoinedRef.current = false; setStep('country'); },
+    comingSoon: () => { if (country && justJoinedRef.current) toast.success(`\u2713 You\u2019re on the list for ${country.name}`); justJoinedRef.current = false; setStep('country'); },
     sync: undefined,
     done: undefined,
     declined: () => setStep('intro'),

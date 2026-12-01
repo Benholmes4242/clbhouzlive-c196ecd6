@@ -311,7 +311,8 @@ const PORT_ONLY = new Set<string>([
 ]);
 
 /** Types the client handles beyond the port, each with its reason. */
-const CLIENT_ONLY = new Set<string>([]);
+// 77 rulings item 14: push taps for handicap_country_live stay on the default route on purpose.
+const CLIENT_ONLY = new Set<string>(['handicap_country_live']);
 
 describe('notifRoute handled-type coverage', () => {
   it('handles the same notification types in both files', () => {
