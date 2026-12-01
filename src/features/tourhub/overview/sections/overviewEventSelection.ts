@@ -11,12 +11,16 @@ export function isAlsoThisWeek(slide: HeroSlide, now = new Date()): boolean {
     return Number.isFinite(age) && age >= 0 && age < 3 * 86_400_000;
   }
   if (slide.type !== 'upcoming') return false;
-  const start = new Date(slide.tournament.startDate);
-  if (Number.isNaN(start.getTime()) || start.getTime() < now.getTime()) return false;
-  const sunday = new Date(now);
-  sunday.setDate(now.getDate() + ((7 - now.getDay()) % 7));
-  sunday.setHours(23, 59, 59, 999);
-  return start.getTime() <= sunday.getTime();
+  // Brief 74 §2: compare UTC calendar days, so a date-only start of today
+  // (midnight UTC) is never rejected as past.
+  const startDay = (slide.tournament.startDate ?? '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDay)) return false;
+  const endDay = (slide.tournament.endDate ?? '').slice(0, 10) || startDay;
+  const today = now.toISOString().slice(0, 10);
+  const sunday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + ((7 - now.getUTCDay()) % 7)))
+    .toISOString().slice(0, 10);
+  if (startDay >= today && startDay <= sunday) return true;
+  return startDay <= today && endDay >= today;
 }
 
 export function selectOverviewEventsAbove(slides: HeroSlide[], viewingId: string | null, now = new Date()) {

@@ -89,6 +89,24 @@ export function firstPerTour(rows: CachedTournament[], missing: TourId[]): Map<T
   return out;
 }
 
+/** Brief 74 §4: the first row per missing tour plus every row of that tour
+ *  whose dates overlap it, preserving the query's order. */
+export function firstGroupPerTour(rows: CachedTournament[], missing: TourId[]): Map<TourId, CachedTournament[]> {
+  const first = firstPerTour(rows, missing);
+  const day = (d: string | null | undefined) => (d ?? '').slice(0, 10);
+  const out = new Map<TourId, CachedTournament[]>();
+  for (const [tour, head] of first) {
+    const hs = day(head.start_date), he = day(head.end_date) || hs;
+    out.set(tour, rows.filter((row) => {
+      if (row.id === head.id) return true;
+      if (mapTourSlug(row.season?.tour_name || '') !== tour) return false;
+      const s = day(row.start_date), e = day(row.end_date) || s;
+      return !!s && s <= he && e >= hs;
+    }));
+  }
+  return out;
+}
+
 export async function fetchOverviewFallbackSlides(missing: TourId[], today: string): Promise<HeroSlide[]> {
   if (missing.length === 0) return [];
   const future = await supabase
@@ -100,9 +118,9 @@ export async function fetchOverviewFallbackSlides(missing: TourId[], today: stri
     .order('start_date', { ascending: true })
     .limit(500);
   if (future.error) throw future.error;
-  const next = firstPerTour((future.data ?? []) as unknown as CachedTournament[], missing);
+  const next = firstGroupPerTour((future.data ?? []) as unknown as CachedTournament[], missing);
   const stillMissing = missing.filter((tour) => !next.has(tour));
-  let past = new Map<TourId, CachedTournament>();
+  let past = new Map<TourId, CachedTournament[]>();
   if (stillMissing.length > 0) {
     const done = await supabase
       .from('sr_tournaments')
@@ -113,9 +131,9 @@ export async function fetchOverviewFallbackSlides(missing: TourId[], today: stri
       .order('end_date', { ascending: false })
       .limit(500);
     if (done.error) throw done.error;
-    past = firstPerTour((done.data ?? []) as unknown as CachedTournament[], stillMissing);
+    past = firstGroupPerTour((done.data ?? []) as unknown as CachedTournament[], stillMissing);
   }
-  const winnerIds = [...past.values()].map((r) => r.winner_id).filter((id): id is string => !!id);
+  const winnerIds = [...past.values()].flat().map((r) => r.winner_id).filter((id): id is string => !!id);
   const winners = new Map<string, Winner>();
   if (winnerIds.length > 0) {
     const res = await supabase
@@ -127,9 +145,8 @@ export async function fetchOverviewFallbackSlides(missing: TourId[], today: stri
   const slides: HeroSlide[] = [];
   for (const tour of missing) {
     const up = next.get(tour);
-    if (up) { slides.push({ tournament: mapFallbackTournament(up, null), type: 'upcoming' }); continue; }
-    const last = past.get(tour);
-    if (last) slides.push({ tournament: mapFallbackTournament(last, last.winner_id ? winners.get(last.winner_id) ?? null : null), type: 'completed' });
+    if (up) { for (const row of up) slides.push({ tournament: mapFallbackTournament(row, null), type: 'upcoming' }); continue; }
+    for (const last of past.get(tour) ?? []) slides.push({ tournament: mapFallbackTournament(last, last.winner_id ? winners.get(last.winner_id) ?? null : null), type: 'completed' });
   }
   return slides;
 }

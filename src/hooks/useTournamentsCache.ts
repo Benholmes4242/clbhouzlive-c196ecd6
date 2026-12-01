@@ -123,7 +123,9 @@ export async function fetchTournamentsCache(): Promise<TournamentsCache> {
       .select(CACHE_SELECT)
       .in('event_type', ['stroke', 'team'])
       .in('status', ['scheduled', 'created'])
-      .gt('start_date', today)
+      // Brief 74 §1: keep a scheduled event until its end date passes, so a
+      // start-day event (or one whose status the feed has not flipped) stays.
+      .gte('end_date', today)
       .order('start_date', { ascending: true })
       .order('purse', { ascending: false })
       .limit(100),

@@ -564,6 +564,53 @@ export function useHeroCarouselData() {
 
       });
 
+      // ---- Same-tour sibling pass (Brief 74 §3) ----
+      // After each tour's branch chose its slides, any other event of that
+      // tour (live/completed/upcoming buckets) whose dates overlap a chosen
+      // slide also slides, as its own type. Overlap is the only test, so last
+      // week's result never joins this week's event. Evicted majors are
+      // already absent from the buckets; completed siblings keep the age gate.
+      const dayOf = (d: string | null | undefined) => (d ?? '').slice(0, 10);
+      const overlaps = (a: HeroTournament, b: HeroTournament) => {
+        const as = dayOf(a.startDate), ae = dayOf(a.endDate) || as;
+        const bs = dayOf(b.startDate), be = dayOf(b.endDate) || bs;
+        return !!as && !!bs && as <= be && ae >= bs;
+      };
+      const chosenIds = new Set<string>([...liveSlides, ...completedSlides, ...upcomingSlides].map(sl => sl.tournament.id));
+      TOUR_PRIORITY.forEach(tour => {
+        const upcoming = upcomingByTour[tour];
+        const hasUpcoming = upcoming.length > 0;
+        const maxAge = hasUpcoming ? RESULTS_HANDOVER_DAYS : RESULTS_CAP_DAYS;
+        const daysToNext = daysUntilStartDate(upcoming[0]?.startDate);
+        const completedInWindow = (t: HeroTournament) => {
+          const age = daysSinceEndDate(t.endDate);
+          if (!hasUpcoming) return age == null || age <= maxAge;
+          return age === 0 || ((age == null || age <= maxAge) &&
+            (daysToNext == null || daysToNext > UPCOMING_HANDOVER_DAYS));
+        };
+        const candidates: HeroSlide[] = [
+          ...liveByTour[tour].map(t => ({ tournament: t, type: 'live' as const })),
+          ...completedByTour[tour].filter(completedInWindow).map(t => ({ tournament: t, type: 'completed' as const })),
+          ...upcoming.map(t => ({ tournament: t, type: 'upcoming' as const })),
+        ];
+        const chosen = [...liveSlides, ...completedSlides, ...upcomingSlides]
+          .filter(sl => sl.tournament.tourSlug === tour)
+          .map(sl => sl.tournament);
+        if (chosen.length === 0) return;
+        let added = true;
+        while (added) {
+          added = false;
+          for (const c of candidates) {
+            if (chosenIds.has(c.tournament.id)) continue;
+            if (!chosen.some(t => overlaps(t, c.tournament))) continue;
+            chosenIds.add(c.tournament.id);
+            chosen.push(c.tournament);
+            (c.type === 'live' ? liveSlides : c.type === 'completed' ? completedSlides : upcomingSlides).push(c);
+            added = true;
+          }
+        }
+      });
+
       // Inject synthetic MAJOR slide(s) — one per active major (mens/womens).
       const injectMajorSlide = (row: CachedTournament, gender: 'mens' | 'womens') => {
         const majorTournament: HeroTournament = {
