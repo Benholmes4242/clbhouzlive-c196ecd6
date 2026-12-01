@@ -279,6 +279,18 @@
   --player-canvas: #0A0A0C;
   --course-record-gross-ink: rgba(255,255,255,0.62);
   --player-fallback: #16161A;
+  --player-hybrid-tile: #141418;
+  --player-chart-other: rgba(248,250,252,.32);
+  --player-chart-out: rgba(248,250,252,.2);
+  --player-chart-rule: rgba(255,255,255,.07);
+  --player-chart-ten: rgba(248,250,252,.22);
+  --player-hybrid-caption: rgba(248,250,252,.55);
+  --player-hybrid-muted: rgba(248,250,252,.5);
+  --player-hybrid-copy: rgba(248,250,252,.6);
+  --player-hybrid-fill: rgba(248,250,252,.75);
+  --player-hybrid-low: rgba(248,250,252,.4);
+  --player-hybrid-mid: rgba(248,250,252,.3);
+  --player-hybrid-row-rule: rgba(255,255,255,.05);
   --player-white: #FFFFFF;
   --player-other: rgba(248,250,252,.55);
   --player-out: rgba(248,250,252,.3);

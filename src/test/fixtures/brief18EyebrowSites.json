@@ -137,10 +137,6 @@
   },
   {
     "file": "src/features/tourhub/player-v2/playerPage.css",
-    "selector": ".pv-duo small"
-  },
-  {
-    "file": "src/features/tourhub/player-v2/playerPage.css",
     "selector": ".pv-best > small"
   },
   {

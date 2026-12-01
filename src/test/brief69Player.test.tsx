@@ -1,5 +1,6 @@
 /** Brief 69: player page hybrid top — opt-ins, hero, next start, live, tiles and Form. */
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -10,9 +11,10 @@ import { HeroSection } from '@/features/tourhub/player-v2/sections/HeroSection';
 import { LiveNowStrip } from '@/features/tourhub/player-v2/sections/LiveNowStrip';
 import { PlayerCutout } from '@/features/tourhub/player-v2/sections/PlayerCutout';
 import { PlayerForm } from '@/features/tourhub/player-v2/sections/PlayerForm';
-import { formTitle, nextStartLabel } from '@/features/tourhub/player-v2/playerRules';
+import { formTitle, nextStartLabel, seasonTitle, gameTitle } from '@/features/tourhub/player-v2/playerRules';
+import { PlayerGame } from '@/features/tourhub/player-v2/sections/PlayerGame';
 import type { TourPlayer } from '@/features/tourhub/hooks/useTourHubData';
-import type { PlayerHeader, PlayerResult } from '@/features/tourhub/player-v2/data/usePlayerData';
+import type { PlayerHeader, PlayerResult, PlayerStat } from '@/features/tourhub/player-v2/data/usePlayerData';
 afterEach(cleanup);
 const player = { id: 'p1', full_name: 'Scottie Scheffler', country: 'USA', country_code: 'US', college: null, photo_url: 'https://x/a.png', tour_codes: ['pga'] } as unknown as TourPlayer;
 const header = { season_year: 2026, main_tour: 'pga', world_rank: 1, next_tournament_id: 'n1', next_name: 'Hero World Challenge' } as PlayerHeader;
@@ -31,6 +33,68 @@ describe('HybridPhotoFrame opt-ins', () => {
     expect(container.querySelector('[data-overview-photo-kicker-row] [data-kicker-extra-dot] + [data-x]')).not.toBeNull();
     expect(container.querySelectorAll('.ov48-venue')).toHaveLength(1);
     expect(container.querySelector('.ov48-venue [data-v]')).not.toBeNull();
+  });
+});
+const statRow = (stat: string, percentile: number): PlayerStat => ({ stat, percentile, value: 68.62, players: 225, tour: 'pga' });
+const gameRows = [statRow('driving_distance', 85), statRow('driving_accuracy', 57), statRow('greens_in_reg', 96), statRow('strokes_gained_tee_green', 99), statRow('strokes_gained_putting', 96), statRow('scoring_average', 100)];
+const hybridCSS = readFileSync('src/features/tourhub/player-v2/playerHybrid.css', 'utf8');
+function withHybridStyle(ui: React.ReactElement) {
+  return wrap(<><style>{hybridCSS}</style><div className="pv9">{ui}</div></>);
+}
+describe('Brief 69A season and game', () => {
+  it('seasonTitle counts top tens and all starts in digits', () => {
+    expect(seasonTitle([...Array.from({length:13}, (_,i)=>row(i, 'T10')), ...Array.from({length:7}, (_,i)=>row(i+13, 'MC'))])).toBe('Top 10 in 13 of 20 starts');
+  });
+  it('seasonTitle without top tens uses the best displayed finish', () => {
+    expect(seasonTitle([row(1, 'MC'), row(2, 'T22'), row(3, '12')])).toBe('Best finish 12 from 3 starts');
+  });
+  it('gameTitle at two or more 95th percentiles counts canonical stats', () => {
+    expect(gameTitle([...gameRows, statRow('unsupported', 100)])).toBe('Top 5% in four of six');
+    expect(gameTitle([statRow('putting_unknown',100), statRow('driving_distance',95), statRow('driving_accuracy',95)])).toBe('Top 5% in two of two');
+  });
+  it('gameTitle with one 100th percentile names the tour best', () => {
+    expect(gameTitle([statRow('driving_distance',84), statRow('scoring_average',100)])).toBe('Best on tour at scoring average');
+  });
+  it('gameTitle with one below 100 uses its percentile label', () => {
+    expect(gameTitle([statRow('driving_distance',84), statRow('greens_in_reg',96)])).toBe('Top 4% at greens hit');
+  });
+  it('gameTitle with no top-five stat uses the best percentile', () => {
+    expect(gameTitle([statRow('driving_accuracy',57), statRow('driving_distance',85)])).toBe('Top 15% at driving distance');
+    expect(gameTitle([statRow('driving_accuracy',49), statRow('driving_distance',10)])).toBe('Bottom 49% at fairways hit');
+  });
+  it('season dots retain tones, radii, major rings and tournament doors', () => {
+    const rs = [row(1,'1',true), {...row(2,'T4'),name:'Masters Tournament'},row(3,'30'),row(4,'MC'),row(5,'WD')];
+    const {container} = withHybridStyle(<PlayerForm results={rs} year={2026} name="S" tour="pga" />);
+    const dots = [...container.querySelectorAll('.pv-chart circle[data-tone]')];
+    expect(dots).toHaveLength(5);
+    expect(dots.map(d=>[d.getAttribute('data-tone'),d.getAttribute('r')]).sort()).toEqual([['other','4'],['out','4'],['out','4'],['top10','4'],['win','5.5']]);
+    for (const d of dots) expect(d.closest('a')?.getAttribute('href')).toMatch(/^\/tourhub\/tournament\/t\d/);
+    const ring = container.querySelector('.pv-chart .pv-major-ring');
+    expect(ring).not.toBeNull(); expect(ring?.getAttribute('r')).toBe('8');
+    expect(getComputedStyle(ring as Element).strokeDasharray).toBe('2 2');
+    expect(getComputedStyle(ring as Element).fill).toBe('none');
+    expect(container.querySelector('.pv-chart')?.parentElement?.classList.contains('ov48-card')).toBe(true);
+    expect(getComputedStyle(container.querySelector('.pv-chart') as Element).height).toBe('160px');
+    expect(hybridCSS).toContain('circle[data-tone=win] { fill:var(--pick-ink); }');
+    expect(hybridCSS).toContain('circle[data-tone=top10] { fill:var(--player-fallback); stroke:var(--pick-ink); stroke-width:1.5; }');
+    expect(hybridCSS).toContain('circle[data-tone=other] { fill:var(--player-chart-other); }');
+    expect(hybridCSS).toContain('circle[data-tone=out] { fill:var(--player-chart-out); }');
+  });
+  it('every percentile cell stays nowrap with content-sized column', () => {
+    const {container} = withHybridStyle(<PlayerGame stats={gameRows} tour="pga" label="PGA Tour" />);
+    const cells = [...container.querySelectorAll('.pv-percentile')];
+    expect(cells).toHaveLength(6);
+    for(const cell of cells) expect(getComputedStyle(cell).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(cells[0].parentElement as Element).gridTemplateColumns).toBe('minmax(0,1fr) auto');
+  });
+  it('the stat caption is the card foot and duo tiles are outside it', () => {
+    const {container} = wrap(<PlayerGame stats={gameRows} tour="pga" label="PGA Tour" />);
+    const card = container.querySelector('.pv9-game-card');
+    expect(card).not.toBeNull();
+    expect(card?.querySelectorAll('[data-player-stat]')).toHaveLength(6);
+    expect(card?.lastElementChild?.classList.contains('pl-foot')).toBe(true);
+    expect(card?.nextElementSibling?.classList.contains('pv-duo')).toBe(true);
+    expect(card?.querySelector('.pv-duo')).toBeNull();
   });
 });
 describe('player hero', () => {

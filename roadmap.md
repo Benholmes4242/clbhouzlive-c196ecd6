@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 69A: season/game built and browser-checked at 390/320; 254 focused tests pass, report written. Two eyebrow cases held pending marker-only Shots ruling; shards deferred until 69F.
 - Brief 68: stack Tour News lead/story photos below the islands; remove clearIslands, add focused coverage, run four sequential shards and commit the report.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.
 - Brief 55: CLOSED — shards 10,971/972 green; signed-in timing on Ben's device.

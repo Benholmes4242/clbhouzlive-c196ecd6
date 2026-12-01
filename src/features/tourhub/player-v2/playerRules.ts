@@ -1,7 +1,7 @@
 /** Player-only arithmetic uses display_position/is_winner, never raw finish 1.
  * Hole rates are RPC fractions; hole mix belongs to the player, not the viewer.
  * Copy selectors reuse canonical picks words/ordinals/pronouns and stat helpers. */
-import { ordinal, rankWord, wordNumber, pronouns, FIT_STATS, type FitKey } from '../components/overview-v3/HybridHeroBands/pickInsightRules';
+import { ordinal, rankWord, wordNumber, pronouns, FIT_STATS, percentileLabel, statLabel, type FitKey } from '../components/overview-v3/HybridHeroBands/pickInsightRules';
 import { fullTourLabel, mapTourSlug } from '../_shared/tourOrder';
 import { isAnyMajor } from '../utils/majorScope';
 import { countryCodeToFlag } from '../utils/countryFlags';
@@ -122,3 +122,17 @@ export function formTitle(last: PlayerResult[], tour: string): string {
 /** Brief 69: next-start card label; "In our picks" only when he is one of the picks. */
 export const nextStartLabel = (inPicks: boolean) => inPicks ? 'Next start · In our picks' : 'Next start';
 export const formNote = (n: number) => `Last ${n} starts`;
+/** Brief 69A: season counts stay digits; game titles use canonical stat order
+ * and percentile labels without changing best/catch selection or stat reads. */
+export function seasonTitle(rows: PlayerResult[]): string {
+  const top10 = rows.filter(r => { const p = displayRank(r.display_position); return p != null && p <= 10; }).length;
+  return top10 > 0 ? `Top 10 in ${top10} of ${rows.length} starts` : `Best finish ${bestFinish(rows)?.display_position ?? '—'} from ${rows.length} starts`;
+}
+export function gameTitle(stats: PlayerStat[]): string {
+  const rows = orderedStats(stats), k = rows.filter(r => r.percentile >= 95).length;
+  const best = [...rows].sort((a,b) => b.percentile - a.percentile)[0];
+  if (!best) return '';
+  if (k >= 2) return `Top 5% in ${wordNumber(k)} of ${wordNumber(rows.length)}`;
+  const name = statLabel[statKey(best)].toLowerCase();
+  return k === 1 && best.percentile === 100 ? `Best on tour at ${name}` : `${percentileLabel(best.percentile)} at ${name}`;
+}

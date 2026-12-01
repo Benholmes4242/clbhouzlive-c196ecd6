@@ -18,3 +18,35 @@
 .pv9 .pv9-form i[data-tone=win] { background:#F8FAFC; border-color:#F8FAFC; color:#0A0A0C; }
 .pv9 .pv9-form i[data-tone=top10] { border-color:rgba(248,250,252,.35); color:#F8FAFC; }
 .pv9 .pv9-form-label { display:flex; justify-content:space-between; margin-top:8px; font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+/* Brief 69A: scoped season/game material; legacy profile consumers stay frozen. */
+.pv9 .pv-chart { height:160px; }
+.pv9 .pv-chart text { fill:var(--pick-dim); font-size:9px; font-weight:700; }
+.pv9 .pv-chart line { stroke:var(--player-chart-rule); }
+.pv9 .pv-chart .pv-ten { stroke:var(--player-chart-ten); stroke-dasharray:3 3; }
+.pv9 .pv-chart circle[data-tone=win] { fill:var(--pick-ink); }
+.pv9 .pv-chart circle[data-tone=top10] { fill:var(--player-fallback); stroke:var(--pick-ink); stroke-width:1.5; }
+.pv9 .pv-chart circle[data-tone=other] { fill:var(--player-chart-other); }
+.pv9 .pv-chart circle[data-tone=out] { fill:var(--player-chart-out); }
+.pv9 .pv-chart .pv-major-ring { fill:none; stroke:var(--player-hybrid-caption); stroke-width:1; stroke-dasharray:2 2; }
+.pv9 .pv-legend { color:var(--player-hybrid-caption); flex-wrap:wrap; }
+.pv9 .pv-legend i { box-sizing:border-box; background:var(--player-chart-other); }
+.pv9 .pv-legend i[data-tone=win] { width:10px; height:10px; background:var(--pick-ink); }
+.pv9 .pv-legend i[data-tone=top10] { background:none; border:1.5px solid var(--pick-ink); }
+.pv9 .pv-legend i[data-tone=major] { width:12px; height:12px; background:none; border:1px dashed var(--player-hybrid-caption); }
+.pv9 .ov48-card.pv9-game-card { padding:2px 14px; }
+.pv9 .pv-bar { grid-template-columns:minmax(0,1fr) auto; align-items:baseline; padding:11px 0; }
+.pv9 .pv-bar + .pv-bar { border-top:1px solid var(--player-hybrid-row-rule); }
+.pv9 .pv-stat-label { display:flex; flex-wrap:wrap; gap:0 8px; align-items:baseline; min-width:0; }
+.pv9 .pv-stat-label b { font-size:14px; font-weight:600; white-space:nowrap; }
+.pv9 .pv-stat-label span { margin:0; font-size:12px; color:var(--player-hybrid-muted); white-space:nowrap; }
+.pv9 .pv-percentile { font-size:13px; font-weight:700; white-space:nowrap; }
+.pv9 .pv-track { height:4px; margin-top:8px; border-radius:2px; background:var(--pick-disabled); }
+.pv9 .pv-track i { border-radius:2px; background:var(--player-hybrid-fill); }
+.pv9 .pv-track i[data-low=true] { background:var(--player-hybrid-low); }
+.pv9 .pv-mid { height:10px; bottom:auto; background:var(--player-hybrid-mid); }
+.pv9 .pl-foot { margin:0 -14px; padding:11px 14px 12px; border-top:1px solid var(--pick-hair); font-size:12px; line-height:1.45; color:var(--player-hybrid-caption); }
+.pv9 .pv-duo { gap:8px; padding:8px 16px 0; margin-top:0; }
+.pv9 .pv-duo > div { min-width:0; padding:12px; border-radius:18px; background:var(--player-hybrid-tile); text-align:left; }
+.pv9 .pv-duo small { color:var(--player-hybrid-muted); letter-spacing:.12em; text-transform:uppercase; }
+.pv9 .pv-duo b { font-size:14px; margin-top:6px; }
+.pv9 .pv-duo span { color:var(--player-hybrid-copy); line-height:1.35; }
