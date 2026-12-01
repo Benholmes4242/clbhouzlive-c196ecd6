@@ -19,8 +19,6 @@ export function shortenCourseName(name: string): string {
 
 export const MIN_RATINGS = 2;
 export const MIN_QUALIFYING = 3;
-/** Cap PER GROUP — up to three risers and up to three fallers. */
-export const ARGUMENT_ROWS = 3;
 
 export interface ArgumentInput {
   id: string;

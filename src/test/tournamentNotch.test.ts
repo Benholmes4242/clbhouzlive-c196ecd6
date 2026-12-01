@@ -6,10 +6,10 @@ import {resolveChrome} from '@/features/chrome-v2/registry';
 import {photoBandHeight} from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 
 describe('Tournament notch ownership',()=>{
-  it.each(['/tourhub/tournament/event','/tourhub/tournament/event/'])('%s is immersive',path=>{
+  it.each(['/tourhub/tournament/event','/tourhub/tournament/event/','/tourhub/player/player','/tourhub/player/player/'])('%s is immersive',path=>{
     expect(isImmersiveRoute(path)).toBe(true);
   });
-  it.each(['/tourhub/tournament','/tourhub/tournament/','/tourhub/tournament/event/tees','/tourhub/player/player','/tourhub/player/player/','/tourhub/player/player/stats','/tourhub/players','/tourhub/schedule'])('%s remains shell-inset',path=>{
+  it.each(['/tourhub/tournament','/tourhub/tournament/','/tourhub/tournament/event/tees','/tourhub/player/player/stats','/tourhub/players','/tourhub/schedule'])('%s remains shell-inset',path=>{
     expect(isImmersiveRoute(path)).toBe(false);
   });
   it('tournament root shares overview material with history and schedule fallback',()=>{

@@ -44,12 +44,12 @@ export function PlayerPage() {
  const nameRef=useRef<HTMLHeadingElement>(null);
  useIslandBackName(!playerQuery.isLoading&&!headerQuery.isLoading&&!(year!=null&&resultsQuery.isLoading)&&!playerQuery.isError&&!headerQuery.isError?playerQuery.data?.full_name??null:null,nameRef);
  useEffect(()=>{scrollPageToTop('auto');setRecordOpen(false);},[playerId]);
- if(playerQuery.isLoading||headerQuery.isLoading||year!=null&&resultsQuery.isLoading)return <TourHubShell><PlayerPageSkeleton/></TourHubShell>;
+ if(playerQuery.isLoading||headerQuery.isLoading||year!=null&&resultsQuery.isLoading)return <TourHubShell immersive immersiveStatusBar><PlayerPageSkeleton/></TourHubShell>;
  const player=playerQuery.data;
- if(playerQuery.isError||!player||headerQuery.isError)return <TourHubShell><div className="player-v3 px-5 py-20" style={{paddingTop:CHROME_CLEARANCE}}><p>{t('player.error.loadFailed')}</p><Button onClick={()=>{void playerQuery.refetch();void headerQuery.refetch();}}>{t('player.error.retry')}</Button></div></TourHubShell>;
+ if(playerQuery.isError||!player||headerQuery.isError)return <TourHubShell immersive immersiveStatusBar><div className="player-v3 px-5 py-20" style={{paddingTop:CHROME_CLEARANCE}}><p>{t('player.error.loadFailed')}</p><Button onClick={()=>{void playerQuery.refetch();void headerQuery.refetch();}}>{t('player.error.retry')}</Button></div></TourHubShell>;
  const results=resultsQuery.isError?[]:resultsQuery.data??[],stats=statsQuery.isError?[]:statsQuery.data??[],holes=holesQuery.isError?null:holesQuery.data??null,tourHoles=tourQuery.isError?null:tourQuery.data??null,mine=mineQuery.isError?null:mineQuery.data??null;
  const visible=sectionVisibility(results.length,stats,holes,tourHoles,mine,!!user&&!guest&&!user.is_anonymous),liveId=state.state==='live'?state.liveData?.tournamentId??null:null;
- return <TourHubShell><TourPageShell headerB immersive background="var(--player-canvas)" title={player.full_name} backFallback="/tourhub?tab=players"><div className="player-v3 pv9">
+ return <TourHubShell immersive immersiveStatusBar><TourPageShell headerB immersive background="var(--player-canvas)" title={player.full_name} backFallback="/tourhub?tab=players"><div className="player-v3 pv9">
  <HeroSection nameRef={nameRef} player={player} header={header} results={results} tour={tour} race={raceQuery.isError?null:raceQuery.data??null} following={follows.ids.has(player.id)} busy={follows.busy} onFollow={()=>follows.toggle(player.id)} nextStartDate={nextQuery.data?.start_date} inPicks={!!nextQuery.data?.picks.some(p=>p.playerId===player.id)} liveCard={state.state==='live'&&state.liveData?<LiveNowStrip liveData={state.liveData} playerName={player.full_name}/>:undefined}/>
  {year!=null&&<PlayerForm results={results} year={year} name={player.full_name} tour={tour}/>}
  {visible.game&&<PlayerGame stats={stats} tour={tour} label={playerTourLabel(tour)}/>}

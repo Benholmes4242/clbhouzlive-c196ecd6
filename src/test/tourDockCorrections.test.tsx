@@ -126,9 +126,10 @@ describe('Tour dock frost corrections', () => {
   });
 
   it('HeroImg constrains height with min(250px and CHROME_CLEARANCE without changing anchoring', () => {
+    // Brief 71: authorised update — HeroImg now matches the player page cutout.
     // Brief 67: authorised update to the new height expression and anchoring.
     const front = readFileSync('src/features/tourhub/players-v2/front/FrontPage.tsx', 'utf8');
-    expect(front).toContain('height: `min(250px, calc(100% - ${CHROME_CLEARANCE} - 104px))`');
-    expect(front).toContain('right: -34, bottom: 96');
+    expect(front).toContain("top: CHROME_CLEARANCE, right: -14, height: 240, width: 'auto'");
+    expect(front).not.toContain('bottom: 96');
   });
 });

@@ -29,7 +29,7 @@
 .pl67 .pl67-lede { margin:-2px 20px 12px; font-size:13px; line-height:1.4; color:rgba(248,250,252,.62); }
 .pl67 .pl67-card { padding:2px 14px; }
 /* Hero text clears the cutout. */
-.pl67 [data-players-hero] .ov48-title { font-size:28px; line-height:1.08; max-width:250px; }
+.pl67 [data-players-hero] .ov48-title { font-size:28px; line-height:1.08; max-width:200px; }
 .pl67 [data-players-hero] .ov48-venue { margin-top:8px; font-size:13.5px; line-height:1.45; color:rgba(248,250,252,.72); max-width:260px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .pl67 .ov48-tile b { font-size:20px; }
 .pl67 .ov48-tile-label { margin-top:4px; font-size:9.5px; letter-spacing:.12em; }

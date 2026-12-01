@@ -11,7 +11,7 @@ export const IMMERSIVE_ROUTE_PREFIXES = [
   '/courses/',        // Course Detail pages
   '/profile',         // Own profile + /profile/:username
   '/profile/',
-  /* Tour overview is exact below; tournament detail roots are matched in
+  /* Tour overview is exact below; tournament and player roots are matched in
      isImmersiveRoute. All other /tourhub/* pages remain shell-inset. */
   '/discover/explore/region/', // Region pages
 ] as const;
@@ -99,6 +99,7 @@ export function isImmersiveRoute(pathname: string): boolean {
   if (pathname === WHS_CONNECT_PATH) return whsConnectImmersive;
   if (isBusinessProfilePath(pathname)) return true;
   if (/^\/tourhub\/tournament\/[^/]+\/?$/.test(pathname)) return true;
+  if (/^\/tourhub\/player\/[^/]+\/?$/.test(pathname)) return true;
   if (/^\/tour\/news\/[^/]+\/?$/.test(pathname)) return true;
   const exactMatch = (IMMERSIVE_EXACT_ROUTES as readonly string[]).some(
     (r) => pathname === r

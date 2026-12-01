@@ -92,7 +92,7 @@ function HeroImg({ rawName, name, tourCode }: { rawName: string; name: string; t
   if (!src) return null;
   const mask = 'linear-gradient(90deg, transparent 0%, #000 30%), linear-gradient(180deg, #000 72%, transparent 100%)';
   return (
-    <img src={src} alt="" aria-hidden="true" onError={onError} style={{ position: 'absolute', right: -34, bottom: 96, height: `min(250px, calc(100% - ${CHROME_CLEARANCE} - 104px))`, width: 'auto', WebkitMaskImage: mask, maskImage: mask, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties} />
+    <img src={src} alt="" aria-hidden="true" onError={onError} style={{ position: 'absolute', top: CHROME_CLEARANCE, right: -14, height: 240, width: 'auto', WebkitMaskImage: mask, maskImage: mask, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties} />
   );
 }
 
