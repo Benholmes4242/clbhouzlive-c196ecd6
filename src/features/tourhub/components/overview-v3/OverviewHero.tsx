@@ -22,8 +22,9 @@ import { useNavigate } from 'react-router-dom';
 import { useHeroCarouselData, type HeroSlide, type HeroTournament } from '../../hooks/useHeroCarouselData';
 import { useTourLeaderboard } from '../../hooks/useTourHubData';
 import { OverviewTourSwitcher } from './OverviewTourSwitcher';
+import { OverviewEventSwitcher } from './OverviewEventSwitcher';
 import '@/styles/tour-overview-hybrid.css';
-import { OVERVIEW_TOUR_ORDER, TOUR_LABEL, shortTournamentToken } from '../../_shared/tourOrder';
+import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import type { TourId } from '../../hooks/useOverviewData';
 import { OverviewChampionBlock } from './useOverviewChampion';
 import { useOverviewFallbackSlides } from './useOverviewFallbackSlides';
@@ -315,27 +316,6 @@ export function OverviewHero({ height }: OverviewHeroProps) {
     navigate(target.to, { state: target.state });
   }, [navigate, viewingTid]);
 
-  /**
-   * THE TOUR CHIP ROW (BUILD_TOUR_BUTTONS_UNDER_HERO §1). One canonical
-   * RailChips chip per slide, in slide order. A tour with two slides in a
-   * week labels each "{TOUR} · {shortTournamentToken(name)}" so the pair is
-   * distinguishable. Tapping a chip is EXACTLY a swipe to that slide: the
-   * same setActiveIndex path, and the debounced display reporting below does
-   * the viewing* updates precisely as a swipe does. Tapping the selected chip
-   * does nothing.
-   */
-  const chipOptions = useMemo(() => {
-    const perTour = new Map<string, number>();
-    slides.forEach((s) => perTour.set(s.tournament.tourSlug, (perTour.get(s.tournament.tourSlug) ?? 0) + 1));
-    return slides.map((s) => {
-      const base = TOUR_LABEL[s.tournament.tourSlug as TourId] ?? s.tournament.tourName;
-      const label = (perTour.get(s.tournament.tourSlug) ?? 0) > 1
-        ? `${base} · ${shortTournamentToken(s.tournament.name)}`
-        : base;
-      return { id: s.tournament.id, label };
-    });
-  }, [slides]);
-
   const chipRowRef = useRef<HTMLDivElement>(null);
   const onChipChange = useCallback(
     (id: string) => {
@@ -453,6 +433,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
       const target = slides.find(s => s.tournament.tourSlug === tour);
       if (target) onChipChange(target.tournament.id);
     }} />
+    <OverviewEventSwitcher slides={slides.filter(s => s.tournament.tourSlug === active.tournament.tourSlug)} activeId={active.tournament.id} onSelect={onChipChange} />
 
     {/* The band EXTENDS the hero downward. It tracks the active slide and
         cross-fades in place on swipe. On a live or completed slide it carries

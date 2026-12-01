@@ -31,6 +31,12 @@
 .ov48-switcher { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; margin:16px 16px 0; padding:4px; border-radius:14px; background:var(--ov48-tile); }
 .ov48-switcher > button { min-width:0; height:auto; padding:8px 0; border-radius:10px; background:transparent; color:var(--ov48-muted); font-size:12.5px; font-weight:600; line-height:18px; white-space:nowrap; }
 .ov48-switcher > button[aria-pressed='true'] { background:var(--ov48-selected); color:var(--ov48-ink); }
+.ov48-switcher-events { display:grid; grid-template-columns:repeat(var(--ov48-events),minmax(0,1fr)); margin:8px 16px 0; padding:4px; border-radius:14px; background:var(--ov48-tile); }
+.ov48-switcher-events > button { min-width:0; height:auto; display:flex; flex-direction:column; align-items:center; padding:8px 8px 9px; border-radius:10px; background:transparent; color:var(--ov48-muted); }
+.ov48-switcher-events > button[aria-pressed='true'] { background:var(--ov48-selected); color:var(--ov48-ink); }
+.ov48-event-name { max-width:100%; font-size:12.5px; font-weight:600; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ov48-event-place { max-width:100%; margin-top:1px; font-size:11px; font-weight:500; line-height:15px; color:rgba(248,250,252,.4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ov48-switcher-events > button[aria-pressed='true'] .ov48-event-place { color:rgba(248,250,252,.6); }
 .ov48-card { margin:0 16px; padding:4px 14px; border-radius:22px; background:var(--ov48-card); border:1px solid var(--ov48-border); min-width:0; }
 .ov48-tiles { display:grid; gap:8px; padding:16px 16px 0; }
 .ov48-tile { min-width:0; border-radius:18px; background:var(--ov48-tile); padding:10px 8px; display:flex; flex-direction:column; justify-content:center; text-align:center; }

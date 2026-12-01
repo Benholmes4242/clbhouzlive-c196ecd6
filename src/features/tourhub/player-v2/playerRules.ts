@@ -4,7 +4,7 @@
 import { ordinal, rankWord, wordNumber, pronouns, FIT_STATS, percentileLabel, statLabel, type FitKey } from '../components/overview-v3/HybridHeroBands/pickInsightRules';
 import { fullTourLabel, mapTourSlug } from '../_shared/tourOrder';
 import { isAnyMajor } from '../utils/majorScope';
-import { countryCodeToFlag } from '../utils/countryFlags';
+import { countryIso, countryName } from '../_shared/countryName';
 import type { PlayerHeader, PlayerResult, PlayerHoles, PlayerStat, PlayerPickHistory } from './data/usePlayerData';
 import type { MyScoring, TourAverages } from '../players-v2/you/youAndTourRules';
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -107,8 +107,6 @@ export function pickHistoryLine(history:PlayerPickHistory,tour:string):CopyLine 
   return {bold:count===1?'once':count===2?'twice':`${wordNumber(count)} times`,rest:wins ? `${p.subject} won ${wins===1?'one':wordNumber(wins)} of them.` : best?`${p.possessive} best finish for us: ${best.position} at the ${best.name}.`:''};
 }
 const STATES:Record<string,string>={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',DC:'District of Columbia'};
-const countryIso = (name:string) => {const flag=countryCodeToFlag(name);return flag ? [...flag].map(c=>String.fromCharCode((c.codePointAt(0)??0)-127397)).join('') : '';};
-const countryName = (name:string) => {const iso=countryIso(name);return iso ? new Intl.DisplayNames(['en'],{type:'region'}).of(iso)??name : name;};
 export function cleanPlace(place:string|null,country:string|null):string|null {
   if(!place) return null; const parts=[...new Map(place.split(',').map(s=>s.trim()).filter(Boolean).map(s=>[s.toUpperCase(),s])).values()]; if(!parts.length)return null;
   const iso=countryIso(parts.at(-1)??'')||countryIso(country??'');

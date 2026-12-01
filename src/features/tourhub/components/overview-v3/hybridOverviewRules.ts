@@ -6,6 +6,23 @@ import { isActiveEntry, missedCut, liveFactCells, type LiveFactInput } from './l
 import { resolveCutDisplay, type CutInput } from '../../_shared/cutDisplay';
 import { fmtScore } from '../../utils/fmtScore';
 import { upcomingFactCells } from './UpcomingOverviewSections';
+import { countryName } from '../../_shared/countryName';
+
+/** Brief 75 §3: event-switcher name — sponsor clutter removed, otherwise as stored. */
+export function eventSwitcherName(name: string): string {
+  const cut = name.split(/ (?:in honour of|presented by|hosted by) /i)[0];
+  const words = cut.trim().split(/\s+/);
+  while (words.length > 1 && words[0].includes('.')) words.shift();
+  return words.join(' ').trim();
+}
+
+/** Brief 75 §4: "{city}, {country}" with fallbacks; null when nothing is stored. */
+export function eventSwitcherPlace(t: { venueCity?: string | null; venueCountry?: string | null; venueName?: string | null }): string | null {
+  const city = t.venueCity?.trim() || '';
+  const country = t.venueCountry?.trim() ? countryName(t.venueCountry.trim()) : '';
+  if (city && country) return `${city}, ${country}`;
+  return city || country || t.venueName?.trim() || null;
+}
 
 export interface HybridTile { key: string; label: string; value: string; under?: boolean; finished?: number; playing?: number }
 export function hybridLiveTiles(input: LiveFactInput, team = false): HybridTile[] {
