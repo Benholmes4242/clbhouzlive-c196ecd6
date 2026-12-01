@@ -1,44 +1,67 @@
-import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS, FIELD_HEIGHT, FIELD_INK } from '@/lib/tokens/field';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, ChevronRight } from 'lucide-react';
 import { WHS_COUNTRIES, type WhsCountry } from '@/lib/whs/whsCountries';
-import { KICKER } from '@/lib/tokens/type';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { INK, MUTE, DIM, BORDER, PANEL, FONT, LABEL_LG, CAPTION } from './designTokens';
-import { Collapsible, Stage, StageHead } from './Primitives';
+import { Collapsible, Stage } from './Primitives';
+import { ConnectBand } from './ConnectBand';
 import MiniFlag from './MiniFlag';
 import { useHandicapWaitlist } from './useHandicapWaitlist';
-import { WaitlistState, WAIT_IDLE_INK } from './WaitlistToggle';
+import './connect-seat.css';
+
+/** Brief 77B: eyebrow-only head (mock .sh). HybridHead always renders a title row, which
+ * pushes the right note onto its own line, so these title-less heads draw the mock directly. */
+const EyebrowHead: React.FC<{ eyebrow: string; note?: string }> = ({ eyebrow, note }) => (
+  <div className="connect-eyebrow-head" data-hero-head-eyebrow-only>
+    <div data-eyebrow="canon-section-head">{eyebrow}</div>
+    {note ? <div className="connect-eyebrow-note">{note}</div> : null}
+  </div>
+);
 
 interface Props {
   onSelect: (country: WhsCountry) => void;
+  /** Brief 77B: open the waiting-list confirmation for a country already joined (or just joined). */
+  onWaitlist?: (country: WhsCountry, justJoined: boolean) => void;
 }
 
-const GROUP_LABEL: React.CSSProperties = {
-  fontSize: 9,
-  fontWeight: 700,
-  letterSpacing: '0.19em',
-  textTransform: 'uppercase',
-  color: INK,
-  marginTop: 14,
-  marginBottom: 2,
-};
-
 /**
- * STAGE 2 - COUNTRY. WHS_COUNTRIES and the selection logic are unchanged.
+ * STAGE 2 - COUNTRY (Brief 77B). WHS_COUNTRIES and the selection logic are unchanged.
  * Open federations are the one card and the ONLY path to onSelect. Every other
- * country is a waitlist toggle button: it never navigates, never advances the
- * flow and never opens ComingSoonScreen.
+ * country joins the waiting list one-way: a successful join (or a tap on a row
+ * already on the list) opens the confirmation; a row tap never leaves the list.
+ * A tap before the session resolves waits for it, then joins.
  */
-export const CountryScreen: React.FC<Props> = ({ onSelect }) => {
+export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
   const { t } = useTranslation('handicap');
   const { user } = useSupabaseSession();
   const userId = user?.id;
-  const { joined, counts, join, leave } = useHandicapWaitlist(userId);
+  const { joined, join, joinError } = useHandicapWaitlist(userId);
   const [query, setQuery] = useState('');
+  const [pending, setPending] = useState<WhsCountry | null>(null);
+  const [inFlight, setInFlight] = useState<string | null>(null);
 
-  const { live, agreed, rest, notYet, empty } = useMemo(() => {
+  const runJoin = React.useCallback(async (c: WhsCountry) => {
+    setInFlight(c.id);
+    const ok = await join(c);
+    setInFlight(null);
+    if (ok) onWaitlist?.(c, true);
+  }, [join, onWaitlist]);
+
+  React.useEffect(() => {
+    if (!pending || !userId) return;
+    const c = pending;
+    setPending(null);
+    void runJoin(c);
+  }, [pending, userId, runJoin]);
+
+  const tapRow = (c: WhsCountry) => {
+    if (inFlight) return;
+    if (joined.has(c.id)) { onWaitlist?.(c, false); return; }
+    if (!userId) { setPending(c); return; }
+    void runJoin(c);
+  };
+
+  const { live, notYet, empty } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const match = (c: WhsCountry) =>
       !q ||
@@ -47,189 +70,75 @@ export const CountryScreen: React.FC<Props> = ({ onSelect }) => {
       c.pickerBody?.toLowerCase().includes(q);
     const filtered = WHS_COUNTRIES.filter(match);
     const unsupported = filtered.filter((c) => !c.supported);
-    const agreed = unsupported.filter((c) => c.comingSoon);
-    const rest = unsupported.filter((c) => !c.comingSoon);
     return {
       live: filtered.filter((c) => c.supported),
-      agreed,
-      rest,
-      notYet: [...agreed, ...rest],
+      notYet: [...unsupported.filter((c) => c.comingSoon), ...unsupported.filter((c) => !c.comingSoon)],
       empty: filtered.length === 0,
     };
   }, [query]);
 
-  const renderRow = (c: WhsCountry, isLast: boolean) => {
-    const isJoined = joined.has(c.id);
-    const n = counts[c.id];
+  const renderRow = (c: WhsCountry) => {
+    const isJoined = joined.has(c.id) || inFlight === c.id || pending?.id === c.id;
+    const failed = joinError === c.id && !isJoined;
     return (
-      <button
-        key={c.id}
-        type="button"
-        disabled={!userId}
-        aria-pressed={isJoined}
-        onClick={() => (isJoined ? leave(c) : join(c))}
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: '13px 0',
-          textAlign: 'left',
-          background: 'none',
-          border: 0,
-          ...(isLast ? {} : { borderBottom: `1px solid ${BORDER}` }),
-          cursor: userId ? 'pointer' : 'default',
-          fontFamily: FONT,
-        }}
-      >
+      <button key={c.id} type="button" className="connect-country-row" data-country-row={c.id} aria-pressed={isJoined} onClick={() => tapRow(c)}>
         <MiniFlag iso={c.iso} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', color: INK }}>{c.name}</div>
-          <div
-            style={{
-              fontSize: 11.5,
-              fontWeight: 500,
-              color: DIM,
-              marginTop: 3,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {c.body}
-          </div>
+        <div className="connect-country-copy">
+          <b>{c.name}</b>
+          <span>{c.body}</span>
+          {failed ? <em data-join-error>{t('whsConnect.country.joinError', { defaultValue: "Couldn't add you. Tap to try again." })}</em> : null}
         </div>
-        <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
-          <WaitlistState joined={isJoined} />
-          {n !== undefined ? (
-            <span style={{ fontSize: 10, fontWeight: 700, color: MUTE, fontVariantNumeric: 'tabular-nums lining-nums' }}>
-              {`${n} waiting`}
-            </span>
-          ) : null}
-        </div>
+        {isJoined
+          ? <span className="connect-country-on" data-waitlist-pill="on">{t('whsConnect.country.onList', { defaultValue: 'On the list \u2713' })}</span>
+          : <span className="connect-country-join" data-waitlist-pill="join">{t('whsConnect.country.joinList', { defaultValue: 'Join list' })}</span>}
       </button>
     );
   };
 
-  // Rows rendered as one flat list so the Collapsible counts rows; group labels
-  // sit ahead of the first row of each group.
-  const items: React.ReactNode[] = [];
-  agreed.forEach((c, i) => {
-    const row = renderRow(c, rest.length === 0 && i === agreed.length - 1);
-    items.push(
-      i === 0 ? (
-        <React.Fragment key={c.id}>
-          <div style={GROUP_LABEL}>Partnership agreed</div>
-          {row}
-        </React.Fragment>
-      ) : (
-        row
-      ),
-    );
-  });
-  rest.forEach((c, i) => {
-    const row = renderRow(c, i === rest.length - 1);
-    items.push(
-      i === 0 ? (
-        <React.Fragment key={c.id}>
-          <div style={GROUP_LABEL}>Not yet open</div>
-          {row}
-        </React.Fragment>
-      ) : (
-        row
-      ),
-    );
-  });
-
   return (
-    <Stage>
-      <StageHead small kicker={t('whsConnect.steps.country')} headline="Where do you play?" lead={t('whsConnect.country.sub')} />
+    <Stage style={{ padding: 0 }}>
+      <ConnectBand
+        kicker={t('whsConnect.steps.country')}
+        title={t('whsConnect.country.title77', { defaultValue: 'Who holds your handicap?' })}
+        sub={t('whsConnect.country.sub77', { defaultValue: 'We read your record straight from the body that holds it. Pick the one that issued yours.' })}
+      />
 
       {live.length > 0 ? (
-        <>
-          <div data-eyebrow="country-screen-1" style={{ ...LABEL_LG, color: INK, marginTop: 24 }}>Open now</div>
+        <section data-country-open>
+          <EyebrowHead eyebrow={t('whsConnect.country.openNow', { defaultValue: 'Open now' })} />
           {live.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => onSelect(c)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                background: PANEL,
-                border: `1px solid ${BORDER}`,
-                borderRadius: 16,
-                padding: '20px 18px',
-                minHeight: 88,
-                marginTop: 10,
-                cursor: 'pointer',
-                textAlign: 'left',
-                fontFamily: FONT,
-              }}
-            >
-              <MiniFlag iso={c.iso} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.03em', color: INK }}>{c.name}</div>
-                <div style={{ ...KICKER, color: MUTE, marginTop: 8, whiteSpace: 'nowrap' }}>
-                  {c.pickerBody ?? c.body}
+            <button key={c.id} type="button" className="ov48-card connect-country-live" data-country-live={c.id} onClick={() => onSelect(c)}>
+              <div className="connect-country-live-top">
+                <MiniFlag iso={c.iso} />
+                <div className="connect-country-copy">
+                  <b className="connect-country-live-name">{c.body}</b>
+                  <span className="connect-country-live-kicker">{c.pickerBody ?? c.body}</span>
                 </div>
+                <ChevronRight size={22} color="rgba(248,250,252,.55)" strokeWidth={2.2} />
               </div>
-              <ChevronRight size={18} color={DIM} strokeWidth={2.2} />
+              <div className="connect-country-split" data-country-who>
+                <div><b>{t('whsConnect.country.whoClub', { defaultValue: `Member of a club in ${c.name}` })}</b><span>{t('whsConnect.country.whoClubSub', { defaultValue: `Your ${c.body} handicap` })}</span></div>
+                <div><b>{t('whsConnect.country.whoNoClub', { defaultValue: `No club, playing in ${c.name}` })}</b><span>{t('whsConnect.country.whoNoClubSub', { defaultValue: 'iGolf or iPlay' })}</span></div>
+              </div>
             </button>
           ))}
-        </>
+        </section>
       ) : null}
 
       {notYet.length > 0 ? (
-        <>
-      <div style={{ marginTop: 26, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <div data-eyebrow="country-screen-2" style={{ ...LABEL_LG, color: INK }}>Everywhere else</div>
-        <div style={LABEL_LG}>{`${notYet.length} countries`}</div>
-      </div>
-      <div style={{ fontSize: 12.5, lineHeight: 1.5, color: MUTE, marginTop: 8 }}>
-        A federation has to open its API before we can read from it. Tell us where you play — it is how we choose
-        which one to push next.
-      </div>
-        </>
+        <section data-country-not-yet>
+          <EyebrowHead eyebrow={t('whsConnect.country.notYet', { defaultValue: 'Not open yet' })} note={t('whsConnect.country.countryCount', { n: notYet.length, defaultValue: `${notYet.length} countries` })} />
+          <p className="connect-note-left">{t('whsConnect.country.notYetNote', { defaultValue: "Held anywhere else? Your federation hasn\u2019t opened to us yet. Join its list and we\u2019ll tell you the day it does." })}</p>
+        </section>
       ) : null}
 
-      {/* FIELD CANON (lib/tokens/field.ts). */}
-      <div
-        className={FIELD_PAINT_CLASS}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          height: FIELD_HEIGHT,
-          boxSizing: 'border-box',
-          padding: '0 14px',
-          marginTop: 12,
-        }}
-      >
-        <Search size={15} color={DIM} strokeWidth={2.4} />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search countries"
-          aria-label="Search countries"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            fontFamily: FONT,
-            fontSize: 15,
-            color: FIELD_INK,
-          }}
-          className={FIELD_PLACEHOLDER_CLASS}
-        />
+      <div className="connect-country-search">
+        <Search size={15} color="rgba(248,250,252,.55)" strokeWidth={2.4} />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search countries" aria-label="Search countries" />
       </div>
 
       {empty ? (
-        <div style={{ ...CAPTION, marginTop: 24 }}>
+        <div className="connect-note-left" style={{ marginTop: 14 }}>
           Nothing by that name. Countries and governing bodies both match, so try either.
         </div>
       ) : null}
@@ -241,8 +150,10 @@ export const CountryScreen: React.FC<Props> = ({ onSelect }) => {
             collapsedCount={5}
             showAllLabel={`Show all ${notYet.length}`}
             showFewerLabel="Show fewer"
+            wrap={(rows) => <div className="ov48-card connect-country-list">{rows}</div>}
+            actionRowStyle={{ padding: '12px 20px 0', display: 'flex', justifyContent: 'flex-end' }}
           >
-            {items}
+            {notYet.map((c) => renderRow(c))}
           </Collapsible>
         </div>
       ) : null}

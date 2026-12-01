@@ -23,7 +23,7 @@ export const WHS_COUNTRIES: WhsCountry[] = [
     name: 'England',
     iso: 'GB-ENG',
     body: 'England Golf',
-    pickerBody: 'England Golf / iPlay / iGolf',
+    pickerBody: 'England Golf · iGolf · iPlay',
     bodyShort: 'MyEG',
     supported: true,
   },

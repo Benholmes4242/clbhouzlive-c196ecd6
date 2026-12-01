@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -211,6 +212,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
   const stepRef = useRef(step);
   stepRef.current = step;
   const succeededRef = useRef(false);
+  const justJoinedRef = useRef(false);
   useEffect(() => {
     return () => {
       if (!succeededRef.current) {
@@ -348,6 +350,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
   /** Per-stage back. Intro exits the flow (back to wherever the member came
    *  from, /profile as the fallback). Sync and done have no back: the sync is
    *  in flight, and done is completed by its own continue action. */
+  /** Brief 77B: the list toast fires only on the first return after a fresh join. */
   const BACKS: Record<Stage, (() => void) | undefined> = {
     intro: immersive
       ? () => {
@@ -357,7 +360,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
       : undefined,
     country: () => setStep('intro'),
     form: () => setStep('country'),
-    comingSoon: () => setStep('country'),
+    comingSoon: () => { if (country && justJoinedRef.current) toast.success(`You\u2019re on the list for ${country.name}`); justJoinedRef.current = false; setStep('country'); },
     sync: undefined,
     done: undefined,
     declined: () => setStep('intro'),
@@ -410,10 +413,15 @@ export const WhsConnectScreen: React.FC<Props> = ({
           />
         );
       case 'country':
-        return <CountryScreen onSelect={handlePick} />;
+        return <CountryScreen onSelect={handlePick} onWaitlist={(c, fresh) => { justJoinedRef.current = fresh; setCountryId(c.id); setStep('chosen'); }} />;
       case 'comingSoon':
         return (
-          <ComingSoonScreen country={country!} onChangeCountry={() => setStep('country')} />
+          <ComingSoonScreen
+            country={country!}
+            onChangeCountry={BACKS.comingSoon}
+            onDone={BACKS.intro ?? (() => setStep('country'))}
+            onLeft={() => { justJoinedRef.current = false; setStep('country'); }}
+          />
         );
       case 'form':
       default:
@@ -451,7 +459,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
       {!hideChrome && <ConnectTopChrome stage={stage} title={HEADER_TITLE} onBack={BACKS[stage]} immersive={immersive} />}
       {/* Brief 77A: the island floats on the immersive host. Stages not yet on the band
           (later 77 briefs) keep the old in-flow clearance so nothing slides under it. */}
-      {!hideChrome && immersive && stage !== 'done' && stage !== 'intro' ? <div aria-hidden data-connect-chrome-spacer style={{ flexShrink: 0, height: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px + 48px)' }} /> : null}
+      {!hideChrome && immersive && stage !== 'done' && stage !== 'intro' && stage !== 'country' && stage !== 'comingSoon' ? <div aria-hidden data-connect-chrome-spacer style={{ flexShrink: 0, height: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px + 48px)' }} /> : null}
       {activeScreen}
     </div>
   );

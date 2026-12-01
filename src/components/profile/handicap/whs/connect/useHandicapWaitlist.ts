@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { analyticsEvents } from '@/utils/analyticsEvents';
@@ -10,7 +11,8 @@ import type { WhsCountry } from '@/lib/whs/whsCountries';
  * omits countries below it: an absent key means "not enough to say", never
  * zero. The client applies no threshold of its own.
  *
- * Mutations never block: a failure rolls the optimistic change back silently.
+ * Brief 77B: a failed join reverts the optimistic row AND surfaces: joinError names the
+ * failed country until the next join, and join() resolves false so callers never confirm it.
  */
 export function useHandicapWaitlist(userId: string | undefined) {
   const qc = useQueryClient();
@@ -88,10 +90,18 @@ export function useHandicapWaitlist(userId: string | undefined) {
     onSettled: settle,
   });
 
-  const join = (country: WhsCountry) => {
-    if (!userId) return;
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const join = async (country: WhsCountry): Promise<boolean> => {
+    if (!userId) return false;
     analyticsEvents.track('whs_waitlist_join', { country: country.id });
-    joinM.mutate(country);
+    setJoinError(null);
+    try {
+      await joinM.mutateAsync(country);
+      return true;
+    } catch {
+      setJoinError(country.id);
+      return false;
+    }
   };
   const leave = (country: WhsCountry) => {
     if (!userId) return;
@@ -108,5 +118,6 @@ export function useHandicapWaitlist(userId: string | undefined) {
     join,
     leave,
     isJoining: joinM.isPending,
+    joinError,
   };
 }

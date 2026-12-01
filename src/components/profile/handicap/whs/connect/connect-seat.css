@@ -28,3 +28,34 @@
 .connect-seat-skeleton span:nth-child(2) { width: 75%; }
 .connect-seat-skeleton-cta { height: 56px; background: var(--connect-seat-line); border-radius: 16px; }
 .connect-seat-skeleton-decline { height: 36px; margin-top: 12px; }
+/* Brief 77B: country list, waiting-list pills and confirmation. */
+.connect-country-live { display: block; width: calc(100% - 32px); padding: 0; text-align: left; color: var(--connect-seat-ink); cursor: pointer; font: inherit; }
+.connect-country-live-top { display: flex; align-items: center; gap: 12px; padding: 16px 14px; }
+.connect-country-live-name { font-size: 20px !important; letter-spacing: -.03em; }
+.connect-country-live-kicker { margin-top: 5px !important; font-size: 10.5px !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(248,250,252,.7) !important; }
+.connect-country-split { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,.06); }
+.connect-country-split > div { padding: 11px 14px; min-width: 0; }
+.connect-country-split > div + div { border-left: 1px solid rgba(255,255,255,.06); }
+.connect-country-split b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.connect-country-split span { display: block; margin-top: 3px; font-size: 11.5px; color: rgba(248,250,252,.55); }
+.connect-country-copy { flex: 1; min-width: 0; }
+.connect-country-copy b { display: block; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connect-country-copy span { display: block; margin-top: 2px; font-size: 12px; color: rgba(248,250,252,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connect-country-copy em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; color: #E24B3F; }
+.connect-country-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.05); color: var(--connect-seat-ink); text-align: left; font: inherit; cursor: pointer; }
+.connect-country-row:last-child { border-bottom: 0; }
+.connect-country-row:active, .connect-country-live:active { opacity: .7; }
+.connect-country-join { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); font-size: 12px; font-weight: 700; }
+.connect-country-on { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid #F8FAFC; background: #F8FAFC; color: #0A0A0C; font-size: 12px; font-weight: 700; }
+.connect-note-left { margin: 0 20px; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.6); }
+.connect-country-search { margin: 12px 16px 10px; height: 44px; box-sizing: border-box; border-radius: 14px; background: #141418; border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+.connect-country-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 15px; color: var(--connect-seat-ink); }
+.connect-country-search input::placeholder { color: rgba(248,250,252,.55); }
+.connect-tick { width: 56px; height: 56px; border-radius: 50%; background: #F8FAFC; color: #0A0A0C; display: grid; place-items: center; font-size: 26px; font-weight: 700; margin-bottom: 16px; }
+.connect-coming-tiles .ov48-tile { min-height: 64px; }
+.connect-coming-tiles .ov48-tile b { line-height: 1.1; }
+.connect-ghost { margin-top: 8px; width: 100%; height: 52px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: var(--connect-seat-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.connect-leave { margin-top: 14px; width: 100%; background: none; border: 0; text-align: center; font: inherit; font-size: 12px; font-weight: 600; color: rgba(248,250,252,.55); cursor: pointer; }
+.connect-ghost:active, .connect-leave:active { opacity: .7; }
+.connect-eyebrow-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 26px 20px 10px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F8FAFC; }
+.connect-eyebrow-note { letter-spacing: .14em; color: rgba(248,250,252,.55); white-space: nowrap; }

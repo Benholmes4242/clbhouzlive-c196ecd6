@@ -375,14 +375,18 @@ export const Collapsible: React.FC<{
   collapsedCount?: number;
   showAllLabel: string;
   showFewerLabel: string;
-}> = ({ children, threshold = 4, collapsedCount = 4, showAllLabel, showFewerLabel }) => {
+  /** Brief 77B: opt-in wrapper for the visible rows (e.g. one card) and toggle row style; absent changes nothing. */
+  wrap?: (rows: React.ReactNode) => React.ReactNode;
+  actionRowStyle?: React.CSSProperties;
+}> = ({ children, threshold = 4, collapsedCount = 4, showAllLabel, showFewerLabel, wrap, actionRowStyle }) => {
   const [open, setOpen] = useState(false);
   const rows = React.Children.toArray(children);
-  if (rows.length <= threshold) return <>{rows}</>;
+  if (rows.length <= threshold) return <>{wrap ? wrap(rows) : rows}</>;
+  const visible = open ? rows : rows.slice(0, collapsedCount);
   return (
     <>
-      {open ? rows : rows.slice(0, collapsedCount)}
-      <div style={{ padding: '12px 0 0', borderTop: `1px solid ${BORDER}`, marginTop: 12 }}>
+      {wrap ? wrap(visible) : visible}
+      <div style={actionRowStyle ?? { padding: '12px 0 0', borderTop: `1px solid ${BORDER}`, marginTop: 12 }}>
         <Action onClick={() => setOpen((p) => !p)}>{open ? showFewerLabel : showAllLabel}</Action>
       </div>
     </>
