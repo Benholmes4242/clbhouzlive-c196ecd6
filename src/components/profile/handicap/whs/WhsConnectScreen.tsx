@@ -442,12 +442,16 @@ export const WhsConnectScreen: React.FC<Props> = ({
            flow: every stage, done included, paints SURFACE flat, matching the
            host page and notch shield. */
         background: connectWrapperBackground(stage),
+        position: 'relative',
         ...(immersive
           ? { minHeight: '100dvh', flex: '1 1 auto' }
           : { flex: '1 1 auto', minHeight: 0 }),
       }}
     >
       {!hideChrome && <ConnectTopChrome stage={stage} title={HEADER_TITLE} onBack={BACKS[stage]} immersive={immersive} />}
+      {/* Brief 77A: the island floats on the immersive host. Stages not yet on the band
+          (later 77 briefs) keep the old in-flow clearance so nothing slides under it. */}
+      {!hideChrome && immersive && stage !== 'done' && stage !== 'intro' ? <div aria-hidden data-connect-chrome-spacer style={{ flexShrink: 0, height: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px + 48px)' }} /> : null}
       {activeScreen}
     </div>
   );

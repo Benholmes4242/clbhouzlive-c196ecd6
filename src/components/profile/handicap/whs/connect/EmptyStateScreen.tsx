@@ -16,6 +16,9 @@ import { connectReach } from '@/lib/whs/connectReach';
 import { Button } from '@/components/ui/button';
 import { FONT } from './designTokens';
 import { FooterBar, Stage } from './Primitives';
+import { ConnectBand, CONNECT_BAND_TOP } from './ConnectBand';
+import { HybridHead, HybridTiles } from '@/features/tourhub/components/overview-v3/OverviewHybridSections';
+import { surnameOf } from '@/features/tourhub/_shared/playerName';
 import './connect-seat.css';
 
 interface Props {
@@ -114,11 +117,11 @@ const IntroText: React.FC<{ k: string; options?: Record<string, unknown> }> = ({
   return <>{t(`whsConnect.intro.${k}`, options)}</>;
 };
 
-const CircleList: React.FC<{ preview: CirclePreview; h: number }> = ({ preview, h }) => {
-  const { t } = useTranslation('handicap');
+/** Brief 77A: You's row position among chooseCirclePeople's three, shared by the list and the seat card. */
+export function seatRows(people: CirclePerson[], h: number): Array<CirclePerson | 'you'> {
   const rows: Array<CirclePerson | 'you'> = [];
   let placed = false;
-  for (const person of chooseCirclePeople(preview.people, h, 3)) {
+  for (const person of chooseCirclePeople(people, h, 3)) {
     if (!placed && h < person.index) {
       rows.push('you');
       placed = true;
@@ -126,7 +129,24 @@ const CircleList: React.FC<{ preview: CirclePreview; h: number }> = ({ preview, 
     rows.push(person);
   }
   if (!placed) rows.push('you');
-  return <div className="connect-seat-list" data-testid="connect-seat-list">
+  return rows;
+}
+
+/** Brief 77A seat line: Between A and B / Above A (You first) / Below A (You last). */
+export function seatPlacement(rows: Array<CirclePerson | 'you'>): { kind: 'between' | 'above' | 'below'; a: string; b?: string } | null {
+  const i = rows.indexOf('you');
+  const before = rows[i - 1];
+  const after = rows[i + 1];
+  const sn = (p: CirclePerson) => surnameOf(p.name) || p.name;
+  if (before && before !== 'you' && after && after !== 'you') return { kind: 'between', a: sn(before), b: sn(after) };
+  if (after && after !== 'you') return { kind: 'above', a: sn(after) };
+  if (before && before !== 'you') return { kind: 'below', a: sn(before) };
+  return null;
+}
+
+const CircleList: React.FC<{ rows: Array<CirclePerson | 'you'> }> = ({ rows }) => {
+  const { t } = useTranslation('handicap');
+  return <div className="ov48-card connect-seat-list" data-testid="connect-seat-list">
     {rows.map(row => row === 'you' ?
       <div className="connect-seat-row connect-seat-you" key="you" data-seat-person="you">
         <span className="connect-seat-avatar">?</span>
@@ -161,18 +181,48 @@ export const EmptyStateScreen: React.FC<Props> = ({ onPickCountry, onDecline, la
     analyticsEvents.track('connect_intro_cta', { h, place: 'footer', circle_shown: circleShown });
     onPickCountry();
   };
+  const embedded = layout === 'embedded';
+  const hasRealIndex = profile.data?.eg_handicap_index != null || profile.data?.manual_handicap_index != null;
+  const rows = circleShown && preview ? seatRows(preview.people, h) : null;
+  const placement = rows ? seatPlacement(rows) : null;
+  const seatLine = placement
+    ? placement.kind === 'between'
+      ? t('whsConnect.intro.seatBetween', { a: placement.a, b: placement.b, defaultValue: `Between ${placement.a} and ${placement.b}` })
+      : placement.kind === 'above'
+        ? t('whsConnect.intro.seatAbove', { a: placement.a, defaultValue: `Above ${placement.a}` })
+        : t('whsConnect.intro.seatBelow', { a: placement.a, defaultValue: `Below ${placement.a}` })
+    : null;
+  const trust = [
+    ['seatTileTime', '30s', 'seatTileTimeLabel', 'To connect'],
+    ['seatTileRead', 'Read', 'seatTileReadLabel', 'Only, never posts'],
+    ['seatTileVault', 'Vault', 'seatTileVaultLabel', 'Password encrypted'],
+    ['seatTileAnyTime', 'Any time', 'seatTileAnyTimeLabel', 'Disconnect'],
+  ].map(([vk, v, lk, l]) => ({ key: vk, value: t(`whsConnect.intro.${vk}`, { defaultValue: v }), label: t(`whsConnect.intro.${lk}`, { defaultValue: l }) }));
   return <>
-    <Stage style={{ willChange: 'transform' }}>
-    <div className="connect-seat">
-      {!settled ? <div data-testid="connect-seat-skeleton" aria-busy="true" className="connect-seat-skeleton"><span /><span /></div> : <>
-        <h1 data-testid="connect-seat-headline" data-connected={circleShown ? preview?.connected : 0}>
-          {circleShown ? t('whsConnect.intro.seatHeadline', { count: preview?.connected, defaultValue: preview?.connected === 1 ? '1 golfer you follow is already here' : `${preview?.connected} golfers you follow are already here` }) : t('whsConnect.intro.seatEmptyHeadline', { defaultValue: 'Connect your handicap' })}
-        </h1>
-        <p className="connect-seat-lede">{circleShown ? t('whsConnect.intro.seatLede', { defaultValue: 'Connect your official handicap and take your seat.' }) : t('whsConnect.intro.seatEmptyLede', { defaultValue: "Your index, every round you've posted, and how you score hole by hole." })}</p>
-        {circleShown && preview ? <CircleList preview={preview} h={h} /> : null}
-        <div className="connect-seat-pills">{[
-          ['seatTime', 'Thirty seconds'], ['seatReadOnly', 'Read only'], ['seatEncrypted', 'Password encrypted'], ['seatDisconnect', 'Disconnect any time'],
-        ].map(([key, text]) => <span key={key}>{t(`whsConnect.intro.${key}`, { defaultValue: text })}</span>)}</div>
+    <Stage style={{ willChange: 'transform', padding: 0 }}>
+    <div className="connect-seat" data-connect-intro>
+      {!settled ? <div data-testid="connect-seat-skeleton" aria-busy="true" className="connect-seat-skeleton" style={embedded ? undefined : { paddingTop: CONNECT_BAND_TOP }}><span /><span /></div> : <>
+        <ConnectBand
+          embedded={embedded}
+          kicker={t('whsConnect.intro.bandKicker', { defaultValue: 'Connect your handicap' })}
+          titleAttrs={{ 'data-testid': 'connect-seat-headline', 'data-connected': circleShown ? preview?.connected : 0 }}
+          title={circleShown ? t('whsConnect.intro.seatHeadline', { count: preview?.connected, defaultValue: preview?.connected === 1 ? '1 golfer you follow is already here' : `${preview?.connected} golfers you follow are already here` }) : t('whsConnect.intro.seatEmptyHeadline', { defaultValue: 'Connect your handicap' })}
+          sub={<span className="connect-seat-lede">{circleShown ? t('whsConnect.intro.seatLede', { defaultValue: 'Connect your official handicap and take your seat.' }) : t('whsConnect.intro.seatEmptyLede', { defaultValue: "Your index, every round you've posted, and how you score hole by hole." })}</span>}
+        >
+          {hasRealIndex && seatLine ? <div className="ov48-glass" data-connect-seat-card>
+            <div className="connect-seat-card-copy">
+              <div className="connect-seat-card-kicker">{t('whsConnect.intro.seatCardKicker', { defaultValue: 'Your seat' })}</div>
+              <div className="connect-seat-card-line" data-connect-seat-line>{seatLine}</div>
+              <div className="connect-seat-card-sub">{t('whsConnect.intro.seatCardSub', { h, defaultValue: `if you play off about ${h}` })}</div>
+            </div>
+            <span className="connect-seat-card-mark" aria-hidden="true">?</span>
+          </div> : null}
+        </ConnectBand>
+        {rows ? <section data-connect-circle>
+          <HybridHead eyebrow={t('whsConnect.intro.circleEyebrow', { defaultValue: 'Your circle' })} title={t('whsConnect.intro.circleTitle', { defaultValue: "Where you\u2019d sit" })} />
+          <CircleList rows={rows} />
+        </section> : null}
+        <div className="connect-seat-pills"><HybridTiles cells={trust} /></div>
         <div className="connect-seat-countries">{t('whsConnect.intro.seatCountries', { live, count, defaultValue: `${live} is live now, with ${count} more countries on the way.` })}</div>
       </>}
     </div>

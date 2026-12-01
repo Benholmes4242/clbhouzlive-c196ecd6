@@ -34,10 +34,12 @@ describe('HS2 circle seat', () => {
     expect(container.querySelectorAll('[data-seat-person]')).toHaveLength(4);
     expect([...container.querySelectorAll('[data-seat-person]')].map(el => el.getAttribute('data-seat-person'))).toEqual(['11.2', '11.3', 'you', '16']);
     expect(container.querySelectorAll('.connect-seat-cta')).toHaveLength(1);
-    expect(container.querySelectorAll('.connect-seat-pills > span')).toHaveLength(4);
+    expect(container.querySelectorAll('.connect-seat-pills .ov48-tile')).toHaveLength(4);
     expect(container.querySelector('.connect-seat-you button')).toBeNull();
     expect(container.querySelector('.connect-seat-slot')).toBeInTheDocument();
-    expect(container.querySelectorAll('h2, [role="progressbar"]')).toHaveLength(0);
+    expect(container.querySelectorAll('[role="progressbar"]')).toHaveLength(0);
+    expect(container.querySelectorAll('h2')).toHaveLength(1);
+    expect(container.querySelector('[data-connect-circle] h2')).toBeInTheDocument();
   });
   it('uses the singular full state for one connected golfer', async () => {
     st.connected = 1;
@@ -95,7 +97,7 @@ describe('HS2 circle seat', () => {
       st.connected = connected;
       const { container, unmount } = mount();
       await waitFor(() => expect(screen.queryByTestId('connect-seat-skeleton')).toBeNull());
-      const stage = screen.getByTestId('connect-seat-headline').parentElement?.parentElement;
+      const stage = screen.getByTestId('connect-seat-headline').closest('[data-connect-intro]')?.parentElement;
       const footer = stage?.nextElementSibling;
       expect(stage).toHaveStyle({ flex: '1', overflowY: 'auto' });
       expect(footer).toHaveStyle({ flexShrink: '0' });
@@ -117,7 +119,7 @@ describe('HS2 circle seat', () => {
   it('reuses setup embedded FooterBar spacing', async () => {
     mount('embedded');
     await screen.findByTestId('connect-seat-list');
-    const stage = screen.getByTestId('connect-seat-headline').parentElement?.parentElement;
+    const stage = screen.getByTestId('connect-seat-headline').closest('[data-connect-intro]')?.parentElement;
     expect(stage?.nextElementSibling).toHaveStyle({ padding: '16px 0 8px', paddingBottom: 'calc(34px + env(safe-area-inset-bottom, 0px))' });
   });
   it('keeps the decline action', async () => {
@@ -134,5 +136,22 @@ describe('HS2 circle seat', () => {
   it('allows the intro to choose only three people', () => {
     const people = [2, 6, 9, 11, 13, 18, 22].map(index => ({ user_id: String(index), name: String(index), avatar_url: null, club: null, index }));
     expect(chooseCirclePeople(people, 12, 3).map(p => p.index)).toEqual([9, 11, 13]);
+  });
+
+  it('Brief 77A: omits the seat card when neither index exists', async () => {
+    st.manual = null as unknown as number;
+    const { container } = mount();
+    await screen.findByTestId('connect-seat-list');
+    expect(container.querySelector('[data-connect-seat-card]')).toBeNull();
+  });
+  it.each([
+    [[2, 6, 11.2, 11.3, 16, 24], 13, 'Between 11.3 and 16'],
+    [[16, 18, 20], 13, 'Above 16'],
+    [[2, 6, 9], 13, 'Below 9'],
+  ])('Brief 77A: seat line for %j at %d reads %s', async (indexes, manual, line) => {
+    Object.assign(st, { indexes, manual });
+    const { container } = mount();
+    await screen.findByTestId('connect-seat-list');
+    expect(container.querySelector('[data-connect-seat-line]')?.textContent).toBe(line);
   });
 });

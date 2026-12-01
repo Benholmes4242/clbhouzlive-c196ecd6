@@ -1,21 +1,29 @@
+/* Brief 77A: intro presentation on the tour hybrid material. Sections own their gutters:
+   cards 16px, heads 20px, notes 20px. Amber is reserved for the member's own seat. */
 .connect-seat { color: var(--connect-seat-ink); }
-.connect-seat h1 { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; overflow-wrap: anywhere; }
-.connect-seat-lede { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--connect-seat-mute); }
-.connect-seat-list { margin-top: 20px; border-top: 1px solid var(--connect-seat-line); }
-.connect-seat-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--connect-seat-line); }
-.connect-seat-avatar { width: 38px; height: 38px; flex: none; border-radius: 34%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--connect-seat-avatar); color: var(--connect-seat-mute); font-size: 14px; font-weight: 700; }
-.connect-seat-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.connect-seat-name b { display: block; font-size: 15px; font-weight: 600; }
-.connect-seat-name span { display: block; margin-top: 1px; font-size: 12px; color: var(--connect-seat-dim); }
-.connect-seat-index { flex: none; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.connect-seat-you { margin: 0 -24px; padding: 12px 24px; background: var(--connect-seat-you); border-bottom-color: var(--connect-seat-you-line); }
-.connect-seat-you .connect-seat-avatar { background: transparent; border: 1.5px dashed var(--connect-seat-amber); color: var(--connect-seat-amber); }
-.connect-seat-you .connect-seat-name span { color: var(--connect-seat-mute); }
-.connect-seat-slot { flex: none; width: 54px; height: 30px; border: 1.5px dashed var(--connect-seat-amber); border-radius: 9px; }
-.connect-seat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; font-size: 12.5px; color: var(--connect-seat-mute); }
-.connect-seat-pills span { padding: 7px 11px; border: 1px solid var(--connect-seat-hair); border-radius: 999px; }
-.connect-seat-countries { margin-top: 18px; font-size: 12.5px; line-height: 1.5; color: var(--connect-seat-dim); text-align: center; }
-.connect-seat-skeleton { display: flex; flex-direction: column; gap: 10px; }
+.connect-band { position: relative; }
+.connect-band-title { line-height: 1.04; max-width: 330px; }
+.connect-band-sub { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: rgba(248,250,252,.72); max-width: 340px; }
+.connect-seat-card-copy { min-width: 0; flex: 1; }
+.connect-seat-card-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #F7931E; }
+.connect-seat-card-line { margin-top: 3px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.connect-seat-card-sub { margin-top: 2px; font-size: 12px; color: rgba(248,250,252,.65); }
+.connect-seat-card-mark { flex: none; width: 46px; height: 46px; box-sizing: border-box; border-radius: 15px; border: 1.5px dashed #F7931E; color: #F7931E; display: grid; place-items: center; font-size: 20px; font-weight: 700; }
+.connect-seat-row { display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.connect-seat-row:last-child { border-bottom: 0; }
+.connect-seat-avatar { width: 36px; height: 36px; box-sizing: border-box; flex: none; border-radius: 12px; object-fit: cover; display: grid; place-items: center; background: #2b3442; color: var(--connect-seat-ink); font-size: 12px; font-weight: 700; }
+.connect-seat-name { flex: 1; min-width: 0; }
+.connect-seat-name b { display: block; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connect-seat-name span { display: block; margin-top: 2px; font-size: 12px; color: rgba(248,250,252,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connect-seat-index { flex: none; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.connect-seat-you .connect-seat-avatar { background: transparent; border: 1.5px dashed #F7931E; color: #F7931E; }
+.connect-seat-you .connect-seat-name b { color: #F7931E; }
+.connect-seat-slot { flex: none; width: 34px; height: 20px; box-sizing: border-box; border: 1.5px dashed rgba(247,147,30,.7); border-radius: 6px; }
+.connect-seat-pills .ov48-tiles { grid-template-columns: 1fr 1fr !important; }
+.connect-seat-pills .ov48-tile { min-height: 64px; }
+.connect-seat-pills .ov48-tile b { line-height: 1.1; }
+.connect-seat-countries { margin: 14px 20px 0; font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.6); text-align: center; }
+.connect-seat-skeleton { display: flex; flex-direction: column; gap: 10px; padding-left: 16px; padding-right: 16px; }
 .connect-seat-skeleton span { height: 36px; width: 100%; background: var(--connect-seat-line); border-radius: 4px; }
 .connect-seat-skeleton span:nth-child(2) { width: 75%; }
 .connect-seat-skeleton-cta { height: 56px; background: var(--connect-seat-line); border-radius: 16px; }

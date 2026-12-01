@@ -208,6 +208,46 @@ export const BackRow: React.FC<{
 }> = ({ title, onBack, immersive }) => {
   const [pressed, setPressed] = useState(false);
   const disabled = !onBack;
+  /* Brief 77A: immersive host floats the tour island button over the band; chevron only,
+     the title survives as the aria-label. Press feedback is opacity only. */
+  if (immersive) {
+    return (
+      <div
+        data-connect-island-chrome
+        style={{ position: 'absolute', top: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 6px)', left: 16, zIndex: 3 }}
+      >
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={disabled}
+          aria-label={disabled ? undefined : `Back to ${title}`}
+          aria-disabled={disabled}
+          onPointerDown={() => setPressed(true)}
+          onPointerUp={() => setPressed(false)}
+          onPointerLeave={() => setPressed(false)}
+          onPointerCancel={() => setPressed(false)}
+          style={{
+            width: 44,
+            height: 44,
+            boxSizing: 'border-box',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 0,
+            borderRadius: 16,
+            background: 'rgba(20,22,26,.62)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: '1px solid rgba(255,255,255,.1)',
+            opacity: disabled ? 0.3 : pressed ? 0.6 : 1,
+            transition: 'opacity 120ms ease',
+            cursor: disabled ? 'default' : 'pointer',
+          }}
+        >
+          <ChevronLeft size={22} strokeWidth={2.4} color={INK} />
+        </button>
+      </div>
+    );
+  }
   return (
     <div
       style={{

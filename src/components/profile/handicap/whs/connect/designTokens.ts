@@ -169,3 +169,6 @@ export const LABEL_LG: React.CSSProperties = {
   textTransform: 'uppercase',
   color: DIM,
 };
+
+/** Brief 77A: connect-flow band wash. Same value as PLAYERS_HERO_WASH (tourhub players front page). */
+export const CONNECT_BAND_WASH = 'linear-gradient(180deg,#59606B 0%,#2A2D33 55%,#0A0A0C 100%)';
