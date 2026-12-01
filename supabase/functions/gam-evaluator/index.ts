@@ -3262,7 +3262,7 @@ async function coalesceCrownActivityRow(userId: string, type: string, courseId: 
     const data = (row as any).data ?? {};
     const count = Number(data.record_count ?? 1) + 1;
     const course = (data.course_name as string | null) || "this course";
-    const message = `You now hold the lowest gross in ${count} categories at ${course}.`;
+    const message = `You now hold ${count} lowest scores at ${course}.`;
 
     await supabase
       .from("notifications")

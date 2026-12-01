@@ -21,8 +21,7 @@ const row = (over: Partial<ArgumentRow>): ArgumentRow => ({
 const renderSection = (props: Partial<React.ComponentProps<typeof TheArgumentSection>> = {}) =>
   render(
     <TheArgumentSection
-      higher={[]}
-      lower={[]}
+      rows={[]}
       onOpenCourse={vi.fn()}
       {...props}
 
@@ -33,20 +32,19 @@ afterEach(cleanup);
 
 describe('TheArgumentSection', () => {
   it('the head prints no sub-line under the headline', () => {
-    const { container } = renderSection({ higher: [row({})], listLabel:'GB&I' });
+    const { container } = renderSection({ rows: [row({})], listLabel:'GB&I' });
     expect(container.querySelector('.t100b-sub')).toBeNull();
   });
 
 
   it('renders nothing when both groups are empty', () => {
-    const { container } = renderSection({ higher: [], lower: [] });
+    const { container } = renderSection({ rows: [] });
     expect(container.firstChild).toBeNull();
   });
 
   it('renders no golfers-list link', () => {
     const { container } = renderSection({
-      higher: [row({})],
-      lower: [row({ id: 'c2', memberRank: 5, listRank: 2, divergence: -3 })],
+      rows: [row({}), row({ id: 'c2', memberRank: 5, listRank: 2, divergence: -3 })],
     });
     expect(container.textContent).not.toContain("See the golfers' list");
   });
@@ -55,19 +53,19 @@ describe('TheArgumentSection', () => {
 /* BRIEF_TOP100_MONTHLY_MOVE — the four-week trend line under each arrow. */
 describe('TheArgumentSection — monthly move', () => {
   it('an empty baseline renders no trend line (today’s output)', () => {
-    renderSection({ higher: [row({ memberRank: 2, listRank: 11, divergence: 9 })], baseline: new Map() });
+    renderSection({ rows: [row({ memberRank: 2, listRank: 11, divergence: 9 })], baseline: new Map() });
     expect(screen.queryByText(/this month/)).toBeNull();
     expect(screen.queryByText('No change')).toBeNull();
   });
 
   it('no baseline prop at all renders no trend line', () => {
-    renderSection({ higher: [row({})] });
+    renderSection({ rows: [row({})] });
     expect(screen.queryByText(/this month/)).toBeNull();
     expect(screen.queryByText('No change')).toBeNull();
   });
 
   it('a course missing from the baseline shows nothing', () => {
-    renderSection({ higher: [row({ id: 'c1', memberRank: 2, listRank: 11, divergence: 9 })], baseline: new Map([['other', 5]]) });
+    renderSection({ rows: [row({ id: 'c1', memberRank: 2, listRank: 11, divergence: 9 })], baseline: new Map([['other', 5]]) });
     expect(screen.queryByText(/this month/)).toBeNull();
     expect(screen.queryByText('No change')).toBeNull();
   });

@@ -42,11 +42,6 @@ export interface ArgumentRow extends ArgumentInput {
   categoryPositions?: Partial<Record<Category, number>>;
 }
 
-export interface ArgumentGroups {
-  higher: ArgumentRow[];
-  lower: ArgumentRow[];
-}
-
 /** How many courses on the active list qualify (>= MIN_RATINGS, ranked). */
 export function qualifyingCount(inputs: ArgumentInput[]): number {
   return inputs.filter((c) => c.publishedRank != null && c.rating != null && c.ratingCount >= MIN_RATINGS).length;
@@ -60,14 +55,6 @@ export function compareRows(inputs: ArgumentInput[]): ArgumentRow[] {
   const memberPos = new Map(byMembers.map((c,i) => [c.id,i+1]));
   const categories = Object.fromEntries(CATEGORIES.map(cat => [cat, new Map([...set].filter(c => c.subScores?.[cat] != null).sort((a,b) => (b.subScores?.[cat] ?? 0) - (a.subScores?.[cat] ?? 0) || a.publishedRank - b.publishedRank).map((c,i) => [c.id,i+1]))])) as Record<Category, Map<string,number>>;
   return byList.map((c,i) => ({ ...c, listRank:i+1, memberRank:memberPos.get(c.id) ?? i+1, divergence:i+1-(memberPos.get(c.id) ?? i+1), categoryPositions:Object.fromEntries(CATEGORIES.flatMap(cat => { const pos=categories[cat].get(c.id); return pos == null ? [] : [[cat,pos]]; })) }));
-}
-export function argumentGroups(inputs: ArgumentInput[]): ArgumentGroups {
-  const rows = compareRows(inputs);
-  if (rows.length < MIN_QUALIFYING) return { higher:[], lower:[] };
-  return {
-    higher:rows.filter(c => c.divergence > 0).sort((a,b) => b.divergence-a.divergence || a.publishedRank-b.publishedRank).slice(0,ARGUMENT_ROWS),
-    lower:rows.filter(c => c.divergence < 0).sort((a,b) => a.divergence-b.divergence || a.publishedRank-b.publishedRank).slice(0,ARGUMENT_ROWS),
-  };
 }
 function ord(n: number): string { const mod=n%100; return `${n}${mod>=11 && mod<=13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10] ?? 'th')}`; }
 function joined(cats: string[]): string { return cats.length < 2 ? cats.join('') : `${cats.slice(0,-1).join(', ')} and ${cats[cats.length-1]}`; }

@@ -4,10 +4,7 @@ import './top100Compare.css';
 import { ordinal } from '@/lib/text/numbers';
 
 interface Props {
-  rows?: ArgumentRow[];
-  /** Fallback chart input when rows is absent (Brief 73: rows ?? [...higher, ...lower]). */
-  higher?: ArgumentRow[];
-  lower?: ArgumentRow[];
+  rows: ArgumentRow[];
   renderedList?: string;
   listLabel?: string;
   onOpenCourse: (courseId: string) => void;
@@ -19,8 +16,8 @@ interface Props {
 
 /** Exactly one active-list section; empty small qualifying sets are omitted by the panel.
  *  Brief 73: kicker, title, chart — the higher/lower lists are gone; their facts live in the chart's Detail panel. */
-export function TheArgumentSection({ rows, renderedList, higher = [], lower = [], baseline, onOpenCourse }: Props) {
-  const all = rows ?? [...higher, ...lower];
+export function TheArgumentSection({ rows, renderedList, baseline, onOpenCourse }: Props) {
+  const all = rows;
   const leader = all.find(r => r.memberRank === 1) ?? [...all].sort((a,b) => a.memberRank-b.memberRank)[0];
   if (!leader) return null;
   return (

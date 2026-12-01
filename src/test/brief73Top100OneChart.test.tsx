@@ -25,18 +25,13 @@ const open = (name: string) => fireEvent.click(screen.getByRole('button', { name
 describe('Brief 73 — one chart', () => {
   it('(a) no "Golfers rate higher" / "Golfers rate lower" text renders', () => {
     const r = rows(6);
-    const { container } = render(<TheArgumentSection rows={r} higher={r.filter(x => x.divergence > 0)} lower={r.filter(x => x.divergence < 0)} onOpenCourse={vi.fn()} />);
+    const { container } = render(<TheArgumentSection rows={r} onOpenCourse={vi.fn()} />);
     expect(container.textContent).not.toMatch(/Golfers rate higher/i);
     expect(container.textContent).not.toMatch(/Golfers rate lower/i);
     expect(container.querySelector('.t100b-argument-button')).toBeNull();
     expect(container.querySelector('.t100b-chart')).not.toBeNull();
   });
 
-  it('(a) the chart renders from higher and lower when rows is absent', () => {
-    const r = rows(6);
-    const { container } = render(<TheArgumentSection higher={r.filter(x => x.divergence > 0)} lower={r.filter(x => x.divergence < 0)} onOpenCourse={vi.fn()} />);
-    expect(container.querySelectorAll('[data-compare-row]').length).toBe(r.filter(x => x.divergence !== 0).length);
-  });
 
   it('(b) both caption variants end "Tap a course to see why."', () => {
     const capped = render(<Top100CompareChart rows={rows(19)} onOpenCourse={vi.fn()} />);
