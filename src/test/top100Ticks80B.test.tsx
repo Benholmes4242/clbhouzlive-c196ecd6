@@ -17,6 +17,7 @@ import { CourseListRow } from '@/components/courses/CourseListRow';
 import { invalidateCourseRatingCaches } from '@/utils/invalidateCourseRatingCaches';
 import { viewerPill, lockedReason } from '@/hooks/played/playedRules';
 import type { StatBrowseRow } from '@/components/courses/useStatBrowse';
+import playedCss from '@/features/played/played.css?raw';
 const entry = (p: Partial<PlayedEntry> = {}): PlayedEntry => ({ course_id: 'c', via_rating: false, via_round: false, via_tick: false, rating: null, ticked_at: null, can_untick: true, rounds: 0, ...p });
 const row = { course_id: 'c', name: 'Muirfield', region: 'East Lothian', sub_country: 'Scotland', country: 'Britain & Ireland', image_url: null, community_rating: null, review_count: 0, rounds: 0, members: 0, all_rounds: 0, played_members: 0, avg_to_par: null, course_record: null, design_score: null, condition_score: null, clubhouse_score: null, facilities_score: null, memberships: [] } as unknown as StatBrowseRow;
 let qc: QueryClient;
@@ -33,6 +34,33 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe('80B list state', () => {
+  it('card circle is 29px (36px reduced 20%) with the unchanged 44px target and pinned corner', async () => {
+    const style = document.createElement('style');
+    style.textContent = playedCss;
+    document.head.append(style);
+    try {
+      mount();
+      const tick = await screen.findByRole('button', { name: 'Mark Muirfield as played' });
+      const circle = tick.querySelector('span');
+      if (!circle) throw new Error('Card tick circle missing');
+      const target = getComputedStyle(tick);
+      const visible = getComputedStyle(circle);
+      expect(target.width).toBe('44px');
+      expect(target.height).toBe('44px');
+      expect(visible.width).toBe(`${Math.round(36 * 0.8)}px`);
+      expect(visible.height).toBe('29px');
+      expect(target.top).toBe('6px');
+      expect(target.right).toBe('6px');
+      expect(visible.marginTop).toBe('4px');
+      expect(visible.marginRight).toBe('4px');
+      expect(visible.justifySelf).toBe('end');
+      expect(visible.alignSelf).toBe('start');
+      expect(circle.querySelector('svg')).toHaveAttribute('width', '12.8');
+      expect(circle.querySelector('path')).toHaveAttribute('stroke-width', '2.6');
+    } finally {
+      style.remove();
+    }
+  });
   it.each(['card', 'row'] as const)('reviewed %s has a reviewed pill and no tick', async (variant) => {
     f.played = [entry({ via_rating: true, rating: 9, can_untick: false })];
     const { container } = mount('top100_list', variant);

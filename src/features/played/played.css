@@ -51,7 +51,8 @@
 /* Part B — opt-in ticks on BrowseCourseCard / CourseListRow (Courses + Top 100 lists only) */
 .pl-wrap{position:relative}
 .pl-tk{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:0;z-index:2}
-.pl-tk>span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.75);background:rgba(10,10,12,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:rgba(255,255,255,.55)}
+/* 80B: 36 × .8 rounds to 29px; 4px top/right inset preserves the old corner within the 44px target. */
+.pl-tk>span{width:29px;height:29px;justify-self:end;align-self:start;margin:4px 4px 0 0;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.75);background:rgba(10,10,12,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:rgba(255,255,255,.55)}
 .pl-tk[data-on="true"]>span{background:#3DDC97;border-color:#3DDC97;color:#0A0A0C}
 .pl-rtk{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:0;z-index:2}
 .pl-wrap[data-row] .course-list-row{padding-right:52px}

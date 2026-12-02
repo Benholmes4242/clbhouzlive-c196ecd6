@@ -56,21 +56,34 @@ Both fixtures encoded the old data shape the ruling corrects. Ben subsequently a
 
 Stored US values (Ben's reads): Ridgepointe Country Club = Arkansas / USA / null; Plum Creek Golf Course = Texas / USA / null; Annandale Golf Club (Private) = Mississippi / USA / null.
 
-## Unmapped-values list and audit limitation
+## Complete supplied-nation audit (2 December 2026)
 
-**Values mapping to no area pill: none.** This is a code-coverage proof, not a claim that the distinct stored nation values were enumerated. `WORLD_TABS` contains the four predicates GB&I, Europe, USA, Middle East, followed by Rest of world defined as the negation of all four. Therefore every course, regardless of its nation spelling or grouping, satisfies at least one pill predicate. Even unrecognised values cannot disappear: they join the catch-all unless another predicate matches. Active-course gating controls pill presence, not nation coverage.
+**Nations mapping to no fixed area pill: none.** Every supplied grouping/nation pair was evaluated against the actual exported `WORLD_TABS` predicates, using `nationOf(course)` to identify the nation. No SQL or application/data changes were made.
 
-| Grouping supplied by Ben | Distinct sub_country count | Values with no possible pill |
-| --- | ---: | --- |
-| USA (states, not nations) | 52 | None: trimmed/case-insensitive country grouping matches USA |
-| Continental Europe | 40 | None: Europe grouping predicate |
-| Britain & Ireland | 6 | None: GB&I grouping predicate |
-| Oceania | 12 | None: one of four predicates or catch-all |
-| Asia | 31 | None: one of four predicates or catch-all |
-| Africa | 43 | None: one of four predicates or catch-all |
-| Central and South America | 21 | None: one of four predicates or catch-all |
-| Caribbean | 23 | None: one of four predicates or catch-all |
-| Middle East | 9 | None: nation-list match or another predicate/catch-all |
-| Rest of World | 3 | None: all three necessarily reach a predicate or catch-all |
+The supplied grouping and sub_country values are complete; `continent` was not supplied. This audit sets continent to null and states the resulting grouping/nation mapping. The actual Europe predicate also accepts continent Europe, so a course outside the two European groupings can additionally enter Europe if its stored continent is Europe. This caveat is not inferred data and was not changed. Local home-nation/county pills deliberately overlap fixed world pills.
 
-The supplied reads contain counts, not the actual distinct nation names (including the three under Rest of World). A literal nation-by-nation reproduction and assignment list remains unavailable until Ben supplies those values; none were invented and no SQL was run. The earlier implication that the nine Middle East names in code were the nine stored names was unsupported and is withdrawn. No non-USA mappings were changed.
+| Grouping | Pill today from supplied fields | Every supplied nation assigned |
+| --- | --- | --- |
+| Continental Europe | Europe | Andorra; Austria; Belarus; Belgium; Bosnia and Herzegovina; Bulgaria; Croatia; Cyprus; Czech Republic; Denmark; Estonia; Faroe Islands; Finland; France; Germany; Greece; Greenland; Hungary; Iceland; Italy; Latvia; Lithuania; Luxembourg; Malta; Moldova; Montenegro; Netherlands; Norway; Poland; Portugal; Romania; Russia; Serbia; Slovakia; Slovenia; Spain; Sweden; Switzerland; Turkey; Ukraine |
+| Britain & Ireland | GB&I | England; Ireland; Isle of Man; Northern Ireland; Scotland; Wales |
+| Oceania | Rest of world | Australia; Cook Islands; Fiji; French Polynesia; Guam; New Caledonia; New Zealand; Norfolk Island; Northern Mariana Islands; Papua New Guinea; Samoa; Vanuatu |
+| Asia | Rest of world | Afghanistan; Armenia; Azerbaijan; Bangladesh; Bhutan; Brunei; Cambodia; China; Georgia; Hong Kong; India; Indonesia; Japan; Kazakhstan; Kyrgyzstan; Laos; Malaysia; Mongolia; Myanmar; Nepal; North Korea; Pakistan; Philippines; Singapore; South Korea; Sri Lanka; Taiwan; Thailand; Uzbekistan; Vietnam |
+| Asia | Middle East | United Arab Emirates |
+| Africa | Rest of world | Algeria; Angola; Benin; Botswana; Burkina Faso; Burundi; Cameroon; Cape Verde; Central African Republic; Chad; Democratic Republic of Congo; Djibouti; Egypt; Ethiopia; Gabon; Gambia; Ghana; Ivory Coast; Kenya; Lesotho; Libya; Madagascar; Malawi; Mauritius; Mayotte; Morocco; Mozambique; Namibia; Nigeria; Rwanda; Saint Helena, Ascension, Tristan Dukana; Senegal; Seychelles; Sierra Leone; South Africa; Sudan; Swaziland; Tanzania; Togo; Tunisia; Uganda; Zambia; Zimbabwe |
+| Central and South America | Rest of world | Argentina; Belize; Bolivia; Brazil; Chile; Colombia; Costa Rica; Ecuador; Falkland Islands; French Guiana; Guatemala; Guyana; Honduras; Mexico; Nicaragua; Panama; Paraguay; Peru; Suriname; Uruguay; Venezuela |
+| Caribbean | Rest of world | Anguilla; Antigua and Barbuda; Aruba; Bahamas; Barbados; Bermuda; Cayman Islands; Cuba; Curaçao; Dominican Republic; Grenada; Guadeloupe; Haiti; Jamaica; Martinique; Puerto Rico; St Kitts and Nevis; St Lucia; St Martin; St Vincent and the Grenadines; Trinidad and Tobago; Turks and Caicos Islands; Virgin Islands |
+| Middle East | Middle East | Bahrain; Israel; Jordan; Kuwait; Oman; Qatar; Saudi Arabia; United Arab Emirates |
+| Middle East | Rest of world | Iran |
+| Rest of World | Rest of world | Canada; Mexico; Puerto Rico |
+
+### Duplicated names and exceptions (report only)
+
+- **Georgia:** Asia / Georgia → nationOf = Georgia → Rest of world (there is no Asia pill). USA / Georgia → nationOf = USA → USA, not an Asia/nation-Georgia match. Home-nation pills also use nationOf. The current Middle East predicate directly reads subCountry, but none of its names are US states; this report flags that reader without changing it.
+- **United Arab Emirates:** Asia and Middle East copies both enter **Middle East** from the supplied fields. Neither enters Rest of world. Duplicate stored courses could both appear within that one pill; the grouping duplication alone does not place a course into two fixed pills. If an actual UAE course stores continent Europe, today’s independent Europe predicate would additionally match; continent values were not supplied, so no claim about that stored case is made.
+- **Mexico:** Central and South America and Rest of World copies both enter **Rest of world**, not two fixed pills due to their grouping duplication.
+- **Puerto Rico:** Caribbean and Rest of World copies both enter **Rest of world**, not two fixed pills due to their grouping duplication.
+- **Iran:** the supplied Middle East nation is absent from MIDDLE_EAST_NATIONS, so it enters **Rest of world**, not Middle East. Lebanon is in the code list but absent from the supplied stored values. These discrepancies are report-only; no mapping/data clean-up was performed.
+- **Rest of World’s three nations:** Canada → Rest of world; Mexico → Rest of world; Puerto Rico → Rest of world. None is unmapped.
+- **Africa compound value:** “Saint Helena, Ascension, Tristan Dukana” is reproduced exactly as supplied and treated as one compound value (43 Africa entries). No spelling correction was made.
+
+All 188 supplied grouping/nation pairs (185 distinct names) were enumerated; zero unmapped. The catch-all remains the negation of GB&I, Europe, USA and Middle East. Duplicate home/local pills and the independent continent-Europe match are existing overlap rules, not data changes.

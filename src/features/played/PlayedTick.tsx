@@ -64,7 +64,7 @@ export function PlayedTickButton({ courseId, name, variant, tick }: { courseId: 
   };
   return variant === 'card'
     ? <button type="button" className="pl-tk" data-on={active} aria-pressed={active} aria-label={active ? `${name} played` : `Mark ${name} as played`} onClick={onClick}>
-        <span><CheckIcon size={16} /></span>
+        <span><CheckIcon size={12.8} /></span>
       </button>
     : <button type="button" className="pl-rtk" aria-pressed={active} aria-label={active ? `${name} played` : `Mark ${name} as played`} onClick={onClick}>
         <span className="pl-cb" data-on={active}><CheckIcon size={14} /></span>
