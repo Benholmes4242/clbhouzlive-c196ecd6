@@ -35,7 +35,7 @@ const spain = c('spain', { region: 'Andalusia', subCountry: 'Spain', country: 'C
 const g = (courseId: string, activity: number, latestDate = '2026-11-10') => ({ courseId, activity, latestDate, latestKey: `round:${courseId}-s` });
 
 describe('area tabs', () => {
-  const usa = c('usa', { region: 'California', subCountry: 'United States', country: 'Rest of World', continent: 'North America' as never });
+  const usa = c('usa', { region: null, subCountry: 'California', country: 'USA', continent: 'North America' as never });
   const dubai = c('dubai', { region: 'Dubai', subCountry: 'United Arab Emirates', country: 'Rest of World', continent: 'Asia' as never });
   const japan = c('japan', { region: 'Chiba', subCountry: 'Japan', country: 'Rest of World', continent: 'Asia' as never });
   it('county, nation, then GB&I, Europe, USA, Middle East and Rest of world in that order', () => {
@@ -47,9 +47,9 @@ describe('area tabs', () => {
     expect(buildAreaTabs([surrey, japan], home).map((t) => t.label)).toEqual(['England', 'GB&I', 'Rest of world']);
   });
   it('skips a world tab whose label repeats an earlier tab', () => {
-    const usHome: HomePlace = { lat: null, lng: null, region: 'California', subCountry: 'USA', country: 'Rest of World', continent: null };
-    expect(buildAreaTabs([usa, c('usa2', { region: 'Florida', subCountry: 'USA', country: 'Rest of World', continent: null })], usHome).map((t) => t.label)).toEqual(['California', 'USA']);
-    expect(buildAreaTabs([usa], { ...usHome, subCountry: 'United States' }).map((t) => t.label)).toEqual(['California', 'United States']);
+    const usHome: HomePlace = { lat: null, lng: null, region: null, subCountry: 'California', country: 'USA', continent: null };
+    expect(buildAreaTabs([usa, c('usa2', { region: null, subCountry: 'Florida', country: 'USA', continent: null })], usHome).map((t) => t.label)).toEqual(['USA']);
+    expect(buildAreaTabs([usa], { ...usHome, subCountry: 'Texas' }).map((t) => t.label)).toEqual(['USA']);
   });
   it('no home club: world tabs only', () => {
     expect(buildAreaTabs([kent, spain, dubai], null).map((t) => t.label)).toEqual(['GB&I', 'Europe', 'Middle East']);
