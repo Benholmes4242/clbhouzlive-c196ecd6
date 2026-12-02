@@ -39,7 +39,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientPro
 describe('Latest reviews two reads', () => {
   it('(a) 80 newer score-only ratings never crowd out older media and text reviews', async () => {
     reads.rows.any = Array.from({ length: 80 }, (_, i) => row(`s${i}`, `2026-11-${String(10 + (i % 9)).padStart(2, '0')}`, null));
-    reads.rows.media = [row('media', '2026-01-02', null, [photo])];
+    reads.rows.media = [{ ...row('media', '2026-01-02', 'Great links', [photo]), design_score: 8, condition_score: 7, clubhouse_score: 6, facilities_score: 7 }];
     reads.rows.words = [row('words', '2026-01-01', 'Great greens')];
     const { result } = renderHook(() => useBrowseReviews(null, null), { wrapper });
     await waitFor(() => expect(result.current.pool.map(r => r.reviewId)).toEqual(['media', 'words']));
