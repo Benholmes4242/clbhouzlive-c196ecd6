@@ -60,3 +60,23 @@ No SQL, migrations, feed_config, round_pool_cap, Explore CourseBoardRows, unrela
 ## Continuation file inventory
 
 This continuation changes `src/features/played/played.css`, `src/features/played/PlayedTick.tsx`, and the new `src/test/top100Ticks80B.test.tsx`; adds `focused-final.json`; and updates the 80A/80B reports and roadmap. No existing test was edited in this continuation. No application or test changes occurred after the focused failure. The 390px three-state screenshot and sequential full-suite run are blocked by the focused-test stop.
+
+## Final full run (sequential, foreground, JSON)
+
+| Shard | Tests | Files | Failed / skipped |
+|---|---|---|---|
+| 1 | 2,845 | 258 | 0 / 0 |
+| 2 | 2,748 | 258 | 0 / 0 |
+| 3 | 2,870 | 258 | 0 / 0 |
+| 4 | 3,092 | 256 | 0 / 0 |
+| **Total** | **11,555** | **1,030** | 0 / 0 |
+
+Reconciliation against 80A (11,543 / 1,029), per file from shard JSONs:
+
+| File | Before | After | Delta |
+|---|---|---|---|
+| `src/test/top100Ticks80B.test.tsx` (new) | — | 12 | +12 added, 0 removed |
+| `src/test/brief50Played.test.tsx` (authorised assertion edits) | unchanged | unchanged | 0 |
+| All other 1,028 files | unchanged | unchanged | 0 |
+
+11,543 + 12 = 11,555; 1,029 + 1 = 1,030. No test removed.
