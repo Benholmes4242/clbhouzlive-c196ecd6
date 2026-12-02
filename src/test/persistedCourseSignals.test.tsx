@@ -7,6 +7,7 @@ const reads = vi.hoisted(() => ({ from: vi.fn(), circle: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: reads.from } }));
 vi.mock('@/lib/social/circle', () => ({ fetchCircleIds: reads.circle }));
 import { useFeaturedSignals } from '@/components/courses/browse/useFeaturedSignals';
+import { featuredScore, NO_SIGNALS } from '@/components/courses/browse/playedRings';
 import { useBrowseReviews } from '@/components/courses/useBrowseReviews';
 import { useTop100RankIndex } from '@/features/explore-magazine/useTop100RankIndex';
 import { usePickTeeTimes } from '@/features/tourhub/tournament-v2/data/usePickTeeTimes';
@@ -53,6 +54,7 @@ it('persists Featured signals and browse Top 100 as arrays, restores membership,
   await waitFor(() => {
     expect(first.result.current.featured.likedPosts.has('p1')).toBe(true);
     expect(first.result.current.featured.connected.has('follower')).toBe(true);
+    expect(first.result.current.featured.top100AffinityCount).toBe(1);
     expect(first.result.current.reviews.pool[0]?.top100).toBe(true);
     expect(first.result.current.ranks.index?.get('c1')?.scope).toBe('gb-i');
     expect(first.result.current.tees.data?.get('player')).toBe('2026-11-18T10:00:00Z');
@@ -60,8 +62,11 @@ it('persists Featured signals and browse Top 100 as arrays, restores membership,
   });
   expect(fresh.client.getQueryData(['courses', 'featured-played', 'me'])).toEqual(['c1', 'c2']);
   const dehydrated = dehydrate(fresh.client, { shouldDehydrateQuery: shouldPersistQuery });
-  expect(dehydrated.queries).toHaveLength(10);
-  for (const query of dehydrated.queries) expect(Array.isArray(query.state.data)).toBe(true);
+  expect(dehydrated.queries).toHaveLength(11);
+  for (const query of dehydrated.queries) {
+    if (query.queryKey[1] === 'featured-affinity-79a') expect(query.state.data).toBe(1);
+    else expect(Array.isArray(query.state.data)).toBe(true);
+  }
   const restoredData = JSON.parse(JSON.stringify(dehydrated));
   expect(restoredData).toEqual(dehydrated);
   first.unmount();
@@ -93,4 +98,20 @@ it('persists Featured signals and browse Top 100 as arrays, restores membership,
   expect(third.result.current.ranks.index?.size).toBe(0);
   expect(third.result.current.tees.data?.size).toBe(0);
   expect(third.result.current.names.data?.size).toBe(0);
+});
+
+it('legacy affinity arrays, strings and null read as zero and retain base four points', () => {
+  const group = { courseId: 'c1', activity: 1, latestDate: '2026-12-01', latestKey: 'round:r' };
+  for (const payload of [[], '2', null, NaN, Infinity]) {
+    const { client, wrapper } = setup();
+    client.setQueryData(['courses', 'featured-played', 'me'], ['c1']);
+    client.setQueryData(['courses', 'featured-reviewed', 'me'], []);
+    client.setQueryData(['courses', 'featured-top100', 'c1'], ['c1']);
+    client.setQueryData(['courses', 'featured-connected-79a', 'me'], []);
+    client.setQueryData(['courses', 'featured-affinity-79a', 'me', 'c1'], payload);
+    const hook = renderHook(() => useFeaturedSignals('me', ['c1'], []), { wrapper });
+    expect(hook.result.current.top100AffinityCount).toBe(0);
+    expect(featuredScore(group, { ...NO_SIGNALS, top100Ids: hook.result.current.top100, top100AffinityCount: hook.result.current.top100AffinityCount }, { c1: ['round:r'] })).toBe(4);
+    hook.unmount();
+  }
 });

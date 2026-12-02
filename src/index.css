@@ -23,6 +23,33 @@
 @tailwind utilities;
 
 :root { --eyebrow-ink: #F8FAFC; }
+/* Brief 79A: only PlayedCard consumes this photo-body palette and geometry. */
+:root {
+  --played-card-ink: #FFFFFF;
+  --played-card-location: rgba(255,255,255,.75);
+  --played-card-line: rgba(255,255,255,.85);
+  --played-card-unit: rgba(255,255,255,.7);
+  --played-choice-ground: #141418;
+  --played-choice-ink: rgba(248,250,252,.62);
+  --played-choice-selected: #F8FAFC;
+  --played-choice-selected-ink: #0A0A0C;
+}
+.played79-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:14px; font-weight:700; line-height:1.15; }
+.played79-location { display:block; margin-top:2px; font-size:10.5px; color:var(--played-card-location); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.played79-who { display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11px; font-weight:600; line-height:16px; }
+.played79-member { flex:1; min-width:0; display:flex; align-items:center; }
+.played79-rating { flex:none; font-size:10px; color:var(--played-card-unit); }
+.played79-rating b, .played79-latest b { font-size:14px; font-weight:700; color:var(--played-card-ink); font-variant-numeric:tabular-nums; }
+.played79-latest { display:block; margin-top:3px; font-size:10.5px; color:var(--played-card-line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.played79-latest b { margin-left:3px; }
+.played79-latest em { font-style:normal; margin-left:4px; font-size:10px; font-weight:700; color:var(--played-card-unit); font-variant-numeric:tabular-nums; }
+[data-rail-card="played"] { transition:opacity 120ms ease; }
+[data-rail-card="played"]:active { opacity:.7; }
+/* Signed-off 79A appearance is opt-in; all other RailChips keep their ground. */
+.played79-pills [role="tab"] { background:var(--played-choice-ground) !important; color:var(--played-choice-ink) !important; border-color:transparent !important; transition:opacity 120ms ease; }
+.played79-pills [role="tab"][aria-selected="true"] { background:var(--played-choice-selected) !important; color:var(--played-choice-selected-ink) !important; }
+.played79-pills [role="tab"]:active { opacity:.7; }
+[data-whats-been-played] .scrollbar-hide, .played79-pills { will-change:transform; }
 :root {
   --verified-seal: #F5F7F8;
   --verified-check: #0A0A0C;

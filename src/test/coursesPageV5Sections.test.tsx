@@ -31,7 +31,7 @@ describe('V5 §2 shell row', () => {
   it('draws the tile row bars at 156 × 216, radius 16, 8px apart, with no sub line', () => {
     const { container } = wrap(<WhoPlayingShell />);
     const big = [...container.querySelectorAll('[data-bar][data-h="216"]')] as HTMLElement[];
-    expect(big).toHaveLength(6);
+    expect(big).toHaveLength(3);
     for (const b of big) expect([b.dataset.w, b.dataset.r]).toEqual(['156', '16']);
     expect((big[0].parentElement as HTMLElement).style.gap).toBe('8px');
   });

@@ -25,8 +25,7 @@ import {
   HEAD_GAP, HEAD_KICKER_SIZE, HEAD_TITLE_GAP, HEAD_TITLE_LINE_HEIGHT, HEAD_TITLE_SIZE, SECTION_WRAP,
 } from './SectionHead';
 import { RAIL_BLEED } from './format';
-import { RAIL_CARD_H, RAIL_CARD_W, RAIL_HEAD_TOP, RAIL_ROW_TOP } from './RegionRails';
-import { PLAYED_SUBLINE_LINE } from './playedParts';
+import { RAIL_CARD_H, RAIL_CARD_W, RAIL_ROW_TOP } from './RegionRails';
 import { PLAYED_KICKER, PLAYED_TITLE } from './playedParts';
 import { REGION_GAP, REGION_TILE_H, REGION_TILES_NO_LEAD } from './ByRegionSection';
 import { PHOTO_FIGURE_GAP } from './PhotoFigureCard';
@@ -62,8 +61,8 @@ function HeadShell({ title = true, children }: { title?: boolean; children: Reac
 }
 
 /**
- * What's been played (Brief 78): the head, the sub line, then two rails of
- * 156×216 card bones under their heads. Every bar sits inside its real line
+ * Recently played (Brief 79A): the head, one pill-bone row and ONE rail of
+ * 156×216 card bones. Every bar sits inside its real line
  * box, so the shell only ever expands outwards into the loaded section.
  */
 export function WhoPlayingShell() {
@@ -79,15 +78,14 @@ export function WhoPlayingShell() {
   return (
     <section aria-hidden data-who-shell="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
       {head(72, 190)}
-      <div style={{ margin: '6px 16px 0' }}>{line(PLAYED_SUBLINE_LINE, 170, 9)}</div>
-      {[0, 1].map((r) => (
-        <div key={r} data-who-shell-rail="" style={{ paddingTop: RAIL_HEAD_TOP }}>
-          {head(56, 140)}
+      <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, marginTop: 12, padding: '0 16px', overflow: 'hidden' }}>
+        {[72, 60, 82, 62, 76].map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 13 }} />)}
+      </div>
+        <div data-who-shell-rail="">
           <div style={{ display: 'flex', gap: 8, overflow: 'hidden', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
             {[0, 1, 2].map((i) => <Bar key={i} style={{ flex: 'none', width: RAIL_CARD_W, height: RAIL_CARD_H, borderRadius: 16 }} />)}
           </div>
         </div>
-      ))}
     </section>
   );
 }

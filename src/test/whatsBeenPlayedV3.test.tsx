@@ -84,15 +84,13 @@ describe('V3 §3 rail cards', () => {
 });
 
 describe('V3 §4 one rest-of rail', () => {
-  it('home nation, then one BEYOND rail for every other nation, then Abroad', () => {
+  it('all active courses in For you leave no duplicate lower rails (79A)', () => {
     base();
     const { container } = mount();
     const rails = [...container.querySelectorAll('[data-region-rail]')] as HTMLElement[];
-    expect(rails.map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured', 'county', 'home', 'rest']);
-    expect(rails[3].textContent).toContain('BEYOND ENGLAND');
-    expect(rails[3].textContent).toContain('The rest of GB&I');
-    expect(rails[3].querySelectorAll('[data-rail-card]')).toHaveLength(2);
-    expect(rails[3].querySelector('[data-rail-see-all]')).toBeNull();
+    expect(rails.map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured']);
+    expect(rails[0].querySelectorAll('[data-rail-card]')).toHaveLength(4);
+    expect(container.querySelector('[data-rail-see-all]')).toBeNull();
   });
   it('rest rail is capped at ten, busiest first, never See all; other groupings say Played lately', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ ...c(`s${i}`, { subCountry: i % 2 ? 'Scotland' : 'Wales' }) }));

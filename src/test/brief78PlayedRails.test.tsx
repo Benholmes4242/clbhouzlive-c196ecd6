@@ -63,15 +63,15 @@ describe('Brief 78 (a) rail order and visibility', () => {
   it('runs For you, county, nation, rest, abroad', () => {
     setHook({ rounds: [round('1', 'kenta', 'ann', 70), round('2', 'surrey', 'bob', 75), round('3', 'fife', 'cy', 80), round('4', 'spain', 'di', 72)], courses: all });
     const { container } = mount();
-    expect(rails(container).map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured', 'county', 'home', 'rest', 'abroad']);
-    expect(rails(container).map((r) => r.querySelector('h2')?.textContent)).toEqual(['Picked for you', 'Your county', 'Around the country', 'The rest of GB&I', 'Abroad']);
-    expect(container.querySelector('[data-played-subline]')?.textContent).toBe('The last 30 days, nearest first.');
-    expect(container.querySelector('[role="tab"]')).toBeNull();
+    expect(rails(container).map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured']);
+    expect(rails(container).map((r) => r.querySelector('h2')?.textContent)).toEqual([undefined]);
+    expect(container.querySelector('[data-played-subline]')).toBeNull();
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent('For you');
   });
   it('hides empty rails', () => {
     setHook({ rounds: [round('1', 'kenta', 'ann', 70), round('4', 'spain', 'di', 72)], courses: all });
     const { container } = mount();
-    expect(rails(container).map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured', 'county', 'abroad']);
+    expect(rails(container).map((r) => r.getAttribute('data-region-rail'))).toEqual(['featured']);
   });
   it('no home place: no county rail', () => {
     const rs = buildRails(all, [g('kenta', 1), g('fife', 1)], new Set(), null, { county: true, seen: {} });
@@ -103,7 +103,7 @@ describe('Brief 78 (d) opening a sheet marks seen', () => {
     setHook({ rounds: [round('1', 'kenta', 'ann', 70, '2026-11-10'), round('2', 'kentb', 'bob', 75, '2026-11-09'), round('3', 'kentb', 'cy', 75, '2026-11-08')], courses: all });
     const { container } = mount();
     expect(readSeen('me')).toEqual({});
-    const county = () => container.querySelector<HTMLElement>('[data-region-rail="county"]')!;
+    const county = () => container.querySelector<HTMLElement>('[data-region-rail="featured"]')!;
     expect(cardIds(county())).toEqual(['kentb', 'kenta']);
     const card = () => county().querySelector<HTMLElement>('[data-rail-course="kenta"]')!;
     expect(card().querySelector('[data-rail-new]')).not.toBeNull();

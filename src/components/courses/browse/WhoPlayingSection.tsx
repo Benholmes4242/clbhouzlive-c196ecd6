@@ -3,21 +3,24 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useSectionReady } from './PageLoadGate';
 import { settled } from './PageLoadGate';
 import { WhoPlayingShell } from './sectionShells';
-import { buildRails, featuredCourses, NO_SIGNALS, orderRings, readSeen, ringKeys, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
+import { buildAreaTabs, buildRails, featuredCourses, NO_SIGNALS, orderRings, readSeen, ringKeys, unseenFirst, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
+import { RailChips } from '@/components/ui/RailChips';
 import { useFeaturedSignals } from './useFeaturedSignals';
-import { FEATURED_CAP } from './playedRings';
+import { FEATURED_TAB_ID } from './playedRings';
 
 type MemberFacesMap = Map<string, { displayName: string | null; username: string | null; photoUrl: string | null }>;
 const NO_FACES: MemberFacesMap = new Map();
 import { postCourseIds, usePlayedRounds, type PlayedCourse, type PlayedPostRow, type PlayedReviewRow, type PlayedRoundRow } from './usePlayedRounds';
-import { PLAYED_SUBLINE_LINE, PlayedHead, type Face } from './playedParts';
+import { PlayedHead, type Face } from './playedParts';
 import { RegionRails } from './RegionRails';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
 /**
- * SECTION 01 — WHAT'S BEEN PLAYED (Brief 78, signed-off rails mock). The head,
- * one line, then a stack of rails that all use PlayedCard: Picked for you, the
- * home county, the home nation, the rest of the grouping, Abroad. A card opens
+ * SECTION 01 — RECENTLY PLAYED (79A rulings): all pills use featured-score
+ * order and only filter the top rail. Lower rails exclude the INITIAL For you
+ * top-15 set, captured once after reads settle from the load seen snapshot;
+ * pill changes take a fresh top-rail snapshot but never alter lower rails.
+ * All rails use PlayedCard. A card opens
  * that course's tile in PlayedTileSheet; opening it is the ONLY seen write.
  * Rail order reads the seen snapshot taken on load, so nothing moves while the
  * member is on the page.
@@ -85,10 +88,10 @@ export function WhoPlayingSection() {
   );
   const courses = useMemo(() => groups.map((g) => courseMap?.get(g.courseId)).filter((c): c is PlayedCourse => !!c), [groups, courseMap]);
   const [seen, setSeen] = useState<SeenMap | null>(() => readSeen(userId));
-  // Brief 78: the seen state the rails are LAID OUT with — taken on load (mount
-  // or member change) only, never while the member is on the page.
+  const [selectedTab, setSelectedTab] = useState(FEATURED_TAB_ID);
+  // Top-rail layout snapshot: load and pill change only; sheet taps never alter it.
   const [layoutSeen, setLayoutSeen] = useState<SeenMap | null>(() => readSeen(userId));
-  useEffect(() => { const s = readSeen(userId); setSeen(s); setLayoutSeen(s); }, [userId]);
+  useEffect(() => { const s = readSeen(userId); setSeen(s); setLayoutSeen(s); setSelectedTab(FEATURED_TAB_ID); }, [userId]);
   const postIds = useMemo(() => (postRows ?? []).map((p) => p.id), [postRows]);
   const groupIds = useMemo(() => groups.map((g) => g.courseId), [groups]);
   const sig = useFeaturedSignals(userId, groupIds, postIds);
@@ -100,20 +103,38 @@ export function WhoPlayingSection() {
     const playedIds = new Set(sig.played ?? []);
     for (const r of (played.rounds.data ?? []) as PlayedRoundRow[]) if (r.user_id === userId && r.course_id) playedIds.add(r.course_id);
     const connectedIds = new Set<string>();
-    if (sig.connected?.size) for (const g of groups) if (g.faces.some((f) => sig.connected!.has(f.userId))) connectedIds.add(g.courseId);
+    const followingIds = new Set<string>();
+    for (const g of groups) {
+      if (g.faces.some((f) => sig.connected?.has(f.userId))) connectedIds.add(g.courseId);
+      if (g.faces.some((f) => sig.following?.has(f.userId))) followingIds.add(g.courseId);
+    }
     const homeCourseIds = new Set(homeClubId ? courses.filter((c) => c.clubId === homeClubId).map((c) => c.id) : []);
-    return { homeCourseIds, playedIds, top100Ids: sig.top100 ?? new Set(), reviewedIds: sig.reviewed ?? new Set(), connectedIds, likedIds: likedCourses };
-  }, [userId, played, postRows, sig.likedPosts, sig.played, sig.connected, sig.top100, sig.reviewed, groups, courses]);
+    return { homeCourseIds, playedIds, top100Ids: sig.top100 ?? new Set(), reviewedIds: sig.reviewed ?? new Set(), connectedIds, followingIds, likedIds: likedCourses, top100AffinityCount: sig.top100AffinityCount ?? 0, home: played.home, coursePlaces: courseMap };
+  }, [userId, played, postRows, sig.likedPosts, sig.played, sig.connected, sig.following, sig.top100, sig.reviewed, sig.top100AffinityCount, groups, courses, courseMap]);
 
-  // Rail a: Picked for you, in featured score order (capped at FEATURED_CAP).
-  // Rails b–e: every active course once, unseen first from the load snapshot.
+  const optional = (q: Parameters<typeof settled>[0] | undefined) => !q || settled(q);
+  const activityReady = settled(played.rounds) && optional(played.posts) && optional(played.reviews);
+  const roundsReady = activityReady && (played.ids.length === 0 || settled(played.courses))
+    && (!played.memberIds?.length || optional(played.faces));
+  const firstReady = !sessionLoading && (!user || (roundsReady && played.homeReady && sig.ready));
+  const lowerSnapshot = useRef<{ userId: string | undefined; excluded: Set<string>; seen: SeenMap | null } | null>(null);
+  if (lowerSnapshot.current?.userId !== userId) lowerSnapshot.current = null;
+  if (firstReady && userId && !lowerSnapshot.current) {
+    const snapshot = readSeen(userId);
+    lowerSnapshot.current = { userId, seen: snapshot, excluded: new Set(featuredCourses(groups, signals, snapshot).map((g) => g.courseId)) };
+  }
+  const fixedLower = lowerSnapshot.current;
+  const areaTabs = useMemo(() => buildAreaTabs(courses, played.home), [courses, played.home]);
+  const options = useMemo(() => [{ id: FEATURED_TAB_ID, label: 'For you' }, ...areaTabs], [areaTabs]);
+  // 79A ruling: fixed initial For you exclusion and lower seen snapshot, not selectedTab.
+  const lowerRails = useMemo(() => fixedLower ? buildRails(courses, groups, fixedLower.excluded, played.home, { county: true, seen: fixedLower.seen }) : [], [courses, groups, played.home, fixedLower]);
   const rails = useMemo<RailPlan[]>(() => {
-    const area = buildRails(courses, groups, new Set(), played.home, { county: true, seen: layoutSeen });
-    if (groups.length === 0) return area;
-    const featured = featuredCourses(groups, signals, layoutSeen).slice(0, FEATURED_CAP);
-    if (featured.length === 0) return area;
-    return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }, ...area];
-  }, [courses, groups, played.home, layoutSeen, signals]);
+    const area = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab);
+    const eligible = area ? groups.filter((g) => area.courseIds.includes(g.courseId)) : groups;
+    const featured = unseenFirst(featuredCourses(eligible, signals, layoutSeen), layoutSeen);
+    if (featured.length === 0) return lowerRails;
+    return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }, ...lowerRails];
+  }, [groups, areaTabs, selectedTab, layoutSeen, signals, lowerRails]);
 
   // Brief 21 E / Brief 78 §2: one owner for every seen write — the sheet. Courses
   // opened this session are remembered; nothing is written until every activity
@@ -124,8 +145,6 @@ export function WhoPlayingSection() {
   const shownIds = useRef<{ userId: string | undefined; ids: Set<string> }>({ userId, ids: new Set() });
   if (shownIds.current.userId !== userId) shownIds.current = { userId, ids: new Set() };
   if (sheetGroup) shownIds.current.ids.add(sheetGroup.courseId);
-  const optional = (q: Parameters<typeof settled>[0] | undefined) => !q || settled(q);
-  const activityReady = settled(played.rounds) && optional(played.posts) && optional(played.reviews);
   useEffect(() => {
     if (!userId || !activityReady) return;
     const stored = readSeen(userId) ?? {};
@@ -143,10 +162,6 @@ export function WhoPlayingSection() {
     writeSeen(userId, next);
   }, [groups, activityReady, sheetGroup?.courseId, userId]);
 
-  const roundsReady = settled(played.rounds) && optional(played.posts) && optional(played.reviews)
-    && (played.ids.length === 0 || settled(played.courses))
-    && (!played.memberIds?.length || optional(played.faces));
-  const firstReady = !sessionLoading && (!user || (roundsReady && played.homeReady && sig.ready));
   // Latched: after the first ready the section never returns to the shell.
   const everReady = useRef(false);
   if (firstReady) everReady.current = true;
@@ -158,9 +173,9 @@ export function WhoPlayingSection() {
 
   return (
     <section data-whats-been-played="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
-      <PlayedHead kicker="RECENTLY" title="What's been played" />
-      <p data-played-subline="" style={{ margin: '6px 16px 0', fontSize: 12.5, lineHeight: `${PLAYED_SUBLINE_LINE}px`, color: 'rgba(248,250,252,.55)' }}>{PLAYED_SUBLINE}</p>
-      <RegionRails rails={rails} groups={groups} courseMap={courseMap} seen={seen} onOpen={setSheetId} />
+      <PlayedHead kicker="RECENTLY PLAYED" title="Picked for you" />
+      <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 12, padding: '0 16px' }} />
+      <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={played.home?.subCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
       {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
         <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />
       ) : null}

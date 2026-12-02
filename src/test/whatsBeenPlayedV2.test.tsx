@@ -85,18 +85,3 @@ describe('activity counting', () => {
   });
 });
 
-describe('section', () => {
-  const kentA = c('sun', { region: 'Kent', subCountry: 'England', name: 'Sundridge Park Golf Club (East Course)' });
-  const knole = c('knole', { region: 'Kent', subCountry: 'England', name: 'Knole Park Golf Club' });
-  const surrey = c('add', { region: 'Surrey', subCountry: 'England', name: 'The Addington' });
-  const woburn = c('wob', { region: 'Bedfordshire', subCountry: 'England', name: 'Woburn Golf Club' });
-  const spain = c('val', { region: 'Andalusia', subCountry: 'Spain', country: 'Continental Europe', name: 'Valderrama' });
-  beforeEach(() => setHook({
-    rounds: [round('1', 'sun', 'ben', 75), round('2', 'sun', 'ben', 72, '2026-11-09'), round('3', 'sun', 'tom', 78), round('4', 'sun', 'raj', 80), round('5', 'add', 'ben', 77)],
-    posts: [post('p1', 'knole', 'mason'), post('p2', 'wob', 'mason')],
-    reviews: [review('v1', 'knole', 'raj')],
-    faces: new Map([['raj', { displayName: 'Raj Kapoor', username: 'raj', photoUrl: null }], ['mason', { displayName: 'Mason Ellis', username: 'mason', photoUrl: null }]]),
-    ratings: new Map([['wob', 9.1]]),
-    courses: [kentA, knole, surrey, woburn, spain],
-  }));
-});

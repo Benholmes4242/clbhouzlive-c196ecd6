@@ -57,10 +57,10 @@ const proReadIds = (): string[] | undefined => {
   return call ? call[1]?.p_user_ids as string[] : undefined;
 };
 const ids = ['pro', 'ordinary', 'pending'];
-// Brief 78: What's been played names every round golfer on its rail cards, and
-// the pro's course sits in Picked for you and in its area rail (two labels).
-const mountedIds = (_name: string) => ids;
-const labelCount = (name: string) => (name === 'course members' ? 2 : 1);
+// Brief 79A: What's been played names only the latest round golfer on each card, and
+// the pro's course sits only in Picked for you (79A forbids lower-rail duplicates).
+const mountedIds = (name: string) => name === 'course members' ? ['pro', 'pending'] : ids;
+const labelCount = (_name: string) => 1;
 const SIBLING_SURFACES = ['rail', 'find people'];
 const getByTextIn = (root: HTMLElement, text: string) => within(root).getByText(text, { selector: 'span' });
 const person = (id: string) => ({ user_id: id, display_name: id, username: id, profile_photo_url: null, reason_type: 'club', reason_club_name: 'Club', reason_course_name: null, reason_date: null, mutual_count: null, recent_rounds: null, rounds_total: 3, handicap_index: null, is_verified: false });
@@ -107,7 +107,7 @@ describe('Brief 2B mounted member names', () => {
       const labelled = container.querySelector('.pro-inline-name:has(.pro-label)');
       expect(labelled?.querySelector('.pro-inline-text')?.textContent).toBe('pro');
       expect([...container.querySelectorAll('.pro-inline-name')].filter(node => node.querySelector('.pro-inline-text')?.textContent !== 'pro').every(node => !node.querySelector('.pro-label'))).toBe(true);
-      if (name === 'course members') expect(container.querySelectorAll('[data-card-round]').length).toBe(6);
+      if (name === 'course members') expect(container.querySelectorAll('[data-card-round]').length).toBe(2);
     });
   }
   it('business grid names never enter the pro read', () => {

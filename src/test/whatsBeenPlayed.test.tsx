@@ -137,12 +137,12 @@ describe('section', () => {
       [placed(near, 'Sundridge Park Golf Club (East Course)'), placed(kent, 'Knole Park Golf Club'), placed(fife, 'St Andrews Links (Old Course)')]);
   });
   afterEach(cleanup);
-  it('rest-of rail card with no top-ups (V3 §3, §4)', () => {
+  it('For you includes the rest-of course without duplicating it below (79A)', () => {
     f.counts = 0;
     const { container } = mount();
-    const rail = container.querySelector('[data-region-rail="rest"]') as HTMLElement;
-    expect(rail.textContent).toContain('BEYOND ENGLAND');
-    expect(rail.querySelectorAll('[data-rail-card="played"]')).toHaveLength(1);
+    const rail = container.querySelector('[data-region-rail="featured"]') as HTMLElement;
+    expect(container.querySelector('[data-region-rail="rest"]')).toBeNull();
+    expect(rail.querySelectorAll('[data-rail-card="played"][data-rail-course="fife"]')).toHaveLength(1);
     expect(rail.querySelector('[data-rail-card="not-played"]')).toBeNull();
     expect(rail.querySelector('[data-rail-see-all]')).toBeNull();
   });
@@ -158,23 +158,6 @@ describe('section', () => {
     expect(groups.map((x) => x.courseId)).toEqual(['near', 'fife', 'kent']);
     expect(groups[0].faces.map((x) => x.userId)).toEqual(['cy', 'ann', 'bob']);
   });
-});
-
-describe('BRIEF_WHATS_BEEN_PLAYED_FIXES', () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    f.session = { user: { id: 'me' }, loading: false };
-    f.tile = { holes: [], photos: [], hardestHole: null, ready: true }; f.counts = 0;
-    setHook([row('1', 'near', 'ann', 71), row('2', 'near', 'bob', 77, '2026-11-08'), row('4', 'kent', 'ann', 72), row('5', 'fife', 'dee', 79)],
-      [placed(near, 'Sundridge Park Golf Club (East Course)'), placed(kent, 'Knole Park Golf Club'), placed(fife, 'St Andrews Links (Old Course)')]);
-  });
-  afterEach(cleanup);
-  const present = (c: HTMLElement) => {
-    expect(c.querySelector('[data-who-shell]')).toBeNull();
-    for (const sel of ['[data-played-rings]', '[data-played-tile]', '[data-best-entry]']) expect(c.querySelector(sel)).not.toBeNull();
-    expect(screen.getAllByRole('tab').length).toBeGreaterThan(0);
-  };
-  const photo = { kind: 'course', key: 'c:1', createdAt: '2026-11-10', imageUrl: 'x.jpg', caption: '', memberName: null };
 });
 
 describe('hardest hole minimum', () => {

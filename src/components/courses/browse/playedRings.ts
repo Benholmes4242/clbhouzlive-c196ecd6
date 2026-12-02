@@ -301,12 +301,39 @@ export interface FeaturedSignals {
   /** Courses where a connected member was active in the window. */
   connectedIds: ReadonlySet<string>;
   likedIds: ReadonlySet<string>;
+  /** Brief 79A: course-level signals derived from the same member read. */
+  followingIds?: ReadonlySet<string>;
+  top100AffinityCount?: number;
+  home?: HomePlace | null;
+  coursePlaces?: ReadonlyMap<string, PlacedCourse>;
 }
 export const NO_SIGNALS: FeaturedSignals = { homeCourseIds: new Set(), playedIds: new Set(), top100Ids: new Set(), reviewedIds: new Set(), connectedIds: new Set(), likedIds: new Set() };
+/** Brief 79A: missing/invalid coordinates never earn proximity points. */
+export function distanceMiles(a: Pick<PlacedCourse, 'lat' | 'lng'> | null | undefined, b: Pick<PlacedCourse, 'lat' | 'lng'> | null | undefined): number | null {
+  if (a?.lat == null || a.lng == null || b?.lat == null || b.lng == null) return null;
+  if (![a.lat, a.lng, b.lat, b.lng].every(Number.isFinite) || Math.abs(a.lat) > 90 || Math.abs(b.lat) > 90 || Math.abs(a.lng) > 180 || Math.abs(b.lng) > 180) return null;
+  const rad = (n: number) => n * Math.PI / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 3958.7613 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
+}
+export function proximityScore(a: Pick<PlacedCourse, 'lat' | 'lng'> | null | undefined, b: Pick<PlacedCourse, 'lat' | 'lng'> | null | undefined): number {
+  const miles = distanceMiles(a, b);
+  return miles == null ? 0 : miles <= 15 ? 8 : miles <= 40 ? 5 : miles <= 100 ? 2 : 0;
+}
+/** Brief 79A location: subCountry is the nation; country is usually a grouping. */
+export function playedCardLocation(course: PlacedCourse, homeCountry?: string | null): string {
+  const normalize = (v: string | null | undefined) => inList(USA_NATIONS, v ?? null) ? 'USA' : v?.trim() ?? '';
+  const region = course.region?.trim() ?? '';
+  const country = normalize(course.subCountry) || normalize(course.country);
+  if (!region) return country || 'Location unavailable';
+  return country && country !== normalize(homeCountry) ? `${region}, ${country}` : region;
+}
 export function featuredScore(g: RingGroup, s: FeaturedSignals, seen: SeenMap | null): number {
   const id = g.courseId;
-  return (s.homeCourseIds.has(id) ? 10 : 0) + (s.playedIds.has(id) ? 10 : 0) + (s.top100Ids.has(id) ? 10 : 0) + (isNewRing(g, seen) ? 10 : 0)
-    + (s.reviewedIds.has(id) ? 5 : 0) + (s.connectedIds.has(id) ? 5 : 0) + (s.likedIds.has(id) ? 2 : 0);
+  const affinity = Math.min(1, Math.max(0, s.top100AffinityCount ?? 0) / 5);
+  return (s.homeCourseIds.has(id) ? 10 : 0) + (s.playedIds.has(id) ? 10 : 0) + (s.top100Ids.has(id) ? 4 + Math.round(8 * affinity) : 0) + (isNewRing(g, seen) ? 10 : 0)
+    + (s.reviewedIds.has(id) ? 5 : 0) + Math.max(s.followingIds?.has(id) ? 8 : 0, s.connectedIds.has(id) ? 5 : 0) + (s.likedIds.has(id) ? 2 : 0)
+    + proximityScore(s.home, s.coursePlaces?.get(id));
 }
 /** Top FEATURED_CAP by score; ties to activity, then the most recent. */
 export function featuredCourses<T extends RingGroup>(groups: T[], s: FeaturedSignals, seen: SeenMap | null): T[] {

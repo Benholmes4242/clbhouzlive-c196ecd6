@@ -1,4 +1,5 @@
 # Open tasks
+- Brief 79A: implementation and 390px fixtures complete; apply approved empty-suite removal, establish historical removals, resume affected checks and four sequential foreground JSON shards, reconcile and report.
 - Briefs 69–69F: CLOSED — four sequential shards 11,434/1,014, zero failed/skipped; +36 all brief69Player. Report .lovable/reports/brief69f/report.md. Real Cheng Jin page not browser-captured.
 - Brief 68: stack Tour News lead/story photos below the islands; remove clearIslands, add focused coverage, run four sequential shards and commit the report.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.

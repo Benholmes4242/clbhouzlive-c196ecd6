@@ -101,14 +101,14 @@ describe('V6 §2 ring order', () => {
 });
 
 describe('V6 §3 Featured', () => {
-  it('scores each signal: +10 home, played, Top 100, unseen; +5 reviewed, connected; +2 liked', () => {
+  it('scores each signal: +10 home, played, unseen; +4 base Top 100; +5 reviewed, connected; +2 liked (79A)', () => {
     const x = g('x', 1);
     const seen = { x: ['round:x'] };
     expect(featuredScore(x, NO_SIGNALS, seen)).toBe(0);
     expect(featuredScore(x, NO_SIGNALS, null)).toBe(10);
     expect(featuredScore(x, S({ homeCourseIds: new Set(['x']) }), seen)).toBe(10);
     expect(featuredScore(x, S({ playedIds: new Set(['x']) }), seen)).toBe(10);
-    expect(featuredScore(x, S({ top100Ids: new Set(['x']) }), seen)).toBe(10);
+    expect(featuredScore(x, S({ top100Ids: new Set(['x']) }), seen)).toBe(4);
     expect(featuredScore(x, S({ reviewedIds: new Set(['x']) }), seen)).toBe(5);
     expect(featuredScore(x, S({ connectedIds: new Set(['x']) }), seen)).toBe(5);
     expect(featuredScore(x, S({ likedIds: new Set(['x']) }), seen)).toBe(2);
