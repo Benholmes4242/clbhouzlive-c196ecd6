@@ -52,7 +52,7 @@ describe('DefendsPar colours', () => {
     const c = renderDefends();
     expect(c.querySelector<HTMLElement>('[data-testid="par-type-dot-3"]')!.style.background).toBe(norm(A.RED));
     expect(c.querySelector<HTMLElement>('[data-testid="par-type-figure-3"]')!.style.color).toBe(norm(A.RED));
-    expect(c.querySelector<HTMLElement>('[data-testid="par-type-dot-4"]')!.style.background).toBe('rgba(248, 250, 252, 0.62)');
+    expect(c.querySelector<HTMLElement>('[data-testid="par-type-dot-4"]')!.style.background).toBe('rgb(248, 250, 252)');
     expect(c.querySelector<HTMLElement>('[data-testid="par-type-figure-4"]')!.style.color).toBe(norm(A.INK));
   });
 });

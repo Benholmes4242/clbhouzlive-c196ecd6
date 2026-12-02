@@ -7,9 +7,9 @@ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user
 const holder = (id: string, name: string) => ({ user_id: id, user_display_name: name, user_photo_url: null, is_self: false, value: 68 });
 const jane = holder('u1', 'Jane Doe'), mark = holder('u2', 'Mark Lee');
 vi.mock('@/components/courses/course-detail/useCourseRecordSummary', () => ({ useCourseRecordSummary: () => ({
-  isLoading: false, unclaimedCount: 0, hasAnyHolder: true, viewerByCategory: {},
+  isLoading: false, unclaimedCount: 0, hasAnyHolder: true, viewerByCategory: new Map(),
   previewRows: [
-    { category: 'lowest_gross_all_time', row: jane, rows: [jane, mark] },
+    { category: 'best_stableford_all_time', row: jane, rows: [jane, mark] },
     { category: 'most_rounds_all_time', row: jane, rows: [jane] },
   ],
 }) }));
@@ -21,7 +21,7 @@ const faces = (el: Element) => Array.from(el.querySelectorAll('[aria-label], spa
 describe('Record book joint-holder avatars', () => {
   it('a joint-holder row with no photos renders initials for both faces, never the generic icon', () => {
     const { container } = render(<RecordBook courseId="c1" courseName="Course" />);
-    const stack = container.querySelector('[aria-hidden="true"][style*="width: 52px"]')!;
+    const stack = container.querySelector('.cp86-rf')!;
     expect(stack).toBeTruthy();
     expect(faces(stack)).toEqual(['JD', 'ML']);
     expect(stack.querySelector('svg.lucide-user')).toBeNull();
@@ -29,7 +29,7 @@ describe('Record book joint-holder avatars', () => {
   it('the same golfer renders the same initials in a stack and on their own', () => {
     const { container } = render(<RecordBook courseId="c1" courseName="Course" />);
     const [jointRow, soloRow] = Array.from(container.querySelectorAll('button'));
-    const stack = jointRow.querySelector('[aria-hidden="true"][style*="width: 52px"]')!;
+    const stack = jointRow.querySelector('.cp86-rf')!;
     expect(faces(stack)[0]).toBe('JD');
     expect(faces(soloRow)[0]).toBe('JD');
   });

@@ -83,12 +83,12 @@ describe('FIX_OVERFLOW_1 scoped source contracts', () => {
     expect(action?.properties.get('flexShrink')).toBe('0');
   });
   it('claiming business name wraps and can shrink', () => {
-    const name = objects(business).find(object => object.properties.get('fontSize') === '13');
+    const name = objects(business).find(object => object.properties.get('fontSize') === '14.5');
     expect(name).toBeDefined();
     if (name) { wrapping(name.properties); expect(name.properties.get('minWidth')).toBe('0'); }
   });
   it('Visit profile remains non-shrinking and on one line', () => {
-    const action = objects(business).find(object => object.properties.get('fontSize') === '12');
+    const action = objects(business).find(object => object.properties.get('fontSize') === '12.5');
     expect(action?.properties.get('flexShrink')).toBe('0');
     expect(action?.properties.get('whiteSpace')).toBe("'nowrap'");
   });

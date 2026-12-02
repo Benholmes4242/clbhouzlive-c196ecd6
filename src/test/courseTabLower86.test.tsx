@@ -96,8 +96,8 @@ describe('A — toughest run', () => {
     state.holes = { total_rounds: 5, holes: [h(1, -0.3, 3), h(2, 0.4), h(3, 0.9, 5)] };
     const { container } = wrap(<DefendsPar courseId="c" />);
     expect(container.querySelector('[data-testid="par-type-figure-3"]')!.textContent).toBe('\u22120.30');
-    expect((container.querySelector('[data-testid="defends-bar-3"]') as HTMLElement).style.background).toBe('rgb(240, 84, 74)');
-    expect((container.querySelector('[data-testid="defends-bar-1"]') as HTMLElement).style.background).toBe('rgb(61, 220, 151)');
+    expect((container.querySelector('[data-testid="defends-bar-3"]') as HTMLElement).style.background).toBe('rgb(226, 75, 63)');
+    expect((container.querySelector('[data-testid="defends-bar-1"]') as HTMLElement).style.background).toBe('rgb(47, 163, 90)');
   });
 });
 
@@ -132,6 +132,14 @@ describe('B — what people say', () => {
     const { container } = render(<CategoryBarGrid items={[{ key: 'design', label: 'Design', value: 8.3, you: 8 }]} />);
     expect(container.querySelector('[data-category-you-tick]')).toBeNull();
   });
+  it('two-way tie title is sentence case: only the first word capitalised', () => {
+    state.sample = [
+      row('1', 'a', 8.6, 8.0, 8.8, 8.8, 8.0), row('2', 'b', 8.6, 8.0, 8.8, 8.8, 8.0),
+      row('3', 'c', 8.6, 8.0, 8.8, 8.8, 8.0),
+    ];
+    const { container } = wrap(<WhatPeopleSay courseId="c" courseName="C" onRateClick={() => {}} onSeeAllReviews={() => {}} />);
+    expect(container.querySelector('h2')!.textContent).toBe('Condition and clubhouse rate highest');
+  });
   it('renders the card: title, amber viewer figure with gap, no pill, two buttons', () => {
     state.sample = [
       row('1', 'a', 8.6, 8.3, 8.8, 8.8, 8.6), row('2', 'b', 8.6, 8.3, 8.8, 8.8, 8.6),
@@ -139,7 +147,7 @@ describe('B — what people say', () => {
       row('5', 'me', 8.4, 8.0, 8.5, null as unknown as number, 8.0),
     ];
     const { container } = wrap(<WhatPeopleSay courseId="c" courseName="C" onRateClick={() => {}} onSeeAllReviews={() => {}} />);
-    expect(container.querySelector('h2')!.textContent).toBe('Condition and Clubhouse rate highest');
+    expect(container.querySelector('h2')!.textContent).toBe('Condition and clubhouse rate highest');
     const you = container.querySelector('[data-viewer-delta]')!;
     expect(you.querySelector('b')!.textContent).toBe('8.4');
     expect(you.querySelector('[data-viewer-gap]')!.textContent).toBe('0.2 below');
@@ -225,7 +233,8 @@ describe('D — photos, where it is, links, managing club', () => {
     cleanup();
     wrap(<KeepExploring course={{ ...base, website_url: null }} />);
     expect(document.querySelector('[data-explore-row="website"]')).toBeNull();
-    expect(document.querySelector('[data-explore-row="nearby"]')!.textContent).toContain('More courses in Kent');
+    expect(document.querySelector('[data-explore-row="nearby"]')!.textContent).toContain('More courses nearby');
+    expect(document.querySelector('[data-explore-row="nearby"] [data-explore-area]')!.textContent).toBe('Kent');
   });
   it('the Top 100 row shows only for active lists, most specific first', () => {
     const m = (slug: string, rank: number, is_active: boolean) => ({ rank, top100_lists: { slug, name: slug, is_active } });

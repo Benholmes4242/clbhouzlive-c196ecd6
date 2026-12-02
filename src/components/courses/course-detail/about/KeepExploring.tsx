@@ -2,7 +2,8 @@
  * BRIEF_COURSE_TAB_REBUILD §3.11 — KEEP EXPLORING; Brief 86 D3 — MORE AROUND HERE.
  *
  * One ov48 card of 52px rows:
- *   - "More courses in {county}" (or {nation}) › — the same /courses explore
+ *   - "More courses nearby" with the county (or nation) muted on the right ›;
+ *     label never promises an area filter the Courses page lacks (Brief 86 ruling) — the same /courses explore
  *     destination, filtered to that area;
  *   - "Official website" with the bare domain and an outward arrow; it OPENS
  *     the site directly (no expanding row, no sheet); no website, no row;
@@ -76,8 +77,8 @@ const KeepExploring: React.FC<Props> = ({ course, onClaimClick, children }) => {
           navigate(`/courses?${params.toString()}`);
         }}
       >
-        <span>{t('courseDetail.exploreLinks.moreIn', { area, defaultValue: `More courses in ${area}` })}</span>
-        <span className="cp86-r" aria-hidden="true">›</span>
+        <span>{t('courseDetail.exploreLinks.nearby', { defaultValue: 'More courses nearby' })}</span>
+        <span className="cp86-r"><em data-explore-area>{area}</em><span aria-hidden="true">›</span></span>
       </button>,
     );
   }

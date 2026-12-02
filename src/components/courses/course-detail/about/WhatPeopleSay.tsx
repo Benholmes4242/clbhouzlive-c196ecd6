@@ -177,7 +177,7 @@ const WhatPeopleSay: React.FC<WhatPeopleSayProps> = ({
     : named.kind === 'one'
       ? t('courseDetail.reviewsHead.highestOne', { a: named.a, defaultValue: `${named.a} rates highest` })
       : named.kind === 'two'
-        ? t('courseDetail.reviewsHead.highestTwo', { a: named.a, b: named.b, defaultValue: `${named.a} and ${named.b} rate highest` })
+        ? t('courseDetail.reviewsHead.highestTwo', { a: named.a, b: named.b.toLowerCase(), defaultValue: `${named.a} and ${named.b.toLowerCase()} rate highest` })
         : t('courseDetail.reviewsHead.highestEven', { defaultValue: 'Rated evenly across the board' });
 
   const ratedViewer = yours != null;

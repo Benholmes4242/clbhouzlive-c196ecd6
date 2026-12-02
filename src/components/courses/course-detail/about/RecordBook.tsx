@@ -39,6 +39,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { CourseLegendRow, LegendCategory } from '@/lib/gam/types';
 import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseRecordSummary } from '../useCourseRecordSummary';
+import { CHAMPIONS_ORDER_ALL_TIME } from '@/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder';
 import AboutSection, { ABOUT_KICKER, aboutFig } from './AboutSection';
 import { Head86, Section86 } from './lower86Bits';
 import { recordViewerLine } from './lower86Rules';
@@ -85,7 +86,7 @@ interface RecordBookProps {
 const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll }) => {
   const { t } = useTranslation('courses');
   const { user } = useSupabaseSession();
-  const { isLoading, previewRows, unclaimedCount, hasAnyHolder, viewerByCategory } =
+  const { isLoading, holders, previewRows, unclaimedCount, hasAnyHolder, viewerByCategory } =
     useCourseRecordSummary(courseId, user?.id ?? null);
 
   const openBoards = React.useCallback(() => {
@@ -149,10 +150,24 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
   // NOBODY ON ANY BOARD — a sentence, not a card, and the link stays because
   // the destination explains what the boards are.
   // Only the gross record is held: the hero shows it, so the book keeps its head and door.
+  // Brief 86 ruling: other boards exist but are unclaimed -> unclaimed rows;
+  // no other board at all -> no section (never a head and a door alone).
   if (hasAnyHolder && previewRows.length > 0 && boards.length === 0) {
+    const open = CHAMPIONS_ORDER_ALL_TIME.filter((c) => c !== 'lowest_gross_all_time' && !holders.has(c));
+    if (open.length === 0) return null;
     return (
       <Section86 testId="record-book">
         <Head86 kicker={kicker} title={title86} meta={meta} />
+        <div className="cp86-rbk" data-record-book-card>
+          {open.map((category) => (
+            <button key={category} type="button" onClick={openBoards} className="cp86-rb" data-record-row={category} data-record-unclaimed>
+              <div className="cp86-rm">
+                <div className="cp86-rlb" data-eyebrow="record-book-1">{legendCategoryLabel[category]}</div>
+                <div className="cp86-rnm">{t('champions.unclaimed', { defaultValue: 'Unclaimed' })}</div>
+              </div>
+            </button>
+          ))}
+        </div>
         {tileRow}
       </Section86>
     );

@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { formatNumber } from '@/i18n/format';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { RAMP_TOPAR } from '@/features/courses/components/holes/analytical/tokens';
+import { A, RAMP_TOPAR } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
 import { Head86, Section86 } from './lower86Bits';
 import { signedFig, toughestRun } from './lower86Rules';
@@ -24,7 +24,7 @@ import AllHolesSheet from './AllHolesSheet';
 import { deriveCourseVerdict, sharePct, signed } from './courseVerdict';
 
 /** Brief 86 A2 — chart colours: hardest red, easiest green, others neutral. */
-export const DEFENDS86 = { HARD: '#F0544A', EASY: '#3DDC97', NEUTRAL: 'rgba(248,250,252,0.22)', INK: '#F8FAFC' } as const;
+export const DEFENDS86 = { HARD: A.RED, EASY: A.GREEN, NEUTRAL: 'rgba(248,250,252,0.22)', INK: '#F8FAFC' } as const;
 
 /* PTR1.1 — the par-type rows share ONE FIXED scale, −0.20 to +1.20 shots over
    par. It is a constant, never derived from the data: a dot in the same place
