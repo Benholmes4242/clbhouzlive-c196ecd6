@@ -192,7 +192,7 @@ describe('Brief 87 — sections', () => {
   it('S7: an empty Lately window reads and shows the last-round date', async () => {
     s.lastRound = '2026-09-08';
     wrap(<CourseLatelySection courseId="c1" userId="me" />);
-    await waitFor(() => expect(document.querySelector('[data-lately-quiet]')!.textContent).toBe('No rounds here in the last 30 days. The last was on 8 Sep.'));
+    await waitFor(() => expect(document.querySelector('[data-lately-quiet]')!.textContent).toBe('No rounds here in the last 30 days. The last was on 8 Sept.'));
     expect(s.calls.filter((c) => c.name === 'get_course_last_round')).toEqual([
       { name: 'get_course_last_round', args: { p_course_id: 'c1' } },
     ]);
