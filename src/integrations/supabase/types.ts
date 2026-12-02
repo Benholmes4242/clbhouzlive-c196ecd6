@@ -24988,6 +24988,7 @@ export type Database = {
           yards: number
         }[]
       }
+      get_course_last_round: { Args: { p_course_id: string }; Returns: string }
       get_course_lately: {
         Args: { p_course_id: string; p_limit?: number; p_offset?: number }
         Returns: {
