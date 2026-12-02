@@ -25017,6 +25017,10 @@ export type Database = {
           window_avg_topar: number
         }[]
       }
+      get_course_lately_baseline: {
+        Args: { p_course_id: string }
+        Returns: number
+      }
       get_course_leaderboard: {
         Args: {
           p_country: string
