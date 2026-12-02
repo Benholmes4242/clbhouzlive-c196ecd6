@@ -1,0 +1,25 @@
+/* Brief 83 — The verdict in the tour hybrid language. Reuses ov48 tokens;
+   scoped by cp83. No amber on the scale (amber is reserved for "you"). */
+.cp83 { margin-top:0; min-width:0; }
+.cp83-head { padding:0 20px; }
+.cp83-title { margin:6px 0 0; font-size:22px; font-weight:700; letter-spacing:-.035em; line-height:1.15; color:var(--ov48-ink); overflow-wrap:anywhere; }
+.cp83-card { margin:14px 16px 0; padding:16px; border-radius:22px; background:var(--ov48-card); border:1px solid rgba(255,255,255,.06); min-width:0; }
+.cp83-big { display:flex; align-items:flex-end; gap:12px; min-width:0; }
+.cp83-big b { font-size:56px; font-weight:700; letter-spacing:-.045em; line-height:.9; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.cp83-big div { padding-bottom:4px; min-width:0; }
+.cp83-big div span { display:block; font-size:14px; font-weight:600; color:var(--ov48-ink); }
+.cp83-big div small { display:block; font-size:12px; color:var(--ov48-muted); font-variant-numeric:tabular-nums; }
+.cp83-big div span + small { margin-top:3px; }
+.cp83-scale { margin-top:18px; }
+.cp83-track { position:relative; height:6px; border-radius:3px; background:rgba(255,255,255,.12); }
+.cp83-track i { position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:rgba(248,250,252,.85); }
+.cp83-track em { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#F8FAFC; box-shadow:0 0 0 3px #16161B; }
+.cp83-ends { display:flex; justify-content:space-between; gap:12px; margin-top:8px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.cp83-claim { margin:10px 0 0; font-size:13px; color:var(--ov48-soft); }
+.cp83-claim b { color:var(--ov48-ink); font-weight:700; }
+.cp83-tiles { padding:8px 16px 0; }
+.cp83-tiles .ov48-tile { padding:12px 8px; }
+.cp83-tiles .ov48-tile-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cp83-tiles .ov48-tile small { margin-top:3px; font-size:11px; font-weight:600; color:var(--ov48-muted); font-variant-numeric:tabular-nums; }
+.cp83-said { margin:12px 20px 0; font-size:13px; line-height:1.5; color:var(--ov48-soft); }
+.cp83-said b { color:var(--ov48-ink); font-weight:600; }

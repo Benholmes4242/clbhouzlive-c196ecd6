@@ -11,22 +11,17 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/i18n/format';
-import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { useCourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
-import AboutSection from './AboutSection';
 import { deriveCourseVerdict, shotsInWords, signed } from './courseVerdict';
-import { B, FactTile, Said, SMALL_LABEL } from './verdictBits';
+import '@/styles/tour-overview-hybrid.css';
+import './verdict83.css';
 import { courseTitleName } from '@/features/courses/_shared/courseLabel';
-
-const TRACK = A.TRACK;
 
 /** VERDICT_COPY_1 VC4: at or above this percentile the right end claims "Harder than". */
 export const VERDICT_HARDER_CLAIM_MIN = 80;
 /** VERDICT_COPY_1 VC4: at or below this percentile the left end claims "Easier than". */
 export const VERDICT_EASIER_CLAIM_MAX = 20;
-
-const Fact = FactTile;
 
 const TheVerdict: React.FC<{ courseId: string; courseName: string }> = ({ courseId, courseName }) => {
   const { t } = useTranslation('courses');
@@ -54,77 +49,87 @@ const TheVerdict: React.FC<{ courseId: string; courseName: string }> = ({ course
   const pct = harder != null && Number.isFinite(harder) ? Math.max(0, Math.min(100, harder)) : null;
   const parLabel = (p: number) => t('courseDetail.verdict.parType', { par: p });
 
-  return (
-    <AboutSection first kicker={t('courseDetail.verdict.kicker')} title={title}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 13, fontFamily: SANS }}>
-        <div style={{ fontSize: 62, fontWeight: 700, letterSpacing: '-0.055em', lineHeight: 0.82, color: A.INK, ...FIGS }}>
-          {signed(avg)}
-        </div>
-        <div style={{ paddingBottom: 5 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: A.BODY }}>{t('courseDetail.verdict.overPar')}</div>
-          <div style={{ fontSize: 12, color: A.DIM, marginTop: 3, ...FIGS }}>
-            {t('courseDetail.verdict.across', { count: rounds, rounds: formatNumber(rounds) })}
-          </div>
-        </div>
-      </div>
+  const rp = pct != null ? Math.round(pct) : null;
+  const claim = rp == null ? null
+    : rp >= VERDICT_HARDER_CLAIM_MIN ? { before: t('courseDetail.verdict.claimHarderBefore', { defaultValue: 'Harder than ' }), fig: `${rp}%`, side: 'harder' as const }
+    : rp <= VERDICT_EASIER_CLAIM_MAX ? { before: t('courseDetail.verdict.claimEasierBefore', { defaultValue: 'Easier than ' }), fig: `${100 - rp}%`, side: 'easier' as const }
+    : null;
 
-      {pct != null ? (
-        <div style={{ marginTop: 15 }} data-testid="verdict-placing">
-          <div style={{ position: 'relative', height: 24 }} aria-hidden="true">
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 4, borderRadius: 2, background: TRACK }} />
-            <div style={{ position: 'absolute', left: 0, top: 10, height: 4, width: `${pct}%`, borderRadius: 2, background: A.AMBER, opacity: 0.8 }} />
-            <div
-              style={{
-                position: 'absolute',
-                top: 5.5,
-                left: `calc(${pct}% - 6.5px)`,
-                width: 13,
-                height: 13,
-                borderRadius: '50%',
-                background: A.INK,
-              }}
-            />
-          </div>
-          <div style={{ ...SMALL_LABEL, lineHeight: 1, display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 7 }}>
-            {Math.round(pct) <= VERDICT_EASIER_CLAIM_MAX ? (
-              <span style={{ color: A.MUTE }}>{t('courseDetail.verdict.easierThan', { pct: 100 - Math.round(pct) })}</span>
-            ) : (
-              <span>{t('courseDetail.verdict.easiest')}</span>
-            )}
-            {Math.round(pct) >= VERDICT_HARDER_CLAIM_MIN ? (
-              <span style={{ color: A.MUTE }}>{t('courseDetail.verdict.harderThan', { pct: Math.round(pct) })}</span>
-            ) : (
-              <span>{t('courseDetail.verdict.hardest')}</span>
-            )}
+  return (
+    <section className="cp83" data-verdict-section>
+      <div className="cp83-head">
+        <span className="ov48-kicker">{t('courseDetail.verdict.kicker')}</span>
+        <h2 className="cp83-title">{title}</h2>
+      </div>
+      <div className="cp83-card" data-verdict-card>
+        <div className="cp83-big">
+          <b>{signed(avg)}</b>
+          <div>
+            <span>{t('courseDetail.verdict.overPar')}</span>
+            <small>{t('courseDetail.verdict.roundsCount', { count: rounds, rounds: formatNumber(rounds), defaultValue: `${formatNumber(rounds)} rounds` })}</small>
+            <small>{t('courseDetail.verdict.everyHandicap', { defaultValue: 'every handicap' })}</small>
           </div>
         </div>
-      ) : null}
+        {pct != null ? (
+          <div className="cp83-scale" data-testid="verdict-placing">
+            <div className="cp83-track" aria-hidden="true">
+              <i data-verdict-fill style={{ width: `${pct}%` }} />
+              <em data-verdict-marker style={{ left: `${pct}%` }} />
+            </div>
+            <div className="cp83-ends">
+              <span>{t('courseDetail.verdict.easiest')}</span>
+              <span>{t('courseDetail.verdict.hardest')}</span>
+            </div>
+            {claim ? (
+              <p className="cp83-claim" data-verdict-claim={claim.side}>
+                {claim.before}<b>{claim.fig}</b>{t('courseDetail.verdict.claimAfter', { defaultValue: ' of courses on clbhouz' })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {verdict ? (
         <>
-          <div style={{ display: 'flex', gap: 10, marginTop: 15 }}>
-            <Fact value={String(verdict.hardest.hole_no)} label={t('courseDetail.verdict.hardestHole')} />
-            <Fact value={String(verdict.easiest.hole_no)} label={t('courseDetail.verdict.letOff')} />
+          <div className="ov48-tiles cp83-tiles" data-verdict-tiles style={{ gridTemplateColumns: `repeat(${verdict.defender ? 3 : 2},minmax(0,1fr))` }}>
+            <div className="ov48-tile" data-verdict-tile="hardest">
+              <b>{verdict.hardest.hole_no}</b>
+              <span className="ov48-tile-label">{t('courseDetail.verdict.hardestHole')}</span>
+              <small>{verdictAvgSub(verdict.hardest.avg_to_par)}</small>
+            </div>
+            <div className="ov48-tile" data-verdict-tile="easiest">
+              <b>{verdict.easiest.hole_no}</b>
+              <span className="ov48-tile-label">{t('courseDetail.verdict.letOff')}</span>
+              <small>{verdictAvgSub(verdict.easiest.avg_to_par)}</small>
+            </div>
             {verdict.defender ? (
-              <Fact value={parLabel(verdict.defender.par)} label={t('courseDetail.verdict.defends')} />
+              <div className="ov48-tile" data-verdict-tile="defender">
+                <b>{parLabel(verdict.defender.par)}</b>
+                <span className="ov48-tile-label">{t('courseDetail.verdict.defendsShort', { defaultValue: 'Defends it' })}</span>
+                <small>{verdictHoleSub(verdict.defender.perHole)}</small>
+              </div>
             ) : null}
           </div>
-          <Said>
-            <B>{t('courseDetail.verdict.saidHardest', { hole: verdict.hardest.hole_no })}</B>
+          <p className="cp83-said" data-verdict-summary>
+            <b>{t('courseDetail.verdict.saidHardest', { hole: verdict.hardest.hole_no })}</b>
             {verdict.defender ? (
               <>
                 {t('courseDetail.verdict.saidJoin')}
-                <B>{t('courseDetail.verdict.saidDefender', { par: verdict.defender.par })}</B>
+                <b>{t('courseDetail.verdict.saidDefender', { par: verdict.defender.par })}</b>
                 {t('courseDetail.verdict.saidEnd')}
               </>
             ) : (
               t('courseDetail.verdict.saidEndOnly')
             )}
-          </Said>
+          </p>
         </>
       ) : null}
-    </AboutSection>
+    </section>
   );
 };
+
+/** Brief 83 §3: tile sub-lines, sign plus two decimals, true minus. */
+export const verdictAvgSub = (v: number) => `${signed(v, 2)} avg`;
+export const verdictHoleSub = (v: number) => `${signed(v, 2)} a hole`;
 
 export default TheVerdict;
