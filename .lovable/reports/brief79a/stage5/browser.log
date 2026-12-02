@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Name detail: [{'class': 'played79-who', 'text': 'DGDarren Goff', 'width': 136, 'font': '11px', 'scroll': 136}, {'class': '', 'text': 'DG', 'width': 15.203125, 'font': '10px', 'scroll': 15}, {'class': 'played79-member', 'text': 'Darren Goff', 'width': 114, 'font': '11px', 'scroll': 114}, {'class': 'pro-inline-name', 'text': 'Darren Goff', 'width': 70.125, 'font': '11px', 'scroll': 70}, {'class': 'pro-inline-text', 'text': 'Darren Goff', 'width': 61.125, 'font': '11px', 'scroll': 61}, {'class': 'verified-badge shrink-0 member-verified-tick', 'text': '', 'width': 7, 'font': '11px', 'scroll': 7}]
+Name measurement: {"text": "Darren Goff", "client": 61, "scroll": 61, "card": 156, "seal": true}
+Lower rails unchanged: True
+Kent top cards: ['princes', 'etch', 'rochester', 'sundridge']
+Same-course displayed reviewer/media refresh: /79a-photo/3 course-media reads: 2
+Background-refetch top: ['rochester', 'centurion', 'princes', 'etch', 'top9', 'top8', 'top7', 'top6', 'top5', 'top4', 'top3', 'top2', 'top11', 'top10', 'top1'] lower: ['sundridge', 'oldhead'] original exclusions retained: True fresh lower gross:78
+Final URL: http://localhost:8080/courses runtime errors: []
