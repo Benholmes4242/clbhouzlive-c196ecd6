@@ -39,7 +39,7 @@ export interface AreaTab { id: string; label: string; courseIds: string[] }
 /** USA tab nations. countryVocabulary holds no US spellings; these are the brief's. */
 export const USA_NATIONS = ['United States', 'United States of America', 'USA'] as const;
 /** Middle East tab nations. countryVocabulary holds none of these; the brief's spellings. */
-export const MIDDLE_EAST_NATIONS = ['United Arab Emirates', 'Qatar', 'Bahrain', 'Oman', 'Saudi Arabia', 'Kuwait', 'Jordan', 'Israel', 'Lebanon'] as const;
+export const MIDDLE_EAST_NATIONS = ['United Arab Emirates', 'Qatar', 'Bahrain', 'Oman', 'Saudi Arabia', 'Kuwait', 'Jordan', 'Israel', 'Lebanon', 'Iran'] as const;
 const inList = (list: readonly string[], v: string | null) => !!v && list.some((x) => x.toLowerCase() === v.trim().toLowerCase());
 const isGbi = (c: Pick<PlacedCourse, 'country'>) => c.country === UKI_GROUPING;
 const isEurope = (c: Pick<PlacedCourse, 'country' | 'continent'>) => !isGbi(c) && ((c.continent ?? '').toLowerCase() === 'europe' || c.country === 'Continental Europe');

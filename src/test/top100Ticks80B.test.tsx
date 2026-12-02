@@ -17,7 +17,10 @@ import { CourseListRow } from '@/components/courses/CourseListRow';
 import { invalidateCourseRatingCaches } from '@/utils/invalidateCourseRatingCaches';
 import { viewerPill, lockedReason } from '@/hooks/played/playedRules';
 import type { StatBrowseRow } from '@/components/courses/useStatBrowse';
-import playedCss from '@/features/played/played.css?raw';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { buildAreaTabs } from '@/components/courses/browse/playedRings';
+const playedCss = readFileSync(resolve(__dirname, '../features/played/played.css'), 'utf8');
 const entry = (p: Partial<PlayedEntry> = {}): PlayedEntry => ({ course_id: 'c', via_rating: false, via_round: false, via_tick: false, rating: null, ticked_at: null, can_untick: true, rounds: 0, ...p });
 const row = { course_id: 'c', name: 'Muirfield', region: 'East Lothian', sub_country: 'Scotland', country: 'Britain & Ireland', image_url: null, community_rating: null, review_count: 0, rounds: 0, members: 0, all_rounds: 0, played_members: 0, avg_to_par: null, course_record: null, design_score: null, condition_score: null, clubhouse_score: null, facilities_score: null, memberships: [] } as unknown as StatBrowseRow;
 let qc: QueryClient;
@@ -34,6 +37,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe('80B list state', () => {
+  it('Iran courses land in the Middle East pill', () => {
+    expect(buildAreaTabs([{ id: 'iran-course', country: 'Middle East', subCountry: 'Iran', region: null, continent: null, lat: null, lng: null }], null)).toEqual([{ id: 'middle-east', label: 'Middle East', courseIds: ['iran-course'] }]);
+  });
   it('card circle is 29px (36px reduced 20%) with the unchanged 44px target and pinned corner', async () => {
     const style = document.createElement('style');
     style.textContent = playedCss;
