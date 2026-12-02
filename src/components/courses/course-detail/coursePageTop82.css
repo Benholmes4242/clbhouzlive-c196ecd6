@@ -1,0 +1,26 @@
+/* Brief 82 — course page top. Reuses the ov48 tokens/classes from
+   styles/tour-overview-hybrid.css; only the course-specific deltas live here,
+   scoped by cp82 so tour pages are untouched. Press feedback is opacity only. */
+.cp82-hero { position:relative; margin:0 16px; z-index:1; min-width:0; }
+.cp82-venue { display:block; padding:0; border:0; background:transparent; text-align:left; font-variant-numeric:tabular-nums lining-nums; }
+.cp82-glass .ov48-glass-name { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; overflow-wrap:anywhere; }
+.cp82-glass .ov48-glass-figure { color:var(--ov48-ink); }
+.cp82-glass .ov48-face { position:relative; box-shadow:0 0 0 2px #1a1b1f; }
+.cp82-tiles.ov48-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); padding:8px 16px 0; }
+.cp82-tiles .ov48-tile { padding:12px 8px; color:var(--ov48-ink); border:0; font:inherit; }
+.cp82-tiles .ov48-tile b { white-space:nowrap; font-size:clamp(18px, 6.2vw, 24px); }
+.cp82-brand.ov48-tile-label { text-transform:none; letter-spacing:.06em; font-size:10px; color:var(--ov48-muted); }
+.cp82-move { margin-top:3px; font-size:10.5px; font-weight:600; white-space:nowrap; }
+.cp82-move[data-tone='up'] { color:var(--ov48-live); }
+.cp82-move[data-tone='down'] { color:#F0544A; }
+.cp82-move[data-tone='same'] { color:var(--ov48-muted); }
+.cp82-members { display:flex; align-items:center; gap:10px; width:calc(100% - 32px); margin:8px 16px 0; padding:0 14px 0 10px; height:44px; border:0; border-radius:14px; background:var(--ov48-tile); color:var(--ov48-soft); font-size:13px; text-align:left; }
+.cp82-members-faces { display:flex; flex:none; }
+.cp82-members-faces > span { display:block; width:24px; height:24px; border-radius:8px; overflow:hidden; }
+.cp82-members-faces > span + span { margin-left:-10px; }
+.cp82-members-faces > span > div { border-radius:8px!important; }
+.cp82-members-text { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cp82-members-chevron { margin-left:auto; flex:none; }
+.cp82-switcher > button { font-size:12px; border:0; }
+.cp82-switcher[data-docked='true'] { margin:0; }
+.cp82-tile-btn:active, .cp82-members:active, .cp82-switcher > button:active, .cp82-venue:active { opacity:.7; }

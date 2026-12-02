@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { RailChips } from '@/components/ui/RailChips';
+import '@/styles/tour-overview-hybrid.css';
+import '@/components/courses/course-detail/coursePageTop82.css';
 
 type CourseDetailTab = 'course' | 'you' | 'legends' | 'reviews' | 'media';
 
@@ -19,10 +20,8 @@ interface CourseDetailShellTabsProps {
 }
 
 /**
- * CourseDetailShellTabs — canonical chip row (RailChips), matching
- * the Courses / Top 100 shell tabs.
- * The chips share the full run between the gutters rather than
- * sitting centred.
+ * CourseDetailShellTabs — Brief 82 §6: the tour pages' segmented switcher
+ * (.ov48-switcher), five equal columns; tabs, order and behaviour unchanged.
  * G2A: IslandDock owns the docked copy's gutter, glass and visibility;
  * GolfClubView supplies the same URL/analytics handler to both copies.
  */
@@ -34,14 +33,25 @@ export const CourseDetailShellTabs: React.FC<CourseDetailShellTabsProps> = ({
   const { t } = useTranslation('courses');
 
   return (
-    <div className={docked ? undefined : 'px-4 py-2'} data-course-controls={docked ? 'docked' : 'in-place'}>
-      <RailChips
-        options={TABS.map((tab) => ({ id: tab.id, label: t(tab.labelKey) }))}
-        value={activeTab}
-        onChange={(id) => onTabChange(id as CourseDetailTab)}
-        ariaLabel={t('courseDetail.a11y.sections')}
-        distribute
-      />
+    <div
+      className="ov48-switcher cp82-switcher"
+      data-course-controls={docked ? 'docked' : 'in-place'}
+      data-docked={docked ? 'true' : undefined}
+      role="tablist"
+      aria-label={t('courseDetail.a11y.sections')}
+    >
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          aria-pressed={activeTab === tab.id}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {t(tab.labelKey)}
+        </button>
+      ))}
     </div>
   );
 };

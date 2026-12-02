@@ -9,20 +9,14 @@
  * boards can never name different holders. No second fetch, no re-derivation.
  *
  * Absent cases: no record, or any holder without a showable name → null.
- * Not tappable by brief.
+ * Not tappable by brief. Brief 82: glass card presentation.
  */
-import React from 'react';
-import { SURFACE } from '@/lib/tokens/surface';
-import { MEDAL_GOLD } from '@/lib/tokens/medals';
 import type { CourseLegendRow } from '@/lib/gam/types';
 import { displayName } from '@/lib/whs/utils/initials';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { formatNumber } from '@/i18n/format';
 
-const INK = SURFACE.dark.ink;
-const AVATAR = 24;
-const OVERLAP = 7;
 const MAX_AVATARS = 3;
-
 export function heroRecordNames(holders: CourseLegendRow[]): string | null {
   const names = holders.map((h) => displayName(h.user_display_name).trim());
   if (!names.length || names.some((n) => !n)) return null;
@@ -36,51 +30,33 @@ export function heroRecordVisible(holders: CourseLegendRow[]): boolean {
   return heroRecordNames(holders) != null;
 }
 
-/* BRIEF_COURSE_HERO_1B K2 — the app-wide avatar rule wins over the mock's
- *  circles: standard squircle geometry with the canonical 1px hairline ring. */
-function Avatar({ row, index }: { row: CourseLegendRow; index: number }) {
-  return (
-    <span
-      style={{
-        marginLeft: index === 0 ? 0 : -OVERLAP, flex: '0 0 auto',
-        display: 'inline-flex', position: 'relative', zIndex: MAX_AVATARS - index,
-      }}
-    >
-      <SquircleAvatar
-        src={row.user_photo_url}
-        alt={row.user_display_name ?? ''}
-        userId={row.user_id}
-        size={AVATAR}
-        hairlineRing
-      />
-    </span>
-  );
-}
-
-export function HeroCourseRecord({ holders }: { holders: CourseLegendRow[] }) {
+/** Brief 82 §2: the record in the tour hybrid glass card (ov48 classes), names
+ *  wrap to two lines with no ellipsis, the figure is white. Still not tappable:
+ *  the row it replaces had no tap. */
+export function HeroCourseRecord({ holders, rounds }: { holders: CourseLegendRow[]; rounds?: number | null }) {
   const names = heroRecordNames(holders);
   if (!names) return null;
   const score = holders[0].value;
+  const r = Number(rounds ?? 0);
   return (
-    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ display: 'inline-flex', flex: '0 0 auto' }}>
-        {holders.slice(0, MAX_AVATARS).map((h, i) => <Avatar key={h.user_id} row={h} index={i} />)}
-      </span>
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.13em', textTransform: 'uppercase', color: MEDAL_GOLD, lineHeight: 1.2 }}>
-          Lowest gross
-        </div>
-        <div style={{ fontSize: 13.5, fontWeight: 700, color: INK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.3 }}>
-          {names}
+    <div className="ov48-glass cp82-glass" data-hero-course-record>
+      <div className="ov48-glass-left">
+        <span className="ov48-faces">
+          {holders.slice(0, MAX_AVATARS).map((h, i) => (
+            <span className="ov48-face" key={h.user_id} style={{ zIndex: MAX_AVATARS - i }}>
+              <SquircleAvatar src={h.user_photo_url} alt={h.user_display_name ?? ''} userId={h.user_id} size={48} hairlineRing />
+            </span>
+          ))}
+        </span>
+        <div className="ov48-glass-copy">
+          <div className="ov48-glass-label">Course record</div>
+          <div className="ov48-glass-name" data-record-names>{names}</div>
+          {r > 0 ? <div className="ov48-glass-sub">Lowest gross of {formatNumber(r)} rounds</div> : null}
         </div>
       </div>
-      <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-        <span className="tabular-nums lining-nums" style={{ fontSize: 21, fontWeight: 700, color: MEDAL_GOLD, lineHeight: 1 }}>
-          {Math.round(Number(score))}
-        </span>
-        <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.13em', textTransform: 'uppercase', color: 'var(--course-record-gross-ink)', marginTop: 4 }}>
-          Gross
-        </span>
+      <div className="ov48-glass-figure" data-record-figure>
+        {Math.round(Number(score))}
+        <span className="ov48-glass-unit">Gross</span>
       </div>
     </div>
   );

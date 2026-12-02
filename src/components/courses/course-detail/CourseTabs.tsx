@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { RailChips } from '@/components/ui/RailChips';
+import '@/styles/tour-overview-hybrid.css';
+import '@/components/courses/course-detail/coursePageTop82.css';
 
 export type CourseTabId = 'course' | 'you' | 'legends' | 'reviews' | 'media';
 
@@ -21,9 +22,7 @@ const TABS: { id: CourseTabId; labelKey: string }[] = [
 
 /**
  * CourseTabs — Modal tab bar for the course detail sheet.
- * Canonical chip row (RailChips), matching the Courses shell tabs.
- * The chips share the full run between the gutters rather than
- * sitting centred.
+ * Brief 82 §6: the tour pages' segmented switcher (.ov48-switcher).
  */
 export function CourseTabs({ activeTab, onChange, reviewCount, mediaCount }: CourseTabsProps) {
   const { t } = useTranslation('courses');
@@ -37,16 +36,23 @@ export function CourseTabs({ activeTab, onChange, reviewCount, mediaCount }: Cou
 
   return (
     <div
-      className="px-4 py-2"
-      style={{ background: 'hsl(var(--background))' }}
+      className="ov48-switcher cp82-switcher"
+      data-course-controls={'modal'}
+      role="tablist"
+      aria-label={t('courseDetail.a11y.sections')}
     >
-      <RailChips
-        options={TABS.map((tab) => ({ id: tab.id, label: getLabel(tab) }))}
-        value={activeTab}
-        onChange={(id) => onChange(id as CourseTabId)}
-        ariaLabel={t('courseDetail.a11y.sections')}
-        distribute
-      />
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          aria-pressed={activeTab === tab.id}
+          onClick={() => onChange(tab.id)}
+        >
+          {getLabel(tab)}
+        </button>
+      ))}
     </div>
   );
 }

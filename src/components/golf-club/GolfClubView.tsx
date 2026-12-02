@@ -10,7 +10,6 @@ import CourseAboutTab from '@/components/courses/course-detail/CourseAboutTab';
 import '@/components/courses/course-detail/tabCanon.css';
 import CourseReviewsTab from '@/components/courses/course-detail/CourseReviewsTab';
 import CourseMediaTabNew from '@/components/course-media-tab/CourseMediaTabNew';
-import { courseMastheadKicker } from '@/features/courses/_shared/courseRankLabels';
 import { shortCourseName } from '@/features/courses/_shared/courseLabel';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { setGuestCourseContext } from '@/features/guest/guestGateStore';
@@ -28,17 +27,18 @@ import { CourseLegendsDrilldown } from '@/components/profile/handicap/whs/sectio
 import { useCourseMeta } from '@/hooks/gam/useCourseMeta';
 import { useCourseStatsDetail, type CourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import CourseStatsSheet from '@/components/feed/CourseStatsSheet';
-import { CourseMasthead } from '@/components/courses/CourseMasthead';
+import { shareCourseName } from '@/lib/courses/shareCourseName';
+import { nationOf } from '@/components/courses/browse/playedRings';
+import '@/styles/tour-overview-hybrid.css';
+import '@/components/courses/course-detail/coursePageTop82.css';
 import { useTranslation } from 'react-i18next';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { useCourseTop100Standing } from '@/hooks/useCourseTop100Standing';
 import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 import { TAB_LEAD_IN } from '@/components/courses/course-detail/about/AboutSection';
 import { useHeroReferenceLine } from '@/components/courses/course-detail/about/useHeroReferenceLine';
 import { useCourseRecordSummary } from '@/components/courses/course-detail/useCourseRecordSummary';
-import { HeroCourseRecord, heroRecordVisible } from '@/components/courses/course-detail/about/HeroCourseRecord';
-import { SURFACE } from '@/lib/tokens/surface';
+import { HeroCourseRecord } from '@/components/courses/course-detail/about/HeroCourseRecord';
 import YourRoundsSheet from '@/components/courses/course-detail/you/YourRoundsSheet';
 import YourHolesSheet from '@/components/courses/course-detail/you/YourHolesSheet';
 import { getScrollAncestor } from '@/lib/getScrollParent';
@@ -258,7 +258,14 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
     : A.CANVAS;
 
   const courseTopTenCard = (
-    <CourseTopTenStandingCard courseId={course.id} courseName={course.name} standing={courseTopTenStanding ?? null} />
+    <CourseTopTenStandingCard
+      courseId={course.id}
+      courseName={course.name}
+      standing={courseTopTenStanding ?? null}
+      rounds={courseStats?.rounds_tracked ?? null}
+      rating={communityRating}
+      ratingCount={reviewCount}
+    />
   );
 
   // Modal-mode hero.
@@ -491,7 +498,7 @@ interface CourseTitleOverlayProps {
 }
 
 
-const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
+export const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
   course,
   courseStats,
   reviewCount,
@@ -507,16 +514,8 @@ const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
   const showBand = rounds > 0 || reviewCount > 0;
 
   const courseId = (course as { id?: string }).id ?? null;
-
-  /**
-   * The standing comes from course_top100_memberships — the lists are the one
-   * source. The legacy global_rank / regional_rank / usa_rank columns on the
-   * course record are deliberately NOT read here: nothing writes them, and on a
-   * US course regional_rank actually holds the USA rank.
-   */
-  const { data: standing } = useCourseTop100Standing(courseId);
-  // The kicker rule (region + rank labels, country decides "regional") lives in
-  // courseMastheadKicker beside courseRankLabels, shared with the review hero.
+  const kicker = courseHeroKicker(course);
+  const { short, variant } = shareCourseName(course.name);
 
   const shownRef = useRef<string | null>(null);
   useEffect(() => {
@@ -530,64 +529,43 @@ const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
     });
   }, [showBand, courseId, rounds, reviewCount]);
 
-  /* BRIEF_COURSE_TAB_1A P1.1 — the generic stat row collapses to ONE reference
-     line: par · yards · rating / slope · tracked rounds. Reference, not findings. */
-  const referenceLine = useHeroReferenceLine(courseId, rounds);
+  /* Brief 82 §1: the venue line is the reference line without rounds (rounds
+     moved to a tile), led by the variant when the name has one. */
+  const referenceLine = useHeroReferenceLine(courseId, 0);
+  const venue = [variant, referenceLine].filter(Boolean).join(' \u00B7 ') || null;
 
   return (
-    <div style={{ position: 'relative', margin: '0 20px', zIndex: 1 }}>
-      <CourseMasthead
-        photoBand
-        as="h1"
-        nameRef={nameRef}
-        kicker={courseMastheadKicker(course, standing)}
-        kickerColor={A.INK}
-        name={course.name}
-        place={course.country || null}
-      >
-        {(referenceLine || heroRecordVisible(recordHolders)) ? (<>
-        {referenceLine ? (
-          <button
-            type="button"
-            onClick={() => {
-              analyticsEvents.track('course_hero_stats_tapped', { course_id: courseId, rounds_tracked: rounds });
-              onOpenStats();
-            }}
-            className="tabular-nums lining-nums"
-            style={{
-              display: 'block',
-              padding: 0,
-              border: 0,
-              background: 'transparent',
-              textAlign: 'left',
-              fontSize: 13,
-              fontWeight: 600,
-              letterSpacing: '-0.005em',
-              // BRIEF_COURSE_HERO_1B K3 — the existing body tier, not a new 78%.
-              color: SURFACE.dark.body,
-            }}
-          >
-            {referenceLine.split(' \u00B7 ').map((part, i) => (
-              <React.Fragment key={i}>
-                {i > 0 && <span style={{ fontWeight: 500, color: SURFACE.dark.dim }}>{' \u00B7 '}</span>}
-                {part}
-              </React.Fragment>
-            ))}
-          </button>
-        ) : null}
-        <HeroCourseRecord holders={recordHolders} />
-        </>) : null}
-      </CourseMasthead>
-
-      {/* CR / SLOPE is deliberately NOT rendered here: get_course_meta resolves
-          one tee while CourseCardPanel resolves the member's own tee, so the two
-          figures legitimately differ. The tee card, 300px below, owns and
-          labels tee data. */}
-
-      {/* Ranks live in the kicker (BRIEF_COURSE_RANK_ONE_FORM): a pill row here pushed the masthead up only on ranked courses. */}
+    <div className="cp82-hero" data-course-hero-text>
+      {kicker ? <div className="ov48-kicker" data-course-kicker>{kicker}</div> : null}
+      <h1 ref={nameRef} className="ov48-title" data-course-title>{short}</h1>
+      {venue ? (
+        <button
+          type="button"
+          className="ov48-venue cp82-venue"
+          data-course-venue
+          onClick={() => {
+            analyticsEvents.track('course_hero_stats_tapped', { course_id: courseId, rounds_tracked: rounds });
+            onOpenStats();
+          }}
+        >
+          {venue}
+        </button>
+      ) : null}
+      <HeroCourseRecord holders={recordHolders} rounds={rounds} />
     </div>
   );
 };
+
+/** Brief 82 §1: "{county} · {nation}" (nation via nationOf, so US courses read
+ *  "{state} · USA"); never the grouping. No county → the nation alone. */
+export function courseHeroKicker(course: { country?: string | null; region?: unknown; sub_country?: unknown }): string | null {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  const isUs = (course.country ?? '').trim().toLowerCase() === 'usa';
+  const nation = nationOf({ country: course.country ?? null, subCountry: str(course.sub_country) } as never);
+  const county = isUs ? str(course.sub_country) : str(course.region);
+  const parts = [county, nation].filter((p, i, all): p is string => !!p && all.indexOf(p) === i);
+  return parts.length ? parts.join(' \u00B7 ') : null;
+}
 
 interface StandaloneCourseDetailProps {
   course: CourseDetailRow;

@@ -1,9 +1,9 @@
 /* Brief 50 — played ticks. Local geometry only; colours from the signed-off mock. */
-.pl-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:14px 16px 0}
-.pl-act{height:44px;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#141418;color:#F8FAFC;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden}
+.pl-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 16px 0}
+.pl-act{height:44px;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:#141418;color:#F8FAFC;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden}
 .pl-act>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pl-act svg{flex:none;width:15px;height:15px}
-.pl-act[data-on="true"]{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.5);color:#3DDC97}
+.pl-act[data-on="true"]{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.35);color:#3DDC97}
 /* Viewer fixes §5: rated takes the white active state (Played keeps green). */
 .pl-act[data-rated="true"]{background:rgba(248,250,252,.10);border-color:rgba(248,250,252,.55);color:#F8FAFC;font-weight:700}
 .pl-act[data-rated="true"] svg{fill:#F8FAFC;color:#F8FAFC}
