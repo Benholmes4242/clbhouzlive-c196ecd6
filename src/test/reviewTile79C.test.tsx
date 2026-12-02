@@ -38,6 +38,9 @@ let clientHeight = 100;
 let resizeCallbacks: ResizeObserverCallback[];
 let observed: Element[];
 let frames: FrameRequestCallback[];
+// Shared setup's ResizeObserver slot is writable but non-configurable.
+// Reuse that slot by assignment, restoring its existing mock after each case.
+const existingResizeObserver = window.ResizeObserver;
 function mount(items = media) {
   const closed = vi.fn();
   function Host() {
@@ -62,14 +65,14 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => clientHeight);
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, top: 0, left: 0, right: 100, bottom: 100, width: 100, height: 100, toJSON: () => ({}) });
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; });
-  vi.stubGlobal('ResizeObserver', class {
+  window.ResizeObserver = class {
     constructor(cb: ResizeObserverCallback) { resizeCallbacks.push(cb); }
     observe(el: Element) { observed.push(el); }
     disconnect() {}
     unobserve() {}
-  });
+  };
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); useFullscreenFeedStore.setState({ isOpen: false, posts: [], restoreStack: [], onCloseCallback: null }); });
+afterEach(() => { cleanup(); window.ResizeObserver = existingResizeObserver; vi.restoreAllMocks(); vi.unstubAllGlobals(); useFullscreenFeedStore.setState({ isOpen: false, posts: [], restoreStack: [], onCloseCallback: null }); });
 
 describe('79C review scroll fade', () => {
   it('no fade when content fits', () => { mount(); expect(fade()).toBeNull(); });
