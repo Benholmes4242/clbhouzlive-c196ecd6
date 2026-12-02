@@ -13,7 +13,7 @@ vi.mock('@/hooks/gam/useCourseHoleAnalysis', () => ({ useCourseHoleAnalysis: () 
 import TheVerdict, { VERDICT_EASIER_CLAIM_MAX, VERDICT_HARDER_CLAIM_MIN, verdictAvgSub, verdictHoleSub } from '@/components/courses/course-detail/about/TheVerdict';
 
 const hole = (hole_no: number, par: number | null, avg_to_par: number) => ({ hole_no, par, avg_to_par, rounds: 10, dist: {} });
-const withPars = [hole(1, 4, 0.93), hole(2, 3, -0.2), hole(18, 4, 1.3), hole(11, 5, 0.21)];
+const withPars = [hole(1, 4, 0.9), hole(2, 3, -0.2), hole(18, 4, 1.3), hole(11, 5, 0.21)];
 const noPars = [hole(1, null, 0.5), hole(2, null, -0.12)];
 
 async function mount(pct: number | null, holes: unknown[] = withPars) {
@@ -77,7 +77,7 @@ describe('Brief 83 The verdict', () => {
     const { container } = await mount(50);
     expect(container.querySelector('[data-verdict-tile=hardest] small')).toHaveTextContent('+1.30 avg');
     expect(container.querySelector('[data-verdict-tile=easiest] small')).toHaveTextContent('\u22120.20 avg');
-    expect(container.querySelector('[data-verdict-tile=defender] small')).toHaveTextContent('+1.12 a hole');
+    expect(container.querySelector('[data-verdict-tile=defender] small')).toHaveTextContent('+1.10 a hole');
   });
 
   it('labels the defender tile DEFENDS IT', async () => {
