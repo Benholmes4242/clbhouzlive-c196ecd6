@@ -107,10 +107,15 @@ describe('1–2 card tick', () => {
   });
   it.each([
     [{ via_rating: true, rating: 9.6 }, "You've rated this course"],
-    [{ via_round: true, rounds: 2 }, 'You have rounds here'],
+    [{ via_round: true, rounds: 2 }, 'Played via your handicap record'],
   ])('locked tick %o does not mutate and toasts', async (p, msg) => {
     f.played = [entry({ course_id: 'c1', can_untick: false, ...p })];
     wrap(<BrowseCourseCard row={browseRow()} onClick={vi.fn()} playedTick="top100_list" />);
+    if ('via_rating' in p && p.via_rating) {
+      await waitFor(() => expect(screen.getByRole('button', { name: 'View Muirfield' }).closest('.pl-wrap')?.querySelector('.pl-tk')).toBeNull());
+      expect(f.toast).not.toHaveBeenCalled();
+      return;
+    }
     fireEvent.click(await screen.findByRole('button', { name: 'Muirfield played' }));
     expect(f.rpc).not.toHaveBeenCalledWith('set_course_played', expect.anything());
     expect(f.toast).toHaveBeenCalledWith(msg);
@@ -168,15 +173,15 @@ describe('3 you-line', () => {
 });
 
 describe('4 pill and scope', () => {
-  it('RATED / PLAYED pill from usePlayedCourses in card and list views', async () => {
+  it('reviewed-only pill from usePlayedCourses in card and list views', async () => {
     f.played = [entry({ course_id: 'c1', via_rating: true, rating: 9 }), entry({ course_id: 'c2', via_round: true, rounds: 1 })];
     const { container } = wrap(<div>
       <BrowseCourseCard row={browseRow('c1')} onClick={vi.fn()} playedTick="top100_list" />
       <CourseListRow row={browseRow('c2', 'Dornoch')} lens="played" onClick={vi.fn()} playedTick="courses_list" />
     </div>);
     await waitFor(() => expect(container.querySelector('[data-viewer-pill="rated"]')).not.toBeNull());
-    expect(container.querySelector('[data-viewer-pill="played"]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-you-line]').length).toBe(1); // list rows carry no you-line
+    expect(container.querySelector('[data-viewer-pill="played"]')).toBeNull();
+    expect(container.querySelectorAll('[data-you-line]').length).toBe(0); // Top 100 cards and list rows carry no you-line
   });
   it('list-view tick toggles without opening the course; locked row does not untick', async () => {
     f.played = [entry({ course_id: 'c2', via_rating: true, can_untick: false, rating: 8 })];
@@ -187,8 +192,8 @@ describe('4 pill and scope', () => {
     </div>);
     fireEvent.click(await screen.findByRole('button', { name: 'Mark Muirfield as played' }));
     await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('set_course_played', { p_course_id: 'c1', p_played: true }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Dornoch played' }));
-    expect(f.toast).toHaveBeenCalledWith("You've rated this course");
+    expect(screen.queryByRole('button', { name: 'Dornoch played' })).toBeNull();
+    expect(f.toast).not.toHaveBeenCalledWith("You've rated this course");
     expect(open).not.toHaveBeenCalled();
   });
   it('without the opt-in prop no tick or pill renders', async () => {

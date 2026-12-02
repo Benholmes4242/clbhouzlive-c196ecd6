@@ -24,6 +24,9 @@ export function invalidateCourseRatingCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ['course-personal-status'], exact: false });
   queryClient.invalidateQueries({ queryKey: ['user-course-rating'], exact: false });
   queryClient.invalidateQueries({ queryKey: ['user-played-course'], exact: false });
+  // Brief 80B: review deletion/submission must refresh the server-owned
+  // played flags so list ticks and reviewed pills change without a reload.
+  queryClient.invalidateQueries({ queryKey: ['played-courses'], exact: false });
 
   // ── Profile → Courses tab ──
   queryClient.invalidateQueries({ queryKey: ['user-played-courses-full'], exact: false });

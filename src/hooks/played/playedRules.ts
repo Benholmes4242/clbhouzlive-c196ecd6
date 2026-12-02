@@ -18,16 +18,16 @@ export const isPlayed = (e: PlayedEntry | null | undefined) =>
   Boolean(e && (e.via_rating || e.via_round || e.via_tick));
 export const isRated = (e: PlayedEntry | null | undefined) => Boolean(e?.via_rating);
 
-/** RATED outranks PLAYED: a rating implies a visit. */
+/** Brief 80B list pill: reviewed only; the tick already signals played. */
 export function viewerPill(e: PlayedEntry | null | undefined): 'rated' | 'played' | null {
   if (isRated(e)) return 'rated';
-  return isPlayed(e) ? 'played' : null;
+  return null;
 }
 
 /** A locked tick never changes on tap; the toast says why. */
 export function lockedReason(e: PlayedEntry | null | undefined): string | null {
-  if (!isPlayed(e) || e!.can_untick) return null;
-  return e!.via_rating ? "You've rated this course" : 'You have rounds here';
+  if (!e || !isPlayed(e) || e.can_untick) return null;
+  return e.via_rating ? "You've rated this course" : 'Played via your handicap record';
 }
 
 export function formatRating(r: number | null | undefined) {

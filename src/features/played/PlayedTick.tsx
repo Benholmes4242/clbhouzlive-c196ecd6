@@ -1,6 +1,8 @@
 /** Brief 50 Part B (Ben's ruling) — opt-in played tick for BrowseCourseCard and
  * CourseListRow on the Courses and Top 100 lists only. The tick is a SIBLING of
- * the card's button (never nested), so tapping it never opens the course. */
+ * the card's button (never nested), so tapping it never opens the course.
+ * Brief 80B: reviewed list entries have a pill but no tick; Top 100 never
+ * reserves a you-line slot. Courses retains its existing latched line slot. */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePlayedCourses } from '@/hooks/played/usePlayedCourses';
@@ -48,16 +50,17 @@ export function WithPlayedTick({ courseId, source, render }: { courseId: string;
 
 export function PlayedPill({ status }: { status: 'rated' | 'played' | null }) {
   if (!status) return null;
-  return <span className="pl-vp" data-viewer-pill={status}>{status === 'rated' ? 'RATED' : 'PLAYED'}</span>;
+  return <span className="pl-vp" data-viewer-pill={status}>{status === 'rated' ? 'REVIEWED' : 'PLAYED'}</span>;
 }
 
 export function PlayedTickButton({ courseId, name, variant, tick }: { courseId: string; name: string; variant: 'card' | 'row'; tick: Tick }) {
-  if (!tick.on || !tick.source) return null;
+  if (!tick.on || !tick.source || tick.entry?.via_rating) return null;
+  const source = tick.source;
   const active = isPlayed(tick.entry);
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     e.preventDefault();
-    pinPlayedTick(e.currentTarget, () => tick.toggleAndSettle(tick.entry, courseId, name, tick.source!));
+    pinPlayedTick(e.currentTarget, () => tick.toggleAndSettle(tick.entry, courseId, name, source));
   };
   return variant === 'card'
     ? <button type="button" className="pl-tk" data-on={active} aria-pressed={active} aria-label={active ? `${name} played` : `Mark ${name} as played`} onClick={onClick}>
@@ -86,7 +89,7 @@ export function PlayedYouLine({ courseId, tick }: { courseId: string; tick: Tick
     if (height > 0) setSlotHeight(height);
   }, [keepSlot, slotHeight]);
 
-  if (!tick.on || !keepSlot) return null;
+  if (!tick.on || !keepSlot || tick.source === 'top100_list') return null;
   const style: React.CSSProperties = {
     visibility: line ? 'visible' : 'hidden',
     ...(slotHeight !== null ? { height: slotHeight, boxSizing: 'border-box', overflow: 'hidden' } : null),
