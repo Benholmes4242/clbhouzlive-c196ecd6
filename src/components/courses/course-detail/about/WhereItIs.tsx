@@ -21,6 +21,7 @@ import { MapPreview } from '@/components/map/MapPreview';
 import { MapExpandedView } from '@/components/map/MapExpandedView';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { Head86, Section86 } from './lower86Bits';
+import { openExternalUrl } from '@/utils/median/openExternalUrl';
 
 export interface NearbyPin {
   id: string;
@@ -84,12 +85,22 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
 
   // eslint-disable-next-line settled/no-not-loading-empty-check -- coordsLoading comes from a plain geocode hook, not a gated React Query.
   if (!coords && !coordsLoading) {
+    /* Brief 87 S14 — no coordinates: no map panel; the card is the footer row,
+       and Directions searches by name. */
+    const q = encodeURIComponent([courseName, locationText].filter(Boolean).join(', '));
     return (
       <Section86 testId="where">
         {head}
-        <p style={{ margin: '14px 20px 0', fontSize: 13, fontWeight: 600, color: A.MUTE, fontFamily: SANS }}>
-          {t('courseDetail.about.locationUnavailable')}
-        </p>
+        <div className="cp86-map" data-where-card data-where-nocoords>
+          <div className="cp86-mapf">
+            <MapPin size={16} strokeWidth={2} color="rgba(248,250,252,0.7)" style={{ flexShrink: 0 }} aria-hidden="true" />
+            <div className="cp86-place" data-where-place>{locationText}</div>
+            <button type="button" className="cp86-dir" onClick={() => openExternalUrl(`https://www.google.com/maps/search/?api=1&query=${q}`, 'external')} data-where-directions>
+              <Navigation size={13} strokeWidth={2.2} aria-hidden="true" />
+              {t('courseDetail.where86.directions', { defaultValue: 'Directions' })}
+            </button>
+          </div>
+        </div>
       </Section86>
     );
   }

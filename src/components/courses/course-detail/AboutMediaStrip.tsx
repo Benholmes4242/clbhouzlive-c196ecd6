@@ -77,6 +77,7 @@ import { reviewFeedPost, latestReviewInput } from '@/lib/reviews/reviewFeedPost'
 // groupMultiMedia intentionally not imported: posts are built one-per-parent-id already grouped.
 import type { FeedPost, MediaItem } from '@/components/media-system/types/media';
 import { AMBER } from '@/features/courses/_shared/tokens';
+import './about/states87.css';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { A, Action, KICKER, LABEL } from '@/features/courses/components/holes/analytical/tokens';
 import { CHIP_GLASS_CLASS } from '@/styles/photoScrim';
@@ -375,6 +376,21 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
 
   // Empty state — analytical: dashed placeholders + one quiet text affordance
   if (!hasMedia) {
+    /* Brief 87 S13 — on the Course tab (mosaic86) one tile invites the first
+       photo, white outlined button, same action as the old empty-state button. */
+    if (mosaic86) {
+      return (
+        <div className="cp87-nophoto" data-media-empty87>
+          <div className="cp87-nophoto-copy">
+            <b>No photos yet</b>
+            <small>Share the first from your round here</small>
+          </div>
+          <button type="button" className="cp87-out" onClick={() => navigate(`/courses/${clubId}/rate`)} data-media-add>
+            Add a photo
+          </button>
+        </div>
+      );
+    }
     return (
       <div>
         {!headerless && <Header photoCount={0} videoCount={0} />}

@@ -135,6 +135,10 @@ const DefendsPar: React.FC<{ courseId: string; courseName?: string | null }> = (
           { key: 'back', v: signed(v.back), l: t('courseDetail.defends.back'), sub: null },
         ]
       : []),
+    /* Brief 87 S9 — a 9-hole course: the nine's total to par, no front/back. */
+    ...(v.holes.length === 9 && (v.front == null || v.back == null)
+      ? [{ key: 'nine', v: signed(v.holes.reduce((n, h) => n + h.avg_to_par, 0)), l: t('courseDetail.defends.nineHoles', { defaultValue: 'Nine holes' }), sub: null }]
+      : []),
     ...(run
       ? [{
           key: 'run',

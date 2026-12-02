@@ -9,11 +9,11 @@ import { SHELF_CARD, SHELF_SKELETON } from '@/features/explore-magazine/watch/ro
 import { useScorecardOpener } from '@/components/explore-tab-new/useScorecardOpener';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
 import { GUTTER } from './AboutSection';
-import { useCourseLately } from './useCourseLately';
-import { LATELY_AVG_SAME_POPULATION, LATELY_TILES_MIN, latelyAvgCompare, signedAvg } from './latelyRules';
-import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
+import { useCourseLately, useCourseLatelyBaseline } from './useCourseLately';
+import { LATELY_AVG_SAME_POPULATION, LATELY_TILES_MIN, latelyAvgCompare, latelyQuietParts, signedAvg } from './latelyRules';
 import '@/styles/tour-overview-hybrid.css';
 import './lately84.css';
+import './states87.css';
 import { formatDayMonthShortGB } from '@/i18n/format';
 
 /**
@@ -31,14 +31,13 @@ import { formatDayMonthShortGB } from '@/i18n/format';
  */
 const RAIL_INSET = 16;
 
-const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefined }> = ({ courseId, userId }) => {
+const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefined; lastRoundDate?: string | null }> = ({ courseId, userId, lastRoundDate }) => {
   const { t, i18n } = useTranslation('courses');
   const locale = i18n.language || 'en';
   const opener = useScorecardOpener();
   const q = useCourseLately(courseId, userId);
   const rounds = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
-  const tilesOn = (q.data?.pages[0]?.[0]?.total_count ?? 0) >= LATELY_TILES_MIN;
-  const { data: stats } = useCourseStatsDetail(courseId, LATELY_AVG_SAME_POPULATION && !!userId && tilesOn);
+  const { data: baseline } = useCourseLatelyBaseline(courseId, LATELY_AVG_SAME_POPULATION ? userId : undefined);
   const shapes = useRoundHoleShapes(useMemo(() => rounds.map((r) => r.whs_score_id), [rounds]));
 
   useEffect(() => {
@@ -85,10 +84,27 @@ const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefin
   if (q.isError) return <div data-course-lately="error" hidden />;
   const first = rounds[0];
   const total = first?.total_count ?? 0;
-  if (!first || total === 0) return null;
+  if (!first || total === 0) {
+    /* Brief 87 S7 — quiet month: head and one caption; no tiles, rail, legend or footnote. */
+    const quiet = latelyQuietParts(lastRoundDate);
+    return (
+      <div data-course-lately="quiet">
+        <section className="cp84" style={{ fontFamily: SANS }}>
+          <div className="cp84-head">
+            <span className="ov48-kicker">{t('courseDetail.lately.kicker', 'LATELY')}</span>
+            <h2 className="cp84-title">{t('courseDetail.lately.title', "Who's been out here")}</h2>
+          </div>
+          <p className="cp87-quiet" data-lately-quiet>
+            No rounds here in the last 30 days.
+            {quiet.date ? <> The last was on <b>{formatDayMonthShortGB(`${quiet.date.slice(0, 10)}T12:00:00`)}</b>.</> : null}
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   const golfers = first.golfers;
-  const avgCompare = LATELY_AVG_SAME_POPULATION ? latelyAvgCompare(first.window_avg_topar, stats?.avg_over_par) : null;
+  const avgCompare = LATELY_AVG_SAME_POPULATION ? latelyAvgCompare(first.window_avg_topar, baseline) : null;
   const avgSub = avgCompare == null ? null
     : avgCompare.kind === 'better' ? t('courseDetail.lately.tile.avgBetter', { d: avgCompare.d, defaultValue: `${avgCompare.d} better` })
     : avgCompare.kind === 'worse' ? t('courseDetail.lately.tile.avgWorse', { d: avgCompare.d, defaultValue: `${avgCompare.d} worse` })

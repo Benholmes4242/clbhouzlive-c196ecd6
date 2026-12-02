@@ -47,9 +47,13 @@ import { A, SANS, FIGS } from '@/features/courses/components/holes/analytical/to
 import { CategoryBarGrid } from '@/components/shared/CategoryBarGrid';
 import AboutSection, { AboutHairline } from './AboutSection';
 import { shotsInWords } from './courseVerdict';
-import { Head86, Section86 } from './lower86Bits';
+import { Head86, Section86, Shell87 } from './lower86Bits';
+
+/** Brief 87 S17 — the smallest settled card (the 1–2 rating card) is taller. */
+export const WPS_SHELL_CARD = 56;
 import { ratingsTitle, viewerGap } from './lower86Rules';
 import { formatNumber } from '@/i18n/format';
+import './states87.css';
 
 interface WhatPeopleSayProps {
   courseId: string;
@@ -127,44 +131,61 @@ const WhatPeopleSay: React.FC<WhatPeopleSayProps> = ({
   ) : null;
 
   // The sample is in flight: 0 would state something untrue.
-  if (isLoading) return null;
+  if (isLoading) return <Shell87 testId="what-people-say" card={WPS_SHELL_CARD} />;
 
   // CRM2.2 — an error is not an absence: a failed fetch renders nothing, so
   // the "No one's scored yet" invitation below can only mean a genuinely
   // empty, successfully fetched sample.
   if (isError) return null;
 
-  // NOBODY HAS SCORED IT — a sentence and an invitation, not a card. (CRM1.8: untouched.)
+  /* Brief 87 S11 — NO RATINGS: one line and one filled ink button (not amber). */
   if (total === 0) {
     return (
-      <AboutSection heading={heading}>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, fontWeight: 600, color: A.MUTE, fontFamily: SANS }}>
-          {t('courseDetail.communityScore.noOneRated', { courseName })}
-        </p>
-        {rateAction}
-      </AboutSection>
+      <Section86 testId="what-people-say">
+        <Head86 kicker={t('courseDetail.reviewsHead.kicker')} title={t('courseDetail.reviewsHead.none87', { defaultValue: 'No ratings yet' })} />
+        <p className="cp87-cap" data-wps-none>{t('courseDetail.reviewsHead.beFirst87', { defaultValue: 'Be the first to rate it.' })}</p>
+        <div className="cp87-fillrow">
+          <button type="button" className="cp87-fill" onClick={onRateClick} data-wps-rate>
+            {t('courseDetail.communityScore.rateThis')}
+          </button>
+        </div>
+      </Section86>
     );
   }
 
-  /* CRM1.7b — THE ONLY RATING IS THE VIEWER'S. The community count is zero and
-     there is no community score, so nothing community-flavoured prints: no
-     figure, no tier word, no bands, no YOU pill. */
-  if (total === 1 && yours != null) {
+  /* Brief 87 S10 — 1–2 RATINGS: no average (the 3-rating rule), the count, the
+     viewer's own rating in amber when given (no gap word), no category bars.
+     Replaces the CRM2.1 two-rating bar gate and the CRM1.7b only-rater state. */
+  if (total < 3) {
     return (
-      <AboutSection kicker={t('courseDetail.reviewsHead.kicker')} title={t('courseDetail.reviewsHead.youFirst')}>
-        <p style={{ margin: '14px 0 0', fontSize: 12.5, lineHeight: 1.55, color: SURFACE.dark.body, fontFamily: SANS }}>
-          {t('courseDetail.reviewsHead.youFirstBody', { score: yours.toFixed(1) })}
-        </p>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 13, marginTop: 15 }}>
-          <strong style={{ color: A.INK, fontSize: 48, lineHeight: 0.9, fontWeight: 700, ...FIGS }}>{yours.toFixed(1)}</strong>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ color: SURFACE.dark.ink, fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>Yours</div>
-            <div style={{ color: SURFACE.dark.dim, fontSize: 11.5, lineHeight: 1.45, marginTop: 2, ...FIGS }}>1 rating</div>
+      <Section86 testId="what-people-say">
+        <Head86 kicker={t('courseDetail.reviewsHead.kicker')} title={t('courseDetail.reviewsHead.notEnough87', { defaultValue: 'Not enough ratings yet' })} />
+        <div className="cp86-card" data-wps-card data-wps-few={total}>
+          <div className="cp86-rate">
+            <div className="cp87-few">
+              <b data-wps-few-count>{total === 1 ? '1 rating so far' : `${formatNumber(total)} ratings so far`}</b>
+              <small>The average shows from 3</small>
+            </div>
+            {yours != null ? (
+              <div className="cp86-ryou" data-viewer-delta>
+                <b>{yours.toFixed(1)}</b>
+                <span>{t('courseDetail.records.you', { defaultValue: 'You' })}</span>
+              </div>
+            ) : null}
           </div>
         </div>
-        {rateAction}
-        {seeAll}
-      </AboutSection>
+        <div className="cp86-btns" data-wps-buttons style={onSeeAllReviews ? undefined : { gridTemplateColumns: 'auto' }}>
+          <button type="button" className="cp86-btn" onClick={onRateClick} data-wps-rate>
+            {yours != null ? t('courseDetail.place.editRating') : t('courseDetail.communityScore.rateThis')}
+          </button>
+          {onSeeAllReviews ? (
+            <button type="button" className="cp86-btn cp86-row" onClick={onSeeAllReviews} data-wps-see-all>
+              <span>{total === 2 ? 'See both reviews' : 'See the review'}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ) : null}
+        </div>
+      </Section86>
     );
   }
 

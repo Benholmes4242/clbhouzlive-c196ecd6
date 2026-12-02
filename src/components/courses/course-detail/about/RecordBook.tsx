@@ -39,9 +39,14 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { CourseLegendRow, LegendCategory } from '@/lib/gam/types';
 import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseRecordSummary } from '../useCourseRecordSummary';
-import { CHAMPIONS_ORDER_ALL_TIME } from '@/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder';
+import { RECORD_BOOK_ORDER } from '../recordBookOrder';
+import './states87.css';
+import { CHAMPIONS_BOARD_DATA, CHAMPIONS_ORDER_ALL_TIME } from '@/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder';
 import AboutSection, { ABOUT_KICKER, aboutFig } from './AboutSection';
-import { Head86, Section86 } from './lower86Bits';
+import { Head86, Section86, Shell87 } from './lower86Bits';
+
+/** Brief 87 S17 — one record row (64px) is the smallest settled card. */
+export const RECORD_SHELL_CARD = 56;
 import { recordViewerLine } from './lower86Rules';
 
 /** The unit under each figure, so a bare number never has to explain itself. */
@@ -145,7 +150,7 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
     </>
   );
 
-  if (isLoading) return null;
+  if (isLoading) return <Shell87 testId="record-book" card={RECORD_SHELL_CARD} />;
 
   // NOBODY ON ANY BOARD — a sentence, not a card, and the link stays because
   // the destination explains what the boards are.
@@ -159,14 +164,7 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
       <Section86 testId="record-book">
         <Head86 kicker={kicker} title={title86} meta={meta} />
         <div className="cp86-rbk" data-record-book-card>
-          {open.map((category) => (
-            <button key={category} type="button" onClick={openBoards} className="cp86-rb" data-record-row={category} data-record-unclaimed>
-              <div className="cp86-rm">
-                <div className="cp86-rlb" data-eyebrow="record-book-1">{legendCategoryLabel[category]}</div>
-                <div className="cp86-rnm">{t('champions.unclaimed', { defaultValue: 'Unclaimed' })}</div>
-              </div>
-            </button>
-          ))}
+          {open.map((category) => <UnclaimedRow key={category} category={category} onOpen={openBoards} />)}
         </div>
         {tileRow}
       </Section86>
@@ -317,11 +315,38 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
             </button>
           );
         })}
+        {/* Brief 87 S12 — headline boards nobody holds, after the held ones. */}
+        {RECORD_BOOK_ORDER.filter((c) => c !== 'lowest_gross_all_time' && !boards.some((b) => b.category === c)).map((c) => (
+          <UnclaimedRow key={c} category={c} onOpen={openBoards} />
+        ))}
       </div>
       {tileRow}
     </Section86>
   );
 };
+
+/** Brief 87 S12 — what takes an unclaimed board, in the mock's form
+ *  ("The first eagle here takes it"). Cumulative feat boards name the feat;
+ *  every other board is taken by the first round that sets it. */
+const FEAT_SINGULAR: Record<string, string> = { eagles: 'eagle', birdies: 'birdie', aces: 'ace', albatrosses: 'albatross' };
+export function unclaimedInvite(category: LegendCategory): string {
+  const name = CHAMPIONS_BOARD_DATA[category]?.name ?? '';
+  const feat = FEAT_SINGULAR[name];
+  return feat ? `The first ${feat} here takes it` : 'The first round here takes it';
+}
+
+/** Brief 87 S12 — an unclaimed board: "–" face, label, muted Unclaimed, its invitation, "–". */
+const UnclaimedRow: React.FC<{ category: LegendCategory; onOpen: () => void }> = ({ category, onOpen }) => (
+  <button type="button" onClick={onOpen} className="cp86-rb" data-record-row={category} data-record-unclaimed>
+    <span className="cp86-rf" aria-hidden="true"><span className="cp86-in">{'\u2013'}</span></span>
+    <div className="cp86-rm">
+      <div className="cp86-rlb" data-eyebrow="record-book-1">{legendCategoryLabel[category]}</div>
+      <div className="cp86-rnm cp87-unc" data-record-names>Unclaimed</div>
+      <div className="cp86-rgap" data-record-invite>{unclaimedInvite(category)}</div>
+    </div>
+    <div className="cp86-rv"><b>{'\u2013'}</b></div>
+  </button>
+);
 
 /** Brief 86 C3 — a 40px face; initials on #2a2a31 when there is no photo. */
 const Face86: React.FC<{ r: CourseLegendRow }> = ({ r }) =>

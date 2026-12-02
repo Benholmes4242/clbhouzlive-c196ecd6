@@ -38,6 +38,7 @@ import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 import { TAB_LEAD_IN } from '@/components/courses/course-detail/about/AboutSection';
 import { useHeroReferenceLine } from '@/components/courses/course-detail/about/useHeroReferenceLine';
 import { useCourseRecordSummary } from '@/components/courses/course-detail/useCourseRecordSummary';
+import { COURSE_NO_PHOTO_WASH } from '@/components/courses/course-detail/courseHeroWash';
 import { HeroCourseRecord } from '@/components/courses/course-detail/about/HeroCourseRecord';
 import YourRoundsSheet from '@/components/courses/course-detail/you/YourRoundsSheet';
 import YourHolesSheet from '@/components/courses/course-detail/you/YourHolesSheet';
@@ -257,7 +258,7 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
   // Both mounts keep the fixed340px height and Tour's near-black photo fade.
   const heroImageBackground = course.thumbnail_image
     ? `url("${course.thumbnail_image}") center 40% / cover no-repeat`
-    : A.CANVAS;
+    : COURSE_NO_PHOTO_WASH;
 
   const courseTopTenCard = (
     <CourseTopTenStandingCard
@@ -294,6 +295,7 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
         reviewCount={reviewCount}
         onOpenStats={() => setStatsSheetOpen(true)}
         recordHolders={courseRecordHolders}
+        viewerId={user?.id ?? null}
       />
     </div>
   );
@@ -319,6 +321,7 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
         reviewCount={reviewCount}
         onOpenStats={() => setStatsSheetOpen(true)}
         recordHolders={courseRecordHolders}
+        viewerId={user?.id ?? null}
       />
     </div>
   );
@@ -497,6 +500,7 @@ interface CourseTitleOverlayProps {
   reviewCount: number;
   onOpenStats: () => void;
   recordHolders: import('@/lib/gam/types').CourseLegendRow[];
+  viewerId?: string | null;
 }
 
 
@@ -506,6 +510,7 @@ export const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
   reviewCount,
   onOpenStats,
   recordHolders,
+  viewerId,
 }) => {
   const { t } = useTranslation('courses');
   // HB4: observe the actual hero heading; never rename or restyle the photograph.
@@ -553,7 +558,7 @@ export const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
           {venue}
         </button>
       ) : null}
-      <HeroCourseRecord holders={recordHolders} rounds={rounds} />
+      <HeroCourseRecord holders={recordHolders} rounds={courseStats ? rounds : null} viewerId={viewerId} />
     </div>
   );
 };

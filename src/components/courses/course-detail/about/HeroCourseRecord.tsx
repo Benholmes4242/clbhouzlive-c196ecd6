@@ -15,6 +15,7 @@ import type { CourseLegendRow } from '@/lib/gam/types';
 import { displayName } from '@/lib/whs/utils/initials';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { formatNumber } from '@/i18n/format';
+import './states87.css';
 
 const MAX_AVATARS = 3;
 export function heroRecordNames(holders: CourseLegendRow[]): string | null {
@@ -33,13 +34,29 @@ export function heroRecordVisible(holders: CourseLegendRow[]): boolean {
 /** Brief 82 §2: the record in the tour hybrid glass card (ov48 classes), names
  *  wrap to two lines with no ellipsis, the figure is white. Still not tappable:
  *  the row it replaces had no tap. */
-export function HeroCourseRecord({ holders, rounds }: { holders: CourseLegendRow[]; rounds?: number | null }) {
+export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: CourseLegendRow[]; rounds?: number | null; viewerId?: string | null }) {
   const names = heroRecordNames(holders);
+  /* Brief 87 S2 — a settled zero-round course: no faces, no figure, an invitation. */
+  if (!names && rounds === 0) {
+    return (
+      <div className="ov48-glass cp82-glass" data-hero-course-record data-record-empty>
+        <div className="ov48-glass-left">
+          <div className="ov48-glass-copy">
+            <div className="ov48-glass-label">Course record</div>
+            <div className="cp87-empty-title">No rounds logged here yet</div>
+            <div className="cp87-empty-sub">The first member round sets the record</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!names) return null;
+  /* Brief 87 S5 — the viewer holds or shares the record: name and figure amber. */
+  const mine = !!viewerId && holders.some((h) => h.is_self || h.user_id === viewerId);
   const score = holders[0].value;
   const r = Number(rounds ?? 0);
   return (
-    <div className="ov48-glass cp82-glass" data-hero-course-record>
+    <div className={`ov48-glass cp82-glass${mine ? ' cp87-me' : ''}`} data-hero-course-record data-record-mine={mine || undefined}>
       <div className="ov48-glass-left">
         <span className="ov48-faces">
           {holders.slice(0, MAX_AVATARS).map((h, i) => (

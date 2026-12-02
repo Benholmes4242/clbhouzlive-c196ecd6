@@ -198,7 +198,12 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
               ? () => setShowClaimSheet(true)
               : undefined
           }
-        />
+        >
+          {/* Brief 87 S15 — a pending claim shows the existing notice in the claim tile's place. */}
+          {course.club_id && claimStatus?.state === 'pending' ? (
+            <div style={{ padding: '0 20px', marginTop: 8 }} data-claim-pending87><ClaimUnderReviewNotice /></div>
+          ) : null}
+        </KeepExploring>
 
         {/* RULED: only CLAIMED stays in the flow — "managed by X" is a fact
             about the course, useful to every reader, and it sits with the
@@ -213,13 +218,6 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
       <div style={{ height: 20 }} />
       <NearbySection lat={coords?.lat ?? course.latitude} lng={coords?.lng ?? course.longitude} />
 
-      {/* Pending remains a personal status notice at the foot. The unclaimed
-          offer now shares KeepExploring's row primitive above. */}
-      {course.club_id && claimStatus?.state === 'pending' && (
-        <ClaimFooterRow mode="pending" onClaimClick={() => setShowClaimSheet(true)}>
-          <ClaimUnderReviewNotice />
-        </ClaimFooterRow>
-      )}
 
 
       {course.club_id && (

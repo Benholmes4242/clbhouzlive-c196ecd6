@@ -147,16 +147,22 @@ export function fillTemplate(text: string, values: Record<string, string | numbe
  * Brief 84 §2: the comparison prints only when both figures are the same kind
  * of average (18-hole rounds, every handicap). get_course_lately's
  * window_avg_topar is defined server-side and its population could not be
- * confirmed against get_course_stats_detail.avg_over_par from this codebase
- * (no RPC definition is in the repo), so it stays off until that is confirmed;
- * flipping this one flag turns the sub-line and its read on.
+ * confirmed against get_course_stats_detail.avg_over_par. Brief 87 L1–L3:
+ * the "usual" is now get_course_lately_baseline (same pool, window removed),
+ * so the flag is on; a null baseline prints no line.
  */
-export const LATELY_AVG_SAME_POPULATION = false;
+export const LATELY_AVG_SAME_POPULATION = true;
 
 /** ±0.5 band; d is one decimal, unsigned. */
 export const LATELY_AVG_BAND = 0.5;
 
 export type LatelyAvgCompare = { kind: 'better' | 'worse' | 'usual'; d: string };
+
+/** Brief 87 S7 — the quiet month: no rounds in the window; the last round's
+ *  date joins only when one exists. */
+export function latelyQuietParts(lastDate: string | null | undefined): { date: string | null } {
+  return { date: lastDate && lastDate.trim() ? lastDate : null };
+}
 
 export function latelyAvgCompare(lately: number | null | undefined, allTime: number | null | undefined): LatelyAvgCompare | null {
   if (lately == null || allTime == null || !Number.isFinite(lately) || !Number.isFinite(allTime)) return null;

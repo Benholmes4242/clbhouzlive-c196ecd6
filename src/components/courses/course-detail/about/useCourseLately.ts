@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
 import type { StandoutRound } from '@/components/explore-tab-new/courseled/hooks/useStandoutRounds';
@@ -67,6 +67,26 @@ export function useCourseLately(courseId: string | undefined, userId: string | u
       const loaded = pages.reduce((n, page) => n + page.length, 0);
       const total = pages[0]?.[0]?.total_count ?? loaded;
       return loaded < total ? loaded : undefined;
+    },
+  });
+}
+
+/**
+ * Brief 87 L1/L2 — get_course_lately_baseline(p_course_id): the same pool as
+ * get_course_lately with only the 30-day window removed, so "lately" and
+ * "usual" differ by time alone. Fetched alongside the Lately read; a null
+ * (signed out, or nothing outside the window) means no comparison line.
+ */
+export function useCourseLatelyBaseline(courseId: string | undefined, userId: string | undefined) {
+  return useQuery<number | null>({
+    queryKey: ['course', 'lately-baseline', courseId, userId],
+    enabled: !!courseId && !!userId,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)('get_course_lately_baseline', { p_course_id: courseId });
+      if (error) throw error;
+      const v = Array.isArray(data) ? data[0] : data;
+      return v == null || !Number.isFinite(Number(v)) ? null : Number(v);
     },
   });
 }

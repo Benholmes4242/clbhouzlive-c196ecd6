@@ -91,13 +91,13 @@ describe('Brief 84 Lately', () => {
     expect(latelyAvgCompare(null, 15.6)).toBeNull();
   });
 
-  it('prints no comparison and makes no verdict read while the populations are unmatched', async () => {
-    expect(LATELY_AVG_SAME_POPULATION).toBe(false);
+  it('prints no comparison on a null baseline and never reads the verdict (Brief 87 L2/L3)', async () => {
+    expect(LATELY_AVG_SAME_POPULATION).toBe(true);
     f.rows = [row(1)];
     mount();
     await ready();
     expect(document.querySelector('[data-lately-avg-compare]')).toBeNull();
-    expect(f.calls.every((n) => n === 'get_course_lately')).toBe(true);
+    expect(f.calls.every((n) => n === 'get_course_lately' || n === 'get_course_lately_baseline')).toBe(true);
   });
 
   it('says "In your circle · {date}" for circle golfers and just the date otherwise', async () => {

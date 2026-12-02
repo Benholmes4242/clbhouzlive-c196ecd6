@@ -48,7 +48,7 @@ export function CourseTopTenStandingCard({ courseId, courseName, standing, round
   return <>
     <div className="ov48-tiles cp82-tiles" data-course-top-tiles>
       <div className="ov48-tile" data-tile="rounds">
-        <b>{r > 0 ? formatNumber(r) : '\u2013'}</b>
+        <b>{rounds != null ? formatNumber(r) : '\u2013'}</b>
         <span className="ov48-tile-label">Rounds</span>
       </div>
       <div className="ov48-tile" data-tile="rating">
@@ -59,6 +59,7 @@ export function CourseTopTenStandingCard({ courseId, courseName, standing, round
         <b>{chart ? `#${chart.rank}` : '\u2013'}</b>
         <span className="ov48-tile-label cp82-brand">clbhouz ten</span>
         {standing && !chart ? <span className="cp82-move" data-tone="same" data-ten-joins>Joins Monday</span> : null}
+        {!standing ? <span className="cp82-move" data-tone="same" data-ten-out>Not in the ten</span> : null}
         {move ? <span className="cp82-move" data-tone={move.tone} data-movement={chart?.movement}>{move.text}</span> : null}
       </button>
     </div>

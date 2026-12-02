@@ -28,6 +28,7 @@ import {
 } from '@/constants/courseRegions';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { ensureProtocol } from '@/lib/business/socialLinks';
+import './states87.css';
 import { Head86, Section86 } from './lower86Bits';
 import { activeTop100Row, bareDomain, placeParts, type MembershipRow } from './lower86Rules';
 
@@ -132,20 +133,17 @@ const KeepExploring: React.FC<Props> = ({ course, onClaimClick, children }) => {
       ) : null}
       {children}
       {onClaimClick ? (
-        <div style={{ padding: '0 20px', marginTop: 8 }}>
-          <button
-            type="button"
-            onClick={onClaimClick}
-            data-explore-row="claim"
-            style={{
-              display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '12px 0',
-              border: 'none', borderBottom: `1px solid ${A.HAIRLINE}`, background: 'transparent', cursor: 'pointer',
-              textAlign: 'left', fontFamily: SANS,
-            }}
-          >
-            <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 500, color: A.MUTE }}>{t('courseDetail.claim.cta.title')}</span>
-            <span style={{ fontSize: 13, color: A.MUTE }}>{t('courseDetail.claim.cta.action')}</span>
-          </button>
+        /* Brief 87 S15 — not managed: the managing-club tile's shape, muted, with an outlined Claim. */
+        <div style={{ padding: '0 20px' }}>
+          <div className="cp86-club cp87-claim" data-explore-row="claim">
+            <div className="cp86-cn">
+              <b className="cp87-claim-t">{t('courseDetail.claim.run87', { defaultValue: 'Run this course?' })}</b>
+              <span>{t('courseDetail.claim.manage87', { defaultValue: 'Claim it to manage its page' })}</span>
+            </div>
+            <button type="button" className="cp86-vp" onClick={onClaimClick} data-claim-button>
+              {t('courseDetail.claim.claim87', { defaultValue: 'Claim' })}
+            </button>
+          </div>
         </div>
       ) : null}
     </Section86>

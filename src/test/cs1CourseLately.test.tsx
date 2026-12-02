@@ -166,11 +166,12 @@ describe('CS1 Lately here', () => {
     await waitFor(() => expect(document.querySelectorAll('[data-rounds-shelf-card="round"]').length).toBe(15));
   });
 
-  it('(h) total_count 0 renders nothing', async () => {
+  it('(h) total_count 0 renders the quiet month (Brief 87 S7)', async () => {
     f.rows = [];
-    const { container } = mount();
-    await waitFor(() => expect(f.calls.length).toBe(1));
-    await waitFor(() => expect(container.innerHTML).toBe(''));
+    mount();
+    await waitFor(() => expect(f.calls.map((c) => c.name)).toContain('get_course_lately'));
+    await waitFor(() => expect(document.querySelector('[data-course-lately="quiet"]')).not.toBeNull());
+    expect(document.querySelector('[data-course-lately-rail]')).toBeNull();
   });
 
   it('(i) an error does not render the empty state', async () => {

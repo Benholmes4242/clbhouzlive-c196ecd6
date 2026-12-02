@@ -35,6 +35,7 @@ import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
 import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot, teePhrase } from './teesRules';
 import '@/styles/tour-overview-hybrid.css';
 import './tees85.css';
+import './states87.css';
 import { TEE_CHANGED_EVENT } from './useHeroReferenceLine';
 import { useTranslation } from 'react-i18next';
 
@@ -80,6 +81,7 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
 
   // §3.1 / §10 — NO CARD DATA, NO SECTIONS. Not zeros, not dashes: absent.
   if (!active) return null;
+  const single = tees.length === 1;
 
   const slope =
     active.slope_rating && active.slope_rating > 0 ? Math.round(active.slope_rating) : null;
@@ -153,8 +155,15 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
       : t('courseDetail.tees.youGet', { defaultValue: 'Shots you get off the {{tee}}, from your {{index}} index', tee, index: formatIndex(index) });
 
   return (
-    <AboutSection ov48Head kicker={t('courseDetail.tees.kicker')} title={t('courseDetail.tees.title')}>
+    <AboutSection ov48Head kicker={t('courseDetail.tees.kicker')} title={single ? t('courseDetail.tees.titleOne', { defaultValue: 'What it plays to' }) : t('courseDetail.tees.title')}>
       <div className="cp85" data-tees85>
+        {single ? (
+          /* Brief 87 S8 — one set: a label, never a one-button switcher. */
+          <p className="cp87-onetee" data-tee-single>
+            <b>{active.tee_label}</b>
+            {active.total_yards != null && active.total_yards > 0 ? ` \u00B7 ${formatNumber(Math.round(active.total_yards))} yds` : null}
+          </p>
+        ) : (
         <div className="cp85-tees" data-tee-switcher data-scroll={teeRows.length > 4 ? '' : undefined} role="group">
           {teeRows.map(({ tee }) => {
             const on = tee.tee_label === active.tee_label;
@@ -172,6 +181,7 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
             );
           })}
         </div>
+        )}
         {tiles.length > 0 ? (
           <div data-testid="tee-selected-strip" className="ov48-tiles cp85-tiles">
             {tiles.map((f) => (
