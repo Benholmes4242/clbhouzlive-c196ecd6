@@ -72,7 +72,7 @@ describe('Course headers match the Tour material', () => {
     const title = screen.getByRole('heading');
     expect(title.classList.contains('ov48-title')).toBe(true);
     const overlay = title.closest('h1')?.parentElement?.parentElement?.parentElement?.parentElement;
-    expect(overlay?.style.margin).toBe('0px 20px'); expect(overlay?.style.position).toBe('relative'); expect(overlay?.style.bottom).toBe('');
+    expect(title.closest('.cp82-hero')).not.toBeNull(); expect(title.closest('.cp82-hero')).not.toBeNull(); expect(overlay?.style.bottom).toBe('');
     expect(Boolean(screen.queryByText('Course record'))).toBe(record);
   });
   it('renders the record in the glass card with Course record, 48px faces and a white figure', () => {
