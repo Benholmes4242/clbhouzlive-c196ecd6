@@ -6,7 +6,7 @@
  * enables the read only once the card is within NEAR_MARGIN of the viewport.
  */
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import type { RpcClient } from '@/features/watch-v2/hooks/useHubMixedGrid';
@@ -68,9 +68,25 @@ export function useNewestCourseMedia(courseId: string, userId: string | null, en
 export const CARD_MEDIA_PAGE = 24;
 export const cardMediaKey = (courseId: string, userId: string | null, actorType?: string, actorId?: string) =>
   ['course-card-media', courseId, userId, actorType ?? null, actorId ?? null] as const;
-/** get_course_media_v2 rows (filter 'all') mapped for the card; ordering is applied by pickCardBackground. */
-export function useCardMediaRows(courseId: string, userId: string | null, enabled: boolean) {
+/** get_course_media_v2 rows (filter 'all') mapped for the card; ordering is applied by pickCardBackground.
+ * Stage 5: keep course/viewer/actor cache reuse, but invalidate that exact key
+ * when an already-mounted card changes displayed activity/owner. First mounts
+ * reuse the cache; offscreen changes mark it stale without starting a read. */
+export function useCardMediaRows(courseId: string, userId: string | null, enabled: boolean, activityIdentity?: string) {
   const { activeActor } = useActiveActor();
+  const queryClient = useQueryClient();
+  const scope = JSON.stringify(cardMediaKey(courseId, userId, activeActor?.type, activeActor?.id));
+  const previous = useRef({ scope, activityIdentity });
+  useEffect(() => {
+    const changed = previous.current.scope === scope && previous.current.activityIdentity !== activityIdentity;
+    previous.current = { scope, activityIdentity };
+    if (!changed) return;
+    void queryClient.invalidateQueries({
+      queryKey: cardMediaKey(courseId, userId, activeActor?.type, activeActor?.id),
+      exact: true,
+      refetchType: enabled ? 'active' : 'none',
+    });
+  }, [scope, activityIdentity, queryClient, courseId, userId, activeActor?.type, activeActor?.id, enabled]);
   return useQuery({
     queryKey: cardMediaKey(courseId, userId, activeActor?.type, activeActor?.id),
     enabled: enabled && !!courseId,

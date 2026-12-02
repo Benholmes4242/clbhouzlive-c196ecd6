@@ -20,6 +20,8 @@ import { PlayedTileSheet } from './PlayedTileSheet';
  * order and only filter the top rail. Lower rails exclude the INITIAL For you
  * top-15 set, captured once after reads settle from the load seen snapshot;
  * pill changes take a fresh top-rail snapshot but never alter lower rails.
+ * Background activity refreshes additionally exclude the current unfiltered
+ * For you set, without replacing either original lower snapshot.
  * All rails use PlayedCard. A card opens
  * that course's tile in PlayedTileSheet; opening it is the ONLY seen write.
  * Rail order reads the seen snapshot taken on load, so nothing moves while the
@@ -126,8 +128,15 @@ export function WhoPlayingSection() {
   const fixedLower = lowerSnapshot.current;
   const areaTabs = useMemo(() => buildAreaTabs(courses, played.home), [courses, played.home]);
   const options = useMemo(() => [{ id: FEATURED_TAB_ID, label: 'For you' }, ...areaTabs], [areaTabs]);
-  // 79A ruling: fixed initial For you exclusion and lower seen snapshot, not selectedTab.
-  const lowerRails = useMemo(() => fixedLower ? buildRails(courses, groups, fixedLower.excluded, played.home, { county: true, seen: fixedLower.seen }) : [], [courses, groups, played.home, fixedLower]);
+  // Stage 5: exclude both initial and current For you, never the selected area.
+  // Use the lower load snapshot, not the pill-owned layoutSeen, so taps cannot
+  // change lower membership/order and fresh activity cannot duplicate the top.
+  const lowerRails = useMemo(() => {
+    if (!fixedLower) return [];
+    const excluded = new Set(fixedLower.excluded);
+    for (const g of featuredCourses(groups, signals, fixedLower.seen)) excluded.add(g.courseId);
+    return buildRails(courses, groups, excluded, played.home, { county: true, seen: fixedLower.seen });
+  }, [courses, groups, signals, played.home, fixedLower]);
   const rails = useMemo<RailPlan[]>(() => {
     const area = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab);
     const eligible = area ? groups.filter((g) => area.courseIds.includes(g.courseId)) : groups;

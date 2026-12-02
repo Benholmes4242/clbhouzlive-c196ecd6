@@ -1,10 +1,10 @@
 /** Brief 79A: concrete activity, geography and recommendation rules. */
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-const f = vi.hoisted(() => ({ photos: 1, videos: 0, reads: [] as string[][], fail: false, hook: null as any }));
+const f = vi.hoisted(() => ({ photos: 1, videos: 0, reads: [] as string[][], fail: false, hook: null as any, near: false, media: [] as Record<string, unknown>[], mediaReads: [] as string[] }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'me' }, loading: false }) }));
 vi.mock('@/features/pro-verification/useProMembers', () => ({ useProMembers: () => ({ members: new Map(), isLoading: false }) }));
@@ -12,10 +12,11 @@ vi.mock('@/features/amateur-ranking/useAmateurMembers', () => ({ useAmateurMembe
 vi.mock('@/features/pro-verification/useVerifiedMembers', () => ({ useVerifiedMembers: () => ({ members: new Set(['darren']), isLoading: false }) }));
 vi.mock('@/components/ui/SquircleAvatar', () => ({ SquircleAvatar: () => <span data-face="" /> }));
 vi.mock('@/hooks/useCourseMediaCounts', () => ({ useCourseMediaCounts: () => ({ data: { photos: f.photos, videos: f.videos } }) }));
-vi.mock('@/components/courses/browse/useNewestCourseMedia', () => ({ useNearViewport: () => [null, false], useCardMediaRows: () => ({ data: [] }) }));
+vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: { type: 'personal', id: 'me' } }) }));
+vi.mock('@/components/courses/browse/useNewestCourseMedia', async (original) => ({ ...await original<typeof import('@/components/courses/browse/useNewestCourseMedia')>(), useNearViewport: () => [null, f.near] }));
 vi.mock('@/components/courses/browse/usePlayedRounds', async (original) => ({ ...await original<typeof import('@/components/courses/browse/usePlayedRounds')>(), usePlayedRounds: () => f.hook }));
 vi.mock('@/components/courses/browse/useFeaturedSignals', async (original) => ({ ...await original<typeof import('@/components/courses/browse/useFeaturedSignals')>(), useFeaturedSignals: () => ({ ready: true }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => {
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async (_name: string, params: { p_course_id: string }) => { f.mediaReads.push(params.p_course_id); return { data: f.media, error: null }; }, from: () => {
   let requested: string[] = [];
   const b: any = { select: () => b, eq: () => b, in: (_field: string, values: string[]) => { requested = values; f.reads.push(values); return b; } };
   b.then = (resolve: any) => Promise.resolve({ data: requested.map((course_id) => ({ course_id, top100_lists: { slug: 'global', is_active: true } })), error: f.fail ? new Error('Affinity unavailable') : null }).then(resolve);
@@ -38,7 +39,7 @@ function mount(group = groups([round()]), c = course) {
   const v = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><PlayedCard group={group} course={c} homeCountry="England" isNew autoplayGroup="79a" onOpen={onOpen} /></MemoryRouter></QueryClientProvider>);
   return { ...v, onOpen };
 }
-beforeEach(() => { window.localStorage.clear(); f.photos = 1; f.videos = 0; f.reads = []; f.fail = false; });
+beforeEach(() => { window.localStorage.clear(); f.photos = 1; f.videos = 0; f.reads = []; f.fail = false; f.near = false; f.media = []; f.mediaReads = []; });
 afterEach(cleanup);
 it('the section head carries Recently played and Picked for you without the old subline', () => {
   const q = (data: unknown) => ({ data, isFetched: true, isError: false });
@@ -103,6 +104,25 @@ describe('79A ruled rails and shell', () => {
     expect(container.querySelector('[data-who-shell-pills]')?.children.length).toBe(5);
     expect(container.querySelectorAll('[data-who-shell-rail]')).toHaveLength(1);
   });
+  it('background promotion excludes current For you while retaining the original exclusion snapshot', () => {
+    const v = railFixture();
+    expect(idsIn(v.container, 'county')).toEqual(['county']);
+    f.hook = { ...f.hook, rounds: { ...f.hook.rounds, data: [...f.hook.rounds.data, { ...round('promoted'), course_id: 'county', user_id: 'me' }] } };
+    v.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
+    expect(idsIn(v.container, 'featured')).toContain('county');
+    const lower = lowerIds(v.container).flatMap((rail) => rail.ids);
+    expect(lower).toEqual(['nation', 'rest']);
+    expect(lower.some((id) => idsIn(v.container, 'featured').includes(id))).toBe(false);
+    expect(lower.some((id) => id?.startsWith('featured'))).toBe(false);
+  });
+  it('background activity refreshes lower cards without replacing their load-time seen ordering', () => {
+    const v = railFixture();
+    const before = lowerIds(v.container);
+    f.hook = { ...f.hook, rounds: { ...f.hook.rounds, data: [...f.hook.rounds.data, { ...round('fresh-lower', 79, 72, '2026-12-03'), course_id: 'nation' }] } };
+    v.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
+    expect(lowerIds(v.container)).toEqual(before);
+    expect(v.container.querySelector('[data-region-rail="home"] [data-card-round] b')).toHaveTextContent('79');
+  });
 });
 describe('79A card activity', () => {
   it('uses one latest round, actual gross and known to-par', () => {
@@ -143,7 +163,7 @@ describe('79A card activity', () => {
     const { container } = mount(group);
     expect(container.querySelector('[data-rail-count]')).toHaveTextContent(kind === 'rounds' ? '1 round' : kind === 'review' ? '1 review' : '1 post');
   });
-  it('keeps the full typical name and its canonical badge together', () => {
+  it('retains the typical name source and canonical badge without claiming browser name fit', () => {
     const { container } = mount();
     const name = container.querySelector('.pro-inline-name');
     expect(name?.querySelector('.pro-inline-text')).toHaveTextContent('Darren Goff');
@@ -155,6 +175,38 @@ describe('79A card activity', () => {
     const card = container.querySelector('[data-rail-card]');
     if (!card) throw new Error('Card missing');
     fireEvent.click(card); expect(onOpen).toHaveBeenCalledOnce();
+  });
+});
+describe('79A Stage 5 displayed media', () => {
+  const image = (owner: string, url: string) => ({ media_type: 'image', media_url: url, post_user_id: owner, post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: 100, height: 150 });
+  const card = (group: ReturnType<typeof groups>, client: QueryClient) => <QueryClientProvider client={client}><MemoryRouter><PlayedCard group={group} course={course} homeCountry="England" isNew autoplayGroup="79a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;
+  it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes media through the existing query key', async (kind) => {
+    f.near = true;
+    const before = kind === 'rounds' ? groups([round()]) : kind === 'review' ? groups([], [review]) : groups([], [], [post]);
+    const beforeOwner = kind === 'rounds' ? 'darren' : kind === 'review' ? 'simon' : 'billy';
+    f.media = [image(beforeOwner, '/before.jpg')];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const v = render(card(before, client));
+    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg'));
+    f.media = [image(beforeOwner, '/before.jpg'), image('new-owner', '/after.jpg')];
+    const after = kind === 'rounds' ? groups([{ ...round(), user_id: 'new-owner' }]) : kind === 'review' ? groups([], [{ ...review, user_id: 'new-owner' }]) : groups([], [], [{ ...post, user_id: 'new-owner' }]);
+    v.rerender(card(after, client));
+    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/after.jpg'));
+    expect(f.mediaReads).toEqual(['c', 'c']);
+    expect(client.getQueryCache().getAll().filter((q) => q.queryKey[0] === 'course-card-media').map((q) => q.queryKey)).toEqual([['course-card-media', 'c', 'me', 'personal', 'me']]);
+  });
+  it('a new displayed round refreshes rows but undisplayed activity reuses the cache', async () => {
+    f.near = true;
+    f.media = [image('darren', '/before.jpg')];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const v = render(card(groups([round()]), client));
+    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg'));
+    v.rerender(card(groups([round()], [review], [post]), client));
+    expect(f.mediaReads).toEqual(['c']);
+    f.media = [image('darren', '/new-round.jpg')];
+    v.rerender(card(groups([round('new-round', 79, 72, '2026-12-03'), round()], [review], [post]), client));
+    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/new-round.jpg'));
+    expect(f.mediaReads).toEqual(['c', 'c']);
   });
 });
 describe('79A geography', () => {

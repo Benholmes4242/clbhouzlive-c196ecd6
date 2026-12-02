@@ -50,12 +50,28 @@ export function namedOnCard(group: CourseGroup): string[] {
   return group.faces.slice(0, 1).map((f) => f.userId);
 }
 
+/** Stage 5: only the displayed activity/owner refreshes this course's cached
+ * media rows. Undisplayed activity, counts, pill changes and seen writes do
+ * not invalidate selection; pickCardBackground remains the source-order owner. */
+export function cardActivityIdentity(group: CourseGroup): string {
+  const lead = cardSummary(group).lead;
+  if (lead === 'rounds') {
+    const r = roundsLately(group.rows, 1)[0];
+    return JSON.stringify([lead, r?.whs_score_id, r?.user_id, r?.play_date]);
+  }
+  if (lead === 'review') {
+    const r = group.reviews[0];
+    return JSON.stringify([lead, r?.id, r?.user_id, r?.created_at]);
+  }
+  return JSON.stringify([lead, group.latestKey, group.faces[0]?.userId, group.latestDate]);
+}
+
 export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCountry }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; isNew: boolean; homeCountry?: string | null }) {
   const { user } = useSupabaseSession();
   const [ref, near] = useNearViewport<HTMLButtonElement>();
   const summary = cardSummary(group);
   const named = namedOnCard(group);
-  const rows = useCardMediaRows(course.id, user?.id ?? null, near).data;
+  const rows = useCardMediaRows(course.id, user?.id ?? null, near, cardActivityIdentity(group)).data;
   const media = useMemo(() => (rows ? pickCardBackground(rows, new Set(named), windowStartIso()) : null), [rows, named.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const review = summary.lead === 'review' ? group.reviews[0] : null;
   const reviewer = review ? group.faces.find((f) => f.userId === review.user_id) ?? null : null;
