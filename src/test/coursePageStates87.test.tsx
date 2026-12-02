@@ -23,6 +23,7 @@ const s = vi.hoisted(() => ({
   open: vi.fn(),
   rows: [] as Array<Record<string, unknown>>,
   baseline: null as number | null,
+  lastRound: null as string | null,
   calls: [] as Array<{ name: string; args: Record<string, unknown> }>,
   played: new Map<string, unknown>(),
 }));
@@ -31,6 +32,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     rpc: (name: string, args: Record<string, unknown>) => {
       s.calls.push({ name, args });
       if (name === 'get_course_lately_baseline') return Promise.resolve({ data: s.baseline, error: null });
+      if (name === 'get_course_last_round') return Promise.resolve({ data: s.lastRound, error: null });
       const off = Number(args.p_offset ?? 0);
       return Promise.resolve({ data: s.rows.slice(off, off + Number(args.p_limit ?? 10)), error: null });
     },
@@ -111,7 +113,7 @@ const course = { id: 'c1', name: 'Sundridge Park', country: 'Britain & Ireland',
 beforeEach(() => {
   s.user = { id: 'me' }; s.holes = null; s.sample = []; s.sampleLoading = false; s.record = null; s.stats = null;
   s.tees = []; s.hcp = { connected: true, noHandicap: false, trend: { current: 12.4 } }; s.media = [];
-  s.open.mockReset(); s.rows = []; s.baseline = null; s.calls = []; s.played = new Map();
+  s.open.mockReset(); s.rows = []; s.baseline = null; s.lastRound = null; s.calls = []; s.played = new Map();
 });
 afterEach(cleanup);
 
@@ -186,6 +188,14 @@ describe('Brief 87 — sections', () => {
     expect(p.textContent).toBe('No rounds here in the last 30 days. The last was on 12 Oct.');
     expect(p.querySelector('b')!.textContent).toBe('12 Oct');
     expect(rule(css87, '.cp87-quiet b')).toContain('font-weight:600');
+  });
+  it('S7: an empty Lately window reads and shows the last-round date', async () => {
+    s.lastRound = '2026-09-08';
+    wrap(<CourseLatelySection courseId="c1" userId="me" />);
+    await waitFor(() => expect(document.querySelector('[data-lately-quiet]')!.textContent).toBe('No rounds here in the last 30 days. The last was on 8 Sep.'));
+    expect(s.calls.filter((c) => c.name === 'get_course_last_round')).toEqual([
+      { name: 'get_course_last_round', args: { p_course_id: 'c1' } },
+    ]);
   });
   it('S8: one tee — no switcher, a label line and "What it plays to"', () => {
     s.tees = [tee('White', 127, 71.1, 70, 6410)];

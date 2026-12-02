@@ -9,7 +9,7 @@ import { SHELF_CARD, SHELF_SKELETON } from '@/features/explore-magazine/watch/ro
 import { useScorecardOpener } from '@/components/explore-tab-new/useScorecardOpener';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
 import { GUTTER } from './AboutSection';
-import { useCourseLately, useCourseLatelyBaseline } from './useCourseLately';
+import { useCourseLately, useCourseLatelyBaseline, useCourseLastRound } from './useCourseLately';
 import { LATELY_AVG_SAME_POPULATION, LATELY_TILES_MIN, latelyAvgCompare, latelyQuietParts, signedAvg } from './latelyRules';
 import '@/styles/tour-overview-hybrid.css';
 import './lately84.css';
@@ -31,13 +31,15 @@ import { formatDayMonthShortGB } from '@/i18n/format';
  */
 const RAIL_INSET = 16;
 
-const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefined; lastRoundDate?: string | null }> = ({ courseId, userId, lastRoundDate }) => {
+const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefined; lastRoundDate?: string | null }> = ({ courseId, userId, lastRoundDate: suppliedLastRoundDate }) => {
   const { t, i18n } = useTranslation('courses');
   const locale = i18n.language || 'en';
   const opener = useScorecardOpener();
   const q = useCourseLately(courseId, userId);
   const rounds = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
   const { data: baseline } = useCourseLatelyBaseline(courseId, LATELY_AVG_SAME_POPULATION ? userId : undefined);
+  const lastRound = useCourseLastRound(courseId, userId, suppliedLastRoundDate === undefined && q.isSuccess && rounds.length === 0);
+  const lastRoundDate = suppliedLastRoundDate ?? lastRound.data;
   const shapes = useRoundHoleShapes(useMemo(() => rounds.map((r) => r.whs_score_id), [rounds]));
 
   useEffect(() => {

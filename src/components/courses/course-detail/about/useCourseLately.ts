@@ -90,3 +90,22 @@ export function useCourseLatelyBaseline(courseId: string | undefined, userId: st
     },
   });
 }
+
+/**
+ * Brief 87 S7 — get_course_last_round(p_course_id) returns the viewer-visible
+ * all-time last-round date from the same pool as get_course_lately. The caller
+ * enables it only after the 30-day Lately read has settled with no rounds.
+ */
+export function useCourseLastRound(courseId: string | undefined, userId: string | undefined, emptyWindow: boolean) {
+  return useQuery<string | null>({
+    queryKey: ['course', 'last-round', courseId, userId],
+    enabled: emptyWindow && !!courseId && !!userId,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)('get_course_last_round', { p_course_id: courseId });
+      if (error) throw error;
+      const value = Array.isArray(data) ? data[0] : data;
+      return typeof value === 'string' && value.length > 0 ? value : null;
+    },
+  });
+}
