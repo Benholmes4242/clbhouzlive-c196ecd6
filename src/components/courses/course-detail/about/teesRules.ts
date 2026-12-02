@@ -57,3 +57,14 @@ export function teeDot(label: string): { color: string; ring: boolean } {
   const color = TEE_DOT[key] ?? 'rgba(248,250,252,.4)';
   return { color, ring: color === '#111111' };
 }
+
+const PLURAL_COLOURS = new Set(['white', 'yellow', 'black', 'red', 'blue', 'green', 'gold']);
+
+/** What follows "off the" in the handicap line, as golfers say it: a colour
+ *  tee is plural lower-case ("whites"); any other name keeps its case and
+ *  takes "tees" ("Championship tees"). */
+export function teePhrase(label: string): string {
+  const name = label.trim();
+  const key = name.toLowerCase();
+  return PLURAL_COLOURS.has(key) ? `${key}s` : `${name} tees`;
+}

@@ -32,7 +32,7 @@ import {
 import { AboutSection } from './AboutSection';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
-import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot } from './teesRules';
+import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot, teePhrase } from './teesRules';
 import '@/styles/tour-overview-hybrid.css';
 import './tees85.css';
 import { TEE_CHANGED_EVENT } from './useHeroReferenceLine';
@@ -145,11 +145,12 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
     : null;
   const ch = courseHandicap(index, active.slope_rating, ratingN, parN);
   const teeName = active.tee_label.toLowerCase();
+  const tee = teePhrase(active.tee_label);
   const youLine = ch == null || index == null
     ? null
     : ch < 0
-      ? t('courseDetail.tees.youGive', { defaultValue: 'Shots you give the course off the {{tee}}, from your {{index}} index', tee: teeName, index: formatIndex(index) })
-      : t('courseDetail.tees.youGet', { defaultValue: 'Shots you get off the {{tee}}, from your {{index}} index', tee: teeName, index: formatIndex(index) });
+      ? t('courseDetail.tees.youGive', { defaultValue: 'Shots you give the course off the {{tee}}, from your {{index}} index', tee, index: formatIndex(index) })
+      : t('courseDetail.tees.youGet', { defaultValue: 'Shots you get off the {{tee}}, from your {{index}} index', tee, index: formatIndex(index) });
 
   return (
     <AboutSection ov48Head kicker={t('courseDetail.tees.kicker')} title={t('courseDetail.tees.title')}>
@@ -183,7 +184,7 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
           </div>
         ) : null}
         {ch != null && youLine ? (
-          <div className="cp85-you" data-course-handicap data-course-handicap-mode={ch < 0 ? 'give' : 'get'} data-course-handicap-index={formatIndex(index as number)} data-course-handicap-tee={teeName}>
+          <div className="cp85-you" data-course-handicap data-course-handicap-mode={ch < 0 ? 'give' : 'get'} data-course-handicap-index={formatIndex(index as number)} data-course-handicap-tee={teeName} data-course-handicap-phrase={tee}>
             <b data-course-handicap-value>{formatCourseHandicap(ch)}</b>
             <div>
               <div className="cp85-you-label">{t('courseDetail.tees.youLabel', { defaultValue: 'Your course handicap' })}</div>

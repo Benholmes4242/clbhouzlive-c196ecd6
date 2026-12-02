@@ -18,7 +18,7 @@ vi.mock('@/lib/whs/useOwnHandicapState', () => ({ useOwnHandicapState: () => sta
 vi.mock('@/features/courses/hooks/useCourseTeeSets', () => ({ useCourseTeeSets: () => ({ data: state.tees }) }));
 
 import { CourseFactsAndTees } from '@/components/courses/course-detail/about/CourseFactsAndTees';
-import { courseHandicap, whsRound, signedOne, signedInt } from '@/components/courses/course-detail/about/teesRules';
+import { courseHandicap, whsRound, signedOne, signedInt, teePhrase } from '@/components/courses/course-detail/about/teesRules';
 import { AboutSection } from '@/components/courses/course-detail/about/AboutSection';
 import { storageKey } from '@/features/courses/components/holes/teePreference';
 
@@ -91,6 +91,23 @@ describe('Brief 85 — The tees', () => {
     expect(card.getAttribute('data-course-handicap-mode')).toBe('get');
     expect(card.getAttribute('data-course-handicap-tee')).toBe('white');
     expect(card.getAttribute('data-course-handicap-index')).toBe('1.9');
+  });
+
+  it('says a colour tee in the plural: off the whites', () => {
+    expect(teePhrase('White')).toBe('whites');
+    window.localStorage.setItem(storageKey('c1'), 'White');
+    render(<CourseFactsAndTees courseId="c1" />);
+    expect(document.querySelector('[data-course-handicap]')?.getAttribute('data-course-handicap-phrase')).toBe('whites');
+  });
+
+  it('says any other tee name with tees, also in the plus line: off the Championship tees', () => {
+    expect(teePhrase('Championship')).toBe('Championship tees');
+    state.hcp = { connected: true, noHandicap: false, trend: { current: -3 } };
+    state.tees = [tee('Championship', 113, 70, 71, 6000)];
+    render(<CourseFactsAndTees courseId="c5" />);
+    const card = document.querySelector('[data-course-handicap]')!;
+    expect(card.getAttribute('data-course-handicap-mode')).toBe('give');
+    expect(card.getAttribute('data-course-handicap-phrase')).toBe('Championship tees');
   });
 
   it('rounds .5 up', () => {
