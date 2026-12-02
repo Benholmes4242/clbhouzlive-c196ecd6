@@ -43,6 +43,25 @@ Latest reported full-suite baseline before Stage 5: **11,500 tests / 1,026 files
 
 `coursesRecentlyPlayed79A.test.tsx`: **39 → 45** cases. `persistedCourseSignals.test.tsx`: unchanged during Stage 5 (the earlier approved +1 stands). Every other test file retains its prior full-suite count. One existing case was renamed, with unchanged assertions (details below), so that rename contributes **zero** to the +6. Zero test cases were deleted. Whole-79A reconciliation: **11,460 + 39 + 1 + 6 − 0 = 11,506**, **1,025 + 1 = 1,026**.
 
+### Per-file reconciliation from Brief 78 to approved final 79A
+
+| Test file | After 78 | Added in original 79A | Added in Stage 5 | Removed | Final 79A |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `src/test/brief78PlayedRails.test.tsx` | 16 | 0 | 0 | 0 | 16 |
+| `src/test/coursesPageV5Sections.test.tsx` | 8 | 0 | 0 | 0 | 8 |
+| `src/test/coursesRecentlyPlayed79A.test.tsx` | 0 | 39 | 6 | 0 | 45 |
+| `src/test/featuredTop100Active.test.ts` | 2 | 0 | 0 | 0 | 2 |
+| `src/test/persistedCourseSignals.test.tsx` | 1 | 1 | 0 | 0 | 2 |
+| `src/test/proVerification2B.test.tsx` | 17 | 0 | 0 | 0 | 17 |
+| `src/test/whatsBeenPlayed.test.tsx` | 18 | 0 | 0 | 0 | 18 |
+| `src/test/whatsBeenPlayedV2.test.tsx` | 3 | 0 | 0 | 0 | 3 |
+| `src/test/whatsBeenPlayedV3.test.tsx` | 5 | 0 | 0 | 0 | 5 |
+| `src/test/whatsBeenPlayedV6.test.tsx` | 9 | 0 | 0 | 0 | 9 |
+| All other 1,016 test files, unchanged | 11,381 | 0 | 0 | 0 | 11,381 |
+| **Total** | **11,460 / 1,025 files** | **+40 / +1 file** | **+6 / 0 files** | **0 / 0 files** | **11,506 / 1,026 files** |
+
+The persisted-course file retains its original round-trip/legacy case (authorised payload assertions updated) and adds exactly one legacy-affinity case: **1 → 2**. The new 79A file contains **39 original cases + six Stage 5 cases = 45**. All other named rows are authorised assertion/name updates or already-empty block cleanup with zero executed-case removals. The six Stage 5 names and all renamed/rewritten assertions are recorded below. Both full-suite inventories were read from their four successful JSON shard reports; no unexplained file or case delta remains.
+
 ### Stage 5 focused command (executed before shards)
 `bunx vitest run src/test/coursesRecentlyPlayed79A.test.tsx src/test/brief78PlayedRails.test.tsx src/test/featuredTop100Active.test.ts src/test/whatsBeenPlayed.test.tsx src/test/whatsBeenPlayedV2.test.tsx src/test/whatsBeenPlayedV3.test.tsx src/test/whatsBeenPlayedV4.test.tsx src/test/whatsBeenPlayedV6.test.tsx src/test/whatsBeenPlayedHero.test.tsx src/test/railTileShapes.test.tsx src/test/coursesSectionHeads.test.tsx src/test/playedMemberMediaAutoplay.test.tsx src/test/latestReviewTap.test.tsx src/test/proVerification2B.test.tsx src/test/persistedCourseSignals.test.tsx src/test/coursesPageV5Sections.test.tsx src/test/noPressScale.test.ts --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief79a/stage5/focused.json`
 

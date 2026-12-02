@@ -1,7 +1,7 @@
 /** FullscreenBottomStack — the one bottom stack of every full-screen viewer
  * (FULL-SCREEN VIEWER signed-off fullscreenViewer_390): dots · tagged pill +
- * 36px glass mute · member line (32px squircle, name, "· time", REVIEW chip on
- * reviews) · stat row. Shared by ImmersiveFullscreenChrome and
+ * 36px glass mute · two-line author (30px squircle; name+mark, then time /
+ * follow / REVIEW) · stat row. Shared by ImmersiveFullscreenChrome and
  * CourseGalleryChrome so the two cannot drift. Callers keep every row's
  * presence constant across one post's slides (pill row and stat row are decided
  * per post), so swiping never moves the dots,
@@ -10,9 +10,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { Button } from '@/components/ui/button';
 import { MuteButton } from '@/audio/MuteButton';
 import { PlayedWithViewerChip, type PlayedWithPerson } from '@/components/feed/PostGolfTags';
-import { CHIP_GLASS } from '@/lib/tokens/glass';
 import { STAT_LABELS, type StatCell } from '@/lib/fullscreen/statRow';
 import './fullscreen-stack.css';
 
@@ -76,23 +76,28 @@ export function FullscreenBottomStack({ dots, people, onOpenTagged, member, onOp
       )}
       <div className="fs-stack-member" data-fullscreen-member>
         <span data-fs-avatar className="fs-avatar" style={{ cursor: member.onOpen ? 'pointer' : undefined }} onClick={(e) => { e.stopPropagation(); member.onOpen?.(); }}>
-          <SquircleAvatar size={32} src={member.avatarUrl} alt={member.name} userId={member.userId ?? undefined} hairlineRing />
+          <SquircleAvatar size={30} src={member.avatarUrl} alt={member.name} userId={member.userId ?? undefined} hairlineRing />
         </span>
-        <button type="button" className="fs-name" aria-label={member.onOpen ? `View ${member.name}'s profile` : undefined} onClick={(e) => { e.stopPropagation(); member.onOpen?.(); }}>{member.nameNode ?? member.name}</button>
-        {member.mark}
-        {member.time && <span className="fs-time">· {member.time}</span>}
-        {member.follow && (member.follow.following
-          ? <span className="fs-following" data-fullscreen-following>· {t('fullscreen.following', { defaultValue: 'FOLLOWING' })}</span>
-          : <button type="button" className="fs-follow" data-fullscreen-follow onClick={(e) => { e.stopPropagation(); member.follow?.onFollow(); }}>
-              <span className="fs-follow-sep" aria-hidden>· </span>{t('fullscreen.follow', { defaultValue: 'Follow' })}
-            </button>)}
-        {onOpenReview && (
-          <button type="button" className="fs-review-chip" data-fullscreen-review-chip aria-label={t('fullscreen.openReview', { defaultValue: 'Open the full review' })}
-            style={CHIP_GLASS} onClick={(e) => { e.stopPropagation(); onOpenReview(); }}>
-            {t('fullscreen.review', { defaultValue: 'REVIEW' })}
-            <ChevronRight size={14} strokeWidth={2.4} aria-hidden />
-          </button>
-        )}
+        <div className="fs-author-lines">
+          <div className="fs-author-name" data-fullscreen-author-line="name">
+            <Button variant="ghost" type="button" className="fs-name" aria-label={member.onOpen ? `View ${member.name}'s profile` : undefined} onClick={(e) => { e.stopPropagation(); member.onOpen?.(); }}>{member.nameNode ?? member.name}</Button>
+            {member.mark}
+          </div>
+          <div className="fs-author-meta" data-fullscreen-author-line="meta">
+            {member.time && <span className="fs-time">{member.time}</span>}
+            {member.follow && (member.follow.following
+              ? <span className="fs-following" data-fullscreen-following>· {t('fullscreen.following', { defaultValue: 'Following' })}</span>
+              : <Button variant="ghost" type="button" className="fs-follow" data-fullscreen-follow onClick={(e) => { e.stopPropagation(); member.follow?.onFollow(); }}>
+                  <span className="fs-follow-sep" aria-hidden>· </span>{t('fullscreen.follow', { defaultValue: 'Follow' })}
+                </Button>)}
+            {onOpenReview && (
+              <Button variant="ghost" type="button" className="fs-review-chip" data-fullscreen-review-chip aria-label={t('fullscreen.openReview', { defaultValue: 'Open the full review' })} onClick={(e) => { e.stopPropagation(); onOpenReview(); }}>
+                {t('fullscreen.review', { defaultValue: 'REVIEW' })}
+                <ChevronRight size={14} strokeWidth={2.4} aria-hidden />
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
       {extra}
       {cells && <FullscreenStatRow cells={cells} />}

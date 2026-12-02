@@ -28,15 +28,15 @@ beforeEach(() => useFullscreenFeedStore.setState({ courseGallery: null, syntheti
 afterEach(() => { cleanup(); useFullscreenFeedStore.setState({ courseGallery: null, syntheticPosts: false }); });
 
 describe('FS_NOTCH_1 mounted slides', () => {
-  it('renders the scrim inside a top-0 portrait slide', () => {
+  it('uses the shared gallery gradient, without a separate notch scrim, on portrait slides (79B)', () => {
     const { container } = mount([photo(900, 1600)]);
     const scrim = container.querySelector('[data-fullscreen-notch-scrim]');
-    expect(scrim).not.toBeNull();
-    expect(scrim?.closest('[data-index="0"]')).not.toBeNull();
+    expect(scrim).toBeNull();
+    expect(container.querySelector('.course-gallery-media-gradient')?.closest('[data-index="0"]')).not.toBeNull();
     const image = container.querySelector('[data-fs-media-frame] img[decoding="async"]');
     expect(image?.parentElement?.style.top).toBe('0px');
-    expect(image?.parentElement?.style.height).toBe('693.3333333333334px');
-    expect((image as HTMLImageElement | null)?.style.objectFit).toBe('contain');
+    expect(image?.parentElement?.style.height).toBe('844px');
+    expect((image as HTMLImageElement | null)?.style.objectFit).toBe('cover');
   });
 
   it.each([[1080, 1350], [1600, 900]])('omits the scrim for centred %i×%i media', (width, height) => {
@@ -56,9 +56,9 @@ describe('FS_NOTCH_1 mounted slides', () => {
     expect(container.querySelector('.course-gallery-media-gradient')).not.toBeNull();
   });
 
-  it('renders the scrim only on the bleeding page of a mixed-aspect pager', () => {
+  it('uses the shared gallery gradient with no notch scrim on a mixed-aspect pager (79B)', () => {
     const { container } = mount([photo(900, 1600), photo(1080, 1350)]);
-    expect(container.querySelectorAll('[data-fullscreen-notch-scrim]')).toHaveLength(1);
-    expect(container.querySelector('[data-fullscreen-notch-scrim]')?.parentElement?.querySelector('img')?.style.objectFit).toBe('contain');
+    expect(container.querySelectorAll('[data-fullscreen-notch-scrim]')).toHaveLength(0);
+    expect(container.querySelector('.course-gallery-media-gradient')).not.toBeNull();
   });
 });

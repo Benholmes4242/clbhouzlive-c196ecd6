@@ -65,10 +65,10 @@ describe('1 viewer: one geometry everywhere', () => {
     expect(slide).toContain("position: 'absolute', inset: -40, width: 'calc(100% + 80px)', height: 'calc(100% + 80px)'");
     expect(src('lib/media/resolveRestingRect.ts')).not.toContain('bandHeightPx');
   });
-  it('review tiles open the canonical viewer with the same contain geometry', () => {
+  it('review tiles open the canonical viewer with full-viewport gallery geometry (79B)', () => {
     useFullscreenFeedStore.setState({ openedFrom: 'course-reviews', courseGallery: null, syntheticPosts: false } as never);
     const r = resolveViewerRect(1080, 1350, VP, 'image');
-    expect(r).toEqual(resolveRestingRect(1080, 1350, VP, 'image'));
+    expect(r).toEqual({ top: 0, left: 0, width: 390, height: 844, fit: 'contain' });
     const tab = src('components/courses/course-detail/CourseReviewsTab.tsx');
     expect(tab).toContain("openedFrom: 'course-reviews'");
     expect(tab).toContain('openWithOrigin({');

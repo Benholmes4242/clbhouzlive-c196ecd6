@@ -1,4 +1,4 @@
-/** FULL-SCREEN VIEWER rulings: Follow/FOLLOWING on the member line and the
+/** FULL-SCREEN VIEWER rulings: Follow/Following on author line two and the
  * constant attached-round pill. */
 import React, { useState } from 'react';
 import { readFileSync } from 'node:fs';
@@ -60,7 +60,7 @@ describe('FULL-SCREEN VIEWER follow', () => {
     expect(q(b.container, '[data-fullscreen-follow]')).toBeNull();
     expect(q(b.container, '[data-fullscreen-following]')).toBeNull();
   });
-  it('tapping Follow follows and switches to FOLLOWING without opening anything', () => {
+  it('tapping Follow follows and switches to Following on author line two without opening anything (79B)', () => {
     const onOpen = vi.fn(); const spy = vi.fn();
     const { container } = render(<Harness onOpen={onOpen} onFollowSpy={spy} />);
     fireEvent.click(q(container, '[data-fullscreen-follow]')!);
@@ -68,8 +68,9 @@ describe('FULL-SCREEN VIEWER follow', () => {
     expect(onOpen).not.toHaveBeenCalled();
     expect(q(container, '[data-fullscreen-follow]')).toBeNull();
     expect(q(container, '[data-fullscreen-following]')).not.toBeNull();
+    expect(q(container, '[data-fullscreen-following]')?.parentElement).toBe(q(container, '[data-fullscreen-author-line="meta"]'));
   });
-  it('FOLLOWING shows, untappable, when already following', () => {
+  it('Following shows on author line two, untappable, when already following (79B)', () => {
     const { container } = render(<Harness start />);
     const el = q(container, '[data-fullscreen-following]')!;
     expect(el.tagName).toBe('SPAN');

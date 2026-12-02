@@ -15,6 +15,7 @@ import { filteredGallery, galleryAction, galleryFilters, galleryGroups, galleryP
 import { holeOrdinal } from '@/lib/courseMedia/holeWalk';
 import { postedDateLabel } from '@/lib/courseMedia/addedMonth';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { useFullscreenMuteControl } from './useFullscreenMuteControl';
 import { BACK_HIT, BackCircle, FullscreenVideoRow, fullscreenStackBottom } from './fullscreenCanon';
 import { ReactionGlyph } from '@/lib/reactionKind';
@@ -173,7 +174,7 @@ export function CourseGalleryChrome({ onClose, engagement, tags, onOpenReview, o
           people={galleryTagged}
           peopleKey={shot.id}
           onOpenTagged={onOpenTagged}
-          member={{ name: shot.name, avatarUrl: shot.avatar || null, userId: shot.ownerId || null, time: postedDateLabel(shot.post.createdAt) || null }}
+          member={{ name: shot.name, nameNode: <InlineProMemberName userId={shot.post.actorType === 'business' ? null : shot.ownerId} businessId={shot.post.actorType === 'business' ? shot.ownerId : undefined}>{shot.name}</InlineProMemberName>, avatarUrl: shot.avatar || null, userId: shot.ownerId || null, time: postedDateLabel(shot.post.createdAt) || null }}
           onOpenReview={shot.post.isReview && onOpenReview ? () => onOpenReview(shot.post) : null}
           cells={shot.holeTag ? statCells({ holeNo: shot.holeTag.hole_no, facts })
             : place ? placeCells({ place: place.id, title: label(place.id), count: placeCount, age })

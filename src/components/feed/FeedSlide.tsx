@@ -19,7 +19,7 @@ import { vperfStart, vperfArmLane, vperfNextId, vperfMotionMark, vperfCloseMotio
 import { trace, traceLookup } from '@/perf/trace';
 import * as audioDbg from '@/perf/audioDebug';
 import { PrefetchController } from '@/video/PrefetchController';
-import { resolveRestingRect, getCurrentViewport, type RestingRect } from '@/lib/media/resolveRestingRect';
+import { getCurrentViewport, type RestingRect } from '@/lib/media/resolveRestingRect';
 import { FS_TRANSITION_MODE } from '@/lib/media/transitionMode';
 import { useSessionAudio } from '@/audio/sessionAudioStore';
 import { VideoProcessingCard } from './VideoProcessingCard';
@@ -33,15 +33,12 @@ import { usePostViewTracker } from '@/hooks/usePostViewTracker';
 import { MentionText } from '@/components/mentions/MentionText';
 
 /**
- * Fullscreen rect decision. Every member-shot open AND the Course tab's
- * about-strip open (openedFrom 'about-strip', readOnly) share the gallery
- * rule: full-viewport rect, portrait media cover edge to edge, landscape
- * letterboxed contain over the blurred self-backdrop. Every other surface
- * (Clubhouse feed included) keeps resolveRestingRect's safe-area contain.
+ * Brief 79B: one full-viewport media target for EVERY viewer entry, including
+ * FLIP forward/reverse clones, borrowed video and settled/pager media.
+ * Portrait cover / landscape contain is owned by galleryFit. Chrome and
+ * synthetic request gates remain independent of this universal media rule.
  */
-export function resolveViewerRect(width: number, height: number, viewport: ReturnType<typeof getCurrentViewport>, type: 'image' | 'video'): RestingRect {
-  const s = useFullscreenFeedStore.getState();
-  if (!usesGalleryLayout(s) && s.openedFrom !== 'about-strip') return resolveRestingRect(width, height, viewport, type);
+export function resolveViewerRect(width: number, height: number, viewport: ReturnType<typeof getCurrentViewport>, _type: 'image' | 'video'): RestingRect {
   return { top: 0, left: 0, width: viewport.w, height: viewport.h, fit: galleryFit(width, height) };
 }
 
@@ -297,8 +294,8 @@ export const FeedSlide = memo(function FeedSlide({
     // Image — apply pinch zoom.
     if (m?.type === 'image') {
       const imgSrc = m.imageUrl || m.thumbnailUrl || '';
-      // Fullscreen: single-authority rect from resolveRestingRect (images
-      // always CONTAIN, tall portraits top-anchored). Matches the overlay clone's
+      // Fullscreen: single-authority full-viewport rect from resolveViewerRect.
+      // Matches the overlay clone's
       // expand target by construction — no post-paint resize.
       // Feed: legacy heuristic preserved verbatim (out of scope for this fix).
       if (isFullscreen) {

@@ -78,21 +78,21 @@ describe('FULL-SCREEN VIEWER stack', () => {
     expect(q(container, '[data-fullscreen-pill-row]')).not.toBeNull();
     expect(q(container, '[data-fullscreen-mute]')).toBeNull();
   });
-  it('the REVIEW chip shows only on reviews, on the name line, and opens the review', () => {
+  it('the REVIEW chip shows only on reviews, on author line two, and opens the review (79B)', () => {
     const onReviewTap = vi.fn();
     const { container } = mount(review, { onReviewTap });
     const chip = q(container, '[data-fullscreen-review-chip]')!;
-    expect(chip.parentElement).toBe(q(container, '[data-fullscreen-member]'));
+    expect(chip.parentElement).toBe(q(container, '[data-fullscreen-author-line="meta"]'));
     expect(chip.textContent).toBe('REVIEW');
     fireEvent.click(chip);
     expect(onReviewTap).toHaveBeenCalledTimes(1);
     cleanup();
     expect(q(mount(base).container, '[data-fullscreen-review-chip]')).toBeNull();
   });
-  it('hides the avatar below 340px', () => {
+  it('retains the 30px author avatar below 340px too (79B)', () => {
     const css = readFileSync('src/components/fullscreen-feed/fullscreen-stack.css', 'utf8');
     const narrow = css.slice(css.indexOf('@media (max-width: 339.98px)'));
-    expect(narrow).toMatch(/\.fs-stack-member \[data-fs-avatar\] \{ display: none; \}/);
+    expect(narrow).not.toMatch(/\.fs-stack-member \[data-fs-avatar\] \{ display: none; \}/);
     expect(q(mount(base).container, '[data-fullscreen-member] [data-fs-avatar]')).not.toBeNull();
   });
   it('the viewer record reads "Best" with a capital B', () => {

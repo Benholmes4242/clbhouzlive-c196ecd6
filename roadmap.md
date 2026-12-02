@@ -1,7 +1,7 @@
 # Open tasks
-- Brief 79A Stage 5: COMPLETE, awaiting Ben’s report review — focused 171/17 and four sequential foreground JSON shards 11,506/1,026, zero failed/skipped; +6 named cases, zero cases/files removed. Fresh labelled 390px For you/Kent and refresh evidence captured. Live signed-in verification unavailable; automatic build logs absent in close-out. Final report .lovable/reports/brief79a/report.md.
-- Brief 79B: PAUSED until Ben reviews the final 79A report; do not start or propose its plan. Its baseline is the final 79A total.
-- Brief 79C: QUEUED after 79B, as its brief requires; no implementation or plan started.
+- Brief 79A: APPROVED — final 11,506/1,026; report now reconciles every changed test file from Brief 78 (11,460/1,025): +39 original and +6 Stage 5 in new 79A file, +1 persisted-course case, zero removed. Fresh labelled 390px evidence delivered; live sign-in remains unavailable.
+- Brief 79B: IN PROGRESS — universal gallery media layout, two-line shared author row, complete entry-point audit, authorised tests plus fullscreenViewer79B.test.tsx; ask before any outside-list test edit/full run, stop on unexpected failure, sequential JSON shards against 11,506/1,026 and three 390px viewer captures.
+- Brief 79C: PAUSED until Ben reviews the 79B report; no implementation or plan started.
 - Briefs 69–69F: CLOSED — four sequential shards 11,434/1,014, zero failed/skipped; +36 all brief69Player. Report .lovable/reports/brief69f/report.md. Real Cheng Jin page not browser-captured.
 - Brief 68: stack Tour News lead/story photos below the islands; remove clearIslands, add focused coverage, run four sequential shards and commit the report.
 - Brief 62 + addendum: rulings applied 30 Nov; four sequential shards running. reconcile-course-videos deployed, unscheduled.

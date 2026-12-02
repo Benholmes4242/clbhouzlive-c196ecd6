@@ -2,7 +2,7 @@
 .course-gallery-chrome { position:absolute; inset:0; z-index:30; pointer-events:none; color:#F8FAFC; letter-spacing:0; container-type:inline-size; }
 .course-gallery-chrome button { pointer-events:auto; letter-spacing:0; }
 .course-gallery-chrome .course-gallery-glass, .course-gallery-chrome .course-gallery-chip, .course-gallery-jump, .course-gallery-facts, .course-gallery-chrome .course-gallery-pill { background:rgba(22,22,26,0.42); backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%); border:1px solid rgba(255,255,255,0.12); }
-.course-gallery-top-shade { position:fixed; left:0; right:0; top:0; height:250px; background:linear-gradient(180deg, rgba(0,0,0,0.62), rgba(0,0,0,0.28) 55%, rgba(0,0,0,0)); pointer-events:none; z-index:2; }
+.course-gallery-top-shade { position:fixed; left:0; right:0; top:0; height:250px; background:var(--fs-viewer-top-shade); pointer-events:none; z-index:2; }
 .course-gallery-panel { position:fixed; top:calc(max(env(safe-area-inset-top, 0px), 48px) + 8px); left:0; right:0; padding:0 16px; z-index:3; pointer-events:none; }
 .course-gallery-top { display:flex; align-items:center; gap:12px; }
 .course-gallery-chrome .course-gallery-back { margin:-2px; }
@@ -30,7 +30,7 @@
 .course-gallery-holes [data-shot=true] span { color:#FFFFFF; font-weight:700; }
 .course-gallery-holes [aria-current=true] span { background:#FFFFFF; color:#0A0A0C; }
 /* Bottom (viewer) */
-.course-gallery-shade { position:fixed; left:0; right:0; bottom:0; height:62vh; background:linear-gradient(0deg, rgba(6,6,8,0.92) 0%, rgba(6,6,8,0.78) 30%, rgba(6,6,8,0.35) 62%, rgba(6,6,8,0) 100%); pointer-events:none; z-index:1; }
+.course-gallery-shade { position:fixed; left:0; right:0; bottom:0; height:62vh; background:var(--fs-viewer-bottom-shade); pointer-events:none; z-index:1; }
 .course-gallery-info { position:fixed; left:max(16px, env(safe-area-inset-left, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); z-index:3; display:flex; flex-direction:column; min-width:0; transition:opacity 150ms; }
 .course-gallery-dots { display:flex; justify-content:center; gap:6px; margin-bottom:14px; }
 .course-gallery-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.38); }

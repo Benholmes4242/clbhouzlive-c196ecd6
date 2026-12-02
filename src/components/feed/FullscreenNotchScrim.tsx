@@ -3,7 +3,8 @@ import { useFullscreenFeedStore } from '@/store/fullscreenFeedStore';
 import { usesGalleryLayout } from '@/lib/media/galleryLayout';
 import './fullscreen-notch.css';
 
-/** Rect-owned, slide-local notch protection; never classifies aspects or changes chrome/gallery geometry. */
+/** Legacy slide-local notch protection stands down for all 79B viewer media;
+ * the shared gallery top shade protects chrome without a separate notch band. */
 export function FullscreenNotchScrim({ rect }: { rect: RestingRect }) {
   const gallery = useFullscreenFeedStore(s => s.courseGallery);
   const syntheticPosts = useFullscreenFeedStore(s => s.syntheticPosts);

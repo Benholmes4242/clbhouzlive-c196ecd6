@@ -416,7 +416,8 @@ export const ImmersiveFullscreenChrome = memo(function ImmersiveFullscreenChrome
     <div className="fixed inset-0" style={{ zIndex: 30, pointerEvents: 'none' }} data-immersive-chrome>
       {detailedVideo && <VideoAboutSheet open={videoAboutOpen}  post={activePost} details={videoDetails} chapters={videoChapters} round={videoRound} chapter={chapter} onScorecard={onOpenScorecard && videoRound ? () => onOpenScorecard(videoRound.context.roundScoreId ?? '') : undefined} likes={likeState.count} onClose={() => setVideoAboutOpen(false)} onTime={seconds => { const snapshot = VideoEngine.snapshot(soundLaneId); if (ownerMatches(snapshot.postId, `${activePost.id}:0`)) VideoEngine.seek(soundLaneId, seconds); }} onNavigate={path => { if (onBeforeNavigate) onBeforeNavigate(); else onClose(); requestAnimationFrame(() => navigate(path)); }} />}
       {<div data-fullscreen-shade aria-hidden style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: '62vh', background: FS_SHADE_BG, pointerEvents: 'none', zIndex: Z.echo }} />}
-      {/* FeedSlide owns the slide-level notch scrim for top-0 non-gallery rects. */}
+      <div className="course-gallery-top-shade" aria-hidden style={{ zIndex: Z.echo }} />
+      {/* Brief 79B: all entries share gallery media shades; chrome selection stays unchanged. */}
       <div
         {...inertWhileScrubbing}
         style={{

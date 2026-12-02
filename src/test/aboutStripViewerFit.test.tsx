@@ -2,8 +2,7 @@
  * FIX Course photos viewer fit — the Course tab Photos strip open
  * (openedFrom 'about-strip', readOnly) must use the course gallery's fit
  * decision: portrait media covers the screen edge to edge, landscape media
- * is letterboxed contain. The Clubhouse feed's safe-area contain is
- * untouched.
+ * is letterboxed contain. Brief 79B extends this same media layout to Clubhouse.
  */
 import { beforeEach, expect, it } from 'vitest';
 import { resolveViewerRect } from '@/components/feed/FeedSlide';
@@ -40,10 +39,8 @@ it('about-strip and gallery opens produce identical rects', () => {
   expect(strip).toEqual(gallery);
 });
 
-it('the Clubhouse feed keeps safe-area contain (no fit change)', () => {
+it('the Clubhouse feed shares full-viewport portrait cover (79B)', () => {
   useFullscreenFeedStore.setState({ openedFrom: 'clubhouse' });
   const rect = resolveViewerRect(1080, 1920, VP, 'image');
-  expect(rect.fit).toBe('contain');
-  expect(rect.height).toBeLessThan(VP.h);
-  expect(rect.top).toBeGreaterThanOrEqual(0);
+  expect(rect).toEqual({ top: 0, left: 0, width: VP.w, height: VP.h, fit: 'cover' });
 });

@@ -23,6 +23,14 @@
 @tailwind utilities;
 
 :root { --eyebrow-ink: #F8FAFC; }
+/* Brief 79B: shared author row and gallery media shades, independent of chrome. */
+:root {
+  --fs-author-ink: #FFFFFF;
+  --fs-author-meta: rgba(255,255,255,.65);
+  --fs-author-review-border: rgba(255,255,255,.3);
+  --fs-viewer-top-shade: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.28) 55%, rgba(0,0,0,0));
+  --fs-viewer-bottom-shade: linear-gradient(0deg, rgba(6,6,8,.92) 0%, rgba(6,6,8,.78) 30%, rgba(6,6,8,.35) 62%, rgba(6,6,8,0) 100%);
+}
 /* Brief 79A: only PlayedCard consumes this photo-body palette and geometry. */
 :root {
   --played-card-ink: #FFFFFF;

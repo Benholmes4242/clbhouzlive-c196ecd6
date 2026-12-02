@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { FeedSlide, resolveViewerRect } from '@/components/feed/FeedSlide';
 import { usesGalleryLayout } from '@/lib/media/galleryLayout';
-import { resolveRestingRect } from '@/lib/media/resolveRestingRect';
 import { useFullscreenFeedStore } from '@/store/fullscreenFeedStore';
 import type { FeedPost } from '@/components/media-system/types/media';
 
@@ -37,8 +36,8 @@ describe('member-shot gallery layout', () => {
     expect(usesGalleryLayout({ courseGallery: {}, syntheticPosts: true })).toBe(true);
     expect(usesGalleryLayout({ courseGallery: {}, syntheticPosts: false })).toBe(true);
   });
-  it('does not use gallery layout for ordinary feed posts', () => {
-    expect(usesGalleryLayout({ courseGallery: null, syntheticPosts: false })).toBe(false);
+  it('uses gallery media layout for ordinary feed posts too (79B)', () => {
+    expect(usesGalleryLayout({ courseGallery: null, syntheticPosts: false })).toBe(true);
   });
   it('fills the full 390x844 viewport with portrait cover, ignoring safeTop 59', () => {
     expect(resolveViewerRect(1080, 1920, vp, 'image')).toEqual({ top: 0, left: 0, width: 390, height: 844, fit: 'cover' });
@@ -46,11 +45,9 @@ describe('member-shot gallery layout', () => {
   it('centres landscape video in the full viewport with contain', () => {
     expect(resolveViewerRect(1920, 1080, vp, 'video')).toEqual({ top: 0, left: 0, width: 390, height: 844, fit: 'contain' });
   });
-  it.each([[1080, 1920, 'image'], [1920, 1080, 'video']] as const)('preserves ordinary feed resting geometry for %ix%i %s', (width, height, type) => {
+  it.each([[1080, 1920, 'image'], [1920, 1080, 'video']] as const)('shares full-viewport gallery geometry for ordinary feed %ix%i %s (79B)', (width, height, type) => {
     useFullscreenFeedStore.setState({ syntheticPosts: false });
-    const resting = resolveRestingRect(width, height, vp, type);
-    expect(resolveViewerRect(width, height, vp, type)).toEqual(resting);
-    expect(resting).not.toEqual({ top: 0, left: 0, width: 390, height: 844, fit: 'cover' });
+    expect(resolveViewerRect(width, height, vp, type)).toEqual({ top: 0, left: 0, width: 390, height: 844, fit: width < height ? 'cover' : 'contain' });
   });
   it('preserves the about-strip full-viewport exception without synthetic posts', () => {
     useFullscreenFeedStore.setState({ syntheticPosts: false, openedFrom: 'about-strip' });
@@ -68,9 +65,9 @@ describe('member-shot gallery layout', () => {
     expect(backdrop?.style.height).toBe('calc(100% + 80px)');
     expect(backdrop?.style.filter).toBe('blur(36px) brightness(0.45) saturate(1.2)');
     act(() => useFullscreenFeedStore.setState({ syntheticPosts: false }));
-    expect(container.querySelector('[data-index="0"]')).not.toHaveClass('course-gallery-slide');
-    expect(container.querySelector('.course-gallery-media-gradient')).toBeNull();
-    expect(container.querySelector('[data-fullscreen-notch-scrim]')).not.toBeNull();
+    expect(container.querySelector('[data-index="0"]')).toHaveClass('course-gallery-slide');
+    expect(container.querySelector('.course-gallery-media-gradient')).not.toBeNull();
+    expect(container.querySelector('[data-fullscreen-notch-scrim]')).toBeNull();
     expect(backdrop?.style.inset).toBe('-40px');
     expect(backdrop?.style.filter).toBe('blur(36px) brightness(0.45) saturate(1.2)');
   });

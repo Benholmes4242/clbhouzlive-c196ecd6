@@ -111,6 +111,7 @@ describe('FULLSCREEN_VIEWER_REDESIGN', () => {
     expect(v.container.querySelector('[data-full-review]')).toBeNull();
     const chip = v.container.querySelector('[data-fullscreen-review-chip]') as HTMLElement;
     expect(chip.closest('[data-fullscreen-member]')).not.toBeNull();
+    expect(chip.parentElement).toBe(v.container.querySelector('[data-fullscreen-author-line="meta"]'));
     fireEvent.click(chip);
     expect(onReviewTap).toHaveBeenCalledTimes(1);
   });

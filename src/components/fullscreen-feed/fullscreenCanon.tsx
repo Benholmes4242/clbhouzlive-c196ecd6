@@ -23,7 +23,7 @@ export const FS_GLASS: React.CSSProperties = {
   WebkitBackdropFilter: 'blur(18px) saturate(150%)',
   border: '1px solid rgba(255,255,255,0.12)',
 };
-export const FS_SHADE_BG = 'linear-gradient(0deg, rgba(6,6,8,0.92) 0%, rgba(6,6,8,0.78) 30%, rgba(6,6,8,0.35) 62%, rgba(6,6,8,0) 100%)';
+export const FS_SHADE_BG = 'var(--fs-viewer-bottom-shade)';
 export const GUTTER_L = 'max(16px, env(safe-area-inset-left, 0px))';
 export const GUTTER_R = 'max(16px, env(safe-area-inset-right, 0px))';
 // The video row (28px) sits 10px above the pill row.
