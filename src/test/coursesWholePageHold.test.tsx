@@ -14,7 +14,6 @@ vi.mock('@/components/courses/StatBrowse', async () => ({ default: await section
 vi.mock('@/components/courses/browse/WhoPlayingSection', async () => ({ WhoPlayingSection: await section('whoPlaying') }));
 vi.mock('@/components/courses/browse/ByRegionSection', async () => ({ ByRegionSection: await section('byRegion'), ALL_COURSES_ANCHOR: 'all-courses' }));
 vi.mock('@/components/courses/browse/LatestCoursesSection', async () => ({ LatestCoursesSection: await section('latestCourses') }));
-vi.mock('@/components/courses/browse/StandoutRoundsSection', async () => ({ StandoutRoundsSection: await section('standoutRounds') }));
 vi.mock('@/components/courses/browse/ClbhouzTenSection', async () => ({ ClbhouzTenSection: await section('clbhouzTen') }));
 vi.mock('@/components/courses/browse/HardestSection', async () => ({ HardestSection: await section('hardest') }));
 vi.mock('@/components/courses/browse/LatestHolesSection', async () => ({ LatestHolesSection: await section('latestHoles') }));
@@ -32,14 +31,14 @@ it('holds the list and all sections together until the list is ready, preserving
   expect(screen.queryByTestId('region-shell')).toBeNull();
   expect(screen.queryByTestId('courses-shell')).toBeNull();
   expect(screen.queryByTestId('latestCourses')).toBeNull();
-  for (const id of ['whoPlaying', 'standoutRounds', 'latestHoles', 'list']) expect(screen.getByTestId(id)).not.toBeVisible();
-  f.ready = Object.fromEntries(['whoPlaying', 'standoutRounds', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures'].map(id => [id, true]));
+  for (const id of ['whoPlaying', 'latestHoles', 'list']) expect(screen.getByTestId(id)).not.toBeVisible();
+  f.ready = Object.fromEntries(['whoPlaying', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures'].map(id => [id, true]));
   view.rerender(tree());
   expect(screen.getByTestId('list')).not.toBeVisible();
   f.ready.list = true; view.rerender(tree());
   expect(screen.queryByTestId('region-shell')).toBeNull();
   expect(screen.getByTestId('list')).toBeVisible();
-  expect(screen.getByTestId('list').parentElement).toBe(screen.getByTestId('standoutRounds').parentElement?.parentElement);
+  expect(screen.getByTestId('list').parentElement).toBe(screen.getByTestId('whoPlaying').parentElement?.parentElement);
 });
 it('the signed-out fallback omits the circle shell', () => { render(tree()); expect(screen.queryByTestId('who-shell')).toBeNull(); expect(screen.queryByTestId('region-shell')).toBeNull(); expect(screen.queryByTestId('courses-shell')).toBeNull(); });
 // FIX_COURSES_GUEST_LOADING_SHELL: the guest fallback must show a shell, and it

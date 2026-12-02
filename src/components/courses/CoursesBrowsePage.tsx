@@ -9,11 +9,10 @@ import { LatestHolesShell, WhoPlayingShell } from './browse/sectionShells';
 import { GLASS_CHIP_CSS } from '@/styles/glassChip';
 import { WhoPlayingSection } from './browse/WhoPlayingSection';
 import { ClbhouzTenSection } from './browse/ClbhouzTenSection';
-import { StandoutRoundsSection } from './browse/StandoutRoundsSection';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { PageLoadGate, settled, useSectionReady } from './browse/PageLoadGate';
 
-const GATE_IDS = ['whoPlaying', 'standoutRounds', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures', 'list'] as const;
+const GATE_IDS = ['whoPlaying', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures', 'list'] as const;
 
 /** Reports page-owned readiness from inside the gate's context. */
 function GateReport({ id, ready }: { id: string; ready: boolean }) {
@@ -54,8 +53,7 @@ export default function CoursesBrowsePage({ onOpenDirectory }: Props) {
       <PageLoadGate expect={GATE_IDS} fallback={
         <div data-courses-fallback="" style={BLEED}>
           {/* FIX_COURSES_GUEST_LOADING_SHELL: signed out, the first section a
-              visitor actually sees is Latest holes (Standout rounds renders nothing
-              for guests), so its own shell leads. */}
+              visitor actually sees is Latest holes, so its own shell leads. */}
           {user ? <WhoPlayingShell /> : <LatestHolesShell />}
         </div>
       }>
@@ -63,7 +61,6 @@ export default function CoursesBrowsePage({ onOpenDirectory }: Props) {
         <GateReport id="latestReviews" ready={!sessionLoading && settled({ status: reviewsPending ? 'pending' : 'success' }) } />
         <GateReport id="figures" ready={!sessionLoading && settled(truthQuery)} />
         <WhoPlayingSection />
-        <StandoutRoundsSection />
         <ClbhouzTenSection />
         <LatestHolesSection />
         <LatestReviewsSection reviews={reviewPool} onReviewPress={handleReviewTile} loading={reviewsLoading} />

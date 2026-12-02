@@ -114,19 +114,6 @@ export function ByRegionShell() {
   );
 }
 
-/** Standout rounds: two scorecard-tile bars at the tile's own width. */
-export function StandoutRoundsShell() {
-  return (
-    <HeadShell>
-      <div data-standout-shell style={{ ...RAIL_CLIPPED, gap: 10 }}>
-        {[0, 1].map((i) => (
-          <Bar key={i} style={{ width: 'min(300px, calc(100vw - 64px))', height: 410, flex: 'none', borderRadius: 18 }} />
-        ))}
-      </div>
-    </HeadShell>
-  );
-}
-
 /** Latest from the courses: two 332x293 cards, clipped. */
 export function LatestCourseSkeletonCard() {
   return <Bar className="latest-course-skeleton-card" style={{ width: LATEST_COURSE_W, height: LATEST_COURSE_H, borderRadius: 0, flex: 'none' }} />;
