@@ -74,17 +74,16 @@ describe('CS1 Lately here', () => {
     expect(a).toBeGreaterThan(l);
   });
 
-  it('(b) lede uses plural and singular forms', async () => {
+  it('(b) Brief 84: the rounds/golfers sentence is removed at one and many rounds', async () => {
     f.rows = [row(1, { total_count: 1, golfers: 1 })];
     mount();
     await ready();
-    const bolds = document.querySelectorAll('[data-course-lately-lede] b');
-    expect([...bolds].map((b) => b.textContent)).toEqual(['1 round', '1 golfer']);
+    expect(document.querySelector('[data-course-lately-lede]')).toBeNull();
     cleanup();
     f.rows = Array.from({ length: 4 }, (_, i) => row(i, { total_count: 23, golfers: 9 }));
     mount();
     await ready();
-    expect([...document.querySelectorAll('[data-course-lately-lede] b')].map((b) => b.textContent)).toEqual(['23 rounds', '9 golfers']);
+    expect(document.querySelector('[data-course-lately-lede]')).toBeNull();
   });
 
   it('(c) facts row shows at 4, hides at 3; signed average', async () => {
@@ -110,7 +109,7 @@ describe('CS1 Lately here', () => {
     expect(latelyShortDate('2025-10-29', 'en', new Date('2026-11-05'))).toContain('2025');
   });
 
-  it('(d) meta line reads You / Circle with the date, amber own round', async () => {
+  it('(d) meta line reads You / In your circle with the date, amber own round', async () => {
     f.rows = [row(1, { user_id: 'me', total_count: 2 }), row(2, { in_circle: true, total_count: 2 })];
     mount();
     await ready();
@@ -122,8 +121,8 @@ describe('CS1 Lately here', () => {
     /* COURSE_PAGE_ROUND_TILES 1c: the meta line under the name carries the
        date, led by You for your own round and Circle for a circle round. */
     expect(cards[0].querySelector('[data-round-card-meta]')?.textContent).toBe('You · 4 Nov');
-    expect(cards[1].querySelector('[data-round-card-meta]')?.textContent).toBe('Circle · 4 Nov');
-    expect(document.querySelector('[data-course-lately-foot]')?.textContent).toBe('Newest first. Your circle is marked.');
+    expect(cards[1].querySelector('[data-round-card-meta]')?.textContent).toBe('In your circle · 4 Nov');
+    expect(document.querySelector('[data-course-lately-foot]')?.textContent).toBe('Newest first.');
     fireEvent.click(cards[1]);
     expect(f.openByScore).toHaveBeenCalledWith('s2', null, 'u2');
   });

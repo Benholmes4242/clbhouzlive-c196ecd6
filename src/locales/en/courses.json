@@ -1590,6 +1590,11 @@
       "tile": {
         "you": "You",
         "circle": "Circle",
+        "inCircle": "In your circle",
+        "sub30Days": "30 days",
+        "avgBetter": "{{d}} better",
+        "avgWorse": "{{d}} worse",
+        "avgUsual": "As usual",
         "par": "PAR",
         "gross": "GROSS",
         "toPar": "TO PAR",

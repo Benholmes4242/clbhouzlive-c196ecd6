@@ -8,9 +8,12 @@ import '@/features/explore-magazine/watch/lately-tile.css';
 import { SHELF_CARD, SHELF_SKELETON } from '@/features/explore-magazine/watch/roundsShelfRules';
 import { useScorecardOpener } from '@/components/explore-tab-new/useScorecardOpener';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
-import AboutSection, { GUTTER } from './AboutSection';
+import { GUTTER } from './AboutSection';
 import { useCourseLately } from './useCourseLately';
-import { LATELY_TILES_MIN, signedAvg } from './latelyRules';
+import { LATELY_AVG_SAME_POPULATION, LATELY_TILES_MIN, latelyAvgCompare, signedAvg } from './latelyRules';
+import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
+import '@/styles/tour-overview-hybrid.css';
+import './lately84.css';
 import { formatDayMonthShortGB } from '@/i18n/format';
 
 /**
@@ -22,6 +25,9 @@ import { formatDayMonthShortGB } from '@/i18n/format';
  * The rail reuses Recent rounds' RoundCard; it is never forked.
  * COURSE_PAGE_ROUND_TILES: the boxed tiles became a plain four-cell facts row
  * (same LATELY_TILES_MIN rule) and a colour key sits under the rail.
+ * Brief 84: ov48 head (no sentence), four ov48 tiles with sub-lines, tour
+ * round cards; AVG TO PAR compares with TheVerdict's source only when
+ * LATELY_AVG_SAME_POPULATION (see latelyRules).
  */
 const RAIL_INSET = 16;
 
@@ -31,6 +37,8 @@ const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefin
   const opener = useScorecardOpener();
   const q = useCourseLately(courseId, userId);
   const rounds = useMemo(() => q.data?.pages.flat() ?? [], [q.data]);
+  const tilesOn = (q.data?.pages[0]?.[0]?.total_count ?? 0) >= LATELY_TILES_MIN;
+  const { data: stats } = useCourseStatsDetail(courseId, LATELY_AVG_SAME_POPULATION && !!userId && tilesOn);
   const shapes = useRoundHoleShapes(useMemo(() => rounds.map((r) => r.whs_score_id), [rounds]));
 
   useEffect(() => {
@@ -80,42 +88,38 @@ const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefin
   if (!first || total === 0) return null;
 
   const golfers = first.golfers;
-  const anyCircle = rounds.some((r) => r.in_circle);
-  const roundsText = `${total} ${total === 1 ? t('courseDetail.lately.round', 'round') : t('courseDetail.lately.rounds', 'rounds')}`;
-  const golfersText = `${golfers} ${golfers === 1 ? t('courseDetail.lately.golfer', 'golfer') : t('courseDetail.lately.golfers', 'golfers')}`;
+  const avgCompare = LATELY_AVG_SAME_POPULATION ? latelyAvgCompare(first.window_avg_topar, stats?.avg_over_par) : null;
+  const avgSub = avgCompare == null ? null
+    : avgCompare.kind === 'better' ? t('courseDetail.lately.tile.avgBetter', { d: avgCompare.d, defaultValue: `${avgCompare.d} better` })
+    : avgCompare.kind === 'worse' ? t('courseDetail.lately.tile.avgWorse', { d: avgCompare.d, defaultValue: `${avgCompare.d} worse` })
+    : t('courseDetail.lately.tile.avgUsual', { defaultValue: 'As usual' });
+  const bestDate = first.best_gross_date ? formatDayMonthShortGB(`${first.best_gross_date.slice(0, 10)}T12:00:00`) : null;
 
   return (
     <div data-course-lately="ready">
-      <AboutSection kicker={t('courseDetail.lately.kicker', 'LATELY')} title={t('courseDetail.lately.title', "Who's been out here")} bleed>
-        <div style={{ padding: `0 ${GUTTER}px`, fontFamily: SANS }}>
-          {/* AboutSection's title block owns 12px below; the lede sits 6 under the title. */}
-          <p data-course-lately-lede style={{ margin: '-6px 0 0', fontSize: 13.5, color: A.MUTE, lineHeight: 1.45 }}>
-            <b style={{ color: A.INK, fontWeight: 700 }}>{roundsText}</b>
-            {t('courseDetail.lately.ledeMid', ' in the last 30 days, from ')}
-            <b style={{ color: A.INK, fontWeight: 700 }}>{golfersText}</b>
-            .
-          </p>
+      <section className="cp84" style={{ fontFamily: SANS }}>
+        <div className="cp84-head">
+          <span className="ov48-kicker">{t('courseDetail.lately.kicker', 'LATELY')}</span>
+          <h2 className="cp84-title">{t('courseDetail.lately.title', "Who's been out here")}</h2>
         </div>
         {total >= LATELY_TILES_MIN ? (
-          <div data-course-lately-facts className="lately-facts">
-            <div><b>{total}</b><small>{t('courseDetail.lately.tile.factRounds', 'ROUNDS')}</small></div>
-            <div><b>{golfers}</b><small>{t('courseDetail.lately.tile.factGolfers', 'GOLFERS')}</small></div>
-            <div>
-              <b>{signedAvg(first.window_avg_topar)}</b>
-              <small>
-                <span className="lately-long">{t('courseDetail.lately.tile.factAvg', 'AVG TO PAR')}</span>
-                <span className="lately-short">{t('courseDetail.lately.tile.factAvgShort', 'AVG')}</span>
-              </small>
+          <div data-course-lately-facts className="ov48-tiles cp84-tiles">
+            <div className="ov48-tile" data-lately-fact="rounds">
+              <b>{total}</b><span className="ov48-tile-label">{t('courseDetail.lately.tile.factRounds', 'ROUNDS')}</span>
+              <small>{t('courseDetail.lately.tile.sub30Days', '30 days')}</small>
             </div>
-            <div>
-              <b>{first.best_gross ?? '–'}</b>
-              <small>
-                <span className="lately-long">
-                  {t('courseDetail.lately.tile.factBest', 'BEST')}
-                  {first.best_gross_date ? ` · ${formatDayMonthShortGB(`${first.best_gross_date.slice(0, 10)}T12:00:00`)}` : ''}
-                </span>
-                <span className="lately-short">{t('courseDetail.lately.tile.factBestShort', 'BEST')}</span>
-              </small>
+            <div className="ov48-tile" data-lately-fact="golfers">
+              <b>{golfers}</b><span className="ov48-tile-label">{t('courseDetail.lately.tile.factGolfers', 'GOLFERS')}</span>
+              <small aria-hidden>{'\u00a0'}</small>
+            </div>
+            <div className="ov48-tile" data-lately-fact="avg">
+              <b>{signedAvg(first.window_avg_topar)}</b>
+              <span className="ov48-tile-label">{t('courseDetail.lately.tile.factAvg', 'AVG TO PAR')}</span>
+              {avgSub ? <small data-lately-avg-compare={avgCompare!.kind}>{avgSub}</small> : <small aria-hidden>{'\u00a0'}</small>}
+            </div>
+            <div className="ov48-tile" data-lately-fact="best">
+              <b>{first.best_gross ?? '–'}</b><span className="ov48-tile-label">{t('courseDetail.lately.tile.factBest', 'BEST')}</span>
+              {bestDate ? <small>{bestDate}</small> : <small aria-hidden>{'\u00a0'}</small>}
             </div>
           </div>
         ) : null}
@@ -123,7 +127,7 @@ const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefin
           ref={railRef}
           data-course-lately-rail
           style={{
-            display: 'flex', gap: SHELF_CARD.gap, padding: `16px ${RAIL_INSET}px 2px`, overflowX: 'auto', alignItems: 'stretch',
+            display: 'flex', gap: 10, padding: `12px ${RAIL_INSET}px 2px`, overflowX: 'auto', alignItems: 'stretch',
             scrollbarWidth: 'none', scrollSnapType: 'x proximity', scrollPaddingInline: RAIL_INSET,
             overscrollBehaviorX: 'contain', willChange: 'transform',
           }}
@@ -152,12 +156,10 @@ const CourseLatelySection: React.FC<{ courseId: string; userId: string | undefin
           <span><i data-key="double" />{t('courseDetail.lately.tile.keyDouble', 'Double')}</span>
           <span><i data-key="triple" />{t('courseDetail.lately.tile.keyTriple', 'Triple+')}</span>
         </div>
-        <div data-course-lately-foot style={{ padding: `0 ${GUTTER}px`, marginTop: 12, fontSize: 12, color: A.DIM }}>
-          {anyCircle
-            ? t('courseDetail.lately.footCircle', 'Newest first. Your circle is marked.')
-            : t('courseDetail.lately.foot', 'Newest first.')}
+        <div data-course-lately-foot style={{ padding: `0 ${GUTTER}px`, marginTop: 12, fontSize: 12, color: 'rgba(248,250,252,.5)' }}>
+          {t('courseDetail.lately.foot', 'Newest first.')}
         </div>
-      </AboutSection>
+      </section>
       <RoundDetailSheet
         open={opener.target != null}
         onClose={opener.close}

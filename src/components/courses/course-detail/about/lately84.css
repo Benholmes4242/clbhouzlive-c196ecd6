@@ -1,0 +1,11 @@
+/* Brief 84 — Lately in the tour hybrid language; scoped by cp84, ov48 tokens. */
+.cp84 { padding-top:28px; min-width:0; }
+.cp84-head { padding:0 20px; }
+.cp84-title { margin:6px 0 0; font-size:22px; font-weight:700; letter-spacing:-.035em; line-height:1.15; color:var(--ov48-ink); overflow-wrap:anywhere; }
+.cp84-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); padding:14px 16px 0; }
+.cp84-tiles .ov48-tile { padding:12px 4px; }
+.cp84-tiles .ov48-tile b { font-size:22px; color:var(--ov48-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cp84-tiles .ov48-tile-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cp84-tiles .ov48-tile small { display:block; margin-top:3px; font-size:10.5px; font-weight:600; color:var(--ov48-muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cp84-tiles .ov48-tile small[data-lately-avg-compare="better"] { color:#3DDC97; }
+.cp84-tiles .ov48-tile small[data-lately-avg-compare="worse"] { color:#F0544A; }

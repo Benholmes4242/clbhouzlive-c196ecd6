@@ -59,3 +59,25 @@
 .lately-key i[data-key="bogey"] { border: 1.4px solid rgba(248,250,252,0.78); border-radius: 2px; }
 .lately-key i[data-key="double"] { border: 1.4px solid #3B82F6; border-radius: 2px; }
 .lately-key i[data-key="triple"] { background: #3B82F6; border-radius: 2px; }
+
+/* Brief 84 — tour card language (signed-off mock84). Later rules win over the CS1 ones above. */
+.lately-tile { width: 318px; max-width: calc(100vw - 32px); padding: 14px; border-radius: 22px; background: linear-gradient(180deg,#18181D,#131317); }
+.lately-tile-name { font-weight: 700; }
+.lately-tile-meta { color: rgba(248,250,252,.55); }
+.lately-figs { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; margin-top: 14px; text-align: center; min-width: 0; }
+.lately-fig { align-self: end; min-width: 0; }
+.lately-fig b { display: block; font-size: 20px; font-weight: 700; color: #F8FAFC; font-variant-numeric: tabular-nums; }
+.lately-fig--gross b { font-size: 28px; line-height: 1; }
+.lately-fig span { display: block; margin-top: 3px; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(248,250,252,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lately-tile-line { color: rgba(248,250,252,.7); min-height: 0; }
+.lately-tile-nines { margin-top: 8px; gap: 6px; }
+.lately-nine { --lately-nine-surface: #141418; background: #141418; border-radius: 14px; padding: 8px 6px; grid-template-columns: repeat(9, minmax(0, 1fr)) 1.3fr; column-gap: 0; row-gap: 5px; }
+.lately-nine-n { font-size: 9.5px; font-weight: 700; color: rgba(248,250,252,.45); }
+.lately-nine-n.lately-nine-t { font-size: 9.5px; letter-spacing: .08em; color: rgba(248,250,252,.45); justify-content: center; }
+.lately-nine-s { height: 22px; font-size: 12.5px; }
+.lately-nine-s.lately-nine-st { justify-content: center; font-size: 14px; }
+.lately-nine i { width: 22px; height: 22px; }
+.lately-nine i[data-mark="bogey"], .lately-nine i[data-mark="double"], .lately-nine i[data-mark="triple"] { width: 22px; height: 22px; }
+.lately-nine i[data-mark="eagle"] { width: 18px; height: 18px; }
+.lately-key { gap: 6px 14px; font-size: 11.5px; color: rgba(248,250,252,.6); }
+.lately-figs-rest { display: contents; }

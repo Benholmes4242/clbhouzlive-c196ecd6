@@ -5,7 +5,6 @@ import type { StandoutRound } from '@/components/explore-tab-new/courseled/hooks
 import type { useRoundHoleShapes } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { ScoreFigureRow, type ScoreFigureCell } from '@/components/shared/ScoreFigureRow';
 import {
   LATELY_UNDER_RED, boldParts, fillTemplate, latelyNines, latelyTileLine,
   playedOffLabel, signedWhole, stablefordPoints,
@@ -19,7 +18,7 @@ import './lately-tile.css';
 /**
  * ROUND CARD — the course page's Lately here tile (CS1), rebuilt in the
  * scorecard tile's grammar (COURSE_PAGE_ROUND_TILES): player row, the shared
- * ScoreFigureRow, the "against their average" line and two glass nines.
+ * Brief 84 four-figure row, the "against their average" line and two glass nines.
  * Consumers: CourseLatelySection and StandoutRoundsSection (opt-in header,
  * line and points props). RoundTileParts / RoundTileMarks
  * are left for their other users. Geometry and paint live in lately-tile.css;
@@ -30,13 +29,17 @@ import './lately-tile.css';
 export const OWN_ROUND_AMBER = '#F7931E';
 export const OWN_ROUND_BORDER = 'rgba(247,147,30,0.35)';
 
-const SCORE_RULES = `
-@container lately-tile (max-width: 250px) {
-  [data-lately-score-row] [data-score-breakdown] { column-gap: 6px !important; }
-  [data-lately-score-row] [data-score-label] { font-size: 8.5px !important; letter-spacing: 0.05em !important; }
-  [data-lately-score-row] [data-score-divider] { padding-right: 11px !important; margin-right: 11px !important; }
-  [data-lately-score-row] [data-score-divider] [data-score-figure] { font-size: 24px !important; }
-}`;
+/** Brief 84: one figure in the card's four-column row (gross leads at 28px). */
+interface LatelyFigure { key: string; value: string; label: string; color?: string }
+
+function LatelyFig({ c }: { c: LatelyFigure }) {
+  return (
+    <div data-score-cell={c.key} className={c.key === 'gross' ? 'lately-fig lately-fig--gross' : 'lately-fig'}>
+      <b data-score-figure style={c.color ? { color: c.color } : undefined}>{c.value}</b>
+      <span data-score-label>{c.label}</span>
+    </div>
+  );
+}
 
 export function RoundCard({
   round,
@@ -74,17 +77,17 @@ export function RoundCard({
   const meta = own
     ? `${t('courseDetail.lately.tile.you', 'You')} · ${date}`
     : inCircle
-      ? `${t('courseDetail.lately.tile.circle', 'Circle')} · ${date}`
+      ? `${t('courseDetail.lately.tile.inCircle', 'In your circle')} · ${date}`
       : date;
 
   const par = round.course_par;
   const gross = round.gross_score;
-  const lead: ScoreFigureCell | null = gross == null ? null : {
+  const lead: LatelyFigure | null = gross == null ? null : {
     key: 'gross',
     value: String(gross),
     label: par != null ? `${t('courseDetail.lately.tile.par', 'PAR')} ${par}` : t('courseDetail.lately.tile.gross', 'GROSS'),
   };
-  const cells: ScoreFigureCell[] = [];
+  const cells: LatelyFigure[] = [];
   if (gross != null && par != null) {
     const toPar = gross - par;
     cells.push({ key: 'topar', value: signedWhole(toPar), label: t('courseDetail.lately.tile.toPar', 'TO PAR'), color: toPar < 0 ? LATELY_UNDER_RED : undefined });
@@ -145,18 +148,13 @@ export function RoundCard({
           <span data-round-card-meta className="lately-tile-meta">{meta}</span>
         </span>
       </button>
-      <div data-lately-score-row>
-        <ScoreFigureRow
-          name="lately-score"
-          lead={lead}
-          cells={cells}
-          dividerColor="rgba(255,255,255,0.14)"
-          cellWeight={700}
-          dividerSpace={14}
-          leadAlign="center"
-          rules={SCORE_RULES}
-          style={{ marginTop: 14 }}
-        />
+      {/* Brief 84: four columns (the first 1.1fr), no divider; gross 28px, the rest 20px. */}
+      <div data-lately-score-row className="lately-figs">
+        {lead ? <LatelyFig c={lead} /> : null}
+        {/* The breakdown wrapper is display:contents, so all four share one grid. */}
+        <div data-score-breakdown className="lately-figs-rest">
+          {cells.map((c) => <LatelyFig key={c.key} c={c} />)}
+        </div>
       </div>
       <div data-lately-line className="lately-tile-line">
         {boldParts(lineText).map((p, i) => (p.bold ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))}

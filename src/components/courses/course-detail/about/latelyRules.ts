@@ -140,3 +140,30 @@ export function boldParts(text: string): Array<{ bold: boolean; text: string }> 
 export function fillTemplate(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{\{(\w+)\}\}/g, (_, k) => (values[k] != null ? String(values[k]) : ''));
 }
+
+/* ── Brief 84 — AVG TO PAR against the verdict's all-time field average ───── */
+
+/**
+ * Brief 84 §2: the comparison prints only when both figures are the same kind
+ * of average (18-hole rounds, every handicap). get_course_lately's
+ * window_avg_topar is defined server-side and its population could not be
+ * confirmed against get_course_stats_detail.avg_over_par from this codebase
+ * (no RPC definition is in the repo), so it stays off until that is confirmed;
+ * flipping this one flag turns the sub-line and its read on.
+ */
+export const LATELY_AVG_SAME_POPULATION = false;
+
+/** ±0.5 band; d is one decimal, unsigned. */
+export const LATELY_AVG_BAND = 0.5;
+
+export type LatelyAvgCompare = { kind: 'better' | 'worse' | 'usual'; d: string };
+
+export function latelyAvgCompare(lately: number | null | undefined, allTime: number | null | undefined): LatelyAvgCompare | null {
+  if (lately == null || allTime == null || !Number.isFinite(lately) || !Number.isFinite(allTime)) return null;
+  /* Compare at one decimal, the precision both tiles print, so ±0.5 edges are exact. */
+  const diff = Math.round((Math.round(lately * 10) - Math.round(allTime * 10))) / 10;
+  const d = Math.abs(diff).toFixed(1);
+  if (diff <= -LATELY_AVG_BAND) return { kind: 'better', d };
+  if (diff >= LATELY_AVG_BAND) return { kind: 'worse', d };
+  return { kind: 'usual', d };
+}
