@@ -1549,7 +1549,13 @@
       "slope": "{{slope}} slope",
       "spread": "{{points}} slope points separate the {{sets}} sets.",
       "spreadOne": "One slope point separates the {{sets}} sets.",
-      "spreadNone": "Every set plays to the same slope."
+      "spreadNone": "Every set plays to the same slope.",
+      "yds": "{{y}} yds",
+      "vsPar": "{{v}} vs par",
+      "vs113": "{{v}} vs 113",
+      "youLabel": "Your course handicap",
+      "youGet": "Shots you get off the {{tee}}, from your {{index}} index",
+      "youGive": "Shots you give the course off the {{tee}}, from your {{index}} index"
     },
     "place": {
       "kicker": "The place",

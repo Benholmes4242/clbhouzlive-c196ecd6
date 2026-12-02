@@ -101,6 +101,8 @@ interface AboutSectionProps {
   bleed?: boolean;
   /** YOU_TAB_THIN_COURSE_1 P5 — the heading wraps to two lines (long course names). */
   wrapHeading?: boolean;
+  /** Brief 85: opt-in ov48 head (11px kicker, 22px/-0.035em title); default unchanged. */
+  ov48Head?: boolean;
   id?: string;
   children: React.ReactNode;
 }
@@ -116,6 +118,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   space,
   bleed = false,
   wrapHeading = false,
+  ov48Head = false,
   id,
   children,
 }) => (
@@ -125,7 +128,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       fontFamily: SANS,
     }}
   >
-    {title ? (
+    {title && ov48Head ? (
+      <div className="cp85-head" data-ov48-head>
+        {kicker ? <span className="ov48-kicker">{kicker}</span> : null}
+        <h2 id={id} className="cp85-title">{title}</h2>
+      </div>
+    ) : title ? (
       <div style={{ padding: `0 ${GUTTER}px`, marginBottom: 12 }}>
         <div
           style={{

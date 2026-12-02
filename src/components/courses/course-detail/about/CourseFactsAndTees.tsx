@@ -8,6 +8,9 @@
  * CourseCardPanel is NOT deleted — it still renders its own sheet elsewhere and
  * is left untouched in the codebase.
  *
+ * Brief 85: ov48 segmented tee switcher, reference sub-lines, the viewer's
+ * course handicap card (teesRules.ts) and a bar-less caption.
+ *
  * CRITICAL — THE TEE PICKER. This is the ONLY place in the app a member can
  * change their tee. The remembered-tee storage key is `tee-card:{courseId}`,
  * reached through `storageKey()` in ../../../../features/courses/components/holes/teePreference.
@@ -26,13 +29,14 @@ import {
   resolveDefaultTee,
   storageKey,
 } from '@/features/courses/components/holes/teePreference';
-import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { AboutSection } from './AboutSection';
-import { FactTile, Said } from './verdictBits';
+import { useSupabaseSession } from '@/hooks/useSupabaseSession';
+import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
+import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot } from './teesRules';
+import '@/styles/tour-overview-hybrid.css';
+import './tees85.css';
 import { TEE_CHANGED_EVENT } from './useHeroReferenceLine';
 import { useTranslation } from 'react-i18next';
-import { inkWithAlpha } from '@/lib/tokens/surfaces';
-import { SURFACE } from '@/lib/tokens/surface';
 
 
 interface Props {
@@ -42,6 +46,8 @@ interface Props {
 export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
   const { t } = useTranslation('courses');
   const { profile } = useProfileData();
+  const { user } = useSupabaseSession();
+  const hcp = useOwnHandicapState(user?.id);
   const { data } = useCourseTeeSets(courseId);
   const tees = useMemo<TeeSet[]>(() => data ?? [], [data]);
 
@@ -85,11 +91,25 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
       ? formatNumber(Math.round(active.total_yards))
       : null;
 
-  const facts: { kicker: string; value: string }[] = [];
-  if (par) facts.push({ kicker: 'Par', value: par });
-  if (rating) facts.push({ kicker: 'Rating', value: rating });
-  if (yards) facts.push({ kicker: 'Yards', value: yards });
-  if (slope != null) facts.push({ kicker: 'Slope', value: String(slope) });
+  const parN = par ? Number(par) : null;
+  const ratingN = active.course_rating && active.course_rating > 0 ? active.course_rating : null;
+  const tiles: { key: string; label: string; value: string; sub: string | null; subValue?: string }[] = [];
+  if (par) tiles.push({ key: 'par', label: 'Par', value: par, sub: null });
+  if (rating)
+    tiles.push({
+      key: 'rating', label: 'Rating', value: rating,
+      subValue: parN != null && ratingN != null ? signedOne(ratingN - parN) : undefined,
+      sub: parN != null && ratingN != null
+        ? t('courseDetail.tees.vsPar', { defaultValue: '{{v}} vs par', v: signedOne(ratingN - parN) })
+        : null,
+    });
+  if (yards) tiles.push({ key: 'yards', label: 'Yards', value: yards, sub: null });
+  if (slope != null)
+    tiles.push({
+      key: 'slope', label: 'Slope', value: String(slope),
+      subValue: signedInt(slope - 113),
+      sub: t('courseDetail.tees.vs113', { defaultValue: '{{v}} vs 113', v: signedInt(slope - 113) }),
+    });
 
   const teeRows = [...tees]
     .map((tee) => ({
@@ -102,10 +122,7 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
         (b.slope ?? -1) - (a.slope ?? -1) || (b.tee.total_yards ?? 0) - (a.tee.total_yards ?? 0),
     );
 
-  /* BRIEF_COURSE_TAB_1A — the tees became a finding. Par, yards, rating and
-     slope sit on the hero line; TEE_SELECTED_STRIP_1 also renders them for the
-     selected set as a strip under the cards so a tap visibly lands. The
-     spread note is DERIVED from the sets' own slopes, nothing illustrative. */
+  /* The spread note is DERIVED from the sets' own slopes, nothing illustrative. */
   const slopes = teeRows.map((r) => r.slope).filter((v): v is number => v != null);
   const spread = slopes.length >= 2 ? Math.max(...slopes) - Math.min(...slopes) : null;
   const sets = formatNumber(teeRows.length);
@@ -118,58 +135,64 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
           ? t('courseDetail.tees.spreadOne', { sets })
           : t('courseDetail.tees.spread', { points: formatNumber(spread), sets });
 
+  /* Brief 85 §4 — the viewer's course handicap. Supersedes the old "nothing on
+     this tab may be viewer-scoped" note for this one card: the index is the
+     same connected current index the top island shows (useOwnHandicapState),
+     and the card is absent when signed out, without an index, for verified
+     pros (no own-handicap presentation) or when the tee lacks rating/slope/par. */
+  const index = user && hcp.connected && !hcp.noHandicap && hcp.trend?.current != null
+    ? Number(hcp.trend.current)
+    : null;
+  const ch = courseHandicap(index, active.slope_rating, ratingN, parN);
+  const teeName = active.tee_label.toLowerCase();
+  const youLine = ch == null || index == null
+    ? null
+    : ch < 0
+      ? t('courseDetail.tees.youGive', { defaultValue: 'Shots you give the course off the {{tee}}, from your {{index}} index', tee: teeName, index: formatIndex(index) })
+      : t('courseDetail.tees.youGet', { defaultValue: 'Shots you get off the {{tee}}, from your {{index}} index', tee: teeName, index: formatIndex(index) });
+
   return (
-    <AboutSection kicker={t('courseDetail.tees.kicker')} title={t('courseDetail.tees.title')}>
-      <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-        {teeRows.map(({ tee, slope: teeSlope }) => {
-          const on = tee.tee_label === active.tee_label;
-          return (
-            <button
-              key={tee.tee_label}
-              type="button"
-              onClick={() => pickTee(tee.tee_label)}
-              aria-pressed={on}
-              style={{
-                flex: '1 1 0',
-                minWidth: 72,
-                padding: '9px 6px',
-                textAlign: 'center',
-                cursor: 'pointer',
-                borderRadius: 10,
-                background: on ? inkWithAlpha(SURFACE.dark.ink, 0.05) : 'transparent',
-                border: `1px solid ${on ? inkWithAlpha(SURFACE.dark.ink, 0.22) : A.HAIRLINE}`,
-                fontFamily: SANS,
-              }}
-            >
-              <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: on ? A.INK : A.BODY, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {tee.tee_label}
-              </span>
-              {tee.total_yards != null ? (
-                <span className="tabular-nums lining-nums" style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: A.DIM, marginTop: 4 }}>
-                  {formatNumber(Math.round(tee.total_yards))}
-                </span>
-              ) : null}
-              {teeSlope != null ? (
-                <span className="tabular-nums lining-nums" style={{ display: 'block', fontSize: 9.5, fontWeight: 700, color: A.MUTE, marginTop: 4 }}>
-                  {t('courseDetail.tees.slope', { slope: teeSlope })}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-      {facts.length > 0 ? (
-        <div data-testid="tee-selected-strip" style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-          {facts.map((f) => (
-            <FactTile key={f.kicker} value={f.value} label={f.kicker} />
-          ))}
+    <AboutSection ov48Head kicker={t('courseDetail.tees.kicker')} title={t('courseDetail.tees.title')}>
+      <div className="cp85" data-tees85>
+        <div className="cp85-tees" data-tee-switcher data-scroll={teeRows.length > 4 ? '' : undefined} role="group">
+          {teeRows.map(({ tee }) => {
+            const on = tee.tee_label === active.tee_label;
+            const dot = teeDot(tee.tee_label);
+            return (
+              <button key={tee.tee_label} type="button" onClick={() => pickTee(tee.tee_label)} aria-pressed={on}>
+                <b>
+                  <i aria-hidden="true" data-tee-dot style={{ background: dot.color, boxShadow: dot.ring ? '0 0 0 1px rgba(255,255,255,.5)' : undefined }} />
+                  <span>{tee.tee_label}</span>
+                </b>
+                {tee.total_yards != null && tee.total_yards > 0 ? (
+                  <small>{t('courseDetail.tees.yds', { defaultValue: '{{y}} yds', y: formatNumber(Math.round(tee.total_yards)) })}</small>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
-      ) : null}
-      {/* BRIEF_COURSE_TAB_1B P1.4 — PERMANENTLY OMITTED: the mock's "worth less
-          than one shot" line. Converting a slope spread into shots needs a
-          handicap index, which is viewer data, and nothing on this tab may be
-          viewer-scoped. Do not add it back. The slope-point spread stays. */}
-      {spreadText ? <Said quiet>{spreadText}</Said> : null}
+        {tiles.length > 0 ? (
+          <div data-testid="tee-selected-strip" className="ov48-tiles cp85-tiles">
+            {tiles.map((f) => (
+              <div key={f.key} className="ov48-tile" data-tee-tile={f.key}>
+                <b>{f.value}</b>
+                <span className="ov48-tile-label">{f.label}</span>
+                <small data-tee-sub={f.sub ? f.key : undefined} data-tee-sub-value={f.subValue ?? undefined}>{f.sub ?? '\u00a0'}</small>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {ch != null && youLine ? (
+          <div className="cp85-you" data-course-handicap data-course-handicap-mode={ch < 0 ? 'give' : 'get'} data-course-handicap-index={formatIndex(index as number)} data-course-handicap-tee={teeName}>
+            <b data-course-handicap-value>{formatCourseHandicap(ch)}</b>
+            <div>
+              <div className="cp85-you-label">{t('courseDetail.tees.youLabel', { defaultValue: 'Your course handicap' })}</div>
+              <div className="cp85-you-line">{youLine}</div>
+            </div>
+          </div>
+        ) : null}
+        {spreadText ? <p className="cp85-said" data-tee-spread>{spreadText}</p> : null}
+      </div>
     </AboutSection>
   );
 };

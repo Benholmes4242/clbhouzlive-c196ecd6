@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import AboutSection from './AboutSection';
+import '@/styles/tour-overview-hybrid.css';
+import './tees85.css';
 
 /** Preserves the paragraph breaks the description is authored with. */
 const renderDescription = (description: string) =>
@@ -50,7 +52,7 @@ const AboutThisPlace: React.FC<AboutThisPlaceProps> = ({ courseId, description, 
   };
 
   return (
-    <AboutSection kicker={t('courseDetail.place.kicker')} title={t('courseDetail.place.title')}>
+    <AboutSection ov48Head kicker={t('courseDetail.place.kicker')} title={t('courseDetail.place.title')}>
       {text ? (
         <div
           style={{
