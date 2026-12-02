@@ -436,7 +436,9 @@ export const useFullscreenFeedStore = create<FullscreenFeedState>((set, get) => 
     // No close animation, no FLIP (origin/borrow are not restored), no
     // callback — the outer entry is still open.
     const stack = get().restoreStack;
-    if (stack.length > 0) {
+    // Navigation/replacement discards every old entry; ordinary dismissals
+    // retain the existing one-level restoration contract.
+    if (stack.length > 0 && info?.reason !== 'navigating') {
       const entry = stack[stack.length - 1];
       try { VideoEngine.captureLastPos('fullscreen'); } catch {}
       set({

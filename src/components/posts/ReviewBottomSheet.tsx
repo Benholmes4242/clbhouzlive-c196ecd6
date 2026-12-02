@@ -22,10 +22,11 @@ import { holeMediaPoster } from '@/lib/courseMedia/holePhotoData';
  *                    which must paint ABOVE this sheet. The viewer takes its z
  *                    AT OPEN TIME: this sheet passes VIEWER_ABOVE_SHEETS_Z
  *                    (12200), clearing the sheet and any likers sheet. When the
- *                    viewer was already open beneath (viewer -> sheet -> photo)
- *                    the store's one-level restore returns to it on close. The
- *                    sheet stays mounted underneath and keeps its scroll
- *                    position; FS_OVERLAY_Z (200) remains the default.
+ *                    viewer was already open beneath (viewer -> sheet -> photo),
+ *                    Brief 79C closes the sheet and viewer with reason navigating,
+ *                    then opens on the next frame without an origin or z override.
+ *                    Otherwise the sheet keeps its scroll position on return.
+ *                    FS_OVERLAY_Z (200) remains the default.
  * Both overlays portal to document.body, so this panel's translateZ(0) and the
  * scroller's -webkit-overflow-scrolling cannot clamp either of them.
  *
@@ -218,6 +219,19 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
   commentCount = 0,
 }) => {
   const [commentsOpen, setCommentsOpen] = useState(false);
+  // 79C: observe actual content, not the sticky fade, so late media sizing
+  // updates overflow without the fade itself becoming a measurement input.
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const scrollContentRef = useRef<HTMLDivElement | null>(null);
+  const [scrollFade, setScrollFade] = useState({ overflows: false, atEnd: false });
+  const measureScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const overflows = el.scrollHeight > el.clientHeight + 1;
+    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    setScrollFade(prev => prev.overflows === overflows && prev.atEnd === atEnd
+      ? prev : { overflows, atEnd });
+  }, []);
   const navigate = useNavigate();
   const { t } = useTranslation('courses');
 
@@ -442,6 +456,19 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
     return effectiveReviewText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
   }, [effectiveReviewText]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    measureScroll();
+    window.addEventListener('resize', measureScroll);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureScroll) : null;
+    if (scrollContentRef.current) observer?.observe(scrollContentRef.current);
+    if (scrollRef.current) observer?.observe(scrollRef.current);
+    return () => {
+      window.removeEventListener('resize', measureScroll);
+      observer?.disconnect();
+    };
+  }, [isOpen, effectiveReviewText, allMedia, ratingCount, proseSettled, measureScroll]);
+
   const content = (
     <AnimatePresence>
       {isOpen && (
@@ -572,6 +599,8 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
 
             {/* ─── SCROLL REGION ──────────────────────────────── */}
             <div
+              ref={scrollRef}
+              onScroll={measureScroll}
               data-review-scroll="true"
               style={{
                 flex: '1 1 auto',
@@ -583,6 +612,7 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                 minHeight: 0,
               }}
             >
+              <div ref={scrollContentRef} data-review-scroll-content="true">
               {/* G2.5 — this line CLAIMS the review has no prose, so it may only
                   speak once the prose query has settled. The subject gate makes
                   that always true from the portal; the prop makes a lie
@@ -646,16 +676,24 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                           const mediaIndex = matchedIndex >= 0
                             ? matchedIndex
                             : Math.max(0, Math.min(index, post.mediaItems.length - 1));
-                          openWithOrigin({
+                          const openArgs = {
                             openedFrom: 'review-sheet',
                             posts: [post],
                             index: 0,
                             ...(matchedIndex >= 0 ? { mediaId: post.mediaItems[matchedIndex]?.id } : {}),
                             mediaIndex,
-                            originEl: e.currentTarget,
                             posterUrl: m.mediaType === 'video' ? videoPoster || null : m.posterUrl ?? m.mediaUrl,
-                            zIndex: VIEWER_ABOVE_SHEETS_Z,
-                          });
+                          };
+                          const viewer = useFullscreenFeedStore.getState();
+                          if (viewer.isOpen) {
+                            // Replacement, not a nested open: no FLIP from a
+                            // departing sheet and no restored viewer on close.
+                            onClose();
+                            viewer.close({ reason: 'navigating' });
+                            requestAnimationFrame(() => openWithOrigin({ ...openArgs, originEl: null }));
+                          } else {
+                            openWithOrigin({ ...openArgs, originEl: e.currentTarget, zIndex: VIEWER_ABOVE_SHEETS_Z });
+                          }
                         }}
                         style={{
                           minWidth: 0,
@@ -748,10 +786,11 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                   <ChevronRight size={14} strokeWidth={2.4} color={MUTE} aria-hidden style={{ flexShrink: 0 }} />
                 </button>
               )}
+              </div>
               {/* §S.4 — the text runs UNDER the boundary rather than stopping
                   dead at it. Sticky, so it holds the bottom edge while scrolling;
                   no clamp, no "read more" — this sheet is the full review. */}
-              <div
+              {scrollFade.overflows && <div
                 aria-hidden
                 data-review-scroll-fade="true"
                 style={{
@@ -762,9 +801,11 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                   marginLeft: -20,
                   marginRight: -20,
                   pointerEvents: 'none',
+                  opacity: scrollFade.atEnd ? 0 : 1,
+                  transition: 'opacity 150ms ease',
                   background: `linear-gradient(to bottom, transparent, ${GLASS_CARD.background})`,
                 }}
-              />
+              />}
             </div>
 
 
