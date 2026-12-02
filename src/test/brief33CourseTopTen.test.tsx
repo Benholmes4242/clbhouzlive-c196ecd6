@@ -41,9 +41,10 @@ function Location() {
 beforeEach(cleanup);
 
 describe('Brief 33 course clbhouz Ten standing', () => {
-  it('renders no card, sheet or gap for a null RPC result', () => {
+  it('renders dash tiles and no members row for a null RPC result', () => {
     const { container } = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={null} /></MemoryRouter>);
-    expect(container.firstChild).toBeNull();
+    expect(container.querySelector('[data-tile=ten] b')).toHaveTextContent('\u2013');
+    expect(container.querySelector('[data-course-ten-members]')).toBeNull();
   });
 
   it('maps all six movement states and binds the two signed-off colours', () => {
@@ -54,9 +55,13 @@ describe('Brief 33 course clbhouz Ten standing', () => {
     expect(courseTenMovementCopy({ ...chart, movement: 're', delta: null })).toBe('Back this week');
     expect(courseTenMovementCopy({ ...chart, movement: null, delta: null })).toBeNull();
     const view = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing({ chart: { ...chart, movement: 'up', delta: 3 } })} /></MemoryRouter>);
-    expect(view.container.querySelector('[data-movement=up]')).toHaveTextContent('▲3 this week');
+    expect(view.container.querySelector('[data-movement=up]')).toHaveTextContent('▲3');
+    for (const [movement, delta, text] of [['new', null, 'New this week'], ['re', null, 'Back this week'], ['same', 0, 'No change']] as const) {
+      view.rerender(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing({ chart: { ...chart, movement, delta } })} /></MemoryRouter>);
+      expect(view.container.querySelector(`[data-movement=${movement}]`)).toHaveTextContent(text);
+    }
     view.rerender(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
-    expect(view.container.querySelector('[data-movement=down]')).toHaveTextContent('▼1 this week');
+    expect(view.container.querySelector('[data-movement=down]')).toHaveTextContent('▼1');
     const css = readFileSync('src/components/courses/course-detail/courseTopTenStanding.css', 'utf8');
     expect(css).toContain('--course-ten-up:#2FA35A');
     expect(css).toContain('--course-ten-down:#E5484D');
@@ -69,8 +74,8 @@ describe('Brief 33 course clbhouz Ten standing', () => {
 
   it('announces a Monday chart join without a rank', () => {
     const { container } = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing({ chart: null })} /></MemoryRouter>);
-    expect(screen.getByText('Joins the clbhouz ten on Monday')).toBeInTheDocument();
-    expect(container.querySelector('.course-ten-rank')).toBeNull();
+    expect(container.querySelector('[data-tile=ten] b')).toHaveTextContent('\u2013');
+    expect(screen.getByText('Joins Monday')).toBeInTheDocument();
   });
 
   it('joins one, two and four first-place names with local count wording', () => {
@@ -95,15 +100,15 @@ describe('Brief 33 course clbhouz Ten standing', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/profile/thomas?tab=courses&course=course-1');
   });
 
-  it('Brief 54 renders canonical SquircleAvatar fallbacks without the retired Ten avatar element', () => {
+  it('Brief 54 renders canonical SquircleAvatar fallbacks in the members row faces', () => {
     const { container } = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
-    expect(container.querySelectorAll('.course-ten-avatar-stack-item [data-avatar-fallback]')).toHaveLength(4);
+    expect(container.querySelectorAll('.cp82-members-faces [data-avatar-fallback]')).toHaveLength(4);
     expect(container.querySelector('.course-ten-avatar')).toBeNull();
   });
 
-  it('opens the Brief 32 Everyone chart highlighted on this course', () => {
-    render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'See chart ›' }));
+  it('opens the Brief 32 Everyone chart from the Ten tile, highlighted on this course', () => {
+    const { container } = render(<MemoryRouter><CourseTopTenStandingCard courseId="course-1" courseName="Royal County Down" standing={standing()} /></MemoryRouter>);
+    fireEvent.click(container.querySelector('[data-tile=ten]') as HTMLElement);
     expect(screen.getByTestId('everyone-chart')).toHaveAttribute('data-cohort', 'everyone');
     expect(screen.getByTestId('everyone-chart')).toHaveAttribute('data-highlight', 'course-1');
   });

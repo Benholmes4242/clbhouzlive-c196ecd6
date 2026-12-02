@@ -70,20 +70,20 @@ describe('Course headers match the Tour material', () => {
     expect(fade?.parentElement?.style.height).toBe('');
     expect(fade?.parentElement?.style.paddingTop).toBe(`${HERO_CONTENT_TOP}px`);
     const title = screen.getByRole('heading');
-    expect(title.style.fontSize).toBe('26px');
+    expect(title.classList.contains('ov48-title')).toBe(true);
     const overlay = title.closest('h1')?.parentElement?.parentElement?.parentElement?.parentElement;
     expect(overlay?.style.margin).toBe('0px 20px'); expect(overlay?.style.position).toBe('relative'); expect(overlay?.style.bottom).toBe('');
-    expect(Boolean(screen.queryByText('Lowest gross'))).toBe(record);
+    expect(Boolean(screen.queryByText('Course record'))).toBe(record);
   });
-  it('keeps gold record,24px hairline avatars and21px gross', () => {
+  it('renders the record in the glass card with Course record, 48px faces and a white figure', () => {
     const { container } = render(<HeroCourseRecord holders={[holder('Lennon Hill', 'a')]} />);
-    const label = screen.getByText('Lowest gross'); const score = screen.getByText('65');
+    expect(container.querySelector('.ov48-glass')).not.toBeNull();
+    expect(screen.getByText('Course record')).toBeTruthy();
+    expect(container.querySelector('.ov48-face [style*="48px"]')).not.toBeNull();
+    const figure = container.querySelector('[data-record-figure]') as HTMLElement;
+    expect(figure).toHaveTextContent('65');
     const probe = document.createElement('div'); probe.style.color = MEDAL_GOLD;
-    expect(label.style.color).toBe(probe.style.color); expect(score.style.color).toBe(probe.style.color);
-    expect(label.style.fontSize).toBe('10px'); expect(label.style.letterSpacing).toBe('0.13em'); expect(score.style.fontSize).toBe('21px');
-    expect(container.querySelector('[style*="24px"]')).not.toBeNull();
-    expect((screen.getByText('Lennon Hill') as HTMLElement).style.fontSize).toBe('13.5px');
-    expect((screen.getByText('Gross') as HTMLElement).style.marginTop).toBe('4px');
+    expect(figure.style.color).not.toBe(probe.style.color);
   });
   it('both source paths use only shared fade and the review hero opts in on its own canvas', () => {
     for (const path of ['src/components/golf-club/GolfClubView.tsx', 'src/components/courses/CoursesPageHero.tsx']) {

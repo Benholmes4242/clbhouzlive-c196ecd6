@@ -58,6 +58,7 @@ export function CourseTopTenStandingCard({ courseId, courseName, standing, round
       <button type="button" className="ov48-tile cp82-tile-btn" data-tile="ten" data-course-top-ten-standing onClick={() => setChartOpen(true)}>
         <b>{chart ? `#${chart.rank}` : '\u2013'}</b>
         <span className="ov48-tile-label cp82-brand">clbhouz ten</span>
+        {standing && !chart ? <span className="cp82-move" data-tone="same" data-ten-joins>Joins Monday</span> : null}
         {move ? <span className="cp82-move" data-tone={move.tone} data-movement={chart?.movement}>{move.text}</span> : null}
       </button>
     </div>
