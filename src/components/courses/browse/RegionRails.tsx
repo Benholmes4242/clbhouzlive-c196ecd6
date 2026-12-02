@@ -26,7 +26,7 @@ import { cardSummary, isNewRing, pickCardBackground, playedCardLocation, railSho
 import type { PlayedCourse } from './usePlayedRounds';
 import { GLASS, MemberFace, PLAYED_SCRIM, PlayedHead } from './playedParts';
 import type { CourseGroup } from './WhoPlayingSection';
-import { railTileWidth } from './railTileHeights';
+import { railTileWidth, RAIL_TILE_W_WIDE } from './railTileHeights';
 
 export const RAIL_CARD_W = 156;
 export const RAIL_CARD_H = 216;
@@ -78,9 +78,12 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCo
   const round = summary.lead === 'rounds' ? roundsLately(group.rows, 1)[0] : null;
   const golfer = round ? { userId: round.user_id, photo: round.profile_photo_url, name: round.display_name }
     : review ? reviewer ?? { userId: review.user_id ?? '', photo: null, name: null } : group.faces[0];
+  const cardWidth = media ? railTileWidth(media.width, media.height) : RAIL_CARD_W;
+  /** Brief 80A: portrait (non-wide) review cards move the rating to its own line. */
+  const wide = cardWidth === RAIL_TILE_W_WIDE;
   const par = round?.gross_score != null ? toParText(round.gross_score, round.course_par) : null;
   return (
-    <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} onClick={onOpen} style={{ ...cardStyle, width: media ? railTileWidth(media.width, media.height) : RAIL_CARD_W }}>
+    <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} onClick={onOpen} style={{ ...cardStyle, width: cardWidth }}>
       <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
         {media ? (
           <span data-rail-media={media.media_type} style={{ position: 'absolute', inset: 0 }}>
@@ -98,8 +101,9 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCo
           {golfer ? <span data-card-golfer="" className="played79-who">
             <MemberFace face={golfer} size={16} />
             <span className="played79-member"><InlineProMemberName userId={golfer.userId}>{golfer.name ?? ''}</InlineProMemberName></span>
-            {review?.rating != null ? <span data-card-rating="" className="played79-rating"><b>{formatRatingValue(Number(review.rating))}</b>/10</span> : null}
+            {review?.rating != null && wide ? <span data-card-rating="" className="played79-rating"><b>{formatRatingValue(Number(review.rating))}</b>/10</span> : null}
           </span> : null}
+          {review?.rating != null && !wide ? <span data-card-rating="" data-card-rated-line="" className="played80-rated">Rated<b>{formatRatingValue(Number(review.rating))}</b><i>/10</i></span> : null}
           {round ? <span data-card-round="" className="played79-latest">Latest round{round.gross_score != null ? <b>{round.gross_score}</b> : null}{par ? <em data-to-par="">{par}</em> : null}</span> : null}
           {summary.lead === 'posts' ? <ActivityStat courseId={course.id} /> : null}
         </span>

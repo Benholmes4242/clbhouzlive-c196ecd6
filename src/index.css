@@ -48,6 +48,9 @@
 .played79-member { flex:1; min-width:0; display:flex; align-items:center; }
 .played79-rating { flex:none; font-size:10px; color:var(--played-card-unit); }
 .played79-rating b, .played79-latest b { font-size:14px; font-weight:700; color:var(--played-card-ink); font-variant-numeric:tabular-nums; }
+.played80-rated { display:block; margin-top:3px; font-size:10.5px; color:rgba(255,255,255,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.played80-rated b { margin-left:3px; font-size:14px; font-weight:700; color:#FFFFFF; font-variant-numeric:tabular-nums; }
+.played80-rated i { font-style:normal; margin-left:1px; font-size:10px; font-weight:600; color:rgba(255,255,255,.7); }
 .played79-latest { display:block; margin-top:3px; font-size:10.5px; color:var(--played-card-line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .played79-latest b { margin-left:3px; }
 .played79-latest em { font-style:normal; margin-left:4px; font-size:10px; font-weight:700; color:var(--played-card-unit); font-variant-numeric:tabular-nums; }

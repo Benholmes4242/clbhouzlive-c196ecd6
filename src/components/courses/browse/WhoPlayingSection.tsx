@@ -6,7 +6,7 @@ import { WhoPlayingShell } from './sectionShells';
 import { buildAreaTabs, buildRails, featuredCourses, NO_SIGNALS, orderRings, readSeen, ringKeys, unseenFirst, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
 import { RailChips } from '@/components/ui/RailChips';
 import { useFeaturedSignals } from './useFeaturedSignals';
-import { FEATURED_TAB_ID } from './playedRings';
+import { FEATURED_TAB_ID, nationOf } from './playedRings';
 
 type MemberFacesMap = Map<string, { displayName: string | null; username: string | null; photoUrl: string | null }>;
 const NO_FACES: MemberFacesMap = new Map();
@@ -184,7 +184,7 @@ export function WhoPlayingSection() {
     <section data-whats-been-played="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
       <PlayedHead kicker="RECENTLY PLAYED" title="Picked for you" />
       <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 12, padding: '0 16px' }} />
-      <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={played.home?.subCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
+      <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={nationOf(played.home)} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
       {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
         <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />
       ) : null}

@@ -43,7 +43,17 @@ export const MIDDLE_EAST_NATIONS = ['United Arab Emirates', 'Qatar', 'Bahrain', 
 const inList = (list: readonly string[], v: string | null) => !!v && list.some((x) => x.toLowerCase() === v.trim().toLowerCase());
 const isGbi = (c: Pick<PlacedCourse, 'country'>) => c.country === UKI_GROUPING;
 const isEurope = (c: Pick<PlacedCourse, 'country' | 'continent'>) => !isGbi(c) && ((c.continent ?? '').toLowerCase() === 'europe' || c.country === 'Continental Europe');
-const isUsa = (c: Pick<PlacedCourse, 'subCountry'>) => inList(USA_NATIONS, c.subCountry);
+/**
+ * Brief 80A (Ben's ruling): golf_courses.country is a grouping; for the USA
+ * grouping sub_country holds the STATE and region is null. nationOf is the one
+ * shared nation reader for the pills, the rails' home nation and the location line.
+ */
+export const isUsaGrouping = (country: string | null | undefined) => (country ?? '').trim().toLowerCase() === 'usa';
+export function nationOf(c: Pick<PlacedCourse, 'country' | 'subCountry'> | null | undefined): string | null {
+  if (!c) return null;
+  return isUsaGrouping(c.country) ? 'USA' : c.subCountry?.trim() || null;
+}
+const isUsa = (c: Pick<PlacedCourse, 'country'>) => isUsaGrouping(c.country);
 const isMiddleEast = (c: Pick<PlacedCourse, 'subCountry'>) => inList(MIDDLE_EAST_NATIONS, c.subCountry);
 /** The fixed world tabs, in order. Rest of world = none of the others. */
 export const WORLD_TABS: ReadonlyArray<{ id: string; label: string; pick: (c: PlacedCourse) => boolean; nations?: readonly string[] }> = [
@@ -70,9 +80,10 @@ export function buildAreaTabs(courses: PlacedCourse[], home: HomePlace | null): 
     tabs.push({ id, label, courseIds: ids });
   };
   if (home?.region) push('region', home.region, (c) => c.region === home.region);
-  if (home?.subCountry) push('nation', home.subCountry, (c) => c.subCountry === home.subCountry);
+  const homeNation = nationOf(home);
+  if (homeNation) push('nation', homeNation, (c) => nationOf(c) === homeNation);
   for (const w of WORLD_TABS) {
-    if (w.nations && home && inList(w.nations, home.subCountry)) continue;
+    if (w.nations && inList(w.nations, homeNation)) continue;
     push(w.id, w.label, w.pick);
   }
   return tabs;
@@ -320,13 +331,22 @@ export function proximityScore(a: Pick<PlacedCourse, 'lat' | 'lng'> | null | und
   const miles = distanceMiles(a, b);
   return miles == null ? 0 : miles <= 15 ? 8 : miles <= 40 ? 5 : miles <= 100 ? 2 : 0;
 }
-/** Brief 79A location: subCountry is the nation; country is usually a grouping. */
+/** Brief 79A location, Brief 80A US rule: a US course reads "{state}, USA"
+ *  (state only when the viewer's home nation is USA); every other course
+ *  reads region, then ", {nation}" when it differs from the home nation.
+ *  `homeCountry` is the viewer's home NATION (nationOf(home)). */
 export function playedCardLocation(course: PlacedCourse, homeCountry?: string | null): string {
   const normalize = (v: string | null | undefined) => inList(USA_NATIONS, v ?? null) ? 'USA' : v?.trim() ?? '';
+  const home = normalize(homeCountry);
+  if (isUsa(course)) {
+    const state = course.subCountry?.trim() ?? '';
+    if (!state) return 'USA';
+    return home === 'USA' ? state : `${state}, USA`;
+  }
   const region = course.region?.trim() ?? '';
   const country = normalize(course.subCountry) || normalize(course.country);
   if (!region) return country || 'Location unavailable';
-  return country && country !== normalize(homeCountry) ? `${region}, ${country}` : region;
+  return country && country !== home ? `${region}, ${country}` : region;
 }
 export function featuredScore(g: RingGroup, s: FeaturedSignals, seen: SeenMap | null): number {
   const id = g.courseId;

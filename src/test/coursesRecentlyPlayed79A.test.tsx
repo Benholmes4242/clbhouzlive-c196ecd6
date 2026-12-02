@@ -138,9 +138,9 @@ describe('79A card activity', () => {
     expect(container.querySelector('[data-card-round] b')).toHaveTextContent('85');
     expect(container.querySelector('[data-to-par]')).toBeNull();
   });
-  it('review rating belongs to the golfer row with no quote or lower line', () => {
+  it('portrait review rating sits on its own Rated line with no quote or round line', () => {
     const { container } = mount(groups([], [review]));
-    expect(container.querySelector('[data-card-golfer] [data-card-rating]')).toHaveTextContent('9.0/10');
+    expect(container.querySelector('[data-card-rated-line]')).toHaveTextContent('Rated9.0/10');
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Simon Savage');
     expect(container.querySelector('[data-card-round], [data-card-quote], [data-card-footer], [data-activity-stat]')).toBeNull();
     expect(container.textContent).not.toContain(review.review);
