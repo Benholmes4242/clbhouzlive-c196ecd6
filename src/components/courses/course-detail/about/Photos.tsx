@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCourseMediaCounts } from '@/hooks/useCourseMediaCounts';
 import AboutMediaStrip from '../AboutMediaStrip';
-import AboutSection from './AboutSection';
+import { Head86, Section86 } from './lower86Bits';
 
 interface PhotosProps {
   courseId: string;
@@ -34,21 +34,27 @@ const Photos: React.FC<PhotosProps> = ({ courseId, onSeeAll }) => {
   const photos = counts?.photos ?? 0;
   const videos = counts?.videos ?? 0;
 
-  /* No count while the read is in flight, and no video half when there are
+  /* No count while the read is in flight; Brief 86 D1 drops either half at 0
+     (no video half when there are
      none — "3 photos · 0 videos" states an absence nobody asked about. */
   const meta = isLoading
     ? null
     : [
-        t('courseDetail.mediaStrip.photoCount', { count: photos }),
+        photos > 0 ? t('courseDetail.mediaStrip.photoCount', { count: photos }) : null,
         videos > 0 ? t('courseDetail.mediaStrip.videoCount', { count: videos }) : null,
       ]
         .filter(Boolean)
         .join(' \u00B7 ');
 
   return (
-    <AboutSection heading={t('courseDetail.sections.photos')} meta={meta} bleed>
-      <AboutMediaStrip clubId={courseId} onSeeAllClick={onSeeAll} headerless gutter={20} />
-    </AboutSection>
+    <Section86 testId="photos">
+      <Head86
+        kicker={t('courseDetail.photos86.kicker', { defaultValue: 'From members' })}
+        title={t('courseDetail.photos86.title', { defaultValue: 'Photos and videos' })}
+        meta={meta || null}
+      />
+      <AboutMediaStrip clubId={courseId} onSeeAllClick={onSeeAll} headerless gutter={20} mosaic86 />
+    </Section86>
   );
 };
 

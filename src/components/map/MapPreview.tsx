@@ -18,6 +18,9 @@ interface MapPreviewProps {
   interactive?: boolean;
   colorful?: boolean;
   locationText?: string;
+  /** Brief 86 D2 (opt-in): reports 'loaded' on the map's load, 'failed' when
+   *  the map cannot start or errors before it loads. Callers without it are unchanged. */
+  onStatus?: (status: 'loaded' | 'failed') => void;
 }
 
 /**
@@ -36,6 +39,7 @@ export const MapPreview: React.FC<MapPreviewProps> = ({
   interactive = false,
   colorful = false,
   locationText,
+  onStatus,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -44,6 +48,9 @@ export const MapPreview: React.FC<MapPreviewProps> = ({
   const observerRef = useRef<IntersectionObserver | null>(null);
   const [mapInitialized, setMapInitialized] = useState(false);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const statusRef = useRef(onStatus);
+  statusRef.current = onStatus;
+  const loadedRef = useRef(false);
 
   // Validate coordinates
   const hasValidCoords = Number.isFinite(lat) && Number.isFinite(lng);
@@ -58,6 +65,7 @@ export const MapPreview: React.FC<MapPreviewProps> = ({
   useEffect(() => {
     if (!MAP_CONFIG.TOKEN) {
       AppLog.warn('[MapPreview]', 'VITE_MAPBOX_ACCESS_TOKEN not configured');
+      statusRef.current?.('failed');
       return;
     }
     if (!hasValidCoords) return;
@@ -69,21 +77,33 @@ export const MapPreview: React.FC<MapPreviewProps> = ({
 
       mapboxgl.accessToken = MAP_CONFIG.TOKEN;
 
-      const map = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: colorful ? MAP_CONFIG.STYLE_URL_COLOUR : MAP_CONFIG.STYLE_URL,
-        center: [lng, lat],
-        zoom,
-        interactive,
-        attributionControl: false,
-      });
+      let map: mapboxgl.Map;
+      try {
+        map = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: colorful ? MAP_CONFIG.STYLE_URL_COLOUR : MAP_CONFIG.STYLE_URL,
+          center: [lng, lat],
+          zoom,
+          interactive,
+          attributionControl: false,
+        });
+      } catch (error) {
+        AppLog.warn('[MapPreview]', 'map failed to start', error);
+        statusRef.current?.('failed');
+        return;
+      }
 
       mapRef.current = map;
+      map.on('error', () => {
+        if (mountedRef.current && !loadedRef.current) statusRef.current?.('failed');
+      });
 
       map.on('style.load', () => (colorful ? applyClbhouzMapDeclutter(map) : applyClbhouzMapStyle(map)));
 
       map.on('load', () => {
         if (mountedRef.current) {
+          loadedRef.current = true;
+          statusRef.current?.('loaded');
           setMapLoaded(true);
           map.resize();
         }

@@ -125,9 +125,11 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
           *,
           course_top100_memberships (
             list_id,
+            rank,
             top100_lists (
               slug,
-              name
+              name,
+              is_active
             )
           )
         `)

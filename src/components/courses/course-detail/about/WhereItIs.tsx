@@ -1,25 +1,26 @@
 /**
- * BRIEF_COURSE_TAB_REBUILD §3.9 — WHERE IT IS, flat.
+ * BRIEF_COURSE_TAB_REBUILD §3.9 — WHERE IT IS; Brief 86 D2 — GETTING THERE.
  *
- * The map card itself is UNTOUCHED (LocationMapCard's only consumer is this
- * section); what changed is that it now sits under the tab's section heading
- * with the place named as the meta, instead of floating in a padded block with
- * no title at all. Nearby pins still come from the same cached read the Nearby
- * section uses, so no extra request is made.
+ * One ov48 card: the map (170px), then a footer with a pin, the place and a
+ * small Directions button. The place is "{county}, {nation}" from placeText
+ * (never the data's grouping, e.g. "Britain & Ireland").
  *
- * THE THREE STATES, together:
- *   coordinates resolving — a skeleton the size of the card, so nothing jumps.
- *   resolved — the map.
- *   unresolvable — one plain sentence. A course with no coordinates is a fact
- *   about our data, not an error to dress up.
+ * THE MAP NEVER SHOWS EMPTY: while coordinates resolve, while tiles load, and
+ * after a failure or MAP_TIMEOUT_MS, the course hero photo shows dimmed
+ * (brightness .55) behind the pin. MapPreview reports its status through the
+ * opt-in onStatus prop. Taps (map and Directions) open the same expanded map
+ * LocationMapCard opened; LocationMapCard itself is untouched on disk.
+ *
+ * No coordinates at all — one plain sentence, as before.
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin, Navigation } from 'lucide-react';
 
-import { Skeleton } from '@/components/ui/skeleton';
-import { LocationMapCard } from '@/components/map';
+import { MapPreview } from '@/components/map/MapPreview';
+import { MapExpandedView } from '@/components/map/MapExpandedView';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
-import AboutSection from './AboutSection';
+import { Head86, Section86 } from './lower86Bits';
 
 export interface NearbyPin {
   id: string;
@@ -30,15 +31,23 @@ export interface NearbyPin {
   category: string;
 }
 
+/** After this long without a loaded map, the photo fallback stays for good. */
+export const MAP_TIMEOUT_MS = 8000;
+
 interface WhereItIsProps {
   courseName: string;
+  /** Brief 86: "{county}, {nation}" (placeText), never the grouping. */
   locationText: string;
   coords: { lat: number; lng: number } | null;
   coordsLoading: boolean;
   nearby: NearbyPin[];
   /** True when coords came from the club geocoding fallback (OpenStreetMap data), not the course row. */
   osmAttribution?: boolean;
+  /** The course hero photo, used dimmed while the map loads or after it fails. */
+  heroPhoto?: string | null;
 }
+
+type MapState = 'loading' | 'loaded' | 'failed';
 
 const WhereItIs: React.FC<WhereItIsProps> = ({
   courseName,
@@ -47,15 +56,92 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
   coordsLoading,
   nearby,
   osmAttribution = false,
+  heroPhoto = null,
 }) => {
   const { t } = useTranslation('courses');
+  const [state, setState] = React.useState<MapState>('loading');
+  const [expanded, setExpanded] = React.useState(false);
+  const lat = coords?.lat;
+  const lng = coords?.lng;
+
+  React.useEffect(() => {
+    setState('loading');
+    if (lat == null || lng == null) return;
+    const timer = window.setTimeout(() => setState((s) => (s === 'loaded' ? s : 'failed')), MAP_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [lat, lng]);
+
+  const onStatus = React.useCallback((s: 'loaded' | 'failed') => {
+    setState((prev) => (prev === 'failed' && s === 'loaded' ? prev : s));
+  }, []);
+
+  const head = (
+    <Head86
+      kicker={t('courseDetail.where86.kicker', { defaultValue: 'Getting there' })}
+      title={t('courseDetail.sections.whereItIs', { defaultValue: 'Where it is' })}
+    />
+  );
+
+  // eslint-disable-next-line settled/no-not-loading-empty-check -- coordsLoading comes from a plain geocode hook, not a gated React Query.
+  if (!coords && !coordsLoading) {
+    return (
+      <Section86 testId="where">
+        {head}
+        <p style={{ margin: '14px 20px 0', fontSize: 13, fontWeight: 600, color: A.MUTE, fontFamily: SANS }}>
+          {t('courseDetail.about.locationUnavailable')}
+        </p>
+      </Section86>
+    );
+  }
+
+  const showFallback = !coords || state !== 'loaded';
+  const open = () => { if (coords) setExpanded(true); };
 
   return (
-    <AboutSection heading={t('courseDetail.sections.whereItIs')} meta={locationText || null}>
-      {coordsLoading && !coords ? <Skeleton className="w-full h-[180px] rounded-xl" /> : null}
-
+    <Section86 testId="where">
+      {head}
+      <div className="cp86-map" data-where-card>
+        <div
+          className="cp86-mp"
+          role="button"
+          tabIndex={0}
+          aria-label={`Expand map for ${courseName}`}
+          onClick={open}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          }}
+        >
+          {coords && state !== 'failed' ? (
+            <MapPreview lat={coords.lat} lng={coords.lng} name={courseName} height={170} showExpandButton={false} colorful onStatus={onStatus} />
+          ) : null}
+          {showFallback ? (
+            <>
+              <div
+                className="cp86-fallback"
+                data-where-fallback={state}
+                style={heroPhoto ? { backgroundImage: `url("${heroPhoto}")` } : undefined}
+                aria-hidden="true"
+              />
+              <MapPin className="cp86-pin" size={28} strokeWidth={2.2} aria-hidden="true" />
+            </>
+          ) : null}
+        </div>
+        <div className="cp86-mapf">
+          <MapPin size={16} strokeWidth={2} color="rgba(248,250,252,0.7)" style={{ flexShrink: 0 }} aria-hidden="true" />
+          <div className="cp86-place" data-where-place>{locationText}</div>
+          <button type="button" className="cp86-dir" onClick={open} data-where-directions>
+            <Navigation size={13} strokeWidth={2.2} aria-hidden="true" />
+            {t('courseDetail.where86.directions', { defaultValue: 'Directions' })}
+          </button>
+        </div>
+      </div>
+      {coords && osmAttribution ? (
+        <div data-testid="osm-attribution" style={{ margin: '6px 20px 0', fontSize: 9.5, fontWeight: 400, color: A.FAINT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Locations © OpenStreetMap contributors</div>
+      ) : null}
       {coords ? (
-        <LocationMapCard
+        <MapExpandedView
+          open={expanded}
+          onOpenChange={setExpanded}
           lat={coords.lat}
           lng={coords.lng}
           name={courseName}
@@ -64,17 +150,7 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
           nearby={nearby}
         />
       ) : null}
-      {coords && osmAttribution ? (
-        <div data-testid="osm-attribution" style={{ marginTop: 6, fontSize: 9.5, fontWeight: 400, color: A.FAINT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Locations © OpenStreetMap contributors</div>
-      ) : null}
-
-      {/* eslint-disable-next-line settled/no-not-loading-empty-check -- coordsLoading comes from a plain geocode hook, not a gated React Query. */}
-      {!coords && !coordsLoading ? (
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: A.MUTE, fontFamily: SANS }}>
-          {t('courseDetail.about.locationUnavailable')}
-        </p>
-      ) : null}
-    </AboutSection>
+    </Section86>
   );
 };
 

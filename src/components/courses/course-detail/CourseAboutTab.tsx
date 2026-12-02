@@ -13,7 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 
-import { formatCourseLocation } from '@/utils/courseLocation';
+import { placeText } from './about/lower86Rules';
 import CourseFactsAndTees from './about/CourseFactsAndTees';
 import AboutThisPlace from './about/AboutThisPlace';
 import TheVerdict from './about/TheVerdict';
@@ -28,7 +28,7 @@ import KeepExploring from './about/KeepExploring';
 import ClaimFooterRow from './about/ClaimFooterRow';
 
 
-import CourseWebsiteSheet from './CourseWebsiteSheet';
+// Brief 86 D3: the website row opens the site directly; CourseWebsiteSheet.tsx stays on disk.
 import ClaimCourseSheet from './ClaimCourseSheet';
 import ClaimUnderReviewNotice from './ClaimUnderReviewNotice';
 import ClaimedCourseProfileLink from './ClaimedCourseProfileLink';
@@ -60,6 +60,7 @@ interface Course {
   longitude?: number | null;
   website_url?: string | null;
   club_id?: string | null;
+  course_top100_memberships?: Array<{ list_id?: string; rank?: number | null; top100_lists: { slug?: string | null; name?: string | null; is_active?: boolean | null } | null }>;
 }
 
 interface CourseAboutTabProps {
@@ -69,7 +70,6 @@ interface CourseAboutTabProps {
 
 const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
   const { t } = useTranslation('courses');
-  const [showWebsiteSheet, setShowWebsiteSheet] = useState(false);
   const [showClaimSheet, setShowClaimSheet] = useState(false);
   const { user } = useSupabaseSession();
   const [searchParams] = useSearchParams();
@@ -114,12 +114,6 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
   /* §3.6 — the rating reads now live inside WhatPeopleSay, and the friends
      average is not a figure on this tab at all: the friends strip below names
      the people, which is the more useful form of the same fact. */
-
-  const handleWebsiteClick = () => {
-    if (course.website_url) {
-      setShowWebsiteSheet(true);
-    }
-  };
 
 
   const handleRateClick = () => {
@@ -186,7 +180,8 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
             under a heading with the place named beside it. */}
         <WhereItIs
           courseName={course.name}
-          locationText={formatCourseLocation(course)}
+          locationText={placeText(course)}
+          heroPhoto={course.thumbnail_image ?? null}
           coords={coords ?? null}
           coordsLoading={coordsLoading}
           nearby={nearbyPins}
@@ -198,7 +193,6 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
             CourseActionRows.tsx is untouched and was deleted 10 Sep 2026. */}
         <KeepExploring
           course={course}
-          onWebsiteClick={course.website_url ? handleWebsiteClick : undefined}
           onClaimClick={
             course.club_id && claimStatus?.state === 'unclaimed'
               ? () => setShowClaimSheet(true)
@@ -234,16 +228,6 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
           onClose={() => setShowClaimSheet(false)}
           clubId={course.club_id}
           sourceCourseId={course.id}
-        />
-      )}
-
-      {course.website_url && (
-        <CourseWebsiteSheet
-          open={showWebsiteSheet}
-          onClose={() => setShowWebsiteSheet(false)}
-          course={course}
-          coords={coords ?? null}
-          onTabChange={onTabChange}
         />
       )}
 

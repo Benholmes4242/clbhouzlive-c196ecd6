@@ -20,6 +20,10 @@
  * COLOUR: amber means the viewing member and nothing else. The crown still
  * marks the course record (lowest gross, all time).
  *
+ * BRIEF 86 (Part C): the full state is one ov48 card without the gross record
+ * (the hero shows it), wrapping names, and a viewer line per board from
+ * recordViewerLine (isLowerBetterCategory + formatGapFromChampion).
+ *
  * NAVIGATION: one row, "All boards ›" — a right chevron, because it navigates
  * (to the Champions tab). It keeps the existing course_record_book_opened event.
  */
@@ -36,6 +40,8 @@ import type { CourseLegendRow, LegendCategory } from '@/lib/gam/types';
 import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseRecordSummary } from '../useCourseRecordSummary';
 import AboutSection, { ABOUT_KICKER, aboutFig } from './AboutSection';
+import { Head86, Section86 } from './lower86Bits';
+import { recordViewerLine } from './lower86Rules';
 
 /** The unit under each figure, so a bare number never has to explain itself. */
 const UNIT_KEY: Record<string, string> = {
@@ -69,35 +75,6 @@ const BoardFigure: React.FC<{ category: LegendCategory; value: number; tone: str
   );
 };
 
-/** Joint-holder faces: two overlapping 30px squircles, or one plus "+N". Decorative. */
-const STACK_CUT = '0 0 0 2px #0A0A0C';
-const HolderStack: React.FC<{ rows: CourseLegendRow[] }> = ({ rows }) => {
-  const [first, second] = rows;
-  const disc: React.CSSProperties = { position: 'absolute', top: 3, width: 30, height: 30, borderRadius: '34%', boxShadow: STACK_CUT };
-  return (
-    <div aria-hidden="true" style={{ position: 'relative', width: 52, height: 36 }}>
-      <div style={{ ...disc, left: 0, zIndex: 0 }}>
-        <SquircleAvatar src={first.user_photo_url} alt="" fallback={getInitialsFromName(first.user_display_name)} userId={first.user_id} size={30} thinRing />
-      </div>
-      {rows.length === 2 ? (
-        <div style={{ ...disc, left: 20, zIndex: 1 }}>
-          <SquircleAvatar src={second.user_photo_url} alt="" fallback={getInitialsFromName(second.user_display_name)} userId={second.user_id} size={30} thinRing />
-        </div>
-      ) : (
-        <div
-          style={{
-            ...disc, left: 20, zIndex: 1, background: 'rgba(248,250,252,0.16)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 10, fontWeight: 700, color: 'rgba(248,250,252,0.80)', fontFamily: SANS, ...FIGS,
-          }}
-        >
-          +{rows.length - 1}
-        </div>
-      )}
-    </div>
-  );
-};
-
 interface RecordBookProps {
   courseId: string;
   courseName: string;
@@ -125,11 +102,21 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
         })
       : null;
 
-  /* BRIEF_COURSE_TAB_1A V1 — nothing on the Course tab is about the viewer.
-     The viewer's standing on each board lives on the You and Boards tabs. */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const viewerLine = (_category: LegendCategory, _isYou: boolean, _shared = false): React.ReactNode => null;
-  void viewerByCategory;
+  /* Brief 86 C1/C2 — kicker and title; the gross record leaves this list
+     because the hero's glass card shows it. Fixed order otherwise. */
+  const kicker = t('courseDetail.records.kicker86', { defaultValue: 'The record book' });
+  const title86 = t('courseDetail.records.title86', { defaultValue: 'Who holds what here' });
+  const boards = previewRows.filter((r) => r.category !== 'lowest_gross_all_time');
+
+  /* Brief 86 C5 — All boards as a tile row; same destination, no caption. */
+  const tileRow = (
+    <div className="cp86-tilerow">
+      <button type="button" className="cp86-btn cp86-row" style={{ width: '100%' }} onClick={openBoards} data-record-all>
+        <span>{t('courseDetail.records.allBoards')}</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  );
 
   const drillDown = (
     <>
@@ -161,6 +148,16 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
 
   // NOBODY ON ANY BOARD — a sentence, not a card, and the link stays because
   // the destination explains what the boards are.
+  // Only the gross record is held: the hero shows it, so the book keeps its head and door.
+  if (hasAnyHolder && previewRows.length > 0 && boards.length === 0) {
+    return (
+      <Section86 testId="record-book">
+        <Head86 kicker={kicker} title={title86} meta={meta} />
+        {tileRow}
+      </Section86>
+    );
+  }
+
   if (!hasAnyHolder || previewRows.length === 0) {
     return (
       <AboutSection heading={heading}>
@@ -175,9 +172,8 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
   // ONE NAME, EVERY BOARD.
   // Joint holders break a sweep: two members jointly holding every board must
   // not read as "X holds all five" — the full state says it board by board.
-  const allUntied = previewRows.every((r) => r.rows.length === 1);
-  const holderIds = new Set(previewRows.map((r) => r.row.user_id));
-  const sweep = allUntied && holderIds.size === 1 && previewRows.length > 1 ? previewRows[0].row : null;
+  const holderIds = new Set(boards.map((r) => r.row.user_id));
+  const sweep = boards.every((r) => r.rows.length === 1) && holderIds.size === 1 && boards.length > 1 ? boards[0].row : null;
 
   if (sweep) {
     const isYou = !!user?.id && sweep.user_id === user.id;
@@ -206,20 +202,20 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
             >
               {isYou
                 ? t('courseDetail.records.sweepYou', {
-                    count: previewRows.length,
-                    boards: formatNumber(previewRows.length),
+                    count: boards.length,
+                    boards: formatNumber(boards.length),
                   })
                 : t('courseDetail.records.sweep', {
                     name: sweep.user_display_name ?? 'Golfer',
-                    count: previewRows.length,
-                    boards: formatNumber(previewRows.length),
+                    count: boards.length,
+                    boards: formatNumber(boards.length),
                   })}
             </div>
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, marginTop: 14 }}>
-          {previewRows.map(({ category, row }) => (
+          {boards.map(({ category, row }) => (
             <button
               key={category}
               type="button"
@@ -249,83 +245,77 @@ const RecordBook: React.FC<RecordBookProps> = ({ courseId, courseName, onSeeAll 
     );
   }
 
-  // FULL STATE — one row per board, each on its own hairline. The avatar
-  // column widens to 52px for the WHOLE list when any board is tied, so labels
-  // stay aligned; an untied course is pixel-identical to before.
-  const anyTied = previewRows.some((r) => r.rows.length > 1);
+  // FULL STATE (Brief 86 C3) — one ov48 card, a hairline between rows, each
+  // row with faces, label, wrapping names, the viewer's line and the figure.
   const isViewer = (r: { user_id: string; is_self: boolean }) =>
     r.is_self || (!!user?.id && r.user_id === user.id);
   const nameOf = (r: { user_id: string; is_self: boolean; user_display_name: string | null }) =>
     r.user_display_name ?? 'Golfer';
   return (
-    <AboutSection heading={heading} meta={meta}>
-      {/* BRIEF_RECORD_BOOK_NO_ROW_RULES: no row rules. The old 11px padding only
-          held text off each row's own rule; with no rule it moves into an 18px
-          gap, so all separation sits BETWEEN rows and each row reads as one block. */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
-        {previewRows.map(({ category, row, rows }) => {
+    <Section86 testId="record-book">
+      <Head86 kicker={kicker} title={title86} meta={meta} />
+      <div className="cp86-rbk" data-record-book-card>
+        {boards.map(({ category, row, rows }) => {
           const isYou = rows.some(isViewer);
-          const shared = rows.length > 1;
-          const tone = isYou ? A.AMBER_DEEP : A.INK;
+          const line = recordViewerLine(category, {
+            signedIn: !!user?.id,
+            holds: isYou,
+            viewerValue: viewerByCategory.get(category)?.row.value,
+            championValue: row.value,
+          });
           return (
             <button
               key={category}
               type="button"
               onClick={openBoards}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: `${anyTied ? 52 : 36}px 1fr 74px`,
-                alignItems: 'center',
-                gap: 12,
-                width: '100%',
-                textAlign: 'left',
-                background: 'transparent',
-                border: 0,
-                padding: '4px 0',
-                cursor: 'pointer',
-                fontFamily: SANS,
-              }}
+              className={`cp86-rb${isYou ? ' cp86-me' : ''}`}
+              data-record-row={category}
             >
-              {shared ? (
-                <HolderStack rows={rows} />
-              ) : (
-                <SquircleAvatar
-                  src={row.user_photo_url}
-                  alt={row.user_display_name ?? 'Golfer'}
-                  userId={row.user_id}
-                  size={36}
-                  thinRing
-                />
-              )}
-              <div style={{ minWidth: 0 }}>
-                <BoardLabel category={category} tone={isYou ? A.AMBER_DEEP : undefined} />
-                <div
-                  style={{
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: tone,
-                    marginTop: 3,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
+              <span className="cp86-rf" aria-hidden="true">
+                {rows.slice(0, 2).map((r) => <Face86 key={r.user_id} r={r} />)}
+              </span>
+              <div className="cp86-rm">
+                <div className="cp86-rlb" data-eyebrow="record-book-1">{legendCategoryLabel[category]}</div>
+                <div className="cp86-rnm" data-record-names>
                   {rows.length === 1
                     ? nameOf(row)
                     : rows.length === 2
                       ? t('courseDetail.records.jointTwo', { first: nameOf(rows[0]), second: nameOf(rows[1]) })
                       : t('courseDetail.records.jointMany', { first: nameOf(rows[0]), count: rows.length - 1 })}
                 </div>
-                {viewerLine(category, isYou, shared)}
+                {line ? (
+                  <div className={`cp86-rgap${line.kind === 'holds' ? ' cp86-g' : ''}`} data-record-viewer={line.kind}>
+                    {line.kind === 'holds'
+                      ? t('courseDetail.records.youHold')
+                      : t('courseDetail.records.youBack', {
+                          value: line.value,
+                          gap: line.gap,
+                          defaultValue: `You ${line.value} \u00B7 ${line.gap} back`,
+                        })}
+                  </div>
+                ) : null}
               </div>
-              <BoardFigure category={category} value={row.value} tone={tone} />
+              <div className="cp86-rv">
+                <b>{formatLegendValueCompact(category, row.value)}</b>
+                {UNIT_KEY[category] ? <span>{t(`courseDetail.records.units.${UNIT_KEY[category]}`)}</span> : null}
+              </div>
             </button>
           );
         })}
       </div>
-      {drillDown}
-    </AboutSection>
+      {tileRow}
+    </Section86>
   );
 };
+
+/** Brief 86 C3 — a 40px face; initials on #2a2a31 when there is no photo. */
+const Face86: React.FC<{ r: CourseLegendRow }> = ({ r }) =>
+  r.user_photo_url ? (
+    <span>
+      <SquircleAvatar src={r.user_photo_url} alt="" fallback={getInitialsFromName(r.user_display_name)} userId={r.user_id} size={40} thinRing />
+    </span>
+  ) : (
+    <span className="cp86-in">{getInitialsFromName(r.user_display_name)}</span>
+  );
 
 export default RecordBook;

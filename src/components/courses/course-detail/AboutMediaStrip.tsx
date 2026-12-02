@@ -89,6 +89,9 @@ interface AboutMediaStripProps {
   headerless?: boolean;
   /** Page gutter. 16 for the legacy callers, 20 on the rebuilt Course tab. */
   gutter?: number;
+  /** Brief 86 D1 (opt-in): the Course tab mosaic — margin 14px 16px 0, 210px
+   *  tall, 6px gaps, 16px tiles, "+n / See all" on #141418. Content and taps unchanged. */
+  mosaic86?: boolean;
 }
 
 /**
@@ -129,13 +132,14 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
   onSeeAllClick,
   headerless = false,
   gutter = 16,
+  mosaic86 = false,
 }) => {
   const { t } = useTranslation('courses');
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
 
-  const maxItems = isMobile ? 3 : 9;
+  const maxItems = isMobile || mosaic86 ? 3 : 9;
   const fetchLimit = mediaFetchLimit(isMobile);
   const pad = `0 ${gutter}px`;
 
@@ -345,7 +349,9 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
         {!headerless && <Header photoCount={0} videoCount={0} />}
         <div
           style={
-            isMobile
+            mosaic86
+              ? { display: 'grid', gridTemplateColumns: '2fr 1fr', gridTemplateRows: '1fr 1fr', gap: 6, height: 210, margin: '14px 16px 0' }
+              : isMobile
               ? { display: 'grid', gridTemplateColumns: '2fr 1fr', gridAutoRows: 55, gap: 4, padding: pad }
               : { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, padding: pad }
           }
@@ -354,7 +360,9 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
             <div
               key={i}
               style={
-                isMobile && i === 0
+                mosaic86
+                  ? { ...(i === 0 ? { gridRow: '1 / span 2' } : {}), height: '100%', borderRadius: 16, background: 'rgba(255,255,255,0.08)' }
+                  : isMobile && i === 0
                   ? { gridRow: '1 / span 2', height: '100%', borderRadius: 10, background: 'rgba(255,255,255,0.08)' }
                   : { height: '100%', borderRadius: 8, background: 'rgba(255,255,255,0.08)' }
               }
@@ -420,14 +428,17 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
       {!headerless && <Header photoCount={photoCount} videoCount={videoCount} />}
 
       <div
+        data-mosaic86={mosaic86 || undefined}
         style={
-          isMobile
+          mosaic86
+            ? { display: 'grid', gridTemplateColumns: mediaTiles.length >= 3 ? '2fr 1fr' : 'repeat(2, minmax(0, 1fr))', gridTemplateRows: mediaTiles.length >= 3 ? '1fr 1fr' : '1fr', gap: 6, height: 210, margin: '14px 16px 0' }
+            : isMobile
             ? { display: 'grid', gridTemplateColumns: '2fr 1fr', gridAutoRows: 55, gap: 4, padding: pad }
             : { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, padding: pad }
         }
       >
         {mediaTiles.map((media, index) => {
-          const isHero = isMobile && index === 0 && mediaTiles.length >= 3;
+          const isHero = (isMobile || mosaic86) && index === 0 && mediaTiles.length >= 3;
           const isLastTile = index === mediaTiles.length - 1;
           const showOverflow = isLastTile && overflowCount > 0;
           const btnRef = React.createRef<HTMLButtonElement>();
@@ -462,7 +473,9 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
               }}
               style={{
                 position: 'relative',
-                ...(isHero
+                ...(mosaic86
+                  ? { ...(isHero ? { gridRow: '1 / span 2' } : {}), height: '100%', borderRadius: 16 }
+                  : isHero
                   ? { gridRow: '1 / span 2', height: '100%', borderRadius: 10 }
                   : { height: isMobile ? '100%' : undefined, aspectRatio: isMobile ? undefined : '1', borderRadius: 8 }),
                 overflow: 'hidden',
@@ -506,15 +519,15 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
                   style={{
                     position: 'absolute',
                     inset: 0,
-                    background: '#2A313A',
+                    background: mosaic86 ? '#141418' : '#2A313A',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                    <span style={{ ...FIGURE, color: A.INK, fontSize: 19 }}>+{overflowCount}</span>
-                    <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 10, fontWeight: 600 }}>{t('courseDetail.mediaStrip.seeAll')}</span>
+                    <span style={{ ...FIGURE, color: A.INK, fontSize: mosaic86 ? 22 : 19 }}>+{overflowCount}</span>
+                    <span style={mosaic86 ? { color: 'rgba(248,250,252,0.6)', fontSize: 11, marginTop: 2 } : { color: 'rgba(255,255,255,0.85)', fontSize: 10, fontWeight: 600 }}>{t('courseDetail.mediaStrip.seeAll')}</span>
                   </div>
                 </div>
               )}

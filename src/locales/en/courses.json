@@ -927,7 +927,12 @@
       "exploreList": "Explore the full list",
       "kicker": "KEEP EXPLORING",
       "nearby": "More courses nearby",
-      "top100Suffix": "{{region}} Top 100"
+      "top100Suffix": "{{region}} Top 100",
+      "moreIn": "More courses in {{area}}",
+      "onList": "#{{rank}} on the {{list}}",
+      "kicker86": "Keep exploring",
+      "title86": "More around here",
+      "officialWebsite": "Official website"
     },
     "friends": {
       "kicker": "FRIENDS WHO PLAYED HERE",
@@ -1128,7 +1133,10 @@
       "youValue": "You {{value}}",
       "jointTwo": "{{first}} & {{second}}",
       "jointMany": "{{first}} & {{count}} others",
-      "youShare": "You share this board"
+      "youShare": "You share this board",
+      "kicker86": "The record book",
+      "title86": "Who holds what here",
+      "youBack": "You {{value}} · {{gap}} back"
     },
     "sections": {
       "aboutThisPlace": "About this place",
@@ -1541,7 +1549,13 @@
       "parScaleLabel": "Average over par, by par",
       "parScaleLevel": "level",
       "parHoles_one": "{{holes}} hole",
-      "parHoles_other": "{{holes}} holes"
+      "parHoles_other": "{{holes}} holes",
+      "lede86_one": "The field's average over par on each hole, from {{rounds}} round with hole-by-hole detail.",
+      "lede86_other": "The field's average over par on each hole, from {{rounds}} rounds with hole-by-hole detail.",
+      "toughestRun": "Toughest run",
+      "runSub": "{{sum}} over 3",
+      "keyHardest": "Hardest",
+      "keyEasiest": "Easiest"
     },
     "tees": {
       "kicker": "The tees",
@@ -1573,7 +1587,15 @@
       "title_one": "{{score}} from one golfer",
       "title_other": "{{score}} from {{golfers}} golfers",
       "youFirst": "You got here first",
-      "youFirstBody": "Your {{score}} is the course's score until someone else rates it."
+      "youFirstBody": "Your {{score}} is the course's score until someone else rates it.",
+      "highestOne": "{{a}} rates highest",
+      "highestTwo": "{{a}} and {{b}} rate highest",
+      "highestEven": "Rated evenly across the board",
+      "inLine": "In line",
+      "below": "{{d}} below",
+      "above": "{{d}} above",
+      "seeAllN_one": "See all {{n}} review",
+      "seeAllN_other": "See all {{n}} reviews"
     },
     "populations": {
       "everyRound": "Every round played here",
@@ -1641,6 +1663,14 @@
       "yards": "{{n}} yds",
       "par": "par {{n}}",
       "competition": "COMPETITION"
+    },
+    "photos86": {
+      "kicker": "From members",
+      "title": "Photos and videos"
+    },
+    "where86": {
+      "kicker": "Getting there",
+      "directions": "Directions"
     }
   },
   "courseHero": {

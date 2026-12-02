@@ -1,10 +1,15 @@
+/**
+ * Brief 86 D4 — THE MANAGING CLUB TILE. Crest 44px on white, name with the
+ * verified tick, "Manages this course", and Visit profile as a WHITE outlined
+ * button (amber is only ever "you"). Same destination as before.
+ */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
-import { AMBER, INK, INK_FAINT, INK_TINT_06 } from '@/features/courses/_shared/tokens';
 import type { ClaimingBusiness } from '@/hooks/useCourseClaim';
-
+import '@/styles/tour-overview-hybrid.css';
+import './about/lower86.css';
 
 interface Props {
   business: ClaimingBusiness;
@@ -16,39 +21,21 @@ const ClaimedCourseProfileLink: React.FC<Props> = ({ business }) => {
   const target = `/business/${business.slug ?? business.id}`;
 
   return (
-    <div style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 8,
-          background: INK_TINT_06,
-          overflow: 'hidden',
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+    <div className="cp86-club" data-managing-club>
+      <div className="cp86-crest">
         {business.logo_url ? (
-          <img
-            src={business.logo_url}
-            alt={business.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
+          <img src={business.logo_url} alt={business.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
-          <span style={{ fontSize: 14, fontWeight: 700, color: INK_FAINT }}>
-            {business.name.slice(0, 1)}
-          </span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#0A0A0C' }}>{business.name.slice(0, 1)}</span>
         )}
       </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+      <div className="cp86-cn">
+        <div>
           <span
             style={{
-              fontSize: 13,
+              fontSize: 14.5,
               fontWeight: 700,
-              color: INK,
+              color: '#F8FAFC',
               lineHeight: 1.3,
               minWidth: 0,
               overflowWrap: 'anywhere',
@@ -58,28 +45,14 @@ const ClaimedCourseProfileLink: React.FC<Props> = ({ business }) => {
           </span>
           {business.is_verified && <VerifiedBadge size="sm" />}
         </div>
-        <div style={{ fontSize: 11, color: INK_FAINT, marginTop: 2 }}>
-          {t('courseDetail.claim.profileLink.manages')}
-        </div>
+        <span>{t('courseDetail.claim.profileLink.manages')}</span>
       </div>
       <button
         type="button"
+        className="cp86-vp"
+        data-visit-profile
         onClick={() => navigate(target, { state: { source: 'course_page' } })}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 4,
-          padding: '8px 16px',
-          borderRadius: 20,
-          background: 'transparent',
-          border: `1.5px solid ${AMBER}`,
-          fontSize: 12,
-          fontWeight: 700,
-          color: AMBER,
-          cursor: 'pointer',
-          flexShrink: 0,
-          whiteSpace: 'nowrap',
-        }}
+        style={{ fontSize: 12.5, flexShrink: 0, whiteSpace: 'nowrap' }}
       >
         {t('courseDetail.claim.profileLink.visit')}
       </button>

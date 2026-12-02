@@ -23,6 +23,12 @@
  * ratings, at every count above; below two, nothing takes its place. The
  * CategoryScores "pairs" block is removed from this component only.
  *
+ * BRIEF 86 (Part B): the full state is one ov48 card — 56px overall, band word,
+ * count, the viewer's amber rating with YOU and a gap word (RATING_IN_LINE_DELTA),
+ * category bars with amber ticks where the viewer scored, and two tile buttons.
+ * The title names the best-rated category. The YOU pill and caption are gone.
+ * The bars keep the CRM2.1 two-rating gate (hasCommunityAverage via fewReviewFacts).
+ *
  * ONLY-RATER STATE (CRM1.7b): when the single rating is the viewer's own,
  * there is no community figure — the section says so and shows the viewer's
  * score in amber instead.
@@ -37,11 +43,13 @@ import { fewReviewFacts } from '@/lib/reviews/fewReviews';
 import { hasCommunityAverage } from '@/lib/reviews/sampleRules';
 import { getRatingTierLabel } from '@/lib/ratingTier';
 import { SURFACE } from '@/lib/tokens/surface';
-import { inkWithAlpha } from '@/lib/tokens/surfaces';
 import { A, SANS, FIGS } from '@/features/courses/components/holes/analytical/tokens';
 import { CategoryBarGrid } from '@/components/shared/CategoryBarGrid';
 import AboutSection, { AboutHairline } from './AboutSection';
 import { shotsInWords } from './courseVerdict';
+import { Head86, Section86 } from './lower86Bits';
+import { ratingsTitle, viewerGap } from './lower86Rules';
+import { formatNumber } from '@/i18n/format';
 
 interface WhatPeopleSayProps {
   courseId: string;
@@ -160,43 +168,80 @@ const WhatPeopleSay: React.FC<WhatPeopleSayProps> = ({
     );
   }
 
-  /* CRM1.2 — the unchanged headline key, now fed the viewer-excluding pair:
-     nine ratings of which one is the viewer's reads "9.3 from eight golfers". */
-  const title = t('courseDetail.reviewsHead.title', {
-    count,
-    score: (score ?? 0).toFixed(1),
-    golfers: shotsInWords(count),
-  });
-
+  /* Brief 86 B1 — the title names the best-rated category; with no category
+     figures yet it keeps the CRM1.2 headline (states are Brief 87). */
   const facts = fewReviewFacts(community);
+  const named = facts ? ratingsTitle(facts.bands) : null;
+  const title = !named
+    ? t('courseDetail.reviewsHead.title', { count, score: (score ?? 0).toFixed(1), golfers: shotsInWords(count) })
+    : named.kind === 'one'
+      ? t('courseDetail.reviewsHead.highestOne', { a: named.a, defaultValue: `${named.a} rates highest` })
+      : named.kind === 'two'
+        ? t('courseDetail.reviewsHead.highestTwo', { a: named.a, b: named.b, defaultValue: `${named.a} and ${named.b} rate highest` })
+        : t('courseDetail.reviewsHead.highestEven', { defaultValue: 'Rated evenly across the board' });
+
   const ratedViewer = yours != null;
+  const viewerRow = ratedViewer && user?.id
+    ? (sampleRows ?? []).find((r) => r.user_id === user.id && r.rating != null && Number.isFinite(r.rating))
+    : undefined;
+  const youBy: Record<string, number | null | undefined> = {
+    design: viewerRow?.design_score,
+    condition: viewerRow?.condition_score,
+    clubhouse: viewerRow?.clubhouse_score,
+    facilities: viewerRow?.facilities_score,
+  };
+  const gap = ratedViewer && score != null ? viewerGap(yours as number, score) : null;
+  const gapText = !gap
+    ? null
+    : gap.kind === 'inLine'
+      ? t('courseDetail.reviewsHead.inLine', { defaultValue: 'In line' })
+      : gap.kind === 'below'
+        ? t('courseDetail.reviewsHead.below', { d: gap.d, defaultValue: `${gap.d} below` })
+        : t('courseDetail.reviewsHead.above', { d: gap.d, defaultValue: `${gap.d} above` });
 
   return (
-    <AboutSection kicker={t('courseDetail.reviewsHead.kicker')} title={title}>
-      {/* CRM1.3/1.4 — the Reviews tab's figure row: ink score, tier over count, YOU pill at the end. */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginTop: 15 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 13, minWidth: 0 }}>
-          <strong data-community-score style={{ color: SURFACE.dark.ink, fontSize: 48, lineHeight: 0.9, fontWeight: 700, ...FIGS }}>{score?.toFixed(1)}</strong>
-          <div style={{ minWidth: 0 }}>
-            {/* CRM2.1 — the tier word needs two community ratings; below that its slot collapses. */}
-            {hasCommunityAverage(count) && <div style={{ color: SURFACE.dark.ink, fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>{getRatingTierLabel(score)}</div>}
-            <div data-community-rater-count={count} style={{ color: SURFACE.dark.dim, fontSize: 11.5, lineHeight: 1.45, marginTop: 2, overflowWrap: 'anywhere', ...FIGS }}>{count} {count === 1 ? 'rating' : 'ratings'}</div>
+    <Section86 testId="what-people-say">
+      <Head86 kicker={t('courseDetail.reviewsHead.kicker')} title={title} />
+      <div className="cp86-card" data-wps-card>
+        <div className="cp86-rate">
+          <b data-community-score>{score?.toFixed(1)}</b>
+          <div className="cp86-rl">
+            {/* CRM2.1 — the band word needs two community ratings; below that its slot collapses. */}
+            {hasCommunityAverage(count) && <span data-wps-band>{getRatingTierLabel(score)}</span>}
+            <small data-community-rater-count={count}>{count} {count === 1 ? 'rating' : 'ratings'}</small>
           </div>
+          {ratedViewer ? (
+            <div className="cp86-ryou" data-viewer-delta>
+              <b>{(yours as number).toFixed(1)}</b>
+              <span>{t('courseDetail.records.you', { defaultValue: 'You' })}</span>
+              {gapText ? <small data-viewer-gap={gap?.kind}>{gapText}</small> : null}
+            </div>
+          ) : null}
         </div>
-        {ratedViewer && community.delta != null && <div data-viewer-delta style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, padding: '5px 10px', whiteSpace: 'nowrap', flex: '0 0 auto', borderRadius: 999, border: `1px solid ${inkWithAlpha(A.AMBER, 0.35)}`, background: inkWithAlpha(A.AMBER, 0.07) }}><span style={{ color: SURFACE.dark.mute, fontSize: 10, fontWeight: 700, textTransform: 'uppercase' }}>You</span><b style={{ color: A.INK, fontSize: 14, ...FIGS }}>{yours?.toFixed(1)}</b><span style={{ color: A.INK, fontSize: 10, fontWeight: 700, ...FIGS }}>{community.delta > 0 ? '▲' : community.delta < 0 ? '▼' : ''} {Math.abs(community.delta).toFixed(1)}</span></div>}
+
+        {/* CRM1.6 — the shared 2×2 category bars, two community ratings and up. */}
+        {facts && facts.bands.length > 0 && (
+          <div className="cp86-cats">
+            <CategoryBarGrid
+              viewerTicks
+              items={facts.bands.map((b) => ({ key: b.key, label: b.label, value: b.mean, you: ratedViewer ? youBy[b.key] ?? null : null }))}
+            />
+          </div>
+        )}
       </div>
 
-      {/* CRM1.6 — the shared 2×2 category bars, no kicker, heading or prose; two community ratings and up. */}
-      {facts && facts.bands.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <CategoryBarGrid items={facts.bands.map(b => ({ key: b.key, label: b.label, value: b.mean }))} />
-        </div>
-      )}
-
-      {rateAction}
-
-      {seeAll}
-    </AboutSection>
+      <div className="cp86-btns" data-wps-buttons style={onSeeAllReviews ? undefined : { gridTemplateColumns: 'auto' }}>
+        <button type="button" className="cp86-btn" onClick={onRateClick} data-wps-rate>
+          {yours != null ? t('courseDetail.place.editRating') : t('courseDetail.communityScore.rateThis')}
+        </button>
+        {onSeeAllReviews ? (
+          <button type="button" className="cp86-btn cp86-row" onClick={onSeeAllReviews} data-wps-see-all>
+            <span>{t('courseDetail.reviewsHead.seeAllN', { count, n: formatNumber(count), defaultValue: `See all ${formatNumber(count)} reviews` })}</span>
+            <span aria-hidden="true">›</span>
+          </button>
+        ) : null}
+      </div>
+    </Section86>
   );
 };
 

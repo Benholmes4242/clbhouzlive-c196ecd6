@@ -4,7 +4,9 @@
  * ONE source: get_course_hole_analysis. F1: the lede states total_rounds
  * (rounds logged with hole-by-hole detail), never rounds_tracked; with
  * total_rounds 0 or no holes the whole section is absent, with no fallback.
- * The red/green bars, the Worst hole cell and the observation all read
+ * Brief 86: one-line lede, chart card with a key, Front/Back/Toughest run
+ * tiles, plain caption, by-par card and a white All 18 holes link.
+ * The red/green bars and the observation read
  * deriveCourseVerdict, the same computation as the verdict's fact tiles.
  * D4: no cross-course par-type comparison exists, so none is drawn.
  * Replaces HowItPlays on this tab (HowItPlays.tsx is left on disk).
@@ -14,14 +16,15 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { formatNumber } from '@/i18n/format';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { A, FIGS, RAMP_TOPAR, SANS } from '@/features/courses/components/holes/analytical/tokens';
+import { RAMP_TOPAR } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
-import AboutSection from './AboutSection';
+import { Head86, Section86 } from './lower86Bits';
+import { signedFig, toughestRun } from './lower86Rules';
 import AllHolesSheet from './AllHolesSheet';
 import { deriveCourseVerdict, sharePct, signed } from './courseVerdict';
-import { B, BAR_NEUTRAL, Said, SMALL_LABEL } from './verdictBits';
 
-const CHART_H = 56;
+/** Brief 86 A2 — chart colours: hardest red, easiest green, others neutral. */
+export const DEFENDS86 = { HARD: '#F0544A', EASY: '#3DDC97', NEUTRAL: 'rgba(248,250,252,0.22)', INK: '#F8FAFC' } as const;
 
 /* PTR1.1 — the par-type rows share ONE FIXED scale, −0.20 to +1.20 shots over
    par. It is a constant, never derived from the data: a dot in the same place
@@ -88,6 +91,9 @@ const DefendsPar: React.FC<{ courseId: string; courseName?: string | null }> = (
   const parRows = orderParTypes(v.parTypes);
   const hardestPar = hardestParType(parRows)?.par ?? null;
   const labelled = new Set([v.holes[0].hole_no, 9, v.easiest.hole_no, v.hardest.hole_no]);
+  const run = toughestRun(v.holes);
+  const tone = (n: number) =>
+    n === v.hardest.hole_no ? DEFENDS86.HARD : n === v.easiest.hole_no ? DEFENDS86.EASY : null;
 
   let nineLine: React.ReactNode = null;
   if (v.front != null && v.back != null) {
@@ -100,14 +106,14 @@ const DefendsPar: React.FC<{ courseId: string; courseName?: string | null }> = (
       Math.abs(d) < 0.05 ? (
         <>
           {t('courseDetail.defends.ninesLevel')}
-          <B>{hardestClause}</B>.
+          <b>{hardestClause}</b>.
         </>
       ) : (
         <>
           {t(d > 0 ? 'courseDetail.defends.backCosts' : 'courseDetail.defends.frontCosts')}
-          <B>{t('courseDetail.defends.shotsMore', { shots: Math.abs(d).toFixed(1) })}</B>
+          <b>{t('courseDetail.defends.shotsMore', { shots: Math.abs(d).toFixed(1) })}</b>
           {t(d > 0 ? 'courseDetail.defends.thanFront' : 'courseDetail.defends.thanBack')}
-          <B>{hardestClause}</B>.
+          <b>{hardestClause}</b>.
         </>
       );
   }
@@ -122,188 +128,137 @@ const DefendsPar: React.FC<{ courseId: string; courseName?: string | null }> = (
       ]
     : [];
 
+  const tiles: { key: string; v: string; l: string; sub: string | null }[] = [
+    ...(v.front != null && v.back != null
+      ? [
+          { key: 'front', v: signed(v.front), l: t('courseDetail.defends.front'), sub: null },
+          { key: 'back', v: signed(v.back), l: t('courseDetail.defends.back'), sub: null },
+        ]
+      : []),
+    ...(run
+      ? [{
+          key: 'run',
+          v: `${run.from}\u2013${run.to}`,
+          l: t('courseDetail.defends.toughestRun', { defaultValue: 'Toughest run' }),
+          sub: t('courseDetail.defends.runSub', { sum: signedFig(run.sum, 2), defaultValue: `${signedFig(run.sum, 2)} over 3` }),
+        }]
+      : []),
+  ];
+  const cols = `repeat(${v.holes.length}, minmax(0, 1fr))`;
+  const ledeFallback = `The field's average over par on each hole, from ${formatNumber(sample)} ${sample === 1 ? 'round' : 'rounds'} with hole-by-hole detail.`;
+
   return (
-    <AboutSection kicker={t('courseDetail.defends.kicker')} title={t('courseDetail.defends.title')}>
-      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: A.MUTE, fontFamily: SANS, ...FIGS }}>
-        {t('courseDetail.defends.lede', { count: sample, rounds: formatNumber(sample) })}
+    <Section86 testId="defends">
+      <Head86 kicker={t('courseDetail.defends.kicker')} title={t('courseDetail.defends.title')} />
+      <p className="cp86-lede" data-defends-lede>
+        {t('courseDetail.defends.lede86', { count: sample, rounds: formatNumber(sample), defaultValue: ledeFallback })}
       </p>
 
-      <div style={{ marginTop: 14 }} aria-hidden="true">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${v.holes.length}, minmax(0, 1fr))`,
-            gap: 4,
-            alignItems: 'end',
-            height: CHART_H,
-            borderBottom: `1px solid ${A.HAIRLINE}`,
-          }}
-        >
+      <div className="cp86-card" data-defends-chart>
+        <div className="cp86-chart" style={{ gridTemplateColumns: cols }} aria-hidden="true">
           {v.holes.map((h) => (
             <span
               key={h.hole_no}
               data-testid={`defends-bar-${h.hole_no}`}
               style={{
-                display: 'block',
-                height: Math.max(2, (Math.max(0, h.avg_to_par) / max) * CHART_H),
-                borderRadius: 1.5,
-                background:
-                  h.hole_no === v.hardest.hole_no ? A.RED : h.hole_no === v.easiest.hole_no ? A.GREEN : BAR_NEUTRAL,
+                height: `${Math.max(2, (Math.max(0, h.avg_to_par) / max) * 100)}%`,
+                background: tone(h.hole_no) ?? DEFENDS86.NEUTRAL,
               }}
             />
           ))}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${v.holes.length}, minmax(0, 1fr))`, gap: 4, marginTop: 6 }}>
+        <div className="cp86-axis" style={{ gridTemplateColumns: cols }} aria-hidden="true">
           {v.holes.map((h) => {
-            const hi = h.hole_no === v.hardest.hole_no ? A.RED : h.hole_no === v.easiest.hole_no ? A.GREEN : null;
+            const hi = tone(h.hole_no);
             return (
-              <span
-                key={h.hole_no}
-                style={{ textAlign: 'center', fontSize: 8.5, fontWeight: 700, color: hi ?? A.FAINT, ...FIGS }}
-              >
+              <span key={h.hole_no} data-defends-axis={h.hole_no} style={hi ? { color: hi } : undefined}>
                 {labelled.has(h.hole_no) ? h.hole_no : ''}
               </span>
             );
           })}
         </div>
+        <div className="cp86-key" data-defends-key>
+          <span><i style={{ background: DEFENDS86.HARD }} />{t('courseDetail.defends.keyHardest', { defaultValue: 'Hardest' })}</span>
+          <span><i style={{ background: DEFENDS86.EASY }} />{t('courseDetail.defends.keyEasiest', { defaultValue: 'Easiest' })}</span>
+        </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, marginTop: 13 }}>
-        {[
-          ...(v.front != null && v.back != null
-            ? [
-                { v: signed(v.front), l: t('courseDetail.defends.front') },
-                { v: signed(v.back), l: t('courseDetail.defends.back') },
-              ]
-            : []),
-          { v: signed(v.hardest.avg_to_par), l: t('courseDetail.defends.worst') },
-        ].map((c) => (
-          <div key={c.l} style={{ flex: 1, border: `1px solid ${A.HAIRLINE}`, borderRadius: 10, padding: 10 }}>
-            <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.03em', color: A.INK, ...FIGS }}>{c.v}</div>
-            <div style={{ ...SMALL_LABEL, lineHeight: 1, marginTop: 4 }}>{c.l}</div>
-          </div>
-        ))}
-      </div>
-      {nineLine ? <Said>{nineLine}</Said> : null}
+      {tiles.length > 0 ? (
+        <div className="cp86-tiles" data-defends-tiles style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+          {tiles.map((c) => (
+            <div key={c.key} className="cp86-tile" data-defends-tile={c.key}>
+              <b>{c.v}</b>
+              <span>{c.l}</span>
+              <small>{c.sub ?? '\u00A0'}</small>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {nineLine ? <p className="cp86-said" data-defends-said>{nineLine}</p> : null}
 
-      <div style={{ ...SMALL_LABEL, marginTop: 18 }}>{t('courseDetail.defends.parScaleLabel')}</div>
-      <div style={{ marginTop: 10 }}>
+      <div className="cp86-card" data-defends-par>
+        <div className="cp86-label">{t('courseDetail.defends.parScaleLabel')}</div>
         {parRows.map((p) => {
-          const amber = p.par === hardestPar;
+          const hard = p.par === hardestPar;
+          const ink = hard ? DEFENDS86.HARD : DEFENDS86.INK;
           return (
-            <div
-              key={p.par}
-              data-testid={`par-type-row-${p.par}`}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '74px minmax(0, 1fr) 58px',
-                alignItems: 'center',
-                gap: 11,
-                padding: '7px 0',
-                fontFamily: SANS,
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: A.INK, lineHeight: 1.2 }}>
-                  {t('courseDetail.verdict.parType', { par: p.par })}
-                </div>
-                <div style={{ fontSize: 9.5, fontWeight: 400, color: A.DIM, marginTop: 2, ...FIGS }}>
-                  {t('courseDetail.defends.parHoles', { count: p.holes, holes: formatNumber(p.holes) })}
-                </div>
+            <div key={p.par} className="cp86-pr" data-testid={`par-type-row-${p.par}`}>
+              <div className="cp86-pl">
+                <b>{t('courseDetail.verdict.parType', { par: p.par })}</b>
+                <span>{t('courseDetail.defends.parHoles', { count: p.holes, holes: formatNumber(p.holes) })}</span>
               </div>
-              <div style={{ position: 'relative', height: 3, borderRadius: 2, background: A.TRACK }}>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: `${LEVEL_TICK_PCT}%`,
-                    top: -4,
-                    width: 1,
-                    height: 11,
-                    background: 'rgba(255,255,255,0.22)',
-                  }}
-                />
-                <span
-                  data-testid={`par-type-dot-${p.par}`}
-                  style={{
-                    position: 'absolute',
-                    left: `${parTypeTrackPct(p.perHole)}%`,
-                    top: '50%',
-                    width: 9,
-                    height: 9,
-                    borderRadius: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    background: amber ? A.RED : 'rgba(248,250,252,0.62)',
-                  }}
-                />
+              <div className="cp86-pt">
+                <i className="cp86-z" aria-hidden="true" style={{ left: `${LEVEL_TICK_PCT}%` }} />
+                <em data-testid={`par-type-dot-${p.par}`} style={{ left: `${parTypeTrackPct(p.perHole)}%`, background: ink }} />
               </div>
-              <div
-                data-testid={`par-type-figure-${p.par}`}
-                style={{
-                  textAlign: 'right',
-                  fontSize: 15,
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
-                  color: amber ? A.RED : A.INK,
-                  ...FIGS,
-                }}
-              >
-                {signed(p.perHole, 2)}
+              <div className="cp86-pv" data-testid={`par-type-figure-${p.par}`} style={{ color: ink }}>
+                {signedFig(p.perHole, 2)}
               </div>
             </div>
           );
         })}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginTop: 3,
-          paddingLeft: 85,
-          paddingRight: 69,
-          fontSize: 9.5,
-          color: A.FAINT,
-          fontFamily: SANS,
-          ...FIGS,
-        }}
-      >
-        <span>{signed(PAR_SCALE_MIN, 2)}</span>
-        <span>{t('courseDetail.defends.parScaleLevel')}</span>
-        <span>{signed(PAR_SCALE_MAX, 2)}</span>
-      </div>
+        <div className="cp86-pax" aria-hidden="true">
+          <span />
+          <div>
+            <span>{signedFig(PAR_SCALE_MIN, 2)}</span>
+            <span>{t('courseDetail.defends.parScaleLevel')}</span>
+            <span>{signedFig(PAR_SCALE_MAX, 2)}</span>
+          </div>
+          <span />
+        </div>
 
-      {o ? (
-        <>
-          <div style={{ display: 'flex', height: 7, borderRadius: 999, overflow: 'hidden', marginTop: 16 }} aria-hidden="true">
-            {bands.map((b) => (
-              <div key={b.key} style={{ width: `${(b.n / o.total) * 100}%`, background: b.color }} />
-            ))}
-          </div>
-          <div style={{ display: 'flex', marginTop: 9 }}>
-            {bands.map((b, i) => (
-              <div key={b.key} style={{ flex: 1, textAlign: i >= 2 ? 'right' : 'left' }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: b.key === 'par' ? A.INK : b.color, ...FIGS }}>
-                  {sharePct(b.n, o.total)}%
+        {o ? (
+          <>
+            <div className="cp86-dist" aria-hidden="true">
+              {bands.map((b) => (
+                <i key={b.key} style={{ display: 'block', width: `${(b.n / o.total) * 100}%`, background: b.color }} />
+              ))}
+            </div>
+            <div className="cp86-dl">
+              {bands.map((b) => (
+                <div key={b.key}>
+                  <b style={{ color: b.key === 'par' ? DEFENDS86.INK : b.color }}>{sharePct(b.n, o.total)}%</b>
+                  <span>{b.label}</span>
                 </div>
-                <div style={{ ...SMALL_LABEL, lineHeight: 1, marginTop: 2 }}>{b.label}</div>
-              </div>
-            ))}
-          </div>
-        </>
-      ) : null}
+              ))}
+            </div>
+          </>
+        ) : null}
+      </div>
 
       <button
         type="button"
+        className="cp86-link"
+        data-defends-all
         onClick={() => {
           analyticsEvents.track('course_all_18_holes', { course_id: courseId, holes: v.holes.length });
           setSheet(true);
         }}
-        style={{ display: 'block', marginTop: 9, padding: 0, background: 'transparent', border: 0, cursor: 'pointer', fontFamily: SANS, fontSize: 12, fontWeight: 700, color: A.AMBER }}
       >
         {t('courseDetail.plays.allHoles', { count: v.holes.length, holes: formatNumber(v.holes.length) })} ›
       </button>
       <AllHolesSheet open={open} onClose={() => setSheet(false)} courseId={courseId} courseName={courseName ?? ''} />
-    </AboutSection>
+    </Section86>
   );
 };
 
