@@ -79,13 +79,13 @@ describe('course gallery controls', () => {
     expect(useSessionAudio.getState().isMuted).toBe(false);
     view.unmount();
   });
-  it('the member-line avatar is the 32px squircle with the hairline ring', () => {
+  it('the member-line avatar is the 30px squircle with the hairline ring', () => {
     const view = mount([{ id: 'a' }], 'a');
     const credit = view.container.querySelector('[data-fullscreen-member]') as HTMLElement;
     expect(credit.querySelector('.course-gallery-avatar')).toBeNull();
     const squircle = credit.querySelector('[style*="border-radius: 34%"]') as HTMLElement;
     expect(squircle).not.toBeNull();
-    expect(squircle.style.width).toBe('32px');
+    expect(squircle.style.width).toBe('30px');
     const ring = credit.querySelector('[style*="rgba(255,255,255,0.22)"]') as HTMLElement;
     expect(ring).not.toBeNull();
     expect(ring.style.border).toContain('1px');
@@ -94,7 +94,7 @@ describe('course gallery controls', () => {
     const view = mount([{ id: 'a' }], 'a', [holeTag('a', 1, '2026-03-01T00:00:00Z')]);
     const who = view.container.querySelector('[data-fullscreen-member]') as HTMLElement;
     expect(who.querySelector('.fs-name')?.textContent).toBe('Benjamin Holmes');
-    expect(who.querySelector('.fs-time')?.textContent).toBe('· 14 Jan 2026');
+    expect(who.querySelector('.fs-time')?.textContent).toBe('14 Jan 2026');
     expect(who.textContent).not.toContain('Mar 2026');
   });
   it('postedDateLabel uses a day without a leading zero and rejects bad input', () => {
