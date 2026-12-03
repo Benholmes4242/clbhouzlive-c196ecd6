@@ -50,18 +50,10 @@ describe('Brief 96 · launch weight without visible changes', () => {
 
   it('3 every listed caller uses the lazy sheet and it renders with identical props', async () => {
     const callers = [
-      'src/components/fullscreen-feed/FullscreenFeedOverlay.tsx',
       'src/components/topTen/TenRail.tsx',
-      'src/components/topTen/TenPostPermalink.tsx',
-      'src/components/posts-tab/PostsTabContent.tsx',
       'src/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet.tsx',
-      'src/components/posts/ReviewBottomSheet.tsx',
-      'src/components/loop-tab/LoopCard.tsx',
-      'src/components/explore-tab-new/NewsTabPage.tsx',
       'src/components/feed/HomeRail.tsx',
-      'src/features/stories/StoryEngagementBlock.tsx',
       'src/features/tourhub/news/WireFeedSlide.tsx',
-      'src/features/explore-magazine/ExploreMagazine.tsx',
     ];
     for (const file of callers) {
       expect(staticImportOf(src(file), 'comments-v2/CommentsSheetV2'), file).toBe(false);

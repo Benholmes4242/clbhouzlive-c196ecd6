@@ -26,7 +26,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, MessageCircle } from 'lucide-react';
 
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
+import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
 import { Button } from '@/components/ui/button';
 import { ReactionAction } from '@/components/explore-tab-new/courseled/ReactionAction';
 import { CommentAction } from '@/components/explore-tab-new/courseled/CommentAction';

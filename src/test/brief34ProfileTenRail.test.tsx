@@ -85,11 +85,11 @@ describe('Brief 34 profile rail', () => {
     fireEvent.click(card());
     await waitFor(() => expect(container.querySelector('[data-ten-rail-band]')).toBeNull());
   });
-  it('deep link opens the course band and its comment', () => {
+  it('deep link opens the course band and its comment', async () => {
     h.block = makeBlock(true);
     const { container } = mount(<ProfileTopTenRail userId="owner" isOwnProfile initialCourseId="c5" initialCommentId="x" />);
     expect(container.querySelector('[data-ten-rail-band] .ten-band-name')).toHaveTextContent('Course 5');
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 });
 

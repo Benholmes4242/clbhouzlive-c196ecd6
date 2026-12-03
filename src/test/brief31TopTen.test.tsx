@@ -99,10 +99,10 @@ describe('Brief 31 member ten', () => {
     expect(omitUnreadableTens(posts,new Map(),true).map((p,i)=>[p.id,i])).toEqual([['before',0],['after',1]]);
     expect(omitUnreadableTens(posts,new Map(),false)).toBe(posts);
   });
-  it('course deep links open the band and course comments retain owner/course/comment identity', () => {
+  it('course deep links open the band and course comments retain owner/course/comment identity', async () => {
     const {container}=mount(<TenRail block={makeBlock()} signedIn hintText="Swipe" openBandOnCourseId="c6" initialCommentId="comment6" />);
     expect(container.querySelector('[data-ten-rail-band] .ten-band-name')).toHaveTextContent('Course 6');
-    expect(screen.getByRole('dialog')).toHaveAttribute('data-owner','owner');expect(screen.getByRole('dialog')).toHaveAttribute('data-course','c6');expect(screen.getByRole('dialog')).toHaveAttribute('data-comment','comment6');
+    expect(await screen.findByRole('dialog')).toHaveAttribute('data-owner','owner');expect(await screen.findByRole('dialog')).toHaveAttribute('data-course','c6');expect(await screen.findByRole('dialog')).toHaveAttribute('data-comment','comment6');
   });
   it('Brief 34: own pills no longer carry the "of yours" pill or a share button', () => {
     const block=makeBlock(true);block.on_chart_count=1;const share=vi.fn();const view=mount(<TenPills block={block} ownProfile onShare={share} />);
