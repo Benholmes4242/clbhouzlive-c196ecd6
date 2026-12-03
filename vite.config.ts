@@ -39,6 +39,16 @@ function buildIdEndpoint(): Plugin {
 }
 
 // https://vitejs.dev/config/
+const VENDOR_CHUNKS: Record<string, string[]> = {
+  'vendor-react': ['react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom', '@remix-run/router'],
+  'vendor-data': ['@tanstack/query-async-storage-persister', '@tanstack/query-core', '@tanstack/query-persist-client-core', '@tanstack/react-query', '@tanstack/react-query-persist-client', '@supabase/auth-js', '@supabase/functions-js', '@supabase/node-fetch', '@supabase/postgrest-js', '@supabase/realtime-js', '@supabase/storage-js', '@supabase/supabase-js'],
+  'vendor-ui': ['framer-motion', 'motion-dom', 'motion-utils', '@radix-ui/primitive', '@radix-ui/react-alert-dialog', '@radix-ui/react-arrow', '@radix-ui/react-avatar', '@radix-ui/react-collection', '@radix-ui/react-compose-refs', '@radix-ui/react-context', '@radix-ui/react-dialog', '@radix-ui/react-direction', '@radix-ui/react-dismissable-layer', '@radix-ui/react-dropdown-menu', '@radix-ui/react-focus-guards', '@radix-ui/react-focus-scope', '@radix-ui/react-id', '@radix-ui/react-menu', '@radix-ui/react-popover', '@radix-ui/react-popper', '@radix-ui/react-portal', '@radix-ui/react-presence', '@radix-ui/react-primitive', '@radix-ui/react-roving-focus', '@radix-ui/react-slot', '@radix-ui/react-tabs', '@radix-ui/react-tooltip', '@radix-ui/react-use-callback-ref', '@radix-ui/react-use-controllable-state', '@radix-ui/react-use-effect-event', '@radix-ui/react-use-escape-keydown', '@radix-ui/react-use-layout-effect', '@radix-ui/react-use-size', '@radix-ui/react-visually-hidden', 'sonner', 'tailwind-merge', 'clsx', 'class-variance-authority', 'react-virtuoso', 'zustand', 'i18next', 'react-i18next'],
+  'vendor-hls': ['hls.js'],
+};
+const VENDOR_CHUNK_OF: Record<string, string> = Object.fromEntries(
+  Object.entries(VENDOR_CHUNKS).flatMap(([chunk, pkgs]) => pkgs.map((p) => [p, chunk])),
+);
+
 export default defineConfig(({ mode }) => ({
   define: {
     // Cache-buster for the persisted React Query store (see src/lib/queryPersister.ts).
@@ -65,25 +75,15 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         format: 'es',
-        manualChunks: {
-          // Core React - loaded first
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          // Supabase client
-          'supabase': ['@supabase/supabase-js'],
-
-          // UI components - radix primitives
-          'ui-core': [
-            '@radix-ui/react-dialog',
-            '@radix-ui/react-tabs',
-            '@radix-ui/react-avatar',
-            '@radix-ui/react-slot',
-            '@radix-ui/react-popover',
-            '@radix-ui/react-tooltip',
-          ],
-          // Query/state management
-          'query': ['@tanstack/react-query'],
-          // Animation
-          'motion': ['framer-motion'],
+        // Brief 95 §1: stable libraries in long-cached vendor files. Only
+        // packages that were already launch-critical at 1bfb991a are listed
+        // (explicit names, no wildcards), so nothing lazy moves into launch.
+        manualChunks(id: string) {
+          const at = id.lastIndexOf('node_modules/');
+          if (at < 0) return undefined;
+          const seg = id.slice(at + 13).split('/');
+          const pkg = seg[0].startsWith('@') ? `${seg[0]}/${seg[1]}` : seg[0];
+          return VENDOR_CHUNK_OF[pkg];
         },
       },
     },

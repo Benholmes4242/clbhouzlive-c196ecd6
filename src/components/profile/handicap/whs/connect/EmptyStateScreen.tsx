@@ -87,7 +87,8 @@ function useConnectCirclePreview(userId: string | undefined, enabled: boolean) {
 
 // Brief 95: primaryCtaStyle / declineButtonStyle / DeclineButton live in
 // connectGlanceParts so ConnectGlance never imports this screen.
-export { primaryCtaStyle, declineButtonStyle, DeclineButton } from './connectGlanceParts';
+import { primaryCtaStyle, declineButtonStyle, DeclineButton } from './connectGlanceParts';
+export { primaryCtaStyle, declineButtonStyle, DeclineButton };
 
 const IntroText: React.FC<{ k: string; options?: Record<string, unknown> }> = ({ k, options }) => {
   const { t } = useTranslation('handicap');

@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { GlanceShell, type GlanceShellProps } from './GlanceShell';
 
-// Brief 95 §3d: static import from the small parts module, never EmptyStateScreen,
+// Brief 95 §3d: static import from the small parts module, never the connect screen,
 // so the screen and its tourhub tree stay out of launch.
 import { primaryCtaStyle, DeclineButton } from '@/components/profile/handicap/whs/connect/connectGlanceParts';
 
