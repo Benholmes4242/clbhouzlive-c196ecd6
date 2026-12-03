@@ -110,7 +110,9 @@ describe('6 · images at the size they are shown', () => {
   });
   it('cdn-cgi form for media URLs and passthrough for others', () => {
     vi.stubGlobal('devicePixelRatio', 2);
-    expect(sizedImageSrc(media, 200)).toBe('https://media.clbhouz.co.uk/cdn-cgi/image/width=480,format=auto,quality=80/u/shot.jpg');
+    expect(sizedImageSrc(media, 200)).toBe('https://media.clbhouz.co.uk/cdn-cgi/image/width=480,format=auto,quality=80,onerror=redirect/u/shot.jpg');
+    expect(sizedImageSrc('https://courses.clbhouz.co.uk/c/old-course.jpg?v=2', 200)).toBe('https://courses.clbhouz.co.uk/cdn-cgi/image/width=480,format=auto,quality=80,onerror=redirect/c/old-course.jpg?v=2');
+    expect(sizedImageSrc('https://images.example.com/c/old-course.jpg', 200)).toBe('https://images.example.com/c/old-course.jpg');
     expect(sizedImageSrc('https://customer-x.cloudflarestream.com/abc/thumbnails/thumbnail.jpg', 200)).toBe('https://customer-x.cloudflarestream.com/abc/thumbnails/thumbnail.jpg');
     vi.unstubAllGlobals();
   });

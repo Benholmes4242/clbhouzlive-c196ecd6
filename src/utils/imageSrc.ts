@@ -1,13 +1,15 @@
 /**
  * imageSrc — the one URL builder for post/avatar images.
  *
- * Images on media.clbhouz.co.uk are resized by Cloudflare Image
+ * Images on TRANSFORMABLE_HOSTS are resized by Cloudflare Image
  * Transformations (zone-scoped on clbhouz.co.uk). `format=auto` negotiates on
  * the request's Accept header, so browsers receive AVIF/WebP — keep it.
  * Every other URL (blob:, data:, Stream thumbnails, other hosts) is returned
- * unchanged.
+ * unchanged. onerror=redirect makes any failed transformation fall back to
+ * the original file.
  */
-const MEDIA_HOST = 'media.clbhouz.co.uk';
+/** Brief 93 amendment 1: hosts on the clbhouz.co.uk Cloudflare zone. */
+export const TRANSFORMABLE_HOSTS = ['media.clbhouz.co.uk', 'courses.clbhouz.co.uk'] as const;
 
 export const POST_IMAGE_WIDTHS = [480, 720, 1080, 1440] as const;
 
@@ -15,7 +17,7 @@ function parseMedia(url: string): URL | null {
   if (!url || url.startsWith('blob:') || url.startsWith('data:')) return null;
   try {
     const u = new URL(url);
-    if (u.hostname !== MEDIA_HOST) return null;
+    if (!(TRANSFORMABLE_HOSTS as readonly string[]).includes(u.hostname)) return null;
     if (u.pathname.startsWith('/cdn-cgi/')) return null; // already transformed
     return u;
   } catch {
@@ -35,7 +37,7 @@ export function imageSrc(url: string | null | undefined, width: number): string 
   if (!u) return url;
   const path = u.pathname.replace(/^\/+/, '');
   const w = Math.max(1, Math.round(width));
-  return `${u.origin}/cdn-cgi/image/width=${w},format=auto,quality=80/${path}${u.search}`;
+  return `${u.origin}/cdn-cgi/image/width=${w},format=auto,quality=80,onerror=redirect/${path}${u.search}`;
 }
 
 /** src/srcSet/sizes for a full-width post image. Non-media URLs get src only. */

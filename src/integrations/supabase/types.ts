@@ -26961,6 +26961,46 @@ export type Database = {
           user_value: number
         }[]
       }
+      get_players_by_names: {
+        Args: { p_names: string[] }
+        Returns: {
+          abbr_name: string | null
+          birth_date: string | null
+          birth_place: string | null
+          college: string | null
+          college_normalized: string | null
+          country: string | null
+          country_code: string | null
+          created_at: string | null
+          first_name: string | null
+          full_name: string | null
+          gender: string | null
+          handedness: string | null
+          headshot_override: string | null
+          height: string | null
+          id: string
+          is_amateur: boolean | null
+          is_member: boolean | null
+          last_name: string | null
+          pga_tour_id: string | null
+          photo_asset_id: string | null
+          photo_updated_at: string | null
+          photo_url: string | null
+          raw_data: Json | null
+          residence: string | null
+          sr_id: string
+          tour_codes: string[] | null
+          turned_pro: number | null
+          updated_at: string | null
+          weight: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "sr_players"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_podium_all_time: {
         Args: {
           p_club_id?: string

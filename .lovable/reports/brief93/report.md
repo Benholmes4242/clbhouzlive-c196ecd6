@@ -41,3 +41,12 @@ ReadyShotCover (all hole/place/gallery/tagger thumbnails via cssWidth, default 1
 
 ## Not run
 Device checks (cold launch timing, first-tap warmth, search typing feel, image sharpness at DPR 3) — not run; need Ben's phone.
+
+## Amendment 1 (images)
+- `src/utils/imageSrc.ts`: every transformed URL is `/cdn-cgi/image/width=<w>,format=auto,quality=80,onerror=redirect/<path><search>` (imageSrc, postImageProps, sizedImageSrc).
+- Transformable hosts (`TRANSFORMABLE_HOSTS`): `media.clbhouz.co.uk`, `courses.clbhouz.co.uk`. All other hosts, blob:, data:, Cloudflare Stream and existing /cdn-cgi/ URLs pass through.
+  - media: `https://media.clbhouz.co.uk/cdn-cgi/image/width=480,format=auto,quality=80,onerror=redirect/u/shot.jpg`
+  - courses: `https://courses.clbhouz.co.uk/cdn-cgi/image/width=480,format=auto,quality=80,onerror=redirect/c/old-course.jpg?v=2`
+- Test 6 (`speed93.test.ts`, authorised by the amendment): media assertion now expects the onerror=redirect form; added a courses.clbhouz.co.uk transform and an unrelated-host passthrough assertion inside the same test; ReadyShotCover check kept. Test count unchanged.
+- Other tests asserting the old string: none (searched all tests for cdn-cgi / format=auto / quality=80 / both hosts; the 6 files naming either host passed, 99/99). No approval list needed.
+- Four sequential JSON shards: 2,897/261, 2,809/261, 2,890/261, 3,124/258 = 11,720 / 1,041, 0 failures. Equal to the post-Brief 93 total; no delta.
