@@ -51,7 +51,7 @@ export const BoardSection: React.FC<Props> = ({ categories, grouped, activeKey, 
       </>}
       {activeGhost && empty && ghostRow}
     </div>
-    {!empty && (postedScreen || fieldOnly || total > MAX_ROWS || rows.length > MAX_ROWS) && <Button variant="ghost" className="cp86-link ch90-link" onClick={() => onOpenFull(active.key)}>All {total} golfers ›</Button>}
+    {!empty && (postedScreen || fieldOnly || total > MAX_ROWS || rows.length > MAX_ROWS) && <Button variant="ghost" className="ch90-link" onClick={() => onOpenFull(active.key)}>All {total} golfers ›</Button>}
     {activeGhost && <p className="ch90-quiet">The dashed row is a projection, not a score: it carries no rank and nobody below it is renumbered. It disappears the moment you post a card here.</p>}
   </Section86>;
 };

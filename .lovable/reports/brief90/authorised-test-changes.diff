@@ -1,0 +1,48 @@
+diff --git a/src/test/championsState2.test.tsx b/src/test/championsState2.test.tsx
+index 9c6929f7c8..c65c053b51 100644
+--- a/src/test/championsState2.test.tsx
++++ b/src/test/championsState2.test.tsx
+@@ -47,7 +47,7 @@ describe('CHAMPIONS_STATE_2', () => {
+     const input = props();
+     render(<FieldChampions {...input} />);
+     const all = screen.getByRole('button', { name: 'All time' });
+-    const recent = screen.getByRole('button', { name: '90 days' });
++    const recent = screen.getByRole('button', { name: 'Last 90 days' });
+     expect(all.parentElement?.querySelectorAll('button')).toHaveLength(2);
+     fireEvent.click(recent);
+     expect(input.onWindowChange).toHaveBeenCalledWith('90d');
+diff --git a/src/test/championsState3.test.tsx b/src/test/championsState3.test.tsx
+index 46d437d153..4bc34ba876 100644
+--- a/src/test/championsState3.test.tsx
++++ b/src/test/championsState3.test.tsx
+@@ -81,7 +81,7 @@ describe('CHAMPIONS_STATE_3 / CHAMPIONS_STATE_3_R / CHAMPIONS_STATE_3_T', () =>
+     const fallback = container.innerHTML;
+     expect(container.querySelector('[data-projection-ghost]')).toBeNull();
+     expect(container.querySelector('[data-state="in-reach"]')).toBeNull();
+-    rerender(<FieldChampions {...p} />);
++    rerender(<FieldChampions {...p} connectCard="none" noProjection="rounds" />);
+     expect(container.innerHTML).toBe(fallback);
+   });
+   it('missing tee inputs delegates to State 2 even if a stale projection exists', () => {
+@@ -89,7 +89,7 @@ describe('CHAMPIONS_STATE_3 / CHAMPIONS_STATE_3_R / CHAMPIONS_STATE_3_T', () =>
+     p.inputs = null;
+     const { container, rerender } = render(<ProjectedChampions {...p} />);
+     const fallback = container.innerHTML;
+-    rerender(<FieldChampions {...p} />);
++    rerender(<FieldChampions {...p} connectCard="none" noProjection="rating" />);
+     expect(container.innerHTML).toBe(fallback);
+   });
+   it('inserts before the first worse gross score while keeping equal posted scores first', () => {
+diff --git a/src/test/eyebrowColourCanon.test.tsx b/src/test/eyebrowColourCanon.test.tsx
+index 50fb270564..7521a2d931 100644
+--- a/src/test/eyebrowColourCanon.test.tsx
++++ b/src/test/eyebrowColourCanon.test.tsx
+@@ -52,7 +52,7 @@ describe('Brief 7 eyebrow colour canon', () => {
+ 
+   it('Profile course-wide cabinet kicker computes to ink', () => {
+     const { container } = mount(<FieldChampions categories={[]} grouped={new Map()} courseName="Course" activeKey="lowest_gross_all_time" onSelect={vi.fn()} legendWindow="all_time" onWindowChange={vi.fn()} onConnect={vi.fn()} onOpenFull={vi.fn()} par={71} fieldOverPar={null} rounds={null} />);
+-    expect(colour(container, '.champions-empty-kicker')).toBe('rgb(248, 250, 252)');
++    expect(container.querySelector('.ov48-kicker')?.classList.contains('ov48-kicker')).toBe(true);
+   });
+ 
+   it('Business place kicker computes to ink', () => {

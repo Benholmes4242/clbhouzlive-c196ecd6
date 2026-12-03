@@ -1,0 +1,128 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+320 http://localhost:8080/courses/e4d209ba-b83f-423f-95d8-34a2e9878543?tab=legends tiles 8 card signIn
+content THE CABINET
+Five taken, three never touched
+
+Every course carries the same eight boards. These are the standing figures at Tralee Golf Club.
+
+GROSS
+91
+YETZES & AFC89
+STABLEFORD
+32
+A. YETZES
+ACES
+—
+OPEN
+ALBATROSSES
+—
+OPEN
+EAGLES
+—
+OPEN
+BIRDIES
+1
+YETZES & JOHNL
+ROUNDS
+1
+YETZES +2
+DIFFERENTIAL
++13.6
+A. YETZES
+HELD
+NEVER CLAIMED
+
+Tap a board to see who holds it.
+
+Nobody has made an ace or an albatross here in 3 recorded rounds. The first player to do it takes those boards.
+
+Sign in to see where you stand.
+
+Every board here ranks members’ official scores. Sign in, connect your handicap, and the rounds you have already played here come with it.
+
+Sign in
+THE BOARD
+Lowest gross
+3 golfers
+T1
+Andrew Yetzes
+Jul 2025
+91
+T1
+AFC89
+Jul 2025
+91
+3
+J
+JohnL
+Jul 2025
+99
+All 3 golfers ›
+overflow {'screen': False, 'root': False, 'tab': False}
+open board Nobody has made an ace here in 3 recorded rounds. The first one takes the board outright. links 0
+sign in destination http://localhost:8080/auth page errors []
+390 http://localhost:8080/courses/e4d209ba-b83f-423f-95d8-34a2e9878543?tab=legends tiles 9 card signIn
+content THE CABINET
+Six taken, three never touched
+
+Every course carries the same nine boards. These are the standing figures at Tralee Golf Club.
+
+GROSS
+91
+YETZES & AFC89
+NET
+76
+A. YETZES
+STABLEFORD
+32
+A. YETZES
+ACES
+—
+OPEN
+ALBATROSSES
+—
+OPEN
+EAGLES
+—
+OPEN
+BIRDIES
+1
+YETZES & JOHNL
+ROUNDS
+1
+YETZES +2
+DIFFERENTIAL
++13.6
+A. YETZES
+HELD
+NEVER CLAIMED
+
+Tap a board to see who holds it.
+
+Nobody has made an ace or an albatross here in 3 recorded rounds. The first player to do it takes those boards.
+
+Sign in to see where you stand.
+
+Every board here ranks members’ official scores. Sign in, connect your handicap, and the rounds you have already played here come with it.
+
+Sign in
+THE BOARD
+Lowest gross
+3 golfers
+T1
+Andrew Yetzes
+Jul 2025
+91
+T1
+AFC89
+Jul 2025
+91
+3
+J
+JohnL
+Jul 2025
+99
+All 3 golfers ›
+overflow {'screen': False, 'root': False, 'tab': False}
+open board Nobody has made an ace here in 3 recorded rounds. The first one takes the board outright. links 0
+sign in destination http://localhost:8080/auth page errors []

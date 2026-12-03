@@ -114,7 +114,7 @@ export function PostedChampions(props: PostedChampionsProps) {
     </Section86>
     <BoardSection courseTab categories={categories} grouped={grouped} activeKey={activeKey} onSelectCategory={props.onSelect} legendWindow={legendWindow} canSwitchWindow={false} onWindowChange={props.onWindowChange} coursePar={props.par} onOpenFull={props.onOpenFull} onRowPress={props.onRowPress} hasTrackedRounds postedScreen rounds={rounds} />
     {owned && <DefencePanel category={activeKey} attainedAt={grouped.get(activeKey)?.rows.find(row => row.isSelf)?.attained_at ?? null} viewerTotal={grouped.get(activeKey)?.rows.find(row => row.isSelf)?.valueDisplay ?? null} {...owned} />}
-    {props.onOpenYouTab && <div data-section="champions-you-link" className="ch90-you-link"><div className="cp86-lnks"><Button variant="ghost" onClick={props.onOpenYouTab} className="cp86-lk"><span>What you could take here</span><span>You tab ›</span></Button></div></div>}
+    {props.onOpenYouTab && <div data-section="champions-you-link" className="ch90-you-link"><div className="cp86-lnks"><Button variant="ghost" onClick={props.onOpenYouTab} className="ch90-you-door"><span>What you could take here</span><span>You tab ›</span></Button></div></div>}
   </div>;
 }
 
