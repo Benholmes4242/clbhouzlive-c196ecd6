@@ -1,3 +1,6 @@
+/** Brief 90: one explicit branch order owns loading/error/empty/business/guest/
+ * unconnected/projected/posted. No legacy cabinet during a pending WHS read.
+ * Presentation only; existing hooks, sheet reads and score maths are unchanged. */
 import { GAM } from '../../gam/tokens';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +10,8 @@ import { lookupCourseMetaV2 } from '@/lib/whs/courseNameMatcher';
 import { useCourseLegends } from '@/hooks/gam/useCourseLegends';
 import { useCourseMeta } from '@/hooks/gam/useCourseMeta';
 import { useActiveActor } from '@/context/ActiveActorContext';
-import { Skeleton, RetryStub } from '../../../gam/_shared/GamAtoms';
+import { ChampionsLoading90, ChampionsError90 } from './flat/championsFlatBits';
+import { championsBranch90, noProjectionReason90 } from './flat/champions90Rules';
 import {
   legendCategoryLabel,
   formatLegendValueCompact,
@@ -18,7 +22,6 @@ import type { CourseSelection } from './types';
 import { DrilldownHeader } from './drilldown/DrilldownHeader';
 
 import { FlatBoardSheet } from './flat/FlatBoardSheet';
-import { UnclaimedSection, WhatCounts } from './flat/UnclaimedSection';
 import { NobodyHasPlayed } from './flat/NobodyHasPlayed';
 import { FieldChampions } from './flat/FieldChampions';
 import { ProjectedChampions } from './flat/ProjectedChampions';
@@ -26,8 +29,6 @@ import { buildCourseProjection } from '@/lib/whs/coursePlay';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { useBoardMemberUsernames } from '@/hooks/gam/useBoardMemberUsernames';
 
-import { YourCrowns } from './flat/YourCrowns';
-import { BoardSection } from './flat/BoardSection';
 import { useWhsConnection, useRecentDifferentials } from '@/lib/whs/hooks';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useNavigate } from 'react-router-dom';
@@ -405,7 +406,11 @@ export const CourseLegendsDrilldown: React.FC<Props> = ({ selection, hideHeader 
     ? { index: projectedIndex, cr: meta.course_cr, slope: meta.course_slope, par: meta.course_par } : null;
   const courseProjection = neverPlayed && projectionInputs ? buildCourseProjection(projectionDiffs ?? [], projectionInputs) : null;
 
-  const fieldOnly = !activeActor?.id || (whsFetched && !whsConnection);
+  const business = Boolean(activeActor && activeActor.id !== user?.id);
+  const branch90 = championsBranch90({ loading: isLoading, actorId: activeActor?.id, userId: user?.id, whsFetched, error: isError, rows: data.length, connected: Boolean(whsConnection), yourRounds: meta?.your_rounds ?? null, projection: Boolean(courseProjection && projectionInputs) });
+  const connectCard90 = business ? 'none' : !activeActor ? 'signIn' : !whsConnection ? 'connect' : 'none';
+  const differentialCount90 = (projectionDiffs ?? []).filter(Number.isFinite).length;
+  const noProjection90 = neverPlayed && !courseProjection ? noProjectionReason90(meta?.course_cr != null && meta.course_slope != null && meta.course_par != null, projectedIndex, projectionInputs) : undefined;
   const fieldCategories = withAvailableSources(orderWithWomensRecord(window === '90d' ? CHAMPIONS_ORDER_90D : CHAMPIONS_ORDER_ALL_TIME, new Set(data.map(row => row.category))), unavailableSources);
   /* CHAMPIONS_STATE_4: basis switches only on tracked rounds at this course. */
   const hasPlayed = Boolean(whsConnection) && user?.id === activeActor?.id && (meta?.your_rounds ?? 0) > 0;
@@ -545,149 +550,27 @@ export const CourseLegendsDrilldown: React.FC<Props> = ({ selection, hideHeader 
       )}
 
 
-      {isLoading && (
-        <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={120} radius={12} />
-          ))}
-        </div>
-      )}
-
-      {isError && (
-        <div style={{ padding: '16px 20px' }}>
-          <RetryStub message={t('courseDetail.legends.errorLoading')} onRetry={() => refetch()} />
-        </div>
-      )}
-
-      {!isLoading && !isError && (data ?? []).length === 0 && (
-        <NobodyHasPlayed
-          categories={fieldCategories}
-          courseName={ctx.courseName}
-          showConnect={!activeActor?.id || (whsFetched && !whsConnection)}
-          onConnect={() => {
-            analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId });
-            navigate('/handicap');
-          }}
-        />
-      )}
-
-      {/* BRIEF_CHAMPIONS_TAB_REBUILD §3.1 + §3.2 — a statement, then the board. */}
-      {!isLoading && !isError && (data ?? []).length > 0 && (
-        neverPlayed ? <ProjectedChampions
-          categories={fieldCategories.map(key => ({ key, label: legendCategoryLabel[key], short: SHORT_LABELS[key] }))}
-          grouped={grouped}
-          courseName={ctx.courseName}
-          activeKey={fieldActiveKey}
-          onSelect={setSelectedCategory}
-          legendWindow={window}
-          onWindowChange={w => { handleWindowChange(w); setSelectedCategory(null); }}
-          onConnect={() => { analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId }); navigate('/handicap'); }}
-          onOpenFull={setFullLeaderboardCategory}
-          onRowPress={row => { if (row.username) navigate(`/profile/${row.username}`); }}
-          par={meta?.course_par ?? null}
-          fieldOverPar={fieldAvgOverPar}
-          rounds={totalCourseRounds}
-          projection={courseProjection}
-          inputs={projectionInputs}
-          viewer={{ name: profile?.display_name ?? 'You', photoUrl: profile?.profile_photo_url ?? null }}
-        /> : hasPlayed ? <PostedChampions
-          onOpenYouTab={onOpenYouTab ? () => {
-            analyticsEvents.track('champions_you_link_tapped', { course_id: ctx.courseId });
-            onOpenYouTab();
-          } : undefined}
-          inputs={projectionInputs}
-          categories={fieldCategories.map(key => ({ key, label: legendCategoryLabel[key], short: SHORT_LABELS[key] }))}
-          grouped={grouped}
-          courseName={ctx.courseName}
-          activeKey={fieldActiveKey}
-          onSelect={setSelectedCategory}
-          legendWindow={window}
-          onWindowChange={w => { handleWindowChange(w); setSelectedCategory(null); }}
-          onOpenFull={setFullLeaderboardCategory}
-          onRowPress={row => { if (row.username) navigate(`/profile/${row.username}`); }}
-          par={meta?.course_par ?? null}
-          fieldOverPar={fieldAvgOverPar}
-          rounds={totalCourseRounds}
-        /> : fieldOnly ? <FieldChampions
-          categories={fieldCategories.map(key => ({ key, label: legendCategoryLabel[key], short: SHORT_LABELS[key] }))}
-          grouped={grouped}
-          courseName={ctx.courseName}
-          activeKey={fieldActiveKey}
-          onSelect={setSelectedCategory}
-          legendWindow={window}
-          onWindowChange={w => { handleWindowChange(w); setSelectedCategory(null); }}
-          onConnect={() => { analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId }); navigate('/handicap'); }}
-          onOpenFull={setFullLeaderboardCategory}
-          onRowPress={row => { if (row.username) navigate(`/profile/${row.username}`); }}
-          par={meta?.course_par ?? null}
-          fieldOverPar={fieldAvgOverPar}
-          rounds={totalCourseRounds}
-        /> : <div>
-          <YourCrowns
-            signedOut={!activeActor?.id}
-            noHandicap={Boolean(activeActor?.id) && whsFetched && !whsConnection}
-            onConnect={() => {
-              analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId });
-              navigate('/handicap');
-            }}
-            totalBoards={crownStatement.totalBoards}
-            held={crownStatement.held}
-            otherHolderName={crownStatement.otherHolderName}
-            claimedCount={crownStatement.claimedCount}
-            otherHolderClaimedCount={crownStatement.otherHolderClaimedCount}
-          />
-
-          {/* Deep-link anchor: the flat tab shows one board at a time, so the
-              notified category IS this section once activeBoardKey resolves. */}
-          <div data-category={activeBoardKey}>
-          <BoardSection
-            categories={boardDescriptors}
-            grouped={grouped}
-            activeKey={activeBoardKey}
-            onSelectCategory={(k) => {
-              analyticsEvents.track('champions_board_chip_changed', {
-                course_id: ctx.courseId,
-                from: activeBoardKey,
-                to: k,
-              });
-              setSelectedCategory(k);
-            }}
-            legendWindow={window}
-            canSwitchWindow={has90d}
-            onWindowChange={(w) => {
-              analyticsEvents.track('champions_window_changed', { course_id: ctx.courseId, window: w });
-              handleWindowChange(w);
-              setSelectedCategory(null);
-            }}
-            coursePar={meta?.course_par ?? null}
-            onOpenFull={(cat) => {
-              analyticsEvents.track('champions_see_all', { course_id: ctx.courseId, category: cat });
-              setFullLeaderboardCategory(cat);
-            }}
-            onRowPress={(row) => {
-              // A row about a member navigates to that member. No username, no
-              // tap and no event — the row is not offered as interactive.
-              if (!row.username) return;
-              analyticsEvents.track('champions_row_tapped', {
-                course_id: ctx.courseId,
-                category: activeBoardKey,
-                member_id: row.userId ?? null,
-                is_self: row.isSelf,
-              });
-              navigate(`/profile/${row.username}`);
-            }}
-          />
-          </div>
-
-
-          <UnclaimedSection
-            names={unclaimedNames}
-          />
-
-          <WhatCounts />
-        </div>
-      )}
-
+      {branch90 === 'loading' && <ChampionsLoading90 />}
+      {branch90 === 'error' && <ChampionsError90 onRetry={() => { void refetch(); }} />}
+      {branch90 === 'nobody' && <NobodyHasPlayed categories={fieldCategories} courseName={ctx.courseName} business={business} signedOut={!activeActor} showConnect={connectCard90 === 'connect'} onSignIn={() => navigate('/auth')} onConnect={() => { analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId }); navigate('/handicap'); }} />}
+      {(['field', 'projected', 'posted'] as string[]).includes(branch90) && (() => {
+        const common = {
+          categories: fieldCategories.map(key => ({ key, label: legendCategoryLabel[key], short: SHORT_LABELS[key] })),
+          grouped, courseName: ctx.courseName, activeKey: fieldActiveKey,
+          onSelect: (key: LegendCategory) => { analyticsEvents.track('champions_board_chip_changed', { course_id: ctx.courseId, from: fieldActiveKey, to: key }); setSelectedCategory(key); },
+          legendWindow: window, canSwitchWindow: has90d,
+          onWindowChange: (w: LegendWindow) => { analyticsEvents.track('champions_window_changed', { course_id: ctx.courseId, window: w }); handleWindowChange(w); setSelectedCategory(null); },
+          onConnect: () => { analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId }); navigate('/handicap'); },
+          onSignIn: () => navigate('/auth'),
+          onOpenFull: (key: LegendCategory) => { analyticsEvents.track('champions_see_all', { course_id: ctx.courseId, category: key }); setFullLeaderboardCategory(key); },
+          onRowPress: (row: import('./flat/championsFlatBits').FlatRow) => { if (!row.username) return; analyticsEvents.track('champions_row_tapped', { course_id: ctx.courseId, category: fieldActiveKey, member_id: row.userId, is_self: row.isSelf }); navigate(`/profile/${row.username}`); },
+          par: meta?.course_par ?? null, fieldOverPar: fieldAvgOverPar, rounds: totalCourseRounds,
+          noProjection: noProjection90, differentialCount: differentialCount90,
+        };
+        if (branch90 === 'projected') return <ProjectedChampions {...common} projection={courseProjection} inputs={projectionInputs} viewer={{ name: profile?.display_name ?? 'You', photoUrl: profile?.profile_photo_url ?? null }} />;
+        if (branch90 === 'posted') return <PostedChampions {...common} inputs={projectionInputs} onOpenYouTab={onOpenYouTab ? () => { analyticsEvents.track('champions_you_link_tapped', { course_id: ctx.courseId }); onOpenYouTab(); } : undefined} />;
+        return <FieldChampions {...common} connectCard={connectCard90} />;
+      })()}
 
       {/* CHAMPIONS_ELSEWHERE_R VB1: connected members only, played here or not. */}
       {includeElsewhere && !isLoading && !isError && user?.id && showElsewhere(Boolean(whsConnection), user.id, activeActor?.id) && (

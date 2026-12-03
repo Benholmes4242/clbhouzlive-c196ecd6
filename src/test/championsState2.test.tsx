@@ -47,7 +47,7 @@ describe('CHAMPIONS_STATE_2', () => {
     const input = props();
     render(<FieldChampions {...input} />);
     const all = screen.getByRole('button', { name: 'All time' });
-    const recent = screen.getByRole('button', { name: '90 days' });
+    const recent = screen.getByRole('button', { name: 'Last 90 days' });
     expect(all.parentElement?.querySelectorAll('button')).toHaveLength(2);
     fireEvent.click(recent);
     expect(input.onWindowChange).toHaveBeenCalledWith('90d');

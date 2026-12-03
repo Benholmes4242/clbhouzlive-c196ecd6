@@ -111,3 +111,13 @@ export function orderWithWomensRecord(
   }
   return out;
 }
+
+/** Brief 90 board headings; short cabinet names and legacy labels stay independent. */
+const BOARD_TITLE_BY_BASE: Record<string, string> = {
+  lowest_gross: 'Lowest gross', lowest_gross_women: "Women's lowest gross", lowest_net: 'Lowest net',
+  best_stableford: 'Best stableford', best_score_diff: 'Best differential', most_aces: 'Most aces',
+  most_albatrosses: 'Most albatrosses', most_eagles: 'Most eagles', most_birdies: 'Most birdies', most_rounds: 'Most rounds',
+};
+export function championsBoardTitle(category: LegendCategory): string {
+  return BOARD_TITLE_BY_BASE[category.replace(/_(all_time|90d)$/, '')] ?? category;
+}

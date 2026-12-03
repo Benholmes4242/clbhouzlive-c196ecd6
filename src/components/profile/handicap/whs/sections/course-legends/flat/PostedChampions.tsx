@@ -7,7 +7,9 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  */
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { VERDICT_KICKER, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
+import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { ChampionsWindowSwitch, ChampionsLegend90, ChampionsHint90, Ladder89, CHAMPIONS_STYLE90 } from './championsFlatBits';
+import { postedTitle90, rivalFirst90 } from './champions90Rules';
 import type { LegendCategory } from '@/lib/gam/types';
 import { MEDAL_GOLD } from '@/lib/tokens/medals';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
@@ -102,25 +104,17 @@ export function PostedChampions(props: PostedChampionsProps) {
   const openFeats = keys.filter(key => states.get(key)?.state === 'never-claimed' && CHAMPIONS_BOARD_DATA[key].kind === 'cumulative');
   const openNames = new Intl.ListFormat('en-GB', { style: 'long', type: 'disjunction' }).format(openFeats.map(key => article(SINGULAR[CHAMPIONS_BOARD_DATA[key].name])));
   const owned = selectedDefence(activeKey, grouped);
-  return <div className="champions-empty champions-posted" style={{ color: A.INK }}>
-    <section className="champions-empty-section champions-empty-section--first">
-      <div className="champions-empty-kicker" style={VERDICT_KICKER}>Your cabinet here</div>
-      <h2 data-yours-count={yours.length} data-board-count={keys.length} style={TAB_TITLE}>{numberWord(yours.length)} of the {numberWord(keys.length, false)} are yours</h2>
-      {lede && <div className="champions-empty-lede" style={{ color: A.MUTE }}>{lede}</div>}
-      <ChampionsCabinet categories={keys} holders={holders} states={states} activeKey={activeKey} onSelect={props.onSelect} />
-      <div className="champions-cabinet-legend" aria-label="Board states" style={{ color: A.DIM }}>
-        {LEGEND.map(([label, tone]) => <div className="champions-cabinet-legend-entry" key={label}><span className="champions-cabinet-swatch" style={tone ? { background: tone, border: 0 } : undefined} />{label}</div>)}
-      </div>
-      {openFeats.length > 0 && rounds != null && <div className="champions-empty-said" style={{ color: A.BODY }}>Nobody has made {openNames} here in {rounds.toLocaleString('en-GB')} recorded rounds. {openFeats.length === 1 ? 'That one has been open since the course was added and the first player to do it takes it outright.' : `Those ${numberWord(openFeats.length, false)} have been open since the course was added and the first player to do it takes them outright.`}</div>}
-    </section>
-    <BoardSection categories={categories} grouped={grouped} activeKey={activeKey} onSelectCategory={props.onSelect} legendWindow={legendWindow} canSwitchWindow onWindowChange={props.onWindowChange} coursePar={props.par} onOpenFull={props.onOpenFull} onRowPress={props.onRowPress} hasTrackedRounds postedScreen />
+  return <div className="ch90-root champions-empty champions-posted" style={CHAMPIONS_STYLE90}>
+    <ChampionsWindowSwitch {...props} />
+    <Section86><Head86 kicker="Your cabinet here" title={postedTitle90(yours.length, keys.length)} />
+      {lede && <p className="cp86-lede" data-yours-count={yours.length} data-board-count={keys.length}>{lede}</p>}
+      <ChampionsCabinet courseTab categories={keys} holders={holders} states={states} activeKey={activeKey} onSelect={props.onSelect} />
+      <ChampionsLegend90 states={['yours', 'in-reach', 'held', 'never-claimed']} /><ChampionsHint90 />
+      {openFeats.length > 0 && rounds != null && <p className="cp86-said">Nobody has made {openNames} here in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b>. {openFeats.length === 1 ? 'That one has been open since the course was added, and the first player to do it takes it outright.' : `Those ${numberWord(openFeats.length, false)} have been open since the course was added, and the first player to do it takes them outright.`}</p>}
+    </Section86>
+    <BoardSection courseTab categories={categories} grouped={grouped} activeKey={activeKey} onSelectCategory={props.onSelect} legendWindow={legendWindow} canSwitchWindow={false} onWindowChange={props.onWindowChange} coursePar={props.par} onOpenFull={props.onOpenFull} onRowPress={props.onRowPress} hasTrackedRounds postedScreen rounds={rounds} />
     {owned && <DefencePanel category={activeKey} attainedAt={grouped.get(activeKey)?.rows.find(row => row.isSelf)?.attained_at ?? null} viewerTotal={grouped.get(activeKey)?.rows.find(row => row.isSelf)?.valueDisplay ?? null} {...owned} />}
-    {props.onOpenYouTab && <div data-section="champions-you-link" style={{ margin: '34px 16px 0', paddingTop: 18, borderTop: `1px solid ${A.TRACK}` }}>
-      <Button variant="ghost" onClick={props.onOpenYouTab} className="h-auto w-full justify-between gap-3 rounded-none px-0 py-[6px] text-left whitespace-normal" style={{ color: A.INK, fontSize: 14, fontWeight: 600 }}>
-        <span>What you could take here</span>
-        <span className="shrink-0" style={{ color: A.DIM, fontSize: 13, fontWeight: 500 }}>You tab ›</span>
-      </Button>
-    </div>}
+    {props.onOpenYouTab && <div data-section="champions-you-link" className="ch90-you-link"><div className="cp86-lnks"><Button variant="ghost" onClick={props.onOpenYouTab} className="cp86-lk"><span>What you could take here</span><span>You tab ›</span></Button></div></div>}
   </div>;
 }
 
@@ -140,38 +134,28 @@ export function WhatItTakes({ category, grouped, inputs }: { category: LegendCat
   const stats: Array<[string, string]> = cumulative
     ? [[record?.valueDisplay ?? '\u2014', 'The record'], [self?.valueDisplay ?? '\u2014', 'Your total here']]
     : [[record?.valueDisplay ?? '\u2014', 'The record'], [self?.valueDisplay ?? '\u2014', 'Your best here'], [inputs ? String(courseHandicap(inputs)) : '\u2014', 'Course handicap']];
-  return <section className="champions-empty-section" data-section="what-it-takes">
-    <div className="champions-empty-kicker" style={VERDICT_KICKER}>What it takes</div>
-    {gap != null && gap > 0 && <h2 style={TAB_TITLE}>{numberWord(gap)} {title}</h2>}
-    <div className="champions-field-panel" style={{ background: A.PANEL }}>
-      {record && <div className="champions-field-record"><strong style={{ color: MEDAL_GOLD, fontSize: 32 }}>{record.valueDisplay}</strong><span style={{ color: A.MUTE }}>takes it<br />outright</span></div>}
-      {<div className="champions-field-stats">{stats.map(([value, label]) => <div key={label}><strong>{value}</strong><span style={{ color: A.DIM }}>{label}</span></div>)}</div>}
-    </div>
-  </section>;
+  return <Section86 testId="what-it-takes"><Head86 kicker="What it takes" title={gap != null && gap > 0 ? `${numberWord(gap)} ${title}` : 'The record here'} />
+    <div className="cp86-tiles ch90-tiles">{stats.map(([value, label]) => <div className="cp86-tile" key={label}><b>{value}</b><span>{label}</span></div>)}</div>
+  </Section86>;
 }
 
-function DefencePanel({ category, rival, defence, own90, rival90, attainedAt, viewerTotal }: { category: LegendCategory; rival: FlatRow | null; defence: Defence | null; own90: number | null; rival90: number | null; attainedAt: string | null; viewerTotal: string | null }) {
-  const unit = boardUnit(category);
-  const closing = defence?.trend === 'closing';
+export function DefencePanel({ category, rival, defence, own90, rival90, attainedAt, viewerTotal }: { category: LegendCategory; rival: FlatRow | null; defence: Defence | null; own90: number | null; rival90: number | null; attainedAt: string | null; viewerTotal: string | null }) {
+  const unit = boardUnit(category), closing = defence?.trend === 'closing';
   const max = Math.max(own90 ?? 0, rival90 ?? 0, 1);
   const since = new Date(Date.now() - 90 * 86400000);
-  // APPROXIMATION (UA8): attainedAt is the date of the member's record card,
-  // the nearest available proxy for when the board was taken - not the exact
-  // moment they went top.
+  // attained_at remains the record-card proxy, never a new read of tenure.
   const held = heldFor(attainedAt);
   const title = !rival ? 'Nobody else is on this board' : closing ? `${rival.name} is closing` : 'Nobody is closing on you';
-  return <section className="champions-empty-section" data-section="your-defence" data-trend={defence?.trend ?? 'no-rival'}>
-    <div className="champions-empty-kicker" style={VERDICT_KICKER}>Your defence</div>
-    <h2 style={TAB_TITLE}>{rival && closing ? <><InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> is closing</> : title}</h2>
-    {rival && <div className="champions-field-panel" style={{ background: A.PANEL }}>
-      <div className="champions-field-record"><strong style={{ color: MEDAL_GOLD, fontSize: 32 }}>{defence?.margin}</strong><span style={{ color: A.MUTE }}>{unit ? <>{unit}<br /></> : null}clear</span></div>
-      <div className="champions-field-stats">{([[String(viewerTotal ?? '\u2014'), 'You'], [rival.valueDisplay, rival.name], ...(closing ? [[`+${defence?.gain90}`, `${rival.name} gains a quarter`], [defence?.date ? monthName(defence.date) : 'Beyond a year', `${rival.name} passes you`]] : [])] as string[][]).map(([value, label]) => <div key={label}><strong>{value}</strong><span style={{ color: A.DIM }}>{label.startsWith(rival.name) ? <><InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName>{label.slice(rival.name.length)}</> : label}</span></div>)}</div>
-      {CHAMPIONS_BOARD_DATA[category].kind === 'cumulative' && own90 != null && rival90 != null && <div className="champions-defence-bars" aria-label="Last 90 days">
-        <div className="champions-bar-group-label" style={{ color: A.DIM }}>LAST 90 DAYS</div>
-        {[[`You +${own90}`, own90, MEDAL_GOLD], [`${rival.name} +${rival90}`, rival90, A.DIM]].map(([caption, value, tone]) => <div className="champions-defence-track" key={String(caption)}><div className="champions-defence-bar" style={{ width: `${Number(value) / max * 100}%`, background: String(tone) }} /><span style={{ color: A.MUTE }}>{String(caption).startsWith(rival.name) ? <><InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName>{String(caption).slice(rival.name.length)}</> : caption}</span></div>)}
-      </div>}
+  const first = rival ? rivalFirst90(rival.name) : '';
+  return <Section86 testId="your-defence"><div className="ch90-defence" data-section="your-defence" data-trend={defence?.trend ?? 'no-rival'}>
+    <Head86 kicker="Your defence" title={title} />
+    {rival && <div className="cp86-card"><div className="cp83-big"><b>{defence?.margin}</b><div><span>{unit ? `${unit} clear` : 'clear'}</span><small>You {viewerTotal} · <InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> {rival.valueDisplay}</small></div></div>
+      {CHAMPIONS_BOARD_DATA[category].kind === 'cumulative' && own90 != null && rival90 != null && <><span className="ch90-k2">Last 90 days</span><Ladder89 rows={[
+        { key: 'you', label: 'You', value: `+${own90}`, width: own90 / max * 100, fill: A.AMBER, amber: A.AMBER },
+        { key: 'rival', label: <InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName>, value: `+${rival90}`, width: rival90 / max * 100, fill: A.FAINT },
+      ]} /></>}
     </div>}
-    {closing && rival && rival90 != null && own90 != null && defence?.date && <div className="champions-empty-said" style={{ borderColor: MEDAL_GOLD, color: A.BODY }}><InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> has added {rival90}{unit ? ` ${unit}` : ''} here since {monthName(since)} to your {own90}. At that rate <InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> takes this board in {monthName(defence.date)}.{held ? ` You have held it for ${held}.` : ''}</div>}
-    <div className="champions-empty-said" style={{ color: A.MUTE }}>{closing ? 'A rate is not a promise \u2014 it is the last ninety days carried forward, and ninety days of anybody\u2019s golf can turn. It is here because a board you cannot lose is not worth holding.' : defence?.trend === 'unknown' ? 'There is no honest pace for this board, so no date is given.' : rival ? 'Over the last 90 days nobody is closing on you.' : 'The first card from anyone else starts the chase.'}</div>
-  </section>;
+    {closing && rival && defence?.date && <div className="cp86-tiles ch90-tiles">{[[`+${defence.gain90}`, `${first} gains a quarter`], [monthName(defence.date), `${first} passes you`], [held ?? '—', 'You have held it']].map(([value,label]) => <div className="cp86-tile" key={label}><b>{value}</b><span data-ch90-defence-label>{label}</span></div>)}</div>}
+    {closing && rival && rival90 != null && own90 != null && defence?.date ? <><p className="cp86-said"><InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> has added {rival90}{unit ? ` ${unit}` : ''} here since {monthName(since)} to your {own90}. At that rate <InlineProMemberName userId={rival.userId}>{rival.name}</InlineProMemberName> takes this board in {monthName(defence.date)}.</p><p className="ch90-quiet">A rate is not a promise — it is the last ninety days carried forward.</p></> : <p className="cp86-said">{defence?.trend === 'unknown' ? 'There is no honest pace for this board, so no date is given.' : rival ? 'Over the last 90 days nobody is closing on you.' : 'The first card from anyone else starts the chase.'}</p>}
+  </div></Section86>;
 }

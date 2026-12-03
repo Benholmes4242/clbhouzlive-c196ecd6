@@ -81,7 +81,7 @@ describe('CHAMPIONS_STATE_3 / CHAMPIONS_STATE_3_R / CHAMPIONS_STATE_3_T', () => 
     const fallback = container.innerHTML;
     expect(container.querySelector('[data-projection-ghost]')).toBeNull();
     expect(container.querySelector('[data-state="in-reach"]')).toBeNull();
-    rerender(<FieldChampions {...p} />);
+    rerender(<FieldChampions {...p} connectCard="none" noProjection="rounds" />);
     expect(container.innerHTML).toBe(fallback);
   });
   it('missing tee inputs delegates to State 2 even if a stale projection exists', () => {
@@ -89,7 +89,7 @@ describe('CHAMPIONS_STATE_3 / CHAMPIONS_STATE_3_R / CHAMPIONS_STATE_3_T', () => 
     p.inputs = null;
     const { container, rerender } = render(<ProjectedChampions {...p} />);
     const fallback = container.innerHTML;
-    rerender(<FieldChampions {...p} />);
+    rerender(<FieldChampions {...p} connectCard="none" noProjection="rating" />);
     expect(container.innerHTML).toBe(fallback);
   });
   it('inserts before the first worse gross score while keeping equal posted scores first', () => {

@@ -1,4 +1,6 @@
 # Roadmap
 
-- Brief 88 complete: connect flow stays mounted through mid-sync reads; already_connected completes without a form error.
-- Verification complete: focused 21/21; four sequential JSON shards passed 11,624 tests / 1,036 files against 11,621 / 1,035.
+- [ ] Brief 90: convert every Champions tab state using canonical Course/You presentation; preserve sheets, hooks, ranks and reach maths.
+- [ ] Add champions90 coverage; change only pre-authorised failing assertions and report each quotation.
+- [ ] Run focused checks then four sequential foreground JSON shards against 11,643 tests / 1,037 files; stop on any unexpected failure.
+- [ ] Check signed-out 320px/390px; signed-in states go to Ben's device; write report and commit.

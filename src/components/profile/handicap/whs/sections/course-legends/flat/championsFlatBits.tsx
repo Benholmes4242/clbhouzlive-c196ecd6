@@ -10,12 +10,21 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  * shared board chip treatment.
  */
 import React from 'react';
-import { Crown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Shell87 } from '@/components/courses/course-detail/about/lower86Bits';
+import { Ladder89 } from '@/components/courses/course-detail/you/you89Bits';
+import '@/components/courses/course-detail/you/you89.css';
+import '@/components/courses/course-detail/about/verdict83.css';
+import { MEDAL_GOLD } from '@/lib/tokens/medals';
+import { scale90, type NoProjection90 } from './champions90Rules';
+import './champions90.css';
 import { A, NUM, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { RailChips } from '@/components/ui/RailChips';
 import { CourseLegendsAvatar, formatChampionsWhen, formatToPar, toParColor, hasToPar } from '../drilldown/_shared/boardParts';
 import type { LegendCategory, LegendWindow } from '@/lib/gam/types';
 import type { TFunction } from 'i18next';
+
+export const CHAMPIONS_STYLE90 = { '--ch90-gold': MEDAL_GOLD, '--ch90-amber': A.AMBER } as React.CSSProperties;
 
 export const MINUS = '\u2212';
 
@@ -231,9 +240,26 @@ export const FlatBoardRow: React.FC<{
   ghost?: boolean;
   /** State 4 pins the actual member in the same row, never another renderer. */
   pinned?: boolean;
-}> = ({ row, pos, category, coursePar = null, rule = true, deficit = null, onPress, recordTone, ghost = false, pinned = false }) => {
+  courseTab?: boolean;
+  selfBand?: boolean;
+}> = ({ row, pos, category, coursePar = null, rule = true, deficit = null, onPress, recordTone, ghost = false, pinned = false, courseTab = false, selfBand = false }) => {
   const tone = ghost || row.isSelf ? A.AMBER : recordTone && row.rank === 1 ? recordTone : A.INK;
   const showToPar = hasToPar(category) && coursePar != null;
+  if (courseTab) {
+    const date = new Date(row.attained_at);
+    const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en', { month: 'short', year: 'numeric' });
+    const sub = ghost ? 'Projected, not played' : row.isSelf && row.rank === 1 && heldSince(row.attained_at) ? `Held since ${heldSince(row.attained_at)}` : `${when}${pinned ? ' · your best here' : ''}`;
+    return <Button variant="ghost" type="button" className="ch90-row" onClick={onPress}
+      data-self={row.isSelf ? '1' : undefined} data-self-band={selfBand && row.isSelf ? '' : undefined}
+      data-projection-ghost={ghost ? '' : undefined} data-pinned-row={pinned ? '' : undefined} data-ch90-rule={rule ? 'true' : undefined}>
+      <span className="ch90-rank" data-ghost-rank={ghost ? '' : undefined}>{ghost ? '' : pos}</span>
+      <span className="ch90-avatar"><CourseLegendsAvatar photoUrl={ghost ? null : row.photoUrl} name={row.name} size={36} ghost={ghost} /></span>
+      <span className="ch90-person"><b style={{ color: tone }}><InlineProMemberName userId={row.userId}>{ghost ? 'You would sit here' : row.isSelf ? 'You' : row.name}</InlineProMemberName></b><span className="ch90-sub">{sub}</span>{!ghost && deficit ? <small className="ch90-sub">{deficit}</small> : null}</span>
+      <span className="ch90-score"><b style={{ color: tone }}>{row.valueDisplay}</b>
+        {ghost && deficit ? <small style={{ color: A.AMBER }}>{deficit}</small> : showToPar && coursePar != null ? <small style={{ color: row.isSelf ? A.AMBER : row.value < coursePar ? A.RED : A.DIM }}>{formatToPar(row.value, coursePar)}</small> : null}
+      </span>
+    </Button>;
+  }
   return (
     <button
       type="button"
@@ -261,9 +287,6 @@ export const FlatBoardRow: React.FC<{
       }}
     >
       <span data-ghost-rank={ghost ? '' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-        {!ghost && pos === '1' && (
-          <Crown size={11} strokeWidth={2.5} fill={recordTone ?? A.AMBER} style={{ color: recordTone ?? A.AMBER, flexShrink: 0 }} />
-        )}
         {!ghost && <span style={{ ...NUM, fontSize: 12, color: row.isSelf ? A.AMBER : A.DIM }}>{pos}</span>}
       </span>
       <CourseLegendsAvatar photoUrl={row.photoUrl} name={row.name} size={34} ghost={ghost} />
@@ -362,4 +385,50 @@ export function windowMeta(count: number, legendWindow: LegendWindow, t?: TFunct
     ? t(legendWindow === '90d' ? 'courseDetail.legends.last90Days' : 'courseDetail.legends.allTime')
     : legendWindow === '90d' ? 'last 90 days' : 'all time';
   return `${golfers} · ${period}`;
+}
+
+/** Brief 90: the window changes the entire cabinet, never only its board. */
+export function ChampionsWindowSwitch({ canSwitchWindow = true, legendWindow, onWindowChange }: { canSwitchWindow?: boolean; legendWindow: LegendWindow; onWindowChange: (window: LegendWindow) => void }) {
+  if (!canSwitchWindow) return null;
+  return <div className="ch90-window" data-ch90-window>
+    {(['all_time', '90d'] as const).map(window => <Button key={window} variant="ghost" className="ch90-option" aria-pressed={window === legendWindow} onClick={() => onWindowChange(window)}>{window === 'all_time' ? 'All time' : 'Last 90 days'}</Button>)}
+  </div>;
+}
+export function ChampionsLegend90({ states }: { states: string[] }) {
+  const labels: Record<string, string> = { yours: 'Yours', 'in-reach': 'In reach', held: 'Held', 'not-started': 'Not started', 'never-claimed': 'Never claimed' };
+  return <div className="ch90-legend" aria-label="Board states" style={{ color: A.DIM }}>{states.map(state => <div key={state}><span className="ch90-swatch" data-state={state} />{labels[state]}</div>)}</div>;
+}
+export function ChampionsHint90({ reason, count }: { reason?: NoProjection90; count?: number }) {
+  return <p className="ch90-quiet" data-no-projection={reason}>{reason === 'rating' ? 'No course rating is on file here, so your projection cannot be placed on these boards yet.' : reason === 'index' ? "Your index isn't available yet, so your projection cannot be placed on these boards." : reason === 'rounds' ? `Your projection needs eight rounds on record; you have ${count ?? 0}.` : 'Tap a board to see who holds it.'}</p>;
+}
+export function ChampionsCta90({ title, body, action, onPress, dark = false, bullets = false, kind }: { title: string; body: string; action: string; onPress: () => void; dark?: boolean; bullets?: boolean; kind?: string }) {
+  return <div className="yt89-cta" data-ch90-cta={kind}><h3>{title}</h3><p>{body}</p>
+    {bullets && <ul className="ch90-bullets"><li><span>Your <strong>rank on every board</strong>, not just the top of them</span></li><li><span>What each one would take <strong>in your shots</strong>, off your course handicap here</span></li><li><span>The boards at <strong>other courses</strong> your scoring already puts in range</span></li></ul>}
+    <div className="yt89-btns"><Button variant="ghost" className={`yt89-btn yt89-${dark ? 'dark' : 'solid'}`} onClick={onPress}>{action}</Button></div>
+  </div>;
+}
+export function ChampionsSignIn90({ onSignIn }: { onSignIn: () => void }) {
+  return <ChampionsCta90 kind="signIn" title="Sign in to see where you stand." body="Every board here ranks members’ official scores. Sign in, connect your handicap, and the rounds you have already played here come with it." action="Sign in" onPress={onSignIn} />;
+}
+export function ChampionsLoading90() {
+  return <div className="ch90-root" style={CHAMPIONS_STYLE90} data-ch90-loading aria-busy="true"><div className="ch90-head-bones" aria-hidden="true"><i /><i /></div><div className="ch90-cab" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <div className="ch90-bone" key={i} />)}</div><Shell87 testId="champions-board" card={180} /></div>;
+}
+export function ChampionsError90({ onRetry }: { onRetry: () => void }) {
+  return <div className="ch90-root" style={CHAMPIONS_STYLE90} data-ch90-error><ChampionsCta90 kind="error" title="The boards didn’t load." body="Check your connection and try again. The records themselves are safe." action="Try again" onPress={onRetry} dark /></div>;
+}
+export { Ladder89 };
+export function ChampionsScale90({ record, field, par, projection }: { record: number | null; field: number | null; par?: number | null; projection?: { typicalGross: number; lowGross: number; highGross: number } }) {
+  const marks = [record, field, ...(projection ? [projection.lowGross, projection.highGross, projection.typicalGross] : [par])].filter((n): n is number => n != null && Number.isFinite(n));
+  if (!marks.length) return null;
+  const axis = scale90(marks);
+  const recordBelow = projection && record != null && Math.abs(axis.pos(record) - axis.pos(projection.typicalGross)) < 14;
+  const dots = [
+    ...(projection ? [{ value: projection.typicalGross, label: `You ${projection.typicalGross}`, color: A.AMBER, above: true }] : par != null ? [{ value: par, label: `Par ${par}`, color: A.DIM, above: false }] : []),
+    ...(record != null ? [{ value: record, label: `Record ${record}`, color: MEDAL_GOLD, above: !recordBelow }] : []),
+    ...(field != null ? [{ value: field, label: `Field ${field.toFixed(1)}`, color: A.INK, above: false }] : []),
+  ];
+  return <><div className="ch90-scale" role="img" aria-label={projection ? 'Your projected range and the record' : 'Record, par and field average'}>
+    {projection && <s style={{ left: `${axis.pos(projection.lowGross)}%`, width: `${axis.pos(projection.highGross) - axis.pos(projection.lowGross)}%` }} />}
+    {dots.map(dot => <React.Fragment key={dot.label}><em style={{ left: `${axis.pos(dot.value)}%`, background: dot.color }} /><span className={dot.above ? 'ch90-above' : 'ch90-below'} style={{ left: `${axis.pos(dot.value)}%`, color: dot.color }}>{dot.label}</span></React.Fragment>)}
+    </div><div className="cp83-ends"><span>{axis.lo}</span><span>{axis.hi}</span></div></>;
 }

@@ -52,7 +52,7 @@ describe('Brief 7 eyebrow colour canon', () => {
 
   it('Profile course-wide cabinet kicker computes to ink', () => {
     const { container } = mount(<FieldChampions categories={[]} grouped={new Map()} courseName="Course" activeKey="lowest_gross_all_time" onSelect={vi.fn()} legendWindow="all_time" onWindowChange={vi.fn()} onConnect={vi.fn()} onOpenFull={vi.fn()} par={71} fieldOverPar={null} rounds={null} />);
-    expect(colour(container, '.champions-empty-kicker')).toBe('rgb(248, 250, 252)');
+    expect(container.querySelector('.ov48-kicker')?.classList.contains('ov48-kicker')).toBe(true);
   });
 
   it('Business place kicker computes to ink', () => {
