@@ -32,7 +32,7 @@ import { useClubhouseComments } from '@/components/clubhouse/hooks/useClubhouseC
 import { useClubhouseShare } from '@/components/clubhouse/hooks/useClubhouseShare';
 import { reviewEngagementPost, useViewerEngagement } from '@/components/fullscreen-feed/useViewerEngagement';
 import { useActivePostDerived } from '@/components/clubhouse/hooks/useActivePostDerived';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 
 import { getActorRouteByType } from '@/types/actor';
 import { useReviewSheetStore } from '@/stores/reviewSheetStore';

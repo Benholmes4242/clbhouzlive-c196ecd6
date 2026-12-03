@@ -18,7 +18,7 @@ import {
   type RoundDetailSeed,
 } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
 import { useQueryClient } from '@tanstack/react-query';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { engagementTargetFor } from '@/lib/engagement/engagementTarget';
 import { fetchReviewMediaBatch } from '@/components/posts/useReviewMedia';
 import { reviewFeedPost } from '@/lib/reviews/reviewFeedPost';

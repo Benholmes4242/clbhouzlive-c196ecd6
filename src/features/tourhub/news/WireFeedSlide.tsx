@@ -13,7 +13,7 @@ import { formatCountKilo } from '@/i18n/format';
 import { toast } from '@/lib/toast';
 import useContentReactions from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
 import { useStoryEngagement } from '@/features/stories/useStoryEngagement';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { MASTHEAD_KICKER } from '@/components/courses/CourseMasthead';
 import type { StoryBeat } from '@/components/feed/injectWireStories';
 import { readingMinutes } from './readingTime';

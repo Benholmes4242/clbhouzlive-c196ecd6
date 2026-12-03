@@ -4,7 +4,7 @@
 
 - Baseline: `1bfb991a64` (Brief 94, 11,726 tests / 1,042 files).
 - Implementation checkpoints: `f7e6561da2`, `6de4c8c102`, `55645746f4`, `0d9061a0c4`.
-- Final report commit: recorded below after the verified tree was committed.
+- Final verified code and report commit: `b6c1d253e3`.
 
 ## Delivered
 

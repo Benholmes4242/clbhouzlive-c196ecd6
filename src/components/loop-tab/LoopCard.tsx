@@ -26,7 +26,7 @@ import PostFeedCarousel from '@/components/feed/PostFeedCarousel';
 import { supabase } from '@/integrations/supabase/client';
 import { removeGolfCourseFromContent, extractGolfCourseFromContent } from '@/utils/golfCourseExtractor';
 import { toast } from '@/lib/toast';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { postAuthor, postAuthorRoute } from '@/lib/postAuthor';
 import { LoopCardMenu } from './LoopCardMenu';

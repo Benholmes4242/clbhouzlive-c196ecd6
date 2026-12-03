@@ -15,10 +15,12 @@
  * new heavy root imports here as loaders, never as static imports.
  */
 
+import { loadCommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
+
 export const CHUNK_LOADERS = {
   fullscreenFeed: () => import('@/components/fullscreen-feed/FullscreenFeedOverlay'),
   search: () => import('@/features/search-v2/SearchOverlayV2'),
-  comments: () => import('@/features/comments-v2/CommentsSheetV2'),
+  comments: loadCommentsSheetV2,
   courses: () => import('@/pages/CoursesWrapped'),
   profile: () => import('@/pages/ProfileWrapped'),
   composer: () => import('@/components/post-composer/GlobalPostComposer'),

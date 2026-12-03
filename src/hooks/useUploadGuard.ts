@@ -5,11 +5,13 @@
  */
 
 import { useEffect } from 'react';
-import { hasActiveUploads } from '@/uploads/uploadPipeline';
+import { uploadManager } from '@/uploads/UploadManager';
 import { uploadEventBus } from '@/uploads/uploadEventBus';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { detectMedianBridge } from '@/uploads/medianBridge';
+
+export const hasActiveUploads = (): boolean => uploadManager.getPendingJobs().length > 0;
 
 /**
  * Adds a beforeunload handler that fires when uploads are active.
@@ -17,6 +19,9 @@ import { detectMedianBridge } from '@/uploads/medianBridge';
  */
 export function useUploadGuard() {
   useEffect(() => {
+    // A restored partial upload needs the pipeline's module-level listeners now.
+    if (hasActiveUploads()) void import('@/uploads/uploadPipeline');
+
     const handler = (e: BeforeUnloadEvent) => {
       if (hasActiveUploads()) {
         e.preventDefault();

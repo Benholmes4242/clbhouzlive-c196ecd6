@@ -8,7 +8,7 @@ import { useActiveActor } from '@/context/ActiveActorContext';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useClubhouseLikes } from '@/components/clubhouse/hooks/useClubhouseLikes';
 import { useClubhouseShare } from '@/components/clubhouse/hooks/useClubhouseShare';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { useTenPostBlocks } from './useTenBlocks';
 import { NAV_CLEARANCE } from '@/lib/navClearance';
 

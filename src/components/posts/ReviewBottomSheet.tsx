@@ -75,7 +75,7 @@ import { ReactionAction } from '@/components/explore-tab-new/courseled/ReactionA
 import { A } from '@/components/explore-tab-new/courseled/tokens';
 import { CommentAction } from '@/components/explore-tab-new/courseled/CommentAction';
 import type { FeedCommentPreview as FeedCommentPreviewData } from '@/hooks/feed/useFeedCommentPreview';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { ReviewScoreRow } from '@/components/shared/ReviewScoreRow';
 import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
 

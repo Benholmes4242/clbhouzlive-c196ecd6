@@ -11,7 +11,7 @@ import { TenBand, TenPills } from '@/components/topTen/TenBand';
 import { TenRailCard } from '@/components/topTen/TenRailCard';
 import { ownerScoreLabel, tenLocation, type TenBlockData, type TenCourse } from '@/components/topTen/topTenModel';
 import { chartCardSize } from '@/components/courses/browse/clbhouzTenRules';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import '@/styles/clbhouz-ten.css';
 import '@/styles/top-ten.css';
 

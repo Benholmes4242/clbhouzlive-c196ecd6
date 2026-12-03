@@ -5,7 +5,7 @@ import { AMATEUR_CATEGORIES, categoryLabel } from '@/features/amateur/news/categ
 import { Skeleton } from '@/components/ui/skeleton';
 import { type AmateurStory, useAmateurStories } from '@/features/amateur/news/useAmateurStories';
 import { useStoryEngagement } from '@/features/stories/useStoryEngagement';
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { CommentAction } from '@/components/explore-tab-new/courseled/CommentAction';
 import { ReactionAction } from '@/components/explore-tab-new/courseled/ReactionAction';
 import useContentReactions from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
