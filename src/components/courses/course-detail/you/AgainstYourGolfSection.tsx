@@ -1,101 +1,48 @@
 /**
- * BRIEF_YOU_TAB_BRANCH_C_SCOUTING_REPORT §6 — "Against the golf you play".
- * Both percentages are derived by CourseYouTab and passed in; nothing is
- * computed here. "Here" is MUTE, "You, so far" is the member's amber.
+ * BRIEF_YOU_TAB_BRANCH_C_SCOUTING_REPORT §6, restyled by Brief 89 §3.3 —
+ * "Against the golf you play". Both percentages are derived by CourseYouTab
+ * and passed in. The title is againstTitle (±5 points); "You, so far" is the
+ * member's amber, set against "Here".
  */
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { A, BAR_RADIUS, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
+import { Trans, useTranslation } from 'react-i18next';
+import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { formatNumber } from '@/i18n/format';
-import AboutSection, { AboutHairline } from '../about/AboutSection';
-import { YouSentence } from './youBits';
+import { Card89, Ladder89, Said89, Sec89 } from './you89Bits';
+import { againstTitle, ladderWidth } from './you89Rules';
 
 interface Props {
-  /**
-   * The field's par-or-better rate here. YOU_TAB_NO_GATE_1 U1 — no sample
-   * gate: the "Here" row renders from one tracked round; null only when the
-   * course has no hole analysis at all.
-   */
+  /** The field's par-or-better rate here; null only without any hole analysis. */
   fieldParOrBetterPct: number | null;
   yourParOrBetterPct: number;
   courseCount: number;
   harderThanPct: number | null;
 }
 
-const Row: React.FC<{ name: string; pct: number; fill: string }> = ({ name, pct, fill }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-    <span style={{ width: 74, flexShrink: 0, fontSize: 11, fontWeight: 700, color: A.MUTE }}>{name}</span>
-    <span style={{ flex: 1, height: 8, borderRadius: BAR_RADIUS, background: A.TRACK, overflow: 'hidden' }}>
-      <span
-        style={{
-          display: 'block',
-          height: '100%',
-          borderRadius: BAR_RADIUS,
-          width: `${Math.min(100, Math.max(0, pct))}%`,
-          background: fill,
-        }}
-      />
-    </span>
-    <span
-      style={{
-        width: 40,
-        flexShrink: 0,
-        textAlign: 'right',
-        fontSize: 14,
-        fontWeight: 700,
-        letterSpacing: '-0.03em',
-        color: A.INK,
-        ...FIGS,
-      }}
-    >
-      {`${Math.round(pct)}%`}
-    </span>
-  </div>
-);
-
-const AgainstYourGolfSection: React.FC<Props> = ({
-  fieldParOrBetterPct,
-  yourParOrBetterPct,
-  courseCount,
-  harderThanPct,
-}) => {
+const AgainstYourGolfSection: React.FC<Props> = ({ fieldParOrBetterPct, yourParOrBetterPct, courseCount, harderThanPct }) => {
   const { t } = useTranslation(['courses', 'common']);
+  const values = [fieldParOrBetterPct ?? 0, yourParOrBetterPct];
+  const title = fieldParOrBetterPct != null ? againstTitle(fieldParOrBetterPct, yourParOrBetterPct) : 'titleSame';
   return (
-    <AboutSection
-      heading={t('courseDetail.youTab.againstYourGolf.heading')}
-      meta={t('courseDetail.youTab.againstYourGolf.meta', { count: courseCount, courses: formatNumber(courseCount) })}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: SANS }}>
-        {fieldParOrBetterPct != null ? (
-          <Row name={t('courseDetail.youTab.againstYourGolf.here')} pct={fieldParOrBetterPct} fill={A.MUTE} />
-        ) : null}
-        <Row name={t('courseDetail.youTab.againstYourGolf.you')} pct={yourParOrBetterPct} fill={A.AMBER} />
-      </div>
-      <p
-        style={{
-          margin: '13px 0 0',
-          fontSize: 11,
-          lineHeight: 1.5,
-          fontWeight: 500,
-          color: A.DIM,
-          fontFamily: SANS,
-          ...FIGS,
-        }}
-      >
-        {t('courseDetail.youTab.againstYourGolf.basis')}
-      </p>
+    <Sec89 kicker={t('courseDetail.youTab.againstYourGolf.kicker')} title={t(`courseDetail.youTab.againstYourGolf.${title}`)} testId="you-against">
+      <Card89>
+        <Ladder89 rows={[
+          ...(fieldParOrBetterPct != null
+            ? [{ key: 'here', label: t('courseDetail.youTab.againstYourGolf.here'), value: `${Math.round(fieldParOrBetterPct)}%`, width: ladderWidth(fieldParOrBetterPct, values), fill: 'rgba(248,250,252,.35)' }]
+            : []),
+          { key: 'you', label: t('courseDetail.youTab.againstYourGolf.you'), value: `${Math.round(yourParOrBetterPct)}%`, width: ladderWidth(yourParOrBetterPct, values), fill: A.AMBER, amber: A.AMBER },
+        ]} />
+        <div className="cp83-ends" style={{ marginTop: 12 }}>
+          <span>{t('courseDetail.youTab.againstYourGolf.basis').replace(/\.$/, '')}</span>
+          <span>{t('courseDetail.youTab.againstYourGolf.meta', { count: courseCount, courses: formatNumber(courseCount) })}</span>
+        </div>
+      </Card89>
       {harderThanPct != null ? (
-        <>
-          <AboutHairline style={{ marginTop: 18 }} />
-          <div style={{ marginTop: 14 }}>
-            {/* YOU_TAB_THIN_COURSE_1 P3 — no "That": the figure is its own fact
-                (average over par), not a conclusion from the par-or-better bars.
-                The shared common: string stays for CourseStatsSheet. */}
-            <YouSentence>{t('courseDetail.youTab.againstYourGolf.harderThan', { pct: Math.round(harderThanPct) })}</YouSentence>
-          </div>
-        </>
+        <Said89>
+          <Trans t={t} i18nKey="courseDetail.youTab.againstYourGolf.harderThan" values={{ pct: Math.round(harderThanPct) }} components={{ b: <b /> }} />
+        </Said89>
       ) : null}
-    </AboutSection>
+    </Sec89>
   );
 };
 

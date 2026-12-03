@@ -10,12 +10,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/i18n/format';
 import { formatLegendValueCompact } from '@/lib/gam/visuals';
-import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
-import AboutSection from '../about/AboutSection';
-import { YouAction } from './youBits';
 import type { CourseLegendRow, LegendCategory } from '@/lib/gam/types';
 import { CHAMPIONS_ORDER_ALL_TIME } from '@/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder';
-import { More, Sec } from './many/manyBits';
+import { Link89, Said89, Sec89 } from './you89Bits';
 import { BoardList, openBoardCategories } from './BoardList';
 
 interface Props {
@@ -53,23 +50,7 @@ const UpForGrabsSection: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation('courses');
 
-  if (boardHolders) {
-    const openCount = openBoardCategories(boardHolders).length;
-    return (
-      <Sec kickerColor={A.INK}
-        kicker={t('courseDetail.youTab.sections.upForGrabs')}
-        /* AD2 — the heading counts the very rows drawn below it. */
-        title={openCount > 0 ? t('courseDetail.youTab.grabs.boardsTitle', { count: openCount, unclaimed: formatNumber(openCount) }) : null}
-      >
-        <BoardList holders={boardHolders} />
-        <More
-          label={t('courseDetail.youTab.unclaimed.allBoards', { count: CHAMPIONS_ORDER_ALL_TIME.length }).replace(/\s*\u203a$/, '')}
-          onPress={onAllBoards}
-        />
-      </Sec>
-    );
-  }
-
+  const allBoards = t('courseDetail.youTab.unclaimed.allBoards', { count: CHAMPIONS_ORDER_ALL_TIME.length }).replace(/\s*\u203a$/, '');
   const holderIsYou = holders.some((h) => h.is_self);
   const fallbackName = t('courseDetail.records.holder', { defaultValue: 'A member' });
   const nm = (h: CourseLegendRow | undefined) => h?.user_display_name ?? fallbackName;
@@ -93,34 +74,27 @@ const UpForGrabsSection: React.FC<Props> = ({
     ? joint
     : recordValue != null
     ? holderIsYou
-      ? t(k('yours'), {
-          value: formatLegendValueCompact('lowest_gross_all_time', recordValue),
-        })
-      : t(k('held'), {
-          name: nm(holders[0]),
-          value: formatLegendValueCompact('lowest_gross_all_time', recordValue),
-        })
+      ? t(k('yours'), { value })
+      : t(k('held'), { name: nm(holders[0]), value })
     : yourBest != null
       ? t('courseDetail.youTab.grabs.played', { score: yourBest })
       : t('courseDetail.youTab.grabs.notPlayed');
 
+  /* YOU_TAB_STATE_3 AB3 / Brief 89 §3.4 — name what is open; with nothing
+     open, the held line stands in the list's place. AD2 — the heading counts
+     the very rows drawn below it. */
+  const openCount = boardHolders ? openBoardCategories(boardHolders).length : unclaimedCount;
   return (
-    <AboutSection
-      heading={t('courseDetail.youTab.sections.upForGrabs')}
-      meta={
-        unclaimedCount > 0
-          ? t('courseDetail.records.unclaimedMeta', {
-              count: unclaimedCount,
-              unclaimed: formatNumber(unclaimedCount),
-            })
-          : null
-      }
+    <Sec89
+      kicker={t('courseDetail.youTab.sections.upForGrabs')}
+      title={openCount > 0
+        ? t('courseDetail.youTab.grabs.boardsTitle', { count: openCount, unclaimed: formatNumber(openCount) })
+        : t('courseDetail.youTab.grabs.allHeldTitle')}
+      testId="you-grabs"
     >
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, fontWeight: 700, color: A.INK, fontFamily: SANS, ...FIGS }}>
-        {body}
-      </p>
-      <YouAction label={t('courseDetail.youTab.grabs.allBoards')} onPress={onAllBoards} />
-    </AboutSection>
+      {boardHolders && openCount > 0 ? <BoardList holders={boardHolders} /> : <Said89>{body}</Said89>}
+      <Link89 label={allBoards} onPress={onAllBoards} />
+    </Sec89>
   );
 };
 

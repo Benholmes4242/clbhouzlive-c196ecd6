@@ -1248,11 +1248,12 @@
         "roundsMeta_other": "{{rounds}} rounds",
         "chartCaption": "This is the field at {{courseName}}, hole by hole. Connect and your own line is drawn straight over it.",
         "fieldShotsHeading": "How {{courseName}} plays",
-        "fieldChartLede_one": "Average over par on each hole, across the {{rounds}} round tracked here by every member who has played it.",
-        "fieldChartLede_other": "Average over par on each hole, across the {{rounds}} rounds tracked here by every member who has played it.",
+        "fieldChartLede_one": "Average over par on each hole, across the one round members have logged here.",
+        "fieldChartLede_other": "Average over par on each hole, across the {{rounds}} rounds members have logged here.",
         "birdiesCaption": "Every hole you have birdied here lights up — including rounds you played before you connected.",
         "fillsIn": "Connect once and all of it fills in.",
-        "history": "The rounds you have already played here come with it, not just the ones from today onwards."
+        "history": "The rounds you have already played here come with it, not just the ones from today onwards.",
+        "fieldShotsKicker": "Hole by hole"
       },
       "field": "Field",
       "fieldAverageHere": "Field average here",
@@ -1288,7 +1289,12 @@
         "saidField": "the field at {{courseName}}",
         "saidMid": ", not you. Connect your handicap and ",
         "saidLine": "your own line is drawn straight over it",
-        "saidPost": " — including every round you played here before you connected."
+        "saidPost": " — including every round you played here before you connected.",
+        "titleFew": "The {{rounds}} rounds logged here average {{shots}} over",
+        "titleOne": "The one round logged here went {{shots}} over",
+        "saidFieldFew": "the {{rounds}} rounds logged at {{courseName}}",
+        "saidFieldOne": "the one round logged at {{courseName}}",
+        "overOne": "over par"
       },
       "holeFacts": {
         "hardest": "Hardest hole",
@@ -1333,7 +1339,8 @@
         "heldJointTwoThin": "{{first}} and {{second}} jointly have the best card logged here with {{value}}.",
         "heldJointManyThin": "{{first}} and {{count}} others jointly have the best card logged here with {{value}}.",
         "yoursJointTwoThin": "You and {{other}} jointly have the best card logged here with {{value}}.",
-        "yoursJointManyThin": "You and {{count}} others jointly have the best card logged here with {{value}}."
+        "yoursJointManyThin": "You and {{count}} others jointly have the best card logged here with {{value}}.",
+        "allHeldTitle": "Every board is held"
       },
       "momentsMeta": "{{moments}}",
       "notPlayed": {
@@ -1343,7 +1350,9 @@
       "rating": {
         "edit": "Edit your rating",
         "notRated": "You have not rated this course.",
-        "rateIt": "Rate it"
+        "rateIt": "Rate it",
+        "kicker": "Your rating",
+        "title": "You rated it {{rating}}"
       },
       "rounds": "Rounds",
       "roundsMeta": "{{rounds}}",
@@ -1374,9 +1383,10 @@
         "yourHardest": "Your hardest hole"
       },
       "signedOut": {
-        "body": "Sign in to track your rounds, ratings and hole-by-hole scoring at {{courseName}}.",
+        "body": "Sign in to track your rounds, ratings and hole-by-hole scoring here.",
         "cta": "Sign in",
-        "title": "Your record at this course"
+        "title": "Your record at this course",
+        "titleNamed": "Your record at {{courseName}}"
       },
       "yourAverage": "Your average",
       "yourRound": "Your round",
@@ -1391,7 +1401,7 @@
         "courseHandicap": "Your course handicap",
         "working": "Index {{index}} · CR {{cr}} · Slope {{slope}} · Par {{par}}",
         "youMark": "You {{gross}}",
-        "recordMark": "Lowest gross {{gross}}",
+        "recordMark": "Record {{gross}}",
         "range": "Your range here is {{low}} to {{high}}.",
         "rangeRecordAbove": "Your range here is <b>{{low}} to {{high}}</b>. The lowest gross is <b>{{record}}</b>, so on your ordinary golf <b>you would hold it</b>.",
         "rangeRecordInside": "Your range here is <b>{{low}} to {{high}}</b>. The lowest gross is <b>{{record}}</b>, so <b>it is yours on a good day</b>.",
@@ -1407,7 +1417,17 @@
         "compareBasis": "No course rating is on file here yet, so this is two averages side by side and not a projection. Different fields, different courses.",
         "handicapOnlyRecord": "The lowest gross here is {{record}}. Play to your handicap and you take it.",
         "handicapOnlyRecordAbove": "The lowest gross here is {{record}}, {{gap}} under a round played to your handicap.",
-        "handicapOnlyBasis": "What this course asks of a {{index}} index. A typical-round projection needs eight rounds on record; you have {{sample}}."
+        "handicapOnlyBasis": "A typical-round projection needs eight rounds on record; you have {{sample}}.",
+        "kicker": "If you played it",
+        "compareTitle": "The field against your golf",
+        "zeroBasis": "What this course asks of a {{index}} index. The first card posted here takes every board.",
+        "fullBasis": "From your last {{sample}} differentials, converted at this course’s rating and slope.",
+        "courseHandicapTile": "Course handicap",
+        "yourRange": "Your range",
+        "lowestGross": "Lowest gross",
+        "boardsOpen": "Boards open",
+        "roundsLogged": "Rounds logged",
+        "yourRounds": "Your rounds"
       },
       "wonAndLost": {
         "heading": "Where it is won and lost",
@@ -1421,7 +1441,9 @@
         "holeSubFewNoYards": "The {{rounds}} rounds logged here drop {{shots}} shots",
         "ledeOne": "From the one round logged here.",
         "ledeFew": "From the {{rounds}} rounds logged here.",
-        "allHoles": "All 18 holes"
+        "allHoles": "All 18 holes",
+        "kicker": "Where it is won and lost",
+        "title": "Three holes do the damage"
       },
       "againstYourGolf": {
         "heading": "Against the golf you play",
@@ -1430,18 +1452,24 @@
         "here": "Here",
         "you": "You, so far",
         "basis": "Holes played in par or better.",
-        "harderThan": "On average over par, this course plays harder than {{pct}}% of the courses we track."
+        "harderThan": "On average over par, this course plays <b>harder than {{pct}}%</b> of the courses we track.",
+        "kicker": "Against the golf you play",
+        "titleHarder": "Pars come harder here",
+        "titleEasier": "Pars come easier here",
+        "titleSame": "About what you are used to"
       },
       "circle": {
         "heading": "Who you know has played it",
         "named_one": "{{names}} has played it.",
         "named_other": "{{names}} have played it.",
-        "namedWithOthers": "{{names}} & {{others}} others have played it.",
-        "capped": "{{count}}+ in your circle have played it."
+        "namedWithOthers": "{{names}} and {{others}} others have played it.",
+        "capped": "{{count}}+ in your circle have played it.",
+        "kicker": "Your circle"
       },
       "actions": {
         "playingSoon": "Playing it soon?",
-        "playingSoonBody": "Add it to your bucket list and your round posts itself here the day it syncs."
+        "playingSoonBody": "Put it on your list. When you play it, the round lands here the day it syncs.",
+        "onList": "On your list"
       }
     },
     "yourHolesSheet": {

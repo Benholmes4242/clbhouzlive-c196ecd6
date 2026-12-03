@@ -49,18 +49,15 @@ import { useMyHolePerformance } from '@/hooks/gam/useMyHolePerformance';
 import { useMyRoundsAtCourse } from '@/hooks/feed/useMyRoundsAtCourse';
 import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { useUserCourseRating } from '@/hooks/useUserCourseRating';
-import { CourseStatusToggle } from '@/components/courses/phase5';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { formatNumber } from '@/i18n/format';
-import { Skeleton } from '@/components/ui/skeleton';
 
-import { A, EmptyState } from '@/features/courses/components/holes/analytical/tokens';
+import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useCourseRecordSummary } from './useCourseRecordSummary';
-import AboutSection, { AboutHairline } from './about/AboutSection';
+import { Shell87 } from './about/lower86Bits';
 import { EmptyBirdiesSection, FieldShotsSection, FieldVerdictSection } from './you/NotConnectedInvitation';
 import { UnclaimedCourseSection } from './you/UnclaimedCourseSection';
-import { YouAction, YouButton, YouSentence } from './you/youBits';
+import { BookmarkIcon, Btn89, Cta89, Section86 } from './you/you89Bits';
 import { useMemberStandings } from '@/hooks/gam/useMemberStandings';
 import type { YouRound } from './you/YourRoundsHere';
 import { useMomentPosts } from './you/YourMomentsSection';
@@ -88,6 +85,8 @@ import ProjectionSection, { type ProjectionState } from './you/ProjectionSection
 import WonAndLostSection from './you/WonAndLostSection';
 import AgainstYourGolfSection from './you/AgainstYourGolfSection';
 import './you/youLeadIn.css';
+import './you/you89.css';
+import { courseTitleName } from '@/features/courses/_shared/courseLabel';
 
 interface Props {
   courseId: string;
@@ -307,35 +306,24 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
       }}
     />
   );
-  const upForGrabs = (
-    <UpForGrabsSection
-      recordValue={courseRecord?.value ?? null}
-      holders={courseRecordHolders}
-      unclaimedCount={unclaimedCount}
-      yourBest={bestGross}
-      thinField={upForGrabsThin}
-      onAllBoards={() => {
-        analyticsEvents.track('course_you_all_boards', { course_id: courseId });
-        onTabChange?.('legends');
-      }}
-    />
-  );
-
   const wrap = (children: React.ReactNode) => (
     <div className="course-you-lead-in animate-in fade-in duration-200" style={{ background: A.CANVAS, paddingBottom: 8 }}>
       {children}
     </div>
   );
 
-  // A — SIGNED OUT. Unchanged: the sign-in notice only.
+  // A — SIGNED OUT (Brief 89 §5): one CTA card, one solid button.
   if (!user) {
     return wrap(
-      <div style={{ padding: '20px 16px 0' }}>
-        <EmptyState
-          title={t('courseDetail.youTab.signedOut.title')}
-          body={t('courseDetail.youTab.signedOut.body', { courseName })}
-          primary={{ label: t('courseDetail.youTab.signedOut.cta'), onClick: () => navigate('/auth') }}
-        />
+      <div className="course-you-sections">
+        <Section86 testId="you-signed-out">
+          <Cta89
+            title={t('courseDetail.youTab.signedOut.titleNamed', { courseName: courseTitleName(courseName) ?? courseName })}
+            body={t('courseDetail.youTab.signedOut.body')}
+          >
+            <Btn89 tone="solid" label={t('courseDetail.youTab.signedOut.cta')} onPress={() => navigate('/auth')} />
+          </Cta89>
+        </Section86>
       </div>,
     );
   }
@@ -344,8 +332,10 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
   // status or connection reads are in flight.
   if (!settled) {
     return wrap(
-      <div style={{ padding: '20px 20px 0' }}>
-        <Skeleton className="h-[110px] w-full rounded-[12px]" />
+      <div className="course-you-sections">
+        <Shell87 testId="you-1" card={150} />
+        <Shell87 testId="you-2" card={120} />
+        <Shell87 testId="you-3" card={96} />
       </div>,
     );
   }
@@ -402,20 +392,18 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
         {/* YOU_TAB_STATE_2 Z6 — both branch-B states share the kicker/title form. */}
         <EmptyBirdiesSection waiting />
         {zeroRounds ? null : upForGrabsList}
-        <AboutSection>
-          <AboutHairline style={{ marginBottom: 20 }} />
-          <p style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 700, color: A.INK }}>
-            {t('courseDetail.youTab.connect.fillsIn')}
-          </p>
-          <YouSentence quiet>{t('courseDetail.youTab.connect.history')}</YouSentence>
-          <YouButton
-            label={t('courseDetail.youTab.connect.cta')}
-            onClick={() => {
-              analyticsEvents.track('course_connect_cta_tapped', { course_id: courseId, source: 'you_tab' });
-              navigate('/handicap');
-            }}
-          />
-        </AboutSection>
+        <Section86 testId="you-connect">
+          <Cta89 title={t('courseDetail.youTab.connect.fillsIn')} body={t('courseDetail.youTab.connect.history')}>
+            <Btn89
+              tone="solid"
+              label={t('courseDetail.youTab.connect.cta')}
+              onPress={() => {
+                analyticsEvents.track('course_connect_cta_tapped', { course_id: courseId, source: 'you_tab' });
+                navigate('/handicap');
+              }}
+            />
+          </Cta89>
+        </Section86>
       </div>,
     );
   }
@@ -474,6 +462,7 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
           recordGross={courseRecord?.value ?? null}
           fieldRounds={fieldRoundsTotal}
           thinField={thinField}
+          openBoards={unclaimedCount}
         />
         {showWonAndLost && analysis ? (
           <WonAndLostSection
@@ -494,72 +483,51 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
             harderThanPct={courseStats?.harder_than_pct ?? null}
           />
         ) : null}
-        {/* YOU_TAB_STATE_3 AB3 — with tracked rounds Up for grabs names the
-            open boards; the zero-round screen keeps the plain section. */}
-        {zeroRounds ? upForGrabs : upForGrabsList}
+        {/* YOU_TAB_STATE_3 AB3 / Brief 89 §3 — with tracked rounds Up for grabs
+            names the open boards; on zero rounds the unclaimed section above
+            already carries them, so Up for grabs does not render twice. */}
+        {zeroRounds ? null : upForGrabsList}
         {circleCount > 0 ? (
-          <AboutSection heading={t('courseDetail.youTab.circle.heading')}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
-                {circleShown.map((p, i) => (
-                  <span key={p.user_id} style={{ marginLeft: i === 0 ? 0 : -7, display: 'inline-flex' }}>
+          <Section86 testId="you-circle">
+            <div className="cp86-head" data-ov48-head>
+              <div>
+                <span className="ov48-kicker">{t('courseDetail.youTab.circle.kicker')}</span>
+                <h2 className="cp86-title">{t('courseDetail.youTab.circle.heading')}</h2>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="yt89-circle"
+              onClick={() => {
+                analyticsEvents.track('course_you_all_boards', { course_id: courseId });
+                onTabChange?.('legends');
+              }}
+            >
+              <span className="yt89-faces">
+                {circleShown.map((p) => (
+                  <span key={p.user_id} style={{ display: 'inline-flex' }}>
                     <SquircleAvatar
-                      size={22}
+                      size={32}
                       src={p.profile_photo_url}
                       alt={p.display_name ?? ''}
                       userId={p.user_id}
-                      /* The canonical hairline ring, identical to the board's
-                         avatars. NO amber: an avatar is never amber. */
+                      /* The canonical hairline ring. NO amber: an avatar is never amber. */
                       hairlineRing
                     />
                   </span>
                 ))}
               </span>
-              <YouSentence>
+              <p>
                 {circle.capped
                   ? t('courseDetail.youTab.circle.capped', { count: CIRCLE_PLAYERS_LIMIT })
                   : circleOthers > 0
                     ? t('courseDetail.youTab.circle.namedWithOthers', { names: circleNames, others: circleOthers })
                     : t('courseDetail.youTab.circle.named', { names: circleNames, count: circleCount })}
-              </YouSentence>
-            </div>
-          </AboutSection>
+              </p>
+              <i aria-hidden="true">›</i>
+            </button>
+          </Section86>
         ) : null}
-        <AboutSection>
-          <AboutHairline />
-          <div style={{ marginTop: 16 }}>
-            <YouSentence>{t('courseDetail.youTab.actions.playingSoon')}</YouSentence>
-          </div>
-          <div style={{ marginTop: 6 }}>
-            <YouSentence quiet>{t('courseDetail.youTab.actions.playingSoonBody')}</YouSentence>
-          </div>
-          {status?.status === 'want_to_play' ? (
-            <div style={{ marginTop: 16 }}>
-              <CourseStatusToggle courseId={courseId} courseName={courseName} userRating={rating?.rating} />
-            </div>
-          ) : (
-            <YouButton
-              label={isUpdating ? t('courseDetail.youTab.notPlayed.adding') : t('courseDetail.youTab.notPlayed.addToList')}
-              variant="solid"
-              disabled={isUpdating}
-              onClick={() => {
-                analyticsEvents.track('course_you_add_to_list', { course_id: courseId });
-                setWantToPlay(true);
-              }}
-            />
-          )}
-          {!rating ? (
-            <YouAction
-              label={t('courseDetail.youTab.rating.rateIt')}
-              tone="ink"
-              space={16}
-              onPress={() => {
-                analyticsEvents.track('course_you_rate_it', { course_id: courseId });
-                navigate(`/courses/${courseId}/rate`);
-              }}
-            />
-          ) : null}
-        </AboutSection>
         {rating ? (
           <YourRatingSection
             rating={rating}
@@ -573,6 +541,39 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
             }}
           />
         ) : null}
+        <Section86 testId="you-playing-soon">
+          <Cta89 title={t('courseDetail.youTab.actions.playingSoon')} body={t('courseDetail.youTab.actions.playingSoonBody')}>
+            {status?.status === 'want_to_play' ? (
+              <Btn89
+                tone="dark"
+                pressed
+                icon={<BookmarkIcon filled />}
+                label={t('courseDetail.youTab.actions.onList')}
+                disabled={isUpdating}
+                onPress={() => setWantToPlay(false)}
+              />
+            ) : (
+              <Btn89
+                tone="solid"
+                icon={<BookmarkIcon />}
+                label={isUpdating ? t('courseDetail.youTab.notPlayed.adding') : t('courseDetail.youTab.notPlayed.addToList')}
+                disabled={isUpdating}
+                onPress={() => {
+                  analyticsEvents.track('course_you_add_to_list', { course_id: courseId });
+                  setWantToPlay(true);
+                }}
+              />
+            )}
+            <Btn89
+              tone="dark"
+              label={rating ? t('courseDetail.youTab.rating.edit') : t('courseDetail.youTab.rating.rateIt')}
+              onPress={() => {
+                analyticsEvents.track(rating ? 'course_you_edit_rating' : 'course_you_rate_it', { course_id: courseId });
+                navigate(`/courses/${courseId}/rate`);
+              }}
+            />
+          </Cta89>
+        </Section86>
       </div>,
     );
   }
@@ -582,13 +583,16 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
   // population is absent, never replaced (1A A3).
   if (allRoundsLoading || !allRounds) {
     return wrap(
-      <div style={{ padding: '20px 20px 0' }}>
-        <Skeleton className="h-[110px] w-full rounded-[12px]" />
+      <div className="course-you-sections">
+        <Shell87 testId="you-1" card={150} />
+        <Shell87 testId="you-2" card={120} />
+        <Shell87 testId="you-3" card={96} />
       </div>,
     );
   }
   const history = allRounds.rounds;
-  const lifetime = aggregate(scoredRounds(history));
+  const scored = scoredRounds(history);
+  const lifetime = aggregate(scored);
   const seasonsAll = allSeasons(history);
   const qualifying = seasonsAll.filter((x) => x.count >= SEASON_MIN_ROUNDS);
   const thisYear = new Date().getFullYear();
@@ -622,26 +626,28 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
     const names = courseRecordHolders.map((h) => (h.is_self ? 'You' : h.user_display_name ?? 'A member'));
     const mineHeld = courseRecordHolders.some((h) => h.is_self);
     const off = lifetime.best - courseRecord.value;
+    /* Brief 89 §2.7 — names joined as golfers say them, never " & ". */
+    const joined = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
     reach.push({
       key: 'gross',
       name: 'Gross record',
-      sub: `${names.join(' & ')} ${names.length === 1 && !mineHeld ? 'holds' : 'hold'} ${courseRecord.value}`,
+      sub: `${joined} ${names.length === 1 && !mineHeld ? 'holds' : 'hold'} ${courseRecord.value}`,
       value: String(lifetime.best),
       mark: mineHeld || off <= 0 ? 'Yours' : `${off} off it`,
-      near: true,
+      held: mineHeld || off <= 0,
     });
   }
   const rankMark = (r: { rank: number; field_size: number }) => `${ordinal(r.rank)} of ${r.field_size}`;
   const stab = allTime('best_stableford_all_time');
-  if (stab?.value != null) reach.push({ key: 'stab', name: 'Best stableford', sub: `Your ${stab.value} points`, value: String(stab.value), mark: rankMark(stab), near: stab.rank === 1 });
+  if (stab?.value != null) reach.push({ key: 'stab', name: 'Best stableford', sub: `Your ${stab.value} points`, value: String(stab.value), mark: rankMark(stab), rank: stab.rank });
   const diff = allTime('best_score_diff_all_time');
   if (diff?.value != null) {
     const d = diff.value < 0 ? `\u2212${Math.abs(diff.value).toFixed(1)}` : diff.value.toFixed(1);
-    reach.push({ key: 'diff', name: 'Best differential', sub: `Your ${d}`, value: d, mark: rankMark(diff), near: diff.rank === 1 });
+    reach.push({ key: 'diff', name: 'Best differential', sub: `Your ${d}`, value: d, mark: rankMark(diff), rank: diff.rank });
   }
   if (roundsRow?.value != null) {
     const clear = roundsRow.rank === 1 && roundsRow.next_value != null && roundsRow.next_value <= roundsRow.value * NOBODY_CLOSE_SHARE;
-    reach.push({ key: 'rounds', name: 'Rounds played', sub: clear ? 'Nobody is close' : `Your ${roundsRow.value} rounds`, value: String(roundsRow.value), mark: ordinal(roundsRow.rank), near: roundsRow.rank === 1 });
+    reach.push({ key: 'rounds', name: 'Rounds played', sub: clear ? 'Nobody is close' : `Your ${roundsRow.value} rounds`, value: String(roundsRow.value), mark: rankMark(roundsRow), rank: roundsRow.rank });
   }
 
   const sumOf = (k: 'birdie_count' | 'eagle_or_better_count') =>
@@ -654,10 +660,11 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
         season={season}
         bestSeason={bestSeason}
         seasonCount={seasonsAll.length}
-        lifetimeOverPar={lifetime.avgOverPar}
+        lifetime={lifetime}
         lifetimeRounds={allRounds.total}
         fieldOverPar={fieldExcl}
         bestThisYear={seasonsAll.find((x) => x.year === thisYear)?.best ?? null}
+        oneRound={allRounds.total === 1 && scored[0] ? { playDate: scored[0].playDate, gross: scored[0].grossScore } : null}
       />
       <YearsSection seasons={qualifying} omitted={seasonsAll.filter((x) => x.count < SEASON_MIN_ROUNDS)} year={thisYear} firstTwenty={first20} lastForty={last40} held={held} />
       <GoodRoundsSection g={goodRounds(history)} seasons={seasonsAll.length} />
@@ -665,6 +672,8 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
         edges={edges}
         s={edgeSum}
         fieldRounds={holeField?.available ? holeField.course_rounds : null}
+        mineCount={mine.length}
+        totalRounds={allRounds.total}
         onAllHoles={() => {
           analyticsEvents.track('course_you_all_18_holes', { course_id: courseId, holes: mine.length });
           navigate(`/courses/${courseId}?tab=you&sheet=your-holes`);
@@ -675,6 +684,7 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
         last={last20}
         previous={prev20}
         firstTwenty={first20}
+        scored={scored}
         onOpenRound={(id) => {
           analyticsEvents.track('course_you_round_opened', { course_id: courseId, whs_score_id: id });
           setOpenRoundId(id);
@@ -694,6 +704,7 @@ export const CourseYouTab: React.FC<Props> = ({ courseId, courseName, onTabChang
         moments={moments.length}
         birdies={sumOf('birdie_count')}
         eagles={sumOf('eagle_or_better_count')}
+        rounds={allRounds.total}
         thumbs={moments.map((m) => ({ id: m.id, url: m.posterUrl ?? (m.mediaType === 'image' ? m.mediaUrl : null) }))}
         onRounds={() => {
           analyticsEvents.track('course_you_all_rounds', { course_id: courseId, rounds: allRounds.total });

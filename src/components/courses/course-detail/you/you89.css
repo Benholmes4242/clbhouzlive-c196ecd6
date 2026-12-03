@@ -1,0 +1,127 @@
+/* Brief 89 — the You tab in the Course tab's ov48/cp86 language (mock91).
+   Scoped yt89-. Weights cap at 700; press feedback is opacity .6 only.
+
+   COLOUR RULES for this tab:
+   - A.AMBER marks you only where you are set against someone else: the
+     headline "you" ladder row (verdict, compare projection, against your
+     golf); the projection's range band (amber 35% via color-mix), its typical
+     dot and "You N" label, and the Course handicap tile value; a Within reach
+     mark for a board you hold. Nothing else is amber: no kickers, links, form
+     line, years bar, set count or record rows.
+   - A.GREEN / A.RED: "you gain" / "field gains" edge bars, the easiest /
+     hardest hole in field charts, the let-off / hardest tile values. Never
+     IMPROVED or DRIFTED on this tab.
+   - Birdies: a birdied hole pip is A.RED. Under-par nines are A.RED; over-par
+     nines are RAMP_TOPAR.double.
+   - MEDAL_GOLD only for the "OPEN" board tag and the "Boards open" tile value.
+   - Highlight-without-meaning is ink (#F8FAFC): this season's bar, the
+     "worth a look" hole. */
+.yt89-quiet { margin:6px 20px 0; font-size:12px; line-height:1.45; color:rgba(248,250,252,.45); }
+.yt89-quiet b { color:var(--ov48-ink); font-weight:600; }
+.cp86-tiles.yt89-tiles .cp86-tile > span { white-space:normal; line-height:1.3; overflow:visible; }
+.yt89-card44 .cp83-big b { font-size:44px; }
+.yt89-lad { margin-top:16px; }
+.yt89-lr { display:grid; grid-template-columns:96px minmax(0,1fr) 48px; gap:10px; align-items:center; }
+.yt89-lr + .yt89-lr { margin-top:10px; }
+.yt89-lr > span { font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ov48-label); line-height:1.3; }
+.yt89-lr > i { display:block; height:8px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+.yt89-lr > i > em { display:block; height:100%; border-radius:4px; }
+.yt89-lr > b { text-align:right; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.yt89-btn { height:40px; padding:0 16px; border-radius:13px; border:0; display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.yt89-btn svg { width:14px; height:14px; flex:none; }
+.yt89-btn.yt89-solid { background:#F8FAFC; color:#0A0A0C; }
+.yt89-btn.yt89-dark { background:#2a2a31; color:var(--ov48-ink); }
+.yt89-btn:active, .yt89-row:active, .yt89-thumb:active, .yt89-circle:active, .yt89-pt:active { opacity:.6; }
+.yt89-btn:disabled { cursor:default; }
+.yt89-cta { margin:14px 16px 0; padding:18px 16px 16px; border-radius:22px; background:var(--ov48-card); border:1px solid var(--ov48-border); min-width:0; }
+.yt89-cta h3 { margin:0; font-size:17px; font-weight:700; letter-spacing:-.02em; color:var(--ov48-ink); }
+.yt89-cta p { margin:6px 0 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.62); }
+/* Years columns */
+.yt89-years { display:flex; gap:8px; height:118px; align-items:flex-end; }
+.yt89-years > div { flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; height:100%; }
+.yt89-years > div > span { text-align:center; font-size:11.5px; font-weight:700; color:rgba(248,250,252,.7); font-variant-numeric:tabular-nums; margin-bottom:5px; }
+.yt89-years > div > i { display:block; border-radius:6px 6px 2px 2px; background:rgba(248,250,252,.16); }
+.yt89-years > div.yt89-on > span { color:var(--ov48-ink); }
+.yt89-years > div.yt89-on > i { background:rgba(248,250,252,.85); }
+.yt89-yax { display:flex; gap:8px; margin-top:7px; }
+.yt89-yax > span { flex:1; min-width:0; text-align:center; font-size:10px; font-weight:700; color:rgba(248,250,252,.45); font-variant-numeric:tabular-nums; }
+.yt89-yax > span.yt89-on { color:var(--ov48-ink); }
+/* Best rounds nines */
+.yt89-gh { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; }
+.yt89-gh > span { font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-ink); }
+.yt89-gh > small { font-size:12px; color:var(--ov48-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.yt89-nr { display:grid; grid-template-columns:48px minmax(0,1fr) 44px; gap:10px; align-items:center; }
+.yt89-nr + .yt89-nr { margin-top:10px; }
+.yt89-nr > span { font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-label); }
+.yt89-nr > i { position:relative; display:block; height:8px; border-radius:4px; background:rgba(255,255,255,.08); }
+.yt89-nr > i > s { position:absolute; left:20%; top:-3px; bottom:-3px; width:1px; background:rgba(255,255,255,.3); }
+.yt89-nr > i > em { position:absolute; top:0; bottom:0; border-radius:4px; }
+.yt89-nr > b { text-align:right; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-sep { height:1px; background:var(--ov48-hairline); margin:14px 0; }
+/* Edge chart */
+.yt89-edge { position:relative; display:grid; gap:4px; height:70px; }
+.yt89-edge::before { content:''; position:absolute; left:0; right:0; top:20px; height:1px; background:rgba(255,255,255,.22); }
+.yt89-edge > span { position:relative; height:100%; }
+.yt89-edge > span > i { position:absolute; left:0; right:0; border-radius:2px; }
+.yt89-eax { display:grid; gap:4px; margin-top:4px; text-align:center; font-size:10px; font-weight:700; color:rgba(248,250,252,.45); font-variant-numeric:tabular-nums; }
+.yt89-eax .yt89-on { color:var(--ov48-ink); }
+/* Pips */
+.yt89-pips { display:grid; gap:3px; margin-top:14px; }
+.yt89-pips > i { display:block; height:9px; border-radius:2.5px; }
+.yt89-pips.yt89-wait > i { height:22px; border-radius:5px; box-shadow:inset 0 0 0 1px rgba(248,250,252,.2); }
+.yt89-hs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:14px; }
+.yt89-hs b { display:block; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-hs span { display:block; margin-top:2px; font-size:8.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ov48-label); }
+/* Form spark */
+.yt89-spark { position:relative; height:84px; margin-top:14px; }
+.yt89-spark svg { display:block; width:100%; height:84px; }
+.yt89-pt { position:absolute; width:28px; height:28px; margin:-14px 0 0 -14px; padding:0; border:0; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.yt89-pt > i { width:7.2px; height:7.2px; border-radius:50%; background:var(--ov48-ink); }
+.yt89-bw { display:flex; justify-content:space-between; margin-top:6px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ov48-label); font-variant-numeric:tabular-nums; }
+/* Lists */
+.yt89-li { display:flex; align-items:center; gap:12px; padding:12px 0; min-width:0; }
+.yt89-li + .yt89-li { border-top:1px solid var(--ov48-hairline); }
+.yt89-li > div { flex:1; min-width:0; }
+.yt89-li .yt89-nm { font-size:14.5px; font-weight:700; color:var(--ov48-ink); overflow-wrap:anywhere; }
+.yt89-li .yt89-sub { margin-top:2px; font-size:11.5px; color:var(--ov48-muted); font-variant-numeric:tabular-nums; }
+.yt89-li .yt89-rv { flex:none; text-align:right; }
+.yt89-li .yt89-rv b { display:block; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-li .yt89-rv span { font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+.yt89-num { flex:none; width:40px; height:40px; border-radius:13px; background:#2a2a31; display:grid; place-items:center; font-size:15px; font-weight:700; color:var(--ov48-ink); font-variant-numeric:tabular-nums; }
+.yt89-li > .yt89-v17 { flex:none; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-boards { margin:14px 16px 0; padding:0 14px; border-radius:22px; background:var(--ov48-card); border:1px solid var(--ov48-border); }
+.yt89-board { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; }
+.yt89-board + .yt89-board { border-top:1px solid var(--ov48-hairline); }
+.yt89-board > span { font-size:14px; color:rgba(248,250,252,.8); min-width:0; }
+.yt89-board > em { font-style:normal; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.yt89-rec { margin:14px 16px 0; padding:0 14px; border-radius:22px; background:var(--ov48-card); border:1px solid var(--ov48-border); }
+.yt89-row { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0; border:0; background:transparent; font:inherit; color:inherit; text-align:left; }
+button.yt89-row { cursor:pointer; }
+.yt89-row + .yt89-row { border-top:1px solid var(--ov48-hairline); }
+.yt89-row > span { flex:1; min-width:0; font-size:14px; color:rgba(248,250,252,.75); }
+.yt89-row > span.yt89-strong { color:var(--ov48-ink); font-weight:600; }
+.yt89-row > b { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ov48-ink); }
+.yt89-row > i { font-style:normal; color:rgba(248,250,252,.4); font-size:15px; }
+.yt89-thumbs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 16px 0; }
+.yt89-thumb { position:relative; aspect-ratio:1.35; border-radius:14px; overflow:hidden; border:0; padding:0; background:var(--ov48-tile); cursor:pointer; display:grid; place-items:center; font:inherit; font-size:13px; font-weight:700; color:var(--ov48-ink); }
+.yt89-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.yt89-thumb span { position:relative; }
+/* Projection band */
+.yt89-band { position:relative; height:8px; margin-top:34px; border-radius:4px; background:rgba(255,255,255,.08); }
+.yt89-band > s { position:absolute; top:0; bottom:0; border-radius:4px; }
+.yt89-band > em { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; box-shadow:0 0 0 3px #16161B; }
+.yt89-band > span { position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+.yt89-band > span.yt89-up { bottom:16px; }
+.yt89-band > span.yt89-down { top:16px; }
+.yt89-band.yt89-low { margin-bottom:22px; }
+/* Circle */
+.yt89-circle { display:flex; align-items:center; gap:12px; width:calc(100% - 32px); margin:14px 16px 0; padding:12px 14px; border-radius:18px; background:#141418; border:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-width:0; }
+.yt89-circle > p { flex:1; min-width:0; margin:0; font-size:13px; line-height:1.45; color:rgba(248,250,252,.75); }
+.yt89-circle > p b { color:var(--ov48-ink); font-weight:600; }
+.yt89-circle > i { font-style:normal; color:rgba(248,250,252,.4); }
+.yt89-faces { display:inline-flex; flex:none; }
+.yt89-faces > span + span { margin-left:-12px; }
+.yt89-quote { margin:0; font-size:14px; line-height:1.55; color:rgba(248,250,252,.8); overflow-wrap:anywhere; }
+.yt89-rrow { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+.yt89-rrow:first-child { margin-top:0; }

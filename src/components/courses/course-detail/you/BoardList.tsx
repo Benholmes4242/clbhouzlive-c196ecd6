@@ -10,7 +10,7 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
+import './you89.css';
 import { MEDAL_GOLD } from '@/lib/tokens/medals';
 import type { CourseLegendRow, LegendCategory } from '@/lib/gam/types';
 import { CHAMPIONS_ORDER_ALL_TIME } from '@/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder';
@@ -44,21 +44,15 @@ export const BoardList: React.FC<Props> = ({ holders, marginTop = 14 }) => {
   openBoardCategories(holders).forEach((c) =>
     rows.push({ key: c, label: t(`courseDetail.youTab.unclaimed.boards.${BOARD_KEY[c] ?? c}`), held: false }),
   );
+  if (rows.length === 0) return null;
   return (
-    <div style={{ marginTop }}>
-      {rows.map((r, i) => (
-        <div
-          key={r.key}
-          data-board-row={r.held ? 'held' : 'open'}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 11, padding: '11px 0',
-            borderBottom: i < rows.length - 1 ? `1px solid ${A.SOFT}` : undefined, fontFamily: SANS,
-          }}
-        >
-          <div style={{ flex: 1, fontSize: 13, fontWeight: 600, color: A.BODY, ...FIGS }}>{r.label}</div>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: r.held ? A.DIM : MEDAL_GOLD }}>
+    <div className="yt89-boards" style={{ marginTop }}>
+      {rows.map((r) => (
+        <div key={r.key} className="yt89-board" data-board-row={r.held ? 'held' : 'open'}>
+          <span>{r.label}</span>
+          <em style={{ color: r.held ? 'var(--ov48-faint)' : MEDAL_GOLD }}>
             {r.held ? t('courseDetail.youTab.grabs.heldTag') : t('courseDetail.youTab.unclaimed.open')}
-          </div>
+          </em>
         </div>
       ))}
     </div>
