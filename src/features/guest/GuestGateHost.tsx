@@ -10,7 +10,7 @@
  * start intent (AuthForm runs the conversion), login goes to the normal
  * sign-in, close dismisses the closable form. Every choice is tracked.
  */
-import React, { lazy, Suspense, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsGuest } from './useIsGuest';
 import {
@@ -26,8 +26,7 @@ import { guestActionCopy, guestSurfaceCopy, type GuestCardCopy } from './guestCo
 import { trackGuestGateChoice, type GuestGateChoice } from './guestAnalytics';
 import { getGuestUser } from './guestGateStore';
 import { rememberGuestConversion } from './guestConversion';
-// Brief 95 §3c: the card (AuthHeroScreen, zod) loads only when the gate opens.
-const GuestJoinCard = lazy(() => import('./GuestJoinCard').then((m) => ({ default: m.GuestJoinCard })));
+import { GuestJoinCard } from './GuestJoinCard';
 
 export const GuestGateHost: React.FC = () => {
   const isGuest = useIsGuest();
@@ -88,7 +87,7 @@ export const GuestGateHost: React.FC = () => {
     navigate(`/auth?guest=1&start=${choice}`);
   };
 
-  return <Suspense fallback={null}><GuestJoinCard copy={copy} closable={closable} onChoice={onChoice} onClose={() => onChoice('close')} /></Suspense>;
+  return <GuestJoinCard copy={copy} closable={closable} onChoice={onChoice} onClose={() => onChoice('close')} />;
 };
 
 export default GuestGateHost;

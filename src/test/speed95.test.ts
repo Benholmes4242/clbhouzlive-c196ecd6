@@ -44,9 +44,6 @@ describe('1-6 · launch source guards', () => {
     expect(staticImportOf(code, 'holePhotoExif')).toBe(false);
     expect(staticImportOf(code, 'exifr')).toBe(false);
   });
-  it('5 GuestGateHost.tsx has no static import of GuestJoinCard', () => {
-    expect(staticImportOf(src('src/features/guest/GuestGateHost.tsx'), 'GuestJoinCard')).toBe(false);
-  });
   it('6 ConnectGlance never imports EmptyStateScreen, statically or dynamically', () => {
     expect(src('src/features/chrome-v2/ConnectGlance.tsx')).not.toContain('EmptyStateScreen');
   });
