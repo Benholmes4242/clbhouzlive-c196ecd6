@@ -264,6 +264,20 @@ export const WhsConnectScreen: React.FC<Props> = ({
       const data = await callConnectWhs(membershipNumber, password);
       if (data.ok === false) {
         const code = data.error_code ?? 'internal_error';
+        if (code === 'already_connected') {
+          // The member's goal is already met: retain the existing funnel event,
+          // refresh the live row, and complete instead of showing an error.
+          analyticsEvents.track('whs_connect_failed', {
+            category: categorizeWhsError(code, null),
+            country: country?.id ?? null,
+          });
+          if (user?.id) {
+            await queryClient.invalidateQueries({ queryKey: whsKeys.connection(user.id) });
+          }
+          succeededRef.current = true;
+          await onConnected();
+          return;
+        }
         const linked = isLinkedElsewhere(code, data.message);
         setError(linked ? ERROR_MESSAGES.linked_elsewhere : ERROR_MESSAGES[code] ?? data.message ?? ERROR_MESSAGES.internal_error);
         setErrorKind(linked ? 'linked_elsewhere' : errorKindFor(code));

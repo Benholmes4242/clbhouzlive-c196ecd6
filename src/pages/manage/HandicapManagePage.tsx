@@ -37,19 +37,18 @@ export default function HandicapManagePage() {
   /* UNRESOLVED IS NOT ABSENT.
      `useWhsConnection` is disabled until the session resolves `userId`, and a
      DISABLED React Query v5 query is pending with fetchStatus 'idle' - so its
-     `isLoading` is FALSE before it has ever run. Latching off `!isLoading`
-     therefore recorded "disconnected" on the first render of EVERY mount, for
-     connected members too, and the sticky latch kept the connect flow up for
-     the page's whole lifetime. The latch itself is correct; the signal was not.
-     Settled = session resolved AND the connection query actually fetched. */
+     `isLoading` is FALSE before it has ever run, so it cannot establish that
+     the member is disconnected. Settled = session resolved AND the connection
+     query actually fetched. */
   const settled = !sessionLoading && connectionFetched;
 
-  /* Latched at the first SETTLED render: a page that opened on the connect
-     flow keeps it mounted until the flow reports completion. */
-  const startedDisconnected = useRef<boolean | null>(null);
+  /* A connect flow owns its mount until it reports completion. Raise this on
+     every settled disconnected render, including after an in-page disconnect;
+     page reads settling or a revived connection row must not unmount it. */
+  const flowActive = useRef(false);
   const [flowFinished, setFlowFinished] = useState(false);
-  if (settled && startedDisconnected.current === null) {
-    startedDisconnected.current = !connection;
+  if (settled && ownHandicap.settled && !ownHandicap.noHandicap && !connection && !flowFinished) {
+    flowActive.current = true;
   }
 
 
@@ -82,6 +81,7 @@ export default function HandicapManagePage() {
         toast.error(res.error ?? 'Disconnect failed.');
         return;
       }
+      setFlowFinished(false);
       invalidateAll();
       toast.success('Disconnected', { description: 'Your historical data is kept.' });
       setConfirmDisconnect(false);
@@ -98,6 +98,7 @@ export default function HandicapManagePage() {
         toast.error(res.error ?? 'Delete failed.');
         return;
       }
+      setFlowFinished(false);
       invalidateAll();
       toast.success('Data deleted');
       setConfirmDelete(false);
@@ -105,6 +106,23 @@ export default function HandicapManagePage() {
       setIsWorking(false);
     }
   };
+
+  // CONNECT FLOW: immersive. This branch deliberately precedes every page read
+  // gate: once active, no connection, trend, pro-status or session update may
+  // replace the flow before its own completion callback runs.
+  if (flowActive.current && !flowFinished) {
+    return (
+      <WhsConnectScreen
+        onConnected={async () => {
+          flowActive.current = false;
+          invalidateAll();
+          setFlowFinished(true);
+          navigate(handicapTabRoute(), { replace: true });
+        }}
+        onDecline={declineHandicapChip}
+      />
+    );
+  }
 
   // Session gate + query gate. While EITHER is outstanding we paint the loading
   // state - never the connect flow (which would be a claim about data we do not
@@ -122,25 +140,6 @@ export default function HandicapManagePage() {
           <Skeleton variant="dark" className="h-40 w-full rounded-2xl" />
         </div>
       </div>
-    );
-  }
-
-  // CONNECT FLOW: immersive. The page owns its single back + title; no app
-  // header, and the wash runs through the notch.
-  //
-  // The flow owns its own completion: a connection row appearing mid-flow must
-  // NOT tear it down before the member has seen (and dismissed) the connected
-  // screen. onConnected fires from that screen's CTA only.
-  if (!connection || (startedDisconnected.current === true && !flowFinished)) {
-    return (
-      <WhsConnectScreen
-        onConnected={async () => {
-          invalidateAll();
-          setFlowFinished(true);
-          navigate(handicapTabRoute(), { replace: true });
-        }}
-        onDecline={declineHandicapChip}
-      />
     );
   }
 
