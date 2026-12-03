@@ -1,10 +1,10 @@
-  index-CdcYho0Z.js: 1846540 / 580786
+  index-Dlg8s2Q0.js: 1919506 / 600032
   vendor-react-DnOTFgd2.js: 171141 / 56704 (vendor)
   vendor-data-CU1ULej3.js: 217336 / 59205 (vendor)
   vendor-hls-uWVNbtzq.js: 537779 / 166836 (vendor)
   vendor-ui-Cpk-DpkA.js: 474510 / 148994 (vendor)
-a launch JS raw/gz 3247306 1012525
-b own-code raw/gz 1846540 580786
-c css index-2Oahn0-M.css (852018, 163992)
-d src modules at launch 842
-launch packages (gz est): hls.js:294K, framer-motion:75K, @supabase/auth-js:44K, react-dom:41K, motion-dom:40K, date-fns:33K, tus-js-client:29K, lucide-react:25K, react-virtuoso:22K, @supabase/storage-js:21K, react-mentions:20K, @tanstack/query-core:20K, browser-image-compression:19K, @supabase/realtime-js:19K, i18next:17K, react-remove-scroll:13K, tailwind-merge:12K, @supabase/postgrest-js:11K, @radix-ui/react-dismissable-layer:9K, @remix-run/router:9K, @radix-ui/react-focus-scope:8K, @radix-ui/react-slot:8K, react-i18next:8K, sonner:8K, @floating-ui/dom:6K, @floating-ui/core:6K, @radix-ui/react-menu:6K, @radix-ui/react-dialog:5K, tslib:5K, @supabase/supabase-js:5K, url-parse:5K, @babel/runtime:4K, @radix-ui/react-context:4K, substyle:4K, react-router:4K, @radix-ui/react-roving-focus:4K, motion-utils:4K, @radix-ui/react-presence:3K, @radix-ui/react-tooltip:3K, react:3K
+a launch JS raw/gz 3320272 1031771
+b own-code raw/gz 1919506 600032
+c css index-D8XRnnwt.css (862530, 165837)
+d src modules at launch 848
+launch packages (gz est): hls.js:294K, framer-motion:75K, @supabase/auth-js:44K, react-dom:41K, motion-dom:40K, date-fns:33K, tus-js-client:29K, lucide-react:25K, react-virtuoso:22K, zod:21K, @supabase/storage-js:21K, react-mentions:20K, @tanstack/query-core:20K, browser-image-compression:19K, @supabase/realtime-js:19K, i18next:17K, react-remove-scroll:13K, tailwind-merge:12K, @supabase/postgrest-js:11K, @radix-ui/react-dismissable-layer:9K, @remix-run/router:9K, @radix-ui/react-focus-scope:8K, @radix-ui/react-slot:8K, react-i18next:8K, sonner:8K, @floating-ui/dom:6K, @floating-ui/core:6K, @radix-ui/react-menu:6K, @radix-ui/react-dialog:5K, tslib:5K, @supabase/supabase-js:5K, url-parse:5K, @babel/runtime:4K, @radix-ui/react-context:4K, substyle:4K, react-router:4K, @radix-ui/react-roving-focus:4K, motion-utils:4K, @radix-ui/react-presence:3K, @radix-ui/react-tooltip:3K
