@@ -120,6 +120,22 @@ export const SEARCH_EMPTY_STATE_OPTIONS = {
   gcTime: 30 * 60 * 1000,
 } as const;
 
+/**
+ * Brief 95 §5: re-run the batched follow seed from the cached zero state on
+ * every overlay open (glyph pointerdown and open), so seeded rows stay fresh
+ * without per-row reads. A pointerdown and the open that follows it share one
+ * read (2 s window).
+ */
+let lastReseedAt = 0;
+export function reseedSuggestedFollows(queryClient: QueryClient, viewer: EmptyStateViewer): Promise<void> {
+  const payload = queryClient.getQueryData<EmptyStatePayload>(SEARCH_EMPTY_STATE_KEY);
+  if (!payload || !viewer) return Promise.resolve();
+  const now = Date.now();
+  if (now - lastReseedAt < 2000) return Promise.resolve();
+  lastReseedAt = now;
+  return seedSuggestedFollows(queryClient, viewer, payload.suggested_people.map((p) => p.id));
+}
+
 /** Warm the zero state (idle preloader and search-glyph pointerdown). */
 export function prefetchSearchEmptyState(queryClient: QueryClient, viewer: EmptyStateViewer) {
   return queryClient.prefetchQuery({

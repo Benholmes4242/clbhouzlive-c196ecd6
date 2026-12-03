@@ -1,4 +1,5 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -287,6 +288,7 @@ export function AmateurHero({
         imageUrl={heroImage.data ?? null}
         /* NEVER A MONOGRAM AT HERO SCALE: no photograph = flat tone + scrim. */
         flatWhenEmpty
+        cssWidth={fullViewportWidth()}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', borderRadius: 0 }}
       >
         <span aria-hidden style={{ position: 'absolute', inset: 0, background: SCRIM_STANDOUT }} />

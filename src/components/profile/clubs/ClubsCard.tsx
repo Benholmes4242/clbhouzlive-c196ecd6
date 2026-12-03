@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { ProfileSectionTitle, profileTitles } from '@/components/profile/sections/profileSectionTitles';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -283,6 +284,7 @@ const ClubsCard: React.FC<ClubsCardProps> = ({
             courseName={first?.name ?? homeClub.name}
             imageUrl={first?.thumbnail_image}
             flatWhenEmpty
+            cssWidth={fullViewportWidth()}
             style={{ position: 'absolute', inset: 0 }}
           />
           <div
@@ -435,6 +437,7 @@ const ClubsCard: React.FC<ClubsCardProps> = ({
                       courseName={first?.name ?? club.name}
                       imageUrl={first?.thumbnail_image}
                       initialsSize={9}
+                      cssWidth={34}
                       style={{ position: 'absolute', inset: 0 }}
                     />
                   </div>

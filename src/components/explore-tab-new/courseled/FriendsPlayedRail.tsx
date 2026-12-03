@@ -237,6 +237,7 @@ export function FriendsPlayedRail({ userId, lastSeen = null, onCardPress, onSeeA
                 courseId={r.course_id}
                 courseName={m?.name ?? r.course_name}
                 imageUrl={m?.imageUrl}
+                cssWidth={CARD_W}
                 style={{ height: PHOTO_H, flexShrink: 0 }}
               >
                 <div style={{ position: 'absolute', inset: 0, background: RAIL_SCRIM }} />

@@ -149,7 +149,7 @@ function PeekRow({ id, subject, e, onOpen }: { id: string; subject: YourHundredS
       style={{ display: 'flex', alignItems: 'center', gap: 11, width: '100%', minWidth: 0, background: 'transparent', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left' }}
     >
       <div style={{ width: 52, height: 52, borderRadius: 8, overflow: 'hidden', flex: 'none' }}>
-        <CourseImageFallback courseId={id} courseName={subject?.name ?? ''} imageUrl={subject?.imageUrl ?? null} style={{ height: '100%' }} />
+        <CourseImageFallback courseId={id} courseName={subject?.name ?? ''} imageUrl={subject?.imageUrl ?? null} cssWidth={52} style={{ height: '100%' }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em', color: A.INK, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

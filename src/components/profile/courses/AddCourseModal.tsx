@@ -127,7 +127,7 @@ const SortableRow: React.FC<{
     >
       <span style={{ width: 14, flexShrink: 0, color: A.DIM, display: 'flex' }}><GripVertical size={14} /></span>
       <span style={{ width: 15, textAlign: 'right', flexShrink: 0, fontSize: 13, fontWeight: 700, color: A.DIM, ...FIGS }}>{course.position}</span>
-      <CourseImageFallback courseId={course.course_id} courseName={course.name} imageUrl={course.thumbnail_image} style={{ width: 46, height: 36, borderRadius: 8, flexShrink: 0 }} />
+      <CourseImageFallback courseId={course.course_id} courseName={course.name} imageUrl={course.thumbnail_image} cssWidth={46} style={{ width: 46, height: 36, borderRadius: 8, flexShrink: 0 }} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: A.INK, ...ellipsis }}>{course.name}</span>
         {line && <span style={{ display: 'block', marginTop: 2, fontSize: 10.5, fontWeight: 600, color: A.DIM, ...ellipsis, ...FIGS }}>{line}</span>}
@@ -435,7 +435,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
     return (
       <button key={c.id} type="button" onClick={() => pick(c)}
         style={{ ...btnReset, width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: i > 0 ? `1px solid ${A.SOFT}` : 'none' }}>
-        <CourseImageFallback courseId={c.id} courseName={c.name} imageUrl={c.thumbnail_image ?? null} style={{ width: 38, height: 30, borderRadius: 7, flexShrink: 0 }} />
+        <CourseImageFallback courseId={c.id} courseName={c.name} imageUrl={c.thumbnail_image ?? null} cssWidth={38} style={{ width: 38, height: 30, borderRadius: 7, flexShrink: 0 }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: A.INK, ...ellipsis }}>{c.name}</span>
           <span style={{ display: 'block', marginTop: 2, fontSize: 10.5, fontWeight: 600, color: A.DIM, ...ellipsis, ...FIGS }}>{line}</span>

@@ -9,7 +9,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { confirmedStreamDuration } from '@/lib/courseMedia/confirmedStreamDuration';
 import type { Database } from '@/integrations/supabase/types';
 import type { FeedPost } from '@/components/media-system/types/media';
-import { readHolePhotoExif } from './holePhotoExif';
 import { holePhotoVerdict, type HolePhotoRound } from './holePhotoVerdict';
 import { streamPosterFrom } from '@/utils/mediaThumbs';
 import { buildHlsUrl, extractCloudflareUid } from '@/utils/streamId';
@@ -124,7 +123,8 @@ export async function submitLibraryHolePhoto(file: File, url: string, courseId: 
   if (authError) throw authError;
   if (auth.user?.id !== memberId) throw new Error('Please sign in again before tagging.');
   // Metadata failure never blocks publication; URL-only inputs never parse.
-  const exif = await readHolePhotoExif(file).catch(() => ({ capturedAt: null, captureDay: null, latitude: null, longitude: null }));
+  // Brief 95 §3b: exifr loads only when EXIF is actually read.
+  const exif = await import('./holePhotoExif').then(({ readHolePhotoExif }) => readHolePhotoExif(file)).catch(() => ({ capturedAt: null, captureDay: null, latitude: null, longitude: null }));
   const { data, error } = await supabase.from('course_hole_media').insert({ course_id: courseId, user_id: memberId, hole_no: hole, media_url: url, file_name: file.name, ...holePhotoVerdict(exif, memberId, courseId, []) }).select('*').single();
   if (error) throw error;
   return data;

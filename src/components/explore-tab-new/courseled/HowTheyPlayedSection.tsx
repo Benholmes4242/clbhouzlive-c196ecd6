@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useTranslation } from 'react-i18next';
 
 import { A, KICKER } from '@/features/courses/components/holes/analytical/tokens';
@@ -246,6 +247,7 @@ function CoursePhoto({
       courseName={name}
       imageUrl={thumbnail}
       initialsSize={28}
+      cssWidth={fullViewportWidth()}
       style={{ display: 'block', width: '100%', height: 132, borderRadius: 0 }}
     >
       <span aria-hidden style={{ position: 'absolute', inset: 0, background: SCRIM_STANDOUT }} />

@@ -1,12 +1,21 @@
 /** No-handicap variant has no read hooks; hide preference uses Settings' exact update and invalidations. */
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
-import { primaryCtaStyle, DeclineButton } from '@/components/profile/handicap/whs/connect/EmptyStateScreen';
 import { GlanceShell, type GlanceShellProps } from './GlanceShell';
+
+// Brief 95 §3d: the canonical connect CTA and decline control render through
+// lazy() so EmptyStateScreen (and its tourhub tree) leaves launch.
+type ActionsProps = { label: string; disabled: boolean; onConnect: () => void; onDecline: () => void };
+const ConnectActions = lazy(() => import('@/components/profile/handicap/whs/connect/EmptyStateScreen').then(({ primaryCtaStyle, DeclineButton }) => ({
+  default: ({ label, disabled, onConnect, onDecline }: ActionsProps) => <>
+    <button type="button" aria-label="Connect your handicap" onClick={onConnect} style={{ ...primaryCtaStyle, marginTop: 14 }}>{label}</button>
+    <DeclineButton disabled={disabled} onClick={onDecline} style={{ marginTop: 12, height: 'auto', minHeight: 36, textAlign: 'center', lineHeight: 1.5 }} />
+  </>,
+})));
 
 export function ConnectGlance({ onClose, anchorRef, userId }: Pick<GlanceShellProps, 'onClose' | 'anchorRef'> & { userId: string }) {
   const navigate = useNavigate();
@@ -42,7 +51,8 @@ export function ConnectGlance({ onClose, anchorRef, userId }: Pick<GlanceShellPr
         <div className="connect-glance-stat-label">{label}</div>
       </div>)}
     </div>
-    <button type="button" aria-label="Connect your handicap" onClick={() => { onClose(); navigate('/manage/handicap'); }} style={{ ...primaryCtaStyle, marginTop: 14 }}>{t('whsConnect.intro.connectCta')}</button>
-    <DeclineButton disabled={updating} onClick={() => void decline()} style={{ marginTop: 12, height: 'auto', minHeight: 36, textAlign: 'center', lineHeight: 1.5 }} />
+    <Suspense fallback={null}>
+      <ConnectActions label={t('whsConnect.intro.connectCta')} disabled={updating} onConnect={() => { onClose(); navigate('/manage/handicap'); }} onDecline={() => void decline()} />
+    </Suspense>
   </GlanceShell>;
 }

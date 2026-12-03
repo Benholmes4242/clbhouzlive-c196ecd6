@@ -23,7 +23,7 @@ export function ClbhouzTenSheet({ cohort, highlightCourseId, open, onOpenChange 
           ref={highlightCourseId === row.course_id ? highlight : undefined} data-highlight={highlightCourseId === row.course_id}
           onClick={() => { onOpenChange(false); navigate(`/courses/${row.course_id}`); }}>
           <span className="clb-ten-sheet-rank">{row.rank}</span>
-          <span className="clb-ten-sheet-photo"><CourseImageFallback courseId={row.course_id} courseName={row.name} imageUrl={row.thumbnail_image} /></span>
+          <span className="clb-ten-sheet-photo"><CourseImageFallback courseId={row.course_id} courseName={row.name} imageUrl={row.thumbnail_image} cssWidth={44} /></span>
           <span className="clb-ten-sheet-text"><span className="clb-ten-sheet-name">{row.name}</span><span className="clb-ten-sheet-county">{chartPlace(row)}</span></span>
           <span className="clb-ten-sheet-figure"><b>{row.points}</b><small>Points</small></span>
           <span className="clb-ten-sheet-movement" data-movement={row.movement}>{movementLabel(row, true)}</span>

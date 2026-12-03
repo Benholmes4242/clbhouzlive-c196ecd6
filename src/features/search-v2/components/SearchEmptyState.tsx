@@ -365,7 +365,7 @@ function SuggestionRow({
     targetActorId: suggestion.id,
     viewerActorType,
     viewerActorId,
-  });
+  }, { seeded: true });
   const following = cached ?? false;
 
   const name = suggestion.display_name || suggestion.username || '—';

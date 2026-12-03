@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 
 import { CourseImageFallback } from './CourseImageFallback';
@@ -240,6 +241,7 @@ export function StandoutTile({
         courseName={courseName}
         imageUrl={imageUrl}
         initialsSize={tall ? 26 : 22}
+        cssWidth={halfViewportWidth()}
         style={{ height: photo }}
       >
         <div style={{ position: 'absolute', inset: 0, background: TILE_SCRIM }} />

@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, ArrowDown, ArrowUp } from 'lucide-react';
 
@@ -301,6 +302,7 @@ function CourseMosaicTile({
           courseName={row.name}
           imageUrl={row.thumbnail_image}
           initialsSize={28}
+          cssWidth={fullViewportWidth()}
           style={{ display: 'block', width: '100%', height: 132, borderRadius: 0 }}
         >
           <span aria-hidden style={{ position: 'absolute', inset: 0, background: FEATURED_SCRIM }} />
@@ -373,6 +375,7 @@ function CourseMosaicTile({
             courseName={row.name}
             imageUrl={row.thumbnail_image}
             initialsSize={20}
+            cssWidth={halfViewportWidth()}
             style={{ display: 'block', width: '100%', height: SMALL_TILE_IMAGE_H, borderRadius: 0 }}
           >
             <span aria-hidden style={{ position: 'absolute', inset: 0, background: TILE_DEPTH_SCRIM }} />
@@ -638,6 +641,7 @@ export function CourseRow({
             courseName={row.name}
             imageUrl={row.thumbnail_image}
             initialsSize={9}
+            cssWidth={34}
             style={{ width: 34, height: 26, flexShrink: 0, borderRadius: 5 }}
           />
 

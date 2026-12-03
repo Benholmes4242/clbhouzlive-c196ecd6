@@ -36,12 +36,16 @@ interface FollowStateResult {
   isFollowing: boolean | undefined;
 }
 
+/**
+ * Brief 95 §5: `seeded: true` (search zero-state suggestion rows only) keeps a
+ * batch-seeded key fresh for 5 minutes instead of 30 s; other callers unchanged.
+ */
 export function useFollowState({
   targetActorType,
   targetActorId,
   viewerActorType,
   viewerActorId,
-}: FollowStateTarget): FollowStateResult {
+}: FollowStateTarget, options?: { seeded?: boolean }): FollowStateResult {
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(
@@ -74,7 +78,7 @@ export function useFollowState({
       return !!data;
     },
     enabled: !!viewerActorId && !!targetActorId,
-    staleTime: 30_000,
+    staleTime: options?.seeded ? 5 * 60_000 : 30_000,
     gcTime: 5 * 60 * 1000,
   });
 

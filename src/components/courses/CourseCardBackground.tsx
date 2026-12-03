@@ -1,4 +1,5 @@
 import React from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
 
 interface CourseCardBackgroundProps {
@@ -22,6 +23,7 @@ const CourseCardBackground: React.FC<CourseCardBackgroundProps> = ({
     courseId={courseId ?? courseName}
     courseName={courseName}
     imageUrl={thumbnailImage ? `${thumbnailImage}?w=600&h=450&fit=crop&q=80` : null}
+    cssWidth={fullViewportWidth()}
     style={{ position: 'absolute', inset: 0 }}
   />
   /* NO SCRIM HERE — CourseCard paints the canonical SCRIM_STANDOUT over

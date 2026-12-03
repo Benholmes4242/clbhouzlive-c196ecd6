@@ -18,6 +18,7 @@
 export const CHUNK_LOADERS = {
   fullscreenFeed: () => import('@/components/fullscreen-feed/FullscreenFeedOverlay'),
   search: () => import('@/features/search-v2/SearchOverlayV2'),
+  comments: () => import('@/features/comments-v2/CommentsSheetV2'),
   courses: () => import('@/pages/CoursesWrapped'),
   profile: () => import('@/pages/ProfileWrapped'),
   composer: () => import('@/components/post-composer/GlobalPostComposer'),
@@ -26,7 +27,7 @@ export const CHUNK_LOADERS = {
 export type ChunkName = keyof typeof CHUNK_LOADERS;
 
 /** Order the idle preloader warms chunks in. */
-export const IDLE_PRELOAD_ORDER: ChunkName[] = ['fullscreenFeed', 'search', 'courses', 'profile', 'composer'];
+export const IDLE_PRELOAD_ORDER: ChunkName[] = ['fullscreenFeed', 'search', 'comments', 'courses', 'profile', 'composer'];
 
 const started = new Set<() => Promise<unknown>>();
 

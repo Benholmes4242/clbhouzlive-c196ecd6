@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { CourseNameLink } from '@/components/shared/CourseNameLink';
 import { MentionText } from '@/components/mentions/MentionText';
 import { Play } from 'lucide-react';
@@ -246,6 +247,7 @@ export function ReviewTile({
         courseName={r.courseName}
         imageUrl={imageUrl}
         initialsSize={28}
+        cssWidth={halfViewportWidth()}
         style={{ position: 'absolute', inset: 0 }}
       >
 

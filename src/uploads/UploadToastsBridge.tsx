@@ -16,7 +16,13 @@ import {
 import { deleteDraft } from '@/services/drafts/draftService';
 import { uploadManager } from './UploadManager';
 import { triggerHaptic } from '@/lib/ui/haptics';
-import { format } from 'date-fns';
+// Brief 95: local equivalents of date-fns format 'EEE d MMM' and 'HH:mm'
+// (en-US default locale), so date-fns stays out of launch.
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const formatDayMonth = (d: Date) => `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
+const p2 = (n: number) => String(n).padStart(2, '0');
+export const formatHourMinute = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 import { refreshAuthorPosts } from '@/features/post-v2/lib/refreshAuthorPosts';
 
 
@@ -35,7 +41,7 @@ export function UploadToastsBridge() {
       if (evt.isScheduled) {
         toast.success('Post scheduled', {
           description: evt.scheduledAt
-            ? `Goes live ${format(new Date(evt.scheduledAt), 'EEE d MMM')} at ${format(new Date(evt.scheduledAt), 'HH:mm')}`
+            ? `Goes live ${formatDayMonth(new Date(evt.scheduledAt))} at ${formatHourMinute(new Date(evt.scheduledAt))}`
             : undefined,
           icon: createElement(Clock, { size: 17, strokeWidth: 1.9 }),
           duration: 4000,

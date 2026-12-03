@@ -14,7 +14,9 @@ import { matchPath } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { uploadEventBus } from '@/uploads/uploadEventBus';
 import { formatDuration } from '@/uploads/uploadSpeedTracker';
-import { retryJob, cancelJob, retryFailedItems } from '@/uploads/uploadPipeline';
+// Brief 95: the pipeline (tus-js-client, image compression) loads on demand,
+// keeping the upload stack out of launch. The composer imports it statically.
+const loadPipeline = () => import('@/uploads/uploadPipeline');
 import { usePendingPostsStore } from '@/uploads/pendingPostsStore';
 
 // Routes that render PendingPostCard inline. The banner is suppressed for
@@ -190,9 +192,11 @@ export function UploadProgressBanner() {
       setActiveUploads(prev => prev.map(u =>
         u.jobId === jobId ? { ...u, status: 'uploading' as const } : u
       ));
+      const { retryFailedItems } = await loadPipeline();
       await retryFailedItems(jobId);
     } else {
       // Full retry (existing behavior)
+      const { retryJob } = await loadPipeline();
       const success = retryJob(jobId);
       if (success) {
         setActiveUploads(prev => prev.map(u => 
@@ -203,6 +207,7 @@ export function UploadProgressBanner() {
   };
 
   const handleCancel = async (jobId: string) => {
+    const { cancelJob } = await loadPipeline();
     await cancelJob(jobId);
     setActiveUploads(prev => prev.filter(u => u.jobId !== jobId));
   };

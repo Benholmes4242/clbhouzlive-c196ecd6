@@ -14,7 +14,7 @@ function Detail({ row, n, onOpen, baseline }: { row: ArgumentRow; n:number; onOp
   /* Brief 73: positive = golfers moved it up over the last four weeks; zero or unknown renders nothing. */
   const move = baseline?.has(row.id) ? (baseline.get(row.id) as number) - row.memberRank : 0;
   return <div className="t100b-detail" data-compare-detail>
-    <span className="t100b-thumb"><CourseImageFallback courseId={row.id} courseName={row.name} imageUrl={row.imageUrl} style={{ height: '100%' }} /></span>
+    <span className="t100b-thumb"><CourseImageFallback courseId={row.id} courseName={row.name} imageUrl={row.imageUrl} cssWidth={44} style={{ height: '100%' }} /></span>
     <span className="t100b-detail-copy"><span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span><span className="t100b-why">{whyLine(row,n)}</span>{move > 0 ? <span className="t100b-move" data-tone="up">↑{move} this month</span> : move < 0 ? <span className="t100b-move" data-tone="down">↓{Math.abs(move)} this month</span> : null}<button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button></span>
   </div>;
 }

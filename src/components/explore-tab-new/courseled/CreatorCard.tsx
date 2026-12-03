@@ -1,4 +1,5 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useTranslation } from 'react-i18next';
 
 import { CourseImageFallback } from './CourseImageFallback';
@@ -79,6 +80,7 @@ export function CreatorCard({ creator, height, radius, onPress, style }: Props) 
         courseId={creator.frame.courseId}
         courseName={creator.displayName}
         imageUrl={creator.frame.thumbnail}
+        cssWidth={halfViewportWidth()}
         initialsSize={30}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
       >

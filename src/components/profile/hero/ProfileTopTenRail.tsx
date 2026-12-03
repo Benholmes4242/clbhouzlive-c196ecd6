@@ -2,6 +2,7 @@
  * Brief 34 draws it as the Courses-page countdown rail through the shared TenRailCard, with the
  * Brief 31 band (TenBand) under the ticks; Brief 38 moved the rail body into shared TenRail. Ranks are real positions; no placeholder cards.
  * Owner invitations below three entries and share/export geometry stay unchanged. */
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
@@ -114,7 +115,7 @@ export const ProfileTopTenRail: React.FC<Props> = ({ userId, isOwnProfile, onMan
           {Array.from({ length: 10 }, (_, i) => {
             const c = topTen[i];
             if (c) {
-              return <CourseImageFallback key={i} courseId={c.course_id} courseName={c.name} imageUrl={c.thumbnail_image} style={{ flex: 1, height: 38, borderRadius: 7 }} />;
+              return <CourseImageFallback key={i} courseId={c.course_id} courseName={c.name} imageUrl={c.thumbnail_image} cssWidth={Math.ceil(fullViewportWidth() / 10)} style={{ flex: 1, height: 38, borderRadius: 7 }} />;
             }
             const isNext = i === n;
             return (

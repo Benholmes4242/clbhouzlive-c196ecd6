@@ -162,6 +162,7 @@ export function CourseBoardRows({ rows, board, onCoursePress }: CourseBoardRowsP
                 courseName={row.name}
                 imageUrl={row.thumbnail_image}
                 initialsSize={13}
+                cssWidth={THUMB}
                 style={{ position: 'absolute', inset: 0 }}
               />
             </span>

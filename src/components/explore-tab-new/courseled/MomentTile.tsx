@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useTranslation } from 'react-i18next';
 
 import { GlassBadge } from '@/components/media/GlassDurationBadge';
@@ -180,6 +181,7 @@ export function MomentTile({
         courseName={m.courseName}
         imageUrl={m.thumbnail}
         initialsSize={initialsSize}
+        cssWidth={halfViewportWidth()}
         style={{ position: 'absolute', inset: 0 }}
       >
         {/* VIDEO — muted, looping, playsInline, in the SAME box as the poster,

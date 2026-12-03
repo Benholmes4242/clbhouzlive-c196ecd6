@@ -1,6 +1,7 @@
 /** Brief 34: the one countdown rail card shared by the Courses chart and the profile ten.
  * Geometry/typography live in clbhouz-ten.css (.clb-ten scope); callers supply only the corner,
  * the two figures and the story, so the two surfaces cannot drift. */
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
@@ -50,7 +51,7 @@ export function TenRailCard({ rank, courseId, name, imageUrl, place, corner, fig
   }, [media, failed, picture, imageUrl]);
   return <Button ref={media ? watch : undefined} variant="ghost" className="clb-ten-card" aria-label={ariaLabel} onClick={onClick}
     data-ten-rail-rank={rank} {...(selected !== undefined ? { 'data-selected': selected, 'aria-expanded': selected } : {})} {...(dimmed !== undefined ? { 'data-dimmed': dimmed } : {})}>
-    <CourseImageFallback key={media ? picture ?? 'none' : undefined} courseId={courseId} courseName={name} imageUrl={picture} flatWhenEmpty>
+    <CourseImageFallback key={media ? picture ?? 'none' : undefined} courseId={courseId} courseName={name} imageUrl={picture} cssWidth={fullViewportWidth()} flatWhenEmpty>
       {hls && <span data-ten-owner-video style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}><AutoplayLayer hlsUrl={hls} poster={picture} /></span>}
       <div className="clb-ten-fade" /><span className="clb-ten-rank">{rank}</span>
       {corner}

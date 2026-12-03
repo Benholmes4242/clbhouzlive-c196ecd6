@@ -1,4 +1,5 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import React from 'react';
 import { CourseNameLink } from '@/components/shared/CourseNameLink';
 import { FeedFollowPill } from '@/components/feed/FeedFollowPill';
@@ -1495,6 +1496,7 @@ export function ExploreCard({
       pending={!!item.subject?.pending}
       flatWhenEmpty={onPhoto}
       initialsSize={size === 'pair' ? 18 : 26}
+      cssWidth={size === 'pair' ? halfViewportWidth() : fullViewportWidth()}
       style={onPhoto
         ? (photoFixedHeight
             ? { height: photoHeight, borderRadius: RADIUS[size], width: '100%' }

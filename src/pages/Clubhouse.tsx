@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -51,7 +51,10 @@ import { injectWireStories } from '@/components/feed/injectWireStories';
 // buildSuggestedFeed/buildFriendsFeed are called inside the feed hooks — not here
 
 // ── Clubhouse UI overlays ──
-import { CommentsSheetV2 } from '@/features/comments-v2/CommentsSheetV2';
+// Brief 95 §3a: the comments sheet (react-mentions) loads on first open; the
+// loader is shared with idlePreload so Vite emits one chunk.
+import { CHUNK_LOADERS, warmChunkOnce } from '@/lib/idlePreload';
+const CommentsSheetV2 = lazy(() => CHUNK_LOADERS.comments().then((m) => ({ default: m.CommentsSheetV2 })));
 
 
 import { useReviewSheetStore } from '@/stores/reviewSheetStore';
@@ -494,6 +497,17 @@ const ClubhouseContent = () => {
     }, 500);
     return () => clearTimeout(t);
   }, [commentsOpen, clearCommentsPost]);
+  // Brief 95 §3a: warm the comments chunk on pointerdown of any comment button.
+  useEffect(() => {
+    const root = clubhouseRootRef.current;
+    if (!root) return;
+    const onDown = (e: PointerEvent) => {
+      const el = e.target as Element | null;
+      if (el?.closest?.('[aria-label="Comments"]')) warmChunkOnce('comments');
+    };
+    root.addEventListener('pointerdown', onDown, true);
+    return () => root.removeEventListener('pointerdown', onDown, true);
+  }, []);
   const activeCommentCount = getCommentCount(activePost);
   
   // ── Share / Report / Not Interested ──
@@ -797,12 +811,14 @@ const ClubhouseContent = () => {
         const commentTargetType = isEditorial ? 'editorial' : target.type;
         const commentTargetId = isEditorial ? (editorialId ?? '') : target.id;
         return (
-          <CommentsSheetV2
-            isOpen={commentsOpen}
-            onClose={closeComments}
-            targetType={commentTargetType}
-            targetId={commentTargetId}
-          />
+          <Suspense fallback={null}>
+            <CommentsSheetV2
+              isOpen={commentsOpen}
+              onClose={closeComments}
+              targetType={commentTargetType}
+              targetId={commentTargetId}
+            />
+          </Suspense>
         );
       })()}
 
