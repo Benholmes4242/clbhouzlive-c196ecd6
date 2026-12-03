@@ -103,4 +103,3 @@ Report the suite total before and after, and name the source of any delta. A cou
 <!-- LOVABLE:BEGIN -->
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
-- Reviews tab states and the one review card: see FewReviews.tsx and reviewFlatBits.tsx headers (Brief 91); every review renders FlatReviewRow so like/report/reply cannot drift between states.
