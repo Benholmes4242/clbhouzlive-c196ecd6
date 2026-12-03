@@ -54,7 +54,7 @@ import { injectWireStories } from '@/components/feed/injectWireStories';
 // Brief 95 §3a: the comments sheet (react-mentions) loads on first open; the
 // loader is shared with idlePreload so Vite emits one chunk.
 import { CHUNK_LOADERS, warmChunkOnce } from '@/lib/idlePreload';
-const CommentsSheetV2 = lazy(() => CHUNK_LOADERS.comments().then((m) => ({ default: m.CommentsSheetV2 })));
+const CommentsSheetV2 = lazy(CHUNK_LOADERS.comments);
 
 
 import { useReviewSheetStore } from '@/stores/reviewSheetStore';
