@@ -28,9 +28,6 @@ interface Props {
 }
 type CirclePerson = { user_id: string; name: string; avatar_url: string | null; club: string | null; index: number };
 type CirclePreview = { circle: number; connected: number; people: CirclePerson[] };
-const SOFT_INK = '#F3F5F7';
-const GROUND = '#0A0A0C';
-const QUIET = '#9AA3AF';
 
 export function startingHandicap(args: { egHandicapIndex?: number | null; manualHandicapIndex?: number | null }): number {
   const resolved = resolveDisplayHandicap({
@@ -88,29 +85,9 @@ function useConnectCirclePreview(userId: string | undefined, enabled: boolean) {
   });
 }
 
-export const primaryCtaStyle: React.CSSProperties = {
-  width: '100%',
-  height: 56,
-  borderRadius: 16,
-  border: 'none',
-  background: SOFT_INK,
-  color: GROUND,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontFamily: FONT,
-  fontSize: 17,
-  fontWeight: 700,
-  cursor: 'pointer',
-};
-
-export const declineButtonStyle: React.CSSProperties = { height: 36, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', fontFamily: FONT, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: QUIET, cursor: 'pointer' };
-
-export const DeclineButton: React.FC<{ onClick: () => void; style?: React.CSSProperties; disabled?: boolean }> = ({ onClick, style, disabled }) => (
-  <button type="button" disabled={disabled} onClick={onClick} style={{ ...declineButtonStyle, ...style }}>
-    <IntroText k="decline" />
-  </button>
-);
+// Brief 95: primaryCtaStyle / declineButtonStyle / DeclineButton live in
+// connectGlanceParts so ConnectGlance never imports this screen.
+export { primaryCtaStyle, declineButtonStyle, DeclineButton } from './connectGlanceParts';
 
 const IntroText: React.FC<{ k: string; options?: Record<string, unknown> }> = ({ k, options }) => {
   const { t } = useTranslation('handicap');

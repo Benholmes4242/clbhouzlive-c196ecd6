@@ -69,7 +69,7 @@ interface Props {
   flatWhenEmpty?: boolean;
   /** Brief 95 §6 (required): the element's rendered CSS width (stored or CSS
    *  width, never measured from the loaded image); the photo loads at that size. */
-  cssWidth?: number; // Brief 95 §6: required once the pending-test edit is approved
+  cssWidth: number;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
@@ -116,7 +116,7 @@ export function CourseImageFallback({
 
       {showImage ? (
         <img
-          src={cssWidth ? sizedImageSrc(imageUrl as string, cssWidth) : (imageUrl as string)}
+          src={sizedImageSrc(imageUrl as string, cssWidth)}
           alt=""
           loading="lazy"
           decoding="async"
