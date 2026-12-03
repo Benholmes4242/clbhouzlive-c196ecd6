@@ -117,8 +117,6 @@ export default defineConfig(({ mode }) => ({
   ].filter(Boolean),
   resolve: {
     alias: [
-      // Brief 96 §1: runtime-only exact alias; TypeScript still reads hls.js types.
-      { find: /^hls\.js$/, replacement: path.resolve(__dirname, 'node_modules/hls.js/dist/hls.light.mjs') },
       { find: '@', replacement: path.resolve(__dirname, './src') },
     ],
   },

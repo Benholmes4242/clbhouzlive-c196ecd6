@@ -4,7 +4,6 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type Hls from 'hls.js';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 
@@ -28,10 +27,11 @@ const staticImportOf = (code: string, spec: string) =>
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); h.sheet.mockClear(); });
 
 describe('Brief 96 · launch weight without visible changes', () => {
-  it('1 vite.config.ts aliases only the bare hls.js specifier to the light build', () => {
+  // The light build drops alternate-audio support (no AudioStreamController/AudioTrackController);
+  // Cloudflare Stream serves audio as a separate EXT-X-MEDIA rendition, so the full hls.js is required.
+  it('1 vite.config.ts does not alias hls.js to any light build', () => {
     const config = src('vite.config.ts');
-    expect(config).toContain("find: /^hls\\.js$/");
-    expect(config).toContain("node_modules/hls.js/dist/hls.light.mjs");
+    expect(config).not.toContain('hls.light');
     expect(config).toContain("'vendor-hls': ['hls.js']");
   });
 
@@ -73,21 +73,5 @@ describe('Brief 96 · launch weight without visible changes', () => {
     expect(isolated('europe')).toBe(original('europe'));
     const shell = src('src/components/skeletons/tourOverviewSkeletonShell.tsx');
     for (const forbidden of ['components/overview-v3/overviewShells', 'components/overview-v3/HybridOverviewShell', 'PageLoadGate', 'heroRoundPanel.css', 'alsoWeek.css', 'comingUp.css']) expect(shell).not.toContain(forbidden);
-  });
-
-  it('5 the light build supplies every Hls event and config key used by the app', async () => {
-    const { default: HlsLight } = await import('hls.js/dist/hls.light.mjs') as unknown as { default: typeof Hls };
-    const events = { MANIFEST_PARSED: 'hlsManifestParsed', ERROR: 'hlsError', LEVEL_SWITCHED: 'hlsLevelSwitched' } as const;
-    for (const event of Object.keys(events) as Array<keyof typeof events>) expect(HlsLight.Events[event]).toBe(events[event]);
-    const configKeys = [
-      'startPosition', 'backBufferLength', 'maxBufferLength', 'maxMaxBufferLength', 'maxBufferSize',
-      'enableWorker', 'lowLatencyMode', 'testBandwidth', 'startFragPrefetch', 'maxStarvationDelay',
-      'maxLoadingDelay', 'fragLoadingMaxRetry', 'manifestLoadingMaxRetry', 'capLevelToPlayerSize',
-      'abrEwmaDefaultEstimate', 'capLevelOnFPSDrop', 'startLevel',
-    ] as const;
-    const instance = new HlsLight();
-    for (const key of configKeys) expect(instance.config, key).toHaveProperty(key);
-    for (const method of ['attachMedia', 'loadSource', 'stopLoad', 'startLoad', 'on', 'off', 'destroy'] as const) expect(typeof instance[method], method).toBe('function');
-    instance.destroy();
   });
 });
