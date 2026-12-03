@@ -129,7 +129,7 @@ describe('REVIEWS_STATE_2', () => {
   it('Add yours calls supplied existing handler once', () => {
     const add = vi.fn();
     render(<MemoryRouter><SingleReview totalRatings={1} review={review} context={null} onMediaClick={vi.fn()} onAddYours={add} /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Add yours' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write a review' }));
     expect(add).toHaveBeenCalledTimes(1);
   });
   it('no middle-80 band or split section component exists in Reviews tree', () => {

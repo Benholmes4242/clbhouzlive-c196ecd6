@@ -5,7 +5,7 @@ import type { reviewsCommunitySample } from './communitySample';
 import { hasCommunityAverage } from './sampleRules';
 
 export type ReviewsCommunity = ReturnType<typeof reviewsCommunitySample>;
-export const spelledRatings = (count: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][count] ?? String(count);
+export const spelledRatings = (count: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'][count] ?? String(count);
 export const capitalizedRatings = (count: number) => { const word = spelledRatings(count); return word.charAt(0).toUpperCase() + word.slice(1); };
 
 export function fewReviewFacts(community: ReviewsCommunity) {

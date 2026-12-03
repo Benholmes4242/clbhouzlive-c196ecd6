@@ -41,13 +41,15 @@ export interface ReviewScoreRowProps {
   align?: 'center' | 'left';
   textShadow?: string;
   style?: React.CSSProperties;
+  /** Card variant only: the lead (overall) figure colour. Default #FFFFFF. */
+  overallColor?: string;
 }
 
 const LABEL = 'rgba(255,255,255,0.50)';
 const num = (v: number | null | undefined): number | null =>
   v == null || !Number.isFinite(Number(v)) ? null : Number(v);
 
-export const ReviewScoreRow: React.FC<ReviewScoreRowProps> = ({ overall, breakdown, variant = 'card', align = 'center', textShadow, style }) => {
+export const ReviewScoreRow: React.FC<ReviewScoreRowProps> = ({ overall, breakdown, variant = 'card', align = 'center', textShadow, style, overallColor }) => {
   const cells = ([
     ['overall', 'OVERALL', num(overall)],
     ['design', 'DESIGN', num(breakdown.design)],
@@ -79,7 +81,7 @@ export const ReviewScoreRow: React.FC<ReviewScoreRowProps> = ({ overall, breakdo
     return (
       <ScoreFigureRow
         name="review-score"
-        lead={ov ? { key: ov[0], label: ov[1], value: formatRatingValue(ov[2]) } : null}
+        lead={ov ? { key: ov[0], label: ov[1], value: formatRatingValue(ov[2]), ...(overallColor ? { color: overallColor } : {}) } : null}
         cells={rest.map(([key, label, value]) => ({ key, label, value: formatRatingValue(value) }))}
         dividerColor="rgba(255,255,255,0.10)"
         cellWeight={600}

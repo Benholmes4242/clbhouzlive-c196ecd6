@@ -1,15 +1,14 @@
 /** REVIEWS_STATE_1 — the signed-off invitation only. The shared sample policy
  * owns zero-rating selection. No score/sample/distribution/category placeholders.
  * Keep the existing first-review handler: no tracked-round or composer changes.
- * Shared gutters remain owned here; existing tab lead-in owns the top seam. */
+ * Brief 91: Head86, cp86 lede and caption, and a yt89 CTA card; the existing
+ * tab lead-in owns the top seam. */
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
-import { SURFACE } from '@/lib/tokens/surface';
-import { PAGE_CANVAS } from '@/lib/tokens/surfaces';
-import { GUTTER, VERDICT_KICKER_INK, TAB_TITLE } from '../about/AboutSection';
 import { reviewsCourseState } from '@/lib/reviews/sampleRules';
 import { REVIEWS_CATALOGUE_SNAPSHOT, reviewsCatalogueWithoutReview } from '@/lib/reviews/catalogueSnapshot';
+import { Head86 } from '../about/lower86Bits';
+import '../you/you89.css';
+import './reviews91.css';
 
 export interface NobodyHasRatedProps {
   totalRatings: number;
@@ -21,27 +20,21 @@ export function NobodyHasRated({ totalRatings, courseName, onWriteFirst }: Nobod
   if (reviewsCourseState(totalRatings) !== 'none') return null;
   const format = (value: number) => value.toLocaleString('en-GB');
   return (
-    <section aria-labelledby="reviews-first-title" style={{ padding: `0 ${GUTTER}px 20px`, fontFamily: SANS }}>
-      <div style={VERDICT_KICKER_INK}>
-        NOBODY HAS RATED IT
-      </div>
-      <h2 id="reviews-first-title" style={TAB_TITLE}>
-        You would be the first
-      </h2>
-      <p style={{ fontSize: 12.5, lineHeight: 1.5, color: SURFACE.dark.mute, margin: '8px 0 0' }}>
+    <section className="rv91-page" aria-labelledby="reviews-first-title">
+      <Head86 id="reviews-first-title" kicker="Nobody has rated it" title="You would be the first" />
+      <p className="cp86-lede">
         No member has reviewed {courseName}. Yours would be the only word on it until somebody else plays.
       </p>
-      <p style={{ borderLeft: `2px solid ${A.AMBER}`, paddingLeft: 11, fontSize: 13, lineHeight: 1.5, color: SURFACE.dark.body, margin: '14px 0 0' }}>
-        <strong className="tabular-nums" style={{ color: SURFACE.dark.ink, fontWeight: 700 }}>
-          {format(reviewsCatalogueWithoutReview())} of the {format(REVIEWS_CATALOGUE_SNAPSHOT.total)} courses
-        </strong>{' '}we track have no review at all. The ones that do were started by somebody who went first.
+      <p className="cp86-said">
+        <b className="tabular-nums">{format(reviewsCatalogueWithoutReview())} of the {format(REVIEWS_CATALOGUE_SNAPSHOT.total)} courses</b>{' '}we track have no review at all. The ones that do were started by somebody who went first.
       </p>
-      <Button variant="ghost" onClick={onWriteFirst} style={{ background: SURFACE.dark.ink, color: PAGE_CANVAS, borderRadius: 999, marginTop: 15, height: 'auto', minHeight: 42, padding: '11px 22px', fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>
-        Write the first
-      </Button>
-      <p style={{ borderLeft: `2px solid ${SURFACE.dark.hairline}`, paddingLeft: 11, fontSize: 13, lineHeight: 1.5, color: SURFACE.dark.mute, margin: '18px 0 0' }}>
-        Reviews score four things — design, condition, clubhouse and facilities — and you can add photographs. You do not need a tracked round here to write one.
-      </p>
+      <div className="yt89-cta">
+        <h3>Write the first review.</h3>
+        <p>Reviews score four things — design, condition, clubhouse and facilities — and you can add photographs. You do not need a tracked round here to write one.</p>
+        <div className="yt89-btns">
+          <button type="button" className="yt89-btn yt89-solid" onClick={onWriteFirst}>Write the first</button>
+        </div>
+      </div>
     </section>
   );
 }

@@ -69,8 +69,8 @@ describe('Brief 8 Course detail heading canon', () => {
   it('the Reviews nobody-rated one-off title and eyebrow use the canonical metrics', () => {
     const { container } = mount(<NobodyHasRated totalRatings={0} courseName="Sundridge Park (East)" onWriteFirst={() => {}} />);
     const heading = container.querySelector('h2');
-    title(heading);
-    eyebrow(heading?.previousElementSibling);
+    expect(heading?.classList.contains('cp86-title')).toBe(true);
+    expect(heading?.previousElementSibling?.classList.contains('ov48-kicker')).toBe(true);
   });
 
   it('the flat Media empty-section title uses the canonical title', () => {

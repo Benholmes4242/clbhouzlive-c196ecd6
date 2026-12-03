@@ -3056,9 +3056,9 @@
     "endMessage_one": "You've seen all {{count}} review.",
     "endMessage_other": "You've seen all {{count}} reviews.",
     "error": {
-      "body": "Something went wrong. Please try again.",
-      "retry": "Try Again",
-      "title": "Couldn't load reviews"
+      "body": "Check your connection and try again.",
+      "retry": "Try again",
+      "title": "The reviews didn’t load."
     },
     "filter": {
       "button": "Filter",

@@ -21,9 +21,12 @@ describe('C1 course rating consistency', () => {
 
   it('renders review-tab categories without a sample-size gate', () => {
     const file = src('src/components/courses/course-detail/CourseReviewsTab.tsx');
-    expect(file).toContain('<WhatTheyScored aggregates={categoryAggregates} />');
+    const few = src('src/components/courses/course-detail/reviews/FewReviews.tsx');
+    expect(few).toContain('<WhatTheyScored aggregates={community.categories}');
     expect(file).not.toContain('showCategories');
     expect(file).not.toContain('subscoreMinRatings');
+    expect(few).not.toContain('showCategories');
+    expect(few).not.toContain('subscoreMinRatings');
   });
 
   it('keeps the requested category order on both tabs', () => {

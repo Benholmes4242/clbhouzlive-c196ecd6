@@ -13,6 +13,8 @@ export const hasCommunityAverage = (count: number): boolean => count >= REVIEWS_
 export const isFewReviews = (totalRatings: number): boolean => totalRatings >= 2 && totalRatings < REVIEWS_SAMPLE.distribution;
 /** REVIEWS_STATE_4 shares State 3's screen; chart eligibility is independently excluding. */
 export const isFiveToNineReviews = (totalRatings: number): boolean => totalRatings >= REVIEWS_SAMPLE.distribution && totalRatings < REVIEWS_SAMPLE.middle80;
+/** Brief 91: ten and more share the one rated page (FewReviews) with 2–9. */
+export const isTenPlusReviews = (totalRatings: number): boolean => totalRatings >= REVIEWS_SAMPLE.middle80;
 export const hasRatingDistribution = (count: number): boolean => count >= REVIEWS_SAMPLE.distribution;
 export const subScoreBandStatistic = (count: number): 'min-max' | 'middle-80' =>
   count >= REVIEWS_SAMPLE.middle80 ? 'middle-80' : 'min-max';

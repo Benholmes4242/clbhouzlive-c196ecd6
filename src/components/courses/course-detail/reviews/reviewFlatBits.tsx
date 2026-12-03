@@ -1,5 +1,10 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 /**
+ * Brief 91: FlatReviewRow is the one review card on the Reviews tab (every
+ * state, your own included). Rater context per card, read more at 60 words,
+ * replies inside the card, like and report on every other person's card.
+ *
+ * (History below.)
  * BRIEF_REVIEWS_TAB_REBUILD §4 — THE REVIEW ROW.
  *
  * No Panel, no card, no border, no background. The prose is the content (87% of
@@ -24,13 +29,18 @@ import { getInitialsFromName } from '@/lib/avatarFallback';
 import React, { useState } from 'react';
 import { ThumbsUp, MoreHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
 import { ReviewScoreRow } from '@/components/shared/ReviewScoreRow';
-import { A, SANS, FIGS } from '@/features/courses/components/holes/analytical/tokens';
-import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
+import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
+import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { MentionText } from '@/components/mentions/MentionText';
 import { ReviewMediaStrip } from '@/components/courses/review/ReviewMediaStrip';
 
-import { stripMentionMarkup } from '@/lib/mentions/format';
 import type { CourseReview } from '@/hooks/useCourseReviews';
+import { useSingleReviewContext } from '@/hooks/useSingleReviewContext';
+import { reviewPlayedMonth, type RaterContext } from '@/lib/reviews/singleReview';
+import { collapseProse, metaParts } from '@/lib/reviews/reviews91Rules';
+import { SC_BOGEY_DARK } from '@/features/courses/components/holes/_constants';
+import { inkWithAlpha } from '@/lib/tokens/surfaces';
+import './reviews91.css';
 
 const getInitials = (name: string) => getInitialsFromName(name);
 
@@ -55,10 +65,11 @@ export const formatReviewDate = (dateString?: string | null) => {
 
 /** §4b — the review's overall and four categories as the shared score row
  *  (signed-off review-score-row mock), under the reviewer line. */
-export const CategoryLine: React.FC<{ review: CourseReview }> = ({ review }) => (
+export const CategoryLine: React.FC<{ review: CourseReview; overallColor?: string }> = ({ review, overallColor }) => (
   <ReviewScoreRow
-    style={{ marginTop: 12 }}
+    style={{ marginTop: 14 }}
     overall={review.rating ?? null}
+    overallColor={overallColor}
     breakdown={{
       design: review.design_score ?? null,
       condition: review.condition_score ?? null,
@@ -68,36 +79,13 @@ export const CategoryLine: React.FC<{ review: CourseReview }> = ({ review }) => 
   />
 );
 
-/** §4d — the SHARED strip, extended additively: four equal-width tiles, 66px. */
-const PhotoStrip: React.FC<{
-  review: CourseReview;
-  onMediaClick: (index: number, el: HTMLElement | null) => void;
-}> = ({ review, onMediaClick }) => {
-  const media = review.media ?? [];
-  if (media.length === 0) return null;
-  return (
-    <div style={{ marginTop: 12 }}>
-      <ReviewMediaStrip
-        media={media as any}
-        onMediaClick={onMediaClick}
-        tileMode="equal"
-        tileHeight={66}
-        tileRadius={8}
-        tileGap={6}
-        maxItems={4}
-      />
-    </div>
-  );
-};
-
-
 export interface FlatReviewRowProps {
   review: CourseReview;
-  /** Own review: name reads "You", name and score in AMBER. */
+  /** Own review: name reads "You", name, overall and border in AMBER. */
   isMine?: boolean;
   displayName: string;
   avatarUrl: string | null;
-  /** Viewer has voted this review helpful. */
+  /** Viewer has liked this review. */
   isHelpful?: boolean;
   votingDisabled?: boolean;
   onToggleHelpful?: (id: string, action: 'helpful' | 'clear') => void;
@@ -106,6 +94,11 @@ export interface FlatReviewRowProps {
   onOverflow?: () => void;
   onReadMore?: (expanded: boolean) => void;
   isHighlighted?: boolean;
+  /** undefined → the card reads the rater context itself; null → no rater facts. */
+  context?: RaterContext | null;
+  playedMonth?: number | null;
+  /** Club reply block, rendered inside the card. */
+  reply?: React.ReactNode;
 }
 
 export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
@@ -121,93 +114,76 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
   onOverflow,
   onReadMore,
   isHighlighted,
+  context,
+  playedMonth,
+  reply,
 }) => {
   const { t: tCommon } = useTranslation('common');
   const [expanded, setExpanded] = useState(false);
+  const { data: fetchedContext } = useSingleReviewContext(context === undefined ? review.user_id : undefined, review.course_id);
+  const facts = context === undefined ? fetchedContext : context;
+  const meta = metaParts(facts);
+  const month = reviewPlayedMonth(playedMonth);
   const name = isMine ? 'You' : displayName;
   const helpfulCount = review.helpful_count ?? 0;
-
-  const stripped = review.review ? stripMentionMarkup(review.review) : '';
-  const words = stripped ? stripped.split(' ') : [];
-  const isLong = words.length > 28;
-  const collapsed = isLong && !expanded ? `${words.slice(0, 28).join(' ')}…` : null;
+  const hasProse = !!review.review && review.review.trim().length > 0;
+  const collapsed = hasProse ? collapseProse(review.review) : null;
+  const isLong = collapsed !== null;
+  const media = review.media ?? [];
+  const avatar = <SquircleAvatar src={avatarUrl} alt={name} userId={review.user_id} fallback={getInitials(displayName)} size={36} hairlineRing />;
+  const date = formatReviewDate(review.review_date);
 
   return (
     <article
+      className={'rv91-card' + (isMine ? ' rv91-me' : '') + (isHighlighted ? ' animate-soft-pulse' : '')}
       data-review-id={review.id}
-      className={isHighlighted ? 'animate-soft-pulse' : undefined}
-      style={{ fontFamily: SANS, padding: '14px 0 16px' }}
+      data-testid={isMine ? 'own-review' : 'review-row'}
+      data-review-own={isMine || undefined}
+      style={{ fontFamily: SANS }}
     >
-      {/* a) avatar, name, date, score */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div data-rater-row className="rv91-rh">
         {onUserClick && !isMine ? (
-          <button
-            type="button"
-            onClick={onUserClick}
-            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', flexShrink: 0 }}
-          >
-            <SquircleAvatar src={avatarUrl} alt={name} userId={review.user_id} fallback={getInitials(displayName)} size={36} hairlineRing ringColor={DARK_HAIRLINE} />
-          </button>
-        ) : (
-          <SquircleAvatar src={avatarUrl} alt={name} userId={review.user_id} fallback={getInitials(displayName)} size={36} hairlineRing ringColor={DARK_HAIRLINE} />
-        )}
-
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              fontSize: 14,
-              fontWeight: 600,
-              letterSpacing: '-0.01em',
-              color: isMine ? A.AMBER : A.INK,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
+          <button type="button" className="rv91-av" onClick={onUserClick}>{avatar}</button>
+        ) : avatar}
+        <div className="rv91-nm">
+          <div className="rv91-name" style={{ color: isMine ? A.AMBER : A.INK }}>
             <InlineProMemberName userId={review.user_id}>{name}</InlineProMemberName>
           </div>
-          <div style={{ fontSize: 11, color: A.DIM, marginTop: 2 }}>
-            {formatReviewDate(review.review_date)}
-          </div>
+          {(meta.items.length > 0 || (meta.showDate && date)) && (
+            <div className="rv91-meta">
+              {meta.items.length > 0 && (
+                <span data-rater-context>
+                  {meta.items.map((item, index) => (
+                    <React.Fragment key={index}>
+                      {index > 0 && ' · '}
+                      {item.kind === 'played' ? <em data-tracked-play>{item.text}</em> : item.text}
+                    </React.Fragment>
+                  ))}
+                </span>
+              )}
+              {meta.showDate && date && <span data-review-date>{meta.items.length > 0 ? ' · ' : ''}{date}</span>}
+            </div>
+          )}
         </div>
-
       </div>
 
-      {/* b) the shared review score row */}
-      <CategoryLine review={review} />
+      {isMine ? <CategoryLine review={review} overallColor={A.AMBER} /> : <CategoryLine review={review} />}
 
-      {/* c) the prose */}
-      {review.review && review.review.trim().length > 0 && (
+      {hasProse && (
         <>
-          {collapsed !== null ? (
-            <p style={{ fontSize: 13, color: A.MUTE, lineHeight: 1.6, margin: '10px 0 0' }}>{collapsed}</p>
+          {isLong && !expanded ? (
+            <p className="rv91-prose">{collapsed}</p>
           ) : (
-            <MentionText
-              as="p"
-              text={review.review}
-              style={{ fontSize: 13, color: A.MUTE, lineHeight: 1.6, margin: '10px 0 0' }}
-            />
+            <MentionText as="p" className="rv91-prose" text={review.review!} />
           )}
           {isLong && (
             <button
               type="button"
+              className="rv91-more"
               onClick={() => {
                 const next = !expanded;
                 setExpanded(next);
                 onReadMore?.(next);
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 3,
-                marginTop: 6,
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                fontSize: 12,
-                fontWeight: 600,
-                color: A.MUTE,
-                cursor: 'pointer',
               }}
             >
               {expanded ? 'Show less' : 'Read more'}
@@ -217,51 +193,31 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
         </>
       )}
 
-      {/* d) photos */}
-      <PhotoStrip review={review} onMediaClick={onMediaClick} />
+      {month && <span data-played-season style={{ display: 'inline-block', marginTop: 9, padding: '3px 9px', borderRadius: 999, color: SC_BOGEY_DARK, background: inkWithAlpha(SC_BOGEY_DARK, 0.10), border: `1px solid ${inkWithAlpha(SC_BOGEY_DARK, 0.22)}`, fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase' }}>Played {month}</span>}
 
-      {/* e) the foot row: one like control (glyph + count, no word), overflow right */}
-      {!isMine && (
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 12 }}>
+      {media.length > 0 && (
+        <div className="rv91-media">
+          <ReviewMediaStrip media={media as any} onMediaClick={onMediaClick} tileMode="equal" tileHeight={72} tileRadius={10} tileGap={6} maxItems={4} />
+        </div>
+      )}
+
+      {reply ? <div className="rv91-reply">{reply}</div> : null}
+
+      {!isMine && onToggleHelpful && (
+        <div className="rv91-ft">
           <button
             type="button"
+            className="rv91-like"
             disabled={votingDisabled}
-            onClick={() => !votingDisabled && onToggleHelpful?.(review.id, isHelpful ? 'clear' : 'helpful')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              fontSize: 11,
-              fontWeight: isHelpful ? 700 : 500,
-              color: isHelpful ? A.INK : A.DIM,
-              cursor: votingDisabled ? 'default' : 'pointer',
-              opacity: votingDisabled ? 0.5 : 1,
-            }}
+            onClick={() => !votingDisabled && onToggleHelpful(review.id, isHelpful ? 'clear' : 'helpful')}
             aria-pressed={!!isHelpful}
             aria-label={isHelpful ? tCommon('comments.unlike') : tCommon('comments.like')}
           >
-            <ThumbsUp size={13} strokeWidth={2} fill={isHelpful ? A.INK : 'none'} />
-            {helpfulCount > 0 && <span style={FIGS}>{helpfulCount}</span>}
+            <ThumbsUp size={14} strokeWidth={2} fill={isHelpful ? A.INK : 'none'} />
+            {helpfulCount > 0 && <span>{helpfulCount}</span>}
           </button>
-
           {onOverflow && (
-            <button
-              type="button"
-              onClick={onOverflow}
-              aria-label="More"
-              style={{
-                marginLeft: 'auto',
-                background: 'none',
-                border: 'none',
-                padding: 2,
-                color: A.DIM,
-                cursor: 'pointer',
-                display: 'flex',
-              }}
-            >
+            <button type="button" className="rv91-ov" onClick={onOverflow} aria-label="More">
               <MoreHorizontal size={16} />
             </button>
           )}

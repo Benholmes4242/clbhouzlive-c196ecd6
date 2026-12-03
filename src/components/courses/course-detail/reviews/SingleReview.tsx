@@ -1,29 +1,26 @@
-// Architecture note (moved from AGENTS.md): Small-sample Reviews reuse SingleReview's RaterReviewRow, so context and media cannot drift.
+// Architecture note (moved from AGENTS.md): Every Reviews state renders FlatReviewRow; RaterReviewRow is its handler-less wrapper.
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 /** REVIEWS_STATE_2 signed-off person-led exception to the flat multi-review row.
  * A review owns its overall score; calibration refers to that same source.
  * REVIEWS_FIRST_RATING_1: shows the Course tab aggregate with its count beside it
  * (courseRatingFloor display rule); still no bars, distribution or categories.
  * playedMonth is a review-owned input only: current stored reviews omit it.
- * This component owns its gutter; the existing tab owns the top seam.
+ * Brief 91: Head86 kicker/title, cp86 score card and captions, the shared review
+ * card and a yt89 CTA; the existing tab owns the top seam.
  * Rater-context reads are isolated to person rows, never used as community data.
  * Reviews state-local rater context stays isolated from communitySample; module headers own each state contract to prevent context from becoming aggregate data. */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { courseTitleName } from '@/features/courses/_shared/courseLabel';
-import { Button } from '@/components/ui/button';
-import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
-import { MentionText } from '@/components/mentions/MentionText';
-import { ReviewMediaStrip } from '@/components/courses/review/ReviewMediaStrip';
 import type { CourseReview } from '@/hooks/useCourseReviews';
 import { useSingleReviewContext } from '@/hooks/useSingleReviewContext';
-import { calibrationFacts, isSingleReview, reviewPlayedMonth, type RaterContext } from '@/lib/reviews/singleReview';
-import { SURFACE } from '@/lib/tokens/surface';
-import { MEMBER_PANEL, INK_ON_LIGHT, inkWithAlpha } from '@/lib/tokens/surfaces';
-import { SC_BOGEY_DARK } from '@/features/courses/components/holes/_constants';
-import { A, SANS, FIGS } from '@/features/courses/components/holes/analytical/tokens';
-import { GUTTER, VERDICT_KICKER_INK, TAB_TITLE } from '../about/AboutSection';
-import { CategoryLine } from './reviewFlatBits';
+import { calibrationFacts, isSingleReview, type RaterContext } from '@/lib/reviews/singleReview';
+import { FIGS } from '@/features/courses/components/holes/analytical/tokens';
+import { Head86 } from '../about/lower86Bits';
+import { FlatReviewRow } from './reviewFlatBits';
+import '../about/verdict83.css';
+import '../you/you89.css';
+import './reviews91.css';
 
 interface SingleReviewProps {
   totalRatings: number;
@@ -40,9 +37,11 @@ interface SingleReviewProps {
   /** RF5: the single rating is the viewer's own. */
   isViewerOwn?: boolean;
   courseName?: string;
+  /** Brief 91: the tab's full card (like, report, read more, highlight, reply). */
+  renderReview?: (review: CourseReview) => React.ReactNode;
 }
 
-export function SingleReview({ totalRatings, review, isHighlighted, playedMonth, context, onMediaClick, onAddYours, communityScore = null, communityCount = null, isViewerOwn = false, courseName = '' }: SingleReviewProps) {
+export function SingleReview({ totalRatings, review, isHighlighted, playedMonth, context, onMediaClick, onAddYours, communityScore = null, communityCount = null, isViewerOwn = false, courseName = '', renderReview }: SingleReviewProps) {
   const { t } = useTranslation('courses');
   const titleName = courseTitleName(courseName) ?? t('courseDetail.thisCourse');
   const { data: fetchedContext } = useSingleReviewContext(context === undefined ? review?.user_id : undefined, review?.course_id ?? '');
@@ -57,62 +56,44 @@ export function SingleReview({ totalRatings, review, isHighlighted, playedMonth,
   const object = subject === 'He' ? 'him' : subject === 'She' ? 'her' : 'them';
   const resolvedName = review?.user_profiles?.display_name || review?.user_profiles?.username || null;
   const firstName = resolvedName?.trim().split(/\s+/)[0] || null;
-  const lede = isViewerOwn
-    ? 'You got here first. Every golfer who rates it from now moves the number with you.'
-    : firstName
-      ? `${firstName} got here first. Every golfer who rates it from now moves the number with ${object}.`
-      : `A golfer got here first. Every golfer who rates it from now moves the number with ${object}.`;
-  return <section data-reviews-state="one" aria-labelledby="reviews-one-title" style={{ padding: `0 ${GUTTER}px 20px`, fontFamily: SANS }}>
-    <div style={VERDICT_KICKER_INK}>The first rating</div>
-    <h2 id="reviews-one-title" style={TAB_TITLE}>{titleName} is on the board</h2>
-    {communityScore != null && communityCount != null && <div style={{ display: 'flex', alignItems: 'flex-end', gap: 11, marginTop: 15 }}>
-      <div data-community-score style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 0.9, color: A.INK, ...FIGS }}>{Number(communityScore).toFixed(1)}</div>
-      <div style={{ paddingBottom: 5 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: A.INK, lineHeight: 1.2 }}>The community score</div>
-        <div style={{ fontSize: 11.5, color: A.DIM, lineHeight: 1.45, marginTop: 2, ...FIGS }}>{communityCount} {communityCount === 1 ? 'rating' : 'ratings'}</div>
-      </div>
-    </div>}
-    <p style={{ color: SURFACE.dark.mute, fontSize: 12.5, lineHeight: 1.5, margin: '8px 0 0' }}>{firstName && !isViewerOwn ? <><InlineProMemberName userId={review?.user_id}>{firstName}</InlineProMemberName>{lede.slice(firstName.length)}</> : isViewerOwn ? <><InlineProMemberName userId={review?.user_id}>You</InlineProMemberName>{lede.slice(3)}</> : lede}</p>
-    {review && <RaterReviewRow review={review} isHighlighted={isHighlighted} context={facts} playedMonth={playedMonth} onMediaClick={onMediaClick} />}
-    {calibration && <p data-review-calibration style={{ borderLeft: `2px solid ${A.AMBER}`, paddingLeft: 11, color: SURFACE.dark.body, fontSize: 13, lineHeight: 1.5, margin: '14px 0 0' }}>
-      {calibration.everyCategory && <>{subject} gave it <b style={{ color: SURFACE.dark.ink, ...FIGS }}>{review?.rating?.toFixed(1)}</b> on every category. </>}
-      <b style={{ color: SURFACE.dark.ink, fontWeight: 700, ...FIGS }}>{subject} {verb} rated {calibration.coursesRated} courses and given {calibration.perfectTens} of them a ten</b> — so this is not {person} who hands them out.
-    </p>}
-    <p data-first-rating-close style={{ borderLeft: `2px solid ${A.AMBER}`, paddingLeft: 11, color: SURFACE.dark.mute, fontSize: 13, lineHeight: 1.5, margin: '14px 0 0' }}>{isViewerOwn
-      ? <>The next golfer to rate it makes <b style={{ color: A.INK, fontWeight: 700 }}>the score an average of two</b>.</>
-      : <>Add yours and <b style={{ color: A.INK, fontWeight: 700 }}>the score becomes an average of two</b>.</>}</p>
-    <Button variant="ghost" onClick={onAddYours} style={{ background: SURFACE.dark.ink, color: INK_ON_LIGHT, borderRadius: 999, marginTop: 15, height: 'auto', minHeight: 42, padding: '11px 22px', fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>{isViewerOwn ? 'Edit yours' : 'Add yours'}</Button>
-  </section>;
-}
-/** Existing State 2 person row shared with State 3; context never feeds aggregates. */
-export function RaterReviewRow({ review, context, playedMonth, onMediaClick, flat = false, isHighlighted = false }: {
-  review: CourseReview; context?: RaterContext | null; playedMonth?: number | null;
-  isHighlighted?: boolean;
-  onMediaClick: (index: number, el: HTMLElement | null) => void; flat?: boolean;
-}) {
-  const { data: fetchedContext } = useSingleReviewContext(context === undefined ? review.user_id : undefined, review.course_id);
-  const facts = context === undefined ? fetchedContext : context;
-  const month = reviewPlayedMonth(playedMonth);
-  const name = review.user_profiles?.display_name || review.user_profiles?.username || 'Anonymous';
-  const contextItems: React.ReactNode[] = [];
-  if (facts?.handicap != null) contextItems.push(`${facts.handicap} handicap`);
-  if (facts?.roundsHere != null && facts.roundsHere > 0) contextItems.push(<em key="played" data-tracked-play style={{ color: A.IMPROVED, fontStyle: 'normal', fontWeight: 700 }}>Played here {facts.roundsHere === 1 ? 'once' : facts.roundsHere === 2 ? 'twice' : `${facts.roundsHere} times`}</em>);
-  if (facts?.coursesRated != null) contextItems.push(`${facts.coursesRated} courses rated`);
-  return (
-    <article data-testid="review-row" data-review-id={review.id} className={isHighlighted ? 'animate-soft-pulse' : undefined} style={flat ? { padding: '14px 0', borderBottom: `1px solid ${inkWithAlpha(SURFACE.dark.ink, 0.06)}` } : { marginTop: 15, background: MEMBER_PANEL, border: `1px solid ${inkWithAlpha(SURFACE.dark.ink, 0.07)}`, borderRadius: 13, padding: 15 }}>
-      <div data-rater-row style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-        <SquircleAvatar src={review.user_profiles?.profile_photo_url} alt={name} userId={review.user_id} size={34} hairlineRing />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ color: SURFACE.dark.ink, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere', lineHeight: 1.2 }}><InlineProMemberName userId={review.user_id}>{name}</InlineProMemberName></div>
-          {contextItems.length > 0 && <div data-rater-context style={{ color: SURFACE.dark.dim, fontSize: 11, lineHeight: 1.45, marginTop: 3, ...FIGS }}>
-            {contextItems.map((item, index) => <React.Fragment key={index}>{index > 0 && ' · '}{item}</React.Fragment>)}
-          </div>}
+  const rest = ` got here first. Every golfer who rates it from now moves the number with ${object}.`;
+  return <section className="rv91-page" data-reviews-state="one" aria-labelledby="reviews-one-title">
+    <Head86 id="reviews-one-title" kicker="The first rating" title={`${titleName} is on the board`} />
+    {communityScore != null && communityCount != null && <div className="cp86-card">
+      <div className="cp83-big">
+        <b data-community-score style={FIGS}>{Number(communityScore).toFixed(1)}</b>
+        <div>
+          <span>The community score</span>
+          <small>{communityCount} {communityCount === 1 ? 'rating' : 'ratings'}</small>
         </div>
       </div>
-      <CategoryLine review={review} />
-      {review.review?.trim() && <MentionText as="p" text={review.review} style={{ color: SURFACE.dark.body, fontSize: 13, lineHeight: 1.5, margin: '10px 0 0', overflowWrap: 'anywhere' }} />}
-      {month && <span data-played-season style={{ display: 'inline-block', marginTop: 9, padding: '3px 9px', borderRadius: 999, color: SC_BOGEY_DARK, background: inkWithAlpha(SC_BOGEY_DARK, 0.10), border: `1px solid ${inkWithAlpha(SC_BOGEY_DARK, 0.22)}`, fontSize: 10, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase' }}>Played {month}</span>}
-      {!!review.media?.length && <div style={{ marginTop: 11 }}><ReviewMediaStrip media={review.media} onMediaClick={onMediaClick} tileMode="equal" tileHeight={72} tileRadius={9} tileGap={4} maxItems={4} /></div>}
-    </article>
-  );
+    </div>}
+    {isViewerOwn
+      ? <p className="cp86-said"><b>You got here first.</b> The next golfer to rate it makes the score an average of two.</p>
+      : <p className="cp86-lede">{firstName ? <InlineProMemberName userId={review?.user_id}>{firstName}</InlineProMemberName> : 'A golfer'}{rest}</p>}
+    {review && (renderReview
+      ? renderReview(review)
+      : <RaterReviewRow review={review} isHighlighted={isHighlighted} context={facts} playedMonth={playedMonth} onMediaClick={onMediaClick} />)}
+    {calibration && <p className="cp86-said" data-review-calibration>
+      {calibration.everyCategory && <>{subject} gave it <b style={FIGS}>{review?.rating?.toFixed(1)}</b> on every category. </>}
+      <b style={FIGS}>{subject} {verb} rated {calibration.coursesRated} courses and given {calibration.perfectTens} of them a ten</b> — so this is not {person} who hands them out.
+    </p>}
+    <div className="yt89-cta">
+      <h3 data-first-rating-close>{isViewerOwn ? 'Change your rating?' : 'Add yours and the score becomes an average of two.'}</h3>
+      <div className="yt89-btns">
+        <button type="button" className={isViewerOwn ? 'yt89-btn yt89-dark' : 'yt89-btn yt89-solid'} onClick={onAddYours}>{isViewerOwn ? 'Edit yours' : 'Write a review'}</button>
+      </div>
+    </div>
+  </section>;
+}
+/** Every Reviews state renders FlatReviewRow; this is its handler-less wrapper
+ *  (standalone renders and pro-label checks). Context never feeds aggregates. */
+export function RaterReviewRow({ review, context, playedMonth, onMediaClick, isHighlighted = false }: {
+  review: CourseReview; context?: RaterContext | null; playedMonth?: number | null;
+  isHighlighted?: boolean;
+  onMediaClick: (index: number, el: HTMLElement | null) => void;
+}) {
+  const profile = review.user_profiles;
+  return <FlatReviewRow review={review} displayName={profile?.display_name || profile?.username || 'Anonymous'} avatarUrl={profile?.profile_photo_url || null}
+    context={context} playedMonth={playedMonth} isHighlighted={isHighlighted} onMediaClick={onMediaClick} />;
 }

@@ -33,6 +33,12 @@
  * block, marked data-reviews-tab-top), never the first review row — with no
  * ratings it lands on whatever the tab shows first.
  * Explicit review/highlight targets take precedence; URL consumption replaces history.
+ *
+ * Brief 91: four branches, in order — (1) the loading shell until both reads
+ * resolve; (2) the error card; (3) nobody (NobodyHasRated); (4) one rating
+ * (SingleReview); otherwise FewReviews, the one rated page for every total
+ * from two up. The old 10+ branch is now FewReviews ("ten-plus"). Every review
+ * renders as FlatReviewRow with its club reply inside the card.
  */
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -47,11 +53,14 @@ import { scrollElementIntoView } from '@/lib/getScrollParent';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { getProfilePathById } from '@/lib/profileRoutes';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
+import { Head86, Section86, Shell87 } from './about/lower86Bits';
+import './you/you89.css';
+import './reviews/reviews91.css';
 
 
 import { useCourseReviewSample } from '@/hooks/useCourseReviewSample';
 import { reviewsCommunitySample } from '@/lib/reviews/communitySample';
-import { reviewsCourseState, isFewReviews, isFiveToNineReviews } from '@/lib/reviews/sampleRules';
+import { reviewsCourseState } from '@/lib/reviews/sampleRules';
 import { useContentReactions } from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
 import { useCourseReviews, type ReviewsSortBy, type CourseReview } from '@/hooks/useCourseReviews';
 import { useReviewResponses, useSubmitReviewResponse } from '@/hooks/useReviewResponses';
@@ -59,21 +68,16 @@ import { useBusinessClaimForCourse } from '@/hooks/useBusinessClaimForCourse';
 import { useReviewSheetStore } from '@/stores/reviewSheetStore';
 import { SHOW_MOCK_REVIEWS } from '@/features/courses/config';
 
-import { AboutSection, AboutHairline, GUTTER } from './about/AboutSection';
-import { TheScore } from './reviews/TheScore';
-import { WhatTheyScored } from './reviews/WhatTheyScored';
 import { NobodyHasRated } from './reviews/NobodyHasRated';
 import { SingleReview } from './reviews/SingleReview';
 import { FewReviews } from './reviews/FewReviews';
 import { isSingleReview } from '@/lib/reviews/singleReview';
-import { FlatReviewRow, FlatAction } from './reviews/reviewFlatBits';
+import { FlatReviewRow } from './reviews/reviewFlatBits';
 import { ResponseDisplay, ReplyForm, VerifyToRespondPrompt } from '../review/ReviewResponseBlock';
 import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { PullToRefreshContainer } from '@/components/ui/pull-to-refresh';
 import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useCourseRatingAggregates } from '@/hooks/useCourseRatingAggregates';
-import { AlertCircle } from 'lucide-react';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { reviewFeedPost } from '@/lib/reviews/reviewFeedPost';
 
@@ -459,9 +463,30 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   const singleReview = reviews.find(review => review.id === sampleRows?.[0]?.id);
 
   const showSort = reviews.length >= SORT_GATE;
-  const categoryAggregates = community.categories;
 
   const voteFor = (reviewId: string) => reactions.stateFor('review', reviewId).mine;
+
+  /* The club reply, as today, placed inside the card. Own card: the response only. */
+  const replyFor = (review: CourseReview, isMine: boolean): React.ReactNode => {
+    const response = reviewResponses?.find((r) => r.review_id === review.id);
+    if (response) return <ResponseDisplay response={response} courseId={courseId} viewerClaim={businessClaim} />;
+    if (isMine) return null;
+    const isClaimAdmin = !!businessClaim && (businessClaim.role === 'owner' || businessClaim.role === 'admin');
+    if (isClaimAdmin && businessClaim?.isVerified) {
+      return (
+        <ReplyForm
+          businessClaim={businessClaim}
+          reviewId={review.id}
+          onSubmit={(reviewId, businessId, text) =>
+            submitResponseMutation.mutate({ reviewId, businessId, responseText: text })
+          }
+          isSubmitting={submitResponseMutation.isPending}
+        />
+      );
+    }
+    if (isClaimAdmin && businessClaim) return <VerifyToRespondPrompt businessClaim={businessClaim} />;
+    return null;
+  };
 
   const renderRow = (review: CourseReview, isMine: boolean) => {
     const profile = review.user_profiles;
@@ -486,50 +511,66 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
             ? (isJustSubmittedOrUpdated || review.id === highlightedReviewId)
             : review.id === highlightedReviewId
         }
+        reply={replyFor(review, isMine)}
       />
     );
   };
 
-  if (isLoading) {
+  if (isLoading || (!headerResolved && !isError && !sampleError)) {
     return (
-      <div style={{ background: A.CANVAS, minHeight: '100%', padding: `0 ${GUTTER}px` }}>
-        <Skeleton className="h-[40px] w-[140px]" />
-        <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[16px] w-full" />)}
-        </div>
-        <div style={{ marginTop: 34, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {[1, 2].map((i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <Skeleton className="h-[36px] w-[36px] rounded-[12px]" />
-              <Skeleton className="h-[14px] w-full" />
-              <Skeleton className="h-[14px] w-4/5" />
-            </div>
-          ))}
-        </div>
+      <div className="rv91-page" aria-busy="true" style={{ background: A.CANVAS, minHeight: '100%', fontFamily: SANS }}>
+        <Shell87 testId="reviews-score" card={110} />
+        <Shell87 testId="reviews-cats" card={120} />
+        <div className="rv91-bone" aria-hidden="true" />
       </div>
     );
   }
 
   if (isError || sampleError) {
     return (
-      <div style={{ background: A.CANVAS, minHeight: '100%', padding: `32px ${GUTTER}px`, fontFamily: SANS }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <AlertCircle style={{ width: 20, height: 20, color: A.DIM, marginBottom: 10 }} />
-          <p style={{ fontSize: 14, fontWeight: 600, color: A.INK, margin: 0 }}>{t('review.error.title')}</p>
-          <p style={{ fontSize: 13, color: A.MUTE, margin: '6px 0 14px' }}>{t('review.error.body')}</p>
-          <FlatAction label={t('review.error.retry')} onClick={() => refetch()} />
+      <div className="rv91-page" style={{ background: A.CANVAS, minHeight: '100%', fontFamily: SANS }}>
+        <div className="yt89-cta">
+          <h3>{t('review.error.title')}</h3>
+          <p>{t('review.error.body')}</p>
+          <div className="yt89-btns">
+            <button type="button" className="yt89-btn yt89-dark" onClick={() => refetch()}>{t('review.error.retry')}</button>
+          </div>
         </div>
       </div>
     );
   }
 
+  const sortMeta = showSort ? (
+    <button type="button" className="rv91-sortbtn" aria-expanded={sortOpen} onClick={() => setSortOpen((o) => !o)}>
+      {SORT_LABELS[sortBy]} ⌄
+    </button>
+  ) : undefined;
+  const sortTop = showSort && sortOpen ? (
+    <div className="rv91-sort">
+      {SORT_ORDER.map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === sortBy}
+          onClick={() => {
+            setSortBy(option);
+            setSortOpen(false);
+            analyticsEvents.track('review_sort_changed', { course_id: courseId, sort: option });
+          }}
+        >
+          {SORT_LABELS[option]}
+        </button>
+      ))}
+    </div>
+  ) : undefined;
+
   return (
     <PullToRefreshContainer onRefresh={handlePullToRefresh}>
       <div ref={reviewRoot} data-reviews-tab-top style={{ background: A.CANVAS, minHeight: '100%', paddingBottom: 8, fontFamily: SANS }}>
         {/* REVIEWS_STATE_1: total sample, not viewer-excluding count. */}
-        {headerResolved && reviewsCourseState(community.totalRatingCount) === 'none' ? (
+        {reviewsCourseState(community.totalRatingCount) === 'none' ? (
           <NobodyHasRated totalRatings={community.totalRatingCount} courseName={courseName} onWriteFirst={() => handleWriteReview('first')} />
-        ) : headerResolved && isSingleReview(community.totalRatingCount) ? (
+        ) : isSingleReview(community.totalRatingCount) ? (
           <SingleReview
             totalRatings={community.totalRatingCount}
             review={singleReview}
@@ -542,117 +583,24 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
               if (singleReview) mediaClickHandler(singleReview)(index, el);
             }}
             onAddYours={() => handleWriteReview(myReview ? 'edit' : 'write')}
+            renderReview={(r) => renderRow(r, !!myReview)}
           />
-        ) : headerResolved && (isFewReviews(community.totalRatingCount) || isFiveToNineReviews(community.totalRatingCount)) ? (
+        ) : (
           <FewReviews community={community} reviews={reviews} viewerId={user?.id} courseId={courseId} courseName={courseName}
             highlightedReviewId={highlightedReviewId}
             onMediaClick={(review, index, el) => mediaClickHandler(review)(index, el)}
             onWrite={() => handleWriteReview('write')}
-            ownReview={myReview && <AboutSection heading="Your review">{renderRow(myReview, true)}{(() => { const response = reviewResponses?.find(r => r.review_id === myReview.id); return response ? <ResponseDisplay response={response} courseId={courseId} viewerClaim={businessClaim} /> : null; })()}<FlatAction label="Edit your review" onClick={() => handleWriteReview('edit')} /></AboutSection>}
-            afterReview={(review) => {
-              const response = reviewResponses?.find(r => r.review_id === review.id);
-              const admin = !!businessClaim && (businessClaim.role === 'owner' || businessClaim.role === 'admin');
-              return <>{response && <ResponseDisplay response={response} courseId={courseId} viewerClaim={businessClaim} />}{admin && businessClaim?.isVerified && !response && <ReplyForm businessClaim={businessClaim} reviewId={review.id} onSubmit={(reviewId, businessId, text) => submitResponseMutation.mutate({ reviewId, businessId, responseText: text })} isSubmitting={submitResponseMutation.isPending} />}{admin && businessClaim && !businessClaim.isVerified && !response && <VerifyToRespondPrompt businessClaim={businessClaim} />}</>;
-            }} />
-        ) : (
-          <>
-            {/* §3.1 */}
-            <TheScore loading={!headerResolved} score={communityScore} ratingCount={ratingCount} viewerScore={viewerScore} distribution={distribution} />
-
-            {/* §3.2 */}
-            <WhatTheyScored aggregates={categoryAggregates} />
-
-            {/* §3.3 — only when the member has reviewed */}
-            {myReview && (
-              <AboutSection heading="Your review">
+            renderReview={(r) => renderRow(r, false)}
+            listMeta={sortMeta}
+            listTop={sortTop}
+            ownReview={myReview && (
+              <Section86 testId="reviews-own">
+                <Head86 kicker="Your review" title={`You rated it ${(myReview.rating ?? 0).toFixed(1)}`} />
                 {renderRow(myReview, true)}
-                {(() => {
-                  const response = reviewResponses?.find((r) => r.review_id === myReview.id);
-                  return response ? (
-                    <ResponseDisplay response={response} courseId={courseId} viewerClaim={businessClaim} />
-                  ) : null;
-                })()}
-                <FlatAction label="Edit your review" onClick={() => handleWriteReview('edit')} />
-              </AboutSection>
+                <button type="button" className="cp86-link" onClick={() => handleWriteReview('edit')}>Edit your review ›</button>
+              </Section86>
             )}
-
-            {/* §3.4 */}
-            <AboutSection
-              heading={myReview ? 'Everyone else' : 'Reviews'}
-              meta={showSort ? `${SORT_LABELS[sortBy]} ⌄` : null}
-              onMetaPress={showSort ? () => setSortOpen((o) => !o) : undefined}
-            >
-              {showSort && sortOpen && (
-                <div style={{ marginBottom: 6 }}>
-                  {SORT_ORDER.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => {
-                        setSortBy(option);
-                        setSortOpen(false);
-                        analyticsEvents.track('review_sort_changed', { course_id: courseId, sort: option });
-                      }}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        textAlign: 'left',
-                        background: 'none',
-                        border: 'none',
-                        padding: '10px 0',
-                        fontSize: 13,
-                        fontWeight: option === sortBy ? 700 : 500,
-                        color: option === sortBy ? A.INK : A.MUTE,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {SORT_LABELS[option]}
-                    </button>
-                  ))}
-                  <AboutHairline />
-                </div>
-              )}
-
-              {otherReviews.length === 0 ? (
-                <p style={{ fontSize: 13, color: A.MUTE, lineHeight: 1.6, margin: 0 }}>
-                  Nobody else has reviewed this course yet.
-                </p>
-              ) : (
-                otherReviews.map((review, i) => {
-                  const response = reviewResponses?.find((r) => r.review_id === review.id);
-                  const isClaimAdmin = !!businessClaim && (businessClaim.role === 'owner' || businessClaim.role === 'admin');
-                  const canReply = isClaimAdmin && businessClaim?.isVerified && !response;
-                  const showVerifyPrompt = isClaimAdmin && !businessClaim?.isVerified && !response;
-                  return (
-                    <div key={review.id}>
-                      {i > 0 && <AboutHairline />}
-                      {renderRow(review, false)}
-                      {response && (
-                        <ResponseDisplay response={response} courseId={courseId} viewerClaim={businessClaim} />
-                      )}
-                      {canReply && (
-                        <ReplyForm
-                          businessClaim={businessClaim}
-                          reviewId={review.id}
-                          onSubmit={(reviewId, businessId, text) =>
-                            submitResponseMutation.mutate({ reviewId, businessId, responseText: text })
-                          }
-                          isSubmitting={submitResponseMutation.isPending}
-                        />
-                      )}
-                      {showVerifyPrompt && businessClaim && (
-                        <VerifyToRespondPrompt businessClaim={businessClaim} />
-                      )}
-                    </div>
-                  );
-                })
-              )}
-
-              {!myReview && (
-                <FlatAction label="Write a review" onClick={() => handleWriteReview('write')} />
-              )}
-            </AboutSection>
-          </>
+          />
         )}
 
         <ScrollToTopGlass />
