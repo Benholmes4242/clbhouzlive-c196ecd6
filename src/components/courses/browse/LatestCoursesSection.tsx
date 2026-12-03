@@ -36,6 +36,7 @@ import { PHOTO_FIGURE_GAP } from './PhotoFigureCard';
 import { LatestCoursesShell, LatestCourseSkeletonCard } from './sectionShells';
 import { dedupeRailRows, useRailPagination } from './useRailPagination';
 import { LATEST_HOLE_W, LATEST_HOLE_H } from './railTileHeights';
+import { sizedImageSrc } from '@/utils/imageSrc';
 
 /* Card geometry, read by the card AND its shell (BRIEF_COURSES_SKELETONS 2.3). */
 // The two rails share one tile height (Ben, 27 Oct 2026).
@@ -137,9 +138,10 @@ function LatestCourseCard({ row, pending, onOpen }: {
             {i === 0 && tile.media_type === 'video'
               ? <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}><HoleInlineVideo media={tile} alt="" fit="cover" autoplayGroup="courses-latest-courses" maxPlaying={2} active /></div>
               : <img
-              src={tileImage(tile)}
+              src={sizedImageSrc(tileImage(tile), i === 0 ? LATEST_COURSE_BIG_W : LATEST_COURSE_SMALL_W)}
               alt=""
               loading="lazy"
+              decoding="async"
               style={{ position: 'absolute', inset: 0, zIndex: 0, width: '100%', height: '100%', objectFit: 'cover' }}
               onError={event => { event.currentTarget.hidden = true; }}
             />}

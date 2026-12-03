@@ -18,6 +18,7 @@ import { LatestHolesShell, LatestHoleSkeletonCard } from './sectionShells';
 import { dedupeRailRows, useRailPagination } from './useRailPagination';
 import { LATEST_HOLE_W, LATEST_HOLE_H } from './railTileHeights';
 import './latestHoles.css';
+import { sizedImageSrc } from '@/utils/imageSrc';
 
 /** The RPC owns newest-first ordering, up to two shots per course and public eligibility.
  * Cursor pages have no total cap; created_at/id belong to the last raw row, not the deduped cards.
@@ -77,7 +78,7 @@ function LatestHoleCard({ row, onOpen }: {
       <div className="latest-hole-media" style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
       {row.media_type === 'video'
         ? <HoleInlineVideo media={row} alt="" fit="cover" autoplayGroup="courses-latest-holes" maxPlaying={2} active />
-        : <img src={row.media_url} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+        : <img src={sizedImageSrc(row.media_url, LATEST_HOLE_W)} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true; }} />}
       </div>
       <div className="latest-hole-scrim latest-hole-bottom" style={{ background: 'var(--latest-hole-bottom-scrim)', zIndex: 1 }} />
       <div className="latest-hole-scrim latest-hole-corner" style={{ background: 'var(--latest-hole-corner-scrim)', zIndex: 1 }} />

@@ -61,6 +61,9 @@
     <!-- Media CDN (R2 / images) -->
     <link rel="preconnect" href="https://media.clbhouz.co.uk" crossorigin>
     <link rel="dns-prefetch" href="https://media.clbhouz.co.uk">
+    <!-- Brief 93 §5a: every first API request otherwise pays DNS + TLS cold. -->
+    <link rel="preconnect" href="https://ybxkehyomcakqjvuhnna.supabase.co" crossorigin>
+    <link rel="dns-prefetch" href="https://ybxkehyomcakqjvuhnna.supabase.co">
     
     <!-- Cloudflare Stream (posters/thumbnails) - using customer subdomain -->
     <link rel="preconnect" href="https://customer-4ah4gni80ytefpck.cloudflarestream.com" crossorigin>
@@ -73,8 +76,6 @@
     <!-- Cloudflare Stream HLS delivery (videodelivery.net) -->
     <link rel="preconnect" href="https://videodelivery.net" crossorigin>
     <link rel="dns-prefetch" href="https://videodelivery.net">
-    <link rel="preconnect" href="https://customer-4ah4gni80ytefpck.cloudflarestream.com" crossorigin>
-    <link rel="dns-prefetch" href="https://customer-4ah4gni80ytefpck.cloudflarestream.com">
     <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <!-- Preload the header brand mark (used by CompactHeader) so it decodes in

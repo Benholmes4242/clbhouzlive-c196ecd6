@@ -6,6 +6,7 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useHomeClubStatus } from '@/features/home-club/useHomeClubStatus';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
+import { fullViewportWidth, halfViewportWidth } from '@/utils/imageSrc';
 import { SCRIM_STANDOUT } from '@/styles/photoScrim';
 import { GLASS_CHIP_CLASS } from '@/styles/glassChip';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
@@ -151,6 +152,7 @@ export function ByRegionSection() {
                 courseId={r.imageCourseId}
                 courseName={r.imageCourseName}
                 imageUrl={r.imageUrl}
+                cssWidth={spans ? fullViewportWidth() : halfViewportWidth()}
                 style={{ height: '100%' }}
               >
                 <div style={{ position: 'absolute', inset: 0, background: SCRIM_STANDOUT }} />

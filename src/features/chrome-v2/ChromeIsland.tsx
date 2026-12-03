@@ -34,7 +34,7 @@ import { ArrowLeft } from 'lucide-react';
 import { resolveChrome, type ChromeSpec, type ChromeTone } from './registry';
 import { useChromeLeftOverride, useChromeLeftSlot, useChromeSuppressed } from './leftOverride';
 import { Z } from '@/config/zIndex';
-import { SearchOverlayV2 } from '@/features/search-v2/SearchOverlayV2';
+import { LazySearchOverlayV2, useWarmSearch } from '@/features/search-v2/LazySearchOverlayV2';
 import { PostingAsMenu } from '@/components/header/PostingAsMenu';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { useActorUnreadCounts } from '@/hooks/useActorUnreadCounts';
@@ -694,6 +694,7 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
   const runtimeSuppressed = useChromeSuppressed();
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const warmSearch = useWarmSearch();
   const [menuOpen, setMenuOpen] = useState(false);
   const avatarRef = useRef<HTMLButtonElement>(null);
 
@@ -856,6 +857,7 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search"
+              onPointerDown={warmSearch}
               aria-hidden={rightFold && rightCondensed ? true : undefined}
               tabIndex={rightFold && rightCondensed ? -1 : undefined}
               style={{
@@ -916,7 +918,7 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
         />
       )}
 
-      <SearchOverlayV2
+      <LazySearchOverlayV2
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
       />

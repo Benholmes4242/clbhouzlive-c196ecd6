@@ -5,7 +5,9 @@
  * after 5 minutes; people/courses change slowly enough that window-focus
  * refetch is disabled.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useSupabaseSession } from '@/hooks/useSupabaseSession';
+import { useActiveActor } from '@/context/ActiveActorContext';
 import { supabase } from '@/integrations/supabase/client';
 import { isRetiredTour } from '@/features/tourhub/constants/tourMap';
 
@@ -55,23 +57,85 @@ export interface EmptyStatePayload {
   popular_courses: EmptyStateCourse[];
 }
 
+export const SEARCH_EMPTY_STATE_KEY = ['search-empty-state-v2'] as const;
+
+export type EmptyStateViewer = { type: 'personal' | 'business'; id: string } | null;
+
+/** The viewer the suggested-people rows read follow state for (same rule as
+ *  SuggestedPersonRow: active actor, else the signed-in member). */
+export function useEmptyStateViewer(): EmptyStateViewer {
+  const { user } = useSupabaseSession();
+  const { activeActor } = useActiveActor();
+  const id = activeActor?.id ?? user?.id;
+  return id ? { type: activeActor?.type ?? 'personal', id } : null;
+}
+
+/**
+ * Brief 93 §3c: one `follows` read for every suggested person, written into
+ * each row's canonical useFollowState key before the rows mount, so the
+ * overlay no longer fires one request per suggestion. A failed read seeds
+ * nothing; the rows then fall back to their own reads as before.
+ */
+export async function seedSuggestedFollows(queryClient: QueryClient, viewer: EmptyStateViewer, ids: string[]): Promise<void> {
+  if (!viewer || ids.length === 0) return;
+  let rows: { following_actor_id: string }[] | null = null;
+  try {
+    const { data, error } = await supabase
+      .from('follows')
+      .select('following_actor_id')
+      .eq('follower_actor_type', viewer.type)
+      .eq('follower_actor_id', viewer.id)
+      .eq('following_actor_type', 'personal')
+      .in('following_actor_id', ids);
+    if (error) return;
+    rows = (data ?? []) as { following_actor_id: string }[];
+  } catch {
+    return;
+  }
+  const followed = new Set(rows.map((r) => r.following_actor_id));
+  for (const id of ids) {
+    queryClient.setQueryData(['follow-status', viewer.type, viewer.id, 'personal', id], followed.has(id));
+  }
+}
+
+export function searchEmptyStateQueryFn(queryClient: QueryClient, viewer: EmptyStateViewer) {
+  return async (): Promise<EmptyStatePayload> => {
+    const { data, error } = await (supabase.rpc('search_empty_state_v2') as unknown as PromiseLike<{ data: unknown; error: { message: string } | null }>);
+    if (error) throw error;
+    const j = (data ?? {}) as Partial<EmptyStatePayload>;
+    const payload: EmptyStatePayload = {
+      event: isRetiredTour(j.event?.tour_slug) ? undefined : j.event,
+      players: isRetiredTour(j.event?.tour_slug) ? [] : j.players ?? [],
+      suggested_people: j.suggested_people ?? [],
+      popular_courses: j.popular_courses ?? [],
+    };
+    await seedSuggestedFollows(queryClient, viewer, payload.suggested_people.map((p) => p.id));
+    return payload;
+  };
+}
+
+export const SEARCH_EMPTY_STATE_OPTIONS = {
+  staleTime: 5 * 60_000,
+  refetchOnWindowFocus: false,
+  gcTime: 30 * 60 * 1000,
+} as const;
+
+/** Warm the zero state (idle preloader and search-glyph pointerdown). */
+export function prefetchSearchEmptyState(queryClient: QueryClient, viewer: EmptyStateViewer) {
+  return queryClient.prefetchQuery({
+    queryKey: SEARCH_EMPTY_STATE_KEY,
+    queryFn: searchEmptyStateQueryFn(queryClient, viewer),
+    ...SEARCH_EMPTY_STATE_OPTIONS,
+  });
+}
+
 export function useSearchEmptyStateV2(enabled: boolean) {
+  const queryClient = useQueryClient();
+  const viewer = useEmptyStateViewer();
   return useQuery({
-    queryKey: ['search-empty-state-v2'],
+    queryKey: SEARCH_EMPTY_STATE_KEY,
     enabled,
-    staleTime: 5 * 60_000,
-    refetchOnWindowFocus: false,
-    gcTime: 30 * 60 * 1000,
-    queryFn: async (): Promise<EmptyStatePayload> => {
-      const { data, error } = await (supabase.rpc('search_empty_state_v2') as unknown as PromiseLike<{ data: unknown; error: { message: string } | null }>);
-      if (error) throw error;
-      const j = (data ?? {}) as Partial<EmptyStatePayload>;
-      return {
-        event: isRetiredTour(j.event?.tour_slug) ? undefined : j.event,
-        players: isRetiredTour(j.event?.tour_slug) ? [] : j.players ?? [],
-        suggested_people: j.suggested_people ?? [],
-        popular_courses: j.popular_courses ?? [],
-      };
-    },
+    ...SEARCH_EMPTY_STATE_OPTIONS,
+    queryFn: searchEmptyStateQueryFn(queryClient, viewer),
   });
 }

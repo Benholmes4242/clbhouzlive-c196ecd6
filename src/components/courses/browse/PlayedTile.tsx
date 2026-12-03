@@ -30,6 +30,7 @@ import type { usePlayedTile, TileCoursePhoto, TileHolePhoto } from './usePlayedT
 import { FaceStack, MemberFace, PLAYED_SCRIM, UNDER_RED, GLASS } from './playedParts';
 import type { CourseGroup } from './WhoPlayingSection';
 import { railTileWidth } from './railTileHeights';
+import { sizedImageSrc } from '@/utils/imageSrc';
 
 export const TILE_ROW_H = 216;
 export const BEST_CARD_W = 156;
@@ -175,7 +176,7 @@ export function PlayedTile({ group, course, tile, faces = NO_FACES, onNavigate, 
           </button>
         ) : photos.map((p, pi) => (
           <button key={p.key} type="button" data-tile-photo={p.kind} onClick={() => { void openTilePhotoSources(queryClient, photos, pi, course, tile.coursePosts ?? [], inSheet); }}
-            style={{ flex: 'none', width: railTileWidth(p.width, p.height), height: TILE_ROW_H, borderRadius: TILE_RADIUS, overflow: 'hidden', position: 'relative', padding: 0, border: 0, cursor: 'pointer', textAlign: 'left', color: '#FFFFFF', backgroundColor: A.CANVAS, backgroundImage: `url("${p.imageUrl}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+            style={{ flex: 'none', width: railTileWidth(p.width, p.height), height: TILE_ROW_H, borderRadius: TILE_RADIUS, overflow: 'hidden', position: 'relative', padding: 0, border: 0, cursor: 'pointer', textAlign: 'left', color: '#FFFFFF', backgroundColor: A.CANVAS, backgroundImage: `url("${sizedImageSrc(p.imageUrl, railTileWidth(p.width, p.height))}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
             {p.video ? <span data-tile-video="" style={{ position: 'absolute', inset: 0 }}><HoleInlineVideo media={p.video} alt="" fit="cover" autoplayGroup="courses-played-tile" maxPlaying={2} active /></span> : null}
             <span style={{ transform: 'translateZ(0)', position: 'absolute', inset: 0, background: PLAYED_SCRIM }} />
             {p.kind === 'hole' ? (

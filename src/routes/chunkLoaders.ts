@@ -11,8 +11,8 @@
  * calls in `src/App.tsx`. Vite dedupes on module specifier — reusing the same
  * string means the touchstart fetch and the Suspense fetch share one chunk.
  *
- * `/courses` is intentionally omitted — `CoursesWrapped` is statically
- * imported in App.tsx, so there is no lazy chunk to warm.
+ * `/courses` is warmed by idlePreload (Brief 93): `CoursesWrapped` is lazy
+ * in App.tsx and its loader lives in src/lib/idlePreload.ts.
  */
 
 export const routeChunkLoaders: Record<string, () => Promise<unknown>> = {

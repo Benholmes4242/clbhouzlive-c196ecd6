@@ -53,7 +53,7 @@ export function HoleWalk({ available, holes, rows, viewerId, scored, onAddFirst,
       const cover = shown.get(no) ?? readyCoverShots(item.photos)[0] ?? item.photos[0];
       const width = holeCardWidth(cover);
       return <Button key={no} variant="ghost" className="media-v2-hole-card" style={{ width, flex: `0 0 ${width}px` }} aria-label={`Hole ${no}`} onClick={event => onOpen?.(no, event.currentTarget, 'hole-card')}>
-        <ReadyShotCover shots={item.photos} viewerId={viewerId} onUnavailable={() => drop(no)} onShown={shot => show(no, shot)} /><span className="media-v2-hole-number">{no}</span>
+        <ReadyShotCover shots={item.photos} viewerId={viewerId} cssWidth={width} onUnavailable={() => drop(no)} onShown={shot => show(no, shot)} /><span className="media-v2-hole-number">{no}</span>
         <span className="md92-hole-foot">{scored !== false && item.hole.par > 0 ? <b>Par {item.hole.par}</b> : null}<span className="media-v2-hole-count">{t('media.v2.shots', { count: item.photos.length, defaultValue: `${item.photos.length} ${item.photos.length === 1 ? 'shot' : 'shots'}` })}</span></span>
       </Button>;
     })}

@@ -15,8 +15,7 @@ import { useFullScreenSurface } from '@/stores/fullScreenSurfaceStore';
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import 'mapbox-gl/dist/mapbox-gl.css';
-import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryCache, MutationCache, useQueryClient } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -77,9 +76,11 @@ import { PendingPostsController } from '@/uploads/PendingPostsController';
 import UploadProgressBanner from '@/components/uploads/UploadProgressBanner';
 import UpdateReadyBar from '@/components/system/UpdateReadyBar';
 import GlobalBottomNavigation from '@/components/GlobalBottomNavigation';
-import { GlobalPostComposer } from '@/components/post-composer/GlobalPostComposer';
-import { FullscreenFeedOverlay } from '@/components/fullscreen-feed/FullscreenFeedOverlay';
-import { ReviewBottomSheetPortal } from '@/components/posts/ReviewBottomSheetPortal';
+import { usePostStudioStore } from '@/stores/usePostStudioStore';
+import { useReviewSheetStore } from '@/stores/reviewSheetStore';
+import { useFullscreenFeedStore } from '@/store/fullscreenFeedStore';
+import { CHUNK_LOADERS, IDLE_PRELOAD_ORDER, preloadAfterFirstPaint } from '@/lib/idlePreload';
+import { prefetchSearchEmptyState, useEmptyStateViewer } from '@/features/search-v2/hooks/useSearchEmptyStateV2';
 import { RequestCourseSheetHost } from '@/components/courses/RequestCourseSheetHost';
 import { HomeClubPickerHost } from '@/features/home-club/HomeClubPickerHost';
 
@@ -138,7 +139,6 @@ import { useCourseRatingsRealtime } from '@/hooks/useCourseRatingsRealtime';
 
 // Lazy-load Discover for smaller initial bundle
 const Discover = lazy(() => import("./pages/Discover"));
-import ErrorLogPage from "./pages/ErrorLogPage";
 import { HeaderProvider } from '@/contexts/GlobalHeaderContext';
 import GlobalHeader from '@/components/header/GlobalHeader';
 import { applyRouteChrome } from '@/lib/routeChrome';
@@ -155,8 +155,54 @@ import { useSuspensionStatus } from "@/hooks/useSuspensionStatus";
 import SuspendedScreen from "@/components/SuspendedScreen";
 
 import { isNativeAppSync, isPreviewHost, waitForNativeBridge } from '@/utils/native/isNativeApp';
-import AppDownloadGate from '@/pages/AppDownloadGate';
 import { isGateExemptPath } from '@/pages/gate/gateRoutes';
+// Brief 93 §1b: root overlays load on demand. Each mounts only once its store
+// has been opened in this session and stays mounted afterwards, so close
+// animations and keep-alive behaviour are unchanged.
+const FullscreenFeedOverlayChunk = React.lazy(() => CHUNK_LOADERS.fullscreenFeed().then(m => ({ default: m.FullscreenFeedOverlay })));
+const GlobalPostComposerChunk = React.lazy(() => CHUNK_LOADERS.composer().then(m => ({ default: m.GlobalPostComposer })));
+const ReviewBottomSheetPortalChunk = React.lazy(() => import('@/components/posts/ReviewBottomSheetPortal').then(m => ({ default: m.ReviewBottomSheetPortal })));
+function useOpenedOnce(isOpen: boolean): boolean {
+  const [opened, setOpened] = React.useState(isOpen);
+  if (isOpen && !opened) setOpened(true);
+  return opened || isOpen;
+}
+const LazyFullscreenFeedOverlay: React.FC = () => {
+  const opened = useOpenedOnce(useFullscreenFeedStore((s) => s.isOpen));
+  return opened ? <Suspense fallback={null}><FullscreenFeedOverlayChunk /></Suspense> : null;
+};
+const LazyGlobalPostComposer: React.FC = () => {
+  const opened = useOpenedOnce(usePostStudioStore((s) => s.isOpen));
+  return opened ? <Suspense fallback={null}><GlobalPostComposerChunk /></Suspense> : null;
+};
+const LazyReviewBottomSheetPortal: React.FC = () => {
+  const opened = useOpenedOnce(useReviewSheetStore((s) => s.isOpen));
+  return opened ? <Suspense fallback={null}><ReviewBottomSheetPortalChunk /></Suspense> : null;
+};
+/** Brief 93 §1c/§3b: after the first route paints, warm the heavy chunks in
+ *  order, then the search zero state, one at a time in idle time. */
+const IdlePreloads: React.FC = () => {
+  const queryClient = useQueryClient();
+  const viewer = useEmptyStateViewer();
+  const viewerRef = React.useRef(viewer);
+  viewerRef.current = viewer;
+  useEffect(() => {
+    preloadAfterFirstPaint([
+      ...IDLE_PRELOAD_ORDER.map((name) => CHUNK_LOADERS[name]),
+      () => prefetchSearchEmptyState(queryClient, viewerRef.current),
+    ]);
+  }, [queryClient]);
+  return null;
+};
+
+// Brief 93 §1a: the web gate is never shown inside the app, so it loads on
+// demand; the plain PAGE_CANVAS ground holds while its chunk arrives.
+const AppDownloadGateChunk = trackedLazy('route', () => import('@/pages/AppDownloadGate'));
+const AppDownloadGate: React.FC = () => (
+  <Suspense fallback={<div aria-hidden style={{ position: 'fixed', inset: 0, background: PAGE_CANVAS }} />}>
+    <AppDownloadGateChunk />
+  </Suspense>
+);
 import { useEnvStatus, isAppShellVisible } from '@/utils/native/envStatus';
 
 // ── Median push deep-link bridge ────────────────────────────────────────
@@ -280,10 +326,17 @@ const AppShellOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   return <>{children}</>;
 };
 
-import CoursesWrapped from "./pages/CoursesWrapped";
-import ProfileWrapped from "./pages/ProfileWrapped";
-
-import AuthWrapped from "./pages/AuthWrapped";
+// Brief 93 §1a: launch-bundle splits. Each wrapper keeps the route element
+// text unchanged and carries the skeleton those routes already show.
+// ClubhouseWrapped stays static: it is the landing route.
+const CoursesWrappedChunk = trackedLazy('route', () => import("./pages/CoursesWrapped"));
+const ProfileWrappedChunk = trackedLazy('route', () => import("./pages/ProfileWrapped"));
+const AuthWrappedChunk = trackedLazy('route', () => import("./pages/AuthWrapped"));
+const ErrorLogPageChunk = trackedLazy('route', () => import("./pages/ErrorLogPage"));
+const CoursesWrapped: React.FC = () => <Suspense fallback={<CoursesHubSkeleton />}><CoursesWrappedChunk /></Suspense>;
+const ProfileWrapped: React.FC = () => <Suspense fallback={<ProfileSkeleton />}><ProfileWrappedChunk /></Suspense>;
+const AuthWrapped: React.FC = () => <Suspense fallback={<GenericPageSkeleton />}><AuthWrappedChunk /></Suspense>;
+const ErrorLogPage: React.FC = () => <Suspense fallback={<GenericPageSkeleton />}><ErrorLogPageChunk /></Suspense>;
 import { useModalContext } from '@/contexts/ModalContext';
 
 // Lazy load other pages for better code splitting and loading screen experience
@@ -1192,10 +1245,11 @@ const AppInner: React.FC = () => {
                                               <MiniPlayer />
                                             </Suspense>
                                             {/* Fullscreen Feed Overlay - portal-based, renders above everything */}
-                                            <FullscreenFeedOverlay />
+                                            <LazyFullscreenFeedOverlay />
+                                            <IdlePreloads />
                                             
                                             {/* Unified ReviewBottomSheet portal — single mount, store-driven */}
-                                            <ReviewBottomSheetPortal />
+                                            <LazyReviewBottomSheetPortal />
                                             <RequestCourseSheetHost />
                                             <HomeClubPickerHost />
                                             </InviteSheetProvider>
@@ -1205,7 +1259,7 @@ const AppInner: React.FC = () => {
 
                                         <Sonner />
                                         <AppShellOnly><GlobalBottomNavigation /></AppShellOnly>
-                                        <GlobalPostComposer />
+                                        <LazyGlobalPostComposer />
                                       </ErrorBoundary>
                                   </VideoPlaybackProvider>
                                 </TopTenProvider>

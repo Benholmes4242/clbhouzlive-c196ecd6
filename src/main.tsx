@@ -2,8 +2,19 @@
 // No-op unless DEV || ?perf=1. MUST be first so it catches boot-time logs.
 import './perf/consoleCapture';
 
-// Perf-gated lane-churn harness: attaches only when DBG/perf is enabled.
-import './video/devLaneChurn';
+// Perf-gated lane-churn harness (Brief 93 §1d): loaded with a dynamic import
+// only while the DBG/perf pill is on (its own attach gate), so VideoEngine and
+// hls.js stay out of the launch chunk.
+import { isPerfEnabled, subscribePerfLive } from './perf/navTiming';
+{
+  let laneChurnRequested = false;
+  const loadLaneChurn = () => {
+    if (laneChurnRequested || !isPerfEnabled()) return;
+    laneChurnRequested = true;
+    void import('./video/devLaneChurn').catch(() => { laneChurnRequested = false; });
+  };
+  try { loadLaneChurn(); subscribePerfLive(loadLaneChurn); } catch { /* ignore */ }
+}
 
 // Boot Timeline: Import for side effects (attaches to window)
 import './utils/bootTimeline';

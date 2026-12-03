@@ -16,7 +16,9 @@
  *   • FullscreenFeedOverlay → coldOpenRevealSample() at open, +500ms, +2s.
  */
 
-import Hls from 'hls.js';
+// Brief 93 §1e: type-only at module level; the runtime Events table is
+// imported dynamically inside coldOpenAttach so hls.js leaves the entry chunk.
+import type Hls from 'hls.js';
 import { isPerfEnabled } from '@/perf/navTiming';
 
 interface ActiveTrace {
@@ -122,7 +124,9 @@ export function coldOpenAttach(opts: {
     startLevel: opts.startLevel,
   });
   const hls = opts.hls;
-  if (hls) {
+  if (hls) void import('hls.js').then(({ default: HlsRuntime }) => {
+    if (!active) return;
+    const Hls = HlsRuntime;
     hls.on(Hls.Events.MANIFEST_PARSED, (_e, data: any) => {
       if (!active) return;
       log('manifest', {
@@ -152,7 +156,7 @@ export function coldOpenAttach(opts: {
         ownerKey: active.ownerKey,
       });
     });
-  }
+  }).catch(() => { /* perf-only listeners */ });
 }
 
 export function coldOpenFirstFrame(laneId: string): void {

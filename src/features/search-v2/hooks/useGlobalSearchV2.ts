@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useDebounce } from '@/hooks/useDebounce';
 import type {
@@ -63,6 +64,33 @@ export function normalize(raw: unknown): SearchBuckets {
   };
 }
 
+/** One search page: the RPC plus the posts post_type follow-up read (part 2 moves
+ *  it into the RPC). Throws on the RPC error so the query surfaces it. */
+export async function fetchGlobalSearchV2(q: string, scope: Scope, limit: number, offset: number): Promise<SearchBuckets> {
+  const { data: raw, error: err } = await supabase.rpc('global_search_v2', {
+    p_query: q,
+    p_scope: scope,
+    p_limit: limit,
+    p_offset: offset,
+  });
+  if (err) throw new Error(err.message);
+  const buckets = normalize(raw);
+  // Search uses compact generic rows, not ten rail cards. Classify the
+  // page in one read (the legacy search response does not project kind).
+  if (buckets.posts.length) {
+    const { data: kinds, error: kindError } = await supabase.from('posts').select('id, post_type').in('id', buckets.posts.map(p => p.id));
+    const allowed = new Set((kinds ?? []).filter(p => p.post_type !== 'top_ten').map(p => p.id));
+    buckets.posts = kindError ? [] : buckets.posts.filter(p => allowed.has(p.id));
+  }
+  return buckets;
+}
+
+/**
+ * Brief 93 §3a: a React Query read keyed by scope, trimmed debounced term,
+ * limit and offset. keepPreviousData holds the last results on screen while
+ * the next term loads (no skeleton swap per keystroke) and an earlier term is
+ * served from cache. isLoading is true only when there is nothing to show.
+ */
 export function useGlobalSearchV2(opts: {
   query: string;
   scope: Scope;
@@ -81,52 +109,28 @@ export function useGlobalSearchV2(opts: {
   } = opts;
 
   const debounced = useDebounce(query, debounceMs);
-  const [data, setData] = useState<SearchBuckets>(EMPTY);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-  const [retryNonce, setRetryNonce] = useState(0);
-  const seq = useRef(0);
+  const q = debounced.trim();
+  const active = enabled && q.length > 0;
 
-  const refetch = useCallback(() => setRetryNonce((n) => n + 1), []);
+  const result = useQuery({
+    queryKey: ['global-search-v2', scope, q, limit, offset],
+    queryFn: () => fetchGlobalSearchV2(q, scope, limit, offset),
+    enabled: active,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    placeholderData: keepPreviousData,
+  });
 
-  useEffect(() => {
-    const q = debounced.trim();
-    if (!enabled || q.length === 0) {
-      setData(EMPTY);
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
-    const my = ++seq.current;
-    setIsLoading(true);
-    setError(null);
-    supabase
-      .rpc('global_search_v2', {
-        p_query: q,
-        p_scope: scope,
-        p_limit: limit,
-        p_offset: offset,
-      })
-      .then(async ({ data: raw, error: err }) => {
-        if (my !== seq.current) return;
-        if (err) {
-          setError(new Error(err.message));
-          setData(EMPTY);
-        } else {
-          const buckets = normalize(raw);
-          // Search uses compact generic rows, not ten rail cards. Classify the
-          // page in one read (the legacy search response does not project kind).
-          if (buckets.posts.length) {
-            const { data: kinds, error: kindError } = await supabase.from('posts').select('id, post_type').in('id', buckets.posts.map(p => p.id));
-            if (my !== seq.current) return;
-            const allowed = new Set((kinds ?? []).filter(p => p.post_type !== 'top_ten').map(p => p.id));
-            buckets.posts = kindError ? [] : buckets.posts.filter(p => allowed.has(p.id));
-          }
-          setData(buckets);
-        }
-        setIsLoading(false);
-      });
-  }, [debounced, scope, enabled, limit, offset, retryNonce]);
+  const { refetch: rqRefetch } = result;
+  const refetch = useCallback(() => { void rqRefetch(); }, [rqRefetch]);
 
-  return { data, isLoading, error, debouncedQuery: debounced, refetch };
+  if (!active) return { data: EMPTY, isLoading: false, error: null as Error | null, debouncedQuery: debounced, refetch };
+  const error = result.isError && !result.isPlaceholderData ? (result.error as Error) : null;
+  return {
+    data: error ? EMPTY : result.data ?? EMPTY,
+    isLoading: result.data === undefined && !result.isError,
+    error,
+    debouncedQuery: debounced,
+    refetch,
+  };
 }

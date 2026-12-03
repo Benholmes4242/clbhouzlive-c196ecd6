@@ -7,9 +7,6 @@
 
 import React, { useCallback, useRef, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { generateStreamHlsUrl } from '@/config/cloudflareStream';
-import { uidFromNode } from '@/utils/cloudflareStreamTransform';
 import { preloadHlsManifest } from '@/utils/hlsPreload';
 // Import shared context from hook file to avoid circular dependencies
 import { AppPrefetchContext } from '@/hooks/useAppPrefetch';
@@ -37,186 +34,11 @@ interface RoutePrefetchConfig {
 // Re-export usePrefetch for backwards compatibility
 export { useAppPrefetch as usePrefetch } from '@/hooks/useAppPrefetch';
 
-// ============ Query Functions ============
-
-const PAGE_SIZE = 24;
-
-
-// Fetch base clubhouse explore shorts data for prefetching
-async function fetchClubhouseBase() {
-  const { data, error } = await supabase
-    .from('posts')
-    .select(`
-      id,
-      content,
-      created_at,
-      user_id,
-      like_count,
-      visibility,
-      post_media!inner (
-        id,
-        media_url,
-        media_type,
-        poster_url,
-        duration_seconds,
-        aspect_ratio,
-        width,
-        height,
-        filter_id,
-        studio_edits
-      ),
-      user_profiles (
-        id,
-        username,
-        display_name,
-        profile_photo_url
-      )
-    `)
-    .eq('visibility', 'anyone')
-    .eq('post_media.media_type', 'video')
-    .lt('post_media.duration_seconds', 120)
-    .order('created_at', { ascending: false })
-    .limit(20);
-
-  if (error) throw error;
-
-  // Transform to match expected format for infinite query
-  return (data || []).filter(post => 
-    post.post_media && post.post_media.length > 0
-  ).map(post => ({
-    id: post.id,
-    content: post.content,
-    created_at: post.created_at,
-    user_id: post.user_id,
-    like_count: post.like_count || 0,
-    media: (post.post_media || []).map((m: any) => ({
-      id: m.id,
-      media_url: m.media_url,
-      media_type: m.media_type,
-      poster_url: m.poster_url,
-      duration_seconds: m.duration_seconds,
-      aspect_ratio: m.aspect_ratio,
-      width: m.width,
-      height: m.height,
-      filter_id: m.filter_id,
-      studio_edits: m.studio_edits,
-    })),
-    user: post.user_profiles,
-  }));
-}
-
-
-// ============ Route configs ============
-
-// Helper to extract video URLs from flat array format
-function extractVideoUrlsFromArray(data: any[], count: number): string[] {
-  if (!Array.isArray(data)) return [];
-  return data
-    .filter((post: any) => post.media?.[0]?.media_url)
-    .map((post: any) => {
-      const streamId = uidFromNode({ src: post.media[0].media_url });
-      return streamId ? generateStreamHlsUrl(streamId) : null;
-    })
-    .filter(Boolean)
-    .slice(0, count) as string[];
-}
-
-// Fetch base long-form videos data for prefetching
-async function fetchLongFormVideosBase() {
-  const { data, error } = await supabase
-    .from('posts')
-    .select(`
-      id,
-      content,
-      created_at,
-      user_id,
-      like_count,
-      comment_count,
-      visibility,
-      post_media!inner (
-        id,
-        media_url,
-        media_type,
-        poster_url,
-        duration_seconds,
-        aspect_ratio,
-        width,
-        height
-      ),
-      user_profiles (
-        id,
-        username,
-        display_name,
-        profile_photo_url
-      )
-    `)
-    .eq('visibility', 'anyone')
-    .eq('post_media.media_type', 'video')
-    .gte('post_media.duration_seconds', 240)  // Long-form = 4+ minutes
-    .order('created_at', { ascending: false })
-    .limit(20);
-
-  if (error) throw error;
-
-  return (data || []).filter(post => 
-    post.post_media && post.post_media.length > 0
-  ).map(post => ({
-    id: post.id,
-    content: post.content,
-    created_at: post.created_at,
-    user_id: post.user_id,
-    like_count: post.like_count || 0,
-    comment_count: post.comment_count || 0,
-    media: (post.post_media || []).map((m: any) => ({
-      id: m.id,
-      media_url: m.media_url,
-      media_type: m.media_type,
-      poster_url: m.poster_url,
-      duration_seconds: m.duration_seconds,
-      aspect_ratio: m.aspect_ratio,
-      width: m.width,
-      height: m.height,
-    })),
-    user: post.user_profiles,
-  }));
-}
+// Brief 93 §2: the launch fetches of the old explore-shorts and long-form
+// video keys (and their HLS manifest warm-ups) were removed: no component
+// reads either key. The persister allowlist is unchanged.
 
 const ROUTE_CONFIGS: RoutePrefetchConfig[] = [
-  {
-    path: '/clubhouse',
-    queryKey: ['clubhouse-explore-shorts'],
-    priority: 1, // Highest priority - landing page
-    queryFn: fetchClubhouseBase,
-    extractVideoUrls: (data) => extractVideoUrlsFromArray(data, 8),
-    videoPrefetchCount: 8,
-  },
-  {
-    path: '/',
-    queryKey: ['clubhouse-explore-shorts'],
-    priority: 1, // Highest priority - landing page
-    queryFn: fetchClubhouseBase,
-    extractVideoUrls: (data) => extractVideoUrlsFromArray(data, 8),
-    videoPrefetchCount: 8,
-  },
-  {
-    // Videos tab within Discover - prefetch long-form videos
-    path: '/discover/videos',
-    queryKey: ['longform-videos-base'],
-    priority: 3,
-    queryFn: fetchLongFormVideosBase,
-    extractVideoUrls: (data) => {
-      if (!Array.isArray(data)) return [];
-      return data
-        .filter((post: any) => post.media?.[0]?.media_url)
-        .map((post: any) => {
-          const streamId = uidFromNode({ src: post.media[0].media_url });
-          return streamId ? generateStreamHlsUrl(streamId) : null;
-        })
-        .filter(Boolean)
-        .slice(0, 8) as string[];
-    },
-    videoPrefetchCount: 8,
-  },
   // ============ Phase 6 additions ============
   // Route stubs at priority 2. No queryFn — the existing prefetchConfig()
   // path will only HLS-warm from cache if the primary hook has already
@@ -224,14 +46,6 @@ const ROUTE_CONFIGS: RoutePrefetchConfig[] = [
   // paths "known" to triggerPrefetch(), so tab-touchstart warm-up is a
   // no-op-safe call rather than a "not found" fall-through. Rails warm
   // themselves on reveal via useWatchAutoplay — do not compete here.
-  {
-    // /explore (Discover) grid: warm HLS for any short-form video cache hit.
-    path: '/amateur',
-    queryKey: ['clubhouse-explore-shorts'],
-    priority: 2,
-    extractVideoUrls: (data) => extractVideoUrlsFromArray(data, 6),
-    videoPrefetchCount: 6,
-  },
   {
     // /courses is thumbnail-only — no video prefetch (LQIP handles perceived load).
     path: '/courses',

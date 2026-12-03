@@ -27,6 +27,7 @@ import type { PlayedCourse } from './usePlayedRounds';
 import { GLASS, MemberFace, PLAYED_SCRIM, PlayedHead } from './playedParts';
 import type { CourseGroup } from './WhoPlayingSection';
 import { railTileWidth, RAIL_TILE_W_WIDE } from './railTileHeights';
+import { sizedImageSrc } from '@/utils/imageSrc';
 
 export const RAIL_CARD_W = 156;
 export const RAIL_CARD_H = 216;
@@ -84,12 +85,12 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCo
   const par = round?.gross_score != null ? toParText(round.gross_score, round.course_par) : null;
   return (
     <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} onClick={onOpen} style={{ ...cardStyle, width: cardWidth }}>
-      <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
+      <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} cssWidth={cardWidth} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
         {media ? (
           <span data-rail-media={media.media_type} style={{ position: 'absolute', inset: 0 }}>
             {media.media_type === 'video'
               ? <HoleInlineVideo media={media} alt="" fit="cover" autoplayGroup={autoplayGroup} maxPlaying={2} active />
-              : <img src={media.media_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.hidden = true; }} />}
+              : <img src={sizedImageSrc(media.media_url, cardWidth)} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.hidden = true; }} />}
           </span>
         ) : null}
         <span style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_SCRIM }} />

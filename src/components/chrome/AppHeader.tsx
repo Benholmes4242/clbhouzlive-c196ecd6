@@ -7,7 +7,7 @@ import { PostingAsMenu } from '@/components/header/PostingAsMenu';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { AvatarCell, CHROME_LOGO_SRC, HcpCell } from '@/features/chrome-v2/ChromeIsland';
-import { SearchOverlayV2 } from '@/features/search-v2/SearchOverlayV2';
+import { LazySearchOverlayV2, useWarmSearch } from '@/features/search-v2/LazySearchOverlayV2';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { DISCOVER_HEADER_Z } from '@/lib/zLayers';
@@ -116,6 +116,7 @@ export function AppHeader({
   const { user } = useSupabaseSession();
   const { activeActor, isLoading } = useActiveActor();
   const [searchOpen, setSearchOpen] = useState(false);
+  const warmSearch = useWarmSearch();
   const [menuOpen, setMenuOpen] = useState(false);
   const avatarRef = useRef<HTMLButtonElement>(null);
   const bandRef = useRef<HTMLElement | null>(null);
@@ -213,6 +214,7 @@ export function AppHeader({
               type="button"
               aria-label="Search"
               onClick={() => setSearchOpen(true)}
+              onPointerDown={warmSearch}
               style={{ width: 30, height: 34, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', padding: 0, border: 0, background: 'transparent', color: A.INK, cursor: 'pointer' }}
             >
               <Search size={16} strokeWidth={2.3} />
@@ -263,7 +265,7 @@ export function AppHeader({
       </header>
 
       {user && <PostingAsMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} anchorRef={avatarRef} />}
-      <SearchOverlayV2 isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <LazySearchOverlayV2 isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

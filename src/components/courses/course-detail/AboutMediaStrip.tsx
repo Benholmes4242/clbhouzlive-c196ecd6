@@ -49,9 +49,10 @@ export const MomentMediaStrip: React.FC<{
         }}
       >
         <img
-          src={item.posterUrl ?? item.mediaUrl}
+          src={sizedImageSrc(item.posterUrl ?? item.mediaUrl, 84)}
           alt=""
           loading="lazy"
+          decoding="async"
           style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
         />
         {item.mediaType === 'video' ? (
@@ -81,6 +82,7 @@ import './about/states87.css';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { A, Action, KICKER, LABEL } from '@/features/courses/components/holes/analytical/tokens';
 import { CHIP_GLASS_CLASS } from '@/styles/photoScrim';
+import { halfViewportWidth, sizedImageSrc } from '@/utils/imageSrc';
 
 
 interface AboutMediaStripProps {
@@ -504,9 +506,10 @@ const AboutMediaStrip: React.FC<AboutMediaStripProps> = ({
             >
               {media.poster ? (
                 <img
-                  src={media.poster}
+                  src={sizedImageSrc(media.poster, isHero ? halfViewportWidth() : Math.ceil(halfViewportWidth() / 2))}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               ) : (

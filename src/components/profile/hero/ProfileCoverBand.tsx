@@ -17,6 +17,7 @@ import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 import { MASTHEAD_KICKER } from '@/components/courses/CourseMasthead';
 import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 import { FallbackCover } from './FallbackCover';
+import { fullViewportWidth, sizedImageSrc } from '@/utils/imageSrc';
 
 /** Control skin over the band (EDIT pill and the overflow dots). */
 export const BAND_CONTROL_BORDER = 'rgba(255,255,255,0.22)';
@@ -165,9 +166,10 @@ export const ProfileCoverBand: React.FC<Props> = ({
       <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
         {showCover ? (
           <img
-            src={coverUrl as string}
+            src={sizedImageSrc(coverUrl as string, fullViewportWidth())}
             alt=""
             decoding="async"
+            fetchPriority="high"
             data-cover-img=""
             onError={() => setBroken(true)}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }}

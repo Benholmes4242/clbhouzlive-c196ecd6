@@ -6,6 +6,7 @@ import { useModalContext } from '@/contexts/ModalContext';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { useAppPrefetch } from '@/hooks/useAppPrefetch';
 import { warmChunk } from '@/routes/chunkLoaders';
+import { warmChunkOnce } from '@/lib/idlePreload';
 import { useNavigationHandlers } from './bottom-navigation/useNavigationHandlers';
 import { navigationTabs } from './bottom-navigation/navigationTabs';
 import './bottom-navigation/postReviewMark.css';
@@ -482,6 +483,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                             e.stopPropagation();
                             handleTabClickWithCamera(tab);
                           }}
+                          onPointerDown={() => warmChunkOnce('composer')}
                           style={{
                             appearance: 'none',
                             border: 0,
@@ -517,6 +519,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                         }}
                         onMouseEnter={() => tab.path && handleNavPrefetch(tab.path)}
                         onTouchStart={() => tab.path && handleNavPrefetch(tab.path)}
+                        onPointerDown={tab.id === 'courses' ? () => warmChunkOnce('courses') : undefined}
                         style={{
                           appearance: 'none',
                           border: 0,

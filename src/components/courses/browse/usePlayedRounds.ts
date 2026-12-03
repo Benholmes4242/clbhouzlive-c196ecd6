@@ -40,17 +40,27 @@ export interface PlayedRoundRow {
 }
 export interface PlayedCourse extends PlacedCourse { name: string; imageUrl: string | null; clubId?: string | null }
 
+/** Brief 93 §5b: page 1 first, then every remaining page in parallel from its
+ *  total_count; concatenated in order, so results and the cap are unchanged. */
 export async function fetchPlayedRounds(): Promise<PlayedRoundRow[]> {
-  const out: PlayedRoundRow[] = [];
-  for (let offset = 0; offset < PLAYED_ROUND_CAP; offset += PAGE) {
+  const read = async (offset: number) => {
     const { data, error } = await supabase.rpc('get_recent_rounds', {
       p_scope: 'everyone', p_window: String(ACTIVITY_WINDOW_DAYS), p_limit: Math.min(PAGE, PLAYED_ROUND_CAP - offset), p_offset: offset,
     });
     if (error) throw error;
-    const rows = (data ?? []) as PlayedRoundRow[];
+    return (data ?? []) as PlayedRoundRow[];
+  };
+  const first = await read(0);
+  const total = first[0]?.total_count ?? 0;
+  const out: PlayedRoundRow[] = [...first];
+  if (first.length === 0 || out.length >= total) return out.slice(0, PLAYED_ROUND_CAP);
+  const offsets: number[] = [];
+  for (let offset = PAGE; offset < Math.min(total, PLAYED_ROUND_CAP); offset += PAGE) offsets.push(offset);
+  const pages = await Promise.all(offsets.map(read));
+  for (const rows of pages) {
+    if (rows.length === 0) break;
     out.push(...rows);
-    const total = rows[0]?.total_count ?? 0;
-    if (rows.length === 0 || out.length >= total) break;
+    if (out.length >= total) break;
   }
   return out.slice(0, PLAYED_ROUND_CAP);
 }
@@ -60,10 +70,14 @@ export interface PlayedPostRow { id: string; user_id: string | null; actor_type:
 export interface PlayedReviewRow { id: string; course_id: string | null; user_id: string | null; rating: number | null; review: string | null; created_at: string }
 export const windowStartIso = (now = Date.now()) => new Date(now - ACTIVITY_WINDOW_DAYS * 86_400_000).toISOString();
 
+/** Brief 93 §5b: all five ranges in one wave, concatenated in order up to the
+ *  first short page (exactly what the old sequential loop returned). */
 async function pageRows<T>(read: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+  const starts: number[] = [];
+  for (let from = 0; from < ACTIVITY_CAP; from += PAGE) starts.push(from);
+  const pages = await Promise.all(starts.map((from) => Promise.resolve(read(from, Math.min(from + PAGE, ACTIVITY_CAP) - 1))));
   const out: T[] = [];
-  for (let from = 0; from < ACTIVITY_CAP; from += PAGE) {
-    const { data, error } = await read(from, Math.min(from + PAGE, ACTIVITY_CAP) - 1);
+  for (const { data, error } of pages) {
     if (error) throw error;
     const rows = (data ?? []) as T[];
     out.push(...rows);

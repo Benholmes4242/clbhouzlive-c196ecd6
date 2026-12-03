@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sizedImageSrc } from '@/utils/imageSrc';
 import { MEMBER_CELL, MEMBER_PANEL } from '@/lib/tokens/surfaces';
 
 /**
@@ -66,6 +67,9 @@ interface Props {
    * a FLAT TONE for the scrim to sit over — never initials, never a gradient.
    */
   flatWhenEmpty?: boolean;
+  /** Brief 93 §4 (opt-in): rendered CSS width; a media.clbhouz.co.uk photo then
+   *  loads at that size. Absent keeps the original URL for every other caller. */
+  cssWidth?: number;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
@@ -77,6 +81,7 @@ export function CourseImageFallback({
   initialsSize = 22,
   pending = false,
   flatWhenEmpty = false,
+  cssWidth,
   style,
   children,
 }: Props) {
@@ -111,7 +116,7 @@ export function CourseImageFallback({
 
       {showImage ? (
         <img
-          src={imageUrl as string}
+          src={cssWidth ? sizedImageSrc(imageUrl as string, cssWidth) : (imageUrl as string)}
           alt=""
           loading="lazy"
           decoding="async"

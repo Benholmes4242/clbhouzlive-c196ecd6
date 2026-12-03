@@ -46,6 +46,7 @@ import { getScrollAncestor } from '@/lib/getScrollParent';
 import { useLatelyDeepLink } from '@/components/courses/course-detail/about/useLatelyDeepLink';
 import { useCourseTopTenStanding } from '@/components/courses/course-detail/useCourseTopTenStanding';
 import { CourseTopTenStandingCard } from '@/components/courses/course-detail/CourseTopTenStandingCard';
+import { fullViewportWidth, sizedImageSrc } from '@/utils/imageSrc';
 
 
 interface GolfClubViewProps {
@@ -257,7 +258,7 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
 
   // Both mounts keep the fixed340px height and Tour's near-black photo fade.
   const heroImageBackground = course.thumbnail_image
-    ? `url("${course.thumbnail_image}") center 40% / cover no-repeat`
+    ? `url("${sizedImageSrc(course.thumbnail_image, fullViewportWidth())}") center 40% / cover no-repeat`
     : COURSE_NO_PHOTO_WASH;
 
   const courseTopTenCard = (

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { holeMediaPoster } from '@/lib/courseMedia/holePhotoData';
 import { Camera, Video } from 'lucide-react';
+import { sizedImageSrc } from '@/utils/imageSrc';
 
 export interface CoverShot { id: string; media_url: string; media_type?: string; stream_id?: string | null; poster_url?: string | null; duration_seconds?: number | null; user_id?: string | null; width?: number | null; height?: number | null }
 export function readyCoverShots<T extends CoverShot>(shots: readonly T[]): T[] {
@@ -14,7 +15,10 @@ export function viewerVisibleShots<T extends CoverShot>(shots: readonly T[], vie
 }
 /** Tagger sources are already eligible; only their thumbnails bypass processing.
  * Public hole/place cards and gallery squares retain the default ready-cover gate. */
-export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId, onUnavailable, onShown }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null; onUnavailable?: () => void; onShown?: (shot: CoverShot) => void }) {
+/** Brief 93 §4: `cssWidth` is the tile's rendered CSS width (118px hole/place
+ *  tiles by default, never the loaded image's width); media.clbhouz.co.uk
+ *  covers load at that size, other URLs (Stream posters) pass through. */
+export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId, onUnavailable, onShown, cssWidth = 118 }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null; onUnavailable?: () => void; onShown?: (shot: CoverShot) => void; cssWidth?: number }) {
   const { t } = useTranslation('courses');
   // Brief 92: url → shot alongside candidates, so onShown names the shot on screen.
   const shotByUrl = new Map<string, CoverShot>();
@@ -42,7 +46,7 @@ export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyE
   if (!src) return fallbackIcon ? <span className="course-gallery-thumb-fallback">{shots[0]?.media_type === 'video' ? <Video size={16} /> : <Camera size={16} />}</span> : own ? <span className="media-v2-preparing" data-media-preparing><span className="media-v2-cover-shimmer clb-shimmer-dark" /><span className="media-v2-preparing-label">{t('media.v2.preparing', { defaultValue: 'Preparing your video' })}</span></span> : null;
   return <>
     {!current.loaded && <span className="media-v2-cover-shimmer clb-shimmer-dark" />}
-    <img ref={image} className={`media-v2-cover${current.loaded ? ' is-loaded' : ''}`} src={src} alt={alt}
+    <img ref={image} className={`media-v2-cover${current.loaded ? ' is-loaded' : ''}`} src={sizedImageSrc(src, cssWidth)} alt={alt} loading="lazy" decoding="async"
       onLoad={() => setState({ identity, index: current.index, loaded: true })}
       onError={() => setState({ identity, index: current.index + 1, loaded: false })} />
   </>;

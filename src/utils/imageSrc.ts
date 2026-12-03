@@ -52,3 +52,31 @@ export function postImageProps(url: string | null | undefined): {
     sizes: '100vw',
   };
 }
+
+/** Brief 93 §4: fixed transformation widths. Few distinct widths keep the
+ *  number of billed Cloudflare transformations small. */
+export const IMAGE_BUCKETS = [120, 240, 360, 480, 720, 1080, 1440] as const;
+
+/** The smallest bucket covering cssWidth × min(DPR, 3); the largest bucket caps it. */
+export function imageBucket(cssWidth: number, dpr?: number): number {
+  const ratio = Math.min(Math.max(dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1), 1), 3);
+  const need = Math.max(1, cssWidth) * ratio;
+  return IMAGE_BUCKETS.find((b) => b >= need) ?? IMAGE_BUCKETS[IMAGE_BUCKETS.length - 1];
+}
+
+/** imageSrc at the bucket for the element's rendered CSS width (never the
+ *  loaded image's width). Non-media URLs pass through unchanged. */
+export function sizedImageSrc(url: string, cssWidth: number): string;
+export function sizedImageSrc(url: string | null | undefined, cssWidth: number): string | undefined;
+export function sizedImageSrc(url: string | null | undefined, cssWidth: number): string | undefined {
+  return imageSrc(url, imageBucket(cssWidth));
+}
+
+/** CSS width of a full-bleed or two-column phone tile, from the layout
+ *  viewport (never the loaded image). */
+export function fullViewportWidth(): number {
+  return typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 390;
+}
+export function halfViewportWidth(): number {
+  return Math.ceil(fullViewportWidth() / 2);
+}
