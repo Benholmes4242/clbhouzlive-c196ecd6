@@ -144,6 +144,8 @@ export default function HandicapManagePage() {
   }
 
 
+  if (!connection) return null;
+
   return (
     <ManagePageShell
       title={bodyNameForProvider(connection.provider)}
