@@ -162,7 +162,7 @@ describe('3 you-line', () => {
       f.rpc.mockClear();
       const unplayedView = wrap(<BrowseCourseCard row={browseRow()} onClick={vi.fn()} playedTick="courses_list" />);
       await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('get_my_played_courses', {}));
-      await act(async () => { await Promise.resolve(); });
+      await waitFor(() => expect(qc.isFetching()).toBe(0));
       fireEvent.click(screen.getByRole('button', { name: 'Mark Muirfield as played' }));
       expect(await screen.findByRole('button', { name: 'Muirfield played' })).toHaveAttribute('data-on', 'true');
       expect(unplayedView.container.querySelector('[data-you-line]')).toBeNull();
