@@ -103,4 +103,3 @@ Report the suite total before and after, and name the source of any delta. A cou
 <!-- LOVABLE:BEGIN -->
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
-- Launch splitting: heavy routes/overlays load lazily via `src/lib/idlePreload.ts` loaders (overlays mount after first open, then stay), so the entry chunk stays small; keep new heavy root imports dynamic.
