@@ -118,13 +118,13 @@ describe('Media v3 signed-off presentation', () => {
     provider(<CourseMediaTabNew courseId="course" />); fireEvent.click(screen.getByRole('tab',{name:'Videos 1'}));
     expect(f.filter).toHaveBeenLastCalledWith(expect.objectContaining({filter:'videos'}));
   });
-  it('Around the club uses the ordered 128 by 164 rail and top-right Conditions chip', () => {
+  it('Around the club uses the ordered 118 by 160 rail and top-right Conditions chip', () => {
     const row=(place:string)=>({...placeRow,place,status:'approved',added_at:'2026-10-01'} as PlaceMedia);
     const view=render(<CoursePlaceTiles rows={[row('conditions'),row('golfers'),row('views')]} onOpen={vi.fn()} />);
     expect([...view.container.querySelectorAll('.media-v2-place-tile')].map(x=>x.getAttribute('aria-label'))).toEqual(['Views','Golfers','Conditions']);
     expect(view.container.querySelector('.media-v3-place-rail')).not.toBeNull();
     const css=readFileSync('src/components/course-media-tab/media-v2.css','utf8');
-    expect(css).toMatch(/\.media-v2-place-tile \{[^}]*height:164px; width:128px/);
+    expect(css).toMatch(/\.media-v2-place-tile \{[^}]*height:160px; width:118px/);
     expect(css).toMatch(/\.media-v2-condition \{[^}]*right:9px; top:9px/);
   });
   it('invite fallback opens the add flow library chooser for photos and videos', () => {

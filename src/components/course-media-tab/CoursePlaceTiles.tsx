@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SECTION_TITLE } from '@/lib/tokens/type';
+import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { placesTitle } from '@/lib/courseMedia/media92Rules';
+import './media92.css';
 import { Button } from '@/components/ui/button';
 import { COURSE_PLACES, type CoursePlace } from '@/lib/courseMedia/places';
 import type { PlaceMedia } from './hooks/useCoursePlaceMedia';
@@ -31,9 +33,8 @@ export function CoursePlaceTiles({ rows, onOpen, viewerId }: { rows: readonly Pl
   const drop = useCallback((place: string) => setGone(prev => prev.has(place) ? prev : new Set([...prev, place])), []);
   const groups = approvedPlaceGroups(rows, viewerId).filter(group => !gone.has(group.id));
   if (!groups.length) return null;
-  const count = groups.reduce((sum, group) => sum + group.shots.length, 0);
-  return <section className="media-v2-places">
-    <div className="media-v2-head" style={{ alignItems: 'last baseline' }}><h3 style={{ ...SECTION_TITLE, minWidth: 0, overflowWrap: 'anywhere' }}>{t('media.v2.around', { defaultValue: "Around the club" })}</h3><span className="media-v2-label">{t('media.v2.shots', { count, defaultValue: "{{count}} shots" })}</span></div>
+  return <Section86 testId="media-places"><section className="media-v2-places">
+    <Head86 kicker={t('media.v2.around', { defaultValue: "Around the club" })} title={placesTitle(groups)} />
     <div className="media-v3-place-rail">{groups.map(({ id, icon: Icon, shots }) => {
       const label = t(`media.v2.places.${id}`, { defaultValue: PLACE_LABELS[id] });
       const age = placeAge(shots[0].added_at);
@@ -41,8 +42,8 @@ export function CoursePlaceTiles({ rows, onOpen, viewerId }: { rows: readonly Pl
         <ReadyShotCover shots={shots} viewerId={viewerId} onUnavailable={() => drop(id)} />
         <Icon className="media-v3-place-icon" size={17} strokeWidth={2} />
         <span className="media-v2-place-caption"><b>{label}</b><span>{t('media.v3.shots', { count: shots.length, defaultValue: `${shots.length} ${shots.length === 1 ? 'shot' : 'shots'}` })}</span></span>
-        {id === 'conditions' && <span className="media-v2-condition media-v2-label">{t(`media.v2.age.${age.key}`, { count: age.count, defaultValue: age.key === 'today' ? 'Today' : age.key === 'yesterday' ? 'Yesterday' : `${age.count} ${age.key} ago` })}</span>}
+        {id === 'conditions' && <span className="media-v2-condition">{t(`media.v2.age.${age.key}`, { count: age.count, defaultValue: age.key === 'today' ? 'Today' : age.key === 'yesterday' ? 'Yesterday' : `${age.count} ${age.key} ago` })}</span>}
       </Button>;
     })}</div>
-  </section>;
+  </section></Section86>;
 }

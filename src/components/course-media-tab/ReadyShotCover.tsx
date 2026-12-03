@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { holeMediaPoster } from '@/lib/courseMedia/holePhotoData';
 import { Camera, Video } from 'lucide-react';
 
-export interface CoverShot { id: string; media_url: string; media_type?: string; stream_id?: string | null; poster_url?: string | null; duration_seconds?: number | null; user_id?: string | null }
+export interface CoverShot { id: string; media_url: string; media_type?: string; stream_id?: string | null; poster_url?: string | null; duration_seconds?: number | null; user_id?: string | null; width?: number | null; height?: number | null }
 export function readyCoverShots<T extends CoverShot>(shots: readonly T[]): T[] {
   return shots.filter(shot => shot.media_type !== 'video' || shot.duration_seconds != null);
 }
@@ -14,18 +14,25 @@ export function viewerVisibleShots<T extends CoverShot>(shots: readonly T[], vie
 }
 /** Tagger sources are already eligible; only their thumbnails bypass processing.
  * Public hole/place cards and gallery squares retain the default ready-cover gate. */
-export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId, onUnavailable }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null; onUnavailable?: () => void }) {
+export function ReadyShotCover({ shots, fallbackIcon = false, alt = '', alreadyEligible = false, viewerId, onUnavailable, onShown }: { shots: readonly CoverShot[]; fallbackIcon?: boolean; alt?: string; alreadyEligible?: boolean; viewerId?: string | null; onUnavailable?: () => void; onShown?: (shot: CoverShot) => void }) {
   const { t } = useTranslation('courses');
+  // Brief 92: url → shot alongside candidates, so onShown names the shot on screen.
+  const shotByUrl = new Map<string, CoverShot>();
   const candidates = [...new Set((alreadyEligible ? shots : readyCoverShots(shots)).flatMap(shot => {
     const poster = holeMediaPoster(shot);
     const generated = shot.media_type === 'video' ? holeMediaPoster({ ...shot, poster_url: null }) : shot.poster_url;
-    return [poster, generated].filter((url): url is string => !!url);
+    const urls = [poster, generated].filter((url): url is string => !!url);
+    for (const url of urls) if (!shotByUrl.has(url)) shotByUrl.set(url, shot);
+    return urls;
   }))];
   const identity = candidates.join('|');
   const [state, setState] = useState({ identity, index: 0, loaded: false });
   const current = state.identity === identity ? state : { identity, index: 0, loaded: false };
   const src = candidates[current.index];
   const image = useRef<HTMLImageElement>(null);
+  const shown = useRef(onShown); shown.current = onShown;
+  const shownShot = src ? shotByUrl.get(src) : undefined;
+  useEffect(() => { if (shownShot) shown.current?.(shownShot); }, [identity, current.index]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (image.current?.complete && image.current.naturalWidth > 0) setState({ identity, index: current.index, loaded: true });
   }, [identity, current.index]);

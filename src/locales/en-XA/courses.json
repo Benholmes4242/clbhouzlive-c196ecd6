@@ -2612,8 +2612,8 @@
     "emptyFlatBody": "[~~Ɓé ţĥé ƒířšţ ţő ĉáƥţúřé {{courseName}}. Šíĝñáţúřé ĥőļéš, šĥőţš ƒřőɱ ýőúř řőúñđ, őř ĵúšţ ţĥé ṽíéŵ.~~]",
     "emptyFlatTitle": "[~~Ñő ƥĥőţőĝřáƥĥš ýéţ~~]",
     "emptyTitle": "[~~Ñő ɱéđíá ýéţ~~]",
-    "errorBody": "[~~Ƥļéášé ĉĥéĉǩ ýőúř ĉőññéĉţíőñ áñđ ţřý áĝáíñ.~~]",
-    "errorTitle": "[~~Ĉőúļđñ'ţ ļőáđ ɱéđíá~~]",
+    "errorBody": "[~~Ĉĥéĉǩ ýőúř ĉőññéĉţíőñ áñđ ţřý áĝáíñ.~~]",
+    "errorTitle": "[~~Ţĥé šĥőţš đíđñ’ţ ļőáđ.~~]",
     "filterA11y": "[~~Ṁéđíá ƒíļţéř~~]",
     "filterAll": "[~~Áļļ~~]",
     "filterPhotos": "[~~Ƥĥőţőš~~]",
@@ -2630,9 +2630,9 @@
       "viewsSub": "[~~Šúñšéţš, ļáñđšĉáƥéš, ţĥé ƒééļíñĝ őƒ ƀéíñĝ ţĥéřé~~]"
     },
     "shareExperience": "[~~Šĥářé ýőúř éẋƥéříéñĉé~~]",
-    "signInBody": "[~~Šéé ƥĥőţőš áñđ ṽíđéőš ƒřőɱ ĝőļƒéřš ŵĥő'ṽé ƥļáýéđ ĥéřé.~~]",
+    "signInBody": "[~~Ƥĥőţőš áñđ ṽíđéőš ƒřőɱ ĝőļƒéřš ŵĥő’ṽé ƥļáýéđ ĥéřé.~~]",
     "signInCta": "[~~Šíĝñ íñ~~]",
-    "signInTitle": "[~~Šíĝñ íñ ţő ṽíéŵ ɱéđíá~~]",
+    "signInTitle": "[~~Šíĝñ íñ ţő šéé ţĥé šĥőţš.~~]",
     "uploadVideo": "[~~Úƥļőáđ á ṽíđéő~~]",
     "v2": {
       "taggedPlace": "Tagged to {{label}}.",
@@ -2648,7 +2648,7 @@
       "around": "Around the club",
       "everything": "Everything",
       "allShots": "All shots",
-      "unsortedTitle": "Sort them by hole or by place",
+      "unsortedTitle": "Sort them by hole or by place.",
       "unsortedBody": "Tag a shot to a hole, the clubhouse, the food, the practice ground or anything else, and this page builds itself.",
       "tagYour_one": "Tag your {{count}} shot",
       "tagYour_other": "Tag your {{count}} shots",
@@ -2679,7 +2679,8 @@
         "weeks_other": "{{count}} weeks ago",
         "months_one": "{{count}} month ago",
         "months_other": "{{count}} months ago"
-      }
+      },
+      "untaggedSub": "Tag them to a hole or a place and they join the walk."
     },
     "v3": {
       "title": "What's in this shot?",
@@ -2704,14 +2705,20 @@
       "shots_other": "{{count}} shots"
     },
     "empty": {
-      "headTitle": "How it really looks, from the golfers who've played it",
+      "headTitle": "How {{course}} really looks",
       "headSub": "By hole and around the club. Tap any shot to open it.",
-      "title": "Be the first to show it",
-      "bodyHoles": "Nobody has added a photo or video of {{courseName}} yet. Add yours and tag it to a hole, the clubhouse, the food or anything else.",
-      "bodyPlaces": "Nobody has added a photo or video of {{courseName}} yet. Add yours and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.",
+      "title": "Be the first to show it.",
+      "bodyHoles": "Add a photo or video and tag it to a hole, the clubhouse, the food or anything else.",
+      "bodyPlaces": "Add a photo or video and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.",
       "add": "Add a photo or video",
-      "footer": "{{withoutPhotos}} of the {{total}} courses on clbhouz have never been photographed. Members are the only way that changes."
-    }
+      "footer": "{{withoutPhotos}} of the {{total}} courses on clbhouz have never been photographed. Members are the only way that changes.",
+      "headTitleNone": "Nobody has shown {{course}} yet",
+      "headSubNone": "Photos and videos from members, by hole and around the club, start with one.",
+      "footerLead": "{{withoutPhotos}} of the {{total}} courses",
+      "footerRest": "on clbhouz have never been photographed. Members are the only way that changes."
+    },
+    "signedOutSub": "[~~Ɓý ĥőļé áñđ ářőúñđ ţĥé ĉļúƀ, ƒřőɱ ĝőļƒéřš ŵĥő ĥáṽé ƥļáýéđ íţ.~~]",
+    "errorRetry": "[~~Ţřý áĝáíñ~~]"
   },
   "network": {
     "badge": {

@@ -17,7 +17,7 @@ import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { SECTION_TITLE } from '@/lib/tokens/type';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { FeedCard, type FeedCardRow } from '@/components/feed-cards/FeedCard';
 import { packColumns } from '@/components/feed-cards/packColumns';
@@ -28,6 +28,7 @@ import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { MEMBER_CELL } from '@/lib/tokens/surfaces';
 import { HolePhotoTagButton } from './HolePhotoTagButton';
 import { PreparingVideoTile, isOwnPreparingTile } from './ReadyShotCover';
+import '@/components/courses/course-detail/you/you89.css';
 import './media-v2.css';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -191,19 +192,12 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-          <AlertCircle className="w-6 h-6 text-muted-foreground/40" />
+      <div className="yt89-cta">
+        <h3>{t('courses:media.errorTitle')}</h3>
+        <p>{t('courses:media.errorBody')}</p>
+        <div className="yt89-btns">
+          <button type="button" className="yt89-btn yt89-dark" onClick={() => refetch()}>{t('courses:media.errorRetry', { defaultValue: 'Try again' })}</button>
         </div>
-        <p className="text-base font-semibold text-foreground">{t('courses:media.errorTitle')}</p>
-        <p className="text-sm text-muted-foreground">{t('courses:media.errorBody')}</p>
-        <button
-          onClick={() => refetch()}
-          className="px-5 py-2.5 rounded-full text-sm font-semibold active:opacity-70 transition-all min-h-[44px]"
-          style={{ background: A.INK, color: A.CANVAS }}
-        >
-          {t('common:action.retry')}
-        </button>
       </div>
     );
   }

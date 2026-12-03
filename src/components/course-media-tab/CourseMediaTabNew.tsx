@@ -1,13 +1,17 @@
-import { VERDICT_KICKER_INK, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
-import { SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Camera, Tag, ChevronRight, Plus } from 'lucide-react';
+import { Tag, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCoursePlaceMedia, type PlaceMedia } from './hooks/useCoursePlaceMedia';
-import { CoursePlaceTiles } from './CoursePlaceTiles';
+import { CoursePlaceTiles, approvedPlaceGroups } from './CoursePlaceTiles';
+import { viewerVisibleShots } from './ReadyShotCover';
+import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
+import '@/components/courses/course-detail/you/you89.css';
+import './media92.css';
+import { courseTitleName } from '@/features/courses/_shared/courseLabel';
+import { everythingTitle, mediaHeadTitle, summaryTiles } from '@/lib/courseMedia/media92Rules';
 import { useCourseGallery } from './hooks/useCourseGallery';
 import { everythingPosts } from '@/lib/courseMedia/courseGallery';
 import { analyticsEvents } from '@/utils/analyticsEvents';
@@ -17,20 +21,18 @@ import { useQuery } from '@tanstack/react-query';
 import type { CoursePlace } from '@/lib/courseMedia/places';
 import './media-v2.css';
 import { useCourseMedia, type CourseMediaFilter } from './hooks/useCourseMedia';
-import { RailChips } from '@/components/ui/RailChips';
 import './media-v3.css';
 import { CourseMediaCanonGrid } from './CourseMediaCanonGrid';
 import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 import { useCourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
 import { useHolePhotoTagging } from './hooks/useHolePhotoTagging';
 import { HolePhotoTagDialog } from './HolePhotoTagDialog';
 import { AdminHoleTagging } from './AdminHoleTagging';
 import { capitalPhotoCount, holeMediaKey, holeSourceUrl, type OwnMediaSource, type HolePhoto } from '@/lib/courseMedia/holePhotoData';
 import { HoleWalk } from './HoleWalk';
-import { courseWalkHoles } from '@/lib/courseMedia/holeWalk';
+import { courseWalkHoles, deriveHoleWalk } from '@/lib/courseMedia/holeWalk';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMediaUpload } from '@/uploads/hooks/useMediaUpload';
@@ -219,60 +221,89 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
     void openGallery(linkedHole ? 'holes' : linkedFilter ?? 'all', linkedShot ?? undefined, origin, 'deep-link', linkedHole ? Number(linkedHole) : undefined);
   }, [linkedHole, linkedShot, rawLinkedFilter, linkedFilter, tagging.tags.isSuccess, places.tags.isSuccess, analysis.isSuccess, knownHoles, openGallery]);
 
+  const titleName = courseTitleName(courseName ?? '') ?? 'this course';
+  const noShots = photoState === 'B' || photoState === 'C';
+  const headTitle = mediaHeadTitle(!user ? 'signedOut' : noShots ? 'none' : 'shots', titleName);
+  const head = (lede: string | null) => <header className="media-v2-top">
+    <Head86 kicker={t('media.v2.kicker', { defaultValue: "Through members' eyes" })} title={t(noShots && user ? 'media.empty.headTitleNone' : 'media.empty.headTitle', { course: titleName, defaultValue: headTitle })} />
+    {lede && <p className="cp86-lede">{lede}</p>}
+  </header>;
+
   if (!user) {
     return (
-      <div className="animate-in fade-in duration-200 flex flex-col items-center justify-center py-16 px-8 text-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">
-          <Camera className="w-7 h-7 text-muted-foreground/40" />
-        </div>
-        <div>
-          <p className="text-base font-semibold text-foreground">{t('courses:media.signInTitle')}</p>
-          <p className="text-sm text-muted-foreground">
-            {t('courses:media.signInBody')}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/auth')}
-          className="h-11 px-6 rounded-xl text-sm font-semibold active:opacity-70 transition-all"
-          style={{ background: A.INK, color: A.CANVAS }}
-        >
-          {t('courses:media.signInCta')}
-        </button>
+      <div className="animate-in fade-in duration-200 flex flex-col" style={{ background: A.CANVAS, minHeight: '100%' }}>
+        {head(t('media.signedOutSub', { defaultValue: 'By hole and around the club, from golfers who have played it.' }))}
+        <section className="yt89-cta" data-media-signed-out>
+          <h3>{t('courses:media.signInTitle', { defaultValue: 'Sign in to see the shots.' })}</h3>
+          <p>{t('courses:media.signInBody', { defaultValue: 'Photos and videos from golfers who’ve played here.' })}</p>
+          <div className="yt89-btns"><button type="button" className="yt89-btn yt89-solid" onClick={() => navigate('/auth')}>{t('courses:media.signInCta', { defaultValue: 'Sign in' })}</button></div>
+        </section>
       </div>
     );
   }
 
+  // Brief 92 §11: bones in the final shape until counts and the hole analysis settle; any error falls through.
+  if ((!countsReady || analysis.isPending === true) && !isError && !analysis.isError) {
+    return (
+      <div className="animate-in fade-in duration-200 flex flex-col" style={{ background: A.CANVAS, minHeight: '100%' }}>
+        <div className="md92-shell" aria-busy="true" data-media-shell>
+          <div className="md92-shell-head"><div className="md92-bone" style={{ width: '46%', height: 11 }} /><div className="md92-bone" style={{ width: '72%', height: 20 }} /></div>
+          <div className="md92-shell-tiles" data-shell-tiles><i /><i /><i /></div>
+          <div className="md92-shell-head" style={{ marginTop: 34 }}><div className="md92-bone" style={{ width: '30%', height: 11 }} /><div className="md92-bone" style={{ width: '62%', height: 20 }} /></div>
+          <div className="md92-shell-rail" data-shell-rail><i /><i /><i /></div>
+          <div className="md92-shell-grid"><i style={{ height: 220 }} /><i style={{ height: 150 }} /></div>
+        </div>
+      </div>
+    );
+  }
+
+  const placeGroups = approvedPlaceGroups(places.tags.data ?? [], user.id);
+  const tileWalk = walkHoles ? deriveHoleWalk(walkHoles.holes, viewerVisibleShots(tagging.tags.data ?? [], user.id)) : null;
+  const tiles = countsReady && shownCounts.total > 0 && !noShots ? summaryTiles({
+    counts: shownCounts, walk: tileWalk, holesTotal: walkHoles?.holes.length ?? 0,
+    groups: placeGroups.map(group => PLACE_LABELS[group.id]),
+  }) : null;
+  const lede = noShots ? t('media.empty.headSubNone', { defaultValue: 'Photos and videos from members, by hole and around the club, start with one.' })
+    : hasTags ? t('media.empty.headSub', { defaultValue: 'By hole and around the club. Tap any shot to open it.' }) : null;
+  const filterOptions = [
+    { id: 'all' as const, label: t('media.v3.all', { defaultValue: 'All' }), value: shownCounts.total },
+    { id: 'photos' as const, label: t('media.v3.photos', { defaultValue: 'Photos' }), value: shownCounts.photos },
+    { id: 'videos' as const, label: t('media.v3.videos', { defaultValue: 'Videos' }), value: shownCounts.videos },
+  ];
+
   return (
     <div className="animate-in fade-in duration-200 flex flex-col" style={{ background: A.CANVAS, minHeight: '100%' }}>
-      <header className="media-v2-top">
-        <span style={VERDICT_KICKER_INK}>{t('media.v2.kicker', { defaultValue: "Through members' eyes" })}</span>
-        <h2 style={{ ...SECTION_TITLE, margin: `${SECTION_TITLE_GAP}px 0 0`, overflowWrap: 'anywhere' }}>{t('media.empty.headTitle', { defaultValue: "How it really looks, from the golfers who've played it" })}</h2>
-        {hasTags && <p>{t('media.empty.headSub', { defaultValue: 'By hole and around the club. Tap any shot to open it.' })}</p>}
-      </header>
-      {(photoState === 'B' || photoState === 'C') && <CourseMediaNoShots courseName={courseName} hasHoles={photoState === 'B'} onAdd={addShot.open} />}
-      {photoState !== 'B' && photoState !== 'C' && walkHoles && tagging.tags.isSuccess && <HoleWalk available viewerId={user?.id} holes={walkHoles.holes} scored={walkHoles.scored} rows={tagging.tags.data ?? []} totalMedia={mediaCounts.total} onAddFirst={addFirst} onChooseFirst={addShot.open} onOpen={(hole, origin, entry) => { void openGallery('holes', undefined, origin, entry, hole); }} />}
-      {photoState !== 'B' && photoState !== 'C' && <CoursePlaceTiles viewerId={user?.id} rows={places.tags.data ?? []} onOpen={(place, rows, origin) => { void openGallery(place, rows[0]?.id, origin, 'place-card'); }} />}
-      {photoState !== 'B' && photoState !== 'C' && countsReady && mediaCounts.total > 0 && tagging.tags.isSuccess && places.tags.isSuccess && !hasTags && <section className="media-v2-unsorted">
-        <div className="media-v2-unsorted-intro"><span className="media-v2-unsorted-icon"><Tag size={17} /></span><div><h3>{t('media.v2.unsortedTitle', { defaultValue: "Sort them by hole or by place" })}</h3><p>{t('media.v2.unsortedBody', { defaultValue: "Tag a shot to a hole, the clubhouse, the food, the practice ground or anything else, and this page builds itself." })}</p></div></div>
-        <Button className="media-v2-primary" disabled={fastPending} onClick={() => untaggedCount ? void beginBatch() : addShot.open()}>{untaggedCount ? t('media.v2.tagYour', { count: untaggedCount, defaultValue: untaggedCount === 1 ? "Tag your 1 shot" : `Tag your ${untaggedCount} shots` }) : t('media.v2.add', { defaultValue: "Add a photo or video" })}</Button>
+      {head(lede)}
+      {tiles && <div className="cp86-tiles md92-tiles" data-media-tiles>{tiles.map(tile => <div key={tile.key} className="cp86-tile" data-media-tile={tile.key}><b>{tile.value}</b><span>{tile.label}</span><small>{tile.small}</small></div>)}</div>}
+      {noShots && <CourseMediaNoShots courseName={courseName} hasHoles={photoState === 'B'} onAdd={addShot.open} />}
+      {!noShots && walkHoles && tagging.tags.isSuccess && <HoleWalk available viewerId={user?.id} holes={walkHoles.holes} scored={walkHoles.scored} rows={tagging.tags.data ?? []} totalMedia={mediaCounts.total} onAddFirst={addFirst} onChooseFirst={addShot.open} onOpen={(hole, origin, entry) => { void openGallery('holes', undefined, origin, entry, hole); }} />}
+      {photoState === 'A' && <p className="cp86-said" data-media-no-rounds>Nobody has logged a round at {titleName}, so clbhouz does not yet know its holes. <b>The first tracked round here opens the hole walk.</b></p>}
+      {!noShots && <CoursePlaceTiles viewerId={user?.id} rows={places.tags.data ?? []} onOpen={(place, rows, origin) => { void openGallery(place, rows[0]?.id, origin, 'place-card'); }} />}
+      {!noShots && countsReady && mediaCounts.total > 0 && tagging.tags.isSuccess && places.tags.isSuccess && !hasTags && <section className="yt89-cta media-v2-unsorted">
+        <h3>{t('media.v2.unsortedTitle', { defaultValue: "Sort them by hole or by place." })}</h3>
+        <p>{t('media.v2.unsortedBody', { defaultValue: "Tag a shot to a hole, the clubhouse, the food, the practice ground or anything else, and this page builds itself." })}</p>
+        <div className="yt89-btns"><button type="button" className="yt89-btn yt89-solid media-v2-primary" disabled={fastPending} onClick={() => untaggedCount ? void beginBatch() : addShot.open()}>{untaggedCount ? t('media.v2.tagYour', { count: untaggedCount, defaultValue: untaggedCount === 1 ? "Tag your 1 shot" : `Tag your ${untaggedCount} shots` }) : t('media.v2.add', { defaultValue: "Add a photo or video" })}</button></div>
       </section>}
-      {countsReady && mediaCounts.total > 0 && photoState !== 'B' && photoState !== 'C' && <div className="media-v3-everything media-v2-head" data-media-everything><h3 style={{ ...SECTION_TITLE, minWidth: 0, overflowWrap: 'anywhere' }}>{t(hasTags ? 'media.v2.everything' : 'media.v2.allShots', { defaultValue: hasTags ? 'Everything' : 'All shots' })}</h3><Button variant="ghost" className="media-v3-add" aria-label={t('media.v3.add', { defaultValue: 'Add a photo or video' })} onClick={() => navigate(`/courses/${courseId}/rate`)}><Plus size={17} strokeWidth={2.4} /></Button></div>}
-      {countsReady && mediaCounts.photos > 0 && mediaCounts.videos > 0 && photoState !== 'B' && photoState !== 'C' && <div className="media-v3-filters"><RailChips ariaLabel={t('media.v3.filters', { defaultValue: 'Media filters' })} options={[
-        { id: 'all', label: t('media.v3.all', { defaultValue: 'All' }), value: shownCounts.total },
-        { id: 'photos', label: t('media.v3.photos', { defaultValue: 'Photos' }), value: shownCounts.photos },
-        { id: 'videos', label: t('media.v3.videos', { defaultValue: 'Videos' }), value: shownCounts.videos },
-      ]} value={activeFilter} onChange={next => handleFilterChange(next as CourseMediaFilter)} /></div>}
+      {countsReady && mediaCounts.total > 0 && !noShots && <Section86 testId="media-everything"><div className="media-v3-everything media-v2-head" data-media-everything>
+        <Head86 kicker={t('media.v2.everything', { defaultValue: 'Everything' })} title={everythingTitle({ hasTags, filter: activeFilter, counts: shownCounts })}
+          meta={<button type="button" className="media-v3-add" aria-label={t('media.v3.add', { defaultValue: 'Add a photo or video' })} onClick={addShot.open}><Plus size={17} strokeWidth={2.4} /></button>} />
+      </div>
+      {mediaCounts.photos > 0 && mediaCounts.videos > 0 && <div className="media-v3-filters"><div className="md92-seg" role="tablist" aria-label={t('media.v3.filters', { defaultValue: 'Media filters' })}>
+        {filterOptions.map(option => <button key={option.id} type="button" role="tab" aria-selected={activeFilter === option.id} aria-label={`${option.label} ${option.value}`} onClick={() => handleFilterChange(option.id)}>{option.label}<em>{option.value.toLocaleString('en-GB')}</em></button>)}
+      </div></div>}
+      </Section86>}
       {tagsReady && untaggedCount != null && untaggedCount > 0 && (
         <section>
           <Button variant="ghost" className="media-v2-untagged" disabled={fastPending || !sources.isSuccess} onClick={beginBatch}>
-            <Tag size={15} /><p><b>{t('media.v2.ownCount', { count: untaggedCount, defaultValue: `${untaggedCount} of yours` })}</b> {t('media.v2.untagged', { count: untaggedCount, defaultValue: untaggedCount === 1 ? "isn't tagged yet" : "aren't tagged yet" })}</p><span>{t('media.v2.tagThem', { defaultValue: "Tag them" })}</span><ChevronRight size={14} />
+            <span className="md92-ti" aria-hidden="true"><Tag size={15} /></span>
+            <span className="md92-tx"><b>{t('media.v2.ownCount', { count: untaggedCount, defaultValue: `${untaggedCount} of yours` })} {t('media.v2.untagged', { count: untaggedCount, defaultValue: untaggedCount === 1 ? "isn’t tagged yet" : "aren’t tagged yet" })}</b><span>{t('media.v2.untaggedSub', { defaultValue: 'Tag them to a hole or a place and they join the walk.' })}</span></span>
+            <span className="md92-go">{t('media.v2.tagThem', { defaultValue: "Tag them" })}<span aria-hidden="true"> ›</span></span>
           </Button>
           {fastError && addHole == null && <p role="alert" className="text-sm">{fastError}</p>}
         </section>
       )}
       <AdminHoleTagging key={courseId} courseId={courseId} knownHoles={knownHoles} />
-      {photoState !== 'B' && photoState !== 'C' && <div className="media-v3-grid"><CourseMediaCanonGrid
+      {!noShots && <div className="media-v3-grid"><CourseMediaCanonGrid
         ref={gridRef}
         posts={everything}
         onOpenGallery={(post, origin) => { const item = post.mediaItems[0]; void openGallery('all', item?.id, origin, 'everything', undefined, item ? holeMediaKey(item) : undefined); }}

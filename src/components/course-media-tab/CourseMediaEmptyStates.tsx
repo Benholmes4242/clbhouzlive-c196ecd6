@@ -1,10 +1,9 @@
-import { VERDICT_KICKER_INK, VERDICT_KICKER, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
+import { VERDICT_KICKER_INK, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
 /** MEDIA_EMPTY_2: B and C share one no-shots card (CourseMediaNoShots); its
  * button opens the shared add flow (CourseMediaAddShot). A owns its photograph mosaic and closing invitation, with no tagging controls.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
@@ -14,6 +13,9 @@ import { capitalPhotoCount, type HolePhoto } from '@/lib/courseMedia/holePhotoDa
 import { HoleMediaThumbnail } from './HoleMediaVideo';
 import { HolePhotoPicker } from './HolePhotoPicker';
 import './media-empty.css';
+import './media92.css';
+import '@/components/courses/course-detail/you/you89.css';
+import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
 
 const theme = { '--media-empty-ink': A.INK, '--media-empty-muted': A.MUTE, '--media-empty-body': A.BODY, '--media-empty-rule': A.SOFT, '--media-empty-dim': A.DIM, '--media-empty-faint': A.FAINT, '--media-empty-canvas': A.CANVAS, '--media-empty-rejected': A.RED } as CSSProperties;
 
@@ -38,23 +40,24 @@ export function CourseMediaNotLive({ rows, memberId, courseId, onRetag }: {
 }) {
   const own = privateHolePhotos(rows, memberId, courseId);
   if (!own.length) return null;
-  return <section className="media-empty media-empty-section" style={theme}>
-    <p className="media-empty-kicker" style={VERDICT_KICKER}>Only you can see this</p>
-    <h2 className="media-empty-title" style={TAB_TITLE}>{capitalPhotoCount(own.length)} of yours {own.length === 1 ? 'is' : 'are'} not live</h2>
-    {rows.some(row => row.user_id === memberId && row.course_id === courseId && row.status === 'approved') && <p className="media-empty-lede">Everything else you have tagged here is published.</p>}
-    <div className="media-empty-status-list">{own.map(row => {
+  return <Section86 testId="media-not-live"><div className="media-empty" style={theme}>
+    <Head86 kicker="Only you can see this" title={`${capitalPhotoCount(own.length)} of yours ${own.length === 1 ? 'is' : 'are'} not live`} />
+    {rows.some(row => row.user_id === memberId && row.course_id === courseId && row.status === 'approved') && <p className="cp86-lede">Everything else you have tagged here is published.</p>}
+    <div className="cp86-card md92-nl-list">{own.map(row => {
       const reviewed = photoDayLabel(row.reviewed_at);
-      return <div key={row.id} role="status" className="media-empty-status" data-status={row.status}>
-        <X className="h-4 w-4 shrink-0" />
-        <p><strong>Not published · The {row.hole_no}{ordinalSuffix(row.hole_no)}.</strong>{' '}
-          {reviewed && <>Reviewed on {reviewed}. </>}<strong>{row.media_type === 'video' ? memberReasonSentence(row.reject_reason).replace(/photo/g, 'video') : memberReasonSentence(row.reject_reason)}</strong>{row.reject_reason === 'not_your_photo' && <> This {row.media_type === 'video' ? 'video' : 'photo'} cannot be retagged because it is not yours.</>}
-        </p>
+      const ord = `${row.hole_no}${ordinalSuffix(row.hole_no)}`;
+      return <div key={row.id} role="status" className="md92-nl" data-status={row.status}>
+        <div className="md92-nl-th"><HoleMediaThumbnail url={row.media_url} mediaType={row.media_type} streamId={row.stream_id} posterUrl={row.poster_url} durationSeconds={row.duration_seconds} alt={`Your rejected ${row.media_type === 'video' ? 'video' : 'photograph'} of hole ${row.hole_no}`} /><span>{row.hole_no}</span></div>
+        <div className="md92-nl-tx">
+          <small style={{ color: A.RED }}>Not published</small>
+          <b>The {ord}.</b>{' '}
+          {reviewed && <>Reviewed on {reviewed}. </>}{row.media_type === 'video' ? memberReasonSentence(row.reject_reason).replace(/photo/g, 'video') : memberReasonSentence(row.reject_reason)}{row.reject_reason === 'not_your_photo' && <> This {row.media_type === 'video' ? 'video' : 'photo'} cannot be retagged because it is not yours.</>}
+          {onRetag && row.reject_reason !== 'not_your_photo' && <div><Button variant="ghost" className="media-empty-retag-action" onClick={() => onRetag(row)}>Retag the {ord}<span aria-hidden="true"> ›</span></Button></div>}
+        </div>
       </div>;
     })}</div>
-    <div className="media-empty-thumbnails">{own.map(row => <div key={row.id} className="media-empty-thumbnail"><HoleMediaThumbnail url={row.media_url} mediaType={row.media_type} streamId={row.stream_id} posterUrl={row.poster_url} durationSeconds={row.duration_seconds} alt={`Your rejected ${row.media_type === 'video' ? 'video' : 'photograph'} of hole ${row.hole_no}`} /><span>{row.hole_no}</span></div>)}</div>
-    {own.some(row => row.status === 'rejected') && <p className="media-empty-said">A rejected photo or video stays yours and stays private.</p>}
-    {onRetag && own.filter(row => row.reject_reason !== 'not_your_photo').map(row => <Button key={row.id} variant="ghost" className="media-empty-action media-empty-retag-action" onClick={() => onRetag(row)}>Retag the {row.hole_no}{ordinalSuffix(row.hole_no)}</Button>)}
-  </section>;
+    {own.some(row => row.status === 'rejected') && <p className="md92-quiet">A rejected photo or video stays yours and stays private.</p>}
+  </div></Section86>;
 }
 
 export function CoursePhotoRetagPicker({ row, knownHoles, pending, error, onSubmit, onClose, mode = 'retag' }: {
@@ -95,24 +98,20 @@ function ordinalSuffix(n: number) {
   return n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th';
 }
 
-/** No shots at all (with or without a hole list): one invite card, same chrome
- * as the nothing-tagged invite. Its button opens the shared add flow. */
-export function CourseMediaNoShots({ courseName, hasHoles, onAdd }: { courseName?: string; hasHoles: boolean; onAdd: () => void }) {
+/** No shots at all (with or without a hole list): the catalogue line, then one
+ * invite card in the You tab's CTA chrome. Its button opens the shared add flow. */
+export function CourseMediaNoShots({ hasHoles, onAdd }: { courseName?: string; hasHoles: boolean; onAdd: () => void }) {
   const { t } = useTranslation('courses');
-  const name = courseName || 'this course';
   const withoutPhotos = MEDIA_EMPTY_SNAPSHOT.withoutPhotos.toLocaleString('en-GB');
   const total = MEDIA_CATALOGUE_TOTAL.toLocaleString('en-GB');
-  return <section className="media-empty-noshots" data-media-no-shots data-has-holes={hasHoles || undefined} style={{ margin: '20px 20px 0', padding: 16, borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-      <span style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#F8FAFC' }}><Camera size={17} /></span>
-      <div>
-        <h3 style={{ fontSize: 15, fontWeight: 600, color: '#F8FAFC', margin: 0 }}>{t('media.empty.title', { defaultValue: 'Be the first to show it' })}</h3>
-        <p data-no-shots-body style={{ fontSize: 13, lineHeight: 1.45, color: 'rgba(248,250,252,0.62)', marginTop: 4, marginBottom: 0 }}>{hasHoles
-          ? t('media.empty.bodyHoles', { courseName: name, defaultValue: `Nobody has added a photo or video of ${name} yet. Add yours and tag it to a hole, the clubhouse, the food or anything else.` })
-          : t('media.empty.bodyPlaces', { courseName: name, defaultValue: `Nobody has added a photo or video of ${name} yet. Add yours and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.` })}</p>
-      </div>
-    </div>
-    <button type="button" onClick={onAdd} style={{ marginTop: 14, width: '100%', height: 44, borderRadius: 12, background: '#F8FAFC', color: '#0A0A0C', fontSize: 14.5, fontWeight: 600, border: 0 }}>{t('media.empty.add', { defaultValue: 'Add a photo or video' })}</button>
-    <p data-no-shots-foot style={{ fontSize: 12, lineHeight: 1.5, color: 'rgba(248,250,252,0.42)', textAlign: 'center', marginTop: 12, marginBottom: 0 }}>{t('media.empty.footer', { withoutPhotos, total, defaultValue: `${withoutPhotos} of the ${total} courses on clbhouz have never been photographed. Members are the only way that changes.` })}</p>
-  </section>;
+  return <>
+    <p className="cp86-said" data-no-shots-foot><b>{t('media.empty.footerLead', { withoutPhotos, total, defaultValue: `${withoutPhotos} of the ${total} courses` })}</b> {t('media.empty.footerRest', { defaultValue: 'on clbhouz have never been photographed. Members are the only way that changes.' })}</p>
+    <section className="yt89-cta" data-media-no-shots data-has-holes={hasHoles || undefined}>
+      <h3>{t('media.empty.title', { defaultValue: 'Be the first to show it.' })}</h3>
+      <p data-no-shots-body>{hasHoles
+        ? t('media.empty.bodyHoles', { defaultValue: 'Add a photo or video and tag it to a hole, the clubhouse, the food or anything else.' })
+        : t('media.empty.bodyPlaces', { defaultValue: 'Add a photo or video and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.' })}</p>
+      <div className="yt89-btns"><button type="button" className="yt89-btn yt89-solid" onClick={onAdd}>{t('media.empty.add', { defaultValue: 'Add a photo or video' })}</button></div>
+    </section>
+  </>;
 }

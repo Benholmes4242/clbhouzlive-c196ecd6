@@ -7,12 +7,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminUntaggedCourseMedia, type AdminUntaggedMedia } from '@/hooks/useAdminUntaggedCourseMedia';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { VERDICT_KICKER_INK, TAB_TITLE } from '@/components/courses/course-detail/about/AboutSection';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 import { capitalPhotoCount, type HolePhoto } from '@/lib/courseMedia/holePhotoData';
 import { orderedBatch } from '@/lib/courseMedia/holePhotoBatch';
-import { Button } from '@/components/ui/button';
+import { Shield } from 'lucide-react';
+import './media92.css';
 import type { CoursePlace } from '@/lib/courseMedia/places';
 import type { PlaceMedia } from './hooks/useCoursePlaceMedia';
 import { HolePhotoBatchPath } from './HolePhotoFastPaths';
@@ -91,15 +90,15 @@ export function AdminHoleTagging({ courseId, knownHoles }: { courseId: string; k
   };
   if (!isAdmin) return null;
   return <>
-    {query.isSuccess && rows.length > 0 && <section className="px-5 pt-5">
-      <p style={VERDICT_KICKER_INK}>Admin</p>
-      <div className="flex items-center gap-3">
-        <h2 style={{ ...TAB_TITLE, flex: '1 1 auto', minWidth: 0 }}>{capitalPhotoCount(rows.length)} untagged {rows.length === 1 ? 'shot' : 'shots'} here</h2>
-        <Button variant="ghost" onClick={() => { setNotice(null); setBatch(adminBatchPhotos(rows)); }} style={{ flexShrink: 0, minHeight: 44, padding: '0 4px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-          <span style={{ background: A.INK, color: INK_ON_LIGHT, borderRadius: 999, fontSize: 13, fontWeight: 700, padding: '8px 16px', whiteSpace: 'nowrap' }}>Tag them</span>
-        </Button>
+    {query.isSuccess && rows.length > 0 && <div className="md92-row" data-admin-untagged>
+      <span className="md92-ti" aria-hidden="true"><Shield size={15} /></span>
+      <div className="md92-tx">
+        <small>Admin</small>
+        <h3>{capitalPhotoCount(rows.length)} untagged {rows.length === 1 ? 'shot' : 'shots'} here</h3>
+        <span>Members’ shots with no hole or place yet.</span>
       </div>
-    </section>}
+      <button type="button" className="md92-go" onClick={() => { setNotice(null); setBatch(adminBatchPhotos(rows)); }}>Tag them<span aria-hidden="true"> ›</span></button>
+    </div>}
     {notice && !batch && <p role="alert" className="px-5 text-[12.5px]" style={{ color: A.MUTE }}>{notice}</p>}
     {batch && <HolePhotoBatchPath adminMode photos={batch} knownHoles={knownHoles ?? []} onTagPlace={tagPlace} onRemovePlace={untagPlace} onTag={tag} onRemove={untag} onClose={() => setBatch(null)} />}
   </>;

@@ -27,8 +27,8 @@
 .media-v3-tag-primary:disabled { background:var(--media-v3-control); color:var(--media-v2-dim); opacity:1; }
 .media-v3-tag-remove { display:block; margin-top:12px; padding:0; height:auto; min-height:30px; color:var(--media-v2-mute); font-size:13px; }
 .media-v3-tag-status { margin:12px 0 0; font-size:12.5px; color:var(--media-v2-mute); }
-.media-v3-everything { padding:28px 20px 0; align-items:center; }
-.media-v3-add { flex:none; width:34px; height:34px; border-radius:50%; padding:0; background:var(--media-v2-ink); color:var(--media-v2-canvas); }
-.media-v3-filters { padding:12px 20px 0; }
-.media-v3-filters [role=tab] > span { color:var(--media-v2-dim) !important; }
+.media-v3-everything { padding:0; }
+.media-v3-add { flex:none; width:34px; height:34px; border-radius:12px; padding:0; border:0; display:grid; place-items:center; background:#2a2a31; color:var(--ov48-ink); cursor:pointer; }
+.media-v3-add:active { opacity:.6; }
+.media-v3-filters { padding:0; }
 .media-v3-grid { margin-top:14px; }

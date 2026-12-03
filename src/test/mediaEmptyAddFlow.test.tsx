@@ -58,13 +58,13 @@ const image = () => new File(['photo'], 'p.jpg', { type: 'image/jpeg' });
 
 describe('Media header line', () => {
   it.each([
-    ['tagged', () => { f.total = 2; f.holeTags = [{ status: 'approved', hole_no: 7, user_id: 'x' }]; }],
-    ['nothing tagged', () => { f.total = 2; }],
-    ['no shots', () => {}],
-    ['no rounds', () => { f.analysis = noHoles; }],
-  ])('title is the same in the %s state', (_name, arrange) => {
+    ['tagged', () => { f.total = 2; f.holeTags = [{ status: 'approved', hole_no: 7, user_id: 'x' }]; }, 'How Hollow Down really looks'],
+    ['nothing tagged', () => { f.total = 2; }, 'How Hollow Down really looks'],
+    ['no shots', () => {}, 'Nobody has shown Hollow Down yet'],
+    ['no rounds', () => { f.analysis = noHoles; }, 'Nobody has shown Hollow Down yet'],
+  ])('title follows the %s state', (_name, arrange, title) => {
     arrange(); const view = mount();
-    expect(view.container.querySelector('.media-v2-top h2')?.textContent).toBe("How it really looks, from the golfers who've played it");
+    expect(view.container.querySelector('.media-v2-top h2')?.textContent).toBe(title);
   });
   it('sub-line shows only with approved tags', () => {
     f.total = 2; const untagged = mount(); expect(untagged.container.querySelector('.media-v2-top p')).toBeNull(); untagged.unmount();

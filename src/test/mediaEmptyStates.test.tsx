@@ -11,11 +11,11 @@ describe('MEDIA_EMPTY_1 B/C rules', () => {
   it('no-photo catalogue snapshot is the approved dated constant', () => { expect(MEDIA_EMPTY_SNAPSHOT).toEqual({ withoutPhotos: 22800, asOf: '2026-10-18' }); });
   it('no-shots card with a hole list offers holes and places', () => {
     const view = render(<CourseMediaNoShots courseName="Hollow Down" hasHoles onAdd={() => {}} />);
-    expect(view.container.querySelector('[data-no-shots-body]')?.textContent).toBe('Nobody has added a photo or video of Hollow Down yet. Add yours and tag it to a hole, the clubhouse, the food or anything else.');
+    expect(view.container.querySelector('[data-no-shots-body]')?.textContent).toBe('Add a photo or video and tag it to a hole, the clubhouse, the food or anything else.');
   });
   it('no-shots card without a hole list offers places only', () => {
     const view = render(<CourseMediaNoShots courseName="Old Head" hasHoles={false} onAdd={() => {}} />);
-    expect(view.container.querySelector('[data-no-shots-body]')?.textContent).toBe('Nobody has added a photo or video of Old Head yet. Add yours and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.');
+    expect(view.container.querySelector('[data-no-shots-body]')?.textContent).toBe('Add a photo or video and tag it to the clubhouse, the views or anything else. Holes open up once rounds are logged here.');
   });
   it('no-shots footer reads the snapshot constants', () => {
     const view = render(<CourseMediaNoShots courseName="Dooks" hasHoles onAdd={() => {}} />);
