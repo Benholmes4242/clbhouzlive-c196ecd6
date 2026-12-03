@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { uploadManager } from './UploadManager';
 import { uploadEventBus } from './uploadEventBus';
-import { retryJob } from './uploadPipeline';
 import type { UploadJob } from './types';
 
 // Create a simple store for React sync
@@ -49,9 +48,11 @@ export function useUploadJobs() {
   const completedJobs = jobs.filter(j => j.status === 'complete');
   const partialFailureJobs = jobs.filter(j => j.status === 'partial_failure');
 
-  const retry = useCallback((jobId: string) => {
-    return retryJob(jobId);
-  }, []);
+  // Brief 97: the pipeline (tus, image compression) loads on first retry, not at launch.
+  const retry = useCallback(
+    (jobId: string): Promise<boolean> => import('./uploadPipeline').then((m) => m.retryJob(jobId)),
+    [],
+  );
 
   const dismiss = useCallback((jobId: string) => {
     uploadManager.dismiss(jobId);
