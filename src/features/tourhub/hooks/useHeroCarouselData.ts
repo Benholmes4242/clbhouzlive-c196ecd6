@@ -13,7 +13,8 @@
  * 3. All UPCOMING (by start_date ASC)
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getPlayersByNames } from '@/lib/tour/playersByNames';
 import { supabase } from '@/integrations/supabase/client';
 import { TOUR_CONFIG, type TourId } from './useOverviewData';
 import { activeTourList } from '../constants/tourMap';
@@ -101,6 +102,7 @@ export function mapTourSlug(tourName: string): TourId {
 
 export function useHeroCarouselData() {
   const { data: cache, isLoading: cacheLoading } = useTournamentsCache();
+  const queryClient = useQueryClient();
 
   return useQuery({
     queryKey: ['hero-carousel-data', cache ? 'ready' : 'waiting'],
@@ -152,17 +154,10 @@ export function useHeroCarouselData() {
               .eq('position', 1)
           : Promise.resolve({ data: [] }),
         defendingChampionNames.length > 0
-          ? supabase
-              .from('sr_players')
-              .select('sr_id, first_name, last_name, photo_url, pga_tour_id, headshot_override')
-              .or(
-                defendingChampionNames.map(name => {
-                  const parts = name.trim().split(' ');
-                  const first = parts[0];
-                  const last = parts.slice(1).join(' ');
-                  return `and(first_name.ilike.${first},last_name.ilike.${last})`;
-                }).join(',')
-              )
+          ? getPlayersByNames(queryClient, defendingChampionNames).then(
+              (data) => ({ data }),
+              () => ({ data: null }),
+            )
           : Promise.resolve({ data: [] }),
         allTournamentIds.length > 0
           ? supabase

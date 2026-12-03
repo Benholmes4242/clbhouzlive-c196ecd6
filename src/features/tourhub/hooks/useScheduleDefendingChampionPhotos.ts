@@ -2,8 +2,8 @@
  * useScheduleDefendingChampionPhotos
  *
  * Fetches defending-champion player photos for Schedule page upcoming rows.
- * Lifted from the proven useHeroCarouselData.ts pattern (single batched
- * `or()` query against sr_players using lowercased first/last name match).
+ * Brief 94: reads through the shared get_players_by_names cache
+ * (src/lib/tour/playersByNames.ts), the same one the hero uses.
  *
  * Inputs an array of upcoming tournaments (only those that pass the
  * Phase 2 show-the-section threshold) and returns a Map keyed by
@@ -14,8 +14,8 @@
  *
  * Cache: 30 minutes — defending champions don't change between page loads.
  */
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getPlayersByNames } from '@/lib/tour/playersByNames';
 import type { TourTournament } from './useTourHubData';
 
 export interface DefendingChampionEntry {
@@ -54,6 +54,7 @@ export function useScheduleDefendingChampionPhotos(
     .map((t) => t.defending_champion)
     .filter((n): n is string => !!n);
   const uniqueNames = Array.from(new Set(champNames)).sort();
+  const queryClient = useQueryClient();
 
   return useQuery<DefendingChampionMap>({
     queryKey: ['schedule', 'defending-champions', uniqueNames],
@@ -62,34 +63,15 @@ export function useScheduleDefendingChampionPhotos(
         return buildNameOnlyMap(tournaments ?? []);
       }
 
-      // Build batched or() expression matching first+last name (ilike, case-insensitive)
-      const orExpr = uniqueNames
-        .map((name) => {
-          const parts = name.trim().split(/\s+/);
-          const first = parts[0]?.replace(/[(),]/g, '') ?? '';
-          const last = parts.slice(1).join(' ').replace(/[(),]/g, '');
-          if (!first || !last) return null;
-          return `and(first_name.ilike.${first},last_name.ilike.${last})`;
-        })
-        .filter((s): s is string => !!s)
-        .join(',');
-
-      let photoByLowerName = new Map<string, string | null>();
-
-      if (orExpr) {
-        const { data, error } = await supabase
-          .from('sr_players')
-          .select('first_name, last_name, photo_url')
-          .or(orExpr);
-
-        if (error) {
-          console.warn('[useScheduleDefendingChampionPhotos] Lookup failed:', error.message);
-        } else {
-          (data ?? []).forEach((p: any) => {
-            const fullName = `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim().toLowerCase();
-            if (fullName) photoByLowerName.set(fullName, p.photo_url ?? null);
-          });
-        }
+      const photoByLowerName = new Map<string, string | null>();
+      try {
+        const data = await getPlayersByNames(queryClient, uniqueNames);
+        data.forEach((p) => {
+          const fullName = `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim().toLowerCase();
+          if (fullName) photoByLowerName.set(fullName, p.photo_url ?? null);
+        });
+      } catch (error) {
+        console.warn('[useScheduleDefendingChampionPhotos] Lookup failed:', (error as Error)?.message);
       }
 
       const map: DefendingChampionMap = new Map();
