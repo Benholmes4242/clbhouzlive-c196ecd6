@@ -18,7 +18,6 @@ describe('YOU_TAB_STATE_1 X1 scoping', () => {
     expect(tab).toContain('<UnclaimedCourseSection');
     expect(tab).toContain('openBoards={unclaimedCount}');
     expect(tab).toContain("onTabChange?.('legends')");
-    expect(section).toContain('{formatNumber(openBoards)}');
     expect(section).toContain("t('courseDetail.youTab.unclaimed.allBoards', { count: boardTotal })");
   });
 

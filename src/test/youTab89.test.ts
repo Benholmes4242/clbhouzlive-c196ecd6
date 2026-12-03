@@ -134,6 +134,9 @@ describe('projection zero-round form', () => {
 const read = (f: string) => fs.readFileSync(path.resolve(process.cwd(), f), 'utf8');
 
 describe('source scans', () => {
+  it('U5: Won and lost values are one decimal below five rounds, signed2 at five or more', () => {
+    expect(read('src/components/courses/course-detail/you/WonAndLostSection.tsx')).toContain("const dp = sample === 'field' ? 2 : 1;");
+  });
   it('branch C zero rounds renders no UpForGrabsSection', () => {
     const tab = read('src/components/courses/course-detail/CourseYouTab.tsx');
     expect(tab).not.toContain('{zeroRounds ? upForGrabs :');
