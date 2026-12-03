@@ -54,9 +54,12 @@ vi.mock('@/lib/whs/api', () => ({
   callDisconnectWhs: f.callDisconnectWhs,
   callDeleteWhsData: f.callDeleteWhsData,
 }));
-vi.mock('@/lib/whs/useSelectedCountry', () => ({
-  useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
-}));
+vi.mock('@/lib/whs/useSelectedCountry', async () => {
+  const { getCountryById } = await import('@/lib/whs/whsCountries');
+  return {
+    useSelectedCountry: () => ({ country: getCountryById('gb-eng'), setCountryId: () => {} }),
+  };
+});
 vi.mock('@/lib/whs/useDeclineHandicapChip', () => ({ useDeclineHandicapChip: () => vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: () => ({ update: () => ({ eq: () => Promise.resolve({ error: null }) }) }) },
