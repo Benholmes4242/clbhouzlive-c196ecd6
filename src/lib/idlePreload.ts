@@ -9,11 +9,11 @@
  *
  * The import() specifiers here must match the lazy() calls in App.tsx,
  * ChromeIsland.tsx and AppHeader.tsx so Vite shares one chunk per module.
- */
-*
+ *
  * Rule: App.tsx root overlays and heavy routes stay dynamic (overlays mount
  * after first open, then stay mounted) so the launch chunk stays small; add
  * new heavy root imports here as loaders, never as static imports.
+ */
 
 export const CHUNK_LOADERS = {
   fullscreenFeed: () => import('@/components/fullscreen-feed/FullscreenFeedOverlay'),
