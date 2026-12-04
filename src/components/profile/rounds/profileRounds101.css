@@ -53,6 +53,7 @@
 .pr101-rname { display:block; font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pr101-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:3px; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(248,250,252,.5); }
 .pr101-ochip { display:inline-flex; align-items:center; gap:4px; height:17px; padding:0 5px; border:1px solid rgba(255,255,255,.24); border-radius:5px; font-size:8.5px; font-weight:700; letter-spacing:.12em; color:#F8FAFC; box-sizing:border-box; }
+.pr101-early { display:flex; width:max-content; margin:8px 20px 0; font-size:9px; letter-spacing:.19em; text-transform:uppercase; }
 .pr101-ochip.m { color:rgba(248,250,252,.6); }
 .pr101-ochip i { display:inline-block; width:8px; height:8px; border-radius:50%; }
 .pr101-gross { display:flex; align-items:baseline; justify-content:flex-end; white-space:nowrap; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }

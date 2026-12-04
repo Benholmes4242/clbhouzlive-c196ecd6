@@ -12,7 +12,8 @@ import { useClubsCourses } from '@/components/profile/clubs/useClubsCourses';
 import { formatNumber } from '@/i18n/format';
 import { wherePlay, whereKicker, whereTitle, type Voice } from '../roundsTab101Rules';
 import type { ProfileRound } from '../useProfileRounds';
-import { fmt1 } from './roundsTokens';
+import { fmt1, RT } from './roundsTokens';
+import { isEarlyData } from '@/lib/earlyData';
 
 interface Props {
   rounds: ProfileRound[];
@@ -50,6 +51,8 @@ const CoursesPlayedSection: React.FC<Props> = ({ rounds, userId, viewerId, voice
   return (
     <section data-pr101-where style={{ marginTop: 34 }}>
       <Head86 kicker={whereKicker(voice)} title={w.pct != null ? whereTitle(w.lead, w.pct, voice) : ''} />
+      {/* Addendum A/C: one chip for the section's stated shares, gated on the same full-18 total the pct divides by. */}
+      {w.pct != null && isEarlyData(w.total) ? <span className="pr101-ochip pr101-early" data-pr101-early style={{ color: RT.MUTE }}>Early data</span> : null}
       <div className="pr101-where">
         <div className="pr101-wgrid pr101-whead"><span /><span>Rounds</span><span>Avg</span><span>Best</span></div>
         {w.rows.map((c) => (

@@ -1,0 +1,13 @@
+Brief 105, addendum C.
+
+O. THE CHIP TAKES THIS TAB'S EXISTING CHIP SHELL, NOT A NEW ONE. My "6% fill with a bright hairline edge" was the app-wide chip rule and it does not exist in this tab, so disregard it — the tab already has a chip language and the early-data chip joins it rather than introducing a sixth treatment. Use .pr101-ochip's shell exactly: transparent fill, 1px rgba(255,255,255,.24) border, its existing radius and padding. Do NOT use RT.SOFT, do not add a fill, and do not invent a third border alpha between .24 and .28.
+
+P. IT IS DIFFERENTIATED BY TEXT, NOT BY EDGE. The early-data chip must read quieter than the .pr101-ochip and .pr101-home chips it sits near, and that difference is carried by the label alone: RT.MUTE text at the canonical kicker metrics (9 / 700 / 0.19em, uppercase, "EARLY DATA"). Same shell, quieter ink. Quote RT.MUTE's literal in your report as planned.
+
+Q. REUSE OR COPY — REPORT WHICH, AND WHY. If .pr101-ochip is presentational and used only inside this tab, reuse the class. If it is used anywhere outside this tab, do NOT reuse it: copy its two literal values into the new chip's own rule so a later change to the early-data chip cannot move the other chips. Name the call sites you checked.
+
+R. POINT M — BOTH HEAD FIGURES MOVE ONTO 18-HOLE ROUNDS, AND THE COPY NAMES IT. A sentence cannot count two different populations: today the round count includes nine-hole rounds via rounds.length while the average comes from avgOf() and excludes them, so "4 rounds in 2026, averaging 80.5" is two measurements wearing one sentence. The average is the figure that cannot be widened — a nine-hole score has no place in an 18-hole scoring average — so the count narrows to match it. The head reads "{n} 18-hole rounds in {year}, averaging {avg}", with the same treatment on the friend and other variants. This is the same rule as L, applied to the head: every stated figure in this section counts full-18 rounds, and every sentence says so.
+
+S. K IS CLOSED — NO REDISTRIBUTION. Your worst realistic case is 101 and the theoretical ceiling is 102 across five rows. That is acceptable: a largest-remainder fix would make a row's figure disagree with the same course's figure elsewhere in the app, which is worse than a set summing to 101. Round each row independently, ship it, and do not revisit it.
+
+T. Rerunning shards 1 to 3 after the addendum work is right — do that before the reconciliation as you proposed, and keep Brief 105 stopped until all eight are clean on the final code.

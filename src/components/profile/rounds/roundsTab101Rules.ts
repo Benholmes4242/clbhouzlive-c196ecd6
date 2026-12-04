@@ -66,7 +66,7 @@ const possessive = (v: Voice) => (v.own ? 'your' : v.name ? `${v.name}'s` : 'the
 export function headSentence(rounds: ProfileRound[], p: Period, current: number, v: Voice): string {
   if (p === 'all') {
     const first = Math.min(...rounds.map(yearOf)); const a = avgOf(rounds);
-    return `${plural(rounds.length, 'round', 'rounds')} since ${first}${a != null ? `, averaging ${fmt1(a)}` : ''}`;
+    return `${plural(rounds.filter(scoring).length, '18-hole round', '18-hole rounds')} since ${first}${a != null ? `, averaging ${fmt1(a)}` : ''}`;
   }
   const rows = inPeriod(rounds, p);
   if (!rows.length) {
@@ -76,7 +76,8 @@ export function headSentence(rounds: ProfileRound[], p: Period, current: number,
     return `No rounds yet in ${p}.${la != null ? ` Last year ${who} ${fmt1(la)}` : ''}`;
   }
   const a = avgOf(rows);
-  const base = plural(rows.length, 'round', 'rounds') + ` in ${p}`;
+  // Addendum C (R): the count is the average's population, full-18 scored rounds, and says so.
+  const base = plural(rows.filter(scoring).length, '18-hole round', '18-hole rounds') + ` in ${p}`;
   if (a == null) return base;
   const prev = avgOf(inPeriod(rounds, p - 1));
   if (prev == null) return `${base}, averaging ${fmt1(a)}`;

@@ -32,13 +32,13 @@ afterEach(() => cleanup());
 describe('Brief 105 rules', () => {
   it('head sentences: better, worse, level, no previous year, All, empty current year', () => {
     const better = [rd('2026-03-01', 76), rd('2026-04-01', 78), rd('2025-05-01', 80)];
-    expect(R.headSentence(better, 2026, 2026, own)).toBe('2 rounds in 2026, averaging 77.0: 3.0 better than 2025');
+    expect(R.headSentence(better, 2026, 2026, own)).toBe('2 18-hole rounds in 2026, averaging 77.0: 3.0 better than 2025');
     const worse = [rd('2026-03-01', 82), rd('2025-05-01', 80)];
-    expect(R.headSentence(worse, 2026, 2026, own)).toBe('1 rounds in 2026, averaging 82.0: 2.0 worse than 2025'.replace('1 rounds', '1 round'));
-    expect(R.headSentence([rd('2026-03-01', 80), rd('2025-05-01', 80)], 2026, 2026, own)).toBe('1 round in 2026, averaging 80.0: level with 2025');
-    expect(R.headSentence([rd('2026-03-01', 80)], 2026, 2026, own)).toBe('1 round in 2026, averaging 80.0');
+    expect(R.headSentence(worse, 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 82.0: 2.0 worse than 2025');
+    expect(R.headSentence([rd('2026-03-01', 80), rd('2025-05-01', 80)], 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 80.0: level with 2025');
+    expect(R.headSentence([rd('2026-03-01', 80)], 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 80.0');
     expect(R.headSentence([rd('2026-03-01', 80, { total_holes: 9, is_nine_hole: true })], 2026, 2026, own)).toBe('1 round in 2026');
-    expect(R.headSentence(better, 'all', 2026, own)).toBe('3 rounds since 2025, averaging 78.0');
+    expect(R.headSentence(better, 'all', 2026, own)).toBe('3 18-hole rounds since 2025, averaging 78.0');
     expect(R.headSentence(better, 2027, 2027, own)).toBe('No rounds yet in 2027. Last year you averaged 77.0');
     expect(R.headSentence(better, 2027, 2027, { own: false, name: 'Billy' })).toBe('No rounds yet in 2027. Last year Billy averaged 77.0');
     expect(R.headSentence(better, 2027, 2027, { own: false, name: null })).toBe('No rounds yet in 2027. Last year they averaged 77.0');
@@ -242,5 +242,23 @@ describe('Brief 105 tab', () => {
     expect(bars[0]).toContain(`width: ${(3 / 7) * 100}%`);
     expect(bars[1]).toContain(`width: ${(2 / 7) * 100}%`);
     expect(readFileSync('src/components/profile/rounds/profileRounds101.css', 'utf8')).toMatch(/\.pr101-bar i \{[^}]*min-width:2px/);
+  });
+  it('addendum A/C: early-data chip below ten full-18 rounds, not at exactly ten; title byte-identical; own and visitor', () => {
+    const set = (n: number) => Array.from({ length: n }, (_, i) => rd(`${Y}-03-01`, 80, { whs_score_id: `e${i}`, course_id: 'a', course_name: 'Course a' }));
+    for (const p of [{}, { isOwnProfile: false, ownerFirstName: 'Billy' }, { isOwnProfile: false, ownerFirstName: null }]) {
+      s.rounds = set(9);
+      const nine = mount(p);
+      const t9 = q(nine.container, '[data-pr101-where] [data-ov48-head]')!.textContent;
+      const chip = q(nine.container, '[data-pr101-where] [data-pr101-early]');
+      expect(chip).not.toBeNull();
+      expect(chip!.className).toBe('pr101-ochip pr101-early');
+      nine.unmount();
+      s.rounds = set(10);
+      const ten = mount(p);
+      expect(q(ten.container, '[data-pr101-where] [data-ov48-head]')).not.toBeNull();
+      expect(q(ten.container, '[data-pr101-early]')).toBeNull();
+      expect(q(ten.container, '[data-pr101-where] [data-ov48-head]')!.textContent).toBe(t9);
+      ten.unmount();
+    }
   });
 });
