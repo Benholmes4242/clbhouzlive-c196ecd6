@@ -167,3 +167,8 @@ Own and visitor profiles at 320, 375 and 390px; long two-line name; friends-only
 ## Commit
 
 Approved HH3 fix and sweep evidence commit: `bb62e35456`. Final reconciliation/report update is committed separately; its hash is given in the closing response. Prior implementation checkpoints and diagnostic reports are preserved in history.
+## Coach slim-row fix (follow-up)
+
+Page passes the coach line only after a successful coach read with content; CSS display gates removed; three new tests in profile98.test.tsx. No other test edits.
+Four sequential JSON shards (exit 0 each, zero hits for "Unhandled", "Vitest caught", "export is defined"): 2,896 / 2,828 / 2,903 / 3,134.
+Total 11,761 tests / 1,046 files vs 11,758 / 1,046; sole delta profile98.test.tsx +3 tests, no file missing or duplicated, 0 failures.
