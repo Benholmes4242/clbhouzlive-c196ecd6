@@ -1,5 +1,7 @@
 /**
  * BRIEF_PROFILE_ROUNDS_TAB — a member's round history on their profile.
+ * Brief 105 (mock101): head/chips/tiles, The year(s), Records, Where you play
+ * and The log; pure rules in roundsTab101Rules.ts, styles in profileRounds101.css.
  *
  * Missing data is ABSENT, never approximated:
  *  - course_par null  → no to-par figure and out of the to-par average; the
@@ -16,25 +18,22 @@ import type { RoundVideo } from '@/features/creator/profileCreator';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
+import { countsTowardIndex } from '@/lib/whs/counting';
 import { LinkedHandicapNotice } from '../hero/LinkedHandicapNotice';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
-import { CHART } from '@/components/profile/handicap/whs/charts/tokens';
-import { MEMBER_CELL } from '@/lib/tokens/surfaces';
-import { formatDayMonthShortGB, formatNumber } from '@/i18n/format';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { formatNumber } from '@/i18n/format';
 import SeasonSection from './sections/SeasonSection';
 import YearSection from './sections/YearSection';
 import CoursesPlayedSection from './sections/CoursesPlayedSection';
 import { courseStats, parsePlayDate } from './roundsDerivations';
-import { KICKER, RT, TAB, TITLE } from './sections/roundsTokens';
-import { A, FIGS, SANS } from '@/features/courses/components/holes/analytical/tokens';
-import RailChips from '@/components/ui/RailChips';
-import { CAPS, FeatPill, Pill, roundFeats, vsHandicapLabel } from '@/features/explore-magazine/AchievementCallout';
+import { SANS } from '@/features/courses/components/holes/analytical/tokens';
+import { roundFeats, vsHandicapLabel } from '@/features/explore-magazine/AchievementCallout';
 import { handicapPairDisplay } from '@/features/explore-magazine/circleHandicap';
 import { toParLabel } from '@/features/explore-magazine/exploreCopy';
-import { AwardCluster } from '@/features/explore-magazine/AwardCluster';
-import { TOPAR_UNDER_DARK } from '@/features/tourhub/_shared/tokens';
-const medalTotal = (r: ProfileRound) => (r.medals_gold ?? 0) + (r.medals_silver ?? 0) + (r.medals_bronze ?? 0);
 import { isFullEighteen, useOwnHandicapVisibility, useProfileRounds, type ProfileRound } from './useProfileRounds';
+import { avgOf, bestIdsByYear, dayMon, dayMonYear, defaultPeriod, fmt1, logTitle, records, recordsTitle, roundsCourseLabel, type Period, type Voice } from './roundsTab101Rules';
+import './profileRounds101.css';
 
 interface Props {
   userId: string;
@@ -46,89 +45,83 @@ interface Props {
 
 type Sort = 'recent' | 'lowest' | 'course';
 const INITIAL_ROWS = 20;
-const COL = { gross: 46, net: 34, vs: 34, index: 44 } as const;
+const medalTotal = (r: ProfileRound) => (r.medals_gold ?? 0) + (r.medals_silver ?? 0) + (r.medals_bronze ?? 0);
+const byDateDesc = (a: ProfileRound, b: ProfileRound) => parsePlayDate(b.play_date).getTime() - parsePlayDate(a.play_date).getTime();
+const keyOf = (r: ProfileRound) => r.course_id || `name:${r.course_name ?? 'unknown'}`;
+const Chev = () => <svg className="pr101-chev" width="8" height="12" viewBox="0 0 8 12" aria-hidden><path d="M1.5 1.5 6 6l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-const byDateDesc = (a: ProfileRound, b: ProfileRound) =>
-  parsePlayDate(b.play_date).getTime() - parsePlayDate(a.play_date).getTime();
-
-const DIVIDER: React.CSSProperties = {
-  display: 'flex', alignItems: 'baseline', padding: '20px 0 8px',
-};
-const DIVIDER_TITLE: React.CSSProperties = { fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: RT.INK, ...TAB };
-
-type Item = { kind: 'head'; key: string; title: string } | { kind: 'row'; r: ProfileRound };
+type Item = { kind: 'head'; key: string; title: string; sub?: string } | { kind: 'row'; r: ProfileRound };
 
 /** Only the empty owner surface needs link state; populated/visitor histories
  * retain their existing query ownership and never mount a connection invite. */
-function EmptyRoundsConnection({ userId, children }: { userId: string; children: React.ReactNode }) {
+function EmptyRoundsConnection({ userId }: { userId: string }) {
+  const navigate = useNavigate();
   const chip = useOwnHandicapState(userId);
   if (!chip.settled || chip.noHandicap) return null;
-  if (chip.linked) return <div style={{ padding: '24px 20px 32px', fontFamily: SANS }}>
-    <LinkedHandicapNotice provider={chip.connection?.provider} />
+  if (chip.linked) return <div className="pr101" data-pr101-linked style={{ fontFamily: SANS }}>
+    <Head86 kicker="Rounds" title="Your rounds are on their way" />
+    <div className="pr101-linked"><LinkedHandicapNotice provider={chip.connection?.provider} /></div>
   </div>;
-  return <>{children}</>;
+  return <div className="pr101" data-pr101-connect style={{ fontFamily: SANS }}>
+    <Head86 kicker="Rounds" title="No rounds yet" />
+    <div className="pr101-connect">
+      <b>Connect your handicap</b>
+      <p>Every round you play lands here: your season, your records, where you play and the full log, synced from England Golf and the other unions.</p>
+      <button type="button" className="pr101-white" onClick={() => navigate('/manage/handicap')}>Connect your handicap</button>
+    </div>
+  </div>;
+}
+
+export function RoundsSkeleton() {
+  return <div className="pr101" aria-busy="true" data-pr101-loading style={{ padding: '28px 0 32px' }}>
+    <div style={{ padding: '0 20px' }}><span className="pr101-bone" style={{ width: 84, height: 10 }} /><span className="pr101-bone" style={{ width: 278, maxWidth: '100%', height: 20, marginTop: 10 }} /></div>
+    <div className="pr101-chips">{[0, 1, 2, 3].map((i) => <span key={i} className="pr101-bone" style={{ width: 62, height: 32, borderRadius: 11, flex: 'none' }} />)}</div>
+    <div className="pr101-tiles">{[0, 1, 2].map((i) => <span key={i} className="pr101-bone" style={{ height: 82, borderRadius: 18 }} />)}</div>
+    <div style={{ padding: '34px 20px 0' }}><span className="pr101-bone" style={{ width: 84, height: 10 }} /><span className="pr101-bone" style={{ width: 244, maxWidth: '100%', height: 20, marginTop: 10 }} /></div>
+    <span className="pr101-bone" style={{ height: 132, margin: '14px 16px 0', borderRadius: 18 }} />
+  </div>;
 }
 
 const ProfileRoundsTab: React.FC<Props> = ({ userId, isOwnProfile, viewerId, isCreator = false, ownerFirstName = null }) => {
   const { t } = useTranslation('profile');
   const navigate = useNavigate();
-  const { data: rounds = [], isLoading } = useProfileRounds(userId);
+  const q = useProfileRounds(userId);
+  const rounds = q.data ?? [];
   const { data: ownVisibility } = useOwnHandicapVisibility(userId, isOwnProfile);
   const [sort, setSort] = React.useState<Sort>('recent');
   const [showAll, setShowAll] = React.useState(false);
   const [openId, setOpenId] = React.useState<string | null>(null);
-
-  // Derivation only (5.14 tint) — never rendered as a figure of its own.
-  const stats = React.useMemo(() => {
-    const grosses = rounds.filter(isFullEighteen).map((r) => r.gross_score).filter((g): g is number => g != null);
-    return { best: grosses.length ? Math.min(...grosses) : null };
-  }, [rounds]);
-
   const today = React.useMemo(() => new Date(), []);
   const year = today.getFullYear();
+  const [picked, setPicked] = React.useState<Period | null>(null);
+  const voice: Voice = { own: isOwnProfile, name: isOwnProfile ? null : ownerFirstName?.trim() || null };
+  const bestIds = React.useMemo(() => bestIdsByYear(rounds), [rounds]);
 
-  if (isLoading) {
-    return <div style={{ height: 240 }} aria-busy="true" />;
+  if (q.isLoading) return <RoundsSkeleton />;
+  if (q.isError) {
+    return <div className="pr101 pr101-err" data-pr101-error style={{ fontFamily: SANS }}>
+      <b>Couldn&apos;t load rounds</b>
+      <p>Check your connection and try again.</p>
+      <button type="button" className="pr101-white" onClick={() => { void q.refetch?.(); }}>Retry</button>
+    </div>;
   }
-
   if (rounds.length === 0) {
     if (!isOwnProfile) return null;
-    return (
-      <EmptyRoundsConnection userId={userId}>
-      <div style={{ padding: '24px 20px 32px', fontFamily: SANS }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: CHART.INK }}>
-          {t('rounds.empty.title', 'No rounds yet')}
-        </div>
-        <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.55, color: CHART.MUTE }}>
-          {t('rounds.empty.body', 'Connect your handicap and every round you play lands here, hole by hole.')}
-        </p>
-        <div style={{ marginTop: 20 }}>
-          <button
-            type="button"
-            onClick={() => navigate('/manage/handicap')}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', background: CHART.INK, color: CHART.CANVAS, border: 0, borderRadius: 12, padding: 14, fontFamily: SANS, fontSize: 13.5, fontWeight: 700, letterSpacing: '0.02em', cursor: 'pointer' }}
-          >
-            {t('rounds.empty.cta', 'Connect your handicap')} <span aria-hidden>{'\u203A'}</span>
-          </button>
-        </div>
-      </div>
-      </EmptyRoundsConnection>
-    );
+    return <EmptyRoundsConnection userId={userId} />;
   }
 
+  const period: Period = picked ?? defaultPeriod(rounds, year);
+  const emptyYear = period !== 'all' && !rounds.some((r) => parsePlayDate(r.play_date).getFullYear() === period);
   const isPrivateOwn = isOwnProfile && ownVisibility === 'private';
+  const recs = records(rounds, year);
 
-  // 5.3 / 5.4 / 5.5 — every order is set by the client.
   let ordered: ProfileRound[];
   if (sort === 'lowest') {
     ordered = rounds.filter((r) => isFullEighteen(r) && r.gross_score != null)
       .sort((a, b) => (a.gross_score as number) - (b.gross_score as number) || byDateDesc(a, b));
   } else if (sort === 'course') {
     const rank = new Map(courseStats(rounds).map((c, i) => [c.key, i]));
-    const keyOf = (r: ProfileRound) => r.course_id || `name:${r.course_name ?? 'unknown'}`;
-    ordered = [...rounds].sort((a, b) =>
-      (rank.get(keyOf(a)) ?? Infinity) - (rank.get(keyOf(b)) ?? Infinity)
-      || keyOf(a).localeCompare(keyOf(b)) || byDateDesc(a, b));
+    ordered = [...rounds].sort((a, b) => (rank.get(keyOf(a)) ?? Infinity) - (rank.get(keyOf(b)) ?? Infinity) || keyOf(a).localeCompare(keyOf(b)) || byDateDesc(a, b));
   } else {
     ordered = [...rounds].sort(byDateDesc);
   }
@@ -138,67 +131,43 @@ const ProfileRoundsTab: React.FC<Props> = ({ userId, isOwnProfile, viewerId, isC
   let lastKey: string | null = null;
   for (const r of visible) {
     if (sort === 'recent') {
-      const y = parsePlayDate(r.play_date).getFullYear();
-      if (String(y) !== lastKey) {
-        items.push({ kind: 'head', key: `y${y}`, title: String(y) });
-        lastKey = String(y);
-      }
+      const y = String(parsePlayDate(r.play_date).getFullYear());
+      if (y !== lastKey) { items.push({ kind: 'head', key: `y${y}`, title: y }); lastKey = y; }
     } else if (sort === 'course') {
-      const k = r.course_id || `name:${r.course_name ?? 'unknown'}`;
+      const k = keyOf(r);
       if (k !== lastKey) {
-        items.push({ kind: 'head', key: `c${k}`, title: r.course_name ?? '' });
+        const group = rounds.filter((x) => keyOf(x) === k);
+        const a = avgOf(group);
+        items.push({ kind: 'head', key: `c${k}`, title: roundsCourseLabel(r.course_name), sub: ` · ${group.length} ${group.length === 1 ? 'round' : 'rounds'}${a != null ? ` · avg ${fmt1(a)}` : ''}` });
         lastKey = k;
       }
     }
     items.push({ kind: 'row', r });
   }
 
-  const colLabel: React.CSSProperties = { textAlign: 'right', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: RT.DIM };
-  let firstInGroup = true;
-
   const renderLog = (roundVideos = new Map<string, RoundVideo[]>()) => {
-    firstInGroup = true;
+    let first = sort === 'lowest';
     return (
-      <section style={{ marginTop: 32 }}>
-        <div style={{ ...KICKER, color: isOwnProfile ? A.AMBER : A.INK }}>Every round</div>
-        <div style={TITLE}>The log</div>
-        <RailChips
-          size="sm"
-          options={[
-            { id: 'recent', label: t('rounds.sort.recent', 'Recent') },
-            { id: 'lowest', label: t('rounds.sort.lowest', 'Lowest') },
-            { id: 'course', label: t('rounds.sort.course', 'By course') },
-          ]}
-          value={sort}
-          onChange={(next) => { setSort(next as Sort); }}
-          ariaLabel={t('rounds.sort.a11y', 'Sort rounds')}
-          style={{ marginTop: 14 }}
-        />
-
-        <div style={{ display: 'flex', gap: 10, paddingBottom: 6, borderBottom: `1px solid ${RT.HAIRLINE}`, marginTop: 14 }}>
-          <span style={{ flex: 1 }} />
-          <span style={{ ...colLabel, width: COL.gross }}>Gross</span>
-          <span style={{ ...colLabel, width: COL.net }}>Net</span>
-          <span style={{ ...colLabel, width: COL.vs }}>Vs hcp</span>
-          <span style={{ ...colLabel, width: COL.index }}>Index</span>
+      <section data-pr101-log style={{ marginTop: 34 }}>
+        <Head86 kicker="The log" title={logTitle(sort)} />
+        <div className="pr101-chips" role="group" aria-label={t('rounds.sort.a11y', 'Sort rounds')}>
+          {(['recent', 'lowest', 'course'] as const).map((s) => (
+            <button key={s} type="button" className="pr101-chip" data-pr101-sort={s} aria-pressed={sort === s} onClick={() => setSort(s)}>
+              {s === 'recent' ? t('rounds.sort.recent', 'Recent') : s === 'lowest' ? t('rounds.sort.lowest', 'Lowest') : t('rounds.sort.course', 'By course')}
+            </button>
+          ))}
         </div>
-
+        <div className="pr101-lgrid pr101-lhead"><span /><span>Gross</span><span>Net</span><span>Vs hcp</span><span>Index</span></div>
         <div>
           {items.map((it) => {
             if (it.kind === 'head') {
-              firstInGroup = true;
-              return (
-                <div key={it.key} style={DIVIDER}>
-                  <span style={{ ...DIVIDER_TITLE, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</span>
-                </div>
-              );
+              first = true;
+              return <div key={it.key} className="pr101-group" data-pr101-group>{it.title}{it.sub ? <small>{it.sub}</small> : null}</div>;
             }
             const r = it.r;
-            const first = firstInGroup;
-            firstInGroup = false;
+            const isFirst = first; first = false;
             const full18 = isFullEighteen(r);
             const toPar = full18 && r.gross_score != null && r.course_par != null ? r.gross_score - r.course_par : null;
-            const isBest = full18 && stats.best != null && r.gross_score === stats.best;
             const fs = roundFeats(r, t);
             const net = full18 && r.nett_score != null ? Number(r.nett_score) : null;
             const hasVs = net != null && r.course_par != null;
@@ -207,94 +176,87 @@ const ProfileRoundsTab: React.FC<Props> = ({ userId, isOwnProfile, viewerId, isC
             // Deliberately NOT the member's current index: hcp_at_time is the index
             // they held for THAT round. Same header as Explore, different question. Do not "fix".
             const hcpPair = handicapPairDisplay({ handicapIndex: r.hcp_at_time, deltaIndex: r.delta_index });
-            const fig: React.CSSProperties = { textAlign: 'right', fontSize: 12.5, fontWeight: 700, ...TAB };
+            const m = medalTotal(r);
             return (
-              <button
-                key={r.whs_score_id}
-                type="button"
-                onClick={() => setOpenId(r.whs_score_id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'transparent', border: 0, borderTop: first ? 0 : `1px solid ${RT.SOFT}`, padding: '9px 0', cursor: 'pointer', fontFamily: SANS }}
-              >
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: RT.INK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {r.course_name ?? ''}
-                  </span>
-                  <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: RT.DIM, ...TAB }}>
-                    <span>{formatDayMonthShortGB(parsePlayDate(r.play_date))}</span>
+              <button key={r.whs_score_id} type="button" className="pr101-row pr101-lgrid" data-pr101-round={r.whs_score_id} data-first={isFirst ? '' : undefined} onClick={() => setOpenId(r.whs_score_id)}>
+                <span style={{ minWidth: 0 }}>
+                  <span className="pr101-rname">{sort === 'course' ? dayMonYear(r.play_date) : roundsCourseLabel(r.course_name)}</span>
+                  <span className="pr101-meta pr101-tab">
+                    {sort !== 'course' ? <span>{dayMon(r.play_date)}</span> : null}
                     <RoundVideoPill rows={roundVideos.get(r.whs_score_id) ?? []} self={isOwnProfile} />
-                    {medalTotal(r) > 0 ? (
-                      <Pill padding="3px 8px">
-                        <AwardCluster scale="pill" gold={r.medals_gold ?? 0} silver={r.medals_silver ?? 0} bronze={r.medals_bronze ?? 0} surfaceColor={CHART.CANVAS} />
-                      </Pill>
-                    ) : null}
-                    {!full18 ? (
-                      <Pill tone={CHART.MUTE} style={CAPS}>
-                        {r.whs_joined && r.is_nine_hole ? t('rounds.nineHoles', '9 holes') : t('rounds.notFull', 'Not a full 18')}
-                      </Pill>
-                    ) : null}
-                    {fs.map((f) => <FeatPill key={f} label={f} />)}
+                    {bestIds.has(r.whs_score_id) ? <span className="pr101-ochip" data-pr101-best>BEST</span> : null}
+                    {m > 0 ? <span className="pr101-ochip" data-pr101-medal-chip>
+                      {(r.medals_gold ?? 0) > 0 ? <i style={{ background: '#F5C542' }} /> : null}
+                      {(r.medals_silver ?? 0) > 0 ? <i style={{ background: '#C9CED6' }} /> : null}
+                      {(r.medals_bronze ?? 0) > 0 ? <i style={{ background: '#C68A55' }} /> : null}
+                      {m}
+                    </span> : null}
+                    {fs.map((f) => <span key={f} className="pr101-ochip" data-pr101-feat>{f.toUpperCase()}</span>)}
+                    {!full18 ? <span className="pr101-ochip m">{(r.whs_joined && r.is_nine_hole ? t('rounds.nineHoles', '9 holes') : t('rounds.notFull', 'Not a full 18')).toUpperCase()}</span> : null}
                   </span>
                 </span>
-                <span style={{ width: COL.gross, flex: 'none', textAlign: 'right', fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: isBest ? CHART.AMBER : RT.INK, ...TAB }}>
+                <span className="pr101-gross">
+                  {countsTowardIndex(r) ? <i className="pr101-count" data-pr101-counting aria-label="Counts towards index" /> : null}
                   {r.gross_score != null ? String(r.gross_score) : ''}
-                  {toParText ? (
-                    <span style={{ marginLeft: 3, fontSize: 9.5, fontWeight: 700, letterSpacing: 0, color: (toPar ?? 0) < 0 ? TOPAR_UNDER_DARK : A.MUTE }}>{toParText}</span>
-                  ) : null}
+                  {toParText ? <em className={(toPar ?? 0) < 0 ? 'u' : undefined}>{toParText}</em> : null}
                 </span>
-                <span style={{ ...fig, width: COL.net, flex: 'none', color: RT.BODY }}>{net != null ? String(net) : ''}</span>
-                <span style={{ ...fig, width: COL.vs, flex: 'none', color: under ? TOPAR_UNDER_DARK : RT.INK }}>
-                  {hasVs ? vsHandicapLabel(net!, r.course_par!) : ''}
-                </span>
-                <span style={{ ...fig, width: COL.index, flex: 'none', color: RT.MUTE, whiteSpace: 'nowrap' }}>
+                <span className="pr101-fig m">{net != null ? String(net) : ''}</span>
+                <span className={`pr101-fig${under ? ' u' : ''}`}>{hasVs ? vsHandicapLabel(net!, r.course_par!) : ''}</span>
+                <span className="pr101-fig m">
                   {hcpPair?.index ?? ''}
-                  {hcpPair?.delta ? (
-                    <span style={{ marginLeft: 2, fontSize: 9.5, color: hcpPair.delta.tone }} aria-hidden>{hcpPair.delta.arrow}</span>
-                  ) : null}
+                  {hcpPair?.delta ? <sup style={{ color: hcpPair.delta.tone }} aria-hidden>{hcpPair.delta.arrow}</sup> : null}
                 </span>
               </button>
             );
           })}
         </div>
-
         {!showAll && ordered.length > INITIAL_ROWS ? (
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            style={{ display: 'block', marginTop: 16, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', fontFamily: SANS, fontSize: 12, fontWeight: 700, color: CHART.AMBER }}
-          >
-            {`Show all ${formatNumber(rounds.length)} ›`}
-          </button>
+          <button type="button" className="pr101-more" data-pr101-show-all onClick={() => setShowAll(true)}>{`Show all ${formatNumber(rounds.length)} ›`}</button>
         ) : null}
       </section>
     );
   };
 
   return (
-    <div style={{ padding: '8px 18px 32px', fontFamily: SANS }}>
+    <div className="pr101" style={{ fontFamily: SANS }}>
       {isPrivateOwn ? (
-        <div style={{ background: MEMBER_CELL, borderRadius: 12, padding: '12px 14px', marginBottom: 20 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: CHART.INK }}>
-            {t('rounds.private.title', 'Only you can see this')}
-          </div>
-          <div style={{ marginTop: 4, fontSize: 12, lineHeight: 1.5, color: CHART.MUTE }}>
-            {t('rounds.private.body', 'Your handicap is set to private. To share your rounds, change Handicap visibility in Edit profile.')}
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/edit-profile')}
-            style={{ marginTop: 8, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', fontFamily: SANS, fontSize: 11, fontWeight: 700, letterSpacing: '0.11em', textTransform: 'uppercase', color: CHART.INK }}
-          >
-            {t('rounds.private.cta', 'Privacy settings')} ›
-          </button>
+        <div className="pr101-private" data-pr101-private>
+          <b>{t('rounds.private.title', 'Only you can see this')}</b>
+          <p>Your handicap is set to private, so your rounds are hidden from everyone else.</p>
+          <button type="button" onClick={() => navigate('/edit-profile')}>{t('rounds.private.cta', 'Privacy settings')} ›</button>
         </div>
       ) : null}
-
-      <SeasonSection rounds={rounds} year={year} userId={userId} isOwnProfile={isOwnProfile} ownerFirstName={ownerFirstName} />
-      <div style={{ marginTop: 32 }}><YearSection rounds={rounds} year={year} today={today} isOwnProfile={isOwnProfile} ownerFirstName={ownerFirstName} /></div>
-      <div style={{ marginTop: 32 }}><CoursesPlayedSection rounds={rounds} userId={userId} viewerId={viewerId} isOwnProfile={isOwnProfile} ownerFirstName={ownerFirstName} /></div>
-
+      <div style={{ marginTop: isPrivateOwn ? 28 : 20 }}>
+        <SeasonSection rounds={rounds} period={period} onPeriod={setPicked} current={year} voice={voice} />
+      </div>
+      {!emptyYear ? <YearSection rounds={rounds} period={period} today={today} voice={voice} /> : null}
+      {recs && recs.length ? (
+        <section data-pr101-records style={{ marginTop: 34 }}>
+          <Head86 kicker="Records" title={recordsTitle(voice)} />
+          <div className="pr101-card">
+            {recs.map((rec) => rec.roundId ? (
+              <button key={rec.key} type="button" className="pr101-rec" data-pr101-record={rec.key} onClick={() => setOpenId(rec.roundId)}>
+                <b>{rec.value}</b>
+                <span className="pr101-rec-m"><strong>{rec.label}</strong><small>{rec.caption}</small></span>
+                <Chev />
+              </button>
+            ) : (
+              <div key={rec.key} className="pr101-rec" data-pr101-record={rec.key} data-static="">
+                <b>{rec.value}</b>
+                <span className="pr101-rec-m"><strong>{rec.label}</strong>
+                  <small className="pr101-medals">
+                    {rec.medals && rec.medals.gold ? <span><i className="pr101-dot g" />{rec.medals.gold}</span> : null}
+                    {rec.medals && rec.medals.silver ? <span><i className="pr101-dot s" />{rec.medals.silver}</span> : null}
+                    {rec.medals && rec.medals.bronze ? <span><i className="pr101-dot b" />{rec.medals.bronze}</span> : null}
+                  </small>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      <CoursesPlayedSection rounds={rounds} userId={userId} viewerId={viewerId} voice={voice} />
       {isCreator ? <ProfileRoundVideos userId={userId} viewerId={viewerId} rounds={rounds}>{renderLog}</ProfileRoundVideos> : renderLog()}
-
       <RoundDetailSheet open={openId != null} onClose={() => setOpenId(null)} scoreId={openId} profileUserId={userId} />
     </div>
   );

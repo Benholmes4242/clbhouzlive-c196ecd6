@@ -1,0 +1,79 @@
+/* Brief 105 — golfer profile Rounds tab (mock101). No amber; weights ≤700; press feedback opacity only. */
+.pr101 { padding:8px 0 32px; min-width:0; overflow-x:hidden; color:#F8FAFC; }
+.pr101 button { font-family:inherit; -webkit-tap-highlight-color:transparent; }
+.pr101 button:active { opacity:.7; }
+.pr101 .pr101-tab { font-variant-numeric:tabular-nums; font-feature-settings:"kern" 1, "liga" 1; }
+.pr101-chips { display:flex; gap:6px; padding:12px 16px 0; overflow-x:auto; scrollbar-width:none; white-space:nowrap; }
+.pr101-chips::-webkit-scrollbar { display:none; }
+.pr101-chip { flex:none; height:32px; padding:0 13px; border:0; border-radius:11px; background:#141418; color:rgba(248,250,252,.58); font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; }
+.pr101-chip[aria-pressed='true'] { background:#2a2a31; color:#F8FAFC; }
+.pr101-note { margin:12px 20px 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.7); }
+.pr101-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:8px 16px 0; }
+.pr101-tile { min-width:0; border-radius:18px; background:#141418; padding:12px 8px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+.pr101-tile b { font-size:24px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.pr101-tile span { margin-top:2px; font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.pr101-tile small { margin-top:3px; font-size:11px; font-weight:600; color:rgba(248,250,252,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pr101-panel { margin:14px 16px 0; padding:12px 12px 8px; border-radius:18px; background:#141418; }
+.pr101-legend { display:flex; gap:16px; margin:8px 20px 0; font-size:11px; color:rgba(248,250,252,.55); }
+.pr101-legend span { display:inline-flex; align-items:center; gap:6px; }
+.pr101-legend i { display:block; width:8px; height:8px; border-radius:2px; background:rgba(248,250,252,.3); }
+.pr101-legend i.pr101-line { height:2px; border-radius:1px; background:#F8FAFC; }
+.pr101-card { margin:12px 16px 0; padding:2px 14px; border-radius:18px; background:#141418; }
+.pr101-rec { display:flex; align-items:center; gap:12px; width:100%; padding:11px 0; border:0; background:transparent; color:#F8FAFC; text-align:left; cursor:pointer; }
+.pr101-rec + .pr101-rec { border-top:1px solid rgba(255,255,255,.07); }
+.pr101-rec[data-static] { cursor:default; }
+.pr101-rec > b { flex:none; width:56px; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pr101-rec-m { flex:1; min-width:0; }
+.pr101-rec-m strong { display:block; font-size:13px; font-weight:700; }
+.pr101-rec-m small { display:flex; align-items:center; gap:4px; margin-top:2px; font-size:12px; color:rgba(248,250,252,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pr101-rec-m small.pr101-medals { gap:10px; }
+.pr101-chev { flex:none; color:rgba(248,250,252,.45); }
+.pr101-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+.pr101-dot.g { background:#F5C542; } .pr101-dot.s { background:#C9CED6; } .pr101-dot.b { background:#C68A55; }
+.pr101-where { margin:12px 20px 0; }
+.pr101-wgrid { display:grid; grid-template-columns:minmax(0,1fr) 34px 38px 32px; gap:8px; align-items:center; }
+.pr101-whead span { text-align:right; font-size:8.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pr101-wrow { width:100%; padding:9px 0; border:0; border-top:1px solid rgba(255,255,255,.07); background:transparent; color:#F8FAFC; text-align:left; cursor:pointer; margin-top:6px; }
+.pr101-wrow + .pr101-wrow { margin-top:0; }
+.pr101-wname { display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:700; }
+.pr101-wname > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pr101-home { flex:none; padding:1px 5px; border:1px solid rgba(255,255,255,.28); border-radius:5px; font-size:8px; font-weight:700; letter-spacing:.12em; }
+.pr101-bar { display:block; height:4px; margin-top:6px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+.pr101-bar i { display:block; height:100%; border-radius:2px; background:rgba(248,250,252,.55); }
+.pr101-wfig { text-align:right; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pr101-wfig.m { color:rgba(248,250,252,.6); }
+.pr101-lgrid { display:grid; grid-template-columns:minmax(0,1fr) 46px 32px 38px 42px; gap:8px; align-items:center; }
+.pr101-lhead { margin:14px 20px 0; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.12); }
+.pr101-lhead span { text-align:right; font-size:8.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(248,250,252,.45); }
+.pr101-group { margin:18px 20px 4px; font-size:15px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pr101-group small { font-size:12px; font-weight:600; letter-spacing:0; color:rgba(248,250,252,.5); }
+.pr101-row { width:calc(100% - 40px); margin:0 20px; padding:10px 0; border:0; border-top:1px solid rgba(255,255,255,.07); background:transparent; color:#F8FAFC; text-align:left; cursor:pointer; box-sizing:border-box; }
+.pr101-row[data-first] { border-top:0; }
+.pr101-rname { display:block; font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pr101-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:3px; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.pr101-ochip { display:inline-flex; align-items:center; gap:4px; height:17px; padding:0 5px; border:1px solid rgba(255,255,255,.24); border-radius:5px; font-size:8.5px; font-weight:700; letter-spacing:.12em; color:#F8FAFC; box-sizing:border-box; }
+.pr101-ochip.m { color:rgba(248,250,252,.6); }
+.pr101-ochip i { display:inline-block; width:8px; height:8px; border-radius:50%; }
+.pr101-gross { display:flex; align-items:baseline; justify-content:flex-end; white-space:nowrap; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pr101-gross em { margin-left:2px; font-style:normal; font-size:9.5px; font-weight:700; color:rgba(248,250,252,.5); }
+.pr101-gross em.u { color:#3DDC97; }
+.pr101-count { display:inline-block; width:6px; height:6px; margin-right:5px; border-radius:50%; background:#3DDC97; align-self:center; }
+.pr101-fig { text-align:right; white-space:nowrap; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pr101-fig.m { color:rgba(248,250,252,.6); }
+.pr101-fig.u { color:#3DDC97; }
+.pr101-fig sup { margin-left:2px; font-size:9.5px; vertical-align:baseline; }
+.pr101-more { display:block; margin:16px 20px 0; padding:0; border:0; background:transparent; color:#F8FAFC; font-size:13px; font-weight:700; cursor:pointer; }
+.pr101-private { margin:20px 16px 0; padding:12px 14px; border-radius:16px; background:#141418; }
+.pr101-private b { display:block; font-size:13.5px; font-weight:700; }
+.pr101-private p { margin:4px 0 0; font-size:12.5px; line-height:1.5; color:rgba(248,250,252,.6); }
+.pr101-private button { margin-top:8px; padding:0; border:0; background:transparent; color:#F8FAFC; font-size:12.5px; font-weight:700; cursor:pointer; }
+.pr101-connect { margin:16px 16px 0; padding:18px 16px; border-radius:18px; background:#141418; }
+.pr101-connect b { display:block; font-size:16px; font-weight:700; }
+.pr101-connect p { margin:5px 0 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.6); }
+.pr101-white { display:flex; align-items:center; justify-content:center; width:100%; height:44px; margin-top:14px; border:0; border-radius:13px; background:#F8FAFC; color:#0A0A0C; font-size:14px; font-weight:700; cursor:pointer; }
+.pr101-linked { margin:14px 16px 0; }
+.pr101-bone { display:block; border-radius:8px; background:rgba(255,255,255,.07); }
+.pr101-err { padding:120px 30px 120px; text-align:center; }
+.pr101-err b { display:block; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+.pr101-err p { margin:8px auto 0; max-width:260px; font-size:13.5px; line-height:1.5; color:rgba(248,250,252,.6); }
+.pr101-err .pr101-white { display:inline-flex; width:auto; height:42px; margin-top:20px; padding:0 18px; font-size:13.5px; }

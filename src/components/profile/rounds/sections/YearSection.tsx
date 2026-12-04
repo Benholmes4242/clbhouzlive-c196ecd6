@@ -1,114 +1,83 @@
 /**
- * BRIEF_ROUNDS_TAB_REBUILD_PHASES_3_5 §3.5–3.12 — The year. Plain SVG (no
- * recharts on member surfaces). Future months are hollow stubs, never zero.
- * The average line BREAKS across months with no scoring round.
+ * Brief 105 §2 — The year / The years. Plain SVG (no chart library). Future
+ * months are 3px stubs, never zero; the average line breaks across columns
+ * with no full-18 score and a lower average plots lower. No amber.
  */
 import React from 'react';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useTranslation } from 'react-i18next';
-import { MEMBER_PANEL } from '@/lib/tokens/surfaces';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import type { ProfileRound } from '../useProfileRounds';
-import { monthHighlights, monthStats } from '../roundsDerivations';
-import { KICKER, RT, SR_ONLY, TAB, TITLE, fmt1, note } from './roundsTokens';
+import { monthHighlights, monthStats, yearStats } from '../roundsDerivations';
+import { SR_ONLY, TAB, fmt1 } from './roundsTokens';
+import { yearNoteMissing, yearsChartTitle, type Period, type Voice } from '../roundsTab101Rules';
 
-interface Props {
-  rounds: ProfileRound[];
-  year: number;
-  /** "Today", passed in. */
-  today: Date;
-  isOwnProfile: boolean;
-  ownerFirstName?: string | null;
-}
+interface Props { rounds: ProfileRound[]; period: Period; today: Date; voice: Voice }
 
 const INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const BAR_W = 22.8;
-const GAP = 5;
-const BASE = 82;
-const BAR_TOP = 8;
-const LINE_TOP = 10;
-const LINE_BOTTOM = 60;
-const x0 = (i: number) => i * (BAR_W + GAP);
-const cx = (i: number) => x0(i) + BAR_W / 2;
+const W = 329; const BASE = 82; const BAR_TOP = 8; const LINE_TOP = 10; const LINE_BOTTOM = 60;
+const BAR = 'rgba(248,250,252,.2)'; const STUB = 'rgba(255,255,255,.08)'; const BASELINE = 'rgba(255,255,255,.14)';
+const INK = '#F8FAFC'; const LABEL = 'rgba(248,250,252,.45)'; const AXIS = 'rgba(248,250,252,.35)';
 
-const YearSection: React.FC<Props> = ({ rounds, year, today, isOwnProfile, ownerFirstName = null }) => {
+const YearSection: React.FC<Props> = ({ rounds, period, today, voice }) => {
   const { t } = useTranslation('common');
-  const ms = monthStats(rounds, year);
-  const isCurrent = today.getFullYear() === year;
-  const isFuture = (i: number) => isCurrent && i > today.getMonth();
-  const maxN = Math.max(0, ...ms.map((m) => m.rounds));
-  const avgs = ms.map((m) => m.avg).filter((a): a is number => a != null);
-  const lo = avgs.length ? Math.min(...avgs) : 0;
-  const hi = avgs.length ? Math.max(...avgs) : 0;
-  // Golf convention: a LOWER average plots LOWER (falling line = improving). Flat year sits mid-band.
+  const all = period === 'all';
+  const ys = yearStats(rounds);
+  const years = [...ys.keys()].sort((a, b) => a - b);
+  const year = all ? today.getFullYear() : period;
+  const ms = monthStats(rounds, year as number);
+  const cols = all ? years.map((y) => ({ label: String(y), ...ys.get(y)!, future: false }))
+    : ms.map((m, i) => ({ label: INITIALS[i], ...m, future: today.getFullYear() === year && i > today.getMonth() }));
+  const n = cols.length; const GAP = all ? 14 : 5; const BW = (W - GAP * (n - 1)) / n;
+  const x0 = (i: number) => i * (BW + GAP); const cx = (i: number) => x0(i) + BW / 2;
+  const maxN = Math.max(0, ...cols.map((c) => c.rounds));
+  const avgs = cols.map((c) => c.avg).filter((a): a is number => a != null);
+  const lo = avgs.length ? Math.min(...avgs) : 0; const hi = avgs.length ? Math.max(...avgs) : 0;
   const y = (a: number) => (hi === lo ? (LINE_TOP + LINE_BOTTOM) / 2 : LINE_TOP + ((hi - a) / (hi - lo)) * (LINE_BOTTOM - LINE_TOP));
-
-  const segments: string[] = [];
-  let cur: string[] = [];
-  ms.forEach((m, i) => {
-    if (m.avg == null) {
-      if (cur.length) segments.push(cur.join(' '));
-      cur = [];
-    } else cur.push(`${cur.length ? 'L' : 'M'}${cx(i).toFixed(2)},${y(m.avg).toFixed(2)}`);
+  const segments: string[] = []; let cur: string[] = [];
+  cols.forEach((c, i) => {
+    if (c.avg == null) { if (cur.length) segments.push(cur.join(' ')); cur = []; }
+    else cur.push(`${cur.length ? 'L' : 'M'}${cx(i).toFixed(2)},${y(c.avg).toFixed(2)}`);
   });
   if (cur.length) segments.push(cur.join(' '));
-
-  const hl = monthHighlights(rounds, year);
+  const hl = all ? null : monthHighlights(rounds, year as number);
+  const voiceKey = voice.own ? 'Own' : voice.name ? 'Friend' : 'Other';
+  const title = all ? yearsChartTitle(rounds)
+    : hl ? t(`profile.rounds.yearHighlights${voiceKey}`, { name: voice.name, busiest: MONTHS[hl.busiest], best: MONTHS[hl.best] }) : null;
 
   return (
-    <section>
-      <div style={{ ...KICKER, color: isOwnProfile ? A.AMBER : A.INK }}>The year</div>
-      <div style={TITLE}>The shape of it</div>
-
-      <div style={{ background: MEMBER_PANEL, borderRadius: 12, padding: '10px 10px 2px', marginTop: 14 }}>
+    <section data-pr101-year style={{ marginTop: 34 }}>
+      <Head86 kicker={all ? 'The years' : 'The year'} title={title ?? ''} />
+      <div className="pr101-panel">
         <svg viewBox="0 0 353 112" width="100%" height={112} style={{ display: 'block' }} aria-hidden>
-          <line x1={0} x2={329} y1={BASE + 0.5} y2={BASE + 0.5} stroke={RT.BASELINE} strokeWidth={1} />
-          {ms.map((m, i) => {
-            if (isFuture(i)) {
-              return <rect key={i} x={x0(i)} y={BASE - 3} width={BAR_W} height={3} rx={1} fill={RT.TRACK} />;
-            }
-            if (m.rounds === 0 || maxN === 0) return null;
-            const h = (m.rounds / maxN) * (BASE - BAR_TOP);
-            return <rect key={i} x={x0(i)} y={BASE - h} width={BAR_W} height={h} rx={2.5} fill={RT.AMBER} fillOpacity={0.85} />;
+          <line x1={0} x2={W} y1={BASE + 0.5} y2={BASE + 0.5} stroke={BASELINE} strokeWidth={1} />
+          {cols.map((c, i) => {
+            if (c.future) return <rect key={i} x={x0(i)} y={BASE - 3} width={BW} height={3} rx={1} fill={STUB} />;
+            if (!c.rounds || !maxN) return null;
+            const h = (c.rounds / maxN) * (BASE - BAR_TOP);
+            return <rect key={i} data-pr101-bar x={x0(i)} y={BASE - h} width={BW} height={h} rx={3} fill={BAR} />;
           })}
-          {segments.map((d, k) => (
-            <path key={k} d={d} fill="none" stroke={RT.GREEN} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" opacity={0.9} />
-          ))}
-          {ms.map((m, i) => (m.avg != null ? <circle key={i} cx={cx(i)} cy={y(m.avg)} r={1.9} fill={RT.GREEN} opacity={0.9} /> : null))}
-          {avgs.length ? (
-            <>
-              <text x={353} y={LINE_TOP + 3} textAnchor="end" fontSize={8.5} fontWeight={700} fill={RT.DIM} style={TAB}>{fmt1(hi)}</text>
-              {hi !== lo ? <text x={353} y={LINE_BOTTOM + 3} textAnchor="end" fontSize={8.5} fontWeight={700} fill={RT.DIM} style={TAB}>{fmt1(lo)}</text> : null}
-            </>
-          ) : null}
-          {INITIALS.map((l, i) => (
-            <text key={i} x={cx(i)} y={104} textAnchor="middle" fontSize={8.5} fontWeight={700} letterSpacing="0.06em" fill={RT.FAINT}>{l}</text>
-          ))}
+          {segments.map((d, k) => <path key={k} d={d} fill="none" stroke={INK} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />)}
+          {cols.map((c, i) => (c.avg != null ? <circle key={i} cx={cx(i)} cy={y(c.avg)} r={2.2} fill={INK} /> : null))}
+          {avgs.length ? <>
+            <text x={353} y={LINE_TOP + 3} textAnchor="end" fontSize={8.5} fontWeight={700} fill={LABEL} style={TAB}>{fmt1(hi)}</text>
+            {hi !== lo ? <text x={353} y={LINE_BOTTOM + 3} textAnchor="end" fontSize={8.5} fontWeight={700} fill={LABEL} style={TAB}>{fmt1(lo)}</text> : null}
+          </> : null}
+          {cols.map((c, i) => <text key={i} x={cx(i)} y={104} textAnchor="middle" fontSize={8.5} fontWeight={700} letterSpacing="0.06em" fill={AXIS}>{c.label}</text>)}
         </svg>
       </div>
-
-      <ul style={SR_ONLY}>
-        {ms.map((m, i) => (m.rounds > 0 ? (
-          <li key={i}>
-            {`${MONTHS[i]} ${year}: ${m.rounds} ${m.rounds === 1 ? 'round' : 'rounds'} played`}
-            {m.avg != null ? `, scoring average ${fmt1(m.avg)} over ${m.scoringRounds} full ${m.scoringRounds === 1 ? 'round' : 'rounds'}` : ''}
-          </li>
-        ) : null))}
-      </ul>
-
-      <div style={{ display: 'flex', gap: 16, marginTop: 8 }} aria-hidden>
-        {[{ c: RT.AMBER, l: 'Rounds played' }, { c: RT.GREEN, l: 'Scoring average' }].map((k) => (
-          <span key={k.l} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 10, color: RT.DIM }}>
-            <span style={{ width: 8, height: 8, borderRadius: 2, background: k.c }} />{k.l}
-          </span>
-        ))}
-      </div>
-
-      {hl ? (
-        <p style={{ ...note(RT.HAIRLINE), margin: '12px 0 0' }}>
-          {t(`profile.rounds.yearHighlights${isOwnProfile ? 'Own' : ownerFirstName ? 'Friend' : 'Other'}`, { name: ownerFirstName, busiest: MONTHS[hl.busiest], best: MONTHS[hl.best] })}
-        </p>
+      {!all ? (
+        <ul style={SR_ONLY}>
+          {ms.map((m, i) => (m.rounds > 0 ? (
+            <li key={i}>
+              {`${MONTHS[i]} ${year}: ${m.rounds} ${m.rounds === 1 ? 'round' : 'rounds'} played`}
+              {m.avg != null ? `, scoring average ${fmt1(m.avg)} over ${m.scoringRounds} full ${m.scoringRounds === 1 ? 'round' : 'rounds'}` : ''}
+            </li>
+          ) : null))}
+        </ul>
       ) : null}
+      <div className="pr101-legend" aria-hidden><span><i />Rounds</span><span><i className="pr101-line" />Scoring average</span></div>
+      {!all && !hl ? <p className="pr101-note" data-pr101-year-note>{yearNoteMissing(voice.own)}</p> : null}
     </section>
   );
 };
