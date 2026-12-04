@@ -56,6 +56,6 @@ export function highestLowest<T extends {course_id:string;rating:number|null;rev
 export function scoringRows(rows:UserAnalyticsCourse[]){return rows.filter(r=>r.rounds_count>=3 && r.avg_to_par!=null && Number.isFinite(r.avg_to_par)).sort((a,b)=>(a.avg_to_par??0)-(b.avg_to_par??0)).slice(0,5);}
 export function inCommonCount(owner:{course_id:string}[],viewer:{course_id:string}[]){const ids=new Set(viewer.map(r=>r.course_id));return new Set(owner.filter(r=>ids.has(r.course_id)).map(r=>r.course_id)).size;}
 export function ordinal(n:number){const mod=n%100;return `${n}${mod>=11&&mod<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th'}`;}
-export function signed(v:number){const rounded=Math.round((v+Number.EPSILON)*10)/10;return rounded===0?'E':`${rounded>0?'+':'−'}${Math.abs(rounded).toFixed(1)}`;}
+export function signed(v:number){const magnitude=Math.round((Math.abs(v)+Number.EPSILON)*10)/10;return magnitude===0?'E':`${v>0?'+':'−'}${magnitude.toFixed(1)}`;}
 export const thinRules={where:(countries:number)=>countries>=2,top100:(lists:Top100ListProgress[])=>lists.some(l=>l.played>0),signature:(model:SignatureModel|null)=>model!=null,highestLowest:(rated:number,differ:boolean)=>rated>=3&&differ,scoring:(rows:UserAnalyticsCourse[])=>scoringRows(rows).length>0,stillToRate:(n:number)=>n>0,regions:(n:number)=>n>=2,top100Chip:(n:number)=>n>0};
 export function regionOf(country:string|null):ArchiveRegion {return country==='Britain & Ireland'?'gb-i':country==='Continental Europe'?'europe':country==='USA'?'usa':'row';}
