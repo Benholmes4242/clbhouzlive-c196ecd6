@@ -12,5 +12,5 @@
 - [x] Brief 98: resolve allHeroesMatch:76 and linkedHandicapProfile:28; focused 217/217 passed.
 - [x] Brief 98: convert approved profileHeroClubWhite inline weight, tracking and line-height checks to class/CSS-source checks; focused 2/2 passed.
 - [x] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; HH3 3/3 and proResultsSwitchPage 2/2 pass with clean logs.
-- [ ] Brief 98: remove exactly the three approved converted eyebrow fixture sites and change 104 to 101; focused check, then rerun shard 3 and run shard 4, retaining accepted shards 1–2; reconcile and finish report.
+- [ ] Brief 98: verify or rerun missing eight-way shards 5–7, run shard 8 sequentially, save and commit each result, then reconcile with accepted four-way shards 1–2 and finish the report.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
