@@ -1,0 +1,15 @@
+Brief 105, addendum A revised — points 1 and 2 answered, plus the own-profile test.
+
+A. ADD THE OWN-PROFILE MOUNT TEST. Approved as you proposed: an own-profile mount in profile101.test.tsx asserting the rendered title reads "{course label} is {pct}% of your rounds". The pure-rule check at :102 tests the string builder, not the tab, so the brief's own-profile copy currently has no rendered coverage at all. Mount it, assert the rendered title, and leave the visitor test where it is.
+
+B. THRESHOLD — USE src/lib/earlyData.ts. Gate on EARLY_DATA_MIN_ROUNDS and isEarlyData() from that file. Do not copy the literal, do not add a second constant, and do not touch the other two rules you found: yourCoursesListRules.ts's own isEarlyData is gated on a course count rather than a round count, and club analytics' EARLY_DATA_FLOOR = 30 is a different rule for a different question. Update earlyData.ts's header comment, which says it serves club analytics only, to name this second consumer — the comment is now wrong and that is a one-line fix inside this brief's scope.
+
+C. THE CHIP IS LOCAL TO THIS SECTION. DO NOT EXTRACT A SHARED COMPONENT. Five surfaces each draw their own and two of them are bare text, so there is nothing to reuse and pulling one out would edit five live surfaces inside a brief about a test failure — that is its own brief with its own regression pass, and I will write it separately. Build the chip inside CoursesPlayedSection, specced as below, and do not alter any of the five existing sites.
+
+D. THE CHIP SPEC. Label text "EARLY DATA", uppercase, at the canonical kicker metrics (9px / 700 / 0.19em). Fill and border are TAKEN FROM THE ROUNDS-PAGE TILE ALREADY IN THIS TAB — the 6% fill with the bright hairline edge — by reusing that tile's existing values, not by writing new rgba literals. Text colour is one of the section's EXISTING muted tiers, not a new alpha: name in your report which tier you used and what its value is. Do not introduce a sixth alpha on the #F8FAFC base. No icon, no amber, no fill tint, and it does not animate in.
+
+E. PLACEMENT AND SCOPE as already specced: directly beneath the title, left-aligned, one chip for the section, title wording unchanged at every sample size, and the title does not reflow when the chip is present.
+
+F. THE BARS ARE OUT OF SCOPE AND MUST NOT CHANGE. Your point 4 is right that line 60's widths are a drawn proportion on a different denominator from the title. Leave them exactly as they are — the chip covers the section's one stated share. The denominator mismatch is a separate question I am ruling on with Ben, not a defect for this brief to fix.
+
+G. TESTS as already specced: nine rounds shows the chip, exactly ten does not, title byte-identical in both, on both own and visitor profiles.

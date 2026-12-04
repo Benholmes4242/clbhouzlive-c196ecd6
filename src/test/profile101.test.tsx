@@ -222,4 +222,11 @@ describe('Brief 105 tab', () => {
     expect(q(container, '[data-pr101-tiles]')).toBeNull();
     expect(q(container, '[data-pr101-year]')).toBeNull();
   });
+  it('own profile: the rendered Where you play title reads "of your rounds" (addendum A revised, point A)', () => {
+    s.rounds = ['a', 'a', 'a', 'b'].map((c, i) => rd(`${Y}-03-0${i + 1}`, 80, { course_id: c, course_name: `Course ${c}` }));
+    const { container } = mount();
+    const head = q(container, '[data-pr101-where] [data-ov48-head]');
+    expect(head).not.toBeNull();
+    expect(head!.textContent).toContain('Course a is 75% of your rounds');
+  });
 });
