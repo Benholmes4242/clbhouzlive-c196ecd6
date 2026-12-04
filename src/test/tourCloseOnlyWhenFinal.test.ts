@@ -31,7 +31,8 @@ describe('stale date close', () => {
     const step1 = src.slice(src.indexOf('// 1. Auto-close stale'), src.indexOf('// 2. Status resolver'));
     expect(step1).toContain('shouldDateClose(');
     expect(step1).toContain('.update(dateClosePayload())');
-    expect(step1).toContain(".eq('id', t.id)");
+    expect(step1).toContain(".in('id', ids)");
+    expect(step1).toContain('staleCloseIds.push(t.id)');
     expect(step1).not.toContain('winner_id');
     expect(step1).not.toMatch(/\.update\(\{ status: 'closed' \}\)/);
   });
