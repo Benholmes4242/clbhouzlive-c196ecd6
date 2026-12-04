@@ -15,12 +15,10 @@
  *    CHIP_GLASS tile, radius 18; Overall 34px left-aligned over its label,
  *    a 1px divider, then the breakdown at 19px spaced space-between; 8px
  *    labels. Narrow (<340px) sizes live in feed-media-chrome.css.
- *  - 'bandOverall' (Brief 99 profile photo band, right column): the overall
- *    alone at 44px/700 with OVERALL 4px below; no overall → nothing.
- *  - 'band' (Brief 99, directly under the band's media): the breakdown only,
+ *  - 'band' (Brief 99; now used by DossierCard100): the breakdown only,
  *    one equal centred column per present cell, figure 14px over a 7.5px
- *    label; no dividers or box. The two band variants together print the
- *    one review's overall plus breakdown, so the band stays on this component.
+ *    label; no dividers or box. Brief 103 removed the profile photo band and
+ *    its 'bandOverall' variant; profile review cards use 'tile'.
  *  - 'caption': the fullscreen viewer's small row (13.5px figures, 7px
  *    labels, gap 15) with the align and textShadow props. Also used by the
  *    narrow non-featured Explore ReviewTile for now.
@@ -44,7 +42,7 @@ export interface ReviewScoreBreakdown {
 export interface ReviewScoreRowProps {
   overall: number | null;
   breakdown: ReviewScoreBreakdown;
-  variant?: 'card' | 'caption' | 'tile' | 'bandOverall' | 'band';
+  variant?: 'card' | 'caption' | 'tile' | 'band';
   align?: 'center' | 'left';
   textShadow?: string;
   style?: React.CSSProperties;
@@ -65,16 +63,6 @@ export const ReviewScoreRow: React.FC<ReviewScoreRowProps> = ({ overall, breakdo
     ['facilities', 'FACILITIES', num(breakdown.facilities)],
   ] as const).filter((c) => c[2] != null) as [string, string, number][];
   if (cells.length === 0) return null;
-  if (variant === 'bandOverall') {
-    const ov = cells[0][0] === 'overall' ? cells[0] : null;
-    if (!ov) return null;
-    return (
-      <div data-review-score-row data-variant="bandOverall" className="pp99-band-overall" style={style}>
-        <span data-score-figure className="pp99-band-overall-figure">{formatRatingValue(ov[2])}</span>
-        <span data-score-label className="pp99-band-overall-label">OVERALL</span>
-      </div>
-    );
-  }
   if (variant === 'band') {
     const rest = cells.filter((c) => c[0] !== 'overall');
     if (!rest.length) return null;

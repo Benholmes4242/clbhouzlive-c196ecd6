@@ -1,4 +1,4 @@
-/** Brief 99 — golfer profile Posts tab: rules, head, grid, feed opt-ins, photo band. */
+/** Brief 99 — golfer profile Posts tab: rules, head, grid, feed opt-ins (photo band removed by Brief 103). */
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -264,17 +264,15 @@ describe('FeedCard / ReviewPostCard — profileCard', () => {
     expect(row.lastElementChild!.hasAttribute('data-profile-card-menu')).toBe(true);
     expect(c.querySelector('[data-avatar]')).toBeNull();
   });
-  it('photo band: bandOverall and band render, grid scores and media pill absent', () => {
+  it('Brief 103: no photo band; Clubhouse grid scores tile and media played-with chip', () => {
     const c = reviewCard(true);
-    expect(c.querySelector('[data-pp99-band] [data-variant="bandOverall"]')).not.toBeNull();
-    const band = c.querySelector('[data-variant="band"]') as HTMLElement;
-    expect(band.style.gridTemplateColumns).toBe('repeat(4, minmax(0, 1fr))');
-    const cells = [...band.querySelectorAll('[data-score-cell]')];
-    expect(cells).toHaveLength(4);
-    for (const cell of cells) expect(cell.firstElementChild!.hasAttribute('data-score-figure') && cell.lastElementChild!.hasAttribute('data-score-label')).toBe(true);
-    expect(c.querySelector('[data-review-grid-scores]')).toBeNull();
-    expect(c.querySelector('[data-played-with-anchor]')).toBeNull();
-    expect(c.querySelector('[data-pp99-band-with]')).not.toBeNull();
+    expect(c.querySelector('[data-pp99-band]')).toBeNull();
+    expect(c.querySelector('[data-pp99-fade]')).toBeNull();
+    expect(c.querySelector('[data-variant="bandOverall"]')).toBeNull();
+    expect(c.querySelector('[data-variant="band"]')).toBeNull();
+    expect(c.querySelector('[data-review-grid-scores] [data-variant="tile"]')).not.toBeNull();
+    expect(c.querySelector('[data-played-with-anchor]')).not.toBeNull();
+    expect(c.querySelector('[data-pp99-band-with]')).toBeNull();
   });
   it('without profileCard the review card keeps its reviewer row and grid scores', () => {
     const c = reviewCard(false);
@@ -292,11 +290,11 @@ describe('FeedCard / ReviewPostCard — profileCard', () => {
 
 describe('profilePosts99.css — key numbers', () => {
   const css = readFileSync('src/components/posts-tab/golfer/profilePosts99.css', 'utf8');
-  it('grid 2px gap and 4/5 tiles, chips 32 tall radius 11, band 44px, breakdown 14px over 7.5px', () => {
+  it('grid 2px gap and 4/5 tiles, chips 32 tall radius 11, no band overall, breakdown 14px over 7.5px', () => {
     expect(css).toMatch(/\.pp99-grid \{[^}]*gap: 2px/);
     expect(css).toMatch(/\.pp99-tile \{[^}]*aspect-ratio: 4\/5/);
     expect(css).toMatch(/\.pp99-chip \{[^}]*height: 32px[^}]*border-radius: 11px/);
-    expect(css).toMatch(/\.pp99-band-overall-figure \{[^}]*font-size: 44px/);
+    expect(css).not.toMatch(/\.pp99-band-overall/);
     expect(css).toMatch(/\.pp99-band-figure \{[^}]*font-size: 14px/);
     expect(css).toMatch(/\.pp99-band-label \{[^}]*font-size: 7\.5px/);
   });

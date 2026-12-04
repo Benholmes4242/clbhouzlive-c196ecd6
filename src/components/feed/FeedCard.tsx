@@ -486,7 +486,6 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   const media = items[0];
   /* Brief 99: owner-only profile card; a review with media takes the photo band. */
   const ownerCard = profileCard && post.actorType === 'personal' && !!profileOwnerId && post.actorId === profileOwnerId;
-  const reviewBand = ownerCard && !!post.isReview && items.length > 0 && layout === 'mediaFirst';
 
   const ratio = useMemo(() => clampFeedMediaRatio(media), [media]);
 
@@ -638,7 +637,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
             dots and mute legible; never a tap target. */}
         {!(photoGrid && !fill) && items.length > 0 && <div aria-hidden data-feed-media-scrim style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, zIndex: 3, pointerEvents: 'none', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.45))' }} />}
         {!(photoGrid && !fill) && <>{shotPlaceChip(isMulti ? visibleSlide : 0, !!withPeople)}{shotHoleChip(isMulti ? visibleSlide : 0)}</>}
-        {withPeople && !reviewBand && <PlayedWithMediaOverlay people={withPeople} onOpenProfile={openWithProfile} resetKey={visibleSlide} offset={items[isMulti && !(photoGrid && !fill) ? visibleSlide : 0]?.type === 'video' && !(photoGrid && !fill) ? 'media-video' : 'media'} />}
+        {withPeople && <PlayedWithMediaOverlay people={withPeople} onOpenProfile={openWithProfile} resetKey={visibleSlide} offset={items[isMulti && !(photoGrid && !fill) ? visibleSlide : 0]?.type === 'video' && !(photoGrid && !fill) ? 'media-video' : 'media'} />}
         {photoGrid && !fill ? <FeedPhotoGrid items={items} layout={photoGrid} postId={post.id} alt={post.caption || post.displayName} feedIndex={feedIndex} isActive={isActive} primaryImgRef={isFirstCard ? primaryImgRef : undefined} onDouble={handleMediaDoubleTap} onOpen={(index, el, posterUrl) => onOpenMedia(post, index, { el, posterUrl })} perTileOverlay={index => <>{shotPlaceChip(index, !!withPeople && index === gridBottomLeft)}{shotHoleChip(index, false)}</>} /> : isMulti ? (
           <MediaCarousel
             items={items}
@@ -660,7 +659,6 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               );
             }}
             onDoubleTap={handleMediaDoubleTap}
-            {...(reviewBand ? { dotsPlacement: 'top' as const, mutePlacement: 'top' as const } : {})}
           />
 
         ) : media ? (
@@ -701,7 +699,6 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
                   ownerKey={`${post.id}:0`}
                   objectFit="cover"
                   onFirstFrameReady={isFirstCard ? fireContentReady : undefined}
-                  {...(reviewBand ? { mutePlacement: 'top' as const } : {})}
                 />
 
               ) : mediaUrl ? (
@@ -1005,7 +1002,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         activeMediaIndex={visibleSlide}
         media={items.length ? renderMedia(layout !== 'mediaFirst') : null}
         footer={renderFooter(14, true)}
-        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment, ...(reviewBand ? { actionsTop: 8 } : {}) })}
+        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment })}
         {...(ownerCard ? { profileCard: true } : {})}
       />
     );

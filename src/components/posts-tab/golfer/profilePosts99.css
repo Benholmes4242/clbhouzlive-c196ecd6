@@ -37,20 +37,7 @@
 .pp99-month-name { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,250,252,.7); }
 .pp99-month-count { font-size: 12px; font-weight: 600; color: rgba(248,250,252,.45); }
 
-/* Review photo band. */
-.pp99-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 5; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,12,0) 0%, rgba(10,10,12,.55) 40%, #0A0A0C 96%); }
-.pp99-band { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 6; display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
-.pp99-band-left { flex: 1; min-width: 0; }
-.pp99-band-region { margin-top: 4px; font-size: 12.5px; color: rgba(248,250,252,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pp99-band-with { pointer-events: auto; display: flex; align-items: center; gap: 7px; max-width: 100%; margin-top: 4px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: rgba(248,250,252,.82); cursor: pointer; text-align: left; transition: opacity .12s; }
-.pp99-band-with:active { opacity: .7; }
-.pp99-band-faces { display: flex; flex: none; }
-.pp99-band-faces i { width: 18px; height: 18px; border-radius: 6px; background: #2a2a31 center/cover; margin-right: -5px; box-shadow: 0 0 0 1.5px #0A0A0C; }
-.pp99-band-faces i:last-child { margin-right: 0; }
-.pp99-band-with-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pp99-band-overall { flex: none; text-align: right; }
-.pp99-band-overall-figure { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.04em; line-height: .95; color: #fff; font-variant-numeric: tabular-nums; font-feature-settings: "kern" 1, "liga" 1; }
-.pp99-band-overall-label { display: block; margin-top: 4px; font-size: 9px; font-weight: 700; letter-spacing: .14em; color: rgba(248,250,252,.7); }
+/* Band score row (DossierCard100). */
 .pp99-band-row { display: grid; margin: 6px 16px 0; }
 .pp99-band-cell { min-width: 0; text-align: center; }
 .pp99-band-figure { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; font-feature-settings: "kern" 1, "liga" 1; }
