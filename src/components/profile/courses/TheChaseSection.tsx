@@ -30,11 +30,11 @@ interface Props {
   userId: string;
   variant?: 'pf100';
   isOwnProfile?: boolean;
-  ownerFirstName?: string;
+  ownerFirstName?: string | null;
   viewerLists?: Top100ListProgress[];
 }
 
-export const TheChaseSection: React.FC<Props> = ({ userId, variant, isOwnProfile = true, ownerFirstName = 'Member', viewerLists = [] }) => {
+export const TheChaseSection: React.FC<Props> = ({ userId, variant, isOwnProfile = true, ownerFirstName = null, viewerLists = [] }) => {
   const { data: progress } = useTop100ProgressForUser(userId);
 
   const lists = progress?.lists ?? [];

@@ -20,7 +20,9 @@
 - [ ] Brief 100: export the new visible share-card design through unchanged cardRef/helper/path; verify PNG at device pixel ratio and attach exported-image evidence before implementing the rest.
 - [x] Brief 100: rounded PNG corners approved; only pixels outside the rounded card may be transparent.
 - [ ] Brief 100: run existing focused files, add profile100 tests, then sequential captured shards and per-file reconciliation against 11,790 / 1,047.
-- [ ] Brief 100: resolve profileCoursesVoice.test.tsx:34:16 stop before any further app/test edits or test runs; exact proposed assertions await approval.
+- [x] Brief 100: eight approved voice assertions applied (44 uses How they rate; 45 unchanged), Courses-only they/their fallback; voice plus ten remaining files passed individually, 191/191.
 - [x] Brief 101: isolated row-diff, 500-row chunk and missing-player ordering checks pass 9/9; production writes unchanged.
-- [ ] Brief 101: timestamp, conflict-key and complete-read rulings required before integrating production writes.
+- [x] Brief 101: separate player/team batches approved, existing conflict keys and source order retained, each chunked at 500.
+- [x] Brief 101: complete reads approved in conflict-key-ordered 1,000-row pages; any page failure disables diff for that table/tournament and logs the failure; shared-helper move approved.
+- [ ] Brief 101: timestamp ruling still required before integrating production writes; the timestamp card received the unrelated Brief 100 voice ruling, not an answer on timestamps.
 - [ ] Brief 101: integrate approved batching, preserve fallback/history/log behavior, then focused checks and sequential shards against 11,790 / 1,047; live counts and device verification pending.

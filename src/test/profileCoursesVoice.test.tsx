@@ -31,19 +31,19 @@ beforeAll(async () => { await i18n.init({ lng: 'en', resources: { en: { common, 
 it('Courses names the other member, with third-person fallbacks and no viewer-addressed copy — BRIEF_PROFILE_TABS_VOICE', () => {
   const { container, rerender } = render(<I18nextProvider i18n={i18n}><ProfileCoursesTab userId="owner" isOwnProfile={false} displayName="Smith, Andrew" /></I18nextProvider>);
   let text = container.textContent ?? '';
-  expect(text).toContain("Andrew's golf, plotted");
-  expect(text).toContain('HOW Andrew RATES');
-  expect(text).toContain('What Andrew actually rewards');
+  expect(container.querySelector('[data-testid="pc100-where"]')).toBeNull();
+  expect(container.querySelector('[data-testid="your-signature"] .ov48-kicker')?.textContent).toBe('How Andrew rates');
+  expect(container.querySelector('[data-testid="your-signature"] h2')?.textContent).toBe('Andrew rewards design');
   expect(text).toContain('Andrew is a design voter — marking it 1.5 above their average across the four, and facilities 1.5 below.');
-  expect(text).toContain('AVERAGE RATING');
-  expect(text).toContain("That’s Andrew's journey so far.");
+  expect(container.querySelector('.pc100-tiles > :nth-child(2) > span')?.textContent).toBe('Average');
+  expect(container.querySelector('.pc100-footer')?.textContent).toBe('1 course');
   expect(text).not.toMatch(/\b(?:you|your|you've)\b/i);
   rerender(<I18nextProvider i18n={i18n}><ProfileCoursesTab userId="owner" isOwnProfile={false} /></I18nextProvider>);
   text = container.textContent ?? '';
-  expect(text).toContain('Their golf, plotted');
-  expect(text).toContain('HOW THEY RATE');
+  expect(container.querySelector('[data-testid="pc100-where"]')).toBeNull();
+  expect(container.querySelector('[data-testid="your-signature"] .ov48-kicker')?.textContent).toBe('How they rate');
   expect(text).toContain('They are a design voter');
-  expect(text).toContain('That’s their journey so far.');
+  expect(container.querySelector('.pc100-footer')?.textContent).toBe('1 course');
   expect(text).not.toMatch(/\b(?:you|your|their['’]s)\b/i);
   rows = rows.map((r) => ({ ...r, design_score: 8, condition_score: 8, clubhouse_score: 8, facilities_score: 8 }));
   rerender(<I18nextProvider i18n={i18n}><ProfileCoursesTab userId="owner" isOwnProfile={false} displayName="Andrew Smith" /></I18nextProvider>);

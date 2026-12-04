@@ -4,7 +4,7 @@
 
 The unaffected pure rules are implemented and tested. **Brief 101 is not complete.** No production entrypoint, scorecard writer, app read, realtime subscription, SQL, migration, schema, conflict key, feed_config, round_pool_cap or existing test has changed. The new helper is not imported by a production entrypoint, so this checkpoint changes no live write behavior.
 
-Brief 100 remains stopped at its existing voice-test failure; its report has no accepted after-suite total. Accordingly the Brief 101 baseline is **11,790 tests / 1,047 files**, as directed, not an assumed Brief 100 acceptance.
+Brief 100's voice stop was resolved by the 4 Dec 14:24 UTC ruling; all existing focused files are green, but its report has no accepted full-suite after-total. Accordingly the Brief 101 baseline remains **11,790 tests / 1,047 files**, as directed, not an assumed Brief 100 acceptance.
 
 ## Required rulings
 
@@ -14,7 +14,7 @@ Brief 100 remains stopped at its existing voice-test failure; its report has no 
 
 3. **One current-row select vs complete populations.** Brief §2 requires “one select per table per tournament”; Supabase defaults to a 1,000-row response limit. Scorecards can exceed that population, and missing stored rows would be misclassified as new/changed. The question asks whether paginated complete reads are allowed. No truncating reader has been implemented.
 
-The unambiguous pure work was completed rather than treating these conflicts as a stop on unrelated code. Integration, fallback/log accounting and full verification remain held until the above policies are resolved.
+The unambiguous pure work was completed rather than treating these conflicts as a stop on unrelated code. Subsequent rulings approved points 2 and 3: separate player/team batches with unchanged keys, source order and 500-row chunks; complete reads with .range in 1,000-row pages ordered by conflict-key columns until a short page, with any page failure disabling diff for that table/tournament on the pass and logging the failure. Moving rowDiff.ts to _shared before both functions import it is also approved. These paths are not integrated yet. **Only the timestamp question remains unanswered**: that card received the unrelated Brief 100 voice ruling, not approval to change timestamps.
 
 ## Implemented paths
 
@@ -60,9 +60,9 @@ Latest observed harness build: `build OK`, 2026-12-04T14:17:39Z. No manual build
 
 ## Open work
 
-- Resolve the three policy questions and integrate all listed production tables, row builders, failed-batch fallback and existing-log counts.
+- Resolve the timestamp question and integrate all listed production tables, row builders, failed-batch fallback and existing-log counts, following the two approved batching/read rulings above.
 - Run focused integration/regression tests, then sequential captured JSON shards with the requested log grep; use the approved eight-way fallback only if the four-way run reaches its tool limit.
 - Reconcile every file against the accepted baseline; any unrelated existing-test failure must stop with the exact error, not trigger an unauthorized test edit.
 - Live before/after per-table counts **not obtained**: production code remains unchanged, and existing normal logs lack those counts. No live sync was invoked, and no database query or mutation was run.
 - Tour Hub live-on-device verification **not performed**. No signed-out or synthetic view is presented as evidence of a real device receiving live updates.
-- Brief 100 voice-test approval remains a separate unresolved stop; its code and tests are untouched.
+- Brief 100 voice edits are approved and applied separately; its existing focused files pass. Its full-suite acceptance remains pending.

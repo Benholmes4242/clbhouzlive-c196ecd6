@@ -1,10 +1,10 @@
-# Brief 100 — implementation checkpoint and focused-test stop
+# Brief 100 — implementation checkpoint; voice ruling and existing focused checks complete
 
 ## Status
 
-The requested Courses presentation is implemented as a checkpoint, not accepted as complete. Work stopped at the first failing existing regression file. No test, fixture, SQL, migration, feed_config, round_pool_cap, export helper, share path or AGENTS.md edits. No full shards started.
+The requested Courses presentation is implemented as a checkpoint, not accepted as complete. The earlier voice-test stop is resolved by the exact 4 Dec 14:24 UTC ruling. Only eight authorized assertions in profileCoursesVoice.test.tsx changed; its one test remains one test. Courses-only unnamed visitor fallback uses they/their, never Member. All requested existing focused files have passed individually. No fixture, SQL, migration, feed_config, round_pool_cap, export helper, share path or AGENTS.md edits. No full shards started.
 
-## Exact failure
+## Earlier exact failure — resolved by approval
 
 `src/test/profileCoursesVoice.test.tsx:34:16`
 
@@ -17,7 +17,7 @@ AssertionError: expected 'Courses1 course in England0Top 100In …' to contain '
     at /dev-server/src/test/profileCoursesVoice.test.tsx:34:16
 ```
 
-This fixture has one country. Brief 100 §2 hides Where below two countries, so the old map title is deliberately absent. No workaround or test edit was made. The complete JSON and stderr log are committed beside this report. Proposed precise assertion changes are in `.lovable/reviews/brief100-voice-approval.md` and remain unapproved.
+This fixture has one country. Brief 100 §2 hides Where below two countries, so the old map title is deliberately absent. The original failed JSON/log remain committed beside this report. The 4 Dec voice ruling approved lines 34, 35, 36, 38, 39, 43 and 46 as proposed, line 44 with How they rate, and explicitly rejected changing line 45. Approved changes are listed below; no other test edit was made.
 
 ## Executed checks and counts
 
@@ -31,19 +31,59 @@ bunx vitest run src/test/profileCoursesVoice.test.tsx --maxWorkers=2 --reporter=
 | File | Passed | Failed | Exit | Unhandled / Vitest caught / export is defined |
 |---|---:|---:|---:|---|
 | profileCoursesRecord.test.tsx | 8 | 0 | 0 | No hits |
-| profileCoursesVoice.test.tsx | 0 | 1 | 1 | No hits |
+| profileCoursesVoice.test.tsx (original stopped run) | 0 | 1 | 1 | No hits |
+| profileCoursesVoice.test.tsx (approved rerun) | 1 | 0 | 0 | No hits |
+| profileCoursesArchive.test.tsx | 13 | 0 | 0 | No hits |
+| profileCoursesSignature.test.tsx | 8 | 0 | 0 | No hits |
+| brief50Played.test.tsx | 20 | 0 | 0 | No hits |
+| brief50ProfileCourses.test.tsx | 7 | 0 | 0 | No hits |
+| brief37ProfileSectionTitles.test.tsx | 5 | 0 | 0 | No hits |
+| brief58Profile.test.tsx | 7 | 0 | 0 | No hits |
+| courseLegacyCard.test.tsx | 6 | 0 | 0 | No hits |
+| DossierCard.metaLines.test.tsx | 8 | 0 | 0 | No hits |
+| proSeasonForm.test.tsx | 43 | 0 | 0 | No hits |
+| proLabelCoverage.test.ts | 73 | 0 | 0 | No hits |
 
-Baseline: **11,790 tests / 1,047 files** from Brief 99. No test files or assertions changed and no new tests added yet: nominal inventory remains **11,790 / 1,047**, not a verified after-suite total. Focused executed total: 9 tests, 8 passing, 1 failing. Full per-file reconciliation is pending. The other ten requested focused files have not run; new profile100.test.tsx is pending after this stop is resolved.
+Baseline: **11,790 tests / 1,047 files** from Brief 99. Brief 100 changes no test count: profileCoursesVoice.test.tsx remains **1 → 1**; eight assertions were replaced, none deleted. No other existing test changed, and profile100.test.tsx has not been added yet. Intervening Brief 101 checkpoint 2d9a209826 added tourSyncBatching.test.ts, **+9 tests / +1 file** (9/9 focused pass); current nominal combined inventory is **11,799 / 1,048**, not a verified full-suite after-total. Future full reconciliation must name this addition separately rather than attribute it to Brief 100.
 
-The latest harness entry was `build OK` at 2026-12-04T14:11:15Z. Earlier intermediate missing-prop/refetch errors were resolved before the focused checks.
+This request executed **191 tests / 11 files, all passing**, one file per call, voice first. Including the previously passing profileCoursesRecord file, all 12 requested existing files are green: **199 tests**. The earlier failed voice run is historical and is not counted as a passing result or extra inventory. Full per-file reconciliation and the new Brief 100 test file remain pending.
+
+Approved rerun command:
+
+```text
+bunx vitest run src/test/profileCoursesVoice.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief100-voice-approved.json > /tmp/brief100-voice-approved.log 2>&1
+```
+
+Each subsequent file used `bunx vitest run <file> --maxWorkers=2 --reporter=json --outputFile=/tmp/brief100-<name>.json > /tmp/brief100-<name>.log 2>&1`, in table order. DossierCard.metaLines is at `src/components/profile/courses/DossierCard.metaLines.test.tsx`; proLabelCoverage is `.test.ts`; the others are in `src/test/` and `.test.tsx`. Every new JSON/log/exit is copied into this report directory; approved voice evidence uses voice-approved.*. All eleven new runs exit 0, JSON success true, with zero requested marker hits.
+
+The latest harness entry observed after the voice edits was `build OK` at 2026-12-04T14:26:48Z. No manual build or typecheck ran in this focused-only continuation. Earlier intermediate missing-prop/refetch errors were resolved before the focused checks.
 
 ## Rulings applied
 
-- Visitor kicker uses the named member: `How {name} rates`; never the mock typo `How he rate`.
+- Visitor kicker uses the named member: `How {name} rates`; never the mock typo `How he rate`. With no usable display name, the 4 Dec voice ruling uses `How they rate`; title/lede/possessives use They/they/their with correct verbs, never Member. Own copy and default/pro branches remain unchanged.
 - Filtered year meta always counts displayed course/country populations, with singular forms.
 - Recent order, printed date and year grouping use one rowDate: latest valid owner analytics last_played, activity played_at and rating review_date. Visitor analytics are excluded.
 - The visible new share card retains cardRef. No hidden old copy. Export helper and share path stay unchanged.
 - Transparency outside the rounded PNG corners was approved; the card interior remains opaque.
+
+## Approved existing-test edits — exact old → new
+
+Only `src/test/profileCoursesVoice.test.tsx` changed. Original line numbers below remain valid because each replacement is one line.
+
+| Line | Old | New |
+| --- | --- | --- |
+| 34 | `expect(text).toContain("Andrew's golf, plotted")` | `expect(container.querySelector('[data-testid="pc100-where"]')).toBeNull()` |
+| 35 | `expect(text).toContain('HOW Andrew RATES')` | `expect(container.querySelector('[data-testid="your-signature"] .ov48-kicker')?.textContent).toBe('How Andrew rates')` |
+| 36 | `expect(text).toContain('What Andrew actually rewards')` | `expect(container.querySelector('[data-testid="your-signature"] h2')?.textContent).toBe('Andrew rewards design')` |
+| 38 | `expect(text).toContain('AVERAGE RATING')` | `expect(container.querySelector('.pc100-tiles > :nth-child(2) > span')?.textContent).toBe('Average')` |
+| 39 | `expect(text).toContain("That’s Andrew's journey so far.")` | `expect(container.querySelector('.pc100-footer')?.textContent).toBe('1 course')` |
+| 43 | `expect(text).toContain('Their golf, plotted')` | `expect(container.querySelector('[data-testid="pc100-where"]')).toBeNull()` |
+| 44 | `expect(text).toContain('HOW THEY RATE')` | `expect(container.querySelector('[data-testid="your-signature"] .ov48-kicker')?.textContent).toBe('How they rate')` |
+| 46 | `expect(text).toContain('That’s their journey so far.')` | `expect(container.querySelector('.pc100-footer')?.textContent).toBe('1 course')` |
+
+Lines **37, 40, 45, 47 and 50** are byte-unchanged, including `expect(text).toContain('They are a design voter')`. No test/mocks/fixtures were deleted or renamed, and no other assertion changed. These replacements follow the approved one-country hiding, named signature heading, neutral average label and archive count; line 44 follows the explicit unnamed exception.
+
+Courses-only app correction: trim the resolved owner name to null when unusable; pass that nullable identity rather than Member to the Top 100 section; use Their strongest list, They reward/rate, They are, and the unnamed empty-state They haven't / When they play or rate. Signature's named and own verb agreement stays intact. The retained line 45 and approved line 44 test the requested unnamed lede and kicker together.
 
 ## Files / paths
 
@@ -79,7 +119,7 @@ The PNG now shows a neutral dark gradient card, rounded 22px corners, white lowe
 
 ## Open work
 
-- Approval for the obsolete voice assertions, then rerun that file and the remaining existing focused files individually, stopping on any failure.
+- Approved voice edits and all requested existing focused files are complete. No further existing test edits are authorized by this ruling.
 - Add profile100.test.tsx with concrete pure-rule cases and the requested structure/accordion/default-pro regression cases.
 - Verify the real signed-in tab at 320/390px, including navigation, scroll-to-rate, sort, filters, accordion and actual share action. The isolated export fixture is not this end-to-end check.
 - Review scoped CSS/default regression guards, then the four sequential JSON shards (eight-way fallback only if the tool limit is reached), committing each result and reconciling per file.

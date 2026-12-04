@@ -38,14 +38,14 @@ export function headTitle(n:number|null,c:number|null,tallies:CountryTally[]){
 export function whereTitle(tallies:CountryTally[]){return tallies.length>1?`${tallies[0].country}, then ${tallies[1].country}`:tallies[0]?`All in ${tallies[0].country}`:'';}
 export function orderedLists(lists:Top100ListProgress[]){return LIST_ORDER.map(s=>lists.find(l=>l.listSlug===s)).filter((l):l is Top100ListProgress=>!!l);}
 export function strongestList(lists:Top100ListProgress[]){return orderedLists(lists).filter(l=>l.total>0).reduce<Top100ListProgress|null>((best,l)=>!best||l.played/l.total>best.played/best.total?l:best,null);}
-export function listsLede(lists:Top100ListProgress[],own:boolean,name:string,viewer:Top100ListProgress[]=[]){
+export function listsLede(lists:Top100ListProgress[],own:boolean,name:string|null,viewer:Top100ListProgress[]=[]){
  const best=strongestList(lists); if(!best) return '';
- if(!own){const v=viewer.find(l=>l.listSlug===best.listSlug)?.played??0; return `${name}'s strongest list.${v>0?` You have played ${v} of the same ${best.total}.`:''}`;}
+ if(!own){const v=viewer.find(l=>l.listSlug===best.listSlug)?.played??0; return `${name?.trim()?`${name.trim()}'s`:'Their'} strongest list.${v>0?` You have played ${v} of the same ${best.total}.`:''}`;}
  const others=orderedLists(lists).filter(l=>l!==best).map(l=>l.played>0?`${l.played} of ${l.listSlug==='global'?"the World's":l.listSlug==='gb-i'?"GB&I's":l.listSlug==='europe'?"Europe's":"the USA's"}`:`none yet in ${l.listSlug==='global'?'the World':l.listSlug==='usa'?'the USA':LIST_NAMES[l.listSlug]}`);
  if(others.length) others[0]=others[0].charAt(0).toUpperCase()+others[0].slice(1);
  return `Your strongest list.${others.length?` ${others.join(', ')}.`:''}`;
 }
-export function signatureTitle(model:SignatureModel,own:boolean,name:string){const sentence=signatureSentence(model);return sentence.kind==='even'?`${own?'You':name} ${own?'rate':'rates'} all four evenly`:`${own?'You':name} ${own?'reward':'rewards'} ${sentence.high}`;}
+export function signatureTitle(model:SignatureModel,own:boolean,name:string|null){const sentence=signatureSentence(model);const subject=own?'You':name?.trim()||'They';const plural=own||!name?.trim();return sentence.kind==='even'?`${subject} ${plural?'rate':'rates'} all four evenly`:`${subject} ${plural?'reward':'rewards'} ${sentence.high}`;}
 export function highestLowest<T extends {course_id:string;rating:number|null;review_date:string|null}>(rows:T[]){
  const rated=rows.filter((r):r is T & {rating:number}=>r.rating!=null && Number.isFinite(r.rating));
  if(new Set(rated.map(r=>r.course_id)).size<3) return null;

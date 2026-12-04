@@ -17,11 +17,13 @@ export const YourSignatureSection: React.FC<{ rows: SignatureRow[]; isOwnProfile
   const mean = (label: string) => categories.find((c) => c.label === label)?.mean ?? null;
 
   if (variant === 'pf100') {
-    const subject = isOwnProfile ? 'You' : ownerFirstName ?? 'Member';
+    const name = ownerFirstName?.trim() || null;
+    const subject = isOwnProfile ? 'You' : name ?? 'They';
+    const plural = isOwnProfile || !name;
     const body = sentence.kind === 'even'
-      ? `${subject} ${isOwnProfile ? 'rate' : 'rates'} the four evenly — none sits more than 0.2 from ${isOwnProfile ? 'your' : 'their'} average across them.`
-      : `${subject} ${isOwnProfile ? 'are' : 'is'} a ${sentence.high} voter — ${isOwnProfile ? 'you mark' : 'marking'} it ${sentence.highGap} above ${isOwnProfile ? 'your' : 'their'} average across the four${sentence.low ? `, and ${sentence.low} ${sentence.lowGap} below.` : '.'}`;
-    return <section className="pc100-section" data-testid="your-signature"><Courses100Head kicker={isOwnProfile ? 'How you rate' : `How ${subject} rates`} title={signatureTitle(model, isOwnProfile, subject)} /><p className="pc100-lead" data-testid="signature-sentence">{body}</p><div className="pc100-signature">{['Design', 'Condition', 'Clubhouse', 'Facilities'].map(label => <div key={label} data-high={sentence.kind === 'voter' && label.toLowerCase() === sentence.high || undefined}><b>{mean(label)?.toFixed(1) ?? '—'}</b><small>{label.toUpperCase()}</small></div>)}</div>{extremes}</section>;
+      ? `${subject} ${plural ? 'rate' : 'rates'} the four evenly — none sits more than 0.2 from ${isOwnProfile ? 'your' : 'their'} average across them.`
+      : `${subject} ${plural ? 'are' : 'is'} a ${sentence.high} voter — ${isOwnProfile ? 'you mark' : 'marking'} it ${sentence.highGap} above ${isOwnProfile ? 'your' : 'their'} average across the four${sentence.low ? `, and ${sentence.low} ${sentence.lowGap} below.` : '.'}`;
+    return <section className="pc100-section" data-testid="your-signature"><Courses100Head kicker={isOwnProfile ? 'How you rate' : name ? `How ${name} rates` : 'How they rate'} title={signatureTitle(model, isOwnProfile, name)} /><p className="pc100-lead" data-testid="signature-sentence">{body}</p><div className="pc100-signature">{['Design', 'Condition', 'Clubhouse', 'Facilities'].map(label => <div key={label} data-high={sentence.kind === 'voter' && label.toLowerCase() === sentence.high || undefined}><b>{mean(label)?.toFixed(1) ?? '—'}</b><small>{label.toUpperCase()}</small></div>)}</div>{extremes}</section>;
   }
 
   return (
