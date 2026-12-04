@@ -11,4 +11,4 @@ for t in d['testResults']:
   for x in t['assertionResults']:
     if x['status']=='failed': print('FAIL',t['name'],'|',x['fullName'],'|',x['failureMessages'][0][:300])
 P
-git add $D && git commit -qm "Brief 105 shard $i/8 evidence" && git rev-parse --short HEAD
+echo done
