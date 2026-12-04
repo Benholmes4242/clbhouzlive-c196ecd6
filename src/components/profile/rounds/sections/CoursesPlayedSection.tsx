@@ -47,7 +47,6 @@ const CoursesPlayedSection: React.FC<Props> = ({ rounds, userId, viewerId, voice
   const { data: byClub = {} } = useClubsCourses(homeClub?.id ? [homeClub.id] : []);
   const homeIds = new Set((homeClub?.id ? byClub[homeClub.id] ?? [] : []).map((c) => c.id));
   if (!w) return null;
-  const maxN = w.rows[0].rounds;
   return (
     <section data-pr101-where style={{ marginTop: 34 }}>
       <Head86 kicker={whereKicker(voice)} title={w.pct != null ? whereTitle(w.lead, w.pct, voice) : ''} />
@@ -56,8 +55,9 @@ const CoursesPlayedSection: React.FC<Props> = ({ rounds, userId, viewerId, voice
         {w.rows.map((c) => (
           <button key={c.key} type="button" className="pr101-wrow pr101-wgrid" data-pr101-place={c.key} onClick={() => c.courseId && navigate(`/courses/${c.courseId}`)}>
             <span style={{ minWidth: 0 }}>
-              <span className="pr101-wname"><span>{c.label}</span>{c.courseId && homeIds.has(c.courseId) ? <i className="pr101-home" style={{ fontStyle: 'normal' }}>HOME</i> : null}</span>
-              <span className="pr101-bar"><i style={{ width: `${(c.rounds / maxN) * 100}%` }} /></span>
+              <span className="pr101-wname"><span>{c.label}</span>{c.pct != null ? <b className="pr101-wfig pr101-wpct" data-pr101-pct>{c.pct}%</b> : null}{c.courseId && homeIds.has(c.courseId) ? <i className="pr101-home" style={{ fontStyle: 'normal' }}>HOME</i> : null}</span>
+              {/* Addendum B: shared denominator (all full-18 rounds); CSS min-width 2px floor keeps tiny shares visible. */}
+              <span className="pr101-bar"><i style={{ width: `${(c.rounds / w.total) * 100}%` }} /></span>
             </span>
             <span className="pr101-wfig">{formatNumber(c.rounds)}</span>
             <span className="pr101-wfig m">{c.avg != null ? fmt1(c.avg) : ''}</span>

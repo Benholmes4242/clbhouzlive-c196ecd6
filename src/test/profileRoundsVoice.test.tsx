@@ -31,14 +31,14 @@ it('visitor mounts only (isOwnProfile=false): Rounds names the other member, wit
   let text = container.textContent ?? '';
   expect(text).toContain(`4 rounds in ${year}, averaging 80.5`);
   expect(text).toContain('Where Andrew plays');
-  expect(text).toContain("Sundridge is 100% of Andrew's rounds");
+  expect(text).toContain("Sundridge is 100% of Andrew's 18-hole rounds");
   expect(text).toContain('Andrew plays most in March and scores best in April');
   expect(text).not.toMatch(/\b(?:you|your)\b/i);
   rerender(<I18nextProvider i18n={i18n}><ProfileRoundsTab userId="owner" isOwnProfile={false} /></I18nextProvider>);
   text = container.textContent ?? '';
   expect(text).toContain(`4 rounds in ${year}, averaging 80.5`);
   expect(text).toContain('Where they play');
-  expect(text).toContain('Sundridge is 100% of their rounds');
+  expect(text).toContain('Sundridge is 100% of their 18-hole rounds');
   expect(text).toContain('They play most in March and score best in April');
   expect(text).not.toMatch(/\b(?:you|your|their['’]s)\b/i);
 });

@@ -1,0 +1,15 @@
+Brief 105, addendum B — the Where you play denominator and the "your rounds" copy.
+
+H. ONE DENOMINATOR FOR THE WHOLE SECTION. The bars move onto the title's denominator: every bar's width is that course's counted rounds ÷ the member's total counted rounds, so the bar track represents ALL of their rounds rather than their busiest course. The current normalise-to-busiest is removed. This is the point of the change — the title and the picture beneath it must be the same measurement, because today the busiest course always draws a full-width bar no matter what share the sentence above it states.
+
+I. EACH ROW CARRIES ITS OWN PERCENTAGE. With a shared denominator, a member spread across many courses gets short bars, and that is the honest reading — they do play all over. So the bar stops being the only carrier of the number: each row shows its own percentage, as a figure beside the course name, using the section's existing figure token (tabular, lining). Same rounding rule as the title, so a course named in the title shows an identical number in its row. Do not add a percentage to the title's own row twice — if the title's course is also row one, it still shows its row figure; the repetition is correct and reads as confirmation.
+
+J. A MINIMUM VISIBLE STUB. A course below roughly 2% must still render a visible mark rather than nothing — floor the drawn width at 2px (or the equivalent in the existing bar component). A row with a stated percentage and no visible bar reads as a rendering fault. Report the floor you used.
+
+K. ROUNDING MUST NOT SUM ABOVE 100. With per-row percentages visible, independent rounding can show rows totalling 101% or more. Round each row independently as the title does, and do NOT redistribute or force the set to sum to 100 — but report what the fixture set sums to at a few shapes (one course, three courses, a long tail) so I can see how far off it goes. If a realistic set sums above 102 I will rule on it; do not pre-emptively build a largest-remainder fix.
+
+L. THE COPY NAMES WHAT IT COUNTS. The denominator is full-18 rounds, so the title becomes "{course label} is {pct}% of your 18-hole rounds", and the friend and other variants take the same change — "... of {Name}'s 18-hole rounds", "... of their 18-hole rounds". This is unconditional: the same string for every member whether or not they have any nine-hole rounds, because a sentence that changes shape per member is not a canon anyone can test. The denominator itself does NOT change — nine-hole rounds stay out of it. Update every assertion carrying the old wording, in both profile101.test.tsx and profileRoundsVoice.test.tsx, to the exact new string.
+
+M. REPORT, DO NOT CHANGE: whether the head sentence's round count and scoring average are also full-18 only. If they are, they carry the same unnamed exclusion as the title did and need the same treatment — but that is a ruling for me, not a change in this brief.
+
+N. STILL OUT OF SCOPE: the five existing early-data sites, the kicker colour, the month sentences, and everything settled in points 1 to 8 and addendum A.

@@ -39,8 +39,9 @@
 .pr101-wname > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pr101-home { flex:none; padding:1px 5px; border:1px solid rgba(255,255,255,.28); border-radius:5px; font-size:8px; font-weight:700; letter-spacing:.12em; }
 .pr101-bar { display:block; height:4px; margin-top:6px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
-.pr101-bar i { display:block; height:100%; border-radius:2px; background:rgba(248,250,252,.55); }
+.pr101-bar i { display:block; min-width:2px; height:100%; border-radius:2px; background:rgba(248,250,252,.55); }
 .pr101-wfig { text-align:right; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pr101-wpct { flex:none; font-variant-numeric:tabular-nums lining-nums; }
 .pr101-wfig.m { color:rgba(248,250,252,.6); }
 .pr101-lgrid { display:grid; grid-template-columns:minmax(0,1fr) 46px 32px 38px 42px; gap:8px; align-items:center; }
 .pr101-lhead { margin:14px 20px 0; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.12); }

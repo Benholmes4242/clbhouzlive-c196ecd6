@@ -153,18 +153,20 @@ export function records(rounds: ProfileRound[], current: number): RecordRow[] | 
 }
 export const recordsTitle = (v: Voice) => (v.own ? 'Your best, all time' : v.name ? `${v.name}'s best, all time` : 'Their best, all time');
 
-export interface PlaceRow { key: string; courseId: string | null; label: string; rounds: number; avg: number | null; best: number | null }
-export function wherePlay(rounds: ProfileRound[]): { rows: PlaceRow[]; pct: number | null; lead: string } | null {
+/** pct: this course's full-18 rounds ÷ ALL full-18 rounds (the title's denominator), rounded like the title, never redistributed (addendum B H/I/K). */
+export interface PlaceRow { key: string; courseId: string | null; label: string; rounds: number; pct: number | null; avg: number | null; best: number | null }
+export function wherePlay(rounds: ProfileRound[]): { rows: PlaceRow[]; pct: number | null; lead: string; total: number } | null {
   const all = courseStats(rounds);
+  const total = all.reduce((s, c) => s + c.rounds, 0);
+  const share = (n: number) => (total > 0 ? Math.round((n / total) * 100) : null);
   const rows = all.filter((c) => c.rounds >= 2).slice(0, 5).map((c) => {
     const gs = rounds.filter((r) => scoring(r) && (r.course_id || `name:${r.course_name ?? 'unknown'}`) === c.key).map((r) => r.gross_score as number);
-    return { key: c.key, courseId: c.courseId, label: roundsCourseLabel(c.name), rounds: c.rounds, avg: c.avg, best: gs.length ? Math.min(...gs) : null };
+    return { key: c.key, courseId: c.courseId, label: roundsCourseLabel(c.name), rounds: c.rounds, pct: share(c.rounds), avg: c.avg, best: gs.length ? Math.min(...gs) : null };
   });
   if (!rows.length) return null;
-  const total = all.reduce((s, c) => s + c.rounds, 0);
-  return { rows, pct: total > 0 ? Math.round((rows[0].rounds / total) * 100) : null, lead: rows[0].label };
+  return { rows, pct: rows[0].pct, lead: rows[0].label, total };
 }
-export const whereTitle = (lead: string, pct: number, v: Voice) => `${lead} is ${pct}% of ${v.own ? 'your' : v.name ? `${v.name}'s` : 'their'} rounds`;
+export const whereTitle = (lead: string, pct: number, v: Voice) => `${lead} is ${pct}% of ${v.own ? 'your' : v.name ? `${v.name}'s` : 'their'} 18-hole rounds`;
 export const whereKicker = (v: Voice) => (v.own ? 'Where you play' : v.name ? `Where ${v.name} plays` : 'Where they play');
 
 /** The one BEST per calendar year: lowest full-18 gross, most recent if tied. */

@@ -99,8 +99,8 @@ describe('Brief 105 rules', () => {
     expect(w.rows).toHaveLength(5);
     expect(w.rows.map((r) => r.key)).not.toContain('c');
     expect(w.pct).toBe(21);
-    expect(R.whereTitle(w.lead, w.pct!, own)).toBe('Course a is 21% of your rounds');
-    expect(R.whereTitle('X', 10, { own: false, name: 'Billy' })).toBe("X is 10% of Billy's rounds");
+    expect(R.whereTitle(w.lead, w.pct!, own)).toBe('Course a is 21% of your 18-hole rounds');
+    expect(R.whereTitle('X', 10, { own: false, name: 'Billy' })).toBe("X is 10% of Billy's 18-hole rounds");
     expect(R.wherePlay([rd('2026-03-01', 80)])).toBeNull();
   });
   it('BEST once per calendar year, most recent on a tie', () => {
@@ -227,6 +227,20 @@ describe('Brief 105 tab', () => {
     const { container } = mount();
     const head = q(container, '[data-pr101-where] [data-ov48-head]');
     expect(head).not.toBeNull();
-    expect(head!.textContent).toContain('Course a is 75% of your rounds');
+    expect(head!.textContent).toContain('Course a is 75% of your 18-hole rounds');
+  });
+  it('addendum B: rows share the title denominator, carry the same rounded pct, and bars floor at 2px', () => {
+    const mk = (cs: string[]) => cs.map((c, i) => rd(`${Y}-03-01`, 80, { whs_score_id: `b${i}`, course_id: c, course_name: `Course ${c}` }));
+    const w = R.wherePlay(mk(['a', 'a', 'a', 'b', 'b', 'c', 'd']))!;
+    expect(w.total).toBe(7);
+    expect(w.rows.map((r) => r.pct)).toEqual([43, 29]);
+    expect(w.pct).toBe(w.rows[0].pct);
+    s.rounds = mk(['a', 'a', 'a', 'b', 'b', 'c', 'd']);
+    const { container } = mount();
+    expect([...container.querySelectorAll('[data-pr101-pct]')].map((e) => e.textContent)).toEqual(['43%', '29%']);
+    const bars = [...container.querySelectorAll('.pr101-bar i')].map((e) => (e as HTMLElement).getAttribute('style'));
+    expect(bars[0]).toContain(`width: ${(3 / 7) * 100}%`);
+    expect(bars[1]).toContain(`width: ${(2 / 7) * 100}%`);
+    expect(readFileSync('src/components/profile/rounds/profileRounds101.css', 'utf8')).toMatch(/\.pr101-bar i \{[^}]*min-width:2px/);
   });
 });
