@@ -6,4 +6,8 @@
 - [x] Brief 96: revert StoryEngagementBlock to static comments; keep launch-reachable TenRail lazy; make only the approved awaited-dialog edits in brief31TopTen and brief34ProfileTenRail.
 - [x] Brief 96: rerun the original focused set; limit speed96 test 3 to launch-reachable callers and document every static caller and reason.
 - [x] Brief 96: use the clean 11,734 / 1,043 baseline; finish speed96, typecheck, four sequential shards, MEASURE and the full report, including Brief 95 report commit b6c1d253e3.
+- [ ] Brief 98: rebuild the personal golfer hero, actions, tiles, slim rows and switcher from mock95.
+- [ ] Brief 98: add the Overview tab with Form, Top 10 and Home club sections; preserve deep links and pro/business siblings.
+- [ ] Brief 98: add pure profile98 rules and the specified new test file; run focused checks and list every existing broken assertion for approval.
+- [ ] Brief 98: after approval, run four sequential JSON shards against 11,741 / 1,045, reconcile per file, report and commit.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.

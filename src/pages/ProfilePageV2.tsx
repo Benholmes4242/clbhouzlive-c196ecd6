@@ -8,7 +8,7 @@ import { useProMembers } from '@/features/pro-verification/useProMembers';
 import { useProResultsVisible } from '@/features/pro-verification/useProResultsVisible';
 import { ProfileTourTab } from '@/features/pro-verification/ProfileTourTab';
 import { useAmateurSummary } from '@/features/amateur-ranking/useAmateurRanking';
-import { insertRankingTab, rankingTabVisible } from '@/features/amateur-ranking/rankingTabRules';
+import { rankingTabVisible } from '@/features/amateur-ranking/rankingTabRules';
 import { ProfileRankingTab } from '@/features/amateur-ranking/ProfileRankingTab';
 import { ProProfileBuildOne } from '@/features/pro-profile/ProProfileBuildOne';
 import { useProEvents } from '@/features/pro-profile/useProProfile';
@@ -32,7 +32,7 @@ import { ProfileVideosTab, CreatorContentSkeleton } from '@/features/creator/Pro
 import PostsTabContent from '@/components/posts-tab/PostsTabContent';
 import { usePersonalPostsCount } from '@/hooks/usePersonalPostsCount';
 import { usePersonalReviewsCount } from '@/hooks/usePersonalReviewsCount';
-import { getProfileType, getProfileTabs } from '@/hooks/useProfileType';
+import { getProfileType } from '@/hooks/useProfileType';
 import { useFollowState } from '@/hooks/useFollowState';
 import { useToggleFollow } from '@/hooks/useToggleFollow';
 import { useActiveActor } from '@/context/ActiveActorContext';
@@ -59,14 +59,11 @@ import { useTranslation } from 'react-i18next';
 import { ProfileHero } from '@/components/profile/hero/ProfileHero';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { CoachProfileLine } from '@/features/coach/BusinessCoachCards';
-import { BandPill, BandDots } from '@/components/profile/hero/ProfileCoverBand';
-import { ProfileTopTenRail } from '@/components/profile/hero/ProfileTopTenRail';
 import { VerifiedAccountsNote } from '@/components/profile/VerifiedAccountsNote';
 import { AddCourseModal } from '@/components/profile/courses/AddCourseModal';
 import { PrivateProfileGate } from '@/components/profile/PrivateProfileGate';
 import { CoverPhotoFallback } from '@/components/ui/CoverPhotoFallback';
 // FloatingPageHeader removed (H3) — chrome now driven by ChromeIsland registry.
-import { RailChips } from '@/components/ui/RailChips';
 import { useWhsConnection } from '@/lib/whs/hooks';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
@@ -97,17 +94,16 @@ import {
 import { ProfileCoursesTab } from '@/components/profile/ProfileCoursesTab';
 import AchievementsPane from '@/components/profile/AchievementsPane';
 import { A, SANS, Panel, StatRow, Action } from '@/features/courses/components/holes/analytical/tokens';
-import { INVERTED_CONTROL_SURFACE } from '@/lib/tokens/surfaces';
 import { formatNumber } from '@/i18n/format';
 import { useUserCourseSummary } from '@/hooks/useUserCourseSummary';
 import { useUserAnalyticsCourses } from '@/hooks/gam/useUserAnalyticsCourses';
 import { useMemberRoundTotal } from '@/hooks/profile/useMemberRoundTotal';
 
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import ClubsCard from '@/components/profile/clubs/ClubsCard';
-import { useProfileClubs } from '@/components/profile/hooks/useProfileClubs';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
-import { useHomeClubStatus } from '@/features/home-club/useHomeClubStatus';
+import { ProfileOverviewTab, ProfileTabSwitcher } from '@/components/profile/overview/ProfileOverviewTab';
+import { profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
+import '@/components/profile/overview/profile98.css';
 import { GolfJourneyProgress } from '@/components/profile/phase6';
 import ProfileAchievementsRail from '@/components/profile/ProfileAchievementsRail';
 import { AvatarLightbox } from '@/components/shared/AvatarLightbox';
@@ -134,54 +130,6 @@ const BG_COLOR = 'var(--bg-page)';
 // UUID v4 detection regex
 const isUuid = (v: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
-
-// Clubs section wrapper component
-const ClubsSectionWrapper: React.FC<{
-  profileId: string | undefined;
-  viewerId: string | undefined;
-  isPersonal: boolean;
-  isSelf: boolean;
-  ownerFirstName?: string | null;
-}> = ({ profileId, viewerId, isPersonal, isSelf, ownerFirstName }) => {
-  const navigate = useNavigate();
-  const editRoute = useEditProfileRoute();
-  const { homeClub, secondaryClubs, isLoading, isPrivate } = useProfileClubs(profileId, viewerId);
-  /* Own-account only: nobody else's pending club is anyone else's business. */
-  const homeClubStatus = useHomeClubStatus(isSelf ? profileId : undefined);
-
-  if (!isPersonal || !profileId || !viewerId || isLoading) return null;
-
-  return (
-    // Reduced mb: mb-6 → mb-4 (16px from clubs to tabs)
-    <section className="px-4 mb-4">
-      {/* THE HOME CLUB PROMPT IS GONE (pass one, 10 Sep 2026). ClubsCard already
-          states the empty case for the owner and carries the same picker, so the
-          prompt was a second door to one destination sitting above it. Its file
-          is dead-listed, NOT deleted.
-
-          THE PENDING TREATMENT CAME BACK WITH THE RULING OF 10 Sep - into
-          ClubsCard, from the same useHomeClubStatus read the prompt used, so
-          nothing is reconstructed from an adjacent field. Awaiting approval and
-          having no club are two states and briefly rendered as one. */}
-      <ClubsCard
-        homeClub={homeClub}
-        secondaryClubs={secondaryClubs}
-        isOwner={isSelf}
-        isPrivate={isPrivate}
-        profileId={profileId}
-        viewerId={viewerId}
-        onEditClick={() => navigate(editRoute)}
-        onSetHomeClub={() => openHomeClubPicker()}
-        ownerFirstName={ownerFirstName}
-        pendingClubName={
-          isSelf && !homeClubStatus.isLoading && homeClubStatus.state === 'pending'
-            ? homeClubStatus.pendingName
-            : null
-        }
-      />
-    </section>
-  );
-};
 
 const ProfilePageV2Content: React.FC = () => {
   const navigate = useNavigate();
@@ -260,7 +208,7 @@ const ProfilePageV2Content: React.FC = () => {
   const personalRoot = location.pathname === '/profile' || (location.pathname !== '/profile/quest' && /^\/profile\/[^/]+$/.test(location.pathname));
   const heroReady = !!user && !!profile?.id && !authLoading && !isResolvingId && !profileLoading && !resolveError && !profileError && !isProfileDeleted && !profileNotFound;
   useIslandBackName(personalRoot && heroReady ? displayName : null, heroNameRef);
-  const { data: postsCount = 0, isLoading: postsCountLoading } = usePersonalPostsCount(profileUserId);
+  const { data: postsCount = 0, isFetched: postsCountFetched, isError: postsCountError } = usePersonalPostsCount(profileUserId);
   /* RATED — non-mock `course_ratings` rows for the member. The `= 0` default was
      a confident zero on a failed read; the count is now unknown until fetched,
      and the gate is `isFetched` (a disabled v5 query is pending with
@@ -283,6 +231,7 @@ const ProfilePageV2Content: React.FC = () => {
   const isSelf = isOwnAccount; // legacy alias - preserves personal-identity-owned UI below
   const profilePros = useProMembers(getProfileType(profile?.user_type).isPersonal ? [profileUserId] : []);
   const proMember = profileUserId ? profilePros.members.get(profileUserId) : undefined;
+  const isTourPro = proMember?.pro_kind === 'tour_pro';
   // Pending requests are private; never read another member's request.
   const ownProRequest = useQuery({
     queryKey: ['profile-pro-pending', profileUserId], enabled: isSelf && !!profileUserId,
@@ -345,18 +294,14 @@ const ProfilePageV2Content: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const scorecard = useScorecardOpener();
-  // 'stats' is the legacy id of the handicap tab: accepted, mapped on read,
-  // never emitted.
-  const tabFromParam = (tabParam: string | null): string => {
-    const validTabs = ['activity', 'tour', 'ranking', 'courses', 'rounds', 'top100', 'handicap', 'stats', 'videos'];
-    if (!tabParam || !validTabs.includes(tabParam)) return 'activity';
-    return tabParam === 'stats' ? 'handicap' : tabParam;
-  };
   const creatorEnabled = !!user?.id && user.is_anonymous !== true && !!profileUserId;
   const creator = useProfileCreator(profileUserId, creatorEnabled);
   const creatorPending = creatorEnabled && creator.isPending;
   const isCreator = getProfileType(profile?.user_type).isPersonal && creator.isSuccess && creator.data?.is_creator === true;
-  const initialTab = useMemo(() => tabFromParam(searchParams.get('tab')), []);
+  const initialTab = useMemo(() => resolveProfileTab({
+    tab: searchParams.get('tab'), isCreator, isTourPro,
+    hasTopTenComment: !!searchParams.get('top_ten_comment'),
+  }), []);
 
   // Deep-link consumption for Top-10 comment notifications (Item 2B).
   // URL contract: ?tab=courses&course=<id>&top_ten_comment=<id>[&top_ten_parent=<id>]
@@ -379,7 +324,7 @@ const ProfilePageV2Content: React.FC = () => {
     // Strip the one-shot params so re-entering the page doesn't re-fire.
     const next = new URLSearchParams(searchParams);
     let changed = false;
-    for (const k of ['course', 'top_ten_comment', 'top_ten_parent']) {
+    for (const k of ['tab', 'course', 'top_ten_comment', 'top_ten_parent']) {
       if (next.has(k)) { next.delete(k); changed = true; }
     }
     if (changed) setSearchParams(next, { replace: true });
@@ -395,7 +340,7 @@ const ProfilePageV2Content: React.FC = () => {
   // while the profile is already mounted (the hero index cell, the /handicap
   // redirect, a sheet link) must switch tabs, not be ignored.
   const chosenCreatorTab = creatorTab(searchParams.get('tab'), isCreator, creatorPending);
-  const urlTab = tabFromParam(chosenCreatorTab);
+  const urlTab = resolveProfileTab({ tab: searchParams.get('tab'), isCreator, isTourPro });
   useEffect(() => {
     setActiveSection((cur) => (cur === urlTab ? cur : urlTab));
   }, [urlTab]);
@@ -435,7 +380,6 @@ const ProfilePageV2Content: React.FC = () => {
 
   const profileTypeInfo = getProfileType(profile?.user_type);
   const { isPersonal } = profileTypeInfo;
-  const allTabs = getProfileTabs(profile?.user_type);
   // BRIEF_PROFILE_ROUNDS_TAB — own profile always; anyone else only when RLS
   // (as the viewer) returns at least one of their rounds. Private and empty
   // both come back as 0, and both mean "no tab".
@@ -445,7 +389,6 @@ const ProfilePageV2Content: React.FC = () => {
   );
   // ROUNDS is handicap rounds; a verified tour pro has no handicap, so the
   // tab never shows on his profile, own view included.
-  const isTourPro = proMember?.pro_kind === 'tour_pro';
   const showRoundsTab = isPersonal && !isTourPro && (isSelf || (visibleRoundCount ?? 0) > 0);
   // An unlinked tour pro's Tour tab exists only when he has recorded results;
   // this read is gated so ordinary members never pay for it.
@@ -465,19 +408,10 @@ const ProfilePageV2Content: React.FC = () => {
   // the member, an admin, or a verified member with show_tour_results on.
   const amateurSummary = useAmateurSummary(profileUserId, isPersonal && proMember == null);
   const showRankingTab = rankingTabVisible(isPersonal, proMember, amateurSummary.data);
-  const tabs = useMemo(() => {
-    let base = allTabs.filter(
-      t => t.id !== 'top100' && (t.id !== 'handicap' || showHandicapTab),
-    );
-    if (isCreator) base.unshift({ id: 'videos', label: 'Videos' });
-    if (showTourTab) base.splice(base.findIndex(t => t.id === 'activity') + 1, 0, { id: 'tour', label: 'Tour' });
-    if (showRankingTab) base = insertRankingTab(base);
-    if (!showRoundsTab) return base;
-    const at = base.findIndex(t => t.id === 'courses');
-    const out = [...base];
-    out.splice(at >= 0 ? at + 1 : out.length, 0, { id: 'rounds', label: 'Rounds' });
-    return out;
-  }, [allTabs, showRoundsTab, showHandicapTab, showTourTab, showRankingTab, isCreator]);
+  const tabs = useMemo(() => profileTabs({
+    isTourPro, isCreator, showRounds: showRoundsTab, showHandicap: showHandicapTab,
+    showRanking: showRankingTab, showTour: showTourTab,
+  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab]);
 
   useEffect(() => {
     if (!profile?.id || profilePros.isLoading) return;
@@ -485,23 +419,24 @@ const ProfilePageV2Content: React.FC = () => {
     // wait for it when the gate actually runs.
     if (isPersonal && proMember == null && amateurSummary.isPending) return;
     if (isTourPro && !isSelf && !proResultsGate.settled) return;
-    if ((activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
-      setSearchParams({ tab: showTourTab ? 'tour' : 'activity' }, { replace: true });
+    if ((activeSection === 'overview' && isTourPro) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
+      setSearchParams({ tab: showTourTab ? 'tour' : isTourPro ? 'activity' : 'overview' }, { replace: true });
     }
   }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, setSearchParams]);
 
   useEffect(() => {
     if (searchParams.get('tab') !== 'videos' || creatorPending || !profile?.id || isCreator) return;
-    setActiveSection('activity'); setSearchParams({ tab: 'activity' }, { replace: true });
+    const fallback = isTourPro ? 'activity' : 'overview';
+    setActiveSection(fallback); setSearchParams({ tab: fallback }, { replace: true });
   }, [searchParams, creatorPending, profile?.id, isCreator, setSearchParams]);
 
   // A ?tab=rounds link to a member whose rounds the viewer cannot see lands
-  // on Posts, never on a locked or empty tab.
+  // on Overview, never on a locked or empty tab.
   useEffect(() => {
     if (activeSection !== 'rounds' || !profile?.id || isSelf) return;
     if (visibleRoundCount === 0) {
-      setActiveSection('activity');
-      setSearchParams({ tab: 'activity' }, { replace: true });
+      setActiveSection('overview');
+      setSearchParams({ tab: 'overview' }, { replace: true });
     }
   }, [activeSection, profile?.id, isSelf, visibleRoundCount, setSearchParams]);
 
@@ -515,7 +450,7 @@ const ProfilePageV2Content: React.FC = () => {
     const next = new URLSearchParams(searchParams);
     next.delete('tab');
     setSearchParams(next, { replace: true });
-    setActiveSection(tabFromParam(creatorTab(null, isCreator, creatorPending)));
+    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro }));
     if (canCompareInPlace) compareBus.emit({ targetUserId: profile.id, from: 'profile' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection, authLoading, isSelf, profile?.id, profileUserId]);
@@ -711,11 +646,8 @@ const ProfilePageV2Content: React.FC = () => {
 
   const handleTabChange = (tab: string) => {
     setActiveSection(tab);
-    if (tab === 'activity') {
-      setSearchParams(isCreator ? { tab: 'activity' } : {}, { replace: true });
-    } else {
-      setSearchParams({ tab }, { replace: true });
-    }
+    const defaultTab = isCreator ? 'videos' : isTourPro ? 'activity' : 'overview';
+    setSearchParams(tab === defaultTab ? {} : { tab }, { replace: true });
   };
 
   const unlockedAchievements = achievements || [];
@@ -873,27 +805,12 @@ const ProfilePageV2Content: React.FC = () => {
   if (resolveError || profileError) {
     return (
       <PageRoot className="min-h-screen bg-background" immersiveStatusBar>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center">
-          <h1 className="text-2xl font-semibold text-foreground mb-2">
-            Couldn't load this profile
-          </h1>
-          <p className="text-muted-foreground mb-6 max-w-sm">
-            Check your connection and try again.
-          </p>
-          <div className="flex gap-3">
-            <button
-              onClick={() => { if (resolveError) refetchResolve(); if (profileError) refetchProfile(); }}
-              className="px-6 py-2.5 text-white rounded-full text-sm font-semibold active:opacity-70"
-              style={{ backgroundColor: '#F7931E' }}
-            >
-              Retry
-            </button>
-            <button
-              onClick={() => safeGoBack(navigate, '/clubhouse')}
-              className="px-6 py-2.5 rounded-full text-sm font-semibold border border-border/10 text-foreground active:opacity-70"
-            >
-              Go back
-            </button>
+        <div className="pf98 pf98-error">
+          <h1 className="pf98-error-title">Couldn't load this profile</h1>
+          <p className="pf98-error-copy">Check your connection and try again.</p>
+          <div className="pf98-error-actions">
+            <button onClick={() => { if (resolveError) refetchResolve(); if (profileError) refetchProfile(); }} className="pf98-error-button pf98-error-button-primary">Retry</button>
+            <button onClick={() => safeGoBack(navigate, '/clubhouse')} className="pf98-error-button">Go back</button>
           </div>
         </div>
       </PageRoot>
@@ -904,23 +821,10 @@ const ProfilePageV2Content: React.FC = () => {
   if (isProfileDeleted || profileNotFound) {
     return (
       <PageRoot className="min-h-screen bg-background" immersiveStatusBar>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center">
-          <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-6">
-            <span className="text-3xl text-muted-foreground">?</span>
-          </div>
-          <h1 className="text-2xl font-semibold text-foreground mb-2">
-            Profile unavailable
-          </h1>
-          <p className="text-muted-foreground mb-6 max-w-sm">
-            This profile doesn't exist or is no longer available.
-          </p>
-          <button
-            onClick={() => safeGoBack(navigate, '/clubhouse')}
-            className="px-6 py-2.5 text-white rounded-full text-sm font-semibold transition-colors active:opacity-70"
-            style={{ backgroundColor: '#F7931E' }}
-          >
-            Go back
-          </button>
+        <div className="pf98 pf98-error">
+          <h1 className="pf98-error-title">Profile unavailable</h1>
+          <p className="pf98-error-copy">This profile doesn't exist or is no longer available.</p>
+          <div className="pf98-error-actions"><button onClick={() => safeGoBack(navigate, '/clubhouse')} className="pf98-error-button pf98-error-button-primary">Go back</button></div>
         </div>
       </PageRoot>
     );
@@ -937,6 +841,46 @@ const ProfilePageV2Content: React.FC = () => {
   const getCurrentContent = () => {
     if (chosenCreatorTab === null) return <CreatorContentSkeleton />;
     switch (urlTab === 'videos' ? 'videos' : activeSection) {
+      case 'overview':
+        return profile?.id ? <ProfileOverviewTab
+          userId={profile.id}
+          viewerUserId={user.id}
+          isSelf={isSelf}
+          indexValue={resolvedHcp.value ?? null}
+          proMember={proMember}
+          displayName={displayName}
+          ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
+          ownerGender={(profile as { gender?: string | null }).gender ?? null}
+          showCompareEntry={canCompareInPlace}
+          handicapVisibility={profile.handicap_visibility ?? null}
+          friendshipStatus={friendshipStatus}
+          friendshipUpdating={friendshipUpdating}
+          onFriendAction={handleFriendAction}
+          onOpenRound={(scoreId) => {
+            if (scorecard.target?.scoreId === scoreId) scorecard.close();
+            else scorecard.openByScore(scoreId, null, profileUserId);
+          }}
+          onOpenHandicap={() => {
+            if (!isSelf && canCompareInPlace) compareBus.emit({ targetUserId: profile.id, from: 'profile' });
+            else if (showHandicapTab) handleTabChange('handicap');
+            else navigate('/handicap');
+          }}
+          onManageTopTen={isSelf ? () => { setTopTenTab('manage'); setShowTopTenModal(true); } : undefined}
+          onAddCourse={isSelf ? () => { setTopTenTab('add'); setShowTopTenModal(true); } : undefined}
+          initialCourseId={deepLinkTopTen.current?.courseId ?? null}
+          initialCommentId={deepLinkTopTen.current?.commentId ?? null}
+          initialParentCommentId={deepLinkTopTen.current?.parentId ?? null}
+          topTenVisibility={profile.top_ten_visibility}
+          shareIdentity={isSelf ? {
+            displayName,
+            avatarUrl: profile.profile_photo_url ?? null,
+            handicapIndex: resolvedHcp.value ?? null,
+            rounds: shellRoundsCount ?? null,
+            rated: reviewsCountFetched && !reviewsCountError ? reviewsCount : null,
+          } : undefined}
+          onEditClubs={() => navigate(editRoute)}
+          onSetHomeClub={() => openHomeClubPicker()}
+        /> : null;
       case 'videos':
         return isCreator && creator.data && profile?.id ? <ProfileVideosTab key={profile.id} userId={profile.id} viewerId={user?.id} summary={creator.data} /> : null;
       case 'activity':
@@ -1004,6 +948,39 @@ const ProfilePageV2Content: React.FC = () => {
         return null;
     }
   };
+
+  const additionalProfileLinks = (() => {
+    const restWebsites = websites.slice(1);
+    const p = (profile ?? {}) as { instagram_handle?: string | null; twitter_handle?: string | null; tiktok_handle?: string | null; youtube_handle?: string | null };
+    const links: Array<{ key: string; url: string; icon: React.ReactNode; label: string }> = [];
+    if (p.instagram_handle) {
+      const h = String(p.instagram_handle).replace(/^@/, '').trim();
+      if (h) links.push({ key: 'ig', url: `https://instagram.com/${h}`, icon: <SiInstagram className="w-4 h-4" />, label: `Instagram @${h}` });
+    }
+    if (p.twitter_handle) {
+      const h = String(p.twitter_handle).replace(/^@/, '').trim();
+      if (h) links.push({ key: 'x', url: `https://x.com/${h}`, icon: <SiX className="w-4 h-4" />, label: `X @${h}` });
+    }
+    if (p.tiktok_handle) {
+      const h = String(p.tiktok_handle).replace(/^@/, '').trim();
+      if (h) links.push({ key: 'tt', url: `https://tiktok.com/@${h}`, icon: <SiTiktok className="w-4 h-4" />, label: `TikTok @${h}` });
+    }
+    if (p.youtube_handle) {
+      const h = String(p.youtube_handle).replace(/^@/, '').trim();
+      if (h) links.push({ key: 'yt', url: `https://youtube.com/@${h}`, icon: <SiYoutube className="w-4 h-4" />, label: `YouTube @${h}` });
+    }
+    if (!restWebsites.length && !links.length) return null;
+    return <div style={{ margin: '8px 20px 0', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {restWebsites.map((website, index) => <a key={`website-${index}`} href={ensureProtocol(website)} target="_blank" rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 rounded-full px-3 min-h-[44px] active:opacity-70"
+        style={{ background: 'transparent', border: `1px solid ${A.BORDER}`, fontFamily: SANS, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: A.INK }}>
+        <ExternalLink className="w-3.5 h-3.5" />{formatUrlForDisplay(website)}
+      </a>)}
+      {links.map((link) => <button key={link.key} type="button" aria-label={link.label} onClick={() => openExternalUrl(link.url)}
+        className="inline-flex items-center justify-center rounded-full min-h-[44px] min-w-[44px] active:opacity-70"
+        style={{ background: A.PANEL, border: `1px solid ${A.BORDER}`, color: A.MUTE }}>{link.icon}</button>)}
+    </div>;
+  })();
 
   return (
     <PageRoot className="min-h-screen" style={{ background: BG_COLOR, position: 'relative' }} immersiveStatusBar immersive>
@@ -1073,9 +1050,18 @@ const ProfilePageV2Content: React.FC = () => {
             onToggleBio={() => setBioExpanded(v => !v)}
             website={isPrivateAndLocked ? null : websites[0] ? ensureProtocol(websites[0]) : null}
             websiteDisplay={websites[0] ? formatUrlForDisplay(websites[0]) : null}
+            afterMeta={isPrivateAndLocked ? null : additionalProfileLinks}
             onEdit={() => navigate(editRoute)}
             onConnect={() => navigate('/handicap')}
             isSelf={isSelf}
+            locked={isPrivateAndLocked}
+            postsCount={postsCount}
+            playedCount={shellCoursesPlayed}
+            ratedCount={reviewsCount}
+            postsSettled={postsCountFetched && !postsCountError}
+            playedSettled={!shellCoursesError && shellCoursesPlayed != null}
+            ratedSettled={reviewsCountFetched && !reviewsCountError}
+            mutualCount={null}
             showCompareEntry={canCompareInPlace}
             hideConnectPrompt={!!profile.hide_handicap_chip}
             indexValue={resolvedHcp.value ?? null}
@@ -1083,174 +1069,56 @@ const ProfilePageV2Content: React.FC = () => {
             followersCount={followersCount}
             socialCountState={socialCountState}
             onAvatarTap={() => (isSelf ? setPhotoSheet('avatar') : setIsAvatarLightboxOpen(true))}
-            action={
-              isSelfView ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <BandPill label={t('hero.edit', 'Edit')} onClick={() => navigate(editRoute)} />
-                  <DropdownMenu onOpenChange={(open) => {
-                    if (!open) (document.activeElement as HTMLElement)?.blur();
-                  }}>
-                    <DropdownMenuTrigger asChild>
-                      <BandDots />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-52">
-                      <DropdownMenuItem onClick={() => {
-                        if (navigator.share) {
-                          navigator.share({ title: displayName, url: window.location.href }).catch(() => {});
-                        } else {
-                          navigator.clipboard.writeText(window.location.href);
-                          toast.success('Copied to clipboard');
-                        }
-                      }}>
-                        <Share2 className="w-4 h-4 mr-2" />
-                        Share profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => {
-                        navigator.clipboard.writeText(window.location.href);
-                        toast.success('Copied to clipboard');
-                      }}>
-                        <Link2 className="w-4 h-4 mr-2" />
-                        Copy link
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => navigate(editRoute)}>
-                        <Pencil className="w-4 h-4 mr-2" />
-                        Edit profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate('/edit-profile?tab=settings')}>
-                        <Settings className="w-4 h-4 mr-2" />
-                        Settings
-                      </DropdownMenuItem>
-                      {myBusinesses && myBusinesses.length > 0 && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={() => {
-                            const biz = myBusinesses[0];
-                            navigate(`/business/${biz.business.slug || biz.business.id}`);
-                          }}>
-                            <Building2 className="w-4 h-4 mr-2" />
-                            Switch to business
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              ) : friendshipStatus === 'blocked' ? null : (
-            <DropdownMenu onOpenChange={(open) => {
-              if (!open) (document.activeElement as HTMLElement)?.blur();
-            }}>
-              <DropdownMenuTrigger asChild>
-                <BandDots />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onClick={() => {
-                  if (navigator.share) {
-                    navigator.share({ title: displayName, url: window.location.href }).catch(() => {});
-                  } else {
-                    navigator.clipboard.writeText(window.location.href);
-                    toast.success('Copied to clipboard');
-                  }
-                }}>
-                  <Share2 className="w-4 h-4 mr-2" />
-                  Share profile
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success('Copied to clipboard');
-                }}>
-                  <Link2 className="w-4 h-4 mr-2" />
-                  Copy link
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {viewerActorType !== 'business' && friendshipStatus === 'friends' && (
-                  <DropdownMenuItem
-                    onClick={() => unfriend()}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <UserMinus className="w-4 h-4 mr-2" />
-                    Remove friend
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => setShowReportDialog(true)}>
-                  <Flag className="w-4 h-4 mr-2" />
-                  Report
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => setShowBlockDialog(true)}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Ban className="w-4 h-4 mr-2" />
-                  Block
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-              )
-            }
-
-            actionsRow={!isSelfView && friendshipStatus !== 'blocked' ? (
-              <>
-                <button type="button" onClick={toggleFollow} disabled={followBusy} className="disabled:opacity-60 active:opacity-70 transition-transform" style={ACTION_PRIMARY}>
-                  {isFollowing ? t('hero.following', 'Following') : t('hero.follow', 'Follow')}
+            actionsRow={friendshipStatus === 'blocked' ? null : <>
+              {isSelfView ? <>
+                <button type="button" className="pf98-action" onClick={() => navigate(editRoute)}><Pencil size={15} />Edit profile</button>
+                <button type="button" className="pf98-action" onClick={() => {
+                  if (navigator.share) navigator.share({ title: displayName, url: window.location.href }).catch(() => {});
+                  else { navigator.clipboard.writeText(window.location.href); toast.success('Copied to clipboard'); }
+                }}><Share2 size={15} />Share</button>
+              </> : <>
+                <button type="button" onClick={toggleFollow} disabled={followBusy}
+                  className={`pf98-action ${isFollowing ? 'pf98-action-following' : 'pf98-action-solid'}`}>
+                  {isFollowing && <Check size={15} />}{isFollowing ? t('hero.following', { defaultValue: 'Following' }) : t('hero.follow', { defaultValue: 'Follow' })}
                 </button>
-            {viewerActorType !== 'business' && (
-            <button 
-              className="disabled:opacity-60 active:opacity-70 transition-transform gap-1.5"
-              style={ACTION_GHOST}
-              onClick={handleFriendAction}
-              disabled={friendshipUpdating}
-            >
-              {friendshipUpdating ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  {friendshipStatus === 'friends' ? 'Unfriending…'
-                    : friendshipStatus === 'request_sent' ? 'Cancelling…'
-                    : friendshipStatus === 'request_received' ? 'Accepting…'
-                    : 'Sending…'}
-                </>
-              ) : friendshipStatus === 'friends' ? (
-                <>
-                  <UserCheck className="w-3.5 h-3.5" />
-                  Friends
-                </>
-              ) : friendshipStatus === 'request_sent' ? (
-                <>
-                  <UserMinus className="w-3.5 h-3.5" />
-                  Requested
-                </>
-              ) : friendshipStatus === 'request_received' ? (
-                <>
-                  <UserCheck className="w-3.5 h-3.5" />
-                  Accept
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-3.5 h-3.5" />
-                  Add Friend
-                </>
-              )}
-            </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => profileUserId && startConversation({ actorType: 'personal', actorId: profileUserId })}
-              disabled={dmStarting}
-              className="gap-1.5 disabled:opacity-60 active:opacity-70 transition-transform"
-              style={ACTION_GHOST}
-              aria-label="Send message"
-            >
-              {dmStarting ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <>
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  Message
-                </>
-              )}
-            </button>
-              </>
-            ) : null}
+                {viewerActorType !== 'business' && <button type="button" className="pf98-action" onClick={handleFriendAction} disabled={friendshipUpdating}>
+                  {friendshipUpdating ? <>
+                    <Loader2 size={15} className="animate-spin" />
+                    {friendshipStatus === 'friends' ? 'Unfriending…' : friendshipStatus === 'request_sent' ? 'Cancelling…' : friendshipStatus === 'request_received' ? 'Accepting…' : 'Sending…'}
+                  </> : friendshipStatus === 'friends' ? <><UserCheck size={15} />Friends</>
+                    : friendshipStatus === 'request_sent' ? <><UserMinus size={15} />Requested</>
+                    : friendshipStatus === 'request_received' ? <><UserCheck size={15} />Accept</>
+                    : <><UserPlus size={15} />Add friend</>}
+                </button>}
+                <button type="button" className="pf98-action" aria-label="Send message"
+                  onClick={() => profileUserId && startConversation({ actorType: 'personal', actorId: profileUserId })} disabled={dmStarting}>
+                  {dmStarting ? <Loader2 size={15} className="animate-spin" /> : <><MessageCircle size={15} />Message</>}
+                </button>
+              </>}
+              <DropdownMenu onOpenChange={(open) => { if (!open) (document.activeElement as HTMLElement)?.blur(); }}>
+                <DropdownMenuTrigger asChild><button type="button" className="pf98-action pf98-action-dots" aria-label="Profile options"><MoreHorizontal size={18} /></button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem onClick={() => {
+                    if (navigator.share) navigator.share({ title: displayName, url: window.location.href }).catch(() => {});
+                    else { navigator.clipboard.writeText(window.location.href); toast.success('Copied to clipboard'); }
+                  }}><Share2 className="w-4 h-4 mr-2" />Share profile</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success('Copied to clipboard'); }}><Link2 className="w-4 h-4 mr-2" />Copy link</DropdownMenuItem>
+                  {isSelfView ? <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate(editRoute)}><Pencil className="w-4 h-4 mr-2" />Edit profile</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/edit-profile?tab=settings')}><Settings className="w-4 h-4 mr-2" />Settings</DropdownMenuItem>
+                    {myBusinesses && myBusinesses.length > 0 && <><DropdownMenuSeparator /><DropdownMenuItem onClick={() => {
+                      const biz = myBusinesses[0]; navigate(`/business/${biz.business.slug || biz.business.id}`);
+                    }}><Building2 className="w-4 h-4 mr-2" />Switch to business</DropdownMenuItem></>}
+                  </> : <>
+                    <DropdownMenuSeparator />
+                    {viewerActorType !== 'business' && friendshipStatus === 'friends' && <DropdownMenuItem onClick={() => unfriend()} className="text-destructive focus:text-destructive"><UserMinus className="w-4 h-4 mr-2" />Remove friend</DropdownMenuItem>}
+                    <DropdownMenuItem onClick={() => setShowReportDialog(true)}><Flag className="w-4 h-4 mr-2" />Report</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setShowBlockDialog(true)} className="text-destructive focus:text-destructive"><Ban className="w-4 h-4 mr-2" />Block</DropdownMenuItem>
+                  </>}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>}
 
             onStatTap={(stat) => {
               // Addendum B: the index block and the ROUNDS cell share one
@@ -1260,7 +1128,11 @@ const ProfilePageV2Content: React.FC = () => {
                 compareBus.emit({ targetUserId: profileUserId, from: 'profile' });
                 return;
               }
-              if (stat === 'index' || stat === 'rounds') {
+              if (stat === 'rounds') {
+                if (showRoundsTab) handleTabChange('rounds');
+                return;
+              }
+              if (stat === 'index') {
                 if (isSelf) navigate('/handicap');
                 else if (profileUserId) void resolveMemberTap({ targetUserId: profileUserId });
                 return;
@@ -1285,225 +1157,30 @@ const ProfilePageV2Content: React.FC = () => {
         </div>
       )}
 
-      {showPendingProNote(isSelf, ownProRequest.data === true, proMember) && <ProfileProNote />}
-      {/* Round 3 §3: the "N followers . N friends" canvas line is DELETED -
-          both counts (and both destinations) now live in the hero's counter
-          strip. */}
+      {!isPrivateAndLocked && showPendingProNote(isSelf, ownProRequest.data === true, proMember) && <ProfileProNote />}
 
-
-
-      {/* White content sheet */}
-      <div className="pt-4 pb-22 min-h-[60vh] relative z-10 pointer-events-auto">
-        {isPrivateAndLocked ? (
-          <PrivateProfileGate
-            friendshipStatus={friendshipStatus}
-            onSendRequest={sendRequest}
-            onCancelRequest={cancelRequest}
-            isUpdating={friendshipUpdating}
-          />
-        ) : (
-        <>
-        {/* Extra websites + own 'Add a bio' — bio and first website live in ProfileHero */}
-        {(() => {
-          const restWebsites = websites.slice(1);
-          const websiteChips = restWebsites.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {restWebsites.map((website, index) => (
-                <a
-                  key={index}
-                  href={ensureProtocol(website)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 min-h-[44px] active:opacity-70"
-                  style={{
-                    background: 'transparent',
-                    border: `1px solid ${A.BORDER}`,
-                    fontFamily: SANS,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: A.INK,
-                  }}
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  {formatUrlForDisplay(website)}
-                </a>
-              ))}
-            </div>
-          );
-
-          // The bio and the first website now live in ProfileHero (§B).
-          if (profile?.bio) {
-            return restWebsites.length > 0 ? <section className="px-4 mb-4">{websiteChips}</section> : null;
-          }
-
-          if (isSelf) {
-            return (
-              <section className="px-4 mb-4">
-                <button
-                  onClick={() => navigate(editRoute)}
-                  className="min-h-[44px] flex items-center active:opacity-70 transition-opacity"
-                  style={{
-                    fontFamily: SANS,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: '0.10em',
-                    textTransform: 'uppercase',
-                    color: A.INK,
-                  }}
-                >
-                  Add a bio
-                </button>
-                {websiteChips}
-              </section>
-            );
-          }
-
-          if (restWebsites.length > 0) {
-            return <section className="px-4 mb-4">{websiteChips}</section>;
-          }
-          return null;
-        })()}
-
-
-        {/* Social handles row */}
-        {(() => {
-          const p = (profile ?? {}) as { instagram_handle?: string | null; twitter_handle?: string | null; tiktok_handle?: string | null; youtube_handle?: string | null };
-          const links: Array<{ key: string; url: string; icon: React.ReactNode; label: string }> = [];
-          if (p.instagram_handle) {
-            const h = String(p.instagram_handle).replace(/^@/, '').trim();
-            if (h) links.push({ key: 'ig', url: `https://instagram.com/${h}`, icon: <SiInstagram className="w-4 h-4" />, label: `Instagram @${h}` });
-          }
-          if (p.twitter_handle) {
-            const h = String(p.twitter_handle).replace(/^@/, '').trim();
-            if (h) links.push({ key: 'x', url: `https://x.com/${h}`, icon: <SiX className="w-4 h-4" />, label: `X @${h}` });
-          }
-          if (p.tiktok_handle) {
-            const h = String(p.tiktok_handle).replace(/^@/, '').trim();
-            if (h) links.push({ key: 'tt', url: `https://tiktok.com/@${h}`, icon: <SiTiktok className="w-4 h-4" />, label: `TikTok @${h}` });
-          }
-          if (p.youtube_handle) {
-            const h = String(p.youtube_handle).replace(/^@/, '').trim();
-            if (h) links.push({ key: 'yt', url: `https://youtube.com/@${h}`, icon: <SiYoutube className="w-4 h-4" />, label: `YouTube @${h}` });
-          }
-          if (links.length === 0) return null;
-          return (
-            <section className="px-4 mb-4">
-              <div className="flex flex-wrap gap-2">
-                {links.map((l) => (
-                  <button
-                    key={l.key}
-                    type="button"
-                    aria-label={l.label}
-                    onClick={(e) => { e.preventDefault(); openExternalUrl(l.url); }}
-                    className="inline-flex items-center justify-center rounded-full min-h-[44px] min-w-[44px] transition-colors active:opacity-70"
-                    style={{ background: A.PANEL, border: `1px solid ${A.BORDER}`, color: A.MUTE }}
-                  >
-                    {l.icon}
-                  </button>
-                ))}
-              </div>
-            </section>
-          );
-        })()}
-
-
-        {/* HANDICAP TREND panel + TROPHIES row deleted — the hero owns the
-            index, the 12-month trend and the trophies counter. */}
-
-
-        {/* Personal Top 10 — editorial rail (BRIEF_PROFILE_HERO_AND_TOP10 §4) */}
-        {/* BRIEF_TOP_TEN_VISIBILITY §6 — the vertical rhythm that used to live
-            on this wrapper (mt-4 mb-2) now belongs to ProfileTopTenRail, so a
-            gated profile leaves no gap where the section would have been. */}
-        {isPersonal && profile?.id && (
-          <div>
-            <ProfileTopTenRail
-              userId={profile.id}
-              isOwnProfile={isSelf}
-              onManage={isSelf ? () => { setTopTenTab('manage'); setShowTopTenModal(true); } : undefined}
-              onAddCourse={isSelf ? () => { setTopTenTab('add'); setShowTopTenModal(true); } : undefined}
-              initialCourseId={deepLinkTopTen.current?.courseId ?? null}
-              initialCommentId={deepLinkTopTen.current?.commentId ?? null}
-              initialParentCommentId={deepLinkTopTen.current?.parentId ?? null}
-              topTenVisibility={profile?.top_ten_visibility}
-              ownerName={handicapOwnerFirstName(profile.display_name, profile.username) ?? profile.display_name ?? null}
-              shareIdentity={isSelf ? {
-                displayName,
-                avatarUrl: profile.profile_photo_url ?? null,
-                handicapIndex: resolvedHcp.value ?? null,
-                rounds: shellRoundsCount ?? null,
-                rated: reviewsCountFetched && !reviewsCountError ? reviewsCount : null,
-              } : undefined}
-            />
-            {showTopTenModal && isSelf && (
-              <AddCourseModal
-                userId={profile.id}
-                onClose={() => setShowTopTenModal(false)}
-                existingCourseIds={[]}
-                initialTab={topTenTab}
-              />
-            )}
+      <div className="pb-22 min-h-[60vh] relative z-10 pointer-events-auto">
+        {isPrivateAndLocked ? <PrivateProfileGate
+          friendshipStatus={friendshipStatus}
+          onSendRequest={sendRequest}
+          onCancelRequest={cancelRequest}
+          onAcceptRequest={acceptRequest}
+          isUpdating={friendshipUpdating}
+          ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
+          ownerGender={(profile as { gender?: string | null }).gender ?? null}
+        /> : <>
+          <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} />
+          <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-4 px-2.5' : 'pt-4 px-4')}>
+            {getCurrentContent()}
           </div>
-        )}
-
-
-        {proMember?.pro_kind !== 'tour_pro' && <>
-        {/* Divider above Clubs section: omitted with the tour-pro card only. */}
-        <div className="px-4 mb-3">
-          <div style={{ borderTop: `0.5px solid ${A.BORDER}` }} />
-        </div>
-
-        {/* Clubs section */}
-        <ClubsSectionWrapper
-          profileId={profile?.id}
-          viewerId={user?.id}
-          isPersonal={isPersonal}
-          isSelf={isSelf}
-          ownerFirstName={profile ? (handicapOwnerFirstName(profile.display_name, profile.username) ?? profile.display_name ?? null) : null}
-        />
+          {showTopTenModal && isSelf && profile?.id && <AddCourseModal
+            userId={profile.id}
+            onClose={() => setShowTopTenModal(false)}
+            existingCourseIds={[]}
+            initialTab={topTenTab}
+          />}
+          {isSelf && isPersonal && profile && !profile.is_verified_golfer && <div className="px-4 pt-4"><VerifiedAccountsNote variant="profile" /></div>}
         </>}
-
-        {/* Achievements Rail removed */}
-
-        {/* Canonical chip tabs */}
-        <section
-          ref={tabBarRef}
-          className="px-4 pt-1 pb-0"
-          style={{
-            scrollMarginTop: 'var(--chrome-clearance)',
-            /* One canvas: --background and --bg-page resolve differently, which
-               printed a black band behind the tabs. Paint nothing but the page. */
-            background: 'var(--bg-page)',
-            touchAction: 'auto',
-            pointerEvents: 'auto',
-          }}
-        >
-          <div className="flex justify-center">
-            <RailChips
-              align="center-when-fit"
-              options={tabs.map((t) => ({ id: t.id, label: t.label }))}
-              value={activeSection}
-              onChange={(id) => handleTabChange(id)}
-              ariaLabel="Profile sections"
-            />
-          </div>
-        </section>
-
-        {/* Tab Content */}
-        <div className={cn(activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-4 px-2.5' : 'pt-4 px-4')}>
-          {getCurrentContent()}
-        </div>
-
-        {/* Verified accounts informational note — own profile, unverified personal users only */}
-        {isSelf && isPersonal && profile && !profile.is_verified_golfer && (
-          <div className="px-4 pt-4">
-            <VerifiedAccountsNote variant="profile" />
-          </div>
-        )}
-        </>
-        )}
       </div>
 
       {/* Bottom Navigation Spacer */}
@@ -1643,14 +1320,5 @@ const ProfilePageV2: React.FC = () => {
     </ProfileTouchDebugProvider>
   );
 };
-
-const ACTION_BASE: React.CSSProperties = {
-  height: 34, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center',
-  fontFamily: SANS, fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase',
-  whiteSpace: 'nowrap', minWidth: 0, padding: '0 8px',
-};
-/** The follow/following pill is an inverted control: white ground, canvas ink. */
-const ACTION_PRIMARY: React.CSSProperties = { ...ACTION_BASE, background: INVERTED_CONTROL_SURFACE, border: `1px solid ${INVERTED_CONTROL_SURFACE}`, color: A.CANVAS };
-const ACTION_GHOST: React.CSSProperties = { ...ACTION_BASE, background: 'transparent', border: `1px solid ${A.BORDER}`, color: A.INK };
 
 export default ProfilePageV2;
