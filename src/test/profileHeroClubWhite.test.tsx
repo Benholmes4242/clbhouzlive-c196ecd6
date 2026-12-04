@@ -43,9 +43,9 @@ describe('BRIEF_PROFILE_HERO_CLUB_WHITE', () => {
     // jsdom does not apply stylesheets: inspect the scoped name rule directly.
     expect(name).toHaveClass('pf98-name');
     expect(css).toMatch(/\.pf98-name\s*\{[^}]*font-size:\s*28px/);
-    expect(name.style.fontWeight).toBe('700');
-    expect(name.style.letterSpacing).toBe('0');
-    expect(name.style.lineHeight).toBe('1.1');
+    expect(css).toMatch(/\.pf98-name\s*\{[^}]*font-weight:\s*700/);
+    expect(css).toMatch(/\.pf98-name\s*\{[^}]*letter-spacing:\s*-(?:0)?\.04em/);
+    expect(css).toMatch(/\.pf98-name\s*\{[^}]*line-height:\s*1\.04/);
     expect(name.style.textShadow).toBe('');
   });
 

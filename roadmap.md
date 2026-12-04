@@ -10,6 +10,6 @@
 - [ ] Brief 98: add the Overview tab with Form, Top 10 and Home club sections; preserve deep links and pro/business siblings.
 - [x] Brief 98: apply approved compatibility fixes and assertions; retain Hide and test member pluralisation.
 - [x] Brief 98: resolve allHeroesMatch:76 and linkedHandicapProfile:28; focused 217/217 passed.
-- [ ] Brief 98: resolve profileHeroClubWhite remaining inline name-style assertion after Ben rules; approved club/prompt edits applied, focused 1/2 passed; no restarted shards.
-- [ ] Brief 98: after approval, run four sequential JSON shards against 11,741 / 1,045, reconcile per file, report and commit.
+- [x] Brief 98: convert approved profileHeroClubWhite inline weight, tracking and line-height checks to class/CSS-source checks; focused 2/2 passed.
+- [ ] Brief 98: full sequential JSON restart stopped at shard 1: runner exit 1 despite JSON 2,896/2,896 passed; resolve the unexplained exit before shards 2–4, reconciliation and final report.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
