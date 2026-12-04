@@ -219,7 +219,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
             {people && !media ? <PlayedWithByline people={people} onOpen={() => setWithSheetOpen(true)} tail={profileDate} style={{ fontSize: 13, color: 'rgba(248,250,252,0.78)', maxWidth: '100%' }} /> : profileDate}
           </div>
           {pills}
-          {ownerMenu ? <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>{ownerMenu}</span> : null}
+          {ownerMenu ? <span data-profile-card-menu style={{ flex: 'none', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>{ownerMenu}</span> : null}
         </div>
       ) : (
       <div data-review-who style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px 2px' }}>

@@ -1039,11 +1039,11 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               : profileDate}
           </div>
           {canManage ? (
-            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
+            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
               <PostOwnerMenu postId={post.id} isOwnPost actorType="personal" actorId={post.actorId} variant="inline" />
             </span>
           ) : currentUserId && playedWith?.some((p) => p.userId === currentUserId) ? (
-            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
+            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
               <RemoveMeMenu postId={post.id} memberId={currentUserId} />
             </span>
           ) : null}
