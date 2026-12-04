@@ -30,3 +30,5 @@
 - [ ] Brief 101: rerun focused checks and final sequential shards against 11,790 / 1,047; earlier shards 1–2 passed, partial run cancelled before remaining writers changed.
 - [ ] Brief 100: after final Brief 101 acceptance, add profile100 tests, preview-check what is available, rerun full shards and finish the report.
 - [ ] WITHDRAWN 4 Dec 17:00 — do not build any part, including the investigation; files kept as archived reference only; Ben will issue a new brief. Brief 102 (replaces held version; mock102 signed off 4 Dec): was to start only after Brief 101 and Brief 100 reports are committed. Remove band breakdown, 20px centred overall, under-mosaic band, broken Vale do Lobo tile investigation (read-only), profile102 tests, shards, report.
+
+- [ ] Brief 103 — Profile Posts Feed review cards match the Clubhouse card. Starts only after the Brief 100 report is committed. Brief: .lovable/reports/brief103/brief.md
