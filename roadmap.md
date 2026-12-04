@@ -13,4 +13,5 @@
 - [x] Brief 98: convert approved profileHeroClubWhite inline weight, tracking and line-height checks to class/CSS-source checks; focused 2/2 passed.
 - [x] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; HH3 3/3 and proResultsSwitchPage 2/2 pass with clean logs.
 - [x] Brief 98: sequential shards 5–8 passed and committed; reconciled with accepted 1–2 at 11,758 tests / 1,046 files, sole +17/+1 profile98; report complete.
+- [ ] Brief 98 coach-row fix: gate the page prop on a successful coach read, remove CSS display gates, add three tests, and reconcile four shards against 11,758 / 1,046.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.

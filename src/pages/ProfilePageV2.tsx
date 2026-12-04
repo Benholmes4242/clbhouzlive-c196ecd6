@@ -59,6 +59,7 @@ import { useTranslation } from 'react-i18next';
 import { ProfileHero } from '@/components/profile/hero/ProfileHero';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { CoachProfileLine } from '@/features/coach/BusinessCoachCards';
+import { useMemberCoach } from '@/features/coach/hooks';
 import { VerifiedAccountsNote } from '@/components/profile/VerifiedAccountsNote';
 import { AddCourseModal } from '@/components/profile/courses/AddCourseModal';
 import { PrivateProfileGate } from '@/components/profile/PrivateProfileGate';
@@ -221,6 +222,7 @@ const ProfilePageV2Content: React.FC = () => {
   
   const { t } = useTranslation('profile');
   const { data: profile, isLoading: profileLoading, isError: profileError, refetch: refetchProfile } = useUserProfile(profileUserId);
+  const memberCoach = useMemberCoach(profile?.id, user?.id);
   // HB5: ProfileCoverBand renders the real big name; HeroShell is not mounted.
   // Keep full-name observation page-owned and reuse HB4 without changing it.
   const heroNameRef = useRef<HTMLHeadingElement>(null);
@@ -1056,6 +1058,7 @@ const ProfilePageV2Content: React.FC = () => {
             isCreator={isCreator}
             proMember={proMember}
             coachLine={<CoachProfileLine profileUserId={profile.id} viewerId={user?.id} />}
+            {...(memberCoach.isSuccess && !memberCoach.isError && memberCoach.data ? {} : { coachLine: undefined })}
             displayName={displayName}
             nameRef={heroNameRef}
             avatarUrl={profile.profile_photo_url}

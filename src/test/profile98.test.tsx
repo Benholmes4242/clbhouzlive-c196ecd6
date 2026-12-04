@@ -13,6 +13,8 @@ const h = vi.hoisted(() => ({
   actor: 'personal' as 'personal' | 'business',
   friendship: 'none' as 'none' | 'request_sent' | 'request_received' | 'friends' | 'blocked' | 'declined',
   isPublic: true,
+  coach: { data: null as null | { name: string }, isSuccess: true, isError: false },
+  hero: null as null | { coachLine?: React.ReactNode },
 }));
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -52,6 +54,8 @@ vi.mock('@/features/amateur-ranking/useAmateurRanking', () => ({ useAmateurSumma
 vi.mock('@/features/pro-verification/useVerifiedMembers', () => ({ useVerifiedMembers: () => ({ members: new Map() }) }));
 vi.mock('@/features/creator/profileCreator', async (original) => ({ ...await original<typeof import('@/features/creator/profileCreator')>(), useProfileCreator: () => ({ isSuccess: true, isPending: false, data: { is_creator: false } }) }));
 vi.mock('@/features/coach/BusinessCoachCards', () => ({ CoachProfileLine: () => null }));
+vi.mock('@/features/coach/hooks', () => ({ useMemberCoach: () => h.coach }));
+vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: (props: { coachLine?: React.ReactNode; actionsRow?: React.ReactNode; displayName: string }) => { h.hero = props; return <><button type="button">{props.displayName}</button>{props.actionsRow}</>; } }));
 vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => null }));
 vi.mock('@/components/shared/AvatarLightbox', () => ({ AvatarLightbox: () => null }));
 vi.mock('@/components/moderation/ReportSheet', () => ({ ReportSheet: () => null }));
@@ -63,7 +67,13 @@ import ProfilePageV2, { ProfileTabSwitcher } from '@/pages/ProfilePageV2';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>;
 const mountPage = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={['/profile/ellie']}><Routes><Route path="/profile/:username" element={<ProfilePageV2 />} /></Routes></MemoryRouter></QueryClientProvider>);
-beforeEach(() => { h.actor = 'personal'; h.friendship = 'none'; h.isPublic = true; });
+beforeEach(() => {
+  h.actor = 'personal';
+  h.friendship = 'none';
+  h.isPublic = true;
+  h.coach = { data: null, isSuccess: true, isError: false };
+  h.hero = null;
+});
 afterEach(cleanup);
 
 describe('Brief 98 pure rules', () => {
@@ -182,6 +192,25 @@ describe('Brief 98 rendering', () => {
     five.unmount();
     const six = render(<ProfileTabSwitcher tabs={[...tabs, { id: '5', label: 'Videos' }]} active="0" onChange={() => {}} />);
     expect(six.container.querySelector('[data-pf98-switcher="scroll"]')).not.toBeNull();
+  });
+
+  it('12 omits coachLine when the coach query resolves null', async () => {
+    mountPage();
+    await waitFor(() => expect(h.hero).not.toBeNull());
+    expect(h.hero?.coachLine).toBeUndefined();
+  });
+
+  it('12 passes a coachLine node when the coach query resolves a coach', async () => {
+    h.coach = { data: { name: 'Kestrel Golf' }, isSuccess: true, isError: false };
+    mountPage();
+    await waitFor(() => expect(h.hero?.coachLine).toBeTruthy());
+    expect(React.isValidElement(h.hero?.coachLine)).toBe(true);
+  });
+
+  it('12 removes the CSS-only coach-shell display gates', () => {
+    const css = readFileSync('src/components/profile/overview/profile98.css', 'utf8');
+    expect(css).not.toMatch(/\.pf98-coach-shell\s*\{[^}]*display\s*:\s*none/i);
+    expect(css).not.toContain(':has(.coach-profile-line)');
   });
 
   it('11 source guards retain the shared sections and remove the old hero form strip', () => {

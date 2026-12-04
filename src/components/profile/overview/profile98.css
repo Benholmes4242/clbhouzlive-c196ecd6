@@ -46,8 +46,7 @@
 .pf98-slim-move { font-weight:600; }
 .pf98-slim-up { color:var(--pf98-green); }
 .pf98-slim-down { color:var(--pf98-red); }
-.pf98-coach-shell { position:relative; display:none; }
-.pf98-coach-shell:has(.coach-profile-line) { display:flex; }
+.pf98-coach-shell { position:relative; }
 .pf98-coach-shell .coach-profile-line.coach-profile-line { display:flex; align-items:center; gap:10px; width:100%; height:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--ov48-soft); font-size:13px; text-align:left; }
 .pf98-coach-shell .coach-profile-line > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pf98-coach-shell .coach-profile-line > div { width:24px!important; height:24px!important; border-radius:8px!important; }
