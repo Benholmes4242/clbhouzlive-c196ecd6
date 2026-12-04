@@ -16,3 +16,5 @@
 - [x] Brief 98 coach-row fix: gate the page prop on a successful coach read, remove CSS display gates, add three tests, and reconcile four shards against 11,758 / 1,046.
 - [ ] Brief 99: golfer Posts tab built, focused 149/149; full-suite shards and report pending.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
+- [ ] Brief 100: resolve brief/mock copy conflicts and preserve the unchanged share export before implementing the Courses tab.
+- [ ] Brief 100: run existing focused files, add profile100 tests, then sequential captured shards and per-file reconciliation against 11,790 / 1,047.
