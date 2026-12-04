@@ -280,14 +280,6 @@
     "selector": ".if1-group-title > span:first-child"
   },
   {
-    "file": "src/components/profile/clubs/ClubsCard.tsx",
-    "key": "clubs.homeClub"
-  },
-  {
-    "file": "src/components/profile/clubs/ClubsCard.tsx",
-    "key": "clubs.alsoMember"
-  },
-  {
     "file": "src/components/profile/courses/AddCourseModal.tsx",
     "key": "topTen.sheet.kicker"
   },
@@ -322,10 +314,6 @@
   {
     "file": "src/components/profile/handicap/whs/sections/HcpSection.tsx",
     "eyebrow": "hcp-section-1"
-  },
-  {
-    "file": "src/components/profile/hero/ProfileTopTenRail.tsx",
-    "key": "topTen.kicker"
   },
   {
     "file": "src/features/activity-v2/ActivityPageV2.tsx",
