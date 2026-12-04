@@ -26,7 +26,7 @@ vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailShee
 const i18n = createInstance();
 beforeAll(async () => { await i18n.init({ lng: 'en', resources: { en: { common, profile } }, defaultNS: 'common', interpolation: { escapeValue: false } }); });
 
-it('Rounds names the other member, with third-person fallbacks and no viewer-addressed copy — BRIEF_PROFILE_TABS_VOICE', () => {
+it('visitor mounts only (isOwnProfile=false): Rounds names the other member, with third-person fallbacks and no viewer-addressed copy — BRIEF_PROFILE_TABS_VOICE', () => {
   const { container, rerender } = render(<I18nextProvider i18n={i18n}><ProfileRoundsTab userId="owner" isOwnProfile={false} ownerFirstName="Andrew" /></I18nextProvider>);
   let text = container.textContent ?? '';
   expect(text).toContain(`4 rounds in ${year}, averaging 80.5`);
