@@ -211,9 +211,10 @@ Deno.serve(async (req) => {
     }
 
     const staleCounts = { considered: staleCloseIds.length, written: 0, skipped: 0, failed: 0 };
+    const closeStale = (ids: string[]) => supabase.from('sr_tournaments').update(dateClosePayload())
+      .in('id', ids).in('status', STALE_AUTO_CLOSE_STATUSES).select('id,name');
     for (const chunk of chunkRows(staleCloseIds)) {
-      const { data: closed, error } = await supabase.from('sr_tournaments').update(dateClosePayload())
-        .in('id', chunk).in('status', STALE_AUTO_CLOSE_STATUSES).select('id,name');
+      const { data: closed, error } = await closeStale(chunk);
       if (!error) {
         staleCounts.written += closed?.length ?? 0;
         staleTournaments.push(...(closed ?? []));
@@ -221,8 +222,7 @@ Deno.serve(async (req) => {
       }
       console.error(`[LiveSync] Date close batch failed; retrying per tournament:`, error.message);
       for (const id of chunk) {
-        const { data: closedRow, error: rowError } = await supabase.from('sr_tournaments').update(dateClosePayload())
-          .eq('id', id).in('status', STALE_AUTO_CLOSE_STATUSES).select('id,name');
+        const { data: closedRow, error: rowError } = await closeStale([id]);
         if (rowError) {
           staleCounts.failed++;
           console.error(`[LiveSync] Date close failed for ${id}:`, rowError.message);
