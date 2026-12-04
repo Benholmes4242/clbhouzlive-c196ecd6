@@ -117,10 +117,18 @@ The PNG now shows a neutral dark gradient card, rounded 22px corners, white lowe
 
 `exported-dpr1.png`, `exported-dpr3.png`, `visible-dpr3.png`, `export-results.json` and the browser capture script are preserved beside this report. User-facing PNG copy: `/mnt/documents/brief100-exported-card.png`.
 
-## Open work
+## Final acceptance
 
-- Approved voice edits and all requested existing focused files are complete. No further existing test edits are authorized by this ruling.
-- Add profile100.test.tsx with concrete pure-rule cases and the requested structure/accordion/default-pro regression cases.
-- Verify the real signed-in tab at 320/390px, including navigation, scroll-to-rate, sort, filters, accordion and actual share action. The isolated export fixture is not this end-to-end check.
-- Review scoped CSS/default regression guards, then the four sequential JSON shards (eight-way fallback only if the tool limit is reached), committing each result and reconciling per file.
-- Finish the verified report and counts.
+- `src/test/profile100.test.tsx` added: 20 tests (pure rules, structure, accordion, default/pro regression); 20/20 on its own. One failure on the −1.25 tie was fixed in the app (`signed()` symmetric half-away-from-zero, commit `52f2b68b40`) per Ben's ruling; the assertion was not changed.
+- Full suite, four sequential JSON shards (`npx vitest run --shard=N/4 --maxWorkers=2 --reporter=json`):
+  - Shard 1: 2,925/2,925, 263 files — `0f1e8bdea9`
+  - Shard 2: 2,855/2,855, 263 files — `b184f36be4`
+  - Shard 3: 2,912/2,912, 263 files — `670a49902f`
+  - Shard 4: 3,134/3,134, 260 files — `00e80b760c`
+- Total: 11,826 tests / 1,049 files, all passed. Before (Brief 101 after-total): 11,806 / 1,048.
+- Per-file reconciliation: every file's test count and pass count is identical to Brief 101 except the added `src/test/profile100.test.tsx` (+20 tests, +1 file). No tests deleted, renamed or rewritten in this final step.
+- Preview: the export card was checked in an isolated browser capture (above). Signed-in tab behaviour at 320/390px (navigation, scroll-to-rate, sort, filters, accordion, real share) was not checked here; Ben checks it on his device.
+
+## Open items
+
+- Ben's signed-in 320/390px device check.
