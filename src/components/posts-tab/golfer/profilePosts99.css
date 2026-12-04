@@ -56,7 +56,7 @@
 .pp99-band-figure { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; font-feature-settings: "kern" 1, "liga" 1; }
 .pp99-band-label { display: block; margin-top: 3px; font-size: 7.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(248,250,252,.5); white-space: nowrap; }
 
-/* Empty, filter-empty, loading, error. */
+/* Empty, loading, error. */
 .pp99-card { margin: 14px 16px 0; padding: 18px 16px; border-radius: 22px; background: linear-gradient(180deg, #18181D, #131317); border: 1px solid rgba(255,255,255,.06); }
 .pp99-card b { display: block; font-size: 16px; font-weight: 700; color: #F8FAFC; }
 .pp99-card p { margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.62); }
@@ -64,10 +64,6 @@
 .pp99-card .pp99-btn { margin-top: 14px; }
 .pp99-btn[data-ghost] { background: #2a2a31; color: #fff; }
 .pp99-visitor { margin: 12px 20px 0; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.7); }
-.pp99-none { margin: 22px 16px 0; padding: 26px 20px; border-radius: 22px; background: linear-gradient(180deg, #18181D, #131317); border: 1px solid rgba(255,255,255,.06); text-align: center; }
-.pp99-none b { display: block; font-size: 17px; font-weight: 700; color: #F8FAFC; }
-.pp99-none p { margin: 6px auto 0; max-width: 270px; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.62); }
-.pp99-none .pp99-btn { margin-top: 16px; }
 .pp99-bone { display: block; background: rgba(255,255,255,.07); border-radius: 6px; }
 .pp99-err { padding: 60px 30px 80px; text-align: center; }
 .pp99-err b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #F8FAFC; }

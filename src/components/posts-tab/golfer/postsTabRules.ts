@@ -106,7 +106,10 @@ export function titleFor({ chip, posts, kindOf: kind, hasNextPage, today = new D
       const c = within.filter((p) => kind(p) === k).length;
       if (c > m) { m = c; best = k; }
     }
+    // Ruling 2: one post names its kind (not photo/text); two of one kind say "both".
+    if (n === 1) return best ? `${base}, a ${KIND_SINGULAR[best]}` : base;
     if (!best) return base;
+    if (n === 2 && m === 2) return `${base}, both ${KIND_PLURAL[best]}`;
     return m === n ? `${base}, all ${KIND_PLURAL[best]}` : `${base}, ${m} of them ${KIND_PLURAL[best]}`;
   }
   const items = posts.filter((p) => kind(p) === chip);

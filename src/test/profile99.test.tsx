@@ -112,6 +112,20 @@ describe('postsTabRules — titleFor', () => {
   it('singular photo has no clause', () => {
     expect(titleFor({ ...base, chip: 'all', posts: [mk('p', { mediaItems: [img()] })], hasNextPage: false })).toBe('1 post in the last 30 days');
   });
+  it('ruling 2: one review names its kind', () => {
+    expect(titleFor({ ...base, chip: 'all', posts: [review('a', 8, 'A', daysAgo(1))], hasNextPage: false })).toBe('1 post in the last 30 days, a review');
+  });
+  it('ruling 2: one photo adds nothing', () => {
+    expect(titleFor({ ...base, chip: 'all', posts: [mk('p', { mediaItems: [img()], createdAt: daysAgo(1) })], hasNextPage: false })).toBe('1 post in the last 30 days');
+  });
+  it('ruling 2: two reviews say both', () => {
+    const posts = [review('a', 8, 'A', daysAgo(1)), review('b', 7, 'B', daysAgo(2))];
+    expect(titleFor({ ...base, chip: 'all', posts, hasNextPage: false })).toBe('2 posts in the last 30 days, both reviews');
+  });
+  it('ruling 2: three reviews say all', () => {
+    const posts = [review('a', 8, 'A', daysAgo(1)), review('b', 7, 'B', daysAgo(2)), review('c', 6, 'C', daysAgo(3))];
+    expect(titleFor({ ...base, chip: 'all', posts, hasNextPage: false })).toBe('3 posts in the last 30 days, all reviews');
+  });
   it('incomplete window prints n+', () => {
     const posts = [mk('p', { mediaItems: [img()] }), mk('q', { mediaItems: [img()], createdAt: daysAgo(2) })];
     expect(titleFor({ ...base, chip: 'all', posts, hasNextPage: true })).toBe('2+ posts in the last 30 days');

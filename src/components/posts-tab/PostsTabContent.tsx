@@ -58,7 +58,7 @@ import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 import { useVisibleFeedPosts } from './visibleFeedPosts';
 import { ProfilePostsHead, readPostsView, writePostsView, type PostsView } from './golfer/ProfilePostsHead';
 import { ProfilePostsGrid, type GridRound } from './golfer/ProfilePostsGrid';
-import { chipsFor, kindOf, titleFor, KIND_PLURAL, KIND_SINGULAR, type PostChip, type PostKind } from './golfer/postsTabRules';
+import { chipsFor, kindOf, titleFor, type PostChip, type PostKind } from './golfer/postsTabRules';
 
 type PostsFilter = 'all' | 'videos' | 'shorts' | 'images' | 'reviews';
 const EMPTY_POSTS: FeedPost[] = [];
@@ -606,9 +606,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
     };
     const allTitle = titleFor({ chip: 'all', posts: visibleAll, kindOf: kindFor, hasNextPage: !!hasNextPage, roundGross: (p) => roundOf(p)?.gross ?? null });
     const title = (chip !== 'all' ? titleFor({ chip, posts: visibleAll, kindOf: kindFor, hasNextPage: !!hasNextPage, roundGross: (p) => roundOf(p)?.gross ?? null }) : null) ?? allTitle ?? 'Posts';
-    const showFilterEmpty = chip !== 'all' && chipVisiblePosts.length === 0 && !hasNextPage && !isFetchingNextPage;
     const loadingMore = isFetchingNextPage || chipFilling;
-    const kindWord = chip !== 'all' ? KIND_SINGULAR[chip] : '';
     const openTile = (post: FeedPost, index: number, el: HTMLElement, posterUrl: string | null) => {
       openWithOrigin({
         openedFrom: 'posts-tab',
@@ -633,13 +631,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
             {isOwnProfile && pendingEntries.map((p) => <PendingPostCard key={p.jobId} entry={p} />)}
           </div>
         ) : null}
-        {showFilterEmpty ? (
-          <div className="pp99-none" data-pp99-filter-empty>
-            <b>No {KIND_PLURAL[chip as Exclude<PostChip, 'all'>]} to show</b>
-            <p>{isOwnProfile ? `None of your posts is a ${kindWord} now.` : `None of ${first}'s posts is a ${kindWord} now.`}</p>
-            <button type="button" className="pp99-btn" data-ghost onClick={() => setChip('all')}>Show all posts</button>
-          </div>
-        ) : view === 'grid' ? (
+        {view === 'grid' ? (
           <ProfilePostsGrid
             posts={chipVisiblePosts}
             kindOf={kindFor}
