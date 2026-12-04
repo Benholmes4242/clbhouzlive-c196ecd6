@@ -20,7 +20,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { AnimatedNumber } from '@/components/ui/motion';
 import { cn } from '@/lib/utils';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { renamedProfilePath, resolvePreviousUsername } from '@/lib/profile/previousUsername';
 import { useEditProfileRoute } from '@/hooks/useEditProfileRoute';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -99,7 +99,13 @@ export const ProfileTabSwitcher: React.FC<{
   const scrolling = tabs.length >= 6;
   React.useEffect(() => {
     if (!scrolling || typeof document === 'undefined') return;
-    document.querySelector<HTMLElement>(`[data-pf98-tab="${active}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // Horizontal only: scrolls the strip, never the page (profile scroll stage 2).
+    const btn = document.querySelector<HTMLElement>(`[data-pf98-tab="${active}"]`);
+    const strip = btn?.parentElement;
+    if (!btn || !strip) return;
+    const l = btn.offsetLeft; const r = l + btn.offsetWidth;
+    if (l < strip.scrollLeft) strip.scrollLeft = l;
+    else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth;
   }, [active, scrolling]);
   return (
     <nav ref={tabBarRef as React.Ref<HTMLElement>} aria-label="Profile sections" data-pf98-switcher={scrolling ? 'scroll' : 'equal'}
@@ -123,7 +129,8 @@ import { useMemberRoundTotal } from '@/hooks/profile/useMemberRoundTotal';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
-import { profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
+import { defaultProfileTab, profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
+import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 import '@/components/profile/overview/profile98.css';
 import { GolfJourneyProgress } from '@/components/profile/phase6';
 import ProfileAchievementsRail from '@/components/profile/ProfileAchievementsRail';
@@ -356,7 +363,9 @@ const ProfilePageV2Content: React.FC = () => {
   const [activeSection, setActiveSection] = useState(initialTab);
   const tabBarRef = useRef<HTMLElement>(null);
   // Another member's ?tab=handicap redirects to compare and never renders the tab.
-  useDeepLinkTabScroll(tabBarRef, initialTab, !authLoading && !!profile?.id, !(initialTab === 'handicap' && !isSelf));
+  const mountTabParam = useRef(searchParams.get('tab'));
+  useDeepLinkTabScroll(tabBarRef, initialTab, !authLoading && !!profile?.id, !(initialTab === 'handicap' && !isSelf),
+    mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
 
   // The URL is the source of the tab. A navigation to /profile?tab=handicap
   // while the profile is already mounted (the hero index cell, the /handicap
@@ -480,10 +489,15 @@ const ProfilePageV2Content: React.FC = () => {
   // tab chosen on one profile must never carry over to the next.
   const viewedProfileKey = `${profileUserId ?? ''}|${routeUsername ?? ''}`;
   const lastViewedProfileKey = useRef(viewedProfileKey);
+  const navType = useNavigationType();
   useEffect(() => {
     if (lastViewedProfileKey.current === viewedProfileKey) return;
+    const wasProfile = !lastViewedProfileKey.current.startsWith('|');
     lastViewedProfileKey.current = viewedProfileKey;
     setActiveSection(urlTab);
+    // Profile scroll stage 2: a switch from one loaded profile to another opens at
+    // the top, like a cold open; the first id arrival and Back (POP, restored) never reset.
+    if (wasProfile && navType !== 'POP') { const el = getPrimaryScrollElement(); if (el) el.scrollTop = 0; }
     scorecard.close();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewedProfileKey]);

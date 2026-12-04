@@ -345,6 +345,11 @@ export function profileTabs(input: {
   return tabs;
 }
 
+/** The tab a profile opens on with no ?tab= — the one source for the page AND the deep-link scroll hook. */
+export function defaultProfileTab(input: { isCreator?: boolean; isTourPro?: boolean }): string {
+  return input.isCreator ? 'videos' : input.isTourPro ? 'activity' : 'overview';
+}
+
 export function resolveProfileTab(input: {
   tab?: string | null;
   isCreator?: boolean;
@@ -352,7 +357,7 @@ export function resolveProfileTab(input: {
   hasTopTenComment?: boolean;
   allowedTabs?: string[];
 }): string {
-  const fallback = input.isCreator ? 'videos' : input.isTourPro ? 'activity' : 'overview';
+  const fallback = defaultProfileTab(input);
   if (input.hasTopTenComment && !input.isTourPro) return 'overview';
   const aliases: Record<string, string> = { stats: 'handicap', top100: 'courses' };
   const requested = aliases[input.tab ?? ''] ?? input.tab;

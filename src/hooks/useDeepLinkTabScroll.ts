@@ -11,19 +11,24 @@ const SETTLE_MS = 1500;
  * a typed number). Re-asserts while the content above grows, for SETTLE_MS,
  * and stops for good on the first touch / wheel / key from the member.
  * Keyed on the mount-time tab only, so tab taps and param stripping never fire it.
+ * Enforced: requestedTab is the raw mount-time ?tab= value; absent, or resolving
+ * to defaultTab (defaultProfileTab in profile98Rules — never a local list), the
+ * hook does nothing at all: no scrollIntoView, no ResizeObserver, no window.
  */
 export function useDeepLinkTabScroll(
   targetRef: RefObject<HTMLElement>,
   initialTab: string,
   ready: boolean,
   enabled: boolean,
+  requestedTab: string | null,
+  defaultTab: string,
 ) {
   const firedRef = useRef(false);
 
   useEffect(() => {
     if (firedRef.current || !ready) return;
     firedRef.current = true;
-    if (!enabled || initialTab === 'activity') return;
+    if (!enabled || !requestedTab || initialTab === defaultTab) return;
     const el = targetRef.current;
     if (!el) return;
 
@@ -56,5 +61,5 @@ export function useDeepLinkTabScroll(
     userEvents.forEach((e) => window.addEventListener(e, stop, { capture: true, passive: true }));
     const timer = window.setTimeout(stop, SETTLE_MS);
     return stop;
-  }, [ready, enabled, initialTab, targetRef]);
+  }, [ready, enabled, initialTab, targetRef, requestedTab, defaultTab]);
 }
