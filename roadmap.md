@@ -26,6 +26,7 @@
 - [x] Brief 101: complete reads approved in conflict-key-ordered 1,000-row pages; any page failure disables diff for that table/tournament and logs the failure; shared-helper move approved.
 - [x] Brief 101: exclude thru_updated_at from leaderboard comparison only; preserve payloads and stamp last_live_sync on every pass.
 - [x] Brief 101: leaderboard diffing, complete reads, 500-row batches and per-row fallback integrated in both functions; focused rules 12/12.
-- [ ] Brief 101: finish scorecards, hole statistics, tee times/players, course holes, player statistics, team players, missing-player batching, tournament updates and sync-log counts.
+- [x] Brief 101: remaining writers done (87a802027c); shared closeStale (5e12d44a6a); authorised tourCloseOnlyWhenFinal edit (3347b708a0).
 - [ ] Brief 101: rerun focused checks and final sequential shards against 11,790 / 1,047; earlier shards 1–2 passed, partial run cancelled before remaining writers changed.
 - [ ] Brief 100: after final Brief 101 acceptance, add profile100 tests, preview-check what is available, rerun full shards and finish the report.
+- [ ] Brief 102 (replaces held version; mock102 signed off 4 Dec): start only after Brief 101 and Brief 100 reports are committed. Remove band breakdown, 20px centred overall, under-mosaic band, broken Vale do Lobo tile investigation (read-only), profile102 tests, shards, report.
