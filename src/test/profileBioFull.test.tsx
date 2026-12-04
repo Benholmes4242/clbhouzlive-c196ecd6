@@ -82,11 +82,11 @@ describe('profile hero bio shows whole', () => {
     expect(BIO_300).toHaveLength(BIO_MAX);
   });
 
-  it('a bio at the editor limit collapses to eight lines, not two', () => {
-    expect(BIO_COLLAPSED_LINES).toBe(8);
+  it('a bio at the editor limit collapses to three lines', () => {
+    expect(BIO_COLLAPSED_LINES).toBe(3);
     const bioRef = renderHero();
     const style = bioRef.current?.style;
-    expect(vendorClamp(bioRef.current)).toBe('8');
+    expect(vendorClamp(bioRef.current)).toBe('3');
     expect(style?.display).toBe('-webkit-box');
     expect(vendorBoxOrient(bioRef.current)).toBe('vertical');
     expect(style?.overflow).toBe('hidden');

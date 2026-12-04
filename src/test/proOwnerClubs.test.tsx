@@ -58,6 +58,7 @@ vi.mock('@/components/posts-tab/PostsTabContent', () => ({ default: () => <div d
 vi.mock('@/components/profile/handicap/whs/sections/compare/CompareMount', () => ({ default: () => null }));
 vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet', () => ({ RoundDetailSheet: () => null }));
 
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => <div data-testid="profile-overview-content"><div data-testid="clubs-card" /></div> }));
 import ProfilePageV2 from '@/pages/ProfilePageV2';
 import { Top100DebugProvider } from '@/context/Top100DebugContext';
 
@@ -97,9 +98,9 @@ describe('Tour-pro clubs removal', () => {
     expect(screen.queryByTestId('clubs-card')).toBeNull();
     expect(document.querySelector('[style*="0.5px solid"]')).toBeNull();
   });
-  it.each(['normal','teaching_pro'] as const)('%s keeps the existing clubs card and divider', async kind => {
+  it.each(['normal','teaching_pro'] as const)('%s keeps the Overview club block without the legacy divider', async kind => {
     h.kind=kind;mountPage();
     expect(await screen.findByTestId('clubs-card')).toBeInTheDocument();
-    expect(document.querySelector('[style*="0.5px solid"]')).not.toBeNull();
+    expect(document.querySelector('[style*="0.5px solid"]')).toBeNull();
   });
 });

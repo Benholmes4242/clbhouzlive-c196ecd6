@@ -20,7 +20,7 @@
 .pf98-connect-title { display:block; font-size:16px; font-weight:700; }
 .pf98-linked-title { display:block; font-size:14.5px; font-weight:700; }
 .pf98-connect-copy, .pf98-linked-copy { margin:4px 0 0; color:var(--ov48-soft); font-size:12.5px; line-height:1.45; }
-.pf98-connect-button { display:inline-flex; align-items:center; justify-content:center; height:36px; margin-top:12px; padding:0 16px; border:0; border-radius:12px; background:var(--ov48-ink); color:var(--ov48-canvas); font-size:13px; font-weight:700; }
+.pf98-connect-button.pf98-connect-button { display:inline-flex; align-items:center; justify-content:center; height:36px; margin-top:12px; padding:0 16px; border:0; border-radius:12px; background:var(--ov48-ink); color:var(--ov48-canvas); font-size:13px; font-weight:700; }
 .pf98-actions { display:grid; gap:8px; margin:16px 16px 0; }
 .pf98-action.pf98-action { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-width:0; height:44px; padding:0 8px; border:1px solid var(--ov48-border); border-radius:14px; background:var(--ov48-tile); color:var(--ov48-ink); font-family:inherit; font-size:13px; font-weight:600; line-height:1; white-space:nowrap; }
 .pf98-action-solid.pf98-action-solid { background:var(--ov48-ink); border-color:var(--ov48-ink); color:var(--ov48-canvas); }
@@ -116,3 +116,6 @@
 .pf98-skeleton-glass { height:78px; box-sizing:border-box; }
 .pf98-skeleton-switcher { height:42px; }
 @media(max-width:359px) { .pf98-name { font-size:26px; } .pf98-action.pf98-action { font-size:12px; } }
+
+.pf98-connect-hide.pf98-connect-hide { height:36px; margin:12px 0 0 8px; padding:0 8px; background:transparent; color:rgba(248,250,252,.6); font-size:13px; font-weight:600; }
+.pf98-connect-hide:active { opacity:.7; }

@@ -42,11 +42,11 @@ describe('WAGR profile ranking line', () => {
   it('omits the line when rank is null', () => { h.summary = { rank: null }; mount(); expect(screen.queryByRole('button', { name: /World amateur ranking/ })).toBeNull(); });
   it('never shows amateur ranking for a verified pro', () => { mount({ professional: true }); expect(line()).toBeNull(); });
   it('shows weekly decline', () => { h.history = [{ id: 1, week: 202640, rank: 315, finish: null }, { id: 2, week: 202641, rank: 318, finish: null }]; mount(); expect(line()?.textContent).toContain('▼ 3 this week'); });
-  it('shows unchanged weekly ranking', () => { h.history = [{ id: 1, week: 202640, rank: 318, finish: null }, { id: 2, week: 202641, rank: 318, finish: null }]; mount(); expect(line()?.textContent).toContain('no change this week'); });
+  it('shows unchanged weekly ranking', () => { h.history = [{ id: 1, week: 202640, rank: 318, finish: null }, { id: 2, week: 202641, rank: 318, finish: null }]; mount(); expect(line()?.textContent).toContain('No change this week'); });
   it('omits movement with just one distinct week', () => { h.history = [{ id: 1, week: 202641, rank: 318, finish: null }, { id: 2, week: 202641, rank: 318, finish: null }]; mount(); expect(line()?.textContent).not.toContain('this week'); });
   it('omits movement on failed history even with stale rows', () => { h.failed = true; mount(); expect(line()?.textContent).not.toContain('this week'); });
   it('opens the Ranking tab on tap', () => { mount(); const button = line(); if (!button) throw new Error('Ranking line missing'); fireEvent.click(button); expect(screen.getByTestId('search').textContent).toBe('?tab=ranking'); });
   it('retains ranking independently when handicap is hidden', () => { h.connected = false; mount(); expect(line()).not.toBeNull(); expect(screen.queryByText('+2.1')).toBeNull(); });
   it('retains ranking independently when no index exists', () => { mount({ index: null }); expect(line()).not.toBeNull(); expect(screen.queryByText('+2.1')).toBeNull(); });
-  it('does not add ranking to the example mode', () => { render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><HeroConnectExample t={t} /></QueryClientProvider></MemoryRouter>); expect(line()).toBeNull(); expect(document.querySelectorAll('[data-example-form-tile]')).toHaveLength(5); });
+  it('does not add ranking to the example mode', () => { render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><HeroConnectExample t={t} /></QueryClientProvider></MemoryRouter>); expect(line()).toBeNull(); expect(document.querySelectorAll('[data-example-form-tile]')).toHaveLength(0); });
 });

@@ -56,6 +56,7 @@ vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailShee
 
 vi.mock('@/features/amateur-ranking/useAmateurRanking', () => ({ useAmateurSummary: () => ({ data: { rank: 318 }, isSuccess: true }), useAmateurHistory: () => ({ data: [], isSuccess: true }), useAmateurEvents: () => ({ data: [], isSuccess: true }), useAmateurCareer: () => ({ data: [], isSuccess: true }) }));
 vi.mock('@/features/amateur-ranking/ProfileRankingTab', () => ({ ProfileRankingTab: () => <div data-testid="ranking-tab" /> }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => <div data-testid="profile-overview-content" /> }));
 import ProfilePageV2 from '@/pages/ProfilePageV2';
 import { Top100DebugProvider } from '@/context/Top100DebugContext';
 

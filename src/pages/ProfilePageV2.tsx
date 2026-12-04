@@ -89,6 +89,26 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+export const ProfileTabSwitcher: React.FC<{
+  tabs: Array<{ id: string; label: string }>;
+  active: string;
+  onChange: (id: string) => void;
+  tabBarRef?: React.Ref<HTMLElement | null>;
+}> = ({ tabs, active, onChange, tabBarRef }) => {
+  const scrolling = tabs.length >= 6;
+  React.useEffect(() => {
+    if (!scrolling || typeof document === 'undefined') return;
+    document.querySelector<HTMLElement>(`[data-pf98-tab="${active}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [active, scrolling]);
+  return (
+    <nav ref={tabBarRef as React.Ref<HTMLElement>} aria-label="Profile sections" data-pf98-switcher={scrolling ? 'scroll' : 'equal'}
+      className={`ov48-switcher cp82-switcher pf98-switcher${scrolling ? ' pf98-switcher-scroll' : ''}`}
+      style={scrolling ? { scrollMarginTop: 'var(--chrome-clearance)' } : { gridTemplateColumns: `repeat(${tabs.length},minmax(0,1fr))`, scrollMarginTop: 'var(--chrome-clearance)' }}>
+      {tabs.map((tab) => <button key={tab.id} type="button" data-pf98-tab={tab.id} aria-pressed={active === tab.id} onClick={() => onChange(tab.id)}>{tab.label}</button>)}
+    </nav>
+  );
+};
+
 // Tab content components
 // PostsTabContent imported above
 import { ProfileCoursesTab } from '@/components/profile/ProfileCoursesTab';
@@ -101,7 +121,7 @@ import { useMemberRoundTotal } from '@/hooks/profile/useMemberRoundTotal';
 
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
-import { ProfileOverviewTab, ProfileTabSwitcher } from '@/components/profile/overview/ProfileOverviewTab';
+import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
 import { profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
 import '@/components/profile/overview/profile98.css';
 import { GolfJourneyProgress } from '@/components/profile/phase6';

@@ -270,23 +270,12 @@ describe('BRIEF_PROFILE_COVER_FALLBACK — the band', () => {
     expect(container.querySelector('[data-photo-band-fade]')).not.toBeNull();
   });
 
-  it('the Add a cover pill sits 8px above the identity block and calls back', () => {
+  it('omits the Add a cover control even with the legacy callback props', () => {
     const onAddCover = vi.fn();
     const { container } = band({ onAddCover, addCoverLabel: '+ Add a cover' });
-    const pill = screen.getByRole('button', { name: '+ Add a cover' }) as HTMLElement;
-    expect(pill.style.position).toBe('absolute');
-    expect(pill.style.right).toBe('0px');
-    expect(pill.style.bottom).toBe('calc(100% + 8px)');
-    expect(pill.style.height).toBe('28px');
-    expect(pill.style.borderRadius).toBe('999px');
-    expect(pill.style.fontSize).toBe('9.5px');
-    expect(pill.style.fontWeight).toBe('700');
-    expect(pill.style.letterSpacing).toBe('0.14em');
-    expect(pill.style.textTransform).toBe('uppercase');
-    expect(pill.style.color).toBe('rgb(255, 255, 255)');
-    expect((pill.parentElement as HTMLElement).style.position).toBe('relative');
-    fireEvent.click(pill);
-    expect(onAddCover).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: '+ Add a cover' })).toBeNull();
+    expect(container.querySelector('[data-add-cover]')).toBeNull();
+    expect(onAddCover).not.toHaveBeenCalled();
     expect(container.querySelector('[data-fallback-cover]')).not.toBeNull();
   });
 
@@ -296,13 +285,13 @@ describe('BRIEF_PROFILE_COVER_FALLBACK — the band', () => {
     expect(container.querySelector('[data-add-cover]')).toBeNull();
   });
 
-  it('the hero shows the pill only on an own profile with no cover of its own', () => {
+  it('the hero omits the pill on own and visitor profiles with or without a cover', () => {
     const own = renderHero({ coverUrl: 'own.jpg' });
     expect(own.container.querySelector('[data-add-cover]')).toBeNull();
     own.unmount();
 
     const none = renderHero({ coverUrl: null });
-    expect(none.container.querySelector('[data-add-cover]')).not.toBeNull();
+    expect(none.container.querySelector('[data-add-cover]')).toBeNull();
     none.unmount();
 
     const visitor = renderHero({ coverUrl: null, isSelf: false, viewerUserId: 'u2' });
@@ -310,9 +299,9 @@ describe('BRIEF_PROFILE_COVER_FALLBACK — the band', () => {
     visitor.unmount();
   });
 
-  it('the pill routes to the existing cover picker through src=cover', () => {
+  it('the hero removes the cover route while the editor cover destination stays', () => {
     const hero = src('components/profile/hero/ProfileHero.tsx');
-    expect(hero).toContain("navigate('/edit-profile?src=cover')");
+    expect(hero).not.toContain("navigate('/edit-profile?src=cover')");
     expect(arrivalAction('cover')).toBe('cover');
     expect(arrivalAction('nudge_club')).toBe('homeClub');
     expect(arrivalAction('nudge_username')).toBe('username');

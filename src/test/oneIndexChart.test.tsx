@@ -55,7 +55,7 @@ describe('profile 90 DAYS figure', () => {
     const src = readFileSync('src/components/profile/hero/ProfileHero.tsx', 'utf8');
     expect(src).not.toMatch(/SHORT_FLOOR/);
     expect(src).toMatch(/const shortDelta = win90\.pts\.length >= 2 \? Math\.round\(win90\.net \* 10\) \/ 10 : null/);
-    expect(src).toMatch(/const shortDirection = win90\.direction/);
+    expect(src).toMatch(/shortDirection: win90\.direction/);
     const w = indexWindow([{ observed_at: ago(120), handicap_index: 10 }, { observed_at: ago(10), handicap_index: 9.9 }], 90, NOW);
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
     const { container } = render(<IndexWindowChart points={toPoints(w)} windowDays={90} />);
@@ -85,8 +85,10 @@ describe('FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels', () => {
     expect(container.querySelector('[data-index-axis]')?.textContent).toBe('20 days agoToday');
     vi.restoreAllMocks();
     const src = readFileSync('src/components/profile/hero/ProfileHero.tsx', 'utf8');
-    expect(src).toMatch(/window: span90 \}/);
-    expect(src).toMatch(/axisWindow=\{span90\}/);
+    expect(src).toMatch(/shortSpan: span90/);
+    const overview = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
+    expect(overview).toContain('shortSpan: span90');
+    expect(overview).toContain('spanLabel={span90}');
   });
   it('full history: covered, labels unchanged', () => {
     const w = indexWindow([{ observed_at: ago(200), handicap_index: 12 }, { observed_at: ago(3), handicap_index: 11.5 }], 90, NOW);

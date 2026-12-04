@@ -1,5 +1,7 @@
 /** Brief 98: the owner-only disconnected glass prompt. The old illustrative chart is retired. */
 import React from 'react';
+import { useDeclineHandicapChip } from '@/lib/whs/useDeclineHandicapChip';
+import { Button } from '@/components/ui/button';
 import type { TFunction } from 'i18next';
 
 /** @deprecated Data retained for the connected-display compatibility test only; never rendered by Brief 98. */
@@ -21,12 +23,16 @@ export const CONNECT_EXAMPLE = {
 /** @deprecated Geometry export retained only so the pre-Brief-98 test module still compiles. */
 export const EXAMPLE_DISPLAY_STYLE: React.CSSProperties = { opacity: 0.5, maxHeight: 205, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, #000 0, #000 58%, transparent 100%)', maskImage: 'linear-gradient(to bottom, #000 0, #000 58%, transparent 100%)' };
 
-export const HeroConnectExample: React.FC<{ t: TFunction<'profile'>; onConnect?: () => void }> = ({ t, onConnect }) => (
+export const HeroConnectExample: React.FC<{ t: TFunction<'profile'>; onConnect?: () => void }> = ({ t, onConnect }) => {
+  const decline = useDeclineHandicapChip();
+  return (
   <div data-testid="hero-connect-panel" className="ov48-glass pf98-glass pf98-connect">
     <b className="pf98-connect-title">{t('hero.connectTitle', 'Connect your handicap')}</b>
     <p className="pf98-connect-copy">{t('hero.connectBody', 'Your index, your form and every round you play, synced from England Golf and the other unions.')}</p>
-    <button type="button" className="pf98-connect-button" onClick={onConnect}>
+    <Button type="button" className="pf98-connect-button" onClick={onConnect}>
       {t('hero.connectAction', 'Connect')}
-    </button>
+    </Button>
+    <Button type="button" variant="ghost" className="pf98-connect-hide" aria-label="Hide this" onClick={() => void decline()}>Hide</Button>
   </div>
-);
+  );
+};

@@ -69,15 +69,15 @@ describe('ALL_HEROES_MATCH golfer profile band', () => {
     expect((container.firstElementChild as HTMLElement).style.height).toBe('');
     expect(container.querySelector('[data-photo-band-fade]')).not.toBeNull();
   });
-  it('puts the club in the kicker row with the controls, name at 26px with no shadow', () => {
+  it('puts the club in the kicker without Edit, name at 28px with no shadow', () => {
     render(<ProfileCoverBand coverUrl={null} avatar={<span>A</span>} displayName="Benjamin Holmes" subline="Sundridge Park Golf Club" action={<button type="button">Edit</button>} />);
     const kicker = screen.getByText('Sundridge Park Golf Club');
     const kickerRow = kicker.parentElement as HTMLElement;
-    expect(kickerRow.style.display).toBe('flex');
-    expect(kickerRow.style.justifyContent).toBe('space-between');
-    expect(kickerRow.textContent).toContain('Edit');
+    expect(kicker).toHaveClass('ov48-kicker');
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     const name = screen.getByRole('heading', { level: 1 });
-    expect(name.style.fontSize).toBe('26px');
+    expect(name).toHaveClass('pf98-name');
+    expect(readFileSync('src/components/profile/overview/profile98.css', 'utf8')).toContain('font-size:28px');
     expect(name.style.textShadow).toBe('');
     // The old club line under the name is gone: the kicker IS the club.
     expect(name.parentElement!.textContent).not.toContain('Sundridge Park');

@@ -1,0 +1,2518 @@
+{
+  "numTotalTestSuites": 56,
+  "numPassedTestSuites": 52,
+  "numFailedTestSuites": 4,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 213,
+  "numPassedTests": 211,
+  "numFailedTests": 2,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796368388202,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH step 0 \u2014 the shared fade"
+          ],
+          "fullName": "ALL_HEROES_MATCH step 0 \u2014 the shared fade the token ends on a solid canvas foot",
+          "status": "passed",
+          "title": "the token ends on a solid canvas foot",
+          "duration": 2.095976999999948,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH step 0 \u2014 the shared fade"
+          ],
+          "fullName": "ALL_HEROES_MATCH step 0 \u2014 the shared fade a canvas prop builds the same five stops in that colour",
+          "status": "passed",
+          "title": "a canvas prop builds the same five stops in that colour",
+          "duration": 0.8381979999999203,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH step 0 \u2014 the shared fade"
+          ],
+          "fullName": "ALL_HEROES_MATCH step 0 \u2014 the shared fade no prop uses the token; a non-hex canvas falls back to it",
+          "status": "passed",
+          "title": "no prop uses the token; a non-hex canvas falls back to it",
+          "duration": 41.87477899999976,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH review wizard step 1"
+          ],
+          "fullName": "ALL_HEROES_MATCH review wizard step 1 the photo header flows from the shared reference",
+          "status": "passed",
+          "title": "the photo header flows from the shared reference",
+          "duration": 0.3910209999999097,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH review wizard step 1"
+          ],
+          "fullName": "ALL_HEROES_MATCH review wizard step 1 the fade ends on the wizard canvas and the masthead is the photo band",
+          "status": "passed",
+          "title": "the fade ends on the wizard canvas and the masthead is the photo band",
+          "duration": 0.8215339999997013,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH golfer profile band"
+          ],
+          "fullName": "ALL_HEROES_MATCH golfer profile band is a content-sized band whose crop frame keeps the 39/34 constant",
+          "status": "passed",
+          "title": "is a content-sized band whose crop frame keeps the 39/34 constant",
+          "duration": 38.66321599999992,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH golfer profile band"
+          ],
+          "fullName": "ALL_HEROES_MATCH golfer profile band puts the club in the kicker without Edit, name at 28px with no shadow",
+          "status": "failed",
+          "title": "puts the club in the kicker without Edit, name at 28px with no shadow",
+          "duration": 21.181043000000045,
+          "failureMessages": [
+            "Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveClass(\u001b[22m\u001b[32m\u001b[32m\"ov48-kicker\"\u001b[32m\u001b[39m\u001b[2m)\u001b[22m\n\nExpected the element to have class:\n\u001b[32m  ov48-kicker\u001b[39m\nReceived:\n\u001b[31m\u001b[39m\n    at Proxy.expectWrapper (file:///dev-server/node_modules/@vitest/expect/dist/index.js:1745:12)\n    at Proxy.<anonymous> (file:///dev-server/node_modules/@vitest/expect/dist/index.js:1029:14)\n    at Proxy.toHaveClass (file:///dev-server/node_modules/chai/index.js:1686:25)\n    at /dev-server/src/test/allHeroesMatch.test.tsx:76:20\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)\n    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)"
+          ],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH business profile hero"
+          ],
+          "fullName": "ALL_HEROES_MATCH business profile hero lays the fade over a content-sized cover with identity on the photo",
+          "status": "passed",
+          "title": "lays the fade over a content-sized cover with identity on the photo",
+          "duration": 29.758820000000014,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH business profile hero"
+          ],
+          "fullName": "ALL_HEROES_MATCH business profile hero the pills follow directly below the cover; the -74px overlap is gone",
+          "status": "passed",
+          "title": "the pills follow directly below the cover; the -74px overlap is gone",
+          "duration": 12.774574999999913,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH pro profile shell"
+          ],
+          "fullName": "ALL_HEROES_MATCH pro profile shell replaces the wash, ramp and top guard with the shared fade",
+          "status": "passed",
+          "title": "replaces the wash, ramp and top guard with the shared fade",
+          "duration": 6.689328999999816,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ALL_HEROES_MATCH pro profile shell"
+          ],
+          "fullName": "ALL_HEROES_MATCH pro profile shell the pro name is 26px at normal spacing and the club line is gone",
+          "status": "passed",
+          "title": "the pro name is 26px at normal spacing and the club line is gone",
+          "duration": 0.8109400000003006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the shared constant is 350 and the business crop frame is 39/34",
+          "status": "passed",
+          "title": "the shared constant is 350 and the business crop frame is 39/34",
+          "duration": 0.3376229999998941,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the overview band is 350 with no safe-area term; the news hero stays 340",
+          "status": "passed",
+          "title": "the overview band is 350 with no safe-area term; the news hero stays 340",
+          "duration": 0.5783050000000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the Courses page, amateur and course-detail heroes read the shared reference",
+          "status": "passed",
+          "title": "the Courses page, amateur and course-detail heroes read the shared reference",
+          "duration": 0.8158279999997831,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the tournament hero flows without a safe-area term",
+          "status": "passed",
+          "title": "the tournament hero flows without a safe-area term",
+          "duration": 0.5340439999999944,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the review photo header flows with no safe-area term",
+          "status": "passed",
+          "title": "the review photo header flows with no safe-area term",
+          "duration": 0.3580249999999978,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the golfer cover band flows with no safe-area term",
+          "status": "passed",
+          "title": "the golfer cover band flows with no safe-area term",
+          "duration": 4.849308000000292,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the business cover flows with or without a photo",
+          "status": "passed",
+          "title": "the business cover flows with or without a photo",
+          "duration": 36.650542000000314,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the pro hero carries a derived minHeight floor with a cover, none without",
+          "status": "passed",
+          "title": "the pro hero carries a derived minHeight floor with a cover, none without",
+          "duration": 19.112458999999944,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HERO_350 \u2014 every photo hero is 350px with the notch counted inside"
+          ],
+          "fullName": "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the profile skeleton starts at the shared reference",
+          "status": "passed",
+          "title": "the profile skeleton starts at the shared reference",
+          "duration": 0.37166400000023714,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368413657,
+      "endTime": 1796368413878.3716,
+      "status": "failed",
+      "message": "",
+      "name": "/dev-server/src/test/allHeroesMatch.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail a ten at 1,2,3,5 renders four cards ranked 1,2,3,5, four ticks and the hint",
+          "status": "passed",
+          "title": "a ten at 1,2,3,5 renders four cards ranked 1,2,3,5, four ticks and the hint",
+          "duration": 146.84931200000028,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail own profile: You and Golfers (Brief 45), Share, no pills and nothing \"of yours\"",
+          "status": "passed",
+          "title": "own profile: You and Golfers (Brief 45), Share, no pills and nothing \"of yours\"",
+          "duration": 218.05258200000026,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail visitor: owner name and Golfers (Brief 45), no Share, played and shared pills",
+          "status": "passed",
+          "title": "visitor: owner name and Golfers (Brief 45), no Share, played and shared pills",
+          "duration": 35.899617000000035,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail signed-out visitors see the owner name and Golfers (Brief 45)",
+          "status": "passed",
+          "title": "signed-out visitors see the owner name and Golfers (Brief 45)",
+          "duration": 16.506915999999364,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail story slot reads the chart rank in lower case and is empty without one",
+          "status": "passed",
+          "title": "story slot reads the chart rank in lower case and is empty without one",
+          "duration": 23.367455999999947,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail tapping card 3 marks it, dims the others, opens the band after the ticks, and closes on a second tap",
+          "status": "passed",
+          "title": "tapping card 3 marks it, dims the others, opens the band after the ticks, and closes on a second tap",
+          "duration": 560.2038490000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 profile rail"
+          ],
+          "fullName": "Brief 34 profile rail deep link opens the course band and its comment",
+          "status": "passed",
+          "title": "deep link opens the course band and its comment",
+          "duration": 145.921875,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 45 owner score replaces the glass pill"
+          ],
+          "fullName": "Brief 45 owner score replaces the glass pill rail shows 9.7 as the first figure, a dash for a null score, and no pill",
+          "status": "passed",
+          "title": "rail shows 9.7 as the first figure, a dash for a null score, and no pill",
+          "duration": 16.62605799999983,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 45 owner score replaces the glass pill"
+          ],
+          "fullName": "Brief 45 owner score replaces the glass pill the feed rail has no corner pill",
+          "status": "passed",
+          "title": "the feed rail has no corner pill",
+          "duration": 12.502631000000292,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 canonical profile headings"
+          ],
+          "fullName": "Brief 34 canonical profile headings Top 10 uses Head86, own and visitor titles with Manage",
+          "status": "passed",
+          "title": "Top 10 uses Head86, own and visitor titles with Manage",
+          "duration": 26.796300999999403,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 canonical profile headings"
+          ],
+          "fullName": "Brief 34 canonical profile headings Home club uses Head86 and own and visitor sentence titles",
+          "status": "passed",
+          "title": "Home club uses Head86 and own and visitor sentence titles",
+          "duration": 14.12984299999971,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 34 lower-case chart name"
+          ],
+          "fullName": "Brief 34 lower-case chart name no surface renders \"clbhouz Ten\"",
+          "status": "passed",
+          "title": "no surface renders \"clbhouz Ten\"",
+          "duration": 30.9372429999994,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368421006,
+      "endTime": 1796368422358.9373,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/brief34ProfileTenRail.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Brief 37 profile section titles"
+          ],
+          "fullName": "Brief 37 profile section titles own and visitor wording follows the ruling",
+          "status": "passed",
+          "title": "own and visitor wording follows the ruling",
+          "duration": 5.895935000000009,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 37 profile section titles"
+          ],
+          "fullName": "Brief 37 profile section titles the title renders SECTION_TITLE, SECTION_TITLE_GAP below its eyebrow",
+          "status": "passed",
+          "title": "the title renders SECTION_TITLE, SECTION_TITLE_GAP below its eyebrow",
+          "duration": 36.873413000000255,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 37 profile section titles"
+          ],
+          "fullName": "Brief 37 profile section titles every section draws its title under its eyebrow",
+          "status": "passed",
+          "title": "every section draws its title under its eyebrow",
+          "duration": 2.3719209999999293,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 37 profile section titles"
+          ],
+          "fullName": "Brief 37 profile section titles no title uses he, his, she or her",
+          "status": "passed",
+          "title": "no title uses he, his, she or her",
+          "duration": 1.3874579999996968,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 37 profile section titles"
+          ],
+          "fullName": "Brief 37 profile section titles the shared Panel kicker used by course pages is unchanged",
+          "status": "passed",
+          "title": "the shared Panel kicker used by course pages is unchanged",
+          "duration": 0.6040299999999661,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368458976,
+      "endTime": 1796368459023.604,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/brief37ProfileSectionTitles.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming no_handicap refusal keeps flow open with connect and no toast or invalidation",
+          "status": "passed",
+          "title": "no_handicap refusal keeps flow open with connect and no toast or invalidation",
+          "duration": 179.02968299999975,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming ProfileHero has no coach imports and its absent optional prop leaves the line empty",
+          "status": "passed",
+          "title": "ProfileHero has no coach imports and its absent optional prop leaves the line empty",
+          "duration": 1.6274599999997008,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming ProfilePageV2 passes the member and viewer coach line through the hero prop",
+          "status": "passed",
+          "title": "ProfilePageV2 passes the member and viewer coach line through the hero prop",
+          "duration": 1.2520599999988917,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for 'signed out'",
+          "status": "passed",
+          "title": "hides invitation for 'signed out'",
+          "duration": 11.937763999998424,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for 'team'",
+          "status": "passed",
+          "title": "hides invitation for 'team'",
+          "duration": 59.67127099999925,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for 'club'",
+          "status": "passed",
+          "title": "hides invitation for 'club'",
+          "duration": 4.959850999999617,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for 'other category'",
+          "status": "passed",
+          "title": "hides invitation for 'other category'",
+          "duration": 6.865248000000065,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for 'membership unresolved'",
+          "status": "passed",
+          "title": "hides invitation for 'membership unresolved'",
+          "duration": 55.708081999999195,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hides invitation for this coach",
+          "status": "passed",
+          "title": "hides invitation for this coach",
+          "duration": 58.06284400000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming offers a different coach with switching line",
+          "status": "passed",
+          "title": "offers a different coach with switching line",
+          "duration": 33.35800600000039,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming defaults to show true and share false; four steps and no write before submit",
+          "status": "passed",
+          "title": "defaults to show true and share false; four steps and no write before submit",
+          "duration": 29.886107000000266,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming names with chosen switches and invalidates all dependent reads",
+          "status": "passed",
+          "title": "names with chosen switches and invalidates all dependent reads",
+          "duration": 32.35607499999969,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming no handicap opens connect before naming",
+          "status": "passed",
+          "title": "no handicap opens connect before naming",
+          "duration": 33.86416800000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming server no_handicap opens connect and no success toast",
+          "status": "passed",
+          "title": "server no_handicap opens connect and no success toast",
+          "duration": 70.24315899999965,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming naming refusal own_business keeps sheet and reports error",
+          "status": "passed",
+          "title": "naming refusal own_business keeps sheet and reports error",
+          "duration": 56.55727999999908,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming naming refusal not_a_coach keeps sheet and reports error",
+          "status": "passed",
+          "title": "naming refusal not_a_coach keeps sheet and reports error",
+          "duration": 41.082022999999026,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming naming refusal not_signed_in keeps sheet and reports error",
+          "status": "passed",
+          "title": "naming refusal not_signed_in keeps sheet and reports error",
+          "duration": 47.213206000000355,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming profile coach row navigates to business",
+          "status": "passed",
+          "title": "profile coach row navigates to business",
+          "duration": 51.069548999999824,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming profile row absent on null",
+          "status": "passed",
+          "title": "profile row absent on null",
+          "duration": 54.05812100000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming profile row absent on error",
+          "status": "passed",
+          "title": "profile row absent on error",
+          "duration": 57.20764700000109,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming edit not-set opens find and exact category-filtered search opens name sheet",
+          "status": "passed",
+          "title": "edit not-set opens find and exact category-filtered search opens name sheet",
+          "duration": 81.96589499999936,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming options write immediately and revert on failure",
+          "status": "passed",
+          "title": "options write immediately and revert on failure",
+          "duration": 141.03267600000072,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming successful options invalidate the profile read",
+          "status": "passed",
+          "title": "successful options invalidate the profile read",
+          "duration": 73.2038309999989,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming stop calls stop_coach, closes and toasts",
+          "status": "passed",
+          "title": "stop calls stop_coach, closes and toasts",
+          "duration": 29.435942000000068,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming failed stop preserves coach and sheet",
+          "status": "passed",
+          "title": "failed stop preserves coach and sheet",
+          "duration": 38.26859499999955,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming change opens find without stopping",
+          "status": "passed",
+          "title": "change opens find without stopping",
+          "duration": 58.24747500000012,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming public results require ten measured golfers",
+          "status": "passed",
+          "title": "public results require ten measured golfers",
+          "duration": 66.26871000000028,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming public result and chart preserve server figures and support explanation",
+          "status": "passed",
+          "title": "public result and chart preserve server figures and support explanation",
+          "duration": 60.64542900000015,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming team progress uses active not measured and list opens golfer",
+          "status": "passed",
+          "title": "team progress uses active not measured and list opens golfer",
+          "duration": 21.13823500000035,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming team no anonymous remainder omits foot",
+          "status": "passed",
+          "title": "team no anonymous remainder omits foot",
+          "duration": 21.73532999999952,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming read error get_my_coach hides dependent card even with stale data",
+          "status": "passed",
+          "title": "read error get_my_coach hides dependent card even with stale data",
+          "duration": 4.011365000000296,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming read error get_coach_results hides dependent card even with stale data",
+          "status": "passed",
+          "title": "read error get_coach_results hides dependent card even with stale data",
+          "duration": 11.04150699999991,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming read error get_coach_golfers hides dependent card even with stale data",
+          "status": "passed",
+          "title": "read error get_coach_golfers hides dependent card even with stale data",
+          "duration": 54.43169500000113,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming failed current coach read hides invitation",
+          "status": "passed",
+          "title": "failed current coach read hides invitation",
+          "duration": 62.62699900000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming coach strip includes zero change and caps at three keys, not nearby",
+          "status": "passed",
+          "title": "coach strip includes zero change and caps at three keys, not nearby",
+          "duration": 10.453139999999621,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming hero results action scrolls the result target",
+          "status": "passed",
+          "title": "hero results action scrolls the result target",
+          "duration": 5.465852999999697,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming formatting plus handicap and signed changes is canonical",
+          "status": "passed",
+          "title": "formatting plus handicap and signed changes is canonical",
+          "duration": 2.7397259999997914,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence date 'today'",
+          "status": "passed",
+          "title": "You sentence date 'today'",
+          "duration": 1.0461279999999533,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence date 'in March'",
+          "status": "passed",
+          "title": "You sentence date 'in March'",
+          "duration": 1.6094089999987773,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence date 'in March 2025'",
+          "status": "passed",
+          "title": "You sentence date 'in March 2025'",
+          "duration": 0.4995310000012978,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence measured=false change=null",
+          "status": "passed",
+          "title": "You sentence measured=false change=null",
+          "duration": 0.5020060000006197,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence measured=true change=-2.4",
+          "status": "passed",
+          "title": "You sentence measured=true change=-2.4",
+          "duration": 6.1244710000009945,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence measured=true change=1.2",
+          "status": "passed",
+          "title": "You sentence measured=true change=1.2",
+          "duration": 0.7043990000001941,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CB116 coach naming"
+          ],
+          "fullName": "CB116 coach naming You sentence measured=true change=+0",
+          "status": "passed",
+          "title": "You sentence measured=true change=+0",
+          "duration": 1.5004470000003494,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368396568,
+      "endTime": 1796368398210.5005,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/cb116NameCoach.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "a creator profile carries no creator badge, enabled or not",
+          "status": "passed",
+          "title": "a creator profile carries no creator badge, enabled or not",
+          "duration": 131.78398600000037,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "creator defaults to Videos while a non-creator defaults to Posts",
+          "status": "passed",
+          "title": "creator defaults to Videos while a non-creator defaults to Posts",
+          "duration": 0.7592129999993631,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "non-creator video links resolve to Posts",
+          "status": "passed",
+          "title": "non-creator video links resolve to Posts",
+          "duration": 0.4684420000012324,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "no implicit Posts content is selected during creator loading",
+          "status": "passed",
+          "title": "no implicit Posts content is selected during creator loading",
+          "duration": 0.3388679999989108,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "creator summary never reads when signed out",
+          "status": "passed",
+          "title": "creator summary never reads when signed out",
+          "duration": 7.220349999999598,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "chips switch the server kind and tiles open the loaded list at the tapped index",
+          "status": "passed",
+          "title": "chips switch the server kind and tiles open the loaded list at the tapped index",
+          "duration": 116.28047399999923,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "creator Videos renders three counted RailChips centred with the shared sm geometry",
+          "status": "passed",
+          "title": "creator Videos renders three counted RailChips centred with the shared sm geometry",
+          "duration": 153.962078999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Long form filters the creator grid and tracks the unchanged chip event",
+          "status": "passed",
+          "title": "Long form filters the creator grid and tracks the unchanged chip event",
+          "duration": 69.96382199999971,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "round pill uses m:ss or N videos and isolates the scorecard tap",
+          "status": "passed",
+          "title": "round pill uses m:ss or N videos and isolates the scorecard tap",
+          "duration": 22.022871000001032,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "round video collector does not read without a signed-in viewer",
+          "status": "passed",
+          "title": "round video collector does not read without a signed-in viewer",
+          "duration": 3.169745999999577,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "anonymous whole-page default shows Overview without a creator skeleton or creator read",
+          "status": "passed",
+          "title": "anonymous whole-page default shows Overview without a creator skeleton or creator read",
+          "duration": 74.8269390000005,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "signed-in whole-page creator default waits in the skeleton then shows Videos without Posts flashing",
+          "status": "passed",
+          "title": "signed-in whole-page creator default waits in the skeleton then shows Videos without Posts flashing",
+          "duration": 54.155485999999655,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "signed-in whole-page non-creator defaults to Overview and replaces a Videos deep link with Overview",
+          "status": "passed",
+          "title": "signed-in whole-page non-creator defaults to Overview and replaces a Videos deep link with Overview",
+          "duration": 122.45214999999916,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368409041,
+      "endTime": 1796368409799.4521,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/cr2CreatorProfile.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "index on another member's profile emits compare in place, mounts one CompareMount and never navigates",
+          "status": "passed",
+          "title": "index on another member's profile emits compare in place, mounts one CompareMount and never navigates",
+          "duration": 154.49788800000078,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "?tab=handicap on another member's profile strips the param with replace and opens compare in place",
+          "status": "passed",
+          "title": "?tab=handicap on another member's profile strips the param with replace and opens compare in place",
+          "duration": 44.8524809999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "switching from one profile to another resets the tab to the default",
+          "status": "passed",
+          "title": "switching from one profile to another resets the tab to the default",
+          "duration": 113.28219900000022,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "form tile opens RoundDetailSheet with that score and the profile's user id, a second tap closes it, nothing navigates",
+          "status": "passed",
+          "title": "form tile opens RoundDetailSheet with that score and the profile's user id, a second tap closes it, nothing navigates",
+          "duration": 62.300930000000335,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "own profile: index still goes to the own handicap surface",
+          "status": "passed",
+          "title": "own profile: index still goes to the own handicap surface",
+          "duration": 98.97349600000052,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "HeroHandicapDisplay form tile calls onOpenRound with the score id and never navigates",
+          "status": "passed",
+          "title": "HeroHandicapDisplay form tile calls onOpenRound with the score id and never navigates",
+          "duration": 29.27445499999976,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368415410,
+      "endTime": 1796368415915.2744,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/fixProfileCompare1.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "closing keeps the round sheet mounted with the last score through the close, then clears the target",
+          "status": "passed",
+          "title": "closing keeps the round sheet mounted with the last score through the close, then clears the target",
+          "duration": 216.7345069999992,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368438126,
+      "endTime": 1796368438342.7346,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/fixProfileCompare1Close.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example renders the simple glass connect panel without an example display or chart",
+          "status": "passed",
+          "title": "renders the simple glass connect panel without an example display or chart",
+          "duration": 129.1642270000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example renders no example axis strings or counting sentence",
+          "status": "passed",
+          "title": "renders no example axis strings or counting sentence",
+          "duration": 10.8383859999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example retains the connected axis and known counting sentence",
+          "status": "passed",
+          "title": "retains the connected axis and known counting sentence",
+          "duration": 72.6005909999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example Connect calls onConnect with no example tiles or analytics",
+          "status": "passed",
+          "title": "Connect calls onConnect with no example tiles or analytics",
+          "duration": 32.323931999999786,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example has no example chart or chart navigation",
+          "status": "passed",
+          "title": "has no example chart or chart navigation",
+          "duration": 30.307822999999644,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example has no example index figure or index navigation",
+          "status": "passed",
+          "title": "has no example index figure or index navigation",
+          "duration": 18.322447999999895,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example appears for an unconnected member on their own profile",
+          "status": "passed",
+          "title": "appears for an unconnected member on their own profile",
+          "duration": 9.219544999999925,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example moves the chart analytics and Handicap action to Overview, without example handles in Hero",
+          "status": "passed",
+          "title": "moves the chart analytics and Handicap action to Overview, without example handles in Hero",
+          "duration": 11.597037999999884,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example is absent when the hide setting is set",
+          "status": "passed",
+          "title": "is absent when the hide setting is set",
+          "duration": 8.296419000000242,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example is absent on another member\u2019s profile",
+          "status": "passed",
+          "title": "is absent on another member\u2019s profile",
+          "duration": 7.567384999999831,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example is absent for a connected member",
+          "status": "passed",
+          "title": "is absent for a connected member",
+          "duration": 9.1513530000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example does not appear while connection reads remain unsettled",
+          "status": "passed",
+          "title": "does not appear while connection reads remain unsettled",
+          "duration": 7.077242000000297,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example does not invent an example index or print member figures in the disconnected card",
+          "status": "passed",
+          "title": "does not invent an example index or print member figures in the disconnected card",
+          "duration": 20.28930599999967,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example keeps the real glass panel without an example pill",
+          "status": "passed",
+          "title": "keeps the real glass panel without an example pill",
+          "duration": 19.466275999999652,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example supplies both movements and five approved round figures",
+          "status": "passed",
+          "title": "supplies both movements and five approved round figures",
+          "duration": 9.719527000000198,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CE1 fixed connected example"
+          ],
+          "fullName": "CE1 fixed connected example Hide calls the decline hook once and waits for the loaded flag, even after its promise resolves",
+          "status": "passed",
+          "title": "Hide calls the decline hook once and waits for the loaded flag, even after its promise resolves",
+          "duration": 41.21847099999923,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368417617,
+      "endTime": 1796368418109.2185,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/heroConnectExample.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "CP1 connect panel"
+          ],
+          "fullName": "CP1 connect panel renders for a member with no connection on their own profile",
+          "status": "passed",
+          "title": "renders for a member with no connection on their own profile",
+          "duration": 282.38314699999955,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CP1 connect panel"
+          ],
+          "fullName": "CP1 connect panel does not render when hideConnectPrompt is true",
+          "status": "passed",
+          "title": "does not render when hideConnectPrompt is true",
+          "duration": 41.23963900000035,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CP1 connect panel"
+          ],
+          "fullName": "CP1 connect panel does not render on someone else\u2019s profile",
+          "status": "passed",
+          "title": "does not render on someone else\u2019s profile",
+          "duration": 11.467916000000514,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CP1 connect panel"
+          ],
+          "fullName": "CP1 connect panel does not render for a connected member",
+          "status": "passed",
+          "title": "does not render for a connected member",
+          "duration": 13.446200999999746,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "CP1 connect panel"
+          ],
+          "fullName": "CP1 connect panel its ghost labels are labels the connected hero renders",
+          "status": "passed",
+          "title": "its ghost labels are labels the connected hero renders",
+          "duration": 34.10362499999974,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368453082,
+      "endTime": 1796368453524.1035,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/heroConnectPanel.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "linked owner profile"
+          ],
+          "fullName": "linked owner profile replaces the example and connect panel with the provider management notice",
+          "status": "failed",
+          "title": "replaces the example and connect panel with the provider management notice",
+          "duration": 408.0116080000007,
+          "failureMessages": [
+            "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"England Golf \u203a\"\n\nHere are the accessible roles:\n\n  button:\n\n  Name \"Member\":\n  \u001b[36m<button\u001b[39m\n    \u001b[33maria-label\u001b[39m=\u001b[32m\"Member\"\u001b[39m\n    \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-avatar\"\u001b[39m\n    \u001b[33mdisabled\u001b[39m=\u001b[32m\"\"\u001b[39m\n    \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n  \u001b[36m/>\u001b[39m\n\n  Name \"\":\n  \u001b[36m<button\u001b[39m\n    \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-add-bio\"\u001b[39m\n    \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n  \u001b[36m/>\u001b[39m\n\n  --------------------------------------------------\n  heading:\n\n  Name \"Member\":\n  \u001b[36m<h1\u001b[39m\n    \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-name\"\u001b[39m\n  \u001b[36m/>\u001b[39m\n\n  --------------------------------------------------\n  paragraph:\n\n  Name \"\":\n  \u001b[36m<p\u001b[39m\n    \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-linked-copy\"\u001b[39m\n  \u001b[36m/>\u001b[39m\n\n  --------------------------------------------------\n  status:\n\n  Name \"\":\n  \u001b[36m<output\u001b[39m\n    \u001b[33mdata-testid\u001b[39m=\u001b[32m\"path\"\u001b[39m\n  \u001b[36m/>\u001b[39m\n\n  --------------------------------------------------\n\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div\u001b[39m\n      \u001b[33mclass\u001b[39m=\u001b[32m\"pf98\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[36m<section\u001b[39m\n        \u001b[33mclass\u001b[39m=\u001b[32m\"pf98\"\u001b[39m\n        \u001b[33mstyle\u001b[39m=\u001b[32m\"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"position: absolute; inset: 0; z-index: 0;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n            \u001b[33mdata-fallback-cover\u001b[39m=\u001b[32m\"true\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"position: absolute; inset: 0;\"\u001b[39m\n          \u001b[36m/>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33maria-hidden\u001b[39m=\u001b[32m\"true\"\u001b[39m\n            \u001b[33mdata-photo-band-fade\u001b[39m=\u001b[32m\"true\"\u001b[39m\n            \u001b[33mstyle\u001b[39m=\u001b[32m\"position: absolute; inset: 0; pointer-events: none;\"\u001b[39m\n          \u001b[36m/>\u001b[39m\n        \u001b[36m</div>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-cover-content\"\u001b[39m\n          \u001b[33mstyle\u001b[39m=\u001b[32m\"position: relative; z-index: 1;\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-kicker\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<span>\u001b[39m\n              \u001b[0m+ Add your home club\u001b[0m\n            \u001b[36m</span>\u001b[39m\n          \u001b[36m</div>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-identity\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<button\u001b[39m\n              \u001b[33maria-label\u001b[39m=\u001b[32m\"Member\"\u001b[39m\n              \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-avatar\"\u001b[39m\n              \u001b[33mdisabled\u001b[39m=\u001b[32m\"\"\u001b[39m\n              \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<div\u001b[39m\n                \u001b[33mclass\u001b[39m=\u001b[32m\"inline-flex items-center justify-center flex-shrink-0 relative w-full h-full\"\u001b[39m\n              \u001b[36m>\u001b[39m\n                \u001b[36m<div\u001b[39m\n                  \u001b[33mclass\u001b[39m=\u001b[32m\"relative overflow-hidden\"\u001b[39m\n                  \u001b[33mstyle\u001b[39m=\u001b[32m\"width: 56px; border-radius: 34%;\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[36m<div\u001b[39m\n                    \u001b[33maria-label\u001b[39m=\u001b[32m\"Member\"\u001b[39m\n                    \u001b[33mclass\u001b[39m=\u001b[32m\"absolute inset-0 flex items-center justify-center overflow-hidden text-white\"\u001b[39m\n                  \u001b[36m>\u001b[39m\n                    \u001b[36m<span\u001b[39m\n                      \u001b[33mdata-avatar-fallback\u001b[39m=\u001b[32m\"\"\u001b[39m\n                      \u001b[33mstyle\u001b[39m=\u001b[32m\"font-size: 21px; font-weight: 600; letter-spacing: 0.01em; line-height: 1; display: block; user-select: none; opacity: 1; transition: opacity 0.2s ease;\"\u001b[39m\n                    \u001b[36m>\u001b[39m\n                      \u001b[0mM\u001b[0m\n                    \u001b[36m</span>\u001b[39m\n                  \u001b[36m</div>\u001b[39m\n                \u001b[36m</div>\u001b[39m\n              \u001b[36m</div>\u001b[39m\n            \u001b[36m</button>\u001b[39m\n            \u001b[36m<div\u001b[39m\n              \u001b[33mstyle\u001b[39m=\u001b[32m\"flex: 1; min-width: 0;\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[36m<div>\u001b[39m\n                \u001b[36m<h1\u001b[39m\n                  \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-name\"\u001b[39m\n                \u001b[36m>\u001b[39m\n                  \u001b[0mMember\u001b[0m\n                \u001b[36m</h1>\u001b[39m\n              \u001b[36m</div>\u001b[39m\n            \u001b[36m</div>\u001b[39m\n          \u001b[36m</div>\u001b[39m\n          \u001b[36m<div\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-glass pf98-glass pf98-linked\"\u001b[39m\n            \u001b[33mdata-linked-handicap-notice\u001b[39m=\u001b[32m\"\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[36m<b\u001b[39m\n              \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-linked-title\"\u001b[39m\n            \u001b[36m>\u001b[39m\n              \u001b[0mEngland Golf linked\u001b[0m\n            \u001b[36m</b>\u001b[39m\n            \u001b[36m<p\u001b[39m\n              \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-linked-copy\"\u001b[39m\n            \u001b[36m/>\u001b[39m\n          \u001b[36m</div>\u001b[39m\n        \u001b[36m</div>\u001b[39m\n      \u001b[36m</section>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-add-bio\"\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m/>\u001b[39m\n      \u001b[36m<div\u001b[39m\n        \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tiles pf98-tiles\"\u001b[39m\n        \u001b[33mdata-pf98-hero-tiles\u001b[39m=\u001b[32m\"true\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile pf98-tile\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<b>\u001b[39m\n            \u001b[0m\u2014\u001b[0m\n          \u001b[36m</b>\u001b[39m\n          \u001b[36m<span\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile-label\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[0mPOSTS\u001b[0m\n          \u001b[36m</span>\u001b[39m\n        \u001b[36m</div>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile pf98-tile\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<b>\u001b[39m\n            \u001b[0m\u2014\u001b[0m\n          \u001b[36m</b>\u001b[39m\n          \u001b[36m<span\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile-label\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[0mPLAYED\u001b[0m\n          \u001b[36m</span>\u001b[39m\n          \u001b[36m<small\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-tile-caption\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[0mCourses\u001b[0m\n          \u001b[36m</small>\u001b[39m\n        \u001b[36m</div>\u001b[39m\n        \u001b[36m<div\u001b[39m\n          \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile pf98-tile\"\u001b[39m\n        \u001b[36m>\u001b[39m\n          \u001b[36m<b>\u001b[39m\n            \u001b[0m\u2014\u001b[0m\n          \u001b[36m</b>\u001b[39m\n          \u001b[36m<span\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"ov48-tile-label\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[0mRATED\u001b[0m\n          \u001b[36m</span>\u001b[39m\n          \u001b[36m<small\u001b[39m\n            \u001b[33mclass\u001b[39m=\u001b[32m\"pf98-tile-caption\"\u001b[39m\n          \u001b[36m>\u001b[39m\n            \u001b[0mCourses\u001b[0m\n          \u001b[36m</small>\u001b[39m\n        \u001b[36m</div>\u001b[39m\n      \u001b[36m</div>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n    \u001b[36m<output\u001b[39m\n      \u001b[33mdata-testid\u001b[39m=\u001b[32m\"path\"\u001b[39m\n    \u001b[36m>\u001b[39m\n      \u001b[0m/\u001b[0m\n    \u001b[36m</output>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n    at Object.getElementError (/dev-server/node_modules/@testing-library/dom/dist/config.js:37:19)\n    at /dev-server/node_modules/@testing-library/dom/dist/query-helpers.js:76:38\n    at /dev-server/node_modules/@testing-library/dom/dist/query-helpers.js:52:17\n    at getByRole (/dev-server/node_modules/@testing-library/dom/dist/query-helpers.js:95:19)\n    at /dev-server/src/test/linkedHandicapProfile.test.tsx:28:418\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)"
+          ],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "linked owner profile"
+          ],
+          "fullName": "linked owner profile omits the retired counter actions below the notice",
+          "status": "passed",
+          "title": "omits the retired counter actions below the notice",
+          "duration": 15.770763000000443,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "linked owner profile"
+          ],
+          "fullName": "linked owner profile never adds an owner connection notice on a visitor profile",
+          "status": "passed",
+          "title": "never adds an owner connection notice on a visitor profile",
+          "duration": 9.487430000000131,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "linked owner profile"
+          ],
+          "fullName": "linked owner profile unlinked owner retains the existing example",
+          "status": "passed",
+          "title": "unlinked owner retains the existing example",
+          "duration": 13.793151999999282,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "empty owner rounds invitation"
+          ],
+          "fullName": "empty owner rounds invitation linked owner gets management rather than another connect prompt",
+          "status": "passed",
+          "title": "linked owner gets management rather than another connect prompt",
+          "duration": 55.041229999999814,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "empty owner rounds invitation"
+          ],
+          "fullName": "empty owner rounds invitation unsettled empty state never flashes an invitation",
+          "status": "passed",
+          "title": "unsettled empty state never flashes an invitation",
+          "duration": 2.5684730000002673,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368454649,
+      "endTime": 1796368455211.5684,
+      "status": "failed",
+      "message": "",
+      "name": "/dev-server/src/test/linkedHandicapProfile.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "indexWindow"
+          ],
+          "fullName": "indexWindow adds a lead edge at the window start with the index in force, and a trail edge at today",
+          "status": "passed",
+          "title": "adds a lead edge at the window start with the index in force, and a trail edge at today",
+          "duration": 9.446635999999671,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "indexWindow"
+          ],
+          "fullName": "indexWindow net -0.1 tones #4ADE80",
+          "status": "passed",
+          "title": "net -0.1 tones #4ADE80",
+          "duration": 0.9405110000006971,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "indexWindow"
+          ],
+          "fullName": "indexWindow net 0 tones #F8FAFC",
+          "status": "passed",
+          "title": "net 0 tones #F8FAFC",
+          "duration": 1.7807940000002418,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "indexWindow"
+          ],
+          "fullName": "indexWindow net 0.1 tones #F87171",
+          "status": "passed",
+          "title": "net 0.1 tones #F87171",
+          "duration": 0.3100570000005973,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "IndexWindowChart"
+          ],
+          "fullName": "IndexWindowChart places each round dot by date and greens only counting rounds; low label and axis",
+          "status": "passed",
+          "title": "places each round dot by date and greens only counting rounds; low label and axis",
+          "duration": 82.10635000000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile 90 DAYS figure"
+          ],
+          "fullName": "profile 90 DAYS figure reads the window net (no 0.2 floor), the same net that tones the line",
+          "status": "passed",
+          "title": "reads the window net (no 0.2 floor), the same net that tones the line",
+          "duration": 10.451154999999744,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Eight of your last twenty cut line"
+          ],
+          "fullName": "Eight of your last twenty cut line is white, not amber",
+          "status": "passed",
+          "title": "is white, not amber",
+          "duration": 18.030141000000185,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels"
+          ],
+          "fullName": "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels history starting 20 days ago: not covered, axis \"20 days ago\", profile wiring names the span",
+          "status": "passed",
+          "title": "history starting 20 days ago: not covered, axis \"20 days ago\", profile wiring names the span",
+          "duration": 16.412851999999475,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels"
+          ],
+          "fullName": "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels full history: covered, labels unchanged",
+          "status": "passed",
+          "title": "full history: covered, labels unchanged",
+          "duration": 1.217899999999645,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels"
+          ],
+          "fullName": "FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels 1-day span reads \"1 day\"; 5 months reads \"5 months\"",
+          "status": "passed",
+          "title": "1-day span reads \"1 day\"; 5 months reads \"5 months\"",
+          "duration": 0.4140340000003562,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368441521,
+      "endTime": 1796368441663.414,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/oneIndexChart.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Tour-pro clubs removal"
+          ],
+          "fullName": "Tour-pro clubs removal tour pro owner has no clubs card or its divider",
+          "status": "passed",
+          "title": "tour pro owner has no clubs card or its divider",
+          "duration": 217.2622510000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro clubs removal"
+          ],
+          "fullName": "Tour-pro clubs removal tour pro visitor has no clubs card or its divider",
+          "status": "passed",
+          "title": "tour pro visitor has no clubs card or its divider",
+          "duration": 48.115921000000526,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro clubs removal"
+          ],
+          "fullName": "Tour-pro clubs removal normal keeps the Overview club block without the legacy divider",
+          "status": "passed",
+          "title": "normal keeps the Overview club block without the legacy divider",
+          "duration": 92.80667499999981,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro clubs removal"
+          ],
+          "fullName": "Tour-pro clubs removal teaching_pro keeps the Overview club block without the legacy divider",
+          "status": "passed",
+          "title": "teaching_pro keeps the Overview club block without the legacy divider",
+          "duration": 73.97514800000044,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368427599,
+      "endTime": 1796368428030.975,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/proOwnerClubs.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Tour-pro owner menu"
+          ],
+          "fullName": "Tour-pro owner menu owner business none keeps ordered account actions and no moderation",
+          "status": "passed",
+          "title": "owner business none keeps ordered account actions and no moderation",
+          "duration": 751.7981470000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro owner menu"
+          ],
+          "fullName": "Tour-pro owner menu owner business slug keeps ordered account actions and no moderation",
+          "status": "passed",
+          "title": "owner business slug keeps ordered account actions and no moderation",
+          "duration": 475.63059800000065,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro owner menu"
+          ],
+          "fullName": "Tour-pro owner menu owner business id keeps ordered account actions and no moderation",
+          "status": "passed",
+          "title": "owner business id keeps ordered account actions and no moderation",
+          "duration": 502.73712200000045,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro owner menu"
+          ],
+          "fullName": "Tour-pro owner menu visitor keeps Copy link Report and Block without owner actions",
+          "status": "passed",
+          "title": "visitor keeps Copy link Report and Block without owner actions",
+          "duration": 230.97501700000066,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368424604,
+      "endTime": 1796368426564.975,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/proProfileOwnerMenu.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Brief 2 professional hero figures"
+          ],
+          "fullName": "Brief 2 professional hero figures tour_pro replaces index and connect content with the professional descriptor",
+          "status": "passed",
+          "title": "tour_pro replaces index and connect content with the professional descriptor",
+          "duration": 113.31063900000026,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 2 professional hero figures"
+          ],
+          "fullName": "Brief 2 professional hero figures teaching_pro replaces index and connect content with the professional descriptor",
+          "status": "passed",
+          "title": "teaching_pro replaces index and connect content with the professional descriptor",
+          "duration": 18.965002999999797,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368461373,
+      "endTime": 1796368461557.965,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/proVerification2Hero.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules pluralises one other member",
+          "status": "passed",
+          "title": "pluralises one other member",
+          "duration": 1.8227870000009716,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules pluralises two other members",
+          "status": "passed",
+          "title": "pluralises two other members",
+          "duration": 0.5601869999991322,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 1 heroKicker joins parts, handles each alone, neither, and the own add case",
+          "status": "passed",
+          "title": "1 heroKicker joins parts, handles each alone, neither, and the own add case",
+          "duration": 0.6786360000005516,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 2 glassLines uses own up/down/flat wording, the real span and plus formatting",
+          "status": "passed",
+          "title": "2 glassLines uses own up/down/flat wording, the real span and plus formatting",
+          "duration": 0.8852029999998194,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 2 glassLines visitor wording and missing 12-month data drop clauses",
+          "status": "passed",
+          "title": "2 glassLines visitor wording and missing 12-month data drop clauses",
+          "duration": 1.6622490000008838,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 3 heroTiles covers own percentile and LOW fallback",
+          "status": "passed",
+          "title": "3 heroTiles covers own percentile and LOW fallback",
+          "duration": 23.478752000000895,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 3 heroTiles covers signed visitor gap and BEST after too few full rounds",
+          "status": "passed",
+          "title": "3 heroTiles covers signed visitor gap and BEST after too few full rounds",
+          "duration": 1.9878479999988485,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 3 heroTiles hidden index uses counts and unsettled dashes, never invented zeros",
+          "status": "passed",
+          "title": "3 heroTiles hidden index uses counts and unsettled dashes, never invented zeros",
+          "duration": 0.5116649999999936,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 4 formTitle covers lowest, visitor verdict, up/down/steady and both voices",
+          "status": "passed",
+          "title": "4 formTitle covers lowest, visitor verdict, up/down/steady and both voices",
+          "duration": 1.0018390000004729,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 5 topTenLede applies the nation threshold, rated average and visitor played clause",
+          "status": "passed",
+          "title": "5 topTenLede applies the nation threshold, rated average and visitor played clause",
+          "duration": 0.8581899999990128,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 6 homeTileCaptions covers single/multi course and better/worse/same, including the floor",
+          "status": "passed",
+          "title": "6 homeTileCaptions covers single/multi course and better/worse/same, including the floor",
+          "duration": 0.7120910000012373,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 pure rules"
+          ],
+          "fullName": "Brief 98 pure rules 7 profileTabs and resolveProfileTab preserve creator, legacy, deep-link and tour-pro rules",
+          "status": "passed",
+          "title": "7 profileTabs and resolveProfileTab preserve creator, legacy, deep-link and tour-pro rules",
+          "duration": 0.8339500000001863,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 rendering"
+          ],
+          "fullName": "Brief 98 rendering 8 visitor actions include the menu with Report and Block",
+          "status": "passed",
+          "title": "8 visitor actions include the menu with Report and Block",
+          "duration": 731.6287510000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 rendering"
+          ],
+          "fullName": "Brief 98 rendering 8 business viewer gets Follow, Message and the menu; blocked gets no action row",
+          "status": "passed",
+          "title": "8 business viewer gets Follow, Message and the menu; blocked gets no action row",
+          "duration": 255.47753300000113,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 rendering"
+          ],
+          "fullName": "Brief 98 rendering 9 a locked friends-only profile shows the lock card and no switcher",
+          "status": "passed",
+          "title": "9 a locked friends-only profile shows the lock card and no switcher",
+          "duration": 47.703207000000475,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 rendering"
+          ],
+          "fullName": "Brief 98 rendering 10 six tabs scroll and five use equal columns",
+          "status": "passed",
+          "title": "10 six tabs scroll and five use equal columns",
+          "duration": 6.623659000000771,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Brief 98 rendering"
+          ],
+          "fullName": "Brief 98 rendering 11 source guards retain the shared sections and remove the old hero form strip",
+          "status": "passed",
+          "title": "11 source guards retain the shared sections and remove the old hero form strip",
+          "duration": 0.941845999999714,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368409033,
+      "endTime": 1796368410110.942,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/profile98.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole the bio fixture is exactly the 300-character editor limit",
+          "status": "passed",
+          "title": "the bio fixture is exactly the 300-character editor limit",
+          "duration": 7.240150999999969,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole a bio at the editor limit collapses to three lines",
+          "status": "passed",
+          "title": "a bio at the editor limit collapses to three lines",
+          "duration": 155.58549800000037,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole the expanded bio lifts the clamp",
+          "status": "passed",
+          "title": "the expanded bio lifts the clamp",
+          "duration": 31.79442199999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole no More and no Less while the bio measures inside the clamp",
+          "status": "passed",
+          "title": "no More and no Less while the bio measures inside the clamp",
+          "duration": 124.15374199999951,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole More appears only when the measurement says the bio overflows",
+          "status": "passed",
+          "title": "More appears only when the measurement says the bio overflows",
+          "duration": 91.96267400000033,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "profile hero bio shows whole"
+          ],
+          "fullName": "profile hero bio shows whole Less appears only once the bio is expanded",
+          "status": "passed",
+          "title": "Less appears only once the bio is expanded",
+          "duration": 30.08350900000005,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368447099,
+      "endTime": 1796368447597.0835,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/profileBioFull.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain an own cover photo wins over the club and Top 10 images",
+          "status": "passed",
+          "title": "an own cover photo wins over the club and Top 10 images",
+          "duration": 162.9050729999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain with no cover of their own the home club course photo is used",
+          "status": "passed",
+          "title": "with no cover of their own the home club course photo is used",
+          "duration": 44.74939400000039,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain with no club photo the #1 Top 10 course image is used",
+          "status": "passed",
+          "title": "with no club photo the #1 Top 10 course image is used",
+          "duration": 33.00659799999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain with nothing to show the contours appear instead of a flat canvas",
+          "status": "passed",
+          "title": "with nothing to show the contours appear instead of a flat canvas",
+          "duration": 27.884148999999525,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain a hidden home club never supplies a photo because useProfileClubs withholds it",
+          "status": "passed",
+          "title": "a hidden home club never supplies a photo because useProfileClubs withholds it",
+          "duration": 40.31508799999938,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain a legacy 'text-fallback' home club never reaches the club photo read and falls through to the Top 10 photo",
+          "status": "passed",
+          "title": "a legacy 'text-fallback' home club never reaches the club photo read and falls through to the Top 10 photo",
+          "duration": 40.235625999999684,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain while the club photo read is in flight the Top 10 photo is not shown",
+          "status": "passed",
+          "title": "while the club photo read is in flight the Top 10 photo is not shown",
+          "duration": 48.56589399999939,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the cover chain a club photo read returning null still shows the Top 10 photo",
+          "status": "passed",
+          "title": "a club photo read returning null still shows the Top 10 photo",
+          "duration": 52.48440400000072,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the club course photo rule"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the club course photo rule takes the first non-empty thumbnail in created_at ascending order",
+          "status": "passed",
+          "title": "takes the first non-empty thumbnail in created_at ascending order",
+          "duration": 68.89174500000081,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the club course photo rule"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the club course photo rule reads nothing at all without a club id",
+          "status": "passed",
+          "title": "reads nothing at all without a club id",
+          "duration": 5.736156999999366,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band a cover that fails to load falls back to the contours, with the fade still on top",
+          "status": "passed",
+          "title": "a cover that fails to load falls back to the contours, with the fade still on top",
+          "duration": 26.096663999998782,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band a working cover keeps the photograph and shows no contours",
+          "status": "passed",
+          "title": "a working cover keeps the photograph and shows no contours",
+          "duration": 9.14367399999901,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band omits the Add a cover control even with the legacy callback props",
+          "status": "passed",
+          "title": "omits the Add a cover control even with the legacy callback props",
+          "duration": 75.80100599999969,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band no pill without a callback",
+          "status": "passed",
+          "title": "no pill without a callback",
+          "duration": 16.733788999999888,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band the hero omits the pill on own and visitor profiles with or without a cover",
+          "status": "passed",
+          "title": "the hero omits the pill on own and visitor profiles with or without a cover",
+          "duration": 55.61590000000069,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the band the hero removes the cover route while the editor cover destination stays",
+          "status": "passed",
+          "title": "the hero removes the cover route while the editor cover destination stays",
+          "duration": 1.2469609999989189,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the business hero"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the business hero with no course image it falls back to contours plus the shared fade",
+          "status": "passed",
+          "title": "with no course image it falls back to contours plus the shared fade",
+          "duration": 153.42641900000126,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the business hero"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the business hero with a course image it keeps the photograph and shows no contours",
+          "status": "passed",
+          "title": "with a course image it keeps the photograph and shows no contours",
+          "duration": 16.539671999998973,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the contour artwork"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the contour artwork draws no SVG or patterned artwork",
+          "status": "passed",
+          "title": "draws no SVG or patterned artwork",
+          "duration": 3.7665240000005724,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "BRIEF_PROFILE_COVER_FALLBACK \u2014 the contour artwork"
+          ],
+          "fullName": "BRIEF_PROFILE_COVER_FALLBACK \u2014 the contour artwork sits on the fairway green gradient as an inset-0 layer",
+          "status": "passed",
+          "title": "sits on the fairway green gradient as an inset-0 layer",
+          "duration": 3.4721750000007887,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro HeroShell fallback opt-in"
+          ],
+          "fullName": "Tour-pro HeroShell fallback opt-in shows fallback artwork and fade without a cover when opted in",
+          "status": "passed",
+          "title": "shows fallback artwork and fade without a cover when opted in",
+          "duration": 9.540930999999546,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro HeroShell fallback opt-in"
+          ],
+          "fullName": "Tour-pro HeroShell fallback opt-in shows fallback artwork after an opted-in cover fails",
+          "status": "passed",
+          "title": "shows fallback artwork after an opted-in cover fails",
+          "duration": 12.703628999999637,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro HeroShell fallback opt-in"
+          ],
+          "fullName": "Tour-pro HeroShell fallback opt-in preserves the no-cover shell without the opt-in",
+          "status": "passed",
+          "title": "preserves the no-cover shell without the opt-in",
+          "duration": 8.884299999999712,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Tour-pro HeroShell fallback opt-in"
+          ],
+          "fullName": "Tour-pro HeroShell fallback opt-in preserves the Tour overview skeleton without fallback artwork",
+          "status": "passed",
+          "title": "preserves the Tour overview skeleton without fallback artwork",
+          "duration": 20.519141999999192,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368396816,
+      "endTime": 1796368397758.519,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/profileCoverFallback.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line shows the shared rank and Lewy weekly improvement",
+          "status": "passed",
+          "title": "shows the shared rank and Lewy weekly improvement",
+          "duration": 310.1354000000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line omits the line when the server returns no summary",
+          "status": "passed",
+          "title": "omits the line when the server returns no summary",
+          "duration": 26.640070000000378,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line omits the line when rank is null",
+          "status": "passed",
+          "title": "omits the line when rank is null",
+          "duration": 23.837072000000262,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line never shows amateur ranking for a verified pro",
+          "status": "passed",
+          "title": "never shows amateur ranking for a verified pro",
+          "duration": 15.429148000000168,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line shows weekly decline",
+          "status": "passed",
+          "title": "shows weekly decline",
+          "duration": 32.8667430000005,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line shows unchanged weekly ranking",
+          "status": "passed",
+          "title": "shows unchanged weekly ranking",
+          "duration": 36.41320600000017,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line omits movement with just one distinct week",
+          "status": "passed",
+          "title": "omits movement with just one distinct week",
+          "duration": 33.1017980000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line omits movement on failed history even with stale rows",
+          "status": "passed",
+          "title": "omits movement on failed history even with stale rows",
+          "duration": 39.41046800000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line opens the Ranking tab on tap",
+          "status": "passed",
+          "title": "opens the Ranking tab on tap",
+          "duration": 47.74503300000015,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line retains ranking independently when handicap is hidden",
+          "status": "passed",
+          "title": "retains ranking independently when handicap is hidden",
+          "duration": 15.892915000000357,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line retains ranking independently when no index exists",
+          "status": "passed",
+          "title": "retains ranking independently when no index exists",
+          "duration": 29.115170999999464,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "WAGR profile ranking line"
+          ],
+          "fullName": "WAGR profile ranking line does not add ranking to the example mode",
+          "status": "passed",
+          "title": "does not add ranking to the example mode",
+          "duration": 24.374424000000545,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368445648,
+      "endTime": 1796368446345.3745,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/wagrProfileLine.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "WAGR profile line page navigation"
+          ],
+          "fullName": "WAGR profile line page navigation opens ranking and scrolls the tab bar into view",
+          "status": "passed",
+          "title": "opens ranking and scrolls the tab bar into view",
+          "duration": 408.38895799999955,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368435472,
+      "endTime": 1796368435880.389,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/test/wagrProfileLinePage.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "club round-history visibility"
+          ],
+          "fullName": "club round-history visibility treats zero returned rounds as unknown rather than known empty",
+          "status": "passed",
+          "title": "treats zero returned rounds as unknown rather than known empty",
+          "duration": 114.47672700000021,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "club round-history visibility"
+          ],
+          "fullName": "club round-history visibility recognizes readable history elsewhere without inventing club counts",
+          "status": "passed",
+          "title": "recognizes readable history elsewhere without inventing club counts",
+          "duration": 19.450294000000213,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "club round-history visibility"
+          ],
+          "fullName": "club round-history visibility uses raw readable history even when no round qualifies as eighteen holes",
+          "status": "passed",
+          "title": "uses raw readable history even when no round qualifies as eighteen holes",
+          "duration": 18.01642400000037,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "club round-history visibility"
+          ],
+          "fullName": "club round-history visibility preserves home figures when a qualifying home round exists",
+          "status": "passed",
+          "title": "preserves home figures when a qualifying home round exists",
+          "duration": 45.369264999999814,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "club round-history visibility"
+          ],
+          "fullName": "club round-history visibility shows secondary membership without a round-count chip",
+          "status": "passed",
+          "title": "shows secondary membership without a round-count chip",
+          "duration": 17.97490499999958,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796368457379,
+      "endTime": 1796368457593.9749,
+      "status": "passed",
+      "message": "",
+      "name": "/dev-server/src/components/profile/clubs/ClubsCard.zeroRounds.test.tsx"
+    }
+  ]
+}

@@ -31,7 +31,6 @@ describe('Brief 37 profile section titles', () => {
   });
   it('every section draws its title under its eyebrow', () => {
     const uses: Array<[string, string[]]> = [
-      ['src/components/profile/clubs/ClubsCard.tsx', ['profileTitles.otherClubs']],
       ['src/components/profile/courses/JourneySummaryCard.tsx', ['profileTitles.courseLegacy', 'SECTION_EYEBROW']],
       ['src/features/pro-verification/ProfileTourTab.tsx', ['profileTitles.tourYear']],
       ['src/features/amateur-ranking/ProfileRankingTab.tsx', ['profileTitles.latestResults', 'profileTitles.careerSoFar']],

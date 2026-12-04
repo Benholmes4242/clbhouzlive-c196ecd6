@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   heroKicker, glassLines, heroTiles, formTitle, topTenLede, homeTileCaptions,
-  profileTabs, resolveProfileTab,
+  profileTabs, resolveProfileTab, otherMembersLabel,
 } from '@/lib/profile/profile98Rules';
 
 const h = vi.hoisted(() => ({
@@ -52,15 +52,14 @@ vi.mock('@/features/amateur-ranking/useAmateurRanking', () => ({ useAmateurSumma
 vi.mock('@/features/pro-verification/useVerifiedMembers', () => ({ useVerifiedMembers: () => ({ members: new Map() }) }));
 vi.mock('@/features/creator/profileCreator', async (original) => ({ ...await original<typeof import('@/features/creator/profileCreator')>(), useProfileCreator: () => ({ isSuccess: true, isPending: false, data: { is_creator: false } }) }));
 vi.mock('@/features/coach/BusinessCoachCards', () => ({ CoachProfileLine: () => null }));
-vi.mock('@/components/profile/overview/ProfileOverviewTab', async (original) => ({ ...await original<typeof import('@/components/profile/overview/ProfileOverviewTab')>(), ProfileOverviewTab: () => null }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => null }));
 vi.mock('@/components/shared/AvatarLightbox', () => ({ AvatarLightbox: () => null }));
 vi.mock('@/components/moderation/ReportSheet', () => ({ ReportSheet: () => null }));
 vi.mock('@/components/common/ScrollToTopGlass', () => ({ default: () => null }));
 vi.mock('@/components/posts-tab/PostsTabContent', () => ({ default: () => null }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 
-import ProfilePageV2 from '@/pages/ProfilePageV2';
-import { ProfileTabSwitcher } from '@/components/profile/overview/ProfileOverviewTab';
+import ProfilePageV2, { ProfileTabSwitcher } from '@/pages/ProfilePageV2';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>;
 const mountPage = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={['/profile/ellie']}><Routes><Route path="/profile/:username" element={<ProfilePageV2 />} /></Routes></MemoryRouter></QueryClientProvider>);
@@ -68,6 +67,8 @@ beforeEach(() => { h.actor = 'personal'; h.friendship = 'none'; h.isPublic = tru
 afterEach(cleanup);
 
 describe('Brief 98 pure rules', () => {
+  it('pluralises one other member', () => { expect(otherMembersLabel(1)).toBe('1 other member on clbhouz'); });
+  it('pluralises two other members', () => { expect(otherMembersLabel(2)).toBe('2 other members on clbhouz'); });
   it('1 heroKicker joins parts, handles each alone, neither, and the own add case', () => {
     expect(heroKicker({ homeClubName: 'Sundridge Park', location: 'Kent' })).toBe('Sundridge Park · Kent');
     expect(heroKicker({ homeClubName: 'Sundridge Park' })).toBe('Sundridge Park');

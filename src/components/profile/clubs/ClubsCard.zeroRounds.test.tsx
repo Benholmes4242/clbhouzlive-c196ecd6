@@ -66,8 +66,8 @@ describe('club round-history visibility', () => {
     expect(screen.getAllByText('clubs.noRoundsHere')).toHaveLength(1);
     expect(screen.queryByText('clubs.roundsHere')).toBeNull();
     expect(screen.queryByText(/^clubs.roundsCount:/)).toBeNull();
-    expect(screen.getByText('Home club')).toBeTruthy();
-    expect(screen.getByText('clubs.peopleB')).toBeTruthy();
+    expect(document.querySelector('.ov48-kicker')).toHaveTextContent('Home club');
+    expect(screen.getByText('1 other member on clbhouz')).toBeTruthy();
   });
 
   it('uses raw readable history even when no round qualifies as eighteen holes', () => {
@@ -81,14 +81,15 @@ describe('club round-history visibility', () => {
     state.rounds = [round('home-course')];
     showClubs();
     expect(screen.queryByText('clubs.noRoundsHere')).toBeNull();
-    expect(screen.getByText('clubs.roundsHere')).toBeTruthy();
+    expect(screen.getByText('ROUNDS HERE')).toBeTruthy();
     expect(screen.queryByText(/^clubs.roundsCount:/)).toBeNull();
   });
 
-  it('prints a secondary count only for qualifying rounds at that club', () => {
+  it('shows secondary membership without a round-count chip', () => {
     state.rounds = [round('secondary-course'), round('secondary-course', 9)];
     showClubs();
-    expect(screen.getByText('clubs.roundsCount:1')).toBeTruthy();
+    expect(screen.getByText(/Also a member at/)).toHaveTextContent('Also a member at Secondary club');
+    expect(screen.queryByText(/^clubs.roundsCount:/)).toBeNull();
     expect(screen.getAllByText('clubs.noRoundsHere')).toHaveLength(1);
   });
 });

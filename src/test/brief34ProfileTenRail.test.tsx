@@ -109,27 +109,25 @@ describe('Brief 45 owner score replaces the glass pill', () => {
 });
 
 describe('Brief 34 canonical profile headings', () => {
-  const style = (el: Element | null) => (el as HTMLElement).style;
-  it('Top 10 uses SECTION_EYEBROW and SECTION_TITLE, own and visitor titles', () => {
+  it('Top 10 uses Head86, own and visitor titles with Manage', () => {
     h.block = makeBlock(true);
     const own = mount(<ProfileTopTenRail userId="owner" isOwnProfile onManage={() => {}} />);
-    expect(style(own.container.querySelector('.ten-profile-kicker')).fontSize).toBe(`${SECTION_EYEBROW.fontSize}px`);
-    expect(style(own.container.querySelector('.ten-manage')).letterSpacing).toBe(SECTION_EYEBROW.letterSpacing);
-    const title = own.container.querySelector('h2')!;
-    expect(title).toHaveTextContent('Your top ten courses'); expect(style(title).fontSize).toBe(`${SECTION_TITLE.fontSize}px`);
+    expect(own.container.querySelector('.ov48-kicker')).not.toBeNull();
+    expect(own.container.querySelector('.cp86-title')).toHaveTextContent('Your top ten courses');
+    expect(own.container.querySelector('.cp86-meta button')).not.toBeNull();
     own.unmount(); h.block = makeBlock(false);
     const other = mount(<ProfileTopTenRail userId="owner" isOwnProfile={false} />);
-    expect(other.container.querySelector('h2')).toHaveTextContent("Thomas's top ten courses");
-    expect(other.container.querySelector('.ten-manage')).toBeNull();
+    expect(other.container.querySelector('.cp86-title')).toHaveTextContent("Thomas's top ten courses");
+    expect(other.container.querySelector('.cp86-meta')).toBeNull();
   });
-  it('Home club uses SECTION_EYEBROW and SECTION_TITLE, own and visitor titles', () => {
+  it('Home club uses Head86 and own and visitor sentence titles', () => {
     const own = mount(<ClubsCard homeClub={null} secondaryClubs={[]} isOwner onEditClick={() => {}} />);
-    const title = own.container.querySelector('[data-clubs-title]')!;
-    expect(style(title).fontSize).toBe(`${SECTION_TITLE.fontSize}px`);
-    expect(style(title.previousElementSibling!.firstElementChild).fontSize).toBe(`${SECTION_EYEBROW.fontSize}px`);
+    expect(own.container.querySelector('.ov48-kicker')).not.toBeNull();
+    expect(own.container.querySelector('.cp86-title')).toHaveTextContent('Where do you play?');
     own.unmount();
     const other = mount(<ClubsCard homeClub={{ id: 'h', name: 'Sundridge Park' }} secondaryClubs={[]} isOwner={false} ownerFirstName="Thomas" />);
-    expect(style(other.container.querySelector('[data-clubs-title]')).letterSpacing).toBe(SECTION_TITLE.letterSpacing);
+    expect(other.container.querySelector('.cp86-title')).toHaveTextContent('Where Thomas plays most');
+    expect(other.container.querySelector('.ov48-kicker')).not.toBeNull();
   });
 });
 

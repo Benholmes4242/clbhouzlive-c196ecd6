@@ -74,9 +74,11 @@ describe('CP1 connect panel', () => {
   it('renders for a member with no connection on their own profile', () => {
     renderHero();
     expect(panel()).not.toBeNull();
-    expect(panel()!.querySelectorAll('[data-example-form-tile]')).toHaveLength(5);
-    expect(Array.from(panel()!.querySelectorAll('[data-ghost-label]')).filter((label) => label.textContent)).toHaveLength(2);
-    expect(panel()!.querySelectorAll('[data-example-actions] button')).toHaveLength(2);
+    const card = panel();
+    expect(card?.querySelector('.pf98-connect-title')).not.toBeNull();
+    expect(card?.querySelector('.pf98-connect-copy')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy();
+    expect(card?.querySelectorAll('[data-example-form-tile], [data-ghost-label], [data-example-actions]')).toHaveLength(0);
   });
 
   it('does not render when hideConnectPrompt is true', () => {

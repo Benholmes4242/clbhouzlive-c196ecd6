@@ -47,6 +47,7 @@ vi.mock('@/components/common/ScrollToTopGlass', () => ({ default: () => null }))
 vi.mock('@/components/posts-tab/PostsTabContent', () => ({ default: () => <div data-testid="profile-posts-content" /> }));
 vi.mock('@/components/profile/handicap/whs/sections/compare/CompareMount', () => ({ default: () => { h.compareMounts++; return <div data-testid="compare-mount" />; } }));
 vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet', () => ({ RoundDetailSheet: (p: NonNullable<typeof h.sheet> & { open: boolean }) => { h.sheet = p; return p.open ? <div data-testid="round-sheet" data-score={p.scoreId ?? ''} data-owner={p.profileUserId ?? ''} /> : null; } }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => <div data-testid="profile-overview-content" /> }));
 import ProfilePageV2 from '@/pages/ProfilePageV2';
 import { Top100DebugProvider } from '@/context/Top100DebugContext';
 import { compareBus } from '@/components/profile/handicap/whs/sections/compare/events';
@@ -100,7 +101,7 @@ it('switching from one profile to another resets the tab to the default', async 
   await waitFor(() => expect(h.hero).not.toBeNull());
   expect(screen.queryByTestId('profile-posts-content')).toBeNull();
   act(() => goTo('/profile/sam'));
-  await screen.findByTestId('profile-posts-content');
+  await screen.findByTestId('profile-overview-content');
   expect(loc()).toBe('/profile/sam');
 });
 

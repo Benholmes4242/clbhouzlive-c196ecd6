@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -57,15 +58,13 @@ beforeEach(() => {
 });
 
 describe('CE1 fixed connected example', () => {
-  it('crops the example wrapper with both masks and the approved opacity', () => {
-    render(hero());
-    const display = panel()?.querySelector<HTMLElement>('[data-example-display]');
-    expect(display?.style.opacity).toBe('0.5');
-    expect(display?.style.maxHeight).toBe('205px');
-    expect(display?.style.overflow).toBe('hidden');
-    expect(display?.style.maskImage).toContain('58%');
-    // jsdom drops vendor-prefixed mask properties, so this one is asserted at the source rather than on the element.
-    expect(EXAMPLE_DISPLAY_STYLE.WebkitMaskImage).toContain('58%');
+  it('renders the simple glass connect panel without an example display or chart', () => {
+    render(<MemoryRouter><HeroConnectExample t={t} /></MemoryRouter>);
+    const card = screen.getByTestId('hero-connect-panel');
+    expect(card.querySelector('.pf98-connect-title')).not.toBeNull();
+    expect(card.querySelector('.pf98-connect-copy')).not.toBeNull();
+    expect(within(card).getByRole('button', { name: 'Connect' })).toBeTruthy();
+    expect(card.querySelector('[data-example-display], [data-example-chart]')).toBeNull();
   });
   it('renders no example axis strings or counting sentence', () => {
     render(<MemoryRouter><HeroConnectExample t={t} /></MemoryRouter>);
@@ -88,32 +87,25 @@ describe('CE1 fixed connected example', () => {
     expect(view.container.textContent).toContain('Today');
     expect(view.container.textContent).toContain('Two of these five count towards your index: the green ones.');
   });
-  it('clicking every example form tile fires no analytics or navigation', () => {
-    render(hero());
-    const tiles = screen.getByTestId('hero-connect-panel').querySelectorAll('[data-example-form-tile]');
-    expect(tiles).toHaveLength(5);
-    tiles.forEach((tile) => {
-      expect(tile).toBeInstanceOf(HTMLButtonElement);
-      fireEvent.click(tile);
-    });
+  it('Connect calls onConnect with no example tiles or analytics', () => {
+    const onConnect = vi.fn();
+    render(<MemoryRouter><HeroConnectExample t={t} onConnect={onConnect} /></MemoryRouter>);
+    const card = screen.getByTestId('hero-connect-panel');
+    expect(card.querySelectorAll('[data-example-form-tile]')).toHaveLength(0);
+    fireEvent.click(within(card).getByRole('button', { name: 'Connect' }));
+    expect(onConnect).toHaveBeenCalledTimes(1);
     expect(analyticsEvents.track).not.toHaveBeenCalled();
     expect(f.navigate).not.toHaveBeenCalled();
   });
-  it('clicking the example chart fires no analytics or navigation', () => {
+  it('has no example chart or chart navigation', () => {
     render(hero());
-    const chart = screen.getByTestId('hero-connect-panel').querySelector('[data-example-chart]');
-    expect(chart).toBeInstanceOf(HTMLButtonElement);
-    if (!chart) throw new Error('Example chart button missing');
-    fireEvent.click(chart);
+    expect(screen.getByTestId('hero-connect-panel').querySelector('[data-example-chart]')).toBeNull();
     expect(analyticsEvents.track).not.toHaveBeenCalled();
     expect(f.navigate).not.toHaveBeenCalled();
   });
-  it('clicking the example index figure fires no analytics or navigation', () => {
+  it('has no example index figure or index navigation', () => {
     render(hero());
-    const figure = screen.getByTestId('hero-connect-panel').querySelector('[data-example-index]');
-    expect(figure).toBeInstanceOf(HTMLButtonElement);
-    if (!figure) throw new Error('Example index button missing');
-    fireEvent.click(figure);
+    expect(screen.getByTestId('hero-connect-panel').querySelector('[data-example-index]')).toBeNull();
     expect(analyticsEvents.track).not.toHaveBeenCalled();
     expect(f.navigate).not.toHaveBeenCalled();
   });
@@ -121,24 +113,13 @@ describe('CE1 fixed connected example', () => {
     render(hero());
     expect(panel()).not.toBeNull();
   });
-  it('connected chart and index omit example handles and retain their analytics calls', () => {
+  it('moves the chart analytics and Handicap action to Overview, without example handles in Hero', () => {
     f.state.linked = true;
     f.state.connected = true;
-    f.history = [
-      { observed_at: '2026-01-01', handicap_index: 42.7 },
-      { observed_at: '2026-10-01', handicap_index: 41.9 },
-    ];
     const view = render(hero());
-    expect(view.container.querySelector('[data-example-chart]')).toBeNull();
-    expect(view.container.querySelector('[data-example-index]')).toBeNull();
-    const chart = view.container.querySelector('svg[viewBox="0 0 361 64"]')?.closest('button');
-    expect(chart).toBeInstanceOf(HTMLButtonElement);
-    if (!chart) throw new Error('Connected chart button missing');
-    fireEvent.click(chart);
-    expect(analyticsEvents.track).toHaveBeenCalledWith('profile_index_chart_tap', { window_days: expect.any(Number) });
-    fireEvent.click(screen.getByRole('button', { name: '41.9' }));
-    expect(analyticsEvents.track).toHaveBeenCalledWith('profile_hero_stat_tap', { stat: 'index' });
-    expect(analyticsEvents.track).toHaveBeenCalledTimes(2);
+    expect(view.container.querySelector('[data-example-chart], [data-example-index], [data-pf98-form-chart]')).toBeNull();
+    const overview = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
+    expect(overview).toContain("analyticsEvents.track('profile_index_chart_tap', { window_days: 90 }); onOpenHandicap();");
   });
   it('is absent when the hide setting is set', () => {
     render(hero({ hideConnectPrompt: true }));
@@ -159,23 +140,25 @@ describe('CE1 fixed connected example', () => {
     render(hero());
     expect(panel()).toBeNull();
   });
-  it('prints fixed index 12.4, never the supplied member index or trend', () => {
+  it('does not invent an example index or print member figures in the disconnected card', () => {
     const view = render(hero());
     const example = screen.getByTestId('hero-connect-panel');
-    expect(within(example).getByText('12.4')).toBeTruthy();
+    expect(within(example).queryByText('12.4')).toBeNull();
     expect(within(example).queryByText('41.9')).toBeNull();
     expect(within(example).queryByText('28.7')).toBeNull();
     view.rerender(hero({ indexValue: 7.1 }));
-    expect(within(example).getByText('12.4')).toBeTruthy();
+    expect(within(example).queryByText('12.4')).toBeNull();
     expect(within(example).queryByText('7.1')).toBeNull();
   });
-  it('keeps the pill present alongside every displayed example', () => {
+  it('keeps the real glass panel without an example pill', () => {
     const view = render(hero());
-    expect(panel()?.querySelectorAll('[data-example-pill]')).toHaveLength(1);
+    expect(panel()).not.toBeNull();
+    expect(panel()?.querySelectorAll('[data-example-pill]')).toHaveLength(0);
     view.rerender(hero({ hideConnectPrompt: true }));
     expect(view.container.querySelector('[data-example-pill]')).toBeNull();
     view.rerender(hero());
-    expect(panel()?.querySelectorAll('[data-example-pill]')).toHaveLength(1);
+    expect(panel()).not.toBeNull();
+    expect(panel()?.querySelectorAll('[data-example-pill]')).toHaveLength(0);
   });
   it('supplies both movements and five approved round figures', () => {
     expect(CONNECT_EXAMPLE.index).toBe(12.4);
@@ -184,8 +167,7 @@ describe('CE1 fixed connected example', () => {
     expect(CONNECT_EXAMPLE.rounds.map(({ value }) => value)).toEqual([3.5, 5.4, -0.2, 0.8, 1.2]);
     render(hero());
     const tiles = panel()?.querySelectorAll('[data-example-form-tile]');
-    expect(tiles).toHaveLength(5);
-    expect(Array.from(tiles ?? []).map((tile) => tile.querySelector('.profile-form-gross')?.textContent)).toEqual(['90', '88', '84', '91', '86']);
+    expect(tiles).toHaveLength(0);
   });
   it('Hide calls the decline hook once and waits for the loaded flag, even after its promise resolves', async () => {
     const view = render(hero());

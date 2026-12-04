@@ -365,3 +365,6 @@ export function resolveProfileTab(input: {
 }
 
 export { pronounFor, capitalPronoun };
+
+/** Member count grammar is shared by the Home club slim row. */
+export const otherMembersLabel = (count: number): string => `${count} other ${count === 1 ? "member" : "members"} on clbhouz`;

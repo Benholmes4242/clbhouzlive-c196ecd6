@@ -47,6 +47,7 @@ vi.mock('@/components/shared/AvatarLightbox', () => ({ AvatarLightbox: () => nul
 vi.mock('@/components/moderation/ReportSheet', () => ({ ReportSheet: () => null }));
 vi.mock('@/components/common/ScrollToTopGlass', () => ({ default: () => null }));
 vi.mock('@/components/posts-tab/PostsTabContent', () => ({ default: () => { h.posts(); return <div data-testid="profile-posts-content" />; } }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => <div data-testid="profile-overview-content" /> }));
 import ProfilePageV2 from '@/pages/ProfilePageV2';
 function wrapper({ children }: { children: React.ReactNode }) { return <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>; }
 const video = (id: string) => ({ post_id: id, actor_id: 'owner', actor_type: 'personal', created_at: '2026-10-30T12:00:00Z', caption: 'Golf', display_name: 'Ellie', handle: 'ellie', avatar_url: '', is_verified: false, poster_url: '', stream_id: 'abc', duration_seconds: 542, media_url: 'stream:abc', hls_url: '', course_id: 'course', course_name: 'Walton Heath Golf Club', height: 1000, width: 600, like_count: 0, region: '' } as CreatorVideo);
@@ -113,10 +114,10 @@ function mountPage(path = '/profile/ellie') {
  const result = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/before', path]} initialIndex={1}><PageLocation /><Routes><Route path="/profile/:username" element={<ProfilePageV2 />} /><Route path="/before" element={<div data-testid="before-page" />} /></Routes></MemoryRouter></QueryClientProvider>);
  return { ...result, client };
 }
-it('anonymous whole-page default shows Posts without a creator skeleton or creator read', async () => {
+it('anonymous whole-page default shows Overview without a creator skeleton or creator read', async () => {
  h.anonymous = true;
  const { container, client } = mountPage();
- await screen.findByTestId('profile-posts-content');
+ await screen.findByTestId('profile-overview-content');
  expect(container.querySelector('.profile-video-grid[aria-busy="true"]')).toBeNull();
  expect(h.rpc.mock.calls.filter(([name]) => name === 'get_profile_creator')).toHaveLength(0);
  expect(client.getQueryState(['profile-creator', 'owner'])?.fetchStatus).toBe('idle');
@@ -137,19 +138,19 @@ it('signed-in whole-page creator default waits in the skeleton then shows Videos
  expect(h.posts).not.toHaveBeenCalled();
  expect(container.querySelector('.profile-video-grid[aria-busy="true"]')).toBeNull();
 });
-it('signed-in whole-page non-creator defaults to Posts and replaces a Videos deep link with Posts', async () => {
+it('signed-in whole-page non-creator defaults to Overview and replaces a Videos deep link with Overview', async () => {
  const originalScrollIntoView = Element.prototype.scrollIntoView;
  Element.prototype.scrollIntoView = vi.fn();
  try {
  h.rpc.mockImplementation(() => Promise.resolve({ data: [{ ...summary, is_creator: false }], error: null }));
  const first = mountPage();
- await screen.findByTestId('profile-posts-content');
+ await screen.findByTestId('profile-overview-content');
  expect(screen.queryByRole('button', { name: 'Videos' })).toBeNull();
  expect(h.rpc).toHaveBeenCalledWith('get_profile_creator', { p_user_id: 'owner' });
  first.unmount(); first.client.clear();
  mountPage('/profile/ellie?tab=videos');
- await screen.findByTestId('profile-posts-content');
- await waitFor(() => expect(screen.getByTestId('page-location')).toHaveTextContent('/profile/ellie?tab=activity'));
+ await screen.findByTestId('profile-overview-content');
+ await waitFor(() => expect(screen.getByTestId('page-location')).toHaveTextContent('/profile/ellie?tab=overview'));
  expect(screen.getByTestId('page-navigation')).toHaveTextContent('REPLACE');
  fireEvent.click(screen.getByRole('button', { name: 'Test back' }));
  await screen.findByTestId('before-page');

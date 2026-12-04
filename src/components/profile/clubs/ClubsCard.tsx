@@ -12,7 +12,7 @@ import { useClubGolfers } from '@/features/explore-magazine/useClubGolfers';
 import { useProfileRounds, isFullEighteen } from '@/components/profile/rounds/useProfileRounds';
 import { fmtSigned } from '@/features/profile-sheet-v2/sheetState';
 import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
-import { homeTileCaptions } from '@/lib/profile/profile98Rules';
+import { homeTileCaptions, otherMembersLabel } from '@/lib/profile/profile98Rules';
 import { useClubsCourses, type ClubCourse } from './useClubsCourses';
 import '../overview/profile98.css';
 
@@ -136,7 +136,7 @@ const ClubsCard: React.FC<ClubsCardProps> = ({
 
     {golfers.length > 0 && <button type="button" className="cp82-members pf98-slim" onClick={() => navigate('/find-people')}>
       <span className="cp82-members-faces pf98-member-faces">{golfers.slice(0, 3).map((golfer) => <span key={golfer.userId}><SquircleAvatar size={24} src={golfer.photoUrl ?? undefined} alt={golfer.name} userId={golfer.userId} /></span>)}</span>
-      <span className="cp82-members-text"><b>{golfers.length}</b> other members on clbhouz</span>
+      <span className="cp82-members-text">{otherMembersLabel(golfers.length)}</span>
       <ChevronRight size={14} className="cp82-members-chevron" />
     </button>}
     <SecondaryRows clubs={secondaryClubs} coursesByClub={coursesByClub} onOpen={(id) => navigate(`/courses/${id}`)} />

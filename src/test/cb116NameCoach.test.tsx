@@ -49,7 +49,7 @@ describe('CB116 coach naming', () => {
    const hero = readFileSync('src/components/profile/hero/ProfileHero.tsx', 'utf8');
    expect(hero).not.toMatch(/from\s+['"][^'"]*features\/coach/);
    expect(hero).toMatch(/coachLine\?: React\.ReactNode/);
-   expect(hero).toContain('afterSubline={coachLine}');
+   expect(hero).toContain('pf98-coach-shell">{coachLine}');
    expect(hero).not.toMatch(/coachLine\s*=\s*[^,}]/);
  });
  it('ProfilePageV2 passes the member and viewer coach line through the hero prop', () => {

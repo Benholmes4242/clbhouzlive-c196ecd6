@@ -175,7 +175,7 @@ export const ProfileHero: React.FC<Props> = ({
     percentile, postsCount, playedCount, ratedCount, postsSettled, playedSettled, ratedSettled,
   });
   const ranking = slimRows({ amateurRank, amateurMovement })[0];
-  const proDescriptor = proMember && proMember.pro_kind !== 'tour_pro'
+  const proDescriptor = proMember
     ? `${proKindLabel(proMember.pro_kind)}${proMember.pro_club ? ` · ${proMember.pro_club}` : ''}` : null;
 
   const glass = showIndexBlocks ? (
@@ -190,7 +190,7 @@ export const ProfileHero: React.FC<Props> = ({
       <div className="ov48-glass-figure">{shownIndex != null ? formatProfileIndex(shownIndex) : '—'}<span className="ov48-glass-unit">{t('hero.index', 'Index')}</span></div>
     </div>
   ) : showConnectCard ? <HeroConnectExample t={t} onConnect={onConnect} />
-    : showLinkedNotice ? <LinkedHandicapNotice provider={chip.connection?.provider} /> : null;
+    : showLinkedNotice ? <LinkedHandicapNotice provider={chip.connection?.provider} appearance="glass" /> : null;
 
   return (
     <div className="pf98">
@@ -226,7 +226,7 @@ export const ProfileHero: React.FC<Props> = ({
           <ChevronRight size={14} className="cp82-members-chevron" />
         </button>}
         {coachLine && <div className="cp82-members pf98-slim pf98-coach-shell">{coachLine}<ChevronRight size={14} className="cp82-members-chevron" /></div>}
-        {proDescriptor && <div className="cp82-members pf98-slim"><span className="cp82-members-text">{proDescriptor}</span></div>}
+        {proDescriptor && <div className="cp82-members pf98-slim"><span className="cp82-members-text pro-hero-descriptor">{proDescriptor}</span></div>}
       </>}
     </div>
   );

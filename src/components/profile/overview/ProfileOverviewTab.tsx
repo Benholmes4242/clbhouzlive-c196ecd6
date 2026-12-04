@@ -22,26 +22,6 @@ import { fmtSigned } from '@/features/profile-sheet-v2/sheetState';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import './profile98.css';
 
-export const ProfileTabSwitcher: React.FC<{
-  tabs: Array<{ id: string; label: string }>;
-  active: string;
-  onChange: (id: string) => void;
-  tabBarRef?: React.Ref<HTMLElement | null>;
-}> = ({ tabs, active, onChange, tabBarRef }) => {
-  const scrolling = tabs.length >= 6;
-  React.useEffect(() => {
-    if (!scrolling || typeof document === 'undefined') return;
-    document.querySelector<HTMLElement>(`[data-pf98-tab="${active}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [active, scrolling]);
-  return (
-    <nav ref={tabBarRef as React.Ref<HTMLElement>} aria-label="Profile sections" data-pf98-switcher={scrolling ? 'scroll' : 'equal'}
-      className={`ov48-switcher cp82-switcher pf98-switcher${scrolling ? ' pf98-switcher-scroll' : ''}`}
-      style={scrolling ? { scrollMarginTop: 'var(--chrome-clearance)' } : { gridTemplateColumns: `repeat(${tabs.length},minmax(0,1fr))`, scrollMarginTop: 'var(--chrome-clearance)' }}>
-      {tabs.map((tab) => <button key={tab.id} type="button" data-pf98-tab={tab.id} aria-pressed={active === tab.id} onClick={() => onChange(tab.id)}>{tab.label}</button>)}
-    </nav>
-  );
-};
-
 interface Props {
   userId: string;
   viewerUserId?: string | null;
@@ -137,10 +117,10 @@ export const ProfileOverviewTab: React.FC<Props> = ({
     <div className="pf98" data-profile-overview>
       {showIndex && title && <Section86 testId="form">
         <Head86 kicker="Form" title={title} meta={<button type="button" className="pf98-head-meta" onClick={onOpenHandicap}>Handicap ›</button>} />
-        {series.length >= 2 && <div className="pf98-chart-card" data-pf98-form-chart>
+        {series.length >= 2 && <button type="button" className="pf98-chart-card" data-pf98-form-chart onClick={() => { analyticsEvents.track('profile_index_chart_tap', { window_days: 90 }); onOpenHandicap(); }}>
           <IndexWindowChart points={series} windowDays={90} spanLabel={span90} height={96}
             rounds={bars.map((bar) => ({ id: bar.id, date: bar.date, counts: countingKnown && countingIds.has(bar.id) }))} />
-        </div>}
+        </button>}
         {bars.length > 0 && <>
           <div className="pf98-last-five" aria-label="Last five rounds">
             {[...bars].reverse().map((bar, index) => {

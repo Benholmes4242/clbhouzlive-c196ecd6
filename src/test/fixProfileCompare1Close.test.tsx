@@ -48,6 +48,7 @@ vi.mock('@/components/common/ScrollToTopGlass', () => ({ default: () => null }))
 vi.mock('@/components/posts-tab/PostsTabContent', () => ({ default: () => <div data-testid="profile-posts-content" /> }));
 vi.mock('@/components/profile/handicap/whs/sections/compare/CompareMount', () => ({ default: () => { h.compareMounts++; return <div data-testid="compare-mount" />; } }));
 vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet', () => ({ RoundDetailSheet: (p: NonNullable<typeof h.sheet> & { open: boolean }) => { h.sheet = p; return <div data-testid="round-sheet" data-open={p.open ? 'true' : 'false'} data-score={p.scoreId ?? ''} data-owner={p.profileUserId ?? ''} />; } }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: () => <div data-testid="profile-overview-content" /> }));
 import ProfilePageV2, { ROUND_SHEET_CLOSE_MS } from '@/pages/ProfilePageV2';
 import { Top100DebugProvider } from '@/context/Top100DebugContext';
 import { compareBus } from '@/components/profile/handicap/whs/sections/compare/events';
