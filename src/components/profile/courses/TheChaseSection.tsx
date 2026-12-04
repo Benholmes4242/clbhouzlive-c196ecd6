@@ -3,6 +3,9 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
 import { RANK_LIST_BY_SLUG, RANK_LIST_LABEL } from '@/features/courses/_shared/courseRankLabels';
+import { Courses100Head } from './Courses100Bits';
+import { strongestList, listsLede, orderedLists, LIST_NAMES } from './coursesTab100Rules';
+import type { Top100ListProgress } from '@/hooks/useTop100ProgressForUser';
 
 // RANK_LIST_LABEL is the one home for how these four lists are named on screen. top100_lists.name is unbounded database text and will break a fixed-width row. Do not print it directly.
 const displayListName = (slug: string, fallback: string) =>
@@ -25,13 +28,23 @@ export const ChaseBar: React.FC<{ ratio: number; fill: string }> = ({ ratio, fil
 
 interface Props {
   userId: string;
+  variant?: 'pf100';
+  isOwnProfile?: boolean;
+  ownerFirstName?: string;
+  viewerLists?: Top100ListProgress[];
 }
 
-export const TheChaseSection: React.FC<Props> = ({ userId }) => {
+export const TheChaseSection: React.FC<Props> = ({ userId, variant, isOwnProfile = true, ownerFirstName = 'Member', viewerLists = [] }) => {
   const { data: progress } = useTop100ProgressForUser(userId);
 
   const lists = progress?.lists ?? [];
   if (!lists.some((l) => l.played > 0)) return null;
+
+  if (variant === 'pf100') {
+    const best = strongestList(lists);
+    if (!best) return null;
+    return <section className="pc100-section" data-testid="the-chase"><Courses100Head kicker="Top 100" title={`${best.played} of the ${LIST_NAMES[best.listSlug]} Top 100`} /><p className="pc100-lead">{listsLede(lists, isOwnProfile, ownerFirstName, viewerLists)}</p><div className="pc100-lists">{orderedLists(lists).map(l => <div className="pc100-list" data-zero={l.played === 0 || undefined} key={l.listSlug}><span>{displayListName(l.listSlug, l.listName)}</span><i className="pc100-track"><i className="pc100-fill" style={{ width: `${l.played > 0 && l.total > 0 ? Math.min(100, Math.max(2, l.played / l.total * 100)) : 0}%` }} /></i><b>{l.played}<small> / {l.total}</small></b></div>)}</div></section>;
+  }
 
   return (
     <section data-testid="the-chase" style={{ padding: '0 20px' }}>

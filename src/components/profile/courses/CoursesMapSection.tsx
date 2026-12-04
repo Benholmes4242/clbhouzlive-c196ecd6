@@ -16,6 +16,8 @@ import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import type { CountryTally, CoursePoint } from '@/hooks/useUserCourseSummary';
+import { Courses100Head } from './Courses100Bits';
+import { whereTitle } from './coursesTab100Rules';
 
 const GEO_URL = '/data/world-countries.json';
 const MAX_ROWS = 5;
@@ -46,6 +48,7 @@ export function fitProjection(points: CoursePoint[]) {
 }
 
 interface Props {
+  variant?: 'pf100';
   isOwnProfile?: boolean;
   ownerFirstName?: string | null;
   tallies: CountryTally[];
@@ -54,7 +57,7 @@ interface Props {
   unmapped?: number;
 }
 
-export const CoursesMapSection: React.FC<Props> = ({ tallies, points, unmapped = 0, isOwnProfile = true, ownerFirstName = null }) => {
+export const CoursesMapSection: React.FC<Props> = ({ variant, tallies, points, unmapped = 0, isOwnProfile = true, ownerFirstName = null }) => {
   const { t } = useTranslation('common');
   const showPlot = points.length >= MIN_POINTS;
   const fit = useMemo(() => (showPlot ? fitProjection(points) : null), [showPlot, points]);
@@ -63,6 +66,22 @@ export const CoursesMapSection: React.FC<Props> = ({ tallies, points, unmapped =
   const rows = tallies.slice(0, MAX_ROWS);
   const further = tallies.length - rows.length;
   const max = rows[0]?.courses || 1;
+
+  if (variant === 'pf100') {
+    if (tallies.length < 2) return null;
+    return <section className="pc100-section" data-testid="pc100-where">
+      <Courses100Head kicker="Where" title={whereTitle(tallies)} />
+      <div className="pc100-map-layout" data-no-plot={!fit || undefined}>
+        {showPlot && fit && <div className="pc100-map" data-testid="courses-map-plot"><ComposableMap projection="geoMercator" projectionConfig={{ center: fit.center, scale: fit.scale }} width={PLOT_W} height={PLOT_H}>
+          <Geographies geography={GEO_URL}>{({ geographies }) => geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} className="pc100-map-land" strokeWidth={0.9} strokeLinejoin="round" style={{ default: { outline: 'none' }, hover: { outline: 'none' }, pressed: { outline: 'none' } }} />)}</Geographies>
+          {points.map(p => <Marker key={p.id} coordinates={[p.lng, p.lat]}><circle r={p.isTop100 ? 2.7 : 2} className={p.isTop100 ? 'pc100-map-top' : 'pc100-map-other'} /></Marker>)}
+        </ComposableMap></div>}
+        <div>{rows.map(r => <div className="pc100-country" data-testid="country-row" key={r.country}><span>{r.country}</span><b>{r.courses}</b><i className="pc100-track"><i className="pc100-fill" style={{ width: `${r.courses / max * 100}%` }} /></i></div>)}{further > 0 && <small className="pc100-further">+ {further} further afield</small>}</div>
+      </div>
+      <div className="pc100-legend">{fit && <><span><i />Top 100</span><span><i data-other />Everything else</span></>}{unmapped > 0 && <span data-testid="map-unmapped">{unmapped} not yet mapped</span>}</div>
+      {fit && <div className="pc100-attribution" data-testid="osm-attribution">Locations © OpenStreetMap contributors</div>}
+    </section>;
+  }
 
   return (
     <div className="px-4" style={{ fontFamily: SANS }}>

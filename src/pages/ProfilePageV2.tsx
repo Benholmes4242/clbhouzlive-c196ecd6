@@ -925,6 +925,7 @@ const ProfilePageV2Content: React.FC = () => {
             userId={profile?.id || ''}
             isOwnProfile={isSelf}
             displayName={profile?.display_name ?? profile?.username}
+            viewerId={user?.id}
           />
         );
       case 'handicap':

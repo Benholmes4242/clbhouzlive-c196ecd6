@@ -8,6 +8,7 @@ import { formatListRank, type ListRank } from '@/lib/courses/listRank';
 import { A, SANS, LABEL, NUM, StatRow, TOPAR_RED, courseSubScoreTone } from '@/features/courses/components/holes/analytical/tokens';
 import { finishLabel } from '@/features/pro-profile/proProfileRules';
 import type { UserAnalyticsCourse } from '@/hooks/gam/useUserAnalyticsCourses';
+import { DossierCard100 } from './DossierCard100';
 
 /**
  * DossierCard - scannable rated-course row.
@@ -21,6 +22,11 @@ import type { UserAnalyticsCourse } from '@/hooks/gam/useUserAnalyticsCourses';
  */
 
 export interface DossierCardProps {
+  /** Golfer Courses only; omitted preserves every existing pro/default path. */
+  variant?: 'pf100';
+  isOwnProfile?: boolean;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   course: RatedCourseData;
   /** Archive mock treatment is opt-in; Top 100 sheets retain their row styling. */
   appearance?: 'default' | 'archive';
@@ -314,4 +320,6 @@ const DossierCard: React.FC<DossierCardProps> = ({
   );
 };
 
-export default DossierCard;
+const DossierCardVariant: React.FC<DossierCardProps> = (props) =>
+  props.variant === 'pf100' ? <DossierCard100 {...props} /> : <DossierCard {...props} />;
+export default DossierCardVariant;

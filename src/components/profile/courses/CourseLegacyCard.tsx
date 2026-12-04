@@ -8,8 +8,12 @@ import type { CoursePoint } from '@/hooks/useUserCourseSummary';
 import { exportShareCard } from '@/components/profile/hero/topTenShare/exportShareCard';
 import { shareImageFile } from '@/components/profile/hero/topTenShare/shareImageFile';
 import { toast } from '@/lib/toast';
+import { Button } from '@/components/ui/button';
+import { Courses100Head } from './Courses100Bits';
+import './profileCourses100.css';
 
 export interface CourseLegacyCardProps {
+  variant?: 'pf100';
   isOwnProfile: boolean;
   /** The record block's values, passed down unchanged. */
   coursesPlayed: number | null;
@@ -72,6 +76,7 @@ const ROW: React.CSSProperties = {
 
 export const CourseLegacyCard: React.FC<CourseLegacyCardProps> = ({
   isOwnProfile, coursesPlayed, countriesPlayed, top100Played, points, names, ratings, displayName, userId,
+  variant,
   year = new Date().getFullYear(),
 }) => {
   const cardRef = React.useRef<HTMLDivElement>(null);
@@ -105,6 +110,13 @@ export const CourseLegacyCard: React.FC<CourseLegacyCardProps> = ({
 
   const far = furthestFromCentre(points);
   const farName = far ? names[far.id] : undefined;
+
+  // The visible card is the sole capture source. Do not introduce a hidden
+  // alternate design; the unchanged export helper captures this exact card.
+  if (variant === 'pf100') {
+    const line = [`${coursesPlayed} ${coursesPlayed === 1 ? 'course' : 'courses'}`, ...(countriesPlayed == null ? [] : [`${countriesPlayed} ${countriesPlayed === 1 ? 'country' : 'countries'}`]), ...(top100Played == null ? [] : [`${top100Played} of the Top 100`])].join(' · ');
+    return <section className="pc100-section"><Courses100Head kicker="Share" title="Your card, ready to post" /><div className="pc100-share"><div ref={cardRef} data-testid="legacy-card" className="pc100-share-card"><div className="pc100-share-top"><span data-testid="legacy-brand">clbhouz</span><span className="pc100-share-year">{year}</span></div><div className="pc100-share-figure">{coursesPlayed}</div><div className="pc100-share-line" data-testid="legacy-line">{line}</div>{best && <div className="pc100-share-key" data-testid="legacy-best"><span>Best rated</span><b>{names[best.course_id]} {(best.rating ?? 0).toFixed(1)}</b></div>}{farName && <div className="pc100-share-key" data-testid="legacy-furthest"><span>Furthest</span><b>{farName}</b></div>}{displayName && <div className="pc100-share-name"><InlineProMemberName userId={userId}>{displayName}</InlineProMemberName></div>}</div></div><Button variant="ghost" className="pc100-create" disabled={busy} aria-busy={busy} onClick={handleCreate}>{busy ? 'Creating…' : 'Create card'}</Button></section>;
+  }
 
   return (
     <section style={{ padding: '0 16px', fontFamily: SANS }}>

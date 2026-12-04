@@ -32,8 +32,13 @@ import { useCourseListRanks } from '@/lib/courses/listRank';
 import { handicapOwnerFirstName } from '../handicap/ProfileHandicapTab';
 import { profileOwnerPossessive } from '@/lib/profileOwnerVoice';
 import { useSetCoursePlayed } from '@/hooks/played/useSetCoursePlayed';
+import { Archive100, type Archive100Course } from './Archive100';
+import type { UserCourseActivity } from '@/hooks/useUserCourseActivity';
 
 interface AllCoursesListProps {
+  variant?: 'pf100';
+  courseRows?: Archive100Course[];
+  activity?: UserCourseActivity[];
   userId: string;
   isOwnProfile: boolean;
   displayName?: string;
@@ -157,7 +162,7 @@ const RemovePlayedRunner: React.FC<{ id: string; name: string }> = ({ id, name }
   return null;
 };
 
-export const AllCoursesList: React.FC<AllCoursesListProps> = ({ 
+const LegacyAllCoursesList: React.FC<AllCoursesListProps> = ({ 
   userId,
   isOwnProfile,
   displayName,
@@ -806,3 +811,10 @@ export const AllCoursesList: React.FC<AllCoursesListProps> = ({
     </div>
   );
 };
+
+/** The golfer tab supplies its lifted metadata read. Legacy standalone/pro
+ * consumers retain their existing reads and presentation without this opt-in. */
+export const AllCoursesList: React.FC<AllCoursesListProps> = (props) =>
+  props.variant === 'pf100'
+    ? <Archive100 userId={props.userId} isOwnProfile={props.isOwnProfile} courseRows={props.courseRows ?? []} activity={props.activity ?? []} ratingRows={props.ratingRows ?? []} scoringByCourseId={props.scoringByCourseId} />
+    : <LegacyAllCoursesList {...props} />;

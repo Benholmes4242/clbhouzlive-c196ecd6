@@ -153,5 +153,8 @@ export function useUserCourseSummary(userId: string | undefined) {
       (!coursesQuery.isFetched || !countriesQuery.isFetched || !progressFetched),
     isCoursesError: coursesQuery.isError,
     isCountriesError: countriesQuery.isError,
+    /** Courses tab retries the failed existing query, never a replacement read. */
+    refetchCourses: coursesQuery.refetch,
+    refetchCountries: countriesQuery.refetch,
   };
 }

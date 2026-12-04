@@ -27,4 +27,5 @@ Proposed resolution, pending approval: retain the current export markup and styl
 - No application, test, fixture, SQL, migration or AGENTS.md edits.
 - No tests run; no test-count delta. Brief baseline is 11,790 tests / 1,047 files, not independently rerun in this review.
 - The existing analytics hook supplies all requested scoring and hole fields.
-- Implementation and verification remain pending these rulings.
+- These initial rulings were resolved on 4 December 2026: the brief wins for the named visitor kicker, filtered country meta and real Recent ordering. The new visible card is also the export source, with no hidden old design. Rounded PNG corner transparency is approved. The helper and share path remain unchanged.
+- Implementation is now checkpointed; the first existing voice-test failure and exact proposed assertions are recorded in `.lovable/reviews/brief100-voice-approval.md`.

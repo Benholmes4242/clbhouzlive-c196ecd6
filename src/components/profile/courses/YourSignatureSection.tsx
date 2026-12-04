@@ -4,8 +4,10 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { CategoryScores } from '@/components/courses/course-detail/CategoryScores';
 import { buildSignature, signatureSentence, type SignatureRow } from './yourSignature';
+import { Courses100Head } from './Courses100Bits';
+import { signatureTitle } from './coursesTab100Rules';
 
-export const YourSignatureSection: React.FC<{ rows: SignatureRow[]; isOwnProfile?: boolean; ownerFirstName?: string | null }> = ({ rows, isOwnProfile = true, ownerFirstName = null }) => {
+export const YourSignatureSection: React.FC<{ rows: SignatureRow[]; isOwnProfile?: boolean; ownerFirstName?: string | null; variant?: 'pf100'; extremes?: React.ReactNode }> = ({ rows, isOwnProfile = true, ownerFirstName = null, variant, extremes }) => {
   const { t } = useTranslation('common');
   const voice = isOwnProfile ? 'Own' : ownerFirstName ? 'Friend' : 'Other';
   const model = useMemo(() => buildSignature(rows), [rows]);
@@ -13,6 +15,14 @@ export const YourSignatureSection: React.FC<{ rows: SignatureRow[]; isOwnProfile
   const { categories } = model;
   const sentence = signatureSentence(model);
   const mean = (label: string) => categories.find((c) => c.label === label)?.mean ?? null;
+
+  if (variant === 'pf100') {
+    const subject = isOwnProfile ? 'You' : ownerFirstName ?? 'Member';
+    const body = sentence.kind === 'even'
+      ? `${subject} ${isOwnProfile ? 'rate' : 'rates'} the four evenly — none sits more than 0.2 from ${isOwnProfile ? 'your' : 'their'} average across them.`
+      : `${subject} ${isOwnProfile ? 'are' : 'is'} a ${sentence.high} voter — ${isOwnProfile ? 'you mark' : 'marking'} it ${sentence.highGap} above ${isOwnProfile ? 'your' : 'their'} average across the four${sentence.low ? `, and ${sentence.low} ${sentence.lowGap} below.` : '.'}`;
+    return <section className="pc100-section" data-testid="your-signature"><Courses100Head kicker={isOwnProfile ? 'How you rate' : `How ${subject} rates`} title={signatureTitle(model, isOwnProfile, subject)} /><p className="pc100-lead" data-testid="signature-sentence">{body}</p><div className="pc100-signature">{['Design', 'Condition', 'Clubhouse', 'Facilities'].map(label => <div key={label} data-high={sentence.kind === 'voter' && label.toLowerCase() === sentence.high || undefined}><b>{mean(label)?.toFixed(1) ?? '—'}</b><small>{label.toUpperCase()}</small></div>)}</div>{extremes}</section>;
+  }
 
   return (
     <section data-testid="your-signature" style={{ padding: '0 20px' }}>

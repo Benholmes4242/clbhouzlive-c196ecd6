@@ -1,0 +1,24 @@
+[
+  {
+    "devicePixelRatio": 1,
+    "width": 1080,
+    "height": 600,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 2773,
+    "centreAlpha": 255
+  },
+  {
+    "devicePixelRatio": 3,
+    "width": 1080,
+    "height": 597,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "transparentPixels": 2773,
+    "centreAlpha": 255
+  }
+]
