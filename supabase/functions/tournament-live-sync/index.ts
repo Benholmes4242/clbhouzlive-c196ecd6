@@ -19,6 +19,7 @@ import { getActiveRound } from '../_shared/roundState.ts'
 import { dispatchTeeAlerts } from './teeAlerts.ts'
 import { shouldFetchLeaderboard, shouldFetchScorecards, shouldFetchHoleStats, shouldFetchInPlayTeeTimes, shouldResolveStatus, shouldFetchPreEventTeeTimes, nextTeeTimesRound } from '../_shared/sportradarCadence.ts'
 import { logSportradarCall } from '../_shared/sportradarCallLog.ts'
+import { readAllRows, writeChangedRows } from '../_shared/rowDiff.ts'
 import { getTourSlug } from '../_shared/tourSlug.ts'
 import { LIVE_POLL_STATUSES, STALE_AUTO_CLOSE_STATUSES, CLOSED_FEED_STATUSES, statusToWrite, soleWinnerSrId, shouldDateClose, dateClosePayload } from './liveStatus.ts'
 
@@ -1012,6 +1013,9 @@ async function syncLeaderboard(
 
 
 
+  const teamLeaderboardRows: Array<Record<string, unknown>> = [];
+  const playerLeaderboardRows: Array<Record<string, unknown>> = [];
+
   for (const entry of leaderboard) {
     const isTeamEntry = Array.isArray(entry.players) && entry.players.length > 0;
 
@@ -1127,7 +1131,7 @@ async function syncLeaderboard(
         });
       }
 
-      const { error } = await supabase.from('sr_leaderboards').upsert({
+      teamLeaderboardRows.push({
         tournament_id: tournamentDbId,
         team_id: teamId,
         player_id: null,
@@ -1147,13 +1151,7 @@ async function syncLeaderboard(
         points: entry.points,
         status: derivedStatus,
         raw_data: entry,
-      }, { onConflict: 'tournament_id,team_id' });
-
-      if (error) {
-        console.error(`[LiveSync team] Upsert error for team ${teamSrId}:`, error.message);
-      } else {
-        records++;
-      }
+      });
       continue;
     }
 
@@ -1226,8 +1224,7 @@ async function syncLeaderboard(
         });
       }
 
-      const { error } = await supabase.from('sr_leaderboards').upsert({
-
+      playerLeaderboardRows.push({
         tournament_id: tournamentDbId,
         player_id: player.id,
         team_id: null,
@@ -1247,15 +1244,15 @@ async function syncLeaderboard(
         points: entry.points,
         status: derivedStatus,
         raw_data: entry,
-      }, { onConflict: 'tournament_id,player_id' });
-
-      if (error) {
-        console.error(`[LiveSync] Upsert error for player ${playerSrId}:`, error.message);
-      } else {
-        records++;
-      }
+      });
     }
   }
+
+  // Brief 101: one batched, diffed write per conflict key. Unchanged rows
+  // (thru_updated_at excluded from the comparison) are skipped and keep their
+  // stored values; records still counts every row that is current afterwards.
+  records += await flushLeaderboardRows(supabase, tournamentDbId, teamLeaderboardRows, 'team_id', 'LiveSync team');
+  records += await flushLeaderboardRows(supabase, tournamentDbId, playerLeaderboardRows, 'player_id', 'LiveSync');
 
   // ── Best-effort archive write: ONE insert per pass, never blocks the sync ──
   if (historyRows.length > 0) {
@@ -1273,4 +1270,22 @@ async function syncLeaderboard(
 
   return { records, sportradarStatus };
 
+}
+
+/** Batched leaderboard writer for one conflict key (Brief 101). */
+async function flushLeaderboardRows(
+  supabase: any, tournamentDbId: string, rows: Array<Record<string, unknown>>,
+  idColumn: 'player_id' | 'team_id', label: string,
+): Promise<number> {
+  if (rows.length === 0) return 0;
+  const columns = [...new Set(rows.flatMap(r => Object.keys(r)))].join(',');
+  const current = await readAllRows((from, to) => supabase.from('sr_leaderboards')
+    .select(columns).eq('tournament_id', tournamentDbId).not(idColumn, 'is', null)
+    .order(idColumn, { ascending: true }).range(from, to), `${label} sr_leaderboards`);
+  const counts = await writeChangedRows({
+    rows, current, keys: ['tournament_id', idColumn], ignore: ['thru_updated_at'], label: `${label} sr_leaderboards`,
+    upsert: chunk => supabase.from('sr_leaderboards').upsert(chunk, { onConflict: `tournament_id,${idColumn}` }),
+  });
+  console.log(`[${label}] sr_leaderboards rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+  return counts.considered - counts.failed;
 }

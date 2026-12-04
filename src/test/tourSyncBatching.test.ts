@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedRows, chunkRows, missingPlayerRows, withMissingPlayers } from '../../supabase/functions/sportradar-sync/rowDiff';
+import { changedRows, chunkRows, missingPlayerRows, readAllRows, withMissingPlayers, writeChangedRows } from '../../supabase/functions/_shared/rowDiff';
 
 describe('Tour sync batching pure rules', () => {
   const row = { tournament_id: 'event', player_id: 'player', score: -4, raw_data: { score: -4 } };
@@ -75,5 +75,37 @@ describe('Tour sync batching pure rules', () => {
       throw new Error('creation failed');
     }, async () => { writes++; })).rejects.toThrow('creation failed');
     expect(writes).toBe(1);
+  });
+
+  it('skips an unchanged leaderboard row whose would-be thru_updated_at differs', () => {
+    const stored = { ...row, thru: 7, thru_updated_at: '2026-12-04T10:00:00.000Z' };
+    const next = { ...row, thru: 7, thru_updated_at: '2026-12-04T10:05:00.000Z' };
+    expect(changedRows([next], [stored], keys, ['thru_updated_at'])).toEqual([]);
+    expect(changedRows([{ ...next, thru: 8 }], [stored], keys, ['thru_updated_at'])).toEqual([{ ...next, thru: 8 }]);
+  });
+
+  it('reads complete populations in 1,000-row pages and returns null on a failed page', async () => {
+    const ranges: number[][] = [];
+    const rows = await readAllRows(async (from, to) => {
+      ranges.push([from, to]);
+      return { data: Array.from({ length: from === 0 ? 1000 : 3 }, () => ({})), error: null };
+    });
+    expect(ranges).toEqual([[0, 999], [1000, 1999]]);
+    expect(rows).toHaveLength(1003);
+    expect(await readAllRows(async () => ({ data: null, error: { message: 'x' } }))).toBeNull();
+  });
+
+  it('writes nothing when nothing changed, everything when the read failed, and falls back per row', async () => {
+    const calls: number[] = [];
+    const upsert = async (chunk: typeof row[]) => {
+      calls.push(chunk.length);
+      return { error: chunk.length > 1 || chunk[0].player_id === 'bad' ? { message: 'fail' } : null };
+    };
+    expect(await writeChangedRows({ rows: [row], current: [row], keys, label: 't', upsert })).toEqual({ considered: 1, written: 0, skipped: 1, failed: 0 });
+    expect(calls).toEqual([]);
+    const bad = { ...row, player_id: 'bad' };
+    const counts = await writeChangedRows({ rows: [row, bad], current: null, keys, label: 't', upsert });
+    expect(calls).toEqual([2, 1, 1]);
+    expect(counts).toEqual({ considered: 2, written: 1, skipped: 0, failed: 1 });
   });
 });

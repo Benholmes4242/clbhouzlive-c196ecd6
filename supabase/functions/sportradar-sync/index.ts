@@ -17,6 +17,7 @@ const getTourBaseUrl = (tour: string = 'pga') => `https://api.sportradar.com/gol
 
 // Base for global endpoints (no tour): /golf/{access_level}/v3/{lang}
 import { isRetiredTourName } from '../_shared/tourRetirement.ts';
+import { readAllRows, writeChangedRows } from '../_shared/rowDiff.ts';
 const getGlobalBaseUrl = () => `https://api.sportradar.com/golf/${getAccessLevel()}/v3/en`;
 
 // Normalise incoming tourId values to Sportradar URL slugs
@@ -729,6 +730,9 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
   };
 
 
+  const teamLeaderboardRows: Array<Record<string, unknown>> = [];
+  const playerLeaderboardRows: Array<Record<string, unknown>> = [];
+
   for (const entry of leaderboard) {
     const isTeamEntry = Array.isArray(entry.players) && entry.players.length > 0;
 
@@ -818,7 +822,7 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
       // is still written and CinematicFrame's client-side derivation remains as a fallback.
       const derivedStatus = entry.status || (entry.position != null ? 'active' : null);
 
-      const { error } = await supabase.from('sr_leaderboards').upsert({
+      teamLeaderboardRows.push({
         tournament_id: tournament.id,
         team_id: teamId,
         player_id: null,
@@ -842,12 +846,7 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
         wins: entry.wins,
         losses: entry.losses,
         raw_data: { ...entry, rounds },
-      }, { onConflict: 'tournament_id,team_id' });
-      if (error) {
-        console.error(`[syncLeaderboard team] Upsert error for team ${teamSrId}:`, error.message);
-      } else {
-        totalRecords++;
-      }
+      });
       continue;
     }
 
@@ -896,7 +895,7 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
       // is still written and CinematicFrame's client-side derivation remains as a fallback.
       const derivedStatus = entry.status || (entry.position != null ? 'active' : null);
 
-      const { error } = await supabase.from('sr_leaderboards').upsert({
+      playerLeaderboardRows.push({
         tournament_id: tournament.id,
         player_id: playerId,
         team_id: null,
@@ -920,9 +919,26 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
         wins: entry.wins,
         losses: entry.losses,
         raw_data: { ...entry, rounds },
-      }, { onConflict: 'tournament_id,player_id' });
-      if (!error) totalRecords++;
+      });
     }
+  }
+
+  // Brief 101: one batched, diffed write per conflict key, source order kept.
+  for (const [rows, idColumn, label] of [
+    [teamLeaderboardRows, 'team_id', 'syncLeaderboard team'],
+    [playerLeaderboardRows, 'player_id', 'syncLeaderboard'],
+  ] as const) {
+    if (rows.length === 0) continue;
+    const columns = [...new Set(rows.flatMap(r => Object.keys(r)))].join(',');
+    const current = await readAllRows((from, to) => supabase.from('sr_leaderboards')
+      .select(columns).eq('tournament_id', tournament.id).not(idColumn, 'is', null)
+      .order(idColumn, { ascending: true }).range(from, to), `${label} sr_leaderboards`);
+    const counts = await writeChangedRows({
+      rows, current, keys: ['tournament_id', idColumn], label: `${label} sr_leaderboards`,
+      upsert: chunk => supabase.from('sr_leaderboards').upsert(chunk, { onConflict: `tournament_id,${idColumn}` }),
+    });
+    console.log(`[${label}] sr_leaderboards rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+    totalRecords += counts.considered - counts.failed;
   }
 
   return { 
