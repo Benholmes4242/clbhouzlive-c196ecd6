@@ -63,6 +63,10 @@ interface Props {
   ) => void;
   /** Double-tap on any slide → like + heart burst (owner: FeedCard). */
   onDoubleTap?: () => void;
+  /** Brief 99 profile review band: dots top-centre on the hole chip (top 22). Default bottom. */
+  dotsPlacement?: 'bottom' | 'top';
+  /** Brief 99: forwarded to video slides' mute control. Default bottom. */
+  mutePlacement?: 'bottom' | 'top';
 }
 
 const FRAME_DEFAULT = 4 / 5;
@@ -81,6 +85,8 @@ export const MediaCarousel: React.FC<Props> = ({
   onIndexChange,
   onOpen,
   onDoubleTap,
+  dotsPlacement = 'bottom',
+  mutePlacement = 'bottom',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -584,6 +590,7 @@ export const MediaCarousel: React.FC<Props> = ({
                     postId={postId ?? null}
                     ownerKey={slideOwnerKey}
                     objectFit="cover"
+                    {...(mutePlacement === 'top' ? { mutePlacement } : {})}
                   />
                 ) : m.thumbnailUrl ? (
                   <img
@@ -627,13 +634,17 @@ export const MediaCarousel: React.FC<Props> = ({
       {/* Dots */}
       <div
         data-feed-carousel-dots
+        data-dots-placement={dotsPlacement === 'top' ? 'top' : undefined}
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
           // FEED MEDIA CHROME §3: centred 10px above the 36px pill/mute row
           // (12 + 36 + 10), at one height whether or not a pill or mute shows.
-          bottom: 58,
+          // Brief 99 'top': vertically centred on the hole chip, top 22.
+          ...(dotsPlacement === 'top' ? { top: 22, transform: 'translateY(-50%)' } : {
+            bottom: 58,
+          }),
           zIndex: 30,
           display: 'flex',
           justifyContent: 'center',

@@ -1,0 +1,75 @@
+/* Brief 99 — golfer Posts tab (mock96_profile_posts.html). Every class .pp99.
+   Press feedback is opacity only (AGENTS.md, noPressScale). */
+
+/* Head: 28px below the tab switcher; chip row 12px under the title. */
+.pp99-root { margin-top: 28px; }
+.pp99-row { display: flex; align-items: center; gap: 8px; padding: 0 16px; margin-top: 12px; }
+.pp99-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.pp99-chips::-webkit-scrollbar { display: none; }
+.pp99-chip { flex: none; height: 32px; padding: 0 13px; border-radius: 11px; border: 0; display: inline-flex; align-items: center; font: inherit; font-size: 12.5px; font-weight: 600; background: #141418; color: rgba(248,250,252,.58); cursor: pointer; white-space: nowrap; transition: opacity .12s; }
+.pp99-chip[aria-pressed="true"] { background: #2a2a31; color: #F8FAFC; }
+.pp99-chip:active, .pp99-view button:active, .pp99-tile:active, .pp99-btn:active { opacity: .7; }
+.pp99-view { flex: none; display: inline-flex; padding: 3px; border-radius: 11px; background: #141418; gap: 2px; }
+.pp99-view button { display: grid; place-items: center; width: 32px; height: 26px; border-radius: 8px; border: 0; padding: 0; background: transparent; color: rgba(248,250,252,.5); cursor: pointer; transition: opacity .12s; }
+.pp99-view button[aria-pressed="true"] { background: #2a2a31; color: #F8FAFC; }
+
+.pp99-pending { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+
+/* Grid: full bleed, three across, 2px gutters, 4/5 tiles. */
+.pp99-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 14px; padding-bottom: 32px; }
+.pp99-tile { position: relative; aspect-ratio: 4/5; background: #141418; overflow: hidden; border: 0; padding: 0; margin: 0; display: block; width: 100%; text-align: left; color: #fff; font: inherit; cursor: pointer; transition: opacity .12s; }
+.pp99-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp99-tile-bone { aspect-ratio: 4/5; background: rgba(255,255,255,.06); }
+.pp99-icon { position: absolute; top: 7px; right: 7px; z-index: 3; display: flex; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.pp99-kchip { position: absolute; top: 7px; left: 7px; z-index: 3; padding: 4px 6px; border-radius: 7px; background: rgba(18,18,20,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.14); font-size: 8.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #fff; line-height: 1; }
+.pp99-scrim { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(10,10,12,0) 30%, rgba(10,10,12,.85) 100%); pointer-events: none; }
+.pp99-sv { position: absolute; left: 9px; right: 8px; bottom: 8px; z-index: 3; min-width: 0; }
+.pp99-fig { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.pp99-sub { margin-left: 4px; font-size: 13px; font-weight: 700; color: rgba(248,250,252,.75); font-variant-numeric: tabular-nums; }
+.pp99-sub[data-under] { color: #F0544A; }
+.pp99-name { display: block; margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(248,250,252,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp99-sv > .pp99-name:first-child { margin-top: 0; }
+.pp99-text { padding: 10px; box-sizing: border-box; }
+.pp99-text p { margin: 0; font-size: 12px; line-height: 1.45; color: rgba(248,250,252,.85); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+
+/* Feed month labels (inside the post item). */
+.pp99-month { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 20px 10px; }
+.pp99-month-name { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,250,252,.7); }
+.pp99-month-count { font-size: 12px; font-weight: 600; color: rgba(248,250,252,.45); }
+
+/* Review photo band. */
+.pp99-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 5; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,12,0) 0%, rgba(10,10,12,.55) 40%, #0A0A0C 96%); }
+.pp99-band { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 6; display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+.pp99-band-left { flex: 1; min-width: 0; }
+.pp99-band-region { margin-top: 4px; font-size: 12.5px; color: rgba(248,250,252,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp99-band-with { pointer-events: auto; display: flex; align-items: center; gap: 7px; max-width: 100%; margin-top: 4px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: rgba(248,250,252,.82); cursor: pointer; text-align: left; transition: opacity .12s; }
+.pp99-band-with:active { opacity: .7; }
+.pp99-band-faces { display: flex; flex: none; }
+.pp99-band-faces i { width: 18px; height: 18px; border-radius: 6px; background: #2a2a31 center/cover; margin-right: -5px; box-shadow: 0 0 0 1.5px #0A0A0C; }
+.pp99-band-faces i:last-child { margin-right: 0; }
+.pp99-band-with-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp99-band-overall { flex: none; text-align: right; }
+.pp99-band-overall-figure { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.04em; line-height: .95; color: #fff; font-variant-numeric: tabular-nums; font-feature-settings: "kern" 1, "liga" 1; }
+.pp99-band-overall-label { display: block; margin-top: 4px; font-size: 9px; font-weight: 700; letter-spacing: .14em; color: rgba(248,250,252,.7); }
+.pp99-band-row { display: grid; margin: 6px 16px 0; }
+.pp99-band-cell { min-width: 0; text-align: center; }
+.pp99-band-figure { display: block; font-size: 14px; font-weight: 700; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; font-feature-settings: "kern" 1, "liga" 1; }
+.pp99-band-label { display: block; margin-top: 3px; font-size: 7.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(248,250,252,.5); white-space: nowrap; }
+
+/* Empty, filter-empty, loading, error. */
+.pp99-card { margin: 14px 16px 0; padding: 18px 16px; border-radius: 22px; background: linear-gradient(180deg, #18181D, #131317); border: 1px solid rgba(255,255,255,.06); }
+.pp99-card b { display: block; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+.pp99-card p { margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.62); }
+.pp99-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 13px; border: 0; background: #F8FAFC; color: #0A0A0C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: opacity .12s; }
+.pp99-card .pp99-btn { margin-top: 14px; }
+.pp99-btn[data-ghost] { background: #2a2a31; color: #fff; }
+.pp99-visitor { margin: 12px 20px 0; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.7); }
+.pp99-none { margin: 22px 16px 0; padding: 26px 20px; border-radius: 22px; background: linear-gradient(180deg, #18181D, #131317); border: 1px solid rgba(255,255,255,.06); text-align: center; }
+.pp99-none b { display: block; font-size: 17px; font-weight: 700; color: #F8FAFC; }
+.pp99-none p { margin: 6px auto 0; max-width: 270px; font-size: 13px; line-height: 1.5; color: rgba(248,250,252,.62); }
+.pp99-none .pp99-btn { margin-top: 16px; }
+.pp99-bone { display: block; background: rgba(255,255,255,.07); border-radius: 6px; }
+.pp99-err { padding: 60px 30px 80px; text-align: center; }
+.pp99-err b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #F8FAFC; }
+.pp99-err p { margin: 8px auto 0; max-width: 260px; font-size: 13.5px; line-height: 1.5; color: rgba(248,250,252,.6); }
+.pp99-err .pp99-btn { margin-top: 20px; height: 42px; }

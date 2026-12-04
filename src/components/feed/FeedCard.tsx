@@ -66,6 +66,7 @@ import type { PostCourseContext } from '@/hooks/feed/usePostCourseContext';
 import type { PostRound } from '@/hooks/feed/usePostRounds';
 import { SLAB } from './feedSurfaces';
 import { ReviewPostCard } from './ReviewPostCard';
+import { dateLabel } from '@/components/posts-tab/golfer/postsTabRules';
 import { clampFeedMediaRatio, mediaMaxHeight } from './feedMediaSizing';
 import { ExploreCard } from '@/features/explore-magazine/ExploreCard';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
@@ -209,6 +210,12 @@ export interface FeedCardProps {
    *  header, media, actions, liked-by, name-led caption, comments, add-a-comment.
    *  'standard' (default) is the unchanged Clubhouse order. */
   layout?: 'standard' | 'mediaFirst';
+  /** Brief 99 golfer Posts tab: the owner's own personal posts replace the
+   *  avatar/name/meta row with a date row (and review posts with media take
+   *  the photo band). Any other actor's post keeps today's full row. */
+  profileCard?: boolean;
+  /** Brief 99: the profile owner's id; profileCard applies only to their posts. */
+  profileOwnerId?: string;
   /** Played with (post_with), batched by the host feed — never per card. */
   playedWith?: ReadonlyArray<PlayedWithPerson>;
   /** FEED MEDIA CHROME §5: the page's ONE batched @mention entity read. */
@@ -357,6 +364,8 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   commentPreviewEnabled = false,
   homeRoundPlot = false,
   layout = 'standard',
+  profileCard = false,
+  profileOwnerId,
   playedWith,
   mentionEntities,
   slideTags,
@@ -475,6 +484,9 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   const isMulti = items.length > 1;
   const imageGridActive = !!photoGrid && !(post.isReview && layout !== 'mediaFirst');
   const media = items[0];
+  /* Brief 99: owner-only profile card; a review with media takes the photo band. */
+  const ownerCard = profileCard && post.actorType === 'personal' && !!profileOwnerId && post.actorId === profileOwnerId;
+  const reviewBand = ownerCard && !!post.isReview && items.length > 0 && layout === 'mediaFirst';
 
   const ratio = useMemo(() => clampFeedMediaRatio(media), [media]);
 
@@ -490,6 +502,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
     parts.push(timeAgo(post.createdAt, { absoluteAfterDays: 30 }));
     return parts.filter(Boolean).join(' · ');
   }, [post, tenPostBlock]);
+  const profileDate = useMemo(() => dateLabel(post.createdAt), [post.createdAt]);
 
 
 
@@ -625,7 +638,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
             dots and mute legible; never a tap target. */}
         {!(photoGrid && !fill) && items.length > 0 && <div aria-hidden data-feed-media-scrim style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, zIndex: 3, pointerEvents: 'none', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.45))' }} />}
         {!(photoGrid && !fill) && <>{shotPlaceChip(isMulti ? visibleSlide : 0, !!withPeople)}{shotHoleChip(isMulti ? visibleSlide : 0)}</>}
-        {withPeople && <PlayedWithMediaOverlay people={withPeople} onOpenProfile={openWithProfile} resetKey={visibleSlide} offset={items[isMulti && !(photoGrid && !fill) ? visibleSlide : 0]?.type === 'video' && !(photoGrid && !fill) ? 'media-video' : 'media'} />}
+        {withPeople && !reviewBand && <PlayedWithMediaOverlay people={withPeople} onOpenProfile={openWithProfile} resetKey={visibleSlide} offset={items[isMulti && !(photoGrid && !fill) ? visibleSlide : 0]?.type === 'video' && !(photoGrid && !fill) ? 'media-video' : 'media'} />}
         {photoGrid && !fill ? <FeedPhotoGrid items={items} layout={photoGrid} postId={post.id} alt={post.caption || post.displayName} feedIndex={feedIndex} isActive={isActive} primaryImgRef={isFirstCard ? primaryImgRef : undefined} onDouble={handleMediaDoubleTap} onOpen={(index, el, posterUrl) => onOpenMedia(post, index, { el, posterUrl })} perTileOverlay={index => <>{shotPlaceChip(index, !!withPeople && index === gridBottomLeft)}{shotHoleChip(index, false)}</>} /> : isMulti ? (
           <MediaCarousel
             items={items}
@@ -647,6 +660,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               );
             }}
             onDoubleTap={handleMediaDoubleTap}
+            {...(reviewBand ? { dotsPlacement: 'top' as const, mutePlacement: 'top' as const } : {})}
           />
 
         ) : media ? (
@@ -687,6 +701,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
                   ownerKey={`${post.id}:0`}
                   objectFit="cover"
                   onFirstFrameReady={isFirstCard ? fireContentReady : undefined}
+                  {...(reviewBand ? { mutePlacement: 'top' as const } : {})}
                 />
 
               ) : mediaUrl ? (
@@ -738,7 +753,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
 
   /* THE FOOTER (section A). ONE always-present object, last on every card.
      `compact` is the review card's tightened rows (action row 40, liked-by 26). */
-  const renderFooter = (gutter: number, compact: boolean, mediaFirstSlots?: { caption: React.ReactNode; addComment: React.ReactNode; likedByRound?: { subjectId: string; isOwnRound: boolean; subject: SubjectContext | null } }) => (() => {
+  const renderFooter = (gutter: number, compact: boolean, mediaFirstSlots?: { caption: React.ReactNode; addComment: React.ReactNode; actionsTop?: number; likedByRound?: { subjectId: string; isOwnRound: boolean; subject: SubjectContext | null } }) => (() => {
         /* SHOW WHO LIKED A POST — the liked-by line is the SINGLE entry point on
            a card. The like count in the actions row stays untappable: two
            targets six pixels apart is a mis-tap. Zero likes renders no line and
@@ -790,7 +805,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               onLike={() => onLike(post, effectiveActor)}
               onComment={() => onComment(post, effectiveActor, 'footer_glyph')}
               onShare={() => onShare(post)} gap={FOOTER_ACTION_GAP}
-              padding={compact ? `9px ${gutter}px ${actionsBottom ? 10 : 0}px` : `10px ${gutter}px ${actionsBottom}px`}
+              padding={compact ? `${mediaFirstSlots?.actionsTop ?? 9}px ${gutter}px ${actionsBottom ? 10 : 0}px` : `10px ${gutter}px ${actionsBottom}px`}
             />
 
 
@@ -990,7 +1005,8 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         activeMediaIndex={visibleSlide}
         media={items.length ? renderMedia(layout !== 'mediaFirst') : null}
         footer={renderFooter(14, true)}
-        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment })}
+        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment, ...(reviewBand ? { actionsTop: 8 } : {}) })}
+        {...(ownerCard ? { profileCard: true } : {})}
       />
     );
   }
@@ -1015,6 +1031,24 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
 
 
       {/* Header */}
+      {ownerCard ? (
+        <div data-profile-card-row style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px 10px', position: 'relative', zIndex: 2 }}>
+          <div data-profile-card-date style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: 'rgba(248,250,252,0.78)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {withPeople && !items.length
+              ? <PlayedWithByline people={withPeople} onOpen={() => setWithSheetOpen(true)} tail={profileDate} style={{ fontSize: 13, color: 'rgba(248,250,252,0.78)', maxWidth: '100%' }} />
+              : profileDate}
+          </div>
+          {canManage ? (
+            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
+              <PostOwnerMenu postId={post.id} isOwnPost actorType="personal" actorId={post.actorId} variant="inline" />
+            </span>
+          ) : currentUserId && playedWith?.some((p) => p.userId === currentUserId) ? (
+            <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>
+              <RemoveMeMenu postId={post.id} memberId={currentUserId} />
+            </span>
+          ) : null}
+        </div>
+      ) : (
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px 2px', position: 'relative', zIndex: 2 }}>
         <button
           type="button"
@@ -1096,6 +1130,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
           )}
         </div>
       </div>
+      )}
 
       {post.postType === 'top_ten' ? <>
         <div className="clb-ten ten-feed-rail">{tenPostPending ? <TenRailSkeleton /> : tenPostBlock && <TenRail block={tenPostBlock.block} signedIn={!!currentUserId} pills={!tenPostBlock.block.is_owner} {...tenPostOpening(tenPostBlock)} />}</div>

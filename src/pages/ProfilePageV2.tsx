@@ -909,8 +909,10 @@ const ProfilePageV2Content: React.FC = () => {
         return (
           <PostsTabContent
             actorType="personal"
+            variant="golfer"
             actorId={profile?.id || ''}
             isOwnProfile={isSelf}
+            ownerFirstName={(displayName ?? '').trim().split(/\s+/)[0] || undefined}
           />
         );
       case 'tour':

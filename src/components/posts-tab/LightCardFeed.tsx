@@ -21,13 +21,12 @@ import { usePostGolfContext, usePostGolfHoleMeta } from '@/hooks/feed/usePostGol
  * Clubhouse `CardFeed`/`FeedCard` are untouched.
  */
 import { onLentLaneReturned } from '@/video/fullscreenVerticalWarm';
-import { useTenPostBlocks } from '@/components/topTen/useTenBlocks';
-import { omitUnreadableTens } from '@/components/topTen/topTenModel';
-import { dropUnresolvedRounds } from '@/components/feed/dropUnresolvedRounds';
+import { useVisibleFeedPosts } from './visibleFeedPosts';
+import { monthComplete, monthLabel } from './golfer/postsTabRules';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFeedCommentPreview } from '@/hooks/feed/useFeedCommentPreview';
 import { usePostGolfTags } from '@/hooks/feed/usePostGolfTags';
-import { Virtuoso } from 'react-virtuoso';
+import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
 import type { CommentOpenSource } from '@/types/commentOpenSource';
 import type { FeedPost } from '@/components/media-system/types/media';
 import type { ActiveActor } from '@/types/actor';
@@ -118,6 +117,14 @@ export interface LightCardFeedProps {
   roundCourseMeta?: RoundCourseMeta | null;
   /** CB108: FeedCard layout; club profiles pass 'mediaFirst'. */
   layout?: 'standard' | 'mediaFirst';
+  /** Brief 99 golfer variant: owner cards drop the author row (see FeedCard). */
+  profileCards?: boolean;
+  /** Brief 99: the profile owner; only their personal posts take the profile card. */
+  profileOwnerId?: string;
+  /** Brief 99: a month label inside the first post item of each month. */
+  monthLabels?: boolean;
+  /** Brief 99: scroll this post's card into view once (grid text-tile tap). */
+  scrollToPostId?: string | null;
 }
 
 export const LightCardFeed: React.FC<LightCardFeedProps> = ({
@@ -149,14 +156,37 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
   roundMedalMap,
   roundCompetitionMap,
   roundCourseMeta = null,
+  profileCards = false,
+  profileOwnerId,
+  monthLabels = false,
+  scrollToPostId = null,
 }) => {
-  const tenPosts = useTenPostBlocks(incomingPosts.filter(p => p.postType === 'top_ten').map(p => p.id));
   /* A round post renders the round card or nothing — see dropUnresolvedRounds.
      Dropped before indices are assigned, so feedIndex stays contiguous. */
-  const posts = useMemo(
-    () => omitUnreadableTens(dropUnresolvedRounds(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled), tenPosts.map, tenPosts.settled),
-    [incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled, tenPosts.map, tenPosts.settled],
-  );
+  const { posts, tenPosts } = useVisibleFeedPosts(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled);
+  /* Brief 99: month label rows live INSIDE the first post item of a month, so
+     every Virtuoso index stays a post index for autoplay and the viewer. */
+  const monthHeads = useMemo(() => {
+    if (!monthLabels) return null;
+    const heads = new Map<number, { label: string; count: number | null }>();
+    const today = new Date();
+    const key = (p: FeedPost) => { const d = new Date(p.createdAt); return d.getFullYear() * 12 + d.getMonth(); };
+    posts.forEach((p, i) => {
+      if (i > 0 && key(posts[i - 1]) === key(p)) return;
+      const count = posts.filter((q) => key(q) === key(p)).length;
+      heads.set(i, { label: monthLabel(p.createdAt, today), count: monthComplete(p.createdAt, posts, !!hasNextPage) ? count : null });
+    });
+    return heads;
+  }, [monthLabels, posts, hasNextPage]);
+  const virtuosoRef = useRef<VirtuosoHandle | null>(null);
+  useEffect(() => {
+    if (!scrollToPostId) return;
+    const idx = posts.findIndex((p) => p.id === scrollToPostId);
+    if (idx < 0) return;
+    const raf = requestAnimationFrame(() => virtuosoRef.current?.scrollToIndex({ index: idx, align: 'start' }));
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollToPostId]);
   // ── Active-card tracking (ported from CardFeed) ──
   /**
    * ONE comments_v2 read per loaded page for the inline comment preview — the
@@ -604,9 +634,11 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
   const itemContent = useCallback(
     (index: number, post: FeedPost) => {
       const likeState = getLikeState(post);
+      const monthHead = monthHeads?.get(index);
       return (
         <div
           data-card-index={index}
+          data-post-id={post.id}
           ref={(el) => {
             const obs = observerRef.current;
             if (el) {
@@ -617,6 +649,12 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
             }
           }}
         >
+          {monthHead ? (
+            <div className="pp99-month" data-pp99-month>
+              <span className="pp99-month-name">{monthHead.label}</span>
+              {monthHead.count != null ? <span className="pp99-month-count" data-pp99-month-count>{monthHead.count === 1 ? '1 post' : `${monthHead.count} posts`}</span> : null}
+            </div>
+          ) : null}
           <LightItemGate
             post={post}
             index={index}
@@ -683,6 +721,7 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
                 slideTags={golfTags.slideTags}
                 golfContext={golfContextMap?.get(post.id) ? { ...golfContextMap.get(post.id), roundScoreId: null } as import('@/hooks/feed/usePostGolfContext').PostGolfContext : null}
                 golfHoles={golfHoleMap.get(golfContextMap?.get(post.id)?.courseId ?? '')}
+                {...(profileCards ? { profileCard: true, profileOwnerId } : {})}
               />
             )}
           </LightItemGate>
@@ -724,6 +763,9 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
       golfTags,
       golfContextMap,
       golfHoleMap,
+      monthHeads,
+      profileCards,
+      profileOwnerId,
     ],
   );
 
@@ -744,6 +786,7 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
     <div style={{ width: '100%', background: PAGE_BG }} data-card-feed="light">
       {scrollParent && (
         <Virtuoso
+          ref={virtuosoRef}
           customScrollParent={scrollParent}
           data={posts}
           itemContent={itemContent}

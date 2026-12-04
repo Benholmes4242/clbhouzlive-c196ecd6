@@ -31,6 +31,8 @@ import { formatRelativeWithSeconds as timeAgo } from '@/i18n/format';
 import { CARD, LINE, T100, T60, T40 } from './feedTokens';
 import { REVIEW_CARD_MAX_HEIGHT, REVIEW_MEDIA_MIN_HEIGHT, REVIEW_BODY_CLAMP, REVIEW_COURSE_CLAMP } from './reviewPostCard';
 import { formatRegionLine } from '@/lib/courses/regionLine';
+import { dateLabel } from '@/components/posts-tab/golfer/postsTabRules';
+import { withLine } from '@/features/post-v2/lib/golfPostRules';
 import { PlayedWithByline, PlayedWithMediaOverlay, PlayedWithNameFaces, PlayedWithSheet, type PlayedWithPerson } from './PostGolfTags';
 
 const GUTTER = 14;
@@ -41,6 +43,12 @@ const NAME_LINE = 1.25;
 const COURSE_NAME_STYLE: React.CSSProperties = {
   fontSize: 19, fontWeight: 700, letterSpacing: '-0.028em', lineHeight: 1.16, color: A.INK,
   ...REVIEW_COURSE_CLAMP,
+};
+
+/** Brief 99 photo band: course name 20/700, −.025em, 1.15, white, two lines. */
+const BAND_COURSE_STYLE: React.CSSProperties = {
+  fontSize: 20, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#FFFFFF',
+  display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden', textOverflow: 'ellipsis',
 };
 
 export interface ReviewPostCardProps {
@@ -66,11 +74,14 @@ export interface ReviewPostCardProps {
   playedWith?: ReadonlyArray<PlayedWithPerson>;
   onPlayedWithProfile?: (userId: string, kind?: 'user' | 'business') => void;
   activeMediaIndex?: number;
+  /** Brief 99 golfer Posts tab, owner's own post only: date row instead of the
+   *  reviewer row, and (with media) the photo band. Default false = today. */
+  profileCard?: boolean;
 }
 
 export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   post, articleRef, feedIndex, onProfile, onReadReview, onPrefetch, onOpenCourse, followPill, ownerMenu, media, footer,
-  layout = 'standard', mediaFirstFooter, playedWith, onPlayedWithProfile, activeMediaIndex = 0,
+  layout = 'standard', mediaFirstFooter, playedWith, onPlayedWithProfile, activeMediaIndex = 0, profileCard = false,
 }) => {
   const { t } = useTranslation('common');
   const { t: tCourses } = useTranslation('courses');
@@ -103,7 +114,8 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   const isMediaFirst = layout === 'mediaFirst';
   const mediaLeads = isMediaFirst && !!media;
   const hasScoreContents = !!courseName || [rating, ...Object.values(scores)].some(value => value != null && Number.isFinite(Number(value)));
-  const showGridScores = mediaLeads && hasScoreContents;
+  const band = profileCard && mediaLeads;
+  const showGridScores = mediaLeads && hasScoreContents && !band;
   const people = post.actorType !== 'business' && playedWith?.length ? playedWith : null;
   const [withSheetOpen, setWithSheetOpen] = useState(false);
   const activeVideo = post.mediaItems?.[activeMediaIndex]?.type === 'video';
@@ -121,6 +133,35 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
     </div>
     <ReviewScoreRow variant="tile" overall={rating} breakdown={scores} style={{ marginTop: 10 }} />
   </>;
+  const profileDate = dateLabel(post.createdAt);
+  const pills = (
+    <div data-review-header-pills style={{ marginLeft: profileCard ? undefined : 'auto', flex: 'none', display: 'flex', gap: 6, alignSelf: 'center' }}>
+      {[['review', t('feed.reviewPost.pillReview')], ...(isTop100 ? [['top100', t('feed.reviewPost.pillTop100')]] : [])].map(([key, label]) => (
+        <span key={key} data-review-pill={key} style={{ height: 18, padding: '0 7px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.28)', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', color: A.INK }}>{label}</span>
+      ))}
+    </div>
+  );
+  const bandWith = people ? withLine(people.map((p) => p.name)) : null;
+  const bandContents = band ? (
+    <>
+      <div aria-hidden data-pp99-fade className="pp99-fade" />
+      <div data-pp99-band className="pp99-band">
+        <div className="pp99-band-left">
+          {courseName ? <CourseNameLink as="div" onNavigate={onOpenCourse} courseId={review?.courseId ?? post.courseId} wrapperStyle={{ pointerEvents: 'auto', minWidth: 0 }} textProps={{ 'data-review-course': '' }} style={BAND_COURSE_STYLE}>{courseName}</CourseNameLink> : null}
+          {region ? <div data-review-region-line className="pp99-band-region">{region}</div> : null}
+          {people && bandWith ? (
+            <button type="button" data-pp99-band-with className="pp99-band-with" onClick={(e) => { e.stopPropagation(); setWithSheetOpen(true); }}>
+              <span className="pp99-band-faces" aria-hidden>
+                {people.slice(0, 3).map((p, i) => <i key={p.userId ?? i} style={p.avatarUrl ? { backgroundImage: `url(${p.avatarUrl})` } : undefined} />)}
+              </span>
+              <span className="pp99-band-with-text">{bandWith}</span>
+            </button>
+          ) : null}
+        </div>
+        <ReviewScoreRow variant="bandOverall" overall={rating} breakdown={scores} />
+      </div>
+    </>
+  ) : null;
   const reviewBlock = (
     <>
       {!mediaLeads ? <>
@@ -172,7 +213,15 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
         position: 'relative',
       }}
     >
-      {/* A — the reviewer */}
+      {profileCard ? (
+        <div data-profile-card-row style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px 10px' }}>
+          <div data-profile-card-date style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: 'rgba(248,250,252,0.78)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {people && !media ? <PlayedWithByline people={people} onOpen={() => setWithSheetOpen(true)} tail={profileDate} style={{ fontSize: 13, color: 'rgba(248,250,252,0.78)', maxWidth: '100%' }} /> : profileDate}
+          </div>
+          {pills}
+          {ownerMenu ? <span data-profile-card-menu style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 30, height: 26, marginRight: -6 }}>{ownerMenu}</span> : null}
+        </div>
+      ) : (
       <div data-review-who style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px 2px' }}>
         <button type="button" onClick={onProfile} style={{ display: 'flex', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', flex: 'none' }}>
           <SquircleAvatar
@@ -207,12 +256,9 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
             {followPill}
           </div>
         </div>
-        <div data-review-header-pills style={{ marginLeft: 'auto', flex: 'none', display: 'flex', gap: 6, alignSelf: 'center' }}>
-          {[['review', t('feed.reviewPost.pillReview')], ...(isTop100 ? [['top100', t('feed.reviewPost.pillTop100')]] : [])].map(([key, label]) => (
-            <span key={key} data-review-pill={key} style={{ height: 18, padding: '0 7px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.28)', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', color: A.INK }}>{label}</span>
-          ))}
-        </div>
+        {pills}
       </div>
+      )}
 
       {!mediaLeads ? reviewBlock : null}
 
@@ -231,11 +277,13 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
           }}
         >
           {mediaLeads ? media : <div style={{ position: 'absolute', inset: 0 }}>{media}</div>}
-          {people && onPlayedWithProfile && <PlayedWithMediaOverlay key={post.id} people={people} onOpenProfile={onPlayedWithProfile} resetKey={activeMediaIndex} offset={withBottom} />}
+          {bandContents}
+          {people && onPlayedWithProfile && !band && <PlayedWithMediaOverlay key={post.id} people={people} onOpenProfile={onPlayedWithProfile} resetKey={activeMediaIndex} offset={withBottom} />}
         </div>
       ) : null}
 
       {showGridScores ? <div data-review-grid-scores>{scoreContents}</div> : null}
+      {band ? <ReviewScoreRow variant="band" overall={rating} breakdown={scores} /> : null}
 
       {/* G — engagement, unchanged objects */}
       <div style={{ flex: 'none' }}>{isMediaFirst && mediaFirstFooter ? mediaFirstFooter(mediaLeads ? reviewBlock : null) : <>{mediaLeads ? reviewBlock : null}{footer}</>}</div>

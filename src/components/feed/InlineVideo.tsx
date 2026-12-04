@@ -62,6 +62,9 @@ interface Props {
    */
   earlyMotion?: boolean;
   onFirstFrameReady?: () => void;
+  /** Brief 99 profile review band: mute top-right (top/right 12 visual,
+   *  hit area 4px outside) and no duration chip in that corner. Default bottom. */
+  mutePlacement?: 'bottom' | 'top';
 }
 
 /** Subscribe to feedLaneRoles map for reactive laneForRole lookups. */
@@ -215,6 +218,7 @@ const InlineVideoEngine: React.FC<Props> = ({
   objectFit = 'cover',
   earlyMotion = false,
   onFirstFrameReady,
+  mutePlacement = 'bottom',
 }) => {
 
   const isProcessing = (item as any).isProcessing === true;
@@ -473,14 +477,20 @@ const InlineVideoEngine: React.FC<Props> = ({
           tagged pill bottom-left. The duration label moves to the top-right
           corner, the one corner nothing else owns; the feed frame hides it
           while the hole card is open ([data-feed-hole-open], index.css). */}
-      {isActive && !isProcessing && (
+      {isActive && !isProcessing && mutePlacement !== 'top' && (
         <div data-inline-video-mute style={{ position: 'absolute', right: 8, bottom: 8, zIndex: 30 }}>
+          <MuteButton size="chip" laneId={laneId} />
+        </div>
+      )}
+      {/* Brief 99 profile review band: the same control at top-right. */}
+      {isActive && !isProcessing && mutePlacement === 'top' && (
+        <div data-inline-video-mute data-mute-placement="top" style={{ position: 'absolute', right: 8, top: 8, zIndex: 30 }}>
           <MuteButton size="chip" laneId={laneId} />
         </div>
       )}
 
       {/* NO DURATION, NO CHIP — an unknown length renders nothing at all. */}
-      {!isProcessing && !!item.duration && (
+      {!isProcessing && !!item.duration && mutePlacement !== 'top' && (
         <span
           aria-hidden
           data-inline-video-duration
