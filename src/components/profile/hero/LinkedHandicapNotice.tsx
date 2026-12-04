@@ -15,6 +15,9 @@ export function LinkedHandicapNotice({ provider, appearance = 'legacy' }: { prov
     <div data-linked-handicap-notice="" className="ov48-glass pf98-glass pf98-linked">
       <b className="pf98-linked-title">{t('hero.linkedTitle', { provider: body, defaultValue: `${body} linked` })}</b>
       <p className="pf98-linked-copy">{t('hero.linkedWaiting', 'Your index and rounds arrive with the first sync, usually within a few minutes.')}</p>
+      <button type="button" className="pf98-linked-manage" onClick={() => navigate('/manage/handicap')}>
+        {t('hero.linkedManage', { provider: body, defaultValue: `${body} ›` })}
+      </button>
     </div>
   );
   return <div data-linked-handicap-notice="" style={{ marginTop: 14 }}>

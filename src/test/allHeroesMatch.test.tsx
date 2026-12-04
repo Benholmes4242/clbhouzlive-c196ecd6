@@ -73,7 +73,7 @@ describe('ALL_HEROES_MATCH golfer profile band', () => {
     render(<ProfileCoverBand coverUrl={null} avatar={<span>A</span>} displayName="Benjamin Holmes" subline="Sundridge Park Golf Club" action={<button type="button">Edit</button>} />);
     const kicker = screen.getByText('Sundridge Park Golf Club');
     const kickerRow = kicker.parentElement as HTMLElement;
-    expect(kicker).toHaveClass('ov48-kicker');
+    expect(kickerRow).toHaveClass('ov48-kicker');
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     const name = screen.getByRole('heading', { level: 1 });
     expect(name).toHaveClass('pf98-name');

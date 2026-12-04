@@ -119,3 +119,7 @@
 
 .pf98-connect-hide.pf98-connect-hide { height:36px; margin:12px 0 0 8px; padding:0 8px; background:transparent; color:rgba(248,250,252,.6); font-size:13px; font-weight:600; }
 .pf98-connect-hide:active { opacity:.7; }
+
+/* Waiting card management action: quiet text link, opacity press only. */
+.pf98-linked-manage.pf98-linked-manage{display:block;margin:10px 0 0;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#F8FAFC;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pf98-linked-manage.pf98-linked-manage:active{opacity:.6}
