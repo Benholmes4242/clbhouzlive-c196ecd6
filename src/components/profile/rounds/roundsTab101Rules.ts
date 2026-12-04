@@ -4,7 +4,7 @@
  * Units: isFullEighteen is the scoring unit; round counts include every row;
  * feats count every row; hcp_at_time is never replaced by the current index.
  */
-import { isFullEighteen, type ProfileRound } from './useProfileRounds';
+import { isFullEighteen, scoring, type ProfileRound } from './useProfileRounds';
 import { courseStats, parsePlayDate } from './roundsDerivations';
 import { signed } from '@/components/profile/courses/coursesTab100Rules';
 
@@ -20,7 +20,6 @@ export const yearOf = (r: ProfileRound) => parsePlayDate(r.play_date).getFullYea
 export const dayMon = (v: string) => { const d = parsePlayDate(v); return `${d.getDate()} ${MON[d.getMonth()]}`; };
 export const dayMonYear = (v: string) => `${dayMon(v)} ${parsePlayDate(v).getFullYear()}`;
 const time = (r: ProfileRound) => parsePlayDate(r.play_date).getTime();
-const scoring = (r: ProfileRound) => isFullEighteen(r) && r.gross_score != null;
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

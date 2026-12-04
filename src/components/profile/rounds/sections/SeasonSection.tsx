@@ -5,7 +5,7 @@
 import React from 'react';
 import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { RT } from './roundsTokens';
-import type { ProfileRound } from '../useProfileRounds';
+import { scoring, type ProfileRound } from '../useProfileRounds';
 import { chipYears, emptyYearNote, headSentence, inPeriod, nineHoleLine, periodTiles, yearsWithRounds, type Period, type Voice } from '../roundsTab101Rules';
 
 interface Props { rounds: ProfileRound[]; period: Period; onPeriod: (p: Period) => void; current: number; voice: Voice }
@@ -16,6 +16,7 @@ const SeasonSection: React.FC<Props> = ({ rounds, period, onPeriod, current, voi
   const emptyYear = period !== 'all' && rows.length === 0;
   const last = yearsWithRounds(rounds).find((y) => period !== 'all' && y < period);
   const tiles = periodTiles(rows, period);
+  const noScored = !rows.some(scoring);
   const nine = nineHoleLine(rounds, period, voice);
   return (
     <section data-pr101-season>
@@ -29,8 +30,9 @@ const SeasonSection: React.FC<Props> = ({ rounds, period, onPeriod, current, voi
           ))}
         </div>
       ) : null}
-      {emptyYear ? (
-        last != null ? <p className="pr101-note" data-pr101-empty-year>{emptyYearNote(period as number, last, voice)}</p> : null
+      {/* Addendum E AE: no scored full 18 in the period hides the tiles, never em-dashes. */}
+      {emptyYear || noScored ? (
+        emptyYear && last != null ? <p className="pr101-note" data-pr101-empty-year>{emptyYearNote(period as number, last, voice)}</p> : null
       ) : (
         <div className="pr101-tiles" data-pr101-tiles>
           {([['average', 'Average'], ['best', 'Best'], ['vs', 'Vs handicap']] as const).map(([k, label]) => (

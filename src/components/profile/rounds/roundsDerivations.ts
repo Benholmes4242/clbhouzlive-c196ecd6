@@ -3,7 +3,7 @@
  * so no two sections can disagree. Pure functions; "today" is always passed in.
  * Round unit is isFullEighteen; count and average share one population.
  */
-import { isFullEighteen, type ProfileRound } from './useProfileRounds';
+import { isFullEighteen, scoring, type ProfileRound } from './useProfileRounds';
 
 /** Local-time parse: a UTC parse puts January rounds in the previous year. */
 export function parsePlayDate(v: string): Date {
@@ -11,7 +11,6 @@ export function parsePlayDate(v: string): Date {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v);
 }
 
-const scoring = (r: ProfileRound) => isFullEighteen(r) && r.gross_score != null;
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 export interface PeriodStats {
@@ -53,7 +52,7 @@ export interface CourseStat {
   courseId: string | null;
   key: string;
   name: string | null;
-  /** Full-18 rounds only. */
+  /** Scored full-18 rounds only (addendum E). */
   rounds: number;
   /** Mean gross over the same full-18 rounds that have a gross. */
   avg: number | null;
@@ -63,7 +62,7 @@ export interface CourseStat {
 export function courseStats(rounds: ProfileRound[]): CourseStat[] {
   const by = new Map<string, { courseId: string | null; name: string | null; rows: ProfileRound[] }>();
   for (const r of rounds) {
-    if (!isFullEighteen(r)) continue;
+    if (!scoring(r)) continue;
     const key = r.course_id || `name:${r.course_name ?? 'unknown'}`;
     const e = by.get(key) ?? { courseId: r.course_id ?? null, name: r.course_name, rows: [] };
     e.rows.push(r);

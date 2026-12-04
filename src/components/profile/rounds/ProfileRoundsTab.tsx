@@ -31,8 +31,8 @@ import { SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { roundFeats, vsHandicapLabel } from '@/features/explore-magazine/AchievementCallout';
 import { handicapPairDisplay } from '@/features/explore-magazine/circleHandicap';
 import { toParLabel } from '@/features/explore-magazine/exploreCopy';
-import { isFullEighteen, useOwnHandicapVisibility, useProfileRounds, type ProfileRound } from './useProfileRounds';
-import { avgOf, bestIdsByYear, dayMon, dayMonYear, defaultPeriod, fmt1, logTitle, records, recordsTitle, roundsCourseLabel, type Period, type Voice } from './roundsTab101Rules';
+import { isFullEighteen, scoring, useOwnHandicapVisibility, useProfileRounds, type ProfileRound } from './useProfileRounds';
+import { avgOf, bestIdsByYear, dayMon, dayMonYear, defaultPeriod, fmt1, inPeriod, logTitle, records, recordsTitle, roundsCourseLabel, type Period, type Voice } from './roundsTab101Rules';
 import './profileRounds101.css';
 
 interface Props {
@@ -117,7 +117,7 @@ const ProfileRoundsTab: React.FC<Props> = ({ userId, isOwnProfile, viewerId, isC
 
   let ordered: ProfileRound[];
   if (sort === 'lowest') {
-    ordered = rounds.filter((r) => isFullEighteen(r) && r.gross_score != null)
+    ordered = rounds.filter(scoring)
       .sort((a, b) => (a.gross_score as number) - (b.gross_score as number) || byDateDesc(a, b));
   } else if (sort === 'course') {
     const rank = new Map(courseStats(rounds).map((c, i) => [c.key, i]));
@@ -229,7 +229,7 @@ const ProfileRoundsTab: React.FC<Props> = ({ userId, isOwnProfile, viewerId, isC
       <div style={{ marginTop: isPrivateOwn ? 28 : 20 }}>
         <SeasonSection rounds={rounds} period={period} onPeriod={setPicked} current={year} voice={voice} />
       </div>
-      {!emptyYear ? <YearSection rounds={rounds} period={period} today={today} voice={voice} /> : null}
+      {!emptyYear && inPeriod(rounds, period).some(scoring) ? <YearSection rounds={rounds} period={period} today={today} voice={voice} /> : null}
       {recs && recs.length ? (
         <section data-pr101-records style={{ marginTop: 34 }}>
           <Head86 kicker="Records" title={recordsTitle(voice)} />

@@ -300,3 +300,21 @@ describe('Brief 105 tab', () => {
     expect(R.headSentence([n9('03-03')], Y, Y, own)).toBe(`1 nine-hole round in ${Y}`);
   });
 });
+
+describe('Brief 105 addendum E', () => {
+  it('AA: Where you play counts only scored full-18 rounds; an unscored 18 counts nowhere', () => {
+    const rows = [rd(`${Y}-03-01`, 80), rd(`${Y}-03-02`, 81), rd(`${Y}-03-03`, null), rd(`${Y}-03-04`, 79, { course_id: 'west', course_name: 'West' }), rd(`${Y}-03-05`, 78, { course_id: 'west', course_name: 'West' })];
+    const w = R.wherePlay(rows)!;
+    expect(w.total).toBe(4);
+    expect(w.rows.map((r) => r.rounds)).toEqual([2, 2]);
+    expect(w.rows.map((r) => r.pct)).toEqual([50, 50]);
+  });
+  it('AE: a period with no scored full 18 hides the three tiles and the year chart; head and chips stay', () => {
+    s.rounds = [rd(`${Y}-03-01`, 40, { is_nine_hole: true, total_holes: 9 }), rd(`${Y - 1}-03-01`, 41, { is_nine_hole: true, total_holes: 9 })];
+    const { container } = mount();
+    expect(q(container, '[data-pr101-season]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-pr101-tile]')).toHaveLength(0);
+    expect(q(container, '[data-pr101-year]')).toBeNull();
+    expect(container.querySelectorAll('[data-pr101-chip]').length).toBeGreaterThan(0);
+  });
+});
