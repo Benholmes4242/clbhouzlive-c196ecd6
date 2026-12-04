@@ -8,6 +8,7 @@ import type React from 'react';
 const h = vi.hoisted(() => ({
   rpc: vi.fn(), viewer: 'viewer', anon: false, resolve: vi.fn(), compareMounts: 0,
   hero: null as null | { onStatTap: (s: string) => void; onOpenRound?: (id: string) => void; showCompareEntry?: boolean },
+  overview: null as null | { showCompareEntry?: boolean },
   sheet: null as null | { scoreId?: string | null; profileUserId?: string | null; onClose: () => void },
 }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -40,6 +41,7 @@ vi.mock('@/components/profile/rounds/useProfileRounds', () => ({ useProfileRound
 vi.mock('@/components/profile/hooks/useProfileClubs', () => ({ useProfileClubs: () => ({ homeClub: null, secondaryClubs: [], isLoading: true }) }));
 vi.mock('@/features/home-club/useHomeClubStatus', () => ({ useHomeClubStatus: () => ({ isLoading: true }) }));
 vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: (p: NonNullable<typeof h.hero>) => { h.hero = p; return null; } }));
+vi.mock('@/components/profile/overview/ProfileOverviewTab', () => ({ ProfileOverviewTab: (p: NonNullable<typeof h.overview>) => { h.overview = p; return null; } }));
 vi.mock('@/features/coach/BusinessCoachCards', () => ({ CoachProfileLine: () => null }));
 vi.mock('@/components/profile/hero/ProfileTopTenRail', () => ({ ProfileTopTenRail: () => null }));
 vi.mock('@/components/shared/AvatarLightbox', () => ({ AvatarLightbox: () => null }));
@@ -60,23 +62,23 @@ function mountPage(path = '/profile/ellie') {
     <Route path="/profile/:username" element={<ProfilePageV2 />} />
   </Routes></MemoryRouter></Top100DebugProvider></QueryClientProvider>);
 }
-beforeEach(() => { vi.clearAllMocks(); h.viewer = 'viewer'; h.anon = false; h.hero = null; h.rpc.mockResolvedValue({ data: [], error: null }); Element.prototype.scrollIntoView = vi.fn(); });
+beforeEach(() => { vi.clearAllMocks(); h.viewer = 'viewer'; h.anon = false; h.hero = null; h.overview = null; h.rpc.mockResolvedValue({ data: [], error: null }); Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(cleanup);
 
 it("HH3: another member's profile, signed-in viewer: entry row enabled", async () => {
   mountPage();
-  await waitFor(() => expect(h.hero).not.toBeNull());
-  expect(h.hero!.showCompareEntry).toBe(true);
+  await waitFor(() => expect(h.overview).not.toBeNull());
+  expect(h.overview?.showCompareEntry).toBe(true);
 });
 it('HH3: own profile: no entry row', async () => {
   h.viewer = 'owner';
   mountPage();
-  await waitFor(() => expect(h.hero).not.toBeNull());
-  expect(h.hero!.showCompareEntry).toBe(false);
+  await waitFor(() => expect(h.overview).not.toBeNull());
+  expect(h.overview?.showCompareEntry).toBe(false);
 });
 it('HH3: guest viewer: no entry row', async () => {
   h.anon = true;
   mountPage();
-  await waitFor(() => expect(h.hero).not.toBeNull());
-  expect(h.hero!.showCompareEntry).toBe(false);
+  await waitFor(() => expect(h.overview).not.toBeNull());
+  expect(h.overview?.showCompareEntry).toBe(false);
 });

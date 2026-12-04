@@ -11,5 +11,6 @@
 - [x] Brief 98: apply approved compatibility fixes and assertions; retain Hide and test member pluralisation.
 - [x] Brief 98: resolve allHeroesMatch:76 and linkedHandicapProfile:28; focused 217/217 passed.
 - [x] Brief 98: convert approved profileHeroClubWhite inline weight, tracking and line-height checks to class/CSS-source checks; focused 2/2 passed.
-- [ ] Brief 98: diagnostic shard-1 rerun exposed uncaught missing useHandicapTrend mock errors in all three hh3EntryGate tests through ProfileOverviewTab:83; command timed out without final JSON/exit. Await ruling before fixes, shards 2–4, reconciliation and final report.
+- [ ] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; individually capture errors, add only authorised mocks.
+- [ ] Brief 98: restart four sequential JSON-only shards, inspect every log, reconcile against 11,741 / 1,045 and finish the full report.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
