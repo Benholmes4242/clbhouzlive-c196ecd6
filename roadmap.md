@@ -17,12 +17,15 @@
 - [ ] Brief 99: golfer Posts tab built, focused 149/149; full-suite shards and report pending.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
 - [x] Brief 100: brief wins for visitor rating kicker and filtered year counts; Recent uses real rowDate.
-- [ ] Brief 100: export the new visible share-card design through unchanged cardRef/helper/path; verify PNG at device pixel ratio and attach exported-image evidence before implementing the rest.
+- [x] Brief 100: export the new visible share-card design through unchanged cardRef/helper/path; verify PNG at device pixel ratio and attach exported-image evidence before implementing the rest.
 - [x] Brief 100: rounded PNG corners approved; only pixels outside the rounded card may be transparent.
 - [ ] Brief 100: run existing focused files, add profile100 tests, then sequential captured shards and per-file reconciliation against 11,790 / 1,047.
 - [x] Brief 100: eight approved voice assertions applied (44 uses How they rate; 45 unchanged), Courses-only they/their fallback; voice plus ten remaining files passed individually, 191/191.
 - [x] Brief 101: isolated row-diff, 500-row chunk and missing-player ordering checks pass 9/9; production writes unchanged.
 - [x] Brief 101: separate player/team batches approved, existing conflict keys and source order retained, each chunked at 500.
 - [x] Brief 101: complete reads approved in conflict-key-ordered 1,000-row pages; any page failure disables diff for that table/tournament and logs the failure; shared-helper move approved.
-- [ ] Brief 101: timestamp ruling still required before integrating production writes; the timestamp card received the unrelated Brief 100 voice ruling, not an answer on timestamps.
-- [ ] Brief 101: integrate approved batching, preserve fallback/history/log behavior, then focused checks and sequential shards against 11,790 / 1,047; live counts and device verification pending.
+- [x] Brief 101: exclude thru_updated_at from leaderboard comparison only; preserve payloads and stamp last_live_sync on every pass.
+- [x] Brief 101: leaderboard diffing, complete reads, 500-row batches and per-row fallback integrated in both functions; focused rules 12/12.
+- [ ] Brief 101: finish scorecards, hole statistics, tee times/players, course holes, player statistics, team players, missing-player batching, tournament updates and sync-log counts.
+- [ ] Brief 101: rerun focused checks and final sequential shards against 11,790 / 1,047; earlier shards 1–2 passed, partial run cancelled before remaining writers changed.
+- [ ] Brief 100: after final Brief 101 acceptance, add profile100 tests, preview-check what is available, rerun full shards and finish the report.
