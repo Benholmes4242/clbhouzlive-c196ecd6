@@ -1,0 +1,13 @@
+Brief 105, addendum D — points W, X, Y, Z (resent; these accompany revised addendum D).
+
+W. REPORT HOW A NINE-HOLE ROUND IS IDENTIFIED. Name the field and the predicate you used to split the two populations, and confirm avgOf() and the Where you play denominator both use the SAME predicate's 18-hole side — not a second definition that happens to agree today. If the two are derived differently, stop and report; one definition of "full 18" serves the whole section.
+
+W2. YOUR THREE ASSUMPTIONS — RULED. (a) Nine-hole round = marked as nine holes or with 9 holes recorded: accepted. (b) 18-hole round = one that counts toward the average, so it needs a score: accepted, because it keeps the head count and the average on one population, which is the whole point of U. (c) A 12-hole round, or an 18-hole round with no score, falling into neither count and going unmentioned: NOT accepted as a silent outcome. That is the same fault we have spent this brief removing — a member's golf existing in the data and not on the page. Do not change the behaviour, but REPORT, against real data rather than fixtures if you can reach it: how many rounds fall into neither bucket, and how many members have at least one. If it is a rounding error I will leave it; if it is common I will scope a line for it. State clearly in your report that these rounds are currently invisible on this tab.
+
+X. WHERE YOU PLAY IS UNCHANGED. Its denominator stays 18-hole rounds and its copy keeps the "18-hole rounds" wording from L. Nine-hole rounds appear in the head area and nowhere else in this section.
+
+Y. TESTS — the four cases, each asserting the exact string: 18-hole only (no second line); both (head plus the second line); nine-hole only (the V3 head, no average, no second line); and BOTH COUNTS ZERO — confirm what renders today and assert it, change nothing. Plus the singular forms for n18 = 1 and n9 = 1. On own and visitor profiles. Your scoping of the no-"you/your" check to the head and the new line is correct and stays as you built it.
+
+Z. REPORT, DO NOT CHANGE: what the tab renders for a member with nine-hole rounds and zero 18-hole rounds, now that the head has a string for them but Where you play resolves to a null percentage and hides. I want to know how empty that tab looks before deciding whether share-of-play needs a nine-hole answer too.
+
+Z2. V2'S WIDTH IS AN ESTIMATE AND NEEDS MEASURING. "About 290px inside roughly 350px" is a calculation, not a check. Measure the rendered line at 390dp — the longest name in your fixtures plus a two-digit count — and report the actual width, or a screenshot. The standing rule is that nothing overflows a small phone, and an estimate has been wrong before.
