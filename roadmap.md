@@ -11,6 +11,6 @@
 - [x] Brief 98: apply approved compatibility fixes and assertions; retain Hide and test member pluralisation.
 - [x] Brief 98: resolve allHeroesMatch:76 and linkedHandicapProfile:28; focused 217/217 passed.
 - [x] Brief 98: convert approved profileHeroClubWhite inline weight, tracking and line-height checks to class/CSS-source checks; focused 2/2 passed.
-- [ ] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; individually capture errors, add only authorised mocks.
-- [ ] Brief 98: restart four sequential JSON-only shards, inspect every log, reconcile against 11,741 / 1,045 and finish the full report.
+- [x] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; HH3 3/3 and proResultsSwitchPage 2/2 pass with clean logs.
+- [ ] Brief 98: shards 1–2 pass, shard 3 stops at brief18EyebrowInk.test.tsx:180:68 (legacy clubs.homeClub source declaration absent); await ruling before fixes, shard 4 and final reconciliation/report.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.

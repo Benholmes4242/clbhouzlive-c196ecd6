@@ -2,7 +2,7 @@
 
 ## Status
 
-The approved HH3 correction and unmocked-page sweep are complete. The sequential full-suite run is in progress; no final after-total is claimed in this draft.
+The approved HH3 correction and unmocked-page sweep are complete. Shards 1 and 2 passed with exit 0; shard 3 failed one existing eyebrow source guard. Stopped without fixes or test edits; shard 4 was not run. No final full-suite after-total is claimed.
 
 Baseline: **11,741 tests / 1,045 files** at `9473e2d0a7ded9545146250882f4cd1f3d8f3672`, verified from the four saved hotfix JSON files. The only projected inventory addition is `src/test/profile98.test.tsx`, **17 tests / 1 file**; the final run must verify this per file.
 
@@ -118,7 +118,34 @@ No existing test case is deleted. All renamed cases and all old/new assertions a
 
 ## Final suite results and per-file reconciliation
 
-Pending completion of the four sequential shards. Each run records its exit and searches the captured log for `Unhandled`, `Vitest caught`, and `export is defined`; any hit stops the sequence.
+Command for each shard, one at a time:
+
+```sh
+bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/profile98-after-N.json > /tmp/profile98-after-N.log 2>&1; echo "exit=$?"
+```
+
+| Shard | Executed | Passed | Failed | Files | Exit |
+|---|---:|---:|---:|---:|---:|
+| 1 | 2,896 | 2,896 | 0 | 262 | 0 |
+| 2 | 2,825 | 2,825 | 0 | 262 | 0 |
+| 3 | 2,903 | 2,902 | 1 | 262 | 1 |
+| 4 | Not run | — | — | — | — |
+
+All three completed logs have zero hits for `Unhandled`, `Vitest caught`, and `export is defined`. Shard 1 finished in the longer-allowance run after 8m41s. The HH3 unhandled errors are absent from this completed run.
+
+Partial per-file reconciliation against baseline: shard 1 has no count deltas; shard 2 adds only `src/test/profile98.test.tsx` (**0 → 17**); shard 3 has no count deltas. Total executed so far: **8,624 tests / 786 files**, 8,623 passed, 1 failed. These are partial-run totals, not a full after-suite total.
+
+### Unexpected shard-3 failure — exact tool output
+
+File: `src/test/brief18EyebrowInk.test.tsx:180:68`
+
+Test: **every Part 1 eyebrow declaration computes to rgb(248, 250, 252)**
+
+```text
+AssertionError: src/components/profile/clubs/ClubsCard.tsx [clubs.homeClub] is found exactly once: expected +0 to be 1 // Object.is equality
+```
+
+The existing source guard expects the legacy `clubs.homeClub` declaration in ClubsCard and finds none in the redesigned source. No test or app fix was applied, no rerun attempted, and shard 4 was not started. The full log and JSON for shards 1–3 are retained alongside this report. A ruling on this failure is required before further changes or the final full-suite report.
 
 ## Scope and data
 
@@ -132,4 +159,4 @@ Own and visitor profiles at 320, 375 and 390px; long two-line name; friends-only
 
 ## Commit
 
-Pending the final report/result commit. Prior implementation checkpoints and diagnostic reports are preserved in history.
+Approved HH3 fix and sweep evidence commit: `bb62e35456`. This stop/result update is committed separately; its hash is given in the closing response. Prior implementation checkpoints and diagnostic reports are preserved in history.
