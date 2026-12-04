@@ -21,3 +21,6 @@
 - [x] Brief 100: rounded PNG corners approved; only pixels outside the rounded card may be transparent.
 - [ ] Brief 100: run existing focused files, add profile100 tests, then sequential captured shards and per-file reconciliation against 11,790 / 1,047.
 - [ ] Brief 100: resolve profileCoursesVoice.test.tsx:34:16 stop before any further app/test edits or test runs; exact proposed assertions await approval.
+- [x] Brief 101: isolated row-diff, 500-row chunk and missing-player ordering checks pass 9/9; production writes unchanged.
+- [ ] Brief 101: timestamp, conflict-key and complete-read rulings required before integrating production writes.
+- [ ] Brief 101: integrate approved batching, preserve fallback/history/log behavior, then focused checks and sequential shards against 11,790 / 1,047; live counts and device verification pending.
