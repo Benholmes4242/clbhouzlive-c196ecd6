@@ -1,4 +1,33 @@
-# Brief 101 — isolated rules checkpoint; production integration held
+# Brief 101 — Tour sync writes only what changed: FINAL REPORT
+
+## Status: complete
+
+All writers listed in the brief (leaderboards/team players, scorecards, hole statistics, tee times/tee-time players, course holes, player statistics, world rankings, missing-player batching, tournament updates/closes, per-table sync-log counts) diff against complete paginated reads (1,000-row pages), skip unchanged rows, upsert in 500-row chunks with unchanged conflict keys and per-row fallback. `thru_updated_at` is ignored only during comparison and written as builder-generated; `last_live_sync` stays per tournament on `sr_tournaments`, stamped on every pass. No SQL, migration, schema, feed_config or round_pool_cap change.
+
+Commits: implementation `87a802027c`; shared `closeStale` fix `5e12d44a6a`; authorised test change `3347b708a0`.
+
+## Tests changed (authorised)
+- `src/test/tourCloseOnlyWhenFinal.test.ts` — "stale date close › a date close never sets winner_id": the `.eq('id', t.id)` source assertion replaced by the two lines given in the option 2 ruling, because both close paths now share `closeStale(ids)`. No other existing test deleted, renamed or rewritten.
+- Added `src/test/tourSyncBatching.test.ts`: 16 tests.
+
+## Full suite (four shards, sequential, JSON reporter)
+| Shard | Tests | Passed | Failed | Files | Evidence commit |
+| --- | --- | --- | --- | --- | --- |
+| 1/4 | 2,896 | 2,896 | 0 | 262 | `a0c20b09ac` |
+| 2/4 | 2,857 | 2,857 | 0 | 262 | `c2c883e131` |
+| 3/4 | 2,908 | 2,908 | 0 | 262 | `412df02d90` |
+| 4/4 | 3,145 | 3,145 | 0 | 262 | `1f1d0c4ed2` |
+| **Total** | **11,806** | **11,806** | **0** | **1,048** | |
+
+Before: 11,790 / 1,047 (Brief 99 `after8-*.json`). After: 11,806 / 1,048. Per-file reconciliation of every file: the only difference is the added `src/test/tourSyncBatching.test.ts` (+16 tests, +1 file). Every other file's test count is identical.
+
+Earlier attempts: shard 3 of the previous run failed in `tourCloseOnlyWhenFinal.test.ts` (reported, ruled, fixed); that run is not counted.
+
+---
+
+# Earlier checkpoint history
+
+## Brief 101 — isolated rules checkpoint; production integration held
 
 ## Status
 
