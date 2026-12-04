@@ -19,7 +19,7 @@ import { getActiveRound } from '../_shared/roundState.ts'
 import { dispatchTeeAlerts } from './teeAlerts.ts'
 import { shouldFetchLeaderboard, shouldFetchScorecards, shouldFetchHoleStats, shouldFetchInPlayTeeTimes, shouldResolveStatus, shouldFetchPreEventTeeTimes, nextTeeTimesRound } from '../_shared/sportradarCadence.ts'
 import { logSportradarCall } from '../_shared/sportradarCallLog.ts'
-import { readAllRows, writeChangedRows } from '../_shared/rowDiff.ts'
+import { chunkRows, readAllRows, writeChangedRows, type SyncRow } from '../_shared/rowDiff.ts'
 import { getTourSlug } from '../_shared/tourSlug.ts'
 import { LIVE_POLL_STATUSES, STALE_AUTO_CLOSE_STATUSES, CLOSED_FEED_STATUSES, statusToWrite, soleWinnerSrId, shouldDateClose, dateClosePayload } from './liveStatus.ts'
 
@@ -57,6 +57,75 @@ interface TournamentSyncResult {
   roundCompleteTriggered: boolean;
   error?: string;
   durationMs: number;
+}
+
+type TournamentPatch = { id: string; values: Record<string, unknown> };
+
+function noteLiveWrite(supabase: any, table: string, counts: any) {
+  if (!counts) return;
+  const all = (supabase as any).__brief101Writes ??= new Map<string, any>();
+  const prior = all.get(table) ?? { considered: 0, written: 0, skipped: 0, failed: 0 };
+  for (const key of ['considered', 'written', 'skipped', 'failed']) prior[key] += counts[key] ?? 0;
+  all.set(table, prior);
+}
+
+async function writeTournamentPatches(supabase: any, patches: TournamentPatch[], label: string) {
+  const totals: any = { considered: 0, written: 0, skipped: 0, failed: 0 };
+  const failedIds = new Set<string>();
+  if (!patches.length) return { counts: totals, failedIds };
+  const columns = [...new Set(patches.flatMap(patch => ['id', ...Object.keys(patch.values)]))].join(',');
+  const current = await readAllRows((from, to) => supabase.from('sr_tournaments')
+    .select(columns).in('id', patches.map(patch => patch.id)).order('id', { ascending: true }).range(from, to), label);
+
+  // A failed current-row read falls back to update-only writes, never sparse
+  // upserts that could insert an incomplete tournament.
+  if (current === null) {
+    for (const patch of patches) {
+      const counts = await writeChangedRows({
+        rows: [{ id: patch.id, ...patch.values }], current: null, keys: ['id'], label,
+        upsert: async () => {
+          const result = await supabase.from('sr_tournaments').update(patch.values).eq('id', patch.id);
+          if (result.error) failedIds.add(patch.id);
+          return result;
+        },
+      });
+      for (const key of ['considered', 'written', 'skipped', 'failed']) totals[key] += (counts as any)[key];
+    }
+  } else {
+    const counts = await writeChangedRows({
+      rows: patches.map(patch => ({ id: patch.id, ...patch.values })), current, keys: ['id'], label,
+      upsert: async rows => {
+        const result = await supabase.from('sr_tournaments').upsert(rows, { onConflict: 'id' });
+        if (result.error && rows.length === 1) failedIds.add(String(rows[0].id));
+        return result;
+      },
+    });
+    Object.assign(totals, counts);
+  }
+    console.log(`[TournamentWrites] ${label} rows_considered=${totals.considered} rows_written=${totals.written} rows_skipped=${totals.skipped} rows_failed=${totals.failed}`);
+  noteLiveWrite(supabase, 'sr_tournaments', totals);
+  return { counts: totals, failedIds };
+}
+
+function createTournamentPatchQueue(supabase: any) {
+  const patches: TournamentPatch[] = [];
+  return {
+    enqueue(id: string, values: Record<string, unknown>) { patches.push({ id, values }); },
+    async flush() {
+      const groups = new Map<string, TournamentPatch[]>();
+      for (const patch of patches) {
+        const shape = Object.keys(patch.values).sort().join(',');
+        groups.set(shape, [...(groups.get(shape) ?? []), patch]);
+      }
+      const totals: any = { considered: 0, written: 0, skipped: 0, failed: 0 };
+      for (const [shape, rows] of groups) {
+        const { counts } = await writeTournamentPatches(supabase, rows, `queued ${shape}`);
+        for (const key of ['considered', 'written', 'skipped', 'failed']) totals[key] += (counts as any)[key];
+      }
+      patches.length = 0;
+      return totals;
+    },
+  };
 }
 
 Deno.serve(async (req) => {
@@ -126,6 +195,7 @@ Deno.serve(async (req) => {
       .in('status', STALE_AUTO_CLOSE_STATUSES) // never a playoff/suspended event
       .lt('end_date', today);
     const staleTournaments: Array<{ id: string; name: string }> = [];
+    const staleCloseIds: string[] = [];
     for (const t of await activeTournamentRows(supabase, staleCandidates ?? [])) {
       let final = false;
       let feedStatus: string | undefined;
@@ -137,15 +207,32 @@ Deno.serve(async (req) => {
         console.log(`[LiveSync] Left open ${t.name}: feed '${feedStatus ?? 'unknown'}', end_date ${t.end_date}`);
         continue;
       }
-      const { data: closed, error: closeErr } = await supabase
-        .from('sr_tournaments')
-        .update(dateClosePayload())
-        .eq('id', t.id)
-        .in('status', STALE_AUTO_CLOSE_STATUSES)
-        .select('id, name');
-      if (closeErr) console.error(`[LiveSync] Date close failed for ${t.name}:`, closeErr.message);
-      else if (closed?.length) staleTournaments.push(...closed);
+      staleCloseIds.push(t.id);
     }
+
+    const staleCounts = { considered: staleCloseIds.length, written: 0, skipped: 0, failed: 0 };
+    for (const chunk of chunkRows(staleCloseIds)) {
+      const { data: closed, error } = await supabase.from('sr_tournaments').update(dateClosePayload())
+        .in('id', chunk).in('status', STALE_AUTO_CLOSE_STATUSES).select('id,name');
+      if (!error) {
+        staleCounts.written += closed?.length ?? 0;
+        staleTournaments.push(...(closed ?? []));
+        continue;
+      }
+      console.error(`[LiveSync] Date close batch failed; retrying per tournament:`, error.message);
+      for (const id of chunk) {
+        const { data: closedRow, error: rowError } = await supabase.from('sr_tournaments').update(dateClosePayload())
+          .eq('id', id).in('status', STALE_AUTO_CLOSE_STATUSES).select('id,name');
+        if (rowError) {
+          staleCounts.failed++;
+          console.error(`[LiveSync] Date close failed for ${id}:`, rowError.message);
+        } else {
+          staleCounts.written += closedRow?.length ?? 0;
+          staleTournaments.push(...(closedRow ?? []));
+        }
+      }
+    }
+    noteLiveWrite(supabase, 'sr_tournaments', staleCounts);
 
     if (staleTournaments.length) {
       console.log(`[LiveSync] Auto-closed ${staleTournaments.length} stale tournament(s):`,
@@ -277,7 +364,7 @@ Deno.serve(async (req) => {
       if (syncLogId) {
         await supabase.from('sr_sync_log').update({
           status: 'success', records_synced: 0, completed_at: new Date().toISOString(),
-          error_message: msg
+          error_message: JSON.stringify({ message: msg, writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) })
         }).eq('id', syncLogId);
       }
       return new Response(
@@ -290,9 +377,11 @@ Deno.serve(async (req) => {
     console.log(`[LiveSync] Found ${liveTournaments.length} inprogress tournament(s)`);
 
     // ── Sync all tournaments (gated ones get stamped, not skipped) ────
+    const tournamentPatches = createTournamentPatchQueue(supabase);
     const syncResults = await Promise.all(
-      (await activeTournamentRows(supabase, liveTournaments)).map(tournament => syncTournament(supabase, sportradarApiKey, tournament, now))
+      (await activeTournamentRows(supabase, liveTournaments)).map(tournament => syncTournament(supabase, sportradarApiKey, tournament, now, tournamentPatches))
     );
+    await tournamentPatches.flush();
 
     const totalRecords = syncResults.reduce((sum, r) => sum + r.records, 0);
     const inHoursCount = syncResults.filter(r => !r.gated).length;
@@ -302,6 +391,7 @@ Deno.serve(async (req) => {
     if (syncLogId) {
       await supabase.from('sr_sync_log').update({
         status: 'success', records_synced: totalRecords, completed_at: new Date().toISOString(),
+        error_message: JSON.stringify({ writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) }),
       }).eq('id', syncLogId);
     }
 
@@ -351,7 +441,8 @@ async function syncTournament(
   supabase: any,
   sportradarApiKey: string,
   tournament: any,
-  now: Date
+  now: Date,
+  tournamentPatches: ReturnType<typeof createTournamentPatchQueue>,
 ): Promise<TournamentSyncResult> {
   const tStart = Date.now();
   const tournamentTz = tournament.timezone || 'America/New_York';
@@ -366,14 +457,11 @@ async function syncTournament(
     const active = await getActiveRound(supabase, tournament.id, tournament);
     const roundStatusToWrite: string = active.source === 'leaderboard' ? 'live' : 'scheduled';
     console.log(`[LiveSync] ${tournament.name}: R${active.round} (${active.source}${active.confident ? '' : ', low-confidence'}, sched R${active.scheduledRound}, playing R${active.playingRound}, live R${active.liveRound ?? 'none'}, inProgress=${active.inProgress}) [gated write]`);
-    await supabase
-      .from('sr_tournaments')
-      .update({
-        last_live_sync: new Date().toISOString(),
-        current_round: active.round,
-        current_round_status: roundStatusToWrite,
-      })
-      .eq('id', tournament.id);
+    tournamentPatches.enqueue(tournament.id, {
+      last_live_sync: new Date().toISOString(),
+      current_round: active.round,
+      current_round_status: roundStatusToWrite,
+    });
     return {
       name: tournament.name,
       records: 0,
@@ -553,10 +641,8 @@ async function syncTournament(
     if (roundToWrite !== undefined) updatePayload.current_round = roundToWrite;
     updatePayload.current_round_status = 'complete';
 
-    const { error: closeError } = await supabase
-      .from('sr_tournaments')
-      .update(updatePayload)
-      .eq('id', tournament.id);
+    const { failedIds: closeFailures } = await writeTournamentPatches(supabase, [{ id: tournament.id, values: updatePayload }], 'feed-final close');
+    const closeError = closeFailures.has(tournament.id);
 
     if (!closeError) {
       transitionedToClosed = true;
@@ -670,10 +756,7 @@ async function syncTournament(
       updatePayload.current_round = roundToWrite;
       updatePayload.current_round_status = roundStatusToWrite;
     }
-    await supabase
-      .from('sr_tournaments')
-      .update(updatePayload)
-      .eq('id', tournament.id);
+    tournamentPatches.enqueue(tournament.id, updatePayload);
   }
 
   const durationMs = Date.now() - tStart;
@@ -797,6 +880,7 @@ async function resolveToLiveStatus(
   supabase: any, apiKey: string, today: string
 ): Promise<StatusResolverResult[]> {
   const results: StatusResolverResult[] = [];
+  const livePatches: TournamentPatch[] = [];
 
   const { data: pendingLive, error } = await supabase
     .from('sr_tournaments')
@@ -821,16 +905,7 @@ async function resolveToLiveStatus(
       const hasLiveData = await checkForLiveLeaderboard(apiKey, tour, year, tournament.sr_id, tournament.name);
 
       if (hasLiveData) {
-        const { error: updateError } = await supabase
-          .from('sr_tournaments')
-          .update({ status: 'inprogress', last_live_sync: new Date().toISOString() })
-          .eq('id', tournament.id);
-
-        results.push({
-          tournamentId: tournament.id, tournamentName: tournament.name,
-          resolved: !updateError,
-          reason: updateError ? `Update failed: ${updateError.message}` : 'Transitioned to inprogress'
-        });
+        livePatches.push({ id: tournament.id, values: { status: 'inprogress', last_live_sync: new Date().toISOString() } });
       } else {
         results.push({
           tournamentId: tournament.id, tournamentName: tournament.name,
@@ -842,6 +917,18 @@ async function resolveToLiveStatus(
       results.push({
         tournamentId: tournament.id, tournamentName: tournament.name,
         resolved: false, reason: `API error: ${err.message}`
+      });
+    }
+  }
+  if (livePatches.length) {
+    const { failedIds } = await writeTournamentPatches(supabase, livePatches, 'status resolver');
+    for (const patch of livePatches) {
+      const tournament = (pendingLive as PendingLiveTournament[]).find(t => t.id === patch.id)!;
+      const failed = failedIds.has(patch.id);
+      results.push({
+        tournamentId: patch.id, tournamentName: tournament.name,
+        resolved: !failed,
+        reason: failed ? 'Update failed' : 'Transitioned to inprogress',
       });
     }
   }
@@ -974,19 +1061,13 @@ async function syncLeaderboard(
   // row, which is why a row can never land in both maps.
   const priorByPlayer = new Map<string, any>();
   const priorByTeam = new Map<string, any>();
-  {
-    const { data: priorRows, error: priorErr } = await supabase
-      .from('sr_leaderboards')
-      .select('player_id, team_id, position, position_tied, score, thru, today')
-      .eq('tournament_id', tournamentDbId);
-    if (priorErr) {
-      console.error('[LiveSync history] prior-rows fetch failed (history skipped this pass):', priorErr.message);
-    } else {
-      for (const r of priorRows ?? []) {
-        if (r.player_id) priorByPlayer.set(r.player_id as string, r);
-        else if (r.team_id) priorByTeam.set(r.team_id as string, r);
-      }
-    }
+  const priorRows = await readAllRows((from, to) => supabase.from('sr_leaderboards')
+    .select('player_id,team_id,position,position_tied,score,thru,today').eq('tournament_id', tournamentDbId)
+    .order('player_id', { ascending: true }).order('team_id', { ascending: true }).range(from, to), 'LiveSync history');
+  const historyReady = priorRows !== null;
+  for (const r of priorRows ?? []) {
+    if (r.player_id) priorByPlayer.set(r.player_id as string, r);
+    else if (r.team_id) priorByTeam.set(r.team_id as string, r);
   }
 
   const historyRows: any[] = [];
@@ -1108,7 +1189,7 @@ async function syncLeaderboard(
       const teamHistToday = activeRound?.score ?? null;
       const teamHistTodayRound = activeRound ? rounds.indexOf(activeRound) + 1 : null;
       if (
-        leaderboardChanged(priorByTeam.get(teamId), {
+        historyReady && leaderboardChanged(priorByTeam.get(teamId), {
           position: entry.position,
           position_tied: entry.tied || false,
           score: entry.score,
@@ -1201,7 +1282,7 @@ async function syncLeaderboard(
       const histToday = activeRound?.score ?? null;
       const histTodayRound = activeRound ? rounds.indexOf(activeRound) + 1 : null;
       if (
-        leaderboardChanged(priorByPlayer.get(player.id), {
+        historyReady && leaderboardChanged(priorByPlayer.get(player.id), {
           position: entry.position,
           position_tied: entry.tied || false,
           score: entry.score,
@@ -1287,5 +1368,6 @@ async function flushLeaderboardRows(
     upsert: chunk => supabase.from('sr_leaderboards').upsert(chunk, { onConflict: `tournament_id,${idColumn}` }),
   });
   console.log(`[${label}] sr_leaderboards rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+  noteLiveWrite(supabase, 'sr_leaderboards', counts);
   return counts.considered - counts.failed;
 }

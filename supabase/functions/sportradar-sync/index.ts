@@ -17,7 +17,37 @@ const getTourBaseUrl = (tour: string = 'pga') => `https://api.sportradar.com/gol
 
 // Base for global endpoints (no tour): /golf/{access_level}/v3/{lang}
 import { isRetiredTourName } from '../_shared/tourRetirement.ts';
-import { readAllRows, writeChangedRows } from '../_shared/rowDiff.ts';
+import { readAllRows, writeChangedRows, writeSequentialRows, type SyncRow } from '../_shared/rowDiff.ts';
+import { ensurePlayerIds, getExistingPlayerIds } from '../_shared/playerBatch.ts';
+
+function noteSyncWrite(supabase: any, table: string, counts: any) {
+  if (!counts) return;
+  const all = supabase.__brief101Writes ??= new Map<string, any>();
+  const prior = all.get(table) ?? { considered: 0, written: 0, skipped: 0, failed: 0 };
+  for (const key of ['considered', 'written', 'skipped', 'failed']) prior[key] += counts[key] ?? 0;
+  all.set(table, prior);
+}
+function syncWriteSummary(supabase: any, debug: any) {
+  const summary = Object.fromEntries(supabase.__brief101Writes ?? []);
+  for (const [table, counts] of Object.entries(debug?.writes ?? {})) {
+    if (summary[table] === undefined) summary[table] = counts;
+  }
+  return summary;
+}
+
+async function writeCourseHoleRows(supabase: any, courseId: string, rows: SyncRow[]) {
+  if (!rows.length) return null;
+  const columns = [...new Set(rows.flatMap(row => Object.keys(row)))].join(',');
+  const current = await readAllRows((from, to) => supabase.from('sr_course_holes')
+    .select(columns).eq('course_id', courseId).order('hole_number', { ascending: true }).range(from, to), 'sr_course_holes');
+  const counts = await writeChangedRows({
+    rows, current, keys: ['course_id', 'hole_number'], label: 'sr_course_holes',
+    upsert: chunk => supabase.from('sr_course_holes').upsert(chunk, { onConflict: 'course_id,hole_number' }),
+  });
+  console.log(`[CourseHoles] rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+  noteSyncWrite(supabase, 'sr_course_holes', counts);
+  return counts;
+}
 const getGlobalBaseUrl = () => `https://api.sportradar.com/golf/${getAccessLevel()}/v3/en`;
 
 // Normalise incoming tourId values to Sportradar URL slugs
@@ -208,7 +238,7 @@ Deno.serve(async (req) => {
           .update({
             status: 'success',
             records_synced: result.records,
-            ...(sweep ? { error_message: JSON.stringify(sweep) } : {}),
+            error_message: JSON.stringify(sweep ?? { message: result.message, writes: syncWriteSummary(supabase, result.debug) }),
             completed_at: new Date().toISOString(),
           })
           .eq('id', syncLogId);
@@ -402,15 +432,13 @@ async function syncSchedule(supabase: any, apiKey: string, tour: string, year: n
           .maybeSingle();
 
         if (courseDb) {
-          for (const hole of course.holes) {
-            await supabase.from('sr_course_holes').upsert({
-              course_id: courseDb.id,
-              hole_number: hole.number,
-              par: hole.par,
-              yardage: hole.yardage,
-              raw_data: hole,
-            }, { onConflict: 'course_id,hole_number' });
-          }
+          await writeCourseHoleRows(supabase, courseDb.id, course.holes.map((hole: any) => ({
+            course_id: courseDb.id,
+            hole_number: hole.number,
+            par: hole.par,
+            yardage: hole.yardage,
+            raw_data: hole,
+          })));
         }
       }
     }
@@ -560,54 +588,50 @@ async function syncWorldRankings(supabase: any, apiKey: string, year: number, ra
 
   console.log(`[World Rankings] Found ${players.length} players in response`);
 
+  const candidates = players.map((playerData: any) => playerData.player || playerData).filter((p: any) => p.id).map((p: any) => ({
+    sr_id: p.id,
+    first_name: p.first_name,
+    last_name: p.last_name,
+    full_name: `${p.first_name || ''} ${p.last_name || ''}`.trim(),
+    abbr_name: p.abbr_name,
+    country: p.country,
+    raw_data: p,
+  }));
+  const playerIds = await ensurePlayerIds(supabase, candidates);
+  const rows: SyncRow[] = [];
   for (const playerData of players) {
-    // Handle both nested player object and flat structure
     const player = playerData.player || playerData;
-    const playerSrId = player.id;
-    
-    if (!playerSrId) continue;
-
-    // Find or create player
-    const { data: existingPlayer } = await supabase
-      .from('sr_players')
-      .select('id')
-      .eq('sr_id', playerSrId)
-      .maybeSingle();
-
-    let playerId: string | null = existingPlayer?.id;
-
-    if (!playerId) {
-      const { data: newPlayer } = await supabase.from('sr_players').insert({
-        sr_id: playerSrId,
-        first_name: player.first_name,
-        last_name: player.last_name,
-        full_name: `${player.first_name || ''} ${player.last_name || ''}`.trim(),
-        abbr_name: player.abbr_name,
-        country: player.country,
-        raw_data: player,
-      }).select().single();
-      playerId = newPlayer?.id;
-    }
-
-    if (playerId) {
-      const { error } = await supabase.from('sr_world_rankings').upsert({
-        player_id: playerId,
-        rank: playerData.rank || player.rank,
-        prior_rank: playerData.prior_rank || player.prior_rank,
-        tied: playerData.tied || player.tied || false,
-        points: playerData.statistics?.points ?? playerData.points ?? player.points ?? null,
-        avg_points: playerData.statistics?.avg_points ?? playerData.avg_points ?? player.avg_points ?? null,
-        points_lost: playerData.statistics?.points_lost ?? playerData.points_lost ?? player.points_lost ?? null,
-        points_gained: playerData.statistics?.points_gained ?? playerData.points_gained ?? player.points_gained ?? null,
-        events_played: playerData.statistics?.events_played ?? playerData.events_played ?? playerData.events ?? player.events_played ?? null,
-        ranking_id: ranking.id,
-        ranking_status: ranking.status,
-        ranking_date: rankingDate,
-        ranking_type: rankingType,
-        raw_data: playerData,
-      }, { onConflict: 'player_id,ranking_date,ranking_type' });
-      if (!error) totalRecords++;
-    }
+    const playerId = playerIds.get(player.id);
+    if (!playerId) continue;
+    rows.push({
+      player_id: playerId,
+      rank: playerData.rank || player.rank,
+      prior_rank: playerData.prior_rank || player.prior_rank,
+      tied: playerData.tied || player.tied || false,
+      points: playerData.statistics?.points ?? playerData.points ?? player.points ?? null,
+      avg_points: playerData.statistics?.avg_points ?? playerData.avg_points ?? player.avg_points ?? null,
+      points_lost: playerData.statistics?.points_lost ?? playerData.points_lost ?? player.points_lost ?? null,
+      points_gained: playerData.statistics?.points_gained ?? playerData.points_gained ?? player.points_gained ?? null,
+      events_played: playerData.statistics?.events_played ?? playerData.events_played ?? playerData.events ?? player.events_played ?? null,
+      ranking_id: ranking.id,
+      ranking_status: ranking.status,
+      ranking_date: rankingDate,
+      ranking_type: rankingType,
+      raw_data: playerData,
+    });
+  }
+  if (rows.length) {
+    const columns = [...new Set(rows.flatMap(row => Object.keys(row)))].join(',');
+    const current = await readAllRows((from, to) => supabase.from('sr_world_rankings')
+      .select(columns).eq('ranking_date', rankingDate).eq('ranking_type', rankingType)
+      .order('player_id', { ascending: true }).range(from, to), 'sr_world_rankings');
+    const counts = await writeChangedRows({
+      rows, current, keys: ['player_id', 'ranking_date', 'ranking_type'], label: 'sr_world_rankings',
+      upsert: chunk => supabase.from('sr_world_rankings').upsert(chunk, { onConflict: 'player_id,ranking_date,ranking_type' }),
+    });
+    totalRecords += counts.considered - counts.failed;
+    console.log(`[WorldRankings] rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+    noteSyncWrite(supabase, 'sr_world_rankings', counts);
   }
 
   return {
@@ -732,6 +756,21 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
 
   const teamLeaderboardRows: Array<Record<string, unknown>> = [];
   const playerLeaderboardRows: Array<Record<string, unknown>> = [];
+  const teamPlayerRows: SyncRow[] = [];
+  const resolvedTeamIds = new Set<string>();
+  const playerCandidates = leaderboard.flatMap((entry: any) => {
+    const people = Array.isArray(entry.players) && entry.players.length > 0 ? entry.players : [entry.player || entry];
+    return people.filter((player: any) => player?.id).map((player: any) => ({
+      sr_id: player.id,
+      first_name: player.first_name,
+      last_name: player.last_name,
+      full_name: `${player.first_name || ''} ${player.last_name || ''}`.trim(),
+      abbr_name: player.abbr_name,
+      country: player.country,
+      raw_data: player,
+    }));
+  });
+  const resolvedPlayerIds = await ensurePlayerIds(supabase, playerCandidates);
 
   for (const entry of leaderboard) {
     const isTeamEntry = Array.isArray(entry.players) && entry.players.length > 0;
@@ -741,30 +780,10 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
       const teamSrId = entry.id;
       if (!teamSrId) continue;
 
-      // 1. Upsert each team member into sr_players via their REAL sr_id
+      // Player creation finished before any dependent team/leaderboard write.
       const memberPlayerIds: Array<{ id: string; position: number }> = [];
       for (let i = 0; i < entry.players.length; i++) {
-        const member = entry.players[i];
-        if (!member?.id) continue;
-
-        let memberId: string | null = null;
-        const { data: existingMember } = await supabase
-          .from('sr_players').select('id').eq('sr_id', member.id).maybeSingle();
-
-        if (existingMember) {
-          memberId = existingMember.id;
-        } else {
-          const { data: newMember } = await supabase.from('sr_players').insert({
-            sr_id: member.id,
-            first_name: member.first_name,
-            last_name: member.last_name,
-            full_name: `${member.first_name || ''} ${member.last_name || ''}`.trim(),
-            abbr_name: member.abbr_name,
-            country: member.country,
-            raw_data: member,
-          }).select().single();
-          memberId = newMember?.id ?? null;
-        }
+        const memberId = resolvedPlayerIds.get(entry.players[i]?.id);
         if (memberId) memberPlayerIds.push({ id: memberId, position: i + 1 });
       }
       if (memberPlayerIds.length === 0) continue;
@@ -796,13 +815,9 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
       }
       if (!teamId) continue;
 
-      // 3. Upsert sr_team_players rows
+      resolvedTeamIds.add(teamId);
       for (const { id: memberId, position } of memberPlayerIds) {
-        await supabase.from('sr_team_players').upsert({
-          team_id: teamId,
-          player_id: memberId,
-          position_in_team: position,
-        }, { onConflict: 'team_id,player_id' });
+        teamPlayerRows.push({ team_id: teamId, player_id: memberId, position_in_team: position });
       }
 
       // 4. Upsert leaderboard row keyed by team_id (player_id MUST be null — XOR check)
@@ -856,27 +871,7 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
 
     if (!playerSrId) continue;
 
-    let playerId: string | null = null;
-    const { data: existingPlayer } = await supabase
-      .from('sr_players')
-      .select('id')
-      .eq('sr_id', playerSrId)
-      .maybeSingle();
-
-    if (existingPlayer) {
-      playerId = existingPlayer.id;
-    } else {
-      const { data: newPlayer } = await supabase.from('sr_players').insert({
-        sr_id: playerSrId,
-        first_name: player.first_name,
-        last_name: player.last_name,
-        full_name: `${player.first_name || ''} ${player.last_name || ''}`.trim(),
-        abbr_name: player.abbr_name,
-        country: player.country,
-        raw_data: player,
-      }).select().single();
-      playerId = newPlayer?.id;
-    }
+    const playerId = resolvedPlayerIds.get(playerSrId) ?? null;
 
     if (playerId) {
       const rounds = mergeLiveRound(entry);
@@ -923,6 +918,18 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
     }
   }
 
+  if (teamPlayerRows.length) {
+    const current = await readAllRows((from, to) => supabase.from('sr_team_players')
+      .select('team_id,player_id,position_in_team').in('team_id', [...resolvedTeamIds])
+      .order('team_id', { ascending: true }).order('player_id', { ascending: true }).range(from, to), 'sr_team_players');
+    const counts = await writeChangedRows({
+      rows: teamPlayerRows, current, keys: ['team_id', 'player_id'], label: 'sr_team_players',
+      upsert: rows => supabase.from('sr_team_players').upsert(rows, { onConflict: 'team_id,player_id' }),
+    });
+    console.log(`[TeamPlayers] rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+    noteSyncWrite(supabase, 'sr_team_players', counts);
+  }
+
   // Brief 101: one batched, diffed write per conflict key, source order kept.
   for (const [rows, idColumn, label] of [
     [teamLeaderboardRows, 'team_id', 'syncLeaderboard team'],
@@ -938,6 +945,7 @@ async function syncLeaderboard(supabase: any, apiKey: string, tour: string, year
       upsert: chunk => supabase.from('sr_leaderboards').upsert(chunk, { onConflict: `tournament_id,${idColumn}` }),
     });
     console.log(`[${label}] sr_leaderboards rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+    noteSyncWrite(supabase, 'sr_leaderboards', counts);
     totalRecords += counts.considered - counts.failed;
   }
 
@@ -1027,16 +1035,14 @@ async function syncTournamentSummary(supabase: any, apiKey: string, tour: string
           .maybeSingle();
 
         if (courseDb) {
-          for (const hole of course.holes) {
-            await supabase.from('sr_course_holes').upsert({
-              course_id: courseDb.id,
-              hole_number: hole.number,
-              par: hole.par,
-              yardage: hole.yardage,
-              description: hole.description,
-              raw_data: hole,
-            }, { onConflict: 'course_id,hole_number' });
-          }
+          await writeCourseHoleRows(supabase, courseDb.id, course.holes.map((hole: any) => ({
+            course_id: courseDb.id,
+            hole_number: hole.number,
+            par: hole.par,
+            yardage: hole.yardage,
+            description: hole.description,
+            raw_data: hole,
+          })));
         }
       }
     }
@@ -1098,6 +1104,7 @@ async function syncTeeTimes(
   let totalRecords = 0;
   const roundsToFetch = roundNumber ? [roundNumber] : [1, 2, 3, 4];
   const debugInfo: any[] = [];
+  const writeInfo: any[] = [];
 
   for (const round of roundsToFetch) {
     const roundPadded = String(round).padStart(2, '0');
@@ -1147,54 +1154,75 @@ async function syncTeeTimes(
       
       debugInfo.push({ round, url, status: 'success', pairingsFound: pairings.length, topKeys });
 
+      const parentRows: SyncRow[] = pairings.map((pairing: any) => ({
+        tournament_id: tournament.id,
+        round_number: round,
+        tee_time: pairing.tee_time,
+        tee_number: pairing.tee_number || pairing.hole || 1,
+        pairing_id: pairing.id,
+        back_nine: pairing.back_nine || pairing.starting_hole === 10 || false,
+        raw_data: pairing,
+      }));
+      const candidates = pairings.flatMap((pairing: any) => (pairing.players || []).map((entry: any) => entry.player || entry))
+        .filter((player: any) => player.id).map((player: any) => ({
+          sr_id: player.id,
+          first_name: player.first_name,
+          last_name: player.last_name,
+          full_name: `${player.first_name || ''} ${player.last_name || ''}`.trim(),
+          raw_data: player,
+        }));
+      const playerIds = await ensurePlayerIds(supabase, candidates);
+      const parentColumns = ['id', ...new Set(parentRows.flatMap(row => Object.keys(row)))].join(',');
+      const currentParents = await readAllRows((from, to) => supabase.from('sr_tee_times')
+        .select(parentColumns).eq('tournament_id', tournament.id).eq('round_number', round)
+        .order('pairing_id', { ascending: true }).range(from, to), `TeeTimes R${round} parents`);
+      const parentKey = (row: SyncRow) => JSON.stringify([row.tournament_id, row.round_number, row.pairing_id]);
+      const parentIds = new Map<string, string>();
+      for (const row of currentParents ?? []) if (row.id) parentIds.set(parentKey(row), String(row.id));
+      const failedParents = new Set<string>();
+      const parentCounts = await writeSequentialRows({
+        rows: parentRows, current: currentParents, keys: ['tournament_id', 'round_number', 'pairing_id'], label: `TeeTimes R${round} parents`,
+        upsert: async rows => {
+          const result = await supabase.from('sr_tee_times').upsert(rows, { onConflict: 'tournament_id,round_number,pairing_id' })
+            .select('id,tournament_id,round_number,pairing_id');
+          if (!result.error) {
+            const returned = new Map<string, string>((result.data ?? []).map((row: SyncRow) => [parentKey(row), String(row.id)]));
+            for (const row of rows) {
+              const id: string | undefined = returned.get(parentKey(row)) ?? parentIds.get(parentKey(row));
+              if (id) parentIds.set(parentKey(row), id);
+            }
+          } else if (rows.length === 1) failedParents.add(parentKey(rows[0]));
+          return result;
+        },
+      });
+
+      const childRows: SyncRow[] = [];
       for (const pairing of pairings) {
-        const { data: teeTime, error: teeError } = await supabase.from('sr_tee_times').upsert({
-          tournament_id: tournament.id,
-          round_number: round,
-          tee_time: pairing.tee_time,
-          tee_number: pairing.tee_number || pairing.hole || 1,
-          pairing_id: pairing.id,
-          back_nine: pairing.back_nine || pairing.starting_hole === 10 || false,
-          raw_data: pairing,
-        }, { onConflict: 'tournament_id,round_number,pairing_id' }).select().single();
-
-        if (!teeError && teeTime && pairing.players) {
-          for (let i = 0; i < pairing.players.length; i++) {
-            const playerEntry = pairing.players[i];
-            const player = playerEntry.player || playerEntry;
-            const playerSrId = player.id;
-            
-            if (!playerSrId) continue;
-
-            const { data: existingPlayer } = await supabase
-              .from('sr_players')
-              .select('id')
-              .eq('sr_id', playerSrId)
-              .maybeSingle();
-
-            let playerId = existingPlayer?.id;
-            if (!playerId) {
-              const { data: newPlayer } = await supabase.from('sr_players').insert({
-                sr_id: playerSrId,
-                first_name: player.first_name,
-                last_name: player.last_name,
-                full_name: `${player.first_name || ''} ${player.last_name || ''}`.trim(),
-                raw_data: player,
-              }).select().single();
-              playerId = newPlayer?.id;
-            }
-
-            if (playerId) {
-              await supabase.from('sr_tee_time_players').upsert({
-                tee_time_id: teeTime.id,
-                player_id: playerId,
-                position: i + 1,
-              }, { onConflict: 'tee_time_id,player_id' });
-            }
-          }
-          totalRecords++;
+        const key = JSON.stringify([tournament.id, round, pairing.id]);
+        const teeTimeId = failedParents.has(key) ? null : parentIds.get(key);
+        if (!teeTimeId || !pairing.players) continue;
+        for (let i = 0; i < pairing.players.length; i++) {
+          const player = pairing.players[i].player || pairing.players[i];
+          const playerId = playerIds.get(player.id);
+          if (playerId) childRows.push({ tee_time_id: teeTimeId, player_id: playerId, position: i + 1 });
         }
+        totalRecords++;
       }
+      let childCounts = null;
+      if (childRows.length) {
+        const teeTimeIds = [...new Set(childRows.map(row => String(row.tee_time_id)))];
+        const currentChildren = await readAllRows((from, to) => supabase.from('sr_tee_time_players')
+          .select('tee_time_id,player_id,position').in('tee_time_id', teeTimeIds)
+          .order('tee_time_id', { ascending: true }).order('player_id', { ascending: true }).range(from, to), `TeeTimes R${round} players`);
+        childCounts = await writeChangedRows({
+          rows: childRows, current: currentChildren, keys: ['tee_time_id', 'player_id'], label: `TeeTimes R${round} players`,
+          upsert: rows => supabase.from('sr_tee_time_players').upsert(rows, { onConflict: 'tee_time_id,player_id' }),
+        });
+      }
+      writeInfo.push({ round, parents: parentCounts, players: childCounts });
+      console.log(`[TeeTimes R${round}] parents=${JSON.stringify(parentCounts)} players=${JSON.stringify(childCounts)}`);
+      noteSyncWrite(supabase, 'sr_tee_times', parentCounts);
+      noteSyncWrite(supabase, 'sr_tee_time_players', childCounts);
     } catch (e) {
       debugInfo.push({ round, url, status: 'error', error: e.message });
       console.log(`Round ${round} tee times not available: ${e.message}`);
@@ -1204,7 +1232,7 @@ async function syncTeeTimes(
   return { 
     records: totalRecords, 
     message: `Synced ${totalRecords} tee time groups`,
-    debug: { rounds: debugInfo }
+    debug: { rounds: debugInfo, writes: writeInfo }
   };
 }
 
@@ -1325,14 +1353,12 @@ async function syncHoleStatistics(supabase: any, apiKey: string, tour: string, y
     console.log('=== END RAW ===');
   }
 
+  const rows: SyncRow[] = [];
   for (const round of rounds) {
     const roundNum = round.number || null;
-    const holes = round.holes || [];
-
-    for (const hole of holes) {
-      // Try multiple field paths: hole.statistics.X, hole.X, fallback to 0/null
+    for (const hole of round.holes || []) {
       const stats = hole.statistics || {};
-      const { error } = await supabase.from('sr_hole_statistics').upsert({
+      rows.push({
         tournament_id: tournament.id,
         round_number: roundNum,
         hole_number: hole.number,
@@ -1348,16 +1374,29 @@ async function syncHoleStatistics(supabase: any, apiKey: string, tour: string, y
         other: stats.other ?? hole.other ?? hole.other_scores ?? 0,
         rank: stats.rank ?? hole.rank ?? null,
         raw_data: hole,
-      }, { onConflict: 'tournament_id,round_number,hole_number' });
-      if (!error) totalRecords++;
-      else console.error(`[Hole Statistics] Upsert error for hole ${hole.number} round ${roundNum}:`, error.message);
+      });
     }
+  }
+  let writeCounts: any = null;
+  if (rows.length) {
+    const columns = [...new Set(rows.flatMap(row => Object.keys(row)))].join(',');
+    const current = await readAllRows((from, to) => supabase.from('sr_hole_statistics')
+      .select(columns).eq('tournament_id', tournament.id)
+      .order('round_number', { ascending: true }).order('hole_number', { ascending: true }).range(from, to), 'sr_hole_statistics');
+    const counts = await writeSequentialRows({
+      rows, current, keys: ['tournament_id', 'round_number', 'hole_number'], label: 'sr_hole_statistics',
+      upsert: chunk => supabase.from('sr_hole_statistics').upsert(chunk, { onConflict: 'tournament_id,round_number,hole_number' }),
+    });
+    totalRecords += counts.considered - counts.failed;
+    writeCounts = counts;
+    console.log(`[HoleStatistics] rows_considered=${counts.considered} rows_written=${counts.written} rows_skipped=${counts.skipped} rows_failed=${counts.failed}`);
+    noteSyncWrite(supabase, 'sr_hole_statistics', counts);
   }
 
   return { 
     records: totalRecords, 
     message: `Synced ${totalRecords} hole statistics`,
-    debug: { url, topKeys, roundsFound: rounds.length }
+    debug: { url, topKeys, roundsFound: rounds.length, writes: { sr_hole_statistics: writeCounts } }
   };
 }
 
@@ -1576,51 +1615,58 @@ async function syncPlayerStatistics(supabase: any, apiKey: string, tour: string,
     return { records: 0, message: 'Season not found - sync schedule first', debug: { url } };
   }
 
+  const playerIds = await getExistingPlayerIds(supabase, players.map((entry: any) => (entry.player || entry).id).filter(Boolean));
+  const rows: SyncRow[] = [];
   for (const playerEntry of players) {
     const player = playerEntry.player || playerEntry;
     const stats = playerEntry.statistics || player.statistics || {};
-    
-    const { data: dbPlayer } = await supabase
-      .from('sr_players')
-      .select('id')
-      .eq('sr_id', player.id)
-      .maybeSingle();
-
-    if (dbPlayer) {
-      const { error } = await supabase.from('sr_player_statistics').upsert({
-        player_id: dbPlayer.id,
-        season_id: season.id,
-        fedex_points: stats.fedex_points || stats.points,
-        fedex_rank: stats.fedex_rank || stats.points_rank,
-        events_played: stats.events_played,
-        cuts_made: stats.cuts_made,
-        cuts_missed: stats.cuts_missed,
-        wins: stats.first_place || stats.wins,
-        second_place: stats.second_place,
-        third_place: stats.third_place,
-        top_10s: stats.top_10 || stats.top_10s,
-        top_25s: stats.top_25 || stats.top_25s,
-        withdrawals: stats.withdrawals,
-        scoring_average: stats.scoring_avg || stats.scoring_average,
-        driving_distance: stats.drive_avg || stats.driving_distance,
-        driving_accuracy: stats.drive_acc || stats.driving_accuracy,
-        greens_in_reg: stats.gir_pct || stats.greens_in_regulation,
-        putting_average: stats.putt_avg || stats.putting_average,
-        sand_saves: stats.sand_saves_pct || stats.sand_saves,
-        holes_per_eagle: stats.holes_per_eagle,
-        holes_proximity_avg: stats.holes_proximity_avg,
-        strokes_gained_putting: stats.strokes_gained,
-        strokes_gained_tee_green: stats.strokes_gained_tee_green,
-        total_driving: stats.total_driving,
-        earnings: stats.earnings,
-        earnings_rank: stats.earnings_rank,
-        raw_data: playerEntry,
-      }, { onConflict: 'player_id,season_id' });
-      if (!error) totalRecords++;
-    }
+    const playerId = playerIds?.get(player.id);
+    if (!playerId) continue;
+    rows.push({
+      player_id: playerId,
+      season_id: season.id,
+      fedex_points: stats.fedex_points || stats.points,
+      fedex_rank: stats.fedex_rank || stats.points_rank,
+      events_played: stats.events_played,
+      cuts_made: stats.cuts_made,
+      cuts_missed: stats.cuts_missed,
+      wins: stats.first_place || stats.wins,
+      second_place: stats.second_place,
+      third_place: stats.third_place,
+      top_10s: stats.top_10 || stats.top_10s,
+      top_25s: stats.top_25 || stats.top_25s,
+      withdrawals: stats.withdrawals,
+      scoring_average: stats.scoring_avg || stats.scoring_average,
+      driving_distance: stats.drive_avg || stats.driving_distance,
+      driving_accuracy: stats.drive_acc || stats.driving_accuracy,
+      greens_in_reg: stats.gir_pct || stats.greens_in_regulation,
+      putting_average: stats.putt_avg || stats.putting_average,
+      sand_saves: stats.sand_saves_pct || stats.sand_saves,
+      holes_per_eagle: stats.holes_per_eagle,
+      holes_proximity_avg: stats.holes_proximity_avg,
+      strokes_gained_putting: stats.strokes_gained,
+      strokes_gained_tee_green: stats.strokes_gained_tee_green,
+      total_driving: stats.total_driving,
+      earnings: stats.earnings,
+      earnings_rank: stats.earnings_rank,
+      raw_data: playerEntry,
+    });
+  }
+  let writeCounts: any = null;
+  if (rows.length) {
+    const columns = [...new Set(rows.flatMap(row => Object.keys(row)))].join(',');
+    const current = await readAllRows((from, to) => supabase.from('sr_player_statistics')
+      .select(columns).eq('season_id', season.id).order('player_id', { ascending: true }).range(from, to), 'sr_player_statistics');
+    writeCounts = await writeChangedRows({
+      rows, current, keys: ['player_id', 'season_id'], label: 'sr_player_statistics',
+      upsert: chunk => supabase.from('sr_player_statistics').upsert(chunk, { onConflict: 'player_id,season_id' }),
+    });
+    totalRecords += writeCounts.considered - writeCounts.failed;
+    console.log(`[PlayerStatistics] rows_considered=${writeCounts.considered} rows_written=${writeCounts.written} rows_skipped=${writeCounts.skipped} rows_failed=${writeCounts.failed}`);
+    noteSyncWrite(supabase, 'sr_player_statistics', writeCounts);
   }
 
-  return { records: totalRecords, message: `Synced ${totalRecords} player statistics`, debug: { url } };
+  return { records: totalRecords, message: `Synced ${totalRecords} player statistics`, debug: { url, writes: { sr_player_statistics: writeCounts } } };
 }
 
 // ============================================================================

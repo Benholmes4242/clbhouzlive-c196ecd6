@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { changedRows, chunkRows, missingPlayerRows, readAllRows, withMissingPlayers, writeChangedRows } from '../../supabase/functions/_shared/rowDiff';
+import { changedRows, chunkRows, missingPlayerRows, partitionSequentialRows, readAllRows, withMissingPlayers, writeChangedRows, writeSequentialRows } from '../../supabase/functions/_shared/rowDiff';
+import { mergeScorecardPayload, scorecardRoundStats } from '../../supabase/functions/sportradar-sync/scorecards';
 
 describe('Tour sync batching pure rules', () => {
   const row = { tournament_id: 'event', player_id: 'player', score: -4, raw_data: { score: -4 } };
@@ -107,5 +108,49 @@ describe('Tour sync batching pure rules', () => {
     const counts = await writeChangedRows({ rows: [row, bad], current: null, keys, label: 't', upsert });
     expect(calls).toEqual([2, 1, 1]);
     expect(counts).toEqual({ considered: 2, written: 1, skipped: 0, failed: 1 });
+  });
+
+  it('keeps repeated-key sequences and nullable conflict keys out of snapshot diffing', () => {
+    const original = { ...row, score: -4 };
+    const changed = { ...row, score: -5 };
+    const nullable = { ...row, round_number: null };
+    const parts = partitionSequentialRows([changed, original, nullable], [original], keys);
+    expect(parts.diffRows).toEqual([]);
+    expect(parts.directRows).toEqual([changed, original, nullable]);
+    expect(parts.diffCurrent).toEqual([]);
+  });
+
+  it('writes a repeated-key sequence in order without skipping its final original value', async () => {
+    const original = { ...row, score: -4 };
+    const changed = { ...row, score: -5 };
+    const writes: number[] = [];
+    const counts = await writeSequentialRows({
+      rows: [changed, original], current: [original], keys, label: 'sequence',
+      upsert: async rows => { writes.push(...rows.map(r => r.score)); return { error: null }; },
+    });
+    expect(writes).toEqual([-5, -4]);
+    expect(counts.considered).toBe(2);
+    expect(counts.skipped).toBe(0);
+  });
+
+  it('falls back per row when a batch throws rather than returning an error', async () => {
+    const other = { ...row, player_id: 'other' };
+    const counts = await writeChangedRows({
+      rows: [row, other], current: null, keys, label: 'thrown',
+      upsert: async rows => { if (rows.length > 1) throw new Error('network'); return { error: null }; },
+    });
+    expect(counts).toEqual({ considered: 2, written: 2, skipped: 0, failed: 0 });
+  });
+
+  it('carries aggregates on feed hole 1 and reuses a stored hole 1 only when it exists', () => {
+    const entry = { score: -3, strokes: 69, birdies: 4, statistics: {} };
+    const holes = [{ number: 1, par: 4, strokes: 4 }, { number: 2, par: 3, strokes: 3 }];
+    const rows = mergeScorecardPayload('event', 'player', 2, holes, entry, []);
+    expect(rows[0]).toMatchObject({ hole_number: 1, round_score: -3, round_strokes: 69, birdies: 4 });
+    expect(rows[1]).not.toHaveProperty('round_score');
+    expect(mergeScorecardPayload('event', 'player', 2, [], entry, [])).toHaveLength(0);
+    const stored = { tournament_id: 'event', player_id: 'player', round_number: 2, hole_number: 1, strokes: 4 };
+    expect(mergeScorecardPayload('event', 'player', 2, [], entry, [stored])[0]).toMatchObject({ strokes: 4, round_score: -3 });
+    expect(scorecardRoundStats({ statistics: {} })).toBeNull();
   });
 });
