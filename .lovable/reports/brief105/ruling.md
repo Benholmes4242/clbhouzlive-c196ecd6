@@ -1,0 +1,11 @@
+Ruling on Brief 105.
+
+1. REVERT THE PROP WIDENING. Making SeasonSection accept `year`, `userId` and `isOwnProfile` alongside the new props is a production change made to satisfy a stale test, which is the same fault as editing the test — it just moves the edit into the live component. It leaves a dead prop surface on a shipped component that nothing passes, and the next person reading SeasonSection cannot tell which set is real. Since the test is being rewritten anyway for the colour assertion, the compile hack has no reason to exist: update the mount in `eyebrowColourCanon.test.tsx` to the new props and take the old ones back off SeasonSection in the same commit.
+
+2. THE EYEBROW TESTS ARE NOT STALE — THE CANON MOVED. Amber is reserved for the viewing member's own data, the logo and the "stay in play." dot; the Rounds tab eyebrow is now the Head86 kicker, so amber is correctly gone from both profiles. Rewrite both tests to the new canon rather than deleting them: the kicker must resolve to the Head86 grey on an own profile AND on a visitor profile (the same value on both — the own/visitor distinction no longer changes the colour here), and amber must not appear anywhere in the tab on either profile. Keep the visitor case even though it now asserts the same value as the own case; it is what catches amber coming back.
+
+3. BOTH ASSERTIONS MUST REQUIRE A NON-EMPTY COLOUR. The current failures read `expected '' to be ...`, which means the selector found nothing and the test was reading an empty string, not a wrong colour. An assertion that compares against '' can pass for the wrong reason the moment the element is renamed. So assert the kicker element EXISTS, then assert its computed colour equals the Head86 grey — not merely that it is not amber.
+
+4. BEFORE YOU APPLY IT, TELL ME SEASONSECTION'S IMPORT LIST. If it is mounted anywhere other than the Rounds tab, the kicker change has a blast radius beyond this brief and those call sites need checking in this pass, not after. Report the list; do not edit the other call sites.
+
+Apply 1-3 once you have reported 4, then run the four shards. Hold Brief 105 stopped until the shards are clean.

@@ -7,17 +7,9 @@ import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import type { ProfileRound } from '../useProfileRounds';
 import { chipYears, emptyYearNote, headSentence, inPeriod, periodTiles, yearsWithRounds, type Period, type Voice } from '../roundsTab101Rules';
 
-interface Props {
-  rounds: ProfileRound[]; period?: Period; onPeriod?: (p: Period) => void; current?: number; voice?: Voice;
-  /** Pre-Brief-105 call shape (year/userId/isOwnProfile), still accepted so older callers type-check. */
-  year?: number; userId?: string; isOwnProfile?: boolean;
-}
+interface Props { rounds: ProfileRound[]; period: Period; onPeriod: (p: Period) => void; current: number; voice: Voice }
 
-const SeasonSection: React.FC<Props> = ({ rounds, year, isOwnProfile = false, ...p }) => {
-  const current = p.current ?? year ?? new Date().getFullYear();
-  const period: Period = p.period ?? year ?? current;
-  const onPeriod = p.onPeriod ?? (() => {});
-  const voice: Voice = p.voice ?? { own: isOwnProfile, name: null };
+const SeasonSection: React.FC<Props> = ({ rounds, period, onPeriod, current, voice }) => {
   const chips = chipYears(rounds, current);
   const rows = inPeriod(rounds, period);
   const emptyYear = period !== 'all' && rows.length === 0;

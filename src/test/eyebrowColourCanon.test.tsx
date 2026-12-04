@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -65,14 +66,37 @@ describe('Brief 7 eyebrow colour canon', () => {
     expect(colour(container, 'section > div')).toBe('rgb(247, 147, 30)');
   });
 
-  it('SeasonSection own-profile eyebrow computes to amber', () => {
-    const { container } = mount(<SeasonSection rounds={[]} year={2026} userId="member" isOwnProfile />);
-    expect(colour(container, 'section > div:first-child')).toBe('rgb(247, 147, 30)');
+  /* Brief 105: the Rounds eyebrow is the Head86 kicker (ov48-kicker, var(--ov48-soft)); amber left this tab.
+   * jsdom applies no imported CSS, so the real rule and token are read from the stylesheet and installed here. */
+  const installHead86Kicker = () => {
+    const css = readFileSync('src/styles/tour-overview-hybrid.css', 'utf8');
+    const rule = /\.ov48-kicker\s*\{[^}]*color:\s*var\((--ov48-soft)\)/.exec(css);
+    const token = rule ? new RegExp(`${rule[1]}:\\s*([^;]+);`).exec(css) : null;
+    if (!token) throw new Error('Head86 kicker colour rule not found');
+    const style = document.createElement('style');
+    style.textContent = `.ov48-kicker { color: ${token[1].trim()}; }`;
+    document.head.appendChild(style);
+    return () => style.remove();
+  };
+  const HEAD86_GREY = 'rgba(248, 250, 252, 0.7)';
+  const seasonProps = (own: boolean) => ({ rounds: [], period: 2026 as const, onPeriod: vi.fn(), current: 2026, voice: { own, name: own ? null : 'Billy' } });
+
+  it('SeasonSection own-profile eyebrow computes to the Head86 grey, never amber', () => {
+    const remove = installHead86Kicker();
+    const { container } = mount(<SeasonSection {...seasonProps(true)} />);
+    expect(container.querySelector('[data-pr101-season] .ov48-kicker')).toBeInstanceOf(HTMLElement);
+    expect(colour(container, '[data-pr101-season] .ov48-kicker')).toBe(HEAD86_GREY);
+    expect(container.innerHTML.toUpperCase()).not.toMatch(/#F7931E|RGB\(247, 147, 30\)/);
+    remove();
   });
 
-  it('SeasonSection visitor-profile eyebrow computes to ink', () => {
-    const { container } = mount(<SeasonSection rounds={[]} year={2026} userId="other-member" isOwnProfile={false} />);
-    expect(colour(container, 'section > div:first-child')).toBe('rgb(248, 250, 252)');
+  it('SeasonSection visitor-profile eyebrow computes to the same Head86 grey, never amber', () => {
+    const remove = installHead86Kicker();
+    const { container } = mount(<SeasonSection {...seasonProps(false)} />);
+    expect(container.querySelector('[data-pr101-season] .ov48-kicker')).toBeInstanceOf(HTMLElement);
+    expect(colour(container, '[data-pr101-season] .ov48-kicker')).toBe(HEAD86_GREY);
+    expect(container.innerHTML.toUpperCase()).not.toMatch(/#F7931E|RGB\(247, 147, 30\)/);
+    remove();
   });
 
   it('ExploreCard visible non-own review scope computes to ink', () => {
