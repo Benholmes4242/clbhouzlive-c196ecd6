@@ -63,9 +63,23 @@ export const avgOf = (rows: ProfileRound[]) => mean(rows.filter(scoring).map((r)
 
 const possessive = (v: Voice) => (v.own ? 'your' : v.name ? `${v.name}'s` : 'their');
 
+/** Addendum D revised: nine-hole rounds are counted on their own, never merged into the 18-hole count. */
+export const isNineHole = (r: ProfileRound) => r.is_nine_hole === true || r.total_holes === 9;
+export const nineCount = (rows: ProfileRound[]) => rows.filter(isNineHole).length;
+
+/** V: the line under the head; null when n9 is 0 or when the head itself is the nine-hole head (V3). */
+export function nineHoleLine(rounds: ProfileRound[], p: Period, v: Voice): { lead: string; n: number; tail: string } | null {
+  const rows = p === 'all' ? rounds : inPeriod(rounds, p);
+  const n9 = nineCount(rows);
+  if (!n9 || !rows.filter(scoring).length) return null;
+  const lead = v.own ? 'You also played' : v.name ? `${v.name} also played` : 'They also played';
+  return { lead, n: n9, tail: n9 === 1 ? 'nine-hole round' : 'nine-hole rounds' };
+}
+
 export function headSentence(rounds: ProfileRound[], p: Period, current: number, v: Voice): string {
   if (p === 'all') {
     const first = Math.min(...rounds.map(yearOf)); const a = avgOf(rounds);
+    if (!rounds.filter(scoring).length && nineCount(rounds)) return `${plural(nineCount(rounds), 'nine-hole round', 'nine-hole rounds')} since ${first}`;
     return `${plural(rounds.filter(scoring).length, '18-hole round', '18-hole rounds')} since ${first}${a != null ? `, averaging ${fmt1(a)}` : ''}`;
   }
   const rows = inPeriod(rounds, p);
@@ -76,6 +90,8 @@ export function headSentence(rounds: ProfileRound[], p: Period, current: number,
     return `No rounds yet in ${p}.${la != null ? ` Last year ${who} ${fmt1(la)}` : ''}`;
   }
   const a = avgOf(rows);
+  // V3: nine-hole-only period heads with its own count, no average and never "0 18-hole rounds".
+  if (!rows.filter(scoring).length && nineCount(rows)) return `${plural(nineCount(rows), 'nine-hole round', 'nine-hole rounds')} in ${p}`;
   // Addendum C (R): the count is the average's population, full-18 scored rounds, and says so.
   const base = plural(rows.filter(scoring).length, '18-hole round', '18-hole rounds') + ` in ${p}`;
   if (a == null) return base;

@@ -37,7 +37,7 @@ describe('Brief 105 rules', () => {
     expect(R.headSentence(worse, 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 82.0: 2.0 worse than 2025');
     expect(R.headSentence([rd('2026-03-01', 80), rd('2025-05-01', 80)], 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 80.0: level with 2025');
     expect(R.headSentence([rd('2026-03-01', 80)], 2026, 2026, own)).toBe('1 18-hole round in 2026, averaging 80.0');
-    expect(R.headSentence([rd('2026-03-01', 80, { total_holes: 9, is_nine_hole: true })], 2026, 2026, own)).toBe('1 round in 2026');
+    expect(R.headSentence([rd('2026-03-01', 80, { total_holes: 9, is_nine_hole: true })], 2026, 2026, own)).toBe('1 nine-hole round in 2026');
     expect(R.headSentence(better, 'all', 2026, own)).toBe('3 18-hole rounds since 2025, averaging 78.0');
     expect(R.headSentence(better, 2027, 2027, own)).toBe('No rounds yet in 2027. Last year you averaged 77.0');
     expect(R.headSentence(better, 2027, 2027, { own: false, name: 'Billy' })).toBe('No rounds yet in 2027. Last year Billy averaged 77.0');
@@ -260,5 +260,43 @@ describe('Brief 105 tab', () => {
       expect(q(ten.container, '[data-pr101-where] [data-ov48-head]')!.textContent).toBe(t9);
       ten.unmount();
     }
+  });
+  it('addendum D revised: 18-hole head, separate nine-hole line, nine-only head, singulars, own and visitor', () => {
+    const f = (d: string, o = {}) => rd(`${Y}-${d}`, 80, o);
+    const n9 = (d: string) => f(d, { total_holes: 9, is_nine_hole: true });
+    const head = (c: HTMLElement) => q(c, '[data-pr101-season] [data-ov48-head]')!.textContent;
+    const voices = [
+      { p: {}, who: 'You also played' },
+      { p: { isOwnProfile: false, ownerFirstName: 'Billy' }, who: 'Billy also played' },
+      { p: { isOwnProfile: false, ownerFirstName: null }, who: 'They also played' },
+    ];
+    for (const { p, who } of voices) {
+      // 18-hole only: no second line; singular n18.
+      s.rounds = [f('03-01')];
+      let m = mount(p);
+      expect(head(m.container)).toContain(`1 18-hole round in ${Y}, averaging 80.0`);
+      expect(q(m.container, '[data-pr101-nine]')).toBeNull();
+      m.unmount();
+      // Both: head plus the line; singular n9, then plural.
+      s.rounds = [f('03-01'), f('03-02'), n9('03-03')];
+      m = mount(p);
+      expect(head(m.container)).toContain(`2 18-hole rounds in ${Y}, averaging 80.0`);
+      expect(q(m.container, '[data-pr101-nine]')!.textContent).toBe(`${who} 1 nine-hole round`);
+      if (p.isOwnProfile === false) expect(`${head(m.container)} ${q(m.container, '[data-pr101-nine]')!.textContent}`).not.toMatch(/\b(?:you|your)\b/i);
+      m.unmount();
+      s.rounds = [f('03-01'), n9('03-03'), n9('03-04')];
+      m = mount(p);
+      expect(q(m.container, '[data-pr101-nine]')!.textContent).toBe(`${who} 2 nine-hole rounds`);
+      m.unmount();
+      // Nine-hole only: the V3 head, no average, no line, never "0 18-hole".
+      s.rounds = [n9('03-03'), n9('03-04')];
+      m = mount(p);
+      expect(head(m.container)).toContain(`2 nine-hole rounds in ${Y}`);
+      expect(head(m.container)).not.toContain('averaging');
+      expect(head(m.container)).not.toContain('0 18-hole');
+      expect(q(m.container, '[data-pr101-nine]')).toBeNull();
+      m.unmount();
+    }
+    expect(R.headSentence([n9('03-03')], Y, Y, own)).toBe(`1 nine-hole round in ${Y}`);
   });
 });
