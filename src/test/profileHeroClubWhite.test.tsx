@@ -1,9 +1,7 @@
 /**
- * BRIEF_PROFILE_HERO_CLUB_WHITE — superseded by ALL_HEROES_MATCH §3: the home
- * club is no longer a white subline under the name; it is the amber kicker
- * line on top of the band (MASTHEAD_KICKER), with the controls on its right.
- * The "Add your home club" prompt that appears on your own profile with no
- * club set is a prompt, not information, so it stays W_55.
+ * BRIEF_PROFILE_HERO_CLUB_WHITE — updated by Brief 98: the home club belongs
+ * to the shared ov48 kicker above the name. The add-home-club prompt is full
+ * white; its former W_55 rule is retired.
  *
  * The band is a pure presentational block: it takes its photograph, avatar,
  * name, subline and controls as props, so the test renders it directly.
@@ -11,21 +9,20 @@
  * @/i18n/format, which loads the i18n index at module load.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 
 import { ProfileCoverBand } from '@/components/profile/hero/ProfileCoverBand';
-import { W_55 } from '@/components/profile/hero/HeroShell';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
-
-/** jsdom serialises colours through cssstyle; compare them the way the DOM does. */
-const toRgb = (c: string) => { const d = document.createElement('div'); d.style.color = c; return d.style.color; };
+const css = readFileSync(resolve(__dirname, '../components/profile/overview/profile98.css'), 'utf8');
+const sharedCss = readFileSync(resolve(__dirname, '../styles/tour-overview-hybrid.css'), 'utf8');
 
 const NAME = 'Kristian Andberg';
 
 describe('BRIEF_PROFILE_HERO_CLUB_WHITE', () => {
-  it('paints the home club as the amber kicker above the name', () => {
+  it('puts the home club in the ov48 kicker above the name', () => {
     render(
       <ProfileCoverBand
         coverUrl={null}
@@ -38,43 +35,39 @@ describe('BRIEF_PROFILE_HERO_CLUB_WHITE', () => {
     const name = screen.getByRole('heading', { level: 1 });
     const kicker = screen.getByText('Kristianstad Golf Club');
 
-    expect(kicker.style.color).toBe(toRgb(A.INK));
-    expect(kicker.style.color).not.toBe(toRgb('#FFFFFF'));
-    expect(kicker.style.color).not.toBe(toRgb(W_55));
+    const kickerRow = kicker.closest('.ov48-kicker');
+    expect(kickerRow).toHaveClass('ov48-kicker');
+    expect(kickerRow).toHaveTextContent('Kristianstad Golf Club');
+    expect(kickerRow?.compareDocumentPosition(name)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
-    // The kicker shares the tour hero's kicker rule.
-    expect(kicker.style.fontSize).toBe('11px');
-    expect(kicker.style.fontWeight).toBe('700');
-    expect(kicker.style.letterSpacing).toBe('0.15em');
-    expect(kicker.style.textTransform).toBe('uppercase');
-    expect(kicker.style.overflow).toBe('hidden');
-    expect(kicker.style.textOverflow).toBe('ellipsis');
-    expect(kicker.style.whiteSpace).toBe('nowrap');
-
-    // The name is the shared 26px hero title with no text shadow.
-    expect(name.style.fontSize).toBe('26px');
+    // jsdom does not apply stylesheets: inspect the scoped name rule directly.
+    expect(name).toHaveClass('pf98-name');
+    expect(css).toMatch(/\.pf98-name\s*\{[^}]*font-size:\s*28px/);
     expect(name.style.fontWeight).toBe('700');
     expect(name.style.letterSpacing).toBe('0');
     expect(name.style.lineHeight).toBe('1.1');
     expect(name.style.textShadow).toBe('');
   });
 
-  it('keeps the add-home-club prompt at W_55', () => {
+  it('shows the add-home-club prompt in full white', () => {
+    const onAddHomeClub = vi.fn();
     render(
       <ProfileCoverBand
         coverUrl={null}
         avatar={<span>KA</span>}
         displayName={NAME}
         subline={null}
-        onAddHomeClub={() => {}}
+        onAddHomeClub={onAddHomeClub}
         addHomeClubLabel="Add your home club"
       />,
     );
 
     const prompt = screen.getByRole('button', { name: 'Add your home club' });
 
-    expect(prompt.style.color).toBe(toRgb(W_55));
-    expect(prompt.style.color).not.toBe(toRgb('#FFFFFF'));
-    expect(prompt.style.color).not.toBe(toRgb(A.AMBER));
+    expect(prompt).toHaveClass('pf98-add-home');
+    expect(css).toMatch(/\.pf98-add-home\s*\{[^}]*color:\s*var\(--ov48-ink\)/);
+    expect(sharedCss).toMatch(/--ov48-ink:\s*#F8FAFC\s*;/);
+    fireEvent.click(prompt);
+    expect(onAddHomeClub).toHaveBeenCalledTimes(1);
   });
 });

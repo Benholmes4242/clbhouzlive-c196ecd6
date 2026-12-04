@@ -9,6 +9,7 @@
 - [ ] Brief 98: rebuild the personal golfer hero, actions, tiles, slim rows and switcher from mock95.
 - [ ] Brief 98: add the Overview tab with Form, Top 10 and Home club sections; preserve deep links and pro/business siblings.
 - [x] Brief 98: apply approved compatibility fixes and assertions; retain Hide and test member pluralisation.
-- [ ] Brief 98: resolve focused stop (allHeroesMatch:76; linkedHandicapProfile:28) after Ben rules; 211/213 passed, no shards run.
+- [x] Brief 98: resolve allHeroesMatch:76 and linkedHandicapProfile:28; focused 217/217 passed.
+- [ ] Brief 98: resolve profileHeroClubWhite remaining inline name-style assertion after Ben rules; approved club/prompt edits applied, focused 1/2 passed; no restarted shards.
 - [ ] Brief 98: after approval, run four sequential JSON shards against 11,741 / 1,045, reconcile per file, report and commit.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
