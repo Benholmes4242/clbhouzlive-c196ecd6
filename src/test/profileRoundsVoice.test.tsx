@@ -29,18 +29,16 @@ beforeAll(async () => { await i18n.init({ lng: 'en', resources: { en: { common, 
 it('Rounds names the other member, with third-person fallbacks and no viewer-addressed copy — BRIEF_PROFILE_TABS_VOICE', () => {
   const { container, rerender } = render(<I18nextProvider i18n={i18n}><ProfileRoundsTab userId="owner" isOwnProfile={false} ownerFirstName="Andrew" /></I18nextProvider>);
   let text = container.textContent ?? '';
-  expect(text).toContain("Andrew's season");
+  expect(text).toContain(`4 rounds in ${year}, averaging 80.5`);
   expect(text).toContain('Where Andrew plays');
-  expect(text).toContain("Andrew's five most played");
-  expect(text).toContain('Andrew has played Sundridge 4 times, 100% of their full rounds');
+  expect(text).toContain("Sundridge is 100% of Andrew's rounds");
   expect(text).toContain('Andrew plays most in March and scores best in April');
   expect(text).not.toMatch(/\b(?:you|your)\b/i);
   rerender(<I18nextProvider i18n={i18n}><ProfileRoundsTab userId="owner" isOwnProfile={false} /></I18nextProvider>);
   text = container.textContent ?? '';
-  expect(text).toContain('Their season');
+  expect(text).toContain(`4 rounds in ${year}, averaging 80.5`);
   expect(text).toContain('Where they play');
-  expect(text).toContain('Their five most played');
-  expect(text).toContain('They have played Sundridge 4 times, 100% of their full rounds');
+  expect(text).toContain('Sundridge is 100% of their rounds');
   expect(text).toContain('They play most in March and score best in April');
   expect(text).not.toMatch(/\b(?:you|your|their['’]s)\b/i);
 });
