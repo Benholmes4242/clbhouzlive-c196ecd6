@@ -262,7 +262,8 @@ describe('FeedCard / ReviewPostCard — profileCard', () => {
     const row = c.querySelector('[data-profile-card-row]')!;
     expect(row.querySelector('[data-review-pill="review"]')).not.toBeNull();
     expect(row.lastElementChild!.hasAttribute('data-profile-card-menu')).toBe(true);
-    expect(c.querySelector('[data-avatar]')).toBeNull();
+    expect(row.querySelector('[data-avatar]')).toBeNull();
+    expect([...c.querySelectorAll('[data-avatar]')].every((el) => el.closest('[data-played-with-face]'))).toBe(true);
   });
   it('Brief 103: no photo band; Clubhouse grid scores tile and media played-with chip', () => {
     const c = reviewCard(true);
