@@ -14,12 +14,12 @@
 - [x] Brief 98: apply approved HH3 Overview prop assertions and sweep every other page render without an Overview mock; HH3 3/3 and proResultsSwitchPage 2/2 pass with clean logs.
 - [x] Brief 98: sequential shards 5–8 passed and committed; reconciled with accepted 1–2 at 11,758 tests / 1,046 files, sole +17/+1 profile98; report complete.
 - [x] Brief 98 coach-row fix: gate the page prop on a successful coach read, remove CSS display gates, add three tests, and reconcile four shards against 11,758 / 1,046.
-- [ ] Brief 99: golfer Posts tab built, focused 149/149; full-suite shards and report pending.
+- [x] Brief 99: golfer Posts tab built; full suite 11,790 tests / 1,047 files, all passing.
 - [ ] Signed-in 320px/390px states: Ben's device check; unavailable here.
 - [x] Brief 100: brief wins for visitor rating kicker and filtered year counts; Recent uses real rowDate.
 - [x] Brief 100: export the new visible share-card design through unchanged cardRef/helper/path; verify PNG at device pixel ratio and attach exported-image evidence before implementing the rest.
 - [x] Brief 100: rounded PNG corners approved; only pixels outside the rounded card may be transparent.
-- [ ] Brief 100: run existing focused files, add profile100 tests, then sequential captured shards and per-file reconciliation against 11,790 / 1,047.
+- [x] Brief 100: profile100 tests added (20), four sequential shards passed, reconciled against 11,806 / 1,048; final 11,826 / 1,049 all passing; report committed f97126871a.
 - [x] Brief 100: eight approved voice assertions applied (44 uses How they rate; 45 unchanged), Courses-only they/their fallback; voice plus ten remaining files passed individually, 191/191.
 - [x] Brief 101: isolated row-diff, 500-row chunk and missing-player ordering checks pass 9/9; production writes unchanged.
 - [x] Brief 101: separate player/team batches approved, existing conflict keys and source order retained, each chunked at 500.
@@ -27,8 +27,8 @@
 - [x] Brief 101: exclude thru_updated_at from leaderboard comparison only; preserve payloads and stamp last_live_sync on every pass.
 - [x] Brief 101: leaderboard diffing, complete reads, 500-row batches and per-row fallback integrated in both functions; focused rules 12/12.
 - [x] Brief 101: remaining writers done (87a802027c); shared closeStale (5e12d44a6a); authorised tourCloseOnlyWhenFinal edit (3347b708a0).
-- [ ] Brief 101: rerun focused checks and final sequential shards against 11,790 / 1,047; earlier shards 1–2 passed, partial run cancelled before remaining writers changed.
-- [ ] Brief 100: after final Brief 101 acceptance, add profile100 tests, preview-check what is available, rerun full shards and finish the report.
+- [x] Brief 101: final four shards passed and committed; final 11,806 / 1,048 all passing; report committed 2c878fa738.
+- [x] Brief 100: signed() rounds symmetrically away from zero (52f2b68b40); profile100 20/20.
 - [ ] WITHDRAWN 4 Dec 17:00 — do not build any part, including the investigation; files kept as archived reference only; Ben will issue a new brief. Brief 102 (replaces held version; mock102 signed off 4 Dec): was to start only after Brief 101 and Brief 100 reports are committed. Remove band breakdown, 20px centred overall, under-mosaic band, broken Vale do Lobo tile investigation (read-only), profile102 tests, shards, report.
 
-- [ ] Brief 103 — Profile Posts Feed review cards match the Clubhouse card. Starts only after the Brief 100 report is committed. Brief: .lovable/reports/brief103/brief.md
+- [x] Brief 103 closed 4 Dec 19:30 — profile Posts Feed review cards match the Clubhouse card from the media down. Four shards passed (73ce4fa275, 9bcae62eac, 9f1773ae9e, 9343040187); final 11,831 / 1,050 all passing; report committed 607fd15d06. profile99.test.tsx changes accepted as ruled: the approved avatar check (773a69aa6d) plus the two section-3 rewrites in 7c0f5b390b, renamed titles included.
