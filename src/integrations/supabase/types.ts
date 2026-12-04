@@ -30389,6 +30389,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      rls_public_round_owner_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      rls_round_viewer_user_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       rotate_championship_seasons: {
         Args: Record<PropertyKey, never>
         Returns: undefined
