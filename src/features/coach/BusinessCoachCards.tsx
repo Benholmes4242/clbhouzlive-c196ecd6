@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useMyCoach, useCoachResults, useCoachGolfers, useMemberCoach } from './hooks';
-import { isCoachCategory, coachRoute, formatCoachChange, coachDate, type CoachBusiness, type CoachResults } from './contracts';
+import { HeadToHeadFace } from '@/components/profile/handicap/whs/sections/compare/HeadToHeadFace';
+import { isCoachCategory, coachId, coachRoute, formatCoachChange, coachDate, type CoachBusiness, type CoachResults } from './contracts';
 import { CoachNamingFlow, CoachSteps } from './CoachSheets';
 import { coachProgress } from './copy';
 import { formatHcp } from '@/lib/formatHcp';
@@ -22,7 +23,7 @@ export function CoachProfileLine({ profileUserId, viewerId }: { profileUserId?: 
   const { t } = useTranslation(); const navigate = useNavigate(); const q = useMemberCoach(profileUserId, viewerId);
   if (!q.isSuccess || q.isError || !q.data) return null;
   const coach = q.data;
-  return <Button variant="ghost" className="coach-profile-line" data-coach-profile data-coach-kind={coach.kind ?? 'business'} onClick={() => navigate(coachRoute(coach))}><SquircleAvatar size={18} src={coach.logo_url} alt={coach.name} hairlineRing />{coach.kind === 'pro' ? <span>{t('coach.coachedBy', { defaultValue: 'Coached by' })} <b><InlineProMemberName userId={coach.coach_user_id}>{coach.name}</InlineProMemberName></b></span> : <span>{t('coach.coachedAt')} <b>{coach.name}</b></span>}</Button>;
+  return <Button variant="ghost" className="coach-profile-line" data-coach-profile data-coach-kind={coach.kind ?? 'business'} onClick={() => navigate(coachRoute(coach))}><HeadToHeadFace id={coachId(coach) ?? coach.name} name={coach.name} src={coach.logo_url} dataAttrs={{ 'data-coach-face': '' }} />{coach.kind === 'pro' ? <span>{t('coach.coachedBy', { defaultValue: 'Coached by' })} <b><InlineProMemberName userId={coach.coach_user_id}>{coach.name}</InlineProMemberName></b></span> : <span>{t('coach.coachedAt')} <b>{coach.name}</b></span>}</Button>;
 }
 export function coachChartPoints(months: NonNullable<CoachResults['months']>) {
   if (!months.length) return [];

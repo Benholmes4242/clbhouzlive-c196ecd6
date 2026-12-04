@@ -49,7 +49,6 @@
 .pf98-coach-shell { position:relative; }
 .pf98-coach-shell .coach-profile-line.coach-profile-line { display:flex; align-items:center; gap:10px; width:100%; height:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--ov48-soft); font-size:13px; text-align:left; }
 .pf98-coach-shell .coach-profile-line > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pf98-coach-shell .coach-profile-line > div { width:24px!important; height:24px!important; border-radius:8px!important; }
 .pf98-switcher { position:relative; }
 .pf98-switcher > button { border:0; }
 .pf98-switcher-scroll { display:flex; gap:2px; margin-right:0; margin-left:16px; overflow-x:auto; border-radius:14px 0 0 14px; scrollbar-width:none; will-change:transform; }
@@ -80,13 +79,8 @@
 .pf98-caption { margin:12px 20px 0; color:var(--ov48-soft); font-size:13px; line-height:1.5; }
 .pf98-caption b { color:var(--ov48-ink); font-weight:600; }
 .pf98-caption-green { color:var(--pf98-green); font-weight:600; }
-.pf98-compare [data-hh-entry][data-hh-entry] { height:44px; min-height:44px; margin:8px 16px 0; padding:0 14px 0 10px; border:0; border-radius:14px; background:var(--ov48-tile); font-size:13px; }
-.pf98-compare [data-hh-entry] [data-hh-entry-line] { display:none; }
-.pf98-compare [data-hh-entry] b { font-size:13px; font-weight:600; }
+.pf98-compare { padding:0 16px; }
 .pf98-compare [data-hh-entry] b::after { content:', head to head'; }
-.pf98-compare [data-hh-entry] > span:last-child { font-size:0; }
-.pf98-compare [data-hh-entry] > span:last-child::after { content:'›'; font-size:16px; }
-.pf98-compare [data-hh-entry] [data-hh-entry-face] { width:24px; height:24px; border-radius:8px; border-width:1.5px; }
 .pf98-home-photo { position:relative; display:block; width:calc(100% - 32px); height:150px; margin:14px 16px 0; padding:0; overflow:hidden; border:0; border-radius:22px; background:var(--ov48-tile); color:var(--ov48-ink); font:inherit; text-align:left; }
 .pf98-home-photo:active { opacity:.7; }
 .pf98-home-shade { position:absolute; inset:0; background:linear-gradient(0deg,rgba(10,10,12,.86),rgba(10,10,12,0) 64%); pointer-events:none; }

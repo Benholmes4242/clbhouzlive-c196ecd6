@@ -9,12 +9,11 @@
  * useSharedRounds (same cache key the sheet reads). No amber.
  */
 import React from 'react';
-import { getInitialsFromName, getAvatarFallbackGradient } from '@/lib/avatarFallback';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useSharedRounds } from '@/lib/whs/hooks';
 import { useCompareIdentities } from './useCompareIdentities';
 import { compareBus } from './events';
 import { entryLine, HH_INK } from './headToHeadRules';
+import { HeadToHeadFace } from './HeadToHeadFace';
 
 interface Props {
   viewerUserId: string;
@@ -24,18 +23,8 @@ interface Props {
   memberIndex: number | null | undefined;
 }
 
-const Face: React.FC<{ id: string; name: string | null; src: string | null; overlap?: boolean }> = ({ id, name, src, overlap }) => (
-  <span
-    data-hh-entry-face={id}
-    style={{
-      width: 30, height: 32, borderRadius: '34%', border: `2px solid ${A.CANVAS}`, marginLeft: overlap ? -8 : 0,
-      overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: src ? 'rgba(255,255,255,0.06)' : getAvatarFallbackGradient(id), color: HH_INK, fontSize: 11, fontWeight: 700,
-      boxSizing: 'border-box',
-    }}
-  >
-    {src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : name ? getInitialsFromName(name) : null}
-  </span>
+const Face: React.FC<{ id: string; name: string | null; src: string | null; overlap?: boolean }> = ({ id, ...rest }) => (
+  <HeadToHeadFace id={id} {...rest} dataAttrs={{ 'data-hh-entry-face': id }} />
 );
 
 export const HeadToHeadEntryRow: React.FC<Props> = ({ viewerUserId, memberUserId, memberFirstName, viewerIndex, memberIndex }) => {
