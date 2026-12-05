@@ -1,0 +1,97 @@
+[
+  {
+    "file": "src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.gutter.test.tsx",
+    "removed": [
+      "Ageing-out gutter \u2014 BRIEF_HCP_AGEING_OUT_GUTTER pads its root section 0 20px exactly like HcpSection"
+    ],
+    "added": []
+  },
+  {
+    "file": "src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.title.test.tsx",
+    "removed": [
+      "Ageing-out title \u2014 BRIEF_HANDICAP_TAB_REBUILD_2D isBest=true, horizon=1 uses the English plural form",
+      "Ageing-out title \u2014 BRIEF_HANDICAP_TAB_REBUILD_2D isBest=false, horizon=1 uses the English plural form",
+      "Ageing-out title \u2014 BRIEF_HANDICAP_TAB_REBUILD_2D isBest=true, horizon=3 uses the English plural form",
+      "Ageing-out title \u2014 BRIEF_HANDICAP_TAB_REBUILD_2D isBest=false, horizon=3 uses the English plural form"
+    ],
+    "added": []
+  },
+  {
+    "file": "src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx",
+    "removed": [
+      "Records to break taps \u2014 BRIEF_HANDICAP_TAB_REBUILD_8A Lowest score opens its own existing round id",
+      "Records to break taps \u2014 BRIEF_HANDICAP_TAB_REBUILD_8A Best stableford opens its own existing round id",
+      "Records to break taps \u2014 BRIEF_HANDICAP_TAB_REBUILD_8A Best round against the course opens its own existing round id",
+      "Records to break taps \u2014 BRIEF_HANDICAP_TAB_REBUILD_8A Best against your handicap opens its own existing round id"
+    ],
+    "added": [
+      "Records to break taps \u2014 BRIEF_HANDICAP_TAB_REBUILD_8A Best differential opens its own existing round id"
+    ]
+  },
+  {
+    "file": "src/test/eyebrowAgeingOwnership.test.tsx",
+    "removed": [
+      "AgeingOut eyebrow follows parent-supplied ownership own-profile ageing-out eyebrow computes to amber",
+      "AgeingOut eyebrow follows parent-supplied ownership visitor-profile ageing-out eyebrow computes to ink"
+    ],
+    "added": []
+  },
+  {
+    "file": "src/test/profile106.test.tsx",
+    "removed": [],
+    "added": [
+      "Brief 106 index rules Started, Low and High use selected-window values and the most recent run",
+      "Brief 106 index rules ongoing low 14.2 uses Since",
+      "Brief 106 index rules ongoing low -0.7 uses Since",
+      "Brief 106 index rules most recent repeated low run wins",
+      "Brief 106 index rules level chart has no tiles",
+      "Brief 106 index rules caps use 365 days ending on latest score, not today",
+      "Brief 106 index rules caps distinguish below and past soft at current 1.9",
+      "Brief 106 index rules caps distinguish below and past soft at current 4.3",
+      "Brief 106 index rules caps absent under twenty or without history in the span",
+      "Brief 106 index rules all plus indexes retain a leading plus",
+      "Brief 106 next five rounds mock ladder is 1.9, 2.0, 2.0, 2.2, 2.2 with best leaving fourth",
+      "Brief 106 next five rounds ladder and deriveAgeingOut share the same settled figure",
+      "Brief 106 next five rounds mounted ladder has one Locked mark and complete leaving explanations",
+      "Brief 106 next five rounds case b identifies the first counting round",
+      "Brief 106 next five rounds case c omits the redundant prefix despite Locked and preserves plus figures",
+      "Brief 106 next five rounds best leaving next uses next-round grammar",
+      "Brief 106 next five rounds missing differential or mismatched federation index hides the section",
+      "Brief 106 next five rounds two to nineteen scores fill the record; one score renders nothing",
+      "Brief 106 counting rows full twenty has the specified heading and lead",
+      "Brief 106 counting rows twelve rounds correctly use four counters",
+      "Brief 106 counting rows three to six rounds explain the WHS adjustment",
+      "Brief 106 counting rows list sorts differential ties older first and keeps correct leaving positions",
+      "Brief 106 counting rows oldest counter says Leaves next",
+      "Brief 106 counting rows matching average shows index row, next-in-line and printed cut",
+      "Brief 106 counting rows mismatched mean omits Your index row",
+      "Brief 106 counting rows under twenty keeps twelve bars, four rows and no leaving or next line",
+      "Brief 106 counting rows mean trims trailing zeros without losing three-decimal precision",
+      "Brief 106 strokes dominant share is identical in title and row",
+      "Brief 106 strokes birdie outcome uses green instead of legacy scorecard colours",
+      "Brief 106 strokes withheld states include the count only when nonzero",
+      "Brief 106 strokes under-threshold par type has no figure, and visitor view stays absent",
+      "Brief 106 records only two handicap records exist and lowest-index run uses most recent start",
+      "Brief 106 records equal lowest index says your index today and preserves plus",
+      "Brief 106 records best differential ties go to earliest reasonable score with adjusted gross",
+      "Brief 106 records best differential caption includes known index and omits unknown index",
+      "Brief 106 records best differential tap opens the canonical sheet for that score",
+      "Brief 106 records no records means no section, and absent score id means no button",
+      "Brief 106 provenance and states footer 1 minutes old uses just now",
+      "Brief 106 provenance and states footer 2 minutes old uses 2 minutes ago",
+      "Brief 106 provenance and states footer 59 minutes old uses 59 minutes ago",
+      "Brief 106 provenance and states footer 60 minutes old uses 1 hour ago",
+      "Brief 106 provenance and states footer 120 minutes old uses 2 hours ago",
+      "Brief 106 provenance and states footer 1439 minutes old uses 23 hours ago",
+      "Brief 106 provenance and states footer 1440 minutes old uses yesterday",
+      "Brief 106 provenance and states footer 2880 minutes old uses on 3 Dec",
+      "Brief 106 provenance and states footer maps other providers and handles missing sync time",
+      "Brief 106 provenance and states not-connected state keeps the existing connect destination",
+      "Brief 106 provenance and states reauth copy uses date or last-update fallback",
+      "Brief 106 provenance and states reauth state dims only content below card and reconnects",
+      "Brief 106 provenance and states skeleton retains three chips, three tiles and one card",
+      "Brief 106 provenance and states Retry is a white-button variant and calls the existing refetch",
+      "Brief 106 provenance and states complete tab has no amber or membership number and all section heads use 20px gutters"
+    ]
+  }
+]

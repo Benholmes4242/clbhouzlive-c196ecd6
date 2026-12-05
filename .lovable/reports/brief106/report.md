@@ -1,6 +1,6 @@
-# Brief 106 — implementation in progress
+# Brief 106 — final report
 
-The supplied brief and mock are archived beside this report. Ben ruled all three conflicts on 5 December 2026 at 09:31 UTC; implementation can proceed.
+The supplied brief and mock are archived beside this report. Ben ruled all three conflicts on 5 December 2026 at 09:31 UTC. Conversion and automated verification are complete: **11,908/11,908 tests passed across 1,051 files**, reconciled against the accepted **11,866 / 1,053** baseline. Signed-in device checks remain with Ben.
 
 ## Conflicts in changed elements
 
@@ -18,7 +18,7 @@ The supplied brief and mock are archived beside this report. Ben ruled all three
 
 Command: `bunx vitest run src/test/profile106.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief106/focused/profile106.json`.
 
-Result: **52 tests executed; 51 passed, 1 failed**, in one file. No remaining focused file or full-suite shard was run after this failure.
+Result: **52 tests executed; 51 passed, 1 failed**, in one file. Work stopped immediately at that failure; the later approved selector correction and resumed runs are documented below.
 
 File: `src/test/profile106.test.tsx:62:551`.
 
@@ -37,7 +37,7 @@ Authorised selector-only correction: `container.querySelector('[data-ph106-ladde
 
 Raw JSON and exit status are retained in `focused/profile106.json` and `focused/profile106.exit`.
 
-## Implementation at the stop
+## Implementation
 
 - Index type, 32px chips, Started/Low/High tiles and conditional 365-day caps added; shared IndexWindowChart and scrub/window logic preserved.
 - Added pure `handicapTab106Rules.ts` and scoped `profileHandicap106.css`; added `WhatsNextSection.tsx` using the existing WHS projection helpers and counting flags.
@@ -49,22 +49,22 @@ Raw JSON and exit status are retained in `focused/profile106.json` and `focused/
 - Not-connected, skeleton, Retry and reconnect states converted; reconnect content opacity .4 follows the accepted ruling.
 - Existing score/history query keys are reused; no new query, SQL, migration, feed_config or pool-cap change. Profile tab gating, wrapper and shared chart untouched.
 - Preview build log's latest completed entry before the focused run: **build OK**, 2026-12-05T09:38:19Z.
-- Remaining focused checks, full-suite shards/reconciliation and 320/390 preview screenshots are **not complete**. This is a stop report, not a completion report.
+- All resumed focused files and all four full-suite shards passed; 320/390 signed-out preview screenshots are retained. Signed-in Handicap states are not verified on a real account in this environment (see Preview limitations).
 
 ## Test inventory against accepted baseline
 
-Accepted full-suite baseline: **11,866 tests / 1,053 files**. No new full-suite total has been executed or established.
+Accepted full-suite baseline: **11,866 tests / 1,053 files**. Final executed and passing total: **11,908/11,908 tests / 1,051 files**; no failed, pending or skipped tests in the final shards.
 
-| File | Before | Current inventory | Reason |
+| File | Before | Final executed | Reason |
 |---|---:|---:|---|
 | `src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.gutter.test.tsx` | 1 | 0 | Authorised deletion: removed component/amber ownership |
 | `src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.title.test.tsx` | 4 | 0 | Authorised deletion: removed component/amber ownership |
 | `src/test/eyebrowAgeingOwnership.test.tsx` | 2 | 0 | Authorised deletion: removed component/amber ownership |
 | `src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx` | 5 | 2 | Authorised removed-record fixture conversion to Best differential |
 | `src/components/profile/handicap/whs/sections/__tests__/IndexSection.window.test.tsx` | 10 | 10 | Authorised range-content assertions only; count unchanged |
-| `src/test/profile106.test.tsx` | 0 | 52 | New Brief 106 cases; first run 51 passed / 1 failed |
+| `src/test/profile106.test.tsx` | 0 | 52 | New Brief 106 cases; approved selector correction, final 52/52 passed |
 
-Expected inventory only (not a suite result): **11,908 / 1,051**, +52 new cases, −7 deleted cases, −3 removed-record parameter cases, +1/−3 files. All other test files remain unchanged. Full per-file runtime reconciliation awaits the requested four-shard run.
+Verified runtime reconciliation: **11,908 / 1,051**, +52 new cases, −7 deleted cases, −3 removed-record parameter cases = **+42 tests**; +1 added/−3 deleted files = **−2 files**. `IndexSection.window.test.tsx` stays **10 → 10**. All **1,048 other retained files** have unchanged case counts. Every union file (1,054 rows) is named in `combined-suite/reconciliation.csv`; every case-name difference is named in `combined-suite/case-name-reconciliation.json`. There are no unexplained file, count or case-name differences.
 
 ## Authorised existing-test changes
 
@@ -339,4 +339,117 @@ All **160/160 tests across 12 files** passed in separate Vitest processes, stopp
 - `src/test/profile106.test.tsx`: 52/52.
 - `src/lib/whs/strokesGo.test.ts`: 10/10.
 
-There is no standalone counting test file in the current tree; the existing counting/pairing consumers were run individually, and all remaining lib/whs tests are included in the full run. No test was invented or altered to replace an absent historical file. Full-suite baseline remains **11,866 / 1,053** pending the four shards.
+There is no standalone counting test file in the current tree; the existing counting/pairing consumers were run individually, and all remaining lib/whs tests are included in the full run. No test was invented or altered to replace an absent historical file. The final full-suite result below is separate from this filtered 160-test run.
+
+## Final four-shard suite
+
+Exact command for each N = 1, 2, 3, 4:
+
+```sh
+bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief106/combined-suite/shard-N.json
+```
+
+Shards ran sequentially, one per call; no source or test edits intervened. JSON, zero exit statuses and per-file reconciliation are committed beside this report. The original shard-4 foreground attempt hit the tool's 600-second limit and was killed without a JSON report or reported test failure; no process remained. The same shard was retried with a 3,600-second background allowance, preserving `shard-4-time-limit.txt`. No eight-way split was needed. The killed attempt is not counted as a passing run.
+
+| Shard | Passed / executed | Files | Evidence commit |
+|---|---:|---:|---|
+| 1/4 | 2,892 / 2,892 | 263 | `2fa4451779` |
+| 2/4 | 2,889 / 2,889 | 263 | `26fae61ad8` |
+| 3/4 | 2,977 / 2,977 | 263 | `2871f90333` |
+| 4/4 | 3,150 / 3,150 | 262 | `c915e2fd96` |
+| **Combined** | **11,908 / 11,908** | **1,051** | All four JSON reports |
+
+Baseline source: `brief105/combined-suite/final4-1.json` through `final4-4.json`, checked at **11,866 / 1,053**. Files are counted from `testResults` (unique file paths), not Vitest's describe-suite counter; tests are counted from each file's `assertionResults`. Both totals match the top-level executed/pass figures. Full reconciliation names every unchanged file too, rather than relying on the aggregate delta.
+
+## Removed and replaced cases — names, assertions and reasons
+
+The full authorised old → new line diff above remains intact. The runtime names corresponding to its parameterised cases are:
+
+- `AgeingOutSection.gutter.test.tsx`: removed **pads its root section 0 20px exactly like HcpSection** (1 case). Assertions quoted: `expect(a.paddingLeft).toBe('20px')`, `expect(a.paddingRight).toBe('20px')`, `expect(a.paddingLeft).toBe(h.paddingLeft)`, `expect(a.paddingRight).toBe(h.paddingRight)`, `expect(a.marginTop).toBe('34px')`, `expect(h.marginTop).toBe('34px')`. Reason: component removed by section 8; section-gutter intent is carried into profile106.
+- `AgeingOutSection.title.test.tsx`: removed **isBest=true, horizon=1 uses the English plural form**, **isBest=false, horizon=1 uses the English plural form**, **isBest=true, horizon=3 uses the English plural form**, **isBest=false, horizon=3 uses the English plural form** (4 cases). Assertions quoted: `expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(title)` and `expect(screen.getByRole('heading', { level: 3 })).not.toHaveTextContent('In 1 rounds')`. Reason: the old title/component is retired; new ladder grammar has profile106 coverage.
+- `eyebrowAgeingOwnership.test.tsx`: removed **own-profile ageing-out eyebrow computes to amber** and **visitor-profile ageing-out eyebrow computes to ink** (2 cases). Assertions quoted: `expect(getComputedStyle(kicker).color).toBe('rgb(247, 147, 30)')` and `expect(getComputedStyle(kicker).color).toBe('rgb(248, 250, 252)')`. Reason: the component and its amber ownership are explicitly retired; profile106 covers no-amber output.
+- `PersonalBestsSection.tap.test.tsx`: **Lowest score opens its own existing round id**, **Best stableford opens its own existing round id**, **Best round against the course opens its own existing round id**, **Best against your handicap opens its own existing round id** → **Best differential opens its own existing round id** (four tap cases → one, −3 tests). Assertion retained exactly: `expect(state.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ scoreId, connectionId: 'connection', profileUserId: 'profile-owner', open: true }))`; close still asserts `expect(screen.queryByRole('dialog')).toBeNull()`. Reason: the old scoring-record rows leave this tab; the surviving handicap record uses the same canonical sheet path.
+- The retained **a malformed score without an id cannot open an empty sheet** changes only its clicked record text, `Lowest score` → `Best differential`; `expect(screen.queryAllByRole('button')).toHaveLength(0)` and `expect(state.sheet).not.toHaveBeenCalled()` remain. PersonalBests total **5 → 2**.
+- `IndexSection.window.test.tsx`: only the quoted range-content assertions in the diff above change, all names retained and total **10 → 10 (zero count change)**.
+- `profile106.test.tsx`: added **52 cases**; every name is recorded in `combined-suite/case-name-reconciliation.json`. The sole post-stop change is the dedicated-attribute selector already quoted above; `.toBe('+0.7')` and all other assertions are unchanged.
+
+No other test file was deleted, renamed or rewritten. LockedCard's 3 cases and RoundsThatCountSection pairing's 7 cases passed unchanged, as did all lib/whs files in the full run.
+
+## Preview limitations and screenshots
+
+- `screenshots/plus-ladder.png`: actual WhatsNextSection rendered in Chromium with the exact plus fixture before the selector correction; all five dedicated right-hand figures show **+0.7**, separate from the bold leaving date. This is isolated fixture evidence, not signed-in member data.
+- `screenshots/preview-320.png` and `screenshots/preview-390.png`: current live preview at the requested widths (844px high), both ending at `/auth` with the **stay in play** screen, no page errors and document width equal to viewport width. No guest account was minted and no app module or network response was substituted for these captures.
+- Signed-in access was attempted with `lovable auth-session --json --self`, which refused: `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it`. Therefore real-account Handicap states, chart interaction, scroll, long-name containment and connected/reconnect layouts at 320/390 remain **Ben's signed-in device check**. These auth screenshots do not establish Handicap-page visual parity or a signed-in end-to-end check.
+- No app code changed during this final verification/report turn; the live signed-out preview rendered without page errors. No manual build/typecheck, SQL, migration, new query, feed_config or round_pool_cap change was performed.
+
+## Final path inventory
+
+Statuses below are against the closed Brief 105 hero-follow-up tree (`1fbb57e9c0`): A = added, M = modified, D = deleted. Generated evidence paths are included separately from app/test changes.
+
+```text
+A	.lovable/reports/brief106/authorised-test-changes.diff
+A	.lovable/reports/brief106/brief.md
+A	.lovable/reports/brief106/combined-suite/shard-1.exit
+A	.lovable/reports/brief106/combined-suite/shard-1.json
+A	.lovable/reports/brief106/combined-suite/shard-2.exit
+A	.lovable/reports/brief106/combined-suite/shard-2.json
+A	.lovable/reports/brief106/combined-suite/shard-3.exit
+A	.lovable/reports/brief106/combined-suite/shard-3.json
+A	.lovable/reports/brief106/combined-suite/shard-4-time-limit.txt
+A	.lovable/reports/brief106/combined-suite/shard-4.exit
+A	.lovable/reports/brief106/combined-suite/shard-4.json
+A	.lovable/reports/brief106/focused/IndexSection.window.test.tsx.exit
+A	.lovable/reports/brief106/focused/IndexSection.window.test.tsx.json
+A	.lovable/reports/brief106/focused/LockedCard.test.ts.exit
+A	.lovable/reports/brief106/focused/LockedCard.test.ts.json
+A	.lovable/reports/brief106/focused/PersonalBestsSection.tap.test.tsx.exit
+A	.lovable/reports/brief106/focused/PersonalBestsSection.tap.test.tsx.json
+A	.lovable/reports/brief106/focused/RoundsThatCountSection.pairing.test.tsx.exit
+A	.lovable/reports/brief106/focused/RoundsThatCountSection.pairing.test.tsx.json
+A	.lovable/reports/brief106/focused/accountGlance.test.tsx.exit
+A	.lovable/reports/brief106/focused/accountGlance.test.tsx.json
+A	.lovable/reports/brief106/focused/accountGlanceWiring.test.tsx.exit
+A	.lovable/reports/brief106/focused/accountGlanceWiring.test.tsx.json
+A	.lovable/reports/brief106/focused/ageingOut.test.ts.exit
+A	.lovable/reports/brief106/focused/ageingOut.test.ts.json
+A	.lovable/reports/brief106/focused/coursePlay.test.ts.exit
+A	.lovable/reports/brief106/focused/coursePlay.test.ts.json
+A	.lovable/reports/brief106/focused/handicapMath.test.ts.exit
+A	.lovable/reports/brief106/focused/handicapMath.test.ts.json
+A	.lovable/reports/brief106/focused/proStatusSurfaceCoverage.test.tsx.exit
+A	.lovable/reports/brief106/focused/proStatusSurfaceCoverage.test.tsx.json
+A	.lovable/reports/brief106/focused/profile106-approved.exit
+A	.lovable/reports/brief106/focused/profile106-approved.json
+A	.lovable/reports/brief106/focused/profile106.exit
+A	.lovable/reports/brief106/focused/profile106.json
+A	.lovable/reports/brief106/focused/strokesGo.test.ts.exit
+A	.lovable/reports/brief106/focused/strokesGo.test.ts.json
+A	.lovable/reports/brief106/mock106_profile_handicap.html
+A	.lovable/reports/brief106/report.md
+A	.lovable/reports/brief106/screenshots/plus-ladder.png
+A	.lovable/reports/brief106/screenshots/preview-320.png
+A	.lovable/reports/brief106/screenshots/preview-390.png
+M	roadmap.md
+M	src/components/profile/handicap/whs/HandicapDashboard.tsx
+M	src/components/profile/handicap/whs/WhsHandicapTab.tsx
+A	src/components/profile/handicap/whs/handicapTab106Rules.ts
+A	src/components/profile/handicap/whs/profileHandicap106.css
+D	src/components/profile/handicap/whs/sections/AgeingOutSection.tsx
+M	src/components/profile/handicap/whs/sections/HandicapFooter.tsx
+M	src/components/profile/handicap/whs/sections/HolesSection.tsx
+M	src/components/profile/handicap/whs/sections/IndexSection.tsx
+M	src/components/profile/handicap/whs/sections/LockedCard.tsx
+M	src/components/profile/handicap/whs/sections/NotConnectedSection.tsx
+M	src/components/profile/handicap/whs/sections/PersonalBestsSection.tsx
+M	src/components/profile/handicap/whs/sections/RoundsThatCountSection.tsx
+A	src/components/profile/handicap/whs/sections/WhatsNextSection.tsx
+D	src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.gutter.test.tsx
+D	src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.title.test.tsx
+M	src/components/profile/handicap/whs/sections/__tests__/IndexSection.window.test.tsx
+M	src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx
+D	src/test/eyebrowAgeingOwnership.test.tsx
+A	src/test/profile106.test.tsx
+A	.lovable/reports/brief106/combined-suite/case-name-reconciliation.json
+A	.lovable/reports/brief106/combined-suite/reconciliation.csv
+A	.lovable/reports/brief106/combined-suite/summary.json
+```

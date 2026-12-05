@@ -1,0 +1,55 @@
+{
+  "before_tests": 11866,
+  "before_files": 1053,
+  "after_tests": 11908,
+  "after_files": 1051,
+  "shards": [
+    [
+      1,
+      2892,
+      2892,
+      263
+    ],
+    [
+      2,
+      2889,
+      2889,
+      263
+    ],
+    [
+      3,
+      2977,
+      2977,
+      263
+    ],
+    [
+      4,
+      3150,
+      3150,
+      262
+    ]
+  ],
+  "changes": {
+    "src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.gutter.test.tsx": [
+      1,
+      0
+    ],
+    "src/components/profile/handicap/whs/sections/__tests__/AgeingOutSection.title.test.tsx": [
+      4,
+      0
+    ],
+    "src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx": [
+      5,
+      2
+    ],
+    "src/test/eyebrowAgeingOwnership.test.tsx": [
+      2,
+      0
+    ],
+    "src/test/profile106.test.tsx": [
+      0,
+      52
+    ]
+  },
+  "unchanged_count_files": 1049
+}
