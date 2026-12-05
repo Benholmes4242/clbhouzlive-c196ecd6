@@ -30,6 +30,30 @@ Baseline JSON: `.lovable/reports/brief104/final4-*.json`, **11,835 / 1,051**. Fi
 - Every baseline file appears exactly once; no removed files or case-count losses. `combined-suite/reconciliation.csv` accounts for every file, before/after case counts and delta. 1,049 baseline files have identical test-name inventories; the two authorized rewrites below retain their counts.
 - New `roundPredicates.ts` is application code, not an additional test file. Predicate extraction changes no test assertions.
 
+## Requested shard 3/4 recheck
+
+The original four-shard run and reports were already committed when this continuation arrived. Shards 3 and 4 were rerun separately, sequentially, on the unchanged application/test tree; earlier JSON evidence is retained. This is a recheck, not a second complete four-shard run.
+
+Commands, one per call:
+- `bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief105/combined-suite/recheck4-3.json`
+- `bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief105/combined-suite/recheck4-4.json`
+
+| Shard | Passed/executed | Files | Evidence commit | Slowest test | Slowest file |
+|---|---:|---:|---|---|---|
+| 3 | 2,936/2,936 | 264 | e815300781 | brandCase: keeps all copy lowercase in src/features — 4.062s | holeTagBatchV3 — 16.565s |
+| 4 | 3,141/3,141 | 261 | 8646f41577 | holePhotoFastPaths: a second and third photograph can be tagged to the same hole — 1.679s | weightCanonSweep — 9.124s |
+
+Both exits 0, no failures, no eight-way fallback. Original shards 1/2 plus rechecked shards 3/4 cover **11,866/11,866 passing tests / 1,053 unique files**, unchanged from the original complete run. Revalidated every row of `combined-suite/reconciliation.csv` against Brief 104's JSON and this evidence: **11,835 / 1,051 → 11,866 / 1,053**, exactly **+31 tests / +2 test files**. No baseline file is missing or duplicated; no case-count losses. The only changed inventories are the two additions and the two count-preserving authorized rewrites quoted below. No test edits were made during this request.
+
+Every added application/test source file since the Brief 104 report commit:
+- `src/components/profile/rounds/profileRounds101.css` — Rounds presentation; not a test file.
+- `src/components/profile/rounds/roundsTab101Rules.ts` — Rounds rules; not a test file.
+- `src/components/profile/rounds/roundPredicates.ts` — ruled unchanged predicate extraction; not a test file.
+- `src/test/profile101.test.tsx` — 24 added tests.
+- `src/test/profileScrollStage2.test.tsx` — 7 added tests.
+
+Only the last two contribute to the suite-file delta; the three application files add zero test cases.
+
 ## Authorized existing test rewrites (count unchanged)
 
 - `eyebrowColourCanon.test.tsx`, 10 → 10: renamed/rebuilt `SeasonSection own-profile eyebrow computes to amber` and `SeasonSection visitor-profile eyebrow computes to ink` as the own/visitor Head86-grey, never-amber cases. Old assertions: `expect(colour(container, 'section > div:first-child')).toBe('rgb(247, 147, 30)')` / `.toBe('rgb(248, 250, 252)')`. New assertions require the kicker to exist, compare its colour to the literal `rgba(248, 250, 252, 0.7)`, and use `expect(container.innerHTML.toUpperCase()).not.toMatch(/#F7931E|RGB\(247, 147, 30\)/)`. Reason: explicit ruling moves both mounts to Head86 grey; stylesheet provides computed colour only, never the expectation.
