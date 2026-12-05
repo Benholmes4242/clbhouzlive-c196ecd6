@@ -294,9 +294,11 @@ export function usePostRounds(scoreIds: string[], scope: string): PostRoundMapSt
         }
       }
 
+      const releasedScoreIds = new Set<string>();
       const declaredLengths = new Map<string, number>();
       const whsCourseNames = new Map<string, string>();
       for (const score of ((scoresRes.data ?? []) as unknown) as { id: string; total_holes: number | null; course?: { name: string | null } | null }[]) {
+        if (score.id) releasedScoreIds.add(score.id);
         const whsName = score.course?.name?.trim();
         if (score.id && whsName) whsCourseNames.set(score.id, whsName);
         if (score.id && score.total_holes != null && Number.isFinite(Number(score.total_holes))) {
@@ -346,9 +348,12 @@ export function usePostRounds(scoreIds: string[], scope: string): PostRoundMapSt
         shapes.set(h.score_id, list);
       }
 
+      // gam_round_stats is also gated upstream by gam_enqueue_evaluation; keying
+      // the map from released ids keeps this gate intact if the source changes.
       const map: PostRoundMap = new Map();
       for (const r of (statsRes.data ?? []) as Record<string, unknown>[]) {
         const id = r.whs_score_id as string;
+        if (!releasedScoreIds.has(id)) continue;
         const shape = shapes.get(id) ?? null;
         map.set(id, {
           whsScoreId: id,
