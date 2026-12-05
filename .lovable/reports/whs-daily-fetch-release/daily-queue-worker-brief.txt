@@ -1,0 +1,133 @@
+BRIEF — WHS SYNC: THE DAILY QUEUE, WORKER AND 07:00 RELEASE
+
+CONTEXT AND THE DECISION THIS IMPLEMENTS
+
+Addendum 4 withdrew the full release gate and it stays withdrawn. There are no pending/live pairs, no staged duplicates of any store, and nothing in the ~12 evaluator stores catalogued in phase1-expanded-audit.md (commit 3a32c05fad) changes shape. The design instead separates WHEN a round is fetched from WHEN it becomes visible and social, using one deferral point and one nullable column.
+
+The shape, in one paragraph: every connected member is fetched exactly once per night inside a configurable window that closes before 07:00 Europe/London. The fetch writes the rounds and nothing else - it does not run the evaluator, does not auto-post, does not notify. At 07:00 a release job marks the night's rounds released, runs the evaluator over them unchanged, and emits the notifications and auto-posts. Members see their own rounds whenever they look; everybody else sees them from 07:00. The 07:00 notification is the ritual.
+
+Why a queue rather than the current scan: sync-whs-due today re-scans whs_connections with BATCH_SIZE = 25, processes sequentially inside OVERALL_BUDGET_MS = 90_000, and relies on next_sync_after with DEFAULT_SYNC_INTERVAL_HOURS = 4. At 57 members that gives a ~13.7 hour rotation, which is why six handicaps showed stale. It cannot be made to do 10,000 members in a bounded window: it has no way to run concurrently or in parallel without double-fetching. A claim-with-SKIP-LOCKED queue, modelled exactly on the existing claim_push_queue_batch, gives all three safely.
+
+PHASE A - SCHEMA. BEN RUNS THIS. DO NOT WRITE MIGRATIONS.
+
+The no-migrations rule stands. Ben is running the DDL himself; it is supplied to him alongside this brief and is reproduced below as the authoritative contract so you build against the real shape. Do not create, alter or drop any table, column, function, index, policy or cron job yourself. If you believe the schema needs anything beyond what is below, stop and report it rather than writing it.
+
+Three objects: public.whs_sync_queue, public.claim_whs_sync_batch, public.claim_whs_release_batch, plus public.whs_sync_config.
+
+whs_sync_queue columns: id bigint identity pk; connection_id uuid not null references whs_connections(id) on delete cascade; user_id uuid not null; run_date date not null; enqueued_at timestamptz not null default now(); claimed_at timestamptz; claim_token uuid; attempts int not null default 0; completed_at timestamptz; failed_at timestamptz; released_at timestamptz; rounds_new int not null default 0; last_error text. Unique on (connection_id, run_date).
+
+Status is derived from the timestamps, with no status column - this mirrors push_notification_queue deliberately, where claimed_at and sent_at are the status. Keep that consistency.
+
+A FOURTH piece of DDL is deferred until you confirm a name: a nullable released_at timestamptz on the stored scores table (the one sync writes and whose count the sync result reports as scores_upserted). Report the exact table name and whether it already carries anything like a visibility or published column, and Ben will run that statement. Do not assume the name and do not write it yourself.
+
+PHASE B - EXTRACT THE SINGLE-CONNECTION SYNC
+
+There are now three callers that must fetch one member's rounds: the new worker, sync-whs-one, and connect-whs on initial connect. Extract the existing single-connection logic into one shared module under _shared and have all three use it. No duplication, no second copy that drifts.
+
+The module takes a deferEvaluation boolean.
+
+deferEvaluation = true: write the rounds, update the connection row, return counts. Run NOTHING downstream - no evaluator, no auto-post, no notification, no share card, no cache invalidation that would surface the round socially. This is what the nightly worker passes.
+
+deferEvaluation = false: current behaviour end to end, evaluator and all. This is what sync-whs-one passes and what connect-whs passes on initial connect, because a member standing in the connect flow must not wait until 07:00 to see anything. A connection with initial_sync_complete = false always evaluates immediately.
+
+Keep writing last_attempted_at on every attempt, as now. The Health page and the old ordering both read it.
+
+Before you change any call site, report which downstream calls currently sit inside the single-connection path, by name. Specifically: whether auto-posting of synced rounds is wired into it, and whether the evaluator entry point assumes the round was written moments ago (a now()-relative recency window, or an assumption that it is the member's latest round). The evaluator will now run up to several hours after the write and must be correct under that. If it is not, stop and report before changing it.
+
+PHASE C - THE ENQUEUE JOB
+
+A new edge function, invoked by pg_cron hourly at five past. It reads whs_sync_config and decides for itself whether this hour is inside the window - the cron runs every hour all year, the function decides. This keeps the window entirely table-driven so Ben can widen it with an UPDATE and no deploy.
+
+run_date is defined as the date of the 07:00 release this fetch feeds: if local London time is before the release hour, run_date is today; otherwise it is tomorrow. Compute it in Europe/London, never in UTC.
+
+Window membership must handle a window that wraps midnight (window_open_hour 22 with release_hour 7 is a legitimate configuration and will be used as volume grows).
+
+Inside the window, insert one row per eligible connection with on conflict (connection_id, run_date) do nothing. Eligible means: deleted_at is null, and next_sync_after is null or next_sync_after <= now(). The next_sync_after check is deliberate - it is still the consecutive-failure backoff and must be respected.
+
+Because the insert is idempotent and runs hourly, a member who connects mid-window joins the same night's run automatically. That is intended behaviour, not a side effect.
+
+One repair rule, bounded: on each hourly pass, if the time remaining before the release hour is more than 60 minutes, clear failed_at and reset attempts to 0 for this run_date's rows whose last_error indicates a transient England Golf failure (5xx, timeout, eg_unavailable) - never for an auth failure. This is what makes a two-hour England Golf outage inside the window recoverable the same night instead of costing a day. Do it at most once per row per run_date; record that you have by stamping it in last_error.
+
+PHASE D - THE WORKER
+
+A new edge function, invoked by pg_cron every two minutes, all day. It exits in milliseconds when the queue has nothing claimable, so the off-window invocations cost one indexed query.
+
+Each invocation: generate a claim token, call claim_whs_sync_batch once with claim_batch from config, process the returned rows with a promise pool of width concurrency, exit. Claim ONCE per invocation and do not loop for more work. This is deliberate: claim_batch per two minutes IS the rate limit facing England Golf, and keeping it to a single claim per invocation is what makes that arithmetic hold and keeps the load flat rather than spiky.
+
+Stop claiming entirely once local time is within 15 minutes of the release hour, so the last batch finishes before the release job runs.
+
+Do not raise OVERALL_BUDGET_MS. It stays at 90_000, as ruled in Addendum 2. Keep the per-call England Golf bound at 20 seconds. The dial for throughput is claim_batch and concurrency, not the budget.
+
+Per row, on success: set completed_at, set rounds_new to the number of genuinely new rounds written (not the upsert count - new rounds only, because the release job keys notification off it), clear last_error, and update whs_connections as the existing path does (last_synced_at, last_sync_status, consecutive_failures = 0).
+
+Per row, on failure: leave claimed_at set so the row becomes reclaimable after stale_after, write last_error, and apply the existing consecutive-failure and next_sync_after backoff to the connection. When attempts reaches max_attempts, set failed_at. Do not set last_synced_at on a failure - a member who could not be fetched IS stale and the Health page should say so.
+
+The claim ordering in claim_whs_sync_batch is claimed_at nulls first, then enqueued_at. Never-attempted rows go before stale-reclaimed ones. This preserves the property the current ORDER BY on last_attempted_at was introduced for after the August 2026 hung-call incident: one member whose England Golf call hangs cannot starve the rest. Do not reorder it, and do not "simplify" it to enqueue order alone.
+
+PHASE E - THE 07:00 RELEASE JOB
+
+A new edge function, invoked by pg_cron every minute, exiting immediately outside the release period. It is what turns the night's fetch into the morning's ritual.
+
+It claims batches via claim_whs_release_batch - rows for today's run_date where completed_at is not null and released_at is null - and for each member, in this order: stamp released_at on that member's newly written rounds in the scores table; run the evaluator over them, unchanged, exactly as phase1-expanded-audit.md catalogues it; emit the auto-post if auto-posting is enabled for that member; emit the member's notification only where rounds_new > 0; then stamp released_at on the queue row.
+
+Use an EXISTING notification type that already has a ledgerKinds case. Do not introduce a novel type - a type without a ledgerKinds case renders as nothing in the inbox. Insert into notifications and let the existing auto_queue_push_notification trigger fan out to push_notification_queue; do not write to the push queue directly.
+
+Idempotency is by released_at on the queue row. A re-run must be a no-op. Rows with rounds_new = 0 are still stamped released_at and generate no notification.
+
+At scale the notifications land within a few minutes of 07:00 rather than at 07:00 exactly, because the release drains in batches. That is accepted. If Ben later wants them simultaneous that is a separate push-queue scheduling job, not this one.
+
+THE PUBLIC READERS. This is the part that must be got right.
+
+With released_at on the scores table, the member's own surfaces ignore it completely - their handicap page, their profile, their own round detail, their own history all show a fetched round immediately. Only the readers that expose a round to OTHER members filter on released_at is not null.
+
+Before changing a single reader, produce the full list and report it. Audit at minimum: the merged Clubhouse feed RPC (get_suggested_feed_v3 and anything it projects whs_score_id into), the Explore Rounds leaderboards and board_qualifies, course-level aggregates and course stat bands, Discover sections including Personal Bests and standout rounds, the compare sheet, and anything feeding share-card images. For each, state whether it is a member-own surface (no filter) or a social surface (filter), and flag anything ambiguous rather than deciding it yourself.
+
+Filter at the data layer, on the source of truth, not by staging a second copy - the ruling in Addendum 3 holds: gate the data, not by duplicating it.
+
+PHASE F - CUTOVER
+
+Do not delete sync-whs-due. Keep it deployable and manually invocable for a fortnight as the fallback.
+
+Its pg_cron schedule must be disabled at cutover, because if it keeps running on the 4-hour interval it will fetch members during the day and defeat the entire design. Ben will run that cron change; report when you are ready for it and state exactly which jobid you expect to be disabled.
+
+The Health page's stale threshold of 12 hours becomes wrong under this design - every member is now fetched once per night, so a normal member can legitimately be 24 hours since last sync. Raise it to 30 hours. Below 26 it will fire spuriously every single morning.
+
+PHASE G - OBSERVABILITY
+
+Add a WHS pipeline card to the admin Health page, driven off the queue table: last run_date, enqueued / completed / failed / released counts, drain duration (first claim to last completion), the England Golf error breakdown by last_error class, and the slowest five members by duration. Ben's standing rule is that fixes are automated rather than admin-triggered, so this card is for watching, not for buttons - no manual retry control.
+
+Any view over the queue must be created with security_invoker = true, per the August RLS work.
+
+Add a nightly prune job that deletes queue rows older than 14 days. Ben will run the cron entry.
+
+CONFIG AND THE SCALING DIALS
+
+whs_sync_config is a single row: release_hour, window_open_hour, claim_batch, concurrency, max_attempts, stale_after_minutes.
+
+Starting values: release_hour 7, window_open_hour 5, claim_batch 40, concurrency 10, max_attempts 5, stale_after_minutes 10.
+
+The arithmetic, so the dials are legible. A sync takes roughly 2.4 seconds. claim_batch per two-minute tick is the rate facing England Golf: 40 per tick is 20 a minute, with at most 10 calls in flight. At 57 members the whole night drains in about four minutes, and the window from 05:00 to 06:45 is almost entirely headroom.
+
+As volume grows: around 1,000 members, open the window at 03:00. Around 10,000, claim_batch 200 and concurrency 20 gives 100 a minute, so 100 minutes of work - open the window at 22:00 the previous evening and it sits inside an eight and a half hour window at a quarter utilisation. Around 100,000, claim_batch 400 and concurrency 40 with a 20:00 open. Every one of those is a row update, not a deploy.
+
+DST. Everything is decided in Europe/London local time by comparing against the config hours, with the cron running hourly or every two minutes year round. On the spring-forward night the 01:00 hour does not exist and is simply skipped; on the autumn night it occurs twice and the idempotent enqueue makes the second pass a no-op. Never compute run_date or window membership in UTC.
+
+RULES YOU MUST NOT BREAK
+
+Do not write migrations or change schema. Do not raise OVERALL_BUDGET_MS. Do not reorder the claim function's ORDER BY. Do not introduce a new notification type. Do not write to push_notification_queue directly. Do not duplicate the single-connection sync logic. Do not run the evaluator from the nightly fetch path. Do not filter released_at on a member's own surfaces. Do not delete sync-whs-due. Do not add an admin button for anything the system should do itself.
+
+TESTS
+
+Expected coverage, in addition to keeping the four shards green: two concurrent claimers never receive the same row; a row claimed and abandoned is reclaimed after stale_after and not before; attempts stops at max_attempts and sets failed_at; run_date is correct either side of the 07:00 boundary and either side of both DST transitions; window membership is correct for a wrapping window (open 22, release 7) and a non-wrapping one (open 5, release 7); enqueue is idempotent across repeated hourly passes; the transient-only repair rule clears a 5xx row and never an auth row; the worker stops claiming 15 minutes before release; deferEvaluation = true runs no downstream work and deferEvaluation = false runs all of it; initial connect always evaluates immediately; the release job is a no-op on re-run; a member with rounds_new = 0 is released without a notification; a social reader excludes an unreleased round and the member's own surface includes it.
+
+STOP POINTS - REPORT, DO NOT PROCEED
+
+One: the exact name of the stored scores table and whether it already has any visibility column, so Ben can run the released_at DDL.
+
+Two: the list of downstream calls currently inside the single-connection sync path, and whether auto-posting is among them.
+
+Three: whether the evaluator is correct when run several hours after the rounds were written, or whether it assumes recency.
+
+Four: the full audit of public versus member-own readers of the scores table, classified, before changing any of them.
+
+Phases A through D can be built and shipped before stop points three and four are resolved, because the worker writing rounds with no downstream work is safe on its own. Phase E must wait on all four.
