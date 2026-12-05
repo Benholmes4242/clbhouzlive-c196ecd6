@@ -103,4 +103,3 @@ Report the suite total before and after, and name the source of any delta. A cou
 <!-- LOVABLE:BEGIN -->
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
-- WHS round visibility: new whs_scores rows get released_at only inside `_shared/eg-api.ts upsertScores` (default now, nightly worker defers); existing rows are never re-stamped, and only social readers filter it, so the trigger gate and members' own surfaces stay correct.
