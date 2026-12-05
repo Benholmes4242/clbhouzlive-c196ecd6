@@ -14,6 +14,7 @@ import { useHandicapChipState } from '@/lib/whs/useHandicapChipState';
 import { useHandicapPercentile } from '@/lib/whs/usePercentile';
 import { indexWindow, windowSpanLabel } from '@/lib/whs/indexWindow';
 import { useProfileRounds } from '@/components/profile/rounds/useProfileRounds';
+import { isFullEighteen } from '@/components/profile/rounds/roundPredicates';
 import { useProfileClubs } from '@/components/profile/hooks/useProfileClubs';
 import { useClubCoverPhoto } from '@/components/profile/hooks/useClubCoverPhoto';
 import { useUserTopTenCourses } from '@/hooks/useUserTopTenCourses';
@@ -166,7 +167,7 @@ export const ProfileHero: React.FC<Props> = ({
   const tiles = heroTiles({
     showIndex: showIndexBlocks, isSelf, rounds: rows.map((round) => ({
       play_date: round.play_date, gross_score: round.gross_score, course_name: round.course_name,
-      fullEighteen: round.whs_joined && !round.is_nine_hole && round.total_holes === 18,
+      fullEighteen: isFullEighteen(round),
     })),
     roundsCount: roundsQ.isSuccess ? rows.length : null, memberIndex: shownIndex,
     viewerIndex: viewerChip.connected ? viewerChip.trend?.current ?? null : null,
