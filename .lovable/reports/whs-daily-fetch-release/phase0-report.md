@@ -1,26 +1,32 @@
-# WHS sync — Phase 0 report (STOPPED, no change made)
+# WHS sync — Phase 0 report
 
-Addendum received 5 Dec 2026: Phase 0 unblocked; Phases 1–3 schema to be handed over as SQL only.
+Addendum 2 received 5 Dec 2026. Ruling (b): keep the existing ordering and proceed to measurement.
 
-## Stop condition hit
-Brief Phase 0 FIRST: "If there is already an ORDER BY, report what it is and stop."
-`supabase/functions/sync-whs-due/index.ts:595-596` already orders the due-connections query:
+## Ordering — unchanged
 
-    .order("last_attempted_at", { ascending: true, nullsFirst: true })
-    .order("last_synced_at",    { ascending: true, nullsFirst: true })
-    .limit(BATCH_SIZE);
+`supabase/functions/sync-whs-due/index.ts:594-597` retains exactly:
 
-Comment at :502-509 / :583-584 records this as deliberate (Aug 2026 hung-call incident: ordering by
-last_synced_at alone let one failing row lead every run). No edit made; function not redeployed.
+```ts
+.order("last_attempted_at", { ascending: true, nullsFirst: true })
+.order("last_synced_at", { ascending: true, nullsFirst: true })
+.limit(BATCH_SIZE);
+```
 
-## Per-run limit (read from code, not changed)
-- `BATCH_SIZE = 25` at :80, "max connections per cron run". No comment ties it to an England Golf rate limit.
-- Wall-clock guard: `OVERALL_BUDGET_MS = 90_000` at :514 ("platform limit ~150s; leave 60s headroom").
-- Each EG call is bounded at 20s (`_shared/eg-api.ts`); connections run sequentially.
-- Due gate: `next_sync_after <= now()+5min`; `DEFAULT_SYNC_INTERVAL_HOURS = 4`.
-- Binding constraint appears to be the wall-clock budget with sequential processing, not EG or memory.
-- Per-member median/worst duration from function logs: NOT measured yet (stopped before the second step).
+The original requested `last_synced_at`-first replacement is withdrawn. No ordering edit was made.
 
-## Awaiting ruling
-Whether to (a) replace the ordering with last_synced_at-first, (b) keep it and proceed to the limit
-measurement, or (c) skip to Phase 1 SQL handover.
+## Per-run limit and safeguards
+
+- `BATCH_SIZE = 25` at `supabase/functions/sync-whs-due/index.ts:80`.
+- `OVERALL_BUDGET_MS = 90_000` at line 514 remains unchanged, leaving 60 seconds against the approximately 150-second platform limit.
+- England Golf calls remain individually bounded at 20 seconds and connections are processed sequentially.
+- The source ties the cap to the invocation wall-clock budget, not a documented England Golf rate limit or memory limit.
+
+## Measurement result
+
+The production edge-log lookup for `sync-whs-due` returned **“No logs found for edge function 'sync-whs-due'.”** There are no retained per-member duration logs in the repository. The addendum's 25 members between 14:00:05 and 14:01:04 supplies a 59-second batch span and a 2.36-second mean, but not a measured median or 90th percentile, and the ruling explicitly says to measure rather than adopt the approximate figure.
+
+Therefore the required safety condition is not established. **BATCH_SIZE remains 25.** No cron, timeout or other function change was made and nothing was redeployed. The binding constraint for a safe increase is unavailable production timing evidence; Phase 2's bounded-concurrency worker removes this sequential-cap constraint.
+
+## Phase 0 disposition
+
+Complete with no code change: ordering preserved, limit preserved, measurement limitation reported. No SQL was run and no migration was written.

@@ -1,0 +1,17 @@
+ADDENDUM 2 — WHS SYNC PHASE 0, REVISED AFTER THE STOP REPORT
+
+THE RULING IS (b). Keep the existing ordering exactly as it is and proceed to the limit measurement. Do NOT replace it with last_synced_at-first - that was wrong in the original brief and would reintroduce the August hung-call behaviour the current ordering was written to prevent. The ordering by last_attempted_at ASC NULLS FIRST, then last_synced_at ASC NULLS FIRST, is correct and stays. The paragraph in the original brief asking for that change is withdrawn.
+
+THE ORIGINAL BRIEF'S DIAGNOSIS WAS WRONG AND THE REPORT CORRECTED IT. There is no starvation. With 57 connections, BATCH_SIZE 25 and oldest-attempted-first ordering, a full cycle takes 57/25 = 2.28 runs, which at six-hourly runs is about 13.7 hours between syncs for any given member. That is over the Health page's 12-hour threshold, so members appear stale, but the set rotates correctly - six names on 4 December, twenty-five different names on 5 December. The system is working; the threshold and the batch size disagree.
+
+PHASE 0 IS NOW NARROW. Measure the median and 90th-percentile duration of a single member sync from the sync-whs-due function logs across several recent runs. From production data the median looks to be about 2.4 seconds - the 14:00 run on 4 December completed 25 members between 14:00:05 and 14:01:04 - but measure it rather than taking that figure.
+
+THEN, IF AND ONLY IF the measurement makes it trivially safe, raise BATCH_SIZE so that the median batch still finishes inside OVERALL_BUDGET_MS with at least 30 percent headroom. The budget guard already degrades gracefully: when the loop breaks on budget, unreached rows are simply not touched, keep their existing last_attempted_at and therefore lead the next run. That means BATCH_SIZE is an upper bound and the budget is the real limiter, so a modest raise carries little risk. Report the number you choose and the arithmetic behind it.
+
+DO NOT raise OVERALL_BUDGET_MS. The 60 seconds of headroom against the platform limit exists because a single England Golf call is bounded at 20 seconds and can start late in the run. Leave it.
+
+DO NOT change the cron frequency. Running more often would sync each member more often, which is more load on England Golf, in the opposite direction to the agreed once-a-day design.
+
+DO NOT spend long on this. Phases 1 to 3 replace the whole mechanism with one fetch per member per day on their own slot, at which point a member's data is up to 24 hours old by design and "stale over 12 hours" stops being a meaningful measure. Phase 0 exists only to stop the Health page shouting while that is built. Measure, raise the number if it is safe, report, and move to Phase 1.
+
+ONE CORRECTION TO CARRY INTO PHASE 2. The existing ordering teaches something the queue design must not lose: a failing connection must never be able to lead every run. In the new whs_sync_queue, the claim function orders by scheduled_for, and a failed row is rescheduled to now plus 90 minutes, so a repeatedly failing member moves to the back rather than the front. Confirm that holds when you build it.
