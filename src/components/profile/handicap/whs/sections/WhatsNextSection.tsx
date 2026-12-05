@@ -23,7 +23,7 @@ export default function WhatsNextSection({scores,currentHandicap}:{scores:readon
     <div className="ph106-card">{model.rows.map((row,i) => <div className="ph106-ladder-row" data-ph106-ladder={i+1} key={row.leaving.id}>
       <div className="ph106-ordinal">{i === 0 ? <>Next<br/>round</> : ['','2nd','3rd','4th','5th'][i]}</div>
       <div className="ph106-ladder-copy"><b>{day(row.leaving.play_date)}</b>{!countsTowardIndex(row.leaving) ? " leaves. It didn't count." : row.best ? <> leaves: your {fmtDiff(row.leaving.handicap_differential as number)} at {row.leaving.course?.name}, the best of your twenty.</> : <> leaves: a {fmtDiff(row.leaving.handicap_differential as number)} at {row.leaving.course?.name}. {fmtDiff(row.replacement)} takes its place.</>}</div>
-      <div className="ph106-ladder-figure"><b className={row.figure > (currentHandicap ?? 0) ? 'ph106-red' : ''}>{formatIndex(row.figure)}</b>
+      <div className="ph106-ladder-figure"><b data-ladder-figure className={row.figure > (currentHandicap ?? 0) ? 'ph106-red' : ''}>{formatIndex(row.figure)}</b>
         {i===0 && model.locked && <span className="ph106-locked"><Lock size={11} strokeWidth={2.6}/>Locked</span>}
         {row.rise>0 && <span className="ph106-red">+{row.rise.toFixed(1)}</span>}
       </div>

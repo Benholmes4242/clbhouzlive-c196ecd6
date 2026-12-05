@@ -14,7 +14,7 @@ The supplied brief and mock are archived beside this report. Ben ruled all three
 2. Follow the mock: add “It can't go up, whatever you shoot.” only when lockFacts is non-null and the title is case (a) or (b); omit it in case (c), whose title already explains protection.
 3. Follow the mock: everything below the reconnect card uses opacity **.4**, remaining usable.
 
-## STOP — first focused test failure
+## Historical stop — first focused test failure
 
 Command: `bunx vitest run src/test/profile106.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief106/focused/profile106.json`.
 
@@ -31,7 +31,9 @@ AssertionError: expected '27 Aug' to be '+0.7' // Object.is equality
     at /dev-server/src/test/profile106.test.tsx:62:551
 ```
 
-The new assertion queries `[data-ph106-ladder] b`, which selects the leaving-date bold element before the index figure. The prior assertions in this case verify the case-c title, absence of the redundant prefix and lock eligibility. Proposed change, awaiting Ben's ruling: change only that selector to `[data-ph106-ladder] .ph106-ladder-figure > b`, retaining the concrete `'+0.7'` expectation. No test or app was changed to address the failure, and it was not rerun.
+The new assertion queries `[data-ph106-ladder] b`, which selects the leaving-date bold element before the index figure. The prior assertions in this case verify the case-c title, absence of the redundant prefix and lock eligibility. Ben approved a dedicated figure attribute on 5 December. Added `data-ladder-figure` to the right-hand `<b>` in every ladder row. Before changing the test, rendered the actual WhatsNextSection in Chromium with exactly the plus-case fixture: all five right-hand figure elements showed **+0.7**, including row 1; the date remains **27 Aug** in the separate middle column. Screenshot: `screenshots/plus-ladder.png`.
+
+Authorised selector-only correction: `container.querySelector('[data-ph106-ladder] b')?.textContent` → `container.querySelector('[data-ph106-ladder] [data-ladder-figure]')?.textContent`. The assertion remains exactly `.toBe('+0.7')`; no other assertion changed. This corrects the new test's selector, not the displayed value or maths. Focused runs resume below; original failed evidence remains retained.
 
 Raw JSON and exit status are retained in `focused/profile106.json` and `focused/profile106.exit`.
 
@@ -319,3 +321,22 @@ index 5bba92cf29..0000000000
 - `src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx`
 - `src/test/eyebrowAgeingOwnership.test.tsx`
 - `src/test/profile106.test.tsx`
+
+## Resumed focused verification — approved selector
+
+All **160/160 tests across 12 files** passed in separate Vitest processes, stopping on any non-zero exit. Command per file: `bunx vitest run <file> --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief106/focused/<basename>.json` (profile106 uses `profile106-approved.json` to preserve the original failure).
+
+- `src/components/profile/handicap/whs/sections/__tests__/IndexSection.window.test.tsx`: 10/10.
+- `src/components/profile/handicap/whs/sections/__tests__/LockedCard.test.ts`: 3/3.
+- `src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx`: 2/2.
+- `src/components/profile/handicap/whs/sections/__tests__/RoundsThatCountSection.pairing.test.tsx`: 7/7.
+- `src/test/accountGlance.test.tsx`: 18/18.
+- `src/test/accountGlanceWiring.test.tsx`: 7/7.
+- `src/lib/whs/ageingOut.test.ts`: 12/12.
+- `src/lib/whs/coursePlay.test.ts`: 14/14.
+- `src/lib/whs/handicapMath.test.ts`: 2/2.
+- `src/test/proStatusSurfaceCoverage.test.tsx`: 13/13.
+- `src/test/profile106.test.tsx`: 52/52.
+- `src/lib/whs/strokesGo.test.ts`: 10/10.
+
+There is no standalone counting test file in the current tree; the existing counting/pairing consumers were run individually, and all remaining lib/whs tests are included in the full run. No test was invented or altered to replace an absent historical file. Full-suite baseline remains **11,866 / 1,053** pending the four shards.
