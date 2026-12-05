@@ -21436,6 +21436,118 @@ export type Database = {
           },
         ]
       }
+      whs_sync_config: {
+        Row: {
+          claim_batch: number
+          concurrency: number
+          id: boolean
+          max_attempts: number
+          release_hour: number
+          stale_after_minutes: number
+          updated_at: string
+          window_open_hour: number
+        }
+        ComputedFields: never
+        Insert: {
+          claim_batch?: number
+          concurrency?: number
+          id?: boolean
+          max_attempts?: number
+          release_hour?: number
+          stale_after_minutes?: number
+          updated_at?: string
+          window_open_hour?: number
+        }
+        Update: {
+          claim_batch?: number
+          concurrency?: number
+          id?: boolean
+          max_attempts?: number
+          release_hour?: number
+          stale_after_minutes?: number
+          updated_at?: string
+          window_open_hour?: number
+        }
+        Relationships: []
+      }
+      whs_sync_queue: {
+        Row: {
+          attempts: number
+          claim_token: string | null
+          claimed_at: string | null
+          completed_at: string | null
+          connection_id: string
+          enqueued_at: string
+          failed_at: string | null
+          id: number
+          last_error: string | null
+          released_at: string | null
+          rounds_new: number
+          run_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claim_token?: string | null
+          claimed_at?: string | null
+          completed_at?: string | null
+          connection_id: string
+          enqueued_at?: string
+          failed_at?: string | null
+          id?: never
+          last_error?: string | null
+          released_at?: string | null
+          rounds_new?: number
+          run_date: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          claim_token?: string | null
+          claimed_at?: string | null
+          completed_at?: string | null
+          connection_id?: string
+          enqueued_at?: string
+          failed_at?: string | null
+          id?: never
+          last_error?: string | null
+          released_at?: string | null
+          rounds_new?: number
+          run_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whs_sync_queue_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "whs_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whs_sync_queue_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "whs_friend_matches"
+            referencedColumns: ["friend_connection_id"]
+          },
+          {
+            foreignKeyName: "whs_sync_queue_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "whs_friend_window_rankings"
+            referencedColumns: ["friend_connection_id"]
+          },
+          {
+            foreignKeyName: "whs_sync_queue_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "whs_invite_status"
+            referencedColumns: ["redeemer_connection_id"]
+          },
+        ]
+      }
       whs_to_golf_course_map: {
         Row: {
           echo_agreement_count: number | null
@@ -23620,6 +23732,59 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "push_notification_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_whs_release_batch: {
+        Args: { p_claim_token: string; p_limit: number; p_run_date: string }
+        Returns: {
+          attempts: number
+          claim_token: string | null
+          claimed_at: string | null
+          completed_at: string | null
+          connection_id: string
+          enqueued_at: string
+          failed_at: string | null
+          id: number
+          last_error: string | null
+          released_at: string | null
+          rounds_new: number
+          run_date: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "whs_sync_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_whs_sync_batch: {
+        Args: {
+          p_claim_token: string
+          p_limit: number
+          p_max_attempts?: number
+          p_stale_after?: string
+        }
+        Returns: {
+          attempts: number
+          claim_token: string | null
+          claimed_at: string | null
+          completed_at: string | null
+          connection_id: string
+          enqueued_at: string
+          failed_at: string | null
+          id: number
+          last_error: string | null
+          released_at: string | null
+          rounds_new: number
+          run_date: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "whs_sync_queue"
           isOneToOne: false
           isSetofReturn: true
         }
