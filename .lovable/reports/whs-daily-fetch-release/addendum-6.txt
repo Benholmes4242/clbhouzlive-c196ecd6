@@ -1,0 +1,29 @@
+ADDENDUM 6 TO THE WHS SYNC BRIEF — RULINGS ON THE READER AUDIT
+
+CONFIRMATIONS
+
+The released_at column, the backfill and the trigger changes all ran on production on 5 December. Every pre-existing round carries released_at = created_at, so no historical round is hidden from any social surface. gam_enqueue_evaluation now returns early when released_at is null, and trg_gam_enqueue_on_whs_score_update carries released_at in its UPDATE OF list. The writers and readers are unblocked: the worker, connect-whs, sync-whs-one and the release job may all proceed.
+
+The deployed definitions of every function and view that reads rounds are being supplied to you separately, pulled live from production rather than from migrations. Classify from those, never from a migration file that may not match what is deployed. Where a deployed definition differs from the migration that supposedly created it, say so in your report - that divergence is worth knowing about on its own.
+
+RULING ON PROFILE "FIRST ROUND YEAR" (useMemberFirstRoundYear)
+
+Do not filter it, for any viewer. No viewer-dependent branch.
+
+The reasoning, so you do not revisit it: this value can only differ between a filtered and unfiltered read if an unreleased round is older than every round the member already has. A new member's entire history arrives through connect-whs on initial connect, which stamps released_at inline, so it is released the moment it lands. After that the nightly fetch brings recent rounds, which by definition are not earlier than the member's first. The only case that could move the value is England Golf retroactively inserting a round predating the member's known history, which would shift a year label for a few hours and harm nothing.
+
+The general principle, which applies beyond this one reader: where filtering would change the answer only in a case that cannot occur, do not filter. A viewer-dependent branch doubles the test surface of a reader permanently in exchange for nothing. Apply the filter where an unreleased round can genuinely appear to another member - the feed round cards and the friend featured round, both of which you have correctly classified as social - and leave derived scalars alone.
+
+RULING ON RATE-COURSE PROMPTS
+
+Two changes.
+
+First, eligibility keys off released_at, not created_at or play_date. A round becomes eligible for a rate-course prompt at the moment it is released, which is how it reaches every other derived surface now.
+
+Second, the 08:00-20:59 window. Keep it for anything that pushes to the device - a member should not be pinged at 07:00 by a rating prompt on top of the release notification, and an hour's wait costs nothing. Open it to 07:00 for anything that renders as an in-app card, because an in-app card is seen only when the member opens the app and the quiet-hours reasoning does not apply to it.
+
+If the prompt mechanism cannot separate those two cases without a schema change, stop and report it rather than widening the push window.
+
+TEST ADDITION
+
+Add to the coverage already specified: a round written with released_at null enqueues no gam evaluation; stamping released_at on that round enqueues exactly one; a social reader excludes an unreleased round whilst the member's own surface includes it; and the first-round-year reader returns the same value for the member and for another viewer.

@@ -259,7 +259,9 @@ export function usePostRounds(scoreIds: string[], scope: string): PostRoundMapSt
         supabase
           .from('whs_scores')
           .select('id, total_holes, course:whs_courses(name)')
-          .in('id', ids),
+          .in('id', ids)
+          // Social surface: a round is visible to others only once released (07:00).
+          .not('released_at', 'is', null),
         supabase
           .from('whs_score_holes')
           .select('score_id, hole_no, par, actual_gross, adjusted_gross, played')

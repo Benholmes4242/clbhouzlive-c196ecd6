@@ -929,6 +929,8 @@ export async function fetchFriendFeaturedRound(
       course:whs_courses(name)
     `)
     .eq('id', (featured as any).score_id)
+    // Social surface: a friend's round shows only once released (07:00).
+    .not('released_at', 'is', null)
     .maybeSingle();
 
   if (!score) return null;

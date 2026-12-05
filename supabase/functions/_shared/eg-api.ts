@@ -656,7 +656,15 @@ export async function upsertScores(
   client: SupabaseClient,
   connectionId: string,
   scores: EgScore[],
+  opts: { release?: "now" | "defer" } = {},
 ): Promise<ScoreUpsertResult> {
+  // RELEASE STAMP (WHS addendum 5). whs_scores.released_at gates the evaluator
+  // and friend-recompute triggers and every social reader. A NEW round gets
+  // released_at = now() inline (connect-whs, sync-whs-one, the legacy sweep)
+  // or null (the nightly worker, released by whs-release at 07:00). An
+  // EXISTING round is upserted WITHOUT the column, so a re-sync can never
+  // un-release or re-stamp it. Default "now" preserves every legacy caller.
+  const release = opts.release ?? "now";
   const empty: ScoreUpsertResult = { written: 0, rejected: 0, failures: [] };
   if (scores.length === 0) return empty;
 
@@ -722,9 +730,32 @@ export async function upsertScores(
 
   if (rows.length === 0) return empty;
 
-  const { error } = await client
-    .from("whs_scores")
-    .upsert(rows, { onConflict: "connection_id,whs_score_uid" });
+  const existingUids = new Set<string>();
+  {
+    const { data: existing, error: exErr } = await client
+      .from("whs_scores")
+      .select("whs_score_uid")
+      .eq("connection_id", connectionId)
+      .in("whs_score_uid", rows.map((r) => r.whs_score_uid));
+    if (exErr) throw new Error(`[eg-api] existing-uid read failed for ${connectionId}: ${exErr.message}`);
+    for (const r of existing ?? []) existingUids.add(String((r as any).whs_score_uid));
+  }
+  const stampedAt = release === "now" ? new Date().toISOString() : null;
+  const withRelease = (row: (typeof rows)[number]) =>
+    existingUids.has(String(row.whs_score_uid)) ? [row] : [{ ...row, released_at: stampedAt }];
+  const oldRows = rows.filter((r) => existingUids.has(String(r.whs_score_uid)));
+  const newRows = rows.filter((r) => !existingUids.has(String(r.whs_score_uid))).map((r) => ({ ...r, released_at: stampedAt }));
+
+  // Two statements so the column list of each is uniform: PostgREST nulls any
+  // column missing from a row in a mixed batch, which would un-release history.
+  let error: { message: string } | null = null;
+  for (const batch of [oldRows, newRows]) {
+    if (batch.length === 0) continue;
+    const { error: e } = await client
+      .from("whs_scores")
+      .upsert(batch, { onConflict: "connection_id,whs_score_uid" });
+    if (e && !error) error = e;
+  }
 
   if (!error) {
     return { written: rows.length, rejected: 0, failures: [] };
@@ -742,7 +773,7 @@ export async function upsertScores(
   for (const row of rows) {
     const { error: rowErr } = await client
       .from("whs_scores")
-      .upsert([row], { onConflict: "connection_id,whs_score_uid" });
+      .upsert(withRelease(row), { onConflict: "connection_id,whs_score_uid" });
     if (!rowErr) {
       written++;
       continue;

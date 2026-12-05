@@ -54,13 +54,16 @@ export async function requeueCounterFlips(
   try {
     const { data, error } = await client
       .from("whs_scores")
-      .select("id, whs_score_uid, is_counter")
+      .select("id, whs_score_uid, is_counter, released_at")
       .eq("connection_id", connectionId);
     if (error) throw error;
 
     const changedIds: string[] = [];
     for (const row of data ?? []) {
       if (row.whs_score_uid == null) continue;
+      // Unreleased rounds are evaluated by the release stamp (addendum 5);
+      // a direct enqueue here would evaluate them before 07:00.
+      if (row.released_at == null) continue;
       const prev = before.get(String(row.whs_score_uid));
       if (prev === undefined) continue; // new round, normal path owns it
       if (prev !== (row.is_counter === true)) changedIds.push(row.id);

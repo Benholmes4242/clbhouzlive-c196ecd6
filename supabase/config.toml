@@ -278,3 +278,15 @@ verify_jwt = false
 
 [functions.notify-handicap-waitlist]
 verify_jwt = false
+
+[functions.whs-sync-enqueue]
+verify_jwt = false
+
+[functions.whs-sync-worker]
+verify_jwt = false
+
+[functions.whs-release]
+verify_jwt = false
+
+[functions.whs-sync-prune]
+verify_jwt = false
