@@ -9,17 +9,14 @@ import { ROUND_POST_TYPE } from '@/lib/posts/isRoundPost';
  * THE COUNT COUNTS WHAT THE GRID CAN SHOW. get_profile_posts (deployed)
  * requires status = 'published' AND at least one post_media row, and rounds are
  * media-less, so a count without those filters reported posts the grid could
- * never render — 22 members saw a number the grid contradicted. The three
- * filters here mirror that function exactly:
+ * never render — 22 members saw a number the grid contradicted. The count
+ * mirrors get_profile_posts exactly, with no exceptions (review posts
+ * included, as the grid returns them):
  *   status = 'published'  ·  a post_media row exists  ·  post_type <> 'round'
  *
  * The media requirement is expressed as an inner join and de-duplicated in JS:
  * an exact head count over a join counts JOINED ROWS (one per media item), so a
  * three-photo post would count three times.
- *
- * source_review_id IS NULL stays: review posts are counted separately on the
- * profile and that predates this change. get_profile_posts DOES return them, so
- * this one filter is deliberately narrower than the grid.
  */
 export function usePersonalPostsCount(userId?: string) {
   return useQuery({
@@ -33,7 +30,6 @@ export function usePersonalPostsCount(userId?: string) {
         .eq('actor_id', userId!)
         .eq('status', 'published')
         .neq('post_type', ROUND_POST_TYPE)
-        .is('source_review_id', null) // Exclude review posts — counted separately
         .limit(5000);
 
       if (error) {
