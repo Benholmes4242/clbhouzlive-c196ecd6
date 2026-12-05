@@ -2,7 +2,7 @@
 
 ## Status
 
-Implementation includes addendum E and accepted profile scroll stage 2 (`85f328931e`). Final verification is stopped on an unexpected test failure; this is not a completion report.
+Implementation includes addendum E and accepted profile scroll stage 2 (`85f328931e`). The ruled app-only predicate extraction passes all focused checks; the combined suite is restarting from shard 1. This is not yet a completion report.
 
 ## Combined suite
 
@@ -21,7 +21,15 @@ Implementation includes addendum E and accepted profile scroll stage 2 (`85f3289
 
 ## Open items
 
-- Unexpected suite failures above require a ruling before continuing; no test edits or application workaround applied.
-- **Deferred until Brief 105 closes:** leave `ProfileHero.tsx:169` unchanged within Brief 105. Afterwards replace its inline `isFullEighteen` expression with `isFullEighteen(round)`, with no behaviour change. First inspect hero/profile tests that mock `useProfileRounds`, then run hero and profile tests on their own. This is a separate follow-up, not part of the present suite or implementation.
+- **Deferred until Brief 105 closes:** leave `ProfileHero.tsx:169` unchanged within Brief 105. Afterwards replace its inline expression with `isFullEighteen(round)` imported from `@/components/profile/rounds/roundPredicates`, safe from reader module mocks, with no behaviour change. First inspect hero/profile tests that mock `useProfileRounds`, then run hero and profile tests on their own. This is a separate follow-up, not part of the present suite or implementation.
 - Ben's signed-in 320px/390px device checks remain external verification.
 - Ben's manual data-bucket counts remain outstanding; no SQL has been run.
+
+## Ruled app-only predicate fix
+
+- Moved `isFullEighteen` and `scoring`, unchanged with their comments, into `roundPredicates.ts`; its reader import is type-only. `useProfileRounds.ts` re-exports both for existing consumers.
+- Only `roundsDerivations.ts`, `roundsTab101Rules.ts` and `ProfileRoundsTab.tsx` switch to direct predicate imports. ClubsCard, lastFive, ProfileHero and all tests are untouched.
+- Required multiline mock review: profileBioFull, profileCoverFallback and profileRailFollowup supply empty reader lists. heroConnectPanel has mutable round data but renders ProfileHero only, not the Rounds tab; no disallowed non-empty Rounds-tab fixture found.
+- Search found **24**, rather than the ruling's 23, matching test files; all 24 ran separately and passed. Full file list and per-file JSON are in `predicate-focused/`; no file was omitted.
+- Command per file: `bunx vitest run <file> --maxWorkers=2 --reporter=json --outputFile=<evidence path>`.
+- Original failed shard is retained as historical evidence, not included in final totals.

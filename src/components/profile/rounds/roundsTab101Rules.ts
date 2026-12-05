@@ -4,7 +4,8 @@
  * Units: isFullEighteen is the scoring unit; round counts include every row;
  * feats count every row; hcp_at_time is never replaced by the current index.
  */
-import { isFullEighteen, scoring, type ProfileRound } from './useProfileRounds';
+import type { ProfileRound } from './useProfileRounds';
+import { isFullEighteen, scoring } from './roundPredicates';
 import { courseStats, parsePlayDate } from './roundsDerivations';
 import { signed } from '@/components/profile/courses/coursesTab100Rules';
 

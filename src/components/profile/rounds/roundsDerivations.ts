@@ -3,7 +3,8 @@
  * so no two sections can disagree. Pure functions; "today" is always passed in.
  * Round unit is isFullEighteen; count and average share one population.
  */
-import { isFullEighteen, scoring, type ProfileRound } from './useProfileRounds';
+import type { ProfileRound } from './useProfileRounds';
+import { isFullEighteen, scoring } from './roundPredicates';
 
 /** Local-time parse: a UTC parse puts January rounds in the previous year. */
 export function parsePlayDate(v: string): Date {

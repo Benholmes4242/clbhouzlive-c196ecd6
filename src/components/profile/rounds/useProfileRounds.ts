@@ -49,14 +49,7 @@ export interface ProfileRound {
   is_counter?: boolean | null;
 }
 
-/** The canonical round-unit test (PersonalBestsSection). Unknown rows fail it. */
-export const isFullEighteen = (s: ProfileRound) =>
-  s.whs_joined && !s.is_nine_hole && s.total_holes === 18;
-
-/** Addendum E (AA/AB): THE one Rounds-tab population — scored full 18s. Head count,
- *  average, tiles, chart gate and Where you play all share it; define it nowhere else.
- *  Consequence accepted: an unscored 18-hole round counts nowhere on the tab. */
-export const scoring = (r: ProfileRound) => isFullEighteen(r) && r.gross_score != null;
+export { isFullEighteen, scoring } from './roundPredicates';
 
 const fetchProfileRounds = async (userId: string): Promise<ProfileRound[]> => {
   // One gate, in the database: get_profile_rounds checks can_view_handicap

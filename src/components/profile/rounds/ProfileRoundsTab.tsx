@@ -31,7 +31,8 @@ import { SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { roundFeats, vsHandicapLabel } from '@/features/explore-magazine/AchievementCallout';
 import { handicapPairDisplay } from '@/features/explore-magazine/circleHandicap';
 import { toParLabel } from '@/features/explore-magazine/exploreCopy';
-import { isFullEighteen, scoring, useOwnHandicapVisibility, useProfileRounds, type ProfileRound } from './useProfileRounds';
+import { useOwnHandicapVisibility, useProfileRounds, type ProfileRound } from './useProfileRounds';
+import { isFullEighteen, scoring } from './roundPredicates';
 import { avgOf, bestIdsByYear, dayMon, dayMonYear, defaultPeriod, fmt1, inPeriod, logTitle, records, recordsTitle, roundsCourseLabel, type Period, type Voice } from './roundsTab101Rules';
 import './profileRounds101.css';
 
