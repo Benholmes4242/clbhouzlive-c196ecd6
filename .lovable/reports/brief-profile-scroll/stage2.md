@@ -18,4 +18,17 @@ Before → after
 
 Known gap: the hook's one-shot ref isn't reset on profile → profile, so a ?tab= deep link arriving on an already-mounted profile does not scroll (as before).
 
-Tests: new src/test/profileScrollStage2.test.tsx (7) — hook-level for the three profile-type defaults (no scrollIntoView, no observer, scroll 0), ?tab=default no-op, ?tab=courses still scrolls, single default source, 6+ strip never calls scrollIntoView. Pre-existing ProfilePageV2 page suites: 146/146 across 11 files. Full-suite shards not run yet. Ben's device check still open.
+Tests: new src/test/profileScrollStage2.test.tsx (7) — hook-level for the three profile-type defaults (no scrollIntoView, no observer, scroll 0), ?tab=default no-op, ?tab=courses still scrolls, single default source, 6+ strip never calls scrollIntoView. Pre-existing ProfilePageV2 page suites: 146/146 across 11 files. Hook-level AH coverage accepted; no full-page version required. Ben's device check still open. The known already-mounted-profile deep-link gap is explicitly out of scope.
+
+## Combined full suite — complete
+
+One run covers Brief 105 including addendum E, the ruled predicate extraction (8e3d50f79a), and this accepted scroll fix (85f328931e).
+
+Command per sequential shard N: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief105/combined-suite/final4-N.json`.
+
+- Shard 1: 2,905/2,905 tests, 264 files; 347c13b587. Slowest test noPressScale, 8.554s.
+- Shard 2: 2,884/2,884 tests, 264 files; 1274c16466. Slowest test pf3aVideoComposerMounted, 2.523s.
+- Shard 3: 2,936/2,936 tests, 264 files; 5d0ac13485. Slowest test fixOverflowSource, 3.432s.
+- Shard 4: 3,141/3,141 tests, 261 files; cddaa863b1. Slowest test holePhotoFastPaths, 1.937s.
+
+Baseline Brief 104: **11,835 / 1,051**. Final **11,866/11,866 passing tests / 1,053 files**. Added files: profile101.test.tsx (+24) and profileScrollStage2.test.tsx (+7), total +31 tests / +2 files. Every baseline file retained, no case-count losses; the two authorized existing-file rewrites retain counts and are named/quoted in the Brief 105 report. Complete file-by-file reconciliation: `.lovable/reports/brief105/combined-suite/reconciliation.csv`. No tests changed for the scroll fix or this final verification. All shard exits 0; no eight-way fallback. Original failed pre-fix shard excluded from totals.
