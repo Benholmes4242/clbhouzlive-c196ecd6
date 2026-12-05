@@ -1,0 +1,13 @@
+ADDENDUM 3 — PHASE 1 SCOPE: EXPAND, WITH THESE CONSTRAINTS
+
+RULING: expand Phase 1 to cover stored handicap snapshots and friend round details, and anything else the audit finds that stores score-derived data outside the scores table. The narrower gate was wrong and would leak unreleased data - that finding stands and is accepted.
+
+GATE THE DATA, NOT THE READERS. The whole point of the view was that no reader has to change. Apply the same principle to everything else: give the stored table its own released_at (or a pending/live pair where the row is a single current value rather than a history), and gate it at the table or behind a view, so readers keep working untouched. Do NOT rewrite readers to add filters. If a particular case genuinely cannot be gated at the data, report that one case and stop rather than changing readers across the app.
+
+ANYTHING COMPUTED LIVE FROM THE VIEW IS ALREADY CORRECT and must not be touched. An RPC that aggregates from whs_scores at query time inherits the filter for free. Only STORED derived data needs work. Say in the report which category each item fell into, so the list is auditable.
+
+REPORT THE FULL LIST BEFORE BUILDING. Every table and column that holds score-derived data written at fetch time, what reads it, and how you propose to gate it. I want to see the blast radius before the SQL is written, not after.
+
+FRIEND ROUNDS: note that the release is global and atomic - everything flips at 07:00 together - so a friend's round and the member's own round become visible in the same instant regardless of whose sync fetched them. You do not need per-member release logic, and you should not build any.
+
+THE SQL HANDOVER RULE STILL APPLIES and matters more now that the migration is larger: every schema change is handed to Ben as plain SQL in the order it must be run, with the rename and the view creation inside one BEGIN/COMMIT, and no placeholder that will execute if pasted as-is.
