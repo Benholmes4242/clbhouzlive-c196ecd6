@@ -32,3 +32,12 @@ Command per sequential shard N: `bunx vitest run --shard=N/4 --maxWorkers=2 --re
 - Shard 4: 3,141/3,141 tests, 261 files; cddaa863b1. Slowest test holePhotoFastPaths, 1.937s.
 
 Baseline Brief 104: **11,835 / 1,051**. Final **11,866/11,866 passing tests / 1,053 files**. Added files: profile101.test.tsx (+24) and profileScrollStage2.test.tsx (+7), total +31 tests / +2 files. Every baseline file retained, no case-count losses; the two authorized existing-file rewrites retain counts and are named/quoted in the Brief 105 report. Complete file-by-file reconciliation: `.lovable/reports/brief105/combined-suite/reconciliation.csv`. No tests changed for the scroll fix or this final verification. All shard exits 0; no eight-way fallback. Original failed pre-fix shard excluded from totals.
+
+## Requested continuation recheck
+
+The original suite was already complete; the requested repeat of shards 3 and 4 ran separately and sequentially on unchanged application/test code, preserving all earlier evidence.
+
+- Command: `bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief105/combined-suite/recheck4-3.json` — **2,936/2,936 tests / 264 files**, exit 0; evidence **e815300781**.
+- Command: `bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief105/combined-suite/recheck4-4.json` — **3,141/3,141 tests / 261 files**, exit 0; evidence **8646f41577**.
+
+With the retained passing shards 1/2, total remains **11,866/11,866 / 1,053**, versus Brief 104 **11,835 / 1,051**: **+31 / +2**, solely `src/test/profile101.test.tsx` (+24) and `src/test/profileScrollStage2.test.tsx` (+7). Every CSV row was checked against the baseline and recheck JSON; no missing files or count losses. Other added source files are `profileRounds101.css`, `roundsTab101Rules.ts`, and `roundPredicates.ts` under `src/components/profile/rounds/`; these are application code, not test files, and add zero tests. Existing authorized count-preserving rewrites remain quoted in the Brief 105 report; no tests changed in this request. No failures or fallback. This recheck does not claim a second full four-shard execution. Device checks and the accepted already-mounted-profile gap remain unchanged.
