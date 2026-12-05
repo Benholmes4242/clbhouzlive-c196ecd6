@@ -1,0 +1,4 @@
+batch 2 (shard 2/4) result, recorded from the run output because the sandbox restarted and the JSON file was lost:
+exit=0
+tests 2891 passed 2891 failed 0 files 264
+source: background run bgexec_133c0y5gcf91ntyneqg1kzs9bq, exited 0 after 11m22s
