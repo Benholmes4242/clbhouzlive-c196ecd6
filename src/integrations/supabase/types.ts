@@ -9098,6 +9098,7 @@ export type Database = {
           read: boolean
           recipient_actor_id: string
           recipient_actor_type: string
+          send_after: string | null
           title: string
           type: string
           updated_at: string
@@ -9118,6 +9119,7 @@ export type Database = {
           read?: boolean
           recipient_actor_id: string
           recipient_actor_type?: string
+          send_after?: string | null
           title: string
           type: string
           updated_at?: string
@@ -9137,6 +9139,7 @@ export type Database = {
           read?: boolean
           recipient_actor_id?: string
           recipient_actor_type?: string
+          send_after?: string | null
           title?: string
           type?: string
           updated_at?: string
