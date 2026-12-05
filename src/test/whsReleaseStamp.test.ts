@@ -26,7 +26,11 @@ const score = (uid: string) => ({
 
 async function load() {
   vi.doMock('../../supabase/functions/_shared/courseMappingTrigger.ts', () => ({ requestCourseMapping: () => {} }));
-  return await import('../../supabase/functions/_shared/eg-api');
+  // Non-literal path: keeps the Deno module out of the app's typecheck.
+  const egApi = '../../supabase/functions/_shared/eg-api';
+  return (await import(/* @vite-ignore */ egApi)) as {
+    upsertScores: (c: any, id: string, s: any[], o?: { release?: 'now' | 'defer' }) => Promise<unknown>;
+  };
 }
 
 describe('upsertScores release stamp (addendum 5)', () => {
