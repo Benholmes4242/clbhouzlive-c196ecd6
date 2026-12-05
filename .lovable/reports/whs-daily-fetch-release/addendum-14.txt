@@ -1,0 +1,33 @@
+ADDENDUM 14 — DEPLOY, WITH THE SUITE FIRST
+
+DEPLOY THE FIVE FUNCTIONS. RUN THE FULL FOUR-BATCH SUITE FIRST.
+
+These five carry the live member paths - connect, manual sync and the sweep - so seven passing test files and a type check are not enough on their own. Run the suite, reconcile it against 11,928 / 1,053 expecting +7 tests and +1 file, and then deploy.
+
+Deploy today rather than holding. The reasoning: the sweep runs at 20:00 and again at 02:00, so deploying now gives the core two real runs on the live path before anything else changes, and it keeps this failure domain separate from the notification category, the evaluator deferral and the pipeline card. A single deploy carrying all of it would make a failure far harder to attribute.
+
+The dormant worker and release functions are unaffected either way - nothing schedules them.
+
+ON THE TWO BEHAVIOUR CHANGES - BOTH ACCEPTED, ONE WITH A NOTE
+
+Partial storage on a failed manual sync is an improvement, not a regression. All-or-nothing meant a member whose friends fetch failed lost rounds that had already been fetched successfully; now they keep them and the retry brings the rest. The error the app reads is unchanged, which is what matters.
+
+connect-whs fetching member details twice is wasteful but correct, and the fallback behaviour is right. Leave it. Note it as a tidy-up for after cutover rather than touching the connect path again now.
+
+THE initial_sync_complete FIX DOES NOT REACH THE EXISTING DAMAGE
+
+Your change stops new connections being stranded. It does nothing for connections already carrying a wrongly-set true, because nothing will ever ask them for more than 30 rounds again.
+
+Ben is counting them. If any exist, the repair is to set initial_sync_complete back to false for those connections, after which the new 300-score path collects their history on the next run with no manual import and no admin action. Do not build anything for this - it is a single UPDATE Ben runs once, and the code you have already written does the rest.
+
+course_analytics_updated
+
+Correct to hold it. It stays live tonight, which means nothing member-visible changes with this deploy. Removing it and editing notifRoute.parity.test.ts is authorised as part of the cutover change, not before.
+
+HANDICAP INDEX TYPE
+
+The declaration is the only confirmation available to you, which is fine - the coercion makes the check correct either way. Ben can confirm against a live response when the next token capture runs, and will.
+
+AFTER THE DEPLOY, REPORT
+
+The suite reconciliation. Then, once the 20:00 sweep has run: how many connections it processed, how many succeeded, whether any error code changed shape from the previous run, and confirmation that every round it wrote carries a non-null released_at. That last one is the single most important check of this deploy - the sweep is a stampReleased true caller, and a round it writes with a null released_at would be invisible to every social surface until someone noticed.
