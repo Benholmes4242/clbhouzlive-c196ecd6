@@ -1,0 +1,41 @@
+ADDENDUM 5 TO THE WHS SYNC BRIEF — DEFERRAL MOVES FROM CODE TO THE RELEASE COLUMN
+
+ANSWER TO YOUR QUESTION ON public.whs_scores TRIGGERS
+
+Five triggers exist. Three matter.
+
+trg_gam_enqueue_on_whs_score_insert - AFTER INSERT, calls gam_enqueue_evaluation(). Looks up the user from whs_connections, inserts into gam_evaluation_queue (user_id, whs_score_id, evaluator_version 1, status queued), on conflict re-queues only if the existing row is failed, then PERFORM pg_notify('gam_eval', NEW.id).
+
+trg_gam_enqueue_on_whs_score_update - AFTER UPDATE OF actual_gross, adjusted_gross, stableford_points, handicap_differential, handicap_index_at_time, is_counter, is_eligible_for_handicapping, pcc, course_id, play_date, hole_by_hole_fetched. Same function.
+
+trg_notify_friend_content_recompute - AFTER INSERT, calls notify_friend_content_recompute(). Returns early when adjusted_gross is null, otherwise fires an async pg_net http_post to the friend-content-recompute edge function with a 5s timeout.
+
+whs_scores_set_updated_at (BEFORE UPDATE, sets updated_at) and zz_block_guest_writes (BEFORE INSERT/UPDATE/DELETE, rejects anonymous JWTs) are infrastructure and are not in scope.
+
+WHAT THIS CHANGES IN THE BRIEF
+
+The deferEvaluation boolean described in Phase B is WITHDRAWN. It cannot work: the evaluator and the friend recompute are fired by database triggers on the write itself, so no choice made inside the edge function can suppress them. Do not implement that flag.
+
+Replace it with this. public.whs_scores gains a nullable released_at timestamptz. Both gam_enqueue_evaluation() and notify_friend_content_recompute() gain a guard that returns NEW immediately when NEW.released_at is null. The gam update trigger adds released_at to its UPDATE OF column list, and a new AFTER UPDATE OF released_at trigger is added for the friend recompute. Ben is running that DDL; do not write it.
+
+The consequences, which are the point of the change.
+
+The nightly worker inserts rounds with released_at left null. Both triggers fire, both return immediately, nothing is enqueued and no HTTP call is made. The gam_evaluation_queue stays empty overnight rather than accumulating a backlog, so no drain alarm fires.
+
+The release job at 07:00 does one thing to the data: UPDATE public.whs_scores SET released_at = now() for the night's rounds. That single write fires both triggers for real, and the entire existing downstream - the gam evaluator, the ~12 stores catalogued in phase1-expanded-audit.md, the friend content recompute - runs unchanged, just later. You are not rewriting any of it. The release job additionally emits the member's own notification where rounds_new > 0, using an existing notification type with a ledgerKinds case, and stamps released_at on its queue row for idempotency.
+
+The immediate paths set released_at = now() in the same INSERT. connect-whs on initial connect, and sync-whs-one when run manually, both behave exactly as they do today with zero latency added. A connection with initial_sync_complete = false always sets it. This is now a column value rather than a code path, so there is one less thing to get wrong.
+
+Re-evaluation of an already-released round still works: the gam update trigger keeps its existing column list, so a later pcc correction or hole_by_hole_fetched backfill re-enqueues as it does now, because released_at is already non-null on those rows.
+
+PUBLIC READERS - STOP POINT FOUR IS NARROWER THAN BRIEFED
+
+Because the evaluator is now gated at the trigger, every store it writes is already correct without touching a single reader. What remains is only the readers that select from whs_scores directly. Audit and report that list before changing anything: the merged feed RPC (get_suggested_feed_v3 and whatever projects whs_score_id), the Explore Rounds boards and board_qualifies, course-level aggregates and stat bands, Discover sections including Personal Bests and standout rounds, and the compare sheet. Social surfaces filter released_at is not null. A member's own surfaces - their handicap page, profile, round detail, history - do not filter and must show their round the moment it lands.
+
+BACKFILL
+
+Every existing row in whs_scores has released_at null after the column is added, which would hide the entire history from every social surface. Ben's DDL sets released_at = created_at for all existing rows in the same transaction. Do not write a reader that assumes null means unreleased without that backfill having run; confirm with Ben that it has before you ship any reader change.
+
+SECURITY - OUT OF SCOPE FOR YOU, REPORTED FOR COMPLETENESS
+
+notify_friend_content_recompute carries a service_role JWT literal in its body. Ben is rotating it and moving it to vault. Do not reproduce that key anywhere, do not copy the function body into any file, and if you touch that function leave the credential handling to Ben.
