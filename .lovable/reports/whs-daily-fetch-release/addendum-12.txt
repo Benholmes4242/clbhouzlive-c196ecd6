@@ -1,0 +1,29 @@
+ADDENDUM 12 — BOTH TEST CHANGES APPROVED, AND A RULING ON THE TWO SHARED CORES
+
+QUESTION 1 - APPROVED
+
+The failure is a correct report of an approved refactor: 44837f0827 moved the per-connection body into _shared/whs-sync-connection.ts, and a source-text assertion pinned to sync-whs-due/index.ts could not survive that. Your replacement follows the chain across both files and adds a guard against a direct upsertScores call reappearing in the sweep, so it covers more than the original. Make the change.
+
+QUESTION 2 - APPROVED, ALL THREE LINES
+
+Your explanation resolves it: the fixture mutes one type in each of the first two categories, which is why today reads "9 of 11", so twelve categories with the new one defaulting to on gives "10 of 12". Change lines 44, 45 and 48, and add the named-category test you described - present by name, containing rounds_released and the two migrated types, and neither of those two still sitting in its old category.
+
+THE RULING THAT MATTERS - THERE IS ONE SHARED CORE, NOT TWO
+
+Your warning at the end of question 1 is the real finding. You are telling me that when whs-fetch-core.ts is wired in it brings a SECOND upsertScores call site alongside the one already in whs-sync-connection.ts. Two shared modules both owning the round write is precisely the duplication Addendum 10's ruling 2 existed to prevent, and it would have arrived quietly as a test adjustment rather than as a decision.
+
+So, before you resume Addendum 10: there is exactly one module that calls upsertScores, anywhere in the function tree. Reconcile the two.
+
+If whs-sync-connection.ts already is the shared fetch-and-upsert core, then the draft whs-fetch-core.ts is redundant and is deleted. If the draft is the better shape - the narrow fetchAndUpsertRounds(sb, connection, token, stampReleased) I approved - then it absorbs whs-sync-connection.ts and that file goes.
+
+Then check what is left of whs-sync-connection.ts against ruling 2. If it holds backoff, next_sync_after, push emission, error-code mapping or initial_sync_complete handling, that is caller policy and it does not belong in _shared. It belongs with the sweep, and the new worker gets its own, because those two callers are entitled to differ.
+
+Report which of the two survives and what moved out of it before building anything on top.
+
+Once reconciled, strengthen the test rather than duplicating it again: assert exactly one upsertScores call site across the whole tree, not one per file. A per-file count passes happily the day a third copy appears in a fourth file.
+
+ON THESE TESTS GENERALLY
+
+The gap you named - nothing checks that upsertScores is reached on every path rather than inside a branch that can be skipped - is real, and it is a symptom of the shape of these tests. They read source files as strings and grep them. They break on every refactor, as this one just did, and they cannot tell you whether the code does the right thing, only whether it still looks the same.
+
+Do not rewrite them now. But the release behaviour is the one thing that must not break silently, so add one genuine behavioural test alongside them: a round written with stampReleased false has released_at null, enqueues no gam evaluation and fires no friend-content call; stamping released_at then does all three, exactly once. That test will still be true after the next refactor, which is more than any of the grep assertions can claim.

@@ -1,0 +1,31 @@
+ADDENDUM 11 — ON CHANGING THE TWO FAILING TESTS
+
+THE RULE, BEFORE THE TWO ANSWERS
+
+A test that fails because behaviour I approved has changed gets updated. A test that fails because behaviour changed in a way nobody approved gets investigated, and the code is what moves. The difference is not always obvious from inside the failure, which is why both of these come to me rather than being decided in the re-run.
+
+QUESTION 1 - courseMappingOnSync, THE sync-whs-due CASE. NO, NOT YET.
+
+I have not seen the two assertions you propose, nor the ones they would replace, so there is nothing for me to approve. Report, in the next message and before changing anything:
+
+The exact assertion that now fails, verbatim, and the exact value it received instead of the one it expected.
+
+The exact two assertions you propose to put in its place, verbatim.
+
+Which change caused the failure. Name it precisely - the released_at stamping already deployed into the old sweep, the draft shared fetch core at 2d75c63c56 being picked up by the test, or something else. "The behaviour changed" is not an answer; I need the specific commit or edit.
+
+And the one that matters most: whether the behaviour the old assertion was protecting still holds in production. That test exists because course mapping on sync broke once before. If your two new assertions check something narrower than the old one did, say so plainly and say what stops being covered.
+
+If the honest answer is that the draft core changed course handling and the test is correctly reporting it, then the core is wrong and we fix the core.
+
+QUESTION 2 - THE SETTINGS CATEGORY COUNT. YES, WITH TWO CONDITIONS.
+
+Going from eleven categories to twelve is a direct and approved consequence of Addendum 10, so updating that test is legitimate.
+
+Condition one, and check this before you change the number: your proposed "10 of 12 on" implies the new category is OFF by default. If that is what the code currently does, change the code, not the test. "Your rounds and handicap" must default to ON. It carries rounds_released, which is the 07:00 notification the entire pipeline exists to deliver, and a member who has muted nothing must receive it. If the fixture deliberately mutes categories and the expected count follows from that, say so and the number stands.
+
+Condition two: do not leave it as a bare count. A test asserting "12" tells you nothing about which twelve. Add an assertion that the category "Your rounds and handicap" is present by name, and that rounds_released and the two migrated own-handicap types sit inside it. A count test passes just as happily when the wrong category has been added.
+
+UNBLOCKED WHILE YOU WAIT
+
+Two things Addendum 10 was waiting on are now live in the database and you can build against them: the admin guard for the pipeline card, which is public.admin_is_full() with the service-role bypass clause copied verbatim from get_admin_health_jobs; and the send_after column on notifications, with its insert-trigger WHEN clause and its update trigger, so the evaluator's deferral can be built now. When a rate prompt falls outside 08:00-20:59, insert the notification as normal with send_after set to the next window open. Do not drop it, and do not write to push_notification_queue yourself.
