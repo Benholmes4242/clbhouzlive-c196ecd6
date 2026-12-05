@@ -1,0 +1,95 @@
+BRIEF — WHS SYNC: THE DAILY FETCH-AND-RELEASE PIPELINE
+
+WHY THIS EXISTS. England Golf have agreed the integration on the basis that we fetch each member once a day rather than polling, and release all new scores together at a fixed hour rather than trickling them out. Today's sync-whs-due runs four times a day, takes 25 connections per run and has no ordering, so the same people are starved on every run. Measured in production on 4 December: six members last synced at 08:00:38 to 08:00:57, consecutive, the tail of that run, all with status ok, no errors, not deferred, and skipped by both the 14:00 and 20:00 runs. Separately, with 57 connected members a cap of 25 makes "everyone inside 12 hours" arithmetically impossible: two runs fit in a 12-hour window, two runs is 50 syncs, 50 is fewer than 57. So ordering and cap are two different faults and both need fixing. This brief replaces the model entirely. Build it in the phases given, in order, and report after each phase before starting the next.
+
+THE TWO CONSTANTS, defined once and referenced everywhere, never hardcoded at a call site. FETCH_WINDOW is 18:00 to 04:00 Europe/London. RELEASE_AT is 07:00 Europe/London. Both must be single named values that can be changed in one place. The window sits in the evening deliberately: a member is fetched ONCE per day at their own slot, so that slot has to fall after the day's golf and before the release, or their round waits for the following day's drop. The three-hour gap between the end of the window and the release is retry room, not slack - a member who fails at 03:30 must still be rescued before the release.
+
+=====================================================================
+PHASE 0 - THE IMMEDIATE FIX. Ships on its own, today, before anything else in this brief.
+=====================================================================
+
+Two changes to the existing sync-whs-due only. FIRST, add ORDER BY last_synced_at ASC NULLS FIRST to the query that selects due connections. If there is already an ORDER BY, report what it is and stop. Without this, whichever rows sit at the end of the plan's output are starved on every single run, permanently and invisibly. With oldest-first ordering, anyone missed by one run is at the front of the next, so starvation rotates instead of settling on the same names. NULLS FIRST so a connection that has never synced is served ahead of one that merely synced a while ago.
+
+SECOND, report before changing: what is the current per-run limit, where is it set, and what is it protecting against - an England Golf rate limit, the function's wall-clock budget, memory, or nothing deliberate? Measure the median and worst-case duration of a single member sync from the function logs and say how many fit inside the platform's wall-clock limit with 30 percent headroom. If the budget allows 40 or more, raise the limit to 40. If it does not, leave it as it is, say what the binding constraint is, and note that Phase 2 removes the constraint anyway.
+
+DO NOT make any other change in Phase 0. No schema, no new tables, no release logic. This is a holding fix.
+
+=====================================================================
+PHASE 1 - SCHEMA AND THE RELEASE GATE
+=====================================================================
+
+THE PRINCIPLE: a score is fetched into the database as soon as we have it, and becomes VISIBLE only at the release. Nothing a member can see changes between releases.
+
+ADD to the scores table a column released_at timestamptz null, an index on (released_at), and a partial index on (user_id) WHERE released_at IS NULL so the release job finds pending rows quickly.
+
+THEN THE PART THAT MATTERS MOST. Do NOT ask every surface in the app to filter on released_at. Feed RPCs, leaderboards, handicap charts, course analytics, the gam evaluator, Echo, Top 100 and the admin console all read scores, and a single missed filter leaks unreleased rounds to members and to their friends. Instead: RENAME the physical table to whs_scores_all, and CREATE VIEW whs_scores AS SELECT * FROM whs_scores_all WHERE released_at IS NOT NULL. Every existing query then does the right thing untouched, and anything computed live from scores is automatically correct without being changed.
+
+THE VIEW MUST BE CREATED WITH security_invoker = true. A view without it runs with the definer's privileges and bypasses RLS on the underlying table - that is the exact hole found and closed in August, and recreating it here would reopen it across every score in the system. Verify after creation that a member selecting from whs_scores sees only their own permitted rows, and say in the report how you verified it.
+
+EVERY WRITER MUST TARGET whs_scores_all DIRECTLY, not the view. Grep for every insert, update, upsert and delete against whs_scores across edge functions, migrations, RPCs and triggers, list them all in the report, and repoint each one.
+
+THE UPSERT RULE, and this is the one that will bite if missed: England Golf returns the last 30 scores on every fetch, so an already-released score is re-fetched daily. The ON CONFLICT DO UPDATE clause must NEVER write released_at. A released score stays released; only a genuinely new row gets released_at null. Write a test for exactly this - upsert a released row, assert released_at is unchanged.
+
+CHECK AND REPORT: does whs_score_holes need the same treatment? Holes join to scores by score_id, so a hidden score should hide its holes by join - but if any surface queries whs_score_holes directly without joining through whs_scores, unreleased hole data is exposed. List every direct reader and say whether the join protects it. Do not add a second view unless the audit shows one is needed.
+
+THE HANDICAP INDEX CANNOT MOVE BEFORE THE SCORES DO. If a round is held until 07:00 but the index updates at 20:00, the member sees an index matching none of their visible rounds, and their friends see it move with no round behind it. Find where the index is stored - report the table and column - and add a pending_handicap_index alongside it. The fetch writes to pending only; the release moves pending to live and clears pending. Same rule for any other value the fetch writes straight through that a member can see.
+
+=====================================================================
+PHASE 2 - THE QUEUE AND THE WORKER
+=====================================================================
+
+NEW TABLE whs_sync_queue: id, connection_id, user_id, scheduled_for timestamptz not null, claimed_at timestamptz null, completed_at timestamptz null, attempt int not null default 0, last_error text null, created_at. Unique index on (connection_id, date of scheduled_for) so one member cannot be queued twice for the same day. Index on (scheduled_for) WHERE claimed_at IS NULL AND completed_at IS NULL.
+
+NEW FUNCTION claim_whs_sync_batch(p_limit int) RETURNS SETOF whs_sync_queue, modelled on the existing claim_push_queue_batch which already works in production. It selects unclaimed rows where scheduled_for <= now(), ORDER BY scheduled_for ASC, FOR UPDATE SKIP LOCKED, LIMIT p_limit, and stamps claimed_at. SKIP LOCKED is what makes concurrent workers safe - without it two workers hand the same member to England Golf twice.
+
+THE ENQUEUE JOB runs once a day at the start of FETCH_WINDOW. For every live connection it inserts one queue row with scheduled_for spread evenly across the window. The slot must be DETERMINISTIC from the connection id - a stable hash mapped onto the window - so a member keeps roughly the same time each day and the spread is even without coordination. A member who connects mid-window is enqueued immediately for that day.
+
+THE WORKER runs on a cron every minute. It calls claim_whs_sync_batch, then processes the claimed rows with BOUNDED CONCURRENCY - start at 10 simultaneous, as a named constant. Each sync is almost entirely network wait, so ten at once costs barely more wall time than one; this is what removes the cap problem rather than working around it. On success set completed_at and advance last_synced_at. On failure increment attempt, record last_error, and set scheduled_for to now() plus 90 minutes, up to 3 attempts. A member who fails all three misses that day's release and must appear on the Health page by name.
+
+RETRIES MATTER MORE THAN THEY LOOK. On 1 December a new member hit five consecutive England Golf 500s inside four minutes and gave up; one retry 90 minutes later would have rescued him silently.
+
+RATE LIMITING IS SET BY THE BATCH SIZE AND THE CRON PERIOD, not a separate limiter. At 10,000 members across a 10-hour window that is roughly 17 fetches a minute. Claim 20 a minute with concurrency 10 and the window completes with headroom. State in the report what batch size you chose and the resulting fetches per minute.
+
+=====================================================================
+PHASE 3 - THE RELEASE
+=====================================================================
+
+ONE JOB, at RELEASE_AT, in a SINGLE TRANSACTION. Set released_at = now() on every scores row where released_at is null. Move every pending_handicap_index to live and clear pending. Then, and only then, fire the downstream emitters: the gam evaluator, notifications, auto-posted rounds, and feed cache invalidation. If any part of the flip fails, the whole transaction rolls back - a member seeing three of their four new rounds is worse than seeing none.
+
+THE EMITTERS MUST RUN AFTER THE COMMIT, not inside the transaction, or a slow push call holds a lock across every score in the system. Commit, then dispatch.
+
+THE MEMBER NOTIFICATION fires at RELEASE_AT for members who actually have something new - never to a member with nothing released, which trains people to ignore it. Use the settled mechanism: one insert into notifications, and auto_queue_push_notification fans it out to push_notification_queue for every enabled device. Type must be an EXISTING type with a ledgerKinds case, not a novel one - a novel type cannot have been muted by anybody, which is a trick that works once and teaches members to turn notifications off if used twice. Route to the member's own handicap or rounds surface. Body under 60 characters, one claim and one nudge.
+
+=====================================================================
+PHASE 4 - VISIBILITY AND MEMBER COPY
+=====================================================================
+
+THE ADMIN HEALTH PAGE replaces FRESH/STALE/RE-AUTH/FAILING, because once every member is fetched once a day on their own slot, "over 12h" stops meaning anything. New numbers: fetched today against total connections, pending release, failed after all retries, queue depth, and the oldest unfetched slot. The failed list names members, the way the stale list does now.
+
+MEMBER-FACING COPY, and this is not optional polish - it is the condition on which the delay is acceptable. Add a single plain line wherever a member looks for a round that has not appeared yet: the handicap surface, and the connect flow's final screen. New rounds from England Golf appear at 7am the following morning. Exact wording is Ben's call; the requirement is that it appears BEFORE a member goes looking for a missing round, not after.
+
+=====================================================================
+THE TOKEN
+=====================================================================
+
+The whole pipeline still depends on EG_PREAUTH_TOKEN, captured by hand and lasting 10 hours. At 17 fetches a minute a dead token silently fails hundreds of members and they all miss the drop. Add a health check on a schedule through the fetch window that performs one lightweight authenticated call and, on failure, writes an admin notification naming the problem. Do NOT attempt to automate the capture in this piece of work - flag it as its own problem. Report whether a dead token currently produces a distinguishable error from a wrong-credentials failure, because the retry logic needs to tell them apart: a dead token must not burn a member's three attempts.
+
+=====================================================================
+WHAT MUST NOT CHANGE
+=====================================================================
+
+The per-user credential decrypt and England Golf authentication path. The six connect-whs error codes and their member-facing messages. The behaviour that a failed sync does not advance last_synced_at. The vault write and delete on connect and disconnect. RLS on every table touched. And no member-visible surface may change in Phases 0 to 3 - if a surface needs changing to work with the view, that is a finding to report, not a change to make.
+
+=====================================================================
+HOW TO CHECK IT
+=====================================================================
+
+After Phase 0: wait for one scheduled run and confirm the six members stale on 4 December are current. After a second run, confirm the stale set has ROTATED rather than repeated - different names means ordering works, the same names means it does not.
+
+After Phase 1: insert a score with released_at null and confirm it is invisible through whs_scores to a normal member, in the feed, on the leaderboards, in the handicap chart and in course analytics. Then confirm an already-released score survives a re-fetch with its released_at intact.
+
+After Phase 2: run one full window against production volume and confirm every live connection has exactly one completed queue row, no duplicates, nothing claimed twice. Deliberately fail one member's fetch and confirm it retries at 90 minutes and succeeds.
+
+After Phase 3: confirm the flip is atomic by killing the job mid-release in a test environment and verifying nothing is released. Confirm the notification reaches only members with new rounds.
+
+REPORT AT EVERY PHASE: what you changed, what you found that contradicted this brief, and anything you were asked to report and stop on. This brief was written without access to the deployed sync-whs-due, so where it describes current behaviour it is inference from production data, not from source. Correct it where it is wrong rather than building to it.
