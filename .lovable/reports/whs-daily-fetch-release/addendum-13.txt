@@ -1,0 +1,47 @@
+ADDENDUM 13 — RECONCILIATION APPROVED, PLUS FIVE RULINGS
+
+WHICH MODULE SURVIVES - APPROVED AS PROPOSED
+
+whs-fetch-core.ts survives as the narrow fetchAndUpsertRounds(sb, conn, token, stampReleased). whs-sync-connection.ts is deleted. connect-whs and sync-whs-one move onto the core. One upsertScores call site in the whole tree.
+
+Your allocation of what moves out is right and matches ruling 2, including the point I had not thought through: credential decryption and sign-in belong to the caller, and so does the rule that an expired pre-auth token leaves the row untouched. Keep that rule identical in every caller - it is the behaviour that stops a dead token being recorded as a member-level failure, and it is the kind of thing that quietly diverges.
+
+markFailure, computeNextSyncAfter and the backoff constants duplicated between sweep and worker is correct and intended. They are policy, the two callers are entitled to differ, and the sweep is being retired at cutover anyway.
+
+THE HANDICAP INDEX - NOT LIVE, FIX IT IN THE RECONCILIATION
+
+The worker is deployed but has never been invoked: none of its crons are scheduled. So no index has moved early and there is nothing to repair. Do not patch the dormant function ahead of the reconciliation; fix it as part of the one change.
+
+handicap_index_pending numeric has been added to whs_sync_queue. The sequence is: the core returns the fetched index; with stampReleased false the worker stores it on the queue row and writes nothing to user_profiles; whs-release applies it to user_profiles and writes the handicap snapshot in the same pass that stamps the rounds, before it sends the notification. With stampReleased true the core writes the index directly and the caller writes its own snapshot, exactly as today.
+
+PAGE SIZE - ADOPT THE CORE'S BEHAVIOUR, WITH TWO CONDITIONS
+
+Fetch 300 while initial_sync_complete is false. This is not a regression to guard against, it is a defect being fixed: a member whose connect timed out mid-import is currently stranded at 30 rounds for ever, because nothing afterwards ever asks for more than 30.
+
+Condition one: the caller must set initial_sync_complete on a successful full fetch, so this happens once per connection rather than every night. Confirm it does.
+
+Condition two: the worker logs a 300-score fetch distinctly from a 30, and counts them in its run summary. A 300-score fetch is several times the cost of a normal one, and if a number of connections are stuck incomplete, that needs to be visible as a number rather than discovered as a slow night.
+
+THE course_analytics_updated PUSH - ITS OWN FILE, YES. BUT NOT FROM THE RELEASE.
+
+Its own small file in _shared is fine. It touches no rounds, so it is not a second core.
+
+The part that needs ruling: whs-release must not send it. At 07:00 the member receives exactly one push, rounds_released. If whs-release currently sends course_analytics_updated as well, that is two pushes in the same second and it is the first thing a member would complain about.
+
+Report what still sends course_analytics_updated once the sweep is retired at cutover. If the honest answer is nothing, it is dead and should be removed rather than left as a type with no caller.
+
+HANDICAP CHECK - KEEP THE STRICTER ONE, BUT COERCE FIRST
+
+Number.isFinite over != null is right: != null admits NaN and admits a string, and a NaN index written to user_profiles would be worse than no index at all.
+
+One qualification. Number.isFinite("5.4") is false, so if England Golf ever returns the index as a string rather than a number, the stricter check silently drops a valid index. Coerce first and test the result - Number.isFinite(Number(x)) with a null and empty-string guard - rather than testing the raw value. Report what type the England Golf response actually carries today.
+
+THE BEHAVIOURAL TEST - YOUR SPLIT IS RIGHT
+
+Mocked test for the core side: deferred rounds are written with released_at null and the core itself makes no evaluation or friend-content call. That is the part you own and it is worth having.
+
+The database side does not need a synthetic test. The rounds Ben released by hand this afternoon were written with released_at null and stamped later, which is precisely the nightly sequence, and he is checking now whether each one picked up a gam_evaluation_queue row at the moment of stamping. That is the same assertion against real data with nothing to clean up afterwards. The result will be reported to you.
+
+ORDER OF WORK
+
+Reconcile the modules first and report which file survives and what moved out of it. The two approved test changes land after that, as a single whole-tree assertion for question 1 and alongside the new category for question 2. Nothing is scheduled and the sweep stays active until the whole of Addendum 10 is built.

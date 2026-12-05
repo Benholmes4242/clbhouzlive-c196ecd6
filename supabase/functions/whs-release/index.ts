@@ -1,19 +1,23 @@
 // whs-release — pg_cron every minute; exits at once before the London release
 // hour. For each completed queue row of today's run_date it stamps released_at
 // on that member's unreleased rounds (ONE write; the score triggers then run
-// the evaluator and friend recompute unchanged, addendum 5), emits the
-// member's own notification when rounds_new > 0, and stamps the queue row.
+// the evaluator and friend recompute unchanged, addendum 5), applies the
+// deferred handicap index (handicap_index_pending) to user_profiles and writes
+// its snapshot in the same pass, and stamps the queue row. It sends NO
+// course_analytics_updated push (Addendum 13): the member's single 07:00 push
+// is rounds_released, which lands with its notification category.
 // Idempotent: a stamped queue row is never claimed again, and the score
 // update only touches rows still null.
 import { adminClient, cronAuthFailure, readConfig } from "../_shared/whsQueueRuntime.ts";
 import { inReleasePeriod, londonParts, promisePool } from "../_shared/whsQueueRules.ts";
-import { maybeEnqueueAnalyticsPush, type ConnectionRow } from "../_shared/whs-sync-connection.ts";
+import { syncProfileHandicapIndex, insertHandicapSnapshotIfChanged } from "../_shared/eg-api.ts";
+import { coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
 
 const BATCH = 100;
 const WIDTH = 10;
 const BUDGET_MS = 90_000;
 
-interface QueueRow { id: number; connection_id: string; user_id: string; rounds_new: number }
+interface QueueRow { id: number; connection_id: string; user_id: string; rounds_new: number; handicap_index_pending: number | null }
 
 Deno.serve(async (req) => {
   const denied = cronAuthFailure(req);
@@ -26,7 +30,7 @@ Deno.serve(async (req) => {
     if (!inReleasePeriod(now, cfg.release_hour)) return Response.json({ ok: true, skipped: "before_release" });
     const runDate = londonParts(now).date;
 
-    let released = 0, notified = 0, roundsReleased = 0;
+    let released = 0, roundsReleased = 0, handicapsApplied = 0;
     while (Date.now() - startedAt < BUDGET_MS) {
       const claimToken = crypto.randomUUID();
       const { data, error } = await admin.rpc("claim_whs_release_batch", {
@@ -50,13 +54,14 @@ Deno.serve(async (req) => {
         }
         roundsReleased += scores?.length ?? 0;
 
-        if (row.rounds_new > 0 && scores && scores.length > 0) {
+        const pending = coerceHandicapIndex(row.handicap_index_pending);
+        if (pending != null) {
           try {
-            const sorted = [...scores].sort((a: any, b: any) => String(b.play_date ?? "").localeCompare(String(a.play_date ?? "")));
-            const conn = { id: row.connection_id, user_id: row.user_id } as ConnectionRow;
-            if (await maybeEnqueueAnalyticsPush(admin, conn, sorted as any)) notified++;
+            await syncProfileHandicapIndex(admin, row.connection_id, pending);
+            await insertHandicapSnapshotIfChanged(admin, row.connection_id, pending);
+            handicapsApplied++;
           } catch (e) {
-            console.error(`[whs-release] notification failed conn=${row.connection_id}:`, e);
+            console.error(`[whs-release] handicap apply failed conn=${row.connection_id}:`, e);
           }
         }
 
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const summary = { runDate, released, notified, roundsReleased, durationMs: Date.now() - startedAt };
+    const summary = { runDate, released, roundsReleased, handicapsApplied, durationMs: Date.now() - startedAt };
     if (released > 0) console.log(JSON.stringify({ fn: "whs-release", ...summary }));
     return Response.json({ ok: true, ...summary });
   } catch (err) {

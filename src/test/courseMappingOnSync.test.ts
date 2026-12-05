@@ -78,9 +78,23 @@ describe('sync wiring', () => {
     expect(fnBody.indexOf('upsertCoursesFromScores(client, scores)')).toBeLessThan(fnBody.indexOf('requestCourseMapping('));
     expect(fnBody).not.toMatch(/await\s+requestCourseMapping/);
   });
-  it.each(['connect-whs', 'sync-whs-due', 'sync-whs-one'])('%s reaches it through one upsertScores per sync', (fn) => {
-    const src = fs.readFileSync(`supabase/functions/${fn}/index.ts`, 'utf8');
-    expect(src.match(/await upsertScores\(/g)).toHaveLength(1);
+  // Addenda 12/13: exactly ONE upsertScores call site across the whole function
+  // tree (the shared fetch core); every sync caller reaches it through the core.
+  it('the whole function tree has exactly one upsertScores call site, in the fetch core', () => {
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.ts') ? [`${d}/${e.name}`] : []);
+    const sites = walk('supabase/functions').flatMap((f) =>
+      (fs.readFileSync(f, 'utf8').match(/await upsertScores\(/g) ?? []).map(() => f));
+    expect(sites).toEqual(['supabase/functions/_shared/whs-fetch-core.ts']);
+  });
+  it.each([
+    ['connect-whs', 'connect-whs/index.ts'],
+    ['sync-whs-due', 'sync-whs-due/syncConnection.ts'],
+    ['sync-whs-one', 'sync-whs-one/index.ts'],
+    ['whs-sync-worker', 'whs-sync-worker/syncConnection.ts'],
+  ])('%s reaches it through the fetch core', (_fn, file) => {
+    const src = fs.readFileSync(`supabase/functions/${file}`, 'utf8');
+    expect(src).toMatch(/await fetchAndUpsertRounds\(/);
     expect(src).not.toContain('requestCourseMapping');
   });
 });

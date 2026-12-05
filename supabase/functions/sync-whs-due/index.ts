@@ -15,12 +15,12 @@ import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-
 import { EgApiError, getPreAuthToken } from "../_shared/eg-api.ts";
 import {
   syncOneConnection,
-  preAuthTokenProblem,
   computeNextSyncAfter,
   MAX_CONSECUTIVE_FAILURES,
   type ConnectionRow,
   type SyncResult,
-} from "../_shared/whs-sync-connection.ts";
+} from "./syncConnection.ts";
+import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 
 /**
  * THE SHARED PRE-AUTH TOKEN IS NOT A MEMBER'S CREDENTIAL.

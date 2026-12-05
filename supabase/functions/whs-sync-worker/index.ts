@@ -8,10 +8,8 @@
 // Do not reorder that claim. OVERALL_BUDGET_MS stays 90s (Addendum 2).
 import { adminClient, cronAuthFailure, readConfig } from "../_shared/whsQueueRuntime.ts";
 import { shouldStopClaiming, promisePool, REPAIR_MARK } from "../_shared/whsQueueRules.ts";
-import {
-  syncOneConnection, preAuthTokenProblem, computeNextSyncAfter,
-  type ConnectionRow,
-} from "../_shared/whs-sync-connection.ts";
+import { syncOneConnection, computeNextSyncAfter, type ConnectionRow } from "./syncConnection.ts";
+import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 
 const OVERALL_BUDGET_MS = 90_000;
 
@@ -54,7 +52,7 @@ Deno.serve(async (req) => {
     if (connErr) throw new Error(`connections read failed: ${connErr.message}`);
     const conns = new Map((connData ?? []).map((c: any) => [c.id as string, c]));
 
-    let ok = 0, failed = 0, preauth = 0;
+    let ok = 0, failed = 0, preauth = 0, historyFetches = 0, latestFetches = 0;
     const markRow = async (row: QueueRow, patch: Record<string, unknown>) => {
       const { error } = await admin.from("whs_sync_queue").update(patch).eq("id", row.id).eq("claim_token", claimToken);
       if (error) console.error(`[whs-sync-worker] queue write failed id=${row.id}:`, error.message);
@@ -77,10 +75,11 @@ Deno.serve(async (req) => {
       }
       await admin.from("whs_connections").update({ last_attempted_at: new Date().toISOString() }).eq("id", conn.id);
       try {
-        // A connection that has never completed an initial sync always releases
-        // inline: the member is in the connect flow and must not wait for 07:00.
-        const release = conn.initial_sync_complete === true ? "defer" : "now";
-        const r = await syncOneConnection(admin, conn, false, release);
+        // Release mode (inline for an incomplete initial sync) is decided in
+        // ./syncConnection.ts; deferred runs return the index for the queue row.
+        const r = await syncOneConnection(admin, conn);
+        if (r.historyFetch === true) historyFetches++;
+        else if (r.historyFetch === false) latestFetches++;
         if (r.status === "preauth_expired") {
           preauth++;
           // Ours, not the member's: leave the row claimed for reclaim, no failure.
@@ -88,7 +87,12 @@ Deno.serve(async (req) => {
         }
         if (r.ok) {
           ok++;
-          await markRow(row, { completed_at: new Date().toISOString(), rounds_new: r.newRoundsImported ?? 0, last_error: null });
+          // Deferred: the index waits here; whs-release applies it to user_profiles
+          // and writes the snapshot when it stamps the rounds (Addendum 13).
+          await markRow(row, {
+            completed_at: new Date().toISOString(), rounds_new: r.newRoundsImported ?? 0, last_error: null,
+            handicap_index_pending: r.released ? null : (r.handicapIndexPending ?? null),
+          });
         } else {
           // syncOneConnection already applied consecutive_failures/next_sync_after.
           await fail(row, `${r.status}: ${r.error ?? ""}`);
@@ -107,7 +111,8 @@ Deno.serve(async (req) => {
       }
     });
 
-    const summary = { claimed: rows.length, succeeded: ok, failed, preauth, durationMs: Date.now() - startedAt };
+    // historyFetches (300-score pages) are several times the cost of latestFetches (30).
+    const summary = { claimed: rows.length, succeeded: ok, failed, preauth, historyFetches, latestFetches, durationMs: Date.now() - startedAt };
     console.log(JSON.stringify({ fn: "whs-sync-worker", ...summary }));
     return Response.json({ ok: true, ...summary });
   } catch (err) {

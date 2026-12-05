@@ -3,6 +3,8 @@
 // THE shared England Golf fetch core (WHS Addendum 10, ruling 2). Every caller
 // (connect-whs, sync-whs-one, sync-whs-due, whs-sync-worker) runs this and only
 // this for round data, so parsing and storage can never fork between them.
+// Addendum 13: this is the ONE upsertScores call site in supabase/functions
+// (enforced across the whole tree by courseMappingOnSync.test.ts).
 //
 // Owns: user details, scores and friends fetch; parse; course mapping and score
 // upsert (released_at stamped or left null); counter-flip requeue; friend
@@ -10,7 +12,10 @@
 // handicap index, written ONLY when stampReleased is true, because the index
 // moving before its rounds are visible is the release tell (ruling 2).
 //
-// Does NOT own (each caller's policy): handicap snapshots, next_sync_after and
+// Does NOT own (each caller's policy): credential decryption and sign-in
+// (including the rule that preauth_expired leaves the row untouched), handicap
+// snapshots, the deferred index (worker stores it on whs_sync_queue.
+// handicap_index_pending; whs-release applies it), next_sync_after and
 // backoff, pushes, the response/error codes the app reads, initial_sync_complete.
 //
 // Page size is a data rule, not a caller switch: a connection that has not
@@ -40,7 +45,11 @@ export interface CoreConnection {
 export interface NewRoundRow { upstream_score_id: unknown; course_id: string | null; play_date: string | null }
 
 export interface FetchCoreResult {
+  /** Coerced, finite index or null (coerceHandicapIndex). Returned in both modes;
+   *  written to user_profiles only when stampReleased is true. */
   handicapIndex: number | null;
+  /** Score page size requested this run: HISTORY_PAGE or LATEST_PAGE. */
+  pageSize: number;
   handicapWritten: boolean;
   scoresFetched: boolean;
   friendsFetched: boolean;
@@ -54,6 +63,20 @@ export interface FetchCoreResult {
 export const HISTORY_PAGE = 300;
 export const LATEST_PAGE = 30;
 export const HOLES_PER_RUN = 5;
+
+/**
+ * Addendum 13: coerce, then test. England Golf types HandicapIndex as a number
+ * (EgUserDetails), but a string "5.4" must not be silently dropped, and null,
+ * "" or NaN must never reach user_profiles. Number(null) is 0 and Number("")
+ * is 0, hence the explicit guard before coercion.
+ */
+export function coerceHandicapIndex(raw: unknown): number | null {
+  if (raw == null) return null;
+  if (typeof raw === "string" && raw.trim() === "") return null;
+  if (typeof raw !== "number" && typeof raw !== "string") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
 
 export function scorePageSize(conn: Pick<CoreConnection, "initial_sync_complete">): number {
   return conn.initial_sync_complete === true ? LATEST_PAGE : HISTORY_PAGE;
@@ -107,9 +130,10 @@ export async function fetchAndUpsertRounds(
   token: string,
   stampReleased: boolean,
 ): Promise<FetchCoreResult> {
+  const pageSize = scorePageSize(conn);
   const [user, scores, friends] = await Promise.all([
     egGetUserDetails(token),
-    egListScores(token, conn.passport_id, 1, scorePageSize(conn)).catch((e) => {
+    egListScores(token, conn.passport_id, 1, pageSize).catch((e) => {
       console.error(`[whs-fetch-core] list-scores failed for ${conn.id}:`, e);
       return null;
     }),
@@ -119,7 +143,7 @@ export async function fetchAndUpsertRounds(
     }),
   ]);
 
-  const handicapIndex = Number.isFinite(user.HandicapIndex) ? user.HandicapIndex : null;
+  const handicapIndex = coerceHandicapIndex((user as { HandicapIndex?: unknown }).HandicapIndex);
   let handicapWritten = false;
   if (stampReleased && handicapIndex != null) {
     await syncProfileHandicapIndex(sb, conn.id, handicapIndex);
@@ -157,7 +181,7 @@ export async function fetchAndUpsertRounds(
   }
 
   return {
-    handicapIndex, handicapWritten,
+    handicapIndex, pageSize, handicapWritten,
     scoresFetched: scores != null, friendsFetched: friends != null,
     scoreUpsert, friendsUpserted, holesEnriched, newRows,
   };

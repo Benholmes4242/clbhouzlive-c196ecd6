@@ -17,14 +17,11 @@ import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-
 import {
   egAuth,
   egGetUserDetails,
-  egListScores,
-  egListFriends,
-  upsertScores,
   insertHandicapSnapshotIfChanged,
   syncProfileHandicapIndex,
   EgApiError,
-  type EgFriend,
 } from "../_shared/eg-api.ts";
+import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
 
 // =============================================================================
 // Structured logging — mirrors sync-whs-due. Every run prints an ATTEMPT line at
@@ -170,56 +167,36 @@ interface SyncResult {
   firstRejectedUid: string | null;
 }
 
+// Caller policy only (Addendum 13): fetch, parse, storage, friends, holes and
+// the profile index (released inline) are _shared/whs-fetch-core.ts. The new
+// connection has initial_sync_complete false, so the core fetches the 300-score
+// history page.
 async function runInitialSync(
   client: SupabaseClient,
-  connectionId: string,
-  passportId: number,
+  conn: { id: string; user_id: string; passport_id: number },
   egToken: string,
-  handicapIndex: number,
 ): Promise<SyncResult> {
-  // 1. Initial handicap snapshot — guard against null/NaN handicap, otherwise
-  //    the INSERT silently fails (NOT NULL constraint) and we lose the baseline.
-  if (typeof handicapIndex === "number" && Number.isFinite(handicapIndex)) {
+  const core = await fetchAndUpsertRounds(
+    client, { ...conn, initial_sync_complete: false }, egToken, true,
+  );
+
+  // Initial handicap snapshot: only a finite (coerced) index, otherwise the
+  // INSERT silently fails (NOT NULL constraint) and we lose the baseline.
+  if (core.handicapIndex != null) {
     try {
-      await insertHandicapSnapshotIfChanged(client, connectionId, handicapIndex);
+      await insertHandicapSnapshotIfChanged(client, conn.id, core.handicapIndex);
     } catch (err) {
       console.error("[connect-whs] initial snapshot insert failed (non-fatal):", err);
     }
   } else {
-    console.warn(
-      `[connect-whs] skipping initial snapshot: handicapIndex=${handicapIndex} (not a finite number)`,
-    );
+    console.warn("[connect-whs] skipping initial snapshot: handicap index not a finite number");
   }
+  if (!core.scoresFetched) console.error("[connect-whs] initial score sync failed");
+  if (!core.friendsFetched) console.error("[connect-whs] initial friends sync failed");
 
-  // 2. First page of scores (most recent 300 - one page, capped)
-  //    Uses the SHARED mapper in _shared/eg-api.ts — the only score mapper.
-  //    That brings row-by-row degradation to the initial import too: one
-  //    unstorable row can no longer lose the member's entire history.
-  let scoresImported = 0;
-  let scoresRejected = 0;
-  let firstRejectedUid: string | null = null;
-  try {
-    const { Scores } = await egListScores(egToken, passportId, 1, 300);
-    const upsert = await upsertScores(client, connectionId, Scores);
-    scoresImported = upsert.written;
-    scoresRejected = upsert.rejected;
-    firstRejectedUid = upsert.failures[0]?.whsScoreUid ?? null;
-  } catch (err) {
-    console.error("[connect-whs] initial score sync failed:", err);
-    // Non-fatal — connection is still useful without scores; sync will retry
-  }
+  const scoresRejected = core.scoreUpsert.rejected;
+  const firstRejectedUid = core.scoreUpsert.failures[0]?.whsScoreUid ?? null;
 
-  // 3. Friends list
-  let friendsImported = 0;
-  try {
-    const { Friends } = await egListFriends(egToken, 1, 100);
-    friendsImported = await upsertFriends(client, connectionId, Friends);
-  } catch (err) {
-    console.error("[connect-whs] initial friends sync failed:", err);
-    // Non-fatal
-  }
-
-  // 4. Mark initial sync complete + record timestamp.
   //    If the import rejected any rows we must NOT report a clean success —
   //    a first import that silently dropped rounds is the worst version of
   //    this bug. Mirror sync-whs-due: status "partial", count and first
@@ -233,49 +210,19 @@ async function runInitialSync(
   await client
     .from("whs_connections")
     .update({
-      initial_sync_complete: true,
+      // Addendum 13 condition one: complete only after a successful scores
+      // fetch; otherwise the worker retries the 300-score history page.
+      ...(core.scoresFetched ? { initial_sync_complete: true } : {}),
       last_synced_at: new Date().toISOString(),
       last_sync_status: isPartial ? "partial" : "ok",
       last_sync_error: partialError,
       consecutive_failures: 0,
     })
-    .eq("id", connectionId);
+    .eq("id", conn.id);
 
-  if (isPartial) console.warn(`[connect-whs] partial initial import for ${connectionId}: ${partialError}`);
+  if (isPartial) console.warn(`[connect-whs] partial initial import for ${conn.id}: ${partialError}`);
 
-  return { scoresImported, friendsImported, scoresRejected, firstRejectedUid };
-}
-
-async function upsertFriends(
-  client: SupabaseClient,
-  connectionId: string,
-  friends: EgFriend[],
-): Promise<number> {
-  if (friends.length === 0) return 0;
-
-  const rows = friends.map((f) => ({
-    connection_id: connectionId,
-    friend_passport_id: f.PassportId,
-    friend_name: f.Name,
-    friend_gender: f.Gender,
-    friend_home_club: f.HomeClub?.Name ?? null,
-    friend_handicap_index: f.HandicapIndex,
-    friend_thumbnail_url: f.ThumbnailUrl,
-    friend_privacy_mode: f.PrivacyMode,
-    last_round_played_at: f.LastScore?.PlayDate?.split("T")[0] ?? null,
-    last_round_course_name: f.LastScore?.Course?.Name ?? null,
-    last_round_adjusted_gross: f.LastScore?.AdjustedGross ?? null,
-    last_seen_at: new Date().toISOString(),
-  }));
-
-  const { error } = await client
-    .from("whs_friends")
-    .upsert(rows, { onConflict: "connection_id,friend_passport_id" });
-  if (error) {
-    console.error("[connect-whs] upsert friends failed:", error);
-    return 0;
-  }
-  return rows.length;
+  return { scoresImported: core.scoreUpsert.written, friendsImported: core.friendsUpserted, scoresRejected, firstRejectedUid };
 }
 
 // =============================================================================
@@ -620,10 +567,8 @@ Deno.serve(async (req) => {
     try {
       syncResult = await runInitialSync(
         admin,
-        connection.id,
-        passportId,
+        { id: connection.id, user_id: user.id, passport_id: passportId },
         egToken,
-        userDetails.HandicapIndex,
       );
     } catch (err) {
       logLine("error", runId, "initial_sync_failed", {
@@ -631,24 +576,23 @@ Deno.serve(async (req) => {
         connection_id: connection.id,
         detail: classify(err).detail.slice(0, 300),
       });
-      // Non-fatal — connection is saved, sync worker will retry
-    }
-
-    // 8b. Write the federation figure onto the profile. This is the ONLY writer
-    //     of eg_handicap_index and it clears manual_handicap_index in the same
-    //     statement, so a member who had a manual figure cannot trip the
-    //     user_profiles_single_handicap_source check constraint.
-    if (Number.isFinite(userDetails.HandicapIndex)) {
-      try {
-        await syncProfileHandicapIndex(admin, connection.id, userDetails.HandicapIndex);
-      } catch (err) {
-        logLine("warn", runId, "profile_handicap_write_failed", {
-          user_id: user.id,
-          connection_id: connection.id,
-          detail: classify(err).detail.slice(0, 300),
-        });
+      // Non-fatal — connection is saved, sync worker will retry. The core never
+      // reached its index write, so keep the pre-Addendum-13 behaviour: the
+      // profile still shows the index read at step 6.
+      const idx = coerceHandicapIndex(userDetails.HandicapIndex);
+      if (idx != null) {
+        try {
+          await syncProfileHandicapIndex(admin, connection.id, idx);
+        } catch (e) {
+          logLine("warn", runId, "profile_handicap_write_failed", {
+            user_id: user.id, connection_id: connection.id, detail: classify(e).detail.slice(0, 300),
+          });
+        }
       }
     }
+
+    // 8b. The profile index is written by the core inside runInitialSync
+    //     (released inline), so there is no separate write here.
 
     // 9. Success payload
     const success: ConnectSuccess = {
