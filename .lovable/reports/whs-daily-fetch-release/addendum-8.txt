@@ -1,0 +1,47 @@
+ADDENDUM 8 TO THE WHS SYNC BRIEF — SCHEDULED JOBS ARE PART OF THE READER SURFACE, PLUS THREE RULINGS
+
+THE GAP IN THE AUDIT
+
+Your reader audit covered app code and database functions reachable from the repo. It did not cover pg_cron. Twenty-odd scheduled jobs touch rounds or round-derived data, several of them every ten minutes, and they are as much a reader surface as any RPC. Treat them as in scope from now on.
+
+Three have been pulled and classified against the Addendum 7 rule. The results, so you do not redo them:
+
+create_round_posts (jobid 116, every 10 minutes) - the auto-posting path. Reads gam_round_stats, which is evaluator-derived and therefore already gated. Its candidate window keys off gam_round_stats.created_at, which under this design is stamped when the evaluator fires at 07:00, so the job picks the night's rounds up at 07:10 and posts them. NO CHANGE NEEDED. Do not add a filter here.
+
+refresh_latest_records_cache (jobid 68, every 10 minutes) - sources records from gam_course_legends_view, which is gated, but joins whs_scores directly in two LATERAL subqueries: the course_par derivation via whs_score_holes, and the score_id resolution that matches ws.adjusted_gross or ws.stableford_points against the legend's value. An unreleased round with a matching value could be selected as the linked score. Both LATERAL subqueries need and ws.released_at is not null. Deferred, see below.
+
+friend_content_nightly (jobid 58, 04:00 daily) - carries no leak, but it runs three hours BEFORE the release, so compute_all_friend_featured_rounds and compute_all_friend_rivalries would permanently compute without that morning's rounds and the friend surfaces would sit a day behind. The fix is timing, not filtering: Ben will move the job to 07:30 at cutover, after the release has drained. Its three delegate functions are being pulled and you will be told whether any of them also needs the filter.
+
+RULING - RELEASE NOTIFICATION TYPE. ADD A NEW ONE.
+
+notifications.type is a plain text column with no check constraint and no enum, so a new type needs no schema change and no SQL. There is no existing round-release type, and course_analytics_updated would render as a generic inbox item on the most-seen notification the app will ever send. Rejected.
+
+Use rounds_released. Add its ledgerKinds inbox case and its copy and route it like any other type. Confirm whether auto_queue_push_notification filters by type before fanning out to push_notification_queue; if it carries an allowlist, rounds_released goes in it.
+
+On the copy: this notification is the 07:00 ritual. It should read as the day's rounds arriving, not as a sync completing. Propose the exact wording in your report before shipping it.
+
+RULING - RATE-COURSE PROMPTS. MY PREVIOUS INSTRUCTION IS WITHDRAWN.
+
+Addendum 7 told you to build an 08:00 job. Do not. One already exists: jobid 157, played-rating-reminders-nightly, runs at 19:17 Europe/London against the played-rating-reminders edge function, and the rate_course_prompt type is live with 81 rows.
+
+19:17 sits inside the 08:00-20:59 window, so a round released at 07:00 is already eligible that same evening with no timing change. The only change needed is to eligibility: key it off released_at rather than created_at or play_date, with a window covering the preceding 24 hours. Report what that function currently keys off - if it already keys off created_at, overnight-arriving rounds were being handled this way before the pipeline existed and the behaviour is unchanged.
+
+CRON - THE HOUSE AUTHENTICATION PATTERN
+
+sync-whs-due authenticates with one header: x-cron-secret, carrying vault.decrypted_secrets where name = 'whs_cron_secret'. No Authorization header, no anon key.
+
+Make whs-sync-enqueue, whs-sync-worker, whs-release and whs-sync-prune accept exactly that header and secret, and confirm it in your report. Ben will not schedule any of the four until you have, because a mismatch produces four jobs that 401 every two minutes in silence.
+
+jobid 87 is sync-whs-due-every-6h, schedule 0 8,14,20,2. It stays active until cutover - it stamps released_at inline now, so it is doing no harm and it is keeping members synced until the new pipeline takes over. Ben disables it at cutover, not before.
+
+SECURITY NOTE, NOT YOURS TO FIX
+
+jobid 129, onboarding-nudge-sequence, carries a shared secret as a string literal in its cron command rather than reading it from vault. On the list, behind the service_role key already being rotated.
+
+DEFERRED - DO NOT START THESE
+
+The two LATERAL filters in refresh_latest_records_cache. The released_at filter on the whs_scores branch of stat_browse_base's played union. whs_handicap_distribution, a matview refreshed daily at 03:00 by jobid 59, needing a drop-and-recreate rather than a replace. All three affect only narrow or cosmetic cases and are scheduled after the pipeline is live.
+
+STILL BLOCKING GO-LIVE
+
+The consolidation of connect-whs and sync-whs-one onto the shared single-member sync. The rounds_released type and its copy. The rate-prompt eligibility change. Confirmation of the cron header. The admin guard used by the existing health RPC, reported, so the pipeline card can be served by a SECURITY DEFINER function carrying it. And Ben's confirmation that the four crons are scheduled, jobid 87 is disabled and jobid 58 is moved.
