@@ -2757,10 +2757,15 @@ export type Database = {
           end_index: number | null
           ended_at: string | null
           id: string
+          requested_at: string
+          requested_by: string
+          responded_at: string | null
+          responded_by: string | null
           share_name: boolean
           show_on_profile: boolean
           start_index: number
           started_at: string
+          status: string
           user_id: string
           coach_link_change: number | null
           coach_link_measured: boolean | null
@@ -2773,10 +2778,15 @@ export type Database = {
           end_index?: number | null
           ended_at?: string | null
           id?: string
+          requested_at?: string
+          requested_by?: string
+          responded_at?: string | null
+          responded_by?: string | null
           share_name?: boolean
           show_on_profile?: boolean
           start_index: number
           started_at?: string
+          status?: string
           user_id: string
         }
         Update: {
@@ -2786,10 +2796,15 @@ export type Database = {
           end_index?: number | null
           ended_at?: string | null
           id?: string
+          requested_at?: string
+          requested_by?: string
+          responded_at?: string | null
+          responded_by?: string | null
           share_name?: boolean
           show_on_profile?: boolean
           start_index?: number
           started_at?: string
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -2838,6 +2853,48 @@ export type Database = {
           {
             foreignKeyName: "coach_links_coach_user_id_fkey"
             columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_responded_by_fkey"
+            columns: ["responded_by"]
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
@@ -23674,6 +23731,7 @@ export type Database = {
         Args: { p_owner_user_id: string; p_viewer_user_id: string }
         Returns: boolean
       }
+      cancel_coach_request: { Args: { p_link_id: string }; Returns: Json }
       canonical_club_name_v2: { Args: { p_name: string }; Returns: string }
       capture_all_leaderboard_snapshots: {
         Args: Record<PropertyKey, never>
@@ -23830,6 +23888,18 @@ export type Database = {
       }
       club_base_name: { Args: { p: string }; Returns: string }
       club_key_v2: { Args: { p_name: string }; Returns: string }
+      coach_add_golfer: {
+        Args: { p_business_id?: string; p_golfer_id: string }
+        Returns: Json
+      }
+      coach_display_name: {
+        Args: { p_business_id: string; p_coach_user_id: string }
+        Returns: string
+      }
+      coach_expire_stale: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       coach_index_at: {
         Args: { p_at: string; p_user: string }
         Returns: number
@@ -23851,6 +23921,26 @@ export type Database = {
           >
         }
         Returns: boolean
+      }
+      coach_notify: {
+        Args: {
+          p_actor: string
+          p_data: Json
+          p_link: string
+          p_message: string
+          p_title: string
+          p_to: string[]
+          p_type: string
+        }
+        Returns: undefined
+      }
+      coach_settle_notifications: {
+        Args: { p_link: string; p_status: string }
+        Returns: undefined
+      }
+      coach_side_members: {
+        Args: { p_business_id: string; p_coach_user_id: string }
+        Returns: string[]
       }
       compute_all_friend_featured_rounds: {
         Args: Record<PropertyKey, never>
@@ -26663,6 +26753,7 @@ export type Database = {
         }[]
       }
       get_my_coach: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_coach_requests: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_course_best: {
         Args: { p_course_id: string }
         Returns: {
@@ -30546,6 +30637,10 @@ export type Database = {
           member_score: number
           pos: number
         }[]
+      }
+      respond_coach_link: {
+        Args: { p_accept: boolean; p_link_id: string }
+        Returns: Json
       }
       retag_hole_photo: {
         Args: { p_hole_no: number; p_id: string }
