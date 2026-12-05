@@ -21485,6 +21485,7 @@ export type Database = {
           connection_id: string
           enqueued_at: string
           failed_at: string | null
+          handicap_index_pending: number | null
           id: number
           last_error: string | null
           released_at: string | null
@@ -21501,6 +21502,7 @@ export type Database = {
           connection_id: string
           enqueued_at?: string
           failed_at?: string | null
+          handicap_index_pending?: number | null
           id?: never
           last_error?: string | null
           released_at?: string | null
@@ -21516,6 +21518,7 @@ export type Database = {
           connection_id?: string
           enqueued_at?: string
           failed_at?: string | null
+          handicap_index_pending?: number | null
           id?: never
           last_error?: string | null
           released_at?: string | null
@@ -23752,6 +23755,7 @@ export type Database = {
           connection_id: string
           enqueued_at: string
           failed_at: string | null
+          handicap_index_pending: number | null
           id: number
           last_error: string | null
           released_at: string | null
@@ -23781,6 +23785,7 @@ export type Database = {
           connection_id: string
           enqueued_at: string
           failed_at: string | null
+          handicap_index_pending: number | null
           id: number
           last_error: string | null
           released_at: string | null
