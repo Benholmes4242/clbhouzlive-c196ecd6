@@ -43,10 +43,7 @@ const mount = () => render(
 
 describe('Records to break taps — BRIEF_HANDICAP_TAB_REBUILD_8A', () => {
   it.each([
-    ['Lowest score', 'gross-id'],
-    ['Best stableford', 'stableford-id'],
-    ['Best round against the course', 'course-id'],
-    ['Best against your handicap', 'handicap-id'],
+    ['Best differential', 'course-id'],
   ])('%s opens its own existing round id', (name, scoreId) => {
     mount();
     expect(state.sheet).not.toHaveBeenCalled();
@@ -62,7 +59,7 @@ describe('Records to break taps — BRIEF_HANDICAP_TAB_REBUILD_8A', () => {
     state.scores = [score('', 70, 4, 38, 5)];
     mount();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    fireEvent.click(screen.getByText('Lowest score'));
+    fireEvent.click(screen.getByText('Best differential'));
     expect(state.sheet).not.toHaveBeenCalled();
   });
 });

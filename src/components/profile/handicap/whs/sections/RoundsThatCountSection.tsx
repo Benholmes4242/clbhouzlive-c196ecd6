@@ -33,7 +33,10 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useAllScores } from '@/lib/whs/hooks';
 import { formatDayMonthShortGB } from '@/i18n/format';
 
-import { HcpSection } from './HcpSection';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { Button } from '@/components/ui/button';
+import { countingCopy, counterMean, formatIndex, trimMean, r1, words } from '../handicapTab106Rules';
+import '../profileHandicap106.css';
 import { CHART } from '../charts';
 import LastTwentyBars from '../charts/LastTwentyBars';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
@@ -54,12 +57,13 @@ const SLOT_H = 40;
 interface Props {
   connectionId: string;
   userId?: string | null;
+  currentHandicap?: number | null;
 }
 
 /** To-par suffix: E, +n, or a true-minus figure. */
 const fmtToPar = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : `\u2212${-n}`);
 
-const RoundsThatCountSection: React.FC<Props> = ({ connectionId, userId = null }) => {
+const RoundsThatCountSection: React.FC<Props> = ({ connectionId, userId = null, currentHandicap = null }) => {
   const { t } = useTranslation(['common']);
   const { data: allScores, isLoading } = useAllScores(connectionId);
 
@@ -111,22 +115,6 @@ const RoundsThatCountSection: React.FC<Props> = ({ connectionId, userId = null }
 
   if (isLoading || total === 0) return null;
 
-  // ── Withheld: fewer than a full window ────────────────────────────────
-  if (withheld) {
-    return (
-      <HcpSection
-        hairline
-        kicker={t('common:handicap.roundsThatCount.eyebrow')}
-        heading={t('common:handicap.roundsThatCount.heading')}
-        meta={t('common:handicap.roundsThatCount.metaAll', { count: total })}
-      >
-        <p style={{ margin: 0, fontSize: 13, color: CHART.MUTE, lineHeight: 1.55 }}>
-          {t('common:handicap.roundsThatCount.withheldBody', { count: total })}
-        </p>
-      </HcpSection>
-    );
-  }
-
   /* THE CUT (§4.4): the highest differential among rounds where is_counter
      is true — the eighth-best. Every counter sits on or under it, every
      non-counter above, so the line and the bar colours cannot disagree.
@@ -159,133 +147,32 @@ const RoundsThatCountSection: React.FC<Props> = ({ connectionId, userId = null }
     });
   };
 
-  return (
-    <>
-      <HcpSection
-        hairline
-        kicker={t('common:handicap.mechanism.kicker')}
-        heading={t('common:handicap.mechanism.title')}
-      >
-        {/* §4.1 caption. */}
-        <p style={{ margin: '0 0 14px', fontSize: 12.5, fontWeight: 400, lineHeight: 1.45, color: CHART.MUTE }}>
-          {t('common:handicap.mechanism.caption')}
-        </p>
-
-        {/* AA2 detail block — two lines, always rendered (newest by default). */}
-        <div data-testid="mechanism-detail" style={{ height: SLOT_H, marginBottom: 6 }}>
-          {selected && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                <span
-                  data-testid="detail-course"
-                  style={{
-                    fontSize: 12.5, fontWeight: 700, color: CHART.INK, minWidth: 0,
-                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  }}
-                >
-                  {selected.course_name ?? ''}
-                </span>
-                <span
-                  data-testid="detail-counts"
-                  style={{ fontSize: 12.5, fontWeight: 700, flexShrink: 0, color: selected.is_counter ? A.IMPROVED : CHART.MUTE }}
-                >
-                  {selected.is_counter
-                    ? t('common:handicap.roundsThatCount.counts')
-                    : t('common:handicap.roundsThatCount.doesNotCount')}
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 4, whiteSpace: 'nowrap' }}>
-                {([
-                  ['gross', selected.gross != null
-                    ? `${selected.gross}${selected.par != null ? ` (${fmtToPar(selected.gross - selected.par)})` : ''}`
-                    : ''],
-                  ['net', selected.net != null ? String(selected.net) : ''],
-                  ['diff', selected.diff != null ? fmtDiff(selected.diff) : ''],
-                ] as const).map(([k, v]) => (
-                  <span key={k} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
-                    <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: CHART.DIM }}>
-                      {t(`common:handicap.mechanism.detail.${k}`)}
-                    </span>
-                    <span data-testid={`detail-${k}`} style={{ fontSize: 12.5, fontWeight: 700, color: CHART.INK, ...FIG }}>{v}</span>
-                  </span>
-                ))}
-                <span data-testid="detail-date" style={{ fontSize: 11, fontWeight: 600, color: CHART.DIM, marginLeft: 'auto', ...FIG }}>
-                  {formatDayMonthShortGB(selected.play_date)}
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-
-        <LastTwentyBars
-          rounds={window20.map((r) => ({ diff: r.diff, counts: r.is_counter }))}
-          cut={cutLine != null ? { value: cutLine } : null}
-          oldestLabel={t('common:handicap.mechanism.oldest', { date: formatDayMonthShortGB(window20[0].play_date) })}
-          newestLabel={t('common:handicap.mechanism.newest', { date: formatDayMonthShortGB(window20[window20.length - 1].play_date) })}
-          selectedIndex={selIdx}
-          onSelectIndex={onSelect}
-          labels={window20.map(roundLabel)}
-        />
-
-        {/* §4.6 THE COUNTING EIGHT — two-column tiles, best first, full course names. */}
-        {countingEight.length > 0 && (
-          <>
-            <div
-              style={{
-                marginTop: 22, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.14em',
-                textTransform: 'uppercase', color: A.IMPROVED,
-              }}
-            >
-              {t('common:handicap.mechanism.countingEight')}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 10 }}>
-              {countingEight.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  data-round-id={r.id}
-                  aria-label={roundLabel(r)}
-                  aria-pressed={activeId === r.id}
-                  onClick={() => onSelect(window20.findIndex((w) => w.id === r.id))}
-                  style={{
-                    display: 'flex', flexDirection: 'column', gap: 10,
-                    padding: '11px 12px 10px', borderRadius: 12, background: MEMBER_PANEL,
-                    border: 0, margin: 0, textAlign: 'left', minWidth: 0,
-                    font: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
-                    /* Dim the other seven only when the selected round is one of the eight. */
-                    opacity: activeId != null && activeId !== r.id && countingEight.some((c) => c.id === activeId) ? 0.55 : 1,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 12.5, fontWeight: 600, lineHeight: 1.3,
-                      color: inkWithAlpha(CHART.INK, 0.86), overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {r.course_name ?? ''}
-                  </span>
-                  <span style={{ marginTop: 'auto', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 600, color: CHART.DIM, whiteSpace: 'nowrap' }}>
-                      {formatDayMonthShortGB(r.play_date)}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 22, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1,
-                        fontVariantNumeric: 'tabular-nums lining-nums', color: A.IMPROVED,
-                      }}
-                    >
-                      {fmtDiff(r.diff as number)}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </HcpSection>
-
-    </>
-  );
+  const copy = countingCopy(window20.length, counters.length);
+  const mean = counterMean(counterWindow(allScores ?? []));
+  const next = window20.filter(r => !r.is_counter && r.diff != null).sort((a,b) => (a.diff as number)-(b.diff as number))[0];
+  const cutValues = window20.map(r => r.diff).filter((d): d is number => d != null);
+  const lo = cutValues.length ? Math.min(...cutValues) : 0, hi = cutValues.length ? Math.max(...cutValues) : 0;
+  const cutHeight = cutLine == null ? 0 : hi === lo ? 41 : 10 + (cutLine-lo)/(hi-lo)*62;
+  return <section className="ph106-section">
+    <div className="ph106-head"><Head86 kicker="Rounds that count" title={copy.title}/><p className="ph106-lead">{copy.lead}</p></div>
+    <div data-testid="mechanism-detail" className="ph106-detail">{selected && <>
+      <div className="ph106-detail-top"><span data-testid="detail-course" className="ph106-detail-course">{selected.course_name ?? ''}</span><span data-testid="detail-counts" className={`ph106-detail-status ${selected.is_counter ? 'ph106-green' : ''}`}>{selected.is_counter ? t('common:handicap.roundsThatCount.counts') : t('common:handicap.roundsThatCount.doesNotCount')}</span></div>
+      <div className="ph106-detail-bottom">{([
+        ['gross',selected.gross != null ? `${selected.gross}${selected.par != null ? ` (${fmtToPar(selected.gross-selected.par)})` : ''}` : ''],
+        ['net',selected.net != null ? String(selected.net) : ''], ['diff',selected.diff != null ? fmtDiff(selected.diff) : '']
+      ] as const).map(([key,value]) => <span key={key}><i>{t(`common:handicap.mechanism.detail.${key}`)}</i><span data-testid={`detail-${key}`}>{value}</span></span>)}<span data-testid="detail-date" className="ph106-detail-date">{formatDayMonthShortGB(selected.play_date)}</span></div>
+    </>}</div>
+    <div className="ph106-bars"><div className="ph106-bars-chart"><LastTwentyBars rounds={window20.map(r => ({diff:r.diff,counts:r.is_counter}))} cut={cutLine != null ? {value:cutLine} : null} selectedIndex={selIdx} onSelectIndex={onSelect} labels={window20.map(roundLabel)}/></div>
+      {cutLine != null && <span data-ph106-cut className="ph106-cut" style={{bottom:cutHeight+18}}>{fmtDiff(cutLine)}</span>}
+      <div className="ph106-bars-axis"><span>Oldest · {formatDayMonthShortGB(window20[0].play_date)}</span><span>Newest · {formatDayMonthShortGB(window20[window20.length-1].play_date)}</span></div>
+    </div>
+    {countingEight.length > 0 && <div className="ph106-card ph106-count-card">
+      {countingEight.map(r => { const position=window20.findIndex(w => w.id===r.id)+1; return <Button key={r.id} type="button" variant="ghost" className="ph106-count-row" data-round-id={r.id} aria-label={roundLabel(r)} aria-pressed={activeId===r.id} onClick={() => onSelect(position-1)} style={{opacity:activeId != null && activeId!==r.id && countingEight.some(c => c.id===activeId) ? .55 : 1}}>
+        <span className="ph106-count-diff">{fmtDiff(r.diff as number)}</span><span className="ph106-count-course"><b>{r.course_name ?? ''}</b><small>{formatDayMonthShortGB(r.play_date)}</small></span><span className={`ph106-leaves ${position <= 5 ? 'ph106-soon' : ''}`}>{window20.length===20 ? position===1 ? 'Leaves next' : `Leaves in ${position}` : ''}</span>
+      </Button>; })}
+      {mean != null && currentHandicap != null && r1(mean)===r1(currentHandicap) && <div className="ph106-count-row ph106-summary" data-ph106-index-row><span className="ph106-count-diff">{formatIndex(currentHandicap)}</span><span className="ph106-count-course"><b>Your index</b><small>The average of these {words(counters.length)} is {trimMean(mean)}</small></span></div>}
+      {window20.length===20 && next && <div className="ph106-count-row ph106-next-line" data-ph106-next-line><span className="ph106-count-diff">{fmtDiff(next.diff as number)}</span><span className="ph106-count-course"><b>Next in line</b><small>{next.course_name} · {formatDayMonthShortGB(next.play_date)}</small></span></div>}
+    </div>}
+  </section>;
 };
-
 export default RoundsThatCountSection;

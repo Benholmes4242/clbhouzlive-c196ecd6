@@ -37,10 +37,12 @@ import { format } from 'date-fns';
 
 import { useHandicapHistory } from '@/lib/whs/hooks';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import type { WhsConnection } from '@/lib/whs/types';
+import type { WhsScore, WhsConnection } from '@/lib/whs/types';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
-import { HcpSection } from './HcpSection';
+import { Button } from '@/components/ui/button';
+import { capsLine, rangeTiles, formatIndex } from '../handicapTab106Rules';
+import '../profileHandicap106.css';
 import { CHART, DEAD_BAND } from '../charts/tokens';
 import { IndexWindowChart } from '@/components/handicap/IndexWindowChart';
 import { indexWindow, windowSpanLabel } from '@/lib/whs/indexWindow';
@@ -48,6 +50,8 @@ import type { ChartRound } from '@/lib/whs/lastFive';
 
 interface Props {
   connection: WhsConnection;
+  scores?: readonly WhsScore[];
+  currentHandicap?: number | null;
   /** Rendered directly under the headline, before the range chips (the lock card). */
   belowHeadline?: React.ReactNode;
   /** The member's shared last five (src/lib/whs/lastFive.ts), drawn as dots on the chart. */
@@ -80,11 +84,6 @@ const HEAD_LABEL: React.CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-/** Plus handicaps render with a leading '+'. */
-function formatIndex(v: number): string {
-  return v < 0 ? `+${Math.abs(v).toFixed(1)}` : v.toFixed(1);
-}
-
 /** A movement: true minus when down, '+' when up, "0.0" when held. */
 function formatMove(d: number): string {
   if (Math.abs(d) < DEAD_BAND) return '0.0';
@@ -103,7 +102,7 @@ interface Pt {
   edge?: 'lead' | 'trail';
 }
 
-const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, rounds = [] }) => {
+const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, rounds = [], scores = [], currentHandicap = null }) => {
   const { t } = useTranslation(['common']);
   const { data: history, isLoading } = useHandicapHistory(connection.id, 'all');
 
@@ -136,11 +135,6 @@ const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, round
 
   /* THE RANGE ROW follows the chips (BRIEF_ONE_INDEX_CHART): high and low of
      the index in force across the SELECTED window. */
-  const range = useMemo(() => {
-    const vals = (view?.pts ?? []).map((p) => p.v);
-    if (vals.length === 0) return null;
-    return { high: Math.max(...vals), low: Math.min(...vals), today: vals[vals.length - 1] };
-  }, [view]);
 
   const pts = view?.pts ?? [];
   const chartPoints = useMemo(
@@ -232,67 +226,24 @@ const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, round
   }
 
   const chips = (
-    <div style={{ display: 'flex', gap: 6, marginTop: 14 }}>
-      {(Object.keys(DAYS) as WindowKey[]).map((k) => {
-        const on = k === win;
-        return (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={on}
-            onClick={() => scopeWindow(k)}
-            style={{
-              borderRadius: 999,
-              padding: '4px 9px',
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              background: on ? CHART.GRID : 'transparent',
-              border: on ? '1px solid transparent' : `1px solid ${CHART.BORDER}`,
-              color: on ? CHART.INK : CHART.DIM,
-            }}
-          >
-            {CHIP_LABEL[k]}
-          </button>
-        );
-      })}
+    <div className="ph106-chips">
+      {(Object.keys(DAYS) as WindowKey[]).map(k => (
+        <Button key={k} type="button" variant="ghost" className="ph106-chip" aria-pressed={k === win} onClick={() => scopeWindow(k)}>{CHIP_LABEL[k]}</Button>
+      ))}
     </div>
   );
+  const range = rangeTiles(pts);
+  const caps = capsLine(scores, history ?? [], currentHandicap);
+  const toneClass = (tone: string) => tone === A.IMPROVED ? 'ph106-green' : tone === A.DRIFTED ? 'ph106-red' : tone === A.DIM ? 'ph106-dim' : '';
 
   const dotIdx = idx ?? pts.length - 1;
 
   return (
-    <HcpSection first>
-      {drawable && (
-        <div
-          data-hcp-headline
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={HEAD_LABEL}>{label}</div>
-            <div
-              style={{
-                marginTop: 6,
-                fontSize: 52,
-                fontWeight: 700,
-                letterSpacing: '-0.04em',
-                lineHeight: 0.9,
-                color: valueTone,
-                ...FIG,
-              }}
-            >
-              {value}
-            </div>
-          </div>
-          <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, color: moveColor, ...FIG }}>
-              {move}
-            </div>
-            <div style={{ ...HEAD_LABEL, letterSpacing: '0.14em', marginTop: 4 }}>{windowLabel}</div>
-          </div>
-        </div>
-      )}
+    <section className="ph106-index">
+      {drawable && <div data-hcp-headline className="ph106-headline">
+        <div><div className="ph106-kicker">{label}</div><div className={`ph106-value ${toneClass(valueTone)}`}>{value}</div></div>
+        <div className="ph106-movement"><div className={`ph106-move ${toneClass(moveColor)}`}>{move}</div><div className="ph106-window">{windowLabel}</div></div>
+      </div>}
 
       {belowHeadline}
 
@@ -327,13 +278,7 @@ const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, round
             onPointerCancel={() => {
               dragging.current = false;
             }}
-            style={{
-              margin: '14px 0 0',
-              touchAction: 'none',
-              position: 'relative',
-              cursor: 'pointer',
-              userSelect: 'none',
-            }}
+            className="ph106-chart"
           >
             <IndexWindowChart
               points={chartPoints}
@@ -344,24 +289,16 @@ const IndexSection: React.FC<Props> = ({ connection, belowHeadline = null, round
             />
           </div>
 
-          {range && !chartLevel && (
-            <div data-hcp-range style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-              {([
-                ['high', range.high, CHART.INK, t('common:handicap.walk.rangeHighWindow', { window: CHIP_LABEL[win], defaultValue: `${CHIP_LABEL[win]} high` })],
-                ['low', range.low, CHART.DOWN, t('common:handicap.walk.rangeLowWindow', { defaultValue: 'Low' })],
-              ] as const).map(([k, v, c, l], i) => (
-                <div key={k} style={{ textAlign: i === 0 ? 'left' : 'right' }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: c, ...FIG }}>{formatIndex(v)}</div>
-                  <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.11em', textTransform: 'uppercase', color: CHART.DIM, marginTop: 2 }}>
-                    {l}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {range && !chartLevel && <div data-hcp-range className="ph106-range">
+            {range.map(tile => <div className="ph106-tile" key={tile.label}>
+              <b className={tile.label === 'Low' ? 'ph106-green' : ''}>{formatIndex(tile.value)}</b><span>{tile.label}</span><small>{tile.caption}</small>
+            </div>)}
+          </div>}
+          {caps && <p className="ph106-caps">Your 12-month low is <b>{formatIndex(caps.low)}</b>. {caps.past ? <>Your index is past <b>{formatIndex(caps.soft)}</b>, so every rise above it is halved</> : <>If your index ever climbs past <b>{formatIndex(caps.soft)}</b>, the rise above it is halved</>}, and it can never go higher than <b>{formatIndex(caps.hard)}</b>.</p>}
+
         </>
       )}
-    </HcpSection>
+    </section>
   );
 };
 

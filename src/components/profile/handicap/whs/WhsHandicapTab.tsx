@@ -6,7 +6,8 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import WhsConnectScreen from './WhsConnectScreen';
 import HandicapDashboard from './HandicapDashboard';
 import NotConnectedSection from './sections/NotConnectedSection';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import './profileHandicap106.css';
 
 interface Props {
   userId: string;
@@ -14,16 +15,14 @@ interface Props {
   ownerFirstName?: string | null;
 }
 
-const SkeletonView = () => (
-  <div className="px-5 pt-10 pb-6">
-    <Skeleton variant="dark" className="h-3 w-44 rounded mb-5" />
-    <Skeleton variant="dark" className="h-16 w-28 rounded mb-3" />
-    <Skeleton variant="dark" className="h-4 w-36 rounded mb-8" />
-    <div className="space-y-3">
-      <Skeleton variant="dark" className="h-4 w-32 rounded" />
-      <Skeleton variant="dark" className="h-20 w-full rounded-xl" />
-      <Skeleton variant="dark" className="h-20 w-full rounded-xl" />
+export const SkeletonView = () => (
+  <div className="ph106-skeleton" aria-hidden="true">
+    <div className="ph106-skeleton-index"><span className="ph106-bone ph106-bone-kicker"/>
+      <div className="ph106-skeleton-value-row"><span className="ph106-bone ph106-bone-value"/><div><span className="ph106-bone ph106-bone-move"/><span className="ph106-bone ph106-bone-window"/></div></div>
+      <div className="ph106-chips">{[0,1,2].map(n => <span key={n} className="ph106-bone ph106-bone-chip"/>)}</div>
+      <span className="ph106-bone ph106-bone-chart"/><div className="ph106-range">{[0,1,2].map(n => <span key={n} className="ph106-bone ph106-bone-tile"/>)}</div>
     </div>
+    <section className="ph106-section"><div className="ph106-head"><span className="ph106-bone ph106-bone-next-kicker"/><span className="ph106-bone ph106-bone-title"/></div><div className="ph106-skeleton-card"><span className="ph106-bone ph106-bone-card"/></div></section>
   </div>
 );
 
@@ -61,32 +60,9 @@ export const WhsHandicapTab: React.FC<Props> = ({ userId, ownerFirstName = null 
   // state instead (dark card matches the /handicap route theme).
   if (isError) {
     return (
-      <div
-        style={{
-          minHeight: '60vh',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 14,
-          padding: 24,
-          textAlign: 'center',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-        }}
-      >
-        <div style={{ fontSize: 16, fontWeight: 700, color: '#F8FAFC' }}>
-          Couldn't load your handicap
-        </div>
-        <div style={{ fontSize: 13, color: 'rgba(248,250,252,0.65)', maxWidth: 280 }}>
-          Check your connection and try again.
-        </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          style={{ background: '#F7931E', color: '#0F172A', border: 'none', borderRadius: 999, padding: '10px 20px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}
-        >
-          Retry
-        </button>
+      <div className="ph106-error">
+        <div className="ph106-error-title">Couldn't load your handicap</div><div className="ph106-error-body">Check your connection and try again.</div>
+        <Button type="button" variant="ghost" className="ph106-white-button" onClick={() => refetch()}>Retry</Button>
       </div>
     );
   }

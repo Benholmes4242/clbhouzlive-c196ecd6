@@ -1,32 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { useHandicapTrend, useCounters } from '@/lib/whs/hooks';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { COPY106, reauthCopy } from './handicapTab106Rules';
+import './profileHandicap106.css';
+import { useHandicapTrend, useCounters, useAllScores, useHandicapHistory } from '@/lib/whs/hooks';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { WhsConnection } from '@/lib/whs/types';
 import { getSyncHealth } from '@/lib/whs/syncHealth';
 
-// ── ONE SCROLLING PAGE, LED BY THE NEXT-ROUND PROJECTION ─────────────────
-// The Today / Form / Circle tabs are gone. The three view components
-// (TodayView / TrendsView / CircleView) were deleted 10 Sep 2026 — their inner
-// blocks mount here directly, in the fixed page order:
-//
-//   Index (with lock card) · Ageing out · Rounds that count · Holes ·
-//   Records to break · Footer provenance
-//
-// SECTION A IS THE SHELL ONLY. Each block below still renders its existing
-// pre-rebuild UI; sections B–K replace them one at a time with the flat
-// HcpSection grammar. Blocks the brief removes entirely (greeting/weather,
-// achievements tile, streaks, pulse, compare entry, invite, posted-history
-// panel, your-courses rail, thirds panel) stay mounted until their lettered
-// section takes them off — nothing disappears before its replacement exists.
-//
-// `./views/*` and `./types` (HandicapSubtab, LEGACY_SUBTAB_ALIAS,
-// resolveHandicapSubtab) were deleted 10 Sep 2026.
+// Brief 106: existing shared score/history caches feed the section projections.
+// Order: Index · What's next · Rounds that count · Strokes · Records · provenance.
+// Real counting flags and all projection maths remain in the WHS helpers.
 
 import IndexSection from './sections/IndexSection';
 import { useLastFiveChartRounds } from '@/lib/whs/lastFive';
-import LockedCard from './sections/LockedCard';
-import AgeingOutSection from './sections/AgeingOutSection';
+import WhatsNextSection from './sections/WhatsNextSection';
 import RoundsThatCountSection from './sections/RoundsThatCountSection';
 import HolesSection from './sections/HolesSection';
 import PersonalBestsSection from './sections/PersonalBestsSection';
@@ -48,6 +36,9 @@ interface Props {
 }
 
 export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnProfile = false, readOnly = false, ownerFirstName = null }) => {
+  const navigate = useNavigate();
+  const { data: scores } = useAllScores(connection.id);
+  const { data: history } = useHandicapHistory(connection.id, 'all');
   // Single source of truth - see src/lib/whs/syncHealth.ts. Status only.
   const [syncHealth] = useState(() => getSyncHealth(connection));
   const reauthRequired = syncHealth.kind === 'reauth_auth';
@@ -96,33 +87,15 @@ export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnPr
        height plus CHROME_TOP_GAP + CHROME_BREATHING, from the island's BOTTOM
        edge — so this page-level 32 was a second, hero-sized clearance stacked
        on top of it. Removed; the shared constant is the only owner. */
-    <div className="pb-10" style={{ paddingTop: 0 }}>
-      {showReauthBanner && (
-        <div
-          className="mx-4 mt-0 mb-3 p-3 rounded-xl flex gap-2.5 text-[13px]"
-          style={{ background: 'rgba(239,68,68,0.06)', color: '#EF4444' }}
-        >
-          <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-          <p className="leading-snug">
-            Your stored handicap-provider credentials no longer work. We can't refresh your data. Please
-            disconnect and reconnect.
-          </p>
-        </div>
-      )}
-
-      {/*
-        THE GREETING AND WEATHER LINE IS REMOVED (Section A). TodayGreeting was deleted 10 Sep 2026.
-      */}
-
-      {/* 1 — HANDICAP INDEX */}
-      <IndexSection connection={connection} rounds={lastFive} belowHeadline={<LockedCard connectionId={connection.id} />} />
-
-      {/* 1b — AGEING OUT (renders only when a counter is about to expire) */}
-      <AgeingOutSection connectionId={connection.id} currentHandicap={currentHandicap} isOwnProfile={isOwnProfile} />
+    <div className="ph106-root">
+      {showReauthBanner && <div className="ph106-reauth"><b>{COPY106.reconnectTitle}</b><p>{reauthCopy(connection.last_synced_at)}</p><Button type="button" variant="ghost" className="ph106-white-button" onClick={() => navigate('/manage/handicap')}>Reconnect</Button></div>}
+      <div className={showReauthBanner ? 'ph106-faded' : undefined}>
+      <IndexSection connection={connection} rounds={lastFive} scores={scores ?? []} currentHandicap={currentHandicap}/>
+      <WhatsNextSection scores={scores ?? []} currentHandicap={currentHandicap}/>
 
       {/* 2 — ROUNDS THAT COUNT (the "Next round" dial section was cut in
           phase 1.6: no dial, no score stepper, no course picker) */}
-      <RoundsThatCountSection connectionId={connection.id} userId={userId} />
+      <RoundsThatCountSection connectionId={connection.id} userId={userId} currentHandicap={currentHandicap} />
 
       {/* 3 — HOW YOU SCORE A HOLE */}
       <HolesSection userId={userId} connectionId={connection.id} readOnly={readOnly} />
@@ -134,13 +107,16 @@ export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnPr
         currentHandicap={currentHandicap}
         viewMode={viewMode}
         ownerFirstName={ownerFirstName}
+        history={history ?? []}
       />
 
       {/* FOOTER — provenance only. */}
       <HandicapFooter
-        membershipNumber={connection.membership_number}
+        provider={connection.provider}
+        lastSyncedAt={connection.last_synced_at}
       />
 
+      </div>
     </div>
   );
 };

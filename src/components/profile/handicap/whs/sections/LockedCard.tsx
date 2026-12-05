@@ -14,14 +14,8 @@
  * The projection ranks differentials for a HYPOTHETICAL state only; which real
  * rounds count is read from is_counter (countsTowardIndex), never restated.
  */
-import React from 'react';
-import { Lock } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useAllScores } from '@/lib/whs/hooks';
 import { counterWindow, countsTowardIndex } from '@/lib/whs/counting';
 import { indexFromDifferentials, indexWithCandidate } from '@/lib/whs/coursePlay';
-import { MEMBER_PANEL } from '@/lib/tokens/surfaces';
-import { CHART } from '../charts/tokens';
 
 /** Worse than any real differential (the WHS cap is far below this). */
 const WORST_CANDIDATE = 1e6;
@@ -49,29 +43,3 @@ export function lockFacts(recentFirst: readonly Scored[]): LockFacts | null {
   return { worstCounting: Math.max(...counting) };
 }
 
-const fmt = (d: number) => (d < 0 ? `\u2212${Math.abs(d).toFixed(1)}` : d.toFixed(1));
-
-const LockedCard: React.FC<{ connectionId: string }> = ({ connectionId }) => {
-  const { t } = useTranslation(['common']);
-  const { data: scores } = useAllScores(connectionId);
-  const facts = scores ? lockFacts(scores) : null;
-  if (!facts) return null;
-  const tone = CHART.DOWN;
-  return (
-    <div
-      data-hcp-lock
-      style={{ marginTop: 14, background: MEMBER_PANEL, border: `1px solid ${tone}`, borderRadius: 12, padding: '11px 13px' }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: tone }}>
-        <Lock size={13} strokeWidth={2.4} aria-hidden />
-        {t('common:handicap.lock.title')}
-      </div>
-      <p style={{ margin: '4px 0 0', fontSize: 12.5, fontWeight: 400, lineHeight: 1.45, color: CHART.MUTE }}>
-        {t('common:handicap.lock.body', { worst: fmt(facts.worstCounting),
-        })}
-      </p>
-    </div>
-  );
-};
-
-export default LockedCard;

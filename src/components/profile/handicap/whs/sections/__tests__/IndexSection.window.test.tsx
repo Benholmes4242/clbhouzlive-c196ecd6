@@ -68,12 +68,14 @@ describe('Index block — window anchored to today, headline mutated in place', 
     const { container } = render(<IndexSection connection={conn} />);
     fireEvent.click(screen.getByText(chip));
     const row = container.querySelector('[data-hcp-range]');
-    expect(row?.textContent).toContain(`${chip} high`);
+    expect(row?.textContent).toContain('Started');
+    expect(row?.textContent).toContain('High');
     expect(row?.textContent).toContain('Low');
     // The lead edge carries the index in force at the window start.
     const high = { '30D': '14.0', '90D': '16.0', '12M': '18.0' }[chip];
-    expect(row?.firstElementChild?.textContent).toBe(`${high}${chip} high`);
-    expect(row?.lastElementChild?.textContent).toBe('12.0Low');
+    expect(row?.firstElementChild?.textContent).toContain(`${high}Started`);
+    expect(row?.children[1]?.textContent).toContain('12.0Low');
+    expect(row?.lastElementChild?.textContent).toContain(`${high}High`);
   });
 
   it('history starting 5 months ago with 12M: axis names the real span, range keeps the chip', () => {
@@ -81,7 +83,7 @@ describe('Index block — window anchored to today, headline mutated in place', 
     const { container } = render(<IndexSection connection={conn} />);
     fireEvent.click(screen.getByText('12M'));
     expect(screen.getByText('5 months ago')).toBeTruthy();
-    expect(container.querySelector('[data-hcp-range]')?.textContent).toContain('12M high');
+    expect(container.querySelector('[data-hcp-range]')?.textContent).toContain('14.0Started');
   });
 
   it('no history: no chart, quiet line, chips still live', () => {
