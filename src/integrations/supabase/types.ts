@@ -21322,6 +21322,7 @@ export type Database = {
           play_date: string
           raw_holes_payload: Json | null
           raw_payload: Json | null
+          released_at: string | null
           slope_rating: number | null
           stableford_points: number | null
           total_holes: number
@@ -21357,6 +21358,7 @@ export type Database = {
           play_date: string
           raw_holes_payload?: Json | null
           raw_payload?: Json | null
+          released_at?: string | null
           slope_rating?: number | null
           stableford_points?: number | null
           total_holes: number
@@ -21391,6 +21393,7 @@ export type Database = {
           play_date?: string
           raw_holes_payload?: Json | null
           raw_payload?: Json | null
+          released_at?: string | null
           slope_rating?: number | null
           stableford_points?: number | null
           total_holes?: number
