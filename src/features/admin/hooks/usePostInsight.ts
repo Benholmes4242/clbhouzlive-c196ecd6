@@ -16,7 +16,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { ROUND_POST_TYPE } from '@/lib/posts/isRoundPost';
+import { NOT_ROUND_POST_FILTER } from '@/lib/posts/isRoundPost';
 import { stripMentionMarkup } from '@/lib/mentions/format';
 
 // Props keys verified against callsites:
@@ -60,7 +60,7 @@ export function usePostInsight(postId: string | null) {
           .eq('id', postId!)
           // A round post is not member-authored content: it has no insight to
           // show, so the sheet resolves to nothing rather than an empty card.
-          .neq('post_type', ROUND_POST_TYPE)
+          .or(NOT_ROUND_POST_FILTER)
           .maybeSingle(),
         supabase
           .from('analytics_events')

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { postKeys } from '@/queryKeys/posts';
-import { ROUND_POST_TYPE } from '@/lib/posts/isRoundPost';
+import { NOT_ROUND_POST_FILTER } from '@/lib/posts/isRoundPost';
 
 /**
  * Fetches total post count for a personal (user) profile.
@@ -12,7 +12,7 @@ import { ROUND_POST_TYPE } from '@/lib/posts/isRoundPost';
  * never render — 22 members saw a number the grid contradicted. The count
  * mirrors get_profile_posts exactly, with no exceptions (review posts
  * included, as the grid returns them):
- *   status = 'published'  ·  a post_media row exists  ·  post_type <> 'round'
+ *   status = 'published'  ·  a post_media row exists  ·  post_type IS NULL OR post_type <> 'round'
  *
  * The media requirement is expressed as an inner join and de-duplicated in JS:
  * an exact head count over a join counts JOINED ROWS (one per media item), so a
@@ -29,7 +29,7 @@ export function usePersonalPostsCount(userId?: string) {
         .eq('actor_type', 'personal')
         .eq('actor_id', userId!)
         .eq('status', 'published')
-        .neq('post_type', ROUND_POST_TYPE)
+        .or(NOT_ROUND_POST_FILTER)
         .limit(5000);
 
       if (error) {

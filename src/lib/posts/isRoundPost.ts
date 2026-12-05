@@ -18,6 +18,12 @@
 
 export const ROUND_POST_TYPE = 'round';
 
+/**
+ * SQL `post_type <> 'round'` evaluates to UNKNOWN for NULL, dropping untyped
+ * posts. PostgREST needs this OR so both NULL and typed non-round posts remain.
+ */
+export const NOT_ROUND_POST_FILTER = `post_type.is.null,post_type.neq.${ROUND_POST_TYPE}`;
+
 /** Anything carrying a post_type, in either snake or camel form. */
 export interface MaybeRoundPost {
   post_type?: string | null;
