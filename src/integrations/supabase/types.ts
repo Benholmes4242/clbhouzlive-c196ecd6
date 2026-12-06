@@ -2761,8 +2761,15 @@ export type Database = {
           ended_at: string | null
           ended_by: string | null
           id: string
+          period_set: boolean
+          proposed_at: string | null
+          proposed_by: string | null
+          proposed_end: string | null
+          proposed_start: string | null
           requested_at: string
           requested_by: string
+          requested_end: string | null
+          requested_start: string | null
           responded_at: string | null
           responded_by: string | null
           share_name: boolean
@@ -2783,8 +2790,15 @@ export type Database = {
           ended_at?: string | null
           ended_by?: string | null
           id?: string
+          period_set?: boolean
+          proposed_at?: string | null
+          proposed_by?: string | null
+          proposed_end?: string | null
+          proposed_start?: string | null
           requested_at?: string
           requested_by?: string
+          requested_end?: string | null
+          requested_start?: string | null
           responded_at?: string | null
           responded_by?: string | null
           share_name?: boolean
@@ -2802,8 +2816,15 @@ export type Database = {
           ended_at?: string | null
           ended_by?: string | null
           id?: string
+          period_set?: boolean
+          proposed_at?: string | null
+          proposed_by?: string | null
+          proposed_end?: string | null
+          proposed_start?: string | null
           requested_at?: string
           requested_by?: string
+          requested_end?: string | null
+          requested_start?: string | null
           responded_at?: string | null
           responded_by?: string | null
           share_name?: boolean
@@ -23782,6 +23803,7 @@ export type Database = {
         Args: { p_owner_user_id: string; p_viewer_user_id: string }
         Returns: boolean
       }
+      cancel_coach_dates: { Args: { p_link_id: string }; Returns: Json }
       cancel_coach_request: { Args: { p_link_id: string }; Returns: Json }
       canonical_club_name_v2: { Args: { p_name: string }; Returns: string }
       capture_all_leaderboard_snapshots: {
@@ -23940,8 +23962,17 @@ export type Database = {
       club_base_name: { Args: { p: string }; Returns: string }
       club_key_v2: { Args: { p_name: string }; Returns: string }
       coach_add_golfer: {
-        Args: { p_business_id?: string; p_golfer_id: string }
+        Args: {
+          p_business_id?: string
+          p_end?: string
+          p_golfer_id: string
+          p_start?: string
+        }
         Returns: Json
+      }
+      coach_apply_period: {
+        Args: { p_end: string; p_link: string; p_start: string }
+        Returns: undefined
       }
       coach_display_name: {
         Args: { p_business_id: string; p_coach_user_id: string }
@@ -23977,6 +24008,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      coach_month_end: { Args: { p_month: string }; Returns: string }
+      coach_month_label: { Args: { p_month: string }; Returns: string }
+      coach_month_start: { Args: { p_month: string }; Returns: string }
       coach_notify: {
         Args: {
           p_actor: string
@@ -23989,6 +24023,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      coach_period_error: {
+        Args: {
+          p_current_ok: boolean
+          p_end: string
+          p_ignore: string
+          p_start: string
+          p_user: string
+        }
+        Returns: string
+      }
+      coach_period_floor: { Args: Record<PropertyKey, never>; Returns: string }
       coach_settle_notifications: {
         Args: { p_link: string; p_status: string }
         Returns: undefined
@@ -23996,6 +24041,10 @@ export type Database = {
       coach_side_members: {
         Args: { p_business_id: string; p_coach_user_id: string }
         Returns: string[]
+      }
+      coach_start_index: {
+        Args: { p_at: string; p_user: string }
+        Returns: number
       }
       compute_all_friend_featured_rounds: {
         Args: Record<PropertyKey, never>
@@ -30226,8 +30275,10 @@ export type Database = {
         Args: {
           p_business_id?: string
           p_coach_user_id?: string
+          p_end?: string
           p_share_name?: boolean
           p_show_on_profile?: boolean
+          p_start?: string
         }
         Returns: Json
       }
@@ -30417,6 +30468,10 @@ export type Database = {
       process_top_ten_feed_events: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      propose_coach_dates: {
+        Args: { p_end?: string; p_link_id: string; p_start: string }
+        Returns: Json
       }
       prune_featured_rounds_history: {
         Args: Record<PropertyKey, never>
@@ -30693,6 +30748,10 @@ export type Database = {
           member_score: number
           pos: number
         }[]
+      }
+      respond_coach_dates: {
+        Args: { p_accept: boolean; p_link_id: string }
+        Returns: Json
       }
       respond_coach_link: {
         Args: { p_accept: boolean; p_link_id: string }
