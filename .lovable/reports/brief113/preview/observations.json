@@ -1,0 +1,18 @@
+[
+  {
+    "width": 320,
+    "height": 844,
+    "url": "http://localhost:8080/auth",
+    "visible_text": "stay in play\nContinue with email\n\nBy continuing, you agree to our Terms and Privacy Policy.\n\nLook around first\n\u203a",
+    "page_errors": [],
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "url": "http://localhost:8080/auth",
+    "visible_text": "stay in play\nContinue with email\n\nBy continuing, you agree to our Terms and Privacy Policy.\n\nLook around first\n\u203a",
+    "page_errors": [],
+    "overflow": false
+  }
+]
