@@ -4,7 +4,7 @@
 .coach-title { font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:0;overflow-wrap:anywhere; }
 .coach-lead { font-size:13.5px;line-height:1.5;color:var(--club-you-muted);margin:6px 0 0; }
 .coach-foot-row { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap; }
-.coach-action { background:var(--club-you-ink);color:var(--coach-canvas);border-radius:999px;height:36px;padding:0 16px;font-size:14px;font-weight:600;white-space:normal; }
+.coach-action { background:var(--club-you-ink);color:var(--coach-canvas);border-radius:12px;height:36px;padding:0 14px;font-size:13px;font-weight:700;white-space:normal; }
 .coach-action:hover { background:var(--club-you-ink);opacity:.9; }
 .coach-link { color:var(--club-you-muted);background:transparent;height:44px;padding:0;font-size:14px;font-weight:600;white-space:normal; }
 .coach-link:hover { background:transparent;color:var(--club-you-ink); }
@@ -24,7 +24,7 @@
 .coach-option>span { flex:1;min-width:0; }
 .coach-option b { display:block;font-size:14.5px;font-weight:600; }
 .coach-option small { display:block;font-size:12.5px;color:var(--club-you-muted);margin-top:2px; }
-.coach-danger { width:100%;height:46px;border-radius:999px;border:1px solid var(--coach-control-hair);background:transparent;color:var(--coach-danger);margin-top:10px;font-size:15px;font-weight:600;white-space:normal; }
+.coach-danger { width:100%;height:46px;border-radius:999px;border:1px solid var(--coach-control-hair);background:transparent;color:var(--coach-ink);margin-top:10px;font-size:15px;font-weight:600;white-space:normal; }
 .coach-person-row { display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--club-you-hair);background:transparent;border-radius:0;width:100%;height:auto !important;min-height:56px;white-space:normal !important;text-align:left;color:var(--club-you-ink); }
 [data-coach-find] .coach-search + .coach-person-row, [data-coach-find] .coach-search + .coach-search-state { margin-top:12px; }
 .coach-person-row>.coach-person-text { flex:1 1 auto;min-width:0;display:block; }
@@ -58,10 +58,9 @@
 .coach-legend i { width:7px;height:7px;display:inline-block;margin-right:5px;border-radius:2px; }
 .coach-chart { margin-top:16px;padding-top:14px;border-top:1px solid var(--club-you-hair); }
 .coach-chart-label { font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tee-sheet-dim);margin-bottom:8px; }
-.coach-chart svg { display:block;width:100%;height:110px;overflow:visible; }
+.coach-chart svg { display:block;width:100%;height:100px;overflow:visible; }
 .coach-chart line { stroke:var(--coach-grid); }
 .coach-chart path { fill:none;stroke:var(--club-you-ink);stroke-width:2; }
-.coach-chart path[data-dashed=true] { stroke:var(--coach-level);stroke-dasharray:3 4; }
 .coach-chart circle { fill:var(--club-you-ink); }
 .coach-chart text { fill:var(--club-you-muted);font-size:11px;font-weight:600; }
 .coach-axis { display:flex;justify-content:space-between;color:var(--tee-sheet-dim);font-size:10.5px; }
@@ -70,3 +69,77 @@
 
 .coach-search-state, .coach-search-state p { font-size:13px;line-height:1.5;color:var(--club-you-muted);margin:12px 0 0; }
 .coach-search-state p + p { margin-top:4px; }
+
+/* Brief 108 opt-in shapes, shared across pro and business coaching. Layout selectors
+ * for Button rows are doubled so shadcn base styles cannot win specificity. */
+.coach108 { margin-top:30px;min-width:0;color:var(--coach-ink); }
+.coach108 .cp86-head { padding:0 20px; }
+.coach108 .ov48-kicker { color:var(--coach-heading-muted); }
+.coach108-lead { margin:8px 20px 0;font-size:13px;line-height:1.5;color:var(--coach-body); }
+.coach108-results.coach-card { margin:14px 16px 0;padding:16px 14px;border-radius:22px;background:var(--coach-card-gradient);border-color:var(--coach-card-hair);color:var(--coach-ink); }
+.coach108-results .coach-big { gap:12px; }
+.coach108-results .coach-big b { letter-spacing:-.04em; }
+.coach108-results .coach-big span { max-width:none;min-width:0;font-size:13px;line-height:1.4;color:var(--coach-body); }
+.coach108-results .coach-legend { gap:4px;color:var(--coach-body); }
+.coach108-results .coach-legend b { color:var(--coach-ink); }
+.coach108-results .coach-chart { border-color:var(--coach-chart-hair); }
+.coach108-results .coach-chart-label { font-size:9.5px;letter-spacing:.13em;color:var(--coach-dim);margin-bottom:12px; }
+.coach108-results .coach-chart path { stroke:var(--coach-ink); }
+.coach108-results .coach-chart text { fill:var(--coach-secondary); }
+.coach108-results .coach-axis { color:var(--coach-axis); }
+.coach108-results .coach-foot { font-size:11.5px;line-height:1.45;color:var(--coach-dim); }
+.coach108-results .coach-link { font-size:13px;height:auto;margin-top:10px;color:var(--coach-heading-muted); }
+.coach-change-down,.coach-improved { color:var(--coach-green); }
+.coach-change-up { color:var(--coach-red); }
+.coach-change-level { color:var(--coach-ink); }
+.coach-up { background:var(--coach-red); }
+.coach108-list.coach-card { margin:14px 16px 0;padding:2px 14px;border-radius:22px;background:var(--coach-card-gradient);border-color:var(--coach-card-hair);color:var(--coach-ink); }
+.coach108-list-head { display:flex;justify-content:space-between;padding:13px 0 4px;font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--coach-label); }
+.coach108-list-row.coach108-list-row { display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 0;border-top:1px solid var(--coach-row-hair);height:auto;min-height:54px;width:100%;border-radius:0;white-space:normal;text-align:left;background:transparent;color:var(--coach-ink); }
+.coach108-list-row:hover { background:transparent;opacity:.8; }
+.coach108-avatar { width:34px;height:34px;border-radius:11px;background:var(--coach-avatar);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;border:1px solid var(--coach-row-hair); }
+.coach108-avatar img { width:100%;height:100%;object-fit:cover; }
+.coach108-list-name { min-width:0; }
+.coach108-list-name b { display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.coach108-list-name .pro-inline-name { display:flex;min-width:0;max-width:100%; }
+.coach108-list-name .pro-inline-text { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+.coach108-list-name small { display:block;font-size:11.5px;color:var(--coach-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.coach108-list-row em { font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right; }
+.coach108-next { color:var(--coach-dim); }
+.coach108-see-all { padding:11px 0 13px;width:100%;height:auto;border-top:1px solid var(--coach-row-hair);font-size:12px;font-weight:600;color:var(--coach-ink);border-radius:0; }
+.coach108-only { margin:8px 20px 0;font-size:11.5px;color:var(--coach-only); }
+.coach108-action-row { margin:14px 20px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap; }
+.coach108-action-row .coach-link { font-size:13px;color:var(--coach-secondary);height:36px; }
+.coach-confirm-actions { display:flex;gap:6px;align-items:center; }
+.coach-small.coach-small { height:32px;padding:0 12px;font-size:12.5px;border-radius:12px;white-space:nowrap; }
+.coach-confirm-actions .coach-link { color:var(--coach-secondary);font-weight:600; }
+.coach-decline-outline { border:1px solid var(--coach-invite-hair);background:transparent; }
+.coach108-relationship { margin:14px 16px 0;padding:14px;border-radius:18px;background:var(--coach-panel);border:1px solid var(--coach-invite-hair); }
+.coach108-kicker { font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coach-kicker); }
+.coach108-relationship p { margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--coach-heading-muted); }
+.coach108-relationship .coach-confirm-actions { margin-top:10px; }
+.coach108-yours { border-color:var(--coach-yours-hair); }
+.coach108-yours .coach108-kicker { color:var(--coach-green); }
+.coach108-index-row { display:flex;gap:18px;margin-top:12px; }
+.coach108-index-row b { display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums; }
+.coach108-index-row span { display:block;margin-top:2px;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--coach-label); }
+.coach108-invite { margin:10px 16px 0;padding:14px;border-radius:18px;background:var(--coach-panel);display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+.coach108-invite>div { flex:1;min-width:110px; }
+.coach108-invite b { display:block;font-size:14.5px;font-weight:700; }
+.coach108-invite span { display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--coach-body); }
+.coach108-invite .coach-action { flex:none;white-space:nowrap; }
+.coach-edit-request { padding:12px 0;border-top:1px solid var(--coach-row-hair); }
+.coach-edit-request p { font-size:13.5px;color:var(--coach-heading-muted);margin:0 0 8px; }
+.coach108-skeleton-head { padding:0 20px;display:flex;flex-direction:column;gap:10px; }
+.coach108-skeleton-head i,.coach108-skeleton-card { display:block;background:var(--coach-grid);border-radius:8px;max-width:100%; }
+.coach108-skeleton-head i:nth-child(1) { width:80px;height:10px; }
+.coach108-skeleton-head i:nth-child(2) { width:260px;height:22px; }
+.coach108-skeleton-head i:nth-child(3) { width:300px;height:12px; }
+.coach108-skeleton-card { height:300px;margin:14px 16px 0;border-radius:22px; }
+.pf98-coach-tile { position:relative; }
+.pf98-coach-tile .coach108-tile-arrow { position:absolute;top:8px;right:9px;font-size:13px;color:var(--coach-level); }
+@media(max-width:340px) { .coach108-request-row.coach108-request-row { gap:7px; } .coach108-request-row .coach-small { padding:0 8px; } .coach-confirm-actions { gap:3px; } }
+
+.coach108-activity-meta { margin-top:2px;font-size:11.5px;line-height:1.45;color:var(--coach-label); }
+.coach108-activity-meta + .coach-confirm-actions { margin-top:8px; }
+.pf98-coach-tile.pf98-coach-tile { display:block;height:auto;min-height:96px;white-space:normal;padding:13px 8px;text-align:center; }

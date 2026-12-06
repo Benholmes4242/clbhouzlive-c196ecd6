@@ -135,6 +135,8 @@ export function resolveKind(row: {
 }): KindSpec {
   const t = row.notif_type;
 
+  if (t === 'coach_request' || t === 'coach_invite' || t === 'coach_confirmed') return { left: 'actor', right: 'none' };
+
   // LIKES ------------------------------------------------------------
   if (t === 'like' || t === 'like_post') {
     const likers = Array.isArray(row.liker_avatar_urls) ? row.liker_avatar_urls : [];

@@ -60,6 +60,7 @@ import { ProfileHero } from '@/components/profile/hero/ProfileHero';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { CoachProfileLine } from '@/features/coach/BusinessCoachCards';
 import { useMemberCoach } from '@/features/coach/hooks';
+import { TeachingProHero } from '@/features/coach/TeachingProHero';
 import { VerifiedAccountsNote } from '@/components/profile/VerifiedAccountsNote';
 import { AddCourseModal } from '@/components/profile/courses/AddCourseModal';
 import { PrivateProfileGate } from '@/components/profile/PrivateProfileGate';
@@ -322,6 +323,22 @@ const ProfilePageV2Content: React.FC = () => {
     friendshipStatus !== 'friends';
 
   const [searchParams, setSearchParams] = useSearchParams();
+  // Brief 108: consume coaching intent only after Overview has mounted; the root scroller owns movement.
+  useEffect(() => {
+    if (searchParams.get('coaching') !== '1') return;
+    const reveal = () => {
+      const section = document.querySelector('[data-coaching]');
+      if (!section) return false;
+      section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const next = new URLSearchParams(searchParams); next.delete('coaching');
+      setSearchParams(next, { replace: true });
+      return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [searchParams, setSearchParams]);
   const scorecard = useScorecardOpener();
   const creatorEnabled = !!user?.id && user.is_anonymous !== true && !!profileUserId;
   const creator = useProfileCreator(profileUserId, creatorEnabled);
@@ -1064,7 +1081,7 @@ const ProfilePageV2Content: React.FC = () => {
                 </>}
               </> : <>{viewerActorType !== 'business' && friendshipStatus === 'friends' && <DropdownMenuItem onClick={() => unfriend()}>Remove friend</DropdownMenuItem>}<DropdownMenuItem onClick={() => setShowReportDialog(true)}>Report</DropdownMenuItem><DropdownMenuItem onClick={() => setShowBlockDialog(true)}>Block</DropdownMenuItem></>}
             </DropdownMenuContent></DropdownMenu>}
-          /> : <ProfileHero
+          /> : <TeachingProHero enabled={proMember?.pro_kind === 'teaching_pro'} userId={profile.id} viewerId={user?.id}><ProfileHero
             userId={profile.id}
             onOpenRanking={() => { setSearchParams({ tab: 'ranking' }); tabBarRef.current?.scrollIntoView({ block: 'start' }); }}
             onOpenRound={(scoreId) => {
@@ -1074,6 +1091,7 @@ const ProfilePageV2Content: React.FC = () => {
             viewerUserId={user?.id}
             isCreator={isCreator}
             proMember={proMember}
+            onOpenCoaching={() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', coaching: '1' }, { replace: true }); }}
             coachLine={<CoachProfileLine profileUserId={profile.id} viewerId={user?.id} />}
             {...(memberCoach.isSuccess && !memberCoach.isError && memberCoach.data ? {} : { coachLine: undefined })}
             displayName={displayName}
@@ -1193,7 +1211,7 @@ const ProfilePageV2Content: React.FC = () => {
                 navigate(`/profile/${username}/followers?tab=following&filter=friends`);
               }
             }}
-          />}
+          /></TeachingProHero>}
         </div>
       )}
 

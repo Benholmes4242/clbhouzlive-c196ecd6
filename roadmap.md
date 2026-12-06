@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Brief 108: implemented draft; not complete or published. Stop at protected brief60CoachPros.test.tsx:79:37; await permission for only its obsolete invalidation assertions.
+- [ ] Brief 108: focused run stopped at 120 passed / 1 failed; remaining focused files, four sequential full-suite shards and 320/390 verification await the stop ruling. Report written with inherited 11,936 / 1,056 and expected 12,003 / 1,057.
+- [x] Brief 108 ruling: compose Activity coach lines from actor/data and coach gender (business = their); preserve neutral stored push copy; report records Ben's 04:36 ruling.
+
 - [x] Brief 95: restore GuestJoinCard as a static import; remove only its contrary speed95 assertion.
 - [x] Rerun all four Brief 95 after-shards sequentially: 11,734 tests / 1,043 files, +8 / +1 solely speed95.
 - [x] Refresh Brief 95 measurements and report the guest-card scope change and clean after-total.

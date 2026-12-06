@@ -1,4 +1,4 @@
-/** CB116: every privacy/measurement/result rule is returned by the seven RPCs, never derived here. */
+/** Brief 108: confirmation, expiry, privacy and measurement are server-owned. */
 export const COACH_CATEGORIES = ['Golf Academy', 'Coach / Instructor'] as const;
 export const isCoachCategory = (category?: string | null) => COACH_CATEGORIES.some(c => c === category);
 export interface CoachBusiness { id: string; name: string; logo_url?: string | null; slug?: string | null; category?: string | null }
@@ -9,13 +9,24 @@ export type CoachTarget = CoachBusiness & { kind?: 'business' | 'pro' };
 /** For a pro coach business_id is null; name/logo_url/slug hold the pro's display name, photo and username. */
 export interface MemberCoach { kind?: 'business' | 'pro'; business_id: string | null; coach_user_id?: string | null; name: string; logo_url: string | null; slug: string | null }
 export interface MyCoach extends MemberCoach { link_id: string; started_at: string; start_index: number; current_index: number; measured: boolean; change: number | null; show_on_profile: boolean; share_name: boolean }
-export interface CoachResults { n: number; threshold: number; avg_change?: number; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }> }
-export interface CoachGolfers { active: number; named: Array<{ user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null }> }
+export type CoachReadTarget = { businessId: string | undefined } | { coachUserId: string | undefined };
+export interface CoachResults { coached: number; n: number; avg_change?: number | null; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }> }
+export interface CoachGolfer { user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null }
+export interface CoachGolferRequest { link_id: string; user_id: string; display_name: string; profile_photo_url: string | null; requested_at: string }
+export interface CoachGolfers { active: number; named: CoachGolfer[]; requests: CoachGolferRequest[]; invites: CoachGolferRequest[] }
+export interface CoachRequest extends MemberCoach { link_id: string; requested_at: string }
+export interface MyCoachRequests { pending: CoachRequest | null; invites: CoachRequest[] }
+export function coachTargetParts(target?: CoachReadTarget) {
+  if (target && 'coachUserId' in target) return { kind: 'pro', id: target.coachUserId, args: { p_coach_user_id: target.coachUserId } };
+  const id = target && 'businessId' in target ? target.businessId : undefined;
+  return { kind: 'business', id, args: { p_business_id: id } };
+}
 export const coachKeys = {
   mine: (viewer?: string) => ['get_my_coach', viewer ?? null] as const,
   member: (id?: string, viewer?: string) => ['get_member_coach', id ?? null, viewer ?? null] as const,
-  results: (id?: string, viewer?: string) => ['get_coach_results', id ?? null, viewer ?? null] as const,
-  golfers: (id?: string, viewer?: string) => ['get_coach_golfers', id ?? null, viewer ?? null] as const,
+  results: (target?: CoachReadTarget, viewer?: string) => ['get_coach_results', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
+  golfers: (target?: CoachReadTarget, viewer?: string) => ['get_coach_golfers', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
+  requests: (viewer?: string) => ['get_my_coach_requests', viewer ?? null] as const,
 };
 export const coachId = (c: Pick<MemberCoach, 'business_id' | 'coach_user_id'>) => c.business_id ?? c.coach_user_id ?? null;
 export const coachRoute = (c: Pick<MemberCoach, 'kind' | 'business_id' | 'coach_user_id' | 'slug'>) => c.kind === 'pro' ? `/profile/${c.slug || c.coach_user_id}` : `/business/${c.slug || c.business_id}`;

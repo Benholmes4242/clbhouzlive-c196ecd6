@@ -9,18 +9,31 @@ import { Switch } from '@/components/ui/switch';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { toast } from '@/lib/toast';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { coachRpc, useInvalidateCoach, useMyCoach, useCoachHandicap } from './hooks';
+import { coachRpc, useInvalidateCoach, useMyCoach, useCoachHandicap, useMyCoachRequests, respondCoachLink, cancelCoachRequest } from './hooks';
 import { coachDate, coachId, type CoachBusiness, type CoachCandidate, type CoachTarget, type MyCoach } from './contracts';
 import { coachProgress } from './copy';
 import './coach.css';
 import { ChevronRight } from 'lucide-react';
-export function CoachSteps() {
+export function CoachSteps({ coach }: { coach?: string } = {}) {
   const { t } = useTranslation();
-  return <div className="coach-steps" data-coach-steps>{[1, 2, 3, 4].map(n => <div key={n} className="coach-step" data-coach-step={n}><span>{n}</span><p><b>{t(`coach.steps.${n}.title`)}</b> {t(`coach.steps.${n}.body`)}</p></div>)}</div>;
+  return <div className="coach-steps" data-coach-steps>{[1, 2, 3, 4].map(n => <div key={n} className="coach-step" data-coach-step={n}><span>{n}</span><p><b>{t(`coach.steps.${n}.title`)}</b> {t(`coach.steps.${n}.body`, { coach: coach ?? "your coach" })}</p></div>)}</div>;
 }
-export function CoachOptions({ name, show, share, disabled, onShow, onShare }: { name: string; show: boolean; share: boolean; disabled?: boolean; onShow: (v: boolean) => void; onShare: (v: boolean) => void }) {
+export function CoachOptions({ name, show, disabled, onShow }: { name: string; show: boolean; disabled?: boolean; onShow: (v: boolean) => void }) {
   const { t } = useTranslation();
-  return <div className="coach-options">{[{ key: 'show', label: t('coach.show'), sub: t('coach.showSub', { name }), checked: show, onChange: onShow }, { key: 'share', label: t('coach.share'), sub: t('coach.shareSub'), checked: share, onChange: onShare }].map(o => <label key={o.key} className="coach-option"><span><b>{o.label}</b><small>{o.sub}</small></span><Switch data-coach-option={o.key} variant="slate" aria-label={o.label} checked={o.checked} onCheckedChange={o.onChange} disabled={disabled} /></label>)}</div>;
+  return <div className="coach-options"><label className="coach-option"><span><b>{t('coach.show')}</b><small>{t('coach.showSub', { name })}</small></span><Switch data-coach-option="show" variant="slate" aria-label={t('coach.show')} checked={show} onCheckedChange={onShow} disabled={disabled} /></label></div>;
+}
+/** All confirmation entrypoints share success-only settlement and complete cache invalidation. */
+export function CoachRequestActions({ linkId, viewerId, coachId: targetId = '', cancel = false, onSettled, outline = false }: { linkId: string; viewerId: string; coachId?: string; cancel?: boolean; outline?: boolean; onSettled?: (status: string) => void }) {
+  const [busy, setBusy] = useState(false); const invalidate = useInvalidateCoach(viewerId);
+  const answer = async (accept: boolean) => {
+    if (busy) return; setBusy(true);
+    try {
+      const result = cancel ? await cancelCoachRequest(linkId) : await respondCoachLink(linkId, accept);
+      onSettled?.(result.status); await invalidate(targetId);
+    } catch { toast.error('Something went wrong. Please try again.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="coach-confirm-actions" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>{cancel ? <Button variant="ghost" className="coach-link coach-small" data-coach-cancel disabled={busy} onClick={() => void answer(false)}>Cancel request</Button> : <><Button className="coach-action coach-small" data-coach-confirm disabled={busy} onClick={() => void answer(true)}>Confirm</Button><Button variant={outline ? 'outline' : 'ghost'} className={`coach-link coach-small${outline ? ' coach-decline-outline' : ''}`} data-coach-decline disabled={busy} onClick={() => void answer(false)}>Decline</Button></>}</div>;
 }
 export function CoachConnectSheet({ business, open, onClose }: { business: CoachBusiness; open: boolean; onClose: () => void }) {
   const { t } = useTranslation(); const navigate = useNavigate();
@@ -28,19 +41,19 @@ export function CoachConnectSheet({ business, open, onClose }: { business: Coach
 }
 export function CoachNameSheet({ business, current, viewerId, open, onClose, onNoHandicap }: { business: CoachTarget; current: MyCoach | null; viewerId: string; open: boolean; onClose: () => void; onNoHandicap: () => void }) {
   const { t } = useTranslation(); const invalidate = useInvalidateCoach(viewerId);
-  const [show, setShow] = useState(true); const [share, setShare] = useState(false); const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(true); const [busy, setBusy] = useState(false);
   const switching = !!current && coachId(current) !== business.id;
   const submit = async () => {
     if (busy) return; setBusy(true);
     try {
-      await coachRpc<MyCoach>('name_coach', { ...(business.kind === 'pro' ? { p_coach_user_id: business.id } : { p_business_id: business.id }), p_show_on_profile: show, p_share_name: share });
-      onClose(); toast.success(t('coach.namedToast', { name: business.name })); await invalidate(business.id, current ? coachId(current) ?? undefined : undefined);
+      const named = await coachRpc<MyCoach | null>('name_coach', { ...(business.kind === 'pro' ? { p_coach_user_id: business.id } : { p_business_id: business.id }), p_show_on_profile: show });
+      onClose(); toast.success(t(named ? 'coach.namedToast' : 'coach.pendingToast', { name: business.name })); await invalidate(business.id, current ? coachId(current) ?? undefined : undefined);
     } catch (error) {
       if (String((error as { message?: string })?.message ?? error).includes('no_handicap')) { onNoHandicap(); }
       else toast.error(t('coach.error'));
     } finally { setBusy(false); }
   };
-  return <BottomSheet open={open} onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-name><h2>{t(switching ? 'coach.switchTitle' : 'coach.nameTitle', { name: business.name })}</h2>{switching && <p className="coach-lead" data-coach-switch-line>{t('coach.switchLine', { name: current.name })}</p>}<CoachSteps /><CoachOptions name={business.name} show={show} share={share} disabled={busy} onShow={setShow} onShare={setShare} /><Button className="coach-action" data-coach-name-action disabled={busy} onClick={() => void submit()}>{t(switching ? 'coach.switchAction' : 'coach.nameAction')}</Button><Button variant="ghost" className="coach-link" disabled={busy} onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
+  return <BottomSheet open={open} onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-name><h2>{t(switching ? 'coach.switchTitle' : 'coach.nameTitle', { name: business.name })}</h2>{switching && <p className="coach-lead" data-coach-switch-line>{t('coach.switchLine', { name: current.name })}</p>}<CoachSteps coach={business.name} /><CoachOptions name={business.name} show={show} disabled={busy} onShow={setShow} /><Button className="coach-action" data-coach-name-action disabled={busy} onClick={() => void submit()}>{t(switching ? 'coach.switchAction' : 'coach.nameAction')}</Button><Button variant="ghost" className="coach-link" disabled={busy} onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
 }
 export function CoachNamingFlow({ business, current, viewerId, onClose }: { business: CoachTarget; current: MyCoach | null; viewerId: string; onClose: () => void }) {
   const handicap = useCoachHandicap(viewerId); const [forceConnect, setForceConnect] = useState(false);
@@ -61,10 +74,10 @@ function CoachFindSheet({ viewerId, current, onClose }: { viewerId: string; curr
 }
 function CoachManageSheet({ coach, viewerId, onClose, onChange }: { coach: MyCoach; viewerId: string; onClose: () => void; onChange: () => void }) {
   const { t } = useTranslation(); const invalidate = useInvalidateCoach(viewerId);
-  const [options, setOptions] = useState({ show: coach.show_on_profile, share: coach.share_name }); const [busy, setBusy] = useState(false);
-  const update = async (key: 'show' | 'share', value: boolean) => {
+  const [options, setOptions] = useState({ show: coach.show_on_profile }); const [busy, setBusy] = useState(false);
+  const update = async (key: 'show', value: boolean) => {
     if (busy) return; const previous = options; setOptions({ ...options, [key]: value }); setBusy(true);
-    try { await coachRpc('set_coach_options', { p_show_on_profile: key === 'show' ? value : null, p_share_name: key === 'share' ? value : null }); await invalidate(coachId(coach) ?? ''); }
+    try { await coachRpc('set_coach_options', { p_show_on_profile: key === 'show' ? value : null, p_share_name: null }); await invalidate(coachId(coach) ?? ''); }
     catch { setOptions(previous); toast.error(t('coach.error')); } finally { setBusy(false); }
   };
   const stop = async () => {
@@ -72,13 +85,13 @@ function CoachManageSheet({ coach, viewerId, onClose, onChange }: { coach: MyCoa
     try { await coachRpc('stop_coach'); onClose(); toast.success(t('coach.stoppedToast', { name: coach.name })); await invalidate(coachId(coach) ?? ''); }
     catch { toast.error(t('coach.error')); } finally { setBusy(false); }
   };
-  return <BottomSheet open onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-manage><h2>{t('coach.yourCoach')}</h2><div className="coach-pick"><SquircleAvatar size={36} src={coach.logo_url} alt={coach.name} hairlineRing /><span className="coach-person-text"><b>{coach.name}</b><small>{t('coach.sinceProgress', { date: coachDate(coach.started_at), progress: coachProgress(coach.measured ? coach.change : null, t) })}</small></span></div><CoachOptions name={coach.name} show={options.show} share={options.share} disabled={busy} onShow={v => void update('show', v)} onShare={v => void update('share', v)} /><p className="coach-lead">{t('coach.stopBody')}</p><Button variant="outline" className="coach-danger" data-coach-stop disabled={busy} onClick={() => void stop()}>{t('coach.stopAction')}</Button><Button variant="ghost" className="coach-link" data-coach-change disabled={busy} onClick={onChange}>{t('coach.changeAction')}</Button></div></BottomSheet>;
+  return <BottomSheet open onClose={() => { if (!busy) onClose(); }} scrollBody><div className="coach-sheet" data-coach-manage><h2>{t('coach.yourCoach')}</h2><div className="coach-pick"><SquircleAvatar size={36} src={coach.logo_url} alt={coach.name} hairlineRing /><span className="coach-person-text"><b>{coach.name}</b><small>{t('coach.sinceProgress', { date: coachDate(coach.started_at), progress: coachProgress(coach.measured ? coach.change : null, t) })}</small></span></div><CoachOptions name={coach.name} show={options.show} disabled={busy} onShow={v => void update('show', v)} /><p className="coach-lead">{t('coach.stopBody')}</p><Button variant="outline" className="coach-danger" data-coach-stop disabled={busy} onClick={() => void stop()}>{t('coach.stopAction')}</Button><Button variant="ghost" className="coach-link" data-coach-change disabled={busy} onClick={onChange}>{t('coach.changeAction')}</Button></div></BottomSheet>;
 }
 export interface CoachRowActions { open: () => void }
 export const YourCoachRow = forwardRef<CoachRowActions, { viewerId?: string; appearance?: 'editProfile' }>(function YourCoachRow({ viewerId, appearance }, ref) {
-  const { t } = useTranslation(); const q = useMyCoach(viewerId); const [mode, setMode] = useState<'manage' | 'find' | null>(null);
+  const { t } = useTranslation(); const q = useMyCoach(viewerId); const requests = useMyCoachRequests(viewerId); const [mode, setMode] = useState<'manage' | 'find' | null>(null);
   useImperativeHandle(ref, () => ({ open: () => { if (viewerId && q.isSuccess && !q.isError) setMode(q.data ? 'manage' : 'find'); } }));
   if (!viewerId || !q.isSuccess || q.isError) return null;
   const coach = q.data;
-  return <><Button variant="ghost" className={appearance ? 'ep-row' : 'coach-edit-row'} data-your-coach data-row={appearance ? 'coach' : undefined} onClick={() => setMode(coach ? 'manage' : 'find')}>{appearance ? <><span className="ep-row-label">Coach</span><span className={`ep-row-value${coach ? '' : ' ph'}`} data-testid="ep-golf-coach">{coach?.name ?? 'Name your coach'}</span><ChevronRight size={18} className="ep-row-chev" aria-hidden="true" /></> : <><span>{t('coach.yourCoach')}</span><span>{coach?.name ?? t('coach.notSet')}{coach && <small>{t('coach.since', { date: coachDate(coach.started_at) })}</small>}</span></>}</Button>{mode === 'manage' && coach && <CoachManageSheet key={coach.link_id} coach={coach} viewerId={viewerId} onClose={() => setMode(null)} onChange={() => setMode('find')} />}{mode === 'find' && <CoachFindSheet viewerId={viewerId} current={coach} onClose={() => setMode(null)} />}</>;
+  return <>{requests.isSuccess && !requests.isError && requests.data?.pending && <div className="coach-edit-request" data-coach-pending><p>Waiting for {requests.data.pending.name} to confirm</p><CoachRequestActions linkId={requests.data.pending.link_id} viewerId={viewerId} coachId={coachId(requests.data.pending) ?? ''} cancel /></div>}{requests.isSuccess && !requests.isError && requests.data?.invites.map(invite => <div key={invite.link_id} className="coach-edit-request" data-coach-invitation><p>{invite.name} wants to add you as one of their golfers</p><CoachRequestActions linkId={invite.link_id} viewerId={viewerId} coachId={coachId(invite) ?? ''} /></div>)}<Button variant="ghost" className={appearance ? 'ep-row' : 'coach-edit-row'} data-your-coach data-row={appearance ? 'coach' : undefined} onClick={() => setMode(coach ? 'manage' : 'find')}>{appearance ? <><span className="ep-row-label">Coach</span><span className={`ep-row-value${coach ? '' : ' ph'}`} data-testid="ep-golf-coach">{coach?.name ?? 'Name your coach'}</span><ChevronRight size={18} className="ep-row-chev" aria-hidden="true" /></> : <><span>{t('coach.yourCoach')}</span><span>{coach?.name ?? t('coach.notSet')}{coach && <small>{t('coach.since', { date: coachDate(coach.started_at) })}</small>}</span></>}</Button>{mode === 'manage' && coach && <CoachManageSheet key={coach.link_id} coach={coach} viewerId={viewerId} onClose={() => setMode(null)} onChange={() => setMode('find')} />}{mode === 'find' && <CoachFindSheet viewerId={viewerId} current={coach} onClose={() => setMode(null)} />}</>;
 });

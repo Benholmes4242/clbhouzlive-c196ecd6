@@ -63,6 +63,15 @@ export function routeForNotif(input: NotifRouteInput): string {
   const actor_user_id = input.actor_user_id ?? null;
   const data: any = input.data && typeof input.data === 'object' ? input.data : {};
 
+  // Brief 108: keep Activity and push destinations identical for both confirmation directions.
+  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed') {
+    const coachSide = type === 'coach_request' || (type === 'coach_confirmed' && data.requested_by === 'coach');
+    if (coachSide) return data.business_id ? `/business/${data.business_id}?coaching=1` : '/profile?tab=overview&coaching=1';
+    if (data.business_id) return `/business/${data.business_id}`;
+    const id = data.coach_user_id ?? actor_user_id;
+    return id ? `/profile/${id}?tab=overview&coaching=1` : '/profile';
+  }
+
   // --- rounds win outright (MICRO_BRIEF_ROUND_LINK_FLASH S1.2) -----------
   // A round notification carries entity_type 'post', so without this the
   // generic entity fallback below returns /post/:id and PostDeepLinkPage

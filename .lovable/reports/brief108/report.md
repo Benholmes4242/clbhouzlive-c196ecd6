@@ -1,0 +1,185 @@
+# Brief 108 — stopped build report
+
+## Status
+
+Implemented draft; **not complete, not published, no functions deployed**. Stopped at the first protected existing-test failure, without rerunning or editing that test. No SQL, migrations, feed_config changes or generated-type edits.
+
+## Stop item (exact location and error)
+
+`src/test/brief60CoachPros.test.tsx:79:37`
+
+Test: `Brief 60 naming > switching between a pro and a business invalidates both coach ids`
+
+```text
+AssertionError: expected "invalidateQueries" to be called with arguments: [ { queryKey: [ …(2) ] } ]
+```
+
+The asserted call is `invalidateQueries({ queryKey: ['get_coach_golfers', 'pro-1'] })`. The new calls include `['get_coach_results']` and `['get_coach_golfers']`, as permitted by Brief 108 section 5. Target caches now have keys `['get_coach_results', kind, id, viewer]` / `['get_coach_golfers', kind, id, viewer]`; the old two-part id prefix no longer matches them. The full runner message, including all ten received calls and DOM diagnostic, is preserved in `protected-failure.txt` and the JSON report.
+
+**Proposed change, awaiting Ben's permission:** update only this test's obsolete invalidation assertions at lines 79–80. Seed both pro and business caches using the new target-kind/id/viewer keys, assert both function-prefix invalidations were called, and assert all four seeded cache entries become invalidated. Keep the file at eight tests. Do not restore obsolete application invalidations solely to satisfy this test.
+
+## Work implemented
+
+- Teaching-pro-only kicker, removal of descriptor, settled coached/average/posts tiles, and Overview coaching intent. Tour-pro descriptor and other hero tiles are retained.
+- Shared Coaching section, results card, solid monthly chart, conditional visitor relationship cards, owner waiting/golfer lists and add/withdraw sheets.
+- Business results from the first measured confirmed golfer, shared owner block, and coached rather than measured strip count.
+- Confirmed/pending/invited contracts and target-aware caches; confirmation/cancellation/add RPC helpers and success-only mutation settlement.
+- Naming and manage sheets retain Show on my profile, remove share controls, and distinguish pending requests from confirmed return values.
+- Activity kind/routing support for all three coach notification types and inline response controls. Push-route source mirrors Activity destinations, but no deployment was requested or performed.
+- New English coach step-one, invite-lead and pending-toast copy. Retired locale keys are preserved.
+
+## Ben's Activity wording ruling — 6 Dec 04:36 UTC
+
+In-app rows are composed from the actor and data; **never from the stored message**:
+
+- `coach_invite`: `{Coach name} wants to add you as one of {his|her|their} golfers.`
+- `coach_confirmed` to golfer: `{Coach name} confirmed you as one of {his|her|their} golfers.`
+- `coach_request`: `{Golfer} named you as their coach.`
+- `coach_confirmed` to coach: `{Golfer} is now one of your golfers.`
+
+Male → his, female → her, otherwise their; coaching business → their. The current Activity RPC omits gender, so the application reads only `user_profiles.gender` for the named personal coach in these two pronoun-dependent row kinds, with a viewer-scoped cache. Loading/error suppresses the dependent sentence instead of inventing gender. The stored neutral message is unchanged for push.
+
+## SQL contract used
+
+Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
+
+## Verification executed (each file on its own)
+
+Each command was `bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=<evidence>`.
+
+| File | Before | Executed | Passed | Failed |
+|---|---:|---:|---:|---:|
+| src/test/coach108.test.tsx | 0 | 67 | 67 | 0 |
+| src/test/proVerification2Hero.test.tsx | 2 | 2 | 2 | 0 |
+| src/test/cb116NameCoach.test.tsx | 44 | 44 | 44 | 0 |
+| src/test/brief60CoachPros.test.tsx (unchanged) | 8 | 8 | 7 | 1 |
+| **Focused total** | **54** | **121** | **120** | **1** |
+
+Latest preview signal read after the stopped run: `build OK` at 2026-12-06T04:40:01Z. Earlier errors were intermediate edited states and resolved before testing.
+
+## Full-suite accounting
+
+Brief 107 after-total: **11,912 tests / 1,053 files**.
+
+Intervening WHS work (inherited, not changed by Brief 108):
+
+| File | Delta |
+|---|---:|
+| src/test/whsQueueRules.test.ts | +11 / +1 file (Addendum 6) |
+| src/test/whsReleaseStamp.test.ts | +6 / +1 file (Addendum 6) |
+| src/test/whsFetchCore13.test.ts | +5 / +1 file (Addendum 13) |
+| src/test/courseMappingOnSync.test.ts | +2 / unchanged file count (authorised Addendum 13) |
+
+Verified the four inherited Addendum 14 JSONs directly: **11,936 tests / 1,056 files**, all passing. Their manifest is `before-manifest.json`. Brief 108 adds only **coach108.test.tsx: +67 tests / +1 file**. Both authorised existing files retain their case counts; no tests deleted. Expected current full scope: **12,003 tests / 1,057 files** (or +91 / +4 relative to Brief 107). This is an expected after-total, **not a passed full-suite result**: the four after-shards have not run because of the stop. `expected-after-manifest.json` records the per-file expectation.
+
+## Authorised existing test edits (every changed line)
+
+Only `proVerification2Hero.test.tsx` and `cb116NameCoach.test.tsx` were edited. `brief60CoachPros.test.tsx` remains byte-for-byte unchanged. No tests deleted or case counts changed. Renamed cases:
+
+- `defaults to show true and share false; four steps and no write before submit` → `defaults to show true without share; four steps and no write before submit`: share option removed by section 4.
+- `public results require ten measured golfers` → `public results show from one measured golfer`: minimum retired by sections 5/7.
+- `team progress uses active not measured and list opens golfer` → `team confirmed list opens golfer without progress or anonymous remainder`: progress and anonymous remainder retired by section 7.
+
+The complete line-by-line old/new diff follows. It includes removal of ten-golfer dashed chart expectations and the partial-axis assertion, replacing them with the mandated solid line and complete 0–12 axis. No assertions were silently discarded.
+
+```diff
+diff --git a/src/test/cb116NameCoach.test.tsx b/src/test/cb116NameCoach.test.tsx
+index 6eb85434de..dad7465561 100644
+--- a/src/test/cb116NameCoach.test.tsx
++++ b/src/test/cb116NameCoach.test.tsx
+@@ -18,7 +18,7 @@ import { coachSentences } from '@/features/coach/copy';
+ import { coachKeys, isCoachCategory, formatCoachChange, type MyCoach } from '@/features/coach/contracts';
+ const business = { id: 'academy', name: 'Kestrel', category: 'Golf Academy', slug: 'kestrel' };
+ const coach: MyCoach = { business_id: 'academy', link_id: 'link', name: 'Kestrel', logo_url: null, slug: 'kestrel', started_at: '2026-03-10T12:00:00Z', start_index: 12, current_index: 9.6, measured: true, change: -2.4, show_on_profile: true, share_name: false };
+-const results = { n: 12, threshold: 10, avg_change: -2.4, down: 8, level: 3, up: 1, months: [{ m: 0, n: 12, avg: 12 }, { m: 3, n: 10, avg: 10 }, { m: 6, n: 7, avg: 9 }] };
++const results = { n: 12, coached: 12, avg_change: -2.4, down: 8, level: 3, up: 1, months: [{ m: 0, n: 12, avg: 12 }, { m: 3, n: 10, avg: 10 }, { m: 6, n: 7, avg: 9 }] };
+ let client: QueryClient;
+ function Location() { return <div data-location>{useLocation().pathname}</div>; }
+ function mount(node: React.ReactNode) { client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }); return render(<QueryClientProvider client={client}><MemoryRouter>{node}<Location /></MemoryRouter></QueryClientProvider>); }
+@@ -60,24 +60,24 @@ describe('CB116 coach naming', () => {
+  it.each([{ label: 'signed out', viewerId: undefined }, { label: 'team', isTeam: true }, { label: 'club', isClub: true }, { label: 'other category', business: { ...business, category: 'Driving Range' } }, { label: 'membership unresolved', membershipReady: false }])('hides invitation for $label', async ({ label, ...props }) => { invite(props); await ready(); expect(document.querySelector('[data-coach-invite]')).toBeNull(); });
+  it('hides invitation for this coach', async () => { state.mine = coach; invite(); await ready(); expect(document.querySelector('[data-coach-invite]')).toBeNull(); });
+  it('offers a different coach with switching line', async () => { state.mine = { ...coach, business_id: 'old' }; invite(); await waitFor(() => el('[data-coach-invite]')); click('[data-coach-invite-action]'); await waitFor(() => el('[data-coach-switch-line]')); expect(state.calls.filter(c => c[0] === 'name_coach')).toHaveLength(0); });
+- it('defaults to show true and share false; four steps and no write before submit', async () => { mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />); expect(document.querySelectorAll('[data-coach-step]')).toHaveLength(4); expect(el('[data-coach-option=show]')).toHaveAttribute('aria-checked','true'); expect(el('[data-coach-option=share]')).toHaveAttribute('aria-checked','false'); expect(state.calls).toHaveLength(0); });
+- it('names with chosen switches and invalidates all dependent reads', async () => { const close = vi.fn(); mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={close} onNoHandicap={() => {}} />); const invalidate = vi.spyOn(client, 'invalidateQueries'); click('[data-coach-option=show]'); click('[data-coach-option=share]'); click('[data-coach-name-action]'); await waitFor(() => expect(close).toHaveBeenCalled()); expect(state.calls).toContainEqual(['name_coach', { p_business_id:'academy', p_show_on_profile:false, p_share_name:true }]); await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['get_coach_results','academy'] })); expect(success).toHaveBeenCalledTimes(1); expect(invalidate).toHaveBeenCalledWith({ queryKey: coachKeys.mine('me') }); expect(invalidate).toHaveBeenCalledWith({ queryKey:['get_member_coach','me'] }); expect(invalidate).toHaveBeenCalledWith({ queryKey:['business-you-followed','me'] }); });
++ it('defaults to show true without share; four steps and no write before submit', async () => { mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />); expect(document.querySelectorAll('[data-coach-step]')).toHaveLength(4); expect(el('[data-coach-option=show]')).toHaveAttribute('aria-checked','true'); expect(document.querySelector('[data-coach-option=share]')).toBeNull(); expect(state.calls).toHaveLength(0); });
++ it('names with chosen switches and invalidates all dependent reads', async () => { const close = vi.fn(); mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={close} onNoHandicap={() => {}} />); const invalidate = vi.spyOn(client, 'invalidateQueries'); click('[data-coach-option=show]'); click('[data-coach-name-action]'); await waitFor(() => expect(close).toHaveBeenCalled()); expect(state.calls).toContainEqual(['name_coach', { p_business_id:'academy', p_show_on_profile:false }]); await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['get_coach_results'] })); expect(success).toHaveBeenCalledTimes(1); expect(invalidate).toHaveBeenCalledWith({ queryKey: coachKeys.mine('me') }); expect(invalidate).toHaveBeenCalledWith({ queryKey:['get_member_coach','me'] }); expect(invalidate).toHaveBeenCalledWith({ queryKey:['business-you-followed','me'] }); });
+  it('no handicap opens connect before naming', async () => { state.current = null; invite(); await waitFor(() => el('[data-coach-invite]')); click('[data-coach-how]'); await waitFor(() => el('[data-coach-connect]')); click('[data-coach-connect-action]'); expect(el('[data-location]')).toHaveTextContent('/manage/handicap'); expect(state.calls.some(c => c[0] === 'name_coach')).toBe(false); });
+  it('server no_handicap opens connect and no success toast', async () => { state.errors.name_coach = { message:'no_handicap' }; invite(); await waitFor(() => el('[data-coach-invite]')); click('[data-coach-invite-action]'); await waitFor(() => el('[data-coach-name-action]')); click('[data-coach-name-action]'); await waitFor(() => el('[data-coach-connect]')); expect(success).not.toHaveBeenCalled(); });
+  it.each(['own_business','not_a_coach','not_signed_in'])('naming refusal %s keeps sheet and reports error', async message => { state.errors.name_coach = { message }; const close = vi.fn(); mount(<CoachNameSheet business={business} current={null} viewerId="me" open onClose={close} onNoHandicap={() => {}} />); click('[data-coach-name-action]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(close).not.toHaveBeenCalled(); expect(success).not.toHaveBeenCalled(); });
+  it('profile coach row navigates to business', async () => { state.member = coach; mount(<CoachProfileLine profileUserId="golfer" viewerId="me" />); await waitFor(() => el('[data-coach-profile]')); click('[data-coach-profile]'); expect(el('[data-location]')).toHaveTextContent('/business/kestrel'); expect(state.calls).toContainEqual(['get_member_coach',{ p_user_id:'golfer' }]); });
+  it.each(['null','error'])('profile row absent on %s', async mode => { state.member = mode === 'error' ? coach : null; if (mode === 'error') state.errors.get_member_coach = { message:'denied' }; mount(<CoachProfileLine profileUserId="golfer" viewerId="me" />); await ready(); expect(document.querySelector('[data-coach-profile]')).toBeNull(); });
+  it('edit not-set opens find and exact category-filtered search opens name sheet', async () => { state.search=[business]; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); fireEvent.change(el('[data-coach-search]'),{ target:{ value:'Kes' } }); await waitFor(() => el('[data-coach-search-result=academy]')); expect(state.calls).toContainEqual(['search_coaches', { p_query: 'Kes' }]); click('[data-coach-search-result=academy]'); await waitFor(() => el('[data-coach-name]')); });
+- it('options write immediately and revert on failure', async () => { state.mine=coach; state.errors.set_coach_options={ message:'denied' }; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-option=share]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(state.calls).toContainEqual(['set_coach_options',{ p_show_on_profile:null,p_share_name:true }]); expect(el('[data-coach-option=share]')).toHaveAttribute('aria-checked','false'); });
++ it('options write immediately and revert on failure', async () => { state.mine=coach; state.errors.set_coach_options={ message:'denied' }; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-option=show]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(state.calls).toContainEqual(['set_coach_options',{ p_show_on_profile:false,p_share_name:null }]); expect(el('[data-coach-option=show]')).toHaveAttribute('aria-checked','true'); });
+  it('successful options invalidate the profile read', async () => { state.mine=coach; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); const invalid=vi.spyOn(client,'invalidateQueries'); click('[data-your-coach]'); click('[data-coach-option=show]'); await waitFor(() => expect(invalid).toHaveBeenCalledWith({queryKey:['get_member_coach','me']})); expect(state.calls).toContainEqual(['set_coach_options',{p_show_on_profile:false,p_share_name:null}]); });
+  it('stop calls stop_coach, closes and toasts', async () => { state.mine=coach; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-stop]'); await waitFor(() => expect(success).toHaveBeenCalled()); expect(state.calls).toContainEqual(['stop_coach',undefined]); expect(document.querySelector('[data-coach-manage]')).toBeNull(); });
+  it('failed stop preserves coach and sheet', async () => { state.mine=coach; state.errors.stop_coach={message:'failed'}; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-stop]'); await waitFor(() => expect(errorToast).toHaveBeenCalled()); expect(el('[data-coach-manage]')).toBeInTheDocument(); expect(success).not.toHaveBeenCalled(); });
+  it('change opens find without stopping', async () => { state.mine=coach; mount(<YourCoachRow viewerId="me" />); await waitFor(() => el('[data-your-coach]')); click('[data-your-coach]'); click('[data-coach-change]'); await waitFor(() => el('[data-coach-find]')); expect(state.calls.some(c=>c[0]==='stop_coach')).toBe(false); });
+- it('public results require ten measured golfers', async () => { state.results={n:9,threshold:10}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam={false} />); await ready(); expect(document.querySelector('[data-coach-results]')).toBeNull(); });
+- it('public result and chart preserve server figures and support explanation', async () => { state.results=results; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam={false} />); await waitFor(() => el('[data-coach-results]')); expect(el('[data-coach-average]')).toHaveTextContent('−2.4'); expect(document.querySelectorAll('[data-coach-segment]')).toHaveLength(2); expect(el('[data-coach-segment="3"]')).toHaveAttribute('data-dashed','false'); expect(el('[data-coach-segment="6"]')).toHaveAttribute('data-dashed','true'); expect(document.querySelector('[data-coach-axis="9"]')).toBeNull(); click('[data-coach-results-how]'); await waitFor(() => el('[data-coach-results-explanation]')); expect(document.querySelectorAll('[data-coach-step]')).toHaveLength(4); expect(document.querySelector('[data-coach-option]')).toBeNull(); });
+- it('team progress uses active not measured and list opens golfer', async () => { state.results={n:3,threshold:10}; state.golfers={active:5,named:[{user_id:'g1',display_name:'Golfer',profile_photo_url:null,started_at:coach.started_at,change:-1}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-team-progress]')); expect(el('[data-coach-more]')).toBeInTheDocument(); click('[data-coach-golfer=g1]'); expect(el('[data-location]')).toHaveTextContent('/profile/g1'); });
+- it('team no anonymous remainder omits foot', async () => { state.results=results; state.golfers={active:1,named:[{user_id:'g1',display_name:'G',profile_photo_url:null,started_at:coach.started_at,change:null}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-golfers]')); expect(document.querySelector('[data-coach-more]')).toBeNull(); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); });
+- it.each(['get_my_coach','get_coach_results','get_coach_golfers'])('read error %s hides dependent card even with stale data', async name => { state.mine=coach; state.results={n:3,threshold:10}; state.golfers={active:5,named:[]}; state.errors[name]={message:'failed'}; if(name==='get_my_coach'){ mount(<YourCoachRow viewerId="me" />); client.setQueryData(coachKeys.mine('me'),coach); await client.refetchQueries({queryKey:coachKeys.mine('me')}); await ready(); expect(document.querySelector('[data-your-coach]')).toBeNull(); } else { mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await ready(); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); if(name==='get_coach_golfers') expect(document.querySelector('[data-coach-golfers]')).toBeNull(); } });
++ it('public results show from one measured golfer', async () => { state.results={n:1,coached:1,avg_change:-.6,down:1,level:0,up:0,months:[]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam={false} />); await ready(); expect(document.querySelector('[data-coach-results]')).not.toBeNull(); });
++ it('public result and chart preserve server figures and support explanation', async () => { state.results=results; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam={false} />); await waitFor(() => el('[data-coach-results]')); expect(el('[data-coach-average]')).toHaveTextContent('−2.4'); expect(document.querySelectorAll('[data-coach-line]')).toHaveLength(1); expect(document.querySelector('[data-dashed=true]')).toBeNull(); expect(document.querySelector('[data-coach-axis="9"]')).not.toBeNull(); click('[data-coach-results-how]'); await waitFor(() => el('[data-coach-results-explanation]')); expect(document.querySelectorAll('[data-coach-step]')).toHaveLength(4); expect(document.querySelector('[data-coach-option]')).toBeNull(); });
++ it('team confirmed list opens golfer without progress or anonymous remainder', async () => { state.results={n:3,coached:5}; state.golfers={active:5,requests:[],invites:[],named:[{user_id:'g1',display_name:'Golfer',profile_photo_url:null,started_at:coach.started_at,change:-1}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-golfers]')); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); expect(document.querySelector('[data-coach-more]')).toBeNull(); click('[data-coach-golfer=g1]'); expect(el('[data-location]')).toHaveTextContent('/profile/g1'); });
++ it('team no anonymous remainder omits foot', async () => { state.results=results; state.golfers={active:1,requests:[],invites:[],named:[{user_id:'g1',display_name:'G',profile_photo_url:null,started_at:coach.started_at,change:null}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-golfers]')); expect(document.querySelector('[data-coach-more]')).toBeNull(); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); });
++ it.each(['get_my_coach','get_coach_results','get_coach_golfers'])('read error %s hides dependent card even with stale data', async name => { state.mine=coach; state.results={n:3,coached:5}; state.golfers={active:5,requests:[],invites:[],named:[]}; state.errors[name]={message:'failed'}; if(name==='get_my_coach'){ mount(<YourCoachRow viewerId="me" />); client.setQueryData(coachKeys.mine('me'),coach); await client.refetchQueries({queryKey:coachKeys.mine('me')}); await ready(); expect(document.querySelector('[data-your-coach]')).toBeNull(); } else { mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await ready(); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); if(name==='get_coach_golfers') expect(document.querySelector('[data-coach-golfers]')).toBeNull(); } });
+  it('failed current coach read hides invitation',async()=>{ state.errors.get_my_coach={message:'failed'};invite();await ready();expect(document.querySelector('[data-coach-invite]')).toBeNull(); });
+  it('coach strip includes zero change and caps at three keys, not nearby', () => { expect(coachStrip({...results,avg_change:0},30,7).map(c=>c.key)).toEqual(['coached','avgChange','followers']); expect(coachStrip(null,0,7).map(c=>c.key)).toEqual(['posts']); expect(isCoachCategory('Golf Academy')).toBe(true); expect(isCoachCategory('Coach / Instructor')).toBe(true); expect(isCoachCategory('Golf Club')).toBe(false); });
+  it('hero results action scrolls the result target',()=>{mount(<div data-coach-results />); const scroll=vi.fn();el('[data-coach-results]').scrollIntoView=scroll;scrollToCoachResults();expect(scroll).toHaveBeenCalledWith({behavior:'smooth',block:'start'}); });
+diff --git a/src/test/proVerification2Hero.test.tsx b/src/test/proVerification2Hero.test.tsx
+index d145127531..efddf43fad 100644
+--- a/src/test/proVerification2Hero.test.tsx
++++ b/src/test/proVerification2Hero.test.tsx
+@@ -22,7 +22,10 @@ const base: ProMember = { user_id: 'pro', pro_kind: 'tour_pro', pro_tour: 'DP Wo
+ describe('Brief 2 professional hero figures', () => {
+   it.each(['tour_pro', 'teaching_pro'] as const)('%s replaces index and connect content with the professional descriptor', kind => {
+     const { container } = render(<MemoryRouter><ProfileHero userId="pro" displayName="Member" isSelf proMember={{ ...base, pro_kind: kind, pro_club: 'Club' }} indexValue={4.2} onStatTap={() => {}} /></MemoryRouter>);
+-    expect(container.querySelector('.pro-hero-descriptor')).not.toBeNull();
++    if (kind === 'teaching_pro') {
++      expect(container.querySelector('.pro-hero-descriptor')).toBeNull();
++      expect(container.querySelector('.ov48-kicker')?.textContent).toContain('Teaching pro · Club');
++    } else expect(container.querySelector('.pro-hero-descriptor')).not.toBeNull();
+     expect(container.querySelector('.pro-label')?.getAttribute('data-size')).toBe('large');
+     expect(container.querySelectorAll('[data-example-index], [data-testid="hero-connect-panel"]')).toHaveLength(0);
+     expect(container.textContent).not.toContain('4.2');
+```
+
+## Files changed/added
+
+- `roadmap.md`
+- `src/components/profile/hero/ProfileHero.tsx`
+- `src/components/profile/overview/ProfileOverviewTab.tsx`
+- `src/features/activity-v2/components/LedgerRow.tsx`
+- `src/features/activity-v2/components/ledgerKinds.tsx`
+- `src/features/activity-v2/utils/activityLinks.ts`
+- `src/features/coach/BusinessCoachCards.tsx`
+- `src/features/coach/CoachSheets.tsx`
+- `src/features/coach/coach.css`
+- `src/features/coach/contracts.ts`
+- `src/features/coach/hooks.ts`
+- `src/index.css`
+- `src/lib/profile/profile98Rules.ts`
+- `src/locales/en/common.json`
+- `src/pages/BusinessProfilePage.tsx`
+- `src/pages/ProfilePageV2.tsx`
+- `src/test/cb116NameCoach.test.tsx`
+- `src/test/proVerification2Hero.test.tsx`
+- `supabase/functions/_shared/notifRoute.ts`
+- `src/features/coach/AddGolferSheet.tsx`
+- `src/features/coach/CoachActivityResponse.tsx`
+- `src/features/coach/CoachingSection.tsx`
+- `src/features/coach/TeachingProHero.tsx`
+- `src/features/coach/coaching108Rules.ts`
+- `src/test/coach108.test.tsx`
+
+
+## Remaining work / limitations
+
+- Stop item requires explicit permission for the single protected test rewrite above. No further tests or implementation edits after the failure.
+- Remaining focused files and Activity parity files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the stop.
+- No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
+- The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
+- Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.

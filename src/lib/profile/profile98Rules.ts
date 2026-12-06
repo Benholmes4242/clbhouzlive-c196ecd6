@@ -19,8 +19,14 @@ export function heroKicker(input: {
   homeClubName?: string | null;
   location?: string | null;
   isSelf?: boolean;
+  proKind?: string | null;
+  proClub?: string | null;
 }): string | null {
   const club = clean(input.homeClubName);
+  if (input.proKind === 'teaching_pro') {
+    if (input.isSelf && !clean(input.proClub) && !club) return '+ Add your home club';
+    return ['Teaching pro', clean(input.proClub) || club].filter(Boolean).join(' · ');
+  }
   if (input.isSelf && !club) return '+ Add your home club';
   return [club, clean(input.location)].filter(Boolean).join(' · ') || null;
 }
@@ -105,13 +111,14 @@ export interface HeroRoundInput {
 }
 
 export interface HeroTile {
-  id: 'rounds' | 'average' | 'percentile' | 'versus' | 'low' | 'best' | 'posts' | 'played' | 'rated';
+  id: 'rounds' | 'average' | 'percentile' | 'versus' | 'low' | 'best' | 'posts' | 'played' | 'rated' | 'coached' | 'coachChange';
   value: string;
   label: string;
   caption?: string;
   captionViewerIndex?: string;
   amber?: boolean;
   tappable?: boolean;
+  coachTone?: 'down' | 'up' | 'level';
 }
 
 const londonYear = (date: string) => {
@@ -146,9 +153,18 @@ export interface HeroTilesInput {
   postsSettled?: boolean;
   playedSettled?: boolean;
   ratedSettled?: boolean;
+  coachingResults?: { coached: number; avg_change?: number | null } | null;
 }
 
 export function heroTiles(input: HeroTilesInput): HeroTile[] {
+  if (input.coachingResults && input.coachingResults.coached >= 1) {
+    const { coached, avg_change: change } = input.coachingResults;
+    return [
+      { id: 'coached', value: String(coached), label: 'GOLFERS', caption: 'Coached', tappable: true },
+      { id: 'coachChange', value: change == null ? '—' : change < 0 ? `−${Math.abs(change).toFixed(1)}` : change > 0 ? `+${change.toFixed(1)}` : '0.0', label: 'AVG CHANGE', caption: 'Handicap', tappable: true, coachTone: change != null && change < 0 ? 'down' : change != null && change > 0 ? 'up' : 'level' },
+      { id: 'posts', value: input.postsSettled && input.postsCount != null ? String(input.postsCount) : '—', label: 'POSTS' },
+    ];
+  }
   if (!input.showIndex) {
     const count = (value: number | null | undefined, settled: boolean | undefined) =>
       settled && value != null ? String(value) : '—';

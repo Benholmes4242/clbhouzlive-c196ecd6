@@ -29,6 +29,9 @@ import { activityRoundId, type ActivityRoundSummary } from '../hooks/useActivity
 import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import '../activity-rounds.css';
+import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
+import { useCoachActorGender } from '@/features/coach/hooks';
+import { coachActivitySentence } from '@/features/coach/coaching108Rules';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
  * every other kind keeps the full server name. */
@@ -268,6 +271,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
 
   const { t } = useTranslation('common');
   const navigate = useNavigate();
+  const { user } = useSupabaseSession();
   const location = useLocation();
   const spec = resolveKind(row);
   const isRound = !!activityRoundId(row);
@@ -285,6 +289,13 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const likedRound = /^(.+) liked your round$/.exec(rawBody);
   const body = likedRound ? t('reactions.celebratedYourRound', { names: likedRound[1] }) : rawBody;
   const data = (row.data && typeof row.data === 'object' ? row.data : {}) as Record<string, string | undefined>;
+  const coachRequest = row.notif_type === 'coach_request';
+  const coachInvite = row.notif_type === 'coach_invite';
+  const isCoach = coachRequest || coachInvite || row.notif_type === 'coach_confirmed';
+  const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
+  const coachPronounRow = coachInvite || (row.notif_type === 'coach_confirmed' && data.requested_by !== 'coach');
+  const businessCoach = row.actor_kind === 'business' || data.actor_type === 'business' || !!data.business_id;
+  const gender = useCoachActorGender(coachPronounRow && !businessCoach ? data.coach_user_id ?? row.actor_user_id ?? undefined : undefined, user?.id);
 
   const holdTimer = useRef<number | null>(null);
   const heldRef = useRef(false);
@@ -439,6 +450,11 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const wrapActor = (name: React.ReactElement) => <ProMemberName businessId={businessActorId} userId={proActorId}>{name}</ProMemberName>;
   const quoted = composeCommentBody(row, wrapActor);
   let bodyNode: React.ReactNode = quoted ?? renderBody(body, row.actor_display_name, proActorId, businessActorId);
+  if (isCoach) {
+    const name = row.actor_display_name?.trim() || 'this coach';
+    const sentence = coachActivitySentence(row.notif_type, name, data.requested_by, gender.data, businessCoach);
+    bodyNode = coachPronounRow && !businessCoach && (gender.isPending || gender.isError) ? null : <>{wrapActor(<b>{name}</b>)}{sentence.slice(name.length)}</>;
+  }
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (
       <>
@@ -517,9 +533,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
         >
           {bodyNode}
         </div>
-        <div className={isTour ? 'activity-round-meta' : undefined} style={isTour ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
-          {isTour && `${tourShortName} · `}{relativeTime(row.created_at)}
+        <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
+          {data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{relativeTime(row.created_at)}
         </div>
+        {(coachRequest || coachInvite) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} />}
         </>}
         {sharePrompt && <SharePromptAction candidate={sharePrompt} />}
 

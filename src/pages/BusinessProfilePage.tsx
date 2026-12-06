@@ -118,7 +118,7 @@ const BusinessProfilePage: React.FC = () => {
   const { data: business, isLoading, error, refetch } = useBusinessProfile(idOrSlug);
   const membershipQuery = useBusinessMembership(business?.id);
   const { data: membership } = membershipQuery;
-  const coachResults = useCoachResults(business?.id, user?.id, isCoachCategory(business?.category) && !business?.club_id);
+  const coachResults = useCoachResults({ businessId: business?.id }, user?.id, isCoachCategory(business?.category) && !business?.club_id);
   const { data: postsCount = 0 } = useBusinessPostsCount(business?.id);
   const { data: followersCount = 0 } = useBusinessFollowersCount(business?.id);
   const { data: teamMembers } = useBusinessTeam(business?.id);
@@ -191,6 +191,19 @@ const BusinessProfilePage: React.FC = () => {
   // Track profile visit - pass a real source from navigation state / query.
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('coaching') !== '1') return;
+    const reveal = () => {
+      const section = document.querySelector('[data-coaching]');
+      if (!section) return false;
+      section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [searchParams]);
   const visitSource = (() => {
     const s = (location.state as { source?: string } | null)?.source
       ?? searchParams.get('src') ?? searchParams.get('source');
@@ -451,7 +464,7 @@ const BusinessProfilePage: React.FC = () => {
   }));
   const bizStrip = !isClub && isCoachCategory(business.category)
     ? coachStrip(coachResults.isSuccess && !coachResults.isError ? coachResults.data : null, followersCount, postsCount).map(cell => ({
-      ...cell, color: cell.improved ? 'var(--coach-green)' : undefined,
+      ...cell, color: cell.improved ? 'var(--coach-green)' : cell.worsened ? 'var(--coach-red)' : undefined,
       label: t(`coach.strip.${cell.key}`),
       onTap: cell.key === 'coached' || cell.key === 'avgChange' ? scrollToCoachResults
         : cell.key === 'followers' ? () => navigate(`/business/${business.slug || business.id}/followers`)

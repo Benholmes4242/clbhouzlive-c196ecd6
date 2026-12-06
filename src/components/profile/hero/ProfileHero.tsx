@@ -8,6 +8,7 @@ import { proKindLabel } from '@/features/pro-verification/proRules';
 import { useTranslation } from 'react-i18next';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useWhsConnection, useHandicapTrend, useHandicapHistory } from '@/lib/whs/hooks';
 import { useHandicapTrend12mo } from '@/hooks/useHandicapTrend12mo';
 import { useHandicapChipState } from '@/lib/whs/useHandicapChipState';
@@ -78,6 +79,8 @@ interface Props {
   postsSettled?: boolean;
   playedSettled?: boolean;
   ratedSettled?: boolean;
+  coachingResults?: { coached: number; avg_change?: number | null } | null;
+  onOpenCoaching?: () => void;
 }
 
 export const BIO_COLLAPSED_LINES = 3;
@@ -109,6 +112,7 @@ export const ProfileHero: React.FC<Props> = ({
   bio, bioRef, bioExpanded = false, bioOverflows = false, onToggleBio, website,
   websiteDisplay, afterMeta, onEdit, onConnect, actionsRow, onOpenRanking,
   postsCount, playedCount, ratedCount, postsSettled = false, playedSettled = false, ratedSettled = false,
+  coachingResults, onOpenCoaching,
 }) => {
   const { t } = useTranslation('profile');
   const { data: connection } = useWhsConnection(userId);
@@ -160,8 +164,8 @@ export const ProfileHero: React.FC<Props> = ({
     mutualFig != null ? { key: 'mutual', node: <span><b>{mutualFig}</b> {t('hero.mutualLower', 'mutual')}</span> } : null,
   ].filter(Boolean) as Array<{ key: string; node: React.ReactNode }>;
   const socialLine = socialParts.length ? <div className="pf98-social">{socialParts.map((part, index) => <React.Fragment key={part.key}>{index > 0 && <span className="pf98-social-sep">·</span>}{part.node}</React.Fragment>)}</div> : null;
-  const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf });
-  const addingHomeClub = isSelf && !homeClub?.name;
+  const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf, proKind: proMember?.pro_kind, proClub: proMember?.pro_club });
+  const addingHomeClub = isSelf && !homeClub?.name && !(proMember?.pro_kind === 'teaching_pro' && proMember.pro_club?.trim());
 
   const rows = roundsQ.isSuccess ? roundsQ.data ?? [] : [];
   const tiles = heroTiles({
@@ -174,9 +178,10 @@ export const ProfileHero: React.FC<Props> = ({
     lowestIndex, lowestIndexDate: lowestPoint?.observed_at ?? null,
     currentYear: Number(new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'Europe/London' }).format(new Date())),
     percentile, postsCount, playedCount, ratedCount, postsSettled, playedSettled, ratedSettled,
+    coachingResults: proMember?.pro_kind === 'teaching_pro' && viewerUserId ? coachingResults : null,
   });
   const ranking = slimRows({ amateurRank, amateurMovement })[0];
-  const proDescriptor = proMember
+  const proDescriptor = proMember && proMember.pro_kind !== 'teaching_pro'
     ? `${proKindLabel(proMember.pro_kind)}${proMember.pro_club ? ` · ${proMember.pro_club}` : ''}` : null;
 
   const glass = showIndexBlocks ? (
@@ -215,9 +220,10 @@ export const ProfileHero: React.FC<Props> = ({
 
         <div className="ov48-tiles pf98-tiles" data-pf98-hero-tiles>
           {tiles.map((tile) => {
-            const content = <><b className={tile.amber ? 'pf98-amber' : undefined}>{tile.value}</b><span className="ov48-tile-label">{tile.label}</span>
+            const isCoachTile = tile.id === 'coached' || tile.id === 'coachChange';
+            const content = <>{isCoachTile && <span className="coach108-tile-arrow" aria-hidden>›</span>}<b className={tile.coachTone ? `coach-change-${tile.coachTone}` : tile.amber ? 'pf98-amber' : undefined}>{tile.value}</b><span className="ov48-tile-label">{tile.label}</span>
               {(tile.caption || tile.captionViewerIndex) && <small className="pf98-tile-caption">{tile.caption}{tile.captionViewerIndex && <span className="pf98-amber">{tile.captionViewerIndex}</span>}</small>}</>;
-            return tile.tappable ? <button type="button" key={tile.id} className="ov48-tile pf98-tile" onClick={tap('rounds')}>{content}</button>
+            return isCoachTile ? <Button variant="ghost" key={tile.id} className="ov48-tile pf98-tile pf98-coach-tile" onClick={onOpenCoaching}>{content}</Button> : tile.tappable ? <button type="button" key={tile.id} className="ov48-tile pf98-tile" onClick={tap('rounds')}>{content}</button>
               : <div key={tile.id} className="ov48-tile pf98-tile">{content}</div>;
           })}
         </div>

@@ -4,6 +4,7 @@
     "inviteTitle": "Name {{name}} as your coach.",
     "inviteSwitch": "Switch your coach to {{name}}?",
     "inviteLead": "Your official handicap will show what their coaching is doing for you, and it counts towards their results, without your name.",
+    "pendingToast": "{{name}} will be asked to confirm. Your progress counts from today once they do.",
     "how": "How it works",
     "nameAction": "Name as my coach",
     "switchAction": "Switch coach",
@@ -12,8 +13,8 @@
     "switchLine": "{{name}} stops counting today. Your time with them stays in their totals, without your name.",
     "steps": {
       "1": {
-        "title": "Counting starts today.",
-        "body": "Your official handicap from today onwards is measured. Rounds before today never count."
+        "title": "The coach confirms you.",
+        "body": "We ask {{coach}} to confirm you coach with them. Your progress counts from today once they do."
       },
       "2": {
         "title": "It shows you your progress.",
