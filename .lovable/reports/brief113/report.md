@@ -1,6 +1,6 @@
 # Brief 113 — coaching periods
 
-**Status: verification in progress.** Full-suite shard 2 rerun is running; shards 3 and 4 remain pending. This is not a final passing report.
+**Status: verification in progress.** Shard 2 rerun passed cleanly; shard 3 is running alone and shard 4 remains pending. This is not a final passing report.
 
 ## Baseline and contract
 
@@ -104,8 +104,8 @@ Ben's 17:14 UTC instruction replaces the earlier mid-run stop rule for this veri
 |---|---|---|---|
 | 1 | 2,989 / 266 | Exit 0, accepted | `f21d9baff7` |
 | 2 original | 3,010 / 266 | Exit 1, two unhandled errors; rejected | `9a4635c5fc` |
-| 2 rerun | Pending | Running alone | Pending |
-| 3 | Pending | Not started | Pending |
+| 2 rerun | 3,010 / 266 | Exit 0, no unhandled errors, accepted | `c1ec046a45` |
+| 3 | Pending | Running alone | Pending |
 | 4 | Pending | Not started | Pending |
 
 Partial per-file evidence: [partial reconciliation](full-suite/partial-reconciliation.json); final all-file reconciliation pending. Shard membership may shift when a new test file is added, so comparison is against the complete baseline file map, not just same-numbered shards.
