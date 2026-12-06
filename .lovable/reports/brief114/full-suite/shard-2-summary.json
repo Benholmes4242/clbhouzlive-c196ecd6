@@ -1,0 +1,12 @@
+{
+  "shard": 2,
+  "files": 266,
+  "total": 3054,
+  "passed": 3054,
+  "failed": 0,
+  "pending": 0,
+  "todo": 0,
+  "success": true,
+  "failedCases": [],
+  "suspiciousLogLines": []
+}
