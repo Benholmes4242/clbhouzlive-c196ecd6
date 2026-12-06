@@ -52,7 +52,7 @@ AssertionError: expected '/**\n * CB115 — "Their followers" for…' to match /
 
 1. `brief18EyebrowInk.test.tsx:180:68`: section 5 now uses `<Head86 kicker={t('business.followers.kicker', ...)} ... />`, so the fixture's old local inline-colour locator finds zero declarations. Section 4's Nearby entry uses the same moved ownership and should be covered in the same narrowly authorised locator update, not removed. Proposed test/fixture update: retain the 101-site inventory, the exactly-one/resolved-colour checks and the `rgb(248, 250, 252)` assertion, but explicitly follow these two Head86 consumers to their real scoped `.ov48-kicker` CSS. No other site or assertion change.
 2. Source tracing also shows the shared `.ov48-kicker` currently inherits `--ov48-soft: rgba(248,250,252,.7)`; the non-club scope supplies no colour override. Proposed APP-only correction: set `.biz110-section .ov48-kicker` to the existing `--biz110-ink` token (opaque #F8FAFC), scoped only to Brief 110 sections. This preserves the standing ink rule without restoring the obsolete inline span or changing club/shared headings. No colour fix has been applied after the stop.
-3. `businessHeadingCanon.test.tsx:78:71`: section 5 intentionally replaces the inline `<span style={{ ...SECTION_EYEBROW, color: T.ink }}>` with Head86. Proposed test-only change to this one case: retain its `[11, '0.16em']` token assertion, replace only the obsolete inline-span regex with assertions for the actual Head86 use and canonical kicker 11px/700/.16em ownership; name the case for the shared heading. All 12 cases stay. No app restoration to the old heading.
+3. `businessHeadingCanon.test.tsx:78:71`: section 5 intentionally replaces the inline `<span style={{ ...SECTION_EYEBROW, color: T.ink }}>` with Head86. Proposed test-only change to this one case: retain its `[11, '0.16em']` token assertion, replace only the obsolete inline-span regex with assertions for the actual Head86 use and canonical kicker 11px/700/.16em ownership; name the case for the shared heading. All 11 cases stay. No app restoration to the old heading.
 
 These require an explicit ruling before any edit or further test run. The colour concern is source-traced, not a claimed authenticated browser measurement.
 
@@ -109,4 +109,3 @@ Latest harness entry: **build OK, 2026-12-06 11:55:25 UTC**. No manual app build
 # Historical reports and resolved stops
 
 The remainder is archived chronology; its pending statements are superseded by the current status above.
-
