@@ -56,20 +56,21 @@ describe('Brief 60 search', () => {
   });
 });
 
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
 describe('Brief 60 naming', () => {
   it('a pro is named with p_coach_user_id only', async () => {
     mount(<CoachNameSheet business={{ kind: 'pro', id: 'pro-1', name: 'Thomas' }} current={null} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />);
-    fireEvent.click(el('[data-coach-name-action]'));
+    fireEvent.click(el('[data-coach-name-action]')); fireEvent.click(el('[data-coach-period-send]'));
     await waitFor(() => expect(s.calls.find(c => c[0] === 'name_coach')).toBeTruthy());
     const args = s.calls.find(c => c[0] === 'name_coach')![1] as Record<string, unknown>;
-    expect(args.p_coach_user_id).toBe('pro-1'); expect('p_business_id' in args).toBe(false);
+    expect(args.p_coach_user_id).toBe('pro-1'); expect(args.p_start).toBe(thisMonth()); expect('p_end' in args).toBe(false); expect('p_business_id' in args).toBe(false);
   });
   it('a business is named with p_business_id only', async () => {
     mount(<CoachNameSheet business={{ id: 'biz-1', name: 'CoachTalk' }} current={null} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />);
-    fireEvent.click(el('[data-coach-name-action]'));
+    fireEvent.click(el('[data-coach-name-action]')); fireEvent.click(el('[data-coach-period-send]'));
     await waitFor(() => expect(s.calls.find(c => c[0] === 'name_coach')).toBeTruthy());
     const args = s.calls.find(c => c[0] === 'name_coach')![1] as Record<string, unknown>;
-    expect(args.p_business_id).toBe('biz-1'); expect('p_coach_user_id' in args).toBe(false);
+    expect(args.p_business_id).toBe('biz-1'); expect(args.p_start).toBe(thisMonth()); expect('p_end' in args).toBe(false); expect('p_coach_user_id' in args).toBe(false);
   });
   it('switching between a pro and a business invalidates both coach ids', async () => {
     const spy = vi.spyOn(client, 'invalidateQueries');
@@ -80,7 +81,7 @@ describe('Brief 60 naming', () => {
     for (const queryKey of seededKeys) client.setQueryData(queryKey, { seeded: true });
     mount(<CoachNameSheet business={{ id: 'biz-1', name: 'CoachTalk' }} current={proCoach} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />);
     expect(el('[data-coach-switch-line]')).toBeInTheDocument();
-    fireEvent.click(el('[data-coach-name-action]'));
+    fireEvent.click(el('[data-coach-name-action]')); fireEvent.click(el('[data-coach-period-send]'));
     await waitFor(() => {
       for (const name of ['get_coach_results', 'get_coach_golfers']) expect(spy).toHaveBeenCalledWith({ queryKey: [name] });
       for (const queryKey of seededKeys) expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);

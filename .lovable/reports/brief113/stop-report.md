@@ -24,3 +24,10 @@ Build commit 12f358c59d. New coach113 76/76. 26 other focused files pass with un
 1. In each of the 11 naming/adding cases, add one click on `[data-coach-period-send]` after the existing name/add click; assertions unchanged.
 2. brief60 "…only" cases: expected args gain `p_start: <this month>` (still no other target id).
 3. coach108 signed-out: assert the results card renders and get_my_coach / get_my_coach_requests / get_coach_golfers are never called, instead of "no section or reads".
+
+## Rerun after approved edits — STOP 2
+Approved edits applied exactly (11 added send clicks, brief60 p_start/no p_end, coach108 signed-out case renamed and rewritten). brief60CoachPros 8/8. coach108 65/67, cb116NameCoach 43/44. The three remaining failures are exact-argument checks that were not in the approved list; the call now carries the Brief 113 period start:
+- coach108:110 `expect(s.calls).toContainEqual(['name_coach', { p_coach_user_id: 'thomas', p_show_on_profile: true }])` — received adds `p_start: "2026-12-01"`.
+- coach108:112 `expect(s.calls).toContainEqual(['coach_add_golfer', { p_golfer_id: 'billy' }])` — received adds `p_start: "2026-12-01"`.
+- cb116NameCoach:64 `expect(state.calls).toContainEqual(['name_coach', { p_business_id:'academy', p_show_on_profile:false }])` — received adds `p_start: "2026-12-01"`.
+Proposed: add `p_start: <this month 'YYYY-MM-01'>` to each of these three expected objects (no p_end), nothing else.
