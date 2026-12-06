@@ -1,0 +1,37 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/proOwnerClubs.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/proOwnerClubs.test.tsx > Tour-pro clubs removal > tour pro owner has no clubs card or its divider
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proOwnerClubs.test.tsx > Tour-pro clubs removal > tour pro owner has no clubs card or its divider
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proOwnerClubs.test.tsx > Tour-pro clubs removal > tour pro visitor has no clubs card or its divider
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proOwnerClubs.test.tsx > Tour-pro clubs removal > tour pro visitor has no clubs card or its divider
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+ ✓ src/test/proOwnerClubs.test.tsx (4 tests) 595ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:25:02
+   Duration  13.03s (transform 5.60s, setup 196ms, collect 8.79s, tests 595ms, environment 1.85s, prepare 160ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proOwnerClubs.test.json

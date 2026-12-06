@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/proProfileBuildOne.test.tsx (11 tests) 1075ms
+   ✓ Pro profile build one mounted flows > visitor has Follow and Message; owner has Edit and Share  342ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  18:23:43
+   Duration  7.56s (transform 1.65s, setup 195ms, collect 2.85s, tests 1.07s, environment 2.14s, prepare 191ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proProfileBuildOne.test.json

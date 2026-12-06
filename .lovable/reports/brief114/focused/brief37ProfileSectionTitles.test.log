@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/brief37ProfileSectionTitles.test.tsx (5 tests) 52ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  18:28:18
+   Duration  3.26s (transform 114ms, setup 132ms, collect 328ms, tests 52ms, environment 1.49s, prepare 116ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/brief37ProfileSectionTitles.test.json

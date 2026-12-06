@@ -1,0 +1,56 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/proProfileOwnerMenu.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > owner business none keeps ordered account actions and no moderation
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > owner business slug keeps ordered account actions and no moderation
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > owner business slug keeps ordered account actions and no moderation
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > owner business id keeps ordered account actions and no moderation
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > owner business id keeps ordered account actions and no moderation
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > visitor keeps Copy link Report and Block without owner actions
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+stderr | src/test/proProfileOwnerMenu.test.tsx > Tour-pro owner menu > visitor keeps Copy link Report and Block without owner actions
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","bag","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","partners","owner"]
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: ["pro-profile","career","owner"]
+
+ ✓ src/test/proProfileOwnerMenu.test.tsx (4 tests) 3242ms
+   ✓ Tour-pro owner menu > owner business none keeps ordered account actions and no moderation  1044ms
+   ✓ Tour-pro owner menu > owner business slug keeps ordered account actions and no moderation  804ms
+   ✓ Tour-pro owner menu > owner business id keeps ordered account actions and no moderation  809ms
+   ✓ Tour-pro owner menu > visitor keeps Copy link Report and Block without owner actions  581ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:25:18
+   Duration  18.44s (transform 6.05s, setup 392ms, collect 9.46s, tests 3.24s, environment 3.91s, prepare 161ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proProfileOwnerMenu.test.json

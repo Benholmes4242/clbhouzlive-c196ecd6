@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/proSeasonForm.test.tsx (43 tests) 458ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  18:24:14
+   Duration  8.37s (transform 2.94s, setup 220ms, collect 4.64s, tests 458ms, environment 1.59s, prepare 151ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proSeasonForm.test.json

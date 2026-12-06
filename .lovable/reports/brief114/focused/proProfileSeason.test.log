@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/proProfileSeason.test.tsx (7 tests) 428ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:24:04
+   Duration  6.30s (transform 380ms, setup 328ms, collect 1.03s, tests 428ms, environment 2.78s, prepare 135ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proProfileSeason.test.json

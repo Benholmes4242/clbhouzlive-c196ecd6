@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/buttonBaseClassGuard.test.ts (2 tests) 234ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:29:35
+   Duration  2.22s (transform 80ms, setup 136ms, collect 47ms, tests 234ms, environment 1.20s, prepare 117ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/buttonBaseClassGuard.test.json

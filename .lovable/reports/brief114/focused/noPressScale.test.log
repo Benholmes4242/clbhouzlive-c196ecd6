@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/noPressScale.test.ts (2 tests) 9927ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  9885ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:29:18
+   Duration  14.63s (transform 148ms, setup 314ms, collect 825ms, tests 9.93s, environment 2.27s, prepare 126ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/noPressScale.test.json

@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/profile98.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/profile98.test.tsx (20 tests) 959ms
+   ✓ Brief 98 rendering > 8 visitor actions include the menu with Report and Block  622ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:22:24
+   Duration  11.60s (transform 5.11s, setup 150ms, collect 8.22s, tests 959ms, environment 1.22s, prepare 102ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/profile98.json

@@ -18,7 +18,7 @@ The signed-off `mock114_tour_pro_profile.html`, line 144, column “Form, season
 <i style="width:100%"></i>
 ```
 
-Their points are 1.42, 0.88 and 0.50, so proportional widths would be 100%, approximately 62%, and approximately 35%, not three full bars. This is a changed element, not a frozen golfer element. The cross-area conflict rule requires quoting both and waiting rather than silently choosing. A question card asks Ben which rule governs; neither option has been applied.
+Their points are 1.42, 0.88 and 0.50, so proportional widths are 100%, approximately 62%, and approximately 35%, not three full bars. Ben resolved this at 18:11 UTC: the brief governs and proportional bars are implemented and tested; the equal mock bars were a data slip.
 
 ## Stop 2 — THE COUNTRY CAUSE
 
@@ -46,7 +46,7 @@ There are **no event-level venue, course, or location fields**. `fieldBreakdown[
 
 The present parser at `supabase/functions/sync-pro-world-rankings/owgrParse.ts:65` reads `row.country.name`; it is faithfully storing the incorrect event-level source value, not choosing the wrong available venue field. A country fix cannot be justified from this payload. Section 6's explicit source-data stop applies; no speculative name-based country inference or player-nationality fallback was added.
 
-**Proposed next step:** Ben authorises a trustworthy alternative event-location source or an explicit correction policy before any parser change. The current brief authorises neither. A captured full public response accompanies this report as `country-event-11495.json`.
+**Resolved by Ben:** retain OWGR's published country verbatim and make no parser fix, payload test or changed-event list. A captured full public response accompanies this report as `country-event-11495.json`.
 
 ### Existing-row refresh audit (read-only source inspection)
 
@@ -56,7 +56,7 @@ No parser rule was changed, so there is no new-rule stored-event delta to enumer
 
 ## Remaining work
 
-The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. The remaining focused files, four sequential shards, final per-file reconciliation and signed-in screenshot measurements are **not yet complete**. This is an in-progress report, not completion of Brief 114.
+The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. Focused verification is complete at 444/444 across 26 files. Four sequential shards, final per-file reconciliation and signed-in screenshot measurements are **not yet complete**. This is an in-progress report, not completion of Brief 114.
 
 No edge function needs deployment for this turn because no function changed. The prior Brief 113 note about `process-push-queue` deployment remains independent and unchanged.
 ## Ben’s continuation ruling — 18:11 UTC
@@ -81,7 +81,7 @@ Command pattern (each file runs independently):
 bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief114/focused/<name>.json
 ```
 
-Accepted so far: **353/353 across 16 files**. The authorised obsolete Tour year-heading first-run failure is retained separately in `failure-history.md`; it is not counted as a pass. The test-only heading correction and every other existing assertion/fixture change are quoted in `authorised-case-ledger.md`. No case was deleted and every existing file count remains unchanged.
+Accepted final focused runs: **444/444 across 26 files**. The authorised obsolete Tour year-heading first-run failure is retained separately in `failure-history.md`; it is not counted as a pass. The test-only heading correction and every other existing assertion/fixture change are quoted in `authorised-case-ledger.md`. No case was deleted and every existing file count remains unchanged.
 
 | File | Accepted cases |
 | --- | ---: |
@@ -101,8 +101,18 @@ Accepted so far: **353/353 across 16 files**. The authorised obsolete Tour year-
 | `proProfileOwnerMenu.test` | 4/4 |
 | `proVerification1.test` | 43/43 |
 | `proVerification2.test` | 19/19 |
+| `proVerification2B.test` | 17/17 |
+| `brief37ProfileSectionTitles.test` | 5/5 |
+| `allHeroesMatch.test` | 20/20 |
+| `wagrProfileLinePage.test` | 1/1 |
+| `profile100.test` | 20/20 |
+| `profileCoursesArchive.test` | 13/13 |
+| `brief50ProfileCourses.test` | 7/7 |
+| `cssImportOrder.test` | 4/4 |
+| `noPressScale.test` | 2/2 |
+| `buttonBaseClassGuard.test` | 2/2 |
 
-The remaining individually-run focused sequence is still running. Full-suite baseline has been verified from Brief 113’s four accepted JSON reports and saved as `full-suite/baseline-by-file.json` (1,063 unique files, 12,285 assertions). No Brief 114 full shard has yet run.
+The individually-run focused sequence has finished with exit 0. Full-suite baseline has been verified from Brief 113’s four accepted JSON reports and saved as `full-suite/baseline-by-file.json` (1,063 unique files, 12,285 assertions). No Brief 114 full shard has yet run.
 
 ## Preview access and limitations
 
@@ -112,4 +122,4 @@ Public REST identity lookup returned HTTP 200 and zero visible Alfie/Mason rows.
 
 All requested Alfie/Mason Overview-top/lower, Tour, Courses, owner and guest comparisons remain unverified. Section edges, avatar/action measurements, and four-action clipping at 320 cannot be asserted from these captures. No mock-match or signed-in end-to-end claim is made.
 
-Automatic preview build entries through 18:20:18 UTC report `build OK`; this is not full test or signed-in verification.
+Automatic preview build entries through 18:29:43 UTC report `build OK`; this is not full test or signed-in verification.

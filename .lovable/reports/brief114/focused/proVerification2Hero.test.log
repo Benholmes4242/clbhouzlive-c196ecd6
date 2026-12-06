@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/proVerification2Hero.test.tsx (2 tests) 203ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:23:26
+   Duration  5.18s (transform 1.13s, setup 186ms, collect 2.19s, tests 203ms, environment 1.44s, prepare 134ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/proVerification2Hero.test.json
