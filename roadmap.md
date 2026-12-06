@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Brief 114: resolve the brief/mock points-bar conflict before implementing Biggest weeks (awaiting Ben's ruling: proportional widths versus three 100% bars).
+- [ ] Brief 114: golfer-owned tour-pro hero, analytical Overview, Tour/Courses changes and country-payload audit; no SQL/migrations/feed_config.
+- [ ] Brief 114: authorised assertion ledger, new tourPro114 coverage, real-page screenshots/measurements, four sequential JSON shards against Brief 113 (12,285 / 1,063), per-file reconciliation and committed report.
+
 - [x] Brief 113: periods built (picker, rules, naming/past/change dates, manage sheet, coach waiting list, golfer rows, results/guests, notifications); coach113 76/76.
 - [x] Brief 113: Ben ruled owner lead per mock state (waiting / none waiting / hidden; former 0 falls back to 108/109).
 - [x] Brief 113: focused files individually, final 694/694 across 29 files; only explicitly approved existing-test changes, with old assertions recorded.
