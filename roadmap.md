@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Coach hero tiles: change only the doubled coach tile rule to shared flex-column layout, 78px minimum height and Posts padding; preserve arrow and wrapping.
+- [ ] Coach hero tiles: browser layout evidence, coach108/coach109/profile98 individually, then four sequential JSON shards against the latest committed full-suite total; commit evidence and summary.
+
 - [x] Brief 112: cause confirmed; move business styles unchanged and add import-order guard.
 - [ ] Brief 112: computed-style/screenshots, isolated guard and hero tests, four sequential JSON shards against 8a4e5e75bd (12,205 / 1,061), per-file reconciliation and committed report.
 
