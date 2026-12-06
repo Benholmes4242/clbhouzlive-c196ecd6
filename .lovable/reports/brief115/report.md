@@ -1,90 +1,180 @@
-# Brief 115 — STOP report (implementation test gate)
+# Brief 115 — consolidated club-test STOP
 
 Date: 6 December 2026  
 Baseline from Brief 114: **12,336 tests / 1,064 files** at report commit `9ba11fcd34`.
 
 ## Stop status
 
-The first run of the new `src/test/club115.test.tsx` completed with **36 passed / 3 failed (39 total)**. The latest preview build log says `build OK` at `2026-12-06T20:44:43Z`.
+Ben approved exactly three edits in `src/test/club115.test.tsx`, keeping its count at **39 tests**. Those edits alone were applied:
 
-Per the absolute stop rule, work stopped at these failures. No existing test was edited. The existing club files, non-club files, four full-suite shards, browser measurements and final reconciliation have **not run**. No SQL, migration, `feed_config` change, deployment or publishing occurred.
+1. In `same scoring uses the rounds-weighted signed average`, East is now `avg_over_par: 1.78` with one round and West `avg_over_par: 1.8` with three rounds; the expected string was not changed by that approval.
+2. In `byPar weights each par and signs one decimal`, the par-4 fixture is now `avg_to_par: -.28`; its `−0.3` expectation passed.
+3. In `team page keeps Edit as the first menu item rather than an action cell`, the More trigger now uses the approved `fireEvent.pointerDown(..., { button: 0, ctrlKey: false, pointerType: 'mouse' })`; all menu assertions are unchanged.
 
-Command:
+The standalone rerun completed **37 passed / 2 failed (39 total)**. Per the brief, every club test named in section 12 and every additional directly club-covering/shared test found by source search was then run before this single consolidated stop. The selected run covered **21 files / 389 tests: 360 passed, 29 failed, 0 pending**. No existing test was edited. No further test, app, style or source change was made after the failures.
+
+Commands:
 
 ```sh
 bunx vitest run src/test/club115.test.tsx --reporter=verbose
 ```
 
-Raw output: `/tmp/club115-new.log`.
-
-## Failures and exact proposed corrections
-
-### 1. New pure-rule case used unequal scoring while expecting the same-scoring sentence
-
-- File/case: `src/test/club115.test.tsx` → `clubFormat pure rules > same scoring uses the rounds-weighted signed average`
-- Exact error:
-
-```text
-AssertionError: expected 'The West plays 1.0 shots harder than …' to be 'The East and the West play the same, …' // Object.is equality
-
-Expected: "The East and the West play the same, +1.8 over par on average."
-Received: "The West plays 1.0 shots harder than the East."
+```sh
+bunx vitest run src/test/brief18EyebrowInk.test.tsx src/test/brief24bPendingClub.test.tsx src/test/businessHeadingCanon.test.tsx src/test/cb103ClubHero.test.tsx src/test/cb104ClubYou.test.tsx src/test/cb105ClubHowItPlays.test.tsx src/test/cb106ClubWhatGolfersSay.test.tsx src/test/cb107ClubVisiting.test.tsx src/test/cb108ClubFeed.test.tsx src/test/club115.test.tsx src/test/profileHeroClubWhite.test.tsx src/test/allHeroesMatch.test.tsx src/test/avatarFallbackCanonical.test.tsx src/test/brief25PendingFollowUps.test.tsx src/test/cb109MediaFirstEverywhere.test.tsx src/test/eyebrowColourCanon.test.tsx src/test/hb6Group1.test.tsx src/test/heroStartLine.test.tsx src/test/proLabelCoverage.test.ts src/test/profileCoverFallback.test.tsx src/test/profileRailFollowup.test.tsx --reporter=json --outputFile=/tmp/brief115-club-tests.json
 ```
 
-- Brief rule: section 2 uses the same-scoring sentence only when the rounded difference is below 0.1.
-- Cause: the new fixture uses East `1` and West `2`, a difference of `1.0`; its expectation belongs to an equal-scoring fixture.
-- Proposed new-test-only correction: in this case alone, change West `avg_over_par: 2` to `avg_over_par: 1`. Keep the expectation unchanged. The weighted average is then `+1.8` from `(1×1 + 2×3) / 4`.
+Evidence: `/tmp/brief115-club-tests.log`, `/tmp/brief115-club-tests.json`, and extracted failures `/tmp/brief115-failures.txt`.
 
-### 2. New by-par expectation disagreed with canonical to-par rounding
+The non-club-only files and full four-shard suite have not run. No SQL, migration, `feed_config` change, deployment or publishing occurred.
 
-- File/case: `src/test/club115.test.tsx` → `clubFormat pure rules > byPar weights each par and signs one decimal`
-- Exact error:
+## Every failure and proposed change
 
-```text
-AssertionError: expected [ { par: 3, value: '+0.7' }, …(1) ] to deeply equal [ { par: 3, value: '+0.7' }, …(1) ]
+### `src/test/club115.test.tsx` — 2 failures
 
-- Expected
-+ Received
+1. **`clubFormat pure rules > same scoring uses the rounds-weighted signed average`** — Brief section 2.
+   - Exact error: `AssertionError: expected 'The West and the East play the same, …' to be 'The East and the West play the same, …' // Object.is equality`
+   - Expected: `"The East and the West play the same, +1.8 over par on average."`
+   - Received: `"The West and the East play the same, +1.8 over par on average."`
+   - Proposal (new test only): change only the expected order to `"The West and the East play the same, +1.8 over par on average."` The approved fixture makes West A (1.8) and East B (1.78), exactly as section 2 defines them; the implementation and weighted `+1.8` are correct. Keep 39 tests.
 
-@@ -3,8 +3,8 @@
-      "par": 3,
-      "value": "+0.7",
-    },
-    {
-      "par": 4,
--     "value": "−0.3",
-+     "value": "−0.2",
-    },
-  ]
-```
+2. **`hero glass, actions and tiles > team page keeps Edit as the first menu item rather than an action cell`** — Brief section 1.
+   - Exact error: `Error: Edit is not first` from the `waitFor` callback; rendered evidence retains `aria-expanded="false"` and has no menu items.
+   - Proposal (new test only): replace the approved pointer-down dispatch with the repository's proven Radix keyboard sequence: assign the More trigger to `trigger`, call `trigger.focus()`, then `fireEvent.keyDown(trigger, { key: 'Enter' })`. Keep Edit-first, activation and `/business/biz/edit` assertions unchanged. Keep 39 tests.
 
-- Brief rule: section 2 sends by-par values through signed one-decimal `toParParts` formatting.
-- Cause: canonical `toParParts` rounds first with `Math.round`; `-0.25 × 10 = -2.5` rounds to `-2`, so the canonical text is `−0.2`.
-- Proposed new-test-only correction: change only this case's par-4 expectation from `−0.3` to `−0.2`. Do not change the formatter.
+### `src/test/brief18EyebrowInk.test.tsx` and fixture — 1 failing case; all sibling stale entries included
 
-### 3. New team-menu case used click instead of the Radix pointer trigger
+3. **`every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`** — Brief sections 3–5 and 9.
+   - Exact error: `AssertionError: src/components/business/ClubHowItPlays.tsx [club-how-it-plays-1] is found exactly once: expected +0 to be 1 // Object.is equality`
+   - Proposal: remove the obsolete `ClubHowItPlays.tsx / club-how-it-plays-1` fixture entry and, in the same category audit, remove the two now-absent `ClubWhatGolfersSay.tsx / club-what-golfers-say-1` and `club-what-golfers-say-2` entries. All three now use `Head86`; leaving the latter two would only reproduce this same failing case on the next run. Change `expect(sites).toHaveLength(98)` to `95` and extend the comment with `Brief 115: How it plays and both What golfers say headings moved to Head86.` Retain `ClubFromTheClub` and `.club-you-kicker`: their declarations still exist and serve legacy/shared callers. One test before and after.
 
-- File/case: `src/test/club115.test.tsx` → `hero glass, actions and tiles > team page keeps Edit as the first menu item rather than an action cell`
-- Exact error: `Error: Edit is not first` from the `waitFor` callback after 1,065 ms.
-- Rendered evidence contains the team action row but no open menu items. `DropdownMenuTrigger` is Radix's trigger, which opens on pointer-down.
-- Brief rule: section 1 puts Edit first in the team More menu, not in the action row.
-- Proposed new-test-only correction: replace only the More trigger's `fireEvent.click(...)` with `fireEvent.pointerDown(...)`; keep the menu-order assertion, Edit activation and `/business/biz/edit` destination assertion unchanged.
+### `src/test/businessHeadingCanon.test.tsx` — 1 failure
 
-If approved, these three new-test corrections change no test names and no test count: **39 before / 39 after**.
+4. **`Brief 12 close-out > the What golfers say empty-state title spreads SECTION_TITLE`** — Brief section 5.
+   - Exact error: `AssertionError: expected '/** Brief 115 — shared business secti…' to match /<h2 style=\{\{ \.\.\.SECTION_TITLE, c…/`
+   - Proposal: replace the obsolete inline-`<h2>` source-pattern assertion with an assertion that the empty state uses `<Head86 kicker="What golfers say" title={\`No one has reviewed …\`} />`; rename the case to `the What golfers say empty-state title uses Head86`. Head86 owns the canonical title tokens now. One test before and after.
 
-## Implementation currently present
+### `src/test/cb103ClubHero.test.tsx` — 3 failures
 
-- Club-only Brief 110 hero composition, rating glass, visitor/team actions, loading bones and rounds/members/over-par tiles.
-- Pure `clubFormat.ts` rules and new 39-case test file.
-- Rebuilt You, one-course-at-a-time How it plays, What golfers say, opt-in club followers, new public Team section, club-variant Visiting and 110 Posts head.
-- Club page order is isolated from the unchanged non-club branch.
-- Existing `ClubProfileHero` remains for its direct consumers/tests and still owns `LockBadge`, now exported for the new team Post cell.
+5. **`CB103 crest row > the page menu omits Share profile for the club hero`** — Brief section 1.
+   - Exact error: `AssertionError: expected '/**\n * BusinessProfilePage - Phase 1…' to contain 'renderMore={(trigger) => renderMenu(t…'`
+   - Proposal: rename to `the club page menu retains Share and supplies team Edit`; replace the old `renderMenu(trigger, false)` assertion with the new exact call `renderMore={trigger => renderMenu(trigger, true, { edit: clubTeam?.onEdit, locked: listingLocked, team: !!clubTeam })}`, and update the `{withShare && (` count from 2 to 3 for the added club-team branch. Share is no longer a separate club crest action.
 
-## Outstanding after the stop
+6. **`CB103 non-club hero unchanged > the page picks the club hero only under isClub`** — Brief scope and section 1.
+   - Exact error: `AssertionError: expected '/**\n * BusinessProfilePage - Phase 1…' to match /\{isClub \? \(\s*<ClubProfileHero/`
+   - Proposal: replace only `<ClubProfileHero` in that source regex with `<BusinessProfileHero`; retain the existing `isClub` assertion. This checks the new club branch without changing the non-club expectation.
 
-1. Ben's decision on the three proposed new-test-only corrections above.
-2. Run every existing club-profile test named by the brief, then the required single consolidated legacy-test stop report. No legacy-test edits are authorised.
-3. Run unchanged non-club coverage and all other focused checks.
-4. Verify 390px and 320px layouts where access permits; signed-in and named-club checks remain unverified.
-5. Run four sequential full-suite JSON shards against 12,336 / 1,064, committing evidence per shard and reconciling every file by name.
-6. Complete the final rule-by-rule report and report commit. No publishing.
+7. **`CB103.1 promoted action on a club profile > club with a promoted book action shows no Book button`** — Brief section 1.
+   - Exact error: `TypeError: Cannot read properties of null (reading 'contains')` at line 322.
+   - Proposal: replace only the obsolete `[data-club-hero]` page selector with `[data-biz110-hero]`; keep every Book, tee-time, toast and external-URL assertion unchanged.
+
+### `src/test/cb104ClubYou.test.tsx` — 3 failures
+
+8. **`CB104 card visibility and existing reads > kicker uses the trimmed club name and the second sentence sits beneath the title as body`** — Brief section 3.
+   - Exact error: `AssertionError: expected undefined to be 'You and Sundridge Park' // Object.is equality`
+   - Proposal: replace `.club-you-kicker` with `[data-club-you] .ov48-kicker`; retain the exact expected kicker and the `h2 + [data-club-you-body]` assertion.
+
+9. **`CB104 card visibility and existing reads > faces render as SquircleAvatar with each player's userId and src, at most four`** — Brief section 3.
+   - Exact error: `AssertionError: expected [] to have a length of 4 but got +0`
+   - Proposal: rename to `faces render at most four player photos with their ids and sources`; query `[data-face]`, assert ids `a,b,c,d` and each nested image's `src`, replacing the retired `SquircleAvatar` mock assertions. Keep the no-links/buttons assertion. The signed-off club faces are 30px photo/initial tiles, not `SquircleAvatar` instances.
+
+10. **`CB104 card visibility and existing reads > faces render as SquircleAvatar with hairlineRing`** — Brief section 3.
+    - Exact error: `AssertionError: expected 0 to be greater than 0`
+    - Proposal: rename to `faces use the signed-off club ring`; assert the `.club115-face` rule in `src/styles/business-profile-110.css` contains `border:2px solid #16161A` and `border-radius:10px`. Replace the obsolete `hairlineRing` mock property assertion; do not change the component to satisfy the retired mock.
+
+### `src/test/cb105ClubHowItPlays.test.tsx` — 8 failures
+
+11. **`CB105 How it plays > header totals rounds across courses with locale grouping, and is singular at one`** — Brief sections 2 and 4.
+    - Exact error: `AssertionError: expected undefined to be '1,764 rounds' // Object.is equality`
+    - Proposal: rename to `Head86 title totals rounds with grouping and singular fallback`; asynchronously query `[data-club-how-it-plays] .cp86-title`. Expect `Two courses, 1,764 rounds` for two courses. For the one-course fallback, set `harder_than_pct: null` and expect `1 round logged here`; otherwise the brief-correct title is the percentile.
+
+12. **`CB105 How it plays > shows short course names and per-course round counts`** — Brief section 4.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'querySelector')` at line 40.
+    - Proposal: await the selected East card, retain its name/count assertions, then click the second `[data-club115-switch] button` and assert West's count. Only one course card exists at a time now.
+
+13. **`CB105 How it plays > Early data tag at 1–9 rounds, not at 10`** — Brief section 4.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'querySelector')` at line 47.
+    - Proposal: await East's 9-round card and its tag; select West before asserting that its 10-round card has no tag. Await the later one-round card before its final assertion.
+
+14. **`CB105 How it plays > loading shows the head row name only`** — Brief section 11.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'querySelector')` at line 64.
+    - Proposal: rename to `loading shows Shell87 before the first course settles`; assert `[data-shell87="club-how-it-plays"]` exists and no `[data-club-plays-course]` exists. This replaces the old loading head row deliberately.
+
+15. **`CB105 How it plays > cells adapt to two columns when harder_than_pct is null`** — Brief section 4.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'querySelector')` at line 75.
+    - Proposal: await East's selected card and retain its two-cell/grid assertions; select West before its three-cell and figure assertions.
+
+16. **`CB105 How it plays > strip has one bar per hole (18 and 9), proportional heights, 8% floor and one red bar`** — Brief section 4.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'querySelectorAll')` at line 92.
+    - Proposal: await East and retain all 18-bar measurements; select West before the 9-bar assertions. Replace retired `Over par by hole9` copy with the signed-off `Over par, hole by hole` axis plus last-hole `9`.
+
+17. **`CB105 How it plays > block tap calls the open handler with id and position`** — Brief section 4.
+    - Exact error: `Error: Unable to fire a "click" event - please provide a DOM element.` at line 121.
+    - Proposal: select West, then click its `.club115-course-head` native button rather than the article. Retain `onOpen('west', 1)` exactly.
+
+18. **`CB105 How it plays > easiest hole takes the green bar while hardest keeps red and others stay neutral`** — Brief section 4/design rules.
+    - Exact error: `AssertionError: expected 'rgb(61, 220, 151)' to be 'rgb(47, 163, 90)' // Object.is equality`
+    - Proposal: expect `norm('#3DDC97')` for easiest and `norm('#F0544A')` for hardest, including the two neutral exclusions; remove the now-unused `A` import. Updating only green would expose the same stale-token failure for red next.
+
+### `src/test/cb106ClubWhatGolfersSay.test.tsx` — 8 failures
+
+19. **`CB106 count, rating and sub-scores > shows the average to one decimal with "out of 10"`** — Brief section 5.
+    - Exact error: `TestingLibraryElementError: Unable to find an element with the text: 8.2. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.`
+    - Proposal: replace the two separate text queries with `.cp86-title` equal to `Rated 8.2 out of 10`.
+
+20. **`CB106 count, rating and sub-scores > renders sub-score bars in the fixed order with white fills at score×10%`** — Brief section 5.
+    - Exact error: `AssertionError: expected '' to be 'rgb(248, 250, 252)' // Object.is equality`
+    - Proposal: retain order, width and value assertions; replace the inline `fill.style.background` assertion with a stylesheet assertion that `.club115-subratings u` owns `background:rgba(248,250,252,.78)`. The signed-off fill is 78% white in CSS, not an inline solid colour.
+
+21. **`CB106 latest review > renders a squircle avatar with userId and the score chip`** — Brief section 5.
+    - Exact error: `AssertionError: expected '' to be 'rgb(248, 250, 252)' // Object.is equality`
+    - Proposal: retain avatar, hairline and `8.5` assertions; replace the chip's inline-colour assertion with stylesheet assertions that `.club115-rating-chip` uses `color:var(--biz110-ink)` and `--biz110-ink:#F8FAFC`.
+
+22. **`CB106 latest review > tapping the quoted review opens the course Reviews tab with highlight=ratingId`** — Brief section 5.
+    - Exact error: `AssertionError: expected '/' to be '/courses/east?tab=reviews&highlight=r1' // Object.is equality`
+    - Proposal: click `[data-club-say-review-open]`, the actual native button, rather than the wrapping `[data-club-say-review]` div; retain the exact destination.
+
+23. **`CB106 foot > single-course Read all opens the course Reviews tab at the first review beside Rate it`** — Brief section 5.
+    - Exact error: `TestingLibraryElementError: Unable to find an element with the text: Read all 12 reviews ›. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.`
+    - Proposal: query `[data-club-say-read-all]`, assert signed-off copy `All 12 reviews` and activate it; retain `/courses/east?tab=reviews&at=reviews` and Rate assertions. Rename `Read all` in the case name to `All reviews`.
+
+24. **`CB106 no reviews > invites signed-in non-team viewers to be first`** — Brief section 5.
+    - Exact error: `TestingLibraryElementError: Unable to find an element with the text: No one has reviewed Sundridge Park yet.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.`
+    - Proposal: remove the final full stop from the expected title: `No one has reviewed Sundridge Park yet`; retain lead and Rate assertions.
+
+25. **`CB106 no reviews > renders no card for team members`** — Brief sections 5 and 10.
+    - Exact error: `AssertionError: expected <span class="ov48-kicker"></span> to be null`
+    - Proposal: rename to `renders the empty head without a card or Rate for team members`; assert the section/kicker exists, `.biz110-card` is absent and Rate is absent. The new brief intentionally shows the empty invitation head to team and guests while gating only its action.
+
+26. **`CB106 no reviews > renders no card for signed-out viewers`** — Brief sections 5 and 10.
+    - Exact error: `AssertionError: expected <span class="ov48-kicker"></span> to be null`
+    - Proposal: rename to `renders the empty head without a card or Rate for signed-out viewers`; assert the section/kicker exists, `.biz110-card` is absent and Rate is absent.
+
+### `src/test/cb107ClubVisiting.test.tsx` — 2 failures
+
+27. **`CB107 page integration > no tab bar when only Posts remains; Posts content renders directly`** — Brief sections 8 and 9.
+    - Exact error: `AssertionError: expected null to be truthy` while waiting for `[data-club-visiting]`.
+    - Proposal: wait for `[data-posts-content]` instead. This fixture has no verified/contact/hours/team/amenity/social content, so the shared 110 Visiting card is correctly absent; retain no-tablist and direct-Posts assertions.
+
+28. **`CB107 page integration > Team stays conditional and moves into Visiting as Meet the team`** — Brief sections 7 and 8.
+    - Exact error: `AssertionError: expected null to be truthy` while waiting for `[data-club-visiting]`.
+    - Proposal: rename to `Team stays conditional in its own section and leaves Visiting`; wait for `[data-club115-team]`, assert it exists and `[data-club-visiting] [data-visiting-row="team"]` is absent, retaining the no-tablist assertion.
+
+### `src/test/cb108ClubFeed.test.tsx` — 1 failure
+
+29. **`CB108 club page tabs > a club has no tab bar; From the club is last and follows Visiting`** — Brief sections 8 and 9.
+    - Exact error: `TypeError: Cannot read properties of null (reading 'compareDocumentPosition')` at line 200.
+    - Proposal: render this ordering case with `page({ website: 'club.example' })` so the shared 110 Visiting card has content and is present; retain every no-tab and Visiting-before-Posts assertion.
+
+## Count reconciliation
+
+- New `club115.test.tsx`: **39 before / 39 after** the approved edits; all proposed further corrections also retain 39.
+- Selected club run: **389 tests / 21 files**, with **29 failed cases in 9 files**. Other selected files passed unchanged.
+- Full-suite baseline remains **12,336 / 1,064** pending the authorised corrections and final run. No test file has been added, removed or renamed in this stop step. Proposed case renames are explicitly listed above; no test-count delta is proposed.
+
+## Outstanding
+
+1. Ben's approval of the exact corrections above; no legacy test edit is currently authorised.
+2. Rerun all selected club files, then unchanged non-club and focused coverage.
+3. Verify 390px and 320px layouts where preview access permits; signed-in and named-club checks remain unverified.
+4. Run four sequential full-suite JSON shards against 12,336 / 1,064, committing evidence per shard and reconciling every file by name.
+5. Complete the final rule-by-rule report and report commit. No publishing.
