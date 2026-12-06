@@ -63,14 +63,24 @@ export function useBusinessFollowerGolf(businessId: string | undefined, enabled:
   });
 }
 
-export function BusinessFollowersCard({ isClub, businessId, viewerId }: { isClub: boolean; businessId: string; viewerId?: string }) {
+export function BusinessFollowersCard({ isClub, businessId, viewerId, club = false, clubCourseIds = [] }: {
+  isClub: boolean;
+  businessId: string;
+  viewerId?: string;
+  /** Brief 115 opt-in; without it, isClub retains the old no-render behaviour. */
+  club?: boolean;
+  clubCourseIds?: readonly string[];
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const q = useBusinessFollowerGolf(businessId, !isClub);
-  const { data: connection } = useWhsConnection(isClub ? undefined : viewerId);
+  const enabled = club || !isClub;
+  const q = useBusinessFollowerGolf(businessId, enabled);
+  const { data: connection } = useWhsConnection(enabled ? viewerId : undefined);
   const { data: trend } = useHandicapTrend((connection as { id?: string } | null | undefined)?.id);
-  if (isClub || q.isLoading || q.isError || !q.data) return null;
-  const { handicap_count, bands, courses } = q.data;
+  if (!enabled || q.isLoading || q.isError || !q.data) return null;
+  const { handicap_count, bands } = q.data;
+  const ownCourses = new Set(clubCourseIds);
+  const courses = club ? q.data.courses.filter(course => !ownCourses.has(course.course_id)) : q.data.courses;
   const showMix = bands != null && handicap_count != null && handicap_count > 0;
   const showCourses = courses.length > 0;
   if (!showMix && !showCourses) return null;
@@ -93,13 +103,13 @@ export function BusinessFollowersCard({ isClub, businessId, viewerId }: { isClub
       </div>;
     })}</div>}
     {showCourses && <div className="biz110-card" data-followers-courses>
-      {showMix && <div className="biz110-list-head"><span>{t('business.followers.wherePlay', { defaultValue: 'Where they play most' })}</span><span>{t('business.followers.lastYear', { defaultValue: 'Last 12 months' })}</span></div>}
+      <div className="biz110-list-head"><span>{club ? 'Where else they play' : t('business.followers.wherePlay', { defaultValue: 'Where they play most' })}</span><span>{t('business.followers.lastYear', { defaultValue: 'Last 12 months' })}</span></div>
       {courses.map(c => <button type="button" key={c.course_id} className="biz110-row biz110-followers-course" data-followers-course={c.course_id} onClick={() => navigate(`/courses/${c.course_id}`)}>
         <span className="biz110-thumb">{c.thumbnail_image ? <img src={c.thumbnail_image} alt="" /> : <CourseImageFallback />}</span>
         <span><b>{shortCourseName(c.name)}</b></span>
         <span className="biz110-figure" data-followers-meta><b>{formatNumber(c.rounds)}</b><small>{t('business.followers.rounds110', { defaultValue: 'Rounds' })}</small></span>
       </button>)}
-      <p className="biz110-foot" data-followers-foot>{t(showMix ? 'business.followers.footCourses' : 'business.followers.footCoursesOnly110', { defaultValue: showMix ? 'From followers who show their handicap publicly. A course appears once 3 of them have played it.' : 'From followers who show their handicap publicly, over the last 12 months. A course appears once 3 of them have played it.' })}</p>
+      <p className="biz110-foot" data-followers-foot>{club ? "Followers who show their handicap publicly, other than this club's own courses. A course appears once 3 of them have played it." : t(showMix ? 'business.followers.footCourses' : 'business.followers.footCoursesOnly110', { defaultValue: showMix ? 'From followers who show their handicap publicly. A course appears once 3 of them have played it.' : 'From followers who show their handicap publicly, over the last 12 months. A course appears once 3 of them have played it.' })}</p>
     </div>}
   </section>;
 }

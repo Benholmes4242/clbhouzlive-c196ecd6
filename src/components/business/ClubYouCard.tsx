@@ -13,7 +13,8 @@ import { DEFAULT_FILTERS } from '@/components/explore-tab-new/courseled/boardFil
 import { CIRCLE_PLAYERS_LIMIT } from '@/components/courses/course-detail/you/circleNamesLine';
 import { courseActivityClubName, courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { formatNumber } from '@/i18n/format';
-import { YouCardShell } from './YouCardShell';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { getInitialsFromName } from '@/lib/avatarFallback';
 import type { BusinessClubCourse } from './ClubHowItPlays';
 
 export type ClubCourseResult = {
@@ -72,19 +73,27 @@ function ClubYouReadCard({ courses, viewerId, businessName }: { courses: Busines
   const title = clubYouTitle(facts.rounds, facts.best, facts.bestCourse, courses.length);
   const faces = clubYouFaces(facts.players, facts.capped);
   const visible = settled && (facts.rounds > 0 || facts.players.length > 0);
+  const second = facts.rounds > 0 && facts.best != null ? <>
+    {facts.rounds === 1 ? 'You went round in ' : 'Your best is '}<b>{formatNumber(facts.best)}</b>{facts.rounds > 1 && courses.length > 1 && facts.bestCourse ? `, on the ${courseNameWithinClub(facts.bestCourse.name)}` : ''}.
+  </> : null;
   return <>
     {courses.map(course => <CourseRead key={course.id} course={course} viewerId={viewerId} report={report} />)}
-    {visible && <YouCardShell
-      dataAttr="data-club-you"
-      kicker={<>You and {courseActivityClubName(businessName)}</>}
-      first={title.first}
-      second={title.second}
-      faces={facts.players.length > 0 ? { players: facts.players, max: 4, names: faces.names, rest: faces.rest } : null}
-    />}
+    {visible && <section className="biz110-section club115-you" data-club-you>
+      <Head86 kicker={`You and ${courseActivityClubName(businessName)}`} title={title.first.replace(/\.$/, '')} />
+      {second && <p className="biz110-lead" data-club-you-body>{second}</p>}
+      {facts.players.length > 0 && <div className="biz110-card club115-faces-card">
+        <div className="club115-faces" data-club-you-faces>
+          <div className="club115-face-stack" aria-hidden="true">{facts.players.slice(0, 4).map((player, index) => <span className="club115-face" data-face={player.user_id} key={player.user_id} style={{ marginLeft: index === 0 ? 0 : -8 }}>
+            {player.profile_photo_url ? <img src={player.profile_photo_url} alt="" /> : getInitialsFromName(player.display_name ?? '')}
+          </span>)}</div>
+          <p>{faces.names && <b>{faces.names}</b>}{faces.rest}</p>
+        </div>
+      </div>}
+    </section>}
   </>;
 }
 
-export function ClubYouCard({ isClub, viewerId, courses, businessName }: { isClub: boolean; viewerId?: string; courses: BusinessClubCourse[]; businessName: string }) {
-  if (!isClub || !viewerId || courses.length === 0) return null;
+export function ClubYouCard({ isClub, viewerId, courses, businessName, isTeamMember }: { isClub: boolean; viewerId?: string; courses: BusinessClubCourse[]; businessName: string; isTeamMember?: boolean }) {
+  if (!isClub || !viewerId || isTeamMember || courses.length === 0) return null;
   return <ClubYouReadCard key={`${viewerId}:${courses.map(c => c.id).join(',')}`} courses={courses} viewerId={viewerId} businessName={businessName} />;
 }

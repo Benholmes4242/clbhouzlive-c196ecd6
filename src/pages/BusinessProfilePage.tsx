@@ -12,7 +12,7 @@ import {
   Phone, Globe, MoreHorizontal, Loader2,
   Share2, Link2, Flag, Pencil, MessageCircle,
   Instagram, Facebook, Youtube, Linkedin, Twitter, Music2,
-  Navigation, Calendar, Mail,
+  Navigation, Calendar, Mail, Lock,
 } from 'lucide-react';
 
 import { toast } from '@/lib/toast';
@@ -61,11 +61,11 @@ import { useQuery } from '@tanstack/react-query';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import { useTranslation } from 'react-i18next';
-import { A, Panel, LABEL, NUM } from '@/features/courses/components/holes/analytical/tokens';
+import { A, Panel, LABEL, NUM, toParParts } from '@/features/courses/components/holes/analytical/tokens';
 import { ClubHowItPlays, type BusinessClubCourse } from '@/components/business/ClubHowItPlays';
 import { ClubWhatGolfersSay } from '@/components/business/ClubWhatGolfersSay';
 import { ClubVisiting } from '@/components/business/ClubVisiting';
-import { ClubFromTheClub, scrollToBusinessFeed } from '@/components/business/ClubFromTheClub';
+import { ClubFromTheClub, scrollBusinessSectionIntoView, scrollToBusinessFeed } from '@/components/business/ClubFromTheClub';
 import { ClubYouCard } from '@/components/business/ClubYouCard';
 import { BusinessYouCard } from '@/components/business/BusinessYouCard';
 import { BusinessNearbyCourses } from '@/components/business/BusinessNearbyCourses';
@@ -81,7 +81,10 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { listingStatusOf } from '@/features/business-listing/listingStatus';
 import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog';
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
-import { ClubProfileHero, clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
+import { clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
+import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
+import { clubOverPar, reviewGlass } from '@/lib/business/clubFormat';
+import type { CourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { useBusinessClubMemberCount } from '@/hooks/useBusinessClubMemberCount';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { mayHaveClubAnalytics } from '@/features/business/clubAnalytics/useClubCourseLink';
@@ -126,7 +129,8 @@ const BusinessProfilePage: React.FC = () => {
   const { data: postsCount = 0 } = useBusinessPostsCount(business?.id);
   const { data: followersCount = 0 } = useBusinessFollowersCount(business?.id);
   const { data: teamMembers } = useBusinessTeam(business?.id);
-  const { data: reviewStats } = useBusinessReviewStats(business?.id);
+  const reviewStatsQuery = useBusinessReviewStats(business?.id);
+  const reviewStats = reviewStatsQuery.data;
   /* PHASE 5B §2 — the evidence line, derived from the approved request. */
   const verificationEvidence = useVerificationEvidence(business?.id, business?.is_verified);
 
@@ -154,7 +158,7 @@ const BusinessProfilePage: React.FC = () => {
   // same `course-stats-detail` cache entries the course panels populate.
   const clubRounds = useClubRoundsTracked(courses.map((c) => c.id));
   // CB103 — members figure for the club hero (server-owned count).
-  const { data: clubMemberCount } = useBusinessClubMemberCount(business?.club_id ? business.id : undefined);
+  const { data: clubMemberCount, isError: clubMemberCountError } = useBusinessClubMemberCount(business?.club_id ? business.id : undefined);
 
   // Cover fallback for a club with no cover of its own: its course hero image.
   const clubCourseImage =
@@ -238,7 +242,9 @@ const BusinessProfilePage: React.FC = () => {
   const panelFiguresRef = useRef<Map<string, boolean>>(new Map());
   const panelRoundsRef = useRef<Map<string, number>>(new Map());
   const panelReportedRef = useRef(false);
-  const handleFiguresResolved = React.useCallback((courseId: string, hasFigures: boolean, rounds: number) => {
+  const [courseFigures, setCourseFigures] = useState<Record<string, CourseStatsDetail | null>>({});
+  const handleFiguresResolved = React.useCallback((courseId: string, hasFigures: boolean, rounds: number, stats?: CourseStatsDetail | null) => {
+    setCourseFigures(previous => ({ ...previous, [courseId]: stats ?? null }));
     panelFiguresRef.current.set(courseId, hasFigures);
     panelRoundsRef.current.set(courseId, rounds);
     if (courses.length === 0 || panelRoundsRef.current.size < courses.length) return;
@@ -359,7 +365,20 @@ const BusinessProfilePage: React.FC = () => {
 
   // CB103 — the existing menu, shared by both heroes; the club hero drops
   // "Share profile" because Share has its own circle beside it.
-  const renderMenu = (trigger: React.ReactElement, withShare: boolean) => (
+  const renderMenu = (trigger: React.ReactElement, withShare: boolean, club?: { edit?: () => void; locked: boolean; team: boolean }) => {
+    if (club?.team) return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          {club.edit && <DropdownMenuItem onClick={club.edit}><Pencil className="h-4 w-4 mr-2" />Edit profile</DropdownMenuItem>}
+          {withShare && (club.locked
+            ? <DropdownMenuItem disabled aria-disabled="true" data-locked-action="share"><Lock className="h-4 w-4 mr-2" />Share profile</DropdownMenuItem>
+            : <DropdownMenuItem onClick={handleShare}><Share2 className="h-4 w-4 mr-2" />Share profile</DropdownMenuItem>)}
+          <DropdownMenuItem onClick={handleCopyLink}><Link2 className="h-4 w-4 mr-2" />Copy link</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+    return (
     <DropdownMenu>
               <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -413,7 +432,8 @@ const BusinessProfilePage: React.FC = () => {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-  );
+    );
+  };
 
   const isClub = !!business.club_id && courses.length > 0;
   // CB103 team row — gates documented on clubTeamGates.
@@ -423,6 +443,8 @@ const BusinessProfilePage: React.FC = () => {
     onInsights: gates.insights ? () => navigate(`/business/${business.id}/insights`) : undefined,
     onPost: gates.post ? () => usePostStudioStore.getState().openPostStudio({ actorType: 'business', actorId: business.id }) : undefined,
     onEdit: gates.edit ? () => navigate(`/business/${business.id}/edit`) : undefined,
+    canPost: gates.post,
+    listingLocked,
   } : null;
 
   // CB112 — non-club team row: Insights (white), Post, Edit; no Your courses.
@@ -454,18 +476,40 @@ const BusinessProfilePage: React.FC = () => {
     },
   } : null;
 
+  const scrollToClubHow = () => scrollBusinessSectionIntoView('[data-club-how-it-plays]');
+  const scrollToClubReviews = () => scrollBusinessSectionIntoView('[data-club-what-say]');
+  const glass = isClub && reviewStatsQuery.isPending
+    ? <div className="ov48-glass pf98-glass club115-glass-bone" data-club115-glass-bone aria-hidden="true" />
+    : (() => {
+      const content = isClub ? reviewGlass(reviewStats) : null;
+      return content ? <button type="button" className="ov48-glass pf98-glass club115-glass" data-club115-glass onClick={() => { void analyticsEvents.track('business_hero_stat_tap', { stat: 'rated' }); scrollToClubReviews(); }}>
+        <div className="ov48-glass-left"><div className="ov48-glass-copy">
+          <div className="ov48-glass-label">Golfer rating</div>
+          <div className="ov48-glass-name">{content.name}</div>
+          {content.sub && <div className="ov48-glass-sub">{content.sub}</div>}
+        </div></div>
+        <div className="ov48-glass-figure">{content.figure}<span className="ov48-glass-unit">OUT OF 10</span></div>
+      </button> : null;
+    })();
+  const overPar = clubOverPar(courses.map(course => ({ name: course.name, ...courseFigures[course.id] })));
+  const overParText = toParParts(overPar, 1)?.text ?? null;
+  const tiles = !isClub ? null : clubRounds == null ? <div className="ov48-tiles pf98-tiles club115-tiles" data-club115-tiles aria-hidden="true">
+    {[0, 1, 2].map(n => <div className="ov48-tile pf98-tile club115-tile-bone" data-club115-tile-bone key={n} />)}
+  </div> : clubRounds < 1 ? null : (() => {
+    const count = overParText ? 3 : 2;
+    return <div className="ov48-tiles pf98-tiles club115-tiles" data-club115-tiles style={{ gridTemplateColumns: `repeat(${count},minmax(0,1fr))` }}>
+      <button type="button" className="ov48-tile pf98-tile" data-club115-tile="rounds" onClick={() => { void analyticsEvents.track('business_hero_stat_tap', { stat: 'rounds' }); scrollToClubHow(); }}><span className="coach108-tile-arrow" aria-hidden>›</span><b>{clubRounds.toLocaleString('en-GB')}</b><span className="ov48-tile-label">Rounds</span><small className="pf98-tile-caption">{clubRounds <= 9 ? 'Early data' : 'Logged here'}</small></button>
+      <div className="ov48-tile pf98-tile" data-club115-tile="members"><b>{clubMemberCountError || clubMemberCount == null ? '—' : clubMemberCount.toLocaleString('en-GB')}</b><span className="ov48-tile-label">{clubMemberCount === 1 ? 'Member' : 'Members'}</span><small className="pf98-tile-caption">Home club</small></div>
+      {overParText && <button type="button" className="ov48-tile pf98-tile" data-club115-tile="over-par" onClick={scrollToClubHow}><span className="coach108-tile-arrow" aria-hidden>›</span><b>{overParText}</b><span className="ov48-tile-label">Over par</span><small className="pf98-tile-caption">Average round</small></button>}
+    </div>;
+  })();
 
   return (
     <PageRoot className="min-h-screen" style={{ background: 'var(--bg-page)' }} immersiveStatusBar immersive>
       {isClub ? (
-        <ClubProfileHero
-          name={business.name}
-          nameRef={islandNameRef}
-          logoUrl={business.logo_url}
-          coverUrl={heroUrl || clubCourseImage}
-          fallbackKey={avatarFallbackKey}
+        <BusinessProfileHero
+          name={business.name} nameRef={islandNameRef} logoUrl={business.logo_url} coverUrl={heroUrl || clubCourseImage}
           verified={business.is_verified}
-          evidenceLine={verificationEvidence.line}
           placeLine={clubPlaceLine(
             { city: business.city, region: business.region, country: business.country, firstCourseRegion: courses[0]?.region ?? null, courseCount: courses.length },
             {
@@ -474,22 +518,14 @@ const BusinessProfilePage: React.FC = () => {
             },
           )}
           onAvatarTap={() => setIsAvatarLightboxOpen(true)}
-          onShare={handleShare}
-          renderMore={(trigger) => renderMenu(trigger, false)}
-          listingLocked={listingLocked || undefined}
-          team={clubTeam}
-          isFollowing={isFollowing}
-          onFollowToggle={handleFollowToggle}
-          onBookTeeTime={() => toast('Tee-time booking is coming soon.')}
-          onMessage={() => { trackBusinessAction(business.id, 'message', user?.id); startConversation({ actorType: 'business', actorId: business.id }); }}
-          messageDisabled={isStartingDM}
-          avgRating={reviewStats?.avgRating ?? null}
-          ratingsCount={reviewStats?.totalReviews ?? null}
-          roundsTracked={clubRounds}
-          membersHere={clubMemberCount ?? null}
-          onRatingTap={courses.length === 1 ? () => { void analyticsEvents.track('business_hero_stat_tap', { stat: 'rated' }); navigate(`/courses/${courses[0].id}?tab=reviews`); } : undefined}
-          onRoundsTap={courses.length === 1 ? () => { void analyticsEvents.track('business_hero_stat_tap', { stat: 'rounds' }); navigate(`/courses/${courses[0].id}`); } : undefined}
-          about={bioText || null}
+          renderMore={trigger => renderMenu(trigger, true, { edit: clubTeam?.onEdit, locked: listingLocked, team: !!clubTeam })}
+          followers={followersCount} posts={postsCount}
+          onFollowers={() => navigate(`/business/${business.slug || business.id}/followers`)} onPosts={scrollToBusinessFeed}
+          isFollowing={isFollowing} onFollowToggle={() => { if (!user?.id) { navigate('/auth'); return; } handleFollowToggle(); }}
+          soonAction={{ label: 'Tee times', onTap: () => toast('Tee-time booking is coming soon.') }}
+          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id, 'message', user.id); startConversation({ actorType: 'business', actorId: business.id }); }}
+          messageDisabled={isStartingDM} about={bioText || null}
+          glass={glass} tiles={tiles} clubTeam={clubTeam} onOpenCoaching={scrollToCoachResults}
         />
       ) : (
         <BusinessProfileHero
@@ -512,43 +548,28 @@ const BusinessProfilePage: React.FC = () => {
       {listingLocked && (
         <ListingStatusPanel status={listing as 'pending' | 'rejected'} businessId={business.id} businessName={business.name} userId={user?.id} onDelete={() => setListingDeleteOpen(true)} />
       )}
-      <ClubYouCard isClub={isClub} viewerId={user?.id} courses={courses} businessName={business.name} />
-      {/* CB113 — the non-club "You and …" card in ClubYouCard's place. */}
-      <BusinessYouCard isClub={isClub} viewerId={user?.id} business={business} isTeam={!!membership} />
-      <BusinessCoachInvite business={business} viewerId={user?.id} isClub={isClub} isTeam={!!membership} membershipReady={membershipQuery.isSuccess && !membershipQuery.isError} />
-      <BusinessCoachResults business={business} viewerId={user?.id} isClub={isClub} isTeam={!!membership && !membershipQuery.isError} />
-      {/* CB114 — Courses nearby (non-club nearby categories), before the tabs. */}
-      <BusinessNearbyCourses isClub={isClub} viewerId={user?.id} business={business} />
-      {/* CB115 — Their followers (every non-club business), before the tabs. */}
-      <BusinessFollowersCard isClub={isClub} businessId={business.id} viewerId={user?.id} />
-      {!isClub && <BusinessMentionsRail isClub={false} businessId={business.id} viewerId={user?.id} canManage={!!membership?.canManage && !membershipQuery.isError} />}
-
-      {!isClub && <ClubVisiting business={business} viewerId={user?.id} nonClub onBook={bizSecond?.onTap} publicTeamCount={publicTeamCount} />}
-      {/* CB119 — From {business}: the last non-club section, after Visiting / Contact. */}
-      {!isClub && <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : bizTeam?.onPost}
-        lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}
-        kicker={t('business.posts.kicker110', { defaultValue: 'Posts' })} title={t('business.posts.from110', { name: business.name, defaultValue: `From ${business.name}` })} emptyName={business.name} />}
-
-      {/* CB105 — How it plays (club-only), replaces the retired courses panel. */}
-      <ClubHowItPlays isClub={isClub} courses={courses} onOpen={handleCourseOpen} onFiguresResolved={handleFiguresResolved} />
-
-      {/* CB106 — What golfers say (club-only), directly after How it plays. */}
-      <ClubWhatGolfersSay isClub={isClub} businessId={business.id} businessName={business.name} courses={courses} viewerId={user?.id} isTeamMember={!!membership} />
-      {isClub && <ClubVisiting business={business} viewerId={user?.id} firstCourseRegion={courses[0]?.region} publicTeamCount={showTeamTab ? publicTeamCount : 0} />}
-
-
-      <div className="h-4" />
-
-
-
-      {/* ----- Tabs -----
-          Deliberately paints NO background: the PageRoot canvas (--bg-page)
-          shows through so the strip is continuous with the page. Do NOT
-          reintroduce a local background — --background and --bg-page both
-          resolve to the canonical Canvas (#0A0A0C). */}
-      {/* CB108: clubs have no tabs; From the club is the last section. */}
-      {isClub && <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : clubTeam?.onPost}
-        lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined} />}
+      {isClub ? <>
+        <ClubYouCard isClub viewerId={user?.id} courses={courses} businessName={business.name} isTeamMember={!!membership} />
+        <ClubHowItPlays isClub courses={courses} clubName={business.name} onOpen={handleCourseOpen} onFiguresResolved={handleFiguresResolved} />
+        <ClubWhatGolfersSay isClub businessId={business.id} businessName={business.name} courses={courses} viewerId={user?.id} isTeamMember={!!membership} />
+        <BusinessFollowersCard isClub club businessId={business.id} viewerId={user?.id} clubCourseIds={courses.map(course => course.id)} />
+        <ClubTeamSection businessId={business.id} members={teamMembers} isTeam={!!membership} viewerId={user?.id} />
+        <ClubVisiting business={business} viewerId={user?.id} clubVariant firstCourseRegion={courses[0]?.region} publicTeamCount={0} />
+        <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : clubTeam?.onPost}
+          lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}
+          kicker={t('business.posts.kicker110', { defaultValue: 'Posts' })} title={t('business.posts.from110', { name: business.name, defaultValue: `From ${business.name}` })} emptyName={business.name} />
+      </> : <>
+        <BusinessYouCard isClub={false} viewerId={user?.id} business={business} isTeam={!!membership} />
+        <BusinessCoachInvite business={business} viewerId={user?.id} isClub={false} isTeam={!!membership} membershipReady={membershipQuery.isSuccess && !membershipQuery.isError} />
+        <BusinessCoachResults business={business} viewerId={user?.id} isClub={false} isTeam={!!membership && !membershipQuery.isError} />
+        <BusinessNearbyCourses isClub={false} viewerId={user?.id} business={business} />
+        <BusinessFollowersCard isClub={false} businessId={business.id} viewerId={user?.id} />
+        <BusinessMentionsRail isClub={false} businessId={business.id} viewerId={user?.id} canManage={!!membership?.canManage && !membershipQuery.isError} />
+        <ClubVisiting business={business} viewerId={user?.id} nonClub onBook={bizSecond?.onTap} publicTeamCount={publicTeamCount} />
+        <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : bizTeam?.onPost}
+          lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}
+          kicker={t('business.posts.kicker110', { defaultValue: 'Posts' })} title={t('business.posts.from110', { name: business.name, defaultValue: `From ${business.name}` })} emptyName={business.name} />
+      </>}
 
       {/* Bottom spacer */}
       <div style={{ height: 88 }} />

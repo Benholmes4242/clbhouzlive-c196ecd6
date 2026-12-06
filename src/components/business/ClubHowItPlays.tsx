@@ -1,37 +1,32 @@
 /**
- * CB105 — golf club profile, section 3: "How it plays". Club profiles only;
- * replaces the retired BusinessCoursePanel and owns the BusinessClubCourse type.
- *
- * Data per course: useCourseStatsDetail(id, true) (page-shared cache) for the
- * counts/cells, and the public useCourseHoleAnalysis(id) for the hole strip.
- * The hardest hole is computed ONCE (pickHardestHole) and used by both the cell
- * and the red bar so they cannot disagree; only when the analysis is
- * unavailable (or under 9 holes) does the cell fall back to hardest_hole_no,
- * and then no strip renders. rounds_tracked counts 18-hole rounds only.
- * Easiest hole (pickEasiestHole) paints its bar green; hardest still wins a
- * tie so a hole is never both.
+ * Brief 115 — one analytical course at a time on the club profile.
+ * Existing per-course reads and query keys are retained. Keyed collectors settle
+ * every course for the shared title/lead and onFiguresResolved analytics, while
+ * only the selected course paints a card. Hardest/easiest use the existing hole
+ * selectors, with hardest_hole_no as the no-analysis fallback for the cell.
  */
-import { SECTION_EYEBROW } from '@/lib/tokens/type';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
-import { useCourseHoleAnalysis, type CourseHole } from '@/hooks/gam/useCourseHoleAnalysis';
-import { A, toParParts } from '@/features/courses/components/holes/analytical/tokens';
+import { useCourseStatsDetail, type CourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
+import { useCourseHoleAnalysis, type CourseHole, type CourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
+import { toParParts } from '@/features/courses/components/holes/analytical/tokens';
 import { ordinal } from '@/components/courses/course-detail/you/youBits';
 import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { formatNumber } from '@/i18n/format';
+import { Head86, Shell87 } from '@/components/courses/course-detail/about/lower86Bits';
+import { byPar, clubOverPar, playsLead, playsTitle, scoringMix, type ClubCourseFigures } from '@/lib/business/clubFormat';
 
 export interface BusinessClubCourse {
   id: string;
   name: string;
   region: string | null;
   country: string | null;
+  thumbnail_image?: string | null;
 }
 
-const T = {
-  card: '#17171B', inset: '#1E1E23', ink: '#F8FAFC', mute: 'rgba(248,250,252,0.62)',
-  dim: 'rgba(248,250,252,0.42)', faint: 'rgba(248,250,252,0.28)', hair: 'rgba(255,255,255,0.08)',
-  bar: 'rgba(248,250,252,0.22)', red: A.RED, green: A.GREEN,
-} as const;
+const INK = '#F8FAFC';
+const RED = '#F0544A';
+const GREEN = '#3DDC97';
+const NEUTRAL_BAR = 'rgba(248,250,252,.22)';
 const TAB = { fontVariantNumeric: 'tabular-nums' } as const;
 
 export const roundsLabel = (n: number) => (n === 1 ? '1 round' : `${formatNumber(n)} rounds`);
@@ -43,8 +38,7 @@ export function pickHardestHole(holes: CourseHole[]): number | null {
   return [...holes].sort((a, b) => b.avg_to_par - a.avg_to_par || si(a) - si(b) || a.hole_no - b.hole_no)[0].hole_no;
 }
 
-/** Lowest avg_to_par; ties → higher stroke index (easier by rating, nulls last),
- *  then lower hole number. */
+/** Lowest avg_to_par; ties → higher stroke index (easier by rating, nulls last), then lower hole number. */
 export function pickEasiestHole(holes: CourseHole[]): number | null {
   if (!holes.length) return null;
   const si = (h: CourseHole) => h.stroke_index ?? -Infinity;
@@ -53,110 +47,148 @@ export function pickEasiestHole(holes: CourseHole[]): number | null {
 
 /** Bar height %: max(8, avg_to_par ÷ course max × 100); at/under par sits at the floor. */
 export function holeBarHeights(holes: CourseHole[]): number[] {
-  const max = Math.max(0, ...holes.map((h) => h.avg_to_par));
-  return holes.map((h) => (max > 0 ? Math.max(8, (Math.max(0, h.avg_to_par) / max) * 100) : 8));
+  const max = Math.max(0, ...holes.map(h => h.avg_to_par));
+  return holes.map(h => max > 0 ? Math.max(8, Math.max(0, h.avg_to_par) / max * 100) : 8);
 }
 
-function CourseBlock({ course, position, isFirst, onOpen, onResolved }: {
-  course: BusinessClubCourse; position: number; isFirst: boolean;
-  onOpen: (id: string, position: number) => void;
-  onResolved: (id: string, hasFigures: boolean, rounds: number) => void;
+type ResolvedCourse = {
+  stats: CourseStatsDetail | null;
+  analysis: CourseHoleAnalysis | undefined;
+  hasFigures: boolean;
+  rounds: number;
+};
+
+function CourseCollector({ course, onResolved, onFigures }: {
+  course: BusinessClubCourse;
+  onResolved: (id: string, result: ResolvedCourse) => void;
+  onFigures: (id: string, hasFigures: boolean, rounds: number, stats: CourseStatsDetail | null) => void;
 }) {
-  const { data: stats, isLoading } = useCourseStatsDetail(course.id, true);
-  const { data: analysis } = useCourseHoleAnalysis(course.id);
-  const rounds = stats?.rounds_tracked ?? 0;
-  const holes = analysis?.available && (analysis.holes?.length ?? 0) >= 9
-    ? [...analysis.holes].sort((a, b) => a.hole_no - b.hole_no) : null;
-  const hardest = holes ? pickHardestHole(holes) : stats?.hardest_hole_no ?? null;
-  const easiest = holes ? pickEasiestHole(holes) : null;
-
-  const cells: { value: string; label: string }[] = [];
-  if (rounds > 0) {
-    const toPar = toParParts(stats?.avg_over_par, 1);
-    if (toPar) cells.push({ value: toPar.text, label: 'average over par' });
-    if (hardest != null) cells.push({ value: ordinal(hardest), label: 'hardest hole' });
-    if (stats?.harder_than_pct != null) cells.push({ value: `${Math.round(stats.harder_than_pct)}%`, label: 'of courses play easier' });
-  }
-
+  const statsQuery = useCourseStatsDetail(course.id, true);
+  const analysisQuery = useCourseHoleAnalysis(course.id);
   const reported = useRef(false);
-  const settled = !isLoading;
+  const settled = !statsQuery.isLoading;
+  const stats = statsQuery.isError ? null : statsQuery.data ?? null;
+  const rounds = stats?.rounds_tracked ?? 0;
+  const analysis = analysisQuery.data;
+  const holes = analysis?.available && analysis.holes.length >= 9 ? analysis.holes : null;
+  const hardest = holes ? pickHardestHole(holes) : stats?.hardest_hole_no ?? null;
+  const hasFigures = rounds > 0 && (stats?.avg_over_par != null || hardest != null || stats?.harder_than_pct != null);
+  useEffect(() => {
+    if (settled) onResolved(course.id, { stats, analysis, hasFigures, rounds });
+  }, [analysis, course.id, hasFigures, onResolved, rounds, settled, stats]);
   useEffect(() => {
     if (reported.current || !settled) return;
     reported.current = true;
-    onResolved(course.id, cells.length > 0, rounds);
-  }, [settled, cells.length, rounds, course.id, onResolved]);
-
-  const heights = holes ? holeBarHeights(holes) : [];
-  return (
-    <button type="button" data-club-plays-course={course.id} onClick={() => onOpen(course.id, position)}
-      style={{ display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, margin: 0,
-        borderTop: isFirst ? 0 : `1px solid ${T.hair}`, padding: isFirst ? '4px 0 14px' : '14px 0',
-        color: 'inherit', font: 'inherit', cursor: 'pointer' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-        <b data-club-plays-name style={{ fontSize: 15.5, fontWeight: 600, color: T.ink }}>{courseNameWithinClub(course.name)}</b>
-        {settled && (
-          <span data-club-plays-count style={{ fontSize: 12.5, color: T.dim, whiteSpace: 'nowrap', ...TAB }}>
-            {rounds >= 1 && rounds <= 9 && (
-              <span data-club-plays-early style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
-                color: T.dim, border: '1px solid rgba(255,255,255,0.14)', borderRadius: 999, padding: '2px 7px', marginRight: 6 }}>Early data</span>
-            )}
-            {rounds === 0 ? 'No rounds yet ›' : `${roundsLabel(rounds)} ›`}
-          </span>
-        )}
-      </div>
-      {settled && rounds > 0 && cells.length > 0 && (
-        <div data-club-plays-cells style={{ display: 'grid', gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))`, gap: 8, marginTop: 10 }}>
-          {cells.map((c) => (
-            <div key={c.label} data-club-plays-cell style={{ background: T.inset, borderRadius: 13, padding: 10 }}>
-              <b style={{ display: 'block', fontSize: 18, fontWeight: 700, letterSpacing: '-0.01em', color: T.ink, ...TAB }}>{c.value}</b>
-              <i style={{ display: 'block', fontStyle: 'normal', fontSize: 11, lineHeight: 1.3, color: T.mute, marginTop: 3 }}>{c.label}</i>
-            </div>
-          ))}
-        </div>
-      )}
-      {settled && rounds > 0 && holes && (
-        <>
-          <div data-club-plays-strip style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 34, marginTop: 12 }}>
-            {holes.map((h, i) => (
-              <i key={h.hole_no} data-hole={h.hole_no} data-hardest={h.hole_no === hardest ? 'true' : undefined}
-                style={{ flex: 1, height: `${heights[i]}%`, borderRadius: '2px 2px 0 0', background: h.hole_no === hardest ? T.red : h.hole_no === easiest ? T.green : T.bar }} />
-            ))}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: T.faint, marginTop: 4, ...TAB }}>
-            <span>1</span><span>Over par by hole</span><span>{holes[holes.length - 1].hole_no}</span>
-          </div>
-        </>
-      )}
-    </button>
-  );
+    onFigures(course.id, hasFigures, rounds, stats);
+  }, [course.id, hasFigures, onFigures, rounds, settled, stats]);
+  return null;
 }
 
-export function ClubHowItPlays({ isClub, courses, onOpen, onFiguresResolved }: {
-  isClub: boolean; courses: BusinessClubCourse[];
+function ExtremeRow({ kind, hole }: { kind: 'hardest' | 'easiest'; hole: CourseHole }) {
+  const value = toParParts(hole.avg_to_par, 1)?.text ?? 'E';
+  return <div className="club115-extreme" data-club115-extreme={kind}>
+    <span>{kind.toUpperCase()}</span>
+    <div><b>{ordinal(hole.hole_no)}</b>{` · par ${hole.par}`}{hole.yards != null ? ` · ${formatNumber(hole.yards)} yds` : ''}</div>
+    <em style={{ color: kind === 'hardest' ? RED : GREEN }}>{value}</em>
+  </div>;
+}
+
+function CourseCard({ course, position, resolved, settled, onOpen }: {
+  course: BusinessClubCourse;
+  position: number;
+  resolved?: ResolvedCourse;
+  settled: boolean;
   onOpen: (id: string, position: number) => void;
-  onFiguresResolved?: (id: string, hasFigures: boolean, rounds: number) => void;
 }) {
-  const [totals, setTotals] = useState<Record<string, number>>({});
-  const handleResolved = useCallback((id: string, hasFigures: boolean, rounds: number) => {
-    setTotals((p) => ({ ...p, [id]: rounds }));
-    onFiguresResolved?.(id, hasFigures, rounds);
+  const stats = resolved?.stats ?? null;
+  const rounds = stats?.rounds_tracked ?? 0;
+  const analysis = resolved?.analysis;
+  const holes = analysis?.available && analysis.holes.length >= 9 ? [...analysis.holes].sort((a, b) => a.hole_no - b.hole_no) : null;
+  const hardest = holes ? pickHardestHole(holes) : stats?.hardest_hole_no ?? null;
+  const easiest = holes ? pickEasiestHole(holes) : null;
+  const hardestHole = holes?.find(hole => hole.hole_no === hardest) ?? null;
+  const easiestHole = holes?.find(hole => hole.hole_no === easiest) ?? null;
+  const cells: Array<{ value: string; label: string }> = [];
+  if (rounds > 0) {
+    const toPar = toParParts(stats?.avg_over_par, 1);
+    if (toPar) cells.push({ value: toPar.text, label: 'AVG OVER PAR' });
+    if (hardest != null) cells.push({ value: ordinal(hardest), label: 'HARDEST HOLE' });
+    if (stats?.harder_than_pct != null) cells.push({ value: `${Math.round(stats.harder_than_pct)}%`, label: 'PLAY EASIER' });
+  }
+  const heights = holes ? holeBarHeights(holes) : [];
+  const mix = holes ? scoringMix(holes) : null;
+  const pars = holes ? byPar(holes) : [];
+  const mixRows = mix ? [
+    { key: 'birdie', label: 'birdie or better', value: mix.birdie, color: INK },
+    { key: 'par', label: 'par', value: mix.par, color: 'rgba(248,250,252,.55)' },
+    { key: 'bogey', label: 'bogey', value: mix.bogey, color: 'rgba(248,250,252,.28)' },
+    { key: 'double', label: 'double or worse', value: mix.double, color: 'rgba(255,255,255,.1)' },
+  ] : [];
+
+  return <article className="biz110-card club115-course-card" data-club-plays-course={course.id}>
+    <button type="button" className="club115-course-head" onClick={() => onOpen(course.id, position)}>
+      <span className="club115-course-title"><b data-club-plays-name>{courseNameWithinClub(course.name)}</b>{stats?.top100_rank != null && <span className="club115-top100">TOP 100</span>}</span>
+      {settled && <span className="club115-course-count" data-club-plays-count>
+        {rounds >= 1 && rounds <= 9 && <span className="club115-early" data-club-plays-early>EARLY DATA</span>}
+        {rounds === 0 ? 'No rounds yet ›' : `${roundsLabel(rounds)} ›`}
+      </span>}
+    </button>
+    {settled && rounds === 0 && <p className="club115-course-empty" data-club115-course-empty>No rounds logged on the {courseNameWithinClub(course.name)} yet.</p>}
+    {settled && rounds > 0 && <>
+      {cells.length > 0 && <div className="club115-cells" data-club-plays-cells style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
+        {cells.map(cell => <div key={cell.label} data-club-plays-cell><b>{cell.value}</b><span>{cell.label}</span></div>)}
+      </div>}
+      {holes && <>
+        <div className="club115-hole-bars" data-club-plays-strip>{holes.map((hole, index) => <i key={hole.hole_no} data-hole={hole.hole_no} data-hardest={hole.hole_no === hardest ? 'true' : undefined} style={{ height: `${heights[index]}%`, background: hole.hole_no === hardest ? RED : hole.hole_no === easiest ? GREEN : NEUTRAL_BAR }} />)}</div>
+        <div className="club115-hole-axis"><span>1</span><span>Over par, hole by hole</span><span>{holes[holes.length - 1].hole_no}</span></div>
+        {hardestHole && <ExtremeRow kind="hardest" hole={hardestHole} />}
+        {easiestHole && <ExtremeRow kind="easiest" hole={easiestHole} />}
+        {mix && <div className="club115-mix" data-club115-mix>
+          <div className="club115-subhead">EVERY HOLE PLAYED</div>
+          <div className="club115-split">{mixRows.map(row => <i key={row.key} data-mix-segment={row.key} style={{ width: `${row.value}%`, background: row.color }} />)}</div>
+          <div className="club115-legend">{mixRows.map(row => <span key={row.key}><i style={{ background: row.color }} /><b>{row.value}%</b> {row.label}</span>)}</div>
+        </div>}
+        {pars.length > 0 && <div className="club115-bypar" data-club115-bypar>
+          <div className="club115-subhead"><span>BY PAR</span><span>AVERAGE OVER PAR</span></div>
+          <div className="club115-par-cells" style={{ gridTemplateColumns: `repeat(${pars.length},minmax(0,1fr))` }}>{pars.map(row => <div key={row.par}><b>{row.value}</b><span>PAR {row.par}S</span></div>)}</div>
+        </div>}
+      </>}
+      <p className="club115-course-foot">From 18-hole rounds members have logged here. Hardest and easiest are by average score against par.</p>
+    </>}
+  </article>;
+}
+
+export function ClubHowItPlays({ isClub, courses, onOpen, onFiguresResolved, clubName }: {
+  isClub: boolean;
+  courses: BusinessClubCourse[];
+  onOpen: (id: string, position: number) => void;
+  onFiguresResolved?: (id: string, hasFigures: boolean, rounds: number, stats?: CourseStatsDetail | null) => void;
+  clubName?: string;
+}) {
+  const [selectedId, setSelectedId] = useState(courses[0]?.id);
+  const [reads, setReads] = useState<Record<string, ResolvedCourse>>({});
+  const handleResolved = useCallback((id: string, result: ResolvedCourse) => {
+    setReads(previous => ({ ...previous, [id]: result }));
+  }, []);
+  const handleFigures = useCallback((id: string, hasFigures: boolean, rounds: number, stats: CourseStatsDetail | null) => {
+    onFiguresResolved?.(id, hasFigures, rounds, stats);
   }, [onFiguresResolved]);
   if (!isClub || courses.length === 0) return null;
-  const allIn = courses.every((c) => c.id in totals);
-  const total = courses.reduce((s, c) => s + (totals[c.id] ?? 0), 0);
-  return (
-    <section data-club-how-it-plays style={{ background: T.card, border: `1px solid ${T.hair}`, borderRadius: 18, padding: 16, margin: '14px 16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 10 }}>
-        <div data-eyebrow="club-how-it-plays-1" style={{ ...SECTION_EYEBROW, color: T.ink }}>How it plays</div>
-        {allIn && (
-          <div data-club-plays-total style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1, color: T.dim, whiteSpace: 'nowrap' }}>
-            {roundsLabel(total)}
-          </div>
-        )}
-      </div>
-      {courses.map((c, i) => (
-        <CourseBlock key={c.id} course={c} position={i} isFirst={i === 0} onOpen={onOpen} onResolved={handleResolved} />
-      ))}
-    </section>
-  );
+  const selected = courses.find(course => course.id === selectedId) ?? courses[0];
+  const firstSettled = !!reads[courses[0].id];
+  const figures: ClubCourseFigures[] = courses.map(course => ({ name: course.name, ...reads[course.id]?.stats, rounds_tracked: reads[course.id]?.rounds ?? 0 }));
+  const lead = playsLead(figures, clubName);
+  return <>
+    {courses.map(course => <CourseCollector key={course.id} course={course} onResolved={handleResolved} onFigures={handleFigures} />)}
+    {!firstSettled ? <Shell87 testId="club-how-it-plays" card={200} /> : <section className="biz110-section club115-how" data-club-how-it-plays>
+      <Head86 kicker="How it plays" title={playsTitle(figures)} />
+      <p className="biz110-lead">{lead.map((part, index) => part.bold ? <b key={index}>{part.text}</b> : part.text)}</p>
+      {courses.length >= 2 && <div className={`club115-switch${courses.length >= 4 ? ' club115-switch-scroll' : ''}`} data-club115-switch style={courses.length <= 3 ? { gridTemplateColumns: `repeat(${courses.length},minmax(0,1fr))` } : undefined}>
+        {courses.map(course => <button type="button" key={course.id} className={course.id === selected.id ? 'on' : undefined} aria-pressed={course.id === selected.id} onClick={() => setSelectedId(course.id)}>{courseNameWithinClub(course.name)}</button>)}
+      </div>}
+      <CourseCard course={selected} position={courses.indexOf(selected)} resolved={reads[selected.id]} settled={!!reads[selected.id]} onOpen={onOpen} />
+      {/* Keep the aggregate available to the hero without adding another read. */}
+      <span hidden data-club115-over-par={clubOverPar(figures) ?? undefined} />
+    </section>}
+  </>;
 }

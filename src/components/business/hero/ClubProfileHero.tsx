@@ -126,7 +126,7 @@ interface Props {
 }
 
 /** Brief 24B B2: 18px lock badge on a disabled team-row circle. */
-const LockBadge = () => (
+export const LockBadge = () => (
   <span data-lock-badge="" aria-hidden="true" style={{ position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 999, background: '#1C1C21', border: '1px solid rgba(255,255,255,0.16)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', color: DIM }}>
     <Lock size={10} strokeWidth={2.2} />
   </span>

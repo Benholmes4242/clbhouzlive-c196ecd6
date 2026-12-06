@@ -15,9 +15,9 @@ import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 
 const INK = '#F8FAFC';
 
-/** CB119 — the hero Posts figure lands here below the top chrome, like the nearby card. */
-export function scrollToBusinessFeed() {
-  const el = document.querySelector<HTMLElement>('[data-club-feed]');
+/** Shared chrome-cleared landing for the Brief 110/115 hero figures. */
+export function scrollBusinessSectionIntoView(selector: string) {
+  const el = document.querySelector<HTMLElement>(selector);
   if (!el) return;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;height:0;padding-top:max(env(safe-area-inset-top, 0px), 47px);visibility:hidden';
@@ -25,6 +25,11 @@ export function scrollToBusinessFeed() {
   const offset = probe.getBoundingClientRect().height || parseFloat(getComputedStyle(probe).paddingTop) || 47;
   probe.remove();
   scrollElementIntoView(el, { offset, behavior: 'smooth' });
+}
+
+/** CB119 — the hero Posts figure lands here below the top chrome, like the nearby card. */
+export function scrollToBusinessFeed() {
+  scrollBusinessSectionIntoView('[data-club-feed]');
 }
 
 /** CB119: optional title / emptyName default to the club output. Non-clubs

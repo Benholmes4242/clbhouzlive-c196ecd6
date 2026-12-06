@@ -43,7 +43,7 @@ function VisitingRow({ id, Icon, title, sub, marker, onClick, expanded, soon = i
 }
 
 function ClubVisitingLegacy({ business, viewerId, firstCourseRegion, publicTeamCount = 0, nonClub = false, onBook }: {
-  business: BusinessProfile; viewerId?: string | null; firstCourseRegion?: string | null; publicTeamCount?: number; nonClub?: boolean; onBook?: () => void;
+  business: BusinessProfile; viewerId?: string | null; firstCourseRegion?: string | null; publicTeamCount?: number; nonClub?: boolean; clubVariant?: boolean; onBook?: () => void;
 }) {
   const { t } = useTranslation();
   const copy = (key: string, fallback: string) => nonClub ? t(`business.visiting.${key}`, { defaultValue: fallback }) : fallback;
@@ -119,11 +119,13 @@ function ClubVisitingLegacy({ business, viewerId, firstCourseRegion, publicTeamC
   </section>;
 }
 
-/** Brief 110: dispatch isolates all non-club reads/presentation; legacy club output is unchanged. */
+/** Brief 110/115: the 110 card is opt-in for non-clubs and the new club page;
+ * a direct legacy club call keeps its original output and reads.
+ */
 export function ClubVisiting(props: Parameters<typeof ClubVisitingLegacy>[0]) {
-  return props.nonClub ? <BusinessVisiting110 {...props} /> : <ClubVisitingLegacy {...props} />;
+  return props.nonClub || props.clubVariant ? <BusinessVisiting110 {...props} /> : <ClubVisitingLegacy {...props} />;
 }
-function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parameters<typeof ClubVisitingLegacy>[0]) {
+function BusinessVisiting110({ business, viewerId, publicTeamCount = 0, clubVariant = false, firstCourseRegion }: Parameters<typeof ClubVisitingLegacy>[0]) {
   const { t } = useTranslation();
   const [weekOpen, setWeekOpen] = useState(false); const [teamOpen, setTeamOpen] = useState(false);
   const evidence = useVerificationEvidence(business.id, business.is_verified);
@@ -135,18 +137,20 @@ function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parame
   const socials = SOCIAL_CONFIG.filter(({ key }) => !!business.social_links?.[key]?.trim());
   const amenities = Array.isArray(business.amenities) ? business.amenities.filter(a => typeof a === 'string') : [];
   const copy = (key: string, defaultValue: string) => t(`business.visiting.${key}`, { defaultValue });
-  const kicker = copy(hasDirections || hasHours ? 'visiting' : 'contact', hasDirections || hasHours ? 'Visiting' : 'Contact');
+  const kicker = clubVariant ? 'Visiting' : copy(hasDirections || hasHours ? 'visiting' : 'contact', hasDirections || hasHours ? 'Visiting' : 'Contact');
   const coaches = business.category === 'Golf Academy' || business.category === 'Coach / Instructor';
   const teamTitle = copy(coaches ? 'meetCoaches' : 'meetTeam', coaches ? 'Meet the coaches' : 'Meet the team');
+  const teamCount = clubVariant ? 0 : publicTeamCount;
+  const place = clubVariant ? clubPlace({ city: business.city, region: business.region, country: business.country, firstCourseRegion }) : businessPlace(business.city,business.region,business.country);
   const row = (id: string, Icon: LucideIcon, title: string, sub: string, marker: ReactNode, tap: () => void, expanded?: boolean) => <button type="button" className="biz110-visiting-row" data-visiting-row={id} onClick={tap} aria-expanded={expanded} aria-controls={expanded === undefined ? undefined : 'business-visiting-week'}>
     <span className="biz110-visiting-icon"><Icon size={17} strokeWidth={1.9} /></span><span className="biz110-visiting-text"><b>{title}</b>{sub && <i>{sub}</i>}</span><span className="biz110-visiting-marker">{marker}</span>
   </button>;
-  if (!business.is_verified && !hasDirections && !business.website && !business.phone && !business.email && !hasHours && publicTeamCount <= 0 && !amenities.length && !socials.length) return null;
-  return <section className="biz110-section" data-club-visiting data-visiting-variant="business" aria-label={kicker}>
+  if (!business.is_verified && !hasDirections && !business.website && !business.phone && !business.email && !hasHours && teamCount <= 0 && !amenities.length && !socials.length) return null;
+  return <section className="biz110-section" data-club-visiting data-visiting-variant={clubVariant ? 'club' : 'business'} aria-label={kicker}>
     <Head86 kicker={kicker} title={copy('title110', status.title ?? 'Get in touch')} />
     <div className="biz110-card biz110-visiting">
       {business.is_verified && <BusinessVerifiedRow title={copy('verified', 'Verified business')} confirmed={confirmed} />}
-      {hasDirections && row('directions', MapPin, addressIsTitle ? addressTitle(business) || businessPlace(business.city,business.region,business.country) || copy('directions', 'Directions') : copy('directions', 'Directions'), addressIsTitle ? addressTitle(business) ? [business.postcode, copy('directions', 'Directions')].filter(Boolean).join(' · ') : businessPlace(business.city,business.region,business.country) : businessPlace(business.city,business.region,business.country), '↗', () => {
+      {hasDirections && row('directions', MapPin, addressIsTitle ? addressTitle(business) || place || copy('directions', 'Directions') : copy('directions', 'Directions'), addressIsTitle ? addressTitle(business) ? [business.postcode, copy('directions', 'Directions')].filter(Boolean).join(' · ') : place : place, '↗', () => {
         trackBusinessAction(business.id, 'directions', viewerId); const q = business.location ? encodeURIComponent(business.location) : `${business.lat},${business.lng}`; openExternalUrl(`https://www.google.com/maps/search/?api=1&query=${q}`, 'external');
       })}
       {business.website && row('website', Globe, copy('website', 'Website'), websiteDisplay(business.website), '↗', () => { if (!business.website) return; trackBusinessAction(business.id,'website',viewerId); openExternalUrl(ensureProtocol(business.website)); })}
@@ -155,11 +159,12 @@ function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parame
       {hasHours && <>{row('hours', Clock, copy('hours', 'Opening hours'), copy('hoursSub110', status.sub), weekOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />, () => setWeekOpen(v => !v), weekOpen)}
         {weekOpen && <div className="biz110-week" id="business-visiting-week">{OPENING_HOURS_DAY_KEYS.map(key => <div key={key} data-day={key} className={status.todayKey === key ? 'today' : undefined}><span>{copy(`days.${key}`,OPENING_HOURS_DAY_LABELS[key])}</span><span>{business.opening_hours?.[key] ? formatOpeningHours(business.opening_hours[key], '–') : ''}</span></div>)}</div>}
       </>}
-      {publicTeamCount > 0 && row('team', Users, teamTitle, t('business.visiting.people', { count: publicTeamCount, defaultValue: publicTeamCount === 1 ? '1 person' : `${publicTeamCount} people` }), '›', () => setTeamOpen(true))}
+      {teamCount > 0 && row('team', Users, teamTitle, t('business.visiting.people', { count: teamCount, defaultValue: teamCount === 1 ? '1 person' : `${teamCount} people` }), '›', () => setTeamOpen(true))}
+      {clubVariant && amenities.length > 0 && <div className="biz110-amenities">{amenities.map((amenity,i) => <span key={`${i}-${amenity}`}>{amenity}</span>)}</div>}
       {socials.length > 0 && <div className="biz110-socials">{socials.map(({ key, Icon, label, buildUrl }) => <button type="button" key={key} aria-label={label} onClick={() => { const value = business.social_links?.[key]?.trim(); if (value) openExternalUrl(buildUrl(value)); }}><Icon size={17} /></button>)}</div>}
-      {amenities.length > 0 && <div className="biz110-amenities">{amenities.map((amenity,i) => <span key={`${i}-${amenity}`}>{amenity}</span>)}</div>}
+      {!clubVariant && amenities.length > 0 && <div className="biz110-amenities">{amenities.map((amenity,i) => <span key={`${i}-${amenity}`}>{amenity}</span>)}</div>}
     </div>
-    {publicTeamCount > 0 && <BottomSheet open={teamOpen} onClose={() => setTeamOpen(false)} ariaLabelledBy="club-team-sheet-title"><div data-club-team-sheet className="business-mention-sheet"><div id="club-team-sheet-title">{copy(coaches ? 'coaches' : 'team', coaches ? 'The coaches' : 'The team')}</div><BusinessTeamTab businessId={business.id} /></div></BottomSheet>}
+    {teamCount > 0 && <BottomSheet open={teamOpen} onClose={() => setTeamOpen(false)} ariaLabelledBy="club-team-sheet-title"><div data-club-team-sheet className="business-mention-sheet"><div id="club-team-sheet-title">{copy(coaches ? 'coaches' : 'team', coaches ? 'The coaches' : 'The team')}</div><BusinessTeamTab businessId={business.id} /></div></BottomSheet>}
   </section>;
 }
 /** Only the verified row needs routing; ordinary standalone contact cards stay provider-independent.
