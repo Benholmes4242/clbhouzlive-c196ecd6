@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Brief 114: Ben ruled proportional points bars; OWGR country remains verbatim, with no parser fix, payload test or changed-event list.
-- [ ] Brief 114: golfer-owned tour-pro hero, analytical Overview, Tour/Courses changes and country-payload audit; no SQL/migrations/feed_config.
-- [ ] Brief 114: authorised assertion ledger, new tourPro114 coverage, real-page screenshots/measurements, four sequential JSON shards against Brief 113 (12,285 / 1,063), per-file reconciliation and committed report.
+- [x] Brief 114: Ben ruled proportional points bars; OWGR country remains verbatim, with no parser fix, payload test or changed-event list.
+- [x] Brief 114: golfer-owned tour-pro hero, analytical Overview, Tour/Courses changes and country-payload audit; no SQL/migrations/feed_config.
+- [ ] Brief 114: clean full-suite acceptance blocked by two proAskSection retired-header selectors in shard 4; awaiting Ben’s test-only approval. All shards executed, per-file reconciliation/report recorded (12,336 executed / 1,064 files, 12,334 passed / 2 failed); signed-in device check accepted as Ben-owned after publishing.
 
 - [x] Brief 113: periods built (picker, rules, naming/past/change dates, manage sheet, coach waiting list, golfer rows, results/guests, notifications); coach113 76/76.
 - [x] Brief 113: Ben ruled owner lead per mock state (waiting / none waiting / hidden; former 0 falls back to 108/109).

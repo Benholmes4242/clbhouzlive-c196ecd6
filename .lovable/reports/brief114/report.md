@@ -1,10 +1,10 @@
-# Brief 114 — implementation and verification report (in progress)
+# Brief 114 — implementation and verification report (stopped on shard 4)
 
-**Status: implementation resumed after Ben’s 18:11 UTC ruling on 6 December 2026; verification remains pending.** At the initial stop no app or existing test was changed. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
+**Status: all four full shards executed; shard 4 has two unexpected failures, so verification is stopped pending approval.** The exact failures and proposed test-only change are below; neither failing test was changed. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
 
 ## Baseline
 
-Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. The initial stop ran no tests and changed no inventory. The current expected inventory is **12,336 tests / 1,064 files**, solely new `src/test/tourPro114.test.tsx` (+51 / +1). Existing case counts remain unchanged. This after-total is not yet a verified full-suite result; all four shards remain pending.
+Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. The executed Brief 114 inventory is **12,336 tests / 1,064 files**, solely new `src/test/tourPro114.test.tsx` (+51 / +1). **12,334 passed and 2 failed**; this is not a clean full-suite pass. Existing case counts remain unchanged, with no file removed or renamed. Every file is reconciled by name in `full-suite/reconciliation-all-files.csv`; full inventories and errors are also saved as JSON.
 
 ## Stop 1 — signed-off mock contradicts points-bar rule
 
@@ -56,7 +56,7 @@ No parser rule was changed, so there is no new-rule stored-event delta to enumer
 
 ## Remaining work
 
-The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. Focused verification is complete at 444/444 across 26 files. Four sequential shards, final per-file reconciliation and signed-in screenshot measurements are **not yet complete**. This is an in-progress report, not completion of Brief 114.
+The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. Original focused verification passed 444/444 across 26 files; the separately approved eyebrow test now also passes 1/1. All four shards have executed and every file has been reconciled. A clean shard 4 rerun is blocked by the two unexpected failures below and requires Ben's ruling. Signed-in measurements remain unavailable; Ben accepted this limitation and will check on device after publishing. Brief 114 is not reported as fully passing.
 
 No edge function needs deployment for this turn because no function changed. The prior Brief 113 note about `process-push-queue` deployment remains independent and unchanged.
 ## Ben’s continuation ruling — 18:11 UTC
@@ -112,7 +112,7 @@ Accepted final focused runs: **444/444 across 26 files**. The authorised obsolet
 | `noPressScale.test` | 2/2 |
 | `buttonBaseClassGuard.test` | 2/2 |
 
-The individually-run focused sequence has finished with exit 0. Full-suite baseline has been verified from Brief 113’s four accepted JSON reports and saved as `full-suite/baseline-by-file.json` (1,063 unique files, 12,285 assertions). No Brief 114 full shard has yet run.
+The individually-run focused sequence has finished with exit 0. Full-suite baseline has been verified from Brief 113’s four accepted JSON reports and saved as `full-suite/baseline-by-file.json` (1,063 unique files, 12,285 assertions). The full shard outcomes follow below.
 
 ## Preview access and limitations
 
@@ -123,3 +123,62 @@ Public REST identity lookup returned HTTP 200 and zero visible Alfie/Mason rows.
 All requested Alfie/Mason Overview-top/lower, Tour, Courses, owner and guest comparisons remain unverified. Section edges, avatar/action measurements, and four-action clipping at 320 cannot be asserted from these captures. No mock-match or signed-in end-to-end claim is made.
 
 Automatic preview build entries through 18:29:43 UTC report `build OK`; this is not full test or signed-in verification.
+
+## Full-suite commands and committed evidence
+
+Each shard ran sequentially, in its own call, with:
+```text
+bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief114/full-suite/shard-N.json
+```
+Default output was redirected to the corresponding `shard-N.log`. The approved isolated rerun used:
+```text
+bunx vitest run src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief114/focused/brief18EyebrowInk-approved.json
+```
+
+| Run | Passed / executed | Files | Exit | Evidence commit |
+| --- | ---: | ---: | ---: | --- |
+| Shard 1 | 2,989 / 2,989 | 266 | 0 | `bdadaed4a0` |
+| Shard 2 | 3,054 / 3,054 | 266 | 0 | `90ed6d539a` |
+| Shard 3 original, not accepted | 3,123 / 3,124 | 266 | 1 | `81a7868602` |
+| Approved isolated eyebrow rerun | 1 / 1 | 1 | 0 | `3029feb067` |
+| Shard 3 rerun | 3,124 / 3,124 | 266 | 0 | `747ed7cf81` |
+| Shard 4 | 3,167 / 3,169 | 266 | 1 | `5988470d27` |
+
+The original shard 3 failure is retained under `shard-3-original-failed.*` and in `shard-3-stop-report.md`, not counted twice. Its exact approved fixture removal, 99→98 inventory assertion and extended comment are recorded before/after in `authorised-case-ledger.md`; the existing test remains 1 case. No other test change was made in this continuation. Automatic preview build at 19:46:02 UTC reports `build OK`.
+
+## Shard 4 — STOP AND REPORT
+
+Both failures are in unchanged `src/test/proAskSection.test.tsx`:
+
+```text
+FAIL src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with nothing has only the invitation Ask entrypoint
+AssertionError: expected null not to be null
+ ❯ src/test/proAskSection.test.tsx:92:24
+     90| const header = container.querySelector('.pro-profile-heading');
+     92| expect(header).not.toBeNull();
+
+FAIL src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with answers retains the header Ask entrypoint
+AssertionError: expected null not to be null
+ ❯ src/test/proAskSection.test.tsx:102:24
+    101| const header = container.querySelector('.pro-profile-heading');
+    102| expect(header).not.toBeNull();
+
+Test Files  1 failed | 265 passed (266)
+Tests  2 failed | 3167 passed (3169)
+```
+
+Cause: `ProAskSection.tsx:116` now renders shared `Head86`, whose wrapper is `[data-ov48-head]`, instead of the old `.pro-profile-heading`. The two tests still select the retired wrapper; the invitation and header action logic remains in the component.
+
+**Proposed change, not applied:** replace exactly the two `container.querySelector('.pro-profile-heading')` expressions at lines 90 and 101 with `container.querySelector('[data-ov48-head]')`. Keep both non-null assertions, invitation card checks, absence/presence of header Ask buttons, all case names and counts unchanged. Then run `proAskSection.test.tsx` alone and rerun shard 4 in full; shards 1–3 stand. No app change is proposed. Await Ben's approval.
+
+## Name-by-name reconciliation
+
+`full-suite/reconciliation-all-files.csv` records before/after counts for all 1,064 names. `reconciliation.json` contains shard outcomes, errors and the sole delta; `baseline-by-file.json` and `after-by-file.json` preserve complete inventories.
+
+- Before: 12,285 tests / 1,063 files at `8dc89ea1ea`.
+- Executed after: 12,336 tests / 1,064 files; 12,334 passed, 2 failed, no pending/todo cases.
+- Sole delta: `src/test/tourPro114.test.tsx`, 0→51 cases (+51 / +1 file).
+- All 1,063 existing files retain their case counts; no removed or renamed file. `proAskSection.test.tsx` retains 35 cases (33 passed, 2 failed).
+- No unhandled errors were recorded in these four current shard logs; shard 4's two assertions prevent a clean result.
+
+No deployment or publishing was performed for Brief 114, and no edge function changed. The earlier Brief 113 `process-push-queue` deployment requirement remains independent. Signed-in visual checks are deferred to Ben's device check after publishing, not claimed as verified here.
