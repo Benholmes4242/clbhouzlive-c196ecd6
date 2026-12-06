@@ -1,0 +1,17 @@
+{
+  "command": "bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/full-suite/shard-3.json",
+  "shard": 3,
+  "files": 267,
+  "tests": 3159,
+  "passed": 3159,
+  "failed": 0,
+  "pending": 0,
+  "runtimeErrors": 0,
+  "cumulativeFiles": 801,
+  "cumulativeTests": 9218,
+  "baselineFiles": 1064,
+  "baselineTests": 12336,
+  "expectedFiles": 1065,
+  "expectedTests": 12375,
+  "failures": []
+}
