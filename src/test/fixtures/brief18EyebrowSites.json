@@ -356,10 +356,6 @@
     "selector": ".pro-ask-eg-label"
   },
   {
-    "file": "src/features/pro-verification/ProfileTourTab.tsx",
-    "eyebrow": "profile-tour-tab-1"
-  },
-  {
     "file": "src/features/social-lists-v2/SocialListPage.tsx",
     "eyebrow": "social-list-page-1"
   },

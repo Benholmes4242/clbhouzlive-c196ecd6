@@ -2,6 +2,26 @@
 
 Case counts are unchanged in every existing file. No test is deleted. Only the clauses below have been changed so far.
 
+## src/test/brief18EyebrowInk.test.tsx and src/test/fixtures/brief18EyebrowSites.json — explicitly approved shard 3 correction
+
+Before fixture entry:
+```json
+{"file": "src/features/pro-verification/ProfileTourTab.tsx", "eyebrow": "profile-tour-tab-1"}
+```
+After: exactly that entry removed; every other entry is unchanged.
+
+Before assertion and comment:
+```tsx
+// Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations.
+expect(sites).toHaveLength(99);
+```
+After:
+```tsx
+// Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86.
+expect(sites).toHaveLength(98);
+```
+Why: Ben explicitly authorised this test-only correction after shard 3 stopped; the Tour tab year heading now uses shared Head86 and no longer owns an eyebrow declaration. The test case remains `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`; case count stays 1 before and after. No other assertion, test name, fixture entry or app rule changed in this correction.
+
 ## src/test/profile98.test.tsx
 
 Before:

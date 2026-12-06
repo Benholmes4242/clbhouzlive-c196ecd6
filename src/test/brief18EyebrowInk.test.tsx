@@ -166,8 +166,8 @@ function locate(site: Site): ts.PropertyAssignment[] {
 }
 
 it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
-  // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations.
-  expect(sites).toHaveLength(99);
+  // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86.
+  expect(sites).toHaveLength(98);
   for (const site of sites as Site[]) {
     let colour: unknown;
     if (site.selector) {

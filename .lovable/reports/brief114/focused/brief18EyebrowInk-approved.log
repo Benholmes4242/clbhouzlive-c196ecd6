@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/brief18EyebrowInk.test.tsx (1 test) 1080ms
+   ✓ every Part 1 eyebrow declaration computes to rgb(248, 250, 252)  1078ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:32:22
+   Duration  3.85s (transform 525ms, setup 103ms, collect 1.28s, tests 1.08s, environment 691ms, prepare 80ms)
+
+JSON report written to /dev-server/.lovable/reports/brief114/focused/brief18EyebrowInk-approved.json
