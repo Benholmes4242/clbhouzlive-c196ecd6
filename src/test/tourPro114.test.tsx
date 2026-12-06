@@ -1,0 +1,77 @@
+/** Brief 114 concrete presentation/season rules; OWGR country is intentionally
+ * not tested or changed per Ben's continuation ruling. */
+import React from 'react';
+import { afterEach,describe,expect,it,vi } from 'vitest';
+import { cleanup,fireEvent,render,screen } from '@testing-library/react';
+import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { seasonYear114,shortEventName114,worldGlass114,seasonTiles114,formBuckets114,comparison114,biggestWeeks114,ranking114,tourLead114,courseTiles114,overviewVisible114 } from '@/features/pro-profile/tourPro114Rules';
+import { profileTabs,defaultProfileTab,resolveProfileTab,heroKicker } from '@/lib/profile/profile98Rules';
+import { profileTitles } from '@/components/profile/sections/profileSectionTitles';
+import { TourProGlass114,TourProTiles114 } from '@/features/pro-profile/TourProHeroContent';
+import { TourProOverview } from '@/features/pro-profile/TourProOverview';
+import type { TourPro114State } from '@/features/pro-profile/useTourPro114';
+import type { ProEvent,WorldRank } from '@/features/pro-profile/proProfileRules';
+vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+vi.mock('@/features/guest/guestGateStore',()=>({getGuestUser:()=>null}));
+vi.mock('@/features/guest/useGuestActionGate',()=>({useGuestActionGate:()=>()=>false}));
+vi.mock('@/features/pro-profile/useProCollections',()=>({useProBag:()=>({data:[],isSuccess:true,isError:false}),useProPartners:()=>({data:[],isSuccess:true,isError:false}),useProCareer:()=>({data:[],isSuccess:true,isError:false}),useProBusinesses:()=>({data:[],isSuccess:true,isError:false}),useProBusinessSearch:()=>({data:[],isSuccess:true,isError:false}),useCollectionWrite:()=>async()=>true}));
+vi.mock('@/features/pro-profile/useProAsk',()=>({askKey:(id:string)=>['pro-profile','ask',id],useProAnswers:()=>({data:{enabled:false,answers:[],my_waiting:[],total:0,waiting:0},isSuccess:true,isError:false}),useProAskWrite:()=>async()=>true,useProInbox:()=>({data:[],isSuccess:true,isError:false}),useMyAskerLabel:()=>({data:{club:null,public:false},isSuccess:true,isError:false})}));
+vi.mock('@/features/tourhub/leaderboard/ScorecardSheet',()=>({ScorecardSheet:()=>null}));
+const event=(id='e',patch:Partial<ProEvent>={}):ProEvent=>({id,user_id:'pro',source:'owgr',event_name:'Le Vaudreuil Golf Challenge',start_date:'2026-05-01',end_date:'2026-05-04',country:'France',venue:null,tour_name:'Hotelplanner Tour',finish:'T3',to_par:null,total_strokes:280,scheduled_rounds:4,tee_time:null,tee_hole:null,owgr_event_id:id,owgr_year:2026,owgr_week:18,owgr_points:1.42,owgr_rank_before:796,owgr_rank_after:672,created_at:'',updated_at:'',rounds:[],...patch});
+const rank:WorldRank={rank:672,ranking_date:'2026-12-01',prior_rank:673,season_start_rank:796,best_rank:628,source:'owgr'};
+const state=(rows:ProEvent[]=[]):TourPro114State=>({id:'pro',gate:{visible:true,settled:true},rows,allRows:rows,ownEvents:rows,comparisonRows:rows,rankData:rank,year:2026,currentYear:2026,playerId:'',linked:false,resultsPending:false,resultsReady:true,overviewVisible:true,events:{isSuccess:true,isError:false,data:rows},live:{isSuccess:true,isError:false,data:null},stats:{isSuccess:false,isError:false,data:null}} as unknown as TourPro114State);
+const mount=(node:React.ReactNode)=>render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>);
+afterEach(cleanup);
+describe('Tour pro 114 hero rules',()=>{
+ it('improved world rank uses season base',()=>expect(worldGlass114(rank,[],false,2026)).toMatchObject({figure:'#672',line:'▲ 124',rest:'this season',tone:'up'}));
+ it('worse world rank uses 37',()=>expect(worldGlass114({...rank,rank:833},[],false,2026)).toMatchObject({line:'▼ 37',tone:'worse'}));
+ it('unchanged rank uses no change',()=>expect(worldGlass114({...rank,rank:796},[],false,2026).line).toBe('No change this season'));
+ it('no season base does not borrow prior-week movement',()=>expect(worldGlass114({...rank,season_start_rank:null},[],false,2026).line).toBeNull());
+ it('career high now has both voices',()=>{expect(worldGlass114({...rank,rank:628},[],false,2026).sub).toBe('At his career high');expect(worldGlass114({...rank,rank:628},[],true,2026).sub).toBe('At your career high');});
+ it('latest matching event end date supplies career-high month',()=>expect(worldGlass114(rank,[event('a',{owgr_rank_after:628,end_date:'2026-08-04'}),event('b',{owgr_rank_after:628,end_date:'2026-09-04'})],false,2026).sub).toBe('Career high #628 · Sep'));
+ it('another year is retained in career high',()=>expect(worldGlass114(rank,[event('a',{owgr_rank_after:628,end_date:'2025-09-04'})],false,2026).sub).toBe('Career high #628 · Sep 2025'));
+ it('unmatched career high has no invented date',()=>expect(worldGlass114(rank,[],false,2026).sub).toBe('Career high #628'));
+ it.each([['Le Vaudreuil Golf Challenge','Le Vaudreuil'],['Open de Roissy PGA France','Open de Roissy'],['Scottish Challenge supported by The R&A','Scottish'],['Golf Challenge','Golf Challenge'],['Event powered by Sponsor','Event'],['Event presented by Sponsor','Event']])('short name %s becomes %s',(input,output)=>expect(shortEventName114(input)).toBe(output));
+ it('best tile is ordinal and cuts percentage rounds',()=>expect(seasonTiles114([event('a',{finish:'2'}),event('b',{finish:'MC'}),event('c',{finish:'T3'})],2026)).toEqual([{id:'events',value:'3',label:'EVENTS',caption:'2026'},{id:'cuts',value:'2',label:'CUTS MADE',caption:'67%'},{id:'best',value:'2nd',label:'BEST',caption:'Le Vaudreuil'}]));
+ it('tied best remains T3',()=>expect(seasonTiles114([event()],2026)[2].value).toBe('T3'));
+ it('tour kicker joins tour and home club, never location',()=>expect(heroKicker({proKind:'tour_pro',proTour:'Hotelplanner Tour',homeClubName:'Sundridge Park',location:'Kent'})).toBe('Hotelplanner Tour · Sundridge Park'));
+ it('empty kicker retains owner prompt and omits visitor',()=>{expect(heroKicker({proKind:'tour_pro',isSelf:true})).toBe('+ Add your home club');expect(heroKicker({proKind:'tour_pro'})).toBeNull();});
+ it('glass tap invokes Overview handoff',()=>{const open=vi.fn();mount(<TourProGlass114 state={state()} owner={false} onOpen={open}/>);fireEvent.click(screen.getByRole('button'));expect(open).toHaveBeenCalledOnce();});
+ it('all three tile taps invoke Tour handoff',()=>{const open=vi.fn();mount(<TourProTiles114 state={state([event()])} onOpen={open}/>);const buttons=screen.getAllByRole('button');expect(buttons).toHaveLength(3);buttons.forEach(b=>fireEvent.click(b));expect(open).toHaveBeenCalledTimes(3);});
+ it('hidden results have no rank glass or season tile controls',()=>{const s=state([event()]);s.gate.visible=false;const v=mount(<><TourProGlass114 state={s} owner={false} onOpen={()=>{}}/><TourProTiles114 state={s} onOpen={()=>{}}/></>);expect(v.container.childElementCount).toBe(0);});
+});
+describe('Tour pro 114 tabs and season',()=>{
+ it('tour tabs are Overview Posts Tour Courses',()=>expect(profileTabs({isTourPro:true,showTour:true}).map(t=>t.id)).toEqual(['overview','activity','tour','courses']));
+ it('tour pro default and resolved Overview agree',()=>{expect(defaultProfileTab({isTourPro:true})).toBe('overview');expect(resolveProfileTab({isTourPro:true,tab:'overview'})).toBe('overview');});
+ it('empty visitor drops Overview and content returns it',()=>{expect(overviewVisible114(false,false,false)).toBe(false);expect(overviewVisible114(false,false,true)).toBe(true);expect(profileTabs({isTourPro:true,showOverview:false}).map(t=>t.id)).toEqual(['activity','courses']);});
+ it('owner and pending visitor keep Overview',()=>{expect(overviewVisible114(true,false,false)).toBe(true);expect(overviewVisible114(false,true,false)).toBe(true);});
+ it('January shows previous year until a finished start',()=>{expect(seasonYear114([event('a',{start_date:'2026-11-01'})],new Date('2027-01-10T00:00:00Z'))).toBe(2026);expect(seasonYear114([event('a',{start_date:'2027-01-09',finish:null})],new Date('2027-01-10T00:00:00Z'))).toBe(2026);expect(seasonYear114([event('a',{start_date:'2027-01-09'})],new Date('2027-01-10T00:00:00Z'))).toBe(2027);});
+});
+describe('Tour pro 114 ranking and form',()=>{
+ const rows=[event('a',{owgr_rank_after:700}),event('b',{owgr_rank_after:628,end_date:'2026-09-04'})];
+ it.each([[124,2026,false,'Up 124 places this year'],[-37,2026,false,'Down 37 places this year'],[0,2026,false,'Level this year'],[124,2026,true,'How 2026 went']] as const)('ranking title %s',(delta,year,january,title)=>expect(profileTitles.proRanking114(delta,year,january)).toBe(title));
+ it('ranking needs two dated points',()=>expect(ranking114(rows.slice(0,1),rank,2026,2026)).toBeNull());
+ it('best point is highest and labelled career high',()=>{const r=ranking114(rows,rank,2026,2026);expect(r?.best.rank).toBe(628);expect(r?.best.y).toBeLessThan(r?.points[0].y??0);expect(r?.careerHigh).toBe(true);});
+ it('season best not matching career best is not career high',()=>expect(ranking114(rows,{...rank,best_rank:600},2026,2026)?.careerHigh).toBe(false));
+ it('January start and end use event-before and carried rank',()=>{const r=ranking114(rows,{...rank,season_start_rank:670},2026,2027);expect(r).toMatchObject({start:796,end:670,january:true});});
+ it('ranking foot uses owner voice and stored event without the',()=>expect(profileTitles.proRankingFoot114(true,'Alfie',true,'Abu Dhabi Challenge',null)).toBe('Your world ranking after every counting event this year, from the Official World Golf Ranking. The green point is the highest you have ever been ranked, after Abu Dhabi Challenge.'));
+ it('form buckets preserve all starts including WD DQ',()=>expect(formBuckets114(['T3','10','T11','25','26','MC','WD','DQ'].map((finish,i)=>event(String(i),{finish})))).toEqual([2,2,1,3]));
+ it('singular form and zero cuts use natural grammar',()=>{expect(profileTitles.proForm114(1,1)).toBe('1 cut made from 1 start');expect(profileTitles.proForm114(0,2)).toBe('No cuts made from 2 starts');});
+ it.each([1,2])('strip absent at %i starts',n=>{const v=mount(<TourProOverview state={state(Array.from({length:n},(_,i)=>event(String(i))))} pro={{user_id:'pro',pro_kind:'tour_pro',pro_tour:null,pro_tour_code:null,pro_player_id:null,pro_club:null}} name="Alfie Plant" owner={false} onSeeAllResults={()=>{}}/>);expect(v.container.querySelector('.tp114-chips')).toBeNull();});
+});
+describe('Tour pro 114 comparison biggest weeks and courses',()=>{
+ const prev=Array.from({length:3},(_,i)=>event(`p${i}`,{start_date:'2025-05-01',end_date:'2025-05-04',finish:'MC',owgr_points:0}));
+ it('comparison starts at three previous starts',()=>{expect(comparison114([event()],2026,prev.slice(0,2)).visible).toBe(false);expect(comparison114([event()],2026,prev).visible).toBe(true);});
+ it('better comparison ignores starts direction and hides missing scoring',()=>{const c=comparison114([event()],2026,prev);expect(c.direction).toBe('better');expect(c.rows.find(r=>r.key==='starts')?.direction).toBe(0);expect(c.rows.some(r=>r.key==='scoring')).toBe(false);});
+ it('all worse comparable values produce behind',()=>expect(comparison114([event('a',{finish:'MC',owgr_points:0})],2026,prev.map(e=>({...e,finish:'T3',owgr_points:1}))).direction).toBe('worse'));
+ it('equal rows produce level',()=>expect(comparison114(prev.map(e=>({...e,start_date:'2026-05-01'})),2026,prev).direction).toBe('level'));
+ it('zero points on both sides hides the row',()=>expect(comparison114([event('a',{owgr_points:0})],2026,prev).rows.some(r=>r.key==='points')).toBe(false));
+ it('top three are point-sorted and proportional',()=>{const w=biggestWeeks114([event('a'),event('b',{owgr_points:.88}),event('c',{owgr_points:.50})],2026,false);expect(w.top.map(e=>e.id)).toEqual(['a','b','c']);expect(w.width(w.top[0])).toBe(100);expect(w.width(w.top[1])).toBeCloseTo(61.9718,3);expect(w.width(w.top[2])).toBeCloseTo(35.2113,3);expect(w.showPercent).toBe(false);});
+ it('percent foot appears only at four earning events',()=>{const w=biggestWeeks114([event('a',{owgr_points:4}),event('b',{owgr_points:3}),event('c',{owgr_points:2}),event('d',{owgr_points:1})],2026,false);expect(w.showPercent).toBe(true);expect(w.percent).toBe(90);expect(w.top).toHaveLength(3);});
+ it('linked biggest weeks use finish rather than points',()=>{const w=biggestWeeks114([event('a',{finish:'T9',owgr_points:5}),event('b',{finish:'2',owgr_points:0})],2026,true);expect(w.top.map(e=>e.id)).toEqual(['b','a']);expect(w.showPercent).toBe(false);});
+ it('Tour lead has ordinal best, counts, and optional points',()=>{expect(tourLead114([event('a',{finish:'2',owgr_points:0})],2026)).toBe('1 start · 1 cut made · best 2nd');expect(tourLead114([event()],2026)).toBe('1 start · 1 cut made · best T3 · 1.42 ranking points');});
+ it('Courses best uses metadata and cuts count all map rows',()=>{const map=new Map([['a',{eventName:'Event A',finish:'T13',playedOn:'',source:'owgr' as const}],['b',{eventName:'Event B',finish:'MC',playedOn:'',source:'owgr' as const}]]);expect(courseTiles114(map,[{id:'a',name:'Course A'}])).toEqual([{label:'Best finish',value:'T13',caption:'Course A'},{label:'Cuts made',value:'1',suffix:' of 2',caption:'On these courses'}]);});
+ it('Courses best falls back to event name',()=>expect(courseTiles114(new Map([['a',{eventName:'Event A',finish:'2',playedOn:'',source:'owgr'}]]),[])[0]).toMatchObject({value:'2nd',caption:'Event A'}));
+ it('Biggest week opens unchanged ResultDetail and See all handoff',()=>{const all=vi.fn();mount(<TourProOverview state={state([event()])} pro={{user_id:'pro',pro_kind:'tour_pro',pro_tour:null,pro_tour_code:null,pro_player_id:null,pro_club:null}} name="Alfie Plant" owner={false} onSeeAllResults={all}/>);fireEvent.click(screen.getByRole('button',{name:/See all 1 results/}));expect(all).toHaveBeenCalledOnce();fireEvent.click(document.querySelector('.tp114-week-row') as HTMLElement);expect(screen.getByRole('dialog')).toBeInTheDocument();});
+});

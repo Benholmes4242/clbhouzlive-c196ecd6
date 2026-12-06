@@ -1,10 +1,10 @@
-# Brief 114 — pre-implementation stop report
+# Brief 114 — implementation and verification report (in progress)
 
-**Status: stopped at two explicit brief stop conditions; implementation and verification are not complete.** No app or existing test was changed. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
+**Status: implementation resumed after Ben’s 18:11 UTC ruling on 6 December 2026; verification remains pending.** At the initial stop no app or existing test was changed. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
 
 ## Baseline
 
-Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. This turn ran no tests; the inventory remains unchanged, **12,285 / 1,063 before and after**, with no added, rewritten, deleted or renamed tests. No full-suite pass for Brief 114 is claimed.
+Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. The initial stop ran no tests and changed no inventory. The current expected inventory is **12,336 tests / 1,064 files**, solely new `src/test/tourPro114.test.tsx` (+51 / +1). Existing case counts remain unchanged. This after-total is not yet a verified full-suite result; all four shards remain pending.
 
 ## Stop 1 — signed-off mock contradicts points-bar rule
 
@@ -56,6 +56,60 @@ No parser rule was changed, so there is no new-rule stored-event delta to enumer
 
 ## Remaining work
 
-The hero, analytical Overview, Tour and Courses changes, authorised assertion ledger, new `tourPro114` tests, screenshots and measurements, four sequential shards, and per-file reconciliation are **not yet done**. This report records the required stops, not completion of Brief 114.
+The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. The remaining focused files, four sequential shards, final per-file reconciliation and signed-in screenshot measurements are **not yet complete**. This is an in-progress report, not completion of Brief 114.
 
 No edge function needs deployment for this turn because no function changed. The prior Brief 113 note about `process-push-queue` deployment remains independent and unchanged.
+## Ben’s continuation ruling — 18:11 UTC
+
+- Proportional bars govern: event points / top event points; the equal mock bars were a data slip.
+- Retain `parseEventDetails` unchanged and store OWGR country verbatim. The country finding above is an OWGR data fault, with the raw response retained. No parser fix, payload test or changed-event list is required or authorised.
+- Continue the rest of Brief 114; an unexpected test failure remains a stop.
+
+## Implementation snapshot
+
+- Tour pros use the actual shared ProfileHero on ProfilePageV2; optional glass/season slots do not override golfer dimensions. The page owns the visitor analytics and one-shot ranking navigation.
+- Overview-first tabs, pending/empty Overview visibility, Courses wrapper alignment and pro course-map tiles are implemented.
+- TourProOverview renders Ranking, Form, Season on season and Biggest weeks; live/stat cards retain their existing controllers; completion precedes the results and existing bag/partners/career/Ask follow.
+- ProProfileBuildOne is no longer imported or rendered by the page. Its legacy component remains imported by standalone existing tests; HeroShell and ProSeasonSection are retained for their tested callers and canonical result exports.
+- Local ownership is documented in module headers; no protected AGENTS rule was compressed. No change to buttonBaseClassGuard’s KNOWN list.
+
+## Focused verification so far
+
+Command pattern (each file runs independently):
+
+```text
+bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief114/focused/<name>.json
+```
+
+Accepted so far: **353/353 across 16 files**. The authorised obsolete Tour year-heading first-run failure is retained separately in `failure-history.md`; it is not counted as a pass. The test-only heading correction and every other existing assertion/fixture change are quoted in `authorised-case-ledger.md`. No case was deleted and every existing file count remains unchanged.
+
+| File | Accepted cases |
+| --- | ---: |
+| `tourPro114` | 51/51 |
+| `profile98` | 20/20 |
+| `profileScrollStage2.test` | 7/7 |
+| `proVerification2Hero.test` | 2/2 |
+| `coach108.test` | 67/67 |
+| `proProfileBuildOne.test` | 11/11 |
+| `proProfileBuildOneB.test` | 50/50 |
+| `proProfileSeason.test` | 7/7 |
+| `proSeasonForm.test` | 43/43 |
+| `proResultsSwitch.test` | 5/5 |
+| `proResultsSwitchPage.test` | 2/2 |
+| `proOwnerRedesign.test` | 18/18 |
+| `proOwnerClubs.test` | 4/4 |
+| `proProfileOwnerMenu.test` | 4/4 |
+| `proVerification1.test` | 43/43 |
+| `proVerification2.test` | 19/19 |
+
+The remaining individually-run focused sequence is still running. Full-suite baseline has been verified from Brief 113’s four accepted JSON reports and saved as `full-suite/baseline-by-file.json` (1,063 unique files, 12,285 assertions). No Brief 114 full shard has yet run.
+
+## Preview access and limitations
+
+`lovable auth-session --json --self` refused with: `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it; check the pages that need no sign-in, tell the user signed-in checks are not available for this project, and do not ask them for credentials`.
+
+Public REST identity lookup returned HTTP 200 and zero visible Alfie/Mason rows. No credentials were requested and no guest was minted. At 320×844 and 390×844, `/profile/masonessam?tab=overview` redirected to `/auth`; screenshots capture the launch/auth transition, not a pro profile. Both checks had zero profile hero/actions, no horizontal overflow and no page errors. Evidence: `profile-check.json`, `screenshots/mason-auth-barrier-320.png`, `screenshots/mason-auth-barrier-390.png`.
+
+All requested Alfie/Mason Overview-top/lower, Tour, Courses, owner and guest comparisons remain unverified. Section edges, avatar/action measurements, and four-action clipping at 320 cannot be asserted from these captures. No mock-match or signed-in end-to-end claim is made.
+
+Automatic preview build entries through 18:20:18 UTC report `build OK`; this is not full test or signed-in verification.

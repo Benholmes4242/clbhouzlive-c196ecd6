@@ -1,0 +1,20 @@
+[
+  {
+    "requested": "/profile/masonessam?tab=overview",
+    "width": 320,
+    "finalUrl": "http://localhost:8080/auth",
+    "profileHeroCount": 0,
+    "actionsCount": 0,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "requested": "/profile/masonessam?tab=overview",
+    "width": 390,
+    "finalUrl": "http://localhost:8080/auth",
+    "profileHeroCount": 0,
+    "actionsCount": 0,
+    "overflow": false,
+    "errors": []
+  }
+]

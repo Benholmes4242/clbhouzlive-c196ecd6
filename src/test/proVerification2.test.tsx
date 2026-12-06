@@ -112,8 +112,8 @@ describe('Brief 2 Tour results', () => {
     const { container } = mount(<ProfileTourTab pro={{ ...pro, pro_player_id: null, pro_tour: 'Alps Tour' }} displayName="Mason Essam" isOwner={false} />);
     await waitFor(() => expect(container.querySelectorAll('.pro-profile-row').length).toBe(2));
     expect(screen.getByRole('button', { name: /T31 Hulencourt/ })).toBeTruthy();
-    expect(screen.getByText('2026')).toBeTruthy();
-    expect(screen.getByText('2025')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '2026 results' }).closest('[data-ov48-head]')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: '2025 results' }).closest('[data-ov48-head]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /T31 Hulencourt/ }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(f.rpc).not.toHaveBeenCalled();

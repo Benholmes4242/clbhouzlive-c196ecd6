@@ -21,8 +21,13 @@ export function heroKicker(input: {
   isSelf?: boolean;
   proKind?: string | null;
   proClub?: string | null;
+  proTour?: string | null;
 }): string | null {
   const club = clean(input.homeClubName);
+  if (input.proKind === 'tour_pro') {
+    const line = [clean(input.proTour), club].filter(Boolean).join(' · ');
+    return line || (input.isSelf ? '+ Add your home club' : null);
+  }
   if (input.proKind === 'teaching_pro') {
     if (input.isSelf && !clean(input.proClub) && !club) return '+ Add your home club';
     return ['Teaching pro', clean(input.proClub) || club].filter(Boolean).join(' · ');
@@ -347,6 +352,7 @@ export function profileTabs(input: {
   showHandicap?: boolean;
   showRanking?: boolean;
   showTour?: boolean;
+  showOverview?: boolean;
 }): ProfileTab[] {
   let tabs: ProfileTab[] = [{ id: 'activity', label: 'Posts' }, { id: 'courses', label: 'Courses' }];
   if (input.showTour) tabs.splice(1, 0, { id: 'tour', label: 'Tour' });
@@ -356,14 +362,14 @@ export function profileTabs(input: {
     tabs.splice(at >= 0 ? at + 1 : tabs.length, 0, { id: 'rounds', label: 'Rounds' });
   }
   if (input.showHandicap) tabs.push({ id: 'handicap', label: 'Handicap' });
-  if (!input.isTourPro) tabs.unshift({ id: 'overview', label: 'Overview' });
-  if (input.isCreator) tabs.unshift({ id: 'videos', label: 'Videos' });
+  if (input.showOverview !== false) tabs.unshift({ id: 'overview', label: 'Overview' });
+  if (input.isCreator && !input.isTourPro) tabs.unshift({ id: 'videos', label: 'Videos' });
   return tabs;
 }
 
 /** The tab a profile opens on with no ?tab= — the one source for the page AND the deep-link scroll hook. */
 export function defaultProfileTab(input: { isCreator?: boolean; isTourPro?: boolean }): string {
-  return input.isCreator ? 'videos' : input.isTourPro ? 'activity' : 'overview';
+  return input.isCreator && !input.isTourPro ? 'videos' : 'overview';
 }
 
 export function resolveProfileTab(input: {
@@ -379,7 +385,6 @@ export function resolveProfileTab(input: {
   const requested = aliases[input.tab ?? ''] ?? input.tab;
   if (!requested) return fallback;
   if (requested === 'videos' && !input.isCreator) return fallback;
-  if (requested === 'overview' && input.isTourPro) return 'activity';
   const valid = new Set(['overview', 'activity', 'tour', 'ranking', 'courses', 'rounds', 'handicap', 'videos']);
   const resolved = valid.has(requested) ? requested : fallback;
   return input.allowedTabs && !input.allowedTabs.includes(resolved) ? fallback : resolved;

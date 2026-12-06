@@ -10,7 +10,9 @@ import { ProfileTourTab } from '@/features/pro-verification/ProfileTourTab';
 import { useAmateurSummary } from '@/features/amateur-ranking/useAmateurRanking';
 import { rankingTabVisible } from '@/features/amateur-ranking/rankingTabRules';
 import { ProfileRankingTab } from '@/features/amateur-ranking/ProfileRankingTab';
-import { ProProfileBuildOne } from '@/features/pro-profile/ProProfileBuildOne';
+import { TourProOverview } from '@/features/pro-profile/TourProOverview';
+import { useTourPro114 } from '@/features/pro-profile/useTourPro114';
+import { TourProGlass114, TourProTiles114 } from '@/features/pro-profile/TourProHeroContent';
 import { useProEvents } from '@/features/pro-profile/useProProfile';
 import { Button } from '@/components/ui/button';
 import { ProfileProNote } from '@/features/pro-verification/ProfileProNote';
@@ -339,6 +341,20 @@ const ProfilePageV2Content: React.FC = () => {
     observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [searchParams, setSearchParams]);
+  useEffect(() => {
+    if (searchParams.get('pro_rank') !== '1') return;
+    const reveal = () => {
+      const target = document.querySelector('[data-tp114-ranking]');
+      if (!target) return false;
+      target.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      const next = new URLSearchParams(searchParams); next.delete('pro_rank');
+      setSearchParams(next, { replace: true }); return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [searchParams, setSearchParams]);
   const scorecard = useScorecardOpener();
   const creatorEnabled = !!user?.id && user.is_anonymous !== true && !!profileUserId;
   const creator = useProfileCreator(profileUserId, creatorEnabled);
@@ -456,10 +472,17 @@ const ProfilePageV2Content: React.FC = () => {
   // the member, an admin, or a verified member with show_tour_results on.
   const amateurSummary = useAmateurSummary(profileUserId, isPersonal && proMember == null);
   const showRankingTab = rankingTabVisible(isPersonal, proMember, amateurSummary.data);
+  const tourPro114 = useTourPro114(proMember, isSelf);
+  const proViewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isTourPro || !proMember || isSelf || proViewedRef.current === proMember.user_id) return;
+    proViewedRef.current = proMember.user_id;
+    void analyticsEvents.track('pro_profile_viewed', { pro_id: proMember.user_id, source: null });
+  }, [isTourPro, proMember, isSelf]);
   const tabs = useMemo(() => profileTabs({
     isTourPro, isCreator, showRounds: showRoundsTab, showHandicap: showHandicapTab,
-    showRanking: showRankingTab, showTour: showTourTab,
-  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab]);
+    showRanking: showRankingTab, showTour: showTourTab, showOverview: !isTourPro || tourPro114.overviewVisible,
+  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab, tourPro114.overviewVisible]);
 
   useEffect(() => {
     if (!profile?.id || profilePros.isLoading) return;
@@ -467,14 +490,14 @@ const ProfilePageV2Content: React.FC = () => {
     // wait for it when the gate actually runs.
     if (isPersonal && proMember == null && amateurSummary.isPending) return;
     if (isTourPro && !isSelf && !proResultsGate.settled) return;
-    if ((activeSection === 'overview' && isTourPro) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
-      setSearchParams({ tab: showTourTab ? 'tour' : isTourPro ? 'activity' : 'overview' }, { replace: true });
+    if ((activeSection === 'overview' && isTourPro && !tourPro114.overviewVisible) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
+      setSearchParams({ tab: isTourPro && !tourPro114.overviewVisible ? 'activity' : 'overview' }, { replace: true });
     }
-  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, setSearchParams]);
+  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, tourPro114.overviewVisible, setSearchParams]);
 
   useEffect(() => {
     if (searchParams.get('tab') !== 'videos' || creatorPending || !profile?.id || isCreator) return;
-    const fallback = isTourPro ? 'activity' : 'overview';
+    const fallback = 'overview';
     setActiveSection(fallback); setSearchParams({ tab: fallback }, { replace: true });
   }, [searchParams, creatorPending, profile?.id, isCreator, setSearchParams]);
 
@@ -699,7 +722,7 @@ const ProfilePageV2Content: React.FC = () => {
 
   const handleTabChange = (tab: string) => {
     setActiveSection(tab);
-    const defaultTab = isCreator ? 'videos' : isTourPro ? 'activity' : 'overview';
+    const defaultTab = defaultProfileTab({ isCreator, isTourPro });
     setSearchParams(tab === defaultTab ? {} : { tab }, { replace: true });
   };
 
@@ -895,6 +918,7 @@ const ProfilePageV2Content: React.FC = () => {
     if (chosenCreatorTab === null) return <CreatorContentSkeleton />;
     switch (urlTab === 'videos' ? 'videos' : activeSection) {
       case 'overview':
+        if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }} />;
         return profile?.id ? <ProfileOverviewTab
           userId={profile.id}
           viewerUserId={user.id}
@@ -955,6 +979,7 @@ const ProfilePageV2Content: React.FC = () => {
           <ProfileCoursesTab 
             userId={profile?.id || ''}
             isOwnProfile={isSelf}
+            isTourPro={isTourPro}
             displayName={profile?.display_name ?? profile?.username}
             viewerId={user?.id}
           />
@@ -1052,36 +1077,7 @@ const ProfilePageV2Content: React.FC = () => {
           line, the handicap trend panel and the trophies row. */}
       {profile?.id && (
         <div className="relative z-10 pointer-events-auto">
-          {proMember?.pro_kind === 'tour_pro' ? <ProProfileBuildOne
-            pro={proMember} name={displayName} nameRef={heroNameRef} username={username}
-            avatar={profile.profile_photo_url} cover={profile.header_photo_url}
-            owner={isSelfView} viewerId={user?.id} followers={followersCount}
-            friends={friendsCount} onFriends={() => navigate(`/profile/${username}/followers?tab=following&filter=friends`)}
-            businessViewer={viewerActorType === 'business'} onFriend={handleFriendAction} friendBusy={friendshipUpdating}
-            friendLabel={friendshipUpdating ? friendshipStatus === 'friends' ? 'Unfriending…' : friendshipStatus === 'request_sent' ? 'Cancelling…' : friendshipStatus === 'request_received' ? 'Accepting…' : 'Sending…' : friendshipStatus === 'none' ? 'Add friend' : getFriendButtonLabel()}
-            followersReady={socialCountState === 'ok'}
-            onFollowers={() => navigate(`/profile/${username}/followers`)}
-            onAvatar={() => isSelf ? setPhotoSheet('avatar') : setIsAvatarLightboxOpen(true)}
-            onEdit={() => navigate(editRoute)}
-            onShare={() => { if (navigator.share) navigator.share({ title: displayName, url: window.location.href }).catch(() => {}); else { navigator.clipboard.writeText(window.location.href); toast.success('Copied to clipboard'); } }}
-            onFollow={toggleFollow} following={isFollowing} followBusy={followBusy}
-            onMessage={() => profileUserId && startConversation({ actorType: 'personal', actorId: profileUserId })} messageBusy={dmStarting}
-            onSeeAllResults={isSelf || proResultsGate.visible ? () => { setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView({ block: 'start' }); } : undefined}
-            menu={<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Profile options"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success('Copied to clipboard'); }}>{isSelfView && <Link2 className="w-4 h-4 mr-2" />}Copy link</DropdownMenuItem>
-              {isSelfView ? <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/edit-profile?tab=settings')}><Settings className="w-4 h-4 mr-2" />Settings</DropdownMenuItem>
-                {myBusinesses && myBusinesses.length > 0 && <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => {
-                    const biz = myBusinesses[0];
-                    navigate(`/business/${biz.business.slug || biz.business.id}`);
-                  }}><Building2 className="w-4 h-4 mr-2" />Switch to business</DropdownMenuItem>
-                </>}
-              </> : <>{viewerActorType !== 'business' && friendshipStatus === 'friends' && <DropdownMenuItem onClick={() => unfriend()}>Remove friend</DropdownMenuItem>}<DropdownMenuItem onClick={() => setShowReportDialog(true)}>Report</DropdownMenuItem><DropdownMenuItem onClick={() => setShowBlockDialog(true)}>Block</DropdownMenuItem></>}
-            </DropdownMenuContent></DropdownMenu>}
-          /> : <TeachingProHero enabled={proMember?.pro_kind === 'teaching_pro'} userId={profile.id} viewerId={user?.id}><ProfileHero
+          {<TeachingProHero enabled={proMember?.pro_kind === 'teaching_pro'} userId={profile.id} viewerId={user?.id}><ProfileHero
             userId={profile.id}
             onOpenRanking={() => { setSearchParams({ tab: 'ranking' }); tabBarRef.current?.scrollIntoView({ block: 'start' }); }}
             onOpenRound={(scoreId) => {
@@ -1091,6 +1087,8 @@ const ProfilePageV2Content: React.FC = () => {
             viewerUserId={user?.id}
             isCreator={isCreator}
             proMember={proMember}
+            proGlass={isTourPro ? <TourProGlass114 state={tourPro114} owner={isSelf} onOpen={() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', pro_rank: '1' }, { replace: true }); }} /> : undefined}
+            proTiles={isTourPro && tourPro114.gate.visible && (tourPro114.resultsPending || tourPro114.rows.some(e => e.finish != null)) ? <TourProTiles114 state={tourPro114} onOpen={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }} /> : undefined}
             onOpenCoaching={() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', coaching: '1' }, { replace: true }); }}
             coachLine={<CoachProfileLine profileUserId={profile.id} viewerId={user?.id} />}
             {...(memberCoach.isSuccess && !memberCoach.isError && memberCoach.data ? {} : { coachLine: undefined })}
@@ -1228,7 +1226,7 @@ const ProfilePageV2Content: React.FC = () => {
           ownerGender={(profile as { gender?: string | null }).gender ?? null}
         /> : <>
           <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} />
-          <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-4 px-2.5' : 'pt-4 px-4')}>
+          <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-0 px-0' : 'pt-4 px-4')}>
             {getCurrentContent()}
           </div>
           {showTopTenModal && isSelf && profile?.id && <AddCourseModal

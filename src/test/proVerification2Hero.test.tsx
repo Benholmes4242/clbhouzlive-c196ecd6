@@ -25,7 +25,7 @@ describe('Brief 2 professional hero figures', () => {
     if (kind === 'teaching_pro') {
       expect(container.querySelector('.pro-hero-descriptor')).toBeNull();
       expect(container.querySelector('.ov48-kicker')?.textContent).toContain('Teaching pro · Club');
-    } else expect(container.querySelector('.pro-hero-descriptor')).not.toBeNull();
+    } else { expect(container.querySelector('.pro-hero-descriptor')).toBeNull(); expect(container.querySelector('.ov48-kicker')?.textContent).toContain('DP World Tour'); }
     expect(container.querySelector('.pro-label')?.getAttribute('data-size')).toBe('large');
     expect(container.querySelectorAll('[data-example-index], [data-testid="hero-connect-panel"]')).toHaveLength(0);
     expect(container.textContent).not.toContain('4.2');

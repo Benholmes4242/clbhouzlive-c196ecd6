@@ -43,7 +43,7 @@ vi.mock('@/lib/whs/hooks', () => ({ useWhsConnection: () => ({ data: null }) }))
 vi.mock('@/components/profile/rounds/useProfileRounds', () => ({ useProfileRoundsCount: () => ({ data: 0 }), useProfileRounds: () => ({ data: [], isSuccess: true }), isFullEighteen: () => false }));
 vi.mock('@/components/profile/hooks/useProfileClubs', () => ({ useProfileClubs: () => ({ homeClub: null, secondaryClubs: [], isLoading: true }) }));
 vi.mock('@/features/home-club/useHomeClubStatus', () => ({ useHomeClubStatus: () => ({ isLoading: true }) }));
-vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: () => null }));
+vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: (p: { proMember?: { pro_kind: string }; actionsRow?: React.ReactNode }) => <div data-testid={p.proMember?.pro_kind === 'tour_pro' ? 'pro-hero' : 'golfer-hero'}>{p.actionsRow}</div> }));
 vi.mock('@/features/pro-profile/ProProfileBuildOne', () => ({ ProProfileBuildOne: ({menu}: {menu: React.ReactNode}) => <div data-testid="pro-hero">{menu}</div> }));
 vi.mock('@/features/pro-verification/ProfileTourTab', () => ({ ProfileTourTab: () => <div data-testid="tour-tab" /> }));
 vi.mock('@/features/coach/BusinessCoachCards', () => ({ CoachProfileLine: () => null }));
@@ -95,20 +95,22 @@ describe('Tour-pro owner menu', () => {
     trigger.focus();
     fireEvent.keyDown(trigger, {key: 'Enter'});
     const items = await screen.findAllByRole('menuitem');
-    expect(items).toHaveLength(kind === 'none' ? 2 : 3);
-    expect(items[0]).toHaveTextContent('Copy link');
-    expect(items[1]).toHaveTextContent('Settings');
+    expect(items).toHaveLength(kind === 'none' ? 4 : 5);
+    expect(items[0]).toHaveTextContent('Share profile');
+    expect(items[1]).toHaveTextContent('Copy link');
+    expect(items[2]).toHaveTextContent('Edit profile');
+    expect(items[3]).toHaveTextContent('Settings');
     expect(screen.queryByRole('menuitem', {name: 'Report'})).toBeNull();
     expect(screen.queryByRole('menuitem', {name: 'Block'})).toBeNull();
-    expect(screen.queryByRole('menuitem', {name: 'Share profile'})).toBeNull();
-    expect(screen.queryByRole('menuitem', {name: 'Edit profile'})).toBeNull();
+    expect(screen.getByRole('menuitem', {name: 'Share profile'})).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', {name: 'Edit profile'})).toBeInTheDocument();
     if (destination) {
-      expect(items[2]).toHaveTextContent('Switch to business');
-      fireEvent.click(items[2]);
+      expect(items[4]).toHaveTextContent('Switch to business');
+      fireEvent.click(items[4]);
       await waitFor(() => expect(screen.getByTestId('location').dataset.search).toBe(destination));
     } else {
       expect(screen.queryByRole('menuitem', {name: 'Switch to business'})).toBeNull();
-      fireEvent.click(items[1]);
+      fireEvent.click(items[3]);
       await waitFor(() => expect(screen.getByTestId('location').dataset.search).toBe('/edit-profile?tab=settings'));
     }
   });
@@ -118,7 +120,7 @@ describe('Tour-pro owner menu', () => {
     const trigger = await screen.findByRole('button', {name: 'Profile options'});
     trigger.focus();
     fireEvent.keyDown(trigger, {key: 'Enter'});
-    expect(await screen.findAllByRole('menuitem')).toHaveLength(3);
+    expect(await screen.findAllByRole('menuitem')).toHaveLength(4);
     expect(screen.getByRole('menuitem', {name: 'Copy link'})).toBeInTheDocument();
     expect(screen.getByRole('menuitem', {name: 'Report'})).toBeInTheDocument();
     expect(screen.getByRole('menuitem', {name: 'Block'})).toBeInTheDocument();

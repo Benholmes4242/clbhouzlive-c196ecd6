@@ -3,7 +3,7 @@
  * query keys deduplicate these observers with the sections below. Collection
  * panels replace one another through the existing sheet; Ask's explainer is
  * unchanged. All three successful reads are required, including on refetch. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { getGuestUser } from '@/features/guest/guestGateStore';
 import { useProBag, useProPartners } from './useProCollections';
@@ -14,9 +14,9 @@ import { ProAskSection } from './ProAskSection';
 import { ProExplainerSheet } from './ProAskSheets';
 import type { ProEvent } from './proProfileRules';
 
-export function ProOwnerSections({ userId, owner, first, events, eventsReady, showCareer, viewerId }: {
+export function ProOwnerSections({ userId, owner, first, events, eventsReady, showCareer, viewerId, children }: {
   userId: string; owner: boolean; first: string; events: ProEvent[];
-  eventsReady: boolean; showCareer: boolean; viewerId?: string;
+  eventsReady: boolean; showCareer: boolean; viewerId?: string; children?: ReactNode;
 }) {
   const bag = useProBag(userId), partners = useProPartners(userId), asks = useProAnswers(userId);
   const [panel, setPanel] = useState<CollectionPanel | null>(null);
@@ -40,6 +40,7 @@ export function ProOwnerSections({ userId, owner, first, events, eventsReady, sh
         </Button>)}
       </div>
     </section>}
+    {children}
     <ProCollectionSections userId={userId} owner={owner} first={first} events={events} eventsReady={eventsReady} showCareer={showCareer} panel={panel} onPanelChange={setPanel} />
     <ProAskSection userId={userId} owner={owner} first={first} viewerId={viewerId} />
     {canEdit && explainer && <ProExplainerSheet userId={userId} first={first} close={() => setExplainer(false)} />}

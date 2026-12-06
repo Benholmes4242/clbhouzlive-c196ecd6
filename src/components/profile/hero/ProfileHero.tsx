@@ -80,6 +80,8 @@ interface Props {
   ratedSettled?: boolean;
   coachingResults?: { hidden?: true; coached: number; avg_change?: number | null } | null;
   onOpenCoaching?: () => void;
+  proGlass?: React.ReactNode;
+  proTiles?: React.ReactNode;
 }
 
 export const BIO_COLLAPSED_LINES = 3;
@@ -111,7 +113,7 @@ export const ProfileHero: React.FC<Props> = ({
   bio, bioRef, bioExpanded = false, bioOverflows = false, onToggleBio, website,
   websiteDisplay, afterMeta, onEdit, onConnect, actionsRow, onOpenRanking,
   postsCount, playedCount, ratedCount, postsSettled = false, playedSettled = false, ratedSettled = false,
-  coachingResults, onOpenCoaching,
+  coachingResults, onOpenCoaching, proGlass, proTiles,
 }) => {
   const { t } = useTranslation('profile');
   const { data: connection } = useWhsConnection(userId);
@@ -163,7 +165,7 @@ export const ProfileHero: React.FC<Props> = ({
     mutualFig != null ? { key: 'mutual', node: <span><b>{mutualFig}</b> {t('hero.mutualLower', 'mutual')}</span> } : null,
   ].filter(Boolean) as Array<{ key: string; node: React.ReactNode }>;
   const socialLine = socialParts.length ? <div className="pf98-social">{socialParts.map((part, index) => <React.Fragment key={part.key}>{index > 0 && <span className="pf98-social-sep">·</span>}{part.node}</React.Fragment>)}</div> : null;
-  const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf, proKind: proMember?.pro_kind, proClub: proMember?.pro_club });
+  const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf, proKind: proMember?.pro_kind, proClub: proMember?.pro_club, proTour: proMember?.pro_tour });
   const addingHomeClub = isSelf && !homeClub?.name && !(proMember?.pro_kind === 'teaching_pro' && proMember.pro_club?.trim());
 
   const rows = roundsQ.isSuccess ? roundsQ.data ?? [] : [];
@@ -180,7 +182,7 @@ export const ProfileHero: React.FC<Props> = ({
     coachingResults: proMember?.pro_kind === 'teaching_pro' && viewerUserId ? coachingResults : null,
   });
   const ranking = slimRows({ amateurRank, amateurMovement })[0];
-  const proDescriptor = proMember && proMember.pro_kind !== 'teaching_pro'
+  const proDescriptor = proMember && proMember.pro_kind !== 'teaching_pro' && proMember.pro_kind !== 'tour_pro'
     ? `${proKindLabel(proMember.pro_kind)}${proMember.pro_club ? ` · ${proMember.pro_club}` : ''}` : null;
 
   const glass = showIndexBlocks ? (
@@ -203,7 +205,7 @@ export const ProfileHero: React.FC<Props> = ({
         isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
         subline={kicker} onAddHomeClub={addingHomeClub ? onEdit : undefined}
         addHomeClubLabel={t('hero.addHomeClubPrompt', '+ Add your home club')}
-        socialLine={socialLine} glass={glass}
+        socialLine={socialLine} glass={proGlass ?? glass}
         avatar={<SquircleAvatar size={56} src={avatarUrl ?? undefined} alt={displayName} userId={userId} hideRing className="w-full h-full" />} />
 
       {actionsRow && <ActionsRow>{actionsRow}</ActionsRow>}
@@ -217,7 +219,7 @@ export const ProfileHero: React.FC<Props> = ({
         </div>}
         {afterMeta}
 
-        <div className="ov48-tiles pf98-tiles" data-pf98-hero-tiles>
+        {proTiles ?? <div className="ov48-tiles pf98-tiles" data-pf98-hero-tiles>
           {tiles.map((tile) => {
             const isCoachTile = tile.id === 'coached' || tile.id === 'coachChange';
             const content = <>{isCoachTile && <span className="coach108-tile-arrow" aria-hidden>›</span>}<b className={tile.coachTone ? `coach-change-${tile.coachTone}` : tile.amber ? 'pf98-amber' : undefined}>{tile.value}</b><span className="ov48-tile-label">{tile.label}</span>
@@ -225,7 +227,7 @@ export const ProfileHero: React.FC<Props> = ({
             return isCoachTile ? <button type="button" key={tile.id} className="ov48-tile pf98-tile pf98-coach-tile" onClick={onOpenCoaching}>{content}</button> : tile.tappable ? <button type="button" key={tile.id} className="ov48-tile pf98-tile" onClick={tap('rounds')}>{content}</button>
               : <div key={tile.id} className="ov48-tile pf98-tile">{content}</div>;
           })}
-        </div>
+        </div>}
 
         {ranking && <button type="button" className="cp82-members pf98-slim" aria-label={`World amateur ranking ${amateurRank}. Open the Ranking tab`} onClick={onOpenRanking}>
           <span className="cp82-members-text pf98-slim-text"><b>#{amateurRank?.toLocaleString('en-GB')}</b> World amateur ranking {ranking.movement && <span className={`pf98-slim-move ${ranking.tone === 'up' ? 'pf98-slim-up' : ranking.tone === 'down' ? 'pf98-slim-down' : ''}`}>{ranking.movement}</span>}</span>

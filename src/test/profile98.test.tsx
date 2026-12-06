@@ -145,7 +145,7 @@ describe('Brief 98 pure rules', () => {
   it('7 profileTabs and resolveProfileTab preserve creator, legacy, deep-link and tour-pro rules', () => {
     expect(profileTabs({ showRounds: true, showHandicap: true }).map((tab) => tab.id)).toEqual(['overview', 'activity', 'courses', 'rounds', 'handicap']);
     expect(profileTabs({ isCreator: true, showRounds: true, showHandicap: true }).map((tab) => tab.id).slice(0, 2)).toEqual(['videos', 'overview']);
-    expect(profileTabs({ isTourPro: true }).some((tab) => tab.id === 'overview')).toBe(false);
+    expect(profileTabs({ isTourPro: true }).some((tab) => tab.id === 'overview')).toBe(true);
     expect(resolveProfileTab({ tab: null })).toBe('overview');
     expect(resolveProfileTab({ tab: 'activity' })).toBe('activity');
     expect(resolveProfileTab({ tab: 'courses', hasTopTenComment: true })).toBe('overview');

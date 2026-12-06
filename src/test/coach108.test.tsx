@@ -83,7 +83,7 @@ describe('Brief 108 pure voice and count rules', () => {
 describe('Brief 108 profile surfaces', () => {
   it.each(['teaching_pro', 'tour_pro'] as const)('descriptor rule for %s', kind => {
     mount(<ProfileHero userId="thomas" viewerUserId="viewer" displayName="Thomas" proMember={{ user_id: 'thomas', pro_kind: kind, pro_club: 'Ashford', pro_tour: null, pro_tour_code: null, pro_player_id: null }} indexValue={null} isSelf={false} onStatTap={() => {}} />);
-    expect(!!document.querySelector('.pro-hero-descriptor')).toBe(kind === 'tour_pro');
+    expect(document.querySelector('.pro-hero-descriptor')).toBeNull();
   });
   it('settled coach tiles tap the coaching handoff only', () => {
     const tap = vi.fn(); const standard = vi.fn();

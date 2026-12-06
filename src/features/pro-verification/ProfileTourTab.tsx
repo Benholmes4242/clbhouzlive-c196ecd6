@@ -2,7 +2,8 @@
  * rules; row presentation and result navigation remain canonical. A pro with
  * no tour link shows his recorded results grouped by year; with no results
  * the tab does not exist, so this renders nothing. */
-import { ProfileSectionTitle, profileTitles } from '@/components/profile/sections/profileSectionTitles';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { profileTitles } from '@/components/profile/sections/profileSectionTitles';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePlayerSeasonResults } from '@/features/tourhub/player-v2/data/usePlayerData';
@@ -11,7 +12,9 @@ import { newest } from '@/features/tourhub/player-v2/playerRules';
 import '@/features/tourhub/player-v2/playerPage.css';
 import type { ProMember } from './proMembersCache';
 import { useProEvents } from '@/features/pro-profile/useProProfile';
-import { eventYear, sortedEvents } from '@/features/pro-profile/proProfileRules';
+import { tourLead114 } from '@/features/pro-profile/tourPro114Rules';
+import '@/features/pro-profile/tour-pro114.css';
+import { eventYear, sortedEvents, tourEvents } from '@/features/pro-profile/proProfileRules';
 import { ProResultRow, ResultDetail } from '@/features/pro-profile/ProSeasonSection';
 import './pro-label.css';
 
@@ -30,11 +33,11 @@ export function ProfileTourTab({ pro, displayName, isOwner }: { pro: ProMember; 
     if (rows.length === 0) return null;
     const groups = [...new Set(rows.map(eventYear))].sort((a, b) => Number(b) - Number(a));
     const detail = rows.find((e) => e.id === detailId);
-    return <section className="profile-pro-tour">
-      {groups.map((y) => <section key={y ?? 'unknown'}>
-        <div className="profile-pro-tour-heading" style={{ marginBottom: 0 }}><span data-eyebrow="profile-tour-tab-1" style={{ color: 'var(--pro-note-ink)' }}>{y ?? 'Undated'}</span></div>
-        <ProfileSectionTitle after={4} color="var(--pro-note-ink)">{profileTitles.tourYear(y ?? 'Undated')}</ProfileSectionTitle>
-        {rows.filter((e) => eventYear(e) === y).map((e) => <ProResultRow key={e.id} event={e} first={first} open={() => setDetailId(e.id)} />)}
+    return <section className="profile-pro-tour tp114">
+      {groups.map((y) => <section key={y ?? 'unknown'} className="pro-profile-section">
+        <Head86 kicker={[pro.pro_tour, y ?? 'Undated'].filter(Boolean).join(' · ')} title={profileTitles.tourYear(y ?? 'Undated')}/>
+        <p className="tp114-lead">{tourLead114(rows, Number(y)).split(/(\d+(?:\.\d+)?)/g).map((part,i)=>/^\d/.test(part)?<b key={i}>{part}</b>:part)}</p>
+        <div className="tp114-card tp114-list">{rows.filter((e) => eventYear(e) === y).map((e) => <ProResultRow key={e.id} event={e} first={first} open={() => setDetailId(e.id)} />)}</div>
       </section>)}
       {detail && <ResultDetail event={detail} close={() => setDetailId(null)} />}
     </section>;
@@ -43,12 +46,13 @@ export function ProfileTourTab({ pro, displayName, isOwner }: { pro: ProMember; 
   const shownYear = usePrevious ? year - 1 : year;
   const rows = newest(results.data ?? []);
   const path = `/tourhub/player/${id}`;
-  return <section className="profile-pro-tour">
-    <div className="profile-pro-tour-heading" style={{ marginBottom: 0 }}><span>{pro.pro_tour?.toUpperCase()} · {shownYear}</span><Link className="pro-player-link" to={path}>Player page ›</Link></div>
-    <ProfileSectionTitle after={4} color="var(--pro-note-ink)">{profileTitles.tourYear(shownYear)}</ProfileSectionTitle>
+  return <section className="profile-pro-tour tp114">
+    <section className="pro-profile-section"><Head86 kicker={[pro.pro_tour,shownYear].filter(Boolean).join(' · ')} title={profileTitles.tourYear(shownYear)} meta={<Link className="pro-player-link" to={path}>Player page ›</Link>}/>
+    {!results.isLoading&&!results.isError&&<p className="tp114-lead">{tourLead114(tourEvents(rows,pro.user_id),shownYear).split(/(\d+(?:\.\d+)?)/g).map((part,i)=>/^\d/.test(part)?<b key={i}>{part}</b>:part)}</p>}
+    <div className="tp114-card tp114-list">
     {results.isLoading ? <div role="status" className="clb-shimmer-dark h-20" /> : results.isError ? <p>Couldn't load results.</p> : <>
       {rows.slice(0, 8).map(result => <PlayerResultRow key={result.tournament_id} result={result} playerId={id} playerName={displayName} isLive={false} from="section" />)}
       <Link className="pro-all-starts" to={path}>All {rows.length} starts ›</Link>
-    </>}
+    </>}</div></section>
   </section>;
 }

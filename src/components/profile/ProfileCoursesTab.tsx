@@ -1,3 +1,5 @@
+import { useProTourCourses } from '@/hooks/useProTourCourses';
+import { courseTiles114 } from '@/features/pro-profile/tourPro114Rules';
 import React, { useMemo } from 'react';
 import { useUserCourseSummary } from '@/hooks/useUserCourseSummary';
 import { Courses100Head, Courses100Scoring, Courses100StillToRate, Courses100Extreme } from './courses/Courses100Bits';
@@ -32,6 +34,7 @@ interface ProfileCoursesTabProps {
   isOwnProfile: boolean;
   displayName?: string;
   viewerId?: string;
+  isTourPro?: boolean;
 }
 
 /** Golfer Courses: page-level reads own metadata, ratings and analytics. Visitor
@@ -42,7 +45,9 @@ export const ProfileCoursesTab: React.FC<ProfileCoursesTabProps> = ({
   isOwnProfile,
   displayName,
   viewerId,
+  isTourPro = false,
 }) => {
+  const proCourses = useProTourCourses(isTourPro ? userId : undefined);
   const navigate = useNavigate();
   const stillRef = React.useRef<HTMLElement>(null);
   const [addOpen, setAddOpen] = React.useState(false);
@@ -179,14 +184,15 @@ export const ProfileCoursesTab: React.FC<ProfileCoursesTabProps> = ({
     if (!c) return null;
     return <Courses100Extreme key={String(label)} label={String(label)} name={c.name} score={r.rating ?? 0} src={c.thumbnail_image} onClick={()=>navigate(`/courses/${c.id}`)}/>;
   })}</div> : null;
+  const proTiles = isTourPro && proCourses.isSuccess && !proCourses.isError && proCourses.data instanceof Map && proCourses.data.size > 0 ? courseTiles114(proCourses.data, metadata) : null;
   const tiles = [
-    { label: 'Top 100', value: top100Count == null ? '—' : String(top100Count), caption: 'In any list' },
-    { label: 'Average', value: avgRating == null ? '—' : avgRating.toFixed(1), caption: ratingSummary ? `Of ${ratingSummary.n} rated` : 'None rated yet' },
+    proTiles?.[0] ?? { label: 'Top 100', value: top100Count == null ? '—' : String(top100Count), caption: 'In any list' },
+    proTiles?.[1] ?? { label: 'Average', value: avgRating == null ? '—' : avgRating.toFixed(1), caption: ratingSummary ? `Of ${ratingSummary.n} rated` : 'None rated yet' },
     isOwnProfile ? { label: 'To rate', value: String(unrated.count), caption: 'Played, not rated' } : viewerId ? { label: 'In common', value: String(inCommonCount(userActivity ?? [], viewerActivity.data ?? [])), caption: "You've both played" } : { label: 'Rated', value: String(ratingSummary?.n ?? 0), caption: 'Courses' },
   ];
   return <div className="pc100">
     <Courses100Head kicker="Courses" title={headTitle(totalCoursesPlayed, countriesPlayed, countryTallies ?? [])}/>
-    <div className="pc100-tiles ov48-tiles">{tiles.map((tile,i)=>{ const content=<><b>{tile.value}</b><span>{tile.label}</span><small>{tile.caption}</small></>; return isOwnProfile && i===2 && unrated.count>0 ? <button type="button" key={tile.label} className="pc100-tile ov48-tile pf98-tile" onClick={()=>{if(stillRef.current)scrollElementIntoView(stillRef.current,{offset:80,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>{content}</button> : <div key={tile.label} className="pc100-tile ov48-tile pf98-tile">{content}</div>; })}</div>
+    <div className="pc100-tiles ov48-tiles">{tiles.map((tile,i)=>{ const content=<><b>{tile.value}{'suffix' in tile && <em className="tp114-courses-suffix">{tile.suffix}</em>}</b><span>{tile.label}</span><small>{tile.caption}</small></>; return isOwnProfile && i===2 && unrated.count>0 ? <button type="button" key={tile.label} className="pc100-tile ov48-tile pf98-tile" onClick={()=>{if(stillRef.current)scrollElementIntoView(stillRef.current,{offset:80,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>{content}</button> : <div key={tile.label} className="pc100-tile ov48-tile pf98-tile">{content}</div>; })}</div>
     {standingLine && <p className="pc100-standing">{standingLine.split(/(\d+(?:\.\d+)?%?)/g).map((part,i)=>/^[\d.]+%?$/.test(part)?<b key={i}>{part}</b>:part)}</p>}
     {countryTallies && <CoursesMapSection variant="pf100" tallies={countryTallies} points={mapPoints} unmapped={unmappedCount} isOwnProfile={isOwnProfile} ownerFirstName={ownerFirstName}/>}
     <TheChaseSection variant="pf100" userId={userId} isOwnProfile={isOwnProfile} ownerFirstName={ownerFirstName} viewerLists={viewerProgress.data?.lists}/>

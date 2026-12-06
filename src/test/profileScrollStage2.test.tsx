@@ -29,7 +29,7 @@ describe('profile scroll stage 2', () => {
   it.each([
     ['golfer default (overview)', {}],
     ['creator default (videos)', { isCreator: true }],
-    ['tour-pro member default (activity)', { isTourPro: true }],
+    ['tour-pro member default (overview)', { isTourPro: true }],
   ])('%s: no ?tab= performs no scrollIntoView, no re-apply observer, scroll stays 0', (_l, p) => {
     render(<Probe tab={null} {...p} />);
     expect(spy).not.toHaveBeenCalled();
@@ -49,7 +49,7 @@ describe('profile scroll stage 2', () => {
   it('defaults come from one source', () => {
     expect(defaultProfileTab({})).toBe('overview');
     expect(defaultProfileTab({ isCreator: true })).toBe('videos');
-    expect(defaultProfileTab({ isTourPro: true })).toBe('activity');
+    expect(defaultProfileTab({ isTourPro: true })).toBe('overview');
   });
   it('a 6+ tab strip never calls scrollIntoView, on mount or tab change', () => {
     const tabs = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, label: id }));

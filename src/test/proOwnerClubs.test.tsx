@@ -46,7 +46,7 @@ vi.mock('@/components/profile/hooks/useProfileClubs', () => ({ useProfileClubs: 
 vi.mock('@/features/home-club/useHomeClubStatus', () => ({ useHomeClubStatus: () => ({ isLoading: true }) }));
 vi.mock('@/features/pro-verification/useProMembers', () => ({useProMembers: () => ({members: new Map(h.kind === 'normal' ? [] : [['owner', {...tourPro, pro_kind: h.kind}]]), isLoading: false})}));
 vi.mock('@/components/profile/clubs/ClubsCard', () => ({default: () => <div data-testid="clubs-card" />}));
-vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: () => null }));
+vi.mock('@/components/profile/hero/ProfileHero', () => ({ ProfileHero: (p: { proMember?: { pro_kind: string }; actionsRow?: React.ReactNode }) => <div data-testid={p.proMember?.pro_kind === 'tour_pro' ? 'pro-hero' : 'golfer-hero'}>{p.actionsRow}</div> }));
 vi.mock('@/features/pro-profile/ProProfileBuildOne', () => ({ ProProfileBuildOne: ({menu}: {menu: React.ReactNode}) => <div data-testid="pro-hero">{menu}</div> }));
 vi.mock('@/features/pro-verification/ProfileTourTab', () => ({ ProfileTourTab: () => <div data-testid="tour-tab" /> }));
 vi.mock('@/features/coach/BusinessCoachCards', () => ({ CoachProfileLine: () => null }));
