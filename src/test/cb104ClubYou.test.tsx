@@ -140,7 +140,7 @@ describe('CB104 card visibility and existing reads', () => {
   it('kicker uses the trimmed club name and the second sentence sits beneath the title as body', () => {
     const { container } = mount();
     expect(container.querySelector('[data-club-you] .ov48-kicker')?.textContent).toBe('You and Sundridge Park');
-    expect(container.querySelector('h2 + [data-club-you-body]')).not.toBeNull();
+    expect(container.querySelector('[data-ov48-head] + [data-club-you-body]')).not.toBeNull();
   });
   it('reuses exact per-course stats and all-time circle query inputs', () => {
     mount();

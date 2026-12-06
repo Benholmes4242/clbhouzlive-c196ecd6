@@ -216,3 +216,89 @@ Applied all 29 approved corrections and Ben's narrowed correction 22. The member
 - Full-suite baseline: **12,336 / 1,064** at Brief 114 report `9ba11fcd34`; full suite has not been run for Brief 115. Expected final sole delta remains **club115 +39 / +1**, yielding **12,375 / 1,065**; this is not claimed verified.
 - No test file deleted or renamed, no case deleted/added in this continuation. Every approved case rename/rewrite is quoted before/after in `authorised-case-ledger.md`.
 - STOP respected: no non-club-only run, full shard, browser measurement, deployment or publishing after this unexpected failure. No further app or test corrections made. No SQL, migrations or feed_config changes.
+
+## Approved continuation and unexpected-failure STOP — 21:12 UTC approval
+
+Applied exactly the two approved test-only corrections; their complete before/after diff is in `authorised-case-ledger.md`. CB104 keeps every other assertion unchanged. CB107 preserves the module's real exports with `importOriginal`, types `team` as `BusinessMember[]`, and changes only the one public-member fixture. No tests added, deleted or renamed in this continuation.
+
+Applied the approved app key fix: `TeamRow key={member.id}` becomes `key={member.user_profile_id || member.id}`. The existing `BusinessMember` contract names the member user identifier `user_profile_id`, not `user_id`; the fallback is the member row id. Neither focused run logged the unique-key warning from TeamRow. No member read, ordering, privacy or navigation change.
+
+### Requested execution
+
+1. All 21 club files rerun: **389/389 passed, 21/21 files**, 0 failed. club115 remains **39/39**. Same 21-file command listed earlier, using `--maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/focused/club-approved.json`. Evidence: `focused/club-approved.json` and `focused/club-approved.log`.
+2. Unchanged business group: **333 passed / 5 failed / 338 total**, **4 passed / 5 failed / 9 files**. None of these nine files was edited. Command:
+
+```sh
+bunx vitest run src/test/businessProfile110.test.tsx src/test/cb112BusinessHero.test.tsx src/test/cb113BusinessYouCard.test.tsx src/test/cb114BusinessNearby.test.tsx src/test/cb115BusinessFollowers.test.tsx src/test/cb116NameCoach.test.tsx src/test/cb117BusinessMentions.test.tsx src/test/cb118BusinessVisiting.test.tsx src/test/cb119BusinessPosts.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/focused/business-unchanged.json
+```
+
+Evidence: `focused/business-unchanged.json` and `focused/business-unchanged.log`. **STOP** on these five unexpected failures. No rerun, new test/app correction, browser check or full-suite shard performed after failure.
+
+### Every unexpected failed case
+
+1. `src/test/cb112BusinessHero.test.tsx:410:97` — **CB112 clubs unchanged > club keeps the tee-time pill, Your courses white and its own cells**.
+   - Exact error: `AssertionError: expected  to have a length of 4 but got +0`.
+   - Assertion: `expect(container.querySelectorAll('[data-club-actions="team"] button')).toHaveLength(4)`.
+   - The case targets the retired club hero and its inline paint/tee selectors. Brief 115 renders `[data-club115-actions="team"]` with canonical CSS; reverting the app to satisfy this case would undo the approved club rebuild. Proposed next step, requiring approval: update only this club-specific case for the signed-off Brief 115 team/visitor actions, preserving its count. No change applied.
+
+2. `src/test/cb113BusinessYouCard.test.tsx:212:17` — **CB113 club separation > the page renders ClubYouCard unchanged and BusinessYouCard after it**.
+   - Exact error: `AssertionError: expected '/**\n * BusinessProfilePage - Phase 1…' to contain '<ClubYouCard isClub={isClub} viewerId…'`.
+   - Assertion: `expect(src).toContain('<ClubYouCard isClub={isClub} viewerId={user?.id} courses={courses} businessName={business.name} />')`.
+   - The club-only branch passes shorthand `isClub` and the approved team flag. Proposed next step, requiring approval: update only the source-call assertion to the current club-only call; keep the BusinessYouCard-after assertion. No change applied.
+
+3. `src/test/cb115BusinessFollowers.test.tsx:194:17` — **CB115 placement > after the nearby card and the You card, before How it plays/tabs**.
+   - Exact error: `AssertionError: expected 30151 to be greater than 31533`.
+   - Assertion: `expect(fol).toBeGreaterThan(near)`.
+   - Global `indexOf` now finds the club followers card before the non-club Nearby card. Proposed next step, requiring approval: scope this non-club order assertion to the non-club branch rather than the first club occurrence; keep the approved club section order. No change applied.
+
+4. `src/test/cb117BusinessMentions.test.tsx:41:422` — **CB117 business mentions > page places nonclub rail after followers and before Visiting using membership capability**.
+   - Exact error: `AssertionError: expected '/**\n * BusinessProfilePage - Phase 1…' to contain '{!isClub && <BusinessMentionsRail'`.
+   - Assertion: `expect(page).toContain('{!isClub && <BusinessMentionsRail')`.
+   - The outer non-club branch now owns this guard and the rail receives `isClub={false}`. Proposed next step, requiring approval: assert branch-local non-club placement and explicit false flag, retaining the capability assertion. No change applied.
+
+5. `src/test/cb119BusinessPosts.test.tsx:175:45` — **CB119 club page unchanged > From the club, its empty sentence and last position after Visiting**.
+   - Exact error: `AssertionError: expected 'From Test Golf Club' to be 'From the club' // Object.is equality`.
+   - Expected: `From the club`; received: `From Test Golf Club`.
+   - Assertion: `expect(feed.getAttribute('aria-label')).toBe('From the club')`.
+   - Brief 115 intentionally uses Posts / From {business name}. Proposed next step, requiring approval: update this club-only case to the signed-off heading and empty-state copy while retaining Visiting-before-Posts and its count. No change applied.
+
+These proposed test updates are **not authorised**: the current instruction requires businessProfile110 and cb112–cb119 to pass unchanged. No such file was modified; the requested unchanged-pass gate is not met.
+
+### File-by-file counts
+
+| File | Baseline | Current | Passed | Failed |
+|---|---:|---:|---:|---:|
+| `src/test/allHeroesMatch.test.tsx` | 20 | 20 | 20 | 0 |
+| `src/test/avatarFallbackCanonical.test.tsx` | 6 | 6 | 6 | 0 |
+| `src/test/brief18EyebrowInk.test.tsx` | 1 | 1 | 1 | 0 |
+| `src/test/brief24bPendingClub.test.tsx` | 16 | 16 | 16 | 0 |
+| `src/test/brief25PendingFollowUps.test.tsx` | 9 | 9 | 9 | 0 |
+| `src/test/businessHeadingCanon.test.tsx` | 11 | 11 | 11 | 0 |
+| `src/test/businessProfile110.test.tsx` | 126 | 126 | 126 | 0 |
+| `src/test/cb103ClubHero.test.tsx` | 24 | 24 | 24 | 0 |
+| `src/test/cb104ClubYou.test.tsx` | 31 | 31 | 31 | 0 |
+| `src/test/cb105ClubHowItPlays.test.tsx` | 13 | 13 | 13 | 0 |
+| `src/test/cb106ClubWhatGolfersSay.test.tsx` | 22 | 22 | 22 | 0 |
+| `src/test/cb107ClubVisiting.test.tsx` | 22 | 22 | 22 | 0 |
+| `src/test/cb108ClubFeed.test.tsx` | 12 | 12 | 12 | 0 |
+| `src/test/cb109MediaFirstEverywhere.test.tsx` | 9 | 9 | 9 | 0 |
+| `src/test/cb112BusinessHero.test.tsx` | 38 | 38 | 37 | 1 |
+| `src/test/cb113BusinessYouCard.test.tsx` | 20 | 20 | 19 | 1 |
+| `src/test/cb114BusinessNearby.test.tsx` | 19 | 19 | 19 | 0 |
+| `src/test/cb115BusinessFollowers.test.tsx` | 16 | 16 | 15 | 1 |
+| `src/test/cb116NameCoach.test.tsx` | 44 | 44 | 44 | 0 |
+| `src/test/cb117BusinessMentions.test.tsx` | 22 | 22 | 21 | 1 |
+| `src/test/cb118BusinessVisiting.test.tsx` | 37 | 37 | 37 | 0 |
+| `src/test/cb119BusinessPosts.test.tsx` | 16 | 16 | 15 | 1 |
+| `src/test/club115.test.tsx` | 0 | 39 | 39 | 0 |
+| `src/test/eyebrowColourCanon.test.tsx` | 10 | 10 | 10 | 0 |
+| `src/test/hb6Group1.test.tsx` | 27 | 27 | 27 | 0 |
+| `src/test/heroStartLine.test.tsx` | 4 | 4 | 4 | 0 |
+| `src/test/proLabelCoverage.test.ts` | 73 | 73 | 73 | 0 |
+| `src/test/profileCoverFallback.test.tsx` | 24 | 24 | 24 | 0 |
+| `src/test/profileHeroClubWhite.test.tsx` | 2 | 2 | 2 | 0 |
+| `src/test/profileRailFollowup.test.tsx` | 14 | 14 | 14 | 0 |
+
+The baseline file ledger contains exactly **12,336 tests / 1,064 files**. The sole intended Brief 115 inventory change is `src/test/club115.test.tsx`, **+39 tests / +1 file**, yielding expected **12,375 / 1,065**. Full-suite executed totals remain unverified because the unchanged-business gate failed before shard 1. Focused runs cover **727 unique tests / 30 files**, 722 passed and 5 failed. All other focused file counts match baseline. No full-suite passing result or completed four-shard reconciliation is claimed; no shard evidence commit exists.
+
+Preview build log latest checked: **2026-12-06T21:14:29Z — build OK**. No SQL, migrations, feed_config changes, deployment or publishing. Signed-in and 390px/320px visual checks remain unverified; no browser work continued after the unexpected failure. Final completion is blocked by the five named unchanged-business test cases above.

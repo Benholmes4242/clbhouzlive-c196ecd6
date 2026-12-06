@@ -8,10 +8,11 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BusinessProfilePage from '@/pages/BusinessProfilePage';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { toast } from '@/lib/toast';
+import type { BusinessMember } from '@/hooks/useBusinessTeam';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 const rpc = vi.fn();
-let team: { is_public: boolean }[] = [];
+let team: BusinessMember[] = [];
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: (...a: unknown[]) => rpc(...a), from: () => chainable() },
 }));
@@ -45,7 +46,7 @@ vi.mock('@/hooks/useBusinessPosts', () => ({
   useBusinessPostsCount: () => ({ data: 0 }), useBusinessPosts: () => ({ data: [] }),
 }));
 vi.mock('@/hooks/useBusinessFollow', () => ({ useBusinessFollowersCount: () => ({ data: 0 }) }));
-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: team }) }));
+vi.mock('@/hooks/useBusinessTeam', async importOriginal => ({ ...(await importOriginal<Record<string, unknown>>()), useBusinessTeam: () => ({ data: team }) }));
 vi.mock('@/hooks/useBusinessReviewStats', () => ({ useBusinessReviewStats: () => ({ data: null }) }));
 vi.mock('@/hooks/useClubRoundsTracked', () => ({ useClubRoundsTracked: () => null }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: null }) }));
@@ -266,7 +267,7 @@ describe('CB107 page integration', () => {
     expect(container.querySelector('[data-posts-content]')).toBeTruthy();
   });
   it('Team stays conditional in its own section and leaves Visiting', async () => {
-    team = [{ is_public: true }];
+    team = [{ id: 'm1', user_profile_id: 'u1', role: 'editor', created_at: '2026-12-06T00:00:00Z', is_public: true, job_title: null, user_profile: { id: 'u1', display_name: 'Team member', username: 'team-member', profile_photo_url: null } }];
     const { container } = page();
     await waitFor(() => expect(container.querySelector('[data-club115-team]')).toBeTruthy());
     expect(screen.queryByRole('tablist')).toBeNull();

@@ -1,0 +1,182 @@
+{
+  "src/test/allHeroesMatch.test.tsx": {
+    "baseline": 20,
+    "current": 20,
+    "passed": 20,
+    "failed": 0
+  },
+  "src/test/avatarFallbackCanonical.test.tsx": {
+    "baseline": 6,
+    "current": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "src/test/brief18EyebrowInk.test.tsx": {
+    "baseline": 1,
+    "current": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "src/test/brief24bPendingClub.test.tsx": {
+    "baseline": 16,
+    "current": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "src/test/brief25PendingFollowUps.test.tsx": {
+    "baseline": 9,
+    "current": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "src/test/businessHeadingCanon.test.tsx": {
+    "baseline": 11,
+    "current": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "src/test/cb103ClubHero.test.tsx": {
+    "baseline": 24,
+    "current": 24,
+    "passed": 24,
+    "failed": 0
+  },
+  "src/test/cb104ClubYou.test.tsx": {
+    "baseline": 31,
+    "current": 31,
+    "passed": 31,
+    "failed": 0
+  },
+  "src/test/cb105ClubHowItPlays.test.tsx": {
+    "baseline": 13,
+    "current": 13,
+    "passed": 13,
+    "failed": 0
+  },
+  "src/test/cb106ClubWhatGolfersSay.test.tsx": {
+    "baseline": 22,
+    "current": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "src/test/cb107ClubVisiting.test.tsx": {
+    "baseline": 22,
+    "current": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "src/test/cb108ClubFeed.test.tsx": {
+    "baseline": 12,
+    "current": 12,
+    "passed": 12,
+    "failed": 0
+  },
+  "src/test/cb109MediaFirstEverywhere.test.tsx": {
+    "baseline": 9,
+    "current": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "src/test/club115.test.tsx": {
+    "baseline": 0,
+    "current": 39,
+    "passed": 39,
+    "failed": 0
+  },
+  "src/test/eyebrowColourCanon.test.tsx": {
+    "baseline": 10,
+    "current": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "src/test/hb6Group1.test.tsx": {
+    "baseline": 27,
+    "current": 27,
+    "passed": 27,
+    "failed": 0
+  },
+  "src/test/heroStartLine.test.tsx": {
+    "baseline": 4,
+    "current": 4,
+    "passed": 4,
+    "failed": 0
+  },
+  "src/test/proLabelCoverage.test.ts": {
+    "baseline": 73,
+    "current": 73,
+    "passed": 73,
+    "failed": 0
+  },
+  "src/test/profileCoverFallback.test.tsx": {
+    "baseline": 24,
+    "current": 24,
+    "passed": 24,
+    "failed": 0
+  },
+  "src/test/profileHeroClubWhite.test.tsx": {
+    "baseline": 2,
+    "current": 2,
+    "passed": 2,
+    "failed": 0
+  },
+  "src/test/profileRailFollowup.test.tsx": {
+    "baseline": 14,
+    "current": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "src/test/businessProfile110.test.tsx": {
+    "baseline": 126,
+    "current": 126,
+    "passed": 126,
+    "failed": 0
+  },
+  "src/test/cb112BusinessHero.test.tsx": {
+    "baseline": 38,
+    "current": 38,
+    "passed": 37,
+    "failed": 1
+  },
+  "src/test/cb113BusinessYouCard.test.tsx": {
+    "baseline": 20,
+    "current": 20,
+    "passed": 19,
+    "failed": 1
+  },
+  "src/test/cb114BusinessNearby.test.tsx": {
+    "baseline": 19,
+    "current": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "src/test/cb115BusinessFollowers.test.tsx": {
+    "baseline": 16,
+    "current": 16,
+    "passed": 15,
+    "failed": 1
+  },
+  "src/test/cb116NameCoach.test.tsx": {
+    "baseline": 44,
+    "current": 44,
+    "passed": 44,
+    "failed": 0
+  },
+  "src/test/cb117BusinessMentions.test.tsx": {
+    "baseline": 22,
+    "current": 22,
+    "passed": 21,
+    "failed": 1
+  },
+  "src/test/cb118BusinessVisiting.test.tsx": {
+    "baseline": 37,
+    "current": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "src/test/cb119BusinessPosts.test.tsx": {
+    "baseline": 16,
+    "current": 16,
+    "passed": 15,
+    "failed": 1
+  }
+}

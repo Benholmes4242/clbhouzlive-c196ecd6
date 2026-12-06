@@ -83,7 +83,7 @@ export function ClubTeamSection({ businessId, members, isTeam, viewerId }: {
     <div className="biz110-card club115-team-card">
       {visible.map(member => {
         const kind = pros.get(member.user_profile_id)?.pro_kind;
-        return <TeamRow key={member.id} member={member} teaching={kind === 'teaching_pro'} tour={kind === 'tour_pro'} viewerId={viewerId} onResult={onResult} />;
+        return <TeamRow key={member.user_profile_id || member.id} member={member} teaching={kind === 'teaching_pro'} tour={kind === 'tour_pro'} viewerId={viewerId} onResult={onResult} />;
       })}
       {ordered.length > 5 && <button type="button" className="biz110-foot biz110-all club115-team-all" onClick={() => setSheetOpen(true)}>See all {ordered.length} <span>›</span></button>}
     </div>
