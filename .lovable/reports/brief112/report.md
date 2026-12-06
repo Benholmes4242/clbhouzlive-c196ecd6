@@ -149,7 +149,20 @@ Isolated total: **390 / 390 across 16 files**. No failures. Existing tests uncha
 
 ## Full-suite shards and reconciliation
 
-Pending four sequential JSON shards, one invocation each, evidence committed after each. Every result file will be reconciled by name against before-manifest.json from 8a4e5e75bd. No other full-suite run is planned.
+Four sequential JSON shards, one invocation each, evidence committed after each. Command for each N:
+
+```text
+bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief112/full-suite/shard-N.json
+```
+
+| Shard | Files | Passed / total | Baseline comparison |
+|---|---:|---:|---|
+| 1 | 266 | 2,942 / 2,942 | Every executed file matches Brief 111 by name and count; no additions or count changes |
+| 2 | Pending | Pending | Pending |
+| 3 | Pending | Pending | Pending |
+| 4 | Pending | Pending | Pending |
+
+Shard 1 exited 0, with no failed or pending tests. Its JSON, log, exit status and per-file manifest are retained. Every result file is reconciled by name against before-manifest.json from 8a4e5e75bd. No other full-suite run is planned.
 
 ## Scope and publication
 
