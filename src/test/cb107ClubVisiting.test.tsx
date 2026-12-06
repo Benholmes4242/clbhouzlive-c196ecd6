@@ -275,9 +275,9 @@ describe('CB107 page integration', () => {
   it('a non-club adds Visiting contacts with no tabs; From {name} follows Visiting', async () => {
     const { container } = page({ club_id: null, website: 'club.example', booking_url: 'https://book.example', primary_action: 'book' });
     expect(container.querySelector('[data-club-visiting]')).toBeTruthy();
-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
+    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
     if (!hero) throw new Error('Missing hero');
-    fireEvent.click(within(hero).getByRole('button', { name: 'Book' }));
+    fireEvent.click(hero.querySelector<HTMLElement>('[data-biz110-action="business"]')!);
     expect(openExternalUrl).toHaveBeenCalledWith('https://book.example');
     /* CB112 §7: the Website/Call/Directions row under the hero is gone. */
     expect(container.querySelector('[data-club-visiting] [data-visiting-row="website"]')).toBeTruthy();
