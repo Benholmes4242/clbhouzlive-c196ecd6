@@ -45,7 +45,9 @@ export function followSince(iso: string | null | undefined, now = new Date()) {
   const date = new Date(iso); if (!Number.isFinite(date.getTime())) return '';
   const thenParts = londonParts(date); const nowParts = londonParts(now);
   const days = (Date.UTC(Number(nowParts.year), Number(nowParts.month)-1, Number(nowParts.day)) - Date.UTC(Number(thenParts.year), Number(thenParts.month)-1, Number(thenParts.day))) / 86_400_000;
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...(days >= 0 && days < 30 ? { day: 'numeric', month: 'short' } : thenParts.year === nowParts.year ? { month: 'long' } : { month: 'short', year: 'numeric' }) }).format(date);
+  const shortMonth = (days >= 0 && days < 30) || thenParts.year !== nowParts.year;
+  const formatted = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...(days >= 0 && days < 30 ? { day: 'numeric', month: 'short' } : thenParts.year === nowParts.year ? { month: 'long' } : { month: 'short', year: 'numeric' }) }).format(date);
+  return shortMonth ? formatted.replace(/\bSept\b/, 'Sep') : formatted;
 }
 export const FOLLOWER_BAND_KEYS = ['under5', 'b5', 'b10', 'b15', 'b20'] as const;
 type Band = typeof FOLLOWER_BAND_KEYS[number];

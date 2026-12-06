@@ -1,30 +1,36 @@
-# Brief 110 — ruling applied; unexpected focused stop
+# Brief 110 — approved date fix passed; second unexpected focused stop
 
-**Status: incomplete, stopped immediately on the first unexpected failure. No rerun or fix has been attempted.**
+**Status: incomplete, stopped immediately on the first unexpected failure after the September-formatting ruling. The coach-tile assertion has not been rerun or edited.**
 
-## Exact error and proposed change
+## Resolved September-formatting stop
 
-Command: `bunx vitest run src/test/businessProfile110.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/businessProfile110.json`.
+Ben approved an APP-only change scoped to `followSince` in `src/lib/business/businessFormat.ts`: after formatting, replace `Sept` with `Sep` only in the two short-month branches (`d Mon` within 30 days and `Mon yyyy` in earlier years). The full-month branch, shared date helpers, other surfaces and all tests remain unchanged.
 
-Result: **125 passed / 1 failed / 126 executed, one file**. These are focused counts, not a full-suite after-total.
+The approved change is applied. `bunx vitest run src/test/businessProfile110.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/businessProfile110.json` now passes **126/126 tests in one file**.
 
-- File and case: `src/test/businessProfile110.test.tsx:134:202` — `businessFormat section 2 > follow since 2025-09-12T12:00:00Z`.
-- Exact tool error: `AssertionError: expected 'Sept 2025' to be 'Sep 2025' // Object.is equality`.
-- Expected: `Sep 2025`; received: `Sept 2025`.
-- Brief section 2 requires the example `Sep 2025`; the test remains unchanged.
-- Proposed APP-only change, not applied: in `src/lib/business/businessFormat.ts:48`, normalize the short-month part produced by `Intl.DateTimeFormat('en-GB', ...)` from `Sept` to `Sep`. Preserve Europe/London calendar handling, 30-day/year branches, full month names and every existing test.
+## Exact new error and proposed change
 
-The seven existing files, club/golfer safety files, coach108/109 and buttonBaseClassGuard have **not** been rerun after this ruling. No full-suite shard was started; there are no new shard evidence commits or after-run reconciliation to claim.
+Command: `bunx vitest run src/test/cb112BusinessHero.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/cb112BusinessHero.test.json`.
+
+Result: **37 passed / 1 failed / 38 executed, one file**. These are focused counts, not a full-suite after-total.
+
+- File and case: `src/test/cb112BusinessHero.test.tsx:388:83` — `CB112 figure placement > the coach strip caps at three keys, below`.
+- Exact tool error: `AssertionError: expected [] to have a length of 2 but got +0`; Expected `2`, Received `0`.
+- Failing assertion: `expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);`.
+- Brief section 1 requires both coach tiles to call `scrollToCoachResults`. Both rendered tile clicks passed their preceding structure assertions and call the same `onOpenCoaching` handler. The canonical helper in `src/features/coach/BusinessCoachCards.tsx:42` calls `document.querySelector('[data-coach-results]')`, not `[data-coaching]`; `cb116NameCoach.test.tsx:83` independently covers that canonical target.
+- Proposed TEST-only change, not applied and requiring Ben's ruling: in only this assertion at line 388, replace the spied selector `'[data-coaching]'` with `'[data-coach-results]'`. Retain both tile clicks, the expected two calls, all other assertions, the case name and the file's 38-test count. No APP change is proposed.
+
+The remaining six non-club files, club/golfer safety files, coach108/109 and buttonBaseClassGuard have **not** run after this stop. No full-suite shard was started; there are no new shard evidence commits or after-run reconciliation to claim.
 
 ## Counts
 
 Latest committed full-suite baseline remains **12,055 tests / 1,058 files**, Brief 109 report `d56659bfa3`. No other full run has landed.
 
-The seven existing file counts are expected unchanged: cb112 38, cb113 20, cb114 19, cb115 16, cb117 22, cb118 37, cb119 16 (168 combined). No existing case was added or deleted. Renames and old assertions are named in `authorised-case-ledger.md`; exact diff is also preserved.
+The seven existing file counts remain unchanged: cb112 38, cb113 20, cb114 19, cb115 16, cb117 22, cb118 37, cb119 16 (168 combined). No existing case was added or deleted in this stop. Earlier authorised rewrites, renames and old assertions are named in `authorised-case-ledger.md`; the exact seven-file diff is preserved in `authorised-test-diff.patch`.
 
-The sole new file `businessProfile110.test.tsx` executes **126** cases (111 draft cases plus 15 ruling additions: 8 category booking/link/tracking, 3 Soon toasts, 3 signed-out action guards, 1 exactly-three no-All boundary). If no other change lands, projected scope is **12,181 / 1,059**; this is not a verified full-run result.
+The sole new file `businessProfile110.test.tsx` executes **126** cases. If no other change lands, projected scope is **12,181 / 1,059**; this is not a verified full-run result.
 
-## Ruling applied
+## Ruling already applied
 
 - cb112: only the 14 authorised non-club cases use canonical cover/pf98 and new action/social/tile selectors; the two action cases use signed-in fixtures. ClubProfileHero-only cases unchanged. Separate signed-out guards live in the new file.
 - cb113: real MemoryRouter; Head86/lead/golfer-row selectors; Case D renamed; read/batch/privacy assertions retained.
@@ -34,15 +40,7 @@ The sole new file `businessProfile110.test.tsx` executes **126** cases (111 draf
 - cb118: APP-only Verified row routing child, precise-location place fallback, canonical team sheet identifier/title; only authorised heading/week/social/amenity and booking-row replacements plus the single loading selector. No Router wrapper added. Cases 36 and 56–58 unchanged.
 - cb119: only the Posts tap selector changes; destination retained.
 
-`authorised-case-ledger.md` quotes the old assertion blocks by all 63 original case names and records the reason/rename. `authorised-test-diff.patch` preserves the exact seven-file diff. No KNOWN-list additions, SQL, migration, deployment or publish.
-
-## Build / preview / remaining work
-
-Harness latest inspected entry: `2026-12-06T10:17:39Z — build OK`. No manual app build or typecheck.
-
-Existing 320/390 preview screenshots remain loading-only, not authenticated content or live control evidence. No new browser check is claimed after the unexpected test stop.
-
-Pending: ruling on the proposed date-format APP fix; then the new file and all focused files individually, four sequential JSON shards with evidence commits, per-file reconciliation and final report completion. Signed-in 320/390 full-page/action readback remains unverified.
+No KNOWN-list additions, SQL, migration, deployment or publish. Pending: Ben's one-selector coach-tile ruling; then the failed file and all remaining focused files individually, four sequential JSON shards with evidence commits, per-file reconciliation and final report completion. Signed-in 320/390 full-page/action readback remains unverified.
 
 ---
 

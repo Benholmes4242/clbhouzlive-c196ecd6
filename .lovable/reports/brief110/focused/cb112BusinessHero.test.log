@@ -1,0 +1,75 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/cb112BusinessHero.test.tsx (38 tests | 1 failed) 877ms
+   ✓ CB112 shared hero on the non-club page > renders the shared hero; old hero, bio block and action rows are absent  326ms
+   ✓ CB112 category word and place line > Golf Academy → Golf academy 0ms
+   ✓ CB112 category word and place line > Coach / Instructor → Golf coach 0ms
+   ✓ CB112 category word and place line > Driving Range → Driving range 0ms
+   ✓ CB112 category word and place line > Club Fitter → Club fitter 0ms
+   ✓ CB112 category word and place line > Retailer / Pro Shop → Golf shop 0ms
+   ✓ CB112 category word and place line > Resort → Golf resort 0ms
+   ✓ CB112 category word and place line > Hotel / Accommodation → Hotel 0ms
+   ✓ CB112 category word and place line > Restaurant / Cafe → Restaurant 0ms
+   ✓ CB112 category word and place line > Bar / Pub → Bar 0ms
+   ✓ CB112 category word and place line > Brand / Manufacturer → Brand 0ms
+   ✓ CB112 category word and place line > Creator → Creator 0ms
+   ✓ CB112 category word and place line > University / College → University golf 0ms
+   ✓ CB112 category word and place line > Other, null and unknown give no word, so the line is place only 0ms
+   ✓ CB112 category word and place line > city London with country United Kingdom reads London 0ms
+   ✓ CB112 category word and place line > neither word nor place renders no line 20ms
+   ✓ CB112 second pill rules > (a) booking link labels by category 1ms
+   ✓ CB112 second pill rules > (b) no link: academy/coach lesson Soon, range bay Soon 0ms
+   ✓ CB112 second pill rules > (c) promoted contact only when its field exists; (d) otherwise none 0ms
+   ✓ CB112 second pill rules > hotel with a booking link: Book a stay with arrow opens it 30ms
+   ✓ CB112 second pill rules > academy without a link: Book a lesson + Soon toasts 34ms
+   ✓ CB112 second pill rules > brand with primary website: Website + arrow; none renders no second pill 33ms
+   ✓ CB112 team row > Insights white with Post and Edit; no Follow, Message or Your courses 19ms
+   ✓ CB112 team row > an editor without insights sees the Post and Edit circles alone 18ms
+   ✓ CB112 figure strip > pure order: followers then posts for every category, zeros dropped 1ms
+   ✓ CB112 figure strip > hotel with 6 near and 1 Top 100 still shows Followers · Posts only 20ms
+   ✓ CB112 figure strip > no pin shows Followers · Posts; zero values give no strip 27ms
+   ✓ CB112 figure strip > Followers tap navigates; Posts tap scrolls to From {name} 25ms
+   ✓ CB112 figure placement > Follow + Message with no second pill puts 1–2 figures beside, inside the action row 16ms
+   ✓ CB112 figure placement > a second pill puts the figures underneath 23ms
+   ✓ CB112 figure placement > secondAction undefined (club tee-time pill), a team row, or three cells all go below 45ms
+   ✓ CB112 figure placement > no element inside the strip carries a divider border, in either placement 26ms
+   ✓ CB112 figure placement > no cells renders no strip, and the bio still renders 12ms
+   × CB112 figure placement > the coach strip caps at three keys, below 30ms
+     → expected [] to have a length of 2 but got +0
+   ✓ CB112 figure placement > coach results without avg change show followers and posts, below 12ms
+   ✓ CB112 clubs unchanged > club keeps the tee-time pill, Your courses white and its own cells 90ms
+   ✓ CB112 nearby counts hook > counts nearby courses and distinct Top 100 members, 16 km and limit 100 56ms
+   ✓ CB112 nearby counts hook > is disabled for other categories and without a pin 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb112BusinessHero.test.tsx > CB112 figure placement > the coach strip caps at three keys, below
+AssertionError: expected [] to have a length of 2 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+ ❯ src/test/cb112BusinessHero.test.tsx:388:83
+    386|     fireEvent.click(container.querySelector('[data-coach-tile="coached…
+    387|     fireEvent.click(container.querySelector('[data-coach-tile="change"…
+    388|     expect(spy.mock.calls.filter(([selector]) => selector === '[data-c…
+       |                                                                                   ^
+    389|     spy.mockRestore();
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 37 passed (38)
+   Start at  10:34:42
+   Duration  5.77s (transform 1.54s, setup 132ms, collect 2.72s, tests 877ms, environment 1.07s, prepare 108ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/cb112BusinessHero.test.json
