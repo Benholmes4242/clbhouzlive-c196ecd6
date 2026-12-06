@@ -63,6 +63,8 @@ M	supabase/functions/_shared/notifRoute.ts
 
 New `coach113` retains 76 cases. Earlier corrections were confined to this new file; existing edits were only those explicitly authorised after stop reports.
 
+Historical failures and each approved resolution are consolidated in [failure history](failure-history.md), with the initial twelve cases' exact runner messages preserved in [JSON](failure-history.json). The original shard 2's two identical uncaught exceptions remain in its complete log. The three subsequent expected-object failures are quoted from the contemporary stop report; their original rerun stderr was not retained, and no replacement error text is invented. No app or test code changed after the 17:14 final-report-only instruction.
+
 ## Individually run focused files
 
 Each file ran on its own with `bunx vitest run src/test/<file>.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=<evidence path>` (actual file extension is recorded in its JSON). The three authorised existing files were rerun individually; cb112 was rerun individually after the guard. JSON evidence is under `focused/` and `rerun/`.
@@ -129,7 +131,7 @@ Signed-in coaching confirmation, live RPC mutation/readback and exact mock-state
 
 ## Release
 
-No edge function deployment or app publishing performed for Brief 113. The shared notification-route change is source-only; deployed notification handling has not been verified.
+No edge function deployment or app publishing performed for Brief 113. `process-push-queue/index.ts` imports the changed `_shared/notifRoute.ts`, so **process-push-queue needs deployment to ship the new coach_dates push destinations**. That deployment was not requested or performed here; deployed notification handling has not been verified. No other importing edge-function entrypoint was found in the source audit.
 
 ## Report commit
 
