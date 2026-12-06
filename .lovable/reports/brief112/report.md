@@ -2,7 +2,7 @@
 
 ## Status and baseline
 
-Stylesheet move and isolated checks complete; full-suite shards pending. Baseline: Brief 111 report commit **8a4e5e75bd**, **12,205 tests / 1,061 files**. Expected after-total: **12,209 / 1,062**, solely `src/test/cssImportOrder.test.ts` (+4 tests / +1 file). No existing test edits, deletions, renames or rewrites.
+Complete. Stylesheet move, isolated checks and all four full-suite shards passed. Baseline: Brief 111 report commit **8a4e5e75bd**, **12,205 tests / 1,061 files**. Expected after-total: **12,209 / 1,062**, solely `src/test/cssImportOrder.test.ts` (+4 tests / +1 file). No existing test edits, deletions, renames or rewrites.
 
 ## THE CAUSE — confirmed before editing
 
@@ -159,10 +159,11 @@ bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --
 |---|---:|---:|---|
 | 1 | 266 | 2,942 / 2,942 | Every executed file matches Brief 111 by name and count; no additions or count changes |
 | 2 | 266 | 2,990 / 2,990 | Every executed file matches Brief 111 by name and count; no additions or count changes |
-| 3 | Pending | Pending | Pending |
-| 4 | Pending | Pending | Pending |
+| 3 | 266 | 3,120 / 3,120 | Every executed file matches Brief 111 by name and count; no additions or count changes |
+| 4 | 264 | 3,157 / 3,157 | Matches Brief 111 by name and count except the new `src/test/cssImportOrder.test.ts` (+4 tests / +1 file) |
+| **Total** | **1,062** | **12,209 / 12,209** | Baseline 12,205 / 1,061 (8a4e5e75bd); sole delta `cssImportOrder.test.ts` +4 / +1 |
 
-Shards 1–2 exited 0, with no failed or pending tests. Their JSON, logs, exit statuses and per-file manifests are retained. Every result file is reconciled by name against before-manifest.json from 8a4e5e75bd. No other Brief 112 full-suite run is planned.
+All four shards exited 0, with no failed or pending tests. Their JSON, logs, exit statuses and per-file manifests are retained. Every result file is reconciled by name against before-manifest.json from 8a4e5e75bd. No other Brief 112 full-suite run is planned.
 
 During shard 2, Ben separately requested the teaching-pro tile correction. That one-rule CSS change was committed independently at **3e04966b2a**; it is not part of Brief 112's unchanged block move. Subsequent shards include that separately authorised correction. It changes no test inventory. Its three isolated files and a separate four-shard suite follow the dedicated coach-hero-tiles report.
 
