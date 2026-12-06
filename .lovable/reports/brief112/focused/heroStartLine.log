@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/heroStartLine.test.tsx (4 tests) 18ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:08:18
+   Duration  4.37s (transform 309ms, setup 224ms, collect 295ms, tests 18ms, environment 2.29s, prepare 136ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/heroStartLine.json

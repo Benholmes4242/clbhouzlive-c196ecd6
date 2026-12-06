@@ -1,7 +1,10 @@
 # Roadmap
 
+- [x] Brief 112: cause confirmed; move business styles unchanged and add import-order guard.
+- [ ] Brief 112: computed-style/screenshots, isolated guard and hero tests, four sequential JSON shards against 8a4e5e75bd (12,205 / 1,061), per-file reconciliation and committed report.
+
 - [x] Brief 111: confirmed partial tournament upsert failure; diffed update-by-id, December 4 writer audit and named existing-run errors implemented; tournament-live-sync deployed on 6 Dec at Ben's request.
-- [ ] Brief 111: new sync/real-board fixtures individually, four sequential JSON shards against Brief 110 0992620fa1 (12,181 / 1,059), per-file reconciliation and committed report; no SQL/migrations/feed_config.
+- [x] Brief 111: new sync/real-board fixtures individually, four sequential JSON shards against Brief 110 0992620fa1 (12,181 / 1,059), per-file reconciliation and committed report; no SQL/migrations/feed_config.
 
 - [x] Brief 110: non-club app draft and new test file written; club hero untouched, no SQL/migrations or existing test edits; baseline d56659bfa3 is 12,055 tests / 1,058 files. Draft remains incomplete pending ruling and verification.
 - [x] Brief 110: Ben ruled built golfer hero dimensions win older mock measurements; ProfileCoverBand and pf98 geometry stay unchanged, including 56px avatar, cover, kicker, name and 44px/radius14 actions.

@@ -1,0 +1,107 @@
+[
+  {
+    "sheet": "hub-warm",
+    "selector": ":root",
+    "property": "--warm-orange-primary",
+    "value": "24 94% 53%",
+    "mode": "real preview element"
+  },
+  {
+    "sheet": "liquid-glass",
+    "selector": ".liquid-glass",
+    "property": "backdrop-filter",
+    "value": "blur(12px)",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "profile-spacing",
+    "selector": ".stack-16",
+    "property": "row-gap",
+    "value": "16px",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "bottom-nav-fixed",
+    "selector": ".bottom-nav-fixed",
+    "property": "position",
+    "value": "fixed",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "chrome-autohide",
+    "selector": ".chrome-header",
+    "property": "transform",
+    "value": "matrix(1, 0, 0, 1, 0, 0)",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "theme-tokens",
+    "selector": ":root",
+    "property": "--hub-bg-top",
+    "value": "#0e0e0e",
+    "mode": "real preview element"
+  },
+  {
+    "sheet": "dropdown-portal",
+    "selector": ".dropdown-portal-content",
+    "property": "min-width",
+    "value": "160px",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "style-tokens",
+    "selector": ":root",
+    "property": "--glass-blur",
+    "value": "12px",
+    "mode": "real preview element"
+  },
+  {
+    "sheet": "handicap-dark",
+    "selector": ".hcp-dark",
+    "property": "--hcp-bg-1",
+    "value": "#1B1E27",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "studio-filters",
+    "selector": ".clb-filter-vivid",
+    "property": "filter",
+    "value": "contrast(1.12) saturate(1.18)",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "social-dock",
+    "selector": ".social-dock-card-inner",
+    "property": "transform-origin",
+    "value": "50px 100px",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "vertical-spacing",
+    "selector": ".mt-section",
+    "property": "margin-top",
+    "value": "24px",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  },
+  {
+    "sheet": "dark-golf-passport",
+    "selector": ":root",
+    "property": "--dgp-bg-primary",
+    "value": "#F4F5F7",
+    "mode": "real preview element"
+  },
+  {
+    "sheet": "create-moment-light",
+    "selector": ":root",
+    "property": "--cm-surface-card",
+    "value": "#ffffff",
+    "mode": "real preview element"
+  },
+  {
+    "sheet": "business-profile-110",
+    "selector": ".biz110-card",
+    "property": "border-radius",
+    "value": "22px",
+    "mode": "temporary browser-only CSS probe; matching app surface not reached"
+  }
+]

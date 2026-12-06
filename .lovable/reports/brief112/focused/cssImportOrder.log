@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/cssImportOrder.test.ts (4 tests) 123ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:01:43
+   Duration  4.09s (transform 140ms, setup 215ms, collect 132ms, tests 123ms, environment 2.27s, prepare 197ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/cssImportOrder.json

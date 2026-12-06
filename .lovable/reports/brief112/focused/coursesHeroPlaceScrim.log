@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/coursesHeroPlaceScrim.test.tsx (10 tests) 278ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  15:08:03
+   Duration  4.35s (transform 720ms, setup 173ms, collect 1.31s, tests 278ms, environment 1.38s, prepare 116ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/coursesHeroPlaceScrim.json

@@ -1,0 +1,25 @@
+@import './styles/web-home.css';
+@import './styles/top-ten.css';
+@import './styles/glassToast.css';
+
+/* Brief 110: semantic material and geometry scoped to non-club business surfaces. */
+:root {
+  --biz110-card:linear-gradient(180deg,#18181D,#131317);
+  --biz110-ink:#F8FAFC;
+  --biz110-soft:rgba(248,250,252,.6);
+  --biz110-mute:rgba(248,250,252,.5);
+  --biz110-sub:rgba(248,250,252,.55);
+  --biz110-dim:rgba(248,250,252,.45);
+  --biz110-marker:rgba(248,250,252,.4);
+  --biz110-link:rgba(248,250,252,.75);
+  --biz110-edge:rgba(255,255,255,.06);
+  --biz110-rule:rgba(255,255,255,.05);
+  --biz110-track:rgba(255,255,255,.08);
+  --biz110-fill:rgba(248,250,252,.35);
+  --biz110-icon:#1F1F25;
+  --biz110-avatar:#1C1C21;
+  --biz110-thumb:#232329;
+  --biz110-logo:#F4F4F2;
+  --biz110-button:#141418;
+  --biz110-bone:rgba(255,255,255,.06);
+  --biz110-mention-fade:linear-gradient(180deg,transparent 45%,rgba(10,10,12,.85));

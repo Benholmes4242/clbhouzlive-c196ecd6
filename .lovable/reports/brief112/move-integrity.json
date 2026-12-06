@@ -1,0 +1,7 @@
+{
+  "block_sha256": "18032f268c11816660a31f7a2f5fbd79de2e7ee69f0184386cc4564e02031b1f",
+  "block_unchanged": true,
+  "existing_import_order_unchanged": true,
+  "body_from_tailwind_identical_to_d56659bf": true,
+  "other_difference": "One fewer blank line after glassToast import than d56659bf; no rules differ."
+}

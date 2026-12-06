@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/heroBlocks.test.tsx (15 tests) 151ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  15:08:09
+   Duration  7.07s (transform 2.41s, setup 202ms, collect 3.87s, tests 151ms, environment 1.50s, prepare 138ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/heroBlocks.json

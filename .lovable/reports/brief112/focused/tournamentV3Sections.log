@@ -1,0 +1,27 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/tournamentV3Sections.test.tsx > Tournament-v3 presence and existing doors > chart draws round lead tiles
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/dev-server/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at Module.measureRaceLabel (/dev-server/src/features/tourhub/tournament-v2/data/raceChartEdge.ts:7:107)
+    at map (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:338)
+    at Array.map (<anonymous>)
+    at RaceChart (/dev-server/src/features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx:42:331)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16) [90mundefined[39m
+
+ ✓ src/test/tournamentV3Sections.test.tsx (15 tests) 367ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  15:08:36
+   Duration  10.13s (transform 3.34s, setup 203ms, collect 5.32s, tests 367ms, environment 2.77s, prepare 177ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/tournamentV3Sections.json

@@ -1,0 +1,25 @@
+@import './styles/web-home.css';
+@import './styles/top-ten.css';
+@import './styles/glassToast.css';
+
+@import './styles/hub-warm.css';
+@import './styles/liquid-glass.css';
+@import './styles/profile-spacing.css';
+@import './styles/bottom-nav-fixed.css';
+@import './styles/chrome-autohide.css';
+@import './styles/theme-tokens.css';
+@import './styles/dropdown-portal.css';
+@import './styles/style-tokens.css';
+@import './styles/handicap-dark.css';
+@import './styles/studio-filters.css';
+@import './styles/social-dock.css';
+@import './styles/vertical-spacing.css';
+@import './styles/dark-golf-passport.css';
+@import './styles/create-moment-light.css';
+@import './styles/tour-hub-tokens.css';
+@import './styles/business-profile-110.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --eyebrow-ink: #F8FAFC; }

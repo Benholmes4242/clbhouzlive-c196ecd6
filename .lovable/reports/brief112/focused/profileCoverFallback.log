@@ -1,0 +1,26 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/profileCoverFallback.test.tsx > BRIEF_PROFILE_COVER_FALLBACK — the cover chain > an own cover photo wins over the club and Top 10 images
+Warning: React does not recognize the `fetchPriority` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `fetchpriority` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at img
+    at div
+    at section
+    at ProfileCoverBand (/dev-server/src/components/profile/hero/ProfileCoverBand.tsx:144:29)
+    at div
+    at ProfileHero (/dev-server/src/components/profile/hero/ProfileHero.tsx:105:24)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+ ✓ src/test/profileCoverFallback.test.tsx (24 tests) 626ms
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  15:03:51
+   Duration  6.12s (transform 1.37s, setup 201ms, collect 2.28s, tests 626ms, environment 1.88s, prepare 133ms)
+
+JSON report written to /dev-server/.lovable/reports/brief112/focused/profileCoverFallback.json

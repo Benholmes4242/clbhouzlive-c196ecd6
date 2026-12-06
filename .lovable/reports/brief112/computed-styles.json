@@ -1,0 +1,47 @@
+{
+  "tour": {
+    "url": "/tourhub",
+    "token": "linear-gradient(180deg, rgba(10,10,12,0.15) 0%, rgba(10,10,12,0) 20%, rgba(10,10,12,0.62) 48%, rgba(10,10,12,0.97) 88%, rgba(10,10,12,1) 100%)",
+    "fades": [
+      {
+        "backgroundImage": "linear-gradient(rgba(10, 10, 12, 0.15) 0%, rgba(10, 10, 12, 0) 20%, rgba(10, 10, 12, 0.62) 48%, rgba(10, 10, 12, 0.97) 88%, rgb(10, 10, 12) 100%)",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 394.734375,
+          "top": 0,
+          "right": 390,
+          "bottom": 394.734375,
+          "left": 0
+        }
+      }
+    ],
+    "photos": [
+      {
+        "loaded": true,
+        "alt": ""
+      },
+      {
+        "loaded": true,
+        "alt": "Sam Burns"
+      },
+      {
+        "loaded": true,
+        "alt": "Scottie Scheffler"
+      }
+    ]
+  },
+  "profile": {
+    "url": "/auth",
+    "token": "linear-gradient(180deg, rgba(10,10,12,0.15) 0%, rgba(10,10,12,0) 20%, rgba(10,10,12,0.62) 48%, rgba(10,10,12,0.97) 88%, rgba(10,10,12,1) 100%)",
+    "fades": [],
+    "photos": [
+      {
+        "loaded": true,
+        "alt": "clbhouz"
+      }
+    ]
+  },
+  "biz110ExistingCards": 0
+}
