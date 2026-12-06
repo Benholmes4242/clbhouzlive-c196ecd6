@@ -93,8 +93,8 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
   const data = (rawData && typeof rawData === 'object' ? rawData : {}) as Record<string, string | undefined>;
 
   // Brief 108: confirmations return to whichever side originally asked.
-  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed') {
-    const coachSide = type === 'coach_request' || (type === 'coach_confirmed' && data.requested_by === 'coach');
+  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed' || type === 'coach_dates') {
+    const coachSide = type === 'coach_request' || (type === 'coach_dates' && data.proposed_by !== 'coach') || (type === 'coach_confirmed' && data.requested_by === 'coach');
     if (coachSide) return data.business_id ? `/business/${data.business_id}?coaching=1` : '/profile?tab=overview&coaching=1';
     if (data.business_id) return `/business/${data.business_id}`;
     const id = data.coach_user_id ?? row.actor_user_id;

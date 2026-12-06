@@ -1,4 +1,5 @@
 /** Brief 108: shared voice and presentation only. Confirmation/expiry and all figures remain RPC-owned. */
+import { averageCoached, monthLabel, periodPhrase, wasLabel } from './coachPeriodRules';
 import { coachId, type CoachResults, type CoachRequest, type MyCoach, type MyCoachRequests } from './contracts';
 
 export function coachVoice(name?: string | null, gender?: string | null, business = false) {
@@ -28,9 +29,27 @@ export function coachingTitle(r: CoachResults | null, name: string, own = false)
   if (r && r.coached >= 1) return `${r.coached} ${r.coached === 1 ? 'golfer has' : 'golfers have'} ${own ? 'you' : name} as their coach`;
   return own ? 'No golfers yet' : `Coached by ${name}?`;
 }
-export function coachingLead(r: CoachResults | null, voice: ReturnType<typeof coachVoice>, own: boolean, waiting = 0, resultsPublic?: boolean | null) {
+export function coachingLead(r: CoachResults | null, voice: ReturnType<typeof coachVoice>, own: boolean, waiting = 0, resultsPublic?: boolean | null, former = 0) {
   const { first, he, his, him, He } = voice;
   const coached = r?.hidden === true ? undefined : r?.coached;
+  /* Brief 113 (Ben's per-state ruling): former golfers join the owner lead; with none, the 108/109 wording stands. */
+  if (own && coached != null && former >= 1) {
+    const now = `${coached} ${coached === 1 ? 'golfer' : 'golfers'} now`;
+    if ((resultsPublic ?? r?.results_public) === false) return `${now} and ${former} former. Your results are hidden from visitors.`;
+    if (waiting) return `${now}, ${former} more over the years, and ${waiting} waiting for you.`;
+    return `${now} and ${former} former. Everyone who visits your profile sees these results.`;
+  }
+  if (!own && coachMeasured(r) && coached != null && r) {
+    const avg = averageCoached(r.avg_months);
+    const ever = typeof r.coached_ever === 'number' && Number.isFinite(r.coached_ever) ? r.coached_ever : null;
+    if (avg || ever != null) {
+      const coachedFor = avg ? `, coached for ${avg}${coached === 1 && (ever == null || ever <= 1) ? '' : ' on average'}` : '';
+      if (ever != null && ever > coached) return `${ever} golfers over the years, ${coached} of them now${coachedFor}. Measured from their official handicaps over the time each one was coached.`;
+      return coached === 1
+        ? `1 golfer has ${first} as their coach${coachedFor}. Measured from their official handicap, from the day they named ${him}.`
+        : `${coached} golfers have ${first} as their coach${coachedFor}. Measured from their official handicaps over the time each one was coached.`;
+    }
+  }
   if (own) {
     if ((resultsPublic ?? r?.results_public) === false && coached != null) return `${coached} golfers. Your results are hidden from visitors.`;
     if (waiting && coached != null) return `${coached} ${coached === 1 ? 'golfer' : 'golfers'}, and ${waiting} more waiting for you to confirm them.`;
@@ -59,4 +78,25 @@ export function coachChartPoints(months: NonNullable<CoachResults['months']>) {
 export function addGolferToast(name: string, status: 'pending' | 'confirmed', already: boolean, requested: boolean) {
   const first = coachVoice(name).first;
   return status === 'pending' ? `${first} will be asked to confirm.` : already ? `${first} is already one of your golfers.` : requested ? `${first} asked to be one of your golfers, so they're confirmed.` : `${first} is already one of your golfers.`;
+}
+/** Brief 113 notification sentences from type and data; legacy rows without dates keep the 108 sentence. */
+export function coachActivitySentence113(type: string, name: string, data: Record<string, unknown>, gender?: string | null, business = false) {
+  const v = coachVoice(name, gender, business); const period = periodPhrase(data.start, data.end);
+  const past = data.past === true || data.past === 'true';
+  if (type === 'coach_dates' && period) return `${name} changed when you started coaching ${v.him} to ${monthLabel(data.start)}.`;
+  if (type === 'coach_request' && period) return past ? `${name} named you as a past coach, ${period}.` : `${name} named you as ${v.his} coach, since ${monthLabel(data.start)}.`;
+  if (type === 'coach_invite' && period) return past ? `${name} wants to add you as one of ${v.his} golfers, ${period}.` : `${name} wants to add you as one of ${v.his} golfers, since ${monthLabel(data.start)}.`;
+  if (type === 'coach_confirmed' && period) return `${name} confirmed your dates: ${past ? period : `${monthLabel(data.start)} to now`}.`;
+  return null;
+}
+/** The sub line under a dated coach notification; null keeps the legacy line. */
+export function coachActivityMeta113(type: string, name: string, data: Record<string, unknown>, business = false) {
+  const first = coachVoice(name, null, business).first; const pending = data.status === 'pending' || data.status == null;
+  if (!periodPhrase(data.start, data.end)) return null;
+  const past = data.past === true || data.past === 'true';
+  if (type === 'coach_dates') return wasLabel(data.was_start) ? `It was ${wasLabel(data.was_start)}.` : '';
+  if (type === 'coach_request') return past || !pending ? '' : `Confirm if you’ve coached ${first} since then.`;
+  if (type === 'coach_invite') return past || !pending ? '' : `Confirm if ${first} has coached you since then.`;
+  if (type === 'coach_confirmed') return `Your progress counts from ${monthLabel(data.start)}`;
+  return null;
 }

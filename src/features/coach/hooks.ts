@@ -18,7 +18,8 @@ export function useMemberCoach(id?: string, viewer?: string) {
 }
 export function useCoachResults(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);
-  return useQuery({ queryKey: coachKeys.results(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachResults(await coachRpc<unknown>('get_coach_results', args)) });
+  /* Brief 113: results are open to guests; the viewer-null key keeps their cache apart. */
+  return useQuery({ queryKey: coachKeys.results(target, viewer), enabled: !!id && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachResults(await coachRpc<unknown>('get_coach_results', args)) });
 }
 export function useCoachGolfers(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);

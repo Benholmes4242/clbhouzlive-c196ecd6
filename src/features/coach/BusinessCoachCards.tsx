@@ -30,10 +30,10 @@ export function BusinessCoachResults({ business, viewerId, isClub, isTeam }: { b
   const [publicOverride, setPublicOverride] = useState<boolean | null>(null);
   const target = { businessId: business.id };
   const q = useCoachResults(target, viewerId, eligible); const golfers = useCoachGolfers(target, viewerId, eligible && isTeam);
-  if (!eligible || !viewerId) return null;
+  if (!eligible) return null;
   const results = q.isSuccess && !q.isError ? q.data ?? null : null;
   const team = isTeam && golfers.isSuccess && !golfers.isError ? golfers.data ?? null : null;
-  return isTeam ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, team?.requests?.length ?? 0, publicOverride ?? (typeof team?.results_public === 'boolean' ? team.results_public : null))}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} onPublicChange={setPublicOverride} /></section> : results && results.hidden !== true ? <CoachResultsCard results={results} name={business.name} /> : null;
+  return isTeam && viewerId ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, (team?.requests?.length ?? 0) + (team?.date_changes?.length ?? 0), publicOverride ?? (typeof team?.results_public === 'boolean' ? team.results_public : null), typeof team?.former === 'number' ? team.former : 0)}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} onPublicChange={setPublicOverride} /></section> : results && results.hidden !== true ? <CoachResultsCard results={results} name={business.name} /> : null;
 }
 export function coachStrip(results: CoachResults | null, followers: number, posts: number) {
   /* Three figures at most: four do not fit the row under the buttons on a 320 phone (no wrap, no sideways scroll). */

@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { coachRpc } from './hooks';
 import { coachKeys, coachTargetParts, type CoachReadTarget } from './contracts';
 import { normalizeCoachRequests } from './readNormalization';
+import { useWhsConnection } from '@/lib/whs/hooks';
+import { fetchHandicapHistory } from '@/lib/whs/api';
 
 export function useMyCoachRequests(viewer?: string, enabled = true) {
   return useQuery({ queryKey: coachKeys.requests(viewer), enabled: !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachRequests(await coachRpc<unknown>('get_my_coach_requests')) });
@@ -10,7 +12,17 @@ export function useMyCoachRequests(viewer?: string, enabled = true) {
 
 export const respondCoachLink = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id: string }>('respond_coach_link', { p_link_id: linkId, p_accept: accept });
 export const cancelCoachRequest = (linkId: string) => coachRpc<{ status: string }>('cancel_coach_request', { p_link_id: linkId });
-export const addCoachGolfer = (golferId: string, businessId?: string) => coachRpc<{ status: 'pending' | 'confirmed'; link_id: string }>('coach_add_golfer', { p_golfer_id: golferId, ...(businessId ? { p_business_id: businessId } : {}) });
+export const addCoachGolfer = (golferId: string, businessId?: string, start?: string, end?: string | null) => coachRpc<{ status: 'pending' | 'confirmed'; link_id: string }>('coach_add_golfer', { p_golfer_id: golferId, ...(businessId ? { p_business_id: businessId } : {}), ...(start ? { p_start: start } : {}), ...(start && end ? { p_end: end } : {}) });
+/** Brief 113 period writes; the server owns validation, overlap and notifications. */
+export const proposeCoachDates = (linkId: string, start: string, end?: string | null) => coachRpc<unknown>('propose_coach_dates', { p_link_id: linkId, p_start: start, ...(end ? { p_end: end } : {}) });
+export const respondCoachDates = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id?: string }>('respond_coach_dates', { p_link_id: linkId, p_accept: accept });
+export const cancelCoachDates = (linkId: string) => coachRpc<unknown>('cancel_coach_dates', { p_link_id: linkId });
+/** The golfer's own index history, for the naming preview only; a failed read hides the preview. */
+export function useCoachIndexHistory(viewer?: string, enabled = true) {
+  const connection = useWhsConnection(viewer);
+  const id = connection.data?.id;
+  return useQuery({ queryKey: ['coach-index-history', id ?? null], enabled: !!id && enabled, retry: false, staleTime: 60_000, queryFn: () => fetchHandicapHistory(id as string, 'all') });
+}
 
 /** Brief 109 writes use the established RPC boundary; malformed success data is never treated as a completed action. */
 export async function setCoachResultsPublic(value: boolean, target: CoachReadTarget) {

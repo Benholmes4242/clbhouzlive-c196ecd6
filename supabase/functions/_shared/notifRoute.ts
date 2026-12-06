@@ -64,8 +64,8 @@ export function routeForNotif(input: NotifRouteInput): string {
   const data: any = input.data && typeof input.data === 'object' ? input.data : {};
 
   // Brief 108: keep Activity and push destinations identical for both confirmation directions.
-  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed') {
-    const coachSide = type === 'coach_request' || (type === 'coach_confirmed' && data.requested_by === 'coach');
+  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed' || type === 'coach_dates') {
+    const coachSide = type === 'coach_request' || (type === 'coach_dates' && data.proposed_by !== 'coach') || (type === 'coach_confirmed' && data.requested_by === 'coach');
     if (coachSide) return data.business_id ? `/business/${data.business_id}?coaching=1` : '/profile?tab=overview&coaching=1';
     if (data.business_id) return `/business/${data.business_id}`;
     const id = data.coach_user_id ?? actor_user_id;

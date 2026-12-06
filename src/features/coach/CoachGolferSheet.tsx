@@ -7,6 +7,7 @@ import { toast } from '@/lib/toast';
 import { coachDate, formatCoachChange, type CoachGolfer, type CoachReadTarget } from './contracts';
 import { coachChangeTone, coachVoice } from './coaching108Rules';
 import { removeCoachGolfer, useInvalidateCoachControls } from './requestHooks';
+import { isMonth, rowStartLabel } from './coachPeriodRules';
 import './coach.css';
 
 export function CoachGolferSheet({ golfer, target, onClose }: { golfer: CoachGolfer; target: CoachReadTarget; onClose: () => void }) {
@@ -26,7 +27,7 @@ export function CoachGolferSheet({ golfer, target, onClose }: { golfer: CoachGol
   };
   return <BottomSheet open onClose={() => { if (!busy) onClose(); }} surface="panel" topRadius={24} grabberPadding="10px 0 14px" scrollBody className="coach109-sheet" ariaLabelledBy="coach109-golfer-title"><div className="coach109-sheet-body" data-coach-golfer-sheet>
     {confirm ? <><h3 id="coach109-golfer-title">Remove {golfer.display_name} from your golfers?</h3><p>From today {first} stops counting towards your results. Their time with you so far stays in your totals, so results can’t be tidied up by removing someone.</p><p>{first} isn’t told. The “Coached by” line just disappears from their profile, and they can name you again later.</p><button type="button" className="coach109-remove" disabled={busy || !linkId} onClick={() => void remove()}>Remove</button><button type="button" className="coach109-cancel" disabled={busy} onClick={onClose}>Cancel</button></> : <>
-      <div className="coach109-who"><span className="coach109-avatar">{golfer.profile_photo_url ? <img src={golfer.profile_photo_url} alt="" /> : getInitialsFromName(golfer.display_name)}</span><div><b id="coach109-golfer-title">{golfer.display_name}</b><span>Your golfer since {coachDate(golfer.started_at)}</span></div><em className={golfer.change == null ? 'coach108-next' : `coach-change-${coachChangeTone(golfer.change)}`}>{golfer.change == null ? 'Next round' : Math.abs(golfer.change) < .05 ? 'Level' : formatCoachChange(golfer.change)}</em></div>
+      <div className="coach109-who"><span className="coach109-avatar">{golfer.profile_photo_url ? <img src={golfer.profile_photo_url} alt="" /> : getInitialsFromName(golfer.display_name)}</span><div><b id="coach109-golfer-title">{golfer.display_name}</b><span>Your golfer since {typeof golfer.period_set === 'boolean' && isMonth(golfer.started_at) ? rowStartLabel(golfer.started_at, golfer.period_set) : coachDate(golfer.started_at)}</span></div><em className={golfer.change == null ? 'coach108-next' : `coach-change-${coachChangeTone(golfer.change)}`}>{golfer.change == null ? 'Next round' : Math.abs(golfer.change) < .05 ? 'Level' : formatCoachChange(golfer.change)}</em></div>
       <button type="button" className="coach109-sheet-row" data-coach-golfer-view onClick={() => { onClose(); navigate(`/profile/${golfer.user_id}`); }}>View profile<span aria-hidden>›</span></button><button type="button" className="coach109-sheet-row" data-coach-golfer-remove disabled={!linkId} onClick={() => setConfirm(true)}>Remove from your golfers<span aria-hidden>›</span></button>
     </>}
   </div></BottomSheet>;

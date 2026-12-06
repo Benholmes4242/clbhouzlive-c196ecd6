@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Brief 113: periods built (picker, rules, naming/past/change dates, manage sheet, coach waiting list, golfer rows, results/guests, notifications); coach113 76/76.
+- [x] Brief 113: Ben ruled owner lead per mock state (waiting / none waiting / hidden; former 0 falls back to 108/109).
+- [ ] Brief 113: focused files individually; STOP AND REPORT any failing existing test with proposed change.
+- [ ] Brief 113: four sequential JSON shards against 9597689bd4 (12,209 / 1,062); per-file reconciliation; report with 320/390 screenshots.
+- [~] Coach hero tiles full shards: superseded by Brief 113's full run (includes 3e04966b2a); stopped mid shard 1 on 6 Dec.
+
 - [x] Coach hero tiles: change only the doubled coach tile rule to shared flex-column layout, 78px minimum height and Posts padding; preserve arrow and wrapping (3e04966b2a).
 - [ ] Coach hero tiles: isolated 320/390 browser layout probes pass; unchanged coach108/coach109/profile98 individually pass 139/139. Four sequential JSON shards await Brief 112's final committed total; commit evidence and summary.
 

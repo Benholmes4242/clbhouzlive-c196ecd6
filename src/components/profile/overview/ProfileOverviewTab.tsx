@@ -116,7 +116,7 @@ export const ProfileOverviewTab: React.FC<Props> = ({
 
   return (
     <div className="pf98" data-profile-overview>
-      {proMember?.pro_kind === 'teaching_pro' && viewerUserId && <CoachingSection target={{ coachUserId: userId }} name={displayName} gender={ownerGender} viewerId={viewerUserId} isSelf={isSelf} />}
+      {/* Brief 113: guests see coaching results too. */}{proMember?.pro_kind === 'teaching_pro' && <CoachingSection target={{ coachUserId: userId }} name={displayName} gender={ownerGender} viewerId={viewerUserId ?? undefined} isSelf={isSelf && !!viewerUserId} />}
       {showIndex && title && <Section86 testId="form">
         <Head86 kicker="Form" title={title} meta={<button type="button" className="pf98-head-meta" onClick={onOpenHandicap}>Handicap ›</button>} />
         {series.length >= 2 && <button type="button" className="pf98-chart-card" data-pf98-form-chart onClick={() => { analyticsEvents.track('profile_index_chart_tap', { window_days: 90 }); onOpenHandicap(); }}>

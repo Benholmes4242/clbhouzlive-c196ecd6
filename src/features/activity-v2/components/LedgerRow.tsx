@@ -31,6 +31,7 @@ import { shortCourseName } from '@/lib/courses/shortCourseName';
 import '../activity-rounds.css';
 import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
 import { CoachActivityBody } from '@/features/coach/CoachActivityBody';
+import { coachActivityMeta113 } from '@/features/coach/coaching108Rules';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
  * every other kind keeps the full server name. */
@@ -290,7 +291,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const data = (row.data && typeof row.data === 'object' ? row.data : {}) as Record<string, string | undefined>;
   const coachRequest = row.notif_type === 'coach_request';
   const coachInvite = row.notif_type === 'coach_invite';
-  const isCoach = coachRequest || coachInvite || row.notif_type === 'coach_confirmed';
+  const coachDates = row.notif_type === 'coach_dates';
+  const isCoach = coachRequest || coachInvite || coachDates || row.notif_type === 'coach_confirmed';
+  /* Brief 113: dated coach rows carry their own sub line; null keeps the 108 line. */
+  const coachMeta = isCoach ? coachActivityMeta113(row.notif_type, row.actor_display_name?.trim() || 'this coach', data, row.actor_kind === 'business' || !!data.business_id) : null;
   const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
 
   const holdTimer = useRef<number | null>(null);
@@ -528,9 +532,9 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
           {bodyNode}
         </div>
         <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
-          {data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{relativeTime(row.created_at)}
+          {coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
         </div>
-        {(coachRequest || coachInvite) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} />}
+        {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} dates={coachDates} periods={coachMeta != null} />}
         </>}
         {sharePrompt && <SharePromptAction candidate={sharePrompt} />}
 
