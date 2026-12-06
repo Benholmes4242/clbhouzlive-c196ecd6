@@ -2,7 +2,7 @@
 
 ## Status and baseline
 
-Implementation and isolated checks complete; full-suite shards pending. Brief 110 was committed and reported at **0992620fa1**, with **12,181 tests / 1,059 files**, all passing. Its committed `after-manifest.json` is copied to `before-manifest.json` here. Expected Brief 111 scope: **12,205 tests / 1,061 files**, with only the two new files below (+24 tests / +2 files). No existing test edits, deletions, renames or rewrites.
+Implementation and isolated checks complete; shards 1–2 pass (2,942 + 2,990 tests), and shards 3–4 remain pending. Ben requested immediate deployment on 6 December; tournament-live-sync deployed successfully before continuing the remaining shards. Brief 110 was committed and reported at **0992620fa1**, with **12,181 tests / 1,059 files**, all passing. Its committed `after-manifest.json` is copied to `before-manifest.json` here. Expected Brief 111 scope: **12,205 tests / 1,061 files**, with only the two new files below (+24 tests / +2 files). No existing test edits, deletions, renames or rewrites.
 
 ## Confirmed cause (before editing)
 
@@ -69,7 +69,7 @@ The live selection still reads `.in('status', LIVE_POLL_STATUSES)` ordered by la
 
 After deployment, the next scheduled runs can recover these events automatically; no manual invocation, backfill or new schedule is needed. Existing already-closed events are not selected for these updates and were not touched. Provider cadence still controls when a fresh final feed is fetched; deployment does not bypass it.
 
-**The tournament-live-sync edge function needs deploying for this fix to take effect. It has not been manually deployed or invoked in this request.** Production recovery and actual UI/database readback are not verified before deployment; fixtures are explicitly not live verification.
+**Deployed successfully on 6 December 2026 at Ben's explicit request. No further deployment of this repair is required.** The deployment tool confirmed tournament-live-sync with submitted source SHA-256 `ca5a5523e18c900b10b21bd4172e9fddc108295049fd1153cc26c5c0039931bf`. This confirms deployment, not all three eventual close-outs. No manual sync invocation or backfill was run; scheduled-run recovery and actual UI/database readback are verified separately where evidence is available. Fixtures are explicitly not live verification.
 
 ## 5. Why the hero said Round 1, not Round 2
 

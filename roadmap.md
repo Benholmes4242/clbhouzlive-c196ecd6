@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Brief 111: confirmed partial tournament upsert failure; replace with diffed update-by-id, audit December 4 writers, surface failures on existing run log.
+- [x] Brief 111: confirmed partial tournament upsert failure; diffed update-by-id, December 4 writer audit and named existing-run errors implemented; tournament-live-sync deployed on 6 Dec at Ben's request.
 - [ ] Brief 111: new sync/real-board fixtures individually, four sequential JSON shards against Brief 110 0992620fa1 (12,181 / 1,059), per-file reconciliation and committed report; no SQL/migrations/feed_config.
 
 - [x] Brief 110: non-club app draft and new test file written; club hero untouched, no SQL/migrations or existing test edits; baseline d56659bfa3 is 12,055 tests / 1,058 files. Draft remains incomplete pending ruling and verification.
