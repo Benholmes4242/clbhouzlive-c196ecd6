@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
 import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers } from './contracts';
+import { normalizeCoachGolfers, normalizeCoachResults } from './readNormalization';
 export { useMyCoachRequests, respondCoachLink, cancelCoachRequest, addCoachGolfer } from './requestHooks';
 export async function coachRpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (supabase as unknown as { rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }).rpc(name, args);
@@ -17,11 +18,11 @@ export function useMemberCoach(id?: string, viewer?: string) {
 }
 export function useCoachResults(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);
-  return useQuery({ queryKey: coachKeys.results(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<CoachResults | null>('get_coach_results', args) });
+  return useQuery({ queryKey: coachKeys.results(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachResults(await coachRpc<unknown>('get_coach_results', args)) });
 }
 export function useCoachGolfers(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);
-  return useQuery({ queryKey: coachKeys.golfers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<CoachGolfers | null>('get_coach_golfers', args) });
+  return useQuery({ queryKey: coachKeys.golfers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachGolfers(await coachRpc<unknown>('get_coach_golfers', args)) });
 }
 /** Activity's feed payload omits gender: read only the named coach's profile field, session-scoped. */
 export function useCoachActorGender(id?: string, viewer?: string) {
