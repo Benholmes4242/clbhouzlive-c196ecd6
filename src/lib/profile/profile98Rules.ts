@@ -153,11 +153,11 @@ export interface HeroTilesInput {
   postsSettled?: boolean;
   playedSettled?: boolean;
   ratedSettled?: boolean;
-  coachingResults?: { coached: number; avg_change?: number | null } | null;
+  coachingResults?: { hidden?: true; coached: number; avg_change?: number | null } | null;
 }
 
 export function heroTiles(input: HeroTilesInput): HeroTile[] {
-  if (input.coachingResults && input.coachingResults.coached >= 1) {
+  if (input.coachingResults && input.coachingResults.hidden !== true && input.coachingResults.coached >= 1) {
     const { coached, avg_change: change } = input.coachingResults;
     return [
       { id: 'coached', value: String(coached), label: 'GOLFERS', caption: 'Coached', tappable: true },

@@ -148,3 +148,32 @@
 [data-coach-add-result]:disabled { opacity:.5;pointer-events:none; }
 [data-coach-add-result]:hover:not(:disabled) { opacity:.8; }
 [data-coach-add-result]:active:not(:disabled), .pf98-coach-tile:active { opacity:.7; }
+
+/* Brief 109 opt-in native controls match the signed-off controls only; 108 cards and other sheet consumers remain frozen. */
+.coach109-setting { margin:14px 16px 0;padding:14px;border-radius:18px;background:var(--coach-panel);display:flex;align-items:center;gap:14px;color:var(--coach-ink); }
+.coach109-setting>div { flex:1;min-width:0; }
+.coach109-setting b { display:block;font-size:14.5px;font-weight:600; }
+.coach109-setting span { display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--coach-body); }
+.coach109-switch { flex:none;position:relative;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--coach109-switch-off); }
+.coach109-switch[aria-checked="true"] { background:var(--coach-ink); }
+.coach109-switch i { position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--coach109-knob);border:1px solid var(--coach109-knob-hair); }
+.coach109-switch[aria-checked="true"] i { left:21px;border-color:var(--coach109-knob); }
+.coach109-switch:focus-visible,.coach109-sheet button:focus-visible { outline:2px solid var(--coach-ink);outline-offset:3px; }
+.coach109-switch:active,.coach109-sheet button:active,button[data-coach-golfer]:active { opacity:.7; }
+button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:inherit; }
+.coach109-sheet.coach109-sheet { border-top:1px solid var(--coach109-sheet-hair);padding-bottom:0 !important; }
+.coach109-sheet-body { padding:0 16px max(28px,env(safe-area-inset-bottom));color:var(--coach-ink); }
+.coach109-sheet-body h3 { margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere; }
+.coach109-sheet-body p { margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--coach109-copy); }
+.coach109-who { display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:12px; }
+.coach109-avatar { position:relative;width:44px;height:44px;border-radius:14px;background:var(--coach-avatar);display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:14px; }
+.coach109-avatar::after { content:'';position:absolute;inset:0;border:1px solid var(--coach109-avatar-hair);border-radius:14px;pointer-events:none; }
+.coach109-avatar img { width:100%;height:100%;object-fit:cover; }
+.coach109-who b { display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere; }
+.coach109-who span:not(.coach109-avatar) { display:block;font-size:12px;color:var(--coach-kicker);margin-top:2px; }
+.coach109-who em { font-style:normal;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums; }
+.coach109-sheet-row { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px;border:0;border-top:1px solid var(--coach-chart-hair);width:100%;background:transparent;color:var(--coach-ink);font:inherit;font-size:15px;font-weight:600;text-align:left; }
+.coach109-sheet-row span { color:var(--coach-axis); }
+.coach109-remove,.coach109-cancel { display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:700;margin-top:18px;background:var(--coach-ink);color:var(--coach109-knob); }
+.coach109-cancel { margin-top:8px;color:var(--coach-heading-muted);font-weight:600;background:transparent; }
+.coach109-sheet button:disabled { opacity:.5; }

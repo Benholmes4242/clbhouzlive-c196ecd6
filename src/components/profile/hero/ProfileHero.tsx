@@ -78,7 +78,7 @@ interface Props {
   postsSettled?: boolean;
   playedSettled?: boolean;
   ratedSettled?: boolean;
-  coachingResults?: { coached: number; avg_change?: number | null } | null;
+  coachingResults?: { hidden?: true; coached: number; avg_change?: number | null } | null;
   onOpenCoaching?: () => void;
 }
 

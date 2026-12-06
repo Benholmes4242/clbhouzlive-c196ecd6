@@ -27,15 +27,16 @@ export function CoachProfileLine({ profileUserId, viewerId }: { profileUserId?: 
 }
 export function BusinessCoachResults({ business, viewerId, isClub, isTeam }: { business: CoachBusiness; viewerId?: string; isClub: boolean; isTeam: boolean }) {
   const eligible = !isClub && isCoachCategory(business.category);
+  const [publicOverride, setPublicOverride] = useState<boolean | null>(null);
   const target = { businessId: business.id };
   const q = useCoachResults(target, viewerId, eligible); const golfers = useCoachGolfers(target, viewerId, eligible && isTeam);
   if (!eligible || !viewerId) return null;
   const results = q.isSuccess && !q.isError ? q.data ?? null : null;
   const team = isTeam && golfers.isSuccess && !golfers.isError ? golfers.data ?? null : null;
-  return isTeam ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, team?.requests?.length ?? 0)}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} /></section> : results ? <CoachResultsCard results={results} name={business.name} /> : null;
+  return isTeam ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, team?.requests?.length ?? 0, publicOverride ?? (typeof team?.results_public === 'boolean' ? team.results_public : null))}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} onPublicChange={setPublicOverride} /></section> : results && results.hidden !== true ? <CoachResultsCard results={results} name={business.name} /> : null;
 }
 export function coachStrip(results: CoachResults | null, followers: number, posts: number) {
   /* Three figures at most: four do not fit the row under the buttons on a 320 phone (no wrap, no sideways scroll). */
-  return [...(results && results.coached >= 1 ? [{ key: 'coached', value: String(results.coached), improved: false, worsened: false }, { key: 'avgChange', value: results.avg_change == null ? '—' : formatCoachChange(results.avg_change), improved: results.avg_change != null && results.avg_change < 0, worsened: results.avg_change != null && results.avg_change > 0 }] : []), ...(followers > 0 ? [{ key: 'followers', value: followers.toLocaleString(), improved: false, worsened: false }] : []), ...(posts > 0 ? [{ key: 'posts', value: posts.toLocaleString(), improved: false, worsened: false }] : [])].slice(0, 3);
+  return [...(results && results.hidden !== true && results.coached >= 1 ? [{ key: 'coached', value: String(results.coached), improved: false, worsened: false }, { key: 'avgChange', value: results.avg_change == null ? '—' : formatCoachChange(results.avg_change), improved: results.avg_change != null && results.avg_change < 0, worsened: results.avg_change != null && results.avg_change > 0 }] : []), ...(followers > 0 ? [{ key: 'followers', value: followers.toLocaleString(), improved: false, worsened: false }] : []), ...(posts > 0 ? [{ key: 'posts', value: posts.toLocaleString(), improved: false, worsened: false }] : [])].slice(0, 3);
 }
 export function scrollToCoachResults() { document.querySelector('[data-coach-results]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

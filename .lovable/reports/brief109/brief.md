@@ -1,0 +1,42 @@
+BRIEF 109 — Coach controls: remove a golfer, and show or hide results on the profile
+
+Reference mock (signed off by Ben, 6 Dec): mock109_coach_controls.html, attached. The mock is the spec: match it exactly. It extends the Brief 108 Coaching section; everything 108 built stays as it is unless this brief says otherwise. Ben has already run brief109_coach_controls.sql by hand (it reported "BRIEF 109 SQL OK"). Do not write, change or re-run any SQL or migration. Brief 108 must be committed before you start.
+
+WHAT THE SQL CHANGED (build against this; do not re-derive it)
+- user_profiles.coach_results_public and business_accounts.coach_results_public: boolean, default true. coach_links.ended_by: who removed the golfer (null otherwise).
+- set_coach_results_public(p_public boolean, p_business_id uuid default null) → { results_public }. A teaching pro passes no business; any member of a coaching business passes its id. Errors: not_a_coach, not_this_coach.
+- remove_coach_golfer(p_link_id uuid) → { status: 'ended', link_id }. Coach side only (the pro, or any member of the business). Ends a confirmed link today exactly as the golfer stopping does: their time so far stays in the results, nobody is notified, and the golfer can name the coach again later. Calling it again returns 'ended'. Error: not_yours.
+- get_coach_results: when the coach has hidden results and the caller is not on the coach's side, it returns { hidden: true } and nothing else. On the coach's own side it always returns everything plus results_public. Otherwise as in Brief 108, plus results_public.
+- get_coach_golfers: adds results_public, and each named golfer now has link_id.
+
+SCOPE AND RULES
+- Files: src/features/coach/CoachingSection.tsx, contracts.ts, requestHooks.ts (new reads and writes go here, not in hooks.ts, so the existing module mocks keep working), coaching108Rules.ts, coach.css, BusinessCoachCards.tsx (coachStrip and the business team view), src/components/profile/hero/ProfileHero.tsx and src/lib/profile/profile98Rules.ts (coach tiles). New: src/features/coach/CoachGolferSheet.tsx (the golfer action sheet and the remove confirmation), src/test/coach109.test.tsx.
+- Same design rules as Brief 108: Head86 heads, no amber, weights ≤ 700, press feedback opacity only, native <button> elements (never <Button> with a single-class layout rule; never add to buttonBaseClassGuard's KNOWN list), nothing overflows at 320 or 390. Normalise every new RPC result as in 108 (anything malformed means "nothing to show").
+
+1. THE SWITCH (own profile and the business team view)
+- Placed after the "Only you see names…" line and before the Add a golfer row: a card (margin 14px 16px 0, padding 14, radius 18, background #141418, flex, gap 14). Text: "Show my results on my profile" (14.5px/600) and below it 12.5px/1.4 rgba(248,250,252,.6): on → "Visitors see your golfers' average change. Names are never shown."; off → "Hidden. Only you can see your results; visitors see an invitation instead." Business team view: "Show our results on our page" with "Visitors see your golfers' average change…" / "Hidden. Only your team can see your results; visitors see an invitation instead."
+- The control is the app's existing switch (role="switch", aria-checked, 44×26 track, radius 999; on = #F8FAFC track, off = rgba(255,255,255,.16); 20px knob #0A0A0C), as a native button. Its value comes from get_coach_golfers.results_public. A tap updates the switch at once, calls set_coach_results_public, reverts with the error toast on failure, and on success invalidates get_coach_results and get_coach_golfers for that coach.
+- With results hidden, the own-profile lead becomes "{coached} golfers. Your results are hidden from visitors." (business: "… hidden from visitors."). Nothing else on the coach's own view changes: he still sees his results card, his golfers and his requests.
+- The switch shows whenever the coach has at least one confirmed golfer, or results_public is false.
+
+2. VISITORS WHEN RESULTS ARE HIDDEN (get_coach_results returns hidden: true)
+- Treat it exactly like a coach with no golfers: hero tiles stay Posts / Played / Rated (no coach tiles, nothing tappable to Coaching); Coaching shows Brief 108 state (f), "Coached by {First}?" with Name as my coach and How it works. No counts, no average, no chart anywhere. The waiting and invitation cards (108 states a and b) still show, since they are the viewer's own requests.
+- A visitor whose confirmed coach this is keeps 108 state (c), the "Your coach" card with their own progress from get_my_coach, but no results card below it.
+- Coaching business pages: coachStrip shows no coached or average figures when hidden (followers and posts only), and BusinessCoachResults renders nothing for visitors.
+
+3. REMOVE A GOLFER
+- Each row in Your golfers (and in the See all sheet) becomes a native button. A tap opens CoachGolferSheet: a bottom sheet (background #141418, radius 24px 24px 0 0, 1px rgba(255,255,255,.08) top border, padding 10px 16px 28px, the standard grab handle) with a header row: 44px radius-14 avatar (photo or first+last initials on #232329), name 16px/700, "Your golfer since {d Mon}" 12px rgba(248,250,252,.55), and the change on the right (16px/700; green/red/white/"Next round" as in the list). Then two rows (padding 15px 2px, 1px rgba(255,255,255,.07) top rule, 15px/600, a "›" rgba(248,250,252,.4) on the right): "View profile" (goes to the golfer's profile, today's row tap) and "Remove from your golfers".
+- "Remove from your golfers" replaces the content with the confirmation: title 19px/700/−.02em "Remove {Name} from your golfers?"; two paragraphs 13.5px/1.5 rgba(248,250,252,.68), 8px apart: "From today {First} stops counting towards your results. Their time with you so far stays in your totals, so results can't be tidied up by removing someone." and "{First} isn't told. The "Coached by" line just disappears from their profile, and they can name you again later."; then a full-width white button "Remove" (48px, radius 14, #F8FAFC on #0A0A0C, 15px/700, margin-top 18) and a full-width "Cancel" (48px, 15px/600 rgba(248,250,252,.7), margin-top 8).
+- Remove calls remove_coach_golfer(link_id). On success: close the sheet, toast "{First} removed from your golfers.", and invalidate get_coach_golfers, get_coach_results, the golfer's get_member_coach and the hero tiles' read. On failure: keep the sheet open on the confirmation and toast "Something went wrong. Please try again."
+- The same sheet and action serve a coaching business's team view (any team member).
+
+4. COPY RULES
+- {First} and pronouns as in Brief 108. A business uses "our" in its own switch text ("Show our results on our page").
+
+5. TESTS
+- src/test/coach109.test.tsx, concrete cases: the switch on and off (copy, aria-checked, immediate flip, set_coach_results_public payload for a pro and for a business, revert and toast on failure, invalidations); the hidden lead line; the switch visibility rule; visitors with hidden: true get standard tiles, state (f) and no numbers, while the waiting and invitation cards still show and the "Your coach" card shows with no results card; business coachStrip and BusinessCoachResults when hidden; the golfer sheet (header, View profile route, Remove opens the confirmation with exact copy); Remove calls remove_coach_golfer with the link id, then closes, toasts and invalidates; failure keeps the sheet open; malformed results_public and link_id values are handled safely; and no amber in the rendered output.
+- Existing tests: no edits are authorised. If one fails, STOP AND REPORT with the exact error and your proposed change. Do not add to buttonBaseClassGuard's KNOWN list.
+- Run each focused file on its own (coach109, coach108, cb116NameCoach, brief60CoachPros, cb112BusinessHero, the four editor files, profile98, buttonBaseClassGuard, and every other file that imports from src/features/coach), then the full suite: four sequential JSON shards, one per call, committing evidence per shard. Baseline is the Brief 108 after-total, 12,003 / 1,057 (or the latest committed full-run total if other work lands first; state which); reconcile every file by name.
+
+6. REPORT
+.lovable/reports/brief109/report.md: files changed and added; the SQL contract used (no SQL written); counts reconciled per file; preview screenshots at 320 and 390 of what the preview can show. Post the summary with the report commit hash. Keep going until the full run and the report are done; stop only for an unexpected failure.

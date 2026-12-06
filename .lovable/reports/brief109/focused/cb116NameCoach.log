@@ -1,0 +1,79 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/cb116NameCoach.test.tsx (44 tests | 1 failed) 955ms
+   ✓ CB116 coach naming > no_handicap refusal keeps flow open with connect and no toast or invalidation 90ms
+   ✓ CB116 coach naming > ProfileHero has no coach imports and its absent optional prop leaves the line empty 1ms
+   ✓ CB116 coach naming > ProfilePageV2 passes the member and viewer coach line through the hero prop 1ms
+   ✓ CB116 coach naming > hides invitation for 'signed out' 10ms
+   ✓ CB116 coach naming > hides invitation for 'team' 58ms
+   ✓ CB116 coach naming > hides invitation for 'club' 4ms
+   ✓ CB116 coach naming > hides invitation for 'other category' 4ms
+   ✓ CB116 coach naming > hides invitation for 'membership unresolved' 56ms
+   ✓ CB116 coach naming > hides invitation for this coach 57ms
+   ✓ CB116 coach naming > offers a different coach with switching line 24ms
+   ✓ CB116 coach naming > defaults to show true without share; four steps and no write before submit 22ms
+   ✓ CB116 coach naming > names with chosen switches and invalidates all dependent reads 19ms
+   ✓ CB116 coach naming > no handicap opens connect before naming 18ms
+   ✓ CB116 coach naming > server no_handicap opens connect and no success toast 25ms
+   ✓ CB116 coach naming > naming refusal own_business keeps sheet and reports error 13ms
+   ✓ CB116 coach naming > naming refusal not_a_coach keeps sheet and reports error 16ms
+   ✓ CB116 coach naming > naming refusal not_signed_in keeps sheet and reports error 12ms
+   ✓ CB116 coach naming > profile coach row navigates to business 12ms
+   ✓ CB116 coach naming > profile row absent on null 57ms
+   ✓ CB116 coach naming > profile row absent on error 59ms
+   ✓ CB116 coach naming > edit not-set opens find and exact category-filtered search opens name sheet 41ms
+   ✓ CB116 coach naming > options write immediately and revert on failure 45ms
+   ✓ CB116 coach naming > successful options invalidate the profile read 21ms
+   ✓ CB116 coach naming > stop calls stop_coach, closes and toasts 18ms
+   ✓ CB116 coach naming > failed stop preserves coach and sheet 20ms
+   ✓ CB116 coach naming > change opens find without stopping 20ms
+   ✓ CB116 coach naming > public results show from one measured golfer 11ms
+   ✓ CB116 coach naming > public result and chart preserve server figures and support explanation 21ms
+   × CB116 coach naming > team confirmed list opens golfer without progress or anonymous remainder 36ms
+     → [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  /profile/g1[39m
+Received:
+[31m  /[39m
+   ✓ CB116 coach naming > team no anonymous remainder omits foot 18ms
+   ✓ CB116 coach naming > read error get_my_coach hides dependent card even with stale data 7ms
+   ✓ CB116 coach naming > read error get_coach_results hides dependent card even with stale data 58ms
+   ✓ CB116 coach naming > read error get_coach_golfers hides dependent card even with stale data 8ms
+   ✓ CB116 coach naming > failed current coach read hides invitation 55ms
+   ✓ CB116 coach naming > coach strip includes zero change and caps at three keys, not nearby 5ms
+   ✓ CB116 coach naming > hero results action scrolls the result target 3ms
+   ✓ CB116 coach naming > formatting plus handicap and signed changes is canonical 1ms
+   ✓ CB116 coach naming > You sentence date 'today' 0ms
+   ✓ CB116 coach naming > You sentence date 'in March' 0ms
+   ✓ CB116 coach naming > You sentence date 'in March 2025' 0ms
+   ✓ CB116 coach naming > You sentence measured=false change=null 0ms
+   ✓ CB116 coach naming > You sentence measured=true change=-2.4 0ms
+   ✓ CB116 coach naming > You sentence measured=true change=1.2 0ms
+   ✓ CB116 coach naming > You sentence measured=true change=+0 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb116NameCoach.test.tsx > CB116 coach naming > team confirmed list opens golfer without progress or anonymous remainder
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  /profile/g1[39m
+Received:
+[31m  /[39m
+ ❯ src/test/cb116NameCoach.test.tsx:78:619
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 43 passed (44)
+   Start at  08:12:01
+   Duration  5.07s (transform 1.05s, setup 163ms, collect 1.68s, tests 955ms, environment 1.09s, prepare 126ms)
+
+JSON report written to /dev-server/.lovable/reports/brief109/focused/cb116NameCoach.json

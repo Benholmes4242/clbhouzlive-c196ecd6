@@ -16,8 +16,9 @@ export function coachActivitySentence(type: string, name: string, requestedBy?: 
   if (type === 'coach_confirmed' && requestedBy === 'coach') return `${name} is now one of your golfers.`;
   return `${name} confirmed you as one of ${coachVoice(name, gender, business).his} golfers.`;
 }
-export const coachMeasured = (r?: CoachResults | null) => !!r && r.n >= 1 && r.avg_change != null;
+export const coachMeasured = (r?: CoachResults | null) => !!r && r.hidden !== true && r.n >= 1 && r.avg_change != null;
 export function coachingTitle(r: CoachResults | null, name: string, own = false) {
+  if (r?.hidden === true) return own ? 'No golfers yet' : `Coached by ${name}?`;
   if (coachMeasured(r) && r?.avg_change != null) {
     const singular = r.n === 1;
     const subject = `${own ? 'Your' : `${name}'s`} ${singular ? 'golfer is' : 'golfers are'}`;
@@ -27,10 +28,11 @@ export function coachingTitle(r: CoachResults | null, name: string, own = false)
   if (r && r.coached >= 1) return `${r.coached} ${r.coached === 1 ? 'golfer has' : 'golfers have'} ${own ? 'you' : name} as their coach`;
   return own ? 'No golfers yet' : `Coached by ${name}?`;
 }
-export function coachingLead(r: CoachResults | null, voice: ReturnType<typeof coachVoice>, own: boolean, waiting = 0) {
+export function coachingLead(r: CoachResults | null, voice: ReturnType<typeof coachVoice>, own: boolean, waiting = 0, resultsPublic?: boolean | null) {
   const { first, he, his, him, He } = voice;
-  const coached = r?.coached;
+  const coached = r?.hidden === true ? undefined : r?.coached;
   if (own) {
+    if ((resultsPublic ?? r?.results_public) === false && coached != null) return `${coached} golfers. Your results are hidden from visitors.`;
     if (waiting && coached != null) return `${coached} ${coached === 1 ? 'golfer' : 'golfers'}, and ${waiting} more waiting for you to confirm them.`;
     if (coached != null && coached >= 1) return `${coached} ${coached === 1 ? 'golfer' : 'golfers'}. Everyone who visits your profile sees these results.`;
     return 'Golfers name you as their coach from your profile or theirs, and you confirm them. Or add a golfer yourself, and they confirm. From then on their official handicap shows what your coaching does, here for everyone to see.';

@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/coach109.test.tsx (52 tests) 1286ms
+
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  08:10:14
+   Duration  5.84s (transform 1.44s, setup 172ms, collect 2.46s, tests 1.29s, environment 1.01s, prepare 89ms)
+
+JSON report written to /dev-server/.lovable/reports/brief109/coach109.json

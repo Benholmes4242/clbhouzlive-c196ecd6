@@ -10,10 +10,10 @@ export type CoachTarget = CoachBusiness & { kind?: 'business' | 'pro' };
 export interface MemberCoach { kind?: 'business' | 'pro'; business_id: string | null; coach_user_id?: string | null; name: string; logo_url: string | null; slug: string | null }
 export interface MyCoach extends MemberCoach { link_id: string; started_at: string; start_index: number; current_index: number; measured: boolean; change: number | null; show_on_profile: boolean; share_name: boolean }
 export type CoachReadTarget = { businessId: string | undefined } | { coachUserId: string | undefined };
-export interface CoachResults { coached: number; n: number; avg_change?: number | null; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }> }
-export interface CoachGolfer { user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null }
+export interface CoachResults { hidden?: true; results_public?: boolean | null; coached: number; n: number; avg_change?: number | null; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }> }
+export interface CoachGolfer { link_id?: string | null; user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null }
 export interface CoachGolferRequest { link_id: string; user_id: string; display_name: string; profile_photo_url: string | null; requested_at: string }
-export interface CoachGolfers { active: number; named: CoachGolfer[]; requests: CoachGolferRequest[]; invites: CoachGolferRequest[] }
+export interface CoachGolfers { results_public?: boolean | null; active: number; named: CoachGolfer[]; requests: CoachGolferRequest[]; invites: CoachGolferRequest[] }
 export interface CoachRequest extends MemberCoach { link_id: string; requested_at: string }
 export interface MyCoachRequests { pending: CoachRequest | null; invites: CoachRequest[] }
 export function coachTargetParts(target?: CoachReadTarget) {
