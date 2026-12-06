@@ -1,49 +1,49 @@
 file,baseline,executed,delta,status
-src/components/courses/Top100CoursesHubPanel.test.tsx,8,,,not yet executed
+src/components/courses/Top100CoursesHubPanel.test.tsx,8,8,0,executed
 src/components/courses/browse/__tests__/byRegionRotation.test.tsx,5,5,0,executed
 src/components/courses/browse/__tests__/rotation.test.ts,4,4,0,executed
 src/components/courses/browse/__tests__/toughTracks.test.ts,5,5,0,executed
 src/components/courses/course-detail/__tests__/categoryScoresSplit.test.tsx,6,6,0,executed
-src/components/courses/top100/__tests__/TheArgumentSection.test.tsx,6,,,not yet executed
+src/components/courses/top100/__tests__/TheArgumentSection.test.tsx,6,6,0,executed
 src/components/courses/top100/__tests__/communityOrder.test.ts,9,9,0,executed
-src/components/explore-tab-new/courseled/__tests__/CourseImageFallback.pending.test.tsx,1,,,not yet executed
+src/components/explore-tab-new/courseled/__tests__/CourseImageFallback.pending.test.tsx,1,1,0,executed
 src/components/explore-tab-new/courseled/__tests__/LatestReviews.test.tsx,12,12,0,executed
 src/components/explore-tab-new/courseled/__tests__/boardFloors.test.ts,3,3,0,executed
 src/components/explore-tab-new/courseled/__tests__/dayLadder.test.ts,1,1,0,executed
-src/components/explore-tab-new/courseled/stableMasonry.test.ts,4,,,not yet executed
+src/components/explore-tab-new/courseled/stableMasonry.test.ts,4,4,0,executed
 src/components/feed/FeedCommentPreview.mention.test.tsx,11,11,0,executed
 src/components/feed/injectWireStories.test.ts,6,6,0,executed
 src/components/fullscreen-feed/__tests__/scrubberMath.test.ts,16,16,0,executed
-src/components/media-system/hooks/__tests__/useSuggestedFeed.paging.test.tsx,8,,,not yet executed
+src/components/media-system/hooks/__tests__/useSuggestedFeed.paging.test.tsx,8,8,0,executed
 src/components/media-system/hooks/__tests__/useSuggestedFeed.refetch.test.ts,1,1,0,executed
 src/components/media-system/utils/feedMapper.streamId.test.ts,3,3,0,executed
 src/components/profile/clubs/ClubsCard.zeroRounds.test.tsx,5,5,0,executed
-src/components/profile/courses/DossierCard.metaLines.test.tsx,8,,,not yet executed
+src/components/profile/courses/DossierCard.metaLines.test.tsx,8,8,0,executed
 src/components/profile/handicap/whs/sections/__tests__/IndexSection.window.test.tsx,10,10,0,executed
-src/components/profile/handicap/whs/sections/__tests__/LockedCard.test.ts,3,,,not yet executed
+src/components/profile/handicap/whs/sections/__tests__/LockedCard.test.ts,3,3,0,executed
 src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx,2,2,0,executed
-src/components/profile/handicap/whs/sections/__tests__/RoundsThatCountSection.pairing.test.tsx,7,,,not yet executed
+src/components/profile/handicap/whs/sections/__tests__/RoundsThatCountSection.pairing.test.tsx,7,7,0,executed
 src/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder.test.ts,4,4,0,executed
-src/components/profile/rounds/roundsDerivations.test.ts,12,,,not yet executed
+src/components/profile/rounds/roundsDerivations.test.ts,12,12,0,executed
 src/components/profile/rounds/sections/splitClubCourse.test.ts,1,1,0,executed
-src/components/ui/SquircleAvatar.cachedPhoto.test.tsx,2,,,not yet executed
+src/components/ui/SquircleAvatar.cachedPhoto.test.tsx,2,2,0,executed
 src/components/ui/SquircleAvatar.initials.test.tsx,3,3,0,executed
 src/components/ui/SquircleAvatar.ringWidth.test.tsx,2,2,0,executed
 src/features/activity-v2/utils/__tests__/activityLinks.reviewLike.test.ts,6,6,0,executed
-src/features/activity-v2/utils/__tests__/activityLinks.round.test.ts,5,,,not yet executed
+src/features/activity-v2/utils/__tests__/activityLinks.round.test.ts,5,5,0,executed
 src/features/activity-v2/utils/__tests__/activityLinks.roundLike.test.ts,6,6,0,executed
-src/features/activity-v2/utils/__tests__/activityLinks.roundReactions.test.ts,15,,,not yet executed
-src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts,92,,,not yet executed
+src/features/activity-v2/utils/__tests__/activityLinks.roundReactions.test.ts,15,15,0,executed
+src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts,92,92,0,executed
 src/features/admin/AdminDrawer.test.tsx,23,23,0,executed
-src/features/admin/AdminShell.test.tsx,5,,,not yet executed
-src/features/admin/components/analytics/analytics.test.tsx,14,,,not yet executed
+src/features/admin/AdminShell.test.tsx,5,5,0,executed
+src/features/admin/components/analytics/analytics.test.tsx,14,14,0,executed
 src/features/admin/components/content/CoursesSection.gapChips.test.tsx,1,1,0,executed
 src/features/admin/components/content/TourDataSection.test.tsx,3,3,0,executed
 src/features/admin/components/content/faultChip.test.ts,3,3,0,executed
 src/features/admin/components/health/health.test.ts,21,21,0,executed
-src/features/admin/lib/caribbeanVocabulary.test.ts,3,,,not yet executed
+src/features/admin/lib/caribbeanVocabulary.test.ts,3,3,0,executed
 src/features/admin/lib/courseTypes.test.ts,1,1,0,executed
-src/features/admin/lib/tourDataDisplay.test.ts,15,,,not yet executed
+src/features/admin/lib/tourDataDisplay.test.ts,15,15,0,executed
 src/features/admin/pages/SettingsPage.test.tsx,10,10,0,executed
 src/features/admin/pages/TourSection.nameFallback.test.tsx,4,4,0,executed
 src/features/admin/pages/TourSection.nameMatch.test.tsx,4,4,0,executed
@@ -52,11 +52,11 @@ src/features/admin/pages/rankingEventRules.test.ts,5,5,0,executed
 src/features/amateur/__tests__/circleRungSkip.test.ts,3,3,0,executed
 src/features/amateur/__tests__/entryBoard.test.ts,1,1,0,executed
 src/features/amateur/__tests__/gateScopeMin.test.ts,7,7,0,executed
-src/features/business/__tests__/claimClub.test.ts,4,,,not yet executed
+src/features/business/__tests__/claimClub.test.ts,4,4,0,executed
 src/features/business/clubAnalytics/courseLead.test.ts,22,22,0,executed
 src/features/comments-v2/components/ReplyRow.mention.test.tsx,5,5,0,executed
-src/features/composer-flow/__tests__/handoffRules.test.ts,11,,,not yet executed
-src/features/composer-flow/__tests__/postLeadingControl.test.ts,4,,,not yet executed
+src/features/composer-flow/__tests__/handoffRules.test.ts,11,11,0,executed
+src/features/composer-flow/__tests__/postLeadingControl.test.ts,4,4,0,executed
 src/features/courses/_shared/ScoreMark.test.tsx,9,9,0,executed
 src/features/courses/_shared/courseLabel.test.ts,14,14,0,executed
 src/features/courses/_shared/courseRankLabels.test.ts,5,5,0,executed
@@ -66,20 +66,20 @@ src/features/explore-magazine/__tests__/rareAir.test.ts,5,5,0,executed
 src/features/explore-magazine/__tests__/rareAirBadge.test.tsx,4,4,0,executed
 src/features/explore-magazine/__tests__/rareAirKeys.test.ts,3,3,0,executed
 src/features/explore-magazine/__tests__/rareAirOrder.test.ts,3,3,0,executed
-src/features/explore-magazine/__tests__/roundsPageHold.test.ts,6,,,not yet executed
+src/features/explore-magazine/__tests__/roundsPageHold.test.ts,6,6,0,executed
 src/features/explore-magazine/__tests__/scoresLeadBoard.test.tsx,7,7,0,executed
 src/features/find-people/__tests__/followTileRules.test.ts,15,15,0,executed
 src/features/post-v2/__tests__/postCardCaption.test.tsx,1,1,0,executed
-src/features/post-v2/__tests__/postPhase3.test.ts,9,,,not yet executed
+src/features/post-v2/__tests__/postPhase3.test.ts,9,9,0,executed
 src/features/review-v2/__tests__/reviewDraftFallback.test.ts,10,10,0,executed
 src/features/review-v2/__tests__/reviewPhase2.test.ts,10,10,0,executed
 src/features/review-v2/components/__tests__/scrubberEmptyState.test.tsx,4,4,0,executed
-src/features/tourhub/hooks/useTourSelection.test.ts,3,,,not yet executed
+src/features/tourhub/hooks/useTourSelection.test.ts,3,3,0,executed
 src/features/tourhub/overview/sections/__tests__/ComingUp.test.tsx,1,1,0,executed
 src/hooks/__tests__/useNudgeArrival.test.tsx,1,1,0,executed
 src/hooks/top100/hundredRaceRules.test.ts,8,8,0,executed
-src/lib/auth/isNewSignup.test.ts,16,,,not yet executed
-src/lib/courses/listRank.test.ts,5,,,not yet executed
+src/lib/auth/isNewSignup.test.ts,16,16,0,executed
+src/lib/courses/listRank.test.ts,5,5,0,executed
 src/lib/media/__tests__/fullscreenBand.test.ts,19,19,0,executed
 src/lib/mentions/__tests__/format.test.ts,11,11,0,executed
 src/lib/posts/__tests__/isRoundPost.test.ts,3,3,0,executed
@@ -89,18 +89,18 @@ src/lib/whs/ageingOut.test.ts,12,12,0,executed
 src/lib/whs/countryVocabulary.test.ts,7,7,0,executed
 src/lib/whs/coursePlay.test.ts,14,14,0,executed
 src/lib/whs/handicapMath.test.ts,2,2,0,executed
-src/lib/whs/strokesGo.test.ts,10,,,not yet executed
+src/lib/whs/strokesGo.test.ts,10,10,0,executed
 src/pages/gate/gateRoutes.test.ts,2,2,0,executed
 src/test/aboutStripViewerFit.test.tsx,4,4,0,executed
 src/test/ac1ActivityRounds.test.tsx,28,28,0,executed
 src/test/ac2ActivityFold.test.tsx,26,26,0,executed
 src/test/accountDoorFit.test.tsx,2,2,0,executed
-src/test/accountGlance.test.tsx,18,,,not yet executed
+src/test/accountGlance.test.tsx,18,18,0,executed
 src/test/accountGlanceWiring.test.tsx,7,7,0,executed
 src/test/activeRing.test.tsx,28,28,0,executed
 src/test/adminAddCourseClub.test.tsx,7,7,0,executed
 src/test/adminAnalyticsV3Behaviour.test.tsx,7,7,0,executed
-src/test/adminAnalyticsV3Health.test.tsx,6,,,not yet executed
+src/test/adminAnalyticsV3Health.test.tsx,6,6,0,executed
 src/test/adminAnalyticsV3Journeys.test.tsx,7,7,0,executed
 src/test/adminAnalyticsV3Screens.test.tsx,6,6,0,executed
 src/test/adminCommandCentreV3.test.tsx,33,33,0,executed
@@ -108,9 +108,9 @@ src/test/adminContentV3Courses.test.tsx,9,9,0,executed
 src/test/adminContentV3Newsroom.test.tsx,20,20,0,executed
 src/test/adminContentV3Pages.test.tsx,6,6,0,executed
 src/test/adminContentV3TourData.test.tsx,8,8,0,executed
-src/test/adminCoursePhotoR2.test.ts,5,,,not yet executed
+src/test/adminCoursePhotoR2.test.ts,5,5,0,executed
 src/test/adminCourseSearchFold.test.ts,3,3,0,executed
-src/test/adminCreateClub.test.tsx,4,,,not yet executed
+src/test/adminCreateClub.test.tsx,4,4,0,executed
 src/test/adminHealthRoleLoading.test.tsx,6,6,0,executed
 src/test/adminHoleTagging.test.tsx,19,19,0,executed
 src/test/adminInboxV3.test.tsx,12,12,0,executed
@@ -118,53 +118,53 @@ src/test/adminMembersV3.test.tsx,37,37,0,executed
 src/test/adminSettingsV3.test.tsx,9,9,0,executed
 src/test/allHeroesMatch.test.tsx,20,20,0,executed
 src/test/alsoWeekReads.test.ts,3,3,0,executed
-src/test/alsoWeekRebuild.test.tsx,64,,,not yet executed
+src/test/alsoWeekRebuild.test.tsx,64,64,0,executed
 src/test/alsoWeekSection.test.tsx,6,6,0,executed
 src/test/alsoWeekSpacing.test.ts,13,13,0,executed
 src/test/amateurMembersCache.test.tsx,7,7,0,executed
 src/test/appDownloadGateBadges.test.tsx,4,4,0,executed
-src/test/authCodeStep.test.tsx,5,,,not yet executed
+src/test/authCodeStep.test.tsx,5,5,0,executed
 src/test/authHeroKeyboard.test.tsx,6,6,0,executed
-src/test/authLogoTransition.test.tsx,5,,,not yet executed
+src/test/authLogoTransition.test.tsx,5,5,0,executed
 src/test/authSquircles.test.tsx,6,6,0,executed
-src/test/avatarFallbackCanonical.test.tsx,6,,,not yet executed
-src/test/bc1BusinessCreate.test.tsx,11,,,not yet executed
+src/test/avatarFallbackCanonical.test.tsx,6,6,0,executed
+src/test/bc1BusinessCreate.test.tsx,11,11,0,executed
 src/test/bc2BusinessCreate.test.tsx,23,23,0,executed
-src/test/bc3BusinessCreate.test.tsx,9,,,not yet executed
+src/test/bc3BusinessCreate.test.tsx,9,9,0,executed
 src/test/bc4BusinessCreate.test.tsx,22,22,0,executed
 src/test/bc5BusinessFinish.test.tsx,14,14,0,executed
 src/test/bc5BusinessFlow.test.tsx,9,9,0,executed
-src/test/bc5CreateBusiness.test.ts,13,,,not yet executed
+src/test/bc5CreateBusiness.test.ts,13,13,0,executed
 src/test/be1BusinessEditSettings.test.tsx,26,26,0,executed
 src/test/be2BusinessPreview.test.tsx,33,33,0,executed
 src/test/be3BusinessWhereContact.test.tsx,41,41,0,executed
 src/test/be4BusinessProfileLinks.test.tsx,22,22,0,executed
-src/test/bizcSheetRoot.test.tsx,3,,,not yet executed
+src/test/bizcSheetRoot.test.tsx,3,3,0,executed
 src/test/boardCompetitionChip.test.tsx,5,5,0,executed
 src/test/boardHeadersNoPosPlayer.test.tsx,7,7,0,executed
 src/test/boardRowFlush.test.tsx,5,5,0,executed
 src/test/brandCase.test.ts,16,16,0,executed
 src/test/brief12CloseOut2.test.tsx,8,8,0,executed
-src/test/brief13HeadingCanon.test.tsx,7,,,not yet executed
+src/test/brief13HeadingCanon.test.tsx,7,7,0,executed
 src/test/brief16LevelFallback.test.tsx,5,5,0,executed
 src/test/brief18EyebrowInk.test.tsx,1,1,0,executed
 src/test/brief20Engagement.test.tsx,7,7,0,executed
 src/test/brief20OverlayLayers.test.tsx,13,13,0,executed
 src/test/brief20OverlayRendered.test.tsx,2,2,0,executed
-src/test/brief20ReviewTapDismiss.test.tsx,4,,,not yet executed
-src/test/brief20TileSources.test.tsx,4,,,not yet executed
+src/test/brief20ReviewTapDismiss.test.tsx,4,4,0,executed
+src/test/brief20TileSources.test.tsx,4,4,0,executed
 src/test/brief20WhoToFollow.test.tsx,4,4,0,executed
 src/test/brief21BoardHoles.test.tsx,2,2,0,executed
-src/test/brief21HomeClubButtons.test.tsx,3,,,not yet executed
-src/test/brief21PlayerEyebrows.test.tsx,11,,,not yet executed
+src/test/brief21HomeClubButtons.test.tsx,3,3,0,executed
+src/test/brief21PlayerEyebrows.test.tsx,11,11,0,executed
 src/test/brief21VideoStills.test.ts,3,3,0,executed
-src/test/brief21VideosGrid.test.tsx,2,,,not yet executed
-src/test/brief21ViewerChrome.test.tsx,4,,,not yet executed
+src/test/brief21VideosGrid.test.tsx,2,2,0,executed
+src/test/brief21ViewerChrome.test.tsx,4,4,0,executed
 src/test/brief21bRoundCompleteBody.test.ts,1,1,0,executed
-src/test/brief21bScorecardIntegrity.test.ts,4,,,not yet executed
-src/test/brief21bScorecardWrites.test.ts,3,,,not yet executed
+src/test/brief21bScorecardIntegrity.test.ts,4,4,0,executed
+src/test/brief21bScorecardWrites.test.ts,3,3,0,executed
 src/test/brief22SecondPass.test.ts,10,10,0,executed
-src/test/brief23PostStrip.test.tsx,11,,,not yet executed
+src/test/brief23PostStrip.test.tsx,11,11,0,executed
 src/test/brief24aSetupFixes.test.ts,6,6,0,executed
 src/test/brief24bPendingClub.test.tsx,16,16,0,executed
 src/test/brief25Geocode.test.ts,3,3,0,executed
@@ -179,7 +179,7 @@ src/test/brief32ClbhouzTen.test.tsx,13,13,0,executed
 src/test/brief33CourseTopTen.test.tsx,10,10,0,executed
 src/test/brief34ProfileTenRail.test.tsx,12,12,0,executed
 src/test/brief35ShareCard.test.tsx,11,11,0,executed
-src/test/brief36OneReviewRail.test.tsx,5,,,not yet executed
+src/test/brief36OneReviewRail.test.tsx,5,5,0,executed
 src/test/brief37ProfileSectionTitles.test.tsx,5,5,0,executed
 src/test/brief37aProPronouns.test.tsx,2,2,0,executed
 src/test/brief38FeedTenRail.test.tsx,7,7,0,executed
@@ -188,7 +188,7 @@ src/test/brief40VerifiedTick.test.tsx,7,7,0,executed
 src/test/brief41Geocode.test.ts,7,7,0,executed
 src/test/brief42WatchForYou.test.tsx,16,16,0,executed
 src/test/brief42aTop100Redirect.test.tsx,1,1,0,executed
-src/test/brief43CoachingEveryCoach.test.tsx,7,,,not yet executed
+src/test/brief43CoachingEveryCoach.test.tsx,7,7,0,executed
 src/test/brief44TourFlags.test.tsx,16,16,0,executed
 src/test/brief44aRaceLabels.test.ts,3,3,0,executed
 src/test/brief45TenOwnerScore.test.tsx,6,6,0,executed
@@ -199,13 +199,13 @@ src/test/brief47aSkinsFinal.test.tsx,7,7,0,executed
 src/test/brief49ClubhousePostArrival.test.tsx,8,8,0,executed
 src/test/brief49TopTenAlertsPills.test.tsx,5,5,0,executed
 src/test/brief50NullLastPlayed.test.tsx,3,3,0,executed
-src/test/brief50Played.test.tsx,20,,,not yet executed
-src/test/brief50ProfileCourses.test.tsx,7,,,not yet executed
+src/test/brief50Played.test.tsx,20,20,0,executed
+src/test/brief50ProfileCourses.test.tsx,7,7,0,executed
 src/test/brief50Reminders.test.ts,3,3,0,executed
 src/test/brief51EveryPlayedCourse.test.tsx,9,9,0,executed
 src/test/brief51PlayedReads.test.tsx,4,4,0,executed
-src/test/brief52MessageActions.test.tsx,15,,,not yet executed
-src/test/brief53VerifiedTick.test.tsx,34,,,not yet executed
+src/test/brief52MessageActions.test.tsx,15,15,0,executed
+src/test/brief53VerifiedTick.test.tsx,34,34,0,executed
 src/test/brief54PlayedTickPin.test.ts,1,1,0,executed
 src/test/brief55FreshGate.test.tsx,2,2,0,executed
 src/test/brief55Top100Progress.test.tsx,2,2,0,executed
@@ -219,72 +219,72 @@ src/test/brief57dTournamentCup.test.tsx,11,11,0,executed
 src/test/brief57eHolesSheet.test.tsx,13,13,0,executed
 src/test/brief58AvatarPinch.test.tsx,4,4,0,executed
 src/test/brief58CompareTop100.test.tsx,1,1,0,executed
-src/test/brief58HeadToHeadGross.test.tsx,4,,,not yet executed
-src/test/brief58Profile.test.tsx,7,,,not yet executed
+src/test/brief58HeadToHeadGross.test.tsx,4,4,0,executed
+src/test/brief58Profile.test.tsx,7,7,0,executed
 src/test/brief58PushQueueGuard.test.ts,13,13,0,executed
 src/test/brief59ClubConfirmation.test.tsx,2,2,0,executed
-src/test/brief59EditProfile.test.tsx,16,,,not yet executed
+src/test/brief59EditProfile.test.tsx,16,16,0,executed
 src/test/brief60CoachPros.test.tsx,8,8,0,executed
 src/test/brief62AddendumMedia.test.tsx,5,5,0,executed
 src/test/brief62CoachRowMedia.test.tsx,7,7,0,executed
-src/test/brief62RulingsDuration.test.tsx,5,,,not yet executed
+src/test/brief62RulingsDuration.test.tsx,5,5,0,executed
 src/test/brief63CutBoundary.test.tsx,1,1,0,executed
 src/test/brief63LiveTab.test.tsx,12,12,0,executed
 src/test/brief63Rulings.test.tsx,3,3,0,executed
 src/test/brief63aBetween.test.tsx,4,4,0,executed
 src/test/brief63bStartsToday.test.tsx,3,3,0,executed
 src/test/brief63cSuspended.test.tsx,4,4,0,executed
-src/test/brief63dSearch.test.tsx,4,,,not yet executed
+src/test/brief63dSearch.test.tsx,4,4,0,executed
 src/test/brief64News.test.tsx,36,36,0,executed
-src/test/brief64Story.test.tsx,39,,,not yet executed
+src/test/brief64Story.test.tsx,39,39,0,executed
 src/test/brief65Overview.test.tsx,14,14,0,executed
-src/test/brief66Schedule.test.tsx,20,,,not yet executed
+src/test/brief66Schedule.test.tsx,20,20,0,executed
 src/test/brief67Players.test.tsx,32,32,0,executed
 src/test/brief68News.test.tsx,9,9,0,executed
 src/test/brief69Player.test.tsx,36,36,0,executed
-src/test/brief70TenMedia.test.tsx,7,,,not yet executed
-src/test/brief71PlayerImmersive.test.ts,1,,,not yet executed
-src/test/brief71aPlayerSkeleton.test.tsx,1,,,not yet executed
+src/test/brief70TenMedia.test.tsx,7,7,0,executed
+src/test/brief71PlayerImmersive.test.ts,1,1,0,executed
+src/test/brief71aPlayerSkeleton.test.tsx,1,1,0,executed
 src/test/brief73Top100OneChart.test.tsx,6,6,0,executed
 src/test/brief74SameWeek.test.tsx,7,7,0,executed
-src/test/brief75EventSwitcher.test.tsx,6,,,not yet executed
+src/test/brief75EventSwitcher.test.tsx,6,6,0,executed
 src/test/brief77bWaitlist.test.tsx,6,6,0,executed
-src/test/brief77cSignIn.test.tsx,7,,,not yet executed
+src/test/brief77cSignIn.test.tsx,7,7,0,executed
 src/test/brief77dPayoff.test.tsx,5,5,0,executed
-src/test/brief77eWaitlistNotify.test.tsx,3,,,not yet executed
+src/test/brief77eWaitlistNotify.test.tsx,3,3,0,executed
 src/test/brief77fBandAlignment.test.tsx,10,10,0,executed
 src/test/brief78PlayedRails.test.tsx,16,16,0,executed
 src/test/businessAuthorAppWide.test.tsx,9,9,0,executed
 src/test/businessHeadingCanon.test.tsx,11,11,0,executed
-src/test/businessPostsAlwaysEveryone.test.tsx,6,,,not yet executed
+src/test/businessPostsAlwaysEveryone.test.tsx,6,6,0,executed
 src/test/businessProfile110.test.tsx,126,126,0,executed
 src/test/buttonBaseClassGuard.test.ts,2,2,0,executed
 src/test/canonicalFullscreenViewer.test.tsx,13,13,0,executed
-src/test/canonicalGalleryChrome.test.tsx,8,,,not yet executed
+src/test/canonicalGalleryChrome.test.tsx,8,8,0,executed
 src/test/canonicalHeadingFollowups.test.tsx,9,9,0,executed
 src/test/canonicalSectionHeading.test.tsx,6,6,0,executed
 src/test/canonicalSharedHeads.test.tsx,28,28,0,executed
-src/test/canvasSurfaceToken.test.ts,16,,,not yet executed
+src/test/canvasSurfaceToken.test.ts,16,16,0,executed
 src/test/cardOpenGate.test.tsx,5,5,0,executed
 src/test/caseInsensitivePaths.test.ts,1,1,0,executed
 src/test/categoryBarGrid.test.tsx,8,8,0,executed
-src/test/cb100CoursesRowCaption.test.tsx,1,,,not yet executed
-src/test/cb101ReplySheetLine.test.tsx,2,,,not yet executed
+src/test/cb100CoursesRowCaption.test.tsx,1,1,0,executed
+src/test/cb101ReplySheetLine.test.tsx,2,2,0,executed
 src/test/cb102BusinessWelcome.test.tsx,9,9,0,executed
 src/test/cb103ClubHero.test.tsx,24,24,0,executed
-src/test/cb104ClubYou.test.tsx,31,,,not yet executed
+src/test/cb104ClubYou.test.tsx,31,31,0,executed
 src/test/cb105ClubHowItPlays.test.tsx,13,13,0,executed
 src/test/cb106ClubWhatGolfersSay.test.tsx,22,22,0,executed
 src/test/cb107ClubVisiting.test.tsx,22,22,0,executed
 src/test/cb108ClubFeed.test.tsx,12,12,0,executed
-src/test/cb109MediaFirstEverywhere.test.tsx,9,,,not yet executed
-src/test/cb110CourseReviewsLanding.test.tsx,12,,,not yet executed
+src/test/cb109MediaFirstEverywhere.test.tsx,9,9,0,executed
+src/test/cb110CourseReviewsLanding.test.tsx,12,12,0,executed
 src/test/cb111RoundScoreLed.test.tsx,20,20,0,executed
 src/test/cb112BusinessHero.test.tsx,38,38,0,executed
-src/test/cb113BusinessYouCard.test.tsx,20,,,not yet executed
-src/test/cb114BusinessNearby.test.tsx,19,,,not yet executed
+src/test/cb113BusinessYouCard.test.tsx,20,20,0,executed
+src/test/cb114BusinessNearby.test.tsx,19,19,0,executed
 src/test/cb115BusinessFollowers.test.tsx,16,16,0,executed
-src/test/cb116NameCoach.test.tsx,44,,,not yet executed
+src/test/cb116NameCoach.test.tsx,44,44,0,executed
 src/test/cb117BusinessMentions.test.tsx,22,22,0,executed
 src/test/cb118BusinessVisiting.test.tsx,37,37,0,executed
 src/test/cb119BusinessPosts.test.tsx,16,16,0,executed
@@ -292,10 +292,10 @@ src/test/cb49FullscreenGestures.test.tsx,8,8,0,executed
 src/test/cb49VideoWakeLock.test.tsx,2,2,0,executed
 src/test/cb50Buffering.test.ts,12,12,0,executed
 src/test/cb50BufferingEngine.test.tsx,8,8,0,executed
-src/test/cb52VideoTimings.test.ts,16,,,not yet executed
-src/test/cb531WarmQuality.test.ts,11,,,not yet executed
+src/test/cb52VideoTimings.test.ts,16,16,0,executed
+src/test/cb531WarmQuality.test.ts,11,11,0,executed
 src/test/cb53VerticalWarm.test.ts,9,9,0,executed
-src/test/cb56LikedByReserve.test.tsx,5,,,not yet executed
+src/test/cb56LikedByReserve.test.tsx,5,5,0,executed
 src/test/cb57HeroBoardRemovals.test.tsx,9,9,0,executed
 src/test/cb58LeadersGroup.test.tsx,49,49,0,executed
 src/test/cb60RoundTileCourseLine.test.tsx,3,3,0,executed
@@ -308,19 +308,19 @@ src/test/cb68DoNext.test.tsx,23,23,0,executed
 src/test/cb68DoNextPlacement.test.tsx,1,1,0,executed
 src/test/cb69CourseNameLink.test.tsx,19,19,0,executed
 src/test/cb70CourseMediaOpensTapped.test.tsx,6,6,0,executed
-src/test/cb71ImageUploadName.test.ts,6,,,not yet executed
+src/test/cb71ImageUploadName.test.ts,6,6,0,executed
 src/test/cb74TeamFixes.test.tsx,22,22,0,executed
 src/test/cb75DotOneNoticeDot.test.tsx,1,1,0,executed
-src/test/cb75TeamSectionOne.test.tsx,35,,,not yet executed
+src/test/cb75TeamSectionOne.test.tsx,35,35,0,executed
 src/test/cb76TeamSectionTwo.test.tsx,33,33,0,executed
 src/test/cb77TeamInvites.test.tsx,23,23,0,executed
 src/test/cb78PartC.test.tsx,6,6,0,executed
-src/test/cb78TeamSectionFour.test.tsx,16,,,not yet executed
+src/test/cb78TeamSectionFour.test.tsx,16,16,0,executed
 src/test/cb792InviteHistory.test.tsx,3,3,0,executed
-src/test/cb79InvitePage.test.tsx,13,,,not yet executed
+src/test/cb79InvitePage.test.tsx,13,13,0,executed
 src/test/cb80BusinessPosts.test.tsx,16,16,0,executed
 src/test/cb82InsightsFunnel.test.tsx,21,21,0,executed
-src/test/cb831InsightsPostCount.test.tsx,7,,,not yet executed
+src/test/cb831InsightsPostCount.test.tsx,7,7,0,executed
 src/test/cb83InsightsLoading.test.tsx,6,6,0,executed
 src/test/cb83InsightsVisits.test.tsx,35,35,0,executed
 src/test/cb84InsightsAudience.test.tsx,17,17,0,executed
@@ -328,23 +328,23 @@ src/test/cb85InsightsPosts.test.tsx,20,20,0,executed
 src/test/cb86InsightsFollowers.test.tsx,13,13,0,executed
 src/test/cb87SignupAnalytics.test.tsx,7,7,0,executed
 src/test/cb88InsightsEngagement.test.tsx,18,18,0,executed
-src/test/cb89InsightsReviews.test.tsx,23,,,not yet executed
+src/test/cb89InsightsReviews.test.tsx,23,23,0,executed
 src/test/cb90ReviewsNeutral.test.tsx,12,12,0,executed
-src/test/cb91CoursesTop.test.tsx,6,,,not yet executed
+src/test/cb91CoursesTop.test.tsx,6,6,0,executed
 src/test/cb92HowItPlays.test.tsx,11,11,0,executed
 src/test/cb92HowItPlaysPage.test.tsx,1,1,0,executed
 src/test/cb93HoleByHole.test.tsx,14,14,0,executed
 src/test/cb94CardAgainstCourse.test.tsx,8,8,0,executed
-src/test/cb95TeeSheet.test.tsx,22,,,not yet executed
+src/test/cb95TeeSheet.test.tsx,22,22,0,executed
 src/test/cb96WhoPlays.test.tsx,11,11,0,executed
 src/test/cb971TitleTracking.test.ts,1,1,0,executed
 src/test/cb97TeesRecords.test.tsx,7,7,0,executed
-src/test/cb98PageEnd.test.tsx,5,,,not yet executed
-src/test/cb98Sample.test.tsx,7,,,not yet executed
+src/test/cb98PageEnd.test.tsx,5,5,0,executed
+src/test/cb98Sample.test.tsx,7,7,0,executed
 src/test/cb99InsightsCourse.test.tsx,25,25,0,executed
 src/test/ch1ChampionsTidy.test.tsx,7,7,0,executed
 src/test/champions90.test.tsx,28,28,0,executed
-src/test/championsElsewhere.test.tsx,6,,,not yet executed
+src/test/championsElsewhere.test.tsx,6,6,0,executed
 src/test/championsNetSource.test.tsx,6,6,0,executed
 src/test/championsState1.test.tsx,5,5,0,executed
 src/test/championsState2.test.tsx,7,7,0,executed
@@ -353,58 +353,58 @@ src/test/circleHandicap.test.ts,11,11,0,executed
 src/test/claimCourseSheetRebuild.test.tsx,11,11,0,executed
 src/test/climb.test.ts,10,10,0,executed
 src/test/club115.test.tsx,0,39,39,executed
-src/test/clubGolferRecords.test.ts,6,,,not yet executed
+src/test/clubGolferRecords.test.ts,6,6,0,executed
 src/test/clubhouseCommentsTappedPost.test.tsx,5,5,0,executed
-src/test/clubhouseExploreHeadingCanon.test.tsx,5,,,not yet executed
+src/test/clubhouseExploreHeadingCanon.test.tsx,5,5,0,executed
 src/test/cm1Community.test.tsx,17,17,0,executed
 src/test/coach108.test.tsx,67,67,0,executed
 src/test/coach109.test.tsx,52,52,0,executed
 src/test/coach113.test.tsx,76,76,0,executed
 src/test/comingUpReads.test.ts,9,9,0,executed
 src/test/comingUpRules.test.ts,26,26,0,executed
-src/test/comingUpSection.test.tsx,27,,,not yet executed
+src/test/comingUpSection.test.tsx,27,27,0,executed
 src/test/commentLikesActor.test.tsx,3,3,0,executed
 src/test/commentPhotoR2.test.tsx,4,4,0,executed
 src/test/commentsNetScore.test.tsx,5,5,0,executed
 src/test/commentsSheetCounts.test.ts,9,9,0,executed
-src/test/competitionBoards.test.tsx,9,,,not yet executed
-src/test/completedWeekFacts.test.tsx,31,,,not yet executed
-src/test/composerHoleTags.test.tsx,33,,,not yet executed
-src/test/composerTagging.test.tsx,12,,,not yet executed
+src/test/competitionBoards.test.tsx,9,9,0,executed
+src/test/completedWeekFacts.test.tsx,31,31,0,executed
+src/test/composerHoleTags.test.tsx,33,33,0,executed
+src/test/composerTagging.test.tsx,12,12,0,executed
 src/test/connectDoneChrome.test.tsx,8,8,0,executed
-src/test/connectIntroTryIt.test.tsx,11,,,not yet executed
+src/test/connectIntroTryIt.test.tsx,11,11,0,executed
 src/test/connectWhsAttemptRules.test.ts,3,3,0,executed
-src/test/contentReactionsActor.test.tsx,4,,,not yet executed
+src/test/contentReactionsActor.test.tsx,4,4,0,executed
 src/test/contentReactionsLikersKey.test.tsx,2,2,0,executed
 src/test/courseCardV3.test.tsx,9,9,0,executed
 src/test/courseDetailHeadingCanon.test.tsx,6,6,0,executed
-src/test/courseGallery.test.tsx,48,,,not yet executed
+src/test/courseGallery.test.tsx,48,48,0,executed
 src/test/courseGalleryOpening.test.tsx,10,10,0,executed
 src/test/courseGalleryPrefetch.test.tsx,2,2,0,executed
-src/test/courseHeroesMatch.test.tsx,9,,,not yet executed
+src/test/courseHeroesMatch.test.tsx,9,9,0,executed
 src/test/courseHonours.test.tsx,7,7,0,executed
 src/test/courseLately84.test.tsx,10,10,0,executed
 src/test/courseLatelyTiles.test.tsx,16,16,0,executed
-src/test/courseLegacyCard.test.tsx,6,,,not yet executed
+src/test/courseLegacyCard.test.tsx,6,6,0,executed
 src/test/courseListCardOutlineGuard.test.ts,6,6,0,executed
 src/test/courseListCardV2.test.tsx,25,25,0,executed
 src/test/courseListFacesV2.test.tsx,3,3,0,executed
 src/test/courseListViewToggle.test.tsx,21,21,0,executed
 src/test/courseMappingOnSync.test.ts,13,13,0,executed
-src/test/courseMediaV2.test.tsx,9,,,not yet executed
-src/test/courseMediaViewerAddendum.test.tsx,6,,,not yet executed
+src/test/courseMediaV2.test.tsx,9,9,0,executed
+src/test/courseMediaViewerAddendum.test.tsx,6,6,0,executed
 src/test/coursePageStates87.test.tsx,30,30,0,executed
-src/test/coursePageTop82.test.tsx,16,,,not yet executed
+src/test/coursePageTop82.test.tsx,16,16,0,executed
 src/test/coursePersonalStatusSplit.test.ts,4,4,0,executed
 src/test/coursePlaceTagging.test.tsx,11,11,0,executed
-src/test/courseRailAutoplay.test.tsx,18,,,not yet executed
+src/test/courseRailAutoplay.test.tsx,18,18,0,executed
 src/test/courseRatingConsistency.test.ts,19,19,0,executed
 src/test/courseRecordSignal.test.ts,3,3,0,executed
 src/test/courseTabLower86.test.tsx,20,20,0,executed
 src/test/courseTees85.test.tsx,13,13,0,executed
 src/test/courseTitleNameVerdict.test.tsx,1,1,0,executed
 src/test/courseVerdict.test.ts,6,6,0,executed
-src/test/courseVerdict83.test.tsx,9,,,not yet executed
+src/test/courseVerdict83.test.tsx,9,9,0,executed
 src/test/courseWebsiteSheet.test.tsx,16,16,0,executed
 src/test/coursesBrowseHighestRatedRemoval.test.tsx,3,3,0,executed
 src/test/coursesHeroPlaceScrim.test.tsx,10,10,0,executed
@@ -422,12 +422,12 @@ src/test/coursesWholePageHold.test.tsx,3,3,0,executed
 src/test/cr1CreatorChoice.test.tsx,8,8,0,executed
 src/test/cr2CreatorProfile.test.tsx,13,13,0,executed
 src/test/cs1CourseLately.test.tsx,11,11,0,executed
-src/test/cssImportOrder.test.ts,4,,,not yet executed
+src/test/cssImportOrder.test.ts,4,4,0,executed
 src/test/currentSeason.test.ts,11,11,0,executed
 src/test/currentSeasonRankings.test.ts,6,6,0,executed
 src/test/dedupeStream.test.ts,3,3,0,executed
 src/test/defendsParColors.test.tsx,2,2,0,executed
-src/test/defendsParTypes.test.ts,7,,,not yet executed
+src/test/defendsParTypes.test.ts,7,7,0,executed
 src/test/dropUnresolvedRounds.test.ts,7,7,0,executed
 src/test/effectiveCurrentRound.test.tsx,18,18,0,executed
 src/test/ep1EditProfile.test.tsx,14,14,0,executed
@@ -444,12 +444,12 @@ src/test/er3LongFormRails.test.tsx,10,10,0,executed
 src/test/expRing1.test.tsx,3,3,0,executed
 src/test/exploreAllTabTrial.test.ts,4,4,0,executed
 src/test/exploreCardTreatment.test.ts,21,21,0,executed
-src/test/exploreCopy.test.ts,44,,,not yet executed
+src/test/exploreCopy.test.ts,44,44,0,executed
 src/test/exploreHeroCard.test.tsx,30,30,0,executed
 src/test/exploreNetChips.test.tsx,33,33,0,executed
 src/test/exploreRankCards.test.ts,7,7,0,executed
 src/test/exploreRatingCountLocales.test.ts,6,6,0,executed
-src/test/exploreReviewTileC5.test.tsx,13,,,not yet executed
+src/test/exploreReviewTileC5.test.tsx,13,13,0,executed
 src/test/exploreRoundCardEngagement.test.tsx,9,9,0,executed
 src/test/exploreRoundEngagementHooks.test.tsx,2,2,0,executed
 src/test/exploreRoundFeats.test.ts,16,16,0,executed
@@ -458,15 +458,15 @@ src/test/exploreRoundShapeUnderParFill.test.tsx,5,5,0,executed
 src/test/exploreRoundTileLikedByNoBubble.test.tsx,1,1,0,executed
 src/test/exploreRoundTreatment.test.ts,18,18,0,executed
 src/test/exploreSheetShell.test.tsx,7,7,0,executed
-src/test/exploreShelfHeadCanon.test.tsx,4,,,not yet executed
+src/test/exploreShelfHeadCanon.test.tsx,4,4,0,executed
 src/test/exploreStoryTileTourHero.test.tsx,8,8,0,executed
 src/test/exploreWatchLikeCache.test.tsx,3,3,0,executed
-src/test/eyebrowColourCanon.test.tsx,10,,,not yet executed
-src/test/featRarityLines.test.ts,20,,,not yet executed
-src/test/featuredReviewPostOnce.test.ts,1,,,not yet executed
+src/test/eyebrowColourCanon.test.tsx,10,10,0,executed
+src/test/featRarityLines.test.ts,20,20,0,executed
+src/test/featuredReviewPostOnce.test.ts,1,1,0,executed
 src/test/featuredRoundChamp.test.tsx,6,6,0,executed
 src/test/featuredRoundCorrections.test.tsx,3,3,0,executed
-src/test/featuredRoundNet.test.tsx,3,,,not yet executed
+src/test/featuredRoundNet.test.tsx,3,3,0,executed
 src/test/featuredRoundOptionB.test.tsx,5,5,0,executed
 src/test/featuredRoundTrigger.test.ts,14,14,0,executed
 src/test/featuredTop100Active.test.ts,2,2,0,executed
@@ -482,21 +482,21 @@ src/test/feedReviewGlass.test.tsx,10,10,0,executed
 src/test/feedRoundNet.test.tsx,15,15,0,executed
 src/test/feedRoundUnderParFill.test.tsx,5,5,0,executed
 src/test/feedTourLead.test.tsx,34,34,0,executed
-src/test/fieldExcludingViewerHasOneHome.test.ts,10,,,not yet executed
+src/test/fieldExcludingViewerHasOneHome.test.ts,10,10,0,executed
 src/test/fix6CommentsSurface.test.tsx,1,1,0,executed
 src/test/fix6Cropper.test.tsx,1,1,0,executed
-src/test/fix6SetupGuard.test.tsx,15,,,not yet executed
-src/test/fixGridClearance.test.ts,9,,,not yet executed
+src/test/fix6SetupGuard.test.tsx,15,15,0,executed
+src/test/fixGridClearance.test.ts,9,9,0,executed
 src/test/fixLiveDot1.test.tsx,3,3,0,executed
 src/test/fixOverflowSource.test.ts,9,9,0,executed
 src/test/fixProfileCompare1.test.tsx,6,6,0,executed
 src/test/fixProfileCompare1Close.test.tsx,1,1,0,executed
-src/test/fixRoNoise1.test.tsx,6,,,not yet executed
-src/test/fixTourNotif1.test.tsx,6,,,not yet executed
+src/test/fixRoNoise1.test.tsx,6,6,0,executed
+src/test/fixTourNotif1.test.tsx,6,6,0,executed
 src/test/fixUnblock2.test.tsx,4,4,0,executed
 src/test/followTilesB.test.tsx,22,22,0,executed
 src/test/followUpRulings.test.tsx,7,7,0,executed
-src/test/formatAgo.test.ts,7,,,not yet executed
+src/test/formatAgo.test.ts,7,7,0,executed
 src/test/fourFixes.test.tsx,9,9,0,executed
 src/test/freeEmailDomains.parity.test.ts,3,3,0,executed
 src/test/fsNotch1.test.tsx,6,6,0,executed
@@ -504,37 +504,37 @@ src/test/fullscreenHoleTileRow.test.tsx,4,4,0,executed
 src/test/fullscreenStackAndUploadWhite.test.tsx,3,3,0,executed
 src/test/fullscreenViewer79B.test.tsx,16,16,0,executed
 src/test/fullscreenViewerFollow.test.tsx,8,8,0,executed
-src/test/fullscreenViewerRedesign.test.tsx,10,,,not yet executed
+src/test/fullscreenViewerRedesign.test.tsx,10,10,0,executed
 src/test/fullscreenViewerStack.test.tsx,15,15,0,executed
 src/test/funnelTracking1.test.tsx,7,7,0,executed
-src/test/fw1FeaturedRead.test.tsx,5,,,not yet executed
-src/test/g2aCourseTabs.test.tsx,5,,,not yet executed
+src/test/fw1FeaturedRead.test.tsx,5,5,0,executed
+src/test/g2aCourseTabs.test.tsx,5,5,0,executed
 src/test/g2bTourHeaders.test.tsx,11,11,0,executed
 src/test/g2cRoundsHeader.test.tsx,7,7,0,executed
 src/test/g2dVideoGrids.test.tsx,17,17,0,executed
 src/test/g2eFindPeopleHeader.test.tsx,7,7,0,executed
 src/test/g2fActivityHeader.test.tsx,9,9,0,executed
-src/test/galleryControls.test.tsx,9,,,not yet executed
-src/test/geocodeGolfClub.test.ts,13,,,not yet executed
+src/test/galleryControls.test.tsx,9,9,0,executed
+src/test/geocodeGolfClub.test.ts,13,13,0,executed
 src/test/geocodePlayedClubs.test.ts,33,33,0,executed
-src/test/geocodePlayedClubsBudget.test.ts,5,,,not yet executed
+src/test/geocodePlayedClubsBudget.test.ts,5,5,0,executed
 src/test/gi1GuestIslandReducedMotion.test.tsx,2,2,0,executed
 src/test/glassToastsOneConfirmation.test.tsx,5,5,0,executed
 src/test/golfTravelCategory.test.ts,8,8,0,executed
 src/test/golferVerificationMessages.test.ts,6,6,0,executed
 src/test/guestBrowsing.test.tsx,28,28,0,executed
-src/test/guestEntryPoints.test.tsx,12,,,not yet executed
+src/test/guestEntryPoints.test.tsx,12,12,0,executed
 src/test/guestMintAllowed.test.tsx,16,16,0,executed
 src/test/guestScrollLockShortPage.test.tsx,5,5,0,executed
 src/test/guestSessionHold.test.tsx,7,7,0,executed
-src/test/guestSignIn.test.tsx,11,,,not yet executed
+src/test/guestSignIn.test.tsx,11,11,0,executed
 src/test/guestStage2.test.tsx,11,11,0,executed
 src/test/guestStage21.test.tsx,6,6,0,executed
-src/test/guestStage22.test.tsx,5,,,not yet executed
+src/test/guestStage22.test.tsx,5,5,0,executed
 src/test/guestStage23.test.tsx,10,10,0,executed
 src/test/guestStage24.test.tsx,5,5,0,executed
 src/test/guestStage25.test.tsx,9,9,0,executed
-src/test/guestStage27.test.tsx,5,,,not yet executed
+src/test/guestStage27.test.tsx,5,5,0,executed
 src/test/guestStage27SwitchOff.test.tsx,1,1,0,executed
 src/test/guestStage3.test.tsx,5,5,0,executed
 src/test/guestSwitchOff.test.tsx,2,2,0,executed
@@ -542,32 +542,32 @@ src/test/handicapReconnectFlow.test.tsx,3,3,0,executed
 src/test/hb2ExploreDock.test.tsx,10,10,0,executed
 src/test/hb3CoursesDock.test.tsx,9,9,0,executed
 src/test/hb4CourseBackName.test.tsx,10,10,0,executed
-src/test/hb5ProfileBackName.test.tsx,13,,,not yet executed
+src/test/hb5ProfileBackName.test.tsx,13,13,0,executed
 src/test/hb6Group1.test.tsx,27,27,0,executed
 src/test/hcpChartTone.test.tsx,3,3,0,executed
 src/test/headerB1.test.tsx,16,16,0,executed
 src/test/headshotS3Encode.test.ts,4,4,0,executed
-src/test/heldFrameCB28.test.tsx,6,,,not yet executed
+src/test/heldFrameCB28.test.tsx,6,6,0,executed
 src/test/heroBandsNoDividers.test.ts,3,3,0,executed
-src/test/heroBlocks.test.tsx,15,,,not yet executed
+src/test/heroBlocks.test.tsx,15,15,0,executed
 src/test/heroBoardExpand.test.tsx,18,18,0,executed
 src/test/heroCarouselHandover.test.tsx,15,15,0,executed
 src/test/heroConnectExample.test.tsx,16,16,0,executed
 src/test/heroConnectPanel.test.tsx,5,5,0,executed
 src/test/heroCourseRecordNames.test.ts,4,4,0,executed
 src/test/heroHeadRender.test.tsx,14,14,0,executed
-src/test/heroHeadRules.test.ts,77,,,not yet executed
-src/test/heroScrimCanon.test.ts,4,,,not yet executed
+src/test/heroHeadRules.test.ts,77,77,0,executed
+src/test/heroScrimCanon.test.ts,4,4,0,executed
 src/test/heroStartLine.test.tsx,4,4,0,executed
 src/test/hh3EntryGate.test.tsx,3,3,0,executed
 src/test/hh3HeadToHead.test.tsx,24,24,0,executed
 src/test/holeInlineAutoplay.test.tsx,16,16,0,executed
-src/test/holeLibraryVideosStage2.test.tsx,20,,,not yet executed
-src/test/holeMediaTidy.test.tsx,9,,,not yet executed
+src/test/holeLibraryVideosStage2.test.tsx,20,20,0,executed
+src/test/holeMediaTidy.test.tsx,9,9,0,executed
 src/test/holeMediaVideos.test.tsx,16,16,0,executed
-src/test/holePanelCarousel.test.tsx,12,,,not yet executed
+src/test/holePanelCarousel.test.tsx,12,12,0,executed
 src/test/holePhotoError.test.ts,3,3,0,executed
-src/test/holePhotoFastPaths.test.tsx,16,,,not yet executed
+src/test/holePhotoFastPaths.test.tsx,16,16,0,executed
 src/test/holePhotoPicker.test.tsx,6,6,0,executed
 src/test/holePhotoTagging.test.tsx,9,9,0,executed
 src/test/holePhotoVerdict.test.ts,7,7,0,executed
@@ -576,7 +576,7 @@ src/test/holeTagOwnerControls.test.tsx,22,22,0,executed
 src/test/holeTagSingleToast.test.tsx,1,1,0,executed
 src/test/holeTilesBoardBuild.test.tsx,14,14,0,executed
 src/test/holeViewerItems.test.ts,4,4,0,executed
-src/test/holeWalk.test.tsx,28,,,not yet executed
+src/test/holeWalk.test.tsx,28,28,0,executed
 src/test/holeWalkNoRounds.test.tsx,13,13,0,executed
 src/test/homeRailCadence.test.ts,5,5,0,executed
 src/test/homeRailEmpty.test.tsx,1,1,0,executed
@@ -584,56 +584,56 @@ src/test/hs2ConnectSeat.test.tsx,21,21,0,executed
 src/test/if1InviteSheet.test.tsx,42,42,0,executed
 src/test/inboxRailAvatarRing.test.tsx,3,3,0,executed
 src/test/inboxWorkTheQueue.test.ts,8,8,0,executed
-src/test/invalidateHandicapPrivacyCaches.test.ts,1,,,not yet executed
-src/test/islandSoftFade.test.tsx,33,,,not yet executed
+src/test/invalidateHandicapPrivacyCaches.test.ts,1,1,0,executed
+src/test/islandSoftFade.test.tsx,33,33,0,executed
 src/test/islandSquircle.test.tsx,8,8,0,executed
 src/test/islandsNav.test.tsx,24,24,0,executed
-src/test/islandsRound2.test.tsx,8,,,not yet executed
+src/test/islandsRound2.test.tsx,8,8,0,executed
 src/test/keyboardDismiss.test.tsx,11,11,0,executed
 src/test/kindRails.test.tsx,15,15,0,executed
 src/test/lastFiveCounting.test.tsx,7,7,0,executed
-src/test/lastYearTourScope.test.tsx,2,,,not yet executed
+src/test/lastYearTourScope.test.tsx,2,2,0,executed
 src/test/latestCoursesRailHeight.test.tsx,6,6,0,executed
 src/test/latestCoursesSection.test.tsx,21,21,0,executed
-src/test/latestHolesSection.test.tsx,32,,,not yet executed
+src/test/latestHolesSection.test.tsx,32,32,0,executed
 src/test/latestHolesSwipeCaption.test.tsx,7,7,0,executed
-src/test/latestReviewHeroLoading.test.tsx,1,,,not yet executed
+src/test/latestReviewHeroLoading.test.tsx,1,1,0,executed
 src/test/latestReviewMediaTaps.test.tsx,3,3,0,executed
 src/test/latestReviewTap.test.tsx,1,1,0,executed
 src/test/latestReviewsTwoReads.test.tsx,8,8,0,executed
 src/test/launchStatusBar.test.ts,3,3,0,executed
 src/test/leaderboardRealtimeCoalesce.test.tsx,6,6,0,executed
-src/test/leaderboardsPage.test.tsx,19,,,not yet executed
+src/test/leaderboardsPage.test.tsx,19,19,0,executed
 src/test/leaderboardsScorePairs.test.tsx,3,3,0,executed
 src/test/leaderboardsSection.test.tsx,8,8,0,executed
-src/test/likedByCollapse.test.tsx,9,,,not yet executed
-src/test/likedByRowNoBubble.test.tsx,2,,,not yet executed
+src/test/likedByCollapse.test.tsx,9,9,0,executed
+src/test/likedByRowNoBubble.test.tsx,2,2,0,executed
 src/test/likesSheetTiers.test.tsx,6,6,0,executed
 src/test/linePicks.test.tsx,19,19,0,executed
 src/test/linkedHandicapDone.test.tsx,4,4,0,executed
-src/test/linkedHandicapManage.test.tsx,3,,,not yet executed
-src/test/linkedHandicapProfile.test.tsx,6,,,not yet executed
-src/test/linkedHandicapState.test.tsx,9,,,not yet executed
-src/test/linkedImportedCounts.test.tsx,2,,,not yet executed
-src/test/liveBoardTeeAndZone.test.tsx,10,,,not yet executed
+src/test/linkedHandicapManage.test.tsx,3,3,0,executed
+src/test/linkedHandicapProfile.test.tsx,6,6,0,executed
+src/test/linkedHandicapState.test.tsx,9,9,0,executed
+src/test/linkedImportedCounts.test.tsx,2,2,0,executed
+src/test/liveBoardTeeAndZone.test.tsx,10,10,0,executed
 src/test/localeEnglishOnly.test.ts,3,3,0,executed
 src/test/majorWholeWord.test.ts,9,9,0,executed
 src/test/media92.test.tsx,25,25,0,executed
 src/test/mediaEmptyAddFlow.test.tsx,13,13,0,executed
-src/test/mediaEmptyStates.test.tsx,9,,,not yet executed
+src/test/mediaEmptyStates.test.tsx,9,9,0,executed
 src/test/mediaEmptyStatesR.test.tsx,10,10,0,executed
 src/test/mediaPreviewEdgeBounce.test.tsx,3,3,0,executed
-src/test/mediaRetag.test.tsx,10,,,not yet executed
+src/test/mediaRetag.test.tsx,10,10,0,executed
 src/test/mediaRetagOneStep.test.tsx,7,7,0,executed
-src/test/mediaTagFix.test.ts,7,,,not yet executed
+src/test/mediaTagFix.test.ts,7,7,0,executed
 src/test/mediaTrayAddTileFirst.test.tsx,4,4,0,executed
 src/test/mediaTrust.test.tsx,5,5,0,executed
 src/test/mediaV3.test.tsx,18,18,0,executed
 src/test/memberBadgeCard.test.tsx,23,23,0,executed
 src/test/memberDataFreshness.test.ts,4,4,0,executed
 src/test/memberFaces.test.tsx,8,8,0,executed
-src/test/memberFacesFullColumns.test.tsx,4,,,not yet executed
-src/test/memberRadarDisplay.test.ts,4,,,not yet executed
+src/test/memberFacesFullColumns.test.tsx,4,4,0,executed
+src/test/memberRadarDisplay.test.ts,4,4,0,executed
 src/test/memberRadarMessaging.test.tsx,2,2,0,executed
 src/test/memberRadarRules.test.ts,6,6,0,executed
 src/test/memberShotCredit.test.tsx,6,6,0,executed
@@ -651,21 +651,21 @@ src/test/missingLeaderboards.test.ts,4,4,0,executed
 src/test/momentReviewPages.test.tsx,3,3,0,executed
 src/test/moveDialogVideoPreview.test.tsx,7,7,0,executed
 src/test/ms1MessagesHeadToHead.test.tsx,28,28,0,executed
-src/test/ms2MessagesFourball.test.tsx,14,,,not yet executed
+src/test/ms2MessagesFourball.test.tsx,14,14,0,executed
 src/test/ms3MessagesShare.test.tsx,14,14,0,executed
-src/test/navSq1.test.tsx,3,,,not yet executed
-src/test/navTourLiveLabel.test.tsx,3,,,not yet executed
-src/test/newsBottomClearance.test.ts,3,,,not yet executed
+src/test/navSq1.test.tsx,3,3,0,executed
+src/test/navTourLiveLabel.test.tsx,3,3,0,executed
+src/test/newsBottomClearance.test.ts,3,3,0,executed
 src/test/newsFixes.test.tsx,5,5,0,executed
 src/test/newsIslands.test.tsx,11,11,0,executed
 src/test/noPressScale.test.ts,2,2,0,executed
 src/test/notRoundPostGuard.test.ts,1,1,0,executed
-src/test/ob13AuthHolding.test.tsx,4,,,not yet executed
+src/test/ob13AuthHolding.test.tsx,4,4,0,executed
 src/test/ob14LinkedElsewhere.test.tsx,5,5,0,executed
 src/test/ob15SetupConnect.test.tsx,5,5,0,executed
 src/test/ob1Welcome.test.tsx,81,81,0,executed
-src/test/oneIndexChart.test.tsx,10,,,not yet executed
-src/test/oneMarkPerMember.test.tsx,20,,,not yet executed
+src/test/oneIndexChart.test.tsx,10,10,0,executed
+src/test/oneMarkPerMember.test.tsx,20,20,0,executed
 src/test/ourRecordResultsOnly.test.tsx,5,5,0,executed
 src/test/ourRecordV2.test.tsx,19,19,0,executed
 src/test/overflowRightIsland.test.tsx,14,14,0,executed
@@ -673,47 +673,47 @@ src/test/overviewCloseTheGap.test.tsx,8,8,0,executed
 src/test/overviewHeroBStrip.test.tsx,12,12,0,executed
 src/test/overviewHybridPhotoNavigation.test.tsx,2,2,0,executed
 src/test/overviewNarrowFixes.test.tsx,4,4,0,executed
-src/test/overviewNewsN1.test.tsx,3,,,not yet executed
-src/test/overviewNewsReads.test.tsx,10,,,not yet executed
+src/test/overviewNewsN1.test.tsx,3,3,0,executed
+src/test/overviewNewsReads.test.tsx,10,10,0,executed
 src/test/overviewNewsRebuild.test.tsx,66,66,0,executed
 src/test/overviewRhythm.test.tsx,22,22,0,executed
-src/test/overviewRoundParity.test.tsx,19,,,not yet executed
+src/test/overviewRoundParity.test.tsx,19,19,0,executed
 src/test/overviewTightIntro.test.ts,1,1,0,executed
-src/test/overviewTourButtons.test.tsx,11,,,not yet executed
+src/test/overviewTourButtons.test.tsx,11,11,0,executed
 src/test/overviewTypeScale.test.tsx,6,6,0,executed
 src/test/overviewUpcomingCupRead.test.tsx,3,3,0,executed
 src/test/owgrCronAuth.test.ts,7,7,0,executed
 src/test/owgrEventGeography.test.ts,6,6,0,executed
-src/test/owgrEventImportRules.test.ts,6,,,not yet executed
+src/test/owgrEventImportRules.test.ts,6,6,0,executed
 src/test/owgrParse.test.ts,22,22,0,executed
 src/test/pageScroller.test.ts,7,7,0,executed
-src/test/persistedCourseSignals.test.tsx,2,,,not yet executed
+src/test/persistedCourseSignals.test.tsx,2,2,0,executed
 src/test/personalBestsShelf.test.tsx,3,3,0,executed
 src/test/pf1ComposerGolf.test.tsx,19,19,0,executed
-src/test/pf1Drafts.test.ts,6,,,not yet executed
+src/test/pf1Drafts.test.ts,6,6,0,executed
 src/test/pf1bFeedCard.test.tsx,8,8,0,executed
 src/test/pf1bPostGolfContext.test.tsx,22,22,0,executed
 src/test/pf2HoleGuide.test.tsx,13,13,0,executed
 src/test/pf3aVideoComposerMounted.test.tsx,1,1,0,executed
-src/test/pf3aVideoRules.test.ts,27,,,not yet executed
-src/test/pf3aVideoUi.test.tsx,13,,,not yet executed
-src/test/pf3aVideoWrites.test.tsx,9,,,not yet executed
+src/test/pf3aVideoRules.test.ts,27,27,0,executed
+src/test/pf3aVideoUi.test.tsx,13,13,0,executed
+src/test/pf3aVideoWrites.test.tsx,9,9,0,executed
 src/test/pf3bVideoDetails.test.tsx,14,14,0,executed
 src/test/pf3bVideoSheet.test.tsx,10,10,0,executed
-src/test/pf3bVideoSurfaces.test.tsx,6,,,not yet executed
+src/test/pf3bVideoSurfaces.test.tsx,6,6,0,executed
 src/test/pf3cRoundRules.test.ts,30,30,0,executed
 src/test/pf3cRoundUi.test.tsx,21,21,0,executed
 src/test/pf3cRoundWrites.test.tsx,13,13,0,executed
 src/test/pf4ComposerRules.test.tsx,26,26,0,executed
 src/test/photoCropperWholePhoto.test.tsx,5,5,0,executed
 src/test/pickRing.test.tsx,2,2,0,executed
-src/test/pickSheetV2.test.tsx,1,,,not yet executed
+src/test/pickSheetV2.test.tsx,1,1,0,executed
 src/test/pickTees24Hour.test.tsx,4,4,0,executed
-src/test/picksBeforeFirstTee.test.tsx,6,,,not yet executed
+src/test/picksBeforeFirstTee.test.tsx,6,6,0,executed
 src/test/picksCleanReasons.test.ts,2,2,0,executed
 src/test/picksEnabledForTour.test.ts,9,9,0,executed
-src/test/picksFieldCheck.test.ts,9,,,not yet executed
-src/test/picksLock.test.ts,8,,,not yet executed
+src/test/picksFieldCheck.test.ts,9,9,0,executed
+src/test/picksLock.test.ts,8,8,0,executed
 src/test/picksSheetCopy.test.ts,5,5,0,executed
 src/test/pk1RecordHeading.test.tsx,9,9,0,executed
 src/test/pk2WinnerChance.test.tsx,5,5,0,executed
@@ -722,38 +722,38 @@ src/test/playedMemberMediaAutoplay.test.tsx,6,6,0,executed
 src/test/playedWithTags.test.tsx,13,13,0,executed
 src/test/playerInitialAvatar.test.tsx,7,7,0,executed
 src/test/playerRebuildPage.test.tsx,13,13,0,executed
-src/test/playerRebuildRules.test.ts,52,,,not yet executed
+src/test/playerRebuildRules.test.ts,52,52,0,executed
 src/test/playerSeason.test.ts,5,5,0,executed
 src/test/playersIslands.test.tsx,9,9,0,executed
-src/test/playersPage.test.tsx,13,,,not yet executed
+src/test/playersPage.test.tsx,13,13,0,executed
 src/test/playersRules.test.ts,34,34,0,executed
-src/test/portraitReviewCards80A.test.tsx,9,,,not yet executed
-src/test/postAuthorBusiness.test.tsx,8,,,not yet executed
+src/test/portraitReviewCards80A.test.tsx,9,9,0,executed
+src/test/postAuthorBusiness.test.tsx,8,8,0,executed
 src/test/postCourseBandNoRating.test.tsx,2,2,0,executed
 src/test/postFlowNoMember.test.tsx,1,1,0,executed
 src/test/postFlowPlayedWithRounds.test.tsx,7,7,0,executed
 src/test/postFlowRules.test.ts,28,28,0,executed
 src/test/postFlowScreens.test.tsx,21,21,0,executed
-src/test/postLikesOneStore.test.tsx,3,,,not yet executed
+src/test/postLikesOneStore.test.tsx,3,3,0,executed
 src/test/postOrReviewSheet.test.tsx,15,15,0,executed
 src/test/postPageFollowup.test.tsx,3,3,0,executed
 src/test/postPageGolf.test.tsx,18,18,0,executed
 src/test/postReviewTab.test.tsx,2,2,0,executed
 src/test/postUploadCoverCorrections.test.tsx,6,6,0,executed
 src/test/postWithErrorSurface.test.ts,9,9,0,executed
-src/test/previewFix1.test.tsx,10,,,not yet executed
+src/test/previewFix1.test.tsx,10,10,0,executed
 src/test/previewFix2.test.tsx,10,10,0,executed
-src/test/proAskSection.test.tsx,35,,,not yet executed
+src/test/proAskSection.test.tsx,35,35,0,executed
 src/test/proBadgeMembers.test.ts,12,12,0,executed
 src/test/proCollectionRules.test.ts,17,17,0,executed
 src/test/proCollectionSections.test.tsx,20,20,0,executed
-src/test/proLabelCoverage.test.ts,73,,,not yet executed
+src/test/proLabelCoverage.test.ts,73,73,0,executed
 src/test/proLabelMemberRows.test.tsx,5,5,0,executed
 src/test/proOwgrAtApproval.test.tsx,12,12,0,executed
 src/test/proOwnHandicapState.test.tsx,3,3,0,executed
 src/test/proOwnerClubs.test.tsx,4,4,0,executed
 src/test/proOwnerRedesign.test.tsx,18,18,0,executed
-src/test/proPolish.test.tsx,7,,,not yet executed
+src/test/proPolish.test.tsx,7,7,0,executed
 src/test/proPolishAdmin.test.tsx,7,7,0,executed
 src/test/proProfileBuildOne.test.tsx,11,11,0,executed
 src/test/proProfileBuildOneB.test.tsx,50,50,0,executed
@@ -761,17 +761,17 @@ src/test/proProfileBuildOneRules.test.ts,17,17,0,executed
 src/test/proProfileOwnerMenu.test.tsx,4,4,0,executed
 src/test/proProfileScale.test.tsx,8,8,0,executed
 src/test/proProfileSeason.test.tsx,7,7,0,executed
-src/test/proResultsSwitch.test.tsx,5,,,not yet executed
+src/test/proResultsSwitch.test.tsx,5,5,0,executed
 src/test/proResultsSwitchPage.test.tsx,2,2,0,executed
 src/test/proSeasonForm.test.tsx,43,43,0,executed
-src/test/proStatusControls.test.tsx,19,,,not yet executed
+src/test/proStatusControls.test.tsx,19,19,0,executed
 src/test/proStatusSurfaceCoverage.test.tsx,13,13,0,executed
 src/test/proThreadNameElement.test.tsx,1,1,0,executed
 src/test/proVerification1.test.tsx,43,43,0,executed
 src/test/proVerification2.test.tsx,19,19,0,executed
 src/test/proVerification2B.test.tsx,17,17,0,executed
 src/test/proVerification2Hero.test.tsx,2,2,0,executed
-src/test/proVerification2Surfaces.test.tsx,4,,,not yet executed
+src/test/proVerification2Surfaces.test.tsx,4,4,0,executed
 src/test/proWorldRankAdmin.test.tsx,4,4,0,executed
 src/test/profile100.test.tsx,20,20,0,executed
 src/test/profile101.test.tsx,24,24,0,executed
@@ -784,85 +784,85 @@ src/test/profileAchievementsPane.test.tsx,4,4,0,executed
 src/test/profileBioFull.test.tsx,6,6,0,executed
 src/test/profileCoursesArchive.test.tsx,13,13,0,executed
 src/test/profileCoursesRecord.test.tsx,8,8,0,executed
-src/test/profileCoursesSignature.test.tsx,8,,,not yet executed
-src/test/profileCoursesVoice.test.tsx,1,,,not yet executed
+src/test/profileCoursesSignature.test.tsx,8,8,0,executed
+src/test/profileCoursesVoice.test.tsx,1,1,0,executed
 src/test/profileCoverFallback.test.tsx,24,24,0,executed
-src/test/profileFeedInViewGate.test.tsx,6,,,not yet executed
+src/test/profileFeedInViewGate.test.tsx,6,6,0,executed
 src/test/profileHeadingCanon.test.tsx,5,5,0,executed
 src/test/profileHeroClubWhite.test.tsx,2,2,0,executed
-src/test/profilePostsCount107.test.ts,3,,,not yet executed
-src/test/profileRailFollowup.test.tsx,14,,,not yet executed
+src/test/profilePostsCount107.test.ts,3,3,0,executed
+src/test/profileRailFollowup.test.tsx,14,14,0,executed
 src/test/profileRoundsVoice.test.tsx,1,1,0,executed
-src/test/profileScrollStage2.test.tsx,7,,,not yet executed
-src/test/profileSheetRebuild.test.tsx,3,,,not yet executed
+src/test/profileScrollStage2.test.tsx,7,7,0,executed
+src/test/profileSheetRebuild.test.tsx,3,3,0,executed
 src/test/profileSheetV3.test.tsx,5,5,0,executed
 src/test/publicDeleteAccountAccess.test.tsx,5,5,0,executed
 src/test/pushTitleLength.test.ts,21,21,0,executed
-src/test/railTileShapes.test.tsx,22,,,not yet executed
+src/test/railTileShapes.test.tsx,22,22,0,executed
 src/test/rankedPlayerRow.test.tsx,3,3,0,executed
-src/test/ratingsWhite.test.ts,2,,,not yet executed
+src/test/ratingsWhite.test.ts,2,2,0,executed
 src/test/rc2Wording.test.tsx,4,4,0,executed
 src/test/rc3Wording.test.tsx,21,21,0,executed
 src/test/reactionReadersActor.test.tsx,3,3,0,executed
 src/test/recapOurPicks.test.tsx,9,9,0,executed
 src/test/recordAvatarsKeyboardBar.test.tsx,4,4,0,executed
-src/test/recordBookStackInitials.test.tsx,2,,,not yet executed
+src/test/recordBookStackInitials.test.tsx,2,2,0,executed
 src/test/removeBadges1.test.tsx,6,6,0,executed
 src/test/removeBoardHoleMarks.test.tsx,10,10,0,executed
 src/test/reportSheetCanon.test.tsx,2,2,0,executed
-src/test/reviewCardRedesign.test.tsx,10,,,not yet executed
+src/test/reviewCardRedesign.test.tsx,10,10,0,executed
 src/test/reviewComposerChrome.test.tsx,4,4,0,executed
 src/test/reviewConfirmationRedesign.test.tsx,20,20,0,executed
-src/test/reviewCourseNoReopen.test.tsx,10,,,not yet executed
+src/test/reviewCourseNoReopen.test.tsx,10,10,0,executed
 src/test/reviewCourseSearch.test.tsx,20,20,0,executed
-src/test/reviewEditorSafety.test.tsx,6,,,not yet executed
+src/test/reviewEditorSafety.test.tsx,6,6,0,executed
 src/test/reviewExcerptTextFlow.test.tsx,3,3,0,executed
 src/test/reviewFeedMediaSizing.test.tsx,11,11,0,executed
 src/test/reviewGhostScore.test.tsx,4,4,0,executed
 src/test/reviewGridScores.test.tsx,7,7,0,executed
 src/test/reviewMediaOwnership.test.ts,14,14,0,executed
 src/test/reviewMentionsPreview.test.tsx,2,2,0,executed
-src/test/reviewPlayedWith.test.tsx,23,,,not yet executed
+src/test/reviewPlayedWith.test.tsx,23,23,0,executed
 src/test/reviewPostCard.test.tsx,13,13,0,executed
 src/test/reviewPostScoreBlockB2.test.tsx,9,9,0,executed
 src/test/reviewPostScoreCompact.test.tsx,3,3,0,executed
 src/test/reviewReceiptAverageLine.test.tsx,8,8,0,executed
-src/test/reviewReceiptHero.test.tsx,3,,,not yet executed
-src/test/reviewReceiptNextCourse.test.tsx,4,,,not yet executed
+src/test/reviewReceiptHero.test.tsx,3,3,0,executed
+src/test/reviewReceiptNextCourse.test.tsx,4,4,0,executed
 src/test/reviewScoreRow.test.tsx,15,15,0,executed
 src/test/reviewSheetCalibration.test.tsx,16,16,0,executed
 src/test/reviewStepOne.test.tsx,21,21,0,executed
 src/test/reviewStepTwo.test.tsx,39,39,0,executed
 src/test/reviewStepTwoBars.test.tsx,10,10,0,executed
-src/test/reviewSuggestions.test.tsx,26,,,not yet executed
+src/test/reviewSuggestions.test.tsx,26,26,0,executed
 src/test/reviewTile79C.test.tsx,12,12,0,executed
-src/test/reviewUploadProgress.test.tsx,18,,,not yet executed
+src/test/reviewUploadProgress.test.tsx,18,18,0,executed
 src/test/reviewVideoPoster.test.ts,7,7,0,executed
 src/test/reviewVideoTilePosters.test.tsx,5,5,0,executed
 src/test/reviews91.test.tsx,13,13,0,executed
 src/test/reviewsSample1.test.tsx,15,15,0,executed
 src/test/reviewsState1.test.tsx,6,6,0,executed
-src/test/reviewsState2.test.tsx,19,,,not yet executed
+src/test/reviewsState2.test.tsx,19,19,0,executed
 src/test/reviewsState3.test.tsx,12,12,0,executed
 src/test/reviewsState4.test.tsx,8,8,0,executed
 src/test/ringNewAnyUnseen.test.ts,6,6,0,executed
 src/test/roundAndReviewComments.test.tsx,11,11,0,executed
 src/test/roundCardFollowCB29.test.tsx,7,7,0,executed
-src/test/roundCardHoleStripActual.test.tsx,1,,,not yet executed
+src/test/roundCardHoleStripActual.test.tsx,1,1,0,executed
 src/test/roundCommentsOneIdentity.test.tsx,4,4,0,executed
 src/test/roundCommentsStacked.test.tsx,21,21,0,executed
 src/test/roundCourseIds.test.ts,1,1,0,executed
-src/test/roundCoursePar.test.ts,5,,,not yet executed
+src/test/roundCoursePar.test.ts,5,5,0,executed
 src/test/roundDelay.test.ts,29,29,0,executed
 src/test/roundDelayOverview.test.tsx,12,12,0,executed
 src/test/roundDetailNetRead.test.tsx,2,2,0,executed
-src/test/roundGrossActual.test.ts,4,,,not yet executed
-src/test/roundMomentCourseRecord.test.ts,3,,,not yet executed
+src/test/roundGrossActual.test.ts,4,4,0,executed
+src/test/roundMomentCourseRecord.test.ts,3,3,0,executed
 src/test/roundNotificationOverlay.test.ts,5,5,0,executed
 src/test/roundPlotLineStrip.test.tsx,19,19,0,executed
 src/test/roundPlotScale.test.ts,5,5,0,executed
 src/test/roundPostConsequence.test.ts,4,4,0,executed
-src/test/roundPostCourseMeta.test.ts,3,,,not yet executed
+src/test/roundPostCourseMeta.test.ts,3,3,0,executed
 src/test/roundResults.test.tsx,3,3,0,executed
 src/test/roundShapeCarriesPar.test.tsx,4,4,0,executed
 src/test/roundShareCard.test.ts,12,12,0,executed
@@ -870,10 +870,10 @@ src/test/roundSheetPaging.test.ts,10,10,0,executed
 src/test/roundSheetPeek.test.tsx,8,8,0,executed
 src/test/roundSheetSeed.test.ts,3,3,0,executed
 src/test/roundTilePlot.test.tsx,20,20,0,executed
-src/test/roundsGate.test.ts,5,,,not yet executed
+src/test/roundsGate.test.ts,5,5,0,executed
 src/test/roundsGateAnalytics.test.tsx,11,11,0,executed
 src/test/roundsGateLookLock.test.tsx,25,25,0,executed
-src/test/roundsGateNav.test.tsx,6,,,not yet executed
+src/test/roundsGateNav.test.tsx,6,6,0,executed
 src/test/roundsGateShortScreen.test.tsx,2,2,0,executed
 src/test/rsRoundsShelf.test.tsx,22,22,0,executed
 src/test/scheduleAcrossSeasons.test.ts,7,7,0,executed
@@ -884,52 +884,52 @@ src/test/scoreLabelSpacing.test.tsx,5,5,0,executed
 src/test/scorecardFeat.test.ts,6,6,0,executed
 src/test/scorecardGlassAccessibility.test.tsx,4,4,0,executed
 src/test/scorecardHeadPar.test.tsx,9,9,0,executed
-src/test/scorecardNotPlayedLine.test.tsx,3,,,not yet executed
+src/test/scorecardNotPlayedLine.test.tsx,3,3,0,executed
 src/test/scorecardSheetBasis.test.tsx,7,7,0,executed
 src/test/scorecardSubjectCopy.test.ts,14,14,0,executed
-src/test/scorecardTileRedesign.test.tsx,16,,,not yet executed
-src/test/scraperSeasonYear.test.ts,3,,,not yet executed
+src/test/scorecardTileRedesign.test.tsx,16,16,0,executed
+src/test/scraperSeasonYear.test.ts,3,3,0,executed
 src/test/searchOrderAndFallback.test.tsx,2,2,0,executed
 src/test/searchOverlayYourCourses.test.tsx,3,3,0,executed
 src/test/seasonRecap.test.tsx,31,31,0,executed
-src/test/seasonRecapNextUp.test.tsx,22,,,not yet executed
+src/test/seasonRecapNextUp.test.tsx,22,22,0,executed
 src/test/seasonRecapPgaStandings.test.ts,5,5,0,executed
-src/test/seasonRollover.test.tsx,7,,,not yet executed
+src/test/seasonRollover.test.tsx,7,7,0,executed
 src/test/shareCourseName.test.ts,7,7,0,executed
-src/test/shareFidelityRules.test.ts,6,,,not yet executed
+src/test/shareFidelityRules.test.ts,6,6,0,executed
 src/test/sheetTopV5.test.tsx,2,2,0,executed
 src/test/signInRedesign.test.tsx,13,13,0,executed
 src/test/signinFix1.test.tsx,7,7,0,executed
-src/test/speed93.test.ts,11,,,not yet executed
+src/test/speed93.test.ts,11,11,0,executed
 src/test/speed95.test.ts,8,8,0,executed
 src/test/speed96.test.ts,4,4,0,executed
 src/test/speed97.test.ts,3,3,0,executed
 src/test/sportradarCadence.test.ts,12,12,0,executed
-src/test/st1SettingsAccountHelp.test.tsx,19,,,not yet executed
+src/test/st1SettingsAccountHelp.test.tsx,19,19,0,executed
 src/test/st2SettingsHandicapCard.test.tsx,22,22,0,executed
 src/test/st3SettingsPrivacy.test.tsx,20,20,0,executed
-src/test/st4SettingsNotificationsFriends.test.tsx,12,,,not yet executed
-src/test/st5RoundsCsv.test.ts,13,,,not yet executed
+src/test/st4SettingsNotificationsFriends.test.tsx,12,12,0,executed
+src/test/st5RoundsCsv.test.ts,13,13,0,executed
 src/test/st5SettingsYourData.test.tsx,18,18,0,executed
 src/test/standoutRounds.test.tsx,21,21,0,executed
 src/test/stickySafeAreaGate.test.tsx,3,3,0,executed
 src/test/stillToRate.test.tsx,4,4,0,executed
-src/test/storyEngagementActor.test.tsx,2,,,not yet executed
+src/test/storyEngagementActor.test.tsx,2,2,0,executed
 src/test/suggestionReasonLine.test.ts,10,10,0,executed
 src/test/syntheticScrubberOwnerKey.test.tsx,7,7,0,executed
 src/test/t100Race.test.tsx,33,33,0,executed
-src/test/top100ClubLadder.test.ts,3,,,not yet executed
+src/test/top100ClubLadder.test.ts,3,3,0,executed
 src/test/top100CompareCss.test.ts,2,2,0,executed
 src/test/top100DefaultList.test.ts,5,5,0,executed
 src/test/top100GolfersVersus.test.tsx,42,42,0,executed
-src/test/top100Leaderboard.test.tsx,26,,,not yet executed
+src/test/top100Leaderboard.test.tsx,26,26,0,executed
 src/test/top100Ticks80B.test.tsx,12,12,0,executed
-src/test/topTenOwnerLabel.test.ts,5,,,not yet executed
-src/test/topTenOwnerLabelRender.test.tsx,6,,,not yet executed
+src/test/topTenOwnerLabel.test.ts,5,5,0,executed
+src/test/topTenOwnerLabelRender.test.tsx,6,6,0,executed
 src/test/topTenShareCard.test.tsx,5,5,0,executed
-src/test/topTenSheet1.test.tsx,4,,,not yet executed
+src/test/topTenSheet1.test.tsx,4,4,0,executed
 src/test/topTenTileWidth.test.tsx,5,5,0,executed
-src/test/tourChampionAvatarCandidates.test.tsx,5,,,not yet executed
+src/test/tourChampionAvatarCandidates.test.tsx,5,5,0,executed
 src/test/tourCloseOnlyWhenFinal.test.ts,6,6,0,executed
 src/test/tourCoursePhotoResolver.test.tsx,8,8,0,executed
 src/test/tourDockCorrections.test.tsx,6,6,0,executed
@@ -940,12 +940,12 @@ src/test/tourIsland.test.tsx,18,18,0,executed
 src/test/tourIslandStarts.test.ts,6,6,0,executed
 src/test/tourLeaderboardReads.test.tsx,5,5,0,executed
 src/test/tourLeaderboardRebuild.test.tsx,27,27,0,executed
-src/test/tourLiveStates.test.tsx,47,,,not yet executed
+src/test/tourLiveStates.test.tsx,47,47,0,executed
 src/test/tourMenuLiveBoard.test.tsx,21,21,0,executed
-src/test/tourMoversNoTile.test.tsx,8,,,not yet executed
+src/test/tourMoversNoTile.test.tsx,8,8,0,executed
 src/test/tourNewsCard.test.tsx,8,8,0,executed
 src/test/tourNewsPage.test.tsx,31,31,0,executed
-src/test/tourOverviewBand.test.tsx,8,,,not yet executed
+src/test/tourOverviewBand.test.tsx,8,8,0,executed
 src/test/tourOverviewDesignA.test.ts,62,62,0,executed
 src/test/tourOverviewGate.test.tsx,13,13,0,executed
 src/test/tourOverviewHeadsCanon.test.tsx,19,19,0,executed
@@ -956,35 +956,35 @@ src/test/tourOverviewMagazineCopy.test.ts,26,26,0,executed
 src/test/tourOverviewMergedAiry.test.tsx,17,17,0,executed
 src/test/tourOverviewMovementColumn.test.ts,4,4,0,executed
 src/test/tourOverviewNotStarted.test.tsx,6,6,0,executed
-src/test/tourOverviewNotStartedPicks.test.tsx,2,,,not yet executed
+src/test/tourOverviewNotStartedPicks.test.tsx,2,2,0,executed
 src/test/tourOverviewPicksChipsFullBoard.test.tsx,17,17,0,executed
 src/test/tourOverviewPicksTeeLine.test.tsx,17,17,0,executed
 src/test/tourOverviewScorecardTap.test.tsx,6,6,0,executed
 src/test/tourOverviewShellV2.test.tsx,22,22,0,executed
 src/test/tourOverviewWhatsNext.test.ts,13,13,0,executed
 src/test/tourPlayerHeroBand.test.tsx,4,4,0,executed
-src/test/tourPlayersByNames94.test.ts,6,,,not yet executed
+src/test/tourPlayersByNames94.test.ts,6,6,0,executed
 src/test/tourPlayoffShortenedEvents.test.tsx,18,18,0,executed
 src/test/tourPro114.test.tsx,51,51,0,executed
 src/test/tourRetirement.test.tsx,6,6,0,executed
 src/test/tourRoundHandoverEvidence.test.ts,15,15,0,executed
-src/test/tourScorecardCourseDoor.test.tsx,2,,,not yet executed
+src/test/tourScorecardCourseDoor.test.tsx,2,2,0,executed
 src/test/tourScorecardProfileDoor.test.tsx,7,7,0,executed
 src/test/tourSheetHeadingCanon.test.tsx,5,5,0,executed
 src/test/tourSheetsAndTeeTimes.test.ts,14,14,0,executed
-src/test/tourSlot.test.tsx,38,,,not yet executed
+src/test/tourSlot.test.tsx,38,38,0,executed
 src/test/tourSlotStates.test.tsx,14,14,0,executed
 src/test/tourSlotVisit.test.tsx,6,6,0,executed
 src/test/tourSubTabHeader.test.tsx,2,2,0,executed
 src/test/tourSyncBatching.test.ts,16,16,0,executed
 src/test/tourSyncOverviewBoards.test.ts,8,8,0,executed
 src/test/tourSyncTournamentWrites.test.ts,16,16,0,executed
-src/test/tourTeeAlert.test.tsx,6,,,not yet executed
+src/test/tourTeeAlert.test.tsx,6,6,0,executed
 src/test/tourhubColumnKeys.test.ts,2,2,0,executed
-src/test/tournamentContest.test.ts,14,,,not yet executed
+src/test/tournamentContest.test.ts,14,14,0,executed
 src/test/tournamentContestSections.test.tsx,11,11,0,executed
 src/test/tournamentHeadRules.test.ts,102,102,0,executed
-src/test/tournamentMeasuredFallbacks.test.tsx,6,,,not yet executed
+src/test/tournamentMeasuredFallbacks.test.tsx,6,6,0,executed
 src/test/tournamentNotch.test.ts,13,13,0,executed
 src/test/tournamentPickInsights.test.tsx,45,45,0,executed
 src/test/tournamentSectionHeads.test.tsx,10,10,0,executed
@@ -999,23 +999,23 @@ src/test/upcomingLastYearBoard.test.tsx,7,7,0,executed
 src/test/upcomingLastYearWon.test.tsx,4,4,0,executed
 src/test/upcomingOverviewPlus.test.tsx,23,23,0,executed
 src/test/useCourseReviewSample.test.ts,2,2,0,executed
-src/test/useCourseReviews.test.ts,2,,,not yet executed
+src/test/useCourseReviews.test.ts,2,2,0,executed
 src/test/useEffectiveRound.test.tsx,28,28,0,executed
 src/test/useOptimisticReviewUpdate.test.ts,9,9,0,executed
 src/test/useSingleReviewContext.test.ts,3,3,0,executed
 src/test/userCourseMomentsReviewRead.test.tsx,1,1,0,executed
 src/test/venueCountryCodes.test.ts,1,1,0,executed
-src/test/venueGeography.test.ts,4,,,not yet executed
+src/test/venueGeography.test.ts,4,4,0,executed
 src/test/venuePlace.test.ts,12,12,0,executed
 src/test/videoAudioAnalytics.test.ts,5,5,0,executed
 src/test/videoAudioRoleRecovery.test.tsx,15,15,0,executed
 src/test/videoCreditPushRoute.test.ts,3,3,0,executed
-src/test/videoPosterAutoplay.test.tsx,11,,,not yet executed
+src/test/videoPosterAutoplay.test.tsx,11,11,0,executed
 src/test/videoPosterPick.test.ts,14,14,0,executed
-src/test/videoPosterUrl.test.ts,9,,,not yet executed
+src/test/videoPosterUrl.test.ts,9,9,0,executed
 src/test/viewPost1Composer.test.tsx,3,3,0,executed
 src/test/viewPost1Navigation.test.tsx,13,13,0,executed
-src/test/viewPost1Refresh.test.tsx,3,,,not yet executed
+src/test/viewPost1Refresh.test.tsx,3,3,0,executed
 src/test/viewerContent.test.tsx,4,4,0,executed
 src/test/viewerFixes.test.tsx,12,12,0,executed
 src/test/voiceReviewFormat.test.tsx,5,5,0,executed
@@ -1023,24 +1023,24 @@ src/test/voiceReviewHint.test.tsx,5,5,0,executed
 src/test/voiceReviewOutcomes.test.tsx,4,4,0,executed
 src/test/wagrAdmin.test.tsx,5,5,0,executed
 src/test/wagrAmBadge.test.tsx,19,19,0,executed
-src/test/wagrCareer.test.tsx,16,,,not yet executed
+src/test/wagrCareer.test.tsx,16,16,0,executed
 src/test/wagrProfileLine.test.tsx,12,12,0,executed
 src/test/wagrProfileLinePage.test.tsx,1,1,0,executed
 src/test/wagrRankingTab.test.tsx,32,32,0,executed
 src/test/wagrSettings.test.tsx,33,33,0,executed
-src/test/watchFrameNoLetterbox.test.tsx,10,,,not yet executed
-src/test/watchNoViews.test.tsx,2,,,not yet executed
+src/test/watchFrameNoLetterbox.test.tsx,10,10,0,executed
+src/test/watchNoViews.test.tsx,2,2,0,executed
 src/test/watchPageRules.test.ts,7,7,0,executed
 src/test/webHome2.test.tsx,25,25,0,executed
 src/test/webHomeFixes.test.tsx,29,29,0,executed
-src/test/weightCanonSweep.test.ts,179,,,not yet executed
+src/test/weightCanonSweep.test.ts,179,179,0,executed
 src/test/wf1FindPeople.test.tsx,27,27,0,executed
 src/test/wf2FeedRail.test.tsx,32,32,0,executed
 src/test/wfFixRail.test.tsx,6,6,0,executed
 src/test/whatsBeenPlayed.test.tsx,18,18,0,executed
 src/test/whatsBeenPlayedHero.test.tsx,3,3,0,executed
-src/test/whatsBeenPlayedV2.test.tsx,3,,,not yet executed
-src/test/whatsBeenPlayedV3.test.tsx,5,,,not yet executed
+src/test/whatsBeenPlayedV2.test.tsx,3,3,0,executed
+src/test/whatsBeenPlayedV3.test.tsx,5,5,0,executed
 src/test/whatsBeenPlayedV4.test.tsx,7,7,0,executed
 src/test/whatsBeenPlayedV6.test.tsx,9,9,0,executed
 src/test/whsFetchCore13.test.ts,5,5,0,executed
@@ -1049,8 +1049,8 @@ src/test/whsReleaseStamp.test.ts,6,6,0,executed
 src/test/worldRankingsRebuild.test.tsx,36,36,0,executed
 src/test/ws1WatchTop.test.tsx,44,44,0,executed
 src/test/ws2WatchMiddle.test.tsx,23,23,0,executed
-src/test/ws3WatchBottom.test.tsx,32,,,not yet executed
-src/test/yc1YourCourses.test.tsx,30,,,not yet executed
+src/test/ws3WatchBottom.test.tsx,32,32,0,executed
+src/test/yc1YourCourses.test.tsx,30,30,0,executed
 src/test/yc2YourCoursesOpen.test.tsx,46,46,0,executed
 src/test/youAndTour.test.tsx,11,11,0,executed
 src/test/youTab89.test.ts,19,19,0,executed
@@ -1061,6 +1061,6 @@ src/test/youTabNoGate.test.ts,9,9,0,executed
 src/test/youTabStandings.test.tsx,8,8,0,executed
 src/test/youTabState1.test.ts,5,5,0,executed
 src/test/youTabState2.test.tsx,4,4,0,executed
-src/test/youTabState3.test.ts,5,,,not yet executed
+src/test/youTabState3.test.ts,5,5,0,executed
 src/test/yourHundredPeek.test.tsx,11,11,0,executed
 src/test/yourPickRemoval.test.tsx,3,3,0,executed
