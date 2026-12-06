@@ -1,10 +1,10 @@
 # Brief 113 — coaching periods
 
-**Status: verification in progress.** Shards 1, 2 rerun and 3 passed cleanly; shard 4 is running alone. This is not a final passing report.
+**Status: full test verification complete.** All four accepted shards passed: **12,285 / 12,285 tests across 1,063 files**, exit 0 and no unhandled errors. All-file reconciliation is complete; live signed-in checks remain unverified as stated below.
 
 ## Baseline and contract
 
-Baseline: Brief 112 full-run report commit `9597689bd4`: **12,209 tests / 1,062 files**. Expected final inventory: **12,285 / 1,063**, solely `src/test/coach113.test.tsx` (+76 cases / +1 file); final reconciliation pending.
+Baseline: Brief 112 full-run report commit `9597689bd4`: **12,209 tests / 1,062 files**. Final inventory: **12,285 tests / 1,063 files**, solely `src/test/coach113.test.tsx` (+76 cases / +1 file). Every existing file retains its baseline count; none was removed or renamed.
 
 Ben ran the Brief 113 SQL manually and reported `BRIEF 113 SQL OK`. No SQL or migration was written or executed. The implementation uses the supplied whole-month requested/proposed period fields, `period_set`, current/past links, `name_coach`/`coach_add_golfer` date arguments, propose/respond/cancel date RPCs, expanded requests/golfer/results payloads, and dated coach notifications. The server remains authoritative for permissions, overlap, confirmed periods and measurement; malformed reads suppress dependent display. `feed_config` and `round_pool_cap` are unchanged.
 
@@ -115,9 +115,21 @@ Ben's 17:14 UTC instruction replaces the earlier mid-run stop rule for this veri
 | 2 original | 3,010 / 266 | Exit 1, two unhandled errors; rejected | `9a4635c5fc` |
 | 2 rerun | 3,010 / 266 | Exit 0, no unhandled errors, accepted | `c1ec046a45` |
 | 3 | 3,118 / 266 | Exit 0, no unhandled errors, accepted | `798d577b54` |
-| 4 | Pending | Running alone | Pending |
+| 4 | 3,168 / 265 | Exit 0, no unhandled errors, accepted | `1682ce4dc1` |
 
-Partial per-file evidence: [partial reconciliation](full-suite/partial-reconciliation.json); final all-file reconciliation pending. Shard membership may shift when a new test file is added, so comparison is against the complete baseline file map, not just same-numbered shards.
+### Final reconciliation
+
+Accepted runs: shard 1, shard 2 rerun, shard 3, shard 4. Sum: **2,989 + 3,010 + 3,118 + 3,168 = 12,285 passing tests**; **266 + 266 + 266 + 265 = 1,063 files**. Zero failed, skipped or pending assertions; zero unhandled errors in accepted runs. The rejected original shard 2 is retained separately and never double-counted.
+
+Every file is reconciled by exact relative name in [reconciliation JSON](full-suite/reconciliation.json) and [CSV](full-suite/reconciliation.csv). Every existing baseline file is present with its original case count. The only delta is:
+
+| File | Before | After | Delta |
+|---|---:|---:|---:|
+| src/test/coach113.test.tsx | 0 | 76 | +76 cases / +1 file |
+
+No existing case was deleted. The one renamed/reworked coach108 case and all authorised assertion changes are named, quoted and justified in the ledger above. Shard membership shifts with the added file, so comparison uses the complete baseline file map rather than same-numbered shards. The earlier [partial reconciliation](full-suite/partial-reconciliation.json) is historical evidence only.
+
+**No final-run failure or unhandled error remains; no further app/test fix is proposed.** Historical failures and approved resolutions are retained above. The full run also covers the previously interrupted coach-hero-tile verification (change `3e04966b2a`, already included in the baseline); it is not claimed as a second independent suite.
 
 ## Preview evidence and limits
 
@@ -135,4 +147,4 @@ No edge function deployment or app publishing performed for Brief 113. `process-
 
 ## Report commit
 
-Pending final reconciliation and accepted shards 2–4. The final commit hash will be supplied in the closing summary (a commit cannot embed its own hash).
+Implementation: `12f358c59d`; approved expected-object reruns: `844df74188`; approved app-only scroll guard: `ad6a10e582`. Each accepted shard's evidence commit is listed above. The final report/reconciliation commit hash is supplied in the closing summary (a commit cannot embed its own hash).

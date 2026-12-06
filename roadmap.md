@@ -2,17 +2,17 @@
 
 - [x] Brief 113: periods built (picker, rules, naming/past/change dates, manage sheet, coach waiting list, golfer rows, results/guests, notifications); coach113 76/76.
 - [x] Brief 113: Ben ruled owner lead per mock state (waiting / none waiting / hidden; former 0 falls back to 108/109).
-- [ ] Brief 113: focused files individually; STOP AND REPORT any failing existing test with proposed change.
-- [ ] Brief 113: approved app-only scroll method guard; cb112 38/38 with exit 0/no unhandled errors, then shard 2 rerun and shards 3–4; retain original stopped-run evidence.
-- [ ] Brief 113 17:14 ruling: finish every remaining shard despite failures, no further app/test fixes; consolidate exact errors/proposals only in the final report.
-- [ ] Brief 113: four sequential JSON shards against 9597689bd4 (12,209 / 1,062); per-file reconciliation; report with 320/390 screenshots.
-- [~] Coach hero tiles full shards: superseded by Brief 113's full run (includes 3e04966b2a); stopped mid shard 1 on 6 Dec.
+- [x] Brief 113: focused files individually, final 694/694 across 29 files; only explicitly approved existing-test changes, with old assertions recorded.
+- [x] Brief 113: approved app-only scroll method guard; cb112 38/38 with exit 0/no unhandled errors; shard 2 rerun and shards 3–4 pass; original stopped-run evidence retained.
+- [x] Brief 113 17:14 ruling: all remaining shards finished, no further app/test fixes; historical errors and approved resolutions consolidated in the final report.
+- [x] Brief 113: four sequential JSON shards against 9597689bd4 (12,209 / 1,062); 12,285/1,063, solely coach113 +76/+1; every file reconciled; report includes 320/390 auth-barrier screenshots, not signed-in verification.
+- [x] Coach hero tiles full shards: completed through Brief 113's full run (includes 3e04966b2a); original interrupted shard is not counted as a completed run.
 
 - [x] Coach hero tiles: change only the doubled coach tile rule to shared flex-column layout, 78px minimum height and Posts padding; preserve arrow and wrapping (3e04966b2a).
-- [ ] Coach hero tiles: isolated 320/390 browser layout probes pass; unchanged coach108/coach109/profile98 individually pass 139/139. Four sequential JSON shards await Brief 112's final committed total; commit evidence and summary.
+- [x] Coach hero tiles: isolated 320/390 browser layout probes pass; unchanged coach108/coach109/profile98 individually passed 139/139; full coverage completed through Brief 113's four accepted shards.
 
 - [x] Brief 112: cause confirmed; move business styles unchanged and add import-order guard.
-- [ ] Brief 112: computed-style/screenshots, isolated guard and hero tests, four sequential JSON shards against 8a4e5e75bd (12,205 / 1,061), per-file reconciliation and committed report.
+- [x] Brief 112: computed-style/screenshots, isolated guard and hero tests, four sequential JSON shards against 8a4e5e75bd (12,205 / 1,061); final 12,209/1,062 solely cssImportOrder +4/+1; per-file reconciliation/report committed at 9597689bd4, signed-in profile remains unverified.
 
 - [x] Brief 111: confirmed partial tournament upsert failure; diffed update-by-id, December 4 writer audit and named existing-run errors implemented; tournament-live-sync deployed on 6 Dec at Ben's request.
 - [x] Brief 111: new sync/real-board fixtures individually, four sequential JSON shards against Brief 110 0992620fa1 (12,181 / 1,059), per-file reconciliation and committed report; no SQL/migrations/feed_config.
