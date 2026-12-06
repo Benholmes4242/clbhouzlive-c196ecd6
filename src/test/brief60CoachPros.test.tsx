@@ -73,11 +73,18 @@ describe('Brief 60 naming', () => {
   });
   it('switching between a pro and a business invalidates both coach ids', async () => {
     const spy = vi.spyOn(client, 'invalidateQueries');
+    const seededKeys = ['get_coach_results', 'get_coach_golfers'].flatMap(name => [
+      [name, 'pro', 'pro-1', 'me'],
+      [name, 'business', 'biz-1', 'me'],
+    ]);
+    for (const queryKey of seededKeys) client.setQueryData(queryKey, { seeded: true });
     mount(<CoachNameSheet business={{ id: 'biz-1', name: 'CoachTalk' }} current={proCoach} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />);
     expect(el('[data-coach-switch-line]')).toBeInTheDocument();
     fireEvent.click(el('[data-coach-name-action]'));
-    await waitFor(() => expect(spy).toHaveBeenCalledWith({ queryKey: ['get_coach_golfers', 'pro-1'] }));
-    for (const id of ['biz-1', 'pro-1']) for (const k of ['get_coach_results', 'get_coach_golfers']) expect(spy).toHaveBeenCalledWith({ queryKey: [k, id] });
+    await waitFor(() => {
+      for (const name of ['get_coach_results', 'get_coach_golfers']) expect(spy).toHaveBeenCalledWith({ queryKey: [name] });
+      for (const queryKey of seededKeys) expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    });
   });
 });
 

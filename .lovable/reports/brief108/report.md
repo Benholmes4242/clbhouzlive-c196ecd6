@@ -2,9 +2,9 @@
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Stopped at the first protected existing-test failure, without rerunning or editing that test. No SQL, migrations, feed_config changes or generated-type edits.
+Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions now pass 8/8. Resumed focused verification stopped at the next unexpected failure in `ac1ActivityRounds.test.tsx`; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
 
-## Stop item (exact location and error)
+## Previous stop (resolved by explicit approval)
 
 `src/test/brief60CoachPros.test.tsx:79:37`
 
@@ -16,7 +16,7 @@ AssertionError: expected "invalidateQueries" to be called with arguments: [ { qu
 
 The asserted call is `invalidateQueries({ queryKey: ['get_coach_golfers', 'pro-1'] })`. The new calls include `['get_coach_results']` and `['get_coach_golfers']`, as permitted by Brief 108 section 5. Target caches now have keys `['get_coach_results', kind, id, viewer]` / `['get_coach_golfers', kind, id, viewer]`; the old two-part id prefix no longer matches them. The full runner message, including all ten received calls and DOM diagnostic, is preserved in `protected-failure.txt` and the JSON report.
 
-**Proposed change, awaiting Ben's permission:** update only this test's obsolete invalidation assertions at lines 79–80. Seed both pro and business caches using the new target-kind/id/viewer keys, assert both function-prefix invalidations were called, and assert all four seeded cache entries become invalidated. Keep the file at eight tests. Do not restore obsolete application invalidations solely to satisfy this test.
+**Approved and applied, 6 Dec 04:45 UTC:** replace only this test's obsolete invalidation checks, with setup for those checks before the switch. Old: `expect(spy).toHaveBeenCalledWith({ queryKey: ['get_coach_golfers', 'pro-1'] })` and calls with `[k, id]`. New: seed `['get_coach_results', kind, id, 'me']` and `['get_coach_golfers', kind, id, 'me']` for `pro/pro-1` and `business/biz-1`, run the same switch, assert both `[name]` prefix calls and `client.getQueryState(queryKey)?.isInvalidated === true` for all four entries. Why: target-aware keys must still refresh both coaches after switching. Eight tests before and after; no other case changed, no app invalidations added.
 
 ## Work implemented
 
@@ -44,6 +44,24 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
 ## Verification executed (each file on its own)
+
+### Resumed verification, 6 Dec 04:47 UTC — STOP
+
+1. `bunx vitest run src/test/brief60CoachPros.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/brief60CoachPros-approved.json`: **8/8 passed**, one file; eight before and after.
+2. `bunx vitest run src/test/ac1ActivityRounds.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/focused/ac1ActivityRounds.test.tsx.json`: **28 executed / 12 passed / 16 failed**, one file. This file is unchanged. No subsequent focused files or full-suite shards ran.
+
+First failing case: `AC1 round rows > uses the shortened course sentence and qualified club/average meta without a course thumbnail`.
+
+```text
+Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient (file:///dev-server/node_modules/@tanstack/react-query/src/QueryClientProvider.tsx:18:11)
+    at Module.useCoachActorGender (/dev-server/src/features/coach/hooks.ts:30:10)
+    at LedgerRow (/dev-server/src/features/activity-v2/components/LedgerRow.tsx:298:18)
+```
+
+The new gender hook is invoked by LedgerRow, while these existing round-row tests render it without a QueryClientProvider. All sixteen failing cases carry the same error. Full runner evidence is `focused-stop.txt`; all failed case names and stacks are in the JSON. No tests changed to address this new stop. Resumed commands total **36 executed / 20 passed / 16 failed across two files**; these are not a full-suite result. Full-suite baseline remains **11,936 / 1,056**, expected after remains **12,003 / 1,057** (+67/+1 solely coach108); no inventory delta from the approved eight-case rewrite.
+
+### Earlier verification (historical stop)
 
 Each command was `bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=<evidence>`.
 
@@ -74,7 +92,7 @@ Verified the four inherited Addendum 14 JSONs directly: **11,936 tests / 1,056 f
 
 ## Authorised existing test edits (every changed line)
 
-Only `proVerification2Hero.test.tsx` and `cb116NameCoach.test.tsx` were edited. `brief60CoachPros.test.tsx` remains byte-for-byte unchanged. No tests deleted or case counts changed. Renamed cases:
+`proVerification2Hero.test.tsx`, `cb116NameCoach.test.tsx`, and the explicitly approved invalidation checks in `brief60CoachPros.test.tsx` were edited. The latter retains all eight cases and the same switching intent, as detailed above. No tests deleted or case counts changed. Renamed cases:
 
 - `defaults to show true and share false; four steps and no write before submit` → `defaults to show true without share; four steps and no write before submit`: share option removed by section 4.
 - `public results require ten measured golfers` → `public results show from one measured golfer`: minimum retired by sections 5/7.
@@ -178,8 +196,8 @@ index d145127531..efddf43fad 100644
 
 ## Remaining work / limitations
 
-- Stop item requires explicit permission for the single protected test rewrite above. No further tests or implementation edits after the failure.
-- Remaining focused files and Activity parity files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the stop.
+- Brief 60 permission was received and applied; its eight cases pass. New stop: the Activity round-row file fails with the missing-provider error above; no unapproved test changes or application fix made.
+- Remaining focused files and Activity parity files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
 - No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
 - The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
 - Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.
