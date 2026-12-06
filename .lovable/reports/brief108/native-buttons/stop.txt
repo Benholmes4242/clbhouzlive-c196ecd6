@@ -1,0 +1,1629 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 You group > rows show the stored values
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 You group > empty values show the prompts; location shows either part alone
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 You group > each row opens its sheet
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Name > toggle starts off when the display name is first + last, and Golfers see follows it
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Name > toggle starts on for a differing display name
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Name > Save writes the three fields in one partial save and closes
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Name > empty first name cannot save; a failed save keeps the sheet open with the retry line
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > availability: available enables Save; taken and invalid show the setup messages
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > input follows the setup rules
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > ok calls change_username, closes and updates the card and the row
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason taken maps to its message
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason invalid maps to its message
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason too_soon switches to the too-soon state
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > too-soon state shows both en-GB dates, no action and a read-only field
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Username > a change older than 30 days is allowed
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Warning: An update to EditProfile inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Bio, Location, Gender > location Done saves country and city together
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/ep2EditProfileYou.test.tsx > EP2 Bio, Location, Gender > gender saves on tap and closes
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'map')]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) TypeError: Cannot read properties of undefined (reading 'map')
+    at YourCoachRow [90m(/dev-server/[39msrc/features/coach/CoachSheets.tsx:98:301[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateForwardRef [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19245:20[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21675:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+    at invokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:286:3[90m)[39m
+    at HTMLUnknownElementImpl._dispatch [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:233:9[90m)[39m
+    at HTMLUnknownElementImpl.dispatchEvent [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:104:17[90m)[39m
+The above error occurred in the <ForwardRef(YourCoachRow)> component:
+
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:763:93)
+    at div
+    at EditProfileGolf (/dev-server/src/features/edit-profile/EditProfileGolf.tsx:40:44)
+    at main
+    at div
+    at EditProfile (/dev-server/src/pages/EditProfile.tsx:58:44)
+    at RenderedRoute (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:539:7)
+    at Routes (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1240:7)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ src/test/ep2EditProfileYou.test.tsx (21 tests | 8 failed) 3898ms
+   ✓ EP2 You group > rows show the stored values 146ms
+   ✓ EP2 You group > empty values show the prompts; location shows either part alone 99ms
+   ✓ EP2 You group > each row opens its sheet 162ms
+   ✓ EP2 Name > toggle starts off when the display name is first + last, and Golfers see follows it 148ms
+   ✓ EP2 Name > toggle starts on for a differing display name 78ms
+   × EP2 Name > Save writes the three fields in one partial save and closes 93ms
+     → Unable to find an element by: [data-testid="ep-row-name"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+   × EP2 Name > empty first name cannot save; a failed save keeps the sheet open with the retry line 110ms
+     → Unable to find an element by: [data-testid="ep-sheet-name"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+   × EP2 Username > availability: available enables Save; taken and invalid show the setup messages 520ms
+     → Unable to find an accessible element with the role "textbox" and name "Username"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+   ✓ EP2 Username > input follows the setup rules 55ms
+   × EP2 Username > ok calls change_username, closes and updates the card and the row 493ms
+     → Unable to find an element by: [data-testid="ep-sheet-username"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+   × EP2 Username > reason taken maps to its message 509ms
+     → Cannot read properties of undefined (reading 'map')
+   × EP2 Username > reason invalid maps to its message 494ms
+     → Unable to find an element by: [data-testid="ep-sheet-username"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+   × EP2 Username > reason too_soon switches to the too-soon state 520ms
+     → Cannot read properties of undefined (reading 'map')
+   ✓ EP2 Username > too-soon state shows both en-GB dates, no action and a read-only field 78ms
+   ✓ EP2 Username > a change older than 30 days is allowed 55ms
+   ✓ EP2 old username links > resolves through resolve_previous_username 2ms
+   ✓ EP2 old username links > keeps the sub-path, query and hash 0ms
+   ✓ EP2 old username links > ProfilePageV2 redirects with replace through the helper when the name is not found 1ms
+   ✓ EP2 Bio, Location, Gender > bio counter and 300 limit; Done saves bio 73ms
+   ✓ EP2 Bio, Location, Gender > location Done saves country and city together 105ms
+   × EP2 Bio, Location, Gender > gender saves on tap and closes 148ms
+     → Unable to find an element by: [data-testid="ep-row-gender"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Name > Save writes the three fields in one partial save and closes
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-row-name"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByTestId node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ep2EditProfileYou.test.tsx:91:19
+     89|     expect([f.firstName, f.lastName, f.displayName]).toEqual(['Benjami…
+     90|     await waitFor(() => expect(screen.queryByTestId('ep-sheet-name')).…
+     91|     expect(screen.getByTestId('ep-row-name').textContent).toBe('Benjam…
+       |                   ^
+     92|   });
+     93|   it('empty first name cannot save; a failed save keeps the sheet open…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Name > empty first name cannot save; a failed save keeps the sheet open with the retry line
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-sheet-name"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByTestId node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ep2EditProfileYou.test.tsx:101:19
+     99|     fireEvent.click(within(screen.getByTestId('ep-sheet-name')).getByR…
+    100|     await waitFor(() => expect(screen.getByTestId('ep-saved')).toHaveA…
+    101|     expect(screen.getByTestId('ep-sheet-name')).toBeInTheDocument();
+       |                   ^
+    102|   });
+    103| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Username > availability: available enables Save; taken and invalid show the setup messages
+TestingLibraryElementError: Unable to find an accessible element with the role "textbox" and name "Username"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByRole node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ep2EditProfileYou.test.tsx:112:20
+    110|     expect(saveBtn()).toBeDisabled();
+    111|     await type('BenHolmes');
+    112|     expect((screen.getByRole('textbox', { name: 'Username' }) as HTMLI…
+       |                    ^
+    113|     expect(screen.getByTestId('ep-available')).toBeInTheDocument();
+    114|     expect(saveBtn()).not.toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Username > ok calls change_username, closes and updates the card and the row
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-sheet-username"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByTestId node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ saveBtn src/test/ep2EditProfileYou.test.tsx:107:39
+
+ ❯ src/test/ep2EditProfileYou.test.tsx:127:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason taken maps to its message
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason too_soon switches to the too-soon state
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Username > reason invalid maps to its message
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-sheet-username"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByTestId node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ saveBtn src/test/ep2EditProfileYou.test.tsx:107:39
+
+ ❯ src/test/ep2EditProfileYou.test.tsx:135:73
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/test/ep2EditProfileYou.test.tsx > EP2 Bio, Location, Gender > gender saves on tap and closes
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-row-gender"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByTestId node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ep2EditProfileYou.test.tsx:206:19
+    204|     await waitFor(() => expect(h.save).toHaveBeenCalledWith(expect.obj…
+    205|     await waitFor(() => expect(screen.queryByTestId('ep-sheet-gender')…
+    206|     expect(screen.getByTestId('ep-row-gender').textContent).toBe('Fema…
+       |                   ^
+    207|   });
+    208| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 13 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "each row opens its sheet". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "toggle starts off when the display name is first + last, and Golfers see follows it". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "toggle starts on for a differing display name". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "Save writes the three fields in one partial save and closes". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "empty first name cannot save; a failed save keeps the sheet open with the retry line". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "availability: available enables Save; taken and invalid show the setup messages". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "input follows the setup rules". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "ok calls change_username, closes and updates the card and the row". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "reason invalid maps to its message". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "too-soon state shows both en-GB dates, no action and a read-only field". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "a change older than 30 days is allowed". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "location Done saves country and city together". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateForwardRef node_modules/react-dom/cjs/react-dom.development.js:19245:20
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21675:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom.development.js:26473:7
+ ❯ recoverFromConcurrentError node_modules/react-dom/cjs/react-dom.development.js:25889:20
+ ❯ performSyncWorkOnRoot node_modules/react-dom/cjs/react-dom.development.js:26135:20
+
+This error originated in "src/test/ep2EditProfileYou.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "gender saves on tap and closes". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 13 passed (21)
+     Errors  13 errors
+   Start at  07:00:12
+   Duration  10.40s (transform 1.69s, setup 198ms, collect 3.09s, tests 3.90s, environment 2.32s, prepare 168ms)
+
+JSON report written to /dev-server/.lovable/reports/brief108/native-buttons/ep2EditProfileYou.test.tsx.json

@@ -8,7 +8,6 @@ import { proKindLabel } from '@/features/pro-verification/proRules';
 import { useTranslation } from 'react-i18next';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useWhsConnection, useHandicapTrend, useHandicapHistory } from '@/lib/whs/hooks';
 import { useHandicapTrend12mo } from '@/hooks/useHandicapTrend12mo';
 import { useHandicapChipState } from '@/lib/whs/useHandicapChipState';
@@ -223,7 +222,7 @@ export const ProfileHero: React.FC<Props> = ({
             const isCoachTile = tile.id === 'coached' || tile.id === 'coachChange';
             const content = <>{isCoachTile && <span className="coach108-tile-arrow" aria-hidden>›</span>}<b className={tile.coachTone ? `coach-change-${tile.coachTone}` : tile.amber ? 'pf98-amber' : undefined}>{tile.value}</b><span className="ov48-tile-label">{tile.label}</span>
               {(tile.caption || tile.captionViewerIndex) && <small className="pf98-tile-caption">{tile.caption}{tile.captionViewerIndex && <span className="pf98-amber">{tile.captionViewerIndex}</span>}</small>}</>;
-            return isCoachTile ? <Button variant="ghost" key={tile.id} className="ov48-tile pf98-tile pf98-coach-tile" onClick={onOpenCoaching}>{content}</Button> : tile.tappable ? <button type="button" key={tile.id} className="ov48-tile pf98-tile" onClick={tap('rounds')}>{content}</button>
+            return isCoachTile ? <button type="button" key={tile.id} className="ov48-tile pf98-tile pf98-coach-tile" onClick={onOpenCoaching}>{content}</button> : tile.tappable ? <button type="button" key={tile.id} className="ov48-tile pf98-tile" onClick={tap('rounds')}>{content}</button>
               : <div key={tile.id} className="ov48-tile pf98-tile">{content}</div>;
           })}
         </div>

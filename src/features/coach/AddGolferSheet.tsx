@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { searchMentionMembers } from '@/components/mentions/MentionsComposerInput';
@@ -33,6 +32,6 @@ export function AddGolferSheet({ target, viewerId, golfers, onClose }: { target:
   return <BottomSheet open onClose={onClose} scrollBody style={{ height: '75dvh' }}><div className="coach-sheet" data-coach-add-golfer><h2>Add a golfer</h2><Input className="coach-search" aria-label="Find a golfer" value={search} onChange={e => setSearch(e.target.value)} />{q.isFetching && <p className="coach-search-state" role="status">Searching…</p>}{q.isError && <p className="coach-search-state">Something went wrong. Please try again.</p>}{!q.isError && q.data?.map(g => {
     const name = g.display_name?.trim() || g.username?.trim();
     if (!name) return null;
-    return <Button key={g.id} variant="ghost" className="coach-person-row" data-coach-add-result={g.id} disabled={!!busy} onClick={() => void add(g.id, name)}><SquircleAvatar size={34} src={g.profile_photo_url} alt={name} hairlineRing /><span className="coach-person-text"><b>{name}</b>{'home_club' in g && typeof g.home_club === 'string' && <small>{g.home_club}</small>}</span></Button>;
+    return <button type="button" key={g.id} className="coach-person-row" data-coach-add-result={g.id} disabled={!!busy} onClick={() => void add(g.id, name)}><SquircleAvatar size={34} src={g.profile_photo_url} alt={name} hairlineRing /><span className="coach-person-text"><b>{name}</b>{'home_club' in g && typeof g.home_club === 'string' && <small>{g.home_club}</small>}</span></button>;
   })}</div></BottomSheet>;
 }

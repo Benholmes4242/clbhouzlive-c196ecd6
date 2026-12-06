@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. The 06:48 authorised fixture-only correction passes cb112BusinessHero 38/38. Resumed verification now stops at `buttonBaseClassGuard.test.ts:115:56`, quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
+Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. The 06:48 authorised fixture-only correction passes cb112BusinessHero 38/38. The 06:55 native-button ruling resolves buttonBaseClassGuard (2/2). Resumed verification now stops at `ep2EditProfileYou.test.tsx`, with the app exception at `CoachSheets.tsx:98:301`, quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
 
 ## Previous stop (resolved by explicit approval)
 
@@ -44,6 +44,53 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
 ## Verification executed (each file on its own)
+
+### Native-button app-only ruling, 6 Dec 06:55 UTC — STOP
+
+Replaced only the two new shadcn Button uses with native `button type="button"`: ProfileHero coach tiles and AddGolferSheet search results. Keys, classes, data attribute, disabled state, callbacks and children retained; unused Button imports removed. Scoped search-result CSS explicitly resets side/bottom borders, inherits font, preserves disabled opacity/pointer blocking, and gives opacity-only hover/press feedback. Coach-tile press feedback is opacity only. No test edits; guard KNOWN list unchanged.
+
+Browser style check at 320px and 390px used isolated control markup with the actual app CSS on the local page, not a signed-in profile or live search flow. Tile: 96px high, 13px/8px padding, zero border, existing tile background. Search row: 65.5px high with name/club content, 11px/0 padding, existing top hairline only, transparent background. Both kept identical dimensions and `transform: none` on press, with opacity 1 → .7; no browser outline at rest. Screenshots were inspected. This is a control-style check only, not proof of full mock layout, keyboard-focus parity or live signed-in operation; those remain unverified.
+
+Commands: `bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/native-buttons/<name>.json`. All files ran individually; the first three were buttonBaseClassGuard, coach108 and profile98. Remaining focused files resumed from the previous stop in `native-buttons/remaining-files.txt`.
+
+| File | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| buttonBaseClassGuard | 2 | 2 | 0 |
+| cb103ClubHero.test.tsx | 24 | 24 | 0 |
+| cb104ClubYou.test.tsx | 31 | 31 | 0 |
+| cb107ClubVisiting.test.tsx | 22 | 22 | 0 |
+| cb108ClubFeed.test.tsx | 12 | 12 | 0 |
+| cb109MediaFirstEverywhere.test.tsx | 9 | 9 | 0 |
+| cb113BusinessYouCard.test.tsx | 20 | 20 | 0 |
+| cb114BusinessNearby.test.tsx | 19 | 19 | 0 |
+| cb115BusinessFollowers.test.tsx | 16 | 16 | 0 |
+| cb117BusinessMentions.test.tsx | 22 | 22 | 0 |
+| cb118BusinessVisiting.test.tsx | 37 | 37 | 0 |
+| cb119BusinessPosts.test.tsx | 16 | 16 | 0 |
+| coach108 | 67 | 67 | 0 |
+| cr2CreatorProfile.test.tsx | 13 | 13 | 0 |
+| ep1EditProfile.test.tsx | 14 | 14 | 0 |
+| ep2EditProfileYou.test.tsx | 21 | 13 | 8 |
+| profile98 | 20 | 20 | 0 |
+| **17 files** | **365** | **357** | **8** |
+
+Runner also reported **13 unhandled errors**:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ YourCoachRow src/features/coach/CoachSheets.tsx:98:301
+```
+
+First failed assertion: `EP2 Name Save writes the three fields in one partial save and closes`:
+
+```text
+TestingLibraryElementError: Unable to find an element by: [data-testid="ep-row-name"]
+    at /dev-server/src/test/ep2EditProfileYou.test.tsx:91:19
+```
+
+Stopped immediately after ep2EditProfileYou returned failure: **13 passed / 8 failed of 21**. No rerun, test edit, additional app fix, subsequent focused files or full-suite shards. Exact runner evidence is `native-buttons/stop.txt` and the JSON. Latest preview build: `build OK`, 2026-12-06T07:00:30Z. No publishing/deployment/SQL.
+
+Suite inventory unchanged by this ruling: **11,936 tests / 1,056 files before → expected 12,003 / 1,057 after**, +67/+1 solely coach108. The 365-test filtered result is not a full-suite pass. Remaining focused/Activity tests, four sequential shards, final reconciliation and signed-in mobile flow remain blocked/outstanding.
 
 ### Resumed fixture verification — STOP
 
@@ -316,8 +363,8 @@ index d145127531..efddf43fad 100644
 
 ## Remaining work / limitations
 
-- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. The approved cb112BusinessHero fixtures pass 38/38; the new stop is buttonBaseClassGuard, quoted above. No unapproved test changes or further app fix made.
-- profile98, coach108 and cb116NameCoach pass individually in this ruling, along with cb112BusinessHero and the other files tabulated above. Remaining Activity/focused files, four sequential full-suite shards and final reconciliation are blocked by buttonBaseClassGuard.
+- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. The approved cb112BusinessHero fixtures pass 38/38; buttonBaseClassGuard now passes 2/2 after the app-only native replacement; the new stop is ep2EditProfileYou / CoachSheets, quoted above. No unapproved test changes or further app fix made.
+- profile98, coach108 and cb116NameCoach pass individually in this ruling, along with cb112BusinessHero and the other files tabulated above. Remaining Activity/focused files, four sequential full-suite shards and final reconciliation are blocked by ep2EditProfileYou / CoachSheets.
 - No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
 - The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
 - Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.

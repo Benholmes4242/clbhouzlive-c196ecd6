@@ -4,7 +4,8 @@
 - [x] Brief 108: 04:51 ruling isolated coach sentence/gender read into CoachActivityBody; no test edits, non-coach LedgerRow does not call coach hooks.
 - [x] Brief 108: 05:00 ruling separated request hooks/helpers through canonical coachRpc, compatibility re-exports retained; YourCoachRow treats unsettled/error/null requests as absent and never waits on them. No tests edited.
 - [x] Brief 108: 06:48 fixture-only ruling updates two cb112BusinessHero coachState payloads; 38 cases and all assertions/names retained. Existing coach108 covers coached ≥ 1 with absent average; no new cases needed.
-- [ ] Brief 108: STOP at buttonBaseClassGuard.test.ts:115:56, unexpected single-class Button layout rules in AddGolferSheet:coach-person-row and ProfileHero:ov48-tile. cb112 passes 38/38; resumed total 385 executed / 384 passed / 1 failed across 20 files. Remaining Activity/focused files, four sequential shards and final report blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. Do not publish. Signed-in 320/390 checks require available session.
+- [x] Brief 108: 06:55 native-button ruling applied to coach tiles and add-golfer results; no test edits or KNOWN additions; guard 2/2, coach108 67/67, profile98 20/20; isolated 320/390 control presses preserve size and use opacity only.
+- [ ] Brief 108: STOP at ep2EditProfileYou (13 passed / 8 failed, 13 unhandled errors): CoachSheets.tsx:98:301 TypeError reading map of undefined. Ruling total 365 executed / 357 passed / 8 failed across 17 files. Remaining focused/Activity checks, four shards and final report blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. Do not publish; signed-in mobile/focus parity checks unverified.
 - [x] Brief 108 ruling: compose Activity coach lines from actor/data and coach gender (business = their); preserve neutral stored push copy; report records Ben's 04:36 ruling.
 
 - [x] Brief 95: restore GuestJoinCard as a static import; remove only its contrary speed95 assertion.
