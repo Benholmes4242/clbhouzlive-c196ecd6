@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. Verification now stops at `cb112BusinessHero.test.tsx:373:33` for the coach-strip key mismatch quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
+Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. The 06:48 authorised fixture-only correction passes cb112BusinessHero 38/38. Resumed verification now stops at `buttonBaseClassGuard.test.ts:115:56`, quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
 
 ## Previous stop (resolved by explicit approval)
 
@@ -44,6 +44,65 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
 ## Verification executed (each file on its own)
+
+### Resumed fixture verification — STOP
+
+Commands: `bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/fixture-ruling/<name>.json`. cb112BusinessHero ran first on its own and passed **38/38**. Each subsequent focused file ran on its own; the ordered remaining plan is `fixture-ruling/focused-files.txt` and individual JSONs retain the actual results.
+
+| File | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| ac1ActivityRounds.test.tsx | 28 | 28 | 0 |
+| ac2ActivityFold.test.tsx | 26 | 26 | 0 |
+| allHeroesMatch.test.tsx | 20 | 20 | 0 |
+| avatarFallbackCanonical.test.tsx | 6 | 6 | 0 |
+| brief24bPendingClub.test.tsx | 16 | 16 | 0 |
+| brief25PendingFollowUps.test.tsx | 9 | 9 | 0 |
+| brief31TopTen.test.tsx | 10 | 10 | 0 |
+| brief39TopTenAlertPost.test.ts | 6 | 6 | 0 |
+| brief49TopTenAlertsPills.test.tsx | 5 | 5 | 0 |
+| brief50Played.test.tsx | 20 | 20 | 0 |
+| brief53VerifiedTick.test.tsx | 34 | 34 | 0 |
+| brief59EditProfile.test.tsx | 16 | 16 | 0 |
+| brief60CoachPros.test.tsx | 8 | 8 | 0 |
+| brief62CoachRowMedia.test.tsx | 7 | 7 | 0 |
+| brief77eWaitlistNotify.test.tsx | 3 | 3 | 0 |
+| buttonBaseClassGuard.test.ts | 2 | 1 | 1 |
+| cb112BusinessHero | 38 | 38 | 0 |
+| cb116NameCoach.test.tsx | 44 | 44 | 0 |
+| coach108.test.tsx | 67 | 67 | 0 |
+| profile98.test.tsx | 20 | 20 | 0 |
+| **20 files** | **385** | **384** | **1** |
+
+First failure: `Button base-class leak guard > no new Button uses a single-class layout rule`.
+
+```text
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/features/coach/AddGolferSheet.tsx:coach-person-row",
++   "src/components/profile/hero/ProfileHero.tsx:ov48-tile",
++ ]
+
+ ❯ src/test/buttonBaseClassGuard.test.ts:115:56
+    expect(found.filter((entry) => !KNOWN.has(entry))).toEqual([]);
+```
+
+Stopped immediately after this unchanged file failed; no rerun, app fix, test adjustment, further focused run or full-suite shard. Full evidence is `fixture-ruling/stop.txt`. Latest preview signal is `build OK`, 2026-12-06T06:53:25Z. No publishing or deployment.
+
+Full-suite baseline remains **11,936 tests / 1,056 files**, expected after **12,003 / 1,057** (+67/+1 solely coach108). This ruling changes two fixtures only, no assertion/name/test count; cb112BusinessHero stays 38, coach108 stays 67. The 385 executed results above are filtered, not a full-suite pass. Remaining Activity/focused files, four sequential shards, final reconciliation and signed-in 320/390 device checks remain outstanding.
+
+### Fixture-only approval, 6 Dec 06:48 UTC
+
+Only two `coachState` fixture lines changed in `src/test/cb112BusinessHero.test.tsx`; all assertions, test names and other content remain unchanged, 38 tests before and after:
+
+- Line 369: `data: { n: 12, avg_change: -2.4 }` → `data: { coached: 12, n: 12, avg_change: -2.4 }`. Assertion retained: `expect(cellKeys(container)).toEqual(['coached', 'avgChange', 'followers'])`. Why: use the confirmed-coached count supplied by the Brief 108 payload.
+- Line 378: `data: { n: 4, avg_change: null }` → `data: { coached: 0, n: 0, avg_change: null }`. Assertion retained: `expect(cellKeys(container)).toEqual(['followers', 'posts'])`. Why: no coached golfers retains the fallback strip.
+
+The requested coached ≥ 1 / absent average case already exists in unchanged `coach108.test.tsx`: `business strip uses coached rather than measured and retains null average` asserts `coachStrip({ ...results, coached: 3, n: 0, avg_change: null }, 0, 7).map(c => c.value)` equals `['3', '—', '7']`. Its `coach hero average $value` null case also asserts a coached count of 1 yields `['1', '—', '7']`. No added or rewritten case is needed. Suite inventory remains **11,936 tests / 1,056 files before → expected 12,003 / 1,057 after**, +67/+1 solely the existing new coach108 file.
 
 ### Request-hook separation ruling, 6 Dec 05:00 UTC — new STOP
 
@@ -257,8 +316,8 @@ index d145127531..efddf43fad 100644
 
 ## Remaining work / limitations
 
-- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. New stop: cb112BusinessHero's coach-strip assertion, quoted above; no unapproved test changes or further app fix made.
-- Three remaining named files and remaining Activity/focused files have not run in this ruling. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
+- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. The approved cb112BusinessHero fixtures pass 38/38; the new stop is buttonBaseClassGuard, quoted above. No unapproved test changes or further app fix made.
+- profile98, coach108 and cb116NameCoach pass individually in this ruling, along with cb112BusinessHero and the other files tabulated above. Remaining Activity/focused files, four sequential full-suite shards and final reconciliation are blocked by buttonBaseClassGuard.
 - No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
 - The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
 - Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.

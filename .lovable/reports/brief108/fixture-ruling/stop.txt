@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ❯ src/test/buttonBaseClassGuard.test.ts (2 tests | 1 failed) 280ms
+   ✓ Button base-class leak guard > the form tile rule is doubled and declares display:block 3ms
+   × Button base-class leak guard > no new Button uses a single-class layout rule 275ms
+     → expected [ …(2) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/buttonBaseClassGuard.test.ts > Button base-class leak guard > no new Button uses a single-class layout rule
+AssertionError: expected [ …(2) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "src/features/coach/AddGolferSheet.tsx:coach-person-row",[39m
+[31m+   "src/components/profile/hero/ProfileHero.tsx:ov48-tile",[39m
+[31m+ ][39m
+
+ ❯ src/test/buttonBaseClassGuard.test.ts:115:56
+    113|       }
+    114|     }
+    115|     expect(found.filter((entry) => !KNOWN.has(entry))).toEqual([]);
+       |                                                        ^
+    116|     expect(found).not.toContain('src/components/profile/hero/HeroHandi…
+    117|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  06:53:15
+   Duration  3.29s (transform 102ms, setup 175ms, collect 67ms, tests 280ms, environment 1.69s, prepare 113ms)
+
+JSON report written to /dev-server/.lovable/reports/brief108/fixture-ruling/buttonBaseClassGuard.test.ts.json

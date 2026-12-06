@@ -366,7 +366,7 @@ describe('CB112 figure placement', () => {
   });
 
   it('the coach strip caps at three keys, below', async () => {
-    Object.assign(coachState, { data: { n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
+    Object.assign(coachState, { data: { coached: 12, n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 3, posts: 2 });
     const { container } = renderPage();
     await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
@@ -375,7 +375,7 @@ describe('CB112 figure placement', () => {
   });
 
   it('coach results without avg change show followers and posts, below', async () => {
-    Object.assign(coachState, { data: { n: 4, avg_change: null }, isSuccess: true, isError: false });
+    Object.assign(coachState, { data: { coached: 0, n: 0, avg_change: null }, isSuccess: true, isError: false });
     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 5, posts: 3 });
     const { container } = renderPage();
     await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());

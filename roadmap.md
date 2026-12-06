@@ -3,7 +3,8 @@
 - [x] Brief 108: approved brief60CoachPros invalidation assertions updated with four seeded target-kind caches; all eight cases retained; no app invalidations changed.
 - [x] Brief 108: 04:51 ruling isolated coach sentence/gender read into CoachActivityBody; no test edits, non-coach LedgerRow does not call coach hooks.
 - [x] Brief 108: 05:00 ruling separated request hooks/helpers through canonical coachRpc, compatibility re-exports retained; YourCoachRow treats unsettled/error/null requests as absent and never waits on them. No tests edited.
-- [ ] Brief 108: STOP at cb112BusinessHero.test.tsx:373:33, expected coached/avgChange/followers, received followers/posts (37 passed / 1 failed). Four unchanged editor files pass 95/95; ruling total 133 executed / 132 passed / 1 failed across five files. Remaining named/Activity/focused files, four shards and 320/390 checks blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. Do not publish.
+- [x] Brief 108: 06:48 fixture-only ruling updates two cb112BusinessHero coachState payloads; 38 cases and all assertions/names retained. Existing coach108 covers coached ≥ 1 with absent average; no new cases needed.
+- [ ] Brief 108: STOP at buttonBaseClassGuard.test.ts:115:56, unexpected single-class Button layout rules in AddGolferSheet:coach-person-row and ProfileHero:ov48-tile. cb112 passes 38/38; resumed total 385 executed / 384 passed / 1 failed across 20 files. Remaining Activity/focused files, four sequential shards and final report blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. Do not publish. Signed-in 320/390 checks require available session.
 - [x] Brief 108 ruling: compose Activity coach lines from actor/data and coach gender (business = their); preserve neutral stored push copy; report records Ben's 04:36 ruling.
 
 - [x] Brief 95: restore GuestJoinCard as a static import; remove only its contrary speed95 assertion.
