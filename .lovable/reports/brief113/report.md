@@ -1,6 +1,6 @@
 # Brief 113 — coaching periods
 
-**Status: verification in progress.** Shard 2 rerun passed cleanly; shard 3 is running alone and shard 4 remains pending. This is not a final passing report.
+**Status: verification in progress.** Shards 1, 2 rerun and 3 passed cleanly; shard 4 is running alone. This is not a final passing report.
 
 ## Baseline and contract
 
@@ -11,6 +11,13 @@ Ben ran the Brief 113 SQL manually and reported `BRIEF 113 SQL OK`. No SQL or mi
 ## Delivered scope
 
 Shared month/year picker and rules; current and past naming/add-golfer flows; handicap-history preview; overlap/error handling; manage/change-date/cancel flows; legacy-link date prompt; combined requests/date-change waiting list; former-golfer summaries; whole-period results and years chart; guest results with separate cache identity and hidden-result protection; dated Activity responses and routing. Owner lead follows Ben's per-state ruling, including zero-former omission, singular wording and business-page voice. Hero figures stay current-coached and average change.
+
+### Approved owner-lead state ruling
+
+- Waiting requests/date changes: "{coached} golfers now, {former} more over the years, and {k} waiting for you."
+- None waiting, results visible: "{coached} golfers now and {former} former. Everyone who visits your profile sees these results."
+- None waiting, results hidden: "{coached} golfers now and {former} former. Your results are hidden from visitors."
+- With former zero, omit that part and retain the Brief 108/109 wording ("{coached} golfers. Everyone who visits your profile sees these results." / "… and {k} waiting for you."). Singular forms are "1 golfer" and "1 former"; business-team voice substitutes "your page" where Brief 109 already does.
 
 ## Approved app-only guard
 
@@ -105,8 +112,8 @@ Ben's 17:14 UTC instruction replaces the earlier mid-run stop rule for this veri
 | 1 | 2,989 / 266 | Exit 0, accepted | `f21d9baff7` |
 | 2 original | 3,010 / 266 | Exit 1, two unhandled errors; rejected | `9a4635c5fc` |
 | 2 rerun | 3,010 / 266 | Exit 0, no unhandled errors, accepted | `c1ec046a45` |
-| 3 | Pending | Running alone | Pending |
-| 4 | Pending | Not started | Pending |
+| 3 | 3,118 / 266 | Exit 0, no unhandled errors, accepted | `798d577b54` |
+| 4 | Pending | Running alone | Pending |
 
 Partial per-file evidence: [partial reconciliation](full-suite/partial-reconciliation.json); final all-file reconciliation pending. Shard membership may shift when a new test file is added, so comparison is against the complete baseline file map, not just same-numbered shards.
 
