@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/cb112BusinessHero.test.tsx (38 tests) 1286ms
+   ✓ CB112 shared hero on the non-club page > renders the shared hero; old hero, bio block and action rows are absent  442ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  17:08:08
+   Duration  10.15s (transform 2.57s, setup 217ms, collect 4.47s, tests 1.29s, environment 2.81s, prepare 135ms)
+
+JSON report written to /dev-server/.lovable/reports/brief113/rerun/cb112BusinessHero-scroll-guard.json

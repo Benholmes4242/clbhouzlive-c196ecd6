@@ -39,4 +39,4 @@ export function coachStrip(results: CoachResults | null, followers: number, post
   /* Three figures at most: four do not fit the row under the buttons on a 320 phone (no wrap, no sideways scroll). */
   return [...(results && results.hidden !== true && results.coached >= 1 ? [{ key: 'coached', value: String(results.coached), improved: false, worsened: false }, { key: 'avgChange', value: results.avg_change == null ? '—' : formatCoachChange(results.avg_change), improved: results.avg_change != null && results.avg_change < 0, worsened: results.avg_change != null && results.avg_change > 0 }] : []), ...(followers > 0 ? [{ key: 'followers', value: followers.toLocaleString(), improved: false, worsened: false }] : []), ...(posts > 0 ? [{ key: 'posts', value: posts.toLocaleString(), improved: false, worsened: false }] : [])].slice(0, 3);
 }
-export function scrollToCoachResults() { document.querySelector('[data-coach-results]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+export function scrollToCoachResults() { document.querySelector('[data-coach-results]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }

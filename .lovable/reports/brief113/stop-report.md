@@ -61,3 +61,7 @@ The latest test that might've caused the error is "the coach strip caps at three
 `scrollToCoachResults` guards a missing element but invokes `scrollIntoView` even when the method is absent in jsdom. Proposed app-only change at `BusinessCoachCards.tsx:42`: change `?.scrollIntoView({...})` to `?.scrollIntoView?.({...})`. Keep the selector, smooth behavior and start alignment unchanged; real browsers retain the same scrolling. Change no test, case count or guard exception list. Await approval, then rerun cb112BusinessHero alone and shard 2 before continuing shards 3 and 4 sequentially.
 
 No SQL, migration, deployment or publishing was performed in this continuation. The final report remains incomplete because the requested stop rule applies to this runner failure.
+
+## STOP 3 approval applied
+
+Ben approved the app-only optional-method guard on 6 December at 17:06 UTC. Changed only `?.scrollIntoView({…})` to `?.scrollIntoView?.({…})` in `BusinessCoachCards.tsx:42`; selector `[data-coach-results]`, `behavior: 'smooth'` and `block: 'start'` remain unchanged. No test changed. This app change is needed because results now render for every viewer (Brief 113 4a), giving cb112's coach-tile case a real `[data-coach-results]` element in jsdom, where the scrolling method is absent. The isolated cb112 run and shard 2 rerun must have exit 0 with no unhandled errors before shards 3 and 4 start.
