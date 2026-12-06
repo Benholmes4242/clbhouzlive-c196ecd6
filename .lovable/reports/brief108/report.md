@@ -1,8 +1,110 @@
-# Brief 108 — stopped build report
+# Brief 108 — final build and suite report
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. The 06:48 authorised fixture-only correction passes cb112BusinessHero 38/38. The 06:55 native-button ruling resolves buttonBaseClassGuard (2/2). Resumed verification now stops at `ep2EditProfileYou.test.tsx`, with the app exception at `CoachSheets.tsx:98:301`, quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
+Implementation and requested test verification complete. **All four sequential shards pass: 12,003 / 12,003 tests across 1,057 files**, against **11,936 / 1,056**. The only inventory delta is `src/test/coach108.test.tsx`: **+67 tests / +1 file**; every baseline file retains its count. No failures, skipped assertions, missing files or duplicate files. The actual after-manifest exactly matches the expected manifest.
+
+All stops below are historical and were resumed only after Ben's explicit ruling. All seven requested optional-data regression files pass unchanged (227/227), and the 37 remaining focused files pass (435/435): **662/662 across 44 individually run files**. No tests changed during optional-data guards or this final verification turn.
+
+**Not published; no functions deployed. No SQL, migrations, feed_config changes or generated-type edits.** Signed-in 320/390 full-layout, focus and live confirmation checks remain unverified; suite completion does not certify those checks. Latest preview build signal: `build OK`, 2026-12-06T07:51:52Z.
+
+## Final sequential full-suite evidence
+
+Command for each N, executed one after another:
+
+```text
+bunx vitest run --shard=N/4 --maxWorkers=2 --bail=1 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/full-suite/shard-N.json
+```
+
+| Shard | Executed | Passed | Failed | Files | Evidence commit |
+|---|---:|---:|---:|---:|---|
+| 1 | 2,934 | 2,934 | 0 | 265 | `831548b5ab` |
+| 2 | 2,938 | 2,938 | 0 | 265 | `831548b5ab` |
+| 3 | 2,988 | 2,988 | 0 | 265 | `5699b2ac5e` |
+| 4 | 3,143 | 3,143 | 0 | 262 | `a887c1d9ed` |
+| **Combined** | **12,003** | **12,003** | **0** | **1,057** | |
+
+Shards 3 and 4 ran separately, with shard 3 evidence committed before shard 4 began and shard 4 evidence committed before reconciliation. Each JSON and full runner log is retained under `full-suite/`. Console warnings from passing tests remain in the logs; they were not counted as assertion failures or silently removed.
+
+## Every-file reconciliation
+
+- Baseline `before-manifest.json`: **11,936 tests / 1,056 files**, inherited Addendum 14 after-total.
+- Actual `full-suite/after-manifest.json`: **12,003 tests / 1,057 files**, derived from every assertion in the four current JSON reports.
+- Expected `expected-after-manifest.json`: exact equality with the actual manifest.
+- Added file: `src/test/coach108.test.tsx`, **0 → 67** cases. No other added file, missing file, file-count change or case-count change.
+- All **1,056 baseline files** retain their count, including the four authorised edited files: `proVerification2Hero.test.tsx` **2 → 2**, `cb116NameCoach.test.tsx` **44 → 44**, `brief60CoachPros.test.tsx` **8 → 8**, `cb112BusinessHero.test.tsx` **38 → 38**.
+- Complete every-file before/after/delta table: `full-suite/per-file-reconciliation.md` (1,057 rows); equivalent CSV: `full-suite/per-file-reconciliation.csv`; machine summary: `full-suite/reconciliation.json`.
+
+There is no unexplained difference from the expected **+67 tests / +1 file**. Four authorised existing files were edited, three cases were renamed as listed below, and no test was deleted. Full old → new assertions for the original two files remain below; the later two exact authorised diffs are appended in this report.
+
+## Optional-data ruling — 6 Dec 07:02 UTC, completed
+
+**Rule:** optional coach information must never break an existing row; absent or malformed lists behave as no requests or an empty list, not a delayed editor state.
+
+- `readNormalization.ts` owns the common read-boundary guards. A non-plain object (including null, undefined, arrays or primitives) becomes null. Plain objects accept the normal object or null prototype.
+- `requestHooks.ts` normalizes `get_my_coach_requests` inside `queryFn`, before caching: pending must be a plain object with string `link_id` and `name`, otherwise null; invites must be an array and retain only entries meeting the same two-field validation, otherwise `[]`.
+- `CoachSheets.tsx` repeats request normalization at the display boundary, reads `requestData?.pending` and maps `(requestData?.invites ?? [])`. Loading, error, undefined/null or malformed request data never delays the established `YourCoachRow` state.
+- `hooks.ts` normalizes `get_coach_golfers` before caching: `named`, `requests` and `invites` each become `[]` unless an array. Other returned scalar fields remain untouched.
+- `hooks.ts` normalizes `get_coach_results` before caching: `months` becomes `[]` unless an array. Other returned scalar fields remain untouched.
+- Consumers checked in the preceding implementation turn: editor naming/manage row (`CoachSheets`); teaching-pro public/owner Coaching section, chart, relationship cards and owner lists (`CoachingSection`); coaching-business results/owner lists (`BusinessCoachCards`); add-golfer existing/requested membership checks (`AddGolferSheet`); teaching-pro hero result reader (`TeachingProHero`); relationship/chart helpers (`coaching108Rules`); Activity response controls (`CoachActivityResponse`). These three normalized RPC boundaries serve the iterable coach data; Activity response controls do not iterate those reads. No server writer, settled notification, permission, setting or stored record was changed by these guards.
+
+No test edited or added for this ruling, as instructed. Suite inventory remains +67/+1 solely coach108. Commands for all seven named files and 37 remaining files were each:
+
+```text
+bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/normalization/<name>.json
+```
+
+The seven named files ran first, in order: ep2EditProfileYou **21/21**, brief59EditProfile **16/16**, ep1EditProfile **14/14**, ep3EditProfileGolf **26/26**, ep5Completion **39/39**, coach108 **67/67**, cb116NameCoach **44/44**. Remaining focused files ran individually from `normalization/remaining-files.txt`, **435/435 across 37 files**. Full table:
+
+| Evidence file | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| `brief59EditProfile.json` | 16 | 16 | 0 |
+| `cb116NameCoach.json` | 44 | 44 | 0 |
+| `coach108.json` | 67 | 67 | 0 |
+| `ep1EditProfile.json` | 14 | 14 | 0 |
+| `ep2EditProfileYou.json` | 21 | 21 | 0 |
+| `ep3EditProfileGolf.json` | 26 | 26 | 0 |
+| `ep52SheetsCropperCoach.test.tsx.json` | 8 | 8 | 0 |
+| `ep5Completion.json` | 39 | 39 | 0 |
+| `eyebrowColourCanon.test.tsx.json` | 10 | 10 | 0 |
+| `fixGridClearance.test.ts.json` | 9 | 9 | 0 |
+| `fixProfileCompare1.test.tsx.json` | 6 | 6 | 0 |
+| `fixProfileCompare1Close.test.tsx.json` | 1 | 1 | 0 |
+| `fixTourNotif1.test.tsx.json` | 6 | 6 | 0 |
+| `g2fActivityHeader.test.tsx.json` | 9 | 9 | 0 |
+| `hb6Group1.test.tsx.json` | 27 | 27 | 0 |
+| `heroConnectExample.test.tsx.json` | 16 | 16 | 0 |
+| `heroConnectPanel.test.tsx.json` | 5 | 5 | 0 |
+| `heroStartLine.test.tsx.json` | 4 | 4 | 0 |
+| `hh3EntryGate.test.tsx.json` | 3 | 3 | 0 |
+| `linkedHandicapProfile.test.tsx.json` | 6 | 6 | 0 |
+| `oneIndexChart.test.tsx.json` | 10 | 10 | 0 |
+| `pf3aVideoWrites.test.tsx.json` | 9 | 9 | 0 |
+| `photoCropperWholePhoto.test.tsx.json` | 5 | 5 | 0 |
+| `postPageFollowup.test.tsx.json` | 3 | 3 | 0 |
+| `proAskSection.test.tsx.json` | 35 | 35 | 0 |
+| `proLabelCoverage.test.ts.json` | 73 | 73 | 0 |
+| `proOwnerClubs.test.tsx.json` | 4 | 4 | 0 |
+| `proProfileOwnerMenu.test.tsx.json` | 4 | 4 | 0 |
+| `proResultsSwitchPage.test.tsx.json` | 2 | 2 | 0 |
+| `proStatusSurfaceCoverage.test.tsx.json` | 13 | 13 | 0 |
+| `proVerification1.test.tsx.json` | 43 | 43 | 0 |
+| `proVerification2B.test.tsx.json` | 17 | 17 | 0 |
+| `proVerification2Hero.test.tsx.json` | 2 | 2 | 0 |
+| `profile104.test.tsx.json` | 4 | 4 | 0 |
+| `profileBioFull.test.tsx.json` | 6 | 6 | 0 |
+| `profileCoverFallback.test.tsx.json` | 24 | 24 | 0 |
+| `profileRailFollowup.test.tsx.json` | 14 | 14 | 0 |
+| `profileScrollStage2.test.tsx.json` | 7 | 7 | 0 |
+| `removeBadges1.test.tsx.json` | 6 | 6 | 0 |
+| `reviewPlayedWith.test.tsx.json` | 23 | 23 | 0 |
+| `roundNotificationOverlay.test.ts.json` | 5 | 5 | 0 |
+| `videoCreditPushRoute.test.ts.json` | 3 | 3 | 0 |
+| `wagrProfileLine.test.tsx.json` | 12 | 12 | 0 |
+| `wagrProfileLinePage.test.tsx.json` | 1 | 1 | 0 |
+| **44 files** | **662** | **662** | **0** |
+
+
 
 ## Previous stop (resolved by explicit approval)
 
@@ -43,7 +145,7 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
-## Verification executed (each file on its own)
+## Historical verification and authorised stop resolutions (each file on its own)
 
 ### Native-button app-only ruling, 6 Dec 06:55 UTC — STOP
 
@@ -253,11 +355,11 @@ Intervening WHS work (inherited, not changed by Brief 108):
 | src/test/whsFetchCore13.test.ts | +5 / +1 file (Addendum 13) |
 | src/test/courseMappingOnSync.test.ts | +2 / unchanged file count (authorised Addendum 13) |
 
-Verified the four inherited Addendum 14 JSONs directly: **11,936 tests / 1,056 files**, all passing. Their manifest is `before-manifest.json`. Brief 108 adds only **coach108.test.tsx: +67 tests / +1 file**. Both authorised existing files retain their case counts; no tests deleted. Expected current full scope: **12,003 tests / 1,057 files** (or +91 / +4 relative to Brief 107). This is an expected after-total, **not a passed full-suite result**: the four after-shards have not run because of the stop. `expected-after-manifest.json` records the per-file expectation.
+Verified the four inherited Addendum 14 JSONs directly: **11,936 tests / 1,056 files**, all passing. Their manifest is `before-manifest.json`. Brief 108 adds only **coach108.test.tsx: +67 tests / +1 file**. All four authorised existing files retain their case counts; no tests deleted. Final current full scope: **12,003 passed tests / 1,057 files** (or +91 / +4 relative to Brief 107). The four after-shards have now passed; `expected-after-manifest.json` exactly matches the actual after-manifest. See the complete file-by-file reconciliation above.
 
 ## Authorised existing test edits (every changed line)
 
-`proVerification2Hero.test.tsx`, `cb116NameCoach.test.tsx`, and the explicitly approved invalidation checks in `brief60CoachPros.test.tsx` were edited. The latter retains all eight cases and the same switching intent, as detailed above. No tests deleted or case counts changed. Renamed cases:
+`proVerification2Hero.test.tsx`, `cb116NameCoach.test.tsx`, the explicitly approved invalidation checks in `brief60CoachPros.test.tsx`, and the two explicitly approved coachState fixtures in `cb112BusinessHero.test.tsx` were edited. The latter retains all eight cases and the same switching intent, as detailed above. No tests deleted or case counts changed. Renamed cases:
 
 - `defaults to show true and share false; four steps and no write before submit` → `defaults to show true without share; four steps and no write before submit`: share option removed by section 4.
 - `public results require ten measured golfers` → `public results show from one measured golfer`: minimum retired by sections 5/7.
@@ -330,6 +432,62 @@ index d145127531..efddf43fad 100644
      expect(container.textContent).not.toContain('4.2');
 ```
 
+## Later authorised test edits — exact old → new
+
+`brief60CoachPros.test.tsx`: only the switching test's cache setup/assertions changed; **8 → 8** cases, name and intent retained. Old two-part id calls → both function-prefix calls plus all four seeded `[name, kind, id, viewer]` entries asserted `isInvalidated === true`. Why: switching must refresh both coach kinds under the new target-aware keys; no app invalidations were added to satisfy obsolete keys.
+
+`cb112BusinessHero.test.tsx`: only two fixtures changed; **38 → 38** cases, names and assertions retained. `n:12, avg_change:-2.4` → `coached:12, n:12, avg_change:-2.4`, retaining `['coached','avgChange','followers']`; `n:4, avg_change:null` → `coached:0, n:0, avg_change:null`, retaining `['followers','posts']`. Why: count confirmed coached golfers, not measured golfers; no coached golfers keeps the fallback. Existing coach108 already asserts coached ≥1 / absent average → `—`, so no case was added.
+
+```diff
+diff --git a/src/test/brief60CoachPros.test.tsx b/src/test/brief60CoachPros.test.tsx
+index 4c6a89079e..a7f1e62974 100644
+--- a/src/test/brief60CoachPros.test.tsx
++++ b/src/test/brief60CoachPros.test.tsx
+@@ -73,11 +73,18 @@ describe('Brief 60 naming', () => {
+   });
+   it('switching between a pro and a business invalidates both coach ids', async () => {
+     const spy = vi.spyOn(client, 'invalidateQueries');
++    const seededKeys = ['get_coach_results', 'get_coach_golfers'].flatMap(name => [
++      [name, 'pro', 'pro-1', 'me'],
++      [name, 'business', 'biz-1', 'me'],
++    ]);
++    for (const queryKey of seededKeys) client.setQueryData(queryKey, { seeded: true });
+     mount(<CoachNameSheet business={{ id: 'biz-1', name: 'CoachTalk' }} current={proCoach} viewerId="me" open onClose={() => {}} onNoHandicap={() => {}} />);
+     expect(el('[data-coach-switch-line]')).toBeInTheDocument();
+     fireEvent.click(el('[data-coach-name-action]'));
+-    await waitFor(() => expect(spy).toHaveBeenCalledWith({ queryKey: ['get_coach_golfers', 'pro-1'] }));
+-    for (const id of ['biz-1', 'pro-1']) for (const k of ['get_coach_results', 'get_coach_golfers']) expect(spy).toHaveBeenCalledWith({ queryKey: [k, id] });
++    await waitFor(() => {
++      for (const name of ['get_coach_results', 'get_coach_golfers']) expect(spy).toHaveBeenCalledWith({ queryKey: [name] });
++      for (const queryKey of seededKeys) expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
++    });
+   });
+ });
+ 
+diff --git a/src/test/cb112BusinessHero.test.tsx b/src/test/cb112BusinessHero.test.tsx
+index 178204bc14..cf81432e05 100644
+--- a/src/test/cb112BusinessHero.test.tsx
++++ b/src/test/cb112BusinessHero.test.tsx
+@@ -366,7 +366,7 @@ describe('CB112 figure placement', () => {
+   });
+ 
+   it('the coach strip caps at three keys, below', async () => {
+-    Object.assign(coachState, { data: { n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
++    Object.assign(coachState, { data: { coached: 12, n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
+     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 3, posts: 2 });
+     const { container } = renderPage();
+     await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+@@ -375,7 +375,7 @@ describe('CB112 figure placement', () => {
+   });
+ 
+   it('coach results without avg change show followers and posts, below', async () => {
+-    Object.assign(coachState, { data: { n: 4, avg_change: null }, isSuccess: true, isError: false });
++    Object.assign(coachState, { data: { coached: 0, n: 0, avg_change: null }, isSuccess: true, isError: false });
+     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 5, posts: 3 });
+     const { container } = renderPage();
+     await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+```
+
 ## Files changed/added
 
 - `roadmap.md`
@@ -355,16 +513,18 @@ index d145127531..efddf43fad 100644
 - `src/features/coach/CoachActivityResponse.tsx`
 - `src/features/coach/CoachActivityBody.tsx`
 - `src/features/coach/requestHooks.ts`
+- `src/features/coach/readNormalization.ts`
 - `src/features/coach/CoachingSection.tsx`
 - `src/features/coach/TeachingProHero.tsx`
 - `src/features/coach/coaching108Rules.ts`
 - `src/test/coach108.test.tsx`
+- `src/test/brief60CoachPros.test.tsx`
+- `src/test/cb112BusinessHero.test.tsx`
 
 
 ## Remaining work / limitations
 
-- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. The approved cb112BusinessHero fixtures pass 38/38; buttonBaseClassGuard now passes 2/2 after the app-only native replacement; the new stop is ep2EditProfileYou / CoachSheets, quoted above. No unapproved test changes or further app fix made.
-- profile98, coach108 and cb116NameCoach pass individually in this ruling, along with cb112BusinessHero and the other files tabulated above. Remaining Activity/focused files, four sequential full-suite shards and final reconciliation are blocked by ep2EditProfileYou / CoachSheets.
-- No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
-- The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
-- Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.
+- All requested focused files and four sequential full-suite shards passed; test accounting and every-file reconciliation are complete. No remaining test stop. Earlier failures and their exact errors remain as historical evidence above; each was resolved only following Ben's explicit ruling.
+- All seven rulings are recorded: pronoun wording, Brief 60 cache assertions, CoachActivityBody isolation, requestHooks separation/nonblocking row, cb112 fixtures, native buttons/opacity-only feedback, and optional-data guards. Every authorised existing test edit is documented old → new, with preserved counts and the three authorised renamed cases named.
+- Signed-in 320/390 full-layout/focus checks and live-server confirmation (including Thomas confirming Billy) remain with Ben. The prior isolated native-control screenshots/style checks do not certify those flows; no new device or live-server verification is claimed in this suite/report turn.
+- No publishing, function deployment, SQL, migration, feed_config or generated-type changes. Publishing remains prohibited; the separate cutover commit inventory still awaits the sweep report and was not included in this request.
