@@ -1,0 +1,59 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/cb117BusinessMentions.test.tsx (22 tests | 1 failed) 428ms
+   ✓ CB117 business mentions > shows server posts without deriving the count or refiltering 86ms
+   ✓ CB117 business mentions > renders nothing until read settles 4ms
+   ✓ CB117 business mentions > omits empty posts 60ms
+   ✓ CB117 business mentions > omits failed reads even with stale data 23ms
+   × CB117 business mentions > omits zero visible count while retaining hidden team rows 26ms
+     → expected <span …(2)></span> to be null
+   ✓ CB117 business mentions > has singular and plural count keys 6ms
+   ✓ CB117 business mentions > uses media image 14ms
+   ✓ CB117 business mentions > video uses poster and play mark 7ms
+   ✓ CB117 business mentions > clip uses poster and play mark 9ms
+   ✓ CB117 business mentions > video without poster retains tile without image 12ms
+   ✓ CB117 business mentions > opens existing single post route 14ms
+   ✓ CB117 business mentions > management button obeys owner capability 9ms
+   ✓ CB117 business mentions > management button obeys admin capability 12ms
+   ✓ CB117 business mentions > management button obeys editor capability 11ms
+   ✓ CB117 business mentions > management button obeys analyst capability 9ms
+   ✓ CB117 business mentions > management button obeys visitor capability 8ms
+   ✓ CB117 business mentions > hidden=false calls correct mutation and refetches without post navigation 35ms
+   ✓ CB117 business mentions > hidden=true calls correct mutation and refetches without post navigation 22ms
+   ✓ CB117 business mentions > hidden row retains label and shows restore action 27ms
+   ✓ CB117 business mentions > write error toasts and leaves rail and sheet unchanged with no refetch 29ms
+   ✓ CB117 business mentions > never renders or reads on a club 4ms
+   ✓ CB117 business mentions > page places nonclub rail after followers and before Visiting using membership capability 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb117BusinessMentions.test.tsx > CB117 business mentions > omits zero visible count while retaining hidden team rows
+AssertionError: expected <span …(2)></span> to be null
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+<span
+  data-mentions-count="true"
+  hidden=""
+>
+  0
+</span>
+
+ ❯ src/test/cb117BusinessMentions.test.tsx:30:282
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  09:59:03
+   Duration  3.77s (transform 520ms, setup 114ms, collect 929ms, tests 428ms, environment 1.25s, prepare 115ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/one-stop/cb117BusinessMentions.json

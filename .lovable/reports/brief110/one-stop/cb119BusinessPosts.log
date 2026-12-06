@@ -1,0 +1,495 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/cb119BusinessPosts.test.tsx (16 tests | 1 failed) 1447ms
+   ✓ CB119 ClubFromTheClub non-club props > title is From {name} on one line with an ellipsis; the count keeps its space 56ms
+   ✓ CB119 ClubFromTheClub non-club props > one post reads 1 post 5ms
+   ✓ CB119 ClubFromTheClub non-club props > golfer empty sentence uses the full name; no Post pill 4ms
+   ✓ CB119 ClubFromTheClub non-club props > team empty state shows the Post pill when the post gate allows 9ms
+   ✓ CB119 ClubFromTheClub non-club props > defaults keep the club title without the non-club title marker 5ms
+   ✓ CB119 non-club page > From {name} is the last section, directly after Visiting 114ms
+   ✓ CB119 non-club page > team with post permission sees the Post pill on the page 22ms
+   ✓ CB119 non-club page > no tablist or About tab for Retail / Pro Shop 28ms
+   ✓ CB119 non-club page > no tablist or About tab for Hotel 20ms
+   ✓ CB119 non-club page > no tablist or About tab for Coach / Instructor 17ms
+   ✓ CB119 non-club page > no tablist or About tab for Restaurant / Cafe 29ms
+   ✓ CB119 non-club page > no tablist or About tab for Brand / Manufacturer 18ms
+   ✓ CB119 non-club page > no tablist or About tab for Creator 16ms
+   × CB119 non-club page > hero Posts figure scrolls to the section 1046ms
+     → expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mCreator[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTS[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rg:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 3[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m3[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mdata-club-feed-empty[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"biz110-lead"[39m
+              [36m>[39m
+                [0mNothing posted yet. Follow, and their first post lands in your Clubhouse feed.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mdata-say[39m=[32m"true"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+   ✓ CB119 club page unchanged > From the club, its empty sentence and last position after Visiting 43ms
+   ✓ CB119 skeleton > business skeleton (tabs 0) renders no tab row; personal default keeps 3 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb119BusinessPosts.test.tsx > CB119 non-club page > hero Posts figure scrolls to the section
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mCreator[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTS[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rg:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 3[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m3[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mdata-club-feed-empty[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"biz110-lead"[39m
+              [36m>[39m
+                [0mNothing posted yet. Follow, and their first post lands in your Clubhouse feed.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mdata-say[39m=[32m"true"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/test/cb119BusinessPosts.test.tsx:163:84
+    161|     postsCount = 3;
+    162|     const { container } = nonClub({ category: 'Creator' });
+    163|     await waitFor(() => expect(container.querySelector('[data-cell="po…
+       |                                                                                    ^
+    164|     const spy = vi.spyOn(document, 'querySelector');
+    165|     fireEvent.click(container.querySelector('[data-cell="posts"]')!);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  09:59:49
+   Duration  6.17s (transform 1.37s, setup 145ms, collect 2.48s, tests 1.45s, environment 1.08s, prepare 92ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/one-stop/cb119BusinessPosts.json

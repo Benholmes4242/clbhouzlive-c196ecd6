@@ -1,5 +1,7 @@
 # Brief 110 — business profile report (draft / stopped)
 
+Draft implementation and single-stop report commit: `4fbd1a04f6`. The report-evidence follow-up also preserves all seven default-runner logs, which are intentionally force-staged because the repository ignores `*.log`.
+
 ## Built in the draft
 
 - Non-club business hero composed from canonical ProfileCoverBand/pf98, explicit business tick, initials/logo, social counts, visitor/team actions, narrow Message menu, biography expansion and coaching tiles.

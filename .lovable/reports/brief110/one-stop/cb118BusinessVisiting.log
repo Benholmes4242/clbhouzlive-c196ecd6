@@ -1,0 +1,1677 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > address location offers Directions and Visiting
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > poi location offers Directions and Visiting
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > postcode location offers Directions and Visiting
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > pin uses Bromley and ignores the address label
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > precise location without address uses place and omits empty subtitle
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse city location never offers Directions despite coordinates
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse region location never offers Directions despite coordinates
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse country location never offers Directions despite coordinates
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse null location never offers Directions despite coordinates
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > hours create Visiting and expand the same seven-day week
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > clbhouz city-only Contact retains website email public team and five socials
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Hotel / Accommodation booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Resort booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Restaurant / Cafe booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Bar / Pub booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Driving Range booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Brand / Manufacturer booking reuses hero rule and opens tracked normalized link
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy without link offers Soon and the hero toast
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor without link offers Soon and the hero toast
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Driving Range without link offers Soon and the hero toast
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > brand without booking has no booking row
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Call and Email invoke existing handlers with non-club titles
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy team row opens the existing team sheet with matching title
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor team row opens the existing team sheet with matching title
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Brand / Manufacturer team row opens the existing team sheet with matching title
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > empty non-club card is absent
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > unusable hours and an incomplete pin cannot create a card
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > amenities alone retain a Contact card in stored order
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+Error: Uncaught [Error: useNavigate() may be used only in the context of a <Router> component.]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] [90m(/dev-server/[39mnode_modules/[4m@remix-run/router[24m/history.ts:494:11[90m)[39m
+    at useNavigateUnstable [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:189:3[90m)[39m
+    at Proxy.useNavigate [90m(/dev-server/[39mnode_modules/[4mreact-router[24m/lib/hooks.tsx:185:46[90m)[39m
+    at BusinessVisiting110 [90m(/dev-server/[39msrc/components/business/ClubVisiting.tsx:127:52[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at mountIndeterminateComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:20103:13[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21626:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+    at HTMLUnknownElement.callTheUserObjectsOperation [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/generated/EventListener.js:26:30[90m)[39m
+    at innerInvokeEventListeners [90m(/dev-server/[39mnode_modules/[4mjsdom[24m/lib/jsdom/living/events/EventTarget-impl.js:350:25[90m)[39m
+The above error occurred in the <BusinessVisiting110> component:
+
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:504:32)
+    at ClubVisiting (/dev-server/src/components/business/ClubVisiting.tsx:489:18)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ src/test/cb118BusinessVisiting.test.tsx (37 tests | 31 failed) 509ms
+   × CB118 business Visiting > address location offers Directions and Visiting 61ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > poi location offers Directions and Visiting 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > postcode location offers Directions and Visiting 9ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > pin uses Bromley and ignores the address label 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > precise location without address uses place and omits empty subtitle 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > coarse city location never offers Directions despite coordinates 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > coarse region location never offers Directions despite coordinates 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > coarse country location never offers Directions despite coordinates 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > coarse null location never offers Directions despite coordinates 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > hours create Visiting and expand the same seven-day week 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > clbhouz city-only Contact retains website email public team and five socials 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Hotel / Accommodation booking reuses hero rule and opens tracked normalized link 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Resort booking reuses hero rule and opens tracked normalized link 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Restaurant / Cafe booking reuses hero rule and opens tracked normalized link 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Bar / Pub booking reuses hero rule and opens tracked normalized link 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Golf Academy booking reuses hero rule and opens tracked normalized link 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Coach / Instructor booking reuses hero rule and opens tracked normalized link 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Driving Range booking reuses hero rule and opens tracked normalized link 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Brand / Manufacturer booking reuses hero rule and opens tracked normalized link 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Golf Academy without link offers Soon and the hero toast 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Coach / Instructor without link offers Soon and the hero toast 25ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Driving Range without link offers Soon and the hero toast 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > brand without booking has no booking row 3ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Call and Email invoke existing handlers with non-club titles 6ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Golf Academy team row opens the existing team sheet with matching title 9ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Coach / Instructor team row opens the existing team sheet with matching title 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > Brand / Manufacturer team row opens the existing team sheet with matching title 2ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > empty non-club card is absent 2ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > unusable hours and an incomplete pin cannot create a card 4ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   × CB118 business Visiting > amenities alone retain a Contact card in stored order 5ms
+     → useNavigate() may be used only in the context of a <Router> component.
+   ✓ CB118 business Visiting > team count has singular and plural keys without club wording 1ms
+   ✓ CB118 business Visiting > club defaults retain tee-time Call the club and Email the club 63ms
+   ✓ CB118 business Visiting > page places the card directly after mentions and before From {name} with shared booking callback 1ms
+   × CB118.1 club courses loading identity > club_id with pending courses shows the existing skeleton and no Visiting, tabs or non-club sections 44ms
+     → expected null not to be null
+   ✓ CB118.1 club courses loading identity > resolved club courses render the club layout without an intermediate non-club card 106ms
+   ✓ CB118.1 club courses loading identity > courses query error keeps the existing non-club fallback 68ms
+   ✓ CB118.1 club courses loading identity > business without club_id never waits for pending club courses 21ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > address location offers Directions and Visiting
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > poi location offers Directions and Visiting
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > postcode location offers Directions and Visiting
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > pin uses Bromley and ignores the address label
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > precise location without address uses place and omits empty subtitle
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse city location never offers Directions despite coordinates
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse region location never offers Directions despite coordinates
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse country location never offers Directions despite coordinates
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > coarse null location never offers Directions despite coordinates
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > hours create Visiting and expand the same seven-day week
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > clbhouz city-only Contact retains website email public team and five socials
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Hotel / Accommodation booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Resort booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Restaurant / Cafe booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Bar / Pub booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Driving Range booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Brand / Manufacturer booking reuses hero rule and opens tracked normalized link
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy without link offers Soon and the hero toast
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor without link offers Soon and the hero toast
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Driving Range without link offers Soon and the hero toast
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > brand without booking has no booking row
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Call and Email invoke existing handlers with non-club titles
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Golf Academy team row opens the existing team sheet with matching title
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Coach / Instructor team row opens the existing team sheet with matching title
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > Brand / Manufacturer team row opens the existing team sheet with matching title
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > empty non-club card is absent
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > unusable hours and an incomplete pin cannot create a card
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118 business Visiting > amenities alone retain a Contact card in stored order
+Error: useNavigate() may be used only in the context of a <Router> component.
+ ❯ Object.invariant [as UNSAFE_invariant] node_modules/@remix-run/router/history.ts:494:11
+ ❯ useNavigateUnstable node_modules/react-router/lib/hooks.tsx:189:3
+ ❯ Proxy.useNavigate node_modules/react-router/lib/hooks.tsx:185:46
+ ❯ BusinessVisiting110 src/components/business/ClubVisiting.tsx:127:52
+    125| }
+    126| function BusinessVisiting110({ business, viewerId, publicTeamCount = 0…
+    127|   const { t } = useTranslation(); const navigate = useNavigate();
+       |                                                    ^
+    128|   const [weekOpen, setWeekOpen] = useState(false); const [teamOpen, se…
+    129|   const evidence = useVerificationEvidence(business.id, business.is_ve…
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ mountIndeterminateComponent node_modules/react-dom/cjs/react-dom.development.js:20103:13
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21626:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom.development.js:26599:12
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom.development.js:26505:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/31]⎯
+
+ FAIL  src/test/cb118BusinessVisiting.test.tsx > CB118.1 club courses loading identity > club_id with pending courses shows the existing skeleton and no Visiting, tabs or non-club sections
+AssertionError: expected null not to be null
+ ❯ src/test/cb118BusinessVisiting.test.tsx:253:62
+    251|     expect(client.getQueryState(['business-club-courses','c1'])?.statu…
+    252|     expect(container.firstElementChild).toHaveAttribute('aria-hidden',…
+    253|     expect(container.querySelector('.clb-shimmer-dark')).not.toBeNull(…
+       |                                                              ^
+    254|     expect(container.querySelector('[data-page-root]')).toBeNull();
+    255|     expect(container.querySelector('[data-club-visiting]')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/31]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  31 failed | 6 passed (37)
+   Start at  09:59:24
+   Duration  6.13s (transform 1.67s, setup 161ms, collect 2.88s, tests 509ms, environment 1.50s, prepare 129ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/one-stop/cb118BusinessVisiting.json
