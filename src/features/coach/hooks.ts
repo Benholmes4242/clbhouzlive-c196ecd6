@@ -2,7 +2,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
-import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoachRequests, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers } from './contracts';
+import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers } from './contracts';
+export { useMyCoachRequests, respondCoachLink, cancelCoachRequest, addCoachGolfer } from './requestHooks';
 export async function coachRpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (supabase as unknown as { rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }).rpc(name, args);
   if (error) throw error;
@@ -22,9 +23,6 @@ export function useCoachGolfers(target?: CoachReadTarget, viewer?: string, enabl
   const { id, args } = coachTargetParts(target);
   return useQuery({ queryKey: coachKeys.golfers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<CoachGolfers | null>('get_coach_golfers', args) });
 }
-export function useMyCoachRequests(viewer?: string, enabled = true) {
-  return useQuery({ queryKey: coachKeys.requests(viewer), enabled: !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<MyCoachRequests | null>('get_my_coach_requests') });
-}
 /** Activity's feed payload omits gender: read only the named coach's profile field, session-scoped. */
 export function useCoachActorGender(id?: string, viewer?: string) {
   return useQuery({ queryKey: ['coach-actor-gender', id ?? null, viewer ?? null], enabled: !!id && !!viewer, retry: false, staleTime: 60_000, queryFn: async () => {
@@ -33,9 +31,6 @@ export function useCoachActorGender(id?: string, viewer?: string) {
     return data?.gender ?? null;
   } });
 }
-export const respondCoachLink = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id: string }>('respond_coach_link', { p_link_id: linkId, p_accept: accept });
-export const cancelCoachRequest = (linkId: string) => coachRpc<{ status: string }>('cancel_coach_request', { p_link_id: linkId });
-export const addCoachGolfer = (golferId: string, businessId?: string) => coachRpc<{ status: 'pending' | 'confirmed'; link_id: string }>('coach_add_golfer', { p_golfer_id: golferId, ...(businessId ? { p_business_id: businessId } : {}) });
 export function useCoachHandicap(viewer?: string) {
   const connection = useWhsConnection(viewer);
   const trend = useHandicapTrend(connection.data?.id);

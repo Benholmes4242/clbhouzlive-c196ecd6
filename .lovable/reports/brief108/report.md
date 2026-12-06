@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8. The 04:51 app-only ruling resolves the round-row provider failure: unchanged `ac1ActivityRounds` passes 28/28. Resumed verification now stops at `ep5Completion.test.tsx` for its missing `useMyCoachRequests` mock export; no unauthorised fix or rerun. No SQL, migrations, feed_config changes or generated-type edits.
+Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8; unchanged ac1 passes 28/28. The 05:00 app-only request-hook ruling resolves the four editor files, all passing unchanged. Verification now stops at `cb112BusinessHero.test.tsx:373:33` for the coach-strip key mismatch quoted below; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
 
 ## Previous stop (resolved by explicit approval)
 
@@ -44,6 +44,35 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
 ## Verification executed (each file on its own)
+
+### Request-hook separation ruling, 6 Dec 05:00 UTC — new STOP
+
+- Added `requestHooks.ts`, moving `useMyCoachRequests` and the new request response/cancel/add helpers through `coachRpc` imported from `./hooks`; compatibility re-exports remain in `hooks.ts`. CoachSheets imports the new functions directly from `./requestHooks`.
+- `YourCoachRow` retains its previous `useMyCoach` state gating and imperative open behaviour. Requests are supplemental only: loading, error, undefined or null means no waiting/invitation lines; established states render without waiting. Undefined RPC results normalize to null at the request read boundary.
+- Before running, checked components rendered by the four editor tests: EditProfile, EditProfileGolf/YourCoachRow, EditProfileCompletion, and their editor feature imports. The only additional new hook access was CoachSheets' request hook; EditProfileCompletion still imports only established `useMyCoach`. CoachSheets' new response/cancel helpers moved too, avoiding new mock exports on their action paths. No test edited.
+
+Each command: `bunx vitest run src/test/<name>.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/request-hooks/<name>.json`.
+
+| File (unchanged) | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| brief59EditProfile.test.tsx | 16 | 16 | 0 |
+| ep1EditProfile.test.tsx | 14 | 14 | 0 |
+| ep3EditProfileGolf.test.tsx | 26 | 26 | 0 |
+| ep5Completion.test.tsx | 39 | 39 | 0 |
+| cb112BusinessHero.test.tsx | 38 | 37 | 1 |
+| **5 files** | **133** | **132** | **1** |
+
+Stopped immediately; profile98, coach108 and cb116NameCoach were not run in this ruling, nor any further focused/full-suite checks.
+
+Failing case: `CB112 figure placement > the coach strip caps at three keys, below`.
+
+```text
+AssertionError: expected [ 'followers', 'posts' ] to deeply equal [ 'coached', 'avgChange', 'followers' ]
+ ❯ src/test/cb112BusinessHero.test.tsx:373:33
+    expect(cellKeys(container)).toEqual(['coached', 'avgChange', 'followers']);
+```
+
+Evidence is `request-hooks-stop.txt` and the five individual JSONs in `request-hooks/`. No test inventory change: baseline **11,936 tests / 1,056 files**, expected after **12,003 / 1,057**, +67/+1 solely coach108. These are filtered-run results, not a full-suite pass. Latest preview signal: `build OK`, 2026-12-06T05:02:46Z.
 
 ### App-only isolation ruling, 6 Dec 04:51 UTC — new STOP
 
@@ -219,6 +248,7 @@ index d145127531..efddf43fad 100644
 - `src/features/coach/AddGolferSheet.tsx`
 - `src/features/coach/CoachActivityResponse.tsx`
 - `src/features/coach/CoachActivityBody.tsx`
+- `src/features/coach/requestHooks.ts`
 - `src/features/coach/CoachingSection.tsx`
 - `src/features/coach/TeachingProHero.tsx`
 - `src/features/coach/coaching108Rules.ts`
@@ -227,8 +257,8 @@ index d145127531..efddf43fad 100644
 
 ## Remaining work / limitations
 
-- Brief 60 permission was received and applied; its eight cases pass. Round-row isolation ruling was implemented without test edits; ac1 passes 28/28 and coach108 67/67. New stop: ep5Completion's missing mock export, quoted above; no unapproved test changes or further app fix made.
-- Remaining Activity/focused files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
+- Brief 60 permission was received and applied; its eight cases pass. Both app-only isolation rulings are implemented without test edits; round-row and four editor files pass unchanged. New stop: cb112BusinessHero's coach-strip assertion, quoted above; no unapproved test changes or further app fix made.
+- Three remaining named files and remaining Activity/focused files have not run in this ruling. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
 - No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
 - The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
 - Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.
