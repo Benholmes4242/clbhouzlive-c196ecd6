@@ -1,0 +1,18 @@
+[
+  {
+    "width": 320,
+    "url": "http://localhost:8080/business/mastergolf",
+    "hero": 0,
+    "skeleton": 0,
+    "pageErrors": [],
+    "horizontalOverflow": false
+  },
+  {
+    "width": 390,
+    "url": "http://localhost:8080/business/mastergolf",
+    "hero": 0,
+    "skeleton": 0,
+    "pageErrors": [],
+    "horizontalOverflow": false
+  }
+]

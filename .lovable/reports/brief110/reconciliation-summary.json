@@ -1,0 +1,32 @@
+{
+  "baseline_tests": 12055,
+  "baseline_files": 1058,
+  "executed_tests": 9017,
+  "executed_files": 795,
+  "passed": 9015,
+  "failed": 2,
+  "not_executed_baseline_files": 264,
+  "expected_complete_tests": 12181,
+  "expected_complete_files": 1059,
+  "sole_count_delta": {
+    "src/test/businessProfile110.test.tsx": 126
+  },
+  "focused_passed": 781,
+  "focused_files": 43,
+  "failures": [
+    {
+      "file": "src/test/brief18EyebrowInk.test.tsx",
+      "case": "every Part 1 eyebrow declaration computes to rgb(248, 250, 252)",
+      "errors": [
+        "AssertionError: src/components/business/BusinessFollowersCard.tsx [business.followers.kicker] is found exactly once: expected +0 to be 1 // Object.is equality\n    at /dev-server/src/test/brief18EyebrowInk.test.tsx:180:68\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)\n    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)\n    at runFiles (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)"
+      ]
+    },
+    {
+      "file": "src/test/businessHeadingCanon.test.tsx",
+      "case": "Brief 12 close-out a remaining card eyebrow (followers) takes SECTION_EYEBROW at 11px / 0.16em",
+      "errors": [
+        "AssertionError: expected '/**\\n * CB115 \u2014 \"Their followers\" for\u2026' to match /<span style=\\{\\{ \\.\\.\\.SECTION_EYEBRO\u2026/\n    at /dev-server/src/test/businessHeadingCanon.test.tsx:78:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+      ]
+    }
+  ]
+}

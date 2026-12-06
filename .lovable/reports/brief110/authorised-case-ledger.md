@@ -1117,3 +1117,15 @@ Old assertion block (verbatim):
     expect(spy).toHaveBeenCalledWith('[data-club-feed]');
   });
 ```
+
+
+## Authorised cb107 non-club integration case (22 cases retained)
+
+Case: `a non-club adds Visiting contacts with no tabs; From {name} follows Visiting`.
+
+Old lookup and click (verbatim):
+```tsx
+    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
+    fireEvent.click(within(hero).getByRole('button', { name: 'Book' }));
+```
+Only those two selectors changed to `[data-biz110-hero]` and `[data-biz110-action="business"]`, because Brief 110 replaces the non-club hero. Every other assertion, the case name and all 22 cases remain; passed 22/22, evidence `f48f08ff42`. No APP change.
