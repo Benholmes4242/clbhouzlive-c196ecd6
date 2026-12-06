@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Brief 108: approved brief60CoachPros invalidation assertions updated with four seeded target-kind caches; all eight cases retained; no app invalidations changed.
-- [ ] Brief 108: STOP at ac1ActivityRounds.test.tsx (12 passed / 16 failed): LedgerRow.tsx:298:18, "No QueryClient set, use QueryClientProvider to set one". Approved Brief 60 passes 8/8. Remaining focused files, four sequential shards and 320/390 verification blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. Do not publish.
+- [x] Brief 108: 04:51 ruling isolated coach sentence/gender read into CoachActivityBody; no test edits, non-coach LedgerRow does not call coach hooks.
+- [ ] Brief 108: STOP at ep5Completion.test.tsx: 19 passed / 20 failed, CoachSheets.tsx:92:84, missing "useMyCoachRequests" export on hooks mock. ac1 28/28, coach108 67/67; resumed 238 executed / 218 passed / 20 failed across 10 files. Remaining Activity/focused files, four shards and 320/390 verification blocked; inherited 11,936 / 1,056, expected 12,003 / 1,057. No test edited; do not publish.
 - [x] Brief 108 ruling: compose Activity coach lines from actor/data and coach gender (business = their); preserve neutral stored push copy; report records Ben's 04:36 ruling.
 
 - [x] Brief 95: restore GuestJoinCard as a static import; remove only its contrary speed95 assertion.

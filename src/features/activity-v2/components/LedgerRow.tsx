@@ -30,8 +30,7 @@ import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent'
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import '../activity-rounds.css';
 import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
-import { useCoachActorGender } from '@/features/coach/hooks';
-import { coachActivitySentence } from '@/features/coach/coaching108Rules';
+import { CoachActivityBody } from '@/features/coach/CoachActivityBody';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
  * every other kind keeps the full server name. */
@@ -293,9 +292,6 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const coachInvite = row.notif_type === 'coach_invite';
   const isCoach = coachRequest || coachInvite || row.notif_type === 'coach_confirmed';
   const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
-  const coachPronounRow = coachInvite || (row.notif_type === 'coach_confirmed' && data.requested_by !== 'coach');
-  const businessCoach = row.actor_kind === 'business' || data.actor_type === 'business' || !!data.business_id;
-  const gender = useCoachActorGender(coachPronounRow && !businessCoach ? data.coach_user_id ?? row.actor_user_id ?? undefined : undefined, user?.id);
 
   const holdTimer = useRef<number | null>(null);
   const heldRef = useRef(false);
@@ -451,9 +447,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const quoted = composeCommentBody(row, wrapActor);
   let bodyNode: React.ReactNode = quoted ?? renderBody(body, row.actor_display_name, proActorId, businessActorId);
   if (isCoach) {
-    const name = row.actor_display_name?.trim() || 'this coach';
-    const sentence = coachActivitySentence(row.notif_type, name, data.requested_by, gender.data, businessCoach);
-    bodyNode = coachPronounRow && !businessCoach && (gender.isPending || gender.isError) ? null : <>{wrapActor(<b>{name}</b>)}{sentence.slice(name.length)}</>;
+    bodyNode = <CoachActivityBody row={row} viewerId={user?.id} />;
   }
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (

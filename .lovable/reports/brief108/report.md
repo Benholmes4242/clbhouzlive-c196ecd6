@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions now pass 8/8. Resumed focused verification stopped at the next unexpected failure in `ac1ActivityRounds.test.tsx`; no rerun or unauthorised fix. No SQL, migrations, feed_config changes or generated-type edits.
+Implemented draft; **not complete, not published, no functions deployed**. Approved Brief 60 assertions pass 8/8. The 04:51 app-only ruling resolves the round-row provider failure: unchanged `ac1ActivityRounds` passes 28/28. Resumed verification now stops at `ep5Completion.test.tsx` for its missing `useMyCoachRequests` mock export; no unauthorised fix or rerun. No SQL, migrations, feed_config changes or generated-type edits.
 
 ## Previous stop (resolved by explicit approval)
 
@@ -44,6 +44,36 @@ Male → his, female → her, otherwise their; coaching business → their. The 
 Ben reported `BRIEF 108 SQL OK`. This build trusts the supplied contract: confirmed-only coach readers; pending/invited requests; server-owned 30-day expiry and permissions; unchanged name_coach signature but pending/null semantics; respond_coach_link, cancel_coach_request, coach_add_golfer and get_my_coach_requests; coached/n/average/count/month result payloads; private owner named/request/invite lists. No SQL was written, changed or run; no schema investigation was performed.
 
 ## Verification executed (each file on its own)
+
+### App-only isolation ruling, 6 Dec 04:51 UTC — new STOP
+
+Moved coach sentence composition and `useCoachActorGender` into `src/features/coach/CoachActivityBody.tsx`. LedgerRow mounts it only for coach rows; non-coach rows invoke no coach hook. Existing actor-name mark, pending/error null body, meta, response controls and styling are preserved. No test edited. Module ownership is documented in the new component header.
+
+Each command: `bunx vitest run <file> --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief108/isolation/<basename>.json`. Files ran individually in the order below; the loop stopped immediately on the first failing file.
+
+| File | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| ac1ActivityRounds.test.tsx (unchanged) | 28 | 28 | 0 |
+| coach108.test.tsx (unchanged) | 67 | 67 | 0 |
+| ac2ActivityFold.test.tsx | 26 | 26 | 0 |
+| brief31TopTen.test.tsx | 10 | 10 | 0 |
+| brief39TopTenAlertPost.test.ts | 6 | 6 | 0 |
+| brief49TopTenAlertsPills.test.tsx | 5 | 5 | 0 |
+| brief50Played.test.tsx | 20 | 20 | 0 |
+| brief53VerifiedTick.test.tsx | 34 | 34 | 0 |
+| brief77eWaitlistNotify.test.tsx | 3 | 3 | 0 |
+| ep5Completion.test.tsx (unchanged) | 39 | 19 | 20 |
+| **10 files** | **238** | **218** | **20** |
+
+First failing case: `EP5 completion eligibility > editor suppresses its connection chip for a live link with no index or rounds`.
+
+```text
+Error: [vitest] No "useMyCoachRequests" export is defined on the "@/features/coach/hooks" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+    at YourCoachRow (/dev-server/src/features/coach/CoachSheets.tsx:92:84)
+```
+
+All twenty failed assertions carry this missing-export error. Evidence: `isolation-stop.txt` and individual JSONs in `isolation/`. No further Activity/focused tests, four-shard suite, or mobile checks ran after this stop. Test inventory unchanged in this ruling: full-suite baseline **11,936 tests / 1,056 files**, expected after **12,003 / 1,057** (+67/+1 solely coach108); not a passing full-suite total. Latest preview build signal: `build OK`, 2026-12-06T04:53:32Z. Existing preview telemetry also records `TypeError: Importing a module script failed.` for the preview's React module URL, with no stack; this is not evidence of a signed-in flow and no such flow is claimed verified.
 
 ### Resumed verification, 6 Dec 04:47 UTC — STOP
 
@@ -188,6 +218,7 @@ index d145127531..efddf43fad 100644
 - `supabase/functions/_shared/notifRoute.ts`
 - `src/features/coach/AddGolferSheet.tsx`
 - `src/features/coach/CoachActivityResponse.tsx`
+- `src/features/coach/CoachActivityBody.tsx`
 - `src/features/coach/CoachingSection.tsx`
 - `src/features/coach/TeachingProHero.tsx`
 - `src/features/coach/coaching108Rules.ts`
@@ -196,8 +227,8 @@ index d145127531..efddf43fad 100644
 
 ## Remaining work / limitations
 
-- Brief 60 permission was received and applied; its eight cases pass. New stop: the Activity round-row file fails with the missing-provider error above; no unapproved test changes or application fix made.
-- Remaining focused files and Activity parity files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
+- Brief 60 permission was received and applied; its eight cases pass. Round-row isolation ruling was implemented without test edits; ac1 passes 28/28 and coach108 67/67. New stop: ep5Completion's missing mock export, quoted above; no unapproved test changes or further app fix made.
+- Remaining Activity/focused files have not run. Four sequential full-suite JSON shards and final reconciliation remain blocked behind the new stop.
 - No 320/390 preview screenshots or signed-in end-to-end confirmation were taken before the stop. The mock is a reference, not evidence of rendering. Ben's signed-in device check (including Thomas confirming Billy) remains outstanding.
 - The new 67-case file covers pure copy/voice, hero/visitor/owner/business states, split/chart rules, naming, add, response controls, target keys and route parity. It does not establish end-to-end live-server permission or full LedgerRow visual correctness, and it does not claim exhaustive coverage of all requested device states.
 - Publishing remains prohibited; the previously requested cutover commit inventory has not been produced because the sweep report has not arrived.
