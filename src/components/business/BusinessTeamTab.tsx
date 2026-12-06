@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { A, Panel, LABEL } from '@/features/courses/components/holes/analytical/tokens';
-import { useBusinessTeam, type BusinessRole } from '@/hooks/useBusinessTeam';
+import { type BusinessRole } from '@/hooks/useBusinessTeam';
+import { useBusinessPeople } from '@/features/business/profilePeople/hooks';
+import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 
 const ROLE_KEY: Record<BusinessRole, string> = {
@@ -27,25 +29,25 @@ interface BusinessTeamTabProps {
 }
 
 /**
- * Public team tab - lists only members with is_public = true.
+ * Brief 116: public sheets read get_business_people only, never management rows.
  * Parent should already have determined the list is non-empty before
  * exposing the Team tab, but we still guard here defensively.
  */
 export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { data: members, isLoading } = useBusinessTeam(businessId);
+  const { data: members, isLoading, isError } = useBusinessPeople(businessId);
 
   const publicMembers = React.useMemo(() => {
-    const rows = (members ?? []).filter(m => m.is_public === true);
+    const rows = isError ? [] : members ?? [];
     return rows.slice().sort((a, b) => {
-      const rank = (ROLE_RANK[a.role] ?? 9) - (ROLE_RANK[b.role] ?? 9);
+      const rank = ((ROLE_RANK as Record<string, number>)[a.role ?? ''] ?? 9) - ((ROLE_RANK as Record<string, number>)[b.role ?? ''] ?? 9);
       if (rank !== 0) return rank;
-      const an = a.user_profile?.display_name || a.user_profile?.username || '';
-      const bn = b.user_profile?.display_name || b.user_profile?.username || '';
+      const an = a.display_name || a.username || '';
+      const bn = b.display_name || b.username || '';
       return an.localeCompare(bn);
     });
-  }, [members]);
+  }, [members, isError]);
 
   if (isLoading) {
     return (
@@ -71,11 +73,11 @@ export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) 
       aside={t('business.team.count', { count: publicMembers.length })}
     >
       {publicMembers.map((m) => {
-        const name = m.user_profile?.display_name || m.user_profile?.username || t('business.team.member');
-        const key = m.user_profile?.username || m.user_profile?.id || m.user_profile_id;
+        const name = m.display_name || m.username || t('business.team.member');
+        const key = m.username || m.user_id;
         return (
           <button
-            key={m.id}
+            key={m.user_id}
             type="button"
             onClick={() => {
               void analyticsEvents.track('business_team_member_tapped', {
@@ -88,9 +90,9 @@ export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) 
           >
             <SquircleAvatar
               size={40}
-              src={m.user_profile?.profile_photo_url || undefined}
+              src={m.profile_photo_url || undefined}
               alt={name}
-              userId={m.user_profile?.id ?? m.user_profile_id}
+              userId={m.user_id}
               hairlineRing
             />
             <div className="min-w-0 flex-1">
@@ -104,10 +106,10 @@ export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) 
                   whiteSpace: 'nowrap',
                 }}
               >
-                {name}
+                <ProMemberName userId={m.user_id}>{name}</ProMemberName>
               </p>
               <p style={{ ...LABEL, marginTop: 3 }}>
-                {m.job_title || t(ROLE_KEY[m.role])}
+                {m.job_title || (m.role ? t((ROLE_KEY as Record<string, string>)[m.role] || '') : '')}
               </p>
             </div>
             <span

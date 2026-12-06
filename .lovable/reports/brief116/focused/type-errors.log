@@ -1,0 +1,21 @@
+=== build 2026-12-06T22:20:44Z ===
+--- typecheck ---
+src/test/profileOnly116.test.tsx(78,211): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/profileOnly116.test.tsx(79,161): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/profileOnly116.test.tsx(79,339): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/profileOnly116.test.tsx(84,100): error TS2740: Type 'ProfileListing' is missing the following properties from type 'ProfileListing[]': length, pop, push, concat, and 29 more.
+src/test/profileOnly116.test.tsx(85,179): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/profileOnly116.test.tsx(86,205): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/profileOnly116.test.tsx(86,370): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.

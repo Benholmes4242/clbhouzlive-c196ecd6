@@ -12,6 +12,7 @@ import { SettingsTourResultsCard } from '@/features/pro-verification/SettingsTou
 import { wagrCardVisible, tourResultsVisible } from '@/features/amateur-ranking/wagrSettingsRules';
 import { useMyProStatus } from '@/features/pro-verification/useMyProStatus';
 import { SettingsPrivacyCard } from './SettingsPrivacyCard';
+import { SettingsProfileListingsCard } from '@/features/business/profilePeople/SettingsProfileListingsCard';
 import { SettingsNotificationsCard } from './SettingsNotificationsCard';
 import { SettingsYourData } from './SettingsYourData';
 import { maskEmail } from './maskEmail';
@@ -188,6 +189,7 @@ export function SettingsTabContent() {
         {/* Privacy */}
         <div className="ep-group">Privacy</div>
         <SettingsPrivacyCard noHandicap={proStatus.verified || proStatus.pending} userId={user?.id} privacy={privacy} onToggleRounds={handleToggleAutoPostRounds} onBlocked={() => navigate('/manage/blocked')} />
+        <SettingsProfileListingsCard />
 
         {/* Notifications */}
         <div className="ep-group">Notifications</div>

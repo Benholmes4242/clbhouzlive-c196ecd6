@@ -91,6 +91,7 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     data: rawData,
   } = row;
   const data = (rawData && typeof rawData === 'object' ? rawData : {}) as Record<string, string | undefined>;
+  if (type === 'team_profile_invite') return data.business_slug || data.business_id ? `/business/${data.business_slug || data.business_id}` : '';
 
   // Brief 108: confirmations return to whichever side originally asked.
   if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed' || type === 'coach_dates') {

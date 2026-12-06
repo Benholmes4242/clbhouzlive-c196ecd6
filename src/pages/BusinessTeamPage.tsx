@@ -8,6 +8,7 @@ import { useBusinessTeam, useBusinessInvites } from '@/hooks/useBusinessTeam';
 import { AccessRequestsSection } from '@/components/business/AccessRequestsSection';
 import { TeamSummary, TeamSubtitle } from '@/components/business/TeamSummary';
 import { TeamListSection } from '@/components/business/TeamListSection';
+import { ProfileOnlySection } from '@/features/business/profilePeople/ProfileOnlySection';
 import { TeamInvitesSection } from '@/components/business/TeamInvitesSection';
 import { TeamRoleTable, TeamActivityCard } from '@/components/business/TeamRolesActivity';
 import { useBusinessAccessRequests } from '@/hooks/useBusinessAccessRequests';
@@ -71,6 +72,7 @@ export default function BusinessTeamPage() {
             inviteLocked={!!business && !isListingLive(business as { listing_status?: string | null })}
           />
 
+          <ProfileOnlySection businessId={businessId} businessName={business?.name || ''} canManage={canManage && !membershipQuery.isError} />
           {/* CB77: section three, invites (rules in teamInvites.ts). Draws nothing until invites load. */}
           <TeamInvitesSection
             businessId={businessId}

@@ -32,6 +32,7 @@ import '../activity-rounds.css';
 import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
 import { CoachActivityBody } from '@/features/coach/CoachActivityBody';
 import { coachActivityMeta113 } from '@/features/coach/coaching108Rules';
+import { ProfileInviteActivity, ProfileInviteBody, ProfileInviteLogo } from '@/features/business/profilePeople/ProfileInviteActivity';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
  * every other kind keeps the full server name. */
@@ -296,6 +297,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   /* Brief 113: dated coach rows carry their own sub line; null keeps the 108 line. */
   const coachMeta = isCoach ? coachActivityMeta113(row.notif_type, row.actor_display_name?.trim() || 'this coach', data, row.actor_kind === 'business' || !!data.business_id) : null;
   const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
+  const isProfileInvite = row.notif_type === 'team_profile_invite';
 
   const holdTimer = useRef<number | null>(null);
   const heldRef = useRef(false);
@@ -373,7 +375,9 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
 
   // ------- Left visual -------
   let leftVisual: React.ReactNode = null;
-  if (isTour) {
+  if (isProfileInvite) {
+    leftVisual = <ProfileInviteLogo name={data.business_name || 'Business'} url={data.business_logo_url} />;
+  } else if (isTour) {
     leftVisual = <div data-testid="activity-tour-tile" style={{width:40,height:40,borderRadius:12,background:ACT.GREEN_SOFT,color:ACT.GREEN,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><TrophyIcon width={18} height={18} aria-hidden /></div>;
   } else if (spec.left === 'tile' && spec.tile) {
     leftVisual = <IconTile spec={spec.tile} />;
@@ -453,6 +457,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   if (isCoach) {
     bodyNode = <CoachActivityBody row={row} viewerId={user?.id} />;
   }
+  if (isProfileInvite) bodyNode = <ProfileInviteBody name={data.business_name || 'Business'} title={data.job_title} />;
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (
       <>
@@ -531,9 +536,9 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
         >
           {bodyNode}
         </div>
-        <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
+        {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
           {coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
-        </div>
+        </div>}
         {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} dates={coachDates} periods={coachMeta != null} />}
         </>}
         {sharePrompt && <SharePromptAction candidate={sharePrompt} />}

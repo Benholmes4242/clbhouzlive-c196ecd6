@@ -30,7 +30,6 @@ import { useBusinessFollowersCount } from '@/hooks/useBusinessFollow';
 import { useFollowState } from '@/hooks/useFollowState';
 import { useToggleFollow } from '@/hooks/useToggleFollow';
 import { useActiveActor } from '@/context/ActiveActorContext';
-import { useBusinessTeam } from '@/hooks/useBusinessTeam';
 import { useStartConversation } from '@/hooks/messaging/useStartConversation';
 
 import { Button } from '@/components/ui/button';
@@ -83,6 +82,7 @@ import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
 import { clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
 import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
+import { useBusinessPeople } from '@/features/business/profilePeople/hooks';
 import { clubOverPar, reviewGlass } from '@/lib/business/clubFormat';
 import type { CourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { useBusinessClubMemberCount } from '@/hooks/useBusinessClubMemberCount';
@@ -128,7 +128,7 @@ const BusinessProfilePage: React.FC = () => {
   const coachResults = useCoachResults({ businessId: business?.id }, user?.id, isCoachCategory(business?.category) && !business?.club_id);
   const { data: postsCount = 0 } = useBusinessPostsCount(business?.id);
   const { data: followersCount = 0 } = useBusinessFollowersCount(business?.id);
-  const { data: teamMembers } = useBusinessTeam(business?.id);
+  const publicPeople = useBusinessPeople(business?.id);
   const reviewStatsQuery = useBusinessReviewStats(business?.id);
   const reviewStats = reviewStatsQuery.data;
   /* PHASE 5B §2 — the evidence line, derived from the approved request. */
@@ -190,8 +190,8 @@ const BusinessProfilePage: React.FC = () => {
 
   // Conditional Team tab - only when >=1 public member exists
   const publicTeamCount = useMemo(
-    () => (teamMembers ?? []).filter(m => m.is_public === true).length,
-    [teamMembers]
+    () => publicPeople.isError ? 0 : (publicPeople.data ?? []).length,
+    [publicPeople.data, publicPeople.isError]
   );
   const showTeamTab = publicTeamCount > 0;
 
@@ -553,7 +553,7 @@ const BusinessProfilePage: React.FC = () => {
         <ClubHowItPlays isClub courses={courses} clubName={business.name} onOpen={handleCourseOpen} onFiguresResolved={handleFiguresResolved} />
         <ClubWhatGolfersSay isClub businessId={business.id} businessName={business.name} courses={courses} viewerId={user?.id} isTeamMember={!!membership} />
         <BusinessFollowersCard isClub club businessId={business.id} viewerId={user?.id} clubCourseIds={courses.map(course => course.id)} />
-        <ClubTeamSection businessId={business.id} members={teamMembers} isTeam={!!membership} viewerId={user?.id} />
+        <ClubTeamSection businessId={business.id} isTeam={!!membership} viewerId={user?.id} />
         <ClubVisiting business={business} viewerId={user?.id} clubVariant firstCourseRegion={courses[0]?.region} publicTeamCount={0} />
         <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : clubTeam?.onPost}
           lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}

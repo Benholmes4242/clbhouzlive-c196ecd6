@@ -1,0 +1,20 @@
+import { useNavigate } from 'react-router-dom';
+import { useMyProfileListings, useProfilePersonWrite } from './hooks';
+import { toast } from '@/lib/toast';
+import { getInitialsFromName } from '@/lib/avatarFallback';
+import './profilePeople.css';
+export function ProfileInviteLogo({ name, url }: { name: string; url?: string }) { return <div className="pp116-avatar pp116-logo" data-profile-invite-logo>{url ? <img src={url} alt="" /> : getInitialsFromName(name)}</div>; }
+export function ProfileInviteBody({ name, title }: { name: string; title?: string }) { return <span className="pp116-invite-body"><b>{name}</b> wants to show you on their profile{title ? <> as <b>{title}</b></> : null}.</span>; }
+export function ProfileInviteActivity({ personId, time }: { personId?: string; time: string }) {
+  const query = useMyProfileListings();
+  const write = useProfilePersonWrite();
+  const navigate = useNavigate();
+  const person = query.isError ? undefined : query.data?.find(p => p.id === personId);
+  const respond = async (accept: boolean) => { if (!person || write.isPending) return; try { await write.mutateAsync({ kind: 'respond', id: person.id, accept }); } catch { toast.error('Something went wrong. Please try again.'); } };
+  return <div className="pp116-activity" data-profile-invite-state={person?.status ?? 'removed'} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
+    <div className="pp116-activity-sub">{person?.status === 'pending' ? `You get no access to the business · ${time}` : time}</div>
+    {person?.status === 'pending' && <div className="pp116-response"><button type="button" disabled={write.isPending} onClick={() => void respond(true)}>Accept</button><button type="button" disabled={write.isPending} onClick={() => void respond(false)}>Decline</button></div>}
+    {person?.status === 'accepted' && <div className="pp116-accepted">You're on their profile · <button type="button" onClick={() => navigate('/edit-profile?tab=settings')}>Undo in Settings</button></div>}
+    {person?.status === 'declined' && <div className="pp116-declined">Declined</div>}
+  </div>;
+}

@@ -289,7 +289,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
         <span className="team-list-invite-tile" aria-hidden="true"><Plus size={18} strokeWidth={1.9} /></span>
         <div className="team-list-person">
           <div className="team-list-invite-title">{t('business.team.inviteRow.title', { defaultValue: 'Invite someone' })}</div>
-          <p className="team-list-invite-sub">{inviteLocked ? t('business.team.inviteRow.locked', { defaultValue: 'Unlocks when your claim is approved' }) : t('business.team.inviteRow.sub', { defaultValue: 'Admin, editor or analyst' })}</p>
+          <p className="team-list-invite-sub">{inviteLocked ? t('business.team.inviteRow.locked', { defaultValue: 'Unlocks when your claim is approved' }) : 'Admin, editor, analyst or profile only'}</p>
         </div>
         {inviteLocked ? <Lock className="team-list-invite-end" size={16} aria-hidden="true" /> : <ChevronRight className="team-list-invite-end" size={18} aria-hidden="true" />}
       </div>

@@ -134,6 +134,7 @@ export function resolveKind(row: {
   target_review_rating?: number | null;
 }): KindSpec {
   const t = row.notif_type;
+  if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
 
   if (t === 'coach_request' || t === 'coach_invite' || t === 'coach_confirmed' || t === 'coach_dates') return { left: 'actor', right: 'none' };
 
