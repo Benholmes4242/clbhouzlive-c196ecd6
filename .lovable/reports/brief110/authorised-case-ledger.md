@@ -1165,3 +1165,8 @@ Old assertion (verbatim):
     expect(read('src/components/business/BusinessFollowersCard.tsx')).toMatch(/<span style=\{\{ \.\.\.SECTION_EYEBROW, color: T\.ink \}\}>/);
 ```
 Replaced only that obsolete inline-span assertion with the actual Followers Head86 kicker use and `.ov48-kicker` CSS ownership assertions for 11px / 700 / .16em. Reason: section 5 now uses the shared heading rather than a locally styled span. The `[11, '0.16em']` token assertion and every other case/assertion remain unchanged. No cases deleted; one case renamed; aggregate test-count delta zero.
+
+
+## Shard 4 unexpected stop — no new authorisation or edit
+
+`src/test/brief53VerifiedTick.test.tsx:120:17`, case `no account-name file imports a local outline verification icon`, failed `expect(bad).toEqual([]);` because the scan returned `["src/components/business/ClubVisiting.tsx"]`. Brief 110 section 6 explicitly specifies the BadgeCheck action icon in BusinessVerifiedRow. Proposed narrowly scoped action-use exception is NOT applied; exact error and proposal are in `shard-4-stop.md`. This file retains 34 cases before/after; no existing test changed in this continuation.

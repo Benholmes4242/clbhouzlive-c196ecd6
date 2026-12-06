@@ -7,7 +7,8 @@
 - [x] Brief 110: approved app-only followSince short-month normalization applied in both short-month branches; full September unchanged and no test edit; businessProfile110 passes 126/126.
 - [x] Brief 110: approved case-13 test-only selector correction recorded and cb112 passes 38/38; other six non-club files pass with unchanged counts (20/19/16/22/37/16).
 - [x] Brief 110: public business-action APP fix approved; cb103 passes unchanged 24/24. Approved cb107 selectors only, 22/22; all 43 focused files pass 781/781.
-- [ ] Brief 110: exact shard-3 test-only ruling applied; no app/colour change, shards 1–2 stand. Run both corrected files individually, shard 3 then shard 4 in separate calls, commit each shard and finish 12,181/1,059 every-file reconciliation/report. Signed-in preview unavailable; do not publish.
+- [x] Brief 110: exact heading corrections pass 1/1 and 11/11; shard 3 passes 3,102/3,102 (d9b0ae07f5). No app/colour change; shards 1–2 stand.
+- [ ] Brief 110: shard 4 completed 3,163 passed / 1 failed / 3,164 (06678fec1f); STOP on brief53VerifiedTick:120:17 BadgeCheck action-icon scan. Full scope 12,181/1,059 reconciled (12,180 passed / 1 failed), sole +126/+1 businessProfile110; exact report/proposal saved, no edit/rerun. Await Ben's ruling. Signed-in preview unavailable; do not publish.
 
 - [x] Brief 109: visibility controls, hidden-result protection and shared golfer removal sheet built; one authorised cb116 case update retained 44 tests. Focused 515/515; four sequential shards passed 12,055/12,055 across 1,058 files against 12,003/1,057, sole +52/+1 coach109. Full report and per-file reconciliation complete; no SQL, deployment or publish.
 - [ ] Brief 109: Ben's signed-in 320/390 control layout/focus and live switch/removal readback remain unverified; preview captures are signed out.
