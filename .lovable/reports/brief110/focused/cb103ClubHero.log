@@ -1,0 +1,63 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/cb103ClubHero.test.tsx > CB103.1 promoted action on a club profile > non-club promoted book still works
+No routes matched location "/auth" 
+
+ ❯ src/test/cb103ClubHero.test.tsx (24 tests | 1 failed) 651ms
+   ✓ CB103 place line > joins city and region 1ms
+   ✓ CB103 place line > uses region alone 0ms
+   ✓ CB103 place line > falls back to the first course region, then country 0ms
+   ✓ CB103 place line > adds the course count only at two or more 0ms
+   ✓ CB103 visitor row > Follow calls the toggle and Following replaces it 69ms
+   ✓ CB103 visitor row > Book a tee time shows Soon and only calls its toast handler 13ms
+   ✓ CB103 visitor row > Message starts a conversation and disables while starting 20ms
+   ✓ CB103 team row > gates follow the existing permissions 3ms
+   ✓ CB103 team row > renders only the permitted buttons 13ms
+   ✓ CB103 team row > renders all four for a full team member 13ms
+   ✓ CB103 team row > a member passing no gate sees the visitor row 11ms
+   ✓ CB103 crest row > Share calls share and More renders through the page menu 15ms
+   ✓ CB103 crest row > the page menu omits Share profile for the club hero 4ms
+   ✓ CB103 stat strip > hides cells at zero or null and drops the strip when empty 9ms
+   ✓ CB103 stat strip > the strip is a divider-free flex row below the buttons and adapts to the cells present 49ms
+   ✓ CB103 stat strip > rating is white below and at 9.0 15ms
+   ✓ CB103 stat strip > members are not tappable 8ms
+   ✓ CB103 members hook > reads get_business_club_member_count 60ms
+   ✓ CB103 members hook > is undefined while loading and on error, so the cell is absent 64ms
+   ✓ CB103 about text > shows More only when clamped 24ms
+   ✓ CB103 non-club hero unchanged > a non-club business renders the shared hero without the tee-time pill 40ms
+   ✓ CB103 non-club hero unchanged > the page picks the club hero only under isClub 1ms
+   ✓ CB103.1 promoted action on a club profile > club with a promoted book action shows no Book button 164ms
+   × CB103.1 promoted action on a club profile > non-club promoted book still works 50ms
+     → expected "spy" to be called with arguments: [ 'https://tees.example/sundridge' ][90m
+
+Number of calls: [1m0[22m
+[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb103ClubHero.test.tsx > CB103.1 promoted action on a club profile > non-club promoted book still works
+AssertionError: expected "spy" to be called with arguments: [ 'https://tees.example/sundridge' ][90m
+
+Number of calls: [1m0[22m
+[39m
+ ❯ src/test/cb103ClubHero.test.tsx:344:29
+    342| 
+    343|     fireEvent.click(screen.getByRole('button', { name: 'Book' }));
+    344|     expect(openExternalUrl).toHaveBeenCalledWith('https://tees.example…
+       |                             ^
+    345|   });
+    346| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Start at  10:41:15
+   Duration  5.55s (transform 1.49s, setup 138ms, collect 2.74s, tests 651ms, environment 1.14s, prepare 82ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/cb103ClubHero.json

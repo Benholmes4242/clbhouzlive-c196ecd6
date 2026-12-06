@@ -385,7 +385,7 @@ describe('CB112 figure placement', () => {
     const spy = vi.spyOn(document, 'querySelector');
     fireEvent.click(container.querySelector('[data-coach-tile="coached"]') as Element);
     fireEvent.click(container.querySelector('[data-coach-tile="change"]') as Element);
-    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);
+    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coach-results]')).toHaveLength(2);
     spy.mockRestore();
   });
 

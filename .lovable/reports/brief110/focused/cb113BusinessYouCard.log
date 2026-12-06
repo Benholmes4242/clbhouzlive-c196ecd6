@@ -1,0 +1,65 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stderr | src/test/cb113BusinessYouCard.test.tsx > CB113 rendered states > played = 0 and F = 0 → no card
+Warning: An update to BusinessYouRead inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at BusinessYouRead (/dev-server/src/components/business/BusinessYouCard.tsx:194:28)
+    at BusinessYouCard (/dev-server/src/components/business/BusinessYouCard.tsx:269:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/cb113BusinessYouCard.test.tsx > CB113 rendered states > played = 0 and F = 0 → no card
+Warning: An update to BusinessYouRead inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at BusinessYouRead (/dev-server/src/components/business/BusinessYouCard.tsx:194:28)
+    at BusinessYouCard (/dev-server/src/components/business/BusinessYouCard.tsx:269:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+stderr | src/test/cb113BusinessYouCard.test.tsx > CB113 rendered states > E: F = 0 → no card
+Warning: An update to BusinessYouRead inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at BusinessYouRead (/dev-server/src/components/business/BusinessYouCard.tsx:194:28)
+    at BusinessYouCard (/dev-server/src/components/business/BusinessYouCard.tsx:269:28)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+
+ ✓ src/test/cb113BusinessYouCard.test.tsx (20 tests) 394ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  10:40:39
+   Duration  3.91s (transform 809ms, setup 122ms, collect 1.41s, tests 394ms, environment 997ms, prepare 113ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/cb113BusinessYouCard.json

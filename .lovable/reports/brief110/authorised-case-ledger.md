@@ -265,6 +265,20 @@ Old assertion block (verbatim):
   });
 ```
 
+Follow-up ruling (10:39 UTC, 6 December 2026): Ben approved correcting only the spied selector in the authorised case-13 rewrite because canonical `scrollToCoachResults` queries `[data-coach-results]`. Both clicks, the expected two calls, the case name and all 38 cases are retained; no APP change is authorised or made.
+
+Superseded assertion from the first authorised rewrite (verbatim):
+
+```tsx
+    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);
+```
+
+Approved replacement (verbatim):
+
+```tsx
+    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coach-results]')).toHaveLength(2);
+```
+
 ## Case 14. `src/test/cb112BusinessHero.test.tsx` — CB112 figure placement coach results without avg change show followers and posts, below
 
 The exact approved proposal is applied: Assert no coaching tiles for coached=0 and the followers/posts social line; retire the old below-strip placement check.

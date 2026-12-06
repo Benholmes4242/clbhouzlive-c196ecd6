@@ -1,0 +1,7 @@
+src/test/cb113BusinessYouCard.test.tsx:       Tests  20 passed (20)
+src/test/cb114BusinessNearby.test.tsx:       Tests  19 passed (19)
+src/test/cb115BusinessFollowers.test.tsx:       Tests  16 passed (16)
+src/test/cb117BusinessMentions.test.tsx:       Tests  22 passed (22)
+src/test/cb118BusinessVisiting.test.tsx:       Tests  37 passed (37)
+src/test/cb119BusinessPosts.test.tsx:       Tests  16 passed (16)
+FAILED src/test/cb103ClubHero.test.tsx

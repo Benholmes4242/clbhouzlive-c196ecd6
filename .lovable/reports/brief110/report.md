@@ -1,46 +1,36 @@
-# Brief 110 — approved date fix passed; second unexpected focused stop
+# Brief 110 — focused stop in club safety
 
-**Status: incomplete, stopped immediately on the first unexpected failure after the September-formatting ruling. The coach-tile assertion has not been rerun or edited.**
+**Status: incomplete, stopped immediately on the first unexpected club safety failure. No app change, test rerun or further focused/shard check has been attempted for this failure.**
 
-## Resolved September-formatting stop
+## Resolved earlier focused stops
 
-Ben approved an APP-only change scoped to `followSince` in `src/lib/business/businessFormat.ts`: after formatting, replace `Sept` with `Sep` only in the two short-month branches (`d Mon` within 30 days and `Mon yyyy` in earlier years). The full-month branch, shared date helpers, other surfaces and all tests remain unchanged.
+- September formatting: Ben approved the APP-only `followSince` short-month normalization in `src/lib/business/businessFormat.ts`. Only `d Mon` and `Mon yyyy` replace `Sept` with `Sep`; full `September`, shared date helpers and other surfaces are unchanged. `businessProfile110.test.tsx` passes **126/126**.
+- Authorised case-13 correction: Ben approved changing only the spied selector in `cb112BusinessHero.test.tsx:388` from `'[data-coaching]'` to `'[data-coach-results]'`. Both clicks, the two-call expectation, all other assertions, the case name and all 38 cases are retained. No APP change was made. The ruling and both assertion strings are recorded under Case 13 in `authorised-case-ledger.md`; `cb112BusinessHero.test.tsx` now passes **38/38**.
+- The other six non-club files passed individually with unchanged counts: cb113 **20/20**, cb114 **19/19**, cb115 **16/16**, cb117 **22/22**, cb118 **37/37**, cb119 **16/16**.
 
-The approved change is applied. `bunx vitest run src/test/businessProfile110.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/businessProfile110.json` now passes **126/126 tests in one file**.
+## Exact club safety error and proposed change
 
-## Exact new error and proposed change
+Command: `bunx vitest run src/test/cb103ClubHero.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/cb103ClubHero.json`.
 
-Command: `bunx vitest run src/test/cb112BusinessHero.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/cb112BusinessHero.test.json`.
+Result: **23 passed / 1 failed / 24 executed, one file**. These are focused counts, not a full-suite after-total.
 
-Result: **37 passed / 1 failed / 38 executed, one file**. These are focused counts, not a full-suite after-total.
+- File and case: `src/test/cb103ClubHero.test.tsx:344:29` — `CB103.1 promoted action on a club profile > non-club promoted book still works`.
+- Exact tool error: `AssertionError: expected "spy" to be called with arguments: [ 'https://tees.example/sundridge' ]`; `Number of calls: 0`.
+- The runner also logged `No routes matched location "/auth"`.
+- Brief section 1 and the approved signed-out action guards require a signed-in viewer before a non-club external/promoted action runs. `BusinessProfilePage.tsx:504` routes a signed-out second-action tap to `/auth`; this case's session mock at line 42 always returns `user: null`, so its existing external-open assertion cannot be reached.
+- Proposed TEST-only fixture correction, not applied and requiring Ben's ruling: make the existing session mock read a mutable `sessionState.user`, defaulting to `null`; set `sessionState.user = { id: 'u1' }` only in `non-club promoted book still works`, and reset it to `null` in the existing `afterEach`. Retain the case name, click, exact URL assertion and all 24 cases. The separate signed-out guard remains covered in `businessProfile110.test.tsx`; no APP change is proposed.
 
-- File and case: `src/test/cb112BusinessHero.test.tsx:388:83` — `CB112 figure placement > the coach strip caps at three keys, below`.
-- Exact tool error: `AssertionError: expected [] to have a length of 2 but got +0`; Expected `2`, Received `0`.
-- Failing assertion: `expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);`.
-- Brief section 1 requires both coach tiles to call `scrollToCoachResults`. Both rendered tile clicks passed their preceding structure assertions and call the same `onOpenCoaching` handler. The canonical helper in `src/features/coach/BusinessCoachCards.tsx:42` calls `document.querySelector('[data-coach-results]')`, not `[data-coaching]`; `cb116NameCoach.test.tsx:83` independently covers that canonical target.
-- Proposed TEST-only change, not applied and requiring Ben's ruling: in only this assertion at line 388, replace the spied selector `'[data-coaching]'` with `'[data-coach-results]'`. Retain both tile clicks, the expected two calls, all other assertions, the case name and the file's 38-test count. No APP change is proposed.
-
-The remaining six non-club files, club/golfer safety files, coach108/109 and buttonBaseClassGuard have **not** run after this stop. No full-suite shard was started; there are no new shard evidence commits or after-run reconciliation to claim.
+The remaining club/golfer safety files, coach108/109 and buttonBaseClassGuard have **not** run after this stop. No full-suite shard was started; there are no shard evidence commits or after-run reconciliation to claim.
 
 ## Counts
 
 Latest committed full-suite baseline remains **12,055 tests / 1,058 files**, Brief 109 report `d56659bfa3`. No other full run has landed.
 
-The seven existing file counts remain unchanged: cb112 38, cb113 20, cb114 19, cb115 16, cb117 22, cb118 37, cb119 16 (168 combined). No existing case was added or deleted in this stop. Earlier authorised rewrites, renames and old assertions are named in `authorised-case-ledger.md`; the exact seven-file diff is preserved in `authorised-test-diff.patch`.
+The seven existing non-club file counts remain unchanged: cb112 38, cb113 20, cb114 19, cb115 16, cb117 22, cb118 37, cb119 16 (168 combined). cb103 retains 24 cases. No case was added or deleted in these stops. Authorised rewrites, renames and old assertions are named in `authorised-case-ledger.md`; the exact seven-file diff is preserved in `authorised-test-diff.patch`.
 
 The sole new file `businessProfile110.test.tsx` executes **126** cases. If no other change lands, projected scope is **12,181 / 1,059**; this is not a verified full-run result.
 
-## Ruling already applied
-
-- cb112: only the 14 authorised non-club cases use canonical cover/pf98 and new action/social/tile selectors; the two action cases use signed-in fixtures. ClubProfileHero-only cases unchanged. Separate signed-out guards live in the new file.
-- cb113: real MemoryRouter; Head86/lead/golfer-row selectors; Case D renamed; read/batch/privacy assertions retained.
-- cb114: nearest three, All present at four; exactly-three boundary only in the new file; 8.2/absent-at-zero checks retained with biz110 ink class; You Head86 selector.
-- cb115: public handicap lead, largest-band fill with unchanged 27%, identical rounds columns and separate footer forms.
-- cb117: APP-only zero-count/title omission; hidden/manage rows retained; test file untouched.
-- cb118: APP-only Verified row routing child, precise-location place fallback, canonical team sheet identifier/title; only authorised heading/week/social/amenity and booking-row replacements plus the single loading selector. No Router wrapper added. Cases 36 and 56–58 unchanged.
-- cb119: only the Posts tap selector changes; destination retained.
-
-No KNOWN-list additions, SQL, migration, deployment or publish. Pending: Ben's one-selector coach-tile ruling; then the failed file and all remaining focused files individually, four sequential JSON shards with evidence commits, per-file reconciliation and final report completion. Signed-in 320/390 full-page/action readback remains unverified.
+No KNOWN-list additions, SQL, migration, deployment or publish. Pending: Ben's cb103 signed-in fixture ruling; then the failed file and all remaining focused files individually, four sequential JSON shards with evidence commits, per-file reconciliation and final report completion. Signed-in 320/390 full-page/action readback remains unverified.
 
 ---
 
