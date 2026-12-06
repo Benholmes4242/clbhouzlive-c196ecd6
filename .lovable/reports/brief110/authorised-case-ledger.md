@@ -1170,3 +1170,13 @@ Replaced only that obsolete inline-span assertion with the actual Followers Head
 ## Shard 4 unexpected stop — no new authorisation or edit
 
 `src/test/brief53VerifiedTick.test.tsx:120:17`, case `no account-name file imports a local outline verification icon`, failed `expect(bad).toEqual([]);` because the scan returned `["src/components/business/ClubVisiting.tsx"]`. Brief 110 section 6 explicitly specifies the BadgeCheck action icon in BusinessVerifiedRow. Proposed narrowly scoped action-use exception is NOT applied; exact error and proposal are in `shard-4-stop.md`. This file retains 34 cases before/after; no existing test changed in this continuation.
+
+## Final shard-4 ruling — 6 December 2026, 12:45 UTC
+
+Ben rejected the proposed test exception. Brief 110 section 6's "BadgeCheck icon" instruction was an authoring mistake; Brief 53's canonical account-verification glyph governs. APP-only: remove the lucide BadgeCheck import and render VerifiedBadge in BusinessVerifiedRow. The canonical seal uses the existing 17px row-icon geometry centred in the unchanged 36px tile; the shared name-tick component/default dimensions are untouched. `data-visiting-row="verified"`, confirmed-signal sub and `/legal/business-verification` navigation remain exactly as before.
+
+This is the one authorised artwork deviation from mock110: its outline tick becomes the canonical solid seal, per Brief 53. No test exception, rewrite, rename, deletion or count change; `brief53VerifiedTick.test.tsx` is unchanged.
+
+Each focused file ran on its own after this APP fix: brief53VerifiedTick 34/34; businessProfile110 126/126; cb118BusinessVisiting 37/37; cb107ClubVisiting 22/22; cb103ClubHero 24/24; cb108ClubFeed 12/12; cb112BusinessHero 38/38; cb119BusinessPosts 16/16. Total 309/309 in 8 files. These cover every focused file rendering ClubVisiting directly or through BusinessProfilePage; cb113/cb114/cb115 render independent cards, and cb117 checks page source rather than rendering Visiting. All assertions and per-file counts stay unchanged.
+
+Shards 1–3 stand by Ben's explicit ruling; these focused reruns cover the affected Visiting consumers in them. Shard 4 must run once in a separate call; final result is recorded in the current report, not assumed here.

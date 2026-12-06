@@ -77,6 +77,8 @@
 .biz110-visiting-row:first-child { border-top:0; }
 .biz110-visiting-row:active, .biz110-socials button:active { opacity:.7; }
 .biz110-visiting-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:var(--biz110-icon); }
+/* Brief 110 ruling: canonical seal, row-icon size; name-tick geometry stays untouched. */
+.biz110-visiting-icon .verified-badge.verified-badge { width:17px; height:17px; margin:0; align-self:center; }
 .biz110-visiting-text { min-width:0; }
 .biz110-visiting-text b { display:block; font-size:14.5px; font-weight:600; line-height:1.3; }
 .biz110-visiting-text i { display:block; margin-top:2px; font-size:12.5px; font-style:normal; color:var(--biz110-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "src/test/brief53VerifiedTick.test.tsx",
+    "passed": 34,
+    "executed": 34
+  },
+  {
+    "file": "src/test/businessProfile110.test.tsx",
+    "passed": 126,
+    "executed": 126
+  },
+  {
+    "file": "src/test/cb118BusinessVisiting.test.tsx",
+    "passed": 37,
+    "executed": 37
+  },
+  {
+    "file": "src/test/cb107ClubVisiting.test.tsx",
+    "passed": 22,
+    "executed": 22
+  },
+  {
+    "file": "src/test/cb103ClubHero.test.tsx",
+    "passed": 24,
+    "executed": 24
+  },
+  {
+    "file": "src/test/cb108ClubFeed.test.tsx",
+    "passed": 12,
+    "executed": 12
+  },
+  {
+    "file": "src/test/cb112BusinessHero.test.tsx",
+    "passed": 38,
+    "executed": 38
+  },
+  {
+    "file": "src/test/cb119BusinessPosts.test.tsx",
+    "passed": 16,
+    "executed": 16
+  }
+]

@@ -27,7 +27,7 @@ import { displaysOpeningHours, OPENING_HOURS_DAY_KEYS, OPENING_HOURS_DAY_LABELS,
 import { clubPlace } from '@/components/business/hero/ClubProfileHero';
 import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { useNavigate } from 'react-router-dom';
-import { BadgeCheck } from 'lucide-react';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { addressTitle, businessPlace, formatPhoneDisplay, openingStatus, websiteDisplay } from '@/lib/business/businessFormat';
 import { useVerificationEvidence } from './verification/useVerificationEvidence';
 import { PHRASE } from './verification/evidenceLine';
@@ -162,10 +162,11 @@ function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parame
     {publicTeamCount > 0 && <BottomSheet open={teamOpen} onClose={() => setTeamOpen(false)} ariaLabelledBy="club-team-sheet-title"><div data-club-team-sheet className="business-mention-sheet"><div id="club-team-sheet-title">{copy(coaches ? 'coaches' : 'team', coaches ? 'The coaches' : 'The team')}</div><BusinessTeamTab businessId={business.id} /></div></BottomSheet>}
   </section>;
 }
-/** Only the verified row needs routing; ordinary standalone contact cards stay provider-independent. */
+/** Only the verified row needs routing; ordinary standalone contact cards stay provider-independent.
+ * Brief 53 owns the seal artwork even in this action tile; Brief 110's outline-icon instruction was withdrawn. */
 function BusinessVerifiedRow({ title, confirmed }: { title: string; confirmed: string }) {
   const navigate = useNavigate();
   return <button type="button" className="biz110-visiting-row" data-visiting-row="verified" onClick={() => navigate('/legal/business-verification')}>
-    <span className="biz110-visiting-icon"><BadgeCheck size={17} strokeWidth={1.9} /></span><span className="biz110-visiting-text"><b>{title}</b>{confirmed && <i>{confirmed}</i>}</span><span className="biz110-visiting-marker">›</span>
+    <span className="biz110-visiting-icon"><VerifiedBadge size="xl" /></span><span className="biz110-visiting-text"><b>{title}</b>{confirmed && <i>{confirmed}</i>}</span><span className="biz110-visiting-marker">›</span>
   </button>;
 }
