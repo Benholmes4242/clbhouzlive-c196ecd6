@@ -79,8 +79,7 @@ describe('CB106 count, rating and sub-scores', () => {
   });
   it('shows the average to one decimal with "out of 10"', () => {
     mount();
-    expect(screen.getByText('8.2')).toBeTruthy();
-    expect(screen.getByText('out of 10')).toBeTruthy();
+    expect(card().querySelector('.cp86-title')?.textContent).toBe('Rated 8.2 out of 10');
   });
   it('renders sub-score bars in the fixed order with white fills at score×10%', () => {
     mount();
@@ -89,7 +88,7 @@ describe('CB106 count, rating and sub-scores', () => {
     const design = card().querySelector('[data-category-bar="design"]') as HTMLElement;
     const fill = design.querySelector('[data-category-fill]') as HTMLElement;
     expect(fill.style.width).toBe('81%');
-    expect(fill.style.background).toBe('rgb(248, 250, 252)');
+    expect(readFileSync('src/styles/business-profile-110.css', 'utf8')).toMatch(/\.club115-subratings u \{[^}]*background:rgba\(248,250,252,\.78\)/);
     expect(within(design).getByText('8.1')).toBeTruthy();
   });
   it('drops null sub-score rows', () => {
@@ -110,7 +109,9 @@ describe('CB106 latest review', () => {
     expect(avatar.getAttribute('data-hairline-ring')).toBe('true');
     const chip = card().querySelector('[data-club-say-chip]') as HTMLElement;
     expect(chip.textContent).toBe('8.5');
-    expect(chip.style.color).toBe('rgb(248, 250, 252)');
+    const css = readFileSync('src/styles/business-profile-110.css', 'utf8');
+    expect(css).toMatch(/\.club115-rating-chip \{[^}]*color:var\(--biz110-ink\)/);
+    expect(css).toContain('--biz110-ink:#F8FAFC');
   });
   it('clamps the review text to three lines', () => {
     mount();
@@ -135,16 +136,17 @@ describe('CB106 latest review', () => {
   });
   it('tapping the quoted review opens the course Reviews tab with highlight=ratingId', () => {
     mount();
-    fireEvent.click(card().querySelector('[data-club-say-review]') as HTMLElement);
+    fireEvent.click(card().querySelector('[data-club-say-review-open]') as HTMLElement);
     expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
   });
 });
 
 describe('CB106 foot', () => {
-  it('single-course Read all opens the course Reviews tab at the first review beside Rate it', () => {
+  it('single-course All reviews opens the course Reviews tab at the first review beside Rate it', () => {
     mocks.stats.mockReturnValue({ data: stats({ totalReviews: 12, courses: [{ id: 'east', name: east.name, avgRating: 7.6, reviewCount: 12, recentCount: 0 }] }), isLoading: false });
     mount({ courses: [east] });
-    const readAll = screen.getByText('Read all 12 reviews ›');
+    const readAll = card().querySelector('[data-club-say-read-all]') as HTMLElement;
+    expect(readAll.querySelector('b')?.textContent).toBe('All 12 reviews');
     fireEvent.click(readAll);
     expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&at=reviews');
     expect(screen.getByText('Rate it')).toBeTruthy();
@@ -199,19 +201,23 @@ describe('CB106 no reviews', () => {
   it('invites signed-in non-team viewers to be first', () => {
     empty();
     mount();
-    expect(screen.getByText('No one has reviewed Sundridge Park yet.')).toBeTruthy();
+    expect(screen.getByText('No one has reviewed Sundridge Park yet')).toBeTruthy();
     expect(screen.getByText('Played it? Be the first.')).toBeTruthy();
     expect(screen.getByText('Rate it')).toBeTruthy();
   });
-  it('renders no card for team members', () => {
+  it('renders the empty head without a card or Rate for team members', () => {
     empty();
     mount({ isTeamMember: true });
-    expect(screen.queryByText('What golfers say')).toBeNull();
+    expect(card().querySelector('.ov48-kicker')).not.toBeNull();
+    expect(card().querySelector('.biz110-card')).toBeNull();
+    expect(screen.queryByText('Rate it')).toBeNull();
   });
-  it('renders no card for signed-out viewers', () => {
+  it('renders the empty head without a card or Rate for signed-out viewers', () => {
     empty();
     mount({ viewerId: undefined });
-    expect(screen.queryByText('What golfers say')).toBeNull();
+    expect(card().querySelector('.ov48-kicker')).not.toBeNull();
+    expect(card().querySelector('.biz110-card')).toBeNull();
+    expect(screen.queryByText('Rate it')).toBeNull();
   });
   it('renders no card while stats are loading', () => {
     mocks.stats.mockReturnValue({ data: undefined, isLoading: true });

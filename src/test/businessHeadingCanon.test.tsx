@@ -68,9 +68,9 @@ describe('Brief 12 close-out', () => {
     expect(sections).toMatch(/const S7_KICKER: React\.CSSProperties = \{ \.\.\.SECTION_EYEBROW,/);
     expect(sections).toMatch(/const S7_TITLE: React\.CSSProperties = \{ marginTop: SECTION_TITLE_GAP, \.\.\.SECTION_TITLE,/);
   });
-  it('the What golfers say empty-state title spreads SECTION_TITLE', () => {
+  it('the What golfers say empty-state title uses Head86', () => {
     const src = read('src/components/business/ClubWhatGolfersSay.tsx');
-    expect(src).toMatch(/<h2 style=\{\{ \.\.\.SECTION_TITLE, color: T\.ink, margin: 0 \}\}>\s*No one has reviewed/);
+    expect(src).toContain('<Head86 kicker="What golfers say" title={`No one has reviewed ${courseActivityClubName(businessName)} yet`} />');
   });
   it('the followers kicker uses shared Head86 at 11px / 700 / 0.16em', async () => {
     const { SECTION_EYEBROW } = await import('@/lib/tokens/type');

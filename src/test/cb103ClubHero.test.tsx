@@ -184,10 +184,10 @@ describe('CB103 crest row', () => {
     expect(props.onShare).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-menu] button')).toBe(circles[1]);
   });
-  it('the page menu omits Share profile for the club hero', async () => {
+  it('the club page menu retains Share and supplies team Edit', async () => {
     const src = (await import('node:fs')).readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8');
-    expect(src).toContain('renderMore={(trigger) => renderMenu(trigger, false)}');
-    expect(src.match(/\{withShare && \(/g)).toHaveLength(2);
+    expect(src).toContain('renderMore={trigger => renderMenu(trigger, true, { edit: clubTeam?.onEdit, locked: listingLocked, team: !!clubTeam })}');
+    expect(src.match(/\{withShare && \(/g)).toHaveLength(3);
   });
 });
 
@@ -269,7 +269,7 @@ describe('CB103 non-club hero unchanged', () => {
   it('the page picks the club hero only under isClub', async () => {
     const src = (await import('node:fs')).readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8');
     expect(src).toContain('const isClub = !!business.club_id && courses.length > 0;');
-    expect(src).toMatch(/\{isClub \? \(\s*<ClubProfileHero/);
+    expect(src).toMatch(/\{isClub \? \(\s*<BusinessProfileHero/);
   });
 });
 
@@ -318,7 +318,7 @@ describe('CB103.1 promoted action on a club profile', () => {
 
     /* Nothing below the hero offers Book: the row that would carry it is
        absent, because a club's promoted book is treated as no promoted action. */
-    const hero = container.querySelector('[data-club-hero]')!;
+    const hero = container.querySelector('[data-biz110-hero]')!;
     const below = Array.from(container.querySelectorAll('button')).filter(b => !hero.contains(b));
     expect(below.some(b => (b.textContent || '').trim() === 'Book')).toBe(false);
     expect(screen.queryByRole('button', { name: 'Book' })).toBeNull();

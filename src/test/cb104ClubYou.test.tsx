@@ -139,7 +139,7 @@ describe('CB104 card visibility and existing reads', () => {
   });
   it('kicker uses the trimmed club name and the second sentence sits beneath the title as body', () => {
     const { container } = mount();
-    expect(container.querySelector('.club-you-kicker')?.textContent).toBe('You and Sundridge Park');
+    expect(container.querySelector('[data-club-you] .ov48-kicker')?.textContent).toBe('You and Sundridge Park');
     expect(container.querySelector('h2 + [data-club-you-body]')).not.toBeNull();
   });
   it('reuses exact per-course stats and all-time circle query inputs', () => {
@@ -149,20 +149,20 @@ describe('CB104 card visibility and existing reads', () => {
       expect(mocks.players).toHaveBeenCalledWith('viewer', course.id, { ...DEFAULT_FILTERS, scope: 'circle', window: 'all' }, { limit: CIRCLE_PLAYERS_LIMIT });
     }
   });
-  it('faces render as SquircleAvatar with each player\'s userId and src, at most four', () => {
+  it('faces render at most four player photos with their ids and sources', () => {
     mocks.players.mockReturnValue({ data: ['a', 'b', 'c', 'd', 'e'].map(id => ({ ...player(id, `Name ${id}`), profile_photo_url: `https://cdn.example/${id}.jpg` })), isLoading: false });
     const { container } = mount();
-    const faces = [...container.querySelectorAll('[data-testid="squircle-avatar"]')] as HTMLElement[];
+    const faces = [...container.querySelectorAll('[data-face]')] as HTMLElement[];
     expect(faces).toHaveLength(4);
-    expect(faces.map(f => f.dataset.userId)).toEqual(['a', 'b', 'c', 'd']);
-    expect(faces.map(f => f.dataset.src)).toEqual(['a', 'b', 'c', 'd'].map(id => `https://cdn.example/${id}.jpg`));
+    expect(faces.map(f => f.getAttribute('data-face'))).toEqual(['a', 'b', 'c', 'd']);
+    expect(faces.map(f => f.querySelector('img')?.getAttribute('src'))).toEqual(['a', 'b', 'c', 'd'].map(id => `https://cdn.example/${id}.jpg`));
     expect(container.querySelectorAll('button, a')).toHaveLength(0);
   });
-  it('faces render as SquircleAvatar with hairlineRing', () => {
-    const { container } = mount();
-    const faces = [...container.querySelectorAll('[data-testid="squircle-avatar"]')] as HTMLElement[];
-    expect(faces.length).toBeGreaterThan(0);
-    for (const face of faces) expect(face.dataset.hairlineRing).toBe('true');
+  it('faces use the signed-off club ring', () => {
+    const css = readFileSync('src/styles/business-profile-110.css', 'utf8');
+    const face = css.match(/\.club115-face \{([^}]*)\}/)?.[1];
+    expect(face).toContain('border:2px solid #16161A');
+    expect(face).toContain('border-radius:10px');
   });
 });
 

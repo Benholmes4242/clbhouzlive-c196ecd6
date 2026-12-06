@@ -8,18 +8,6 @@
     "eyebrow": "club-from-the-club-1"
   },
   {
-    "file": "src/components/business/ClubHowItPlays.tsx",
-    "eyebrow": "club-how-it-plays-1"
-  },
-  {
-    "file": "src/components/business/ClubWhatGolfersSay.tsx",
-    "eyebrow": "club-what-golfers-say-1"
-  },
-  {
-    "file": "src/components/business/ClubWhatGolfersSay.tsx",
-    "eyebrow": "club-what-golfers-say-2"
-  },
-  {
     "file": "src/components/business/home/BusinessDoNextCard.tsx",
     "key": "business.doNext.kicker"
   },

@@ -261,16 +261,17 @@ describe('CB107 page integration', () => {
   });
   it('no tab bar when only Posts remains; Posts content renders directly', async () => {
     const { container } = page();
-    await waitFor(() => expect(container.querySelector('[data-club-visiting]')).toBeTruthy());
+    await waitFor(() => expect(container.querySelector('[data-posts-content]')).toBeTruthy());
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(container.querySelector('[data-posts-content]')).toBeTruthy();
   });
-  it('Team stays conditional and moves into Visiting as Meet the team', async () => {
+  it('Team stays conditional in its own section and leaves Visiting', async () => {
     team = [{ is_public: true }];
     const { container } = page();
-    await waitFor(() => expect(container.querySelector('[data-club-visiting]')).toBeTruthy());
+    await waitFor(() => expect(container.querySelector('[data-club115-team]')).toBeTruthy());
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(container.querySelector('[data-club-visiting] [data-visiting-row="team"]')).toBeTruthy();
+    expect(container.querySelector('[data-club115-team]')).toBeTruthy();
+    expect(container.querySelector('[data-club-visiting] [data-visiting-row="team"]')).toBeNull();
   });
   it('a non-club adds Visiting contacts with no tabs; From {name} follows Visiting', async () => {
     const { container } = page({ club_id: null, website: 'club.example', booking_url: 'https://book.example', primary_action: 'book' });

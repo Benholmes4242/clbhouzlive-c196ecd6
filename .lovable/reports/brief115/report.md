@@ -178,3 +178,11 @@ The non-club-only files and full four-shard suite have not run. No SQL, migratio
 3. Verify 390px and 320px layouts where preview access permits; signed-in and named-club checks remain unverified.
 4. Run four sequential full-suite JSON shards against 12,336 / 1,064, committing evidence per shard and reconciling every file by name.
 5. Complete the final rule-by-rule report and report commit. No publishing.
+
+## Approved continuation — 6 December 2026, 21:03 UTC
+
+Ben approved exactly all 29 numbered corrections above, with no count change, conditional on correction 22 making `[data-club-say-review-open]` a native button containing the whole review (avatar, name, chip, text and meta), with `[data-club-say-review]` retained outside. The approved test edits have been applied; exact before/after diffs for every rewritten/renamed case appear in `authorised-case-ledger.md`. No tests have been run in this continuation yet.
+
+The inspected app currently has a separate avatar/name profile button and the review-open button contains only text/meta. Its existing `club115.test.tsx > What golfers say > with reviews renders head, subratings, latest review, course rows and Rate` asserts `fireEvent.click(node('[data-club-say-profile]')); expect(node('[data-loc]').textContent).toBe('/profile/ben')`. This conflicts with the new anywhere-on-review destination. Asked Ben to approve changing that assertion to `/courses/east?tab=reviews&highlight=r` (same 39-case inventory). The whole-review app edit and test execution are held until that answer; no nested buttons or silent assertion changes introduced.
+
+Full-suite baseline remains 12,336 tests / 1,064 files. Expected final inventory is 12,375 / 1,065, solely `src/test/club115.test.tsx` +39 / +1 from the original Brief 115 implementation. All 29 approved corrections retain case counts; no file rename/deletion. No SQL, migration, deployment or publishing.

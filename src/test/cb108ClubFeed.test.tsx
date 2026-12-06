@@ -192,7 +192,7 @@ describe('CB108 From the club section', () => {
 
 describe('CB108 club page tabs', () => {
   it('a club has no tab bar; From the club is last and follows Visiting', async () => {
-    const { container } = page();
+    const { container } = page({ website: 'club.example' });
     await waitFor(() => expect(container.querySelector('[data-club-feed]')).toBeTruthy());
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('tab')).toBeNull();
