@@ -518,3 +518,123 @@ index 1ee0b137e6..bcc8673831 100644
 
 - CB104: Head86 owns the heading wrapper; the same body-sibling assertion now selects that wrapper.
 - CB107: preserve real module exports and provide the complete member shape consumed by the real team row; all section assertions remain unchanged.
+
+## Five test-only updates approved at 21:19 UTC
+
+No app changes and no case count changes. Unrelated non-club assertions are unchanged.
+
+Reasons: CB112 now checks the signed-off club team/visitor actions; CB113 matches the actual club source call; CB115 scopes placement to the non-club branch; CB117 keeps capability authority while checking the outer non-club branch and explicit false flag; CB119 checks Posts / From {business name} and the signed-off empty copy, with contact content supplied to retain Visiting-before-Posts.
+
+```diff
+diff --git a/src/test/cb112BusinessHero.test.tsx b/src/test/cb112BusinessHero.test.tsx
+index ad15fa2601..8c443667a9 100644
+--- a/src/test/cb112BusinessHero.test.tsx
++++ b/src/test/cb112BusinessHero.test.tsx
+@@ -400,23 +400,23 @@ describe('CB112 figure placement', () => {
+ });
+ 
+ describe('CB112 clubs unchanged', () => {
+-  it('club keeps the tee-time pill, Your courses white and its own cells', async () => {
++  it('club uses Brief 115 team and visitor actions', async () => {
+     rpc.mockResolvedValue({ data: null, error: null });
+     state.courses = [{ id: 'k1', name: 'Sundridge', region: 'Kent', country: 'England', thumbnail_image: null }];
+     state.membership = { role: 'owner', canViewInsights: true, canManage: true };
+     state.business = fixture({ club_id: 'c1', category: 'Golf Club', is_verified: true });
+     const { container } = renderPage();
+-    // Club: the team row carries Your courses (white) before Insights (glass).
+-    await waitFor(() => expect(container.querySelectorAll('[data-club-actions="team"] button')).toHaveLength(4));
+-    const row = Array.from(container.querySelectorAll('[data-club-actions="team"] button')) as HTMLElement[];
+-    expect(row[0].style.background).toBe('rgb(248, 250, 252)');
++    await waitFor(() => expect(container.querySelectorAll('[data-club115-actions="team"] button')).toHaveLength(4));
++    const row = Array.from(container.querySelectorAll('[data-club115-actions="team"] button')) as HTMLElement[];
++    expect(row.map(button => button.getAttribute('data-biz110-action'))).toEqual(['your-courses', 'insights', 'post', 'more']);
+     expect(row[1]).toBe(container.querySelector('[data-insights-pill]'));
+-    expect(row[1].style.background).toBe('rgba(255, 255, 255, 0.07)');
+     expect(container.querySelector('[data-cell="followers"]')).toBeNull();
+     state.membership = null;
+     cleanup();
+     const v = renderPage();
+     await waitFor(() => expect(v.container.querySelector('[data-tee-soon]')).not.toBeNull());
++    expect(Array.from(v.container.querySelectorAll('[data-club115-actions="visitor"] button')).map(button => button.getAttribute('data-biz110-action'))).toEqual(['follow', 'business', 'message', 'more']);
++    expect(v.container.querySelector('[data-club115-actions="visitor"] [data-tee-soon]')).not.toBeNull();
+     expect(v.container.querySelector('[data-second-pill]')).toBeNull();
+   });
+ });
+diff --git a/src/test/cb113BusinessYouCard.test.tsx b/src/test/cb113BusinessYouCard.test.tsx
+index bce418d82c..02b2273f91 100644
+--- a/src/test/cb113BusinessYouCard.test.tsx
++++ b/src/test/cb113BusinessYouCard.test.tsx
+@@ -209,7 +209,7 @@ describe('CB113 club separation', () => {
+   });
+   it('the page renders ClubYouCard unchanged and BusinessYouCard after it', () => {
+     const src = readFileSync(resolve(process.cwd(), 'src/pages/BusinessProfilePage.tsx'), 'utf8');
+-    expect(src).toContain('<ClubYouCard isClub={isClub} viewerId={user?.id} courses={courses} businessName={business.name} />');
++    expect(src).toContain('<ClubYouCard isClub viewerId={user?.id} courses={courses} businessName={business.name} isTeamMember={!!membership} />');
+     expect(src.indexOf('<BusinessYouCard')).toBeGreaterThan(src.indexOf('<ClubYouCard'));
+   });
+ });
+diff --git a/src/test/cb115BusinessFollowers.test.tsx b/src/test/cb115BusinessFollowers.test.tsx
+index 1b8b89ed7a..13dc7711fc 100644
+--- a/src/test/cb115BusinessFollowers.test.tsx
++++ b/src/test/cb115BusinessFollowers.test.tsx
+@@ -184,15 +184,16 @@ describe('CB115 courses and foot', () => {
+ 
+ describe('CB115 placement', () => {
+   const src = readFileSync(resolve(process.cwd(), 'src/pages/BusinessProfilePage.tsx'), 'utf8');
+-  it('after the nearby card and the You card, before How it plays/tabs', () => {
++  it('non-club followers follow the nearby card and the You card within their branch', () => {
++    const branch = src.slice(src.indexOf('<BusinessYouCard'), src.indexOf('{/* Bottom spacer */}'));
+     const you = src.indexOf('<BusinessYouCard');
+-    const near = src.indexOf('<BusinessNearbyCourses');
+-    const fol = src.indexOf('<BusinessFollowersCard');
+-    const hip = src.indexOf('<ClubHowItPlays');
++    const near = branch.indexOf('<BusinessNearbyCourses');
++    const fol = branch.indexOf('<BusinessFollowersCard');
++    const end = branch.indexOf('</>}');
+     expect(you).toBeGreaterThan(0);
+-    expect(near).toBeGreaterThan(you);
++    expect(near).toBeGreaterThan(branch.indexOf('<BusinessYouCard'));
+     expect(fol).toBeGreaterThan(near);
+-    expect(hip).toBeGreaterThan(fol);
++    expect(end).toBeGreaterThan(fol);
+   });
+ });
+ 
+diff --git a/src/test/cb117BusinessMentions.test.tsx b/src/test/cb117BusinessMentions.test.tsx
+index ee0368854e..f003158940 100644
+--- a/src/test/cb117BusinessMentions.test.tsx
++++ b/src/test/cb117BusinessMentions.test.tsx
+@@ -38,5 +38,5 @@ describe('CB117 business mentions', () => {
+   it('hidden row retains label and shows restore action', async () => { f.payload.posts = [{ ...post, hidden: true }]; mount({ canManage: true }); await waitFor(() => node('[data-mention-hidden]')); expect(node('[data-mention-post]')).toHaveAttribute('data-hidden', 'true'); fireEvent.click(node('[data-mention-menu]')); await waitFor(() => node('[data-mention-toggle]')); expect(node('[data-mention-toggle]')).toBeEnabled(); const en = JSON.parse(readFileSync('src/locales/en/common.json', 'utf8')); expect(en.business.mentions.show).toBe('Show on our page'); });
+   it('write error toasts and leaves rail and sheet unchanged with no refetch', async () => { f.writeError = true; mount({ canManage: true }); await waitFor(() => node('[data-mention-menu]')); const reads = f.rpc.mock.calls.filter(c => c[0] === 'get_business_mentions').length; fireEvent.click(node('[data-mention-menu]')); await waitFor(() => node('[data-mention-toggle]')); fireEvent.click(node('[data-mention-toggle]')); await waitFor(() => expect(f.toast).toHaveBeenCalledTimes(1)); expect(node('[data-mention-post]')).toHaveAttribute('data-hidden', 'false'); expect(node('[data-mention-sheet]')).toBeInTheDocument(); expect(f.rpc.mock.calls.filter(c => c[0] === 'get_business_mentions')).toHaveLength(reads); });
+   it('never renders or reads on a club', async () => { mount({ isClub: true }); await ready(); expect(document.querySelector('[data-business-mentions]')).toBeNull(); expect(f.rpc).not.toHaveBeenCalled(); });
+-  it('page places nonclub rail after followers and before Visiting using membership capability', () => { const page = readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8'); const followers = page.indexOf('<BusinessFollowersCard'); const mentions = page.indexOf('<BusinessMentionsRail'); expect(mentions).toBeGreaterThan(followers); expect(mentions).toBeLessThan(page.indexOf('<ClubVisiting', mentions)); expect(page).toContain('{!isClub && <BusinessMentionsRail'); expect(page).toContain('canManage={!!membership?.canManage && !membershipQuery.isError}'); });
++  it('page places nonclub rail after followers and before Visiting using membership capability', () => { const page = readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8'); const branch = page.slice(page.indexOf('<BusinessYouCard'), page.indexOf('{/* Bottom spacer */}')); const followers = branch.indexOf('<BusinessFollowersCard'); const mentions = branch.indexOf('<BusinessMentionsRail'); expect(followers).toBeGreaterThan(0); expect(mentions).toBeGreaterThan(followers); expect(mentions).toBeLessThan(branch.indexOf('<ClubVisiting', mentions)); expect(branch).toContain('<BusinessMentionsRail isClub={false}'); expect(page).toContain('canManage={!!membership?.canManage && !membershipQuery.isError}'); });
+ });
+\ No newline at end of file
+diff --git a/src/test/cb119BusinessPosts.test.tsx b/src/test/cb119BusinessPosts.test.tsx
+index ad0d543686..f6258288d8 100644
+--- a/src/test/cb119BusinessPosts.test.tsx
++++ b/src/test/cb119BusinessPosts.test.tsx
+@@ -167,13 +167,15 @@ describe('CB119 non-club page', () => {
+   });
+ });
+ 
+-describe('CB119 club page unchanged', () => {
+-  it('From the club, its empty sentence and last position after Visiting', async () => {
+-    const { container } = page();
++describe('CB119 Brief 115 club page', () => {
++  it('Posts and From the business name, its empty sentence and last position after Visiting', async () => {
++    const { container } = page({ website: 'club.example' });
+     await waitFor(() => expect(container.querySelector('[data-club-feed]')).not.toBeNull());
+     const feed = container.querySelector('[data-club-feed]')!;
+-    expect(feed.getAttribute('aria-label')).toBe('From the club');
+-    expect(document.querySelector('[data-club-feed-empty]')?.textContent).toMatch(/^Test.* hasn't posted yet\. Follow to see the first one in your Clubhouse feed\.$/);
++    expect(feed.getAttribute('aria-label')).toBe('From Test Golf Club');
++    expect(feed.querySelector('[data-club-feed-title] .ov48-kicker')?.textContent).toBe('Posts');
++    expect(feed.querySelector('[data-club-feed-title] .cp86-title')?.textContent).toBe('From Test Golf Club');
++    expect(document.querySelector('[data-club-feed-empty]')?.textContent).toBe('Nothing posted yet. Follow, and their first post lands in your Clubhouse feed.');
+     expect(feed.compareDocumentPosition(container.querySelector('[data-club-visiting]')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+   });
+ });
+```

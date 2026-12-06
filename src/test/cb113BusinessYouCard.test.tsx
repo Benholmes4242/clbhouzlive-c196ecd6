@@ -209,7 +209,7 @@ describe('CB113 club separation', () => {
   });
   it('the page renders ClubYouCard unchanged and BusinessYouCard after it', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/pages/BusinessProfilePage.tsx'), 'utf8');
-    expect(src).toContain('<ClubYouCard isClub={isClub} viewerId={user?.id} courses={courses} businessName={business.name} />');
+    expect(src).toContain('<ClubYouCard isClub viewerId={user?.id} courses={courses} businessName={business.name} isTeamMember={!!membership} />');
     expect(src.indexOf('<BusinessYouCard')).toBeGreaterThan(src.indexOf('<ClubYouCard'));
   });
 });

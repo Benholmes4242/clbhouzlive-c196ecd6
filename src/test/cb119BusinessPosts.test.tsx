@@ -167,13 +167,15 @@ describe('CB119 non-club page', () => {
   });
 });
 
-describe('CB119 club page unchanged', () => {
-  it('From the club, its empty sentence and last position after Visiting', async () => {
-    const { container } = page();
+describe('CB119 Brief 115 club page', () => {
+  it('Posts and From the business name, its empty sentence and last position after Visiting', async () => {
+    const { container } = page({ website: 'club.example' });
     await waitFor(() => expect(container.querySelector('[data-club-feed]')).not.toBeNull());
     const feed = container.querySelector('[data-club-feed]')!;
-    expect(feed.getAttribute('aria-label')).toBe('From the club');
-    expect(document.querySelector('[data-club-feed-empty]')?.textContent).toMatch(/^Test.* hasn't posted yet\. Follow to see the first one in your Clubhouse feed\.$/);
+    expect(feed.getAttribute('aria-label')).toBe('From Test Golf Club');
+    expect(feed.querySelector('[data-club-feed-title] .ov48-kicker')?.textContent).toBe('Posts');
+    expect(feed.querySelector('[data-club-feed-title] .cp86-title')?.textContent).toBe('From Test Golf Club');
+    expect(document.querySelector('[data-club-feed-empty]')?.textContent).toBe('Nothing posted yet. Follow, and their first post lands in your Clubhouse feed.');
     expect(feed.compareDocumentPosition(container.querySelector('[data-club-visiting]')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 });

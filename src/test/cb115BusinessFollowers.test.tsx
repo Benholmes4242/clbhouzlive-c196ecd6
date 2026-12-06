@@ -184,15 +184,16 @@ describe('CB115 courses and foot', () => {
 
 describe('CB115 placement', () => {
   const src = readFileSync(resolve(process.cwd(), 'src/pages/BusinessProfilePage.tsx'), 'utf8');
-  it('after the nearby card and the You card, before How it plays/tabs', () => {
+  it('non-club followers follow the nearby card and the You card within their branch', () => {
+    const branch = src.slice(src.indexOf('<BusinessYouCard'), src.indexOf('{/* Bottom spacer */}'));
     const you = src.indexOf('<BusinessYouCard');
-    const near = src.indexOf('<BusinessNearbyCourses');
-    const fol = src.indexOf('<BusinessFollowersCard');
-    const hip = src.indexOf('<ClubHowItPlays');
+    const near = branch.indexOf('<BusinessNearbyCourses');
+    const fol = branch.indexOf('<BusinessFollowersCard');
+    const end = branch.indexOf('</>}');
     expect(you).toBeGreaterThan(0);
-    expect(near).toBeGreaterThan(you);
+    expect(near).toBeGreaterThan(branch.indexOf('<BusinessYouCard'));
     expect(fol).toBeGreaterThan(near);
-    expect(hip).toBeGreaterThan(fol);
+    expect(end).toBeGreaterThan(fol);
   });
 });
 

@@ -400,23 +400,23 @@ describe('CB112 figure placement', () => {
 });
 
 describe('CB112 clubs unchanged', () => {
-  it('club keeps the tee-time pill, Your courses white and its own cells', async () => {
+  it('club uses Brief 115 team and visitor actions', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     state.courses = [{ id: 'k1', name: 'Sundridge', region: 'Kent', country: 'England', thumbnail_image: null }];
     state.membership = { role: 'owner', canViewInsights: true, canManage: true };
     state.business = fixture({ club_id: 'c1', category: 'Golf Club', is_verified: true });
     const { container } = renderPage();
-    // Club: the team row carries Your courses (white) before Insights (glass).
-    await waitFor(() => expect(container.querySelectorAll('[data-club-actions="team"] button')).toHaveLength(4));
-    const row = Array.from(container.querySelectorAll('[data-club-actions="team"] button')) as HTMLElement[];
-    expect(row[0].style.background).toBe('rgb(248, 250, 252)');
+    await waitFor(() => expect(container.querySelectorAll('[data-club115-actions="team"] button')).toHaveLength(4));
+    const row = Array.from(container.querySelectorAll('[data-club115-actions="team"] button')) as HTMLElement[];
+    expect(row.map(button => button.getAttribute('data-biz110-action'))).toEqual(['your-courses', 'insights', 'post', 'more']);
     expect(row[1]).toBe(container.querySelector('[data-insights-pill]'));
-    expect(row[1].style.background).toBe('rgba(255, 255, 255, 0.07)');
     expect(container.querySelector('[data-cell="followers"]')).toBeNull();
     state.membership = null;
     cleanup();
     const v = renderPage();
     await waitFor(() => expect(v.container.querySelector('[data-tee-soon]')).not.toBeNull());
+    expect(Array.from(v.container.querySelectorAll('[data-club115-actions="visitor"] button')).map(button => button.getAttribute('data-biz110-action'))).toEqual(['follow', 'business', 'message', 'more']);
+    expect(v.container.querySelector('[data-club115-actions="visitor"] [data-tee-soon]')).not.toBeNull();
     expect(v.container.querySelector('[data-second-pill]')).toBeNull();
   });
 });
