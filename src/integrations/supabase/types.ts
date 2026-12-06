@@ -1979,6 +1979,132 @@ export type Database = {
           },
         ]
       }
+      business_profile_people: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          invited_by: string | null
+          job_title: string | null
+          responded_at: string | null
+          status: string
+          user_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_title?: string | null
+          responded_at?: string | null
+          status?: string
+          user_profile_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_title?: string | null
+          responded_at?: string | null
+          status?: string
+          user_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_profile_people_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_user_profile_id_fkey"
+            columns: ["user_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       business_tag_visibility: {
         Row: {
           business_id: string
@@ -23388,6 +23514,10 @@ export type Database = {
         }
         Returns: Json
       }
+      add_profile_person: {
+        Args: { p_business_id: string; p_job_title: string; p_user_id: string }
+        Returns: string
+      }
       addauth: { Args: { "": string }; Returns: boolean }
       addgeometrycolumn:
         | {
@@ -24952,6 +25082,7 @@ export type Database = {
         Returns: Json
       }
       get_business_mentions: { Args: { p_business_id: string }; Returns: Json }
+      get_business_people: { Args: { p_business_id: string }; Returns: Json }
       get_business_post_reach: {
         Args: { p_business_id: string; p_days?: number }
         Returns: Json
@@ -24971,6 +25102,10 @@ export type Database = {
       }
       get_business_profile_headline_stats: {
         Args: { p_business_profile_id: string; p_days?: number }
+        Returns: Json
+      }
+      get_business_profile_people_admin: {
+        Args: { p_business_id: string }
         Returns: Json
       }
       get_business_relationship_status: {
@@ -26974,6 +27109,10 @@ export type Database = {
           via_round: boolean
           via_tick: boolean
         }[]
+      }
+      get_my_profile_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       get_my_rival: {
         Args: { p_course_id?: string; p_user_id: string }
@@ -30659,6 +30798,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      remove_profile_person: { Args: { p_id: string }; Returns: undefined }
       reorder_after_removal: {
         Args: { p_course_ids: string[]; p_user_id: string }
         Returns: undefined
@@ -30756,6 +30896,10 @@ export type Database = {
       respond_coach_link: {
         Args: { p_accept: boolean; p_link_id: string }
         Returns: Json
+      }
+      respond_profile_person: {
+        Args: { p_accept: boolean; p_id: string }
+        Returns: string
       }
       retag_hole_photo: {
         Args: { p_hole_no: number; p_id: string }
@@ -30994,6 +31138,10 @@ export type Database = {
       }
       set_pro_player_link: {
         Args: { p_player_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      set_profile_person_title: {
+        Args: { p_id: string; p_job_title: string }
         Returns: undefined
       }
       set_tournament_pick: {
