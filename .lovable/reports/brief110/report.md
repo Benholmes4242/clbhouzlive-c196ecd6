@@ -1,3 +1,55 @@
+# Brief 110 — ruling applied; unexpected focused stop
+
+**Status: incomplete, stopped immediately on the first unexpected failure. No rerun or fix has been attempted.**
+
+## Exact error and proposed change
+
+Command: `bunx vitest run src/test/businessProfile110.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief110/focused/businessProfile110.json`.
+
+Result: **125 passed / 1 failed / 126 executed, one file**. These are focused counts, not a full-suite after-total.
+
+- File and case: `src/test/businessProfile110.test.tsx:134:202` — `businessFormat section 2 > follow since 2025-09-12T12:00:00Z`.
+- Exact tool error: `AssertionError: expected 'Sept 2025' to be 'Sep 2025' // Object.is equality`.
+- Expected: `Sep 2025`; received: `Sept 2025`.
+- Brief section 2 requires the example `Sep 2025`; the test remains unchanged.
+- Proposed APP-only change, not applied: in `src/lib/business/businessFormat.ts:48`, normalize the short-month part produced by `Intl.DateTimeFormat('en-GB', ...)` from `Sept` to `Sep`. Preserve Europe/London calendar handling, 30-day/year branches, full month names and every existing test.
+
+The seven existing files, club/golfer safety files, coach108/109 and buttonBaseClassGuard have **not** been rerun after this ruling. No full-suite shard was started; there are no new shard evidence commits or after-run reconciliation to claim.
+
+## Counts
+
+Latest committed full-suite baseline remains **12,055 tests / 1,058 files**, Brief 109 report `d56659bfa3`. No other full run has landed.
+
+The seven existing file counts are expected unchanged: cb112 38, cb113 20, cb114 19, cb115 16, cb117 22, cb118 37, cb119 16 (168 combined). No existing case was added or deleted. Renames and old assertions are named in `authorised-case-ledger.md`; exact diff is also preserved.
+
+The sole new file `businessProfile110.test.tsx` executes **126** cases (111 draft cases plus 15 ruling additions: 8 category booking/link/tracking, 3 Soon toasts, 3 signed-out action guards, 1 exactly-three no-All boundary). If no other change lands, projected scope is **12,181 / 1,059**; this is not a verified full-run result.
+
+## Ruling applied
+
+- cb112: only the 14 authorised non-club cases use canonical cover/pf98 and new action/social/tile selectors; the two action cases use signed-in fixtures. ClubProfileHero-only cases unchanged. Separate signed-out guards live in the new file.
+- cb113: real MemoryRouter; Head86/lead/golfer-row selectors; Case D renamed; read/batch/privacy assertions retained.
+- cb114: nearest three, All present at four; exactly-three boundary only in the new file; 8.2/absent-at-zero checks retained with biz110 ink class; You Head86 selector.
+- cb115: public handicap lead, largest-band fill with unchanged 27%, identical rounds columns and separate footer forms.
+- cb117: APP-only zero-count/title omission; hidden/manage rows retained; test file untouched.
+- cb118: APP-only Verified row routing child, precise-location place fallback, canonical team sheet identifier/title; only authorised heading/week/social/amenity and booking-row replacements plus the single loading selector. No Router wrapper added. Cases 36 and 56–58 unchanged.
+- cb119: only the Posts tap selector changes; destination retained.
+
+`authorised-case-ledger.md` quotes the old assertion blocks by all 63 original case names and records the reason/rename. `authorised-test-diff.patch` preserves the exact seven-file diff. No KNOWN-list additions, SQL, migration, deployment or publish.
+
+## Build / preview / remaining work
+
+Harness latest inspected entry: `2026-12-06T10:17:39Z — build OK`. No manual app build or typecheck.
+
+Existing 320/390 preview screenshots remain loading-only, not authenticated content or live control evidence. No new browser check is claimed after the unexpected test stop.
+
+Pending: ruling on the proposed date-format APP fix; then the new file and all focused files individually, four sequential JSON shards with evidence commits, per-file reconciliation and final report completion. Signed-in 320/390 full-page/action readback remains unverified.
+
+---
+
+# Archived initial draft and single-stop report
+
+The material below is historical evidence from before the ruling, not current completion status.
+
 # Brief 110 — business profile report (draft / stopped)
 
 Draft implementation and single-stop report commit: `4fbd1a04f6`. The report-evidence follow-up also preserves all seven default-runner logs, which are intentionally force-staged because the repository ignores `*.log`.

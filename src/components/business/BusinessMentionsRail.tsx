@@ -56,8 +56,8 @@ export function BusinessMentionsRail({ isClub, businessId, viewerId, canManage =
   };
   if (isClub || !viewerId || q.isPending || q.isError || !q.data?.posts?.length) return null;
   return <section data-business-mentions className="biz110-section">
-    <Head86 kicker={t('business.mentions.heading', { defaultValue: 'Mentioned by golfers' })} title={t('business.mentions.tagged110', { count: q.data.count, defaultValue: `Tagged in ${q.data.count} ${q.data.count === 1 ? 'post' : 'posts'}` })} />
-    <span data-mentions-count hidden>{q.data.count}</span>
+    {q.data.count > 0 ? <Head86 kicker={t('business.mentions.heading', { defaultValue: 'Mentioned by golfers' })} title={t('business.mentions.tagged110', { count: q.data.count, defaultValue: `Tagged in ${q.data.count} ${q.data.count === 1 ? 'post' : 'posts'}` })} /> : <div className="cp86-head" data-ov48-head><span className="ov48-kicker">{t('business.mentions.heading', { defaultValue: 'Mentioned by golfers' })}</span></div>}
+    {q.data.count > 0 && <span data-mentions-count hidden>{q.data.count}</span>}
     <div className="business-mentions-rail">
       {q.data.posts.map(post => {
         const video = post.media_type === 'video' || post.media_type === 'clip';

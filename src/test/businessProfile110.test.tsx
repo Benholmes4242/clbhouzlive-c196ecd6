@@ -7,7 +7,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { BusinessProfile } from '@/hooks/useBusinessProfile';
 import type { FeedPost } from '@/components/media-system/types/media';
 const state = vi.hoisted(() => ({
-  posts: [] as FeedPost[], feedProps: null as Record<string, unknown> | null,
+  business: null as BusinessProfile | null, viewer: 'me' as string | null, posts: [] as FeedPost[], feedProps: null as Record<string, unknown> | null,
   next: vi.fn(), rpc: vi.fn(), followerGolf: null as unknown, mentions: null as unknown,
   nearby: [] as unknown[], members: [] as unknown[], batch: [] as unknown[],
   circle: [] as string[], follows: [] as unknown[], profiles: [] as unknown[], indexes: [] as unknown[],
@@ -20,11 +20,11 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   rpc: async (name: string, args: unknown) => { state.rpc(name,args); return { data: name === 'get_business_follower_golf' ? state.followerGolf : name === 'get_business_mentions' ? state.mentions : name === 'get_nearby_courses' ? state.nearby : name === 'get_course_stats_batch' ? state.batch : name === 'get_visible_handicaps' ? state.indexes : null, error: null }; },
 } }));
 vi.mock('@/lib/social/circle', () => ({ fetchCircleIds: async () => state.circle }));
-vi.mock('@/features/coach/hooks', async original => ({ ...(await original<Record<string,unknown>>()), useMyCoach: () => ({ isSuccess:true, isError:false, data:state.myCoach }) }));
+vi.mock('@/features/coach/hooks', async original => ({ ...(await original<Record<string,unknown>>()), useMyCoach: () => ({ isSuccess:true, isError:false, data:state.myCoach }), useCoachResults: () => ({isSuccess:true,isError:false,data:null}) }));
 vi.mock('@/lib/whs/hooks', () => ({ useWhsConnection: () => ({ data:{ id:'connection' } }), useHandicapTrend: () => ({ data:{ current:state.hcp } }) }));
 vi.mock('@/components/business/verification/useVerificationEvidence', () => ({ useVerificationEvidence: () => ({ line:null, signals:state.signals }) }));
 vi.mock('@/components/business/BusinessTeamTab', () => ({ BusinessTeamTab: () => null }));
-vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user:{ id:'me', is_anonymous:false }, loading:false }) }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user:state.viewer ? { id:state.viewer, is_anonymous:false } : null, loading:false }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor:null, availableActors:[], setActiveActor:vi.fn() }) }));
 vi.mock('@/components/posts-tab/hooks/useProfilePosts', () => ({ useProfilePosts: () => ({ posts:state.posts,isLoading:false,isError:false,hasNextPage:true,isFetchingNextPage:false,fetchNextPage:state.next,refetch:vi.fn() }) }));
 vi.mock('@/features/review-v2/hooks/usePendingReviews', () => ({ usePendingReviews: () => ({ data: [] }) }));
@@ -71,6 +71,34 @@ vi.mock('@/features/explore-magazine/ExploreCard', () => ({ ExploreCard: () => n
 vi.mock('@/features/explore-magazine/FeaturedRoundCard', () => ({ FeaturedRoundCard: () => null }));
 
 
+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({data:state.business,isLoading:false,error:null,refetch:vi.fn()}) }));
+vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({data:null,isSuccess:true,isError:false}) }));
+vi.mock('@/hooks/useBusinessPosts', () => ({useBusinessPostsCount: () => ({data:0}),useBusinessPosts: () => ({data:[]})}));
+vi.mock('@/hooks/useBusinessFollow', () => ({useBusinessFollowersCount: () => ({data:0})}));
+vi.mock('@/hooks/useBusinessTeam', () => ({useBusinessTeam: () => ({data:[]})}));
+vi.mock('@/hooks/useBusinessReviewStats', () => ({useBusinessReviewStats: () => ({data:null})}));
+vi.mock('@/hooks/useBusinessClubMemberCount', () => ({useBusinessClubMemberCount: () => ({data:null})}));
+vi.mock('@/hooks/useClubRoundsTracked', () => ({useClubRoundsTracked: () => null}));
+vi.mock('@/hooks/useFollowState', () => ({useFollowState: () => ({isFollowing:false})}));
+vi.mock('@/hooks/useToggleFollow', () => ({useToggleFollow: () => ({mutate:vi.fn()})}));
+vi.mock('@/hooks/messaging/useStartConversation', () => ({useStartConversation: () => ({start:vi.fn(),isStarting:false})}));
+vi.mock('@/hooks/useHeaderVisibility', () => ({useHideHeader: () => {},useHeaderVisibility: () => ({}),useHeaderVariant: () => ({})}));
+vi.mock('@/lib/businessAnalyticsTracking', () => ({trackBusinessProfileVisit:vi.fn(),trackBusinessAction:vi.fn()}));
+vi.mock('@/utils/analyticsEvents', () => ({analyticsEvents:{track:vi.fn()}}));
+vi.mock('@/utils/median/openExternalUrl', () => ({openExternalUrl:vi.fn()}));
+vi.mock('@/lib/toast', () => ({toast:Object.assign(vi.fn(),{success:vi.fn(),error:vi.fn(),warning:vi.fn(),info:vi.fn()})}));
+vi.mock('@/lib/business/shareBusinessProfile', () => ({shareBusinessProfile:vi.fn(),withShareSource:(u:string)=>u}));
+vi.mock('@/components/business/ClubHowItPlays', () => ({ClubHowItPlays: () => null}));
+vi.mock('@/components/business/ClubWhatGolfersSay', () => ({ClubWhatGolfersSay: () => null}));
+vi.mock('@/components/business/ClubYouCard', () => ({ClubYouCard: () => null}));
+vi.mock('@/components/moderation/ReportSheet', () => ({ReportSheet: () => null}));
+vi.mock('@/components/shared/AvatarLightbox', () => ({AvatarLightbox: () => null}));
+vi.mock('@/components/common/ScrollToTopGlass', () => ({default: () => null}));
+import BusinessProfilePage from '@/pages/BusinessProfilePage';
+import { openExternalUrl } from '@/utils/median/openExternalUrl';
+import { trackBusinessAction } from '@/lib/businessAnalyticsTracking';
+import { toast } from '@/lib/toast';
+
 import { businessPlace,addressTitle,formatPhoneDisplay,websiteDisplay,followSince,followersHeadline,nearbyLead,openingStatus } from '@/lib/business/businessFormat';
 import { BusinessProfileHero } from '@/components/business/hero/BusinessProfileHero';
 import { BusinessYouCard, BusinessYouContent } from '@/components/business/BusinessYouCard';
@@ -89,7 +117,7 @@ const mount=(ui:React.ReactNode)=>render(<QueryClientProvider client={new QueryC
 function node(selector:string){ const el=document.querySelector(selector); if(!(el instanceof HTMLElement)) throw new Error(`Missing ${selector}`); return el; }
 const heroProps=()=>({name:'MasterGolf Travel',verified:false,placeLine:'Golf travel · Tavira, Portugal',followers:5,posts:2,isFollowing:false,onAvatarTap:vi.fn(),onFollowers:vi.fn(),onPosts:vi.fn(),onFollowToggle:vi.fn(),onMessage:vi.fn(),onOpenCoaching:vi.fn(),renderMore:(trigger:React.ReactElement)=>trigger});
 const post=(id:string)=>({id,userId:'me',actorId:'biz',actorType:'business',displayName:'Business',createdAt:'2026-12-05',caption:'',mediaItems:[{id:`m${id}`,type:'image',imageUrl:`/p${id}.jpg`}],isReview:false,likeCount:0}) as FeedPost;
-beforeEach(()=>{Object.assign(state,{posts:[],feedProps:null,followerGolf:null,mentions:null,nearby:[],members:[],batch:[],circle:[],follows:[],profiles:[],indexes:[],myCoach:null,hcp:null,signals:[]});vi.clearAllMocks();});
+beforeEach(()=>{Object.assign(state,{business:null,viewer:'me',posts:[],feedProps:null,followerGolf:null,mentions:null,nearby:[],members:[],batch:[],circle:[],follows:[],profiles:[],indexes:[],myCoach:null,hcp:null,signals:[]});vi.clearAllMocks();});
 afterEach(cleanup);
 describe('businessFormat section 2',()=>{
   it.each([
@@ -128,6 +156,23 @@ describe('non-club hero controls',()=>{
   it.each([-1.8,0,1.2,null])('coaching figures retain null/level/signed values %s',avg=>{const p=heroProps();mount(<BusinessProfileHero {...p} posts={0} coachingResults={{coached:14,n:avg==null?0:14,avg_change:avg}}/>);expect(document.querySelectorAll('[data-coach-tile]')).toHaveLength(2);fireEvent.click(node('[data-coach-tile="coached"]'));fireEvent.click(node('[data-coach-tile="change"]'));expect(p.onOpenCoaching).toHaveBeenCalledTimes(2);expect(node('[data-coach-tile="change"] b').textContent).toBe(avg===null?'—':avg<0?'−1.8':avg>0?'+1.2':'0.0');expect(node('[data-biz110-stat="posts"] b').textContent).toBe('0');});
   it.each([null,{hidden:true,coached:14,n:14},{coached:0,n:0}])('hidden/absent coaching %j',results=>{mount(<BusinessProfileHero {...heroProps()} coachingResults={results as never}/>);expect(document.querySelector('[data-biz110-tiles]')).toBeNull();});
 });
+describe('page hero booking ownership',()=>{
+  it.each(['Hotel / Accommodation','Resort','Restaurant / Cafe','Bar / Pub','Golf Academy','Coach / Instructor','Driving Range','Brand / Manufacturer'])('%s hero opens normalized booking link with tracking',category=>{
+    state.business=fixture({category,booking_url:'stay.example/path/'});mount(<BusinessProfilePage/>);
+    fireEvent.click(node('[data-biz110-action="business"]'));
+    expect(openExternalUrl).toHaveBeenCalledWith('https://stay.example/path/');
+    expect(trackBusinessAction).toHaveBeenCalledWith('biz','website','me');
+    expect(document.querySelector('[data-visiting-row="book"]')).toBeNull();
+  });
+  it.each([['Golf Academy','Lesson booking is coming soon.'],['Coach / Instructor','Lesson booking is coming soon.'],['Driving Range','Bay booking is coming soon.']])('%s hero retains Soon toast', (category,message)=>{
+    state.business=fixture({category});mount(<BusinessProfilePage/>);fireEvent.click(node('[data-biz110-action="business"]'));
+    expect(toast).toHaveBeenCalledWith(message);expect(openExternalUrl).not.toHaveBeenCalled();expect(trackBusinessAction).not.toHaveBeenCalled();
+  });
+  it.each(['follow','business','message'])('signed-out %s opens sign-in without sending or booking',action=>{
+    state.viewer=null;state.business=fixture({booking_url:'https://booking.test'});mount(<BusinessProfilePage/>);fireEvent.click(node(`[data-biz110-action="${action}"]`));
+    expect(node('[data-test-location]').textContent).toBe('/auth');expect(openExternalUrl).not.toHaveBeenCalled();expect(trackBusinessAction).not.toHaveBeenCalled();
+  });
+});
 describe('You and business',()=>{
   it.each([{isTeam:true,isClub:false,viewerId:'me'},{isTeam:false,isClub:true,viewerId:'me'},{isTeam:false,isClub:false,viewerId:undefined}])('ineligible %j',props=>{mount(<BusinessYouCard business={fixture()} {...props}/>);expect(document.querySelector('[data-business-you]')).toBeNull();expect(state.rpc).not.toHaveBeenCalled();});
   it('three rows, index only when returned, overflow foot and profile navigation',()=>{const players=Array.from({length:5},(_,i)=>({user_id:`g${i}`,display_name:`Golfer ${i}`,created_at:'2026-12-02',profile_photo_url:null}));mount(<BusinessYouContent kicker="You and Business" first="Followed" players={players} indexes={{g0:2.8}}/>);expect(document.querySelectorAll('[data-biz110-you-row]')).toHaveLength(3);expect(document.querySelectorAll('[data-biz110-you-index]')).toHaveLength(1);expect(node('[data-biz110-you-more]')).toBeInTheDocument();fireEvent.click(node('[data-biz110-you-row="g0"]'));expect(node('[data-test-location]').textContent).toBe('/profile/g0');});
@@ -135,6 +180,11 @@ describe('You and business',()=>{
 });
 describe('nearby and follower rows',()=>{
   it('nearest three sorted, inline Top100, all opens sheet',async()=>{state.nearby=[4,1,3,2].map(n=>({course_id:`c${n}`,course_name:`Course ${n}`,distance_km:n,rating_avg:8.2,review_count:3}));state.members=[{course_id:'c1'}];mount(<BusinessNearbyCourses isClub={false} business={fixture({category:'Hotel / Accommodation',lat:51,lng:0})}/>);await waitFor(()=>expect(document.querySelectorAll('[data-nearby-row]')).toHaveLength(3));expect([...document.querySelectorAll('[data-nearby-row]')].map(e=>e.getAttribute('data-nearby-row'))).toEqual(['c1','c2','c3']);expect(node('[data-nearby-top100]').parentElement).toHaveAttribute('data-nearby-name');fireEvent.click(node('[data-nearby-all]'));await waitFor(()=>expect(node('[data-nearby-sheet]').querySelectorAll('[data-nearby-row]')).toHaveLength(4));});
+  it('exactly three nearby courses omit All',async()=>{
+    state.nearby=[1,2,3].map(n=>({course_id:`c${n}`,course_name:`Course ${n}`,distance_km:n}));
+    mount(<BusinessNearbyCourses isClub={false} business={fixture({category:'Hotel / Accommodation',lat:51,lng:0})}/>);
+    await waitFor(()=>expect(document.querySelectorAll('[data-nearby-row]')).toHaveLength(3));expect(document.querySelector('[data-nearby-all]')).toBeNull();
+  });
   it.each([true,false])('mix %s keeps courses tappable and figures',async mix=>{state.followerGolf={handicap_count:mix?20:null,bands:mix?{under5:2,b5:4,b10:10,b15:2,b20:2}:null,courses:[{course_id:'c1',name:'Royal Course',rounds:89,golfers:4,thumbnail_image:null}]};mount(<BusinessFollowersCard isClub={false} businessId="biz" viewerId="me"/>);await waitFor(()=>expect(document.querySelector('[data-followers-course]')).not.toBeNull());expect(!!document.querySelector('[data-followers-mix]')).toBe(mix);expect(node('[data-followers-meta] b').textContent).toBe('89');fireEvent.click(node('[data-followers-course]'));expect(node('[data-test-location]').textContent).toBe('/courses/c1');});
   it('malformed followers is suppressed quietly',async()=>{state.followerGolf={courses:'bad'};mount(<BusinessFollowersCard isClub={false} businessId="biz"/>);await waitFor(()=>expect(state.rpc).toHaveBeenCalled());expect(document.querySelector('[data-business-followers]')).toBeNull();});
 });

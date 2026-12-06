@@ -114,19 +114,20 @@ describe('CB115 mix', () => {
   it('count shown only when handicap_count is non-null', async () => {
     db.result = stateA(); mount();
     await waitFor(() => expect(card()).not.toBeNull());
-    expect(card()!.querySelector('[data-followers-count]')).not.toBeNull();
+    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('11');
     cleanup(); db.result = stateC(); mount();
     await waitFor(() => expect(card()).not.toBeNull());
-    expect(card()!.querySelector('[data-followers-count]')).toBeNull();
+    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('41');
+    expect(card()?.querySelector('[data-followers-count]')).toBeNull();
   });
-  it('five bands in order; 3/11 is 27% and fill width is count ÷ total', async () => {
+  it('five bands in order; 3/11 is 27% and fill width is count ÷ largest band', async () => {
     db.result = stateA(); mount();
     await waitFor(() => expect(card()).not.toBeNull());
     const rows = Array.from(card()!.querySelectorAll('[data-band]'));
     expect(rows.map((r) => r.getAttribute('data-band'))).toEqual(['under5', 'b5', 'b10', 'b15', 'b20']);
     const b10 = rows[2];
     expect(b10.querySelector('[data-band-value]')!.textContent).toBe('27%');
-    expect((b10.querySelector('[data-band-fill]') as HTMLElement).style.width).toBe(`${(3 / 11) * 100}%`);
+    expect((b10.querySelector('[data-band-fill]') as HTMLElement).style.width).toBe('100%');
     expect(bandPct(3, 11)).toBe(27);
   });
   it('viewer at 12.4 highlights 10–15', async () => {
@@ -152,12 +153,15 @@ describe('CB115 mix', () => {
 });
 
 describe('CB115 courses and foot', () => {
-  it('first-row meta differs from later rows; rows navigate', async () => {
+  it('every row has a rounds figure without name subline or chevron; rows navigate', async () => {
     db.result = stateA(); const { container } = mount();
     await waitFor(() => expect(card()).not.toBeNull());
-    const metas = Array.from(card()!.querySelectorAll('[data-followers-meta]')).map((e) => e.textContent);
-    expect(metas[0]).not.toBe(metas[1]);
-    expect(metas[0]!.length).toBeGreaterThan(metas[1]!.length);
+    const rows = Array.from(card()!.querySelectorAll('[data-followers-course]'));
+    expect(rows.map(e => e.querySelector('[data-followers-meta] b')?.textContent)).toEqual(['41', '12']);
+    for (const r of rows) {
+      expect(r.querySelector('[data-followers-meta] small')?.textContent?.toUpperCase()).toBe('ROUNDS');
+      expect(r.querySelector('.biz110-row-sub, .lucide-chevron-right')).toBeNull();
+    }
     fireEvent.click(card()!.querySelectorAll('[data-followers-course]')[1]);
     await waitFor(() => expect(container.querySelector('[data-loc]')!.textContent).toBe('/courses/c2'));
   });
@@ -167,9 +171,14 @@ describe('CB115 courses and foot', () => {
     const withCourses = card()!.querySelector('[data-followers-foot]')!.textContent;
     cleanup(); db.result = stateB(); mount();
     await waitFor(() => expect(card()).not.toBeNull());
-    const mixOnly = card()!.querySelector('[data-followers-foot]')!.textContent;
-    expect(withCourses).not.toBe(mixOnly);
-    expect(withCourses!.startsWith(mixOnly!)).toBe(true);
+    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('11');
+    expect(card()?.querySelector('[data-followers-courses]')).toBeNull();
+    expect(card()?.querySelector('[data-followers-foot]')).toBeNull();
+    cleanup(); db.result = stateC(); mount();
+    await waitFor(() => expect(card()).not.toBeNull());
+    const coursesOnly = card()?.querySelector('[data-followers-foot]')?.textContent;
+    expect(withCourses).not.toBe(coursesOnly);
+    expect(coursesOnly).toContain('over the last 12 months');
   });
 });
 

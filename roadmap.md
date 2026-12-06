@@ -3,7 +3,8 @@
 - [x] Brief 110: non-club app draft and new test file written; club hero untouched, no SQL/migrations or existing test edits; baseline d56659bfa3 is 12,055 tests / 1,058 files. Draft remains incomplete pending ruling and verification.
 - [x] Brief 110: Ben ruled built golfer hero dimensions win older mock measurements; ProfileCoverBand and pf98 geometry stay unchanged, including 56px avatar, cover, kicker, name and 44px/radius14 actions.
 - [x] Brief 110: seven unchanged non-club files each ran once: 105 passed / 63 failed / 168 cases; all failures, exact errors and proposals recorded together, including one section-9 club-loading assertion and Router errors. Planned single stop reached.
-- [ ] Brief 110: await Ben's ruling on the single-stop report; no existing test edits authorised. Then new/focused files individually, club safety, four sequential JSON shards with evidence commits and all-file reconciliation.
+- [x] Brief 110: exact 63-case ruling received and applied; seven existing file counts must remain 38/20/19/16/22/37/16, with app-only mention/Verified-row/fallback/team-title preservation.
+- [ ] Brief 110: STOP — businessProfile110 125/126; followSince returns Sept 2025, expected Sep 2025 (section 2). Await app-only short-month normalization ruling; no rerun. Then remaining focused files, club safety, four sequential JSON shards/evidence and reconciliation.
 - [ ] Brief 110: complete final report after ruling/full run; 320/390 real-preview evidence currently shows loading only, not business content or live flows. Do not publish.
 
 - [x] Brief 109: visibility controls, hidden-result protection and shared golfer removal sheet built; one authorised cb116 case update retained 44 tests. Focused 515/515; four sequential shards passed 12,055/12,055 across 1,058 files against 12,003/1,057, sole +52/+1 coach109. Full report and per-file reconciliation complete; no SQL, deployment or publish.

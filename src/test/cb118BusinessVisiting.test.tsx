@@ -114,12 +114,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); pageState.business = null; page
 const en = JSON.parse(readFileSync('src/locales/en/common.json', 'utf8'));
 const title = (id: string) => row(id).querySelector('b')?.textContent;
 const sub = (id: string) => row(id).querySelector('i')?.textContent;
-const kicker = () => document.querySelector('.club-visiting-kicker')?.textContent;
+const kicker = () => document.querySelector('[data-club-visiting] .ov48-kicker')?.textContent;
 describe('CB118 business Visiting', () => {
   it.each(['address', 'poi', 'postcode'] as const)('%s location offers Directions and Visiting', precision => {
     card({ location: 'Garden Road', location_precision: precision, address_label: 'Garden Road, Bromley, BR1' });
     expect(kicker()).toBe(en.business.visiting.visiting);
     expect(title('directions')).toBe('Garden Road, Bromley, BR1');
+    expect(sub('directions')).toBe('Directions');
     fireEvent.click(row('directions'));
     expect(trackBusinessAction).toHaveBeenCalledWith('b1', 'directions', 'u1');
     expect(openExternalUrl).toHaveBeenCalledWith('https://www.google.com/maps/search/?api=1&query=Garden%20Road', 'external');
@@ -150,7 +151,7 @@ describe('CB118 business Visiting', () => {
     fireEvent.click(row('hours'));
     expect(container.querySelectorAll('[data-day]')).toHaveLength(7);
     fireEvent.click(row('hours'));
-    expect(container.querySelector('.club-visiting-week')).toBeNull();
+    expect(container.querySelector('.biz110-week')).toBeNull();
   });
   it('clbhouz city-only Contact retains website email public team and five socials', () => {
     render(<ClubVisiting nonClub business={fixture({ club_id: null, name: 'clbhouz', city: 'London', country: 'United Kingdom', location: 'London', location_precision: 'city', website: 'clbhouz.co.uk', email: 'support@clbhouz.co.uk', social_links: { instagram: '@clbhouz', twitter: '@clbhouz', facebook: 'clbhouz', tiktok: '@clbhouz', youtube: 'clbhouz' } })} publicTeamCount={2} />);
@@ -158,27 +159,16 @@ describe('CB118 business Visiting', () => {
     expect(document.querySelector('[data-visiting-row="directions"]')).toBeNull();
     expect(sub('website')).toBe('clbhouz.co.uk');
     expect(sub('email')).toBe('support@clbhouz.co.uk');
-    expect(document.querySelectorAll('.club-visiting-socials button')).toHaveLength(5);
+    expect(document.querySelectorAll('.biz110-socials button')).toHaveLength(5);
     expect(row('team')).toBeTruthy();
   });
-  it.each(['Hotel / Accommodation','Resort','Restaurant / Cafe','Bar / Pub','Golf Academy','Coach / Instructor','Driving Range','Brand / Manufacturer'])('%s booking reuses hero rule and opens tracked normalized link', category => {
+  it.each(['Hotel / Accommodation','Resort','Restaurant / Cafe','Bar / Pub','Golf Academy','Coach / Instructor','Driving Range','Brand / Manufacturer'])('%s has no booking row in Visiting (the hero owns it)', category => {
     card({ category, booking_url: 'stay.example/path/' });
-    expect(title('book')).toBe(businessSecondPill({ category, booking_url: 'stay.example/path/' }, (key, fallback) => fallback)?.label);
-    expect(sub('book')).toBe('stay.example/path');
-    expect(row('book').querySelector('.lucide-arrow-up-right')).toBeTruthy();
-    fireEvent.click(row('book'));
-    expect(openExternalUrl).toHaveBeenCalledWith('https://stay.example/path/');
-    expect(trackBusinessAction).toHaveBeenCalledWith('b1','website','u1');
+    expect(document.querySelector('[data-visiting-row="book"]')).toBeNull();
   });
-  it.each(['Golf Academy','Coach / Instructor','Driving Range'])('%s without link offers Soon and the hero toast', category => {
+  it.each(['Golf Academy','Coach / Instructor','Driving Range'])('%s has no booking row in Visiting (the hero owns it)', category => {
     card({ category });
-    const expected = businessSecondPill({ category }, (key, fallback) => fallback);
-    expect(title('book')).toBe(expected?.label);
-    expect(row('book').querySelector('.club-visiting-tag')).toBeTruthy();
-    fireEvent.click(row('book'));
-    expect(toast).toHaveBeenCalledWith(expected?.soonToast);
-    expect(openExternalUrl).not.toHaveBeenCalled();
-    expect(trackBusinessAction).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-visiting-row="book"]')).toBeNull();
   });
   it('brand without booking has no booking row', () => {
     card({ website: 'brand.example', primary_action: 'website' });
@@ -211,7 +201,7 @@ describe('CB118 business Visiting', () => {
   it('amenities alone retain a Contact card in stored order', () => {
     card({ amenities: ['Parking', 'Restaurant'] });
     expect(kicker()).toBe(en.business.visiting.contact);
-    expect(Array.from(document.querySelectorAll('.club-visiting-amenities span'), n => n.textContent)).toEqual(['Parking','Restaurant']);
+    expect(Array.from(document.querySelectorAll('.biz110-amenities span'), n => n.textContent)).toEqual(['Parking','Restaurant']);
   });
   it('team count has singular and plural keys without club wording', () => {
     expect(en.business.visiting.people_one).toBe('{{count}} person');
@@ -250,7 +240,7 @@ describe('CB118.1 club courses loading identity', () => {
     delayedCourses(); const { container, client } = mount();
     expect(client.getQueryState(['business-club-courses','c1'])?.status).toBe('pending');
     expect(container.firstElementChild).toHaveAttribute('aria-hidden','true');
-    expect(container.querySelector('.clb-shimmer-dark')).not.toBeNull();
+    expect(container.querySelector('[data-business-profile-skeleton]')).not.toBeNull();
     expect(container.querySelector('[data-page-root]')).toBeNull();
     expect(container.querySelector('[data-club-visiting]')).toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();

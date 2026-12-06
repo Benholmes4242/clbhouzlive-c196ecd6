@@ -124,7 +124,7 @@ export function ClubVisiting(props: Parameters<typeof ClubVisitingLegacy>[0]) {
   return props.nonClub ? <BusinessVisiting110 {...props} /> : <ClubVisitingLegacy {...props} />;
 }
 function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parameters<typeof ClubVisitingLegacy>[0]) {
-  const { t } = useTranslation(); const navigate = useNavigate();
+  const { t } = useTranslation();
   const [weekOpen, setWeekOpen] = useState(false); const [teamOpen, setTeamOpen] = useState(false);
   const evidence = useVerificationEvidence(business.id, business.is_verified);
   const signals = (evidence.signals ?? []).map(k => PHRASE[k]).join(' · ');
@@ -145,8 +145,8 @@ function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parame
   return <section className="biz110-section" data-club-visiting data-visiting-variant="business" aria-label={kicker}>
     <Head86 kicker={kicker} title={copy('title110', status.title ?? 'Get in touch')} />
     <div className="biz110-card biz110-visiting">
-      {business.is_verified && row('verified', BadgeCheck, copy('verified', 'Verified business'), confirmed, '›', () => navigate('/legal/business-verification'))}
-      {hasDirections && row('directions', MapPin, addressIsTitle ? addressTitle(business) || copy('directions', 'Directions') : copy('directions', 'Directions'), addressIsTitle ? [business.postcode, copy('directions', 'Directions')].filter(Boolean).join(' · ') : businessPlace(business.city,business.region,business.country), '↗', () => {
+      {business.is_verified && <BusinessVerifiedRow title={copy('verified', 'Verified business')} confirmed={confirmed} />}
+      {hasDirections && row('directions', MapPin, addressIsTitle ? addressTitle(business) || businessPlace(business.city,business.region,business.country) || copy('directions', 'Directions') : copy('directions', 'Directions'), addressIsTitle ? addressTitle(business) ? [business.postcode, copy('directions', 'Directions')].filter(Boolean).join(' · ') : businessPlace(business.city,business.region,business.country) : businessPlace(business.city,business.region,business.country), '↗', () => {
         trackBusinessAction(business.id, 'directions', viewerId); const q = business.location ? encodeURIComponent(business.location) : `${business.lat},${business.lng}`; openExternalUrl(`https://www.google.com/maps/search/?api=1&query=${q}`, 'external');
       })}
       {business.website && row('website', Globe, copy('website', 'Website'), websiteDisplay(business.website), '↗', () => { if (!business.website) return; trackBusinessAction(business.id,'website',viewerId); openExternalUrl(ensureProtocol(business.website)); })}
@@ -159,6 +159,13 @@ function BusinessVisiting110({ business, viewerId, publicTeamCount = 0 }: Parame
       {socials.length > 0 && <div className="biz110-socials">{socials.map(({ key, Icon, label, buildUrl }) => <button type="button" key={key} aria-label={label} onClick={() => { const value = business.social_links?.[key]?.trim(); if (value) openExternalUrl(buildUrl(value)); }}><Icon size={17} /></button>)}</div>}
       {amenities.length > 0 && <div className="biz110-amenities">{amenities.map((amenity,i) => <span key={`${i}-${amenity}`}>{amenity}</span>)}</div>}
     </div>
-    {publicTeamCount > 0 && <BottomSheet open={teamOpen} onClose={() => setTeamOpen(false)} ariaLabelledBy="business-team-sheet-title"><div data-club-team-sheet className="business-mention-sheet"><div id="business-team-sheet-title">{teamTitle}</div><BusinessTeamTab businessId={business.id} /></div></BottomSheet>}
+    {publicTeamCount > 0 && <BottomSheet open={teamOpen} onClose={() => setTeamOpen(false)} ariaLabelledBy="club-team-sheet-title"><div data-club-team-sheet className="business-mention-sheet"><div id="club-team-sheet-title">{copy(coaches ? 'coaches' : 'team', coaches ? 'The coaches' : 'The team')}</div><BusinessTeamTab businessId={business.id} /></div></BottomSheet>}
   </section>;
+}
+/** Only the verified row needs routing; ordinary standalone contact cards stay provider-independent. */
+function BusinessVerifiedRow({ title, confirmed }: { title: string; confirmed: string }) {
+  const navigate = useNavigate();
+  return <button type="button" className="biz110-visiting-row" data-visiting-row="verified" onClick={() => navigate('/legal/business-verification')}>
+    <span className="biz110-visiting-icon"><BadgeCheck size={17} strokeWidth={1.9} /></span><span className="biz110-visiting-text"><b>{title}</b>{confirmed && <i>{confirmed}</i>}</span><span className="biz110-visiting-marker">›</span>
+  </button>;
 }

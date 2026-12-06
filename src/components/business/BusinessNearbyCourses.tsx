@@ -93,7 +93,7 @@ function Row({ c, s, statsFailed, first, onOpen }: { c: NearbyCourse; s?: Nearby
       </span>
       {c.reviewCount >= 1 && c.ratingAvg != null && (
         <span data-nearby-rating style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, flex: 'none' }}>
-          <span data-nearby-rating-value style={{ fontSize: 15, fontWeight: 700, color: T.ink, ...TAB }}>{c.ratingAvg.toFixed(1)}</span>
+          <span data-nearby-rating-value className="biz110-ink" style={{ fontSize: 15, fontWeight: 700, color: T.ink, ...TAB }}>{c.ratingAvg.toFixed(1)}</span>
           <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.dim }}>
             {t('business.nearby.rating', { defaultValue: 'Rating' })}
           </span>

@@ -160,9 +160,9 @@ describe('CB119 non-club page', () => {
   it('hero Posts figure scrolls to the section', async () => {
     postsCount = 3;
     const { container } = nonClub({ category: 'Creator' });
-    await waitFor(() => expect(container.querySelector('[data-cell="posts"]')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('[data-biz110-stat="posts"]')).not.toBeNull());
     const spy = vi.spyOn(document, 'querySelector');
-    fireEvent.click(container.querySelector('[data-cell="posts"]')!);
+    fireEvent.click(container.querySelector('[data-biz110-stat="posts"]')!);
     expect(spy).toHaveBeenCalledWith('[data-club-feed]');
   });
 });

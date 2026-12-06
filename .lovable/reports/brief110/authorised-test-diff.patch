@@ -1,0 +1,572 @@
+diff --git a/src/test/cb112BusinessHero.test.tsx b/src/test/cb112BusinessHero.test.tsx
+index cf81432e05..671698c42e 100644
+--- a/src/test/cb112BusinessHero.test.tsx
++++ b/src/test/cb112BusinessHero.test.tsx
+@@ -21,6 +21,7 @@ const state: {
+   posts: number;
+   nearby: { coursesNear: number | null; top100Near: number | null } | undefined;
+ } = { business: null, courses: [], rows: [], membership: null, followers: 0, posts: 0, nearby: undefined };
++let signedIn = false;
+ 
+ function chainable() {
+   const q: Record<string, unknown> = {};
+@@ -33,7 +34,7 @@ vi.mock('@/integrations/supabase/client', () => ({
+   supabase: { rpc: (...a: unknown[]) => rpc(...a), from: () => chainable() },
+ }));
+ vi.mock('@/hooks/useHeaderVisibility', () => ({ useHideHeader: () => {}, useHeaderVisibility: () => ({}), useHeaderVariant: () => ({}) }));
+-vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: null, loading: false }) }));
++vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: signedIn ? { id: 'viewer' } : null, loading: false }) }));
+ vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: state.business, isLoading: false, error: null, refetch: vi.fn() }) }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: state.membership }) }));
+ vi.mock('@/hooks/useBusinessPosts', () => ({ useBusinessPostsCount: () => ({ data: state.posts }), useBusinessPosts: () => ({ data: [] }) }));
+@@ -79,7 +80,7 @@ import { ClubProfileHero, clubPlace } from '@/components/business/hero/ClubProfi
+ const t = (_k: string, d: string) => d;
+ 
+ afterEach(() => {
+-  cleanup(); rpc.mockReset();
++  cleanup(); rpc.mockReset(); signedIn = false;
+   vi.mocked(openExternalUrl).mockClear(); vi.mocked(toast).mockClear();
+   Object.assign(state, { business: null, courses: [], rows: [], membership: null, followers: 0, posts: 0, nearby: undefined });
+   Object.assign(coachState, { data: null, isSuccess: false, isError: false });
+@@ -118,19 +119,21 @@ describe('CB112 shared hero on the non-club page', () => {
+   it('renders the shared hero; old hero, bio block and action rows are absent', async () => {
+     state.business = fixture({ website: 'x.com', phone: '1', primary_action: 'website' });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
++    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
+     expect(container.querySelector('[data-profile-subline]')).toBeNull();
++    expect(container.querySelector('.pf98-cover-content')).not.toBeNull();
++    expect(container.querySelector('.pf98-actions')).not.toBeNull();
+     expect(container.querySelector('[data-tee-soon]')).toBeNull();
+     expect(screen.queryByRole('button', { name: /read more/i })).toBeNull();
+     expect(screen.queryByRole('button', { name: /^Message /i })).toBeNull();
+-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
++    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
+     if (!hero) throw new Error('Missing hero');
+     expect(within(hero).queryByRole('button', { name: 'Call' })).toBeNull();
+     const calls = screen.getAllByRole('button', { name: /^Call/ });
+     expect(calls).toHaveLength(1);
+     expect(calls[0].closest('[data-club-visiting]')).not.toBeNull();
+-    expect(container.querySelector('[data-club-about]')!.textContent).toBe('A long bio about the inn.');
+-    expect(container.querySelector('[data-club-place]')!.textContent).toBe('Hotel · London');
++    expect(container.querySelector('.pf98-bio')!.textContent).toBe('A long bio about the inn.');
++    expect(container.querySelector('[data-biz110-hero] .ov48-kicker')?.textContent).toBe('Hotel · London, United Kingdom');
+   });
+ });
+ 
+@@ -153,8 +156,8 @@ describe('CB112 category word and place line', () => {
+   it('neither word nor place renders no line', async () => {
+     state.business = fixture({ category: 'Other', city: null, country: null });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
+-    expect(container.querySelector('[data-club-place]')).toBeNull();
++    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
++    expect(container.querySelector('[data-biz110-hero] .ov48-kicker')?.textContent ?? '').toBe('');
+   });
+ });
+ 
+@@ -183,23 +186,26 @@ describe('CB112 second pill rules', () => {
+     expect(businessSecondPill({ category: 'Creator' }, t)).toBeNull();
+   });
+   it('hotel with a booking link: Book a stay with arrow opens it', async () => {
++    signedIn = true;
+     state.business = fixture({ booking_url: 'https://stay.example' });
+     const { container } = renderPage();
+-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
++    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
+     if (!hero) throw new Error('Missing hero');
+-    const btn = within(hero).getByRole('button', { name: 'Book a stay' });
+-    expect(btn.querySelector('[data-arrow]')).not.toBeNull();
++    const btn = hero.querySelector<HTMLElement>('[data-biz110-action="business"]');
++    if (!btn) throw new Error('Missing business action');
++    expect(btn.querySelector('.biz110-arrow')).not.toBeNull();
+     fireEvent.click(btn);
+     expect(openExternalUrl).toHaveBeenCalledWith('https://stay.example');
+     expect(container.querySelector('[data-soon-tag]')).toBeNull();
+   });
+   it('academy without a link: Book a lesson + Soon toasts', async () => {
++    signedIn = true;
+     state.business = fixture({ category: 'Golf Academy' });
+     const { container } = renderPage();
+-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
++    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
+     if (!hero) throw new Error('Missing hero');
+     const btn = within(hero).getByRole('button', { name: /Book a lesson/ });
+-    expect(btn.querySelector('[data-soon-tag]')).not.toBeNull();
++    expect(btn.querySelector('.biz110-arrow')).toBeNull();
+     fireEvent.click(btn);
+     expect(toast).toHaveBeenCalledWith('Lesson booking is coming soon.');
+     expect(openExternalUrl).not.toHaveBeenCalled();
+@@ -207,15 +213,16 @@ describe('CB112 second pill rules', () => {
+   it('brand with primary website: Website + arrow; none renders no second pill', async () => {
+     state.business = fixture({ category: 'Brand / Manufacturer', website: 'brand.com', primary_action: 'website' });
+     const r = renderPage();
+-    const hero = r.container.querySelector<HTMLElement>('[data-club-hero]');
++    const hero = r.container.querySelector<HTMLElement>('[data-biz110-hero]');
+     if (!hero) throw new Error('Missing hero');
+-    const btn = within(hero).getByRole('button', { name: 'Website' });
+-    expect(btn.querySelector('[data-arrow]')).not.toBeNull();
++    const btn = hero.querySelector<HTMLElement>('[data-biz110-action="business"]');
++    if (!btn) throw new Error('Missing business action');
++    expect(btn.querySelector('.biz110-arrow')).not.toBeNull();
+     r.unmount();
+     state.business = fixture({ category: 'Creator' });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
+-    expect(container.querySelector('[data-second-pill]')).toBeNull();
++    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
++    expect(container.querySelector('[data-biz110-action="business"]')).toBeNull();
+   });
+ });
+ 
+@@ -224,16 +231,15 @@ describe('CB112 team row', () => {
+     state.membership = { role: 'owner', canViewInsights: true, canManage: true };
+     state.business = fixture();
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-actions="team"]')).not.toBeNull());
+-    const ins = container.querySelector('[data-insights-pill]') as HTMLElement;
+-    expect(ins.style.background).toBe('rgb(248, 250, 252)');
+-    const row = Array.from(container.querySelectorAll('[data-club-actions] button'));
+-    expect(row).toHaveLength(3);
++    await waitFor(() => expect(container.querySelector('[data-biz110-team]')).not.toBeNull());
++    const ins = container.querySelector('[data-biz110-action="insights"]') as HTMLElement;
++    expect(ins).toHaveClass('pf98-action-solid');
++    const row = Array.from(container.querySelectorAll('[data-biz110-actions] button'));
++    expect(row).toHaveLength(4);
+     expect(row[0]).toBe(ins);
+-    expect(row[1].querySelector('svg.lucide-plus')).not.toBeNull();
+-    expect(row[2].querySelector('svg.lucide-pencil')).not.toBeNull();
++    expect(row.map(b => b.getAttribute('data-biz110-action'))).toEqual(['insights','post','edit','more']);
+     expect(row.some((b) => /Your courses|Follow/.test(b.textContent || ''))).toBe(false);
+-    expect(container.querySelector('[data-club-actions] svg.lucide-message-circle')).toBeNull();
++    expect(container.querySelector('[data-biz110-actions] svg.lucide-message-circle')).toBeNull();
+     fireEvent.click(ins);
+     await waitFor(() => expect(container.querySelector('[data-loc="/business/b1/insights"]')).not.toBeNull());
+   });
+@@ -241,12 +247,11 @@ describe('CB112 team row', () => {
+     state.membership = { role: 'editor', canViewInsights: false, canManage: false };
+     state.business = fixture();
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-actions="team"]')).not.toBeNull());
+-    expect(container.querySelector('[data-insights-pill]')).toBeNull();
+-    const row = Array.from(container.querySelectorAll('[data-club-actions] button'));
+-    expect(row).toHaveLength(2);
+-    expect(row[0].querySelector('svg.lucide-plus')).not.toBeNull();
+-    expect(row[1].querySelector('svg.lucide-pencil')).not.toBeNull();
++    await waitFor(() => expect(container.querySelector('[data-biz110-team]')).not.toBeNull());
++    expect(container.querySelector('[data-biz110-action="insights"]')).toBeNull();
++    const row = Array.from(container.querySelectorAll('[data-biz110-actions] button'));
++    expect(row).toHaveLength(3);
++    expect(row.map(b => b.getAttribute('data-biz110-action'))).toEqual(['post','edit','more']);
+   });
+ });
+ 
+@@ -262,21 +267,21 @@ describe('CB112 figure strip', () => {
+   it('hotel with 6 near and 1 Top 100 still shows Followers · Posts only', async () => {
+     Object.assign(state, { business: fixture({ lat: 51.4, lng: 0.01 }), nearby: { coursesNear: 6, top100Near: 1 }, followers: 212, posts: 9 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+-    expect(cellKeys(container)).toEqual(['followers', 'posts']);
++    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
++    expect(Array.from(container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers', 'posts']);
+     expect(container.querySelector('[data-cell="coursesNear"]')).toBeNull();
+-    expect(container.querySelector('[data-cell="followers"]')!.tagName).toBe('BUTTON');
++    expect(container.querySelector('[data-biz110-stat="followers"]')!.tagName).toBe('BUTTON');
+   });
+   it('no pin shows Followers · Posts; zero values give no strip', async () => {
+     Object.assign(state, { business: fixture(), nearby: undefined, followers: 3, posts: 2 });
+     const r = renderPage();
+-    await waitFor(() => expect(r.container.querySelector('[data-club-strip]')).not.toBeNull());
+-    expect(cellKeys(r.container)).toEqual(['followers', 'posts']);
++    await waitFor(() => expect(r.container.querySelector('[data-biz110-social]')).not.toBeNull());
++    expect(Array.from(r.container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers', 'posts']);
+     r.unmount();
+     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 0, posts: 0 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
+-    expect(container.querySelector('[data-club-strip]')).toBeNull();
++    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
++    expect(container.querySelector('[data-biz110-social]')).toBeNull();
+   });
+   it('Followers tap navigates; Posts tap scrolls to From {name}', async () => {
+     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 3, posts: 2 });
+@@ -285,10 +290,10 @@ describe('CB112 figure strip', () => {
+     expect(r.container.querySelector('[data-business-tabs]')).toBeNull();
+     Element.prototype.scrollTo = vi.fn() as never;
+     const spy = vi.spyOn(document, 'querySelector');
+-    fireEvent.click(r.container.querySelector('[data-cell="posts"]')!);
++    fireEvent.click(r.container.querySelector('[data-biz110-stat="posts"]')!);
+     expect(spy).toHaveBeenCalledWith('[data-club-feed]');
+     spy.mockRestore();
+-    fireEvent.click(r.container.querySelector('[data-cell="followers"]')!);
++    fireEvent.click(r.container.querySelector('[data-biz110-stat="followers"]')!);
+     await waitFor(() => expect(r.container.querySelector('[data-loc="/business/fairway/followers"]')).not.toBeNull());
+   });
+ });
+@@ -312,23 +317,27 @@ describe('CB112 figure placement', () => {
+   it('Follow + Message with no second pill puts 1–2 figures beside, inside the action row', async () => {
+     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 48, posts: 7 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+-    const s = strip(container)!;
+-    expect(s.getAttribute('data-strip-placement')).toBe('beside');
+-    expect(s.closest('[data-club-actions]')).not.toBeNull();
+-    expect(s.style.marginLeft).toBe('auto');
+-    expect(s.style.gap).toBe('14px');
++    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
++    const social = container.querySelector('[data-biz110-social]');
++    const name = container.querySelector('.pf98-name');
++    const actions = container.querySelector('[data-biz110-actions]');
++    if (!social || !name || !actions) throw new Error('Missing hero structure');
++    expect(name.compareDocumentPosition(social) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(social.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(strip(container)).toBeNull();
+   });
+ 
+   it('a second pill puts the figures underneath', async () => {
+     Object.assign(state, { business: fixture({ booking_url: 'https://stay.example' }), followers: 2, posts: 5 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-second-pill]')).not.toBeNull());
+-    const s = strip(container)!;
+-    expect(s.getAttribute('data-strip-placement')).toBe('below');
+-    expect(s.closest('[data-club-actions]')).toBeNull();
+-    expect(s.style.gap).toBe('28px');
+-    expect(s.style.margin).toBe('16px 20px 0px');
++    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
++    const social = container.querySelector('[data-biz110-social]');
++    const name = container.querySelector('.pf98-name');
++    const actions = container.querySelector('[data-biz110-actions]');
++    if (!social || !name || !actions) throw new Error('Missing hero structure');
++    expect(name.compareDocumentPosition(social) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(social.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(strip(container)).toBeNull();
+   });
+ 
+   it('secondAction undefined (club tee-time pill), a team row, or three cells all go below', () => {
+@@ -369,18 +378,24 @@ describe('CB112 figure placement', () => {
+     Object.assign(coachState, { data: { coached: 12, n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
+     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 3, posts: 2 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+-    expect(cellKeys(container)).toEqual(['coached', 'avgChange', 'followers']);
+-    expect(strip(container)!.getAttribute('data-strip-placement')).toBe('below');
++    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
++    expect(Array.from(container.querySelectorAll('[data-coach-tile]')).map(e => e.getAttribute('data-coach-tile'))).toEqual(['coached','change']);
++    expect(container.querySelector('[data-biz110-tiles] [data-biz110-stat="posts"]')).not.toBeNull();
++    expect(container.querySelector('[data-biz110-social] [data-biz110-stat="posts"]')).toBeNull();
++    const spy = vi.spyOn(document, 'querySelector');
++    fireEvent.click(container.querySelector('[data-coach-tile="coached"]') as Element);
++    fireEvent.click(container.querySelector('[data-coach-tile="change"]') as Element);
++    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);
++    spy.mockRestore();
+   });
+ 
+   it('coach results without avg change show followers and posts, below', async () => {
+     Object.assign(coachState, { data: { coached: 0, n: 0, avg_change: null }, isSuccess: true, isError: false });
+     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 5, posts: 3 });
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
+-    expect(cellKeys(container)).toEqual(['followers', 'posts']);
+-    expect(strip(container)!.getAttribute('data-strip-placement')).toBe('below');
++    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
++    expect(Array.from(container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers','posts']);
++    expect(container.querySelector('[data-biz110-tiles]')).toBeNull();
+   });
+ });
+ 
+diff --git a/src/test/cb113BusinessYouCard.test.tsx b/src/test/cb113BusinessYouCard.test.tsx
+index c45dcfe1ca..bce418d82c 100644
+--- a/src/test/cb113BusinessYouCard.test.tsx
++++ b/src/test/cb113BusinessYouCard.test.tsx
+@@ -4,6 +4,7 @@
+  */
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { cleanup, render, waitFor } from '@testing-library/react';
++import { MemoryRouter } from 'react-router-dom';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { readFileSync } from 'node:fs';
+ import { resolve } from 'node:path';
+@@ -72,7 +73,7 @@ const nearby6 = () => { db.nearby = Array.from({ length: 6 }, (_, i) => ({ cours
+ let qc: QueryClient;
+ const mount = (business: typeof hotel | typeof brand, viewerId: string | undefined = 'me') => {
+   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+-  return render(<QueryClientProvider client={qc}><BusinessYouCard isClub={false} viewerId={viewerId} business={business} /></QueryClientProvider>);
++  return render(<QueryClientProvider client={qc}><MemoryRouter><BusinessYouCard isClub={false} viewerId={viewerId} business={business} /></MemoryRouter></QueryClientProvider>);
+ };
+ const settle = () => new Promise((r) => setTimeout(r, 30));
+ const card = (c: HTMLElement) => c.querySelector('[data-business-you]');
+@@ -119,18 +120,19 @@ describe('CB113 rendered states', () => {
+     db.batch = [{ course_id: 'c0', your_rounds: 3, your_best: 78 }, { course_id: 'c1', your_rounds: 0, your_best: null }];
+     const { container } = mount(hotel);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(card(container)!.querySelector('[data-club-you-body]')).not.toBeNull();
+-    expect(container.querySelectorAll('[data-face]')).toHaveLength(3);
++    expect(card(container)!.querySelector('.biz110-lead')).not.toBeNull();
++    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(3);
+     expect(db.calls.filter(([n]) => n === 'get_course_stats_batch')).toEqual([['get_course_stats_batch', { p_course_ids: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'] }]]);
+-    expect((card(container)!.querySelector('.club-you-kicker') as HTMLElement).style.textOverflow).toBe('ellipsis');
++    expect(card(container)?.querySelector('.ov48-kicker')).not.toBeNull();
++    expect(card(container)?.querySelector('.cp86-title')).not.toBeNull();
+   });
+   it('B: nothing played but followed golfers → card, no second sentence', async () => {
+     nearby6(); golfers(1);
+     db.batch = [{ course_id: 'c0', your_rounds: 0, your_best: null }];
+     const { container } = mount(hotel);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(card(container)!.querySelector('[data-club-you-body]')).toBeNull();
+-    expect(container.querySelectorAll('[data-face]')).toHaveLength(1);
++    expect(card(container)!.querySelector('.biz110-lead')).toBeNull();
++    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(1);
+   });
+   it('played = 0 and F = 0 → no card', async () => {
+     nearby6(); db.batch = [];
+@@ -142,21 +144,22 @@ describe('CB113 rendered states', () => {
+     golfers(3); db.hcp = [{ user_id: 'g0', handicap_index: 10 }, { user_id: 'g1', handicap_index: 12 }, { user_id: 'g2', handicap_index: 14 }];
+     const { container } = mount(brand);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(card(container)!.querySelector('[data-club-you-body]')).not.toBeNull();
+-    expect(container.querySelector('[data-club-you-faces]')).not.toBeNull();
++    expect(card(container)!.querySelector('.biz110-lead')).not.toBeNull();
++    expect(container.querySelector('[data-biz110-you-row]')).not.toBeNull();
+     expect(db.calls.some(([n]) => n === 'get_nearby_courses')).toBe(false);
+   });
+   it('C: average hidden with only two handicaps', async () => {
+     golfers(3); db.hcp = [{ user_id: 'g0', handicap_index: 10 }, { user_id: 'g1', handicap_index: 12 }];
+     const { container } = mount(brand);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(card(container)!.querySelector('[data-club-you-body]')).toBeNull();
++    expect(card(container)!.querySelector('.biz110-lead')).toBeNull();
+   });
+-  it('D: F = 1 or 2 → title only, no faces row', async () => {
++  it('D: F = 1 or 2 → golfer rows, index only when returned', async () => {
+     golfers(2);
+     const { container } = mount(brand);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(container.querySelector('[data-club-you-faces]')).toBeNull();
++    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(db.follows.length);
++    expect(container.querySelector('[data-biz110-you-index]')).toBeNull();
+   });
+   it('E: F = 0 → no card', async () => {
+     const { container } = mount(brand);
+@@ -167,7 +170,8 @@ describe('CB113 rendered states', () => {
+     nearby6(); golfers(1); db.batchError = { message: 'down' };
+     const { container } = mount(hotel);
+     await waitFor(() => expect(card(container)).not.toBeNull());
+-    expect(container.querySelector('[data-club-you-faces]')).toBeNull();
++    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(db.follows.length);
++    expect(container.querySelector('[data-biz110-you-index]')).toBeNull();
+   });
+   it('signed out gives no card and reads nothing', async () => {
+     golfers(3);
+diff --git a/src/test/cb114BusinessNearby.test.tsx b/src/test/cb114BusinessNearby.test.tsx
+index 812a60c530..bf0c12ea7f 100644
+--- a/src/test/cb114BusinessNearby.test.tsx
++++ b/src/test/cb114BusinessNearby.test.tsx
+@@ -104,11 +104,11 @@ describe('CB114 visibility', () => {
+ });
+ 
+ describe('CB114 rows, All row and sheet', () => {
+-  it('first four nearest first; All row above 4 with N matching the hero; sheet lists all; row opens course', async () => {
++  it('first three nearest first; All row above 3 with N matching the hero; sheet lists all; row opens course', async () => {
+     nearbyN(6);
+     const { container } = mount(hotel);
+     await waitFor(() => expect(card()).not.toBeNull());
+-    expect(Array.from(card()!.querySelectorAll('[data-nearby-row]')).map((e) => e.getAttribute('data-nearby-row'))).toEqual(['c0', 'c1', 'c2', 'c3']);
++    expect(Array.from(card()!.querySelectorAll('[data-nearby-row]')).map((e) => e.getAttribute('data-nearby-row'))).toEqual(['c0', 'c1', 'c2']);
+     const all = card()!.querySelector('[data-nearby-all]')!;
+     expect(all.getAttribute('data-nearby-all')).toBe(container.querySelector('[data-hero-n]')!.textContent);
+     expect(container.querySelector('[data-hero-n]')!.textContent).toBe('6');
+@@ -119,11 +119,11 @@ describe('CB114 rows, All row and sheet', () => {
+     fireEvent.click(sheetRows[5]);
+     await waitFor(() => expect(container.querySelector('[data-loc]')!.textContent).toBe('/courses/c5'));
+   });
+-  it('no All row at exactly 4', async () => {
++  it('All row present at exactly 4', async () => {
+     nearbyN(4);
+     mount(hotel);
+     await waitFor(() => expect(card()).not.toBeNull());
+-    expect(card()!.querySelector('[data-nearby-all]')).toBeNull();
++    expect(card()!.querySelector('[data-nearby-all]')).not.toBeNull();
+   });
+ });
+ 
+@@ -172,7 +172,7 @@ describe('CB114 rating column and Top 100 chip', () => {
+     const rows = card()!.querySelectorAll('[data-nearby-row]');
+     const v = rows[0].querySelector('[data-nearby-rating-value]') as HTMLElement;
+     expect(v.textContent).toBe('8.2');
+-    expect(v.style.color.replace(/\s/g, '')).toBe('rgb(248,250,252)');
++    expect(v).toHaveClass('biz110-ink');
+     expect(rows[1].querySelector('[data-nearby-rating]')).toBeNull();
+   });
+   it('Top 100 chip on a member course; only that name wraps', async () => {
+@@ -203,7 +203,7 @@ describe('CB114 shared reads', () => {
+     await waitFor(() => expect(document.querySelector('[data-business-you]')).not.toBeNull());
+     const you = document.querySelector('[data-business-you]')!;
+     expect(you.querySelector('[data-nearby-row]')).toBeNull();
+-    expect(you.querySelector('.club-you-title')).not.toBeNull();
++    expect(you.querySelector('.cp86-title')).not.toBeNull();
+   });
+ });
+ 
+diff --git a/src/test/cb115BusinessFollowers.test.tsx b/src/test/cb115BusinessFollowers.test.tsx
+index 2e459ed3f9..1b8b89ed7a 100644
+--- a/src/test/cb115BusinessFollowers.test.tsx
++++ b/src/test/cb115BusinessFollowers.test.tsx
+@@ -114,19 +114,20 @@ describe('CB115 mix', () => {
+   it('count shown only when handicap_count is non-null', async () => {
+     db.result = stateA(); mount();
+     await waitFor(() => expect(card()).not.toBeNull());
+-    expect(card()!.querySelector('[data-followers-count]')).not.toBeNull();
++    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('11');
+     cleanup(); db.result = stateC(); mount();
+     await waitFor(() => expect(card()).not.toBeNull());
+-    expect(card()!.querySelector('[data-followers-count]')).toBeNull();
++    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('41');
++    expect(card()?.querySelector('[data-followers-count]')).toBeNull();
+   });
+-  it('five bands in order; 3/11 is 27% and fill width is count ÷ total', async () => {
++  it('five bands in order; 3/11 is 27% and fill width is count ÷ largest band', async () => {
+     db.result = stateA(); mount();
+     await waitFor(() => expect(card()).not.toBeNull());
+     const rows = Array.from(card()!.querySelectorAll('[data-band]'));
+     expect(rows.map((r) => r.getAttribute('data-band'))).toEqual(['under5', 'b5', 'b10', 'b15', 'b20']);
+     const b10 = rows[2];
+     expect(b10.querySelector('[data-band-value]')!.textContent).toBe('27%');
+-    expect((b10.querySelector('[data-band-fill]') as HTMLElement).style.width).toBe(`${(3 / 11) * 100}%`);
++    expect((b10.querySelector('[data-band-fill]') as HTMLElement).style.width).toBe('100%');
+     expect(bandPct(3, 11)).toBe(27);
+   });
+   it('viewer at 12.4 highlights 10–15', async () => {
+@@ -152,12 +153,15 @@ describe('CB115 mix', () => {
+ });
+ 
+ describe('CB115 courses and foot', () => {
+-  it('first-row meta differs from later rows; rows navigate', async () => {
++  it('every row has a rounds figure without name subline or chevron; rows navigate', async () => {
+     db.result = stateA(); const { container } = mount();
+     await waitFor(() => expect(card()).not.toBeNull());
+-    const metas = Array.from(card()!.querySelectorAll('[data-followers-meta]')).map((e) => e.textContent);
+-    expect(metas[0]).not.toBe(metas[1]);
+-    expect(metas[0]!.length).toBeGreaterThan(metas[1]!.length);
++    const rows = Array.from(card()!.querySelectorAll('[data-followers-course]'));
++    expect(rows.map(e => e.querySelector('[data-followers-meta] b')?.textContent)).toEqual(['41', '12']);
++    for (const r of rows) {
++      expect(r.querySelector('[data-followers-meta] small')?.textContent?.toUpperCase()).toBe('ROUNDS');
++      expect(r.querySelector('.biz110-row-sub, .lucide-chevron-right')).toBeNull();
++    }
+     fireEvent.click(card()!.querySelectorAll('[data-followers-course]')[1]);
+     await waitFor(() => expect(container.querySelector('[data-loc]')!.textContent).toBe('/courses/c2'));
+   });
+@@ -167,9 +171,14 @@ describe('CB115 courses and foot', () => {
+     const withCourses = card()!.querySelector('[data-followers-foot]')!.textContent;
+     cleanup(); db.result = stateB(); mount();
+     await waitFor(() => expect(card()).not.toBeNull());
+-    const mixOnly = card()!.querySelector('[data-followers-foot]')!.textContent;
+-    expect(withCourses).not.toBe(mixOnly);
+-    expect(withCourses!.startsWith(mixOnly!)).toBe(true);
++    expect(card()?.querySelector('.biz110-lead b')?.textContent).toBe('11');
++    expect(card()?.querySelector('[data-followers-courses]')).toBeNull();
++    expect(card()?.querySelector('[data-followers-foot]')).toBeNull();
++    cleanup(); db.result = stateC(); mount();
++    await waitFor(() => expect(card()).not.toBeNull());
++    const coursesOnly = card()?.querySelector('[data-followers-foot]')?.textContent;
++    expect(withCourses).not.toBe(coursesOnly);
++    expect(coursesOnly).toContain('over the last 12 months');
+   });
+ });
+ 
+diff --git a/src/test/cb118BusinessVisiting.test.tsx b/src/test/cb118BusinessVisiting.test.tsx
+index 85dd837801..8b320dc4e1 100644
+--- a/src/test/cb118BusinessVisiting.test.tsx
++++ b/src/test/cb118BusinessVisiting.test.tsx
+@@ -114,12 +114,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); pageState.business = null; page
+ const en = JSON.parse(readFileSync('src/locales/en/common.json', 'utf8'));
+ const title = (id: string) => row(id).querySelector('b')?.textContent;
+ const sub = (id: string) => row(id).querySelector('i')?.textContent;
+-const kicker = () => document.querySelector('.club-visiting-kicker')?.textContent;
++const kicker = () => document.querySelector('[data-club-visiting] .ov48-kicker')?.textContent;
+ describe('CB118 business Visiting', () => {
+   it.each(['address', 'poi', 'postcode'] as const)('%s location offers Directions and Visiting', precision => {
+     card({ location: 'Garden Road', location_precision: precision, address_label: 'Garden Road, Bromley, BR1' });
+     expect(kicker()).toBe(en.business.visiting.visiting);
+     expect(title('directions')).toBe('Garden Road, Bromley, BR1');
++    expect(sub('directions')).toBe('Directions');
+     fireEvent.click(row('directions'));
+     expect(trackBusinessAction).toHaveBeenCalledWith('b1', 'directions', 'u1');
+     expect(openExternalUrl).toHaveBeenCalledWith('https://www.google.com/maps/search/?api=1&query=Garden%20Road', 'external');
+@@ -150,7 +151,7 @@ describe('CB118 business Visiting', () => {
+     fireEvent.click(row('hours'));
+     expect(container.querySelectorAll('[data-day]')).toHaveLength(7);
+     fireEvent.click(row('hours'));
+-    expect(container.querySelector('.club-visiting-week')).toBeNull();
++    expect(container.querySelector('.biz110-week')).toBeNull();
+   });
+   it('clbhouz city-only Contact retains website email public team and five socials', () => {
+     render(<ClubVisiting nonClub business={fixture({ club_id: null, name: 'clbhouz', city: 'London', country: 'United Kingdom', location: 'London', location_precision: 'city', website: 'clbhouz.co.uk', email: 'support@clbhouz.co.uk', social_links: { instagram: '@clbhouz', twitter: '@clbhouz', facebook: 'clbhouz', tiktok: '@clbhouz', youtube: 'clbhouz' } })} publicTeamCount={2} />);
+@@ -158,27 +159,16 @@ describe('CB118 business Visiting', () => {
+     expect(document.querySelector('[data-visiting-row="directions"]')).toBeNull();
+     expect(sub('website')).toBe('clbhouz.co.uk');
+     expect(sub('email')).toBe('support@clbhouz.co.uk');
+-    expect(document.querySelectorAll('.club-visiting-socials button')).toHaveLength(5);
++    expect(document.querySelectorAll('.biz110-socials button')).toHaveLength(5);
+     expect(row('team')).toBeTruthy();
+   });
+-  it.each(['Hotel / Accommodation','Resort','Restaurant / Cafe','Bar / Pub','Golf Academy','Coach / Instructor','Driving Range','Brand / Manufacturer'])('%s booking reuses hero rule and opens tracked normalized link', category => {
++  it.each(['Hotel / Accommodation','Resort','Restaurant / Cafe','Bar / Pub','Golf Academy','Coach / Instructor','Driving Range','Brand / Manufacturer'])('%s has no booking row in Visiting (the hero owns it)', category => {
+     card({ category, booking_url: 'stay.example/path/' });
+-    expect(title('book')).toBe(businessSecondPill({ category, booking_url: 'stay.example/path/' }, (key, fallback) => fallback)?.label);
+-    expect(sub('book')).toBe('stay.example/path');
+-    expect(row('book').querySelector('.lucide-arrow-up-right')).toBeTruthy();
+-    fireEvent.click(row('book'));
+-    expect(openExternalUrl).toHaveBeenCalledWith('https://stay.example/path/');
+-    expect(trackBusinessAction).toHaveBeenCalledWith('b1','website','u1');
++    expect(document.querySelector('[data-visiting-row="book"]')).toBeNull();
+   });
+-  it.each(['Golf Academy','Coach / Instructor','Driving Range'])('%s without link offers Soon and the hero toast', category => {
++  it.each(['Golf Academy','Coach / Instructor','Driving Range'])('%s has no booking row in Visiting (the hero owns it)', category => {
+     card({ category });
+-    const expected = businessSecondPill({ category }, (key, fallback) => fallback);
+-    expect(title('book')).toBe(expected?.label);
+-    expect(row('book').querySelector('.club-visiting-tag')).toBeTruthy();
+-    fireEvent.click(row('book'));
+-    expect(toast).toHaveBeenCalledWith(expected?.soonToast);
+-    expect(openExternalUrl).not.toHaveBeenCalled();
+-    expect(trackBusinessAction).not.toHaveBeenCalled();
++    expect(document.querySelector('[data-visiting-row="book"]')).toBeNull();
+   });
+   it('brand without booking has no booking row', () => {
+     card({ website: 'brand.example', primary_action: 'website' });
+@@ -211,7 +201,7 @@ describe('CB118 business Visiting', () => {
+   it('amenities alone retain a Contact card in stored order', () => {
+     card({ amenities: ['Parking', 'Restaurant'] });
+     expect(kicker()).toBe(en.business.visiting.contact);
+-    expect(Array.from(document.querySelectorAll('.club-visiting-amenities span'), n => n.textContent)).toEqual(['Parking','Restaurant']);
++    expect(Array.from(document.querySelectorAll('.biz110-amenities span'), n => n.textContent)).toEqual(['Parking','Restaurant']);
+   });
+   it('team count has singular and plural keys without club wording', () => {
+     expect(en.business.visiting.people_one).toBe('{{count}} person');
+@@ -250,7 +240,7 @@ describe('CB118.1 club courses loading identity', () => {
+     delayedCourses(); const { container, client } = mount();
+     expect(client.getQueryState(['business-club-courses','c1'])?.status).toBe('pending');
+     expect(container.firstElementChild).toHaveAttribute('aria-hidden','true');
+-    expect(container.querySelector('.clb-shimmer-dark')).not.toBeNull();
++    expect(container.querySelector('[data-business-profile-skeleton]')).not.toBeNull();
+     expect(container.querySelector('[data-page-root]')).toBeNull();
+     expect(container.querySelector('[data-club-visiting]')).toBeNull();
+     expect(screen.queryByRole('tablist')).toBeNull();
+diff --git a/src/test/cb119BusinessPosts.test.tsx b/src/test/cb119BusinessPosts.test.tsx
+index 5b5450910d..ad0d543686 100644
+--- a/src/test/cb119BusinessPosts.test.tsx
++++ b/src/test/cb119BusinessPosts.test.tsx
+@@ -160,9 +160,9 @@ describe('CB119 non-club page', () => {
+   it('hero Posts figure scrolls to the section', async () => {
+     postsCount = 3;
+     const { container } = nonClub({ category: 'Creator' });
+-    await waitFor(() => expect(container.querySelector('[data-cell="posts"]')).not.toBeNull());
++    await waitFor(() => expect(container.querySelector('[data-biz110-stat="posts"]')).not.toBeNull());
+     const spy = vi.spyOn(document, 'querySelector');
+-    fireEvent.click(container.querySelector('[data-cell="posts"]')!);
++    fireEvent.click(container.querySelector('[data-biz110-stat="posts"]')!);
+     expect(spy).toHaveBeenCalledWith('[data-club-feed]');
+   });
+ });

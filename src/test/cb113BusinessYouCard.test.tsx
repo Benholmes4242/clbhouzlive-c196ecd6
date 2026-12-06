@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -72,7 +73,7 @@ const nearby6 = () => { db.nearby = Array.from({ length: 6 }, (_, i) => ({ cours
 let qc: QueryClient;
 const mount = (business: typeof hotel | typeof brand, viewerId: string | undefined = 'me') => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><BusinessYouCard isClub={false} viewerId={viewerId} business={business} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><MemoryRouter><BusinessYouCard isClub={false} viewerId={viewerId} business={business} /></MemoryRouter></QueryClientProvider>);
 };
 const settle = () => new Promise((r) => setTimeout(r, 30));
 const card = (c: HTMLElement) => c.querySelector('[data-business-you]');
@@ -119,18 +120,19 @@ describe('CB113 rendered states', () => {
     db.batch = [{ course_id: 'c0', your_rounds: 3, your_best: 78 }, { course_id: 'c1', your_rounds: 0, your_best: null }];
     const { container } = mount(hotel);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(card(container)!.querySelector('[data-club-you-body]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-face]')).toHaveLength(3);
+    expect(card(container)!.querySelector('.biz110-lead')).not.toBeNull();
+    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(3);
     expect(db.calls.filter(([n]) => n === 'get_course_stats_batch')).toEqual([['get_course_stats_batch', { p_course_ids: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'] }]]);
-    expect((card(container)!.querySelector('.club-you-kicker') as HTMLElement).style.textOverflow).toBe('ellipsis');
+    expect(card(container)?.querySelector('.ov48-kicker')).not.toBeNull();
+    expect(card(container)?.querySelector('.cp86-title')).not.toBeNull();
   });
   it('B: nothing played but followed golfers → card, no second sentence', async () => {
     nearby6(); golfers(1);
     db.batch = [{ course_id: 'c0', your_rounds: 0, your_best: null }];
     const { container } = mount(hotel);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(card(container)!.querySelector('[data-club-you-body]')).toBeNull();
-    expect(container.querySelectorAll('[data-face]')).toHaveLength(1);
+    expect(card(container)!.querySelector('.biz110-lead')).toBeNull();
+    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(1);
   });
   it('played = 0 and F = 0 → no card', async () => {
     nearby6(); db.batch = [];
@@ -142,21 +144,22 @@ describe('CB113 rendered states', () => {
     golfers(3); db.hcp = [{ user_id: 'g0', handicap_index: 10 }, { user_id: 'g1', handicap_index: 12 }, { user_id: 'g2', handicap_index: 14 }];
     const { container } = mount(brand);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(card(container)!.querySelector('[data-club-you-body]')).not.toBeNull();
-    expect(container.querySelector('[data-club-you-faces]')).not.toBeNull();
+    expect(card(container)!.querySelector('.biz110-lead')).not.toBeNull();
+    expect(container.querySelector('[data-biz110-you-row]')).not.toBeNull();
     expect(db.calls.some(([n]) => n === 'get_nearby_courses')).toBe(false);
   });
   it('C: average hidden with only two handicaps', async () => {
     golfers(3); db.hcp = [{ user_id: 'g0', handicap_index: 10 }, { user_id: 'g1', handicap_index: 12 }];
     const { container } = mount(brand);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(card(container)!.querySelector('[data-club-you-body]')).toBeNull();
+    expect(card(container)!.querySelector('.biz110-lead')).toBeNull();
   });
-  it('D: F = 1 or 2 → title only, no faces row', async () => {
+  it('D: F = 1 or 2 → golfer rows, index only when returned', async () => {
     golfers(2);
     const { container } = mount(brand);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(container.querySelector('[data-club-you-faces]')).toBeNull();
+    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(db.follows.length);
+    expect(container.querySelector('[data-biz110-you-index]')).toBeNull();
   });
   it('E: F = 0 → no card', async () => {
     const { container } = mount(brand);
@@ -167,7 +170,8 @@ describe('CB113 rendered states', () => {
     nearby6(); golfers(1); db.batchError = { message: 'down' };
     const { container } = mount(hotel);
     await waitFor(() => expect(card(container)).not.toBeNull());
-    expect(container.querySelector('[data-club-you-faces]')).toBeNull();
+    expect(container.querySelectorAll('[data-biz110-you-row]')).toHaveLength(db.follows.length);
+    expect(container.querySelector('[data-biz110-you-index]')).toBeNull();
   });
   it('signed out gives no card and reads nothing', async () => {
     golfers(3);

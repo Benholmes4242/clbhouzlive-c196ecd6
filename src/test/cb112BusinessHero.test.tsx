@@ -21,6 +21,7 @@ const state: {
   posts: number;
   nearby: { coursesNear: number | null; top100Near: number | null } | undefined;
 } = { business: null, courses: [], rows: [], membership: null, followers: 0, posts: 0, nearby: undefined };
+let signedIn = false;
 
 function chainable() {
   const q: Record<string, unknown> = {};
@@ -33,7 +34,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: (...a: unknown[]) => rpc(...a), from: () => chainable() },
 }));
 vi.mock('@/hooks/useHeaderVisibility', () => ({ useHideHeader: () => {}, useHeaderVisibility: () => ({}), useHeaderVariant: () => ({}) }));
-vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: null, loading: false }) }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: signedIn ? { id: 'viewer' } : null, loading: false }) }));
 vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: state.business, isLoading: false, error: null, refetch: vi.fn() }) }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: state.membership }) }));
 vi.mock('@/hooks/useBusinessPosts', () => ({ useBusinessPostsCount: () => ({ data: state.posts }), useBusinessPosts: () => ({ data: [] }) }));
@@ -79,7 +80,7 @@ import { ClubProfileHero, clubPlace } from '@/components/business/hero/ClubProfi
 const t = (_k: string, d: string) => d;
 
 afterEach(() => {
-  cleanup(); rpc.mockReset();
+  cleanup(); rpc.mockReset(); signedIn = false;
   vi.mocked(openExternalUrl).mockClear(); vi.mocked(toast).mockClear();
   Object.assign(state, { business: null, courses: [], rows: [], membership: null, followers: 0, posts: 0, nearby: undefined });
   Object.assign(coachState, { data: null, isSuccess: false, isError: false });
@@ -118,19 +119,21 @@ describe('CB112 shared hero on the non-club page', () => {
   it('renders the shared hero; old hero, bio block and action rows are absent', async () => {
     state.business = fixture({ website: 'x.com', phone: '1', primary_action: 'website' });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
     expect(container.querySelector('[data-profile-subline]')).toBeNull();
+    expect(container.querySelector('.pf98-cover-content')).not.toBeNull();
+    expect(container.querySelector('.pf98-actions')).not.toBeNull();
     expect(container.querySelector('[data-tee-soon]')).toBeNull();
     expect(screen.queryByRole('button', { name: /read more/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Message /i })).toBeNull();
-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
+    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
     if (!hero) throw new Error('Missing hero');
     expect(within(hero).queryByRole('button', { name: 'Call' })).toBeNull();
     const calls = screen.getAllByRole('button', { name: /^Call/ });
     expect(calls).toHaveLength(1);
     expect(calls[0].closest('[data-club-visiting]')).not.toBeNull();
-    expect(container.querySelector('[data-club-about]')!.textContent).toBe('A long bio about the inn.');
-    expect(container.querySelector('[data-club-place]')!.textContent).toBe('Hotel · London');
+    expect(container.querySelector('.pf98-bio')!.textContent).toBe('A long bio about the inn.');
+    expect(container.querySelector('[data-biz110-hero] .ov48-kicker')?.textContent).toBe('Hotel · London, United Kingdom');
   });
 });
 
@@ -153,8 +156,8 @@ describe('CB112 category word and place line', () => {
   it('neither word nor place renders no line', async () => {
     state.business = fixture({ category: 'Other', city: null, country: null });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
-    expect(container.querySelector('[data-club-place]')).toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
+    expect(container.querySelector('[data-biz110-hero] .ov48-kicker')?.textContent ?? '').toBe('');
   });
 });
 
@@ -183,23 +186,26 @@ describe('CB112 second pill rules', () => {
     expect(businessSecondPill({ category: 'Creator' }, t)).toBeNull();
   });
   it('hotel with a booking link: Book a stay with arrow opens it', async () => {
+    signedIn = true;
     state.business = fixture({ booking_url: 'https://stay.example' });
     const { container } = renderPage();
-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
+    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
     if (!hero) throw new Error('Missing hero');
-    const btn = within(hero).getByRole('button', { name: 'Book a stay' });
-    expect(btn.querySelector('[data-arrow]')).not.toBeNull();
+    const btn = hero.querySelector<HTMLElement>('[data-biz110-action="business"]');
+    if (!btn) throw new Error('Missing business action');
+    expect(btn.querySelector('.biz110-arrow')).not.toBeNull();
     fireEvent.click(btn);
     expect(openExternalUrl).toHaveBeenCalledWith('https://stay.example');
     expect(container.querySelector('[data-soon-tag]')).toBeNull();
   });
   it('academy without a link: Book a lesson + Soon toasts', async () => {
+    signedIn = true;
     state.business = fixture({ category: 'Golf Academy' });
     const { container } = renderPage();
-    const hero = container.querySelector<HTMLElement>('[data-club-hero]');
+    const hero = container.querySelector<HTMLElement>('[data-biz110-hero]');
     if (!hero) throw new Error('Missing hero');
     const btn = within(hero).getByRole('button', { name: /Book a lesson/ });
-    expect(btn.querySelector('[data-soon-tag]')).not.toBeNull();
+    expect(btn.querySelector('.biz110-arrow')).toBeNull();
     fireEvent.click(btn);
     expect(toast).toHaveBeenCalledWith('Lesson booking is coming soon.');
     expect(openExternalUrl).not.toHaveBeenCalled();
@@ -207,15 +213,16 @@ describe('CB112 second pill rules', () => {
   it('brand with primary website: Website + arrow; none renders no second pill', async () => {
     state.business = fixture({ category: 'Brand / Manufacturer', website: 'brand.com', primary_action: 'website' });
     const r = renderPage();
-    const hero = r.container.querySelector<HTMLElement>('[data-club-hero]');
+    const hero = r.container.querySelector<HTMLElement>('[data-biz110-hero]');
     if (!hero) throw new Error('Missing hero');
-    const btn = within(hero).getByRole('button', { name: 'Website' });
-    expect(btn.querySelector('[data-arrow]')).not.toBeNull();
+    const btn = hero.querySelector<HTMLElement>('[data-biz110-action="business"]');
+    if (!btn) throw new Error('Missing business action');
+    expect(btn.querySelector('.biz110-arrow')).not.toBeNull();
     r.unmount();
     state.business = fixture({ category: 'Creator' });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
-    expect(container.querySelector('[data-second-pill]')).toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
+    expect(container.querySelector('[data-biz110-action="business"]')).toBeNull();
   });
 });
 
@@ -224,16 +231,15 @@ describe('CB112 team row', () => {
     state.membership = { role: 'owner', canViewInsights: true, canManage: true };
     state.business = fixture();
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-actions="team"]')).not.toBeNull());
-    const ins = container.querySelector('[data-insights-pill]') as HTMLElement;
-    expect(ins.style.background).toBe('rgb(248, 250, 252)');
-    const row = Array.from(container.querySelectorAll('[data-club-actions] button'));
-    expect(row).toHaveLength(3);
+    await waitFor(() => expect(container.querySelector('[data-biz110-team]')).not.toBeNull());
+    const ins = container.querySelector('[data-biz110-action="insights"]') as HTMLElement;
+    expect(ins).toHaveClass('pf98-action-solid');
+    const row = Array.from(container.querySelectorAll('[data-biz110-actions] button'));
+    expect(row).toHaveLength(4);
     expect(row[0]).toBe(ins);
-    expect(row[1].querySelector('svg.lucide-plus')).not.toBeNull();
-    expect(row[2].querySelector('svg.lucide-pencil')).not.toBeNull();
+    expect(row.map(b => b.getAttribute('data-biz110-action'))).toEqual(['insights','post','edit','more']);
     expect(row.some((b) => /Your courses|Follow/.test(b.textContent || ''))).toBe(false);
-    expect(container.querySelector('[data-club-actions] svg.lucide-message-circle')).toBeNull();
+    expect(container.querySelector('[data-biz110-actions] svg.lucide-message-circle')).toBeNull();
     fireEvent.click(ins);
     await waitFor(() => expect(container.querySelector('[data-loc="/business/b1/insights"]')).not.toBeNull());
   });
@@ -241,12 +247,11 @@ describe('CB112 team row', () => {
     state.membership = { role: 'editor', canViewInsights: false, canManage: false };
     state.business = fixture();
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-actions="team"]')).not.toBeNull());
-    expect(container.querySelector('[data-insights-pill]')).toBeNull();
-    const row = Array.from(container.querySelectorAll('[data-club-actions] button'));
-    expect(row).toHaveLength(2);
-    expect(row[0].querySelector('svg.lucide-plus')).not.toBeNull();
-    expect(row[1].querySelector('svg.lucide-pencil')).not.toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-biz110-team]')).not.toBeNull());
+    expect(container.querySelector('[data-biz110-action="insights"]')).toBeNull();
+    const row = Array.from(container.querySelectorAll('[data-biz110-actions] button'));
+    expect(row).toHaveLength(3);
+    expect(row.map(b => b.getAttribute('data-biz110-action'))).toEqual(['post','edit','more']);
   });
 });
 
@@ -262,21 +267,21 @@ describe('CB112 figure strip', () => {
   it('hotel with 6 near and 1 Top 100 still shows Followers · Posts only', async () => {
     Object.assign(state, { business: fixture({ lat: 51.4, lng: 0.01 }), nearby: { coursesNear: 6, top100Near: 1 }, followers: 212, posts: 9 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
-    expect(cellKeys(container)).toEqual(['followers', 'posts']);
+    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
+    expect(Array.from(container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers', 'posts']);
     expect(container.querySelector('[data-cell="coursesNear"]')).toBeNull();
-    expect(container.querySelector('[data-cell="followers"]')!.tagName).toBe('BUTTON');
+    expect(container.querySelector('[data-biz110-stat="followers"]')!.tagName).toBe('BUTTON');
   });
   it('no pin shows Followers · Posts; zero values give no strip', async () => {
     Object.assign(state, { business: fixture(), nearby: undefined, followers: 3, posts: 2 });
     const r = renderPage();
-    await waitFor(() => expect(r.container.querySelector('[data-club-strip]')).not.toBeNull());
-    expect(cellKeys(r.container)).toEqual(['followers', 'posts']);
+    await waitFor(() => expect(r.container.querySelector('[data-biz110-social]')).not.toBeNull());
+    expect(Array.from(r.container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers', 'posts']);
     r.unmount();
     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 0, posts: 0 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-hero]')).not.toBeNull());
-    expect(container.querySelector('[data-club-strip]')).toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-biz110-hero]')).not.toBeNull());
+    expect(container.querySelector('[data-biz110-social]')).toBeNull();
   });
   it('Followers tap navigates; Posts tap scrolls to From {name}', async () => {
     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 3, posts: 2 });
@@ -285,10 +290,10 @@ describe('CB112 figure strip', () => {
     expect(r.container.querySelector('[data-business-tabs]')).toBeNull();
     Element.prototype.scrollTo = vi.fn() as never;
     const spy = vi.spyOn(document, 'querySelector');
-    fireEvent.click(r.container.querySelector('[data-cell="posts"]')!);
+    fireEvent.click(r.container.querySelector('[data-biz110-stat="posts"]')!);
     expect(spy).toHaveBeenCalledWith('[data-club-feed]');
     spy.mockRestore();
-    fireEvent.click(r.container.querySelector('[data-cell="followers"]')!);
+    fireEvent.click(r.container.querySelector('[data-biz110-stat="followers"]')!);
     await waitFor(() => expect(r.container.querySelector('[data-loc="/business/fairway/followers"]')).not.toBeNull());
   });
 });
@@ -312,23 +317,27 @@ describe('CB112 figure placement', () => {
   it('Follow + Message with no second pill puts 1–2 figures beside, inside the action row', async () => {
     Object.assign(state, { business: fixture({ category: 'Creator' }), followers: 48, posts: 7 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
-    const s = strip(container)!;
-    expect(s.getAttribute('data-strip-placement')).toBe('beside');
-    expect(s.closest('[data-club-actions]')).not.toBeNull();
-    expect(s.style.marginLeft).toBe('auto');
-    expect(s.style.gap).toBe('14px');
+    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
+    const social = container.querySelector('[data-biz110-social]');
+    const name = container.querySelector('.pf98-name');
+    const actions = container.querySelector('[data-biz110-actions]');
+    if (!social || !name || !actions) throw new Error('Missing hero structure');
+    expect(name.compareDocumentPosition(social) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(social.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(strip(container)).toBeNull();
   });
 
   it('a second pill puts the figures underneath', async () => {
     Object.assign(state, { business: fixture({ booking_url: 'https://stay.example' }), followers: 2, posts: 5 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-second-pill]')).not.toBeNull());
-    const s = strip(container)!;
-    expect(s.getAttribute('data-strip-placement')).toBe('below');
-    expect(s.closest('[data-club-actions]')).toBeNull();
-    expect(s.style.gap).toBe('28px');
-    expect(s.style.margin).toBe('16px 20px 0px');
+    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
+    const social = container.querySelector('[data-biz110-social]');
+    const name = container.querySelector('.pf98-name');
+    const actions = container.querySelector('[data-biz110-actions]');
+    if (!social || !name || !actions) throw new Error('Missing hero structure');
+    expect(name.compareDocumentPosition(social) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(social.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(strip(container)).toBeNull();
   });
 
   it('secondAction undefined (club tee-time pill), a team row, or three cells all go below', () => {
@@ -369,18 +378,24 @@ describe('CB112 figure placement', () => {
     Object.assign(coachState, { data: { coached: 12, n: 12, avg_change: -2.4 }, isSuccess: true, isError: false });
     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 3, posts: 2 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
-    expect(cellKeys(container)).toEqual(['coached', 'avgChange', 'followers']);
-    expect(strip(container)!.getAttribute('data-strip-placement')).toBe('below');
+    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
+    expect(Array.from(container.querySelectorAll('[data-coach-tile]')).map(e => e.getAttribute('data-coach-tile'))).toEqual(['coached','change']);
+    expect(container.querySelector('[data-biz110-tiles] [data-biz110-stat="posts"]')).not.toBeNull();
+    expect(container.querySelector('[data-biz110-social] [data-biz110-stat="posts"]')).toBeNull();
+    const spy = vi.spyOn(document, 'querySelector');
+    fireEvent.click(container.querySelector('[data-coach-tile="coached"]') as Element);
+    fireEvent.click(container.querySelector('[data-coach-tile="change"]') as Element);
+    expect(spy.mock.calls.filter(([selector]) => selector === '[data-coaching]')).toHaveLength(2);
+    spy.mockRestore();
   });
 
   it('coach results without avg change show followers and posts, below', async () => {
     Object.assign(coachState, { data: { coached: 0, n: 0, avg_change: null }, isSuccess: true, isError: false });
     Object.assign(state, { business: fixture({ category: 'Coach / Instructor' }), followers: 5, posts: 3 });
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-club-strip]')).not.toBeNull());
-    expect(cellKeys(container)).toEqual(['followers', 'posts']);
-    expect(strip(container)!.getAttribute('data-strip-placement')).toBe('below');
+    await waitFor(() => expect(container.querySelector('[data-biz110-social]')).not.toBeNull());
+    expect(Array.from(container.querySelectorAll('[data-biz110-social] [data-biz110-stat]')).map(e => e.getAttribute('data-biz110-stat'))).toEqual(['followers','posts']);
+    expect(container.querySelector('[data-biz110-tiles]')).toBeNull();
   });
 });
 

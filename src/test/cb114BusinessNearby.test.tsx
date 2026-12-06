@@ -104,11 +104,11 @@ describe('CB114 visibility', () => {
 });
 
 describe('CB114 rows, All row and sheet', () => {
-  it('first four nearest first; All row above 4 with N matching the hero; sheet lists all; row opens course', async () => {
+  it('first three nearest first; All row above 3 with N matching the hero; sheet lists all; row opens course', async () => {
     nearbyN(6);
     const { container } = mount(hotel);
     await waitFor(() => expect(card()).not.toBeNull());
-    expect(Array.from(card()!.querySelectorAll('[data-nearby-row]')).map((e) => e.getAttribute('data-nearby-row'))).toEqual(['c0', 'c1', 'c2', 'c3']);
+    expect(Array.from(card()!.querySelectorAll('[data-nearby-row]')).map((e) => e.getAttribute('data-nearby-row'))).toEqual(['c0', 'c1', 'c2']);
     const all = card()!.querySelector('[data-nearby-all]')!;
     expect(all.getAttribute('data-nearby-all')).toBe(container.querySelector('[data-hero-n]')!.textContent);
     expect(container.querySelector('[data-hero-n]')!.textContent).toBe('6');
@@ -119,11 +119,11 @@ describe('CB114 rows, All row and sheet', () => {
     fireEvent.click(sheetRows[5]);
     await waitFor(() => expect(container.querySelector('[data-loc]')!.textContent).toBe('/courses/c5'));
   });
-  it('no All row at exactly 4', async () => {
+  it('All row present at exactly 4', async () => {
     nearbyN(4);
     mount(hotel);
     await waitFor(() => expect(card()).not.toBeNull());
-    expect(card()!.querySelector('[data-nearby-all]')).toBeNull();
+    expect(card()!.querySelector('[data-nearby-all]')).not.toBeNull();
   });
 });
 
@@ -172,7 +172,7 @@ describe('CB114 rating column and Top 100 chip', () => {
     const rows = card()!.querySelectorAll('[data-nearby-row]');
     const v = rows[0].querySelector('[data-nearby-rating-value]') as HTMLElement;
     expect(v.textContent).toBe('8.2');
-    expect(v.style.color.replace(/\s/g, '')).toBe('rgb(248,250,252)');
+    expect(v).toHaveClass('biz110-ink');
     expect(rows[1].querySelector('[data-nearby-rating]')).toBeNull();
   });
   it('Top 100 chip on a member course; only that name wraps', async () => {
@@ -203,7 +203,7 @@ describe('CB114 shared reads', () => {
     await waitFor(() => expect(document.querySelector('[data-business-you]')).not.toBeNull());
     const you = document.querySelector('[data-business-you]')!;
     expect(you.querySelector('[data-nearby-row]')).toBeNull();
-    expect(you.querySelector('.club-you-title')).not.toBeNull();
+    expect(you.querySelector('.cp86-title')).not.toBeNull();
   });
 });
 
