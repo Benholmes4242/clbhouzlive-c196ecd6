@@ -37,20 +37,20 @@
       "shard": 4,
       "files": 266,
       "total": 3169,
-      "passed": 3167,
-      "failed": 2,
+      "passed": 3169,
+      "failed": 0,
       "pending": 0,
       "todo": 0,
-      "success": false
+      "success": true
     }
   ],
   "after_tests": 12336,
   "after_files": 1064,
-  "after_passed": 12334,
-  "after_failed": 2,
+  "after_passed": 12336,
+  "after_failed": 0,
   "after_pending": 0,
   "after_todo": 0,
-  "all_clean": false,
+  "all_clean": true,
   "deltas": [
     {
       "file": "src/test/tourPro114.test.tsx",
@@ -59,19 +59,6 @@
       "delta": 51
     }
   ],
-  "failures": [
-    "src/test/proAskSection.test.tsx :: pro ask — visitor view enabled with nothing has only the invitation Ask entrypoint :: failed\nAssertionError: expected null not to be null\n    at /dev-server/src/test/proAskSection.test.tsx:92:24\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20",
-    "src/test/proAskSection.test.tsx :: pro ask — visitor view enabled with answers retains the header Ask entrypoint :: failed\nAssertionError: expected null not to be null\n    at /dev-server/src/test/proAskSection.test.tsx:102:24\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
-  ],
-  "logFindings": [
-    {
-      "shard": 4,
-      "lines": [
-        " FAIL  src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with nothing has only the invitation Ask entrypoint",
-        " FAIL  src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with answers retains the header Ask entrypoint",
-        " Test Files  1 failed | 265 passed (266)",
-        "      Tests  2 failed | 3167 passed (3169)"
-      ]
-    }
-  ]
+  "failures": [],
+  "logFindings": []
 }

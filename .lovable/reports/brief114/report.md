@@ -1,10 +1,10 @@
-# Brief 114 — implementation and verification report (stopped on shard 4)
+# Brief 114 — final implementation and verification report
 
-**Status: all four full shards executed; shard 4 has two unexpected failures, so verification is stopped pending approval.** The exact failures and proposed test-only change are below; neither failing test was changed. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
+**Status: all four accepted sequential shards pass, 12,336/12,336 tests across 1,064 files.** Historical failures and their expressly approved test-only corrections are retained below; every file is reconciled by name. No SQL, migration, `feed_config` change, deployment, or publishing occurred.
 
 ## Baseline
 
-Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. The executed Brief 114 inventory is **12,336 tests / 1,064 files**, solely new `src/test/tourPro114.test.tsx` (+51 / +1). **12,334 passed and 2 failed**; this is not a clean full-suite pass. Existing case counts remain unchanged, with no file removed or renamed. Every file is reconciled by name in `full-suite/reconciliation-all-files.csv`; full inventories and errors are also saved as JSON.
+Brief 113 final report commit `8dc89ea1ea`: **12,285 tests / 1,063 files**. Its accepted shard totals are 2,989 + 3,010 + 3,118 + 3,168. The executed Brief 114 inventory is **12,336 tests / 1,064 files**, solely new `src/test/tourPro114.test.tsx` (+51 / +1). **12,336 passed, zero failed, zero pending/todo, and no unhandled errors in the accepted shard logs**. Existing case counts remain unchanged, with no file removed or renamed. Every file is reconciled by name in `full-suite/reconciliation-all-files.csv`; full inventories and errors are also saved as JSON.
 
 ## Stop 1 — signed-off mock contradicts points-bar rule
 
@@ -54,9 +54,9 @@ The present parser at `supabase/functions/sync-pro-world-rankings/owgrParse.ts:6
 
 No parser rule was changed, so there is no new-rule stored-event delta to enumerate. Stored rows were not read; no SQL or manual backfill was attempted.
 
-## Remaining work
+## Completion and accepted limitation
 
-The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. Original focused verification passed 444/444 across 26 files; the separately approved eyebrow test now also passes 1/1. All four shards have executed and every file has been reconciled. A clean shard 4 rerun is blocked by the two unexpected failures below and requires Ben's ruling. Signed-in measurements remain unavailable; Ben accepted this limitation and will check on device after publishing. Brief 114 is not reported as fully passing.
+The main hero, analytical Overview, Tour and Courses changes and the new 51-case `tourPro114` file are written. Original focused verification passed 444/444 across 26 files; the separately approved eyebrow test now also passes 1/1. All four shards have executed and every file has been reconciled. The approved Ask selector correction passed its isolated file (35/35) and the complete shard 4 rerun (3,169/3,169). Signed-in measurements remain unavailable; Ben accepted this limitation and will check on device after publishing. The accepted full suite is fully passing; signed-in visual verification is not claimed.
 
 No edge function needs deployment for this turn because no function changed. The prior Brief 113 note about `process-push-queue` deployment remains independent and unchanged.
 ## Ben’s continuation ruling — 18:11 UTC
@@ -142,13 +142,15 @@ bunx vitest run src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=de
 | Shard 3 original, not accepted | 3,123 / 3,124 | 266 | 1 | `81a7868602` |
 | Approved isolated eyebrow rerun | 1 / 1 | 1 | 0 | `3029feb067` |
 | Shard 3 rerun | 3,124 / 3,124 | 266 | 0 | `747ed7cf81` |
-| Shard 4 | 3,167 / 3,169 | 266 | 1 | `5988470d27` |
+| Shard 4 original, not accepted | 3,167 / 3,169 | 266 | 1 | `5988470d27` |
+| Approved isolated Ask rerun | 35 / 35 | 1 | 0 | `9228db117e` |
+| Shard 4 rerun | 3,169 / 3,169 | 266 | 0 | `5e1cb53d07` |
 
-The original shard 3 failure is retained under `shard-3-original-failed.*` and in `shard-3-stop-report.md`, not counted twice. Its exact approved fixture removal, 99→98 inventory assertion and extended comment are recorded before/after in `authorised-case-ledger.md`; the existing test remains 1 case. No other test change was made in this continuation. Automatic preview build at 19:46:02 UTC reports `build OK`.
+The original shard 3 failure is retained under `shard-3-original-failed.*` and in `shard-3-stop-report.md`, not counted twice. Its exact approved fixture removal, 99→98 inventory assertion and extended comment are recorded before/after in `authorised-case-ledger.md`; the existing test remains 1 case. The subsequent two expressly approved Ask header selector replacements are also recorded before/after in the ledger, with every expectation unchanged and 35 cases retained. No other test source changed in this final continuation. The original shard 4 failure is retained under `shard-4-original-failed.*`, not counted twice. Automatic preview build at 20:01:15 UTC reports `build OK`.
 
-## Shard 4 — STOP AND REPORT
+## Shard 4 — historical stop, approved correction and clean rerun
 
-Both failures are in unchanged `src/test/proAskSection.test.tsx`:
+The original run had two failures in then-unchanged `src/test/proAskSection.test.tsx`:
 
 ```text
 FAIL src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with nothing has only the invitation Ask entrypoint
@@ -169,16 +171,26 @@ Tests  2 failed | 3167 passed (3169)
 
 Cause: `ProAskSection.tsx:116` now renders shared `Head86`, whose wrapper is `[data-ov48-head]`, instead of the old `.pro-profile-heading`. The two tests still select the retired wrapper; the invitation and header action logic remains in the component.
 
-**Proposed change, not applied:** replace exactly the two `container.querySelector('.pro-profile-heading')` expressions at lines 90 and 101 with `container.querySelector('[data-ov48-head]')`. Keep both non-null assertions, invitation card checks, absence/presence of header Ask buttons, all case names and counts unchanged. Then run `proAskSection.test.tsx` alone and rerun shard 4 in full; shards 1–3 stand. No app change is proposed. Await Ben's approval.
+**Explicitly approved and applied at Ben's 19:54 UTC ruling:** replaced exactly the two `container.querySelector('.pro-profile-heading')` expressions at lines 90 and 101 with `container.querySelector('[data-ov48-head]')`. Both non-null assertions, invitation card checks, absence/presence of header Ask buttons, all case names and counts remain unchanged. No application file changed. The isolated file passed 35/35, followed by one full shard 4 call passing 3,169/3,169 with exit 0 and no unhandled errors. Shards 1–3 stand.
 
 ## Name-by-name reconciliation
 
 `full-suite/reconciliation-all-files.csv` records before/after counts for all 1,064 names. `reconciliation.json` contains shard outcomes, errors and the sole delta; `baseline-by-file.json` and `after-by-file.json` preserve complete inventories.
 
 - Before: 12,285 tests / 1,063 files at `8dc89ea1ea`.
-- Executed after: 12,336 tests / 1,064 files; 12,334 passed, 2 failed, no pending/todo cases.
+- Accepted after: 12,336 tests / 1,064 files; all 12,336 passed, zero failed/pending/todo cases.
 - Sole delta: `src/test/tourPro114.test.tsx`, 0→51 cases (+51 / +1 file).
-- All 1,063 existing files retain their case counts; no removed or renamed file. `proAskSection.test.tsx` retains 35 cases (33 passed, 2 failed).
-- No unhandled errors were recorded in these four current shard logs; shard 4's two assertions prevent a clean result.
+- All 1,063 existing files retain their case counts; no removed or renamed file. `proAskSection.test.tsx` retains 35 cases (all passed).
+- No unhandled errors were recorded in the four accepted shard logs. `reconciliation.json` reports `all_clean: true`; only the new 51-case file changes the inventory.
 
 No deployment or publishing was performed for Brief 114, and no edge function changed. The earlier Brief 113 `process-push-queue` deployment requirement remains independent. Signed-in visual checks are deferred to Ben's device check after publishing, not claimed as verified here.
+
+## Final continuation command and scoped consistency check
+
+The final isolated run used:
+```text
+bunx vitest run src/test/proAskSection.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief114/focused/proAskSection-approved.json
+```
+It passed 35/35; the following single full shard 4 call used the full-suite command above. Original focused coverage remains 444/444 across 26 files, plus the separate 1/1 eyebrow and 35/35 Ask reruns (480/480 across 28 distinct focused files). These reruns are not added again to the full-suite total.
+
+Rule checked: Ask header checks must recognise the shared section heading while preserving where its Ask button appears. Read the two visitor cases, `ProAskSection.tsx` and shared `Head86`: invitation and answered states use the same heading; owner waiting actions also occupy its shared meta slot. All 35 Ask cases now pass. A search for remaining old header DOM selectors found none in the test files. The remaining `.pro-profile-heading` references in `proProfileScale.test.tsx` are CSS-source assertions, not DOM selectors; its referenced legacy CSS declarations still exist and that file passes in the accepted full suite. No broader test, app, job, database, permission, setting or settled-record changes were made for this exact test-only request.
