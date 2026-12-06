@@ -2,7 +2,7 @@
 
 ## Status and baseline
 
-Implementation and isolated checks complete; shards 1–2 pass (2,942 + 2,990 tests), and shards 3–4 remain pending. Ben requested immediate deployment on 6 December; tournament-live-sync deployed successfully before continuing the remaining shards. Brief 110 was committed and reported at **0992620fa1**, with **12,181 tests / 1,059 files**, all passing. Its committed `after-manifest.json` is copied to `before-manifest.json` here. Expected Brief 111 scope: **12,205 tests / 1,061 files**, with only the two new files below (+24 tests / +2 files). No existing test edits, deletions, renames or rewrites.
+Implementation and isolated checks complete; all four shards pass (2,942 + 2,990 + 3,120 + 3,153 = **12,205 tests / 1,061 files**, zero failures). Ben requested immediate deployment on 6 December; tournament-live-sync deployed successfully before continuing the remaining shards. Brief 110 was committed and reported at **0992620fa1**, with **12,181 tests / 1,059 files**, all passing. Its committed `after-manifest.json` is copied to `before-manifest.json` here. Expected Brief 111 scope: **12,205 tests / 1,061 files**, with only the two new files below (+24 tests / +2 files). No existing test edits, deletions, renames or rewrites.
 
 ## Confirmed cause (before editing)
 
@@ -109,4 +109,20 @@ bunx vitest run src/test/<file> --maxWorkers=2 --reporter=default --reporter=jso
 | tourCloseOnlyWhenFinal.test.ts | 6 | 6 | 6/6 unchanged |
 | tourPlayoffShortenedEvents.test.tsx | 18 | 18 | 18/18 unchanged |
 
-Focused aggregate: **64/64 in 5 distinct files**. Stub error output deliberately tests failed writes; it is not an unexpected test failure. Full suite pending; no full passing result claimed yet. Four sequential JSON shards will each run in a separate call, with evidence committed after each before the next. No existing case was edited, renamed, retired or removed.
+Focused aggregate: **64/64 in 5 distinct files**. Stub error output deliberately tests failed writes; it is not an unexpected test failure. Full suite passed in four sequential JSON shards, one call each, evidence committed per shard. No existing case was edited, renamed, retired or removed.
+
+## Full-suite reconciliation
+
+| Shard | Files | Tests | Failed |
+|---|---|---|---|
+| 1 | 266 | 2,942 | 0 |
+| 2 | 266 | 2,990 | 0 |
+| 3 | 266 | 3,120 | 0 |
+| 4 | 263 | 3,153 | 0 |
+| **Total** | **1,061** | **12,205** | **0** |
+
+Before (Brief 110, commit 0992620fa1): 12,181 tests / 1,059 files. After: 12,205 / 1,061. Per-file comparison (`full-suite/after-manifest.json` vs `before-manifest.json`): 0 files removed, 0 files with changed counts; added `src/test/tourSyncTournamentWrites.test.ts` (+16) and `src/test/tourSyncOverviewBoards.test.ts` (+8). Delta +24 / +2 fully reconciled. Shard 3's first call hit the 600 s tool wait limit with no result (log retained); its single rerun passed.
+
+## Deployment
+
+tournament-live-sync was deployed on 6 Dec at Ben's request (see deployment.md); no further deploy needed for this code. Not verified: live close-out of the three events, scheduled recovery, UI/database readback. App not published.
