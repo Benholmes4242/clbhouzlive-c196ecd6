@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Brief 109: authorised single cb116 case update applied with sheet row markers; resume isolated focused files and four sequential JSON shards against 12,003/1,057, expected 12,055/1,058. No SQL or publish; signed-in verification remains unavailable.
+- [x] Brief 109: visibility controls, hidden-result protection and shared golfer removal sheet built; one authorised cb116 case update retained 44 tests. Focused 515/515; four sequential shards passed 12,055/12,055 across 1,058 files against 12,003/1,057, sole +52/+1 coach109. Full report and per-file reconciliation complete; no SQL, deployment or publish.
+- [ ] Brief 109: Ben's signed-in 320/390 control layout/focus and live switch/removal readback remain unverified; preview captures are signed out.
 
 - [x] Brief 108: approved brief60CoachPros invalidation assertions updated with four seeded target-kind caches; all eight cases retained; no app invalidations changed.
 - [x] Brief 108: 04:51 ruling isolated coach sentence/gender read into CoachActivityBody; no test edits, non-coach LedgerRow does not call coach hooks.

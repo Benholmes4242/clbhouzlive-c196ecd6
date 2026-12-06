@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "files": 1057,
+    "tests": 12003
+  },
+  "after": {
+    "files": 1058,
+    "tests": 12055
+  },
+  "delta": {
+    "files": 1,
+    "tests": 52
+  },
+  "shards": [
+    {
+      "shard": 1,
+      "suites": 802,
+      "tests": 2934,
+      "passed": 2934,
+      "failed": 0,
+      "success": true
+    },
+    {
+      "shard": 2,
+      "suites": 786,
+      "tests": 2981,
+      "passed": 2981,
+      "failed": 0,
+      "success": true
+    },
+    {
+      "shard": 3,
+      "suites": 769,
+      "tests": 2987,
+      "passed": 2987,
+      "failed": 0,
+      "success": true
+    },
+    {
+      "shard": 4,
+      "suites": 772,
+      "tests": 3153,
+      "passed": 3153,
+      "failed": 0,
+      "success": true
+    }
+  ],
+  "differences": [
+    {
+      "file": "src/test/coach109.test.tsx",
+      "before": "",
+      "after": 52,
+      "delta": 52,
+      "status": "added"
+    }
+  ],
+  "failures": []
+}
