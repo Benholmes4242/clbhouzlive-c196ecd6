@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "tests": 12336,
+    "files": 1064,
+    "reportCommit": "9ba11fcd34"
+  },
+  "after": {
+    "tests": 12375,
+    "files": 1065,
+    "passed": 12375,
+    "failed": 0,
+    "pending": 0
+  },
+  "delta": {
+    "tests": 39,
+    "files": 1
+  },
+  "added": [
+    {
+      "file": "src/test/club115.test.tsx",
+      "before": 0,
+      "after": 39,
+      "delta": 39
+    }
+  ],
+  "removed": [],
+  "existingFilesWithChangedCounts": [],
+  "unchangedExistingFiles": 1064,
+  "duplicateShardFiles": 0,
+  "allFilesNamedIn": "reconciliation-all-files.csv",
+  "shardEvidenceCommits": [
+    "609185e23a",
+    "778f78bbce",
+    "59d21b3711",
+    "075d4e935c"
+  ]
+}

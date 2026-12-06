@@ -1,9 +1,46 @@
-# Brief 115 — consolidated club-test STOP
+# Brief 115 — final test report
 
 Date: 6 December 2026  
 Baseline from Brief 114: **12,336 tests / 1,064 files** at report commit `9ba11fcd34`.
 
-## Stop status
+## Final result — all four shards passed
+
+**12,375 tests passed across 1,065 unique files; zero failed, skipped or pending tests.** The complete file-by-file comparison against the retained Brief 114 baseline confirms exactly one inventory change: `src/test/club115.test.tsx`, **+39 tests / +1 file**. All **1,064 existing files retain their baseline test counts**; no test file was deleted or renamed.
+
+The requested club group passed **389/389 tests in 21 files**; businessProfile110 and cb112–cb119 passed **338/338 tests in 9 files** after the five approved updates. Every approved case rewrite/rename and its before/after assertions are retained in `authorised-case-ledger.md`, with the matching reasons and approval chronology below. Non-club assertions outside the expressly approved source-placement checks were not changed.
+
+| Sequential shard | Passing tests | Passing files | Evidence commit |
+|---|---:|---:|---|
+| 1/4 | 3,018 | 267 | `609185e23a` |
+| 2/4 | 3,041 | 267 | `778f78bbce` |
+| 3/4 | 3,159 | 267 | `59d21b3711` |
+| 4/4 | 3,157 | 264 | `075d4e935c` |
+| **Total** | **12,375** | **1,065** | |
+
+Each shard ran once for this final suite, sequentially with two workers, in one execution call per shard. No unexpected failure occurred; no test was changed between shards. A conversation pause occurred after shard 3, and shard 4 resumed on Ben's instruction without rerunning any prior shard.
+
+Exact commands, for N = 1, 2, 3, 4 in order:
+
+```sh
+bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/full-suite/shard-1.json
+bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/full-suite/shard-2.json
+bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/full-suite/shard-3.json
+bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/full-suite/shard-4.json
+```
+
+Evidence is retained in `full-suite/shard-{1,2,3,4}.json`, matching `.log` and `-summary.json` files. `full-suite/reconciliation-all-files.csv` names every baseline/current file and its count delta; `full-suite/after-by-file.json` is the final 1,065-file inventory. `full-suite/reconciliation.json` records the verified totals, sole addition and absence of removed or changed existing-file counts.
+
+### Delivery and limitations
+
+The club-only rebuild and its approved corrections retain the shared hero system, separate member-profile/review controls and canonical server-owned reads. The approved row-key fix uses the actual member identifier `user_profile_id`, falling back to member row id. This final continuation changed only test evidence, reconciliation and reporting; no app or test source changed after the passing business gate.
+
+Latest preview signal: **2026-12-06T22:02:35Z — build OK**. No SQL, migrations, feed_config changes, deployment or publishing occurred; round_pool_cap was not changed. Signed-in named-club 390px/320px visual checks remain unverified; automated tests are not claimed as real signed-in visual verification. All requested test/report work is complete, with that visual limitation retained explicitly.
+
+## Historical stop reports and approval chronology
+
+The following sections preserve earlier failures verbatim for audit. Their statements about pending approvals, unrun shards and blockers describe those earlier runs, not the final passing result above.
+
+### Initial stop status
 
 Ben approved exactly three edits in `src/test/club115.test.tsx`, keeping its count at **39 tests**. Those edits alone were applied:
 

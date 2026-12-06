@@ -10,7 +10,7 @@
 - [x] Rerun all 21 club files: 389/389 passed, no count change.
 - [x] Apply the five approved club-specific/source-placement test updates; retain counts and unrelated non-club assertions.
 - [x] Rerun businessProfile110 and cb112–cb119: 338/338 passed, 9/9 files.
-- [ ] Run four sequential JSON shards, committing evidence and file-by-file reconciliation after each; stop only on unexpected failure.
-- [ ] Verify 390px and 320px layouts where preview access permits; record signed-in limitations.
-- [ ] Run four sequential full-suite JSON shards against 12,336 tests / 1,064 files, committing evidence per shard and reconciling every delta.
-- [x] Update `.lovable/reports/brief115/report.md` with every approved before/after, exact stop errors and evidence; commit and provide its hash. Full completion remains blocked by the five failures. No SQL, migrations, deployment or publishing.
+- [x] Run four sequential JSON shards, committing evidence and file-by-file reconciliation after each: 12,375/12,375 passed across 1,065 files.
+- [ ] Signed-in named-club 390px/320px visual verification remains unverified: no authenticated named-club browser fixture was established in the prior build; not part of this final test/report continuation.
+- [x] Reconcile every file against 12,336 tests / 1,064 files: solely club115 +39 tests / +1 file; every existing file count unchanged.
+- [x] Finish `.lovable/reports/brief115/report.md` with all approved before/after, historical stop errors and final passing evidence; commit and provide its hash. No SQL, migrations, deployment or publishing.
