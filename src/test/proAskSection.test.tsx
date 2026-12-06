@@ -87,7 +87,7 @@ describe('pro ask — visitor view', () => {
     h.answers = payload({ total: 0, answers: [] });
     const { container } = mount(false);
     await screen.findByRole('button', { name: 'Ask' });
-    const header = container.querySelector('.pro-profile-heading');
+    const header = container.querySelector('[data-ov48-head]');
     const card = container.querySelector('.pro-ask-card');
     expect(header).not.toBeNull();
     expect(card).not.toBeNull();
@@ -98,7 +98,7 @@ describe('pro ask — visitor view', () => {
   it('enabled with answers retains the header Ask entrypoint', async () => {
     const { container } = mount(false);
     await waitFor(() => expect(container.querySelectorAll('.pro-ask-q').length).toBe(3));
-    const header = container.querySelector('.pro-profile-heading');
+    const header = container.querySelector('[data-ov48-head]');
     expect(header).not.toBeNull();
     if (!header) throw new Error('Missing Ask section header');
     expect(within(header as HTMLElement).getByRole('button')).toHaveClass('pro-ask-door');

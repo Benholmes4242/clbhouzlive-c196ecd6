@@ -2,6 +2,24 @@
 
 Case counts are unchanged in every existing file. No test is deleted. Only the clauses below have been changed so far.
 
+## src/test/proAskSection.test.tsx — explicitly approved two header selectors
+
+Cases (neither renamed):
+- `enabled with nothing has only the invitation Ask entrypoint`
+- `enabled with answers retains the header Ask entrypoint`
+
+Before, in each case:
+```tsx
+const header = container.querySelector('.pro-profile-heading');
+expect(header).not.toBeNull();
+```
+After, in each case:
+```tsx
+const header = container.querySelector('[data-ov48-head]');
+expect(header).not.toBeNull();
+```
+Why: Ben explicitly approved exactly these two selector replacements after shard 4 stopped; Ask now uses shared Head86. Every expectation remains unchanged, including the non-null header checks, invitation card checks and absence/presence of the header Ask button. No other source change; case count stays 35 before and after. No test was deleted, renamed or rewritten.
+
 ## src/test/brief18EyebrowInk.test.tsx and src/test/fixtures/brief18EyebrowSites.json — explicitly approved shard 3 correction
 
 Before fixture entry:
