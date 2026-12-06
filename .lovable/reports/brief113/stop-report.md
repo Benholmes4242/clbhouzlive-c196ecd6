@@ -31,3 +31,33 @@ Approved edits applied exactly (11 added send clicks, brief60 p_start/no p_end, 
 - coach108:112 `expect(s.calls).toContainEqual(['coach_add_golfer', { p_golfer_id: 'billy' }])` — received adds `p_start: "2026-12-01"`.
 - cb116NameCoach:64 `expect(state.calls).toContainEqual(['name_coach', { p_business_id:'academy', p_show_on_profile:false }])` — received adds `p_start: "2026-12-01"`.
 Proposed: add `p_start: <this month 'YYYY-MM-01'>` to each of these three expected objects (no p_end), nothing else.
+
+## Full-suite shard 2 — STOP 3 (6 December 2026)
+
+The three approved current-month expectations were committed at `844df74188`; isolated runs passed coach108 67/67, cb116NameCoach 44/44 and brief60CoachPros 8/8. No case counts changed.
+
+Baseline: Brief 112 report commit `9597689bd4`, **12,209 tests / 1,062 files**.
+
+- Shard 1 command: `bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief113/full-suite/shard-1.json`. Passed 2,989/2,989 in 266 files, exit 0; evidence commit `f21d9baff7`.
+- Shard 2 command: `bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief113/full-suite/shard-2.json`. Assertions passed 3,010/3,010 in 266 files, but **exit 1 with two uncaught exceptions**. JSON `success: true` does not override the runner's exit status or unhandled-error report.
+- Shards 3 and 4 have **not started**. No full-suite after-total can yet be reported.
+- Partial executed total: 5,999 assertions in 532 files. `full-suite/partial-reconciliation.json` names every executed file against all four baseline manifests. The only observed inventory delta is new `src/test/coach113.test.tsx`, +76 cases; all 531 executed existing files retain their counts. Expected final inventory, not yet verified: 12,285 tests / 1,063 files.
+
+### Exact runner error (twice)
+
+```text
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+TypeError: document.querySelector(...)?.scrollIntoView is not a function
+ ❯ scrollToCoachResults src/features/coach/BusinessCoachCards.tsx:42:90
+
+This error originated in "src/test/cb112BusinessHero.test.tsx" test file.
+The latest test that might've caused the error is "the coach strip caps at three keys, below".
+```
+
+### Cause and proposed change — not applied
+
+`scrollToCoachResults` guards a missing element but invokes `scrollIntoView` even when the method is absent in jsdom. Proposed app-only change at `BusinessCoachCards.tsx:42`: change `?.scrollIntoView({...})` to `?.scrollIntoView?.({...})`. Keep the selector, smooth behavior and start alignment unchanged; real browsers retain the same scrolling. Change no test, case count or guard exception list. Await approval, then rerun cb112BusinessHero alone and shard 2 before continuing shards 3 and 4 sequentially.
+
+No SQL, migration, deployment or publishing was performed in this continuation. The final report remains incomplete because the requested stop rule applies to this runner failure.
