@@ -1,0 +1,10 @@
+{
+  "numTotalTests": 3041,
+  "numPassedTests": 3041,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "success": true,
+  "files": 267,
+  "shard": 2,
+  "command": "bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/full-suite/shard-2.json"
+}
