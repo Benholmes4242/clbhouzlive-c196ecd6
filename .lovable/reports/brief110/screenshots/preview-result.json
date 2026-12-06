@@ -1,0 +1,16 @@
+[
+  {
+    "width": 320,
+    "url": "http://localhost:8080/business/mastergolf",
+    "businessHeroVisible": 0,
+    "skeletonVisible": 1,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "url": "http://localhost:8080/business/mastergolf",
+    "businessHeroVisible": 0,
+    "skeletonVisible": 1,
+    "errors": []
+  }
+]

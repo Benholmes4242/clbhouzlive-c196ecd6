@@ -89,6 +89,8 @@ interface PostsTabContentProps {
   variant?: 'standard' | 'golfer';
   /** Brief 99 golfer copy: the profile owner's first name. */
   ownerFirstName?: string;
+  /** Brief 110 opt-in: capped business preview, with all automatic paging disabled. Omitted preserves every existing caller. */
+  previewCount?: number;
 }
 
 /** Brief 99 §5: chip top-up target and per-change page cap. */
@@ -105,6 +107,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
   emptyOverride,
   variant = 'standard',
   ownerFirstName,
+  previewCount,
 }) => {
   const navigate = useNavigate();
   const { user } = useSupabaseSession();
@@ -213,7 +216,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
     () => (chip === 'all' ? visibleAll : visibleAll.filter((p) => kindFor(p) === chip)),
     [chip, visibleAll, kindFor],
   );
-  const filteredPosts = golfer ? chipVisiblePosts : standardFilteredPosts;
+  const filteredPosts = previewCount === undefined ? (golfer ? chipVisiblePosts : standardFilteredPosts) : standardFilteredPosts.slice(0, Math.max(0, previewCount));
   // §4: a chip whose kind no longer exists once every page is loaded returns to All.
   useEffect(() => {
     if (!golfer || chip === 'all' || hasNextPage || isFetchingNextPage) return;
@@ -316,8 +319,9 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
 
   // Infinite-load
   const handleNearEnd = useCallback(() => {
+    if (previewCount !== undefined) return;
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, previewCount]);
 
   // Mirror pagination state into the fullscreen store while the viewer is
   // open, so swipes past the initially-loaded set can trigger more loads.
@@ -326,10 +330,10 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
   useEffect(() => {
     if (!isViewerOwnedHere) return;
     setPaginationState({
-      hasNextPage: hasNextPage ?? false,
+      hasNextPage: previewCount === undefined && (hasNextPage ?? false),
       isFetchingNextPage: isFetchingNextPage ?? false,
     });
-  }, [isViewerOwnedHere, hasNextPage, isFetchingNextPage, setPaginationState]);
+  }, [isViewerOwnedHere, hasNextPage, isFetchingNextPage, setPaginationState, previewCount]);
 
   // Append newly-loaded posts (already grouped at the hook) into the open
   // viewer as growth occurs. Store dedupes by post id.
@@ -443,7 +447,17 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
 
       {filteredPosts.length === 0 && pendingEntries.length === 0 && pendingReviews.length === 0 ? (
         emptyOverride !== undefined ? emptyOverride : emptyState
-      ) : filteredPosts.length === 0 ? null : (
+      ) : filteredPosts.length === 0 ? null : previewCount !== undefined ? (
+        <div className="biz110-posts-grid" data-biz110-posts-grid>
+          {filteredPosts.map((post,index) => {
+            const media = post.mediaItems?.[0]; const image = media?.type === 'video' ? media.thumbnailUrl : media?.imageUrl ?? media?.thumbnailUrl;
+            return <button type="button" key={post.id} data-biz110-post={post.id} aria-label={post.caption || `Open post ${index + 1}`} onClick={(event) => {
+              if (!media) { navigate(`/post/${post.id}`); return; }
+              openWithOrigin({ openedFrom: 'posts-tab', posts: filteredPosts, index, originEl: event.currentTarget, posterUrl: image ?? null, mediaIndex: 0, options: { hasNextPage: false } });
+            }}>{image ? <img src={image} alt="" loading="lazy" /> : <span>{post.caption}</span>}</button>;
+          })}
+        </div>
+      ) : (
         <LightCardFeed
           posts={filteredPosts}
           layout={layout}

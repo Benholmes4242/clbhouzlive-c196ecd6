@@ -5,7 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { evidenceLine } from './evidenceLine';
+import { confirmedSignals, evidenceLine } from './evidenceLine';
 
 export function useVerificationEvidence(businessId: string | null | undefined, verified: boolean | undefined) {
   const query = useQuery({
@@ -13,10 +13,11 @@ export function useVerificationEvidence(businessId: string | null | undefined, v
     enabled: !!businessId && !!verified,
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {
+      if (!businessId) return null;
       const { data, error } = await supabase
         .from('business_verification_requests')
         .select('proof_metadata, reviewed_at')
-        .eq('business_id', businessId!)
+        .eq('business_id', businessId)
         .eq('status', 'approved')
         .order('reviewed_at', { ascending: false })
         .limit(1)
@@ -29,6 +30,7 @@ export function useVerificationEvidence(businessId: string | null | undefined, v
   return {
     /** null until settled, and null forever for a pre-Phase-3 approval (§2.5). */
     line: query.isFetched ? evidenceLine(query.data) : null,
+    signals: query.isFetched ? confirmedSignals(query.data) : [],
     isFetched: query.isFetched,
   };
 }

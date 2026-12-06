@@ -9,6 +9,9 @@ import { SECTION_EYEBROW } from '@/lib/tokens/type';
 import PostsTabContent from '@/components/posts-tab/PostsTabContent';
 import { courseActivityClubName } from '@/features/courses/_shared/courseLabel';
 import { scrollElementIntoView } from '@/lib/getScrollParent';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 
 const INK = '#F8FAFC';
 
@@ -26,11 +29,24 @@ export function scrollToBusinessFeed() {
 
 /** CB119: optional title / emptyName default to the club output. Non-clubs
  * pass "From {name}" (one line, ellipsis) and the full business name; Brief 24B B4 lockedMessage replaces Post for a not-live club's team. */
-export function ClubFromTheClub({ businessId, businessName, postsCount, isOwner, onPost, title, emptyName, lockedMessage }: {
+export function ClubFromTheClub({ businessId, businessName, postsCount, isOwner, onPost, title, emptyName, lockedMessage, kicker }: {
   businessId: string; businessName: string; postsCount?: number | null; isOwner: boolean; onPost?: () => void;
-  title?: string; emptyName?: string; lockedMessage?: string;
+  title?: string; emptyName?: string; lockedMessage?: string; kicker?: string;
 }) {
+  const { t } = useTranslation(); const [showAll, setShowAll] = useState(false);
   const heading = title ?? 'From the club';
+  if (kicker !== undefined) {
+    const n = postsCount ?? 0;
+    const empty110 = <div data-club-feed-empty>
+      <p className="biz110-lead">{lockedMessage ? <span data-club-feed-locked>{lockedMessage}</span> : t(onPost ? 'business.posts.emptyTeam110' : 'business.posts.emptyVisitor110', { defaultValue: onPost ? "Your first post shows here and in your followers' Clubhouse feeds." : 'Nothing posted yet. Follow, and their first post lands in your Clubhouse feed.' })}</p>
+      {onPost && <button type="button" className="biz110-post" data-club-feed-post onClick={onPost}>{t('business.posts.post', { defaultValue: 'Post' })}</button>}
+    </div>;
+    return <section data-club-feed className="biz110-section" aria-label={heading}>
+      <div className="biz110-posts-head" data-club-feed-title><Head86 kicker={n > 0 ? `${kicker} · ${n}` : kicker} title={heading} /><span data-club-feed-count hidden>{n}</span></div>
+      <PostsTabContent actorType="business" actorId={businessId} isOwnProfile={isOwner} businessName={businessName} layout="mediaFirst" hideFilter emptyOverride={empty110} previewCount={showAll ? undefined : 6} />
+      {n > 6 && !showAll && <button type="button" className="biz110-see-all" data-biz110-see-all onClick={() => setShowAll(true)}>{t('business.posts.seeAll110', { count: n, defaultValue: `See all ${n} posts` })}</button>}
+    </section>;
+  }
   const empty = (
     <div data-club-feed-empty style={{ background: '#17171B', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, padding: 16, margin: '0 16px 14px' }}>
       <div style={{ fontSize: 14, lineHeight: 1.45, color: 'rgba(248,250,252,0.62)' }}>

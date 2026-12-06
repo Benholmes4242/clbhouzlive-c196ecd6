@@ -14,7 +14,7 @@
 export type EvidenceSignalKey = 'domain' | 'document' | 'presence';
 
 /** What each confirmed signal is called in front of a golfer. */
-const PHRASE: Record<EvidenceSignalKey, string> = {
+export const PHRASE: Record<EvidenceSignalKey, string> = {
   domain: 'domain confirmed',
   document: 'business registered',
   presence: 'listing matched',

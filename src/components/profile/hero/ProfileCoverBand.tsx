@@ -55,6 +55,8 @@ interface Props {
   isPro?: boolean;
   isAmateur?: boolean;
   badgeUserId?: string;
+  /** Brief 110: explicit business verification bypasses the personal tick lookup. */
+  verified?: boolean;
   subline: string | null;
   afterSubline?: React.ReactNode;
   onAddHomeClub?: () => void;
@@ -76,13 +78,13 @@ function TickedName({ name }: { name: string }) {
 
 export const ProfileCoverBand: React.FC<Props> = ({
   coverUrl, avatar, onAvatarTap, displayName, nameRef, isCreator = false,
-  isPro = false, isAmateur = false, badgeUserId, subline, onAddHomeClub,
+  isPro = false, isAmateur = false, badgeUserId, verified, subline, onAddHomeClub,
   addHomeClubLabel, socialLine, glass,
 }) => {
   const [broken, setBroken] = React.useState(false);
   React.useEffect(() => setBroken(false), [coverUrl]);
-  const { members: verifiedMembers } = useVerifiedMembers([badgeUserId]);
-  const showTick = !isPro && !isAmateur && !!badgeUserId && verifiedMembers.has(badgeUserId);
+  const { members: verifiedMembers } = useVerifiedMembers(verified === undefined ? [badgeUserId] : []);
+  const showTick = verified !== undefined ? verified : !isPro && !isAmateur && !!badgeUserId && verifiedMembers.has(badgeUserId);
   const showCover = !!coverUrl && !broken;
 
   return (

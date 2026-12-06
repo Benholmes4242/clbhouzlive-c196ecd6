@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, MoreHorizontal, Play } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { getInitialsFromName } from '@/lib/avatarFallback';
@@ -35,7 +35,9 @@ export function BusinessMentionsRail({ isClub, businessId, viewerId, canManage =
     queryFn: async (): Promise<BusinessMentions | null> => {
       const { data, error } = await supabase.rpc('get_business_mentions', { p_business_id: businessId });
       if (error) throw error;
-      return data as unknown as BusinessMentions | null;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+      const raw = data as unknown as Partial<BusinessMentions>;
+      return { count: typeof raw.count === 'number' ? raw.count : 0, posts: Array.isArray(raw.posts) ? raw.posts.filter(p => p && typeof p.post_id === 'string' && typeof p.display_name === 'string') : [] };
     },
   });
   const toggle = async () => {
@@ -52,35 +54,33 @@ export function BusinessMentionsRail({ isClub, businessId, viewerId, canManage =
       toast.error(t('business.mentions.error', { defaultValue: 'Something went wrong. Please try again.' }));
     } finally { setBusy(false); }
   };
-  if (isClub || !viewerId || q.isPending || q.isError || !q.data?.posts.length) return null;
-  return <section data-business-mentions>
-    <header className="business-mentions-head">
-      <h2>{t('business.mentions.heading', { defaultValue: 'Mentioned by golfers' })}</h2>
-      {q.data.count >= 1 && <span className="business-mentions-count" data-mentions-count>{t('business.mentions.posts', { count: q.data.count, defaultValue: q.data.count === 1 ? '1 post' : `${q.data.count} posts` })}</span>}
-    </header>
+  if (isClub || !viewerId || q.isPending || q.isError || !q.data?.posts?.length) return null;
+  return <section data-business-mentions className="biz110-section">
+    <Head86 kicker={t('business.mentions.heading', { defaultValue: 'Mentioned by golfers' })} title={t('business.mentions.tagged110', { count: q.data.count, defaultValue: `Tagged in ${q.data.count} ${q.data.count === 1 ? 'post' : 'posts'}` })} />
+    <span data-mentions-count hidden>{q.data.count}</span>
     <div className="business-mentions-rail">
       {q.data.posts.map(post => {
         const video = post.media_type === 'video' || post.media_type === 'clip';
         const image = video ? post.poster_url : post.media_url;
         return <div key={post.post_id} className="business-mention-tile" data-mention-post={post.post_id} data-hidden={post.hidden}>
-          <Button variant="ghost" className="business-mention-open" data-mention-open={post.post_id} aria-label={t('business.mentions.open', { name: post.display_name, defaultValue: `Open post by ${post.display_name}` })} onClick={() => navigate(`/post/${post.post_id}`)}>
+          <button type="button" className="business-mention-open" data-mention-open={post.post_id} aria-label={t('business.mentions.open', { name: post.display_name, defaultValue: `Open post by ${post.display_name}` })} onClick={() => navigate(`/post/${post.post_id}`)}>
             {image && <img className="business-mention-image" src={image} alt="" loading="lazy" />}
             <span className="business-mention-gradient" />
             {video && <span className="business-mention-play" data-mention-video aria-hidden><Play /></span>}
-            <span className="business-mention-who"><SquircleAvatar size={18} src={post.profile_photo_url} alt={post.display_name} userId={post.author_id} fallback={getInitialsFromName(post.display_name)} hairlineRing /><span className="business-mention-who-name">{post.display_name}</span></span>
-          </Button>
-          {canManage && <Button variant="ghost" className="business-mention-more" data-mention-menu={post.post_id} title={t('business.mentions.manage', { defaultValue: 'Manage mention' })} aria-label={t('business.mentions.manage', { defaultValue: 'Manage mention' })} onClick={() => setSelected(post)}><MoreHorizontal /></Button>}
+            <span className="business-mention-who"><SquircleAvatar size={20} src={post.profile_photo_url} alt={post.display_name} userId={post.author_id} fallback={getInitialsFromName(post.display_name)} hairlineRing /><span className="business-mention-who-name">{post.display_name}</span></span>
+          </button>
+          {canManage && <button type="button" className="business-mention-more" data-mention-menu={post.post_id} title={t('business.mentions.manage', { defaultValue: 'Manage mention' })} aria-label={t('business.mentions.manage', { defaultValue: 'Manage mention' })} onClick={() => setSelected(post)}><MoreHorizontal /></button>}
           {post.hidden && <span className="business-mention-hidden" data-mention-hidden>{t('business.mentions.hidden', { defaultValue: 'Hidden' })}</span>}
         </div>;
       })}
     </div>
     <BottomSheet open={!!selected && canManage} onClose={() => { if (!busy) setSelected(null); }}>
       <div className="business-mention-sheet" data-mention-sheet>
-        <Button variant="ghost" className="business-mention-choice" data-mention-toggle disabled={busy} onClick={() => void toggle()}>
+        <button type="button" className="business-mention-choice" data-mention-toggle disabled={busy} onClick={() => void toggle()}>
           <span className="business-mention-choice-icon">{selected?.hidden ? <Eye /> : <EyeOff />}</span>
           <span className="business-mention-choice-copy"><b>{t(selected?.hidden ? 'business.mentions.show' : 'business.mentions.hide', { defaultValue: selected?.hidden ? 'Show on our page' : 'Hide from our page' })}</b><small>{t(selected?.hidden ? 'business.mentions.showSub' : 'business.mentions.hideSub', { defaultValue: selected?.hidden ? 'It will show here again.' : "The post stays on clbhouz; it just won't show here." })}</small></span>
-        </Button>
-        <Button variant="ghost" className="business-mention-cancel" disabled={busy} onClick={() => setSelected(null)}>{t('business.mentions.cancel', { defaultValue: 'Cancel' })}</Button>
+        </button>
+        <button type="button" className="business-mention-cancel" disabled={busy} onClick={() => setSelected(null)}>{t('business.mentions.cancel', { defaultValue: 'Cancel' })}</button>
       </div>
     </BottomSheet>
   </section>;

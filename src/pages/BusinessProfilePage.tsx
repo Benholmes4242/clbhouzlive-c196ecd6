@@ -2,6 +2,8 @@
  * BusinessProfilePage - Phase 1 rebuild
  * Immersive header (mirrors personal profile, business-appropriate),
  * CB119: no tabs; clubs and non-clubs both end with ClubFromTheClub.
+ * Brief 110: only the non-club branch opts into the golfer-composed hero and new sections.
+ * Ben’s dimension ruling: built ProfileCoverBand/pf98 geometry wins older mock measurements.
  */
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -35,7 +37,9 @@ import { Button } from '@/components/ui/button';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 
 import { AvatarLightbox } from '@/components/shared/AvatarLightbox';
-import { ProfileSurfaceSkeleton } from '@/components/skeletons/ProfileSurfaceSkeleton';
+import { BusinessProfileSkeleton } from '@/components/skeletons/BusinessProfileSkeleton';
+import { BusinessProfileHero } from '@/components/business/hero/BusinessProfileHero';
+import { businessPlace } from '@/lib/business/businessFormat';
 
 // FloatingPageHeader removed (H3) - chrome now driven by ChromeIsland registry.
 
@@ -67,17 +71,17 @@ import { BusinessYouCard } from '@/components/business/BusinessYouCard';
 import { BusinessNearbyCourses } from '@/components/business/BusinessNearbyCourses';
 import { BusinessFollowersCard } from '@/components/business/BusinessFollowersCard';
 import { BusinessMentionsRail } from '@/components/business/BusinessMentionsRail';
-import { BusinessCoachInvite, BusinessCoachResults, coachStrip, scrollToCoachResults } from '@/features/coach/BusinessCoachCards';
+import { BusinessCoachInvite, BusinessCoachResults, scrollToCoachResults } from '@/features/coach/BusinessCoachCards';
 import { isCoachCategory } from '@/features/coach/contracts';
 import { useCoachResults } from '@/features/coach/hooks';
 import { useClubRoundsTracked } from '@/hooks/useClubRoundsTracked';
-import { businessCategoryWord, businessPlaceLine, businessSecondPill, businessStripKeys } from '@/lib/business/businessHero';
+import { businessCategoryWord, businessPlaceLine, businessSecondPill } from '@/lib/business/businessHero';
 import { useVerificationEvidence } from '@/components/business/verification/useVerificationEvidence';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { listingStatusOf } from '@/features/business-listing/listingStatus';
 import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog';
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
-import { ClubProfileHero, clubPlace, clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
+import { ClubProfileHero, clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
 import { useBusinessClubMemberCount } from '@/hooks/useBusinessClubMemberCount';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { mayHaveClubAnalytics } from '@/features/business/clubAnalytics/useClubCourseLink';
@@ -288,7 +292,7 @@ const BusinessProfilePage: React.FC = () => {
   if (authLoading || isLoading || (business?.club_id && clubCoursesPending)) {
     // Same skeleton as the personal profile, configured: hero + headline
     // figure + four-cell strip, no Top 10 rail; CB119: no tab row.
-    return <ProfileSurfaceSkeleton headline counters={4} tabs={0} />;
+    return <BusinessProfileSkeleton />;
   }
 
   // Sentinel string from useBusinessProfile - keep in sync.
@@ -359,6 +363,7 @@ const BusinessProfilePage: React.FC = () => {
     <DropdownMenu>
               <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                {withShare && !membership && <DropdownMenuItem className="biz110-menu-message" onClick={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}><MessageCircle className="h-4 w-4 mr-2" />{t('business.hero.message', { defaultValue: 'Message' })}</DropdownMenuItem>}
                 {isOwner ? (
                   <>
                     <DropdownMenuItem onClick={() => navigate(`/business/${business.id}/edit`)}>
@@ -449,27 +454,6 @@ const BusinessProfilePage: React.FC = () => {
     },
   } : null;
 
-  const stripValues = { followers: followersCount, posts: postsCount };
-  const stripLabels = {
-    followers: t('business.hero.followers', { defaultValue: 'Followers' }),
-    posts: t('business.hero.posts', { defaultValue: 'Posts' }),
-  };
-  const standardBizStrip = businessStripKeys(business.category, stripValues).map((k) => ({
-    key: k,
-    value: (stripValues[k] as number).toLocaleString(),
-    label: stripLabels[k],
-    onTap: k === 'followers'
-      ? () => navigate(`/business/${business.slug || business.id}/followers`)
-      : scrollToBusinessFeed,
-  }));
-  const bizStrip = !isClub && isCoachCategory(business.category)
-    ? coachStrip(coachResults.isSuccess && !coachResults.isError ? coachResults.data : null, followersCount, postsCount).map(cell => ({
-      ...cell, color: cell.improved ? 'var(--coach-green)' : cell.worsened ? 'var(--coach-red)' : undefined,
-      label: t(`coach.strip.${cell.key}`),
-      onTap: cell.key === 'coached' || cell.key === 'avgChange' ? scrollToCoachResults
-        : cell.key === 'followers' ? () => navigate(`/business/${business.slug || business.id}/followers`)
-        : scrollToBusinessFeed,
-    })) : standardBizStrip;
 
   return (
     <PageRoot className="min-h-screen" style={{ background: 'var(--bg-page)' }} immersiveStatusBar immersive>
@@ -508,33 +492,20 @@ const BusinessProfilePage: React.FC = () => {
           about={bioText || null}
         />
       ) : (
-        /* CB112 — every non-club business renders the shared hero. */
-        <ClubProfileHero
-          name={business.name}
-          nameRef={islandNameRef}
-          logoUrl={business.logo_url}
-          coverUrl={heroUrl || clubCourseImage}
-          fallbackKey={avatarFallbackKey}
+        <BusinessProfileHero
+          name={business.name} nameRef={islandNameRef} logoUrl={business.logo_url} coverUrl={heroUrl}
           verified={business.is_verified}
-          evidenceLine={verificationEvidence.line}
-          placeLine={businessPlaceLine(
-            businessCategoryWord(business.category, (k, d) => t(k, { defaultValue: d })),
-            clubPlace({ city: business.city, region: business.region, country: business.country, firstCourseRegion: null }),
-          )}
+          placeLine={businessPlaceLine(businessCategoryWord(business.category, (k,d) => t(k, { defaultValue:d })), businessPlace(business.city,business.region,business.country))}
           onAvatarTap={() => setIsAvatarLightboxOpen(true)}
-          onShare={handleShare}
-          renderMore={(trigger) => renderMenu(trigger, false)}
-          listingLocked={listingLocked || undefined}
-          team={bizTeam}
-          insightsTone="white"
-          isFollowing={isFollowing}
-          onFollowToggle={handleFollowToggle}
-          onBookTeeTime={() => {}}
-          secondAction={bizSecond}
-          onMessage={() => { trackBusinessAction(business.id, 'message', user?.id); startConversation({ actorType: 'business', actorId: business.id }); }}
-          messageDisabled={isStartingDM}
-          stripCells={bizStrip}
-          about={bioText || null}
+          renderMore={trigger => renderMenu(trigger,true)} team={bizTeam}
+          followers={followersCount} posts={postsCount}
+          onFollowers={() => navigate(`/business/${business.slug || business.id}/followers`)} onPosts={scrollToBusinessFeed}
+          isFollowing={isFollowing} onFollowToggle={() => { if (!user?.id) { navigate('/auth'); return; } handleFollowToggle(); }}
+          secondAction={bizSecond ? { ...bizSecond, onTap: () => { if (!user?.id) { navigate('/auth'); return; } bizSecond.onTap(); } } : null}
+          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}
+          messageDisabled={isStartingDM} about={bioText || null}
+          coachingResults={isCoachCategory(business.category) && coachResults.isSuccess && !coachResults.isError ? coachResults.data : null}
+          onOpenCoaching={scrollToCoachResults}
         />
       )}
 
@@ -543,7 +514,7 @@ const BusinessProfilePage: React.FC = () => {
       )}
       <ClubYouCard isClub={isClub} viewerId={user?.id} courses={courses} businessName={business.name} />
       {/* CB113 — the non-club "You and …" card in ClubYouCard's place. */}
-      <BusinessYouCard isClub={isClub} viewerId={user?.id} business={business} />
+      <BusinessYouCard isClub={isClub} viewerId={user?.id} business={business} isTeam={!!membership} />
       <BusinessCoachInvite business={business} viewerId={user?.id} isClub={isClub} isTeam={!!membership} membershipReady={membershipQuery.isSuccess && !membershipQuery.isError} />
       <BusinessCoachResults business={business} viewerId={user?.id} isClub={isClub} isTeam={!!membership && !membershipQuery.isError} />
       {/* CB114 — Courses nearby (non-club nearby categories), before the tabs. */}
@@ -556,7 +527,7 @@ const BusinessProfilePage: React.FC = () => {
       {/* CB119 — From {business}: the last non-club section, after Visiting / Contact. */}
       {!isClub && <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : bizTeam?.onPost}
         lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}
-        title={`From ${business.name}`} emptyName={business.name} />}
+        kicker={t('business.posts.kicker110', { defaultValue: 'Posts' })} title={t('business.posts.from110', { name: business.name, defaultValue: `From ${business.name}` })} emptyName={business.name} />}
 
       {/* CB105 — How it plays (club-only), replaces the retired courses panel. */}
       <ClubHowItPlays isClub={isClub} courses={courses} onOpen={handleCourseOpen} onFiguresResolved={handleFiguresResolved} />

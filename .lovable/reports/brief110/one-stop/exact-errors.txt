@@ -1,0 +1,3339 @@
+src/test/cb112BusinessHero.test.tsx — CB112 shared hero on the non-club page renders the shared hero; old hero, bio block and action rows are absent
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"business"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mWebsite[0m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"biz110-arrow"[39m
+              [36m>[39m
+                [0m↗[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:r0:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Contact"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-visiting[39m=[32m"true"[39m
+          [33mdata-visiting-variant[39m=[32m"business"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"cp86-head"[39m
+            [33mdata-ov48-head[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [0mContact[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"cp86-title"[39m
+              [36m>[39m
+                [0mGet in touch[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-card biz110-visiting"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"biz110-visiting-row"[39m
+              [33mdata-visiting-row[39m=[32m"website"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33mclass[39m=[32m"lucide lucide-globe"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"17"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.9"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"17"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"12"[39m
+                    [33mcy[39m=[32m"12"[39m
+                    [33mr[39m=[32m"10"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M2 12h20"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-text"[39m
+              [36m>[39m
+                [36m<b>[39m
+                  [0mWebsite[0m
+                [36m</b>[39m
+                [36m<i>[39m
+                  [0mx.com[0m
+                [36m</i>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-marker"[39m
+              [36m>[39m
+                [0m↗[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"biz110-visiting-row"[39m
+              [33mdata-visiting-row[39m=[32m"phone"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33mclass[39m=[32m"lucide lucide-phone"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"17"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.9"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"17"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-text"[39m
+              [36m>[39m
+                [36m<b>[39m
+                  [0mCall[0m
+                [36m</b>[39m
+                [36m<i>[39m
+                  [0m1[0m
+                [36m</i>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"biz110-visiting-marker"[39m
+              [36m>[39m
+                [0m›[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:121:81
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 category word and place line neither word nor place renders no line
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:r2:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:156:81
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 second pill rules hotel with a booking link: Book a stay with arrow opens it
+Error: Missing hero
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:189:22
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runFiles (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)
+
+src/test/cb112BusinessHero.test.tsx — CB112 second pill rules academy without a link: Book a lesson + Soon toasts
+Error: Missing hero
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:200:22
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runFiles (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)
+
+src/test/cb112BusinessHero.test.tsx — CB112 second pill rules brand with primary website: Website + arrow; none renders no second pill
+Error: Missing hero
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:211:22
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runFiles (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)
+
+src/test/cb112BusinessHero.test.tsx — CB112 team row Insights white with Post and Edit; no Follow, Message or Your courses
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-team"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+            [33mdata-biz110-team[39m=[32m"3"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"insights"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mInsights[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"post"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPost[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"edit"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mEdit[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:ra:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:227:91
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 team row an editor without insights sees the Post and Edit circles alone
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-team"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+            [33mdata-biz110-team[39m=[32m"2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"post"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPost[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"edit"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mEdit[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rc:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:244:91
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure strip hotel with 6 near and 1 Top 100 still shows Followers · Posts only
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m212[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"pf98-social-sep"[39m
+                      [36m>[39m
+                        [0m·[0m
+                      [36m</span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m9[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:re:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 9[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m9[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"biz110-see-all"[39m
+            [33mdata-biz110-see-all[39m=[32m"true"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSee all 9 posts[0m
+          [36m</button>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:265:82
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure strip no pin shows Followers · Posts; zero values give no strip
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"pf98-social-sep"[39m
+                      [36m>[39m
+                        [0m·[0m
+                      [36m</span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m2[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rg:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 2[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m2[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:273:84
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure strip Followers tap navigates; Posts tap scrolls to From {name}
+Error: Unable to fire a "click" event - please provide a DOM element.
+    at createEvent (/dev-server/node_modules/@testing-library/dom/dist/events.js:27:11)
+    at Function.createEvent.<computed> [as click] (/dev-server/node_modules/@testing-library/dom/dist/events.js:106:38)
+    at Function.fireEvent.<computed> [as click] (/dev-server/node_modules/@testing-library/dom/dist/events.js:110:68)
+    at Function.click (/dev-server/node_modules/@testing-library/react/dist/fire-event.js:15:52)
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:288:15
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at listOnTimeout (node:internal/timers:547:9)
+    at processTimers (node:internal/timers:521:7)
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure placement Follow + Message with no second pill puts 1–2 figures beside, inside the action row
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mCreator · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m48[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"pf98-social-sep"[39m
+                      [36m>[39m
+                        [0m·[0m
+                      [36m</span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m7[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rk:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 7[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m7[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"biz110-see-all"[39m
+            [33mdata-biz110-see-all[39m=[32m"true"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSee all 7 posts[0m
+          [36m</button>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:315:82
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure placement a second pill puts the figures underneath
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mHotel · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m2[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"pf98-social-sep"[39m
+                      [36m>[39m
+                        [0m·[0m
+                      [36m</span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m5[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"business"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mBook a stay[0m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"biz110-arrow"[39m
+              [36m>[39m
+                [0m↗[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rm:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 5[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m5[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:326:83
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure placement the coach strip caps at three keys, below
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mGolf coach · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"business"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mBook a lesson[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:ro:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"ov48-tiles pf98-tiles"[39m
+            [33mdata-biz110-tiles[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"ov48-tile pf98-tile pf98-coach-tile"[39m
+              [33mdata-coach-tile[39m=[32m"coached"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"coach108-tile-arrow"[39m
+              [36m>[39m
+                [0m›[0m
+              [36m</span>[39m
+              [36m<b>[39m
+                [0m12[0m
+              [36m</b>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"ov48-tile-label"[39m
+              [36m>[39m
+                [0mGolfers[0m
+              [36m</span>[39m
+              [36m<small[39m
+                [33mclass[39m=[32m"pf98-tile-caption"[39m
+              [36m>[39m
+                [0mCoached[0m
+              [36m</small>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"ov48-tile pf98-tile pf98-coach-tile"[39m
+              [33mdata-coach-tile[39m=[32m"change"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"coach108-tile-arrow"[39m
+              [36m>[39m
+                [0m›[0m
+              [36m</span>[39m
+              [36m<b[39m
+                [33mclass[39m=[32m"coach-change-down"[39m
+              [36m>[39m
+                [0m−2.4[0m
+              [36m</b>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"ov48-tile-label"[39m
+              [36m>[39m
+                [0mAvg change[0m
+              [36m</span>[39m
+              [36m<small[39m
+                [33mclass[39m=[32m"pf98-tile-caption"[39m
+              [36m>[39m
+                [0mHandicap[0m
+              [36m</small>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"ov48-tile pf98-tile"[39m
+              [33mdata-biz110-stat[39m=[32m"posts"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<b>[39m
+                [0m2[0m
+              [36m</b>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"ov48-tile-label"[39m
+              [36m>[39m
+                [0mPosts[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 2[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m2[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:372:82
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb112BusinessHero.test.tsx — CB112 figure placement coach results without avg change show followers and posts, below
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mGolf coach · London, United Kingdom[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Fairway Inn"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTI[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Fairway Inn[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"followers"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m5[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mfollowers[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"pf98-social-sep"[39m
+                      [36m>[39m
+                        [0m·[0m
+                      [36m</span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action"[39m
+              [33mdata-biz110-action[39m=[32m"business"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mBook a lesson[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rq:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-bio biz110-bio-clamped"[39m
+          [36m>[39m
+            [0mA long bio about the inn.[0m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Fairway Inn"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 3[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Fairway Inn[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m3[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m""[39m
+          [36m/>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb112BusinessHero.test.tsx:381:82
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states A: nearby played with faces (up to three)
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:121:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states B: nothing played but followed golfers → card, no second sentence
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:131:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states C: other category, F ≥ 3 with average and faces row
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:144:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states C: average hidden with only two handicaps
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:152:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states D: F = 1 or 2 → title only, no faces row
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:158:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states a failed batch drops the nearby sentences and keeps the faces logic
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:169:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states the circle read uses fetchCircleIds, then personal follows of this business
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:182:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb113BusinessYouCard.test.tsx — CB113 rendered states the nearby read shares the hero key
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div />[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb113BusinessYouCard.test.tsx:191:53
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)
+
+src/test/cb114BusinessNearby.test.tsx — CB114 rows, All row and sheet first four nearest first; All row above 4 with N matching the hero; sheet lists all; row opens course
+AssertionError: expected [ 'c0', 'c1', 'c2' ] to deeply equal [ 'c0', 'c1', 'c2', 'c3' ]
+    at /dev-server/src/test/cb114BusinessNearby.test.tsx:111:117
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb114BusinessNearby.test.tsx — CB114 rows, All row and sheet no All row at exactly 4
+AssertionError: expected <button type="button" …(2)>…(2)</button> to be null
+    at /dev-server/src/test/cb114BusinessNearby.test.tsx:126:56
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb114BusinessNearby.test.tsx — CB114 rating column and Top 100 chip rating with review_count ≥ 1 in INK, absent at 0
+AssertionError: expected '' to be 'rgb(248,250,252)' // Object.is equality
+    at /dev-server/src/test/cb114BusinessNearby.test.tsx:175:46
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb114BusinessNearby.test.tsx — CB114 shared reads BusinessYouCard's output is unchanged (no nearby card markup inside it)
+AssertionError: expected null not to be null
+    at /dev-server/src/test/cb114BusinessNearby.test.tsx:206:54
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb115BusinessFollowers.test.tsx — CB115 mix count shown only when handicap_count is non-null
+AssertionError: expected null not to be null
+    at /dev-server/src/test/cb115BusinessFollowers.test.tsx:117:65
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb115BusinessFollowers.test.tsx — CB115 mix five bands in order; 3/11 is 27% and fill width is count ÷ total
+AssertionError: expected '100%' to be '27.27272727272727%' // Object.is equality
+    at /dev-server/src/test/cb115BusinessFollowers.test.tsx:129:80
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb115BusinessFollowers.test.tsx — CB115 courses and foot first-row meta differs from later rows; rows navigate
+AssertionError: expected 8 to be greater than 8
+    at /dev-server/src/test/cb115BusinessFollowers.test.tsx:160:30
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb115BusinessFollowers.test.tsx — CB115 courses and foot foot copy has two forms
+TypeError: Cannot read properties of null (reading 'textContent')
+    at /dev-server/src/test/cb115BusinessFollowers.test.tsx:170:43
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb117BusinessMentions.test.tsx — CB117 business mentions omits zero visible count while retaining hidden team rows
+AssertionError: expected <span …(2)></span> to be null
+    at /dev-server/src/test/cb117BusinessMentions.test.tsx:30:282
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting address location offers Directions and Visiting
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting poi location offers Directions and Visiting
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting postcode location offers Directions and Visiting
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting pin uses Bromley and ignores the address label
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting precise location without address uses place and omits empty subtitle
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting coarse city location never offers Directions despite coordinates
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting coarse region location never offers Directions despite coordinates
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting coarse country location never offers Directions despite coordinates
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting coarse null location never offers Directions despite coordinates
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting hours create Visiting and expand the same seven-day week
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting clbhouz city-only Contact retains website email public team and five socials
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Hotel / Accommodation booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Resort booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Restaurant / Cafe booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Bar / Pub booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Golf Academy booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Coach / Instructor booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Driving Range booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Brand / Manufacturer booking reuses hero rule and opens tracked normalized link
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Golf Academy without link offers Soon and the hero toast
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Coach / Instructor without link offers Soon and the hero toast
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Driving Range without link offers Soon and the hero toast
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting brand without booking has no booking row
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Call and Email invoke existing handlers with non-club titles
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Golf Academy team row opens the existing team sheet with matching title
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Coach / Instructor team row opens the existing team sheet with matching title
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting Brand / Manufacturer team row opens the existing team sheet with matching title
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting empty non-club card is absent
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting unusable hours and an incomplete pin cannot create a card
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118 business Visiting amenities alone retain a Contact card in stored order
+Error: useNavigate() may be used only in the context of a <Router> component.
+    at Object.invariant [as UNSAFE_invariant] (/dev-server/node_modules/@remix-run/router/history.ts:494:11)
+    at useNavigateUnstable (/dev-server/node_modules/react-router/lib/hooks.tsx:189:3)
+    at Proxy.useNavigate (/dev-server/node_modules/react-router/lib/hooks.tsx:185:46)
+    at BusinessVisiting110 (/dev-server/src/components/business/ClubVisiting.tsx:127:52)
+    at renderWithHooks (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27465:14)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12)
+    at workLoopSync (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26505:5)
+
+src/test/cb118BusinessVisiting.test.tsx — CB118.1 club courses loading identity club_id with pending courses shows the existing skeleton and no Visiting, tabs or non-club sections
+AssertionError: expected null not to be null
+    at /dev-server/src/test/cb118BusinessVisiting.test.tsx:253:62
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+src/test/cb119BusinessPosts.test.tsx — CB119 non-club page hero Posts figure scrolls to the section
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mdata-page-root[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pf98 biz110-hero"[39m
+          [33mdata-biz110-hero[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"pf98"[39m
+            [33mstyle[39m=[32m"position: relative; padding-top: 193.9px; padding-bottom: 14px; overflow: hidden; background: rgb(10, 10, 12); font-family: inherit; isolation: isolate;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-fallback-cover[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0;"[39m
+              [36m/>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mdata-photo-band-fade[39m=[32m"true"[39m
+                [33mstyle[39m=[32m"position: absolute; inset: 0; pointer-events: none;"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"pf98-cover-content"[39m
+              [33mstyle[39m=[32m"position: relative; z-index: 1;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"ov48-kicker"[39m
+              [36m>[39m
+                [36m<span>[39m
+                  [0mCreator[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"pf98-identity"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+                  [33mclass[39m=[32m"pf98-avatar"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"biz110-initials"[39m
+                  [36m>[39m
+                    [0mTS[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mstyle[39m=[32m"flex: 1; min-width: 0;"[39m
+                [36m>[39m
+                  [36m<div>[39m
+                    [36m<h1[39m
+                      [33mclass[39m=[32m"pf98-name"[39m
+                    [36m>[39m
+                      [0mThe Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                    [36m</h1>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"pf98-social"[39m
+                    [33mdata-biz110-social[39m=[32m"true"[39m
+                  [36m>[39m
+                    [36m<span>[39m
+                      [36m<button[39m
+                        [33mdata-biz110-stat[39m=[32m"posts"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<b>[39m
+                          [0m3[0m
+                        [36m</b>[39m
+                        [0m [0m
+                        [0mposts[0m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"pf98-actions biz110-actions biz110-no-action"[39m
+            [33mdata-biz110-actions[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-solid"[39m
+              [33mdata-biz110-action[39m=[32m"follow"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollow[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Message"[39m
+              [33mclass[39m=[32m"pf98-action biz110-message"[39m
+              [33mdata-biz110-action[39m=[32m"message"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-message-circle"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M7.9 20A9 9 0 1 0 4 16.1L2 22Z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"More options"[39m
+              [33mclass[39m=[32m"pf98-action pf98-action-dots"[39m
+              [33mdata-biz110-action[39m=[32m"more"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-:rg:"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"19"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"5"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"1"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"From The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio"[39m
+          [33mclass[39m=[32m"biz110-section"[39m
+          [33mdata-club-feed[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"biz110-posts-head"[39m
+            [33mdata-club-feed-title[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"cp86-head"[39m
+              [33mdata-ov48-head[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"ov48-kicker"[39m
+                [36m>[39m
+                  [0mPosts · 3[0m
+                [36m</span>[39m
+                [36m<h2[39m
+                  [33mclass[39m=[32m"cp86-title"[39m
+                [36m>[39m
+                  [0mFrom The Exceptionally Long Named Fairway Golf Shop and Custom Fitting Studio[0m
+                [36m</h2>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mdata-club-feed-count[39m=[32m"true"[39m
+              [33mhidden[39m=[32m""[39m
+            [36m>[39m
+              [0m3[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mdata-posts-content[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mdata-club-feed-empty[39m=[32m"true"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"biz110-lead"[39m
+              [36m>[39m
+                [0mNothing posted yet. Follow, and their first post lands in your Clubhouse feed.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+        [36m<div[39m
+          [33mdata-say[39m=[32m"true"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"h-4"[39m
+        [36m/>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"height: 88px;"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+    at /dev-server/src/test/cb119BusinessPosts.test.tsx:163:84
+    at runWithExpensiveErrorDiagnosticsDisabled (/dev-server/node_modules/@testing-library/dom/dist/config.js:47:12)
+    at checkCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:124:77)
+    at Timeout.checkRealTimersCallback (/dev-server/node_modules/@testing-library/dom/dist/wait-for.js:118:16)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7)

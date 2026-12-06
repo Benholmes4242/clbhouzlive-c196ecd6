@@ -17,11 +17,13 @@ import { useBusinessNearbyCounts, type NearbyCourse } from '@/hooks/useBusinessN
 import { useNearbyCourseStats, type NearbyCourseStat } from '@/hooks/useNearbyCourseStats';
 import { CourseImageFallback } from '@/components/whs/CourseImageFallback';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { nearbyLead } from '@/lib/business/businessFormat';
 import { scrollElementIntoView } from '@/lib/getScrollParent';
 
 const T = {
-  card: '#17171B', ink: '#F8FAFC', mute: 'rgba(248,250,252,0.62)',
-  dim: 'rgba(248,250,252,0.42)', hair: 'rgba(255,255,255,0.08)', chip: 'rgba(255,255,255,0.2)',
+  card: 'var(--biz110-card)', ink: 'var(--biz110-ink)', mute: 'var(--biz110-mute)',
+  dim: 'var(--biz110-dim)', hair: 'var(--biz110-rule)', chip: 'var(--biz110-track)',
 } as const;
 const TAB = { fontVariantNumeric: 'tabular-nums' } as const;
 
@@ -109,45 +111,28 @@ export function BusinessNearbyCourses({ isClub, viewerId, business }: { isClub: 
   const [sheet, setSheet] = useState(false);
   const eligible = !isClub && NEARBY_CATEGORIES.has(business.category ?? '') && business.lat != null && business.lng != null;
   const nearby = useBusinessNearbyCounts(isClub ? null : business.category, business.lat, business.lng);
-  const courses = nearby.data?.courses ?? [];
+  const courses = (Array.isArray(nearby.data?.courses) ? nearby.data.courses : []).filter(c => c && typeof c.id === 'string').slice().sort((a,b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
   const stats = useNearbyCourseStats(viewerId, courses, eligible);
 
   if (!eligible || nearby.isLoading || nearby.isError || !nearby.data?.courses || courses.length === 0) return null;
   if (viewerId && stats.isLoading) return null;
   // CB115 tidy: no signed-in viewer means the stats read never runs → unavailable, not "No rounds yet".
   const failed = stats.isError || !viewerId;
-  const byId = new Map((stats.data ?? []).map((s) => [s.id, s]));
-  const shown = courses.slice(0, 4);
+  const byId = new Map((Array.isArray(stats.data) ? stats.data : []).map((s) => [s.id, s]));
+  const shown = courses.slice(0, 3);
   const N = nearby.data.coursesNear ?? courses.length;
   const plays = failed ? null : shown.map((c) => metaLine(c, byId.get(c.id), false).plays).find((p) => p != null) ?? null;
   const open = (id: string) => { setSheet(false); navigate(`/courses/${id}`); };
 
   return (
-    <section data-business-nearby style={{ background: T.card, border: `1px solid ${T.hair}`, borderRadius: 18, padding: 16, margin: '14px 16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 10 }}>
-        <span style={{ ...SECTION_EYEBROW, color: T.ink }}>
-          {t('business.nearby.kicker', { defaultValue: 'Courses nearby' })}
-        </span>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1, color: T.dim }}>
-          {t('business.nearby.within', { defaultValue: 'Within 10 miles' })}
-        </span>
+    <section data-business-nearby className="biz110-section">
+      <Head86 kicker={t('business.nearby.kicker', { defaultValue: 'Courses nearby' })} title={t('business.nearby.title110', { n: N, defaultValue: `${N} ${N === 1 ? 'course' : 'courses'} within 10 miles` })} />
+      {nearbyLead(courses) && <p className="biz110-lead">{t('business.nearby.lead110', { defaultValue: nearbyLead(courses) })}</p>}
+      <div className="biz110-card">
+        {shown.map((c, i) => <Row key={c.id} c={c} s={byId.get(c.id)} statsFailed={failed} first={i === 0} onOpen={() => open(c.id)} />)}
+        {courses.length > 3 && <button type="button" className="biz110-foot biz110-all" data-nearby-all={N} onClick={() => setSheet(true)}><span>{t('business.nearby.all', { n: formatNumber(N), defaultValue: `All ${N} courses near here` })}</span><span aria-hidden>›</span></button>}
+        {plays && <p className="biz110-foot" data-nearby-foot>{t('business.nearby.foot', { plays, defaultValue: "{{plays}} is how a course plays: the average score against par in members' rounds." })}</p>}
       </div>
-      {shown.map((c, i) => <Row key={c.id} c={c} s={byId.get(c.id)} statsFailed={failed} first={i === 0} onOpen={() => open(c.id)} />)}
-      {plays && (
-        <p data-nearby-foot style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: T.dim }}>
-          {t('business.nearby.foot', { plays, defaultValue: "{{plays}} is how a course plays: the average score against par in members' rounds." })}
-        </p>
-      )}
-      {courses.length > 4 && (
-        <button type="button" data-nearby-all={N} onClick={() => setSheet(true)}
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: 12, paddingTop: 12,
-            background: 'transparent', border: 0, borderTop: `1px solid ${T.hair}`, cursor: 'pointer', textAlign: 'left' }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: T.ink }}>
-            {t('business.nearby.all', { n: formatNumber(N), defaultValue: 'All {{n}} courses near here' })}
-          </span>
-          <span style={{ color: T.dim }}>›</span>
-        </button>
-      )}
       <BottomSheet open={sheet} onClose={() => setSheet(false)} ariaLabelledBy="biz-nearby-sheet-title">
         <div data-nearby-sheet style={{ padding: '0 16px 26px' }}>
           <div id="biz-nearby-sheet-title" style={{ ...SECTION_TITLE, color: T.ink, marginBottom: 10 }}>
