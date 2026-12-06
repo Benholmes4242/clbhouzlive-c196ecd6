@@ -4,14 +4,6 @@
     "declaration": "kicker"
   },
   {
-    "file": "src/components/business/BusinessFollowersCard.tsx",
-    "key": "business.followers.kicker"
-  },
-  {
-    "file": "src/components/business/BusinessNearbyCourses.tsx",
-    "key": "business.nearby.kicker"
-  },
-  {
     "file": "src/components/business/ClubFromTheClub.tsx",
     "eyebrow": "club-from-the-club-1"
   },

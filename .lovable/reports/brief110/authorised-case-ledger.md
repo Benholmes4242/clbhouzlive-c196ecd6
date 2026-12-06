@@ -1129,3 +1129,39 @@ Old lookup and click (verbatim):
     fireEvent.click(within(hero).getByRole('button', { name: 'Book' }));
 ```
 Only those two selectors changed to `[data-biz110-hero]` and `[data-biz110-action="business"]`, because Brief 110 replaces the non-club hero. Every other assertion, the case name and all 22 cases remain; passed 22/22, evidence `f48f08ff42`. No APP change.
+
+## Shard 3 ruling — 6 December 2026, 12:01 UTC
+
+**Correction 2 rejected; no app or colour change.** Shared Head86 `.ov48-kicker` remains `color:var(--ov48-soft)` with `rgba(248,250,252,.7)`, matching the tour overview, golfer profile, handicap tab and mock110. No business colour override was added. Shards 1 and 2 stand because the app is unchanged.
+
+### Correction 1 — `src/test/brief18EyebrowInk.test.tsx` (1 case before / 1 after)
+
+Case name unchanged: `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`.
+
+Old assertion (verbatim):
+```tsx
+  expect(sites).toHaveLength(101);
+```
+Old fixture entries (verbatim):
+```json
+  {
+    "file": "src/components/business/BusinessFollowersCard.tsx",
+    "key": "business.followers.kicker"
+  },
+  {
+    "file": "src/components/business/BusinessNearbyCourses.tsx",
+    "key": "business.nearby.kicker"
+  },
+```
+Only those two entries removed; length becomes 99 with a one-line Brief 110/Head86 comment. Reason: sections 5 and 4 no longer own eyebrow declarations; shared Head86 colour is outside this inventory. Every remaining site, exactly-once/resolved-colour checks and `rgb(248, 250, 252)` assertion is unchanged. Inventory delta −2 is not a test-count delta.
+
+### Correction 3 — `src/test/businessHeadingCanon.test.tsx` (11 cases before / 11 after)
+
+Old name: `a remaining card eyebrow (followers) takes SECTION_EYEBROW at 11px / 0.16em`.
+New name: `the followers kicker uses shared Head86 at 11px / 700 / 0.16em`.
+
+Old assertion (verbatim):
+```tsx
+    expect(read('src/components/business/BusinessFollowersCard.tsx')).toMatch(/<span style=\{\{ \.\.\.SECTION_EYEBROW, color: T\.ink \}\}>/);
+```
+Replaced only that obsolete inline-span assertion with the actual Followers Head86 kicker use and `.ov48-kicker` CSS ownership assertions for 11px / 700 / .16em. Reason: section 5 now uses the shared heading rather than a locally styled span. The `[11, '0.16em']` token assertion and every other case/assertion remain unchanged. No cases deleted; one case renamed; aggregate test-count delta zero.

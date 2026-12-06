@@ -72,10 +72,14 @@ describe('Brief 12 close-out', () => {
     const src = read('src/components/business/ClubWhatGolfersSay.tsx');
     expect(src).toMatch(/<h2 style=\{\{ \.\.\.SECTION_TITLE, color: T\.ink, margin: 0 \}\}>\s*No one has reviewed/);
   });
-  it('a remaining card eyebrow (followers) takes SECTION_EYEBROW at 11px / 0.16em', async () => {
+  it('the followers kicker uses shared Head86 at 11px / 700 / 0.16em', async () => {
     const { SECTION_EYEBROW } = await import('@/lib/tokens/type');
     expect([SECTION_EYEBROW.fontSize, SECTION_EYEBROW.letterSpacing]).toEqual([11, '0.16em']);
-    expect(read('src/components/business/BusinessFollowersCard.tsx')).toMatch(/<span style=\{\{ \.\.\.SECTION_EYEBROW, color: T\.ink \}\}>/);
+    expect(read('src/components/business/BusinessFollowersCard.tsx')).toMatch(/<Head86 kicker=\{t\('business\.followers\.kicker'/);
+    const kicker = rule(read('src/styles/tour-overview-hybrid.css'), '.ov48-kicker');
+    expect(kicker).toMatch(/font-size:\s*11px/);
+    expect(kicker).toMatch(/font-weight:\s*700/);
+    expect(kicker).toMatch(/letter-spacing:\s*\.16em/);
   });
   it('the RequestAnotherCourseSheet title spreads SECTION_TITLE', () => {
     expect(read('src/components/business/RequestAnotherCourseSheet.tsx')).toMatch(/id="request-another-course-title" style=\{\{[^}]*\.\.\.SECTION_TITLE/);

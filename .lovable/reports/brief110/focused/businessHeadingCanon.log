@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/businessHeadingCanon.test.tsx (11 tests) 39ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  12:03:11
+   Duration  2.99s (transform 126ms, setup 206ms, collect 47ms, tests 39ms, environment 1.56s, prepare 132ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/businessHeadingCanon.json
