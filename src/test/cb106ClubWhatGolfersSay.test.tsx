@@ -136,8 +136,16 @@ describe('CB106 latest review', () => {
   });
   it('tapping the quoted review opens the course Reviews tab with highlight=ratingId', () => {
     mount();
-    fireEvent.click(card().querySelector('[data-club-say-review-open]') as HTMLElement);
-    expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
+    const reviewOpen = card().querySelector('[data-club-say-review-open]') as HTMLElement;
+    expect(reviewOpen.tagName).toBe('BUTTON');
+    expect(reviewOpen.querySelector('button')).toBeNull();
+    expect(reviewOpen.contains(card().querySelector('[data-club-say-profile]'))).toBe(false);
+    for (const selector of ['[data-club-say-chip]', '[data-club-say-text]', 'small']) {
+      const target = reviewOpen.querySelector(selector) as HTMLElement;
+      expect(target).not.toBeNull();
+      fireEvent.click(target);
+      expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
+    }
   });
 });
 

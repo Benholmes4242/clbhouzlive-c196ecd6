@@ -186,3 +186,33 @@ Ben approved exactly all 29 numbered corrections above, with no count change, co
 The inspected app currently has a separate avatar/name profile button and the review-open button contains only text/meta. Its existing `club115.test.tsx > What golfers say > with reviews renders head, subratings, latest review, course rows and Rate` asserts `fireEvent.click(node('[data-club-say-profile]')); expect(node('[data-loc]').textContent).toBe('/profile/ben')`. This conflicts with the new anywhere-on-review destination. Asked Ben to approve changing that assertion to `/courses/east?tab=reviews&highlight=r` (same 39-case inventory). The whole-review app edit and test execution are held until that answer; no nested buttons or silent assertion changes introduced.
 
 Full-suite baseline remains 12,336 tests / 1,064 files. Expected final inventory is 12,375 / 1,065, solely `src/test/club115.test.tsx` +39 / +1 from the original Brief 115 implementation. All 29 approved corrections retain case counts; no file rename/deletion. No SQL, migration, deployment or publishing.
+
+### Narrowed correction 22 — 21:07 UTC ruling
+
+Ben explicitly retained club115's `/profile/ben` assertion unchanged. Avatar/name remain a separate native profile button; the sibling native `[data-club-say-review-open]` now contains the rating chip, text and meta. `[data-club-say-review]` remains outside. No nested buttons. The approved correction 22 case asserts native button structure and taps each of chip/text/meta, keeping its count at one. Club115 remains 39 cases. The earlier whole-review condition is superseded, and no approval is pending.
+
+## Consolidated unexpected-failure STOP — narrowed-condition rerun
+
+Applied all 29 approved corrections and Ben's narrowed correction 22. The member profile assertion is unchanged; chip/text/meta are inside the sibling native review button and all three destinations pass. **club115: 39/39 passed.** Complete selected club rerun: **387 passed / 2 failed / 389 executed across 21 files**, plus **one unhandled missing-export error**. Command is the earlier 21-file club command with `--maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief115/focused/club.json`; full log and JSON are retained there. Preview build at 21:09:22 UTC: `build OK`.
+
+### Every surviving failed case and proposed correction
+
+1. `src/test/cb104ClubYou.test.tsx:143:70` — **CB104 card visibility and existing reads > kicker uses the trimmed club name and the second sentence sits beneath the title as body**.
+   - Exact error: `AssertionError: expected null not to be null`.
+   - Failing assertion retained as requested in correction 8: `expect(container.querySelector('h2 + [data-club-you-body]')).not.toBeNull();`.
+   - Cause: Head86 wraps its h2 in `[data-ov48-head]`; the body follows that entire head, not h2 directly. Kicker assertion passed.
+   - Proposed test-only correction: replace only `h2 + [data-club-you-body]` with `[data-ov48-head] + [data-club-you-body]`. Keep the case name, non-null assertion, kicker text and case count unchanged. No app change.
+
+2. `src/test/cb107ClubVisiting.test.tsx:271:80` — **CB107 page integration > Team stays conditional in its own section and leaves Visiting**.
+   - Exact case error: `AssertionError: expected null to be truthy`.
+   - Exact underlying unhandled error: `Error: [vitest] No "BUSINESS_ROLE_LABELS" export is defined on the "@/hooks/useBusinessTeam" mock. Did you forget to return it from "vi.mock"?`.
+   - Tool stack: `TeamRow src/components/business/club/ClubTeamSection.tsx:40:252`.
+   - Cause: the existing mock exports only `useBusinessTeam`; the new real team row needs the module's existing `BUSINESS_ROLE_LABELS`. Its existing fixture also has only `{ is_public: true }`, rather than the member fields the real row consumes.
+   - Proposed test-only correction: preserve the actual exports with `vi.mock('@/hooks/useBusinessTeam', async original => ({ ...(await original<Record<string, unknown>>()), useBusinessTeam: () => ({ data: team }) }));`; type `team` as `BusinessMember[]`; replace only this case's team fixture with one complete public member: `{ id: 'm1', user_profile_id: 'u1', role: 'editor', created_at: '2026-12-06T00:00:00Z', is_public: true, job_title: null, user_profile: { id: 'u1', display_name: 'Team member', username: 'team-member', profile_photo_url: null } }`. Keep every section, no-tab and no-Visiting-team assertion unchanged. No app change; no count delta.
+
+### Execution and inventory
+
+- Selected count before/after approved corrections: **389 / 389**, **21 / 21 files**. New `club115.test.tsx`: **39 / 39**, all passing.
+- Full-suite baseline: **12,336 / 1,064** at Brief 114 report `9ba11fcd34`; full suite has not been run for Brief 115. Expected final sole delta remains **club115 +39 / +1**, yielding **12,375 / 1,065**; this is not claimed verified.
+- No test file deleted or renamed, no case deleted/added in this continuation. Every approved case rename/rewrite is quoted before/after in `authorised-case-ledger.md`.
+- STOP respected: no non-club-only run, full shard, browser measurement, deployment or publishing after this unexpected failure. No further app or test corrections made. No SQL, migrations or feed_config changes.

@@ -46,12 +46,12 @@ describe('CB105 How it plays', () => {
   it('Early data tag at 1–9 rounds, not at 10', async () => {
     mocks.stats = { east: st(9), west: st(10) };
     const c = render2();
-    await waitFor(() => expect(block(c, 'east')?.querySelector('[data-club-plays-early]')).not.toBeNull());
+    await waitFor(() => expect(block(c, 'east').querySelector('[data-club-plays-early]')).not.toBeNull());
     fireEvent.click(c.querySelectorAll('[data-club115-switch] button')[1]);
     expect(block(c, 'west').querySelector('[data-club-plays-early]')).toBeNull();
     cleanup(); mocks.stats = { east: st(1) };
     const single = render2([east]);
-    await waitFor(() => expect(block(single, 'east')?.querySelector('[data-club-plays-early]')).not.toBeNull());
+    await waitFor(() => expect(block(single, 'east').querySelector('[data-club-plays-early]')).not.toBeNull());
   });
 
   it('No rounds yet shows nothing else', () => {

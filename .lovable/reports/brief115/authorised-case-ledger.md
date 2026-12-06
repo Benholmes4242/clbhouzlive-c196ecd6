@@ -1,6 +1,6 @@
 # Brief 115 — approved case ledger
 
-Ben approved corrections 1–29 on 6 December 2026. No test is removed, added or moved in this continuation. Every renamed or rewritten case and the exact before/after assertions are quoted in the diffs below. Reasons are the matching numbered proposals in `report.md`. The whole-review condition on correction 22 awaits the separate conflicting profile-navigation assertion ruling.
+Ben approved corrections 1–29 on 6 December 2026. No test is removed, added or moved in this continuation. Every renamed or rewritten case and the exact before/after assertions are quoted in the diffs below. Reasons are the matching numbered proposals in `report.md`. Ben narrowed correction 22 at 21:07 UTC: the avatar/name profile assertion remains unchanged; the native sibling review button contains chip/text/meta and is checked in the existing correction 22 case.
 
 ## src/test/brief18EyebrowInk.test.tsx
 
@@ -199,13 +199,13 @@ Ben approved corrections 1–29 on 6 December 2026. No test is removed, added or
      mocks.stats = { east: st(9), west: st(10) };
      const c = render2();
 -    expect(block(c, 'east').querySelector('[data-club-plays-early]')).not.toBeNull();
-+    await waitFor(() => expect(block(c, 'east')?.querySelector('[data-club-plays-early]')).not.toBeNull());
++    await waitFor(() => expect(block(c, 'east').querySelector('[data-club-plays-early]')).not.toBeNull());
 +    fireEvent.click(c.querySelectorAll('[data-club115-switch] button')[1]);
      expect(block(c, 'west').querySelector('[data-club-plays-early]')).toBeNull();
      cleanup(); mocks.stats = { east: st(1) };
 -    expect(block(render2([east]), 'east').querySelector('[data-club-plays-early]')).not.toBeNull();
 +    const single = render2([east]);
-+    await waitFor(() => expect(block(single, 'east')?.querySelector('[data-club-plays-early]')).not.toBeNull());
++    await waitFor(() => expect(block(single, 'east').querySelector('[data-club-plays-early]')).not.toBeNull());
    });
  
    it('No rounds yet shows nothing else', () => {
@@ -330,13 +330,22 @@ Ben approved corrections 1–29 on 6 December 2026. No test is removed, added or
    });
    it('clamps the review text to three lines', () => {
      mount();
-@@ -135,16 +136,17 @@
+@@ -135,16 +136,25 @@
    });
    it('tapping the quoted review opens the course Reviews tab with highlight=ratingId', () => {
      mount();
 -    fireEvent.click(card().querySelector('[data-club-say-review]') as HTMLElement);
-+    fireEvent.click(card().querySelector('[data-club-say-review-open]') as HTMLElement);
-     expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
+-    expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
++    const reviewOpen = card().querySelector('[data-club-say-review-open]') as HTMLElement;
++    expect(reviewOpen.tagName).toBe('BUTTON');
++    expect(reviewOpen.querySelector('button')).toBeNull();
++    expect(reviewOpen.contains(card().querySelector('[data-club-say-profile]'))).toBe(false);
++    for (const selector of ['[data-club-say-chip]', '[data-club-say-text]', 'small']) {
++      const target = reviewOpen.querySelector(selector) as HTMLElement;
++      expect(target).not.toBeNull();
++      fireEvent.click(target);
++      expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&highlight=r1');
++    }
    });
  });
  
@@ -351,7 +360,7 @@ Ben approved corrections 1–29 on 6 December 2026. No test is removed, added or
      fireEvent.click(readAll);
      expect(screen.getByTestId('loc').textContent).toBe('/courses/east?tab=reviews&at=reviews');
      expect(screen.getByText('Rate it')).toBeTruthy();
-@@ -199,19 +201,23 @@
+@@ -199,19 +209,23 @@
    it('invites signed-in non-team viewers to be first', () => {
      empty();
      mount();

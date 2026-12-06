@@ -184,12 +184,13 @@
 .club115-subratings p b { color:var(--biz110-ink); font-weight:700; font-variant-numeric:tabular-nums; }
 .club115-subratings i { display:block; height:5px; margin-top:7px; overflow:hidden; border-radius:3px; background:rgba(255,255,255,.07); }
 .club115-subratings u { display:block; height:100%; border-radius:3px; background:rgba(248,250,252,.78); }
-.club115-review { margin-top:16px; padding-top:14px; border-top:1px solid var(--biz110-edge); }
-.club115-review-who { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.club115-review { position:relative; margin-top:16px; padding-top:14px; border-top:1px solid var(--biz110-edge); }
+.club115-review-who { display:flex; align-items:center; justify-content:space-between; gap:9px; padding-right:48px; }
 .club115-review-who button { display:flex; align-items:center; gap:9px; min-width:0; padding:0; border:0; background:transparent; color:var(--biz110-ink); font:inherit; text-align:left; }
 .club115-review-who b { min-width:0; font-size:13.5px; font-weight:600; }
 .club115-rating-chip { flex:none; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.08); color:var(--biz110-ink); font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; }
 .club115-review-open { display:block; width:100%; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+.club115-review-open .club115-rating-chip { position:absolute; top:14px; right:0; }
 .club115-review-open p { margin:8px 0 0; color:rgba(248,250,252,.82); font-size:13.5px; line-height:1.5; }
 .club115-review-open small { display:block; margin-top:6px; color:rgba(248,250,252,.42); font-size:12px; }
 .club115-course-reviews { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:13px 0; border:0; border-top:1px solid var(--biz110-edge); background:transparent; color:var(--biz110-ink); font:inherit; text-align:left; }

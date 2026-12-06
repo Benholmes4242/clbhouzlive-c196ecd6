@@ -5,8 +5,8 @@
 - [x] Add `src/test/club115.test.tsx` coverage for every required rule and state.
 - [x] Apply Ben's three exact new-test-only corrections, keeping 39 tests.
 - [x] Apply the 29 approved corrections without changing test counts.
-- [ ] Hold correction 22's whole-review button pending explicit approval to update the conflicting club115 avatar/name profile-navigation assertion.
-- [ ] After Ben's approval, apply only authorised corrections and rerun all selected club files plus unchanged non-club/focused coverage.
+- [x] Apply the narrowed correction 22: separate member profile control; native review button owns chip/text/meta, without nested buttons or changing club115's profile assertion.
+- [ ] **STOP:** selected club rerun: 387/389 passed (21 files), two unexpected failed cases and one missing mock export. Await exact test-only approval in report; non-club files and shards not run.
 - [ ] Verify 390px and 320px layouts where preview access permits; record signed-in limitations.
 - [ ] Run four sequential full-suite JSON shards against 12,336 tests / 1,064 files, committing evidence per shard and reconciling every delta.
 - [ ] Complete `.lovable/reports/brief115/report.md`, commit the report, and provide its commit hash. No SQL, migrations, deployment or publishing.

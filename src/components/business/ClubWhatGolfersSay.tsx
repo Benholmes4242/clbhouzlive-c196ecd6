@@ -1,6 +1,7 @@
 /** Brief 115 — shared business section head/card with club-owned review reads.
  * Ratings remain white. The existing stats/latest-review hooks, course picker
  * and /courses/:id/rate route are unchanged; member identity opens its profile.
+ * The sibling review button owns chip/text/meta navigation, never member taps.
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -50,9 +51,9 @@ function LatestReview({ review, courses, onOpen }: {
         <SquircleAvatar size={28} src={review.user_profiles?.profile_photo_url ?? null} alt={review.user_profiles?.display_name ?? ''} userId={review.user_id} hairlineRing />
         <b><InlineProMemberName userId={review.user_id}>{review.user_profiles?.display_name ?? ''}</InlineProMemberName></b>
       </button>
-      {review.rating != null && <span className="club115-rating-chip" data-club-say-chip>{review.rating.toFixed(1)}</span>}
     </div>
     <button type="button" className="club115-review-open" data-club-say-review-open onClick={() => onOpen(review.course_id)}>
+      {review.rating != null && <span className="club115-rating-chip" data-club-say-chip>{review.rating.toFixed(1)}</span>}
       <p data-club-say-text className="club-say-clamp">{review.review}</p>
       {meta && <small>{meta}</small>}
     </button>
