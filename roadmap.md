@@ -4,6 +4,7 @@
 - [x] Brief 113: Ben ruled owner lead per mock state (waiting / none waiting / hidden; former 0 falls back to 108/109).
 - [ ] Brief 113: focused files individually; STOP AND REPORT any failing existing test with proposed change.
 - [ ] Brief 113: approved app-only scroll method guard; cb112 38/38 with exit 0/no unhandled errors, then shard 2 rerun and shards 3–4; retain original stopped-run evidence.
+- [ ] Brief 113 17:14 ruling: finish every remaining shard despite failures, no further app/test fixes; consolidate exact errors/proposals only in the final report.
 - [ ] Brief 113: four sequential JSON shards against 9597689bd4 (12,209 / 1,062); per-file reconciliation; report with 320/390 screenshots.
 - [~] Coach hero tiles full shards: superseded by Brief 113's full run (includes 3e04966b2a); stopped mid shard 1 on 6 Dec.
 

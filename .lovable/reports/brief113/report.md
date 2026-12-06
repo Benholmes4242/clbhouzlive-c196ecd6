@@ -98,6 +98,8 @@ Focused assertion total: **694 / 694 across 29 files**. This is not the full-sui
 
 Commands use `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=<shard JSON>`; each shard runs in a separate call, sequentially. A pass requires **exit 0 and no unhandled errors**, not merely JSON success or passing assertions.
 
+Ben's 17:14 UTC instruction replaces the earlier mid-run stop rule for this verification: finish all remaining shards even if assertions fail or unhandled errors occur, record every exact error and proposed fix together, and change no app or test code. The consolidated final report is the only stop. The existing shard 2 rerun continues as started; it is not duplicated.
+
 | Shard | Assertions / files | Outcome | Evidence commit |
 |---|---|---|---|
 | 1 | 2,989 / 266 | Exit 0, accepted | `f21d9baff7` |
