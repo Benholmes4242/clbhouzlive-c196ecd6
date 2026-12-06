@@ -158,11 +158,13 @@ bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --
 | Shard | Files | Passed / total | Baseline comparison |
 |---|---:|---:|---|
 | 1 | 266 | 2,942 / 2,942 | Every executed file matches Brief 111 by name and count; no additions or count changes |
-| 2 | Pending | Pending | Pending |
+| 2 | 266 | 2,990 / 2,990 | Every executed file matches Brief 111 by name and count; no additions or count changes |
 | 3 | Pending | Pending | Pending |
 | 4 | Pending | Pending | Pending |
 
-Shard 1 exited 0, with no failed or pending tests. Its JSON, log, exit status and per-file manifest are retained. Every result file is reconciled by name against before-manifest.json from 8a4e5e75bd. No other full-suite run is planned.
+Shards 1–2 exited 0, with no failed or pending tests. Their JSON, logs, exit statuses and per-file manifests are retained. Every result file is reconciled by name against before-manifest.json from 8a4e5e75bd. No other Brief 112 full-suite run is planned.
+
+During shard 2, Ben separately requested the teaching-pro tile correction. That one-rule CSS change was committed independently at **3e04966b2a**; it is not part of Brief 112's unchanged block move. Subsequent shards include that separately authorised correction. It changes no test inventory. Its three isolated files and a separate four-shard suite follow the dedicated coach-hero-tiles report.
 
 ## Scope and publication
 
