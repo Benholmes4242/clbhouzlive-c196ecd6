@@ -268,6 +268,7 @@ describe('CB107 page integration', () => {
   });
   it('Team stays conditional in its own section and leaves Visiting', async () => {
     team = [{ id: 'm1', user_profile_id: 'u1', role: 'editor', created_at: '2026-12-06T00:00:00Z', is_public: true, job_title: null, user_profile: { id: 'u1', display_name: 'Team member', username: 'team-member', profile_photo_url: null } }];
+    rpc.mockImplementation(async (name: string) => ({ data: name === 'get_business_people' ? [{ kind: 'member', user_id: 'u1', display_name: 'Team member', username: 'team-member', profile_photo_url: null, job_title: null, role: 'editor' }] : null, error: null }));
     const { container } = page();
     await waitFor(() => expect(container.querySelector('[data-club115-team]')).toBeTruthy());
     expect(screen.queryByRole('tablist')).toBeNull();

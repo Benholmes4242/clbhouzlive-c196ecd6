@@ -54,7 +54,9 @@ async function enterInvite() {
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  f.rpc.mockImplementation(async (name: string) => name === 'get_business_invite_suggestions'
+  f.rpc.mockImplementation(async (name: string) => name === 'get_business_profile_people_admin'
+    ? { data: [], error: null }
+    : name === 'get_business_invite_suggestions'
     ? { data: [{ user_id: 'ed', display_name: 'Ed Example', username: 'ed', reason: 'follower', profile_photo_url: null }], error: null }
     : { data: { success: true, invite_id: 'invite' }, error: null });
   f.invoke.mockResolvedValue({ error: null });

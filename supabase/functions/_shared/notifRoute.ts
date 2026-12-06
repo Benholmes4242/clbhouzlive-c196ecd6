@@ -362,6 +362,10 @@ export function routeForNotif(input: NotifRouteInput): string {
   }
 
   // business membership / team
+  if (type === 'team_profile_invite') {
+    const id = data.business_slug || data.business_id;
+    return id ? `/business/${id}` : FALLBACK;
+  }
   if (type === 'business_member_added' || type === 'business_access_approved') {
     const id = data.business_slug || data.business_id || entity_id;
     if (id) return `/business/${id}`;

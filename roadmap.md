@@ -3,7 +3,7 @@
 ## Brief 116 — Profile-only people
 - [x] Build RPC-only feature reads/writes, invite option and title validation without membership changes.
 - [x] Add admin list, activity acceptance and Settings listings; replace public people reads only.
-- [ ] **STOP:** 51 affected files run: 1,202/1,211 passed, nine failures across five existing files and one history-mock unhandled error; approval required. New profileOnly116 type-only repair verified 38/38, no count change; preview build OK.
+- [ ] Apply approved Brief 116 stop corrections; rerun 51 affected files. Historical stop: 1,202/1,211 passed, nine failures across five existing files and one history-mock unhandled error; approval required. New profileOnly116 type-only repair verified 38/38, no count change; preview build OK.
 - [x] Record signed-in verification refusal: external Supabase cannot mint a preview session; 390px/320px screens unverified, Ben checks on device.
 - [ ] Four sequential JSON shards wait on the failed affected/type gates; expected sole profileOnly116 +38/+1 from 12,375/1,065. Stop report and evidence ready to commit.
 

@@ -138,7 +138,7 @@ describe('Brief 24B C — team invite row', () => {
   it.each(['owner', 'admin'] as const)('%s sees the invite row and it opens invite', role => {
     team(role);
     const row = document.querySelector('[data-team-invite-row]') as HTMLElement;
-    expect(row).toHaveTextContent('Invite someone'); expect(row).toHaveTextContent('Admin, editor or analyst');
+    expect(row).toHaveTextContent('Invite someone'); expect(row).toHaveTextContent('Admin, editor, analyst or profile only');
     fireEvent.click(row);
     expect(screen.getByTestId('location').textContent).toBe('/business/biz/team/invite');
   });
