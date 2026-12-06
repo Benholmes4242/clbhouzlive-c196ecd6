@@ -1,0 +1,34 @@
+{
+  "shard": 4,
+  "files": 266,
+  "total": 3169,
+  "passed": 3167,
+  "failed": 2,
+  "pending": 0,
+  "todo": 0,
+  "success": false,
+  "failedCases": [
+    {
+      "file": "src/test/proAskSection.test.tsx",
+      "name": "pro ask — visitor view enabled with nothing has only the invitation Ask entrypoint",
+      "status": "failed",
+      "errors": [
+        "AssertionError: expected null not to be null\n    at /dev-server/src/test/proAskSection.test.tsx:92:24\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+      ]
+    },
+    {
+      "file": "src/test/proAskSection.test.tsx",
+      "name": "pro ask — visitor view enabled with answers retains the header Ask entrypoint",
+      "status": "failed",
+      "errors": [
+        "AssertionError: expected null not to be null\n    at /dev-server/src/test/proAskSection.test.tsx:102:24\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+      ]
+    }
+  ],
+  "suspiciousLogLines": [
+    " FAIL  src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with nothing has only the invitation Ask entrypoint",
+    " FAIL  src/test/proAskSection.test.tsx > pro ask — visitor view > enabled with answers retains the header Ask entrypoint",
+    " Test Files  1 failed | 265 passed (266)",
+    "      Tests  2 failed | 3167 passed (3169)"
+  ]
+}
