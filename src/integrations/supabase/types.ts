@@ -1259,6 +1259,7 @@ export type Database = {
           club_id: string | null
           club_key: string | null
           club_name: string | null
+          coach_results_public: boolean
           country: string | null
           cover_image_url: string | null
           created_at: string | null
@@ -1312,6 +1313,7 @@ export type Database = {
           club_id?: string | null
           club_key?: string | null
           club_name?: string | null
+          coach_results_public?: boolean
           country?: string | null
           cover_image_url?: string | null
           created_at?: string | null
@@ -1364,6 +1366,7 @@ export type Database = {
           club_id?: string | null
           club_key?: string | null
           club_name?: string | null
+          coach_results_public?: boolean
           country?: string | null
           cover_image_url?: string | null
           created_at?: string | null
@@ -2756,6 +2759,7 @@ export type Database = {
           created_at: string
           end_index: number | null
           ended_at: string | null
+          ended_by: string | null
           id: string
           requested_at: string
           requested_by: string
@@ -2777,6 +2781,7 @@ export type Database = {
           created_at?: string
           end_index?: number | null
           ended_at?: string | null
+          ended_by?: string | null
           id?: string
           requested_at?: string
           requested_by?: string
@@ -2795,6 +2800,7 @@ export type Database = {
           created_at?: string
           end_index?: number | null
           ended_at?: string | null
+          ended_by?: string | null
           id?: string
           requested_at?: string
           requested_by?: string
@@ -2853,6 +2859,48 @@ export type Database = {
           {
             foreignKeyName: "coach_links_coach_user_id_fkey"
             columns: ["coach_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_ended_by_fkey"
+            columns: ["ended_by"]
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
@@ -18756,6 +18804,7 @@ export type Database = {
           business_website: string | null
           champions_visibility: string
           city: string
+          coach_results_public: boolean
           college_id: string | null
           college_normalized: string | null
           contact_person_name: string | null
@@ -18897,6 +18946,7 @@ export type Database = {
           business_website?: string | null
           champions_visibility?: string
           city?: string
+          coach_results_public?: boolean
           college_id?: string | null
           college_normalized?: string | null
           contact_person_name?: string | null
@@ -19037,6 +19087,7 @@ export type Database = {
           business_website?: string | null
           champions_visibility?: string
           city?: string
+          coach_results_public?: boolean
           college_id?: string | null
           college_normalized?: string | null
           contact_person_name?: string | null
@@ -23903,6 +23954,10 @@ export type Database = {
       coach_index_at: {
         Args: { p_at: string; p_user: string }
         Returns: number
+      }
+      coach_is_mine: {
+        Args: { p_business_id: string; p_coach_user_id: string }
+        Returns: boolean
       }
       coach_link_change: {
         Args: {
@@ -30536,6 +30591,7 @@ export type Database = {
         Args: { p_business_id: string; p_member_user_id: string }
         Returns: Json
       }
+      remove_coach_golfer: { Args: { p_link_id: string }; Returns: Json }
       remove_from_business_team: {
         Args: { p_business_id: string; p_user_profile_id: string }
         Returns: Json
@@ -30815,6 +30871,10 @@ export type Database = {
       }
       set_coach_options: {
         Args: { p_share_name: boolean; p_show_on_profile: boolean }
+        Returns: Json
+      }
+      set_coach_results_public: {
+        Args: { p_business_id?: string; p_public: boolean }
         Returns: Json
       }
       set_course_played: {
