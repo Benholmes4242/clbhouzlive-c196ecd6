@@ -1,0 +1,23 @@
+
+ RUN  v3.2.4 /dev-server
+
+stderr | src/test/tourSyncBatching.test.ts > Tour sync batching pure rules > reads complete populations in 1,000-row pages and returns null on a failed page
+[rowDiff] rows read failed; writing all rows this pass: x
+
+stderr | src/test/tourSyncBatching.test.ts > Tour sync batching pure rules > writes nothing when nothing changed, everything when the read failed, and falls back per row
+[rowDiff] t batch of 2 failed; retrying per row: fail
+
+stderr | src/test/tourSyncBatching.test.ts > Tour sync batching pure rules > writes nothing when nothing changed, everything when the read failed, and falls back per row
+[rowDiff] t row failed ["event","bad"]: fail
+
+stderr | src/test/tourSyncBatching.test.ts > Tour sync batching pure rules > falls back per row when a batch throws rather than returning an error
+[rowDiff] thrown batch of 2 failed; retrying per row: network
+
+ ✓ src/test/tourSyncBatching.test.ts (16 tests) 26ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  13:12:44
+   Duration  3.87s (transform 227ms, setup 241ms, collect 162ms, tests 26ms, environment 1.83s, prepare 149ms)
+
+JSON report written to /dev-server/.lovable/reports/brief111/focused/tourSyncBatching.json

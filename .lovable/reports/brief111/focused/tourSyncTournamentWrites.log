@@ -1,0 +1,68 @@
+
+ RUN  v3.2.4 /dev-server
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > queued live patch updates by id with read failure=false
+[TournamentWrites] queued current_round,current_round_status,last_live_sync rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > queued live patch updates by id with read failure=true
+[rowDiff] queued current_round,current_round_status,last_live_sync read failed; writing all rows this pass: read failed
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > queued live patch updates by id with read failure=true
+[TournamentWrites] queued current_round,current_round_status,last_live_sync rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > gated stamp updates by id with read failure=false
+[TournamentWrites] queued current_round,current_round_status,last_live_sync rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > gated stamp updates by id with read failure=true
+[rowDiff] queued current_round,current_round_status,last_live_sync read failed; writing all rows this pass: read failed
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > gated stamp updates by id with read failure=true
+[TournamentWrites] queued current_round,current_round_status,last_live_sync rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > feed-final close updates winner and status by id with read failure=false
+[TournamentWrites] feed-final close rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > feed-final close updates winner and status by id with read failure=true
+[rowDiff] feed-final close read failed; writing all rows this pass: read failed
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > feed-final close updates winner and status by id with read failure=true
+[TournamentWrites] feed-final close rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > unchanged rows are skipped and all four totals remain accurate
+[TournamentWrites] unchanged rows_considered=1 rows_written=0 rows_skipped=1 rows_failed=0
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed close lands in failedIds and immediately marks the existing run as error
+[TournamentWrites] feed-final close rows_considered=1 rows_written=0 rows_skipped=0 rows_failed=1
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed close lands in failedIds and immediately marks the existing run as error
+[TournamentWrites] feed-final close Hero World Challenge: permission denied for table sr_tournaments
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed queued flush names every tournament and final summaries cannot erase errors
+[rowDiff] queued current_round read failed; writing all rows this pass: read failed
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed queued flush names every tournament and final summaries cannot erase errors
+[TournamentWrites] queued current_round Hero World Challenge: permission denied for table sr_tournaments
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed queued flush names every tournament and final summaries cannot erase errors
+[TournamentWrites] queued current_round rows_considered=2 rows_written=0 rows_skipped=0 rows_failed=2
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > failed queued flush names every tournament and final summaries cannot erase errors
+[TournamentWrites] queued current_round Nedbank: permission denied for table sr_tournaments
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > thrown update is also a named run error
+[TournamentWrites] queued rows_considered=1 rows_written=0 rows_skipped=0 rows_failed=1
+
+stderr | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > thrown update is also a named run error
+[TournamentWrites] queued hero: permission denied for table sr_tournaments
+
+stdout | src/test/tourSyncTournamentWrites.test.ts > Brief 111 tournament writes > update-only repair never inserts a missing tournament
+[TournamentWrites] queued rows_considered=1 rows_written=1 rows_skipped=0 rows_failed=0
+
+ ✓ src/test/tourSyncTournamentWrites.test.ts (16 tests) 32ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  13:11:28
+   Duration  3.92s (transform 223ms, setup 262ms, collect 145ms, tests 32ms, environment 2.00s, prepare 173ms)
+
+JSON report written to /dev-server/.lovable/reports/brief111/focused/tourSyncTournamentWrites.json

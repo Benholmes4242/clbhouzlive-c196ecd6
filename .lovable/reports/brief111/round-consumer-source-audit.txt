@@ -1,0 +1,580 @@
+
+src/features/clubhouse-tour/slotLeadRules.ts
+25:   const today = Date.parse(`${part('year')}-${part('month')}-${part('day')}T00:00:00Z`);
+26:   return Math.max(0, Math.round((Date.parse(`${start.slice(0, 10)}T00:00:00Z`) - today) / 86_400_000));
+27: }
+28: export interface SlotLead {
+29:   kind: 'leader' | 'joint' | 'winner' | 'first-tee';
+30:   avatars: BoardEntry[];
+31:   heading: string;
+32:   name: string;
+33:   detail: string | null;
+34:   score: number | null;
+35:   figure: string;
+36:   figureLabel: string | null;
+37:   today: boolean;
+38: }
+39: export function slotLead(selection: SlotSelection, board: BoardEntry[], t: Translate, now = new Date()): SlotLead | null {
+40:   const { tournament: event, state } = selection;
+41:   // The provider's round capped by the loaded scores (shared overview rule).
+42:   const round = effectiveCurrentRound(event.current_round, board);
+43:   if (state === 'preview') {
+44:     const days = slotDaysUntil(event.start_date, now);
+45:     return { kind: 'first-tee', avatars: [], heading: t('slot.firstTee'), name: slotDateLabel(event.start_date, true),
+46:       detail: t('slot.previewRounds', { rounds: roundsFromSchedule(event.start_date, event.end_date), date: slotDateLabel(event.end_date) }),
+47:       score: null, figure: days === 0 ? t('slot.today') : String(days), figureLabel: days === 0 ? null : t(days === 1 ? 'slot.day' : 'slot.days'), today: days === 0 };
+48:   }
+49:   const rows = slotPositionedRows(board);
+50:   const first = rows[0];
+51:   if (!first) return null;
+52:   const leaders = rows.filter(row => row.position === first.position);
+53:   const next = rows.find(row => row.position !== first.position);
+54:   const gap = first.score != null && next?.score != null ? next.score - first.score : null;
+55:   const joint = leaders.length > 1;
+56:   let heading: string;
+57:   let detail: string | null = null;
+58:   if (joint) {
+59:     heading = t(state === 'result' ? 'slot.jointWinners' : 'slot.jointLeaders');
+60:     if (gap != null && gap > 0) detail = gap === 1 ? t('slot.aShotClear') : t('slot.shotsClear', { count: countInWords(gap, t) });
+61:   } else if (state === 'result') {
+62:     heading = gap === 0 ? t('slot.wonPlayoff') : gap != null && gap > 0 ? t('slot.wonBy', { gap }) : t('slot.winner');
+
+src/features/clubhouse-tour/TourSlot.tsx
+43: /** Feed presentation only: loaded board/schedule in, no new reads. Design B's
+44:  * local grid and round bar never alter the shared hero board or RoundSpine. */
+45: export interface TourSlotViewProps { selection: SlotSelection; board: BoardEntry[];
+46:   /** Live only: the shared overview round state (round and derived delay). */
+47:   roundState?: Pick<OverviewRoundStateResult, 'currentRound' | 'delayedRound'> | null; image: string | null; lastYear?: React.ReactNode; actions?: React.ReactNode; comment?: React.ReactNode; onOpen: () => void }
+48: 
+49: export function TourSlotView({ selection, board, roundState = null, image, lastYear, actions, comment, onOpen }: TourSlotViewProps) {
+50:   const { t } = useTranslation('tourhub');
+51:   const { tournament: event, tour, state } = selection;
+52:   const rows = slotPositionedRows(board);
+53:   const leaderName = surnameOf(rows[0] ? slotPlayerName(rows[0]) : '');
+54:   const round = state === 'live' ? roundState?.currentRound ?? effectiveCurrentRound(event.current_round, board) : event.current_round ?? 1;
+55:   const delayedRound = state === 'live' ? roundState?.delayedRound ?? null : null;
+56:   const classification = getContextLabel({ name: event.name, tourName: tour });
+57:   const tag = scheduleTag({ name: event.name, isMajor: classification === 'MAJOR CHAMPIONSHIP', isPlayoff: classification === 'PLAYOFF EVENT', eventType: event.event_type });
+58:   const tags = { major: 'Major', seasonFinale: 'Season finale', playoffs: 'Playoffs', team: 'Preview' };
+59:   const title = state === 'result' && leaderName ? `${leaderName} wins${event.venue_city ? ` in ${event.venue_city}` : ''}` : stripEventSponsorClause(event.name);
+60:   const venue = state === 'preview' ? [event.venue_name, event.venue_city] : state === 'live' ? [event.venue_name, formatOverviewDateRange(event.start_date, event.end_date)] : [stripEventSponsorClause(event.name), event.venue_name];
+61:   const facts = [{ value: event.purse == null ? null : formatPurseShort(event.purse), label: 'Purse' },
+62:     { value: event.venue_par == null ? null : `Par ${event.venue_par}`, label: event.venue_yardage == null ? '' : `${event.venue_yardage.toLocaleString('en-GB')} yds` },
+63:     { value: event.defending_champion ? surnameOf(event.defending_champion) : null, label: 'Defending' }].filter(f => f.value != null);
+64:   const totalRounds = roundsFromSchedule(event.start_date, event.end_date);
+65:   const movementRound = state === 'result' ? slotPlayedRound(board, round) : round;
+66:   const lead = slotLead(selection, board, t);
+67:   return <>
+68:     <article className="tour-slot" data-tour-slot={state} data-tour-slot-id={event.id} onClick={onOpen}>
+69:       <div className="tour-slot-photo" data-tour-slot-photo style={{ background: COURSE_GRADIENT }}>
+70:         {image && <img src={image} alt="" />}
+71:         <div className="tour-slot-fade" aria-hidden />
+72:         <div className="tour-slot-photo-copy">
+73:           <div className="tour-slot-kicker" data-tour-slot-kicker>
+74:             {state === 'live' && <><span className="tour-slot-live">● LIVE</span>{'\u00a0 '}</>}
+75:             {TOUR_DISPLAY[tour]} · {state === 'live' && delayedRound != null ? t('overview.hero.roundDelayed', { round: delayedRound }) : state === 'live' ? round === totalRounds ? t('overview.hero.finalRound') : `Round ${round}` : state === 'result' ? 'Final' : tag ? tags[tag] : 'Preview'}
+76:           </div>
+77:           <div className="tour-slot-title">{title}</div>
+78:           <div className="tour-slot-sub">{venue.filter(Boolean).join(' · ')}</div>
+79:         </div>
+80:       </div>
+
+src/features/tourhub/leaderboard/LeaderboardTab.tsx
+295:      tournament page's round-1 tee groups and last-year read, tab-only. */
+296:   const startsToday = preTournament && !!selected;
+297:   const liveOn = hookLive || startsToday;
+298:   const { data: r1Groups = [] } = useTeeTimesAll(startsToday ? selected?.id : null, 1, { enabled: startsToday });
+299:   const lastYearQuery = useTournamentLastYearTop4(startsToday ? selected?.id : null);
+300:   const [allTeesOpen, setAllTeesOpen] = useState(false);
+301:   const imageAdapter = useMemo(() => selected && liveOn ? [{ id: selected.id, venue_name: meta?.venue_name ?? selected.venue_name ?? meta?.name ?? null, venue_course_name: meta?.venue_course_name ?? null, venue_city: meta?.venue_city ?? selected.venue_city ?? null, venue_country: meta?.venue_country ?? selected.venue_country ?? null, venue_state: meta?.venue_state ?? null }] : [], [selected, liveOn, meta]);
+302:   const { data: imageMap } = useBatchCourseImages(imageAdapter);
+303:   const fieldQuery = usePickField(liveOn ? selected?.id ?? '' : '');
+304:   const courseHolesQuery = useTournamentCourseHoles(liveOn ? selected?.id : undefined);
+305:   const liveRound = effectiveCurrentRound(hookRound ?? 1, hookEntries);
+306:   const liveHeroState: Extract<HeroState, { kind: 'live' | 'suspended' }> = meta?.current_round_status === 'suspended' ? { kind: 'suspended', round: liveRound, totalRounds, reason: '' } : { kind: 'live', round: liveRound, totalRounds };
+307:   const liveRoundShared = useOverviewRoundState(liveOn && selected ? { id: selected.id, status: meta?.status ?? selected.status, currentRoundStatus: meta?.current_round_status } : null, liveOn ? liveHeroState : null, hookEntries);
+308:   const follows = useTourPlayerFollows(liveOn);
+309:   const tourSlugForPicks = selected?.tourSlug ?? null;
+310:   const { data: predictions } = useAIPredictions(liveOn && picksEnabledForTour(tourSlugForPicks) ? selected?.id ?? null : null);
+311: 
+312:   if (liveLoading && liveTournaments.length === 0) {
+313:     return <LeaderboardSkeleton variant="page" />;
+314:   }
+315: 
+316:   if (!selected) {
+317:     if (liveError) {
+318:       return (
+319:         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 32 }}>
+
+src/features/tourhub/tournament-v2/TournamentPage.tsx
+198:     });
+199:     return () => cancelAnimationFrame(frame);
+200:   }, [searchParams, isLoading, courseHolesQuery.isLoading, courseHolesQuery.data, tournamentId]);
+201: 
+202:   /* Brief 57: the live stroke/team page takes the overview's hybrid layout.
+203:      Its round state and current-round analysis are the overview's own reads
+204:      (same hooks and keys), so the hero and course agree with the Tour overview. */
+205:   const earlyHeroState = meta ? deriveHeroState({ id: meta.id, status: meta.status, startDate: meta.start_date ?? '', endDate: meta.end_date ?? '' } as HeroTournament) : null;
+206:   const pendingPlayoff = earlyHeroState?.kind === 'results' && earlyHeroState.variant === 'awaiting-playoff';
+207:   const liveHybridOn = (pulse.state === 'live' || pendingPlayoff) && !!meta && hasStrokeBoard(meta.event_type) && !isSkinsGame(meta.name);
+208:   // Brief 57D: Cup/Match raw rows belong to the photo only; stroke boards stay gated.
+209:   const contestFormat = eventFormat(meta?.event_type);
+210:   const contestHybridOn = pulse.state !== 'upcoming' && (contestFormat === 'cup' || contestFormat === 'match');
+211:   const liveRound = effectiveCurrentRound(meta?.current_round ?? 1, leaderboard ?? []);
+212:   const liveTotalRounds = roundsFromSchedule(meta?.start_date ?? null, meta?.end_date ?? null);
+213:   const liveHeroState: Extract<HeroState, { kind: 'live' | 'suspended' }> = meta?.current_round_status === 'suspended' ? { kind: 'suspended', round: liveRound, totalRounds: liveTotalRounds, reason: '' } : { kind: 'live', round: liveRound, totalRounds: liveTotalRounds };
+214:   const liveRoundShared = useOverviewRoundState(liveHybridOn && meta ? { id: meta.id, status: meta.status, currentRoundStatus: meta.current_round_status } : null, liveHybridOn ? liveHeroState : null, leaderboard ?? []);
+215:   const { data: liveRoundAnalysis } = useTournamentHoleAnalysis(liveHybridOn || skinsEvent || (contestHybridOn && pulse.state === 'live') ? tournamentId : null, liveRound);
+216:   const [holesOpen, setHolesOpen] = useState(false);
+217:   const [teeTimesOpen, setTeeTimesOpen] = useState(false);
+218:   const [fullBoardOpen, setFullBoardOpen] = useState(false);
+219:   const completedStrokeEarly = pulse.state==='completed' && hasStrokeBoard(meta?.event_type);
+220:   const weekFactsQuery = useTournamentWeekFacts(tournamentId, completedStrokeEarly);
+221: 
+222: 
+223: 
+224: 
+225: 
+
+src/features/tourhub/hooks/useEffectiveRound.ts
+1: /** EFFECTIVE ROUND WITHOUT THE FIELD — owner of the cheap read that gives
+2:  * exactly effectiveCurrentRound(providerRound, rows) (liveStateRules.ts) for
+3:  * surfaces that do not load the board. Consumers that already hold the full
+4:  * field rows (overview, feed post) keep calling effectiveCurrentRound(rows).
+5:  *
+6:  * Probes: existence reads on sr_leaderboards (select id, limit 1) for active
+7:  * rows (status null or not MC/CUT/WD/DQ/DNS/MDF, as isActiveEntry) with a
+8:  * non-null round_n for any n >= k, walking k = providerRound - 1 down to 1.
+9:  * The first probe covers round p-1 and every later round, because a score in
+10:  * any of them gives the answer p (min(p, highest + 1)) — this keeps a cancelled
+11:  * round or a lagging provider exact. Normal case: one probe; a provider one
+12:  * round ahead (RSM): two. When no round has scores, one
+13:  * extra probe asks whether any active row exists: none = empty board, keep the
+14:  * provider round (the 21d55d1 rule); some = round 1.
+15:  * One query key per (tournament, provider round), shared by every consumer;
+16:  * while loading (or not live) the provider round is returned. */
+17: import { useQueries, useQuery } from '@tanstack/react-query';
+18: import { supabase } from '@/integrations/supabase/client';
+19: 
+20: const OUT = ['MC', 'CUT', 'WD', 'DQ', 'DNS', 'MDF'];
+21: // Case-insensitive like isActiveEntry: ilike without wildcards is a case-insensitive equality.
+22: export const ACTIVE_FILTER = `status.is.null,and(${OUT.map((o) => `status.not.ilike.${o.toLowerCase()}`).join(',')})`;
+23: const MAX_CARD = 4; // effectiveCurrentRound reads round_1..round_4
+24: 
+25: export const EFFECTIVE_ROUND_STALE_MS = 60_000;
+26: export const effectiveRoundKey = (tournamentId: string | null | undefined, providerRound: number) =>
+27:   ['tourhub', 'effective-round', tournamentId ?? null, providerRound] as const;
+28: 
+29: export function normaliseProvider(providerRound: number | null | undefined): number {
+30:   return providerRound != null && Number.isFinite(providerRound) && providerRound >= 1 ? Math.floor(providerRound) : 1;
+31: }
+32: 
+33: /** Any active row with a score in round `from` or later (null = any active row). */
+34: async function probe(tournamentId: string, from: number | null): Promise<boolean> {
+35:   let q = supabase.from('sr_leaderboards').select('id').eq('tournament_id', tournamentId).or(ACTIVE_FILTER);
+36:   if (from != null) {
+37:     const cols: string[] = [];
+38:     for (let n = from; n <= MAX_CARD; n++) cols.push(`round_${n}.not.is.null`);
+39:     q = q.or(cols.join(','));
+40:   }
+41:   const { data, error } = await q.limit(1);
+42:   if (error) throw error;
+43:   return (data?.length ?? 0) > 0;
+44: }
+45: 
+46: export async function readEffectiveRound(tournamentId: string, providerRound: number): Promise<number> {
+47:   const p = normaliseProvider(providerRound);
+48:   if (p === 1) return 1;
+49:   for (let n = Math.min(p - 1, MAX_CARD); n >= 1; n--) {
+50:     // Nothing scored from round n+1 on (earlier probe), so a hit means highest = n, or more only on the first probe (answer p either way).
+51:     if (await probe(tournamentId, n)) return Math.max(1, Math.min(p, n + 1));
+52:   }
+53:   return (await probe(tournamentId, null)) ? 1 : p;
+54: }
+55: 
+56: function options(tournamentId: string | null | undefined, providerRound: number | null | undefined, live: boolean) {
+57:   const p = normaliseProvider(providerRound);
+58:   return {
+59:     queryKey: effectiveRoundKey(tournamentId, p),
+60:     enabled: Boolean(tournamentId && live && providerRound != null && p > 1),
+61:     staleTime: EFFECTIVE_ROUND_STALE_MS,
+62:     refetchInterval: EFFECTIVE_ROUND_STALE_MS,
+63:     queryFn: () => readEffectiveRound(tournamentId as string, p),
+64:   };
+65: }
+66: 
+67: /** Effective round for one event. `live` = the event is in progress; other
+68:  * events never probe. Null provider round stays null. */
+69: export function useEffectiveRound(tournamentId: string | null | undefined, providerRound: number | null | undefined, live = true): number | null {
+70:   const q = useQuery(options(tournamentId, providerRound, live));
+71:   if (providerRound == null) return null;
+72:   return live && q.data != null ? q.data : providerRound;
+73: }
+74: 
+75: /** Same reads for a list (island, side menu); keys are shared with useEffectiveRound. */
+76: export function useEffectiveRounds(events: ReadonlyArray<{ id: string; currentRound: number | null; live: boolean }>): Map<string, number | null> {
+77:   const results = useQueries({ queries: events.map((e) => options(e.id, e.currentRound, e.live)) });
+78:   return new Map(events.map((e, i) => [e.id, e.currentRound == null ? null : e.live && results[i]?.data != null ? results[i].data! : e.currentRound]));
+79: }
+
+src/features/tourhub/components/overview-v3/useOverviewRoundState.ts
+1: /** Photo and live sections share this round owner. The full tee read retains
+2:  * the hero's enabled rule and useTeeTimesAll key/options; its observers dedupe
+3:  * in React Query. The round is effectiveCurrentRound (liveStateRules.ts);
+4:  * LeadersGroup, Also this week and the feed tour post take round and delay
+5:  * from this same state.
+6:  * Tournament status/round status precede meta; failed tees never imply delay. */
+7: import type { HeroState } from './HybridHero.utils';
+8: import type { BoardEntry } from '../../leaderboard/BoardTable';
+9: import { useTournamentMeta } from '../../leaderboard/useTournamentMeta';
+10: import { useTeeTimesAll } from '../../tournament-v2/data/useTeeTimesAll';
+11: import { earliestTeeTime } from '../../overview/boardStarted';
+12: import { useRoundDelayClock } from '../../overview/roundDelay';
+13: import { overviewRoundState, type LiveStageInput } from './liveStateRules';
+14: 
+15: export interface OverviewRoundTournament { id: string; status?: string | null; currentRoundStatus?: string | null }
+16: export function useOverviewRoundState(tournament: OverviewRoundTournament | null, state: HeroState | Pick<LiveStageInput, 'kind' | 'round' | 'totalRounds'> | null, entries: BoardEntry[], now?: Date) {
+17:   const clock = useRoundDelayClock(now);
+18:   const on = !!tournament && (state?.kind === 'live' || state?.kind === 'suspended');
+19:   const metaQuery = useTournamentMeta(on ? tournament?.id : null);
+20:   const meta = metaQuery.isError ? null : metaQuery.data ?? null;
+21:   const input = on && state && (state.kind === 'live' || state.kind === 'suspended') ? {
+22:     kind: state.kind, round: state.round, totalRounds: state.totalRounds, entries,
+23:     status: tournament?.status ?? meta?.status, currentRoundStatus: tournament?.currentRoundStatus,
+24:     metaCurrentRoundStatus: meta?.current_round_status, cutRound: meta?.cut_round, now: clock,
+25:   } : null;
+26:   const base = input ? overviewRoundState(input) : null;
+27:   const teeQuery = useTeeTimesAll(tournament?.id, base?.teeRound ?? 1, { enabled: base?.wantTees ?? false });
+28:   const firstTee = teeQuery.isError ? null : earliestTeeTime(teeQuery.data);
+29:   return { on, meta, metaQuery, teeQuery, result: input ? overviewRoundState({ ...input, firstTee }) : null };
+30: }
+
+src/features/tourhub/components/overview-v3/HybridHero.tsx
+120:       id: tournament.id,
+121:       venue_name: tournament.venueName,
+122:       venue_course_name: tournament.venueCourseName,
+123:       venue_city: tournament.venueCity,
+124:       venue_state: tournament.venueState,
+125:       venue_country: tournament.venueCountry,
+126:     }] : [],
+127:     [tournament.id, tournament.venueName, tournament.venueCourseName, tournament.venueCity, tournament.venueState, tournament.venueCountry],
+128:   );
+129:   const { data: imageMap } = useBatchCourseImages(venueAdapter);
+130:   const venueImageUrl = tournament.id ? imageMap?.get(tournament.id) ?? null : null;
+131: 
+132:   /* The shared champion derivation (useOverviewChampion.ts) owns the board
+133:      read; the same rows feed the leader trio and the situation sentence. */
+134:   const { rows, needsInitials, champion, showChampion } = useOverviewChampion(slide, state);
+135: 
+136:   // Live before anyone tees off: the situation names the first tee time, read
+137:   // from the same tee-time source LeadersGroup uses.
+138:   // One round for every label: the provider's round capped by the scores.
+139:   const roundState: HeroState = useMemo(() => state.kind === 'live' || state.kind === 'suspended'
+140:     ? { ...state, round: effectiveCurrentRound(state.round, rows) } : state, [state, rows]);
+141:   const shared = useOverviewRoundState(tournament, roundState, rows, now);
+142:   const { notStarted = false, afterRound = null, delayedRound = null, firstTeeTime = null } = shared.result ?? {};
+143:   const zone = shared.meta?.course_timezone ?? shared.meta?.timezone ?? null;
+144:   useOverviewBandReady('photo', overviewQueryReady(shared.teeQuery, shared.result?.wantTees ?? false));
+145: 
+146:   const leader = isInPlayState(roundState) && !notStarted ? buildLeaderTrio(rows, needsInitials, tournament.tourSlug, t) : null;
+147:   /* Live states: AFTER ROUND n between rounds; the first tee in the leader slot before anyone starts. */
+148:   const firstTee = firstTeeTime ? venueTee(firstTeeTime, zone)?.time ?? formatTimeHm24(firstTeeTime) : null;
+149: 
+150:   const dates = tournament.startDate ? formatOverviewDateRange(tournament.startDate, tournament.endDate) : null;
+151: 
+152:   // Merged Airy: the photo owns the one sentence in every state. The
+153:   // champion strip retains its identity/score, never a duplicate narrative.
+154:   const upcoming = useUpcomingOverview(state.kind === 'upcoming' ? tournament.id : null);
+155:   const situation = state.kind === 'upcoming' ? upcomingSentence(upcoming.last, upcoming.field, upcoming.first, upcoming.zone) : situationSegments({
+156:         state: roundState,
+157:         entries: rows,
+158:         scheduledRounds: roundsFromSchedule(tournament.startDate, tournament.endDate),
+159:         headline: tournamentHeadlineSegments({ tournament, state: roundState, leaderboard: rows, t, firstTeeTime, closingRound: champion?.closingRound }),
+160:         t,
+161:       });
+162:   const situationNote = visibleSituationNote(tournament.situationNote, state, tournament.endDate, now);
+163: 
+164:   /* Brief 47: a featured skins game, live or finished, swaps in its skins hero. */
+
+src/features/tourhub/components/overview-v3/HybridHeroBands/HeroBoardBand.tsx
+395:   eventName,
+396:   eventTourCode,
+397:   eventSeasonYear,
+398:   picksOnly = false,
+399:   liveKind = null,
+400:   currentRoundStatus = null,
+401:   eventStatus = null,
+402:   now,
+403:   overviewHybrid = false,
+404:   eventEndDate = null,
+405:   tournamentPage,
+406: }: HeroBoardSectionProps) {
+407:   const { t } = useTranslation('tourhub');
+408:   /* LIVE STATES: one stage decision for facts, board, course and picks. */
+409:   // One round for every board label: the provider's round capped by the scores.
+410:   const currentRound = providerRound == null ? null : effectiveCurrentRound(providerRound, entries);
+411:   const live = useLiveOverview(!picksOnly && phase === 'live' && liveKind && currentRound != null && totalRounds != null ? tournamentId : null,
+412:     liveKind && currentRound != null && totalRounds != null ? { kind: liveKind, round: currentRound, totalRounds, entries, currentRoundStatus, status: eventStatus } : null, now);
+413:   const liveStageNow = live.on ? live.stage : null;
+414:   /* Before the first tee the feed gives every row position 1 and a 0 score;
+415:      a board of T1 E is false, so the board waits for the first started row. */
+416:   const hasBoard = phase !== 'upcoming' && shouldShowOverviewBoard(entries);
+417:   /* COMPLETED STATE: finished stroke-play events replace the ten-row board
+418:      with the shared CompletedWeekBlock. Null facts keep today's board. */
+419:   const completedStroke = !picksOnly && phase === 'completed' && hasStrokeBoard(eventType);
+420:   const weekFactsQuery = useTournamentWeekFacts(tournamentId, completedStroke);
+421:   const weekFacts = completedStroke ? weekFactsQuery.data ?? null : null;
+422:   const weekAnalysisQuery = useTournamentHoleAnalysis(overviewHybrid && completedStroke ? tournamentId : null, null);
+423: 
+424:   const { viewingTournamentId, viewingTourSlug } = useTourSelection();
+425:   const pickTourCode = eventTourCode ?? viewingTourSlug ?? 'pga';
+426:   const picksTid = picksOnly || tournamentPage ? tournamentId : (viewingTournamentId ?? tournamentId);
+427:   const picksEnabled = picksEnabledForTour(pickTourCode);
+428:   const predictionsQuery = useAIPredictions(picksEnabled ? picksTid : null);
+429:   const predictions = predictionsQuery.data;
+430:   const picks = (picksEnabled ? predictions?.topContenders ?? [] : []) as AITopContender[];
+431:   const hasPicks = picks.length > 0;
+432:   const [picksOpen, setPicksOpen] = useState(false);
+
+src/features/tourhub/overview/sections/AlsoWeekHybridCard.tsx
+25:     {upcoming && image ? <img className="ov48-also-photo" src={image} alt="" /> : null}
+26:     <div className="ov48-also-content"><div className="ov48-also-kicker">{fullTourLabel(tm.tourSlug, tm.tourName)} · {state}</div><b className="ov48-also-name">{tm.name}</b>{upcoming ? <div className="ov48-also-score"><span>Starts in</span><b>{days} {days === 1 ? 'day' : 'days'}</b></div> : leaders.map((r, i) => <div key={i} className={i === 0 ? 'ov48-also-score' : 'ov48-also-score ov48-also-second'}><span>{r.name}</span><b className={r.under ? 'ov48-under' : undefined}>{r.figure}</b></div>)}</div>
+27:   </Button>;
+28: }
+29: export function AlsoWeekHybridCard(props: Props) {
+30:   if (props.slide.type !== 'upcoming' && isSkinsGame(props.slide.tournament.name)) return <SkinsEventCard {...props} />;
+31:   const ranked = props.entries.filter(e => e.position != null && e.score != null).sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity));
+32:   const positions = [...new Set(ranked.map(e => e.position))].slice(0, 2);
+33:   const leaders = positions.map(pos => { const group = ranked.filter(e => e.position === pos); const row = group[0]; return { name: group.length > 1 ? `${group.length} tied` : surnameOf(row?.player?.full_name ?? row?.team?.abbr_name ?? ''), figure: row?.score != null ? fmtScore(row.score) : '', under: row?.score != null && row.score < 0 }; });
+34:   if (!leaders.length && props.slide.tournament.leaderName && props.slide.tournament.leaderScore != null) leaders.push({ name: surnameOf(props.slide.tournament.leaderName), figure: fmtScore(props.slide.tournament.leaderScore), under: props.slide.tournament.leaderScore < 0 });
+35:   const slide = props.slide.type === 'live' ? { ...props.slide, tournament: { ...props.slide.tournament, currentRound: effectiveCurrentRound(props.slide.tournament.currentRound, props.entries) } } : props.slide;
+36:   return <EventCard slide={slide} now={props.now} leaders={leaders} />;
+37: }
+38: function SkinsEventCard({ slide, entries, now }: Props) {
+39:   const skins = useSkinsGame(slide.tournament.id, entries, true, 0, { finished: slide.type === 'completed', championId: slide.tournament.winnerId ?? null });
+40:   const rows = skins.result?.players ?? []; const scores = [...new Set(rows.map(p => p.skins))].slice(0, 2);
+41:   const leaders = scores.map((n, i) => { const group = rows.filter(p => p.skins === n); return { name: group.length > 1 ? `${group.length} tied` : group[0]?.surname ?? '', figure: i === 0 ? `${n} skins` : String(n) }; });
+42:   return <EventCard slide={slide} now={now} leaders={leaders} />;
+43: }
+
+src/features/tourhub/overview/sections/useOverviewNewsData.ts
+20:     .select('id,tournament_id,position,position_tied,score,today,today_round,thru,status,round_1,round_2,round_3,round_4,player:sr_players!sr_leaderboards_player_id_fkey(id,full_name,last_name)')
+21:     .in('tournament_id', tournamentIds).in('player_id', playerIds).limit(1000);
+22:   if (error) throw error;
+23:   return data ?? [];
+24: }
+25: export function liveNewsRounds(cache: TournamentsCache | undefined): Map<string, number> {
+26:   const rounds = new Map<string, number>();
+27:   for (const event of cache?.live ?? []) {
+28:     const state = deriveHeroState({ status: event.status, startDate: event.start_date, endDate: event.end_date, currentRound: event.current_round } as HeroTournament);
+29:     if (isInPlayState(state)) rounds.set(event.id, state.round);
+30:   }
+31:   return rounds;
+32: }
+33: export function useOverviewNewsData(stories: TourStory[]) {
+34:   const cache = useQuery<TournamentsCache>({ queryKey: ['tournaments-cache'], enabled: false });
+35:   const { ids: follows } = useTourPlayerFollows(stories.length > 0);
+36:   const providerRounds = liveNewsRounds(cache.data);
+37:   const effective = useEffectiveRounds([...providerRounds].map(([id, currentRound]) => ({ id, currentRound, live: true })));
+38:   const rounds = new Map([...providerRounds].map(([id, r]) => [id, effective.get(id) ?? r] as const));
+39:   const liveStories = stories.filter(story => story.tournament_id && rounds.has(story.tournament_id));
+40:   const tournamentIds = [...new Set(liveStories.flatMap(story => story.tournament_id ? [story.tournament_id] : []))].sort();
+41:   const playerIds = [...new Set(liveStories.flatMap(storyPlayerIds))].sort();
+42:   const boards = useQuery({ queryKey: ['overview-news-boards', tournamentIds, playerIds], enabled: tournamentIds.length > 0 && playerIds.length > 0,
+43:     queryFn: () => readNewsBoards(tournamentIds, playerIds), staleTime: 30_000, refetchInterval: 60_000, refetchOnWindowFocus: true });
+44:   const followed = [...new Set(stories.flatMap(storyPlayerIds))].filter(id => follows.has(id)).sort();
+45:   const names = useQuery({ queryKey: ['overview-news-player-names', followed], enabled: followed.length > 0, staleTime: Infinity,
+46:     queryFn: async () => {
+47:       const { data, error } = await supabase.from('sr_players').select('id,full_name,last_name').in('id', followed);
+48:       if (error) throw error;
+49:       return data ?? [];
+50:     } });
+
+src/features/tourhub/overview/sections/OnTheCourse.tsx
+182: }
+183: 
+184: /**
+185:  * CutWatchLine — one line under the stat band during the cut round only.
+186:  * Projections are only ever shown while current_round === cut_round (see
+187:  * resolveCutDisplay); a stale projection after the cut has landed is never
+188:  * displayed. Tours without a projection (LPGA, Champions, Evans) render
+189:  * nothing — no heading, no placeholder, and no derived figure.
+190:  */
+191: export function CutWatchLine({ tournamentId }: { tournamentId: string | undefined }) {
+192:   const { t } = useTranslation('tourhub');
+193:   const { data: meta } = useTournamentMeta(tournamentId ?? null, { live: true });
+194:   const currentRound = useEffectiveRound(tournamentId, meta?.current_round ?? null, (meta?.status ?? '').toLowerCase() === 'inprogress');
+195: 
+196:   const cut = resolveCutDisplay({
+197:     status: meta?.status ?? null,
+198:     currentRound,
+199:     cutRound: meta?.cut_round ?? null,
+200:     cutline: meta?.cutline ?? null,
+201:     projectedCutline: meta?.projected_cutline ?? null,
+202:   });
+203: 
+204:   if (cut.kind !== 'projected' || cut.cutline == null) return null;
+205: 
+206:   return (
+207:     <div style={{ padding: `0 ${SPACE.pagePadX}px 10px` }}>
+208:       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+209:         <span style={{ ...LABEL, color: A.INK }}>{t('tour.projectedCut')}</span>
+210:         <span style={{ fontSize: 14, fontWeight: 700, color: A.INK, ...FIGS }}>
+
+src/features/tourhub/overview/sections/AlsoThisWeek.tsx
+32: }
+33: 
+34: export function AlsoThisWeek() {
+35:   const { t } = useTranslation('tourhub');
+36:   const now = useRoundDelayClock();
+37:   const { alsoWeek: others } = useOverviewEventsAbove();
+38:   const data = useAlsoWeekData(others);
+39:   useSectionReady('alsoThisWeek', others.length === 0 || settled(data));
+40:   const follows = useTourPlayerFollows(others.length > 0);
+41:   const liveCount = others.filter(s => s.type === 'live').length;
+42:   /* Brief 15: the single-live-event title reads the effective round, like the event card. */
+43:   const only = others.length === 1 && others[0].type === 'live' ? others[0] : null;
+44:   const onlyRound = useEffectiveRound(only?.tournament.id, only?.tournament.currentRound ?? null, !!only);
+45:   if (others.length === 0) return null;
+46:   const title = alsoWeekTitle(t, others.map(s => ({ name: s.tournament.name, live: s.type === 'live' })), onlyRound);
+47:   return <section data-overview-band="alsoThisWeek"><HybridHead eyebrow={t('overview.alsoThisWeek.title')} title={title}/><div className="ov48-rail">{others.map(slide => <AlsoWeekHybridCard key={slide.tournament.id} slide={slide} entries={data.isError ? [] : data.data?.boards.get(slide.tournament.id) ?? []} now={now} />)}</div></section>;
+48: }
+
+src/features/pro-profile/LinkedProSections.tsx
+22: const scrambling=(r:Stats)=>rawNumber(r.raw_data,'scrambling')??rawNumber(r.raw_data,'scrambling_pct');
+23: export function HowProPlays({ data, owner=false, first }: {data:{player:Stats|null;rows:Stats[]};owner?:boolean;first?:string}) {
+24:   if(!data.player)return null;
+25:   const specs:[string,(r:Stats)=>number|null,string][]=[['Driving distance',r=>r.driving_distance,'yds'],['Fairways hit',r=>r.driving_accuracy,'%'],['Greens in reg.',r=>r.greens_in_reg,'%'],['Putts per round',r=>r.putting_average,''],['Scrambling',scrambling,'%']];
+26:   const bars=specs.flatMap(([label,get,unit])=>{const value=data.player?get(data.player):null,values=data.rows.map(get).filter((v):v is number=>v!=null);if(value==null||!values.length)return [];return [{label,value,average:values.reduce((a,b)=>a+b,0)/values.length,max:Math.max(...values,value)*1.1,unit,rank:1+values.filter(v=>label==='Putts per round'?v<value:v>value).length}];});
+27:   if(!bars.length)return null;
+28:   return <section className="pro-profile-section"><div className="pro-profile-heading" style={{marginBottom:0}}><h2>{profileTitles.proHowEyebrow(owner,first).toUpperCase()}</h2><span className="pro-profile-source">From the tour</span></div><ProfileSectionTitle after={8}>{profileTitles.proGame(owner,first)}</ProfileSectionTitle><div className="pro-profile-card"><div className="pro-profile-bars">{bars.map(b=><div key={b.label}><div className="pro-profile-bar-label"><span>{b.label}</span><span><b>{b.value.toFixed(b.unit?0:1)}{b.unit==='%'?'%':` ${b.unit}`}</b> · tour {b.average.toFixed(b.unit?0:1)}</span></div><div className="pro-profile-track"><i style={{width:`${b.value/b.max*100}%`}}/><u style={{left:`${b.average/b.max*100}%`}}/></div></div>)}</div><div className="pro-profile-ranks">{bars.map(b=><span key={b.label}>#{b.rank} · {b.label}</span>)}</div></div></section>;
+29: }
+30: export function useLinkedProLive(playerId:string){return useQuery({queryKey:['pro-profile','live',playerId],enabled:!!playerId,staleTime:30_000,refetchInterval:60_000,queryFn:async()=>{
+31:   const {data,error}=await supabase.from('sr_leaderboards').select('tournament_id,position,position_tied,score,thru,today,tournament:sr_tournaments!inner(name,status,current_round,venue_course_name,venue_name)').eq('player_id',playerId).eq('tournament.status','inprogress').limit(1).maybeSingle();if(error)throw error;
+32:   if(!data)return null;
+33:   const {data:holes,error:holeError}=await supabase.from('sr_scorecards').select('hole_number,round_number,score_to_par').eq('tournament_id',data.tournament_id).eq('player_id',playerId).order('hole_number');if(holeError)throw holeError;
+34:   return {...data,holes:holes??[]};
+35: }});}
+36: export function LinkedLiveCard({data,playerId,name,tour,owner=false,first=name.split(' ')[0]||name}:{data:NonNullable<ReturnType<typeof useLinkedProLive>['data']>;playerId:string;name:string;tour:string;owner?:boolean;first?:string}){
+37:   const [open,setOpen]=useState(false);
+38:   const round=useEffectiveRound(data.tournament_id,data.tournament.current_round);
+39:   return <section className="pro-profile-section"><div className="pro-profile-heading" style={{marginBottom:0}}><h2>THIS WEEK</h2><span className="pro-profile-source">From the tour</span></div><ProfileSectionTitle after={8}>{profileTitles.proThisWeek(owner,name)}</ProfileSectionTitle><div className="pro-profile-card"><span className="pro-profile-kicker pro-profile-up">LIVE · {tour.toUpperCase()}</span><h3>{data.tournament.name}</h3><div className="pro-profile-venue">{data.tournament.venue_course_name??data.tournament.venue_name} · Round {round}</div><div className="pro-profile-live-position"><div><strong>{data.position_tied?'T':''}{data.position??'—'}</strong><small>Thru {data.thru??'—'}</small></div><div className="pro-profile-live-score"><b className={(data.score??0)<0?'pro-profile-under':''}>{scoreLabel(data.score)}</b><span>Today <em className={(data.today??0)<0?'pro-profile-under':''}>{scoreLabel(data.today)}</em></span></div></div><div className="pro-profile-holes">{Array.from({length:18},(_,i)=>{const hole=data.holes.find(h=>h.hole_number===i+1&&h.round_number===round);return <i key={i} data-tone={hole?.score_to_par==null?'empty':hole.score_to_par<0?'under':hole.score_to_par>0?'over':'par'}/>;})}</div><Button className="pro-profile-command" onClick={()=>setOpen(true)}>{owner ? 'Follow your round, shot by shot' : `Follow ${first}'s round, shot by shot`}</Button></div><ScorecardSheet open={open} onClose={()=>setOpen(false)} tournamentId={data.tournament_id} target={{playerId,playerName:name,position:data.position,positionTied:data.position_tied,total:data.score,today:data.today,thru:data.thru}}/></section>;
+40: }
+
+src/features/tourhub/hooks/usePlayerState.ts
+112:         .maybeSingle();
+113: 
+114:       // Deliberate swallow: the live row only powers the LiveNow strip;
+115:       // an error degrades to "strip hidden", never to wrong live data.
+116:       if (error) {
+117:         console.error('[usePlayerState] live row error:', error);
+118:         return null;
+119:       }
+120:       return (data as unknown as LiveRow) ?? null;
+121:     },
+122:   });
+123: }
+124: 
+125: export function usePlayerState(playerId: string | undefined): PlayerStateData {
+126:   const { data: liveRow } = useLivePlayerRow(playerId);
+127:   // pull a generous window so we can derive Recent + In-form + Inactive from one source
+128:   const { data: results } = usePlayerResults(playerId, 30);
+129: 
+130:   // Subscribe to Realtime for the live tournament so push updates invalidate.
+131:   useLeaderboardRealtime(liveRow?.tournament_id ?? null);
+132:   const effectiveRound = useEffectiveRound(liveRow?.tournament_id ?? null, liveRow?.tournament?.current_round ?? null, Boolean(liveRow?.tournament));
+133: 
+134:   // Re-render every 60s so the "7 days ago" cutoff is fresh on long-lived sessions.
+135:   const [, setTick] = useState(0);
+136:   useEffect(() => {
+137:     const t = setInterval(() => setTick((n) => n + 1), 60_000);
+138:     return () => clearInterval(t);
+139:   }, []);
+140: 
+141:   // ── 1. Live ────────────────────────────────────────────────────────────
+142:   if (liveRow && liveRow.tournament) {
+143:     return {
+144:       state: 'live',
+145:       liveData: {
+146:         tournamentId: liveRow.tournament_id,
+147:         tournamentName: liveRow.tournament.name,
+148:         currentRound: effectiveRound,
+149:         scoreText: formatScoreText(liveRow.score, liveRow.thru),
+
+src/features/tourhub/components/TourIsland.tsx
+32: 
+33: const INK = '#F8FAFC';
+34: const DIM = 'rgba(248,250,252,0.42)';
+35: const GREEN = TOUR_LIVE_GREEN;
+36: 
+37: /**
+38:  * What the island shows for the current tab and tour in view. Shared by the
+39:  * ChromeIsland slot (TourHubChromeBridge) and the sub-tab header control, so
+40:  * both surfaces of the same page never disagree.
+41:  */
+42: export function useTourIslandDescriptor(activeTab: string): IslandDescriptor {
+43:   const { rows, ready: rowsReady } = useTourPickerRows();
+44:   const { selectedTourSlug, viewingTourSlug, appliedTourSlug } = useTourSelection();
+45:   const activeMajor = useActiveMensMajor();
+46:   const liveQuery = useLiveTournaments();
+47:   const { data: liveTournaments } = liveQuery;
+48:   const liveRows = Array.isArray(liveTournaments)
+49:     ? liveTournaments.filter((tt) => (tt.status || '').toLowerCase() === 'inprogress')
+50:     : [];
+51:   const liveRoundById = useEffectiveRounds(liveRows.map((tt) => ({ id: tt.id, currentRound: tt.currentRound, live: true })));
+52:   const activeTourSlug = appliedTourSlug ?? selectedTourSlug ?? viewingTourSlug ?? 'all';
+53:   // Brief 66 §5: one shared "this week" count. All tours on every tab; a single
+54:   // tour only on the Schedule (other tabs keep their live/starts captions).
+55:   const countTour = activeTourSlug === 'all' ? null : activeTourSlug;
+56:   const wantsCount = activeTab !== 'live' && activeTourSlug !== 'major' && (activeTourSlug === 'all' || activeTab === 'schedule');
+57:   const weekCount = useThisWeekCount(countTour, wantsCount);
+58:   return islandDescriptor({
+59:     activeTab,
+60:     activeTourSlug,
+61:     rows,
+62:     liveCount: liveRows.length,
+63:     major: activeMajor,
+64:     liveRound: (id) => (id ? liveRoundById.get(id) ?? null : null),
+65:     rowsReady,
+66:     liveReady: settled(liveQuery),
+67:     weekCount: wantsCount ? weekCount : null,
+68:   });
+
+src/features/tourhub/components/TourSideMenu.tsx
+82:   onSettings,
+83:   onProfile,
+84:   onSignOut,
+85: }) => {
+86:   const { t } = useTranslation('tourhub');
+87:   const navigate = useNavigate();
+88:   const reduced = usePrefersReducedMotion();
+89:   const [mounted, setMounted] = useState(open);
+90:   const [visible, setVisible] = useState(false);
+91:   const { data: liveTournaments, isFetched: liveFetched, isLoading: liveLoading } = useLiveTournaments();
+92:   // Persisted query caches can briefly contain an old non-array response shape.
+93:   // The menu is navigation and must remain usable while that cache refreshes.
+94:   const tournamentRows = Array.isArray(liveTournaments) ? liveTournaments : [];
+95:   const inProgress = tournamentRows.filter((tt) => (tt.status || '').toLowerCase() === 'inprogress');
+96:   const liveCount = inProgress.length;
+97:   const effectiveRounds = useEffectiveRounds(inProgress.map((tt) => ({ id: tt.id, currentRound: tt.currentRound, live: true })));
+98:   const showLive = liveFetched && tournamentRows.length > 0;
+99: 
+100: 
+101:   // Mount on open; unmount after exit transition.
+102:   useEffect(() => {
+103:     if (open) {
+104:       setMounted(true);
+105:       // next frame → animate in
+106:       const r = requestAnimationFrame(() => setVisible(true));
+107:       return () => cancelAnimationFrame(r);
+108:     } else if (mounted) {
+109:       setVisible(false);
+110:       const t = setTimeout(() => setMounted(false), DURATION + 20);
+111:       return () => clearTimeout(t);
+112:     }
+113:   }, [open, mounted]);
+114: 
+115:   useEffect(() => {
+116:     if (!open) return;
+117:     lockBodyScroll();
+118:     return () => unlockBodyScroll();

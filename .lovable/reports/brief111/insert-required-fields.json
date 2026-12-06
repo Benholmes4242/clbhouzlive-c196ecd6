@@ -1,0 +1,48 @@
+{
+  "sr_tournaments": [
+    "name",
+    "sr_id"
+  ],
+  "sr_players": [
+    "sr_id"
+  ],
+  "sr_course_holes": [
+    "hole_number"
+  ],
+  "sr_world_rankings": [
+    "rank",
+    "ranking_date"
+  ],
+  "sr_team_players": [
+    "player_id",
+    "position_in_team",
+    "team_id"
+  ],
+  "sr_leaderboards": [],
+  "sr_tee_times": [
+    "round_number",
+    "tee_time"
+  ],
+  "sr_tee_time_players": [],
+  "sr_hole_statistics": [
+    "hole_number"
+  ],
+  "sr_player_statistics": [],
+  "sr_scorecards": [
+    "hole_number",
+    "round_number"
+  ],
+  "sr_player_profiles": [],
+  "sr_courses": [
+    "name",
+    "sr_id"
+  ],
+  "sr_seasons": [
+    "name",
+    "sr_id",
+    "tour_id",
+    "tour_name",
+    "year"
+  ],
+  "sr_tournament_summaries": []
+}

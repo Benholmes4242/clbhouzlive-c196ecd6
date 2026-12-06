@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/tourSyncOverviewBoards.test.ts (8 tests) 51ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:11:52
+   Duration  8.12s (transform 2.82s, setup 266ms, collect 4.33s, tests 51ms, environment 2.09s, prepare 148ms)
+
+JSON report written to /dev-server/.lovable/reports/brief111/focused/tourSyncOverviewBoards.json

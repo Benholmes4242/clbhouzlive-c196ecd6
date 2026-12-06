@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Brief 111: confirmed partial tournament upsert failure; replace with diffed update-by-id, audit December 4 writers, surface failures on existing run log.
+- [ ] Brief 111: new sync/real-board fixtures individually, four sequential JSON shards against Brief 110 0992620fa1 (12,181 / 1,059), per-file reconciliation and committed report; no SQL/migrations/feed_config.
+
 - [x] Brief 110: non-club app draft and new test file written; club hero untouched, no SQL/migrations or existing test edits; baseline d56659bfa3 is 12,055 tests / 1,058 files. Draft remains incomplete pending ruling and verification.
 - [x] Brief 110: Ben ruled built golfer hero dimensions win older mock measurements; ProfileCoverBand and pf98 geometry stay unchanged, including 56px avatar, cover, kicker, name and 44px/radius14 actions.
 - [x] Brief 110: seven unchanged non-club files each ran once: 105 passed / 63 failed / 168 cases; all failures, exact errors and proposals recorded together, including one section-9 club-loading assertion and Router errors. Planned single stop reached.

@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/tourCloseOnlyWhenFinal.test.ts (6 tests) 16ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:15:19
+   Duration  2.80s (transform 198ms, setup 163ms, collect 196ms, tests 16ms, environment 1.29s, prepare 119ms)
+
+JSON report written to /dev-server/.lovable/reports/brief111/focused/tourCloseOnlyWhenFinal.json

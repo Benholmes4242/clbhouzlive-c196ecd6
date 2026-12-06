@@ -21,6 +21,7 @@ import { shouldFetchLeaderboard, shouldFetchScorecards, shouldFetchHoleStats, sh
 import { logSportradarCall } from '../_shared/sportradarCallLog.ts'
 import { chunkRows, readAllRows, writeChangedRows, type SyncRow } from '../_shared/rowDiff.ts'
 import { getTourSlug } from '../_shared/tourSlug.ts'
+import { createTournamentPatchQueue, writeTournamentPatches, tournamentRunSummary, recordTournamentWriteFailure, type TournamentPatch } from './tournamentWrites.ts';
 import { LIVE_POLL_STATUSES, STALE_AUTO_CLOSE_STATUSES, CLOSED_FEED_STATUSES, statusToWrite, soleWinnerSrId, shouldDateClose, dateClosePayload } from './liveStatus.ts'
 
 const getAccessLevel = () => Deno.env.get('SPORTRADAR_ACCESS_LEVEL') || 'production';
@@ -59,73 +60,12 @@ interface TournamentSyncResult {
   durationMs: number;
 }
 
-type TournamentPatch = { id: string; values: Record<string, unknown> };
-
 function noteLiveWrite(supabase: any, table: string, counts: any) {
   if (!counts) return;
   const all = (supabase as any).__brief101Writes ??= new Map<string, any>();
   const prior = all.get(table) ?? { considered: 0, written: 0, skipped: 0, failed: 0 };
   for (const key of ['considered', 'written', 'skipped', 'failed']) prior[key] += counts[key] ?? 0;
   all.set(table, prior);
-}
-
-async function writeTournamentPatches(supabase: any, patches: TournamentPatch[], label: string) {
-  const totals: any = { considered: 0, written: 0, skipped: 0, failed: 0 };
-  const failedIds = new Set<string>();
-  if (!patches.length) return { counts: totals, failedIds };
-  const columns = [...new Set(patches.flatMap(patch => ['id', ...Object.keys(patch.values)]))].join(',');
-  const current = await readAllRows((from, to) => supabase.from('sr_tournaments')
-    .select(columns).in('id', patches.map(patch => patch.id)).order('id', { ascending: true }).range(from, to), label);
-
-  // A failed current-row read falls back to update-only writes, never sparse
-  // upserts that could insert an incomplete tournament.
-  if (current === null) {
-    for (const patch of patches) {
-      const counts = await writeChangedRows({
-        rows: [{ id: patch.id, ...patch.values }], current: null, keys: ['id'], label,
-        upsert: async () => {
-          const result = await supabase.from('sr_tournaments').update(patch.values).eq('id', patch.id);
-          if (result.error) failedIds.add(patch.id);
-          return result;
-        },
-      });
-      for (const key of ['considered', 'written', 'skipped', 'failed']) totals[key] += (counts as any)[key];
-    }
-  } else {
-    const counts = await writeChangedRows({
-      rows: patches.map(patch => ({ id: patch.id, ...patch.values })), current, keys: ['id'], label,
-      upsert: async rows => {
-        const result = await supabase.from('sr_tournaments').upsert(rows, { onConflict: 'id' });
-        if (result.error && rows.length === 1) failedIds.add(String(rows[0].id));
-        return result;
-      },
-    });
-    Object.assign(totals, counts);
-  }
-    console.log(`[TournamentWrites] ${label} rows_considered=${totals.considered} rows_written=${totals.written} rows_skipped=${totals.skipped} rows_failed=${totals.failed}`);
-  noteLiveWrite(supabase, 'sr_tournaments', totals);
-  return { counts: totals, failedIds };
-}
-
-function createTournamentPatchQueue(supabase: any) {
-  const patches: TournamentPatch[] = [];
-  return {
-    enqueue(id: string, values: Record<string, unknown>) { patches.push({ id, values }); },
-    async flush() {
-      const groups = new Map<string, TournamentPatch[]>();
-      for (const patch of patches) {
-        const shape = Object.keys(patch.values).sort().join(',');
-        groups.set(shape, [...(groups.get(shape) ?? []), patch]);
-      }
-      const totals: any = { considered: 0, written: 0, skipped: 0, failed: 0 };
-      for (const [shape, rows] of groups) {
-        const { counts } = await writeTournamentPatches(supabase, rows, `queued ${shape}`);
-        for (const key of ['considered', 'written', 'skipped', 'failed']) totals[key] += (counts as any)[key];
-      }
-      patches.length = 0;
-      return totals;
-    },
-  };
 }
 
 Deno.serve(async (req) => {
@@ -157,6 +97,7 @@ Deno.serve(async (req) => {
       .select()
       .single();
     const syncLogId = syncLog?.id;
+    (supabase as any).__tournamentWriteRunId = syncLogId;
 
     // ── Housekeeping (lightweight, every invocation — no API calls) ───
     const now = new Date();
@@ -225,6 +166,7 @@ Deno.serve(async (req) => {
         const { data: closedRow, error: rowError } = await closeStale([id]);
         if (rowError) {
           staleCounts.failed++;
+          recordTournamentWriteFailure(supabase, { id, name: staleCandidates?.find(t => t.id === id)?.name ?? id, message: rowError.message });
           console.error(`[LiveSync] Date close failed for ${id}:`, rowError.message);
         } else {
           staleCounts.written += closedRow?.length ?? 0;
@@ -363,8 +305,8 @@ Deno.serve(async (req) => {
       console.log(`[LiveSync] ${msg}`);
       if (syncLogId) {
         await supabase.from('sr_sync_log').update({
-          status: 'success', records_synced: 0, completed_at: new Date().toISOString(),
-          error_message: JSON.stringify({ message: msg, writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) })
+          ...tournamentRunSummary(supabase, { message: msg, writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) }),
+          records_synced: 0, completed_at: new Date().toISOString()
         }).eq('id', syncLogId);
       }
       return new Response(
@@ -390,8 +332,8 @@ Deno.serve(async (req) => {
 
     if (syncLogId) {
       await supabase.from('sr_sync_log').update({
-        status: 'success', records_synced: totalRecords, completed_at: new Date().toISOString(),
-        error_message: JSON.stringify({ writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) }),
+        ...tournamentRunSummary(supabase, { writes: Object.fromEntries((supabase as any).__brief101Writes ?? []) }),
+        records_synced: totalRecords, completed_at: new Date().toISOString(),
       }).eq('id', syncLogId);
     }
 
@@ -461,7 +403,7 @@ async function syncTournament(
       last_live_sync: new Date().toISOString(),
       current_round: active.round,
       current_round_status: roundStatusToWrite,
-    });
+    }, tournament.name);
     return {
       name: tournament.name,
       records: 0,
@@ -641,7 +583,7 @@ async function syncTournament(
     if (roundToWrite !== undefined) updatePayload.current_round = roundToWrite;
     updatePayload.current_round_status = 'complete';
 
-    const { failedIds: closeFailures } = await writeTournamentPatches(supabase, [{ id: tournament.id, values: updatePayload }], 'feed-final close');
+    const { failedIds: closeFailures } = await writeTournamentPatches(supabase, [{ id: tournament.id, name: tournament.name, values: updatePayload }], 'feed-final close');
     const closeError = closeFailures.has(tournament.id);
 
     if (!closeError) {
@@ -756,7 +698,7 @@ async function syncTournament(
       updatePayload.current_round = roundToWrite;
       updatePayload.current_round_status = roundStatusToWrite;
     }
-    tournamentPatches.enqueue(tournament.id, updatePayload);
+    tournamentPatches.enqueue(tournament.id, updatePayload, tournament.name);
   }
 
   const durationMs = Date.now() - tStart;
@@ -905,7 +847,7 @@ async function resolveToLiveStatus(
       const hasLiveData = await checkForLiveLeaderboard(apiKey, tour, year, tournament.sr_id, tournament.name);
 
       if (hasLiveData) {
-        livePatches.push({ id: tournament.id, values: { status: 'inprogress', last_live_sync: new Date().toISOString() } });
+        livePatches.push({ id: tournament.id, name: tournament.name, values: { status: 'inprogress', last_live_sync: new Date().toISOString() } });
       } else {
         results.push({
           tournamentId: tournament.id, tournamentName: tournament.name,
