@@ -58,11 +58,11 @@ This ensures that you're testing the behavior the user would see in the browser.
     at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
     at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
 
- ✓ src/test/cb115BusinessFollowers.test.tsx (16 tests) 416ms
+ ✓ src/test/cb115BusinessFollowers.test.tsx (16 tests) 378ms
 
  Test Files  1 passed (1)
       Tests  16 passed (16)
-   Start at  10:40:51
-   Duration  3.78s (transform 618ms, setup 130ms, collect 1.01s, tests 416ms, environment 1.24s, prepare 104ms)
+   Start at  10:51:10
+   Duration  3.24s (transform 537ms, setup 110ms, collect 925ms, tests 378ms, environment 876ms, prepare 85ms)
 
 JSON report written to /dev-server/.lovable/reports/brief110/focused/cb115BusinessFollowers.json

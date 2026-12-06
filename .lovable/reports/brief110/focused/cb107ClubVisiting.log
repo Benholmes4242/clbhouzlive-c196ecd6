@@ -1,0 +1,52 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/cb107ClubVisiting.test.tsx (22 tests | 1 failed) 965ms
+   ✓ CB107 Visiting contacts > Book is always Soon and toast-only even with a booking URL 97ms
+   ✓ CB107 Visiting contacts > Directions shows address_label as the title at address precision and tracks the existing maps handler 13ms
+   ✓ CB107 Visiting contacts > Directions joins street city and postcode as the title at address precision 8ms
+   ✓ CB107 Visiting contacts > Directions with a pin and no address uses Directions and the course place 11ms
+   ✓ CB107 Visiting contacts > Directions uses the business region before the course region 4ms
+   ✓ CB107 Visiting contacts > Directions is absent without location or a complete pin 3ms
+   ✓ CB107 Visiting contacts > region-level location shows Directions with the place, not the label 5ms
+   ✓ CB107 Visiting contacts > a postcode-level address is shown as the title 5ms
+   ✓ CB107 Visiting contacts > a pin with no precision shows Directions with the place 5ms
+   ✓ CB107 Visiting contacts > website is present only when set and opens a normalized URL with tracking 11ms
+   ✓ CB107 Visiting contacts > phone is present only when set and invokes tel with call tracking 8ms
+   ✓ CB107 Visiting contacts > email is present only when set and invokes mailto without action tracking 8ms
+   ✓ CB107 Visiting contacts > facilities retain stored order 4ms
+   ✓ CB107 Visiting contacts > socials reuse every SOCIAL_CONFIG URL and omit empty values 293ms
+   ✓ CB107 opening hours > open today uses the viewer day and en dash; week starts collapsed and toggles 25ms
+   ✓ CB107 opening hours > closed today is reported from today rather than another entry 8ms
+   ✓ CB107 opening hours > no entry today shows Opening hours without a subtitle 10ms
+   ✓ CB107 opening hours > the shared display rule hides disabled and empty hours 5ms
+   ✓ CB107 page integration > club Visiting follows What golfers say; contact rows and About are gone 276ms
+   ✓ CB107 page integration > no tab bar when only Posts remains; Posts content renders directly 47ms
+   ✓ CB107 page integration > Team stays conditional and moves into Visiting as Meet the team 48ms
+   × CB107 page integration > a non-club adds Visiting contacts with no tabs; From {name} follows Visiting 63ms
+     → Missing hero
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cb107ClubVisiting.test.tsx > CB107 page integration > a non-club adds Visiting contacts with no tabs; From {name} follows Visiting
+Error: Missing hero
+ ❯ src/test/cb107ClubVisiting.test.tsx:279:22
+    277|     expect(container.querySelector('[data-club-visiting]')).toBeTruthy…
+    278|     const hero = container.querySelector<HTMLElement>('[data-club-hero…
+    279|     if (!hero) throw new Error('Missing hero');
+       |                      ^
+    280|     fireEvent.click(within(hero).getByRole('button', { name: 'Book' })…
+    281|     expect(openExternalUrl).toHaveBeenCalledWith('https://book.example…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  10:52:15
+   Duration  6.13s (transform 1.68s, setup 150ms, collect 2.99s, tests 965ms, environment 1.05s, prepare 89ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/cb107ClubVisiting.json

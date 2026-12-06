@@ -168,9 +168,13 @@ describe('page hero booking ownership',()=>{
     state.business=fixture({category});mount(<BusinessProfilePage/>);fireEvent.click(node('[data-biz110-action="business"]'));
     expect(toast).toHaveBeenCalledWith(message);expect(openExternalUrl).not.toHaveBeenCalled();expect(trackBusinessAction).not.toHaveBeenCalled();
   });
-  it.each(['follow','business','message'])('signed-out %s opens sign-in without sending or booking',action=>{
+  it.each(['follow','message'])('signed-out %s opens sign-in without sending or booking',action=>{
     state.viewer=null;state.business=fixture({booking_url:'https://booking.test'});mount(<BusinessProfilePage/>);fireEvent.click(node(`[data-biz110-action="${action}"]`));
     expect(node('[data-test-location]').textContent).toBe('/auth');expect(openExternalUrl).not.toHaveBeenCalled();expect(trackBusinessAction).not.toHaveBeenCalled();
+  });
+  it('signed-out business action opens booking without sign-in',()=>{
+    state.viewer=null;state.business=fixture({booking_url:'https://booking.test'});mount(<BusinessProfilePage/>);fireEvent.click(node('[data-biz110-action="business"]'));
+    expect(openExternalUrl).toHaveBeenCalledWith('https://booking.test');expect(node('[data-test-location]').textContent).not.toBe('/auth');
   });
 });
 describe('You and business',()=>{

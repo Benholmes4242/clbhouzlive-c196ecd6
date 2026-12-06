@@ -501,7 +501,7 @@ const BusinessProfilePage: React.FC = () => {
           followers={followersCount} posts={postsCount}
           onFollowers={() => navigate(`/business/${business.slug || business.id}/followers`)} onPosts={scrollToBusinessFeed}
           isFollowing={isFollowing} onFollowToggle={() => { if (!user?.id) { navigate('/auth'); return; } handleFollowToggle(); }}
-          secondAction={bizSecond ? { ...bizSecond, onTap: () => { if (!user?.id) { navigate('/auth'); return; } bizSecond.onTap(); } } : null}
+          secondAction={bizSecond}
           onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}
           messageDisabled={isStartingDM} about={bioText || null}
           coachingResults={isCoachCategory(business.category) && coachResults.isSuccess && !coachResults.isError ? coachResults.data : null}

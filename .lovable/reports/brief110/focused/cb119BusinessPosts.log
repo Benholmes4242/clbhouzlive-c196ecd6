@@ -4,11 +4,11 @@
 Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
- ✓ src/test/cb119BusinessPosts.test.tsx (16 tests) 483ms
+ ✓ src/test/cb119BusinessPosts.test.tsx (16 tests) 473ms
 
  Test Files  1 passed (1)
       Tests  16 passed (16)
-   Start at  10:41:08
-   Duration  5.55s (transform 1.44s, setup 178ms, collect 2.48s, tests 483ms, environment 1.30s, prepare 118ms)
+   Start at  10:51:28
+   Duration  6.63s (transform 1.82s, setup 176ms, collect 3.31s, tests 473ms, environment 1.50s, prepare 125ms)
 
 JSON report written to /dev-server/.lovable/reports/brief110/focused/cb119BusinessPosts.json

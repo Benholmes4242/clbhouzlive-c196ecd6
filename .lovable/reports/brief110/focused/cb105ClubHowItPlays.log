@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /dev-server
+
+ ✓ src/test/cb105ClubHowItPlays.test.tsx (13 tests) 329ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  10:52:03
+   Duration  3.66s (transform 385ms, setup 190ms, collect 790ms, tests 329ms, environment 1.24s, prepare 132ms)
+
+JSON report written to /dev-server/.lovable/reports/brief110/focused/cb105ClubHowItPlays.json

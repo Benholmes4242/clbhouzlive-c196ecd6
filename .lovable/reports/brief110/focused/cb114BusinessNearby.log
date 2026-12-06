@@ -72,11 +72,11 @@ This ensures that you're testing the behavior the user would see in the browser.
     at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
     at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
 
- ✓ src/test/cb114BusinessNearby.test.tsx (19 tests) 526ms
+ ✓ src/test/cb114BusinessNearby.test.tsx (19 tests) 508ms
 
  Test Files  1 passed (1)
       Tests  19 passed (19)
-   Start at  10:40:45
-   Duration  4.03s (transform 742ms, setup 152ms, collect 1.22s, tests 526ms, environment 1.09s, prepare 97ms)
+   Start at  10:51:05
+   Duration  3.61s (transform 670ms, setup 125ms, collect 1.08s, tests 508ms, environment 969ms, prepare 94ms)
 
 JSON report written to /dev-server/.lovable/reports/brief110/focused/cb114BusinessNearby.json

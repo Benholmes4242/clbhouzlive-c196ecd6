@@ -55,11 +55,11 @@ This ensures that you're testing the behavior the user would see in the browser.
     at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
     at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
 
- ✓ src/test/cb113BusinessYouCard.test.tsx (20 tests) 394ms
+ ✓ src/test/cb113BusinessYouCard.test.tsx (20 tests) 317ms
 
  Test Files  1 passed (1)
       Tests  20 passed (20)
-   Start at  10:40:39
-   Duration  3.91s (transform 809ms, setup 122ms, collect 1.41s, tests 394ms, environment 997ms, prepare 113ms)
+   Start at  10:51:00
+   Duration  3.78s (transform 695ms, setup 127ms, collect 1.20s, tests 317ms, environment 1.00s, prepare 119ms)
 
 JSON report written to /dev-server/.lovable/reports/brief110/focused/cb113BusinessYouCard.json
