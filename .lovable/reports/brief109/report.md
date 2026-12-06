@@ -109,3 +109,22 @@ Archived source brief/mock and evidence/report: `.lovable/reports/brief109/`.
 - Remaining named focused files and every other coach importer, then four sequential full-suite JSON shards with evidence committed per shard and actual every-file reconciliation.
 - Signed-in controls/device/live readback checks remain unavailable here.
 - No publish or deployment.
+
+## Authorised cb116 ruling — 6 December 08:19 UTC
+
+The only authorised existing test edit is the case `team confirmed list opens golfer without progress or anonymous remainder` in `src/test/cb116NameCoach.test.tsx:78`. The case retains both `toBeNull` checks, its name, and the exact `/profile/g1` route assertion. Only its own fixture gains `link_id:'l1'`; navigation is checked one tap later using the sheet’s View profile action. File count remains 44 tests. App row markers `data-coach-golfer-view` and `data-coach-golfer-remove` were added before editing the test. No other existing test edit is authorised or made.
+
+Before:
+```tsx
+ it('team confirmed list opens golfer without progress or anonymous remainder', async () => { state.results={n:3,coached:5}; state.golfers={active:5,requests:[],invites:[],named:[{user_id:'g1',display_name:'Golfer',profile_photo_url:null,started_at:coach.started_at,change:-1}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-golfers]')); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); expect(document.querySelector('[data-coach-more]')).toBeNull(); click('[data-coach-golfer=g1]'); expect(el('[data-location]')).toHaveTextContent('/profile/g1'); });
+```
+After:
+```tsx
+ it('team confirmed list opens golfer without progress or anonymous remainder', async () => { state.results={n:3,coached:5}; state.golfers={active:5,requests:[],invites:[],named:[{user_id:'g1',link_id:'l1',display_name:'Golfer',profile_photo_url:null,started_at:coach.started_at,change:-1}]}; mount(<BusinessCoachResults business={business} viewerId="me" isClub={false} isTeam />); await waitFor(() => el('[data-coach-golfers]')); expect(document.querySelector('[data-coach-team-progress]')).toBeNull(); expect(document.querySelector('[data-coach-more]')).toBeNull(); click('[data-coach-golfer=g1]'); await waitFor(() => el('[data-coach-golfer-sheet]')); click('[data-coach-golfer-view]'); expect(el('[data-location]')).toHaveTextContent('/profile/g1'); });
+```
+
+Verification resumed; historical stop evidence above is retained.
+
+## Resumed focused verification
+
+All 29 files passed individually, 616/616 tests (JSON files `focused/*-resumed.json` and `focused/cb116NameCoach-authorised.json` are authoritative; totals will be checked in final reconciliation). The cb116 file passed 44/44. No further existing test changes. Full sequential shards follow.

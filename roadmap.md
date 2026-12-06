@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Brief 109: draft controls/removal/hidden surfaces implemented; STOP at unchanged cb116NameCoach.test.tsx:78:619, expected /profile/g1 after row tap, received /. New sheet owns first tap; proposed authorised fixture + sheet/View-profile assertions only, not applied. coach109 52/52, coach108 67/67, cb116 43/44; baseline 12,003/1,057, expected +52/+1 = 12,055/1,058, no after-suite. Report/evidence recorded; no existing test edits, no SQL/publish. Signed-in 320/390 controls unavailable.
+- [ ] Brief 109: authorised single cb116 case update applied with sheet row markers; resume isolated focused files and four sequential JSON shards against 12,003/1,057, expected 12,055/1,058. No SQL or publish; signed-in verification remains unavailable.
 
 - [x] Brief 108: approved brief60CoachPros invalidation assertions updated with four seeded target-kind caches; all eight cases retained; no app invalidations changed.
 - [x] Brief 108: 04:51 ruling isolated coach sentence/gender read into CoachActivityBody; no test edits, non-coach LedgerRow does not call coach hooks.
