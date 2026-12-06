@@ -6,9 +6,9 @@ Date: 6 December 2026. Baseline: **12,375 tests / 1,065 files**, Brief 115 repor
 
 Implemented the profile-only feature using the seven already-deployed RPCs only. No SQL or migration was written or executed. No database table reads were added for business_profile_people; no membership role or access grant was added. feed_config and round_pool_cap were untouched. No deployment or publishing command was run.
 
-The requested affected-file run completed once, covering **51 files / 1,211 tests**: **1,202 passed / 9 failed**, plus **one unhandled error**. New `src/test/profileOnly116.test.tsx`: **38/38 runtime tests passed**, but its TypeScript definitions have **seven surviving diagnostics** below. No existing test file or assertion was edited. No test was deleted, renamed or rewritten. No correction was applied after the run failed, and no full-suite shard or browser check was run after the failure.
+The requested affected-file run completed once, covering **51 files / 1,211 tests**: **1,202 passed / 9 failed**, plus **one unhandled error**. New `src/test/profileOnly116.test.tsx`: **38/38 runtime tests passed**. Its seven initial TypeScript diagnostics were subsequently corrected by the mandatory preview-build repair below, with **38/38 passing again and no count change**. No existing test file or assertion was edited. No correction to the nine failed existing cases was applied, and no full-suite shard or browser check was run after the failure.
 
-Current state is STOP, not a completed passing build. The latest preview typecheck reports the seven exact diagnostics below. The full log and all nine case messages are retained in focused/affected.log and focused/failures.json.
+Current state is **STOP on nine failed existing cases and one unhandled history-mock error**, not full test completion. The preview now reports **build OK**; the initial seven diagnostics remain below as historical evidence. The full affected log and all nine case messages are retained in focused/affected.log and focused/failures.json.
 
 ## Implemented surfaces
 
@@ -137,7 +137,7 @@ Proposed: Do not weaken or edit the parity test. Proposed minimal shared push-ro
 
 `src/features/business/profilePeople/rules.ts:8:14` — `TypeError: people is not iterable`; caller `ProfileOnlySection.tsx:19:16`. Vitest associates it with `src/test/cb792InviteHistory.test.tsx`, latest case `successful send pops to Team with one persistent toast, invalidations unchanged, then back returns Manage`. The existing catch-all mock returns an invite-success object for the new array read. The proposed history-mock correction above covers both failed cases and this unhandled error; do not modify the component to accommodate that mock.
 
-## Every surviving compiler diagnostic — new test only
+## Initial compiler diagnostics — new test only, now resolved
 
 ```text
 === build 2026-12-06T22:20:44Z ===
@@ -168,7 +168,7 @@ Proposed new-test-only corrections, keeping **38 cases / 38 cases** and all asse
 1. Remove only the unsupported `exact: true` property from the six ByRoleOptions objects at lines 78, 79 (two), 85 and 86 (two). String `name` matching is already exact by default. Do not change selectors, actions or assertions.
 2. Replace the line-84 table `it.each([[], [listing('declined')]])` with `it.each<{ rows: ProfileListing[] }>([{ rows: [] }, { rows: [listing('declined')] }])`, destructuring `({ rows })` in the same callback. Keep both visibility assertions and both rows/cases. This also prevents empty array rows from being spread into a missing argument; no component change.
 
-These new-test edits are proposed, not applied. Every legacy test remains untouched; all changed test assertions require explicit approval before continuation.
+These new-test type/fixture-definition corrections were applied under the mandatory preview-build repair. Every assertion expectation is unchanged and every legacy test remains untouched. The nine failed existing cases and shared push-router proposal still await approval.
 
 ## Count reconciliation
 
@@ -186,4 +186,46 @@ Therefore 390px/320px signed-in invite, management section, activity states and 
 
 ## Next gate
 
-Await approval of the exact test/mock/type corrections above and the one matching shared push-router branch. Then rerun all 51 affected files together. Only after they pass and the preview typecheck passes, run the four full-suite JSON shards sequentially, one call per shard, against 12,375 / 1,065, expected 12,413 / 1,066, committing each shard's evidence and named reconciliation. No next shard/test/edit is running.
+Await approval of the exact existing-test/mock corrections above and the one matching shared push-router branch. The new-test type corrections are already applied and verified. Then rerun all 51 affected files together. Only after they pass and the preview typecheck passes, run the four full-suite JSON shards sequentially, one call per shard, against 12,375 / 1,065, expected 12,413 / 1,066, committing each shard's evidence and named reconciliation. No next shard/test/edit is running.
+
+## Mandatory preview-build repair — exact before/after
+
+Only the new test file was changed; no existing failed test or application code was corrected. Removed unsupported ByRoleOptions properties and supplied a typed object-row table so both empty/declined fixtures are arrays. The visibility assertion remains `expect(view.container.querySelector('[data-profile-listings]')).toBeNull()`. All response, disabled-state and removal assertions are unchanged.
+
+```diff
+diff --git a/src/test/profileOnly116.test.tsx b/src/test/profileOnly116.test.tsx
+index ee51f1c9fe..a606e9523b 100644
+--- a/src/test/profileOnly116.test.tsx
++++ b/src/test/profileOnly116.test.tsx
+@@ -75,15 +75,15 @@ describe('Profile-only management', () => {
+ describe('Profile invite activity', () => {
+   it.each(['pending', 'accepted', 'declined'] as const)('uses the personal listing state %s', async status => { f.mine = [listing(status)]; activity(); await waitFor(() => expect(node('[data-profile-invite-state]').getAttribute('data-profile-invite-state')).toBe(status)); expect(node('[data-profile-invite-logo] img').getAttribute('src')).toBe('/logo.png'); expect(document.querySelector('img[src="/actor.png"]')).toBeNull(); });
+   it('has no actions when the listing was removed', async () => { activity(); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('get_my_profile_listings', undefined)); expect(document.querySelector('[data-profile-invite-state] button')).toBeNull(); });
+-  it.each([true, false])('responds accept=%s without row navigation', async accept => { f.mine = [listing()]; activity(); const button = await screen.findByRole('button', { name: accept ? 'Accept' : 'Decline', exact: true }); fireEvent.pointerDown(button); fireEvent.click(button); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('respond_profile_person', { p_id: 'p1', p_accept: accept })); expect(node('[data-location]').textContent).toBe('/'); });
+-  it('disables both responses while saving', async () => { f.mine = [listing()]; activity(); const button = await screen.findByRole('button', { name: 'Accept', exact: true }); f.held = new Promise(() => {}); fireEvent.click(button); await waitFor(() => expect(button).toBeDisabled()); expect(screen.getByRole('button', { name: 'Decline', exact: true })).toBeDisabled(); });
++  it.each([true, false])('responds accept=%s without row navigation', async accept => { f.mine = [listing()]; activity(); const button = await screen.findByRole('button', { name: accept ? 'Accept' : 'Decline' }); fireEvent.pointerDown(button); fireEvent.click(button); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('respond_profile_person', { p_id: 'p1', p_accept: accept })); expect(node('[data-location]').textContent).toBe('/'); });
++  it('disables both responses while saving', async () => { f.mine = [listing()]; activity(); const button = await screen.findByRole('button', { name: 'Accept' }); f.held = new Promise(() => {}); fireEvent.click(button); await waitFor(() => expect(button).toBeDisabled()); expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled(); });
+   it('opens canonical Settings from the accepted line', async () => { f.mine = [listing('accepted')]; activity(); fireEvent.click(await screen.findByRole('button', { name: 'Undo in Settings' })); expect(node('[data-location]').textContent).toBe('/edit-profile?tab=settings'); });
+   it('routes the row to the business, never the asking actor', () => { expect(getActivityLink(notification)).toBe('/business/biz'); expect(getActivityLink({ ...notification, data: { ...notification.data, business_slug: 'test-club' } })).toBe('/business/test-club'); });
+ });
+ describe('Settings profile listings', () => {
+-  it.each([[], [listing('declined')]])('hides empty or declined-only listings %j', async rows => { f.mine = rows; const view = mount(<SettingsProfileListingsCard />); await waitFor(() => expect(f.rpc).toHaveBeenCalled()); expect(view.container.querySelector('[data-profile-listings]')).toBeNull(); });
+-  it('accepts a pending listing', async () => { f.mine = [listing()]; mount(<SettingsProfileListingsCard />); fireEvent.click(await screen.findByRole('button', { name: 'Accept', exact: true })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('respond_profile_person', { p_id: 'p1', p_accept: true })); });
+-  it('confirms then removes an accepted listing', async () => { f.mine = [listing('accepted')]; mount(<SettingsProfileListingsCard />); fireEvent.click(await screen.findByRole('button', { name: 'Remove', exact: true })); expect(f.rpc).not.toHaveBeenCalledWith('remove_profile_person', expect.anything()); fireEvent.click(screen.getAllByRole('button', { name: 'Remove', exact: true }).at(-1) as HTMLElement); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('remove_profile_person', { p_id: 'p1' })); });
++  it.each<{ rows: ProfileListing[] }>([{ rows: [] }, { rows: [listing('declined')] }])('hides empty or declined-only listings %j', async ({ rows }) => { f.mine = rows; const view = mount(<SettingsProfileListingsCard />); await waitFor(() => expect(f.rpc).toHaveBeenCalled()); expect(view.container.querySelector('[data-profile-listings]')).toBeNull(); });
++  it('accepts a pending listing', async () => { f.mine = [listing()]; mount(<SettingsProfileListingsCard />); fireEvent.click(await screen.findByRole('button', { name: 'Accept' })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('respond_profile_person', { p_id: 'p1', p_accept: true })); });
++  it('confirms then removes an accepted listing', async () => { f.mine = [listing('accepted')]; mount(<SettingsProfileListingsCard />); fireEvent.click(await screen.findByRole('button', { name: 'Remove' })); expect(f.rpc).not.toHaveBeenCalledWith('remove_profile_person', expect.anything()); fireEvent.click(screen.getAllByRole('button', { name: 'Remove' }).at(-1) as HTMLElement); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('remove_profile_person', { p_id: 'p1' })); });
+   it('opens the business from the listing', async () => { f.mine = [listing()]; mount(<SettingsProfileListingsCard />); fireEvent.click(await screen.findByRole('button', { name: 'View Test Club' })); expect(node('[data-location]').textContent).toBe('/business/test-club'); });
+ });
+ describe('Public people source', () => {
+```
+
+Parameterized case-name changes caused solely by the typed fixture wrapper:
+- Before: `Settings profile listings hides empty or declined-only listings %j`
+  After: `Settings profile listings hides empty or declined-only listings {"rows":[]}`
+  Reason: named object-row fixture preserves both input arrays without variadic spreading. Same assertion and one case before/after.
+- Before: `Settings profile listings hides empty or declined-only listings {"id":"p1","business_id":"biz","name":"Test Club","slug":"test-club","logo_url":"/logo.png","job_title":"Course Manager","status":"declined","created_at":"2026-12-01"}`
+  After: `Settings profile listings hides empty or declined-only listings {"rows":[{"id":"p1","business_id":"biz","name":"Test Club","slug":"test-club","logo_url":"/logo.png","job_title":"Course Manager","status":"declined","created_at":"2026-12-01"}]}`
+  Reason: named object-row fixture preserves both input arrays without variadic spreading. Same assertion and one case before/after.
+
+Verification command: `bunx vitest run src/test/profileOnly116.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/focused/profile-only-typefix.json`. Result: **38/38 passed, 1/1 file**, before **38**, after **38**. Full-suite baseline remains **12,375 / 1,065**, expected **12,413 / 1,066** solely the new file +38/+1; full shards remain unrun. Latest preview signal: **2026-12-06T22:24:55Z — build OK**. Initial nine existing-case failures and the history-mock unhandled error remain unresolved pending approval.
