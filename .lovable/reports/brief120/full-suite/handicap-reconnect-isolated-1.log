@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /dev-server
+
+stdout | src/test/handicapReconnectFlow.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > keeps the syncing mount when a revived row and an unsettled handicap read arrive mid-submit
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > keeps the syncing mount when a revived row and an unsettled handicap read arrive mid-submit
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > keeps reconnecting after an in-page disconnect when the connection row returns mid-submit
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > keeps reconnecting after an in-page disconnect when the connection row returns mid-submit
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > treats already_connected as completion and navigates without rendering a form error
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/handicapReconnectFlow.test.tsx > Brief 88 handicap reconnect flow > treats already_connected as completion and navigates without rendering a form error
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'00000000'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/handicapReconnectFlow.test.tsx (3 tests) 211ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:04:49
+   Duration  5.77s (transform 2.04s, setup 140ms, collect 3.11s, tests 211ms, environment 1.39s, prepare 103ms)
+
+JSON report written to /dev-server/.lovable/reports/brief120/full-suite/handicap-reconnect-isolated-1.json
