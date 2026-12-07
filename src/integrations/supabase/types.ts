@@ -2892,6 +2892,7 @@ export type Database = {
           proposed_by: string | null
           proposed_end: string | null
           proposed_start: string | null
+          reopens: string | null
           requested_at: string
           requested_by: string
           requested_end: string | null
@@ -2922,6 +2923,7 @@ export type Database = {
           proposed_by?: string | null
           proposed_end?: string | null
           proposed_start?: string | null
+          reopens?: string | null
           requested_at?: string
           requested_by?: string
           requested_end?: string | null
@@ -2949,6 +2951,7 @@ export type Database = {
           proposed_by?: string | null
           proposed_end?: string | null
           proposed_start?: string | null
+          reopens?: string | null
           requested_at?: string
           requested_by?: string
           requested_end?: string | null
@@ -3054,6 +3057,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "coach_links_reopens_fkey"
+            columns: ["reopens"]
+            isOneToOne: false
+            referencedRelation: "coach_links"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "coach_links_responded_by_fkey"
@@ -24110,13 +24120,31 @@ export type Database = {
         Args: { p_end: string; p_link: string; p_start: string }
         Returns: undefined
       }
+      coach_card: {
+        Args: { p_business_id: string; p_coach_user_id: string }
+        Returns: Json
+      }
+      coach_clear_proposal: { Args: { p_link: string }; Returns: undefined }
       coach_display_name: {
         Args: { p_business_id: string; p_coach_user_id: string }
+        Returns: string
+      }
+      coach_effective_start: {
+        Args: { p_ignore: string; p_month: string; p_user: string }
         Returns: string
       }
       coach_expire_stale: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      coach_finder: { Args: { p_query?: string }; Returns: Json }
+      coach_golfer_picker: {
+        Args: {
+          p_business_id?: string
+          p_coach_user_id?: string
+          p_query?: string
+        }
+        Returns: Json
       }
       coach_index_at: {
         Args: { p_at: string; p_user: string }
@@ -24170,6 +24198,23 @@ export type Database = {
         Returns: string
       }
       coach_period_floor: { Args: Record<PropertyKey, never>; Returns: string }
+      coach_picker_status: {
+        Args: { p_business_id: string; p_coach_user_id: string; p_user: string }
+        Returns: Json
+      }
+      coach_reopenable: {
+        Args: {
+          p_business_id: string
+          p_coach_user_id: string
+          p_month: string
+          p_user: string
+        }
+        Returns: string
+      }
+      coach_settle_dates: {
+        Args: { p_link: string; p_status: string }
+        Returns: undefined
+      }
       coach_settle_notifications: {
         Args: { p_link: string; p_status: string }
         Returns: undefined
@@ -27103,6 +27148,7 @@ export type Database = {
           times_played: number
         }[]
       }
+      get_my_past_coaches: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_pick_odds: {
         Args: { p_tour: string; p_year: number }
         Returns: Json
