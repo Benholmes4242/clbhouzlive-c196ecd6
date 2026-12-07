@@ -55,3 +55,12 @@ Affected: **1,486/1,486 passed, 105 files, zero failed/pending**. Four disjoint 
 Exact failure: `AssertionError: src/components/courses/Top100CoursesHubPanel.tsx [top100-courses-hub-panel-1] is found exactly once: expected +0 to be 1 // Object.is equality`, at `src/test/brief18EyebrowInk.test.tsx:189:68`, case `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`.
 
 The retired declaration was the Fewer than two ratings heading, replaced by the explicitly requested canonical divider, not a Head86 title. The single old fixture remains; the proposed fixture/test correction is unapplied and requires permission. No app changes, reruns or later shards followed this failure. Latest preview signal checked: **build OK at 2026-12-07T21:53:08Z**. Public/device captures, live near/subscore counts and signed-in board-versus-progress comparison remain unverified at this stop.
+
+## Final full suite — reconciled
+Approved retired-eyebrow correction only (79efbd6496): fixture site removed, 95→94, same case asserts the shared ct118-divider, "Fewer than 2 ratings" and color:rgba(248,250,252,.45). No app changes. Affected gate 1,487/1,487 across 106 files.
+
+Sequential JSON shards: 1 = 2,592/268; 2a = 2,211/134 and 2b = 1,429/134 (Ben-approved split after shard 2 hit the 600-second waiting limit with no result); 3 = 3,097/268; 4 = 3,473/268. Every run passed with no failures or pending tests.
+
+**Full suite after: 12,802/12,802 across 1,072/1,072 files.** Before: 12,751/1,071. The only difference is top100Tab119.test.tsx +51 tests/+1 file. The 19 approved corrections and this eyebrow correction leave the count unchanged: no tests deleted or added, four named renames are disclosed in rulings/final-approved-test-change-audit.md. Every file name and count is reconciled in full-suite/final-reconciliation-by-file.json.
+
+Still unverified: 390px/320px captures, live near and sub-score counts, and the signed-in board-versus-progress comparison (signed-in sessions are refused for this user-managed project).
