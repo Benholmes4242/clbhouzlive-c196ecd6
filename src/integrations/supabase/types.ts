@@ -21703,6 +21703,7 @@ export type Database = {
           concurrency: number
           id: boolean
           max_attempts: number
+          quiet_start_hour: number
           release_hour: number
           stale_after_minutes: number
           updated_at: string
@@ -21714,6 +21715,7 @@ export type Database = {
           concurrency?: number
           id?: boolean
           max_attempts?: number
+          quiet_start_hour?: number
           release_hour?: number
           stale_after_minutes?: number
           updated_at?: string
@@ -21724,6 +21726,7 @@ export type Database = {
           concurrency?: number
           id?: boolean
           max_attempts?: number
+          quiet_start_hour?: number
           release_hour?: number
           stale_after_minutes?: number
           updated_at?: string
