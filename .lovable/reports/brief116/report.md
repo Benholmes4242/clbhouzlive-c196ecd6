@@ -1,3 +1,50 @@
+# Brief 116 — final test report
+
+Date: 7 December 2026
+
+Baseline from Brief 115: **12,375 tests / 1,065 files** at report commit `c7ca5dc14a`.
+
+## Final result — all four shards passed
+
+**12,413 tests passed across 1,066 unique files; zero failed, skipped or pending tests.** The complete file-by-file comparison against the retained Brief 115 baseline confirms exactly one inventory change: `src/test/profileOnly116.test.tsx`, **+38 tests / +1 file**. All **1,065 existing files retain their baseline test counts**; no test file was deleted or renamed.
+
+The requested affected-file gate passed **1,211/1,211 tests in 51 files** after the approved corrections. Every approved test/mock correction and its exact before/after is retained in `authorised-case-ledger.md`; every file's case count remained unchanged. The shared-router correction left the 92-case parity test untouched.
+
+| Sequential shard | Passing tests | Passing files | Evidence commit |
+|---|---:|---:|---|
+| 1/4 | 3,018 | 267 | `9492c06a46` |
+| 2/4 | 3,041 | 267 | `bf930a159f` |
+| 3/4 | 3,159 | 267 | `8a847ca9fc` |
+| 4/4 | 3,195 | 265 | `5b6cd096f9` |
+| **Total** | **12,413** | **1,066** | |
+
+Each shard ran once for this final suite, sequentially with two workers, in one execution call per shard. No unexpected failure occurred and no source or test changed between shards. Shard 4 resumed after the conversation pause without rerunning shards 1–3.
+
+Exact commands, in execution order:
+
+```sh
+bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/full-suite/shard-1.json
+bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/full-suite/shard-2.json
+bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/full-suite/shard-3.json
+bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief116/full-suite/shard-4.json
+```
+
+Evidence is retained in `full-suite/shard-{1,2,3,4}.json`, matching `.log`, `-summary.json` and `-reconciliation.csv` files. `full-suite/reconciliation-all-files.csv` names every baseline/current file and its count delta; `full-suite/after-by-file.json` is the final 1,066-file inventory. `full-suite/reconciliation.json` records the verified totals, sole addition and absence of removed or changed existing-file counts.
+
+## Edge function requiring redeployment
+
+`supabase/functions/process-push-queue/index.ts` is the **only edge function importing `_shared/notifRoute.ts`**. Redeploy **`process-push-queue`** so push notifications use the new `team_profile_invite` business destination and activity fallback. No deployment was performed in this build.
+
+## Delivery and limitations
+
+This continuation added only shard evidence, reconciliation and reporting; no application or test source changed after the approved affected-file gate. No SQL, migrations, `feed_config` changes, deployment or publishing occurred; `round_pool_cap` was not changed.
+
+The last recorded preview signal remains **2026-12-06T22:24:55Z — build OK**. Signed-in 390px/320px invite, management, Activity and Settings visual checks remain unverified because the user-managed Supabase project cannot mint a Lovable preview session. Automated tests are not represented as signed-in visual verification.
+
+## Historical stop reports and approval chronology
+
+The sections below preserve the initial failures, compiler repair and pending-approval language verbatim for audit. They describe earlier states, not the final passing result above.
+
 # Brief 116 — consolidated affected-test and typecheck STOP
 
 Date: 6 December 2026. Baseline: **12,375 tests / 1,065 files**, Brief 115 report commit `c7ca5dc14a`.

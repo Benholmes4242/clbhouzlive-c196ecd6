@@ -3,9 +3,11 @@
 ## Brief 116 — Profile-only people
 - [x] Build RPC-only feature reads/writes, invite option and title validation without membership changes.
 - [x] Add admin list, activity acceptance and Settings listings; replace public people reads only.
-- [ ] Apply approved Brief 116 stop corrections; rerun 51 affected files. Historical stop: 1,202/1,211 passed, nine failures across five existing files and one history-mock unhandled error; approval required. New profileOnly116 type-only repair verified 38/38, no count change; preview build OK.
+- [x] Apply the approved Brief 116 stop corrections and rerun all 51 affected files: 1,211/1,211 passed; profileOnly116 retained 38/38 and the preview's last recorded build is OK.
 - [x] Record signed-in verification refusal: external Supabase cannot mint a preview session; 390px/320px screens unverified, Ben checks on device.
-- [ ] Four sequential JSON shards wait on the failed affected/type gates; expected sole profileOnly116 +38/+1 from 12,375/1,065. Stop report and evidence ready to commit.
+- [x] Run four sequential JSON shards and commit evidence per shard: 12,413/12,413 passed across 1,066 files; shard 4 evidence commit `5b6cd096f9`.
+- [x] Reconcile every file against 12,375/1,065: solely profileOnly116 +38/+1; all 1,065 existing file counts unchanged, none removed or duplicated.
+- [x] Finish `.lovable/reports/brief116/report.md` with approved before/after, all shard evidence and the sole `process-push-queue` redeployment requirement. No SQL, migrations, deployment or publishing.
 
 - [x] Build club-only hero, glass, actions and tiles while preserving the non-club Brief 110 path.
 - [x] Add pure club formatting rules and rebuild You, How it plays, What golfers say, Their followers, The team, Visiting and Posts in the signed-off order.
