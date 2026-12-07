@@ -1,0 +1,16 @@
+[
+  {
+    "file": "src/test/coursesHeroPlaceScrim.test.tsx",
+    "case": "Courses-only place line layers the shared photo-band fade beneath the text",
+    "errors": [
+      "AssertionError: expected '' to be '1' // Object.is equality\n    at /dev-server/src/test/coursesHeroPlaceScrim.test.tsx:121:36\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)\n    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)\n    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)"
+    ]
+  },
+  {
+    "file": "src/test/coursesListPhotoCards.test.tsx",
+    "case": "courses list photo cards \u2014 the card body browse cards sit 10px apart in card view",
+    "errors": [
+      "AssertionError: expected <div class=\"mt-6 p-4\" \u2026(1)>\u2026(3)</div> to be <div class=\"mt-4 -mx-4\">\u2026(4)</div> // Object.is equality\n    at /dev-server/src/test/coursesListPhotoCards.test.tsx:242:55\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)\n    at runTest (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)\n    at runSuite (file:///dev-server/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)"
+    ]
+  }
+]

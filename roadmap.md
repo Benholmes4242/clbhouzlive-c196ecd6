@@ -1,12 +1,15 @@
 # Brief 115 — Golf club profile
 
 ## Brief 118 — Courses tab
+- [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
+- [ ] Jointly verify Briefs 117/118 in four sequential JSON shards, expected 12,492 / 1,068; blocked by the two affected-test failures.
+- [x] Write Brief 117 report with source-audited Nedbank THRU cause, other changed board states and saved counts; final joint verification remains pending.
 - [ ] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
 - [ ] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
 - [ ] Remove gold except viewer-owned records; rank Best rated only at the shared two-rating floor, with chunked enrichment and in-memory reveals.
 - [x] Add pure rules and `coursesTab118.test.tsx` (38/38); run every affected file and stop once with all unexpected failures.
-- [ ] STOP: affected gate is 820/841 across 73 files, with 21 failures in 10 existing files. `.lovable/reports/brief118/report.md` lists every exact error and proposed count-preserving correction; no existing test edited and no shards run.
-- [ ] After approval and a clean affected gate, run four sequential full-suite shards against Brief 117's derived 12,454 tests / 1,067 files expected baseline (its saved final total is incomplete) and reconcile every file.
+- [ ] STOP: approved rerun is 839/841 (two failures at coursesHeroPlaceScrim:121 and coursesListPhotoCards:242); approval required for the two precise test-only proposals. Initial gate was 820/841 across 73 files, with 21 failures in 10 existing files. `.lovable/reports/brief118/report.md` lists every exact error and proposed count-preserving correction; no existing test edited and no shards run.
+- [ ] After the new approval and a clean affected gate, run four sequential full-suite shards jointly verifying Briefs 117/118, expected 12,492 / 1,068, with evidence commits and every-file reconciliation.
 - [ ] Attempt the required 390px/320px screenshots, measure the Top 100 switcher gap, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
 
 ## Brief 117 — Full board sheet

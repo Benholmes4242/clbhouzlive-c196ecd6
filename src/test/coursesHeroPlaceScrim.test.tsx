@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import english from '../../src/locales/en/courses.json';
 import type { ExploreHeroRow } from '@/components/explore-tab-new/hooks/useExploreHero';
 import type { HeroCourseFactRow } from '@/hooks/courses/useHeroCourseFact';
 
-const state = vi.hoisted(() => ({ hero: null as ExploreHeroRow | null, fact: null as HeroCourseFactRow | null }));
+const state = vi.hoisted(() => ({ hero: null as ExploreHeroRow | null, fact: null as HeroCourseFactRow | null, place: {} as { country: string | null; region: string | null; sub_country: string | null } }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'member' } }) }));
 vi.mock('@/components/explore-tab-new/hooks/useExploreHero', () => ({ useExploreHero: () => ({ data: state.hero, isLoading: false }) }));
 vi.mock('@/components/explore-tab-new/hooks/useExploreMood', () => ({ useExploreMood: () => ({ mood: 'all' }) }));
@@ -24,17 +25,26 @@ vi.mock('@/components/courses/useCourseRecordHolders', () => ({
 }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 
+
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { country: 'England', region: 'Essex', sub_country: 'England' }, error: null }) }) }) }) } }));
+vi.mock('@/hooks/feed/useCourseStatsDetail', () => ({ useCourseStatsDetail: () => ({ data: { rounds_tracked: 172 } }) }));
+vi.mock('@/components/courses/course-detail/useCourseRecordSummary', () => ({ useCourseRecordSummary: () => ({ courseRecordHolders: [] }) }));
 import { CoursesPageHero } from '@/components/courses/CoursesPageHero';
 import { CourseMasthead, MASTHEAD_PLACE } from '@/components/courses/CourseMasthead';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { SCRIM_HERO_TALL, SCRIM_STANDOUT } from '@/styles/photoScrim';
 import { HERO_CANON_WASH } from '@/features/tourhub/_shared/heroGradient';
 
 const language = createInstance();
 void language.init({ lng: 'en', fallbackLng: 'en', initAsync: false, resources: { en: { courses: english } } });
-const showHero = () => render(<MemoryRouter><I18nextProvider i18n={language}><CoursesPageHero /></I18nextProvider></MemoryRouter>);
+const makeClient = () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['courses-hero-place', 'course'], state.place);
+  return client;
+};
+const showHero = () => render(<QueryClientProvider client={makeClient()}><MemoryRouter><I18nextProvider i18n={language}><CoursesPageHero /></I18nextProvider></MemoryRouter></QueryClientProvider>);
 
 beforeEach(() => {
+  state.place = { country: 'Britain & Ireland', region: 'Essex', sub_country: 'England' };
   state.hero = {
     course_id: 'course', course_name: 'Essex Links', location_primary: 'Britain & Ireland',
     location_secondary: 'Essex', hero_image_url: null, rating_avg: null, review_count: null,
@@ -48,38 +58,47 @@ beforeEach(() => {
 describe('Courses-only place line', () => {
   it('puts the full location and round tail under the name with no kicker', () => {
     showHero();
-    const name = screen.getByText('Essex Links');
-    expect(name.nextElementSibling?.textContent).toBe('Britain & Ireland, Essex · 172 rounds');
-    expect(name.parentElement?.parentElement?.previousElementSibling).toBeNull();
+    expect(document.querySelector('.ov48-kicker')).toHaveTextContent('ESSEX · ENGLAND');
+    expect(document.querySelector('.ov48-venue')).toBeNull();
+    expect(document.querySelector('[data-ct118-hero]')).not.toHaveTextContent('172 rounds');
   });
   it('retains list order and rating formatting in preference to rounds', () => {
     if (!state.hero) throw new Error('Missing fixture');
-    state.hero.list_label = 'Top 100'; state.hero.rating_avg = 8.4;
+    state.hero.course_name = 'Essex Links (Championship)'; state.hero.list_label = 'Top 100'; state.hero.rating_avg = 8.4;
     showHero();
-    expect(screen.getByText('Essex Links').nextElementSibling?.textContent).toBe('Britain & Ireland, Essex · Top 100 · 8.4');
+    expect(document.querySelector('.ov48-venue')).toHaveTextContent('Championship · Rated 8.4');
+    expect(document.querySelector('.ov48-venue')).not.toHaveTextContent('Top 100');
+    expect(document.querySelector('.ov48-venue')).not.toHaveTextContent('rounds');
   });
   it.each([
-    [null, 'Essex', 'Essex · 172 rounds'],
-    ['Britain & Ireland', null, 'Britain & Ireland · 172 rounds'],
-    [null, null, '172 rounds'],
+    [null, 'Essex', 'ESSEX'],
+    ['Britain & Ireland', null, null],
+    [null, null, null],
   ])('drops absent location parts (%s, %s)', (primary, secondary, expected) => {
     if (!state.hero) throw new Error('Missing fixture');
     state.hero.location_primary = primary; state.hero.location_secondary = secondary;
+    state.place = { country: primary, region: secondary, sub_country: null };
     showHero();
-    expect(screen.getByText('Essex Links').nextElementSibling?.textContent).toBe(expected);
+    expect(document.querySelector('.ov48-kicker')?.textContent ?? null).toBe(expected);
+    expect(document.querySelector('.ov48-venue')).toBeNull();
   });
   it('starts with the list when both locations are absent', () => {
     if (!state.hero) throw new Error('Missing fixture');
-    state.hero.location_primary = null; state.hero.location_secondary = null; state.hero.list_label = 'Top 100';
+    state.hero.location_primary = null; state.hero.location_secondary = null; state.hero.list_label = 'Top 100'; state.hero.list_rank = 3;
+    state.place = { country: null, region: null, sub_country: null };
     showHero();
-    expect(screen.getByText('Essex Links').nextElementSibling?.textContent).toBe('Top 100 · 172 rounds');
+    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toHaveTextContent('#3');
+    expect(document.querySelector('.ov48-venue')).toBeNull();
   });
   it('keeps the existing one-line place style, in ink and no uppercase or tracking', () => {
+    if (!state.hero) throw new Error('Missing fixture');
+    state.hero.course_name = 'Essex Links (Championship)';
     showHero();
-    const line = screen.getByText('Essex Links').nextElementSibling as HTMLElement;
-    const probe = document.createElement('div'); probe.style.color = A.INK;
-    expect(line.style.color).toBe(probe.style.color);
-    expect(line.style.fontSize).toBe('12.5px'); expect(line.style.fontWeight).toBe('600');
+    const line = document.querySelector('.ov48-venue') as HTMLElement;
+    expect(line.classList.contains('ct118-hero-venue')).toBe(true);
+    expect(readFileSync('src/styles/tour-overview-hybrid.css', 'utf8')).toMatch(/\.ov48-venue\s*\{[^}]*font-size:13px/);
+    expect(readFileSync('src/components/courses/browse/coursesTab118.css', 'utf8')).toContain('.ct118-hero-venue b { color:var(--ov48-ink); font-weight:600; }');
+    expect(line.querySelector('b')).toHaveTextContent('Championship');
     expect(line.style.whiteSpace).toBe('nowrap'); expect(line.style.textOverflow).toBe('ellipsis');
     expect(line.style.textTransform).toBe(''); expect(line.style.letterSpacing).toBe('');
   });

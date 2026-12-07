@@ -9,7 +9,10 @@ vi.mock('@/components/courses/ReviewRailSlot', () => ({
   ReviewRailSlot: ({ reviews }: { reviews: Array<{ reviewId: string }> }) => <div data-rails>{reviews.map((r) => <span key={r.reviewId} data-review={r.reviewId} />)}</div>,
 }));
 vi.mock('@/components/courses/browse/sectionShells', () => ({ LatestReviewsShell: () => <div data-shell /> }));
-vi.mock('@/components/courses/browse/SectionHead', () => ({ SectionHead: () => <h2 data-head />, SECTION_WRAP: {}, HEAD_GAP: 12 }));
+vi.mock('@/components/courses/course-detail/about/lower86Bits', async importOriginal => ({
+  ...await importOriginal<typeof import('@/components/courses/course-detail/about/lower86Bits')>(),
+  Head86: ({ kicker, title, meta, id }: { kicker: string; title: string; meta?: React.ReactNode; id?: string }) => <div data-ov48-head><span className="ov48-kicker">{kicker}</span><h2 id={id} className="cp86-title">{title}</h2>{meta}</div>,
+}));
 
 import { LatestReviewsSection, isCompleteReview } from '@/components/courses/browse/LatestReviewsSection';
 
@@ -43,7 +46,7 @@ describe('80C In golfers\' words shows only complete reviews', () => {
   it('a complete review appears', () => {
     const v = render(<LatestReviewsSection reviews={[complete()]} onReviewPress={() => {}} />);
     expect(v.container.querySelector('[data-review="ok"]')).not.toBeNull();
-    expect(v.container.querySelector('[data-head]')).not.toBeNull();
+    expect(v.container.querySelector('[data-ov48-head]')).not.toBeNull();
   });
   it.each([
     ['no text', { quote: '   ' }],
@@ -58,7 +61,7 @@ describe('80C In golfers\' words shows only complete reviews', () => {
   });
   it('the heading is hidden when no review qualifies', () => {
     const v = render(<LatestReviewsSection reviews={[complete({ quote: '' }), complete(noMedia)]} onReviewPress={() => {}} />);
-    expect(v.container.querySelector('[data-head]')).toBeNull();
+    expect(v.container.querySelector('[data-ov48-head]')).toBeNull();
     expect(v.container.querySelector('[data-rails]')).toBeNull();
   });
 });

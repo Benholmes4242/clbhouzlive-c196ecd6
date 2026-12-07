@@ -170,7 +170,15 @@ it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
   expect(sites).toHaveLength(95);
   for (const site of sites as Site[]) {
     let colour: unknown;
-    if (site.selector) {
+    if (site.file === 'src/components/courses/browse/ListScopeHeader.tsx' && site.declaration === 'CAPTION') {
+      expect(readFileSync(resolve(root, site.file), 'utf8')).toContain('<Head86 kicker={caption}');
+      expect(readFileSync(resolve(root, 'src/components/courses/course-detail/about/lower86Bits.tsx'), 'utf8')).toContain('className="ov48-kicker"');
+      const sheet = readFileSync(resolve(root, 'src/styles/tour-overview-hybrid.css'), 'utf8');
+      expect(sheet).toMatch(/\.ov48-kicker\s*\{[^}]*color:var\(--ov48-soft\)/);
+      const ink = /--ov48-soft:\s*rgba\((\d+),(\d+),(\d+),\.7\)/.exec(sheet);
+      expect(ink).not.toBeNull();
+      colour = ink ? `rgb(${ink[1]}, ${ink[2]}, ${ink[3]})` : undefined;
+    } else if (site.selector) {
       const sheet = readFileSync(resolve(root, site.file), 'utf8');
       const escaped = site.selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const rule = new RegExp('(?:^|[}\\n])' + escaped + '\\s*\\{([^}]*)\\}').exec(sheet)?.[1];

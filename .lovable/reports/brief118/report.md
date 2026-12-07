@@ -1,4 +1,44 @@
-# Brief 118 — Courses tab: STOP after the affected-file gate
+# Brief 118 — Courses tab: approved corrections and second affected-gate STOP
+
+## Approved continuation — 7 December 2026
+
+**STOP: 839 passed / 2 failed of 841 tests across all 73 affected files.** No full-suite shards or screenshots were started. Every test count is unchanged in this continuation. The only case renames are #14, #20 and #21, reconciled by file and full case name in `approved/affected-reconciliation.json`. New `coursesTab118.test.tsx` remains **38/38**.
+
+- Applied exactly the authorized correction scope in the ten files below; every before/after declaration and assertion is quoted in `approved/correction-ledger.md`.
+- #13 still asserts **10px** between the two ranked cards, then **0px** on the last ranked card, **22px** divider top and **12px** unranked top. The first 10px assertion passed, but an additional adjacency check used the wrong DOM level and failed before reaching the boundary assertions; those remaining assertions are therefore not verified in this run. The existing flush-list test passed unchanged.
+- Existing cases deleted: **none**. Files deleted or renamed: **none**. Existing case counts before/after: **841/841** in **73/73 files**. Assertions outside the authorized scope were not rewritten.
+- Full-suite baseline: last verified **12,413 / 1,066** (Brief 116); Brief 117 contributes `fullBoard117.test.tsx` **+41 / +1**, giving **12,454 / 1,067**; Brief 118 contributes `coursesTab118.test.tsx` **+38 / +1**, giving the requested expected **12,492 / 1,068**. The final after-total is **not verified** because this gate stopped the joint suite. Brief 117's report now exists and explains its saved evidence and THRU root cause.
+- Latest preview build: **2026-12-07T07:53:50Z — build OK**.
+- No app code changed in this continuation; no SQL, migration, `feed_config`, `round_pool_cap`, deployment or publishing changes.
+
+### Exact new failures and proposed corrections (not applied)
+
+1. `src/test/coursesHeroPlaceScrim.test.tsx:121:36` — **Courses-only place line layers the shared photo-band fade beneath the text**
+   - Tool's words: `AssertionError: expected '' to be '1' // Object.is equality`.
+   - Preserved assertion: `expect(layers[1].style.zIndex).toBe('1')`.
+   - Cause: `.cp82-hero` now owns `z-index:1` in `src/components/courses/course-detail/coursePageTop82.css:4`, not the element's inline style. The approved #11 provider-only correction intentionally retained this old assertion, revealing the mismatch.
+   - Proposed test-only correction: replace only this inline-style assertion with `expect(layers[1].classList.contains('cp82-hero')).toBe(true)` plus a source-rule assertion `/\.cp82-hero\s*\{[^}]*z-index:1/` against that shared CSS. Keep every fade, layer position/inset, text-containment and token assertion unchanged. No app change or count change.
+
+2. `src/test/coursesListPhotoCards.test.tsx:242:55` — **courses list photo cards — the card body browse cards sit 10px apart in card view**
+   - Tool's words: `AssertionError: expected <div class="mt-6 p-4" …(1)>…(3)</div> to be <div class="mt-4 -mx-4">…(4)</div> // Object.is equality`.
+   - Failing added adjacency assertion: `expect(first.parentElement?.nextElementSibling).toBe(second.parentElement)`.
+   - Cause: React fragments place both ranked-card wrappers directly in the same list container; stepping up to their parent compares the following directory notice with the list itself.
+   - Proposed test-only correction: change only that assertion to `expect(first.nextElementSibling).toBe(second)`. Preserve the same test's **10px**, **0px**, **22px** and **12px** assertions and the existing flush-list case unchanged. No count change.
+
+Both errors and full stacks are saved in `approved/failures.json`, `approved/affected.json` and `approved/affected.log`. No rerun or further test correction was attempted after this unexpected failure.
+
+### Exact continuation command
+
+```sh
+mapfile -t tests < .lovable/reports/brief118/focused/affected-files.txt
+bunx vitest run "${tests[@]}" --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/approved/affected.json > .lovable/reports/brief118/approved/affected.log 2>&1
+```
+
+### Remaining required verification
+
+Approval of the two proposed test-only corrections is required before rerunning all 73 files. If clean, run the four full-suite JSON shards sequentially, one call per shard, committing evidence individually and reconciling every file against **12,492 / 1,068** as joint verification for both briefs. Required screenshots, live All areas rated-row count and measured Top 100 gap remain blocked by this stop, not claimed as completed.
+
+## Historical initial stop (superseded by the continuation above)
 
 ## Status
 
@@ -25,7 +65,7 @@ The 73-file list is in `focused/affected-files.txt`. Complete output and JSON ar
 
 ## All 21 failures and proposed corrections
 
-No correction below is applied. Each proposal preserves the file's existing test count unless explicitly described as a rename; no assertion outside the Brief 118 change is intended to change.
+The 21 corrections below were subsequently approved and applied; see the before/after ledger and the new stop above. Each proposal preserves the file's existing test count unless explicitly described as a rename; no assertion outside the Brief 118 change is intended to change.
 
 ### `src/test/brief18EyebrowInk.test.tsx` — 1
 
@@ -109,4 +149,4 @@ All three currently fail with the exact error **`Error: No QueryClient set, use 
 - **Record colour outside this tab:** the shared `BrowseCourseCard` affects Top 100 card view and the shared `CourseListRow` affects Top 100 list view; viewer-owned amber is passed from the existing Top 100 session. No other surface was intentionally changed.
 - Required 390px/320px screenshots, signed-out/loading/hardest-hole captures and live visual checks remain unverified because the brief requires stopping after these failures.
 
-Await approval of the exact corrections above. Then rerun all 73 affected files; only after a clean gate should the four sequential JSON shards, evidence commits, complete reconciliation, visual checks and final report follow.
+The initial corrections above have been approved and applied. Await approval only for the two new failures in the continuation section. Then rerun all 73 affected files; only after a clean gate should the four sequential JSON shards, evidence commits, complete reconciliation, visual checks and final report follow.

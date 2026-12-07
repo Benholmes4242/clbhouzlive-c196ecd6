@@ -23,7 +23,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 vi.mock('@/components/courses/ReviewRailSlot', () => ({ ReviewRailSlot: () => <div data-rails /> }));
 vi.mock('@/components/courses/browse/sectionShells', () => ({ LatestReviewsShell: () => <div data-shell /> }));
-vi.mock('@/components/courses/browse/SectionHead', () => ({ SectionHead: () => <h2 data-head />, SECTION_WRAP: {}, HEAD_GAP: 12 }));
+vi.mock('@/components/courses/course-detail/about/lower86Bits', async importOriginal => ({
+  ...await importOriginal<typeof import('@/components/courses/course-detail/about/lower86Bits')>(),
+  Head86: ({ kicker, title, meta, id }: { kicker: string; title: string; meta?: React.ReactNode; id?: string }) => <div data-ov48-head><span className="ov48-kicker">{kicker}</span><h2 id={id} className="cp86-title">{title}</h2>{meta}</div>,
+}));
 
 import { useBrowseReviews, mapRow } from '@/components/courses/useBrowseReviews';
 import { LatestReviewsSection } from '@/components/courses/browse/LatestReviewsSection';
@@ -44,7 +47,7 @@ describe('Latest reviews two reads', () => {
     const { result } = renderHook(() => useBrowseReviews(null, null), { wrapper });
     await waitFor(() => expect(result.current.pool.map(r => r.reviewId)).toEqual(['media', 'words']));
     const v = render(<LatestReviewsSection reviews={result.current.pool} onReviewPress={() => {}} />);
-    expect(v.container.querySelector('[data-head]')).not.toBeNull();
+    expect(v.container.querySelector('[data-ov48-head]')).not.toBeNull();
     expect(v.container.querySelector('[data-rails]')).not.toBeNull();
   });
 
@@ -75,7 +78,7 @@ describe('Latest reviews two reads', () => {
     cleanup();
     const l = render(<LatestReviewsSection reviews={[blank]} loading onReviewPress={() => {}} />);
     expect(l.container.querySelector('[data-shell]')).not.toBeNull();
-    expect(l.container.querySelector('[data-head]')).toBeNull();
+    expect(l.container.querySelector('[data-ov48-head]')).toBeNull();
   });
 });
 

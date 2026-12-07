@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -140,7 +141,7 @@ describe('courses list photo cards — the list head', () => {
     expect(h.textContent).toContain('2');
     expect(h.textContent).toContain('56');
     expect(h.textContent).toContain('1,008');
-    expect(h.textContent).not.toContain('\u22121.6');
+    expect(h.textContent).toContain('\u22121.6 to par');
   });
 
   it('an area scope with no region captions the head with the area', () => {
@@ -230,10 +231,27 @@ describe('courses list photo cards — the card body', () => {
   });
 
   it('browse cards sit 10px apart in card view', () => {
-    const { container } = renderBrowse();
-    const wrapper = screen.getByRole('button', { name: 'View Royal Ashdown' }).parentElement as HTMLElement;
-    expect(wrapper.style.marginBottom).toBe('10px');
-    expect(container).toBeTruthy();
+    const ranked = { ...fx.rows[0], course_id: 'ranked-second', name: 'Ranked second' };
+    fx.rows.splice(1, 0, ranked);
+    try {
+      const { container } = renderBrowse();
+      const first = screen.getByRole('button', { name: 'View Royal Ashdown' }).parentElement as HTMLElement;
+      const second = screen.getByRole('button', { name: 'View Ranked second' }).parentElement as HTMLElement;
+      const unranked = screen.getByRole('button', { name: 'View Sunningdale' }).parentElement as HTMLElement;
+      expect(first.style.marginBottom).toBe('10px');
+      expect(first.parentElement?.nextElementSibling).toBe(second.parentElement);
+      expect(second.style.marginBottom).toBe('0px');
+      const divider = container.querySelector('[data-ct118-divider]');
+      expect(divider).not.toBeNull();
+      expect(divider?.nextElementSibling).toBe(unranked);
+      const style = document.createElement('style');
+      style.textContent = readFileSync('src/components/courses/browse/coursesTab118.css', 'utf8');
+      document.head.appendChild(style);
+      try {
+        expect(divider && getComputedStyle(divider).marginTop).toBe('22px');
+        expect(getComputedStyle(unranked).marginTop).toBe('12px');
+      } finally { style.remove(); }
+    } finally { fx.rows.splice(1, 1); }
   });
 
   it('Top 100 replaces its members best-by line and photo height', () => {

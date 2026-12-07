@@ -6,7 +6,6 @@ const state = vi.hoisted(() => ({ everyone: null as TenChart | null, pros: null 
 vi.mock('@/components/courses/browse/useClbhouzTenChart', () => ({ useClbhouzTenChart: (cohort: string) => ({ data: cohort === 'everyone' ? state.everyone : state.pros, isPending: false, isError: false }) }));
 import { ClbhouzTenSection } from '@/components/courses/browse/ClbhouzTenSection';
 import { ClbhouzTenSheet } from '@/components/courses/browse/ClbhouzTenSheet';
-import { SECTION_EYEBROW, SECTION_TITLE } from '@/lib/tokens/type';
 import { readFileSync } from 'node:fs';
 function chart(count = 7, voters = 5): TenChart {
  return { week_start: '2026-11-23', cohort: 'everyone', everyone_voters: 20, pros_voters: voters, rows: Array.from({ length: count }, (_, i): ChartRow => ({ rank: i + 1, course_id: `course-${i}`, name: `Course ${i}`, region: 'Fife', sub_country: 'Scotland', country: 'GB', thumbnail_image: null, points: 20 - i, tens: 3, number_ones: 1, movement: null, delta: null, story: null, weeks_on_chart: 1, weeks_at_one: 0, best_rank: i + 1 })) };
@@ -37,8 +36,8 @@ describe('Brief 32 chart rules', () => {
  });
  it('consumes canonical heading roles without a week stamp', () => {
   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
-  const eyebrow = container.querySelector('.clb-ten-eyebrow') as HTMLElement; const title = container.querySelector('h2') as HTMLElement;
-  expect(eyebrow.style.fontSize).toBe(`${SECTION_EYEBROW.fontSize}px`); expect(title.style.fontSize).toBe(`${SECTION_TITLE.fontSize}px`);
+  const eyebrow = container.querySelector('[data-ov48-head] .ov48-kicker'); const title = container.querySelector('[data-ov48-head] .cp86-title');
+  expect(eyebrow).not.toBeNull(); expect(title).not.toBeNull();
   expect(container.textContent).not.toContain('2026-11-23');
  });
  it('marks exactly the requested course in the reusable sheet', () => {
@@ -58,7 +57,7 @@ describe('Brief 32 chart rules', () => {
   expect(container.querySelector('[data-movement=up]')).toHaveTextContent('▲3');
   expect(container.querySelector('[data-movement=down]')).toHaveTextContent('▼2');
   const css = readFileSync('src/styles/clbhouz-ten.css', 'utf8');
-  expect(css).toContain('--ten-up:#5BD38A'); expect(css).toContain('--ten-down:#FF7A80');
+  expect(css).toContain('--ten-up:#3DDC97'); expect(css).toContain('--ten-down:#F0544A');
   expect(css).toContain('.clb-ten-movement[data-movement=up]{color:var(--ten-up)}');
   expect(css).toContain('.clb-ten-movement[data-movement=down]{color:var(--ten-down)}');
  });

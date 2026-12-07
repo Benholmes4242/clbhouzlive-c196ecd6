@@ -123,7 +123,7 @@ describe('BRIEF_COURSES_LATEST_HOLES', () => {
   });
   it('video duration formats longer than one minute', () => { f.latest[0] = latest('first', { media_type: 'video', duration_seconds: 75 }); mountRail(); expect(screen.getByText('1:15')).toBeInTheDocument(); });
   it('the kicker reads "Through members\' eyes"', () => {
-    mountRail(); expect(screen.getByText("Through members' eyes")).toBeInTheDocument(); expect(screen.getByText('Latest holes')).toBeInTheDocument();
+    const view = mountRail(); expect(view.container.querySelector('[data-ov48-head] .ov48-kicker')).toHaveTextContent('Through members’ eyes'); expect(screen.getByText('Latest holes')).toBeInTheDocument();
   });
   /* H1 replaces the five Option A tile tests with Ben's explicit approval. */
   it('the hole numbers live in the corner figure rather than an amber kicker', () => {

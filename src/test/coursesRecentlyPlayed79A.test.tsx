@@ -41,13 +41,13 @@ function mount(group = groups([round()]), c = course) {
 }
 beforeEach(() => { window.localStorage.clear(); f.photos = 1; f.videos = 0; f.reads = []; f.fail = false; f.near = false; f.media = []; f.mediaReads = []; });
 afterEach(cleanup);
-it('the section head carries Recently played and Picked for you without the old subline', () => {
+it('the Head86 section carries Recently played, Picked for you and the signed-off lead', () => {
   const q = (data: unknown) => ({ data, isFetched: true, isError: false });
   f.hook = { rounds: q([round()]), posts: q([]), reviews: q([]), faces: q(new Map()), ids: ['c'], courses: q(new Map([['c', course]])), home: course, homeReady: true };
   const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
-  expect(container.querySelector('[data-whats-been-played]')?.textContent).toContain('RECENTLY PLAYED');
+  expect(container.querySelector('[data-whats-been-played] [data-ov48-head] .ov48-kicker')).not.toBeNull();
   expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
-  expect(container.querySelector('[data-played-subline]')).toBeNull();
+  expect(container.querySelector('[data-ct118-lead]')).toHaveTextContent('The last 30 days, nearest first.');
 });
 function railFixture() {
   const featured = Array.from({ length: 15 }, (_, i) => ({ ...course, id: `featured${i}`, region: i < 2 ? 'Kent' : 'Hertfordshire' }));
