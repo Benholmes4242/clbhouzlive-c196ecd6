@@ -156,17 +156,9 @@ export function MiniBoard({ tournamentId, entries, limit = 5, currentRound, them
     () => computeBoardColumns(entries, currentRound ?? null, phase === 'completed'),
     [entries, currentRound, phase],
   );
-  /* A ROUND IN PROGRESS IS WHAT THRU IS FOR. Decided over `entries`,
-     not the five visible rows, so the column cannot appear when the
-     board is expanded. Mirrors computeBoardColumns' own showThru rule. */
-  const roundInProgress = entries.some((row) => {
-    const s = row.status?.toUpperCase();
-    if (s === 'MC' || s === 'CUT' || s === 'WD') return false;
-    if (todayFromEntry(row as unknown as Parameters<typeof todayFromEntry>[0], currentRound) == null) return false;
-    return row.thru != null && row.thru < 18;
-  });
-
-  const showPanelThru = theme !== 'heroBoard' && phase !== 'completed' && roundInProgress;
+  /* Brief 117: the panel consumes the shared predicate too, so zero-thru,
+     demoted-only and finished boards cannot retain a stale THRU track. */
+  const showPanelThru = theme !== 'heroBoard' && phase !== 'completed' && heroCols.showThru;
   /* WHEN NOTHING IS IN PROGRESS, "TODAY" IS A LIE — the column is
      already showing round N's score, so it takes round N's name. */
   const panelRoundNamed = phase === 'completed' && currentRound != null;

@@ -282,6 +282,7 @@ function LeaderboardBlock({ tournamentId, hybrid = false }: { tournamentId: stri
         /* A FINISHED board has no current round to highlight — the amber column
            header would claim a round is still being played. */
         currentRound={boardRound}
+        complete={tournamentIsFinished(status)}
         surface="transparent"
         onRowClick={() => navigate(`/tourhub/tournament/${tournamentId}`)}
       />

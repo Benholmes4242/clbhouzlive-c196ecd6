@@ -1,4 +1,5 @@
 import React from 'react';
+import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import type { BoardEntry } from '@/features/tourhub/leaderboard/BoardTable';
@@ -328,5 +329,12 @@ describe('Brief 117 shared THRU rule', () => {
     const demoted = { ...liveRows()[0], status: 'WD' };
     expect(thruRowIsOnCourse(demoted, 3)).toBe(false);
     expect(thruRowIsOnCourse({ ...liveRows()[0], today: null, round_3: null }, 3)).toBe(false);
+  });
+
+  it('panel and story boards consume the same finished/live predicate', () => {
+    const panel = fs.readFileSync('src/features/tourhub/tournament-v2/sections/MiniBoard.tsx', 'utf8');
+    const story = fs.readFileSync('src/features/tourhub/news/StoryBody.tsx', 'utf8');
+    expect(panel).toContain("phase !== 'completed' && heroCols.showThru");
+    expect(story).toContain('complete={tournamentIsFinished(status)}');
   });
 });
