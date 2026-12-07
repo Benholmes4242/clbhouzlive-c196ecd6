@@ -216,10 +216,6 @@
     "eyebrow": "your-rounds-sheet-2"
   },
   {
-    "file": "src/components/courses/Top100CoursesHubPanel.tsx",
-    "eyebrow": "top100-courses-hub-panel-1"
-  },
-  {
     "file": "src/features/courses/_shared/scorecard/CardScorecardSheet.tsx",
     "eyebrow": "card-scorecard-sheet-1"
   },

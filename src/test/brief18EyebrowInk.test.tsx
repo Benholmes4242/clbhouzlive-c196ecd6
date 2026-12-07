@@ -166,8 +166,13 @@ function locate(site: Site): ts.PropertyAssignment[] {
 }
 
 it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
-  // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86.
-  expect(sites).toHaveLength(95);
+  // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider.
+  expect(sites).toHaveLength(94);
+  const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
+  expect(panel).toContain('className="ct118-divider" data-ct118-divider');
+  expect(panel).toContain('Fewer than 2 ratings');
+  const dividerSheet = readFileSync(resolve(root, 'src/components/courses/browse/coursesTab118.css'), 'utf8');
+  expect(dividerSheet).toMatch(/\.ct118-divider\s*\{[^}]*color:rgba\(248,250,252,\.45\)/);
   for (const site of sites as Site[]) {
     let colour: unknown;
     if (site.file === 'src/components/courses/browse/ListScopeHeader.tsx' && site.declaration === 'CAPTION') {
