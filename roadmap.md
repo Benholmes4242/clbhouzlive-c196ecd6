@@ -5,8 +5,9 @@
 - [x] Implement live date proposal/end/confirmation contracts and shared coach/golfer screens without SQL or migrations.
 - [x] Implement server-owned opt-in peers and naming/manage switches, preserving owner and unrelated visitor surfaces.
 - [x] Add coachDatesPeers121 (53/53); affected gate 2,516/2,541; stopped once with 23 expected failures in .lovable/reviews/brief121-stop.md.
-- [ ] Waiting on Ben's approval of the 23 test-only corrections, then four full-suite shards.
-- [ ] Verify four sequential JSON shards by file against 12,538 / 1,069, attempt permitted 390px/320px captures and commit final report.
+- [x] Apply exactly Ben's 23 approved test-only corrections; affected rerun passed 292/292 across five files, no app or other test edits.
+- [x] Four sequential JSON shards reconciled every file: 12,591/12,591 across 1,070/1,070; baseline 12,538/1,069, sole delta coachDatesPeers121 +53/+1; evidence and final report saved.
+- [ ] Ben device checks at 390px/320px: coach/golfer dates, waiting cards, Activity, peers, management and naming; blocked here because user-managed Supabase cannot mint a signed-in session.
 
 ## Brief 120 — Shared switches and coach copy
 - [x] Use Ben's approved Brief 118 baseline: 12,492 tests / 1,068 files; Brief 119 follows with Brief 120's final total.
