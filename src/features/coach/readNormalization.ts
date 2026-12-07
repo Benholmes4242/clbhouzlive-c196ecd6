@@ -1,5 +1,5 @@
 /** Brief 108 iterable RPC payloads are normalized before caching; optional editor requests also guard legacy/partial cache values without delaying established states. */
-import type { CoachPeer, CoachPeers, CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach } from './contracts';
+import type { CoachPeer, CoachPeers, CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach, FormerGolfer, CoachPickerGolfer, CoachGolferPicker, CoachFinderCard, CoachFinder } from './contracts';
 import { isMonth } from './coachPeriodRules';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -15,9 +15,9 @@ function isRequest(value: unknown): value is CoachRequest {
 export function normalizeCoachRequests(raw: unknown): MyCoachRequests | null {
   if (!isPlainObject(raw)) return null;
   return {
-    pending: isRequest(raw.pending) ? raw.pending : null,
-    invites: Array.isArray(raw.invites) ? raw.invites.filter(isRequest) : [],
-    past_pending: Array.isArray(raw.past_pending) ? raw.past_pending.filter(isRequest) : [],
+    pending: isRequest(raw.pending) ? normalizeRequest(raw.pending) : null,
+    invites: Array.isArray(raw.invites) ? raw.invites.filter(isRequest).map(normalizeRequest) : [],
+    past_pending: Array.isArray(raw.past_pending) ? raw.past_pending.filter(isRequest).map(normalizeRequest) : [],
   };
 }
 
@@ -26,11 +26,29 @@ export function normalizeCoachGolfers(raw: unknown): CoachGolfers | null {
   return {
     ...raw,
     named: Array.isArray(raw.named) ? raw.named : [],
-    requests: Array.isArray(raw.requests) ? raw.requests : [],
-    invites: Array.isArray(raw.invites) ? raw.invites : [],
+    requests: Array.isArray(raw.requests) ? raw.requests.map(v => isPlainObject(v) ? { ...v, reopen: v.reopen === true } : v) : [],
+    invites: Array.isArray(raw.invites) ? raw.invites.map(v => isPlainObject(v) ? { ...v, reopen: v.reopen === true } : v) : [],
+    former_list: Array.isArray(raw.former_list) ? raw.former_list.filter(isFormerGolfer).map(g => ({ ...g, official_index: finite(g.official_index) })) : [],
     former: typeof raw.former === 'number' && Number.isFinite(raw.former) ? raw.former : undefined,
     date_changes: Array.isArray(raw.date_changes) ? raw.date_changes.filter(isDateChange) : [],
   } as unknown as CoachGolfers;
+}
+const normalizeRequest = (r: CoachRequest): CoachRequest => ({ ...r, reopen: r.reopen === true });
+function isFormerGolfer(v: unknown): v is FormerGolfer { return isPlainObject(v) && typeof v.link_id === 'string' && typeof v.user_id === 'string' && typeof v.display_name === 'string' && isMonth(v.started_at) && isMonth(v.ended_at); }
+/** Brief 122: dedicated RPC payloads keep server ordering; malformed rows are omitted, figures are never invented. */
+export function normalizePastCoaches(raw: unknown): PastCoach[] {
+  return Array.isArray(raw) ? raw.filter(isPastCoach).map(p => ({ ...p, start_index: finite(p.start_index), end_index: finite(p.end_index), change: finite(p.change), proposed_start: isMonth(p.proposed_start) ? p.proposed_start : null, proposed_end: isMonth(p.proposed_end) ? p.proposed_end : null, proposed_by: p.proposed_by === 'coach' || p.proposed_by === 'golfer' ? p.proposed_by : null })) : [];
+}
+const finite = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : null;
+function isPickerGolfer(v: unknown): v is CoachPickerGolfer { return isPlainObject(v) && typeof v.user_id === 'string' && typeof v.display_name === 'string' && ['none', 'golfer', 'invited', 'asked', 'former'].includes(String(v.status)); }
+export function normalizeCoachGolferPicker(raw: unknown): CoachGolferPicker {
+  const list = (v: unknown) => Array.isArray(v) ? v.filter(isPickerGolfer).map(g => ({ ...g, official_index: finite(g.official_index) })) : [];
+  return isPlainObject(raw) ? { following: list(raw.following), results: list(raw.results) } : { following: [], results: [] };
+}
+function isFinderCard(v: unknown): v is CoachFinderCard { return isPlainObject(v) && (v.kind === 'pro' || v.kind === 'business') && typeof v.id === 'string' && typeof v.name === 'string'; }
+export function normalizeCoachFinder(raw: unknown): CoachFinder {
+  const list = (v: unknown) => Array.isArray(v) ? v.filter(isFinderCard).map(c => ({ ...c, results_hidden: c.results_hidden === true, golfers: c.results_hidden === true ? null : finite(c.golfers), avg_change: c.results_hidden === true ? null : finite(c.avg_change), relation: ['current', 'asked', 'invited', 'former'].includes(c.relation) ? c.relation : 'none' as const })) : [];
+  return isPlainObject(raw) ? { following: list(raw.following), results: list(raw.results) } : { following: [], results: [] };
 }
 
 export function normalizeCoachResults(raw: unknown): CoachResults | null {

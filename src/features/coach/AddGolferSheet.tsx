@@ -1,48 +1,50 @@
-/** Brief 108: member-only search reuses the mentions query; server decides eligibility and confirmation. */
+/** Brief 122: dedicated coach picker only; status, former identity/index and reopen eligibility are server-owned. */
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { Input } from '@/components/ui/input';
-import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
-import { searchMentionMembers } from '@/components/mentions/MentionsComposerInput';
 import { toast } from '@/lib/toast';
-import { addCoachGolfer, useInvalidateCoach } from './hooks';
-import { coachTargetParts, type CoachGolfers, type CoachReadTarget } from './contracts';
-import { addGolferToast, coachVoice } from './coaching108Rules';
+import { addCoachGolfer, cancelCoachRequest, useCoachGolferPicker, useInvalidateCoach } from './hooks';
+import { coachTargetParts, type CoachGolfers, type CoachReadTarget, type FormerGolfer, type CoachPickerGolfer } from './contracts';
+import { coachVoice } from './coaching108Rules';
 import { CoachPeriodPicker } from './CoachPeriodPicker';
-import { coachErrorCode, coachErrorCopy, latestMonth } from './coachPeriodRules';
+import { coachErrorCode, coachErrorCopy, coachErrorNeedsRefresh, latestMonth, monthLabel, shortMonth, toMonth } from './coachPeriodRules';
+import { c122 } from './coach122Copy';
+import { rich121, verbs121 } from './coach121Copy';
+import { CoachPanel, CoachSearchField, CoachGroup, CoachPickerRow, CoachIdentity, golferPickerSub, formerPickerSub, GolferIndex, dateDay } from './coach122Ui';
+import { addBackPresentation } from './coachingStates122Rules';
 import './coach.css';
 
-export function AddGolferSheet({ target, viewerId, golfers, onClose }: { target: CoachReadTarget; viewerId: string; golfers: CoachGolfers | null; onClose: () => void }) {
-  const [search, setSearch] = useState(''); const [busy, setBusy] = useState<string | null>(null);
+type Choice = { user_id: string; display_name: string; profile_photo_url: string | null; official_index?: number | null; home_club?: string | null; started_at?: string; ended_at?: string; status?: string };
+export function AddGolferSheet({ target, viewerId, golfers, onClose, initialFormer }: { target: CoachReadTarget; viewerId: string; golfers: CoachGolfers | null; onClose: () => void; initialFormer?: FormerGolfer }) {
+  const [search, setSearch] = useState(''); const [busy, setBusy] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<Choice | null>(initialFormer ? { ...initialFormer, status: 'former' } : null);
   const invalidate = useInvalidateCoach(viewerId); const parts = coachTargetParts(target);
-  const q = useQuery({ queryKey: ['mention-member-search', search.trim()], enabled: !!search.trim(), retry: false, queryFn: async () => {
-    const escaped = search.trim().replace(/[,%()]/g, '');
-    const { data, error } = await searchMentionMembers(`%${escaped}%`, 6, true);
-    if (error) throw error;
-    return data ?? [];
-  } });
-  const now = new Date();
-  const [chosen, setChosen] = useState<{ id: string; name: string } | null>(null);
-  const [start, setStart] = useState(latestMonth(now)); const [end, setEnd] = useState(latestMonth(now)); const [still, setStill] = useState(true);
-  const add = async (id: string, name: string) => {
-    if (busy) return; setBusy(id);
-    try {
-      const result = await addCoachGolfer(id, 'businessId' in target ? target.businessId : undefined, start, still ? null : end);
-      toast.success(addGolferToast(name, result.status, !!golfers?.named.some(g => g.user_id === id), !!golfers?.requests?.some(g => g.user_id === id)));
-      await invalidate(parts.id ?? '', id);
-      setChosen(null);
-    } catch (error) { toast.error(coachErrorCopy(coachErrorCode(error), name)); }
+  const q = useCoachGolferPicker(target, search, !chosen);
+  const now = new Date(); const [start, setStart] = useState(initialFormer ? toMonth(initialFormer.started_at) : latestMonth(now));
+  const [end, setEnd] = useState(latestMonth(now)); const [still, setStill] = useState(true);
+  const choose = (g: Choice) => { setChosen(g); setStart(g.status === 'former' && g.started_at ? toMonth(g.started_at) : latestMonth(now)); setEnd(latestMonth(now)); setStill(true); setError(null); };
+  const withdraw = async (id: string) => {
+    if (busy) return; setBusy(id); setError(null);
+    try { await cancelCoachRequest(id); await invalidate(parts.id ?? ''); }
+    catch (e) { const code = coachErrorCode(e); setError(coachErrorCopy(code)); if (coachErrorNeedsRefresh(code)) await invalidate(parts.id ?? ''); }
     finally { setBusy(null); }
   };
-  /* Brief 113 3(b): "Since when have you coached {First}?" after choosing the golfer. */
+  const add = async () => {
+    if (busy || !chosen) return; setBusy(chosen.user_id); setError(null); const first = coachVoice(chosen.display_name).first;
+    try {
+      await addCoachGolfer(chosen.user_id, 'businessId' in target ? target.businessId : undefined, start, still ? null : end);
+      toast.success(c122(chosen.official_index == null ? 'sentNoHandicap' : 'sent', { first }));
+      await invalidate(parts.id ?? '', chosen.user_id); onClose();
+    } catch (e) { const code = coachErrorCode(e); setError(coachErrorCopy(code, first, { side: 'coach', month: start })); if (coachErrorNeedsRefresh(code)) await invalidate(parts.id ?? ''); }
+    finally { setBusy(null); }
+  };
   if (chosen) {
-    const first = coachVoice(chosen.name).first;
-    return <BottomSheet open onClose={() => { if (!busy) onClose(); }} surface="panel" topRadius={24} grabberPadding="10px 0 14px" scrollBody className="coach109-sheet" ariaLabelledBy="coach113-add-title"><div className="coach109-sheet-body" data-coach-add-period><h3 id="coach113-add-title">Since when have you coached {first}?</h3><p>{first} confirms the dates. Once they do, their progress over that time counts towards your results.</p><CoachPeriodPicker start={start} end={end} still={still} onStart={setStart} onEnd={setEnd} onStill={setStill} stillLabel={'businessId' in target ? `We still coach ${first}` : `I still coach ${first}`} now={now} /><button type="button" className="coach109-remove coach113-send" data-coach-period-send disabled={!!busy} onClick={() => void add(chosen.id, chosen.name)}>Send to {first}</button><button type="button" className="coach109-cancel" disabled={!!busy} onClick={() => setChosen(null)}>Back</button></div></BottomSheet>;
+    const v = coachVoice(chosen.display_name); const former = chosen.status === 'former' && chosen.started_at && chosen.ended_at;
+    const period = former ? `${shortMonth(chosen.started_at)} – ${shortMonth(chosen.ended_at)}` : '';
+    const presentation = former ? addBackPresentation(chosen.started_at ?? start, chosen.ended_at ?? end, start, still) : null;
+    const resume = presentation?.resumes; const earlier = presentation?.start ?? start;
+    const sub = former ? <>{c122('formerCardSub', { period })} · <GolferIndex value={chosen.official_index} /></> : golferPickerSub({ ...chosen, username: null, home_club: chosen.home_club ?? null, official_index: chosen.official_index ?? null, status: 'none' });
+    return <CoachPanel onClose={onClose} busy={!!busy} label="coach113-add-title"><div data-coach-add-period><h3 id="coach113-add-title">{c122('golferDatesTitle', { first: v.first })}</h3><div className="coach122-card" data-coach-golfer-card><CoachIdentity size={44} name={chosen.display_name} photo={chosen.profile_photo_url} /><span><b>{chosen.display_name}</b><small>{sub}</small></span></div>{!former && <p className="coach122-dates-lead">{c122('golferDatesLead', { first: v.first, he: v.he, his: v.his, ...verbs121(v.he) })}</p>}<CoachPeriodPicker start={start} end={end} still={still} onStart={setStart} onEnd={setEnd} onStill={setStill} stillLabel={'businessId' in target ? `We still coach ${v.first}` : `I still coach ${v.first}`} startLabel={still ? 'Since' : 'From'} now={now} showFloor={!former} />{former && still && <div className="coach122-note" data-coach-reopen-note={resume ? 'resume' : 'gap'}>{rich121(c122(resume ? 'resumeNote' : 'gapNote', { first: v.first, his: v.his, start: monthLabel(earlier), period, end: monthLabel(chosen.ended_at) }))}</div>}{error && <div className="coach113-err" data-coach-add-error>{error}</div>}<button type="button" className="coach109-remove coach113-send" data-coach-period-send disabled={!!busy} onClick={() => void add()}>Send to {v.first}</button><button type="button" className="coach109-cancel" disabled={!!busy} onClick={() => initialFormer ? onClose() : setChosen(null)}>Back</button></div></CoachPanel>;
   }
-  return <BottomSheet open onClose={onClose} scrollBody style={{ height: '75dvh' }}><div className="coach-sheet" data-coach-add-golfer><h2>Add a golfer</h2><Input className="coach-search" aria-label="Find a golfer" value={search} onChange={e => setSearch(e.target.value)} />{q.isFetching && <p className="coach-search-state" role="status">Searching…</p>}{q.isError && <p className="coach-search-state">Something went wrong. Please try again.</p>}{!q.isError && q.data?.map(g => {
-    const name = g.display_name?.trim() || g.username?.trim();
-    if (!name) return null;
-    return <button type="button" key={g.id} className="coach-person-row" data-coach-add-result={g.id} disabled={!!busy} onClick={() => setChosen({ id: g.id, name })}><SquircleAvatar size={34} src={g.profile_photo_url} alt={name} hairlineRing /><span className="coach-person-text"><b>{name}</b>{'home_club' in g && typeof g.home_club === 'string' && <small>{g.home_club}</small>}</span></button>;
-  })}</div></BottomSheet>;
+  const typing = !!search.trim(); const rows = q.isError ? [] : (q.searchQuery && !(q.isPlaceholderData && !q.data?.results.length) ? q.data?.results : q.data?.following) ?? []; const following = q.isError ? [] : q.data?.following ?? [];
+  const pick = (g: CoachPickerGolfer) => <CoachPickerRow key={g.user_id} marker={g.user_id} name={g.display_name} photo={g.profile_photo_url} sub={golferPickerSub(g)} action={g.status === 'former' ? 'back' : g.status === 'none' ? 'add' : g.status} disabled={!!busy} onClick={() => choose(g)} />;
+  return <CoachPanel onClose={onClose} tall busy={!!busy} label="coach122-add-title"><div data-coach-add-golfer><h3 id="coach122-add-title">{c122('addTitle')}</h3><p className="coach122-lead">{c122('addLead')}</p><CoachSearchField value={search} onChange={setSearch} label={c122('golferSearchLabel')} placeholder={c122('golferPlaceholder')} />{q.isError && <p className="coach-search-state" data-coach-search-error>{c122('golferSearchError')}</p>}{error && <div className="coach113-err">{error}</div>}{typing ? <><CoachGroup title={c122('golfersHead')} count={rows.length} marker="results">{rows.map(pick)}</CoachGroup>{!q.isError && !q.isPending && !q.isSearching && rows.length === 0 && <div className="coach122-empty" data-coach-search-empty><b>{c122('golferEmpty', { query: search.trim() })}</b>{c122('golferEmptyBody')}</div>}</> : <><CoachGroup title={c122('waitingThem')} count={golfers?.invites.length ?? 0} marker="invites">{golfers?.invites.map(g => <CoachPickerRow key={g.link_id} marker={g.link_id} name={g.display_name} photo={g.profile_photo_url} sub={rich121(c122('invitedSince', { date: dateDay(g.requested_at), month: monthLabel(g.start) }))} action="withdraw" disabled={!!busy} onClick={() => void withdraw(g.link_id)} />)}</CoachGroup><CoachGroup title={c122('formerGolfers')} count={golfers?.former_list?.length ?? 0} marker="former">{golfers?.former_list?.map(g => <CoachPickerRow key={g.link_id} marker={g.user_id} name={g.display_name} photo={g.profile_photo_url} sub={formerPickerSub(g)} action="back" disabled={!!busy} onClick={() => choose({ ...g, status: 'former' })} />)}</CoachGroup><CoachGroup title={c122('followingYou')} count={following.length} marker="following">{following.map(pick)}</CoachGroup></>}</div></CoachPanel>;
 }

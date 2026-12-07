@@ -261,3 +261,64 @@ button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:in
 .coach121-peer i { font-style:normal;color:rgba(248,250,252,.45); }
 .coach121-peers-foot { margin:0;padding:11px 0 13px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;line-height:1.45;color:rgba(248,250,252,.5); }
 .coach121-peers-list[data-coach-peers='empty'] .coach121-peers-foot { border-top:1px solid rgba(255,255,255,.05); }
+/* Brief 122: dedicated panel geometry for picker/finder, naming, historical spells and explanation sheets. */
+.coach122-panel.coach122-panel{background:var(--coach-panel)}
+.coach122-tall.coach122-tall{height:85dvh;max-height:85dvh}
+.coach122-body{padding-bottom:max(28px,env(safe-area-inset-bottom));min-width:0}
+.coach122-body .coach122-lead{font-size:13px;line-height:1.5;color:var(--coach-body);margin-top:6px}
+.coach122-body .coach122-dates-lead{margin-top:12px}
+.coach122-search{display:flex;align-items:center;gap:10px;height:46px;margin-top:14px;padding:0 14px;border-radius:14px;border:1px solid var(--composer-golf-edge);background:var(--pf-panel);color:var(--coach-axis)}
+.coach122-search:focus-within,.coach122-search[data-filled=true]{border-color:var(--composer-golf-selected-edge);color:var(--coach-ink)}
+.coach122-search input{flex:1;min-width:0;width:100%;padding:0;border:0;outline:0;background:transparent;color:var(--coach-ink);font:inherit;font-size:15px}
+.coach122-search input::placeholder{color:var(--coach-axis)}
+.coach122-search svg{flex:none}
+.coach122-group{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-bottom:4px;font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--coach-label)}
+.coach122-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;padding:10px 0;border:0;border-top:1px solid var(--coach-row-hair);background:transparent;color:var(--coach-ink);font:inherit;text-align:left;transition:opacity .15s}
+.coach122-row:active:not(:disabled){opacity:.7}
+.coach122-row:disabled{cursor:default}
+.coach122-row-text{min-width:0}
+.coach122-row-text>b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach122-row-text small{display:block;margin-top:1px;font-size:11.5px;color:var(--coach-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.coach122-row-text strong,.coach122-row-text small b,.coach122-card small b,.coach122-card strong{font-weight:600;color:var(--coach-ink)}
+.coach122-row .pro-inline-name,.coach122-card .pro-inline-name{display:flex;min-width:0;max-width:100%}
+.coach122-row .pro-inline-text,.coach122-card .pro-inline-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coach122-row .pro-inline-name>:not(.pro-inline-text),.coach122-card .pro-inline-name>:not(.pro-inline-text){flex:none}
+.coach122-add{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:10px;background:var(--coach-ink);color:var(--coach109-knob);font-size:12.5px;font-weight:700;white-space:nowrap}
+.coach122-withdraw{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;border-radius:10px;border:1px solid var(--coach-control-hair);color:var(--coach-secondary);font-size:12.5px;font-weight:600;white-space:nowrap}
+.coach122-status{font-size:12px;font-weight:600;color:var(--coach-dim);white-space:nowrap}
+.coach122-chevron{font-size:15px;color:var(--coach-axis)}
+.coach122-avatar{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--coach-avatar);color:var(--coach-ink);font-size:12px;font-weight:700}
+.coach122-avatar-34{width:34px;height:34px;border-radius:11px}
+.coach122-avatar-38{width:38px;height:38px;border-radius:12px}
+.coach122-avatar-44{width:44px;height:44px;border-radius:14px;font-size:14px}
+.coach122-avatar::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid var(--coach109-avatar-hair);pointer-events:none}
+.coach122-avatar img{width:100%;height:100%;object-fit:cover}
+.coach122-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px;margin-top:14px;border-radius:14px;background:var(--pf-picked)}
+.coach122-card>span:last-child{min-width:0}
+.coach122-card b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach122-card small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--coach-kicker)}
+.coach122-card small b{display:inline;font-size:inherit;white-space:normal}
+.coach122-note{margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--pf-tile);border:1px solid var(--pf-line);font-size:12.5px;line-height:1.5;color:var(--coach-secondary)}
+.coach122-note b{color:var(--coach-ink);font-weight:600}
+.coach122-empty{margin-top:18px;padding:16px 14px;border-radius:16px;background:var(--pf-picked);font-size:13px;line-height:1.5;color:var(--coach109-copy)}
+.coach122-empty>b{display:block;margin-bottom:4px;font-size:14px;font-weight:600;color:var(--coach-ink);overflow-wrap:anywhere}
+.coach122-body .coach-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-color:var(--coach-chart-hair)}
+.coach122-body .coach-step p{margin:0;font-size:12.5px;line-height:1.45;color:var(--coach-body)}
+.coach122-body .coach-step p>b{display:block;font-size:14px;font-weight:600;line-height:1.45}
+.coach122-body .coach-step p>span{display:block;margin-top:2px}
+.coach122-body .coach-options{padding:0;background:transparent;border-radius:0}
+.coach122-body .coach-option{padding:12px 0;border-top:1px solid var(--coach-chart-hair)}
+.coach122-body .coach-option small{font-size:12px;line-height:1.4;color:var(--coach-kicker)}
+.coach122-body .coach-option b{font-size:14.5px}
+.coach122-body .coach109-who>div{min-width:0}
+.coach122-body .coach109-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach122-body .coach109-who>div>span{font-size:12px;color:var(--coach-kicker)}
+.coach122-body .coach109-who>div>span b{display:inline;font-size:inherit}
+.coach122-body .coach109-who em{white-space:nowrap}
+.coach121-ep p{overflow-wrap:anywhere}
+.coach113-prev{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.coach113-prev>div{min-width:0}
+.coach113-prev span{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.coach122-row{transition:none}}
+
+.coach122-panel .coach122-row:disabled{opacity:1}

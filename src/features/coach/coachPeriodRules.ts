@@ -1,4 +1,5 @@
 /** Brief 113: pure coaching-period rules. Dates are whole months sent as 'YYYY-MM-01'; the server stays authoritative for overlap and confirmation. */
+import { c122 } from './coach122Copy';
 export const COACH_FLOOR = '2020-11-01';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -83,16 +84,23 @@ export function indexNow(points: readonly Point[] | null | undefined) { const va
 export const overlapCopy = (coach: string, start: string) => `This overlaps your time with ${coach}, which starts in ${monthLabel(start)}. You can only have one coach at a time, so change one of the dates.`;
 export function coachErrorCode(error: unknown) {
   const message = String((error as { message?: string })?.message ?? error ?? '');
-  return ['before_whs', 'in_future', 'end_before_start', 'overlap', 'no_handicap', 'already_pending', 'end_mismatch', 'missing_start', 'not_yours', 'not_signed_in', 'not_found'].find(code => message.includes(code)) ?? 'unknown';
+  return ['waiting_on_you', 'not_a_coach', 'own_business', 'before_whs', 'in_future', 'end_before_start', 'overlap', 'no_handicap', 'already_pending', 'end_mismatch', 'missing_start', 'not_yours', 'not_signed_in', 'not_found'].find(code => message.includes(code)) ?? 'unknown';
 }
 /** Toast copy for each period error; overlap and no_handicap have their own surfaces. */
-export function coachErrorCopy(code: string, name = '') {
+export function coachErrorCopy(code: string, name = '', context: { side?: 'coach' | 'golfer' | 'confirm'; month?: string; his?: string; connected?: boolean } = {}) {
   if (code === 'before_whs') return 'The earliest start is November 2020, when the World Handicap System began.';
   if (code === 'in_future') return 'That date hasn’t happened yet.';
   if (code === 'end_before_start') return 'The end needs to be after the start.';
   if (code === 'already_pending') return `You’ve already asked ${name}. They’ll see it in their requests.`;
+  if (code === 'overlap') return c122(context.side === 'coach' ? 'errorOverlapCoach' : context.side === 'confirm' ? 'errorOverlapConfirm' : 'errorOverlapGolfer', { first: name, his: context.his ?? 'their' });
+  if (code === 'no_handicap') return c122(context.side === 'coach' ? 'errorNoHandicapCoach' : context.connected === false ? 'errorConnect' : 'errorNoHandicapGolfer', { first: name, month: monthLabel(context.month) });
+  if (code === 'waiting_on_you') return c122('errorWaiting', { first: name });
+  if (code === 'not_a_coach') return c122('errorNotCoach', { name });
+  if (code === 'own_business') return c122('errorOwnBusiness');
+  if (code === 'not_found' || code === 'not_yours') return c122('errorChanged');
   return 'Something went wrong. Please try again.';
 }
+export const coachErrorNeedsRefresh = (code: string) => ['waiting_on_you', 'not_found', 'not_yours'].includes(code);
 /** "January 2021" or "January 2021 to February 2023"; null when no valid start. */
 export function periodPhrase(start: unknown, end: unknown) {
   if (!isMonth(start)) return null;

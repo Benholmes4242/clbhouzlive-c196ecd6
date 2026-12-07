@@ -10,7 +10,7 @@ export function useMyCoachRequests(viewer?: string, enabled = true) {
   return useQuery({ queryKey: coachKeys.requests(viewer), enabled: !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachRequests(await coachRpc<unknown>('get_my_coach_requests')) });
 }
 
-export const respondCoachLink = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id: string }>('respond_coach_link', { p_link_id: linkId, p_accept: accept });
+export const respondCoachLink = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id: string; reopened?: boolean }>('respond_coach_link', { p_link_id: linkId, p_accept: accept });
 export const cancelCoachRequest = (linkId: string) => coachRpc<{ status: string }>('cancel_coach_request', { p_link_id: linkId });
 export const addCoachGolfer = (golferId: string, businessId?: string, start?: string, end?: string | null) => coachRpc<{ status: 'pending' | 'confirmed'; link_id: string }>('coach_add_golfer', { p_golfer_id: golferId, ...(businessId ? { p_business_id: businessId } : {}), ...(start ? { p_start: start } : {}), ...(start && end ? { p_end: end } : {}) });
 /** Brief 113 period writes; the server owns validation, overlap and notifications. */
@@ -43,6 +43,9 @@ export function useInvalidateCoachControls(target: CoachReadTarget) {
     await Promise.all([
       client.invalidateQueries({ queryKey: ['get_coach_results', kind, id ?? null] }),
       client.invalidateQueries({ queryKey: ['get_coach_golfers', kind, id ?? null] }),
+      client.invalidateQueries({ queryKey: ['coach_golfer_picker'] }),
+      client.invalidateQueries({ queryKey: ['coach_finder'] }),
+      client.invalidateQueries({ queryKey: ['get_my_past_coaches'] }),
       ...(golferId ? [client.invalidateQueries({ queryKey: ['get_member_coach', golferId] }), client.invalidateQueries({ queryKey: ['get_my_coach', golferId] })] : []),
     ]);
   };

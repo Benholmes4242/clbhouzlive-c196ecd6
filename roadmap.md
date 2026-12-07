@@ -1,5 +1,15 @@
 # Brief 115 — Golf club profile
 
+## Brief 122 — Coaching every state
+- [x] Ben added former_list.official_index (current official index, nullable); use it for former rows/cards, with No official handicap yet when null.
+- [x] Ben confirmed historical start_index/end_index; preview uses those spell endpoints and is omitted if either is null, preserving the sentence.
+- [x] Implement picker/finder/past-coach contracts, shared reads and invalidation; no SQL or migrations.
+- [x] Build add-back, former-only, naming, past/manage/waiting/stop and business visitor states; initial stop report names remaining verification/regressions.
+- [x] Implement known-code errors, explanation sheets, final two switch colours and routeChrome teardown guard.
+- [x] Add coachingStates122 (158/159), run all 94 affected files once (1,881/1,956); STOP with all 75 failures, no existing test edits or reruns.
+- [ ] Waiting for Ben’s ruling: investigate Withdraw, restore four unintended naming-toast paths, and authorize the listed mock/changed-brief expectations; see .lovable/reviews/brief122-stop.md.
+- [ ] After the affected gate, run four sequential JSON shards and reconcile every file against 12,591 / 1,070; attempt permitted device captures and save final report.
+
 ## Brief 121 — Coaching dates and peer sharing
 - [x] Ben ruled the three conflicts: Activity follows mock (no preview); waiting manage sheet uses both new switches; step 3 uses the brief's neutral wording.
 - [x] Implement live date proposal/end/confirmation contracts and shared coach/golfer screens without SQL or migrations.

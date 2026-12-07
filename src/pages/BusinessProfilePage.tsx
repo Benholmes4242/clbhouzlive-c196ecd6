@@ -70,7 +70,8 @@ import { BusinessYouCard } from '@/components/business/BusinessYouCard';
 import { BusinessNearbyCourses } from '@/components/business/BusinessNearbyCourses';
 import { BusinessFollowersCard } from '@/components/business/BusinessFollowersCard';
 import { BusinessMentionsRail } from '@/components/business/BusinessMentionsRail';
-import { BusinessCoachInvite, BusinessCoachResults, scrollToCoachResults } from '@/features/coach/BusinessCoachCards';
+import { BusinessCoachResults, scrollToCoachResults } from '@/features/coach/BusinessCoachCards';
+import { CoachingSection } from '@/features/coach/CoachingSection';
 import { isCoachCategory } from '@/features/coach/contracts';
 import { useCoachResults } from '@/features/coach/hooks';
 import { useClubRoundsTracked } from '@/hooks/useClubRoundsTracked';
@@ -560,8 +561,7 @@ const BusinessProfilePage: React.FC = () => {
           kicker={t('business.posts.kicker110', { defaultValue: 'Posts' })} title={t('business.posts.from110', { name: business.name, defaultValue: `From ${business.name}` })} emptyName={business.name} />
       </> : <>
         <BusinessYouCard isClub={false} viewerId={user?.id} business={business} isTeam={!!membership} />
-        <BusinessCoachInvite business={business} viewerId={user?.id} isClub={false} isTeam={!!membership} membershipReady={membershipQuery.isSuccess && !membershipQuery.isError} />
-        <BusinessCoachResults business={business} viewerId={user?.id} isClub={false} isTeam={!!membership && !membershipQuery.isError} />
+        {isCoachCategory(business.category) && (!user?.id || (membershipQuery.isSuccess && !membershipQuery.isError)) && (membership ? <BusinessCoachResults business={business} viewerId={user?.id} isClub={false} isTeam /> : <CoachingSection target={{ businessId: business.id }} name={business.name} category={business.category} viewerId={user?.id} isSelf={false} />)}
         <BusinessNearbyCourses isClub={false} viewerId={user?.id} business={business} />
         <BusinessFollowersCard isClub={false} businessId={business.id} viewerId={user?.id} />
         <BusinessMentionsRail isClub={false} businessId={business.id} viewerId={user?.id} canManage={!!membership?.canManage && !membershipQuery.isError} />

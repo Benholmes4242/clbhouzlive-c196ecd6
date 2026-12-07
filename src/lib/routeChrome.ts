@@ -91,6 +91,7 @@ export type ReassertTrigger =
 /** Re-assert the current route's chrome (or the top overlay claim),
  *  bypassing the idempotency cache. */
 export function reassertRouteChrome(trigger?: ReassertTrigger): void {
+  if (typeof window === 'undefined') return;
   console.info('[chrome] reassertRouteChrome', trigger ?? 'direct');
   applyRouteChrome(window.location.pathname, true);
 }

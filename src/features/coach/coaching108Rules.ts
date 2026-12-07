@@ -1,5 +1,6 @@
 /** Brief 108: shared voice and presentation only. Confirmation/expiry and all figures remain RPC-owned. */
 import { averageCoached, isMonth, monthLabel, periodPhrase, wasLabel } from './coachPeriodRules';
+import { c122 } from './coach122Copy';
 import { coachId, type CoachResults, type CoachRequest, type MyCoach, type MyCoachRequests } from './contracts';
 
 export function coachVoice(name?: string | null, gender?: string | null, business = false) {
@@ -24,6 +25,7 @@ export function coachingTitle(r: CoachResults | null, name: string, own = false)
     const singular = r.n === 1;
     const subject = `${own ? 'Your' : `${name}'s`} ${singular ? 'golfer is' : 'golfers are'}`;
     const result = Math.abs(r.avg_change) < .05 ? 'level' : `${r.avg_change < 0 ? 'down' : 'up'} ${Math.abs(r.avg_change).toFixed(1)}`;
+    if (r.coached === 0) return c122(own ? singular ? 'formerTitleOwnOne' : 'formerTitleOwnMany' : singular ? 'formerTitleOne' : 'formerTitleMany', { name, n: r.n, result });
     // Brief 120: distinguish measured golfers from the RPC's current coached total.
     if (typeof r.coached === 'number' && r.n < r.coached) {
       return `${r.n} of ${own ? 'your' : `${name}'s`} ${r.coached} golfers ${singular ? 'is' : 'are'} ${result}${singular ? '' : ' on average'}`;
@@ -36,6 +38,11 @@ export function coachingTitle(r: CoachResults | null, name: string, own = false)
 export function coachingLead(r: CoachResults | null, voice: ReturnType<typeof coachVoice>, own: boolean, waiting = 0, resultsPublic?: boolean | null, former = 0) {
   const { first, he, his, him, He } = voice;
   const coached = r?.hidden === true ? undefined : r?.coached;
+  if (own && coached === 0 && former >= 1) return c122((resultsPublic ?? r?.results_public) === false ? 'formerLeadHidden' : 'formerLeadOwn', { n: former });
+  if (!own && coached === 0 && coachMeasured(r) && r) {
+    const n = r.coached_ever; const avg = averageCoached(r.avg_months);
+    if (typeof n === 'number' && n >= 1) return c122('formerLeadVisitor', { n, golfer: n === 1 ? 'golfer' : 'golfers', handicap: n === 1 ? 'handicap' : 'handicaps', average: avg ? c122('coachedFor', { average: avg, suffix: n === 1 ? '' : ' on average' }) : '' });
+  }
   /* Brief 113 (Ben's per-state ruling): former golfers join the owner lead; with none, the 108/109 wording stands. */
   if (own && coached != null && former >= 1) {
     const now = `${coached} ${coached === 1 ? 'golfer' : 'golfers'} now`;
@@ -87,6 +94,11 @@ export function addGolferToast(name: string, status: 'pending' | 'confirmed', al
 export function coachActivitySentence113(type: string, name: string, data: Record<string, unknown>, gender?: string | null, business = false) {
   const v = coachVoice(name, gender, business); const period = periodPhrase(data.start, data.end);
   const past = data.past === true || data.past === 'true';
+  if (data.reopen === true || data.reopen === 'true') {
+    if (type === 'coach_request' && period) return c122('activityReopenRequest', { name, month: monthLabel(data.start) });
+    if (type === 'coach_invite' && period) return c122('activityReopenInvite', { name, his: v.his, month: monthLabel(data.start) });
+    if (type === 'coach_confirmed') return c122(data.requested_by === 'coach' ? 'activityReopenCoachConfirmed' : 'activityReopenGolferConfirmed', { name });
+  }
   /* Brief 121: proposed_by 'coach' reaches the golfer; anything else is the golfer's own change reaching the coach. */
   if (type === 'coach_dates' && period) {
     if (isMonth(data.end)) return `${name} changed your coaching dates to ${monthLabel(data.start)} to ${monthLabel(data.end)}.`;
@@ -100,6 +112,10 @@ export function coachActivitySentence113(type: string, name: string, data: Recor
 /** The sub line under a dated coach notification; null keeps the legacy line. */
 export function coachActivityMeta113(type: string, name: string, data: Record<string, unknown>, business = false) {
   const first = coachVoice(name, null, business).first; const pending = data.status === 'pending' || data.status == null;
+  if (data.reopen === true || data.reopen === 'true') {
+    if (type === 'coach_invite') return c122('activityReopenInviteMeta', { him: coachVoice(name, null, business).him });
+    if (type === 'coach_confirmed' && isMonth(data.start)) return c122('activityReopenConfirmedMeta', { month: monthLabel(data.start) });
+  }
   if (!periodPhrase(data.start, data.end)) return null;
   const past = data.past === true || data.past === 'true';
   if (type === 'coach_dates') {

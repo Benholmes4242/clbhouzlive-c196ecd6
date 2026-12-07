@@ -25,10 +25,10 @@
 .composer-golf-att>div{min-width:0;flex:1}
 .composer-golf-att b{font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
 .composer-golf-att p{font-size:12.5px;color:var(--pf-mute);line-height:1.35;margin:2px 0 0;overflow-wrap:anywhere}
-.composer-golf .composer-golf-switch{width:46px;height:28px;border:0;border-radius:999px;padding:3px;background:rgba(255,255,255,.16);flex:none;display:flex;justify-content:flex-start;align-items:center;cursor:pointer;box-sizing:border-box}
-.composer-golf-switch i{display:block;flex:none;width:22px;height:22px;border-radius:999px;background:#fff;transition:transform .2s}
-.composer-golf .composer-golf-switch[aria-checked=true]{background:var(--composer-golf-green)}
-.composer-golf-switch[aria-checked=true] i{transform:translateX(18px)}
+.composer-golf .composer-golf-switch{width:44px;height:26px;border:0;border-radius:999px;padding:3px;background:var(--switch-track-off);flex:none;display:flex;justify-content:flex-start;align-items:center;cursor:pointer;box-sizing:border-box}
+.composer-golf-switch i{display:block;flex:none;width:20px;height:20px;border-radius:999px;background:var(--switch-thumb-off);transition:transform .2s}
+.composer-golf .composer-golf-switch[aria-checked=true]{background:var(--switch-track-on)}
+.composer-golf-switch[aria-checked=true] i{transform:translateX(18px);background:var(--switch-thumb-on)}
 /* PF2_GUIDE: a non-Everyone audience locks the guide off; the row taps through to Who can see this. */
 .composer-golf .composer-golf-switch[disabled]{opacity:.4;cursor:default}
 .composer-golf-att-tap{cursor:pointer}

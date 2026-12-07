@@ -9,7 +9,7 @@ import { toast } from '@/lib/toast';
 import { coachDate, coachTargetParts, formatCoachChange, type CoachDateChange, type CoachGolfer, type CoachReadTarget } from './contracts';
 import { coachChangeTone, coachVoice } from './coaching108Rules';
 import { cancelCoachDates, proposeCoachDates, removeCoachGolfer, useInvalidateCoachControls } from './requestHooks';
-import { coachErrorCode, coachErrorCopy, isMonth, latestMonth, monthLabel, rowStartLabel, startLabel, toMonth, wasLabel } from './coachPeriodRules';
+import { coachErrorCode, coachErrorCopy, coachErrorNeedsRefresh, isMonth, latestMonth, monthLabel, rowStartLabel, startLabel, toMonth, wasLabel } from './coachPeriodRules';
 import { c121, datesPhrase121, rich121, verbs121 } from './coach121Copy';
 import { CoachPeriodPicker } from './CoachPeriodPicker';
 import { CoachRequestActions, PeriodShell } from './CoachSheets';
@@ -19,7 +19,7 @@ const ix = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? formatH
 const currentLabel = (g: CoachGolfer) => typeof g.period_set === 'boolean' && isMonth(g.started_at) ? startLabel(g.started_at, g.period_set) : coachDate(g.started_at);
 
 /** Brief 121 "Which dates have you coached {First}?": PeriodShell and CoachPeriodPicker as AddGolferSheet uses them; no index preview for the coach. */
-export function CoachDatesSheet({ golfer, linkId, business, onSent, onBack }: { golfer: CoachGolfer; linkId: string; business: boolean; onSent: () => void; onBack: () => void }) {
+export function CoachDatesSheet({ golfer, linkId, business, onSent, onBack, onRefresh }: { golfer: CoachGolfer; linkId: string; business: boolean; onSent: () => void; onBack: () => void; onRefresh?: () => Promise<unknown> }) {
   const v = coachVoice(golfer.display_name); const vb = verbs121(v.he); const first = v.first;
   const now = new Date();
   const [start, setStart] = useState(() => { const m = isMonth(golfer.started_at) ? toMonth(golfer.started_at) : latestMonth(now); return m > latestMonth(now) ? latestMonth(now) : m < '2020-11-01' ? '2020-11-01' : m; });
@@ -33,7 +33,8 @@ export function CoachDatesSheet({ golfer, linkId, business, onSent, onBack }: { 
       onSent();
     } catch (e) {
       const code = coachErrorCode(e);
-      setError(code === 'overlap' ? c121('overlapCoach', { first, his: v.his }) : code === 'no_handicap' ? c121('noHandicap', { first, month: monthLabel(start) }) : coachErrorCopy(code, first));
+      setError(coachErrorCopy(code, first, { side: 'coach', his: v.his, month: start }));
+      if (coachErrorNeedsRefresh(code)) await onRefresh?.();
     } finally { setBusy(false); }
   };
   const His = v.his[0].toUpperCase() + v.his.slice(1);
@@ -53,22 +54,22 @@ export function CoachGolferSheet({ golfer, target, onClose, dateChange = null, v
       if (!result) throw new Error('invalid_remove_response');
       onClose(); toast.success(`${first} removed from your golfers.`);
       await invalidate(golfer.user_id);
-    } catch { toast.error('Something went wrong. Please try again.'); }
+    } catch (e) { const code = coachErrorCode(e); toast.error(coachErrorCopy(code, first, { side: 'coach' })); if (coachErrorNeedsRefresh(code)) await invalidate(golfer.user_id); }
     finally { setBusy(false); }
   };
   const cancelChange = async () => {
     if (busy || !linkId) return; setBusy(true);
     try { await cancelCoachDates(linkId); await invalidate(golfer.user_id); }
-    catch { toast.error('Something went wrong. Please try again.'); } finally { setBusy(false); }
+    catch (e) { const code = coachErrorCode(e); toast.error(coachErrorCopy(code, first, { side: 'coach' })); if (coachErrorNeedsRefresh(code)) await invalidate(golfer.user_id); } finally { setBusy(false); }
   };
-  if (dates && linkId) return <CoachDatesSheet golfer={golfer} linkId={linkId} business={business} onBack={() => setDates(false)} onSent={() => { onClose(); void invalidate(golfer.user_id); }} />;
+  if (dates && linkId) return <CoachDatesSheet golfer={golfer} linkId={linkId} business={business} onRefresh={() => invalidate(golfer.user_id)} onBack={() => setDates(false)} onSent={() => { onClose(); void invalidate(golfer.user_id); }} />;
   const coachWaiting = golfer.proposed_by === 'coach' && isMonth(golfer.proposed_start);
   const golferWaiting = !coachWaiting && (golfer.proposed_by === 'golfer' || !!dateChange);
   const proposedEnd = isMonth(golfer.proposed_end) ? golfer.proposed_end : null;
   const a = ix(dateChange?.start_index), b = ix(dateChange?.end_index);
   const waitingBlock = coachWaiting
     ? <div className="coach121-wait" data-coach-golfer-waiting="coach"><div className="coach121-kick">{c121('waitingFor', { first })}</div><p>{rich121(proposedEnd ? c121('coachSentEnd', { his: voice.his, he: voice.he, ...vb, start: monthLabel(golfer.proposed_start), end: monthLabel(proposedEnd) }) : c121('coachSentStart', { his: voice.his, he: voice.he, ...vb, month: monthLabel(golfer.proposed_start), current: currentLabel(golfer) }))}</p><button type="button" className="coach113-plain coach121-cancel" data-coach-cancel-change disabled={busy || !linkId} onClick={() => void cancelChange()}>{c121('cancelChange')}</button></div>
-    : golferWaiting && dateChange ? <div className="coach121-wait" data-coach-golfer-waiting="golfer"><div className="coach121-kick">{c121('askedFirst', { first })}</div><p>{rich121(isMonth(dateChange.end) ? c121('golferAskedEnd', { first, start: monthLabel(dateChange.start), end: monthLabel(dateChange.end), was: wasLabel(dateChange.was_start) }) : c121('golferAskedStart', { first, him: voice.him, month: monthLabel(dateChange.start), was: wasLabel(dateChange.was_start) }))}{a && b ? ` ${c121(isMonth(dateChange.end) ? 'indexRange' : 'indexThenNow', { a, b })}` : ''}</p>{viewerId && <CoachRequestActions dates linkId={dateChange.link_id} viewerId={viewerId} coachId={id} onSettled={() => void invalidate(golfer.user_id)} />}</div>
+    : golferWaiting && dateChange ? <div className="coach121-wait" data-coach-golfer-waiting="golfer"><div className="coach121-kick">{c121('askedFirst', { first })}</div><p>{rich121(isMonth(dateChange.end) ? c121('golferAskedEnd', { first, start: monthLabel(dateChange.start), end: monthLabel(dateChange.end), was: wasLabel(dateChange.was_start) }) : c121('golferAskedStart', { first, him: voice.him, month: monthLabel(dateChange.start), was: wasLabel(dateChange.was_start) }))}{a && b ? ` ${c121(isMonth(dateChange.end) ? 'indexRange' : 'indexThenNow', { a, b })}` : ''}</p>{viewerId && <CoachRequestActions dates errorSide="coach" overlapName={first} start={dateChange.start} linkId={dateChange.link_id} viewerId={viewerId} coachId={id} onSettled={() => void invalidate(golfer.user_id)} />}</div>
     : null;
   return <BottomSheet open onClose={() => { if (!busy) onClose(); }} surface="panel" topRadius={24} grabberPadding="10px 0 14px" scrollBody className="coach109-sheet" ariaLabelledBy="coach109-golfer-title"><div className="coach109-sheet-body" data-coach-golfer-sheet>
     {confirm ? <><h3 id="coach109-golfer-title">Remove {golfer.display_name} from your golfers?</h3><p>From today {first} stops counting towards your results. Their time with you so far stays in your totals, so results can’t be tidied up by removing someone.</p><p>{first} isn’t told. The “Coached by” line just disappears from their profile, and they can name you again later.</p><button type="button" className="coach109-remove" disabled={busy || !linkId} onClick={() => void remove()}>Remove</button><button type="button" className="coach109-cancel" disabled={busy} onClick={onClose}>Cancel</button></> : <>

@@ -40,8 +40,8 @@ function Now({ d, staff, onStaff }: { d: AnalyticsLive; staff: boolean; onStaff:
         cursor: 'pointer', fontFamily: 'inherit',
       }}>
         <span>Include staff accounts</span>
-        <span style={{ width: 38, height: 22, borderRadius: 11, position: 'relative', display: 'block', background: staff ? t.ok : 'rgba(255,255,255,0.16)' }}>
-          <span style={{ position: 'absolute', top: 2, left: staff ? 18 : 2, width: 18, height: 18, borderRadius: 9, background: t.ink, transition: 'left 120ms' }} />
+        <span style={{ width: 38, height: 22, borderRadius: 11, position: 'relative', display: 'block', background: staff ? 'var(--switch-track-on)' : 'var(--switch-track-off)' }}>
+          <span style={{ position: 'absolute', top: 2, left: staff ? 18 : 2, width: 18, height: 18, borderRadius: 9, background: staff ? 'var(--switch-thumb-on)' : 'var(--switch-thumb-off)', transition: 'left 120ms' }} />
         </span>
       </button>
     </Panel>
