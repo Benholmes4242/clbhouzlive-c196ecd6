@@ -2,15 +2,17 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { TenRailCard } from '@/components/topTen/TenRailCard';
-import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { useSectionReady } from './PageLoadGate';
 import { useClbhouzTenChart } from './useClbhouzTenChart';
 import { ClbhouzTenSheet } from './ClbhouzTenSheet';
 import { chartCardSize, chartVisible, prosEligible, movementLabel, chartPlace, type ChartCohort } from './clbhouzTenRules';
 import '@/styles/clbhouz-ten.css';
+import './coursesTab118.css';
+
 /** Brief 32: Everyone admits the section; the eagerly qualified Pros read settles before the page gate.
  * Geometry is shared with the shell. ResizeObserver measures the actual BLEED container, not the viewport.
- */
+ * Brief 118 changes only the Head86 presentation and cohort-switch placement. */
 export function ClbhouzTenSection() {
   const [cohort, setCohort] = useState<ChartCohort>('everyone');
   const [active, setActive] = useState(0);
@@ -36,16 +38,20 @@ export function ClbhouzTenSection() {
   const scrollTo = (index: number, smooth = true) => rail.current?.scrollTo({ left: index * (size.width + 10), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   const navigate = useNavigate();
   if (!pending && !show) return null;
-  if (pending) return <section ref={container} className="clb-ten" style={styles} aria-busy="true" data-clb-ten-shell>
-    <div className="clb-ten-head"><div className="clb-ten-eyebrow-row"><div className="clb-ten-shell-line clb-shimmer-dark w-40" /></div><h2 className="clb-ten-title clb-ten-shell-title clb-shimmer-dark" style={{ ...SECTION_TITLE, marginTop: SECTION_TITLE_GAP }} aria-hidden="true">The courses in golfers' top tens</h2></div>
+  if (pending) return <section ref={container} className="clb-ten ct118-section" style={styles} aria-busy="true" data-clb-ten-shell>
+    <div style={{ padding: '0 20px' }} aria-hidden="true">
+      <div className="clb-ten-shell-line clb-shimmer-dark" style={{ width: 72 }} />
+      <div className="clb-ten-shell-line clb-shimmer-dark" style={{ width: 180, maxWidth: '70%', height: 22, marginTop: 6, borderRadius: 6 }} />
+    </div>
     <div className="clb-ten-rail">{[0, 1].map(i => <div key={i} className="clb-ten-shell-card clb-shimmer-dark" />)}</div>
     <div className="clb-ten-ticks">{Array.from({ length: 10 }, (_, i) => <span key={i} className="clb-ten-tick clb-shimmer-dark flex-1 h-[3px]" />)}</div>
     <div className="clb-ten-hint"><span className="clb-ten-shell-line clb-shimmer-dark w-28" /><span className="clb-ten-shell-line clb-shimmer-dark w-20" /></div>
   </section>;
-  return <section ref={container} className="clb-ten" style={styles} data-clb-ten>
-    <div className="clb-ten-head"><div className="clb-ten-eyebrow-row"><div className="clb-ten-eyebrow" style={SECTION_EYEBROW}>The clbhouz ten</div>
-      {!pros.isError && prosEligible(everyone.data, pros.data) && <div className="clb-ten-switch" aria-label="Chart cohort">{(['everyone', 'pros'] as const).map(option => <Button variant="ghost" key={option} className="clb-ten-option" aria-pressed={cohort === option} onClick={() => { setCohort(option); setActive(0); scrollTo(0, false); }}>{option === 'everyone' ? 'Everyone' : 'Pros'}</Button>)}</div>}
-    </div><h2 className="clb-ten-title" style={{ ...SECTION_TITLE, marginTop: SECTION_TITLE_GAP }}>The courses in golfers' top tens</h2></div>
+  const cohortSwitch = !pros.isError && prosEligible(everyone.data, pros.data) ? (
+    <span className="clb-ten-switch" aria-label="Chart cohort">{(['everyone', 'pros'] as const).map(option => <Button variant="ghost" key={option} className="clb-ten-option" aria-pressed={cohort === option} onClick={() => { setCohort(option); setActive(0); scrollTo(0, false); }}>{option === 'everyone' ? 'Everyone' : 'Pros'}</Button>)}</span>
+  ) : null;
+  return <section ref={container} className="clb-ten ct118-section" style={styles} data-clb-ten>
+    <Head86 kicker="The clbhouz ten" title="The courses in golfers’ top tens" meta={cohortSwitch} />
     <div className="clb-ten-rail" ref={rail} onScroll={event => setActive(Math.max(0, Math.min(rows.length - 1, Math.round(event.currentTarget.scrollLeft / (size.width + 10)))))}>
       {rows.map(row => <TenRailCard key={row.course_id} rank={row.rank} courseId={row.course_id} name={row.name} imageUrl={row.thumbnail_image} place={chartPlace(row)} ariaLabel={`${row.rank}. ${row.name}`} onClick={() => navigate(`/courses/${row.course_id}`)}
         corner={movementLabel(row) !== null && <span className="clb-ten-movement" data-movement={row.movement}>{movementLabel(row)}</span>}

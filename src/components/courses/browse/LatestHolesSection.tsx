@@ -11,7 +11,8 @@ import { openWithOrigin } from '@/lib/openWithOrigin';
 import { settled, useSectionReady } from './PageLoadGate';
 import { useIsGuest } from '@/features/guest/useIsGuest';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { SectionHead, SECTION_WRAP, HEAD_GAP } from './SectionHead';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import './coursesTab118.css';
 import { RAIL_BLEED } from './format';
 import { LATEST_HOLE_GAP } from './railTileHeights';
 import { LatestHolesShell, LatestHoleSkeletonCard } from './sectionShells';
@@ -143,9 +144,9 @@ export function LatestHolesSection() {
 
   if (!ready || isLoading) return <LatestHolesShell />;
   if (!visible) return null;
-  return <section style={SECTION_WRAP}>
-    <SectionHead tone="amber" kicker="Through members' eyes" title="Latest holes" />
-    <div ref={railRef} className="scrollbar-hide" style={{ ...RAIL_BLEED, gap: LATEST_HOLE_GAP, marginTop: HEAD_GAP, willChange: 'transform' }}>
+  return <section className="ct118-section">
+    <Head86 kicker="Through members’ eyes" title="Latest holes" />
+    <div ref={railRef} className="scrollbar-hide" style={{ ...RAIL_BLEED, marginLeft: 0, marginRight: 0, gap: LATEST_HOLE_GAP, marginTop: 14, willChange: 'transform' }}>
       {rows.map(row => <LatestHoleCard key={row.id} row={row} onOpen={onOpen} />)}
       {isFetchingNextPage && <LatestHoleSkeletonCard />}
       {hasNextPage && <div ref={sentinelRef} aria-hidden style={{ width: 1, flex: 'none', alignSelf: 'stretch' }} />}

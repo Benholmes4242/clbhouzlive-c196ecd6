@@ -17,7 +17,8 @@
 .course-list-lead-value {display:flex; align-items:baseline; gap:6px; min-width:0}
 .course-list-figure {flex:none; font-size:20px; font-weight:700; letter-spacing:-0.02em; line-height:1}
 .course-list-figure[data-tone="under"] {color:var(--course-list-under)}
-.course-list-figure[data-tone="record"] {color:var(--course-list-record)}
+.course-list-figure[data-tone="record"] {color:var(--course-list-ink)}
+.course-list-figure[data-tone="mine"] {color:#F7931E}
 .course-list-lead-label {min-width:0; font-size:12px; font-weight:400; color:var(--course-list-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .course-list-members {display:flex; align-items:center; gap:6px; flex:none; font-size:11.5px; font-weight:400; color:var(--course-list-mute); white-space:nowrap}
 .course-list-members b {color:var(--course-list-ink); font-weight:700}
@@ -25,10 +26,11 @@
 .course-list-face {position:absolute; top:0; border-radius:34%; box-shadow:0 0 0 1.5px var(--course-list-panel)}
 .course-list-record { display:flex; align-items:center; gap:10px}
 .course-list-holder {flex:1; min-width:0}
-.course-list-record-label {font-size:8.5px; font-weight:700; letter-spacing:0.14em; line-height:1.1; color:var(--course-list-record)}
+.course-list-record-label {font-size:8.5px; font-weight:700; letter-spacing:0.14em; line-height:1.1; color:rgba(248,250,252,.5)}
 .course-list-holder-name {margin-top:2px; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .course-list-record-score {flex:none; text-align:right; white-space:nowrap}
-.course-list-gross {font-size:17px; font-weight:700; line-height:1; color:var(--course-list-record)}
+.course-list-gross {font-size:17px; font-weight:700; line-height:1; color:var(--course-list-ink)}
+.course-list-record[data-mine] .course-list-holder-name,.course-list-record[data-mine] .course-list-gross {color:#F7931E}
 .course-list-gross-label {margin-top:2px; font-size:8px; font-weight:700; letter-spacing:0.14em; color:var(--course-list-dim)}
 .course-list-no-rounds {font-size:12.5px; font-weight:400; line-height:1.5; color:var(--course-list-faint)}
 .course-list-no-rounds span {color:var(--course-list-dim)}

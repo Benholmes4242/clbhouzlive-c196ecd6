@@ -31,6 +31,7 @@ interface BrowseCourseCardProps {
   recordHolder?: string | null;
   players?: CourseListPlayer[];
   holder?: CourseRecordHolderEntry | null;
+  viewerId?: string | null;
   /** Brief 50: opt-in played tick, pill and you-line (Courses + Top 100 lists only). */
   playedTick?: PlayedTickSource;
 }
@@ -40,7 +41,7 @@ export function BrowseCourseCard(props: BrowseCourseCardProps) {
     : <BrowseCourseCardBody {...props} tick={OFF_TICK} />;
 }
 function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played', rank = null,
-  officialRank = null, recordHolder = null, players = [], holder = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
+  officialRank = null, recordHolder = null, players = [], holder = null, viewerId = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
   const top100 = variant === 'top100';
   const effectiveLens = top100 ? (officialRank != null ? 'rated' : 'played') : lens;
   const lead = courseListLead(effectiveLens, row);
@@ -49,6 +50,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
   const record = holder && row.course_record != null && holder.holderName.trim() &&
     (top100 ? Boolean(recordHolder) : holder.recordGross === row.course_record) ? holder : null;
   const noRounds = top100 && row.all_rounds === 0;
+  const recordMine = !!viewerId && record?.holderId === viewerId;
   const faces = players.slice(0, 3);
   // The same number never prints twice: a rounds lead pairs with members.
   const leadIsRounds = /^rounds?$/.test(lead.label);
@@ -73,7 +75,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
     <div className="course-list-body">
     {noRounds ? <div className="course-list-no-rounds">No member has logged an official round yet. <span>Be the first.</span></div> : <>
       <div className="course-list-lead">
-        <div className="course-list-lead-value"><div className="course-list-figure" data-tone={lead.tone}>{lead.value}</div><div className="course-list-lead-label">{lead.label}</div></div>
+        <div className="course-list-lead-value"><div className="course-list-figure" data-tone={effectiveLens === 'lowest' && recordMine ? 'mine' : lead.tone}>{lead.value}</div><div className="course-list-lead-label">{lead.label}</div></div>
         {sideCount > 0 ? <div className="course-list-members" data-side={leadIsRounds ? 'members' : 'rounds'}>
           {faces.length > 0 ? <span className="course-list-faces" aria-hidden style={{ width: 20 + (faces.length - 1) * 15 }}>
             {faces.map((player, index) => <span key={player.id} className="course-list-face" style={{ left: index * 15, zIndex: 3 - index }}>
@@ -83,7 +85,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
           <span><b>{fmtCount(sideCount)}</b> {sideWord}</span>
         </div> : null}
       </div>
-      {record ? <div className="course-list-record">
+      {record ? <div className="course-list-record" data-mine={recordMine ? '' : undefined}>
         <SquircleAvatar src={record.photoUrl} userId={record.holderId} size={26} alt={top100 ? recordHolder ?? record.holderName : record.holderName} surface="canvas" hairlineRing />
         <div className="course-list-holder"><div className="course-list-record-label">LOWEST GROSS</div><div className="course-list-holder-name">{top100 ? recordHolder : record.holderName}</div></div>
         {effectiveLens !== 'lowest' ? <div className="course-list-record-score" style={{ flex: 'none', whiteSpace: 'nowrap' }}><div className="course-list-gross">{row.course_record}</div><div className="course-list-gross-label">GROSS</div></div> : null}

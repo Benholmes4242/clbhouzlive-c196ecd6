@@ -212,7 +212,7 @@ const Top100CoursesHubPanel: React.FC = () => {
     // The id is an anchor with no current consumer, kept for deep links.
     return (
       <div key={course.id} id={`top100-card-${course.id}`} style={{ scrollMarginTop: 'max(env(safe-area-inset-top, 0px), 47px)', marginBottom: gapBelow && view !== 'list' ? TOP100_CARD_GAP : 0 }}>
-        {view === 'list' ? <CourseListRow row={row} lens={ranking === 'community' ? 'rated' : 'played'} rank={rank} top100 playedTick="top100_list" onClick={() => openCourse(course.id)} /> : <BrowseCourseCard
+        {view === 'list' ? <CourseListRow row={row} lens={ranking === 'community' ? 'rated' : 'played'} rank={rank} top100 recordMine={holders.map.get(course.id)?.holderId === user?.id} playedTick="top100_list" onClick={() => openCourse(course.id)} /> : <BrowseCourseCard
           playedTick="top100_list"
           row={row}
           variant="top100"
@@ -222,6 +222,7 @@ const Top100CoursesHubPanel: React.FC = () => {
           viewerBest={item?.yourBest ?? null}
           recordHolder={item?.recordHolder ?? null}
           holder={holders.map.get(course.id) ?? null}
+          viewerId={user?.id}
           players={item?.players ?? []}
           difficultyPercentile={row.rounds > 0 ? row.difficulty_percentile : null}
           onClick={() => openCourse(course.id)}
