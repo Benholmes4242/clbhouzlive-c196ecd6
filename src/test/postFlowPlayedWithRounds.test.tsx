@@ -31,7 +31,7 @@ describe('post flow: switch, Played with, Choose a round', () => {
     const track = css.match(/\.composer-golf \.composer-golf-switch\{([^}]*)\}/)![1];
     expect(track).toContain('justify-content:flex-start');
     expect(track).toContain('width:44px'); expect(track).toContain('height:26px'); expect(track).toContain('padding:3px');
-    expect(css).toMatch(/\.composer-golf-switch\[aria-checked=true\] i\{transform:translateX\(18px\)\}/);
+    expect(css).toMatch(/\.composer-golf-switch\[aria-checked=true\] i\{transform:translateX\(18px\);background:var\(--switch-thumb-on\)\}/);
     // 44 - 3 padding - 20 knob - 18 translate = 3px inside the right edge.
     expect(44 - 3 - 20 - 18).toBe(3);
   });
