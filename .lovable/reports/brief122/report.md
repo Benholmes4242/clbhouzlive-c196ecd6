@@ -62,3 +62,11 @@ Error: Missing [data-coach-picker-row=i]
 A temporary diagnostic configuration outside the project captured the DOM at the lookup; its exact output is `rulings/withdraw-dom.log`. No project tests were instrumented.
 
 **Pending:** quoted-selector approval, all 94 affected files rerun, then four sequential JSON shards with evidence commits and filename reconciliation against **12,751 / 1,071**. No clean after-total or completed real signed-in flow is claimed. Signed-in device checks retain the previously documented user-managed Supabase limitation.
+
+## Approved Withdraw selector and second affected stop
+
+Applied only `[data-coach-picker-row=i]` → `[data-coach-picker-row="i"]`; no Withdraw app edit, no other line of that case changed. Its assertion remains `expect(call('cancel_coach_request')).toEqual({ p_link_id: 'i' })`. It passed; the new Brief 122 file passed **159/159**, and the previously restored naming-toast tests plus new unconnected case passed.
+
+The all-94-file affected rerun stopped at **1,953/1,957 passed, four failures**, exit 1. No rerun, post-failure app/test fix or full-suite shard was started. Counts before/after this turn remain expected **12,751 / 1,071**; no new inventory delta. Compared to the original affected run, only the approved unconnected case adds one test; all filenames/counts reconcile in `rulings/affected-rerun-reconciliation-by-file.json`. Exact command, four full errors/locations and narrowly scoped unapplied proposals are in `.lovable/reviews/brief122-rerun-stop.md`; original JSON/log are preserved under `rulings/affected-rerun.*`.
+
+The failures are four mistakes in the previous test-correction pass: an overly broad refresh-key expectation; avatar initials included in a new past-row text check; a no-coach setup click accidentally added to the named-coach case; and an exact translation-only CSS expression that excludes the newly authorized thumb background. No app regression is demonstrated by these four errors. Awaiting authorization for those four test-only corrections; then rerun every affected file before the four sequential JSON shards. Preview build OK at 2026-12-07T20:10:00Z. Signed-in device/readback limitations remain unchanged.

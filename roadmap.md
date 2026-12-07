@@ -8,8 +8,9 @@
 - [x] Implement known-code errors, explanation sheets, final two switch colours and routeChrome teardown guard.
 - [x] Add coachingStates122 (158/159), run all 94 affected files once (1,881/1,956); STOP with all 75 failures, no existing test edits or reruns.
 - [x] Apply approved mocks/expectations, restore non-overlap naming toasts, and add one unconnected case; no unrelated changes.
-- [ ] Withdraw investigation: row renders with link id i, but the unquoted selector misses it; awaiting authorization to quote that selector, preserving p_link_id:i.
-- [ ] After the affected gate, run four sequential JSON shards and reconcile every file against 12,591 / 1,070; attempt permitted device captures and save final report.
+- [x] Approved quoted Withdraw selector only; concrete p_link_id:i assertion unchanged, case and coachingStates122 159/159 passed.
+- [ ] Second affected gate STOP: 1,953/1,957 across 94 files; four prior correction mistakes await exact test-only approval in .lovable/reviews/brief122-rerun-stop.md; no reruns or shards.
+- [ ] After a clean affected gate, run four sequential JSON shards, commit evidence per shard, and reconcile every filename against expected 12,751 / 1,071; final report/device evidence remain pending.
 
 ## Brief 121 — Coaching dates and peer sharing
 - [x] Ben ruled the three conflicts: Activity follows mock (no preview); waiting manage sheet uses both new switches; step 3 uses the brief's neutral wording.
