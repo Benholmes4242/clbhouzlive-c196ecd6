@@ -1,0 +1,126 @@
+[
+  {
+    "width": 390,
+    "requestedPath": "/courses",
+    "finalPath": "/courses",
+    "headings": [
+      "The courses in golfers\u2019 top tens",
+      "Latest holes",
+      "Latest reviews",
+      "Rated by golfers"
+    ],
+    "hero": 0,
+    "loadingHero": 1,
+    "switcher": 1,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "courses-390-initial.png",
+      "courses-390-settled.png"
+    ]
+  },
+  {
+    "width": 390,
+    "requestedPath": "/courses?tab=top100",
+    "finalPath": "/courses?tab=top100",
+    "headings": [],
+    "hero": 0,
+    "loadingHero": 1,
+    "switcher": 1,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "top100-390-initial.png",
+      "top100-390-settled.png"
+    ],
+    "switcherGap": null
+  },
+  {
+    "width": 390,
+    "requestedPath": "/tourhub",
+    "finalPath": "/tourhub",
+    "headings": [
+      "Hero World Challenge",
+      "Young second, two back",
+      "Kim up three places",
+      "Led from Friday, never caught",
+      "Played 1.89 under par for the week",
+      "Scheffler won it",
+      "Three more events this week",
+      "AfrAsia starts Thursday",
+      "The latest from the tours",
+      "Scheffler leads by 291 points"
+    ],
+    "hero": 0,
+    "loadingHero": 0,
+    "switcher": 0,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "tourhub-390-initial.png",
+      "tourhub-390-settled.png"
+    ]
+  },
+  {
+    "width": 320,
+    "requestedPath": "/courses",
+    "finalPath": "/courses",
+    "headings": [
+      "The courses in golfers\u2019 top tens",
+      "Latest holes",
+      "Latest reviews",
+      "Rated by golfers"
+    ],
+    "hero": 0,
+    "loadingHero": 1,
+    "switcher": 1,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "courses-320-initial.png",
+      "courses-320-settled.png"
+    ]
+  },
+  {
+    "width": 320,
+    "requestedPath": "/courses?tab=top100",
+    "finalPath": "/courses?tab=top100",
+    "headings": [],
+    "hero": 0,
+    "loadingHero": 1,
+    "switcher": 1,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "top100-320-initial.png",
+      "top100-320-settled.png"
+    ],
+    "switcherGap": null
+  },
+  {
+    "width": 320,
+    "requestedPath": "/tourhub",
+    "finalPath": "/tourhub",
+    "headings": [
+      "Hero World Challenge",
+      "Young second, two back",
+      "Kim up three places",
+      "Led from Friday, never caught",
+      "Played 1.89 under par for the week",
+      "Scheffler won it",
+      "Three more events this week",
+      "AfrAsia starts Thursday",
+      "The latest from the tours",
+      "Scheffler leads by 291 points"
+    ],
+    "hero": 0,
+    "loadingHero": 0,
+    "switcher": 0,
+    "fullBoard": 0,
+    "runtimeErrors": [],
+    "screenshots": [
+      "tourhub-320-initial.png",
+      "tourhub-320-settled.png"
+    ]
+  }
+]

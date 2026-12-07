@@ -1,3 +1,76 @@
+# Brief 118 — Courses tab: final joint verification
+
+## Final joint verification — Briefs 117 and 118
+
+**12,492/12,492 tests passed across 1,068/1,068 distinct files.** All four completed JSON shards reconcile by name; no duplicate, missing, unexpected or count-mismatched files. Current continuation before/after: **12,492 tests / 1,068 files → 12,492 / 1,068**, unchanged. Shard 4 completed in **689.24s** (single call, 3,600-second allowance); no shard-4 timeout or rerun occurred. The separate 590-second JSON waiting command ended before the run finished; it did not interrupt the run and no partial output was used.
+
+| Shard | Passed / executed tests | Files | Evidence commit |
+| --- | ---: | ---: | --- |
+| 1 | 3,055 / 3,055 | 267 | 5ea66d0f7c |
+| 2 | 3,067 / 3,067 | 267 | 50d2d363c3 |
+| 3 | 3,163 / 3,163 | 267 | daac3ca3bb |
+| 4 | 3,207 / 3,207 | 267 | a98f408e6d |
+
+Full commands (the `.log` alongside each JSON retains runner output):
+
+```sh
+bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-1.json
+bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-2.json
+bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-3.json
+bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-4.json
+```
+
+Shards ran sequentially. Shards 1 and 2 retain their previously completed passing JSON; shard 2's discarded timeout was not reused and no 2a/2b split occurred. Fresh shard 3 initially exhausted the 600-second foreground window without final JSON; that partial output was not a result and was not reused. The subsequent fresh single-call shard 3 and single-call shard 4 used 3,600-second allowances and their final JSON only. Earlier failed shard-3 evidence and the non-result partial log are retained separately in `full-suite/prior-failed-shard-3/`.
+
+### Every-file count reconciliation
+
+- Incoming verified Brief 116 baseline: **12,413 / 1,066**.
+- `src/test/fullBoard117.test.tsx`: **0 → 41**, **+41 tests / +1 file**. Brief 117-only expected inventory: **12,454 / 1,067**, now verified as part of the joint final tree, not a separate historical full-suite run.
+- `src/test/coursesTab118.test.tsx`: **0 → 38**, **+38 tests / +1 file**.
+- Final joint total: **12,492 / 1,068**. All **1,066 pre-existing files** retain their baseline counts. No files or cases deleted.
+- Named evidence: `../brief118/full-suite/final-reconciliation-by-file.json` lists all 1,068 files with baseline/expected/executed/passed counts and shard ownership; `shard-N-verified-by-file.json` supplies individual shard accounting. Original before/after maps remain in `verification/expected-by-file.json`.
+- This continuation changed no test. Brief 118's previously approved rewritten assertions and the three renamed cases (#14/#20/#21) are quoted and explained in `approved/correction-ledger.md`, `approved/affected-reconciliation.json` and `final-focused/approved-two-corrections.md`. Those changes preserved counts; no additional rename/rewrite occurred here.
+
+### Only approved app correction
+
+`FullBoardSheet.tsx:177` adds only `gridTemplateColumns: 'minmax(0, 1fr)'` next to search-button `display: 'grid'`. No guard exception or test change. Confirmation command:
+
+```sh
+bunx vitest run src/test/fixOverflowSource.test.ts src/test/fullBoard117.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/approved-grid/focused.json
+```
+
+**50/50 passed across 2/2 files**: `fixOverflowSource.test.ts` 9/9 and `fullBoard117.test.tsx` 41/41; before/after 50/50, unchanged. Exact approval and waiting-limit handling: `approved-grid/approval.md`.
+
+### Screenshots and access limits
+
+A fresh `lovable auth-session --json --self` refused with: `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it`.
+
+The real app was opened at **390×855 and 320×855** for `/courses`, `/courses?tab=top100` and `/tourhub`. Initial and settled screenshots are retained under `verification/final-screenshots/`; per-page results, final paths and runtime errors are in `verification/final-browser-evidence.json`. These are access-attempt evidence, not mock screenshots or signed-in UI verification. No credentials were requested, no guest account created, no session fabricated and no app access gate bypassed.
+
+- 390px `/courses` → `/courses`: course hero False, loading hero True, switcher True, full-board sheet False; runtime errors: none.
+- 390px `/courses?tab=top100` → `/courses?tab=top100`: course hero False, loading hero True, switcher True, full-board sheet False; runtime errors: none.
+- 390px `/tourhub` → `/tourhub`: course hero False, loading hero False, switcher False, full-board sheet False; runtime errors: none.
+- 320px `/courses` → `/courses`: course hero False, loading hero True, switcher True, full-board sheet False; runtime errors: none.
+- 320px `/courses?tab=top100` → `/courses?tab=top100`: course hero False, loading hero True, switcher True, full-board sheet False; runtime errors: none.
+- 320px `/tourhub` → `/tourhub`: course hero False, loading hero False, switcher False, full-board sheet False; runtime errors: none.
+
+Actual anonymous pages were accessible, despite the signed-in-session refusal. Additional screenshots at both widths verify the clbhouz ten, Latest holes, Latest reviews, Every course played/Best rated, its Fewer than 2 ratings divider after real in-memory reveals, Lowest rounds in list view, and the Top 100 switcher. Detail outcomes are in `verification/final-detail-evidence.json`.
+
+For Brief 117 the reachable DP World overview selected **Capital.com Australian Open**, not Nedbank. Both widths show its finished full-board sheet, no THRU header, and the field-average row (FIELD AVG at 320px). Search was exercised with Puig (0 of 156 in this event) and zzznomatch117, producing the no-match state and suppressing the field row. Closing search removed the textbox and restored the field row. Screenshots show the actual state at each step. No live event was selected; Nedbank-specific and live-event captures remain unverified, not replaced by this Australian Open evidence. No runtime page errors were recorded.
+
+The Courses hero remained its loading bones in the real anonymous capture; a settled hero, hardest-hole fact, Recently played and signed-in viewer-owned amber cannot be claimed verified. Ben checks those remaining states on device. A screenshot-script selector timeout was an apparatus error (the sorting control is an existing RailChips tab, not the guessed combobox); only the script was corrected, and its fresh run completed without app or test edits.
+
+### Remaining live figures and shared scope
+
+- All areas rated-row fetch returned **270 rows: 70 ranked (2+ ratings), 200 unranked**. The actual anonymous RPC returned HTTP 200 with p_lens rated, null country/region, p_limit 1000 and p_offset 0; evidence: `verification/final-rated-count.json`. These are real response counts, not fixture values.
+- Switcher-to-Top-100 gap: **source-derived 8px before / 8px after**, preserving the active-Top-100 wrapper reserve. The current wrapper reserve was browser-confirmed as **8px at both widths**. An attempted next-sibling bounding measurement picked an overlapping container and returned a negative number; it is discarded as a measurement of the content gap, not claimed as before/after proof. The visual captures show the current switcher and first Top 100 controls; the actual element-to-element before/after gap remains unverified.
+- Shared record-color changes outside Courses: Top 100 **card view** via `BrowseCourseCard` and **list view** via `CourseListRow`, using existing viewer ownership. The shared switcher deliberately affects both tabs; Top 100 content remains unchanged.
+- All four approved spacing assertions (**adjacent ranked cards 10px; last-ranked margin 0px; divider top 22px; first unranked card top 12px**) and the existing flush-list case remain unchanged and passed in the final suite.
+
+No SQL, migrations, `feed_config`, `round_pool_cap`, deployment or publishing changes. The latest preview build is recorded in `verification/final-build-check.txt`.
+
+## Historical reports (superseded; retained as evidence)
+
 # Brief 118 — Courses tab: joint-suite shard 3 STOP
 
 ## Latest continuation — full-suite shard 3 STOP

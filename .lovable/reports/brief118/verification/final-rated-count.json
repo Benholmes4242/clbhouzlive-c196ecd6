@@ -1,0 +1,15 @@
+{
+  "read": "get_stat_browse_courses",
+  "arguments": {
+    "p_lens": "rated",
+    "p_country": null,
+    "p_region": null,
+    "p_limit": 1000,
+    "p_offset": 0
+  },
+  "identity": "published anonymous client; no member session",
+  "status": 200,
+  "returnedRows": 270,
+  "rankedRows": 70,
+  "unrankedRows": 200
+}

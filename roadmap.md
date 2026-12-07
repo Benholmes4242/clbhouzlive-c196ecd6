@@ -4,22 +4,26 @@
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
 - [x] Apply the two subsequently approved test-only corrections (class/source z-index and direct sibling adjacency); all other assertions and counts unchanged.
 - [x] Fresh shard 2 passed 3,067/3,067 in one call; discarded prior partial output, no split needed; committed `50d2d363c3`.
-- [ ] Approved continuation: add only explicit search-button grid columns; verify fixOverflowSource/fullBoard117, rerun shard 3 fresh and then shard 4 sequentially with evidence commits, reconcile all files and attempt both briefs' screenshots.
+- [x] Approved one-line search-button grid correction; fixOverflowSource/fullBoard117 passed 50/50 and fresh shard 3 passed 3,163/3,163; evidence committed `daac3ca3bb`.
+- [x] Shard 4 passed 3,207/3,207 in one call; evidence committed `a98f408e6d`. All four shards reconcile every file: 12,492/12,492 tests across 1,068/1,068 files.
+- [x] Attempt both briefs' screenshots at 390px/320px; capture actual public Courses sections, divider, Lowest list, Top 100 and Australian Open finished-board search/restoration; finalize both reports with the verified total and limits.
 - [x] Write Brief 117 report with source-audited Nedbank THRU cause, other changed board states and saved counts; final joint verification remains pending.
 - [x] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
 - [x] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
 - [x] Remove gold except viewer-owned records; rank Best rated only at the shared two-rating floor, with chunked enrichment and in-memory reveals.
 - [x] Add pure rules and `coursesTab118.test.tsx` (38/38); run every affected file and stop once with all unexpected failures.
 - [x] Approved corrections resolved both failures: all 73 affected files passed 841/841; all four gap checks and flush-list case passed.
-- [ ] After the new approval and a clean affected gate, run four sequential full-suite shards jointly verifying Briefs 117/118, expected 12,492 / 1,068, with evidence commits and every-file reconciliation.
-- [ ] Attempt the required 390px/320px screenshots, measure the Top 100 switcher gap, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
+- [x] Run four sequential full-suite shards jointly verifying Briefs 117/118: 12,492 / 1,068, with evidence commits and every-file reconciliation.
+- [x] Attempt 390px/320px screenshots and Top 100 gap measurement; final report names completed public captures, actual 270 rated rows and source-derived 8px/8px gap with browser-confirmed 8px reserve. No SQL, migrations, feed_config changes, deployment or publishing.
+- [ ] Remaining device verification: settled hero/hardest-hole/Recently played and signed-in viewer amber; browser hero stays loading and user-managed Supabase refuses a signed-in session. Actual before/after Top 100 content gap remains unverified; overlapping-container measurement discarded.
 
 ## Brief 117 — Full board sheet
 - [x] Rebuild only the full-board head, opt-in search, field average and EVERYONE heading from existing sheet data.
 - [x] Apply the shared THRU visibility correction; identify the Nedbank root cause and every other affected board.
 - [x] Add pure fullBoard117 rules and comprehensive tests without changing existing tests.
-- [ ] Run every affected file, then four sequential full-suite shards; reconcile against Brief 116's 12,413 tests / 1,066 files.
-- [ ] Attempt 390px/320px finished/live sheet verification, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
+- [x] Run every affected file and complete four sequential full-suite shards; reconcile against Brief 116's 12,413 / 1,066 with only fullBoard117 +41/+1 and coursesTab118 +38/+1.
+- [x] Attempt 390px/320px finished/live sheet verification; Australian Open finished sheet has no THRU, field row and verified search/no-match/close restoration. Final report carries verified joint totals. No SQL, migrations, feed_config changes, deployment or publishing.
+- [ ] Nedbank-specific/live-device captures: actual DP World selection was Australian Open; no live event selected. Those named states are not claimed verified.
 
 ## Brief 116 — Profile-only people
 - [x] Build RPC-only feature reads/writes, invite option and title validation without membership changes.

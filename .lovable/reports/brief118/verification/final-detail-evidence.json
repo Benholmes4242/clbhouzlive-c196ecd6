@@ -1,0 +1,192 @@
+[
+  {
+    "width": 390,
+    "state": "ten",
+    "heading": "The courses in golfers\u2019 top tens",
+    "screenshot": "ten-390.png"
+  },
+  {
+    "width": 390,
+    "state": "holes",
+    "heading": "Latest holes",
+    "screenshot": "holes-390.png"
+  },
+  {
+    "width": 390,
+    "state": "reviews",
+    "heading": "Latest reviews",
+    "screenshot": "reviews-390.png"
+  },
+  {
+    "width": 390,
+    "state": "rated",
+    "heading": "Rated by golfers",
+    "screenshot": "rated-390.png"
+  },
+  {
+    "width": 390,
+    "state": "rated-divider",
+    "dividerVisible": true,
+    "screenshot": "rated-divider-390.png"
+  },
+  {
+    "width": 390,
+    "state": "lowest-list",
+    "sort": "Lowest rounds",
+    "screenshot": "lowest-list-390.png"
+  },
+  {
+    "width": 390,
+    "state": "top100",
+    "gap": {
+      "reserve": "8px",
+      "nextGap": -343.890625,
+      "nextTag": "DIV"
+    },
+    "screenshot": "top100-detail-390.png"
+  },
+  {
+    "width": 390,
+    "state": "dp-world",
+    "headings": [
+      "Capital.com Australian Open",
+      "Hisatsune lost the playoff",
+      "Surratt up 23 places",
+      "Won in a playoff",
+      "Played 0.93 over par for the week",
+      "Three more events this week",
+      "AfrAsia starts Thursday",
+      "The latest from the tours",
+      "Scheffler leads by 291 points"
+    ],
+    "screenshot": "dp-world-390.png"
+  },
+  {
+    "width": 390,
+    "state": "finished-fullboard",
+    "title": "Capital.com Australian Open",
+    "thruHeaderCount": 0,
+    "fieldRow": 1,
+    "screenshot": "finished-fullboard-390.png"
+  },
+  {
+    "width": 390,
+    "state": "search-Puig",
+    "count": "0 of 156",
+    "fieldRow": 0,
+    "screenshot": "board-search-390.png"
+  },
+  {
+    "width": 390,
+    "state": "search-no-match",
+    "count": "0 of 156",
+    "noMatch": 1,
+    "screenshot": "board-no-match-390.png"
+  },
+  {
+    "width": 390,
+    "state": "search-closed",
+    "textboxCount": 0,
+    "fieldRow": 1,
+    "screenshot": "board-restored-390.png"
+  },
+  {
+    "width": 390,
+    "runtimeErrors": []
+  },
+  {
+    "width": 320,
+    "state": "ten",
+    "heading": "The courses in golfers\u2019 top tens",
+    "screenshot": "ten-320.png"
+  },
+  {
+    "width": 320,
+    "state": "holes",
+    "heading": "Latest holes",
+    "screenshot": "holes-320.png"
+  },
+  {
+    "width": 320,
+    "state": "reviews",
+    "heading": "Latest reviews",
+    "screenshot": "reviews-320.png"
+  },
+  {
+    "width": 320,
+    "state": "rated",
+    "heading": "Rated by golfers",
+    "screenshot": "rated-320.png"
+  },
+  {
+    "width": 320,
+    "state": "rated-divider",
+    "dividerVisible": true,
+    "screenshot": "rated-divider-320.png"
+  },
+  {
+    "width": 320,
+    "state": "lowest-list",
+    "sort": "Lowest rounds",
+    "screenshot": "lowest-list-320.png"
+  },
+  {
+    "width": 320,
+    "state": "top100",
+    "gap": {
+      "reserve": "8px",
+      "nextGap": -343.890625,
+      "nextTag": "DIV"
+    },
+    "screenshot": "top100-detail-320.png"
+  },
+  {
+    "width": 320,
+    "state": "dp-world",
+    "headings": [
+      "Capital.com Australian Open",
+      "Hisatsune lost the playoff",
+      "Surratt up 23 places",
+      "Won in a playoff",
+      "Played 0.93 over par for the week",
+      "Three more events this week",
+      "AfrAsia starts Thursday",
+      "The latest from the tours",
+      "Scheffler leads by 291 points"
+    ],
+    "screenshot": "dp-world-320.png"
+  },
+  {
+    "width": 320,
+    "state": "finished-fullboard",
+    "title": "Capital.com Australian Open",
+    "thruHeaderCount": 0,
+    "fieldRow": 1,
+    "screenshot": "finished-fullboard-320.png"
+  },
+  {
+    "width": 320,
+    "state": "search-Puig",
+    "count": "0 of 156",
+    "fieldRow": 0,
+    "screenshot": "board-search-320.png"
+  },
+  {
+    "width": 320,
+    "state": "search-no-match",
+    "count": "0 of 156",
+    "noMatch": 1,
+    "screenshot": "board-no-match-320.png"
+  },
+  {
+    "width": 320,
+    "state": "search-closed",
+    "textboxCount": 0,
+    "fieldRow": 1,
+    "screenshot": "board-restored-320.png"
+  },
+  {
+    "width": 320,
+    "runtimeErrors": []
+  }
+]
