@@ -1,25 +1,41 @@
-# Brief 120 — affected-test STOP
+# Brief 120 — final verified report
 
 ## Baseline and outcome
 
 Ben explicitly approved starting from Brief 118's verified **12,492 tests / 1,068 files**, overriding the Brief 119 prerequisite. Brief 119 follows and must use Brief 120's eventual final verified after-total, not the provisional figure below.
 
-Implementation completed; latest preview signal: **build OK**, 2026-12-07T16:00:00Z. The complete affected run passed **2,540/2,551 tests across 153 files**; 151 files passed, 2 failed. Six old expectations and five new-test assertion mistakes failed. Per the stop rule, no reruns, existing-test changes, full-suite shards or screenshots followed.
+Implementation and authorized test corrections completed. Latest preview signal: **build OK**, 2026-12-07T17:40:56Z. The corrected affected gate passed **2,551/2,551 across 153 files**. Final full-suite verification passed **12,538/12,538 across 1,069/1,069 files**, with no failing tests or unhandled errors in accepted evidence.
 
-- Before full suite: **12,492 / 1,068**, previously verified.
-- Expected after inventory: **12,538 / 1,069**, NOT full-suite verified.
-- Sole delta: `src/test/switchesCoachCopy120.test.tsx` **+46 tests / +1 file** (41 passed, 5 failed).
-- Existing affected files: **2,499/2,505** passed across **152 files**, all case counts unchanged against the prior every-file map.
-- Existing tests deleted, renamed or rewritten: **none**. No changes to any existing test file or KNOWN guard list.
-- Inventory: no missing/unexpected files; affected counts reconcile by file in `focused/reconciliation.json`, which also records all 1,069 expected file counts.
+- Before: **12,492 tests / 1,068 files**.
+- Final after: **12,538 tests / 1,069 files**; Brief 119 uses this verified baseline.
+- Sole inventory delta: `src/test/switchesCoachCopy120.test.tsx` **+46 tests / +1 file**.
+- All existing file counts preserved; no missing, duplicate, unexpected or count-mismatched files. Every file is named in `full-suite/final-reconciliation-by-file.json`.
+- No app or test edits during shard recovery, splitting or final reporting.
 
-## Exact command and evidence
+## Exact commands and accepted evidence
 
-```text
+Affected gate:
+```sh
 bunx vitest run $(cat .lovable/reports/brief120/focused/affected-files.txt) --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief120/focused/affected.json
 ```
 
-Elapsed: 407.47 seconds; exit 1. Affected files include reverse-import consumers of all edited app files, tests reading edited source paths, and the press/button guards. Evidence: `focused/affected.json`, `focused/affected-files.txt`, `focused/reconciliation.json`, `focused/failures.json`, `focused/failures.md`. Exact runner errors and locations for **all eleven cases**, including full stack traces, are retained without shortening in `focused/failures.md` and the JSON.
+Each accepted shard ran as its own sequential call (N = 1, 2, 3, 4a, 4b):
+```sh
+bunx vitest run $(cat .lovable/reports/brief120/full-suite/shard-N-files.txt) --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief120/full-suite/shard-N.json
+```
+
+| Shard | Passing tests | Passing files | Status |
+| --- | ---: | ---: | --- |
+| 1 | 2,997 | 268 | Clean |
+| 2 fresh rerun | 2,766 | 267 | Clean |
+| 3 | 3,755 | 267 | Clean |
+| 4a | 1,439 | 134 | Clean |
+| 4b | 1,581 | 133 | Clean |
+| Total | **12,538** | **1,069** | **No unhandled errors** |
+
+Original shard 2 passed its assertions but had a post-teardown `ReferenceError: window is not defined` at `src/lib/routeChrome.ts:95:20`. Exact error and stack, original JSON/log, three separate clean 3/3 isolated runs and the clean shard 2 rerun are saved under `full-suite/shard-2-unhandled.md` and companion evidence. Original errored output is not accepted clean evidence. Commits: `418cb864d3`, `6cfaa10562`; shard 3: `cd9e26dd8c`.
+
+Shard 4 hit the waiting limit previously and again on the requested unchanged 600-second rerun, with no final JSON; neither timeout counts as a result. Per Ben’s ruling, its original ordered 267-file list was split contiguously into **4a first 134 files / 4b remaining 133 files**, each file exactly once. Halves ran sequentially and their ordered union equals shard 4’s original list. Evidence and final reconciliation commit: `dc1dcaf488`. Partial timeout log is retained separately, never reused as result evidence.
 
 ## Built
 
@@ -29,7 +45,7 @@ Elapsed: 407.47 seconds; exit 1. Affected files include reverse-import consumers
 - Partially measured headlines show measured/current counts for visitor and own voice; equal/greater/unknown totals and hidden/unmeasured wording remain unchanged. No extra reads, writes or measurement changes.
 - ComposerGolf actually declares a local hand-built Switch, not the shared import; it is therefore explicitly excluded and unchanged.
 
-## All failures together
+## Historical initial affected-run stop — subsequently resolved
 
 1. `src/test/coach108.test.tsx:70:400` — **Brief 108 pure voice and count rules measured headline 'Thomas\'s golfer is down 0.6'**
    ```text
@@ -76,9 +92,9 @@ Elapsed: 407.47 seconds; exit 1. Affected files include reverse-import consumers
    AssertionError: expected "bound t" to be called with arguments: [ 'coach.showSub', …(1) ][90m
    ```
 
-## Proposed corrections — not applied
+## Exactly eleven authorized test-only corrections — applied
 
-Exactly eleven failing cases; no renames, deletions, fixture changes or app changes proposed.
+Ben approved exactly the following eleven corrections; no case deletions, fixture changes or app changes. Four parameterized coach108 case names change automatically because their name interpolates the corrected expected value; all counts remain unchanged. Each old assertion and its replacement are quoted below.
 
 1. `coach108.test.tsx:70 (singular down)`: replace only expected `"Thomas's golfer is down 0.6"` with `"1 of Thomas's 14 golfers is down 0.6"`. Keep all other assertions and fixtures.
 2. `coach108.test.tsx:70 (plural up)`: replace only expected `"Thomas's golfers are up 0.6 on average"` with `"2 of Thomas's 14 golfers are up 0.6 on average"`. Keep all other assertions and fixtures.
@@ -106,8 +122,18 @@ Exactly eleven failing cases; no renames, deletions, fixture changes or app chan
 | Coach Manage Show on my profile / team visibility rows | No track: text On/Off or selected menu row | Not the shared Switch; unchanged. |
 | Board filter options with role=switch | **14% white wash**, not a white track | `BoardFilterPanel.tsx:205`; choice chips, unchanged; Ben may rule separately. |
 
-## Verification still pending
+## Screenshots — access limitation, not verified
 
-The affected gate blocks the four sequential full-suite JSON shards, per-shard evidence commits, final every-file verification, and requested screenshots at 390px/320px: Name your coach on/off, still-coaches date sheet on/off, Settings notifications, Thomas owner/visitor. No signed-in or 320px success is claimed. The prior session refusal for user-managed Supabase remains a known access limitation; this continuation did not retry or manufacture a session.
+Signed-in access was retried with `lovable auth-session --json --self`. The tool refused: `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it; check the pages that need no sign-in, tell the user signed-in checks are not available for this project, and do not ask them for credentials`.
+
+The requested 390px and 320px states therefore remain unverified: Name your coach with Show on my profile on/off; date sheet with still-coaches on/off; Settings notifications; Thomas Muchmore Coaching owner/visitor. No screenshot success, substituted demo data or manufactured session is claimed. Ben checks these on device after publishing. No new public-page captures were taken in this test-recovery request.
+
+## Assertion-change accounting
+
+`coach108.test.tsx`: six approved expectations changed, quoted in corrections 1–6 above; the first four parameterized names interpolate those same expected strings and thus change by exactly the quoted replacements. Reason: the brief changes partial-cohort headlines and confirmation copy. No tests deleted; no count delta.
+
+`switchesCoachCopy120.test.tsx`: five approved assertions changed, corrections 7–11 above. The two variant tests still reject any amber, slate, bg-primary or bg-input background class on root or thumb; they no longer mistake translate for slate. The three subline checks retain their exact key and name, accepting only additional bound-i18next options via `expect.objectContaining({ name: 'Jay Kelly' })`. No names or counts changed. All 46 new tests remain.
+
+No other tests were edited during approved corrections or recovery. Historical initial failures remain above for audit, not as current failures.
 
 No SQL, migrations, feed_config or round_pool_cap changes. No deployment or publishing. Ben publishes after the final passing gate lands.

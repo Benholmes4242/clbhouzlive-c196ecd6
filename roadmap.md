@@ -6,9 +6,10 @@
 - [x] Update the five English coach strings, pro/business subline selection and partially measured coaching headlines.
 - [x] Add switchesCoachCopy120 (46 cases); run all 153 affected files: 2,540/2,551 passed; stop once with all eleven failures and no existing test edits.
 - [x] Apply exactly Ben's eleven authorized test-only corrections; root/thumb background prohibitions retained, no app or other test changes.
-- [ ] Preserve original shard 2 teardown error; run handicapReconnectFlow alone three times, then shard 2 once; stop on recurrence without code edits.
-- [ ] After the affected gate passes, run four sequential JSON shards with evidence commits and every-file reconciliation.
-- [ ] Attempt 390px/320px named coach, date, notifications and Thomas owner/visitor screenshots; finalize the report and commit hash.
+- [x] Original shard 2 error saved; three isolated checks and fresh shard 2 rerun passed cleanly, without code edits.
+- [x] Full suite reconciled by every file: 12,538/12,538 across 1,069/1,069; shard 4 split into disjoint sequential 4a/4b after repeat waiting limit, all accepted evidence clean and committed.
+- [x] Final report includes verified after-total and screenshot access limitation; fresh session request refused by user-managed Supabase.
+- [ ] Ben device checks: 390px/320px coach on/off, date on/off, notifications and Thomas owner/visitor; blocked here by unavailable signed-in access.
 
 ## Brief 118 — Courses tab
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
