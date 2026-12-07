@@ -14,7 +14,8 @@
 .course-list-row-record {flex:none}
 .course-list-row-area {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .course-list-row-figure {min-width:40px; text-align:right; font-size:18px; font-weight:700; letter-spacing:-0.02em; font-variant-numeric:tabular-nums}
-.course-list-row-figure[data-tone="record"] {color:var(--course-list-record)}
+.course-list-row-figure[data-tone="record"] {color:var(--course-list-ink)}
+.course-list-row-figure[data-tone="mine"] {color:#F7931E}
 .course-list-row-figure[data-tone="under"] {color:var(--course-list-under)}
 .course-list-row-figure[data-tone="missing"] {color:var(--course-list-dim)}
 .course-list-row-shell {padding:7px 16px; display:grid; grid-template-columns:22px 48px minmax(0,1fr) auto; gap:12px; align-items:center}

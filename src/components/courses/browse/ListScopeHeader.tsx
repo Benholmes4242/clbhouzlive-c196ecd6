@@ -1,49 +1,12 @@
 import React from 'react';
-import { A, FIGS } from '@/features/courses/components/holes/analytical/tokens';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import type { StatBrowseBaseRow, StatLens } from '../useStatBrowse';
 import { ALL_COURSES_ANCHOR } from './ByRegionSection';
 import { fmtCount } from './format';
+import { emphasiseDigitRuns, listScopeTitle, tileCaptions } from './coursesTab118Rules';
+import './coursesTab118.css';
 
-/**
- * ListScopeHeader — the Courses list's own head (BRIEF_COURSES_LIST_PHOTO_CARDS §2).
- * Rendered by StatBrowse above the sticky control bar, so its caption and its
- * three figures describe exactly the scope the area/region dropdowns have
- * selected. It replaces the page's old "Every course we hold" section and keeps
- * that section's id, so a By region tile tap still scrolls here.
- *
- * The mock's 16px caption gutter is already the page's own gutter: StatBrowse
- * sits inside CoursesContent's px-4 wrapper, so nothing here adds it a second time.
- *
- * Figures come from `browseFiguresForScope`: every played course and every
- * logged 18-hole round. Region tiles retain their scored-round statistics.
- */
-
-const CAPTION: React.CSSProperties = {
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: '0.18em',
-  textTransform: 'uppercase',
-  color: A.INK,
-};
-
-const FIGURE_LABEL: React.CSSProperties = {
-  display: 'block',
-  fontSize: 9,
-  fontWeight: 700,
-  letterSpacing: '0.14em',
-  textTransform: 'uppercase',
-  lineHeight: 1,
-  color: A.DIM,
-};
-
-const FIGURE_VALUE: React.CSSProperties = {
-  ...FIGS,
-  display: 'block',
-  marginTop: 4,
-  fontSize: 22,
-  fontWeight: 700,
-  lineHeight: 1,
-};
-
+/** Brief 118 — the scoped list's Head86, localized lead and three live tiles. */
 export interface ListScopeFigures {
   courses: number;
   rounds: number;
@@ -52,50 +15,48 @@ export interface ListScopeFigures {
   avgToPar?: number | null;
 }
 
-/** The three columns, in order: Courses, Rounds, Holes — all ink. Plays to
- *  is not part of this header (BRIEF_COURSE_CARD_V3 §5). */
-function scopeCells(figures: ListScopeFigures): Array<{ label: string; value: string; colour: string }> {
-  return [
-    { label: 'Courses', value: fmtCount(figures.courses), colour: A.INK },
-    { label: 'Rounds', value: fmtCount(figures.rounds), colour: A.INK },
-    { label: 'Holes', value: fmtCount(figures.holes), colour: A.INK },
-  ];
-}
-
 export function ListScopeHeader({
   region,
   country,
   figures,
+  lens = 'rated',
+  countSentence = null,
+  baseRows = [],
+  hasTracked = null,
 }: {
-  /** The selected region, when one is. It leads the caption. */
   region: string | null;
-  /** The selected area (sub_country), when one is. */
   country: string | null;
   figures: ListScopeFigures;
+  lens?: StatLens;
+  countSentence?: string | null;
+  baseRows?: readonly StatBrowseBaseRow[];
+  hasTracked?: boolean | null;
 }) {
-  const caption = region
-    ? `Every course in ${region}`
-    : country
-      ? `Every course in ${country}`
-      : 'Every course played';
-  const cells = scopeCells(figures);
+  const caption = region ? `Every course in ${region}` : country ? `Every course in ${country}` : 'Every course played';
+  const captions = tileCaptions({ country, region }, baseRows, figures);
+  const cells = [
+    { key: 'courses', label: 'Courses', value: fmtCount(figures.courses), caption: captions.courses },
+    { key: 'rounds', label: 'Rounds', value: fmtCount(figures.rounds), caption: captions.rounds },
+    { key: 'holes', label: 'Holes', value: fmtCount(figures.holes), caption: captions.holes },
+  ];
+  const showScopeContent = hasTracked !== false;
   return (
-    <section id={ALL_COURSES_ANCHOR} style={{ paddingBottom: 14 }}>
-      <div style={CAPTION}>{caption}</div>
-      {/* No played courses in this scope: the caption is the whole head. */}
-      {figures.courses > 0 ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${cells.length}, 1fr)`,
-            paddingTop: 10,
-            textAlign: 'center',
-          }}
-        >
+    <section id={ALL_COURSES_ANCHOR} className="ct118-list-head">
+      <Head86 kicker={caption} title={listScopeTitle(lens)} />
+      {showScopeContent && countSentence ? (
+        <div className="ct118-lead" data-ct118-lead>
+          {emphasiseDigitRuns(countSentence.trimStart()).map((part, index) => part.emphasis
+            ? <b key={index}>{part.text}</b>
+            : <React.Fragment key={index}>{part.text}</React.Fragment>)}
+        </div>
+      ) : null}
+      {showScopeContent && figures.courses > 0 ? (
+        <div className="ct118-tiles" data-ct118-tiles>
           {cells.map((cell) => (
-            <div key={cell.label} style={{ minWidth: 0 }}>
-              <span style={FIGURE_LABEL}>{cell.label}</span>
-              <span style={{ ...FIGURE_VALUE, color: cell.colour }}>{cell.value}</span>
+            <div className="ct118-tile" data-ct118-tile={cell.key} key={cell.key}>
+              <b>{cell.value}</b>
+              <span>{cell.label}</span>
+              {cell.caption ? <small>{cell.caption}</small> : null}
             </div>
           ))}
         </div>

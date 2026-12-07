@@ -1,5 +1,14 @@
 # Brief 115 — Golf club profile
 
+## Brief 118 — Courses tab
+- [ ] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
+- [ ] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
+- [ ] Remove gold except viewer-owned records; rank Best rated only at the shared two-rating floor, with chunked enrichment and in-memory reveals.
+- [x] Add pure rules and `coursesTab118.test.tsx` (38/38); run every affected file and stop once with all unexpected failures.
+- [ ] STOP: affected gate is 820/841 across 73 files, with 21 failures in 10 existing files. `.lovable/reports/brief118/report.md` lists every exact error and proposed count-preserving correction; no existing test edited and no shards run.
+- [ ] After approval and a clean affected gate, run four sequential full-suite shards against Brief 117's derived 12,454 tests / 1,067 files expected baseline (its saved final total is incomplete) and reconcile every file.
+- [ ] Attempt the required 390px/320px screenshots, measure the Top 100 switcher gap, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
+
 ## Brief 117 — Full board sheet
 - [ ] Rebuild only the full-board head, opt-in search, field average and EVERYONE heading from existing sheet data.
 - [ ] Apply the shared THRU visibility correction; identify the Nedbank root cause and every other affected board.

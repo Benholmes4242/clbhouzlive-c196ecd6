@@ -1,0 +1,22 @@
+/* Brief 118 — Courses-tab-only wrappers and list geometry. Shared Head86,
+   ov48 and cp82 own the type; cards, rails and Top 100 shells stay unchanged. */
+.ct118-section { margin-top:34px; min-width:0; }
+.ct118-lead { margin:8px 20px 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.6); font-variant-numeric:tabular-nums; }
+.ct118-lead b { color:var(--ov48-ink); font-weight:600; }
+.ct118-head-button { flex:none; margin:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; line-height:inherit; white-space:nowrap; cursor:pointer; }
+.ct118-head-button:active { opacity:.7; }
+.ct118-list-head { margin:0 -16px; }
+.ct118-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px; padding:0 16px; }
+.ct118-tile { min-width:0; min-height:78px; box-sizing:border-box; border-radius:18px; background:var(--ov48-tile); padding:12px 8px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+.ct118-tile b { display:block; color:var(--ov48-ink); font-size:clamp(18px,6.2vw,24px); font-weight:700; letter-spacing:-.02em; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ct118-tile span { display:block; margin-top:2px; font-size:9px; font-weight:700; letter-spacing:.14em; line-height:1.2; text-transform:uppercase; color:rgba(248,250,252,.5); }
+.ct118-tile small { display:block; margin-top:3px; font-size:11px; font-weight:600; line-height:1.3; color:rgba(248,250,252,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ct118-divider { display:flex; align-items:center; gap:10px; margin:22px 20px 0; font-size:9.5px; font-weight:700; letter-spacing:.14em; line-height:1.2; text-transform:uppercase; color:rgba(248,250,252,.45); white-space:nowrap; }
+.ct118-divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,.08); }
+.ct118-divider + [data-ct118-unranked] { margin-top:12px; }
+.ct118-list-divider + [data-ct118-unranked] { margin-top:8px; }
+.ct118-fact-icon { width:48px; height:48px; flex:none; border-radius:16px; background:#232329; display:grid; place-items:center; color:rgba(248,250,252,.8); }
+.ct118-hero-title { display:flex; align-items:baseline; gap:10px; clamp:2; }
+.ct118-hero-rank { flex:none; font-weight:700; font-variant-numeric:tabular-nums; }
+.ct118-hero-venue b { color:var(--ov48-ink); font-weight:600; }
+@media(max-width:359px) { .ct118-tile b { font-size:20px; } }
