@@ -16,7 +16,7 @@ vi.mock('@/hooks/top100/useTop100Race', () => ({
   TOP100_METRIC: { global: 'top_100_worldwide_distinct', 'gb-i': 'top_100_gbni_distinct', europe: 'top_100_europe_distinct', usa: 'top_100_usa_distinct' },
 }));
 vi.mock('@/features/played/WaitingForRating', () => ({ WaitingForRating: () => null }));
-vi.mock('@/features/played/YourHundredBlock', () => ({ YourHundredBlock: () => null }));
+vi.mock('@/features/played/YourHundredBlock', () => ({ YourHundredBlock: () => null, YOUR_HUNDRED_MIN: 5 }));
 
 import Top100CoursesHubPanel from '@/components/courses/Top100CoursesHubPanel';
 import { TOP100_PROGRESS_STALE_TIME } from '@/hooks/useTop100ProgressForUser';

@@ -50,7 +50,7 @@ describe('Course list V2 conditional content', () => {
     const view = render(<BrowseCourseCard row={{ ...row, name }} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-name')?.textContent).toBe(shortCoursePart(name));
   });
-  it.each([[undefined, '900'], [12, '8.3']] as const)('Top 100 order with official reference %s leads with %s', (officialRank, value) => {
+  it.each([[undefined, '8.3'], [12, '8.3']] as const)('Top 100 order with official reference %s leads with %s', (officialRank, value) => {
     const view = render(<BrowseCourseCard variant="top100" row={row} officialRank={officialRank} rank={1} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-figure')?.textContent).toBe(value);
   });
@@ -69,10 +69,11 @@ describe('Course list V2 conditional content', () => {
     const view = render(<BrowseCourseCard row={{ ...row, played_members: 0 }} players={[{ id: 'h', name: 'Ada', photoUrl: null }]} onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-members')).toBeNull();
   });
-  it('Top 100 no rounds suppresses lead, faces and record', () => {
+  it('Top 100 rated no rounds retains rating lead and suppresses record', () => {
     const view = render(<BrowseCourseCard variant="top100" row={{ ...row, rounds: 0, all_rounds: 0 }} holder={holder} recordHolder="Ada" onClick={() => {}} />);
     expect(view.container.querySelector('.course-list-no-rounds')).not.toBeNull();
-    expect(view.container.querySelector('.course-list-lead')).toBeNull();
+    expect(view.container.querySelector('.course-list-lead')).not.toBeNull();
+    expect(view.container.querySelector('.course-list-figure')?.textContent).toBe('8.3');
     expect(view.container.querySelector('.course-list-record')).toBeNull();
   });
 });

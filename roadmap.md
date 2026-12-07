@@ -4,8 +4,9 @@
 - [x] Implement picker, shared heads/chart counts, uncapped near rail, board-owned hundred block, list controls/cards and shells; both leaderboard rulings resolved.
 - [x] Ben ruled: below-five placed viewers omit behind; 5+ non-leaders show it. Card-only 34px avatars use canonical hairline inside unchanged overlap/separation wrappers; sheet frozen.
 - [x] New top100Tab119 51/51 passed; all 105 affected files ran once, 1,467/1,486 passed with 19 failures; combined stop report saved. No existing test edits, corrections or reruns.
-- [ ] Await Ben's authorization for the 19 unapplied proposals in brief119-stop; rerun the affected gate only after permission.
-- [ ] After authorized corrections and clean affected gate, run four sequential JSON shards, commit each and reconcile against 12,751 / 1,071.
+- [x] Ben approved all 19 test-only corrections; applied 18 with no app changes.
+- [ ] Correction #13 held: proposal mistakenly named .ov48-h2; actual Head86 uses .cp86-title. Await narrow selector permission before the affected rerun.
+- [ ] After authorized corrections and clean affected gate, run four sequential JSON shards, commit each and reconcile against baseline 12,751 / 1,071 and expected 12,802 / 1,072.
 - [ ] Capture available 390px/320px states and live near/sub-score counts; report board-versus-progress check and final report commit.
 
 ## Brief 122 — Coaching every state

@@ -95,7 +95,7 @@ describe('Brief 51 every played course', () => {
   it('Top 100 unscored rounds do not show the no-rounds state', () => {
     const { container } = render(<BrowseCourseCard row={row} variant="top100" onClick={vi.fn()} />);
     expect(container.querySelector('.course-list-no-rounds')).toBeNull();
-    expect(container.querySelector('.course-list-figure')?.textContent).toBe('36');
+    expect(container.querySelector('.course-list-figure')?.textContent).toBe('9.6');
   });
   it('scope rounds sum all rounds, holes multiply by 18, average uses scored rounds', () => {
     const base = { course_id: 'one', region: 'Algarve', sub_country: 'Portugal', name: 'One', image_url: null, played_members: 2 };

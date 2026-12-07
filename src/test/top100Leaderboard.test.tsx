@@ -81,8 +81,8 @@ describe('page card', () => {
   it('a guest sees the leader and the member count', () => {
     const { container } = renderCard(undefined);
     const card = container.querySelector('.t100b-lb-card')!;
-    expect(card.textContent).toContain("Who's played the most");
-    expect(card.textContent).toBe("Who's played the mostAndrew Yetzes leads on 39. 35 members have played one.");
+    expect(container.querySelector('.cp86-title')?.textContent).toBe("Who's played the most");
+    expect(card.textContent).toBe("Andrew Yetzes leads on 39. 35 members have played one.");
     expect(container.querySelectorAll('.t100b-lb-av')).toHaveLength(3);
   });
   it('a one-row board reads "1 member has played one."', () => {
@@ -106,7 +106,7 @@ describe('page card', () => {
   });
   it('the viewer on the board reads their position of the field', () => {
     renderCard('me');
-    expect(screen.getByRole('button', { name: /Who's played the most/ }).textContent).toContain("Andrew Yetzes leads on 39. You're 4th of 35.");
+    expect(screen.getByRole('button', { name: /Who's played the most/ }).textContent).toContain("Andrew Yetzes leads on 39. You're 4th of 35, 16 behind.");
   });
   it('the viewer off the board has not played one yet', () => {
     renderCard('me', 'usa');
@@ -145,7 +145,7 @@ describe('leaderboard sheet', () => {
     expect(f.lastMetric).toBe('top_100_usa_distinct');
     expect(within(dialog).getByRole('button', { name: 'USA' }).getAttribute('aria-pressed')).toBe('true');
     /* The page card still reads the page's GB&I board. */
-    expect(container.querySelector('.t100b-lb-card')!.textContent).toContain("Andrew Yetzes leads on 39. You're 4th of 35.");
+    expect(container.querySelector('.t100b-lb-card')!.textContent).toContain("Andrew Yetzes leads on 39. You're 4th of 35, 16 behind.");
   });
   it('header copy appears exactly once', () => {
     renderCard('me');

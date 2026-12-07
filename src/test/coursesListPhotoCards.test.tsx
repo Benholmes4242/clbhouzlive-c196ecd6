@@ -256,7 +256,7 @@ describe('courses list photo cards — the card body', () => {
 
   it('Top 100 replaces its members best-by line and photo height', () => {
     const view = render(<BrowseCourseCard row={fx.rows[0] as StatBrowseRow} variant="top100" recordHolder="Thomas" holder={RECORD_HOLDER} players={[]} onClick={() => {}} />);
-    expect(view.container.textContent).toContain('14 members');
+    expect(view.container.textContent).toContain('40 rounds');
     expect(view.container.textContent).not.toMatch(/Best 62 by Thomas/);
     expect(view.container.querySelector('.course-list-record')).not.toBeNull();
     expect((view.container.querySelector('.course-list-photo') as HTMLElement).style.height).toBe('190px');

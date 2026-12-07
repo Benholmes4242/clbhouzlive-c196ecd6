@@ -34,3 +34,8 @@ Latest preview signal checked: **build OK at 2026-12-07T21:15:50Z**. No manual b
 
 ## Remaining work
 Await permission for the 19 proposed corrections, then rerun the complete affected gate. Only after a clean gate, run four sequential JSON shards and reconcile every file against **12,802 / 1,072**; obtain available public captures/counts and clearly report unavailable signed-in checks. No browser/device flow, live near count, newly-visible-subscore catalogue or signed-in board-versus-progress check is claimed at this stop.
+
+## Approved corrections — selector clarification pending
+Ben approved all 19 corrections with no app changes. Applied the other **18** exactly within their authorized scope across seven test files. Correction #13 is held: the proposal incorrectly names `.ov48-h2`, but `src/components/courses/course-detail/about/lower86Bits.tsx:16` renders `<h2 id={id} className="cp86-title">{title}</h2>`. Narrow permission has been requested to use `.cp86-title`; neither proposed nor replacement selector has been applied to that case.
+
+No affected rerun or full-suite shard started while #13 awaits that ruling. Before/expected after this correction pass remain **12,802 / 1,072**, with no count delta, no added/deleted tests and no app edits. Four case-name changes (including one parameter-expanded name) and every modified assertion are disclosed in `rulings/test-change-audit.md`, alongside original assertions, reasons and exact diffs. Latest preview signal: **build OK at 2026-12-07T21:39:07Z**.
