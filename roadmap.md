@@ -5,7 +5,7 @@
 - [x] Unify shared-switch variants and remove caller colour overrides only; preserve hand-built switches and report their on colours.
 - [x] Update the five English coach strings, pro/business subline selection and partially measured coaching headlines.
 - [x] Add switchesCoachCopy120 (46 cases); run all 153 affected files: 2,540/2,551 passed; stop once with all eleven failures and no existing test edits.
-- [ ] Apply only Ben-authorized corrections to the six old expectations and five new-test assertion mistakes; authorization pending in the stop report.
+- [x] Apply exactly Ben's eleven authorized test-only corrections; root/thumb background prohibitions retained, no app or other test changes.
 - [ ] After the affected gate passes, run four sequential JSON shards with evidence commits and every-file reconciliation.
 - [ ] Attempt 390px/320px named coach, date, notifications and Thomas owner/visitor screenshots; finalize the report and commit hash.
 

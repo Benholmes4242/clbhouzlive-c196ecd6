@@ -48,7 +48,11 @@ describe('Brief 120 shared Switch', () => {
     });
     it(`${variant} has no amber, slate, primary or input paint`, () => {
       render(<Switch variant={variant} aria-label="Test switch" />);
-      expect(screen.getByRole('switch').outerHTML).not.toMatch(/amber|slate|bg-primary|bg-input/);
+      const root = screen.getByRole('switch');
+      const thumb = root.querySelector('span');
+      expect(thumb).not.toBeNull();
+      const backgroundClasses = [root, thumb].flatMap(node => Array.from(node?.classList ?? []).filter(className => /(?:^|:)!?bg-/.test(className)));
+      expect(backgroundClasses.join(' ')).not.toMatch(/amber|slate|bg-primary|bg-input/);
     });
     it.each([false, true])(`${variant} thumb geometry and paint checked=%s`, checked => {
       render(<Switch variant={variant} checked={checked} aria-label="Test switch" />);
@@ -110,7 +114,7 @@ describe('Brief 120 English coach copy', () => {
   it.each(['pro', 'business', undefined] as const)('CoachOptions selects the subline for %s', kind => {
     const spy = vi.spyOn(i18n, 't');
     mount(<CoachOptions name="Jay Kelly" kind={kind} show onShow={() => {}} />);
-    expect(spy).toHaveBeenCalledWith(kind === 'pro' ? 'coach.showSubPro' : 'coach.showSub', { name: 'Jay Kelly' });
+    expect(spy).toHaveBeenCalledWith(kind === 'pro' ? 'coach.showSubPro' : 'coach.showSub', expect.objectContaining({ name: 'Jay Kelly' }));
     spy.mockRestore();
     expect(common.coach.showSubPro).toBe('"Coached by {{name}}" under your name');
     expect(common.coach.showSub).toBe('"Coached at {{name}}" under your name');
