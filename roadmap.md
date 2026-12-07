@@ -8,7 +8,8 @@
 - [x] Ben approved correction #13's actual .cp86-title selector only; headline and no-sub-line assertions unchanged. All 19 corrections applied, no app changes.
 - [x] Approved affected rerun passed 1,486/1,486 across 105 files; exact file counts reconciled and evidence committed.
 - [x] Ben approved the retired-eyebrow correction only: remove its fixture, 95→94, and assert the shared divider/copy/45%-opacity rule in the same case; every remaining site unchanged, no app edits.
-- [x] Affected 1,487/1,487 across 106 files; shards 1, 2a, 2b, 3, 4 sequential and clean: 12,802/12,802 across 1,072/1,072, every file reconciled.
+- [ ] Run all 106 affected files, then fresh shards 1–4 one at a time against 12,802 / 1,072, committing evidence after each; any other failure stops work.
+- [ ] After authorized correction and clean affected gate, run four fresh sequential JSON shards, commit each and reconcile against baseline 12,751 / 1,071 and expected 12,802 / 1,072.
 - [ ] Capture available 390px/320px states and live near/sub-score counts; report board-versus-progress check and final report commit.
 
 ## Brief 122 — Coaching every state

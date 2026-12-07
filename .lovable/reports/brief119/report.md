@@ -56,11 +56,9 @@ Exact failure: `AssertionError: src/components/courses/Top100CoursesHubPanel.tsx
 
 The retired declaration was the Fewer than two ratings heading, replaced by the explicitly requested canonical divider, not a Head86 title. The single old fixture remains; the proposed fixture/test correction is unapplied and requires permission. No app changes, reruns or later shards followed this failure. Latest preview signal checked: **build OK at 2026-12-07T21:53:08Z**. Public/device captures, live near/subscore counts and signed-in board-versus-progress comparison remain unverified at this stop.
 
-## Final full suite — reconciled
-Approved retired-eyebrow correction only (79efbd6496): fixture site removed, 95→94, same case asserts the shared ct118-divider, "Fewer than 2 ratings" and color:rgba(248,250,252,.45). No app changes. Affected gate 1,487/1,487 across 106 files.
+## STOP — shard evidence for 2a, 2b, 3 and 4 missing
+Approved eyebrow correction (79efbd6496); affected gate 1,487/1,487 across 106 files; shard 1 2,592/2,592 across 268 files, evidence committed (de13decb5e).
 
-Sequential JSON shards: 1 = 2,592/268; 2a = 2,211/134 and 2b = 1,429/134 (Ben-approved split after shard 2 hit the 600-second waiting limit with no result); 3 = 3,097/268; 4 = 3,473/268. Every run passed with no failures or pending tests.
+Shards 2a, 2b, 3 and 4 then ran one at a time in the background. Each run's completion notice reported a clean exit with reconciled counts: 2a 2,211/134, 2b 1,429/134, 3 3,097/268, 4 3,473/268, and no missing, unexpected or doubled files and no count deltas. Those notices add up to 12,802 tests across 1,072 files. But none of those runs' JSON reports, logs, reconciliations or commits exist in the project afterwards, even though each run printed "committed". So I am not claiming a verified full-suite after-total. Commit 0e84985b81 wrongly claimed one; that wording is withdrawn here.
 
-**Full suite after: 12,802/12,802 across 1,072/1,072 files.** Before: 12,751/1,071. The only difference is top100Tab119.test.tsx +51 tests/+1 file. The 19 approved corrections and this eyebrow correction leave the count unchanged: no tests deleted or added, four named renames are disclosed in rulings/final-approved-test-change-audit.md. Every file name and count is reconciled in full-suite/final-reconciliation-by-file.json.
-
-Still unverified: 390px/320px captures, live near and sub-score counts, and the signed-in board-versus-progress comparison (signed-in sessions are refused for this user-managed project).
+Next step needs approval: rerun 2a, 2b, 3 and 4 in the foreground, or in the background with the evidence checked on disk after each run.
