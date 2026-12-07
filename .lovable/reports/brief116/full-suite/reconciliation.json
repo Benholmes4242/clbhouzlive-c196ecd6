@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "tests": 12375,
+    "files": 1065,
+    "reportCommit": "c7ca5dc14a"
+  },
+  "after": {
+    "tests": 12413,
+    "files": 1066,
+    "passed": 12413,
+    "failed": 0,
+    "pending": 0
+  },
+  "delta": {
+    "tests": 38,
+    "files": 1
+  },
+  "added": [
+    {
+      "file": "src/test/profileOnly116.test.tsx",
+      "before": 0,
+      "after": 38,
+      "delta": 38
+    }
+  ],
+  "removed": [],
+  "existingFilesWithChangedCounts": [],
+  "unchangedExistingFiles": 1065,
+  "duplicateShardFiles": 0,
+  "duplicateShardFileNames": [],
+  "allFilesNamedIn": "reconciliation-all-files.csv",
+  "shardEvidenceCommits": [
+    "9492c06a46",
+    "bf930a159f",
+    "8a847ca9fc",
+    "PENDING_SHARD_4_COMMIT"
+  ]
+}
