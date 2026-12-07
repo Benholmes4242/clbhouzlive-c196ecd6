@@ -11,9 +11,7 @@ import { FEATURED_TAB_ID, nationOf } from './playedRings';
 type MemberFacesMap = Map<string, { displayName: string | null; username: string | null; photoUrl: string | null }>;
 const NO_FACES: MemberFacesMap = new Map();
 import { postCourseIds, usePlayedRounds, type PlayedCourse, type PlayedPostRow, type PlayedReviewRow, type PlayedRoundRow } from './usePlayedRounds';
-import { type Face } from './playedParts';
-import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
-import './coursesTab118.css';
+import { PlayedHead, type Face } from './playedParts';
 import { RegionRails } from './RegionRails';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
@@ -183,9 +181,8 @@ export function WhoPlayingSection() {
   if (!user || groups.length === 0 || rails.length === 0) return null;
 
   return (
-    <section data-whats-been-played="" className="ct118-section" style={{ overflow: 'hidden' }}>
-      <Head86 kicker="Recently played" title="Picked for you" />
-      <div className="ct118-lead" data-ct118-lead>{PLAYED_SUBLINE}</div>
+    <section data-whats-been-played="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
+      <PlayedHead kicker="RECENTLY PLAYED" title="Picked for you" />
       <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 12, padding: '0 16px' }} />
       <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={nationOf(played.home)} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
       {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (

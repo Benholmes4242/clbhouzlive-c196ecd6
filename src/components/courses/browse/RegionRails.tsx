@@ -24,9 +24,7 @@ import { ALL_COURSES_ANCHOR } from './ByRegionSection';
 import { fmtCount } from './format';
 import { cardSummary, isNewRing, pickCardBackground, playedCardLocation, railShowsSeeAll, roundsLately, toParText, type RailPlan, type SeenMap } from './playedRings';
 import type { PlayedCourse } from './usePlayedRounds';
-import { GLASS, MemberFace, PLAYED_SCRIM } from './playedParts';
-import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
-import './coursesTab118.css';
+import { GLASS, MemberFace, PLAYED_SCRIM, PlayedHead } from './playedParts';
 import type { CourseGroup } from './WhoPlayingSection';
 import { railTileWidth, RAIL_TILE_W_WIDE } from './railTileHeights';
 import { sizedImageSrc } from '@/utils/imageSrc';
@@ -157,8 +155,9 @@ export function RegionRails({ rails, groups, courseMap, onOpen, seen, homeCountr
     <div data-region-rails="">
       {rails.map((rail) => (
         <div key={rail.key} data-region-rail={rail.kind} style={{ paddingTop: hideFeaturedHeading && rail.kind === 'featured' ? 0 : RAIL_HEAD_TOP }}>
-          {hideFeaturedHeading && rail.kind === 'featured' ? null : <Head86 kicker={rail.kicker} title={rail.title} meta={railShowsSeeAll(rail) ? (
-            <button type="button" className="ct118-head-button" data-rail-see-all="" onClick={() => seeAll(rail)}>See all {'\u203A'}</button>
+          {hideFeaturedHeading && rail.kind === 'featured' ? null : <PlayedHead kicker={rail.kicker} title={rail.title} right={railShowsSeeAll(rail) ? (
+            <button type="button" data-rail-see-all="" onClick={() => seeAll(rail)}
+              style={{ flex: 'none', background: 'none', border: 0, padding: 0, fontSize: 12, fontWeight: 600, lineHeight: '25px', color: A.MUTE, cursor: 'pointer' }}>See all {'\u203A'}</button>
           ) : null} />}
           <div className="scrollbar-hide" style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
             {rail.courseIds.map((id) => {

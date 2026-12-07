@@ -12,13 +12,13 @@ import { PlayedPill, PlayedTickButton, WithPlayedTick, OFF_TICK, type Tick, type
 export function CourseListColumns({ lens }: { lens: StatLens }) {
   return <div className="course-list-columns"><span>#</span><span /><span>COURSE</span><span>{courseListColumnLabel(lens)}</span></div>;
 }
-type CourseListRowProps = { row: StatBrowseRow; lens: StatLens; rank?: number | null; top100?: boolean; recordMine?: boolean; onClick: () => void; playedTick?: PlayedTickSource };
+type CourseListRowProps = { row: StatBrowseRow; lens: StatLens; rank?: number | null; top100?: boolean; onClick: () => void; playedTick?: PlayedTickSource };
 export function CourseListRow(props: CourseListRowProps) {
   return props.playedTick
     ? <WithPlayedTick courseId={props.row.course_id} source={props.playedTick} render={(tick) => <CourseListRowBody {...props} tick={tick} />} />
     : <CourseListRowBody {...props} tick={OFF_TICK} />;
 }
-function CourseListRowBody({ row, lens, rank, top100 = false, recordMine = false, onClick, tick }: CourseListRowProps & { tick: Tick }) {
+function CourseListRowBody({ row, lens, rank, top100 = false, onClick, tick }: CourseListRowProps & { tick: Tick }) {
   const noRounds = top100 && row.all_rounds === 0;
   const figure = noRounds || (lens === 'played' && row.all_rounds === 0) ? null : courseListLead(lens, row, false);
   const area = row.region || row.sub_country || row.country;
@@ -31,7 +31,7 @@ function CourseListRowBody({ row, lens, rank, top100 = false, recordMine = false
         <span className="course-list-row-area">{area}</span><PlayedPill status={tick.pill} />
       </span>
     </span>
-    <span className="course-list-row-figure" data-tone={lens === 'lowest' && recordMine ? 'mine' : figure?.tone ?? 'missing'}>{figure?.value ?? (lens === 'played' ? '–' : '—')}</span>
+    <span className="course-list-row-figure" data-tone={figure?.tone ?? 'missing'}>{figure?.value ?? (lens === 'played' ? '–' : '—')}</span>
   </Button>;
   if (!tick.on) return rowEl;
   return <div className="pl-wrap" data-row data-played-row>{rowEl}<PlayedTickButton courseId={row.course_id} name={row.name} variant="row" tick={tick} /></div>;

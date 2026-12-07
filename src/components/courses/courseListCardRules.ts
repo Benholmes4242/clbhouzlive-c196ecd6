@@ -3,10 +3,6 @@
  * retain scored-round samples and fallbacks. Positions are taken from the full loaded list before name filtering. */
 import type { StatBrowseRow, StatLens } from './useStatBrowse';
 import { fmtCount, fmtToPar } from './browse/format';
-import { MIN_RATINGS } from './top100/theArgument';
-
-/** Best rated shares the Top 100 golfers'-order sample floor. */
-export const RATED_RANK_MIN = MIN_RATINGS;
 
 export function courseListLead(lens: StatLens, row: StatBrowseRow, fallbackToRounds?: true): { value: string; label: string; tone: string };
 export function courseListLead(lens: StatLens, row: StatBrowseRow, fallbackToRounds: false): { value: string; label: string; tone: string } | null;

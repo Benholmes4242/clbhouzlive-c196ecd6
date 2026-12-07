@@ -51,7 +51,7 @@ import {
   browseFiguresForScope,
 } from './useStatBrowse';
 import { useCourseRecordHolders } from './useCourseRecordHolders';
-import { courseListPositions, RATED_RANK_MIN } from './courseListCardRules';
+import { courseListPositions } from './courseListCardRules';
 import { useCourseListView } from './useCourseListView';
 import { CourseListViewToggle } from './CourseListViewToggle';
 import { CourseListRow, CourseListColumns, CourseListRowsShell } from './CourseListRow';
@@ -60,8 +60,6 @@ import { RailChips } from '@/components/ui/RailChips';
 import { Z } from '@/config/zIndex';
 import { useSectionReady } from './browse/PageLoadGate';
 import { BrowseCourseCard, PHOTO_H as BROWSE_PHOTO_H } from './BrowseCourseCard';
-import { partitionRatedRows, ratedPositions } from './browse/coursesTab118Rules';
-import './browse/coursesTab118.css';
 
 /** Gap between browse cards; the list and its shell both read it. Zero because
  *  the card's fade now ends in the page colour — cards run into each other
@@ -256,11 +254,12 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
   // The list hook's manual loading flag starts true and covers its dependent reads.
   useSectionReady('list', !isLoading);
 
-  /* Best rated is one in-memory board: ranked rows first, then the same server
-     order below the two-rating divider. Positions precede name filtering. */
-  const ratedPartition = useMemo(() => lens === 'rated' ? partitionRatedRows(rows) : null, [lens, rows]);
-  const orderedRows = useMemo(() => ratedPartition ? [...ratedPartition.ranked, ...ratedPartition.unranked] : rows, [ratedPartition, rows]);
-  const positions = useMemo(() => lens === 'rated' ? ratedPositions(rows) : courseListPositions(rows), [lens, rows]);
+  /* The record holder behind every loaded row (BRIEF_COURSES_LIST_PHOTO_CARDS
+     §3b): one read keyed on the sorted, de-duplicated id set, so a page append
+     adds ids and an inline name search never refetches. */
+  const holderIds = useMemo(() => rows.map((row) => row.course_id), [rows]);
+  const holders = useCourseRecordHolders(holderIds);
+  const positions = useMemo(() => courseListPositions(rows), [rows]);
 
   /* The head's three figures, from the same stat_browse_base rows the By region
      tiles are grouped from, so a region's header equals that region's tile. */
@@ -269,22 +268,19 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
     [browseTruth, country, region],
   );
 
-  /* Inline name search filters both rated groups without another catalogue read. */
+  /* INLINE NAME SEARCH (Ben, 14 Sep). Narrows what the country/region/lens
+     controls have already selected: a plain case-insensitive contains-match
+     over the rows on screen, no query to the catalogue. `rows` is left
+     untouched so paging, empty-state causes and review-slot placement keep
+     reading the unfiltered list. */
   const [searchOpen, setSearchOpen] = useState(false);
   const [nameQuery, setNameQuery] = useState('');
-  const [revealCount, setRevealCount] = useState(STAT_BROWSE_PAGE_SIZE);
   const searching = nameQuery.trim().length > 0;
-  const filteredRows = useMemo(() => {
+  const visibleRows = useMemo(() => {
     const q = nameQuery.trim().toLowerCase();
-    if (!q) return orderedRows;
-    return orderedRows.filter((row) => row.name.toLowerCase().includes(q));
-  }, [orderedRows, nameQuery]);
-  useEffect(() => { setRevealCount(STAT_BROWSE_PAGE_SIZE); }, [lens, country, region, nameQuery]);
-  const visibleRows = useMemo(() => lens === 'rated' ? filteredRows.slice(0, revealCount) : filteredRows, [lens, filteredRows, revealCount]);
-
-  /* Rated holders cover revealed rows only. Other lenses retain their loaded-page read. */
-  const holderIds = useMemo(() => (lens === 'rated' ? visibleRows : rows).map((row) => row.course_id), [lens, visibleRows, rows]);
-  const holders = useCourseRecordHolders(holderIds);
+    if (!q) return rows;
+    return rows.filter((row) => row.name.toLowerCase().includes(q));
+  }, [rows, nameQuery]);
 
   /* Reviews sheet: mounted by CoursesBrowsePage (BRIEF_COURSES_PAGE_PHASE_3). */
 
@@ -311,32 +307,26 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
   );
 
   /* Condense on scroll: sentinel above the bar leaves the viewport top. */
-  const hasMoreRows = lens === 'rated' ? visibleRows.length < filteredRows.length : rows.length < totalCount;
-  const revealMore = useCallback(() => {
-    if (lens === 'rated') setRevealCount((count) => count + STAT_BROWSE_PAGE_SIZE);
-    else loadMore();
-  }, [lens, loadMore]);
-
-  /* Continuous scroll: rated reveals memory; every other lens keeps server paging. */
+  /* Continuous scroll: sentinel below the last card pulls the next page. */
   useEffect(() => {
     const el = loadSentinelRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isPaging) revealMore();
+        if (entry.isIntersecting && !isPaging) loadMore();
       },
       { rootMargin: '300px 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [revealMore, isPaging, hasMoreRows]);
+  }, [loadMore, isPaging, rows.length]);
 
   /* Depth reached, once per lens/country the member actually browsed. */
   const depthRef = useRef({ rows: 0, total: 0, lens, country, sent: false });
   useEffect(() => {
-    depthRef.current.rows = visibleRows.length;
-    depthRef.current.total = lens === 'rated' ? filteredRows.length : totalCount;
-  }, [visibleRows.length, filteredRows.length, lens, totalCount]);
+    depthRef.current.rows = rows.length;
+    depthRef.current.total = totalCount;
+  }, [rows.length, totalCount]);
 
   const flush = useCallback(() => {
     if (depthRef.current.sent) return;
@@ -512,9 +502,9 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
   }, [t, facets, country, region, countryEntry, regionEntry]);
 
   const regionDisabled = !country || regionsForCountry.length <= 1;
+  const remaining = Math.max(0, totalCount - rows.length);
   // eslint-disable-next-line settled/no-not-loading-empty-check -- useStatBrowseList owns a manual isLoading initialised to true, so it is never false before the first fetch.
   const showEmpty = !isLoading && rows.length === 0;
-  const firstUnrankedIndex = lens === 'rated' ? visibleRows.findIndex((row) => row.review_count < RATED_RANK_MIN) : -1;
 
   /**
    * Why the list is empty. Derived from the FACET counts, never from the row
@@ -758,9 +748,9 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
       {/* The list's own head (BRIEF_COURSES_LIST_PHOTO_CARDS §2): caption and
           three figures for the scope the dropdowns have selected. Above the
           sticky bar, and not sticky itself. */}
-      <ListScopeHeader region={region} country={country} figures={scopeFigures} lens={lens} countSentence={countSentence} baseRows={browseTruth?.baseRows ?? []} hasTracked={areaHasTracked} />
+      <ListScopeHeader region={region} country={country} figures={scopeFigures} />
       {/* ── Applied filters (scroll away with the scope header) ──── */}
-      <div className="-mx-4 px-4 pt-3.5" data-courses-list-dropdowns>
+      <div className="-mx-4 px-4 pt-2" data-courses-list-dropdowns>
         {/* ITEMS-STRETCH IS THE DERIVATION. The search control is as tall as
             the two dropdowns because the row makes all three the same height -
             there is no matching number to go stale when the wells change. */}
@@ -977,7 +967,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
           {view === 'list' && visibleRows.length > 0 ? <CourseListColumns lens={lens} /> : null}
           {/* A SEARCH THAT MATCHES NOTHING IS NOT AN EMPTY AREA: it says so in
               its own words and leaves the area's empty states alone. */}
-          {searching && filteredRows.length === 0 ? (
+          {searching && visibleRows.length === 0 ? (
             <div className="px-4" style={{ fontSize: 13, color: INK_MUTE }}>
               {t('statBrowse.search.noMatch', {
                 defaultValue: 'No course on this list matches {{query}}.',
@@ -986,32 +976,23 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
             </div>
           ) : null}
           {visibleRows.map((row, i) => {
-            const rank = positions.get(row.course_id) ?? null;
-            const holder = holders.map.get(row.course_id) ?? null;
-            const recordMine = !!user?.id && holder?.holderId === user.id;
             const onOpen = () => {
-              analyticsEvents.track('stat_browse_course_opened', { course_id: row.course_id, lens, rank });
+              analyticsEvents.track('stat_browse_course_opened', { course_id: row.course_id, lens, rank: i + 1 });
               navigate(`/courses/${row.course_id}`);
             };
-            const dividerBefore = i === firstUnrankedIndex;
-            const gapBelow = view !== 'list' && i < visibleRows.length - 1 && i + 1 !== firstUnrankedIndex;
             return (
-              <React.Fragment key={row.course_id}>
-                {dividerBefore ? <div className={`ct118-divider${view === 'list' ? ' ct118-list-divider' : ''}`} data-ct118-divider>Fewer than 2 ratings</div> : null}
-                <div data-ct118-unranked={lens === 'rated' && rank == null ? '' : undefined} style={{ marginBottom: gapBelow ? STAT_BROWSE_CARD_GAP : 0 }}>
-                  {view === 'list' ? <CourseListRow playedTick="courses_list" row={row} lens={lens} rank={rank} recordMine={recordMine} onClick={onOpen} /> : <BrowseCourseCard
-                    playedTick="courses_list"
-                    row={row}
-                    lens={lens}
-                    rank={rank}
-                    players={holders.players?.get(row.course_id) ?? []}
-                    difficultyPercentile={browseTruth?.difficultyPercentiles.get(row.course_id)}
-                    holder={holder}
-                    viewerId={user?.id}
-                    onClick={onOpen}
-                  />}
-                </div>
-              </React.Fragment>
+              <div key={row.course_id} style={{ marginBottom: view !== 'list' && i < visibleRows.length - 1 ? STAT_BROWSE_CARD_GAP : 0 }}>
+                {view === 'list' ? <CourseListRow playedTick="courses_list" row={row} lens={lens} rank={positions.get(row.course_id)} onClick={onOpen} /> : <BrowseCourseCard
+                  playedTick="courses_list"
+                  row={row}
+                  lens={lens}
+                  rank={positions.get(row.course_id)}
+                  players={holders.players?.get(row.course_id) ?? []}
+                  difficultyPercentile={browseTruth?.difficultyPercentiles.get(row.course_id)}
+                  holder={holders.map.get(row.course_id) ?? null}
+                  onClick={onOpen}
+                />}
+              </div>
             );
           })}
 
@@ -1022,14 +1003,14 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
             </div>
           )}
 
-          {hasMoreRows && (
+          {rows.length < totalCount && (
             <div ref={loadSentinelRef} style={{ height: 1 }} aria-hidden="true" />
           )}
         </div>
       )}
 
       {/* ── Directory floor ─────────────────────────────────────── */}
-      {(lens === 'rated' ? !isLoading && visibleRows.length >= filteredRows.length : rows.length >= totalCount) && (
+      {rows.length >= totalCount && (
         <div
           className="mt-6 p-4"
           style={{ background: SURFACE, border: `1px solid ${HAIRLINE_INK_8}`, borderRadius: 14 }}

@@ -21,7 +21,6 @@ export const PLAYED_KICKER = { size: SECTION_EYEBROW.fontSize as 11, lineHeight:
 /** lineHeight = 21 × 1.05 (px). */
 export const PLAYED_TITLE = { size: SECTION_TITLE.fontSize as 21, lineHeight: 22.05, gap: SECTION_TITLE_GAP as 5 } as const;
 
-/** Retained for legacy tests/imports; Brief 118 sections render Head86. */
 export function PlayedHead({ kicker, title, right }: { kicker: string; title: string; right?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: '0 16px', gap: 12 }}>

@@ -1,8 +1,7 @@
 import { ReviewRailSlot } from '../ReviewRailSlot';
 import type { LatestReview } from '@/components/explore-tab-new/courseled/hooks/useLatestReviews';
 
-import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
-import './coursesTab118.css';
+import { SectionHead, SECTION_WRAP, HEAD_GAP } from './SectionHead';
 import { LatestReviewsShell } from './sectionShells';
 
 /** BRIEF 80C §2: written text, all four composer category scores, an overall
@@ -17,8 +16,8 @@ export function isCompleteReview(r: LatestReview): boolean {
     && mediaCount >= 1;
 }
 
-/** Kept as an export for existing callers; Brief 118 owns the class geometry. */
-export const LATEST_REVIEWS_WRAP = { marginTop: 34 };
+/** No following section top padding: reproduce SECTION_WRAP's 14+20 seam here. */
+export const LATEST_REVIEWS_WRAP = { ...SECTION_WRAP, paddingBottom: 34 };
 
 /** LATEST REVIEWS — the page ends at these rails; no sheet (BRIEF_COURSES_PAGE_DEVICE_REVISION §2).
  *  LATEST_REVIEWS_MAGAZINE: kicker "In golfers' words", then the two rails. */
@@ -32,9 +31,9 @@ export function LatestReviewsSection({ reviews, onReviewPress, loading = false }
   const complete = reviews.filter(isCompleteReview);
   if (complete.length === 0) return loading ? <LatestReviewsShell /> : null;
   return (
-    <section className="ct118-section" style={LATEST_REVIEWS_WRAP}>
-      <Head86 kicker="In golfers’ words" title="Latest reviews" />
-      <div style={{ marginTop: 14 }}>
+    <section style={LATEST_REVIEWS_WRAP}>
+      <SectionHead tone="amber" kicker="In golfers' words" title="Latest reviews" />
+      <div style={{ marginLeft: -16, marginRight: -16, marginTop: HEAD_GAP }}>
         <ReviewRailSlot reviews={complete} onReviewPress={onReviewPress} />
       </div>
     </section>

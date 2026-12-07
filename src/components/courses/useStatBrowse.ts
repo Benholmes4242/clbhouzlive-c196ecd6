@@ -13,7 +13,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { batches } from '@/lib/batches';
 
 export const STAT_BROWSE_PAGE_SIZE = 10;
 
@@ -374,54 +373,56 @@ export function useStatBrowseList({ lens, country, region, limit = STAT_BROWSE_P
   const [isPaging, setIsPaging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
-  const rated = lens === 'rated';
 
   const fetchPage = useCallback(
     async (offset: number) => {
-      const requestedOffset = rated ? 0 : offset;
       const id = ++requestId.current;
-      if (requestedOffset === 0) setIsLoading(true);
+      if (offset === 0) setIsLoading(true);
       else setIsPaging(true);
       const { data, error: rpcError } = await supabase.rpc('get_stat_browse_courses' as never, {
         p_lens: lens,
         p_country: country,
         p_region: region,
-        p_limit: rated ? 1000 : limit,
-        p_offset: requestedOffset,
+        p_limit: limit,
+        p_offset: offset,
       } as never);
       if (id !== requestId.current) return;
       if (rpcError) {
         setError(rpcError.message);
-        if (requestedOffset === 0) setRows([]);
+        if (offset === 0) setRows([]);
       } else {
         const baseRows = ((data ?? []) as Record<string, unknown>[]).map(normaliseRow);
-        const ratingRows: Array<Record<string, unknown>> = [];
-        const membershipRows: Array<{
+        const ids = baseRows.map((row) => row.course_id);
+        const [ratingsResult, membershipsResult] = ids.length
+          ? await Promise.all([
+              supabase
+                .from('course_rating_aggregates')
+                .select('course_id, avg_design_score, avg_condition_score, avg_clubhouse_score, avg_facilities_score')
+                .in('course_id', ids),
+              supabase
+                .from('course_top100_memberships')
+                .select('course_id, rank, top100_lists!inner(slug, is_active)')
+                .in('course_id', ids),
+            ])
+          : [{ data: [], error: null }, { data: [], error: null }];
+        if (ratingsResult.error) throw ratingsResult.error;
+        if (membershipsResult.error) throw membershipsResult.error;
+
+        const ratingByCourse = new Map(
+          ((ratingsResult.data ?? []) as Array<Record<string, unknown>>).map((rating) => [
+            String(rating.course_id),
+            rating,
+          ]),
+        );
+        const membershipsByCourse = new Map<string, Array<{ list_slug: string; rank: number }>>();
+        ((membershipsResult.data ?? []) as unknown as Array<{
           course_id: string;
           rank: number;
           top100_lists: { slug?: string; is_active?: boolean } | Array<{ slug?: string; is_active?: boolean }> | null;
-        }> = [];
-        const ids = baseRows.map((row) => row.course_id);
-        for (const chunk of batches(ids, 100)) {
-          const [ratingsResult, membershipsResult] = await Promise.all([
-            supabase.from('course_rating_aggregates')
-              .select('course_id, avg_design_score, avg_condition_score, avg_clubhouse_score, avg_facilities_score')
-              .in('course_id', chunk),
-            supabase.from('course_top100_memberships')
-              .select('course_id, rank, top100_lists!inner(slug, is_active)')
-              .in('course_id', chunk),
-          ]);
-          if (ratingsResult.error) throw ratingsResult.error;
-          if (membershipsResult.error) throw membershipsResult.error;
-          ratingRows.push(...((ratingsResult.data ?? []) as Array<Record<string, unknown>>));
-          membershipRows.push(...((membershipsResult.data ?? []) as unknown as typeof membershipRows));
-        }
-        if (id !== requestId.current) return;
-
-        const ratingByCourse = new Map(ratingRows.map((rating) => [String(rating.course_id), rating]));
-        const membershipsByCourse = new Map<string, Array<{ list_slug: string; rank: number }>>();
-        membershipRows.forEach((membership) => {
-          const list = Array.isArray(membership.top100_lists) ? membership.top100_lists[0] : membership.top100_lists;
+        }>).forEach((membership) => {
+          const list = Array.isArray(membership.top100_lists)
+            ? membership.top100_lists[0]
+            : membership.top100_lists;
           const slug = list?.slug;
           if (!slug || list?.is_active === false) return;
           const current = membershipsByCourse.get(membership.course_id) ?? [];
@@ -440,14 +441,13 @@ export function useStatBrowseList({ lens, country, region, limit = STAT_BROWSE_P
           };
         });
         setError(null);
-        const serverTotal = next[0]?.total_count ?? (requestedOffset === 0 ? 0 : totalCount);
-        setTotalCount(rated ? Math.min(serverTotal, next.length) : serverTotal);
-        setRows((prev) => (requestedOffset === 0 ? next : [...prev, ...next]));
+        setTotalCount(next[0]?.total_count ?? (offset === 0 ? 0 : totalCount));
+        setRows((prev) => (offset === 0 ? next : [...prev, ...next]));
       }
       setIsLoading(false);
       setIsPaging(false);
     },
-    [lens, rated, country, region, limit, totalCount],
+    [lens, country, region, limit, totalCount],
   );
 
   useEffect(() => {
@@ -456,9 +456,9 @@ export function useStatBrowseList({ lens, country, region, limit = STAT_BROWSE_P
   }, [lens, country, region, limit]);
 
   const loadMore = useCallback(() => {
-    if (rated || isPaging || rows.length >= totalCount) return;
+    if (isPaging || rows.length >= totalCount) return;
     void fetchPage(rows.length);
-  }, [rated, fetchPage, isPaging, rows.length, totalCount]);
+  }, [fetchPage, isPaging, rows.length, totalCount]);
 
   return { rows, totalCount, isLoading, isPaging, error, loadMore };
 }

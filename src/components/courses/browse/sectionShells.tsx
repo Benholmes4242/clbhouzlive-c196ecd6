@@ -26,12 +26,12 @@ import {
 } from './SectionHead';
 import { RAIL_BLEED } from './format';
 import { RAIL_CARD_H, RAIL_CARD_W, RAIL_ROW_TOP } from './RegionRails';
+import { PLAYED_KICKER, PLAYED_TITLE } from './playedParts';
 import { REGION_GAP, REGION_TILE_H, REGION_TILES_NO_LEAD } from './ByRegionSection';
 import { PHOTO_FIGURE_GAP } from './PhotoFigureCard';
 import { TOUGH_COUNT, TOUGH_GAP, TOUGH_TILE_H } from './HardestSection';
 import { LATEST_HOLE_W, LATEST_HOLE_H } from './LatestHolesSection';
 import { LATEST_COURSE_W, LATEST_COURSE_H } from './LatestCoursesSection';
-import './coursesTab118.css';
 
 const RAIL_CLIPPED: React.CSSProperties = { ...RAIL_BLEED, overflow: 'hidden' };
 const BLEED: React.CSSProperties = { marginLeft: -16, marginRight: -16 };
@@ -60,39 +60,33 @@ function HeadShell({ title = true, children }: { title?: boolean; children: Reac
   );
 }
 
-/** Brief 118's local Head86 shell. Frozen sibling shells keep HeadShell. */
-function Head118Shell({ children, lead = false, who = false }: { children: React.ReactNode; lead?: boolean; who?: boolean }) {
-  return (
-    <section aria-hidden className="ct118-section" data-who-shell={who ? '' : undefined}>
-      <div style={{ padding: '0 20px' }}>
-        <Bar style={{ width: 72, height: 11 }} />
-        <div style={{ marginTop: 6 }}><Bar style={{ width: 180, maxWidth: '70%', height: 22 }} /></div>
-      </div>
-      {lead ? <div style={{ margin: '8px 20px 0' }}><Bar style={{ width: 220, maxWidth: '70%', height: 13 }} /></div> : null}
-      <div style={{ marginTop: lead ? 12 : 14 }}>{children}</div>
-    </section>
-  );
-}
-
 /**
  * Recently played (Brief 79A): the head, one pill-bone row and ONE rail of
  * 156×216 card bones. Every bar sits inside its real line
  * box, so the shell only ever expands outwards into the loaded section.
  */
 export function WhoPlayingShell() {
+  const line = (h: number, w: number | string, bar: number) => (
+    <div style={{ height: h, display: 'flex', alignItems: 'center' }}><Bar style={{ height: bar, width: w }} /></div>
+  );
+  const head = (kw: number, tw: number) => (
+    <div style={{ padding: '0 16px' }}>
+      {line(PLAYED_KICKER.lineHeight, kw, 8)}
+      <div style={{ marginTop: PLAYED_TITLE.gap }}>{line(PLAYED_TITLE.lineHeight, tw, 17)}</div>
+    </div>
+  );
   return (
-    <Head118Shell lead who>
-      <div style={{ overflow: 'hidden' }}>
-        <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, padding: '0 16px', overflow: 'hidden' }}>
-          {[72, 60, 82, 62, 76].map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 13 }} />)}
-        </div>
+    <section aria-hidden data-who-shell="" style={{ padding: '20px 0 14px', overflow: 'hidden' }}>
+      {head(72, 190)}
+      <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, marginTop: 12, padding: '0 16px', overflow: 'hidden' }}>
+        {[72, 60, 82, 62, 76].map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 13 }} />)}
+      </div>
         <div data-who-shell-rail="">
           <div style={{ display: 'flex', gap: 8, overflow: 'hidden', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
             {[0, 1, 2].map((i) => <Bar key={i} style={{ flex: 'none', width: RAIL_CARD_W, height: RAIL_CARD_H, borderRadius: 16 }} />)}
           </div>
         </div>
-      </div>
-    </Head118Shell>
+    </section>
   );
 }
 
@@ -142,11 +136,11 @@ export function LatestCoursesShell() {
 /** Tough tracks: the 2x2 grid of square tiles. */
 export function LatestHolesShell() {
   return (
-    <Head118Shell>
-      <div style={{ ...RAIL_CLIPPED, marginLeft: 0, marginRight: 0, gap: 8 }}>
+    <HeadShell>
+      <div style={{ ...RAIL_CLIPPED, gap: 8 }}>
         {[0, 1].map(i => <LatestHoleSkeletonCard key={i} />)}
       </div>
-    </Head118Shell>
+    </HeadShell>
   );
 }
 
@@ -170,8 +164,8 @@ export function HardestShell() {
  */
 export function LatestReviewsShell() {
   return (
-    <Head118Shell>
-      <div>
+    <HeadShell>
+      <div style={BLEED}>
         <div style={{ display: 'flex', gap: RAIL_GAP, overflow: 'hidden', padding: `0 ${RAIL_X}px` }}>
           <div
             data-review-shell-card=""
@@ -235,7 +229,7 @@ export function LatestReviewsShell() {
           </div>
         </div>
       </div>
-    </Head118Shell>
+    </HeadShell>
   );
 }
 
