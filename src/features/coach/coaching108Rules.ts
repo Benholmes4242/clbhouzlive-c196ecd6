@@ -24,6 +24,10 @@ export function coachingTitle(r: CoachResults | null, name: string, own = false)
     const singular = r.n === 1;
     const subject = `${own ? 'Your' : `${name}'s`} ${singular ? 'golfer is' : 'golfers are'}`;
     const result = Math.abs(r.avg_change) < .05 ? 'level' : `${r.avg_change < 0 ? 'down' : 'up'} ${Math.abs(r.avg_change).toFixed(1)}`;
+    // Brief 120: distinguish measured golfers from the RPC's current coached total.
+    if (typeof r.coached === 'number' && r.n < r.coached) {
+      return `${r.n} of ${own ? 'your' : `${name}'s`} ${r.coached} golfers ${singular ? 'is' : 'are'} ${result}${singular ? '' : ' on average'}`;
+    }
     return `${subject} ${result}${singular ? '' : ' on average'}`;
   }
   if (r && r.coached >= 1) return `${r.coached} ${r.coached === 1 ? 'golfer has' : 'golfers have'} ${own ? 'you' : name} as their coach`;

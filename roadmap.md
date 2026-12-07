@@ -1,5 +1,14 @@
 # Brief 115 — Golf club profile
 
+## Brief 120 — Shared switches and coach copy
+- [x] Use Ben's approved Brief 118 baseline: 12,492 tests / 1,068 files; Brief 119 follows with Brief 120's final total.
+- [x] Unify shared-switch variants and remove caller colour overrides only; preserve hand-built switches and report their on colours.
+- [x] Update the five English coach strings, pro/business subline selection and partially measured coaching headlines.
+- [x] Add switchesCoachCopy120 (46 cases); run all 153 affected files: 2,540/2,551 passed; stop once with all eleven failures and no existing test edits.
+- [ ] Apply only Ben-authorized corrections to the six old expectations and five new-test assertion mistakes; authorization pending in the stop report.
+- [ ] After the affected gate passes, run four sequential JSON shards with evidence commits and every-file reconciliation.
+- [ ] Attempt 390px/320px named coach, date, notifications and Thomas owner/visitor screenshots; finalize the report and commit hash.
+
 ## Brief 118 — Courses tab
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
 - [x] Apply the two subsequently approved test-only corrections (class/source z-index and direct sibling adjacency); all other assertions and counts unchanged.

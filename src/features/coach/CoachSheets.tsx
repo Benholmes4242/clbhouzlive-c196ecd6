@@ -25,9 +25,9 @@ export function CoachSteps({ coach }: { coach?: string } = {}) {
   const { t } = useTranslation();
   return <div className="coach-steps" data-coach-steps>{[1, 2, 3, 4].map(n => <div key={n} className="coach-step" data-coach-step={n}><span>{n}</span><p><b>{t(`coach.steps.${n}.title`)}</b> {t(`coach.steps.${n}.body`, { coach: coach ?? "your coach" })}</p></div>)}</div>;
 }
-export function CoachOptions({ name, show, disabled, onShow }: { name: string; show: boolean; disabled?: boolean; onShow: (v: boolean) => void }) {
+export function CoachOptions({ name, kind, show, disabled, onShow }: { name: string; kind?: CoachTarget['kind']; show: boolean; disabled?: boolean; onShow: (v: boolean) => void }) {
   const { t } = useTranslation();
-  return <div className="coach-options"><label className="coach-option"><span><b>{t('coach.show')}</b><small>{t('coach.showSub', { name })}</small></span><Switch data-coach-option="show" variant="slate" aria-label={t('coach.show')} checked={show} onCheckedChange={onShow} disabled={disabled} /></label></div>;
+  return <div className="coach-options"><label className="coach-option"><span><b>{t('coach.show')}</b><small>{t(kind === 'pro' ? 'coach.showSubPro' : 'coach.showSub', { name })}</small></span><Switch data-coach-option="show" variant="slate" aria-label={t('coach.show')} checked={show} onCheckedChange={onShow} disabled={disabled} /></label></div>;
 }
 /** All confirmation entrypoints share success-only settlement and complete cache invalidation. */
 export function CoachRequestActions({ linkId, viewerId, coachId: targetId = '', cancel = false, onSettled, outline = false, dates = false, periods = false }: { linkId: string; viewerId: string; coachId?: string; cancel?: boolean; outline?: boolean; onSettled?: (status: string) => void; dates?: boolean; periods?: boolean }) {
@@ -53,7 +53,7 @@ export function CoachNameSheet({ business, current, viewerId, open, onClose, onN
   const [show, setShow] = useState(true); const [step, setStep] = useState<'intro' | 'period'>('intro');
   const switching = !!current && coachId(current) !== business.id;
   if (step === 'period') return <CoachPeriodSheet business={business} current={current} viewerId={viewerId} show={show} onBack={() => setStep('intro')} onClose={onClose} onNoHandicap={onNoHandicap} />;
-  return <BottomSheet open={open} onClose={onClose} scrollBody><div className="coach-sheet" data-coach-name><h2>{t(switching ? 'coach.switchTitle' : 'coach.nameTitle', { name: business.name })}</h2>{switching && <p className="coach-lead" data-coach-switch-line>{t('coach.switchLine', { name: current.name })}</p>}<CoachSteps coach={business.name} /><CoachOptions name={business.name} show={show} onShow={setShow} /><Button className="coach-action" data-coach-name-action onClick={() => setStep('period')}>{t(switching ? 'coach.switchAction' : 'coach.nameAction')}</Button><Button variant="ghost" className="coach-link" onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
+  return <BottomSheet open={open} onClose={onClose} scrollBody><div className="coach-sheet" data-coach-name><h2>{t(switching ? 'coach.switchTitle' : 'coach.nameTitle', { name: business.name })}</h2>{switching && <p className="coach-lead" data-coach-switch-line>{t('coach.switchLine', { name: current.name })}</p>}<CoachSteps coach={business.name} /><CoachOptions name={business.name} kind={business.kind} show={show} onShow={setShow} /><Button className="coach-action" data-coach-name-action onClick={() => setStep('period')}>{t(switching ? 'coach.switchAction' : 'coach.nameAction')}</Button><Button variant="ghost" className="coach-link" onClick={onClose}>{t('coach.notNow')}</Button></div></BottomSheet>;
 }
 const coachFirst = (target: { name: string; kind?: string }) => target.kind === 'pro' ? target.name.trim().split(/\s+/)[0] || target.name : target.name;
 const targetArgs = (target: CoachTarget) => target.kind === 'pro' ? { p_coach_user_id: target.id } : { p_business_id: target.id };

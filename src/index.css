@@ -23,6 +23,13 @@
 @tailwind utilities;
 
 :root { --eyebrow-ink: #F8FAFC; }
+/* Brief 120: shared Switch paint is independent of surface and legacy variant. */
+:root {
+  --switch-track-off: rgba(255,255,255,.16);
+  --switch-track-on: #F8FAFC;
+  --switch-thumb-off: #F8FAFC;
+  --switch-thumb-on: #0A0A0C;
+}
 /* Brief 79B: shared author row and gallery media shades, independent of chrome. */
 :root {
   --fs-author-ink: #FFFFFF;

@@ -4,7 +4,7 @@
     "inviteTitle": "Name {{name}} as your coach.",
     "inviteSwitch": "Switch your coach to {{name}}?",
     "inviteLead": "Your official handicap will show what their coaching is doing for you, and it counts towards their results, without your name.",
-    "pendingToast": "{{name}} will be asked to confirm. Your progress counts from today once they do.",
+    "pendingToast": "{{name}} will be asked to confirm.",
     "how": "How it works",
     "nameAction": "Name as my coach",
     "switchAction": "Switch coach",
@@ -14,11 +14,11 @@
     "steps": {
       "1": {
         "title": "The coach confirms you.",
-        "body": "We ask {{coach}} to confirm you coach with them. Your progress counts from today once they do."
+        "body": "We ask {{coach}} to confirm you coach with them. Your progress counts from the month you choose once they do."
       },
       "2": {
         "title": "It shows you your progress.",
-        "body": "Their page and yours show how far your handicap has moved since today."
+        "body": "Their page and yours show how far your handicap has moved since then."
       },
       "3": {
         "title": "It counts towards their results.",
@@ -31,10 +31,11 @@
     },
     "show": "Show on my profile",
     "showSub": "\"Coached at {{name}}\" under your name",
+    "showSubPro": "\"Coached by {{name}}\" under your name",
     "share": "Let them see my name",
     "shareSub": "In their list of golfers. Off: you're only in their totals",
     "notNow": "Not now",
-    "namedToast": "{{name}} is now your coach. Your progress counts from today.",
+    "namedToast": "{{name}} is now your coach.",
     "error": "Something went wrong. Please try again.",
     "you": "You named {{name}} as your coach {{when}}.",
     "when": {
@@ -47,7 +48,7 @@
     "upSince": "You're up {{change}} since, from {{start}} to {{current}}.",
     "levelSince": "You're level since, at {{current}}.",
     "connectTitle": "Connect your handicap first",
-    "connectBody": "Naming a coach measures your official handicap from today. Connect your England Golf handicap and you can name {{name}} straight after.",
+    "connectBody": "Naming a coach measures your official handicap. Connect your England Golf handicap and you can name {{name}} straight after.",
     "connectAction": "Connect my handicap",
     "coachedAt": "Coached at",
     "coachedBy": "Coached by",
