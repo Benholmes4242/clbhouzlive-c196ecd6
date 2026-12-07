@@ -1,0 +1,526 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/coursePageStates87.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursePageStates87.test.tsx (30 tests) 522ms
+stderr | src/test/profile99.test.tsx > FeedCard / ReviewPostCard — profileCard > a post whose actor is not the owner keeps the full row
+Warning: An update to BusinessName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at BusinessName (/dev-server/src/features/pro-verification/BusinessName.tsx:10:25)
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at div
+    at div
+    at div
+    at div
+    at article
+    at FeedCardImpl (/dev-server/src/components/feed/FeedCard.tsx:277:25)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+ ✓ src/test/profile99.test.tsx (29 tests) 461ms
+stdout | src/test/brief50Played.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/top100GolfersVersus.test.tsx (42 tests) 1722ms
+   ✓ Your hundred and active-list identity > saved GB&I member has one argument section across placeholder Global and GB&I switches  336ms
+ ✓ src/test/brief50Played.test.tsx (20 tests) 1061ms
+   ✓ 7 course page row > Played it ticks; locked untick; Want to play unchanged; Rate it vs Rated; nudge only when played and unrated  327ms
+stdout | src/test/coursesRecentlyPlayed79A.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesRecentlyPlayed79A.test.tsx (45 tests) 1383ms
+   ✓ 79A ruled rails and shell > For you is the first pill and the default on every mount  354ms
+ ✓ src/test/coursesTab118.test.tsx (38 tests) 695ms
+stderr | src/test/latestHolesSection.test.tsx > BRIEF_COURSES_LATEST_HOLES > Media deep link opens hole four with the selected shot, not its first shot — course gallery
+Warning: Function components cannot be given refs. Attempts to access this ref will fail. Did you mean to use React.forwardRef()?
+
+Check the render method of `CourseMediaTabNew`.
+    at CourseMediaCanonGrid
+    at div
+    at div
+    at CourseMediaTabNew (/dev-server/src/components/course-media-tab/CourseMediaTabNew.tsx:97:30)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+ ✓ src/test/latestHolesSection.test.tsx (32 tests) 690ms
+ ✓ src/test/t100Race.test.tsx (33 tests) 1313ms
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (0)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (1)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (2)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > loading draws the shell without interactive cards
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > an RPC error hides even cached rows
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > renders the head and the big figure with its label, name and credit
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > credit grammar: one other, no others, and an empty name omits the line
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > singular label at exactly one member shot
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > the +N overlay sits on tile 3 only, and only when media_count exceeds 3
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > only the big slot can render a video, in the courses-member-shots group; small slots and photos never do
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > video tiles show the glass disc; image tiles do not
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > a one-tile card leaves the two missing cells as plain empty panels
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > BRIEF_CANONICAL_VIEWER_FOR_MEMBER_SHOTS: two posts combine into one five-item carousel in post-then-media order and the tapped shot sets mediaId
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > a processing video is skipped and the later shot is selected by mediaId
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > each item keeps the real post author and month; a business post credits its displayName
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > video items retain their playback fields, hls url included
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > while the open is pending the card dims and further taps are ignored
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > an empty or errored gallery clears the pending state and opens nothing
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestCoursesSection.test.tsx (21 tests) 455ms
+stdout | src/test/coursesListPhotoCards.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesListPhotoCards.test.tsx (20 tests) 807ms
+stdout | src/test/proVerification2B.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/proVerification2B.test.tsx (17 tests) 527ms
+stderr | src/test/allHeroesMatch.test.tsx > ALL_HEROES_MATCH golfer profile band > is a content-sized band whose crop frame keeps the 39/34 constant
+Warning: React does not recognize the `fetchPriority` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `fetchpriority` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at img
+    at div
+    at section
+    at ProfileCoverBand (/dev-server/src/components/profile/hero/ProfileCoverBand.tsx:144:29)
+
+ ✓ src/test/allHeroesMatch.test.tsx (20 tests) 230ms
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > requests the first page with its page size and no cursor
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > requests the first page with its page size and no cursor
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stdout | src/test/whatsBeenPlayed.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > first-page minimum prevents observation and further requests
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > first-page minimum prevents observation and further requests
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayed.test.tsx > section > For you includes the rest-of course without duplicating it below (79A)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayed.test.tsx > section > contains every row at 320: the section clips and each row scrolls
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayed.test.tsx (18 tests) 179ms
+ ✓ src/test/coursesRailsUnlimited.test.tsx (15 tests) 2879ms
+   ✓ loaded holes run and refresh > admin hole-tag predicate invalidation refetches the active infinite holes rail  1824ms
+stdout | src/test/brief78PlayedRails.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (a) rail order and visibility > runs For you, county, nation, rest, abroad
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (a) rail order and visibility > hides empty rails
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (d) opening a sheet marks seen > drops NEW without moving the card
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (h) NEW tag > is dark glass with amber letters, never solid amber
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/brief78PlayedRails.test.tsx (16 tests) 270ms
+ ✓ src/test/brief18EyebrowInk.test.tsx (1 test) 2051ms
+   ✓ every Part 1 eyebrow declaration computes to rgb(248, 250, 252)  2049ms
+ ✓ src/test/whatsBeenPlayedV6.test.tsx (9 tests) 150ms
+ ✓ src/test/coursePageTop82.test.tsx (16 tests) 483ms
+ ✓ src/test/courseRatingConsistency.test.ts (19 tests) 57ms
+stderr | src/test/brief34ProfileTenRail.test.tsx > Brief 34 profile rail > deep link opens the course band and its comment
+Error: Not implemented: window.scrollTo
+    at module.exports (/dev-server/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at /dev-server/node_modules/jsdom/lib/jsdom/browser/Window.js:870:7
+    at file:///dev-server/node_modules/motion-dom/dist/es/animation/keyframes/KeyframesResolver.mjs:42:24
+    at Array.forEach (<anonymous>)
+    at measureAllKeyframes (file:///dev-server/node_modules/motion-dom/dist/es/animation/keyframes/KeyframesResolver.mjs:40:28)
+    at triggerCallback (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/render-step.mjs:32:9)
+    at Set.forEach (<anonymous>)
+    at Object.process (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/render-step.mjs:71:23)
+    at processBatch (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/batcher.mjs:35:26)
+    at invokeTheCallbackFunction (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/Function.js:19:26) [90mundefined[39m
+
+ ✓ src/test/brief34ProfileTenRail.test.tsx (12 tests) 1326ms
+   ✓ Brief 34 profile rail > tapping card 3 marks it, dims the others, opens the band after the ticks, and closes on a second tap  519ms
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > opens that course’s tile in a sheet, marks it seen and does not navigate
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > photos inside the sheet open the same per-source pages above the sheet; the sheet stays for the return
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayedV4.test.tsx (7 tests) 415ms
+stdout | src/test/brief45TenOwnerScore.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/brief45TenOwnerScore.test.tsx (6 tests) 468ms
+ ✓ src/components/courses/Top100CoursesHubPanel.test.tsx (8 tests) 1124ms
+stderr | src/test/coursesPhotoTopScrims.test.tsx > Courses photo top scrims > LatestCoursesSection mounts its top layer before its figure and keeps the bottom
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesPhotoTopScrims.test.tsx > Courses photo top scrims > Latest courses large video and small posters keep overlays above isolated media
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/coursesPhotoTopScrims.test.tsx (9 tests) 445ms
+stdout | src/test/proStatusSurfaceCoverage.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/railTileShapes.test.tsx (22 tests) 239ms
+ ✓ src/test/proStatusSurfaceCoverage.test.tsx (13 tests) 406ms
+ ✓ src/test/courseHeroesMatch.test.tsx (9 tests) 429ms
+ ✓ src/test/brief33CourseTopTen.test.tsx (10 tests) 972ms
+   ✓ Brief 33 course clbhouz Ten standing > opens the members sheet from the whole members row  336ms
+ ✓ src/test/coursesHeroPlaceScrim.test.tsx (10 tests) 193ms
+stdout | src/test/whatsBeenPlayedV3.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §3 rail cards > media wording: both, one, none; no star
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §3 rail cards > no top-ups: no NOT PLAYED LATELY card
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §4 one rest-of rail > all active courses in For you leave no duplicate lower rails (79A)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayedV3.test.tsx (5 tests) 227ms
+ ✓ src/test/top100Ticks80B.test.tsx (12 tests) 522ms
+ ✓ src/test/latestReviewsTwoReads.test.tsx (8 tests) 248ms
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > is lazy: no read for a card that has not come near the viewport
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed in passes the user id
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed in passes the user id
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > keeps the course image while pending and when there is no member media
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/playedMemberMediaAutoplay.test.tsx (6 tests) 311ms
+ ✓ src/test/eyebrowColourCanon.test.tsx (10 tests) 424ms
+stdout | src/test/brief51EveryPlayedCourse.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/brief51EveryPlayedCourse.test.tsx (9 tests) 711ms
+   ✓ Brief 51 every played course > groups Portugal, Spain and Texas after Britain & Ireland by course counts  484ms
+stderr | src/test/latestReviewTap.test.tsx > FIX_LATEST_REVIEW_TAP > from the rail sheet: the tile sheet closes, then the review sheet opens, no navigation
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestReviewTap.test.tsx > FIX_LATEST_REVIEW_TAP > from the rail sheet: the tile sheet closes, then the review sheet opens, no navigation
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestReviewTap.test.tsx (1 test) 196ms
+ ✓ src/test/hb3CoursesDock.test.tsx (9 tests) 351ms
+stdout | src/test/coursesPageV5Sections.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesPageV5Sections.test.tsx (8 tests) 253ms
+stdout | src/test/whatsBeenPlayedV2.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/whatsBeenPlayedV2.test.tsx (3 tests) 18ms
+stdout | src/test/coursesListStickyRow.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesListStickyRow.test.tsx (3 tests) 300ms
+ ✓ src/test/buttonBaseClassGuard.test.ts (2 tests) 299ms
+stdout | src/test/portraitReviewCards80A.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/portraitReviewCards80A.test.tsx (9 tests) 166ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 8452ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  8412ms
+ ✓ src/test/brief70TenMedia.test.tsx (7 tests) 200ms
+ ✓ src/test/courseListViewToggle.test.tsx (21 tests) 329ms
+ ✓ src/test/courseRailAutoplay.test.tsx (18 tests) 110ms
+ ✓ src/test/brief32ClbhouzTen.test.tsx (13 tests) 646ms
+stdout | src/test/guestStage22.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/guestStage22.test.tsx (5 tests) 220ms
+stderr | src/test/latestCoursesRailHeight.test.tsx > BRIEF latest-course tiles share the latest-holes tile height (Ben, 27 Oct 2026) > the latest-course tile is LATEST_HOLE_H tall and each small cell stacks to it
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesRailHeight.test.tsx > BRIEF latest-course tiles share the latest-holes tile height (Ben, 27 Oct 2026) > the big photo is exactly the size of a Latest holes tile
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestCoursesRailHeight.test.tsx (6 tests) 146ms
+ ✓ src/test/courseListCardV2.test.tsx (25 tests) 170ms
+ ✓ src/test/businessHeadingCanon.test.tsx (11 tests) 17ms
+ ✓ src/test/whatsBeenPlayedHero.test.tsx (3 tests) 124ms
+stdout | src/test/coursesBrowseHighestRatedRemoval.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesBrowseHighestRatedRemoval.test.tsx (3 tests) 127ms
+ ✓ src/test/coursesWholePageHold.test.tsx (3 tests) 133ms
+stdout | src/components/courses/browse/__tests__/byRegionRotation.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/components/courses/browse/__tests__/byRegionRotation.test.tsx (5 tests) 271ms
+ ✓ src/test/courseCardV3.test.tsx (9 tests) 125ms
+stdout | src/test/coursesSectionSettled.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesSectionSettled.test.tsx (8 tests) 168ms
+ ✓ src/test/coursesTrim80C.test.tsx (8 tests) 53ms
+ ✓ src/test/brief51PlayedReads.test.tsx (4 tests) 253ms
+ ✓ src/test/canonicalSectionHeading.test.tsx (6 tests) 58ms
+ ✓ src/test/coursesSectionHeads.test.tsx (5 tests) 73ms
+ ✓ src/test/latestReviewHeroLoading.test.tsx (1 test) 114ms
+ ✓ src/test/heroStartLine.test.tsx (4 tests) 11ms
+ ✓ src/test/courseListFacesV2.test.tsx (3 tests) 160ms
+stdout | src/components/courses/browse/__tests__/toughTracks.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/components/courses/browse/__tests__/toughTracks.test.ts (5 tests) 80ms
+stdout | src/test/ringNewAnyUnseen.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/ringNewAnyUnseen.test.ts (6 tests) 27ms
+ ✓ src/test/localeEnglishOnly.test.ts (3 tests) 125ms
+ ✓ src/test/exploreRatingCountLocales.test.ts (6 tests) 47ms
+ ✓ src/test/courseListCardOutlineGuard.test.ts (6 tests) 7ms
+stdout | src/test/featuredReviewPostOnce.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/featuredReviewPostOnce.test.ts (1 test) 6ms
+ ✓ src/test/heroCourseRecordNames.test.ts (4 tests) 5ms
+ ✓ src/test/heroScrimCanon.test.ts (4 tests) 6ms
+ ✓ src/components/courses/browse/__tests__/rotation.test.ts (4 tests) 6ms
+
+ Test Files  73 passed (73)
+      Tests  841 passed (841)
+   Start at  08:02:42
+   Duration  161.69s (transform 10.96s, setup 12.32s, collect 81.42s, tests 38.25s, environment 143.56s, prepare 12.16s)
+
+JSON report written to /dev-server/.lovable/reports/brief118/final-focused/affected.json

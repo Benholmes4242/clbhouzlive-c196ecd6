@@ -239,7 +239,7 @@ describe('courses list photo cards — the card body', () => {
       const second = screen.getByRole('button', { name: 'View Ranked second' }).parentElement as HTMLElement;
       const unranked = screen.getByRole('button', { name: 'View Sunningdale' }).parentElement as HTMLElement;
       expect(first.style.marginBottom).toBe('10px');
-      expect(first.parentElement?.nextElementSibling).toBe(second.parentElement);
+      expect(first.nextElementSibling).toBe(second);
       expect(second.style.marginBottom).toBe('0px');
       const divider = container.querySelector('[data-ct118-divider]');
       expect(divider).not.toBeNull();

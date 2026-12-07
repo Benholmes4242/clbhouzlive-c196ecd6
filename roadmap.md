@@ -2,6 +2,7 @@
 
 ## Brief 118 — Courses tab
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
+- [x] Apply the two subsequently approved test-only corrections (class/source z-index and direct sibling adjacency); all other assertions and counts unchanged.
 - [ ] Jointly verify Briefs 117/118 in four sequential JSON shards, expected 12,492 / 1,068; blocked by the two affected-test failures.
 - [x] Write Brief 117 report with source-audited Nedbank THRU cause, other changed board states and saved counts; final joint verification remains pending.
 - [ ] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.

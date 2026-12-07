@@ -118,7 +118,9 @@ describe('Courses-only place line', () => {
     // optional canvas prop only rebuilds the same five stops in another colour.
     expect(readFileSync('src/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial.tsx', 'utf8')).toContain("canvas ? photoBandFade(canvas) : 'var(--th-overview-photo-fade)'");
     expect(layers[0].style.position).toBe('absolute'); expect(layers[0].style.inset).toBe('0');
-    expect(layers[1].style.zIndex).toBe('1'); expect(layers[1].contains(screen.getByText('Essex Links'))).toBe(true);
+    expect(layers[1].classList.contains('cp82-hero')).toBe(true);
+    expect(readFileSync('src/components/courses/course-detail/coursePageTop82.css', 'utf8')).toMatch(/\.cp82-hero\s*\{[^}]*z-index:1/);
+    expect(layers[1].contains(screen.getByText('Essex Links'))).toBe(true);
   });
   it('extends only the new token to 60%, preserving the standout recipe exactly', () => {
     expect(SCRIM_STANDOUT).toBe('linear-gradient(0deg, rgba(10,14,10,0.82) 0%, rgba(10,14,10,0) 32%)');

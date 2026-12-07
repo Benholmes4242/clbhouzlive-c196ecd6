@@ -1,0 +1,28 @@
+diff --git a/src/test/coursesHeroPlaceScrim.test.tsx b/src/test/coursesHeroPlaceScrim.test.tsx
+index 496eb2f259..feac47bc0b 100644
+--- a/src/test/coursesHeroPlaceScrim.test.tsx
++++ b/src/test/coursesHeroPlaceScrim.test.tsx
+@@ -118,7 +118,9 @@ describe('Courses-only place line', () => {
+     // optional canvas prop only rebuilds the same five stops in another colour.
+     expect(readFileSync('src/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial.tsx', 'utf8')).toContain("canvas ? photoBandFade(canvas) : 'var(--th-overview-photo-fade)'");
+     expect(layers[0].style.position).toBe('absolute'); expect(layers[0].style.inset).toBe('0');
+-    expect(layers[1].style.zIndex).toBe('1'); expect(layers[1].contains(screen.getByText('Essex Links'))).toBe(true);
++    expect(layers[1].classList.contains('cp82-hero')).toBe(true);
++    expect(readFileSync('src/components/courses/course-detail/coursePageTop82.css', 'utf8')).toMatch(/\.cp82-hero\s*\{[^}]*z-index:1/);
++    expect(layers[1].contains(screen.getByText('Essex Links'))).toBe(true);
+   });
+   it('extends only the new token to 60%, preserving the standout recipe exactly', () => {
+     expect(SCRIM_STANDOUT).toBe('linear-gradient(0deg, rgba(10,14,10,0.82) 0%, rgba(10,14,10,0) 32%)');
+diff --git a/src/test/coursesListPhotoCards.test.tsx b/src/test/coursesListPhotoCards.test.tsx
+index f303186d7b..18eeae29e8 100644
+--- a/src/test/coursesListPhotoCards.test.tsx
++++ b/src/test/coursesListPhotoCards.test.tsx
+@@ -239,7 +239,7 @@ describe('courses list photo cards — the card body', () => {
+       const second = screen.getByRole('button', { name: 'View Ranked second' }).parentElement as HTMLElement;
+       const unranked = screen.getByRole('button', { name: 'View Sunningdale' }).parentElement as HTMLElement;
+       expect(first.style.marginBottom).toBe('10px');
+-      expect(first.parentElement?.nextElementSibling).toBe(second.parentElement);
++      expect(first.nextElementSibling).toBe(second);
+       expect(second.style.marginBottom).toBe('0px');
+       const divider = container.querySelector('[data-ct118-divider]');
+       expect(divider).not.toBeNull();
