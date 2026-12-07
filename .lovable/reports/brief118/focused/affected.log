@@ -1,0 +1,1953 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/coursePageStates87.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursePageStates87.test.tsx (30 tests) 517ms
+stderr | src/test/profile99.test.tsx > FeedCard / ReviewPostCard — profileCard > a post whose actor is not the owner keeps the full row
+Warning: An update to BusinessName inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at BusinessName (/dev-server/src/features/pro-verification/BusinessName.tsx:10:25)
+    at ProMemberName (/dev-server/src/features/pro-verification/ProLabel.tsx:132:106)
+    at div
+    at div
+    at div
+    at div
+    at article
+    at FeedCardImpl (/dev-server/src/components/feed/FeedCard.tsx:277:25)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+ ✓ src/test/profile99.test.tsx (29 tests) 471ms
+stdout | src/test/brief50Played.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/top100GolfersVersus.test.tsx (42 tests) 1399ms
+ ✓ src/test/brief50Played.test.tsx (20 tests) 829ms
+stdout | src/test/coursesRecentlyPlayed79A.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ❯ src/test/coursesRecentlyPlayed79A.test.tsx (45 tests | 1 failed) 1084ms
+   × the section head carries Recently played and Picked for you without the old subline 152ms
+     → expected 'Recently playedPicked for youThe last…' to contain 'RECENTLY PLAYED'
+   ✓ 79A ruled rails and shell > For you is the first pill and the default on every mount 268ms
+   ✓ 79A ruled rails and shell > an area pill filters only its courses in featured-score order, not busiest first 93ms
+   ✓ 79A ruled rails and shell > Your county renders below the default For you rail when unselected courses remain 48ms
+   ✓ 79A ruled rails and shell > initial For you courses never appear in any lower rail 62ms
+   ✓ 79A ruled rails and shell > lower rail membership and order are identical before and after a pill tap 136ms
+   ✓ 79A ruled rails and shell > shell reserves one pill-bone row and one card rail 7ms
+   ✓ 79A ruled rails and shell > background promotion excludes current For you while retaining the original exclusion snapshot 67ms
+   ✓ 79A ruled rails and shell > background activity refreshes lower cards without replacing their load-time seen ordering 84ms
+   ✓ 79A card activity > uses one latest round, actual gross and known to-par 9ms
+   ✓ 79A card activity > omits to-par when course par is unknown 7ms
+   ✓ 79A card activity > portrait review rating sits on its own Rated line with no quote or round line 6ms
+   ✓ 79A card activity > posts show the latest poster and the canonical media line 4ms
+   ✓ 79A card activity > round wins over one review and four posts on a three-round course 7ms
+   ✓ 79A card activity > count chip names rounds activity, not a bare figure 6ms
+   ✓ 79A card activity > count chip names review activity, not a bare figure 4ms
+   ✓ 79A card activity > count chip names posts activity, not a bare figure 4ms
+   ✓ 79A card activity > retains the typical name source and canonical badge without claiming browser name fit 8ms
+   ✓ 79A card activity > card tap retains the existing sheet callback 6ms
+   ✓ 79A Stage 5 displayed media > same-course displayed rounds owner change refreshes media through the existing query key 34ms
+   ✓ 79A Stage 5 displayed media > same-course displayed review owner change refreshes media through the existing query key 22ms
+   ✓ 79A Stage 5 displayed media > same-course displayed posts owner change refreshes media through the existing query key 17ms
+   ✓ 79A Stage 5 displayed media > a new displayed round refreshes rows but undisplayed activity reuses the cache 21ms
+   ✓ 79A geography > formats {"region":"Kent"} as Kent 0ms
+   ✓ 79A geography > formats {"region":"Co. Cork","subCountry":"Ireland"} as Co. Cork, Ireland 0ms
+   ✓ 79A geography > formats {"region":null,"subCountry":"Ireland"} as Ireland 0ms
+   ✓ 79A geography > formats {"region":"California","subCountry":"United States"} as California, USA 0ms
+   ✓ 79A geography > formats {"region":"California","subCountry":"United States of America"} as California, USA 0ms
+   ✓ 79A geography > formats {"region":"California","subCountry":"USA"} as California, USA 0ms
+   ✓ 79A geography > course name and location have nonempty fallbacks 4ms
+   ✓ 79A recommendation scoring > 0 miles scores +8 1ms
+   ✓ 79A recommendation scoring > 15 miles scores +8 0ms
+   ✓ 79A recommendation scoring > 16 miles scores +5 0ms
+   ✓ 79A recommendation scoring > 40 miles scores +5 0ms
+   ✓ 79A recommendation scoring > 41 miles scores +2 0ms
+   ✓ 79A recommendation scoring > 100 miles scores +2 0ms
+   ✓ 79A recommendation scoring > 101 miles scores +0 0ms
+   ✓ 79A recommendation scoring > either point missing coordinates scores zero 0ms
+   ✓ 79A recommendation scoring > following and connected use the higher score, never their sum 0ms
+   ✓ 79A recommendation scoring > active Top 100 affinity n=0 scores +4 0ms
+   ✓ 79A recommendation scoring > active Top 100 affinity n=2 scores +7 0ms
+   ✓ 79A recommendation scoring > active Top 100 affinity n=5 scores +12 0ms
+   ✓ 79A recommendation scoring > active Top 100 affinity n=9 scores +12 0ms
+   ✓ 79A recommendation scoring > failed affinity read returns zero and retains base four points 0ms
+   ✓ 79A recommendation scoring > affinity reads unique course ids in chunks of at most 200 1ms
+ ✓ src/test/coursesTab118.test.tsx (38 tests) 620ms
+stderr | src/test/latestHolesSection.test.tsx > BRIEF_COURSES_LATEST_HOLES > Media deep link opens hole four with the selected shot, not its first shot — course gallery
+Warning: Function components cannot be given refs. Attempts to access this ref will fail. Did you mean to use React.forwardRef()?
+
+Check the render method of `CourseMediaTabNew`.
+    at CourseMediaCanonGrid
+    at div
+    at div
+    at CourseMediaTabNew (/dev-server/src/components/course-media-tab/CourseMediaTabNew.tsx:97:30)
+    at QueryClientProvider (file:///dev-server/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+ ❯ src/test/latestHolesSection.test.tsx (32 tests | 1 failed) 872ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > fewer than three rows hides the rail (0) 28ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > fewer than three rows hides the rail (1) 7ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > fewer than three rows hides the rail (2) 5ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > three cards retain RPC order and the specified query contract 106ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > two shots from one course render as two cards 28ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > an RPC error hides even cached rows 3ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > loading draws the shell without interactive cards 11ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the corner figure shows par and yards, par only, or the number alone 13ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > credit uses the added date and ignores EXIF capture 15ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > member_name null shows the added month alone 11ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > credit month is UTC, not the timestamp offset month 9ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > video uses its shared poster and rounded duration while images have no chip 47ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > a video tile renders HoleInlineVideo in the courses-member-shots group; photo tiles never render a video 28ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > video duration formats longer than one minute 11ms
+   × BRIEF_COURSES_LATEST_HOLES > the kicker reads "Through members' eyes" 27ms
+     → Unable to find an element with the text: Through members' eyes. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"ct118-section"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"cp86-head"[39m
+        [33mdata-ov48-head[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"ov48-kicker"[39m
+          [36m>[39m
+            [0mThrough members’ eyes[0m
+          [36m</span>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"cp86-title"[39m
+          [36m>[39m
+            [0mLatest holes[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"scrollbar-hide"[39m
+        [33mstyle[39m=[32m"display: flex; overflow-x: auto; margin-left: 0px; margin-right: 0px; padding-left: 16px; padding-right: 16px; gap: 8px; margin-top: 14px; will-change: transform;"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course first, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-first.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse first[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course second, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-second.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse second[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course third, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-third.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse third[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   ✓ BRIEF_COURSES_LATEST_HOLES > the hole numbers live in the corner figure rather than an amber kicker 23ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the bottom stack contains only the course name and byline 10ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the numeral and PAR/YDS return while the Plays pill remains absent 15ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > a short course name retains the two-line clamp and byline 11ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the rail uses the viewer shortCoursePart for Ballybunion Golf Club (Old) 32ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the rail uses the viewer shortCoursePart for Trump International Golf Links 31ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > H1 number and label with par 4 and yards 303 9ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > H1 number and label with par 4 and yards null 10ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > H1 number and label with par null and yards null 8ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > a tap opens the canonical viewer interactively on the tapped shot across the whole rail 31ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > the section opens the canonical viewer, never MediaPreviewViewer 0ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > a tap opens immediately with no network wait 32ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > Media deep link opens hole four with the selected shot, not its first shot — course gallery 98ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > missing linked shot falls back to the hole first shot — course gallery 23ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > unknown hole never opens a panel — course gallery 29ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > deep link waits for known holes and does not reapply after user selection — course gallery 153ms
+   ✓ BRIEF_COURSES_LATEST_HOLES > card type reads the signed-off mock letter-spacing and the rail declares no will-change 1ms
+ ✓ src/test/t100Race.test.tsx (33 tests) 1740ms
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (0)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (1)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > fewer than three rows renders nothing (2)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > loading draws the shell without interactive cards
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > an RPC error hides even cached rows
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > renders the head and the big figure with its label, name and credit
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > credit grammar: one other, no others, and an empty name omits the line
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > singular label at exactly one member shot
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > the +N overlay sits on tile 3 only, and only when media_count exceeds 3
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > only the big slot can render a video, in the courses-member-shots group; small slots and photos never do
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > video tiles show the glass disc; image tiles do not
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > a one-tile card leaves the two missing cells as plain empty panels
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > BRIEF_CANONICAL_VIEWER_FOR_MEMBER_SHOTS: two posts combine into one five-item carousel in post-then-media order and the tapped shot sets mediaId
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > start-index fallbacks: url match, then first shot of the post id, then 0
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > a processing video is skipped and the later shot is selected by mediaId
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > each item keeps the real post author and month; a business post credits its displayName
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > video items retain their playback fields, hls url included
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > while the open is pending the card dims and further taps are ignored
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesSection.test.tsx > BRIEF_COURSES_LATEST_FROM_COURSES Latest from the courses > an empty or errored gallery clears the pending state and opens nothing
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestCoursesSection.test.tsx (21 tests) 637ms
+stdout | src/test/coursesListPhotoCards.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ❯ src/test/coursesListPhotoCards.test.tsx (20 tests | 2 failed) 1085ms
+   ✓ courses list photo cards — boards > the browse boards are the five lenses with Lowest rounds last, and the lens list carries it 3ms
+   ✓ courses list photo cards — boards > the fifth chip is Lowest rounds, offered even with no facet counts, and tapping it selects it  333ms
+   ✓ courses list photo cards — the list head > shows the scope caption and the three figures, above the control bar and not sticky itself 72ms
+   × courses list photo cards — the list head > a region scope counts all rounds while retaining the region tile scored average 81ms
+     → expected 'Every course in KentRated by golfers2…' not to contain '−1.6'
+   ✓ courses list photo cards — the list head > an area scope with no region captions the head with the area 62ms
+   ✓ courses list photo cards — the list head > a scope with no played courses is the caption alone, never a row of placeholder figures 2ms
+   ✓ courses list photo cards — the list head > the search placeholder names the scope 218ms
+   ✓ courses list photo cards — the record row > names the holder and the gross when the RPC record equals the row record 9ms
+   ✓ courses list photo cards — the record row > stays silent with no holder row, a blank name, or a gross that is not this record 31ms
+   ✓ courses list photo cards — the record row > the list shows the record row on exactly the card whose holder read came back 92ms
+   ✓ courses list photo cards — the record row > the record score holds its column open while the name may shrink 8ms
+   ✓ courses list photo cards — the card body > the removed plays sentence is absent 7ms
+   ✓ courses list photo cards — the card body > both cards use a 190px straight-edge photo 4ms
+   × courses list photo cards — the card body > browse cards sit 10px apart in card view 88ms
+     → expected '0px' to be '10px' // Object.is equality
+   ✓ courses list photo cards — the card body > Top 100 replaces its members best-by line and photo height 7ms
+   ✓ BRIEF_COURSE_CARD_V3 — gaps and scope header > list view keeps rows flush (0px) while card view spaces tiles 10px 60ms
+   ✓ BRIEF_COURSE_CARD_V3 — gaps and scope header > holes are exactly 18 × rounds for all areas 2ms
+   ✓ BRIEF_COURSE_CARD_V3 — gaps and scope header > holes are exactly 18 × rounds for a country 0ms
+   ✓ BRIEF_COURSE_CARD_V3 — gaps and scope header > holes are exactly 18 × rounds for a region 0ms
+   ✓ BRIEF_COURSE_CARD_V3 — gaps and scope header > labels the header COURSES / ROUNDS / HOLES in order with no Plays to 2ms
+stdout | src/test/proVerification2B.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/proVerification2B.test.tsx (17 tests) 599ms
+stderr | src/test/allHeroesMatch.test.tsx > ALL_HEROES_MATCH golfer profile band > is a content-sized band whose crop frame keeps the 39/34 constant
+Warning: React does not recognize the `fetchPriority` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `fetchpriority` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at img
+    at div
+    at section
+    at ProfileCoverBand (/dev-server/src/components/profile/hero/ProfileCoverBand.tsx:144:29)
+
+ ✓ src/test/allHeroesMatch.test.tsx (20 tests) 248ms
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > requests the first page with its page size and no cursor
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > requests the first page with its page size and no cursor
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > the rail sentinel requests the last raw row cursor and ignores repeated callbacks
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > stops after a short second page
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > dedupes moved items across pages without changing loaded order
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stdout | src/test/whatsBeenPlayed.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > shows exactly one end skeleton only while the next page is in flight
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > first-page minimum prevents observation and further requests
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesRailsUnlimited.test.tsx > 'courses' unlimited rail > first-page minimum prevents observation and further requests
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayed.test.tsx > section > For you includes the rest-of course without duplicating it below (79A)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayed.test.tsx > section > contains every row at 320: the section clips and each row scrolls
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayed.test.tsx (18 tests) 172ms
+ ✓ src/test/coursesRailsUnlimited.test.tsx (15 tests) 2655ms
+   ✓ loaded holes run and refresh > admin hole-tag predicate invalidation refetches the active infinite holes rail  1619ms
+stdout | src/test/brief78PlayedRails.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (a) rail order and visibility > runs For you, county, nation, rest, abroad
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (a) rail order and visibility > hides empty rails
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (d) opening a sheet marks seen > drops NEW without moving the card
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/brief78PlayedRails.test.tsx > Brief 78 (h) NEW tag > is dark glass with amber letters, never solid amber
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/brief78PlayedRails.test.tsx (16 tests) 293ms
+ ✓ src/test/whatsBeenPlayedV6.test.tsx (9 tests) 141ms
+ ✓ src/test/coursePageTop82.test.tsx (16 tests) 395ms
+ ❯ src/test/brief18EyebrowInk.test.tsx (1 test | 1 failed) 820ms
+   × every Part 1 eyebrow declaration computes to rgb(248, 250, 252) 815ms
+     → src/components/courses/browse/ListScopeHeader.tsx [CAPTION] is found exactly once: expected +0 to be 1 // Object.is equality
+stderr | src/test/brief34ProfileTenRail.test.tsx > Brief 34 profile rail > deep link opens the course band and its comment
+Error: Not implemented: window.scrollTo
+    at module.exports (/dev-server/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at /dev-server/node_modules/jsdom/lib/jsdom/browser/Window.js:870:7
+    at file:///dev-server/node_modules/motion-dom/dist/es/animation/keyframes/KeyframesResolver.mjs:42:24
+    at Array.forEach (<anonymous>)
+    at measureAllKeyframes (file:///dev-server/node_modules/motion-dom/dist/es/animation/keyframes/KeyframesResolver.mjs:40:28)
+    at triggerCallback (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/render-step.mjs:32:9)
+    at Set.forEach (<anonymous>)
+    at Object.process (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/render-step.mjs:71:23)
+    at processBatch (file:///dev-server/node_modules/motion-dom/dist/es/frameloop/batcher.mjs:35:26)
+    at invokeTheCallbackFunction (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/Function.js:19:26) [90mundefined[39m
+
+ ✓ src/test/brief34ProfileTenRail.test.tsx (12 tests) 945ms
+   ✓ Brief 34 profile rail > tapping card 3 marks it, dims the others, opens the band after the ticks, and closes on a second tap  388ms
+ ✓ src/test/courseRatingConsistency.test.ts (19 tests) 34ms
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > opens that course’s tile in a sheet, marks it seen and does not navigate
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > photos inside the sheet open the same per-source pages above the sheet; the sheet stays for the return
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV4.test.tsx > V4 §4 rail card sheet > Best lately inside the sheet closes the sheet, then navigates to Lately
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayedV4.test.tsx (7 tests) 305ms
+stdout | src/test/brief45TenOwnerScore.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/brief45TenOwnerScore.test.tsx (6 tests) 334ms
+stderr | src/test/coursesPhotoTopScrims.test.tsx > Courses photo top scrims > LatestCoursesSection mounts its top layer before its figure and keeps the bottom
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/coursesPhotoTopScrims.test.tsx > Courses photo top scrims > Latest courses large video and small posters keep overlays above isolated media
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/coursesPhotoTopScrims.test.tsx (9 tests) 310ms
+ ✓ src/components/courses/Top100CoursesHubPanel.test.tsx (8 tests) 804ms
+stdout | src/test/proStatusSurfaceCoverage.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/railTileShapes.test.tsx (22 tests) 186ms
+ ✓ src/test/proStatusSurfaceCoverage.test.tsx (13 tests) 328ms
+ ✓ src/test/courseHeroesMatch.test.tsx (9 tests) 394ms
+ ✓ src/test/brief33CourseTopTen.test.tsx (10 tests) 982ms
+   ✓ Brief 33 course clbhouz Ten standing > opens the member profile courses tab with this course selected  318ms
+   ✓ Brief 33 course clbhouz Ten standing > opens the members sheet from the whole members row  333ms
+stdout | src/test/whatsBeenPlayedV3.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §3 rail cards > media wording: both, one, none; no star
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §3 rail cards > no top-ups: no NOT PLAYED LATELY card
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/whatsBeenPlayedV3.test.tsx > V3 §4 one rest-of rail > all active courses in For you leave no duplicate lower rails (79A)
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/whatsBeenPlayedV3.test.tsx (5 tests) 166ms
+ ✓ src/test/top100Ticks80B.test.tsx (12 tests) 479ms
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > is lazy: no read for a card that has not come near the viewport
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed in passes the user id
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > signed in passes the user id
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > keeps the course image while pending and when there is no member media
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/playedMemberMediaAutoplay.test.tsx > rail card member media > a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/playedMemberMediaAutoplay.test.tsx (6 tests) 227ms
+stdout | src/test/brief51EveryPlayedCourse.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/eyebrowColourCanon.test.tsx (10 tests) 378ms
+ ✓ src/test/brief51EveryPlayedCourse.test.tsx (9 tests) 777ms
+   ✓ Brief 51 every played course > groups Portugal, Spain and Texas after Britain & Ireland by course counts  563ms
+ ❯ src/test/latestReviewsTwoReads.test.tsx (8 tests | 1 failed) 237ms
+   × Latest reviews two reads > (a) 80 newer score-only ratings never crowd out older media and text reviews 102ms
+     → expected null not to be null
+   ✓ Latest reviews two reads > (b) media read inner-joins usable media; words read filters non-null, non-empty text 5ms
+   ✓ Latest reviews two reads > (c) a whitespace-only review with no media is dropped 0ms
+   ✓ Latest reviews two reads > (d) no heading when nothing qualifies; the shell while loading 6ms
+   ✓ Latest reviews content-led order > (a) a three-day-old review that gained a photo today sorts ahead of a photo from yesterday 55ms
+   ✓ Latest reviews content-led order > (b) a words-only review edited today sorts by review_date 55ms
+   ✓ Latest reviews content-led order > (c) both reads order by review_date, nulls last, and select it 6ms
+   ✓ Latest reviews content-led order > (d) the pool query key is v3 5ms
+stderr | src/test/latestReviewTap.test.tsx > FIX_LATEST_REVIEW_TAP > from the rail sheet: the tile sheet closes, then the review sheet opens, no navigation
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestReviewTap.test.tsx > FIX_LATEST_REVIEW_TAP > from the rail sheet: the tile sheet closes, then the review sheet opens, no navigation
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestReviewTap.test.tsx (1 test) 166ms
+ ✓ src/test/hb3CoursesDock.test.tsx (9 tests) 335ms
+stdout | src/test/coursesPageV5Sections.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesPageV5Sections.test.tsx (8 tests) 248ms
+stdout | src/test/whatsBeenPlayedV2.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/whatsBeenPlayedV2.test.tsx (3 tests) 23ms
+stdout | src/test/coursesListStickyRow.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesListStickyRow.test.tsx (3 tests) 220ms
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > puts the full location and round tail under the name with no kicker
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > retains list order and rating formatting in preference to rounds
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (null, Essex)
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (Britain & Ireland, null)
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (null, null)
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > starts with the list when both locations are absent
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > keeps the existing one-line place style, in ink and no uppercase or tracking
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > layers the shared photo-band fade beneath the text
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at I18nextProvider (file:///dev-server/node_modules/react-i18next/dist/es/I18nextProvider.js:4:3)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ src/test/coursesHeroPlaceScrim.test.tsx (10 tests | 8 failed) 105ms
+   × Courses-only place line > puts the full location and round tail under the name with no kicker 43ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > retains list order and rating formatting in preference to rounds 7ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > drops absent location parts (null, Essex) 7ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > drops absent location parts (Britain & Ireland, null) 5ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > drops absent location parts (null, null) 7ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > starts with the list when both locations are absent 5ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × Courses-only place line > keeps the existing one-line place style, in ink and no uppercase or tracking 5ms
+     → No QueryClient set, use QueryClientProvider to set one
+   ✓ Courses-only place line > preserves default detail place ink and detail callers do not opt in 19ms
+   × Courses-only place line > layers the shared photo-band fade beneath the text 4ms
+     → No QueryClient set, use QueryClientProvider to set one
+   ✓ Courses-only place line > extends only the new token to 60%, preserving the standout recipe exactly 0ms
+ ✓ src/test/buttonBaseClassGuard.test.ts (2 tests) 172ms
+ ✓ src/test/noPressScale.test.ts (2 tests) 6355ms
+   ✓ Brief 56 — no press scale anywhere in src > no source file contains a press scale  6332ms
+stdout | src/test/portraitReviewCards80A.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/brief70TenMedia.test.tsx (7 tests) 141ms
+ ✓ src/test/portraitReviewCards80A.test.tsx (9 tests) 168ms
+ ✓ src/test/courseListViewToggle.test.tsx (21 tests) 287ms
+ ❯ src/test/brief32ClbhouzTen.test.tsx (13 tests | 2 failed) 457ms
+   ✓ Brief 32 chart rules > floors a 390 container to 264 × 322 5ms
+   ✓ Brief 32 chart rules > floors a 320 container to 213 × 259 2ms
+   ✓ Brief 32 chart rules > requires three Everyone rows 1ms
+   ✓ Brief 32 chart rules > requires five Pros voters and three Pros rows 0ms
+   ✓ Brief 32 chart rules > maps every movement and omits first-week movement 1ms
+   ✓ Brief 32 chart rules > renders no section below the Everyone threshold 26ms
+   ✓ Brief 32 chart rules > renders no toggle at four voters and the toggle at five 205ms
+   ✓ Brief 32 chart rules > uses seven cards and seven ticks and resets to one on cohort switch 81ms
+   × Brief 32 chart rules > consumes canonical heading roles without a week stamp 19ms
+     → Cannot read properties of null (reading 'style')
+   ✓ Brief 32 chart rules > marks exactly the requested course in the reusable sheet 46ms
+   ✓ Brief 32 chart rules > prints the requested seven-card hint 16ms
+   × Brief 32 chart rules > binds up and down movement pills to the signed-off colors 35ms
+     → expected '/* Brief 32 signed-off surface tokens…' to contain '--ten-up:#5BD38A'
+   ✓ Brief 32 chart rules > omits every movement pill for null first-week movements 16ms
+stdout | src/test/guestStage22.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/courseRailAutoplay.test.tsx (18 tests) 52ms
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/guestStage22.test.tsx > Guest Stage 2.2 — conversion refetches guest-skipped queries > get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/guestStage22.test.tsx (5 tests) 207ms
+stderr | src/test/latestCoursesRailHeight.test.tsx > BRIEF latest-course tiles share the latest-holes tile height (Ben, 27 Oct 2026) > the latest-course tile is LATEST_HOLE_H tall and each small cell stacks to it
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+stderr | src/test/latestCoursesRailHeight.test.tsx > BRIEF latest-course tiles share the latest-holes tile height (Ben, 27 Oct 2026) > the big photo is exactly the size of a Latest holes tile
+[useActiveActor] called outside ActiveActorProvider; returning safe default
+
+ ✓ src/test/latestCoursesRailHeight.test.tsx (6 tests) 115ms
+ ✓ src/test/courseListCardV2.test.tsx (25 tests) 168ms
+ ✓ src/test/businessHeadingCanon.test.tsx (11 tests) 12ms
+stdout | src/test/coursesBrowseHighestRatedRemoval.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesBrowseHighestRatedRemoval.test.tsx (3 tests) 114ms
+ ✓ src/test/coursesWholePageHold.test.tsx (3 tests) 194ms
+stdout | src/components/courses/browse/__tests__/byRegionRotation.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/courseCardV3.test.tsx (9 tests) 212ms
+ ✓ src/components/courses/browse/__tests__/byRegionRotation.test.tsx (5 tests) 267ms
+ ✓ src/test/brief51PlayedReads.test.tsx (4 tests) 266ms
+stdout | src/test/coursesSectionSettled.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/coursesSectionSettled.test.tsx (8 tests) 189ms
+ ❯ src/test/coursesTrim80C.test.tsx (8 tests | 1 failed) 78ms
+   ✓ 80C Standout rounds removed > the Courses page neither mounts nor gates Standout rounds 2ms
+   ✓ 80C Standout rounds removed > the shells hold no Standout rounds shell and the section files are gone 1ms
+   × 80C In golfers' words shows only complete reviews > a complete review appears 52ms
+     → expected null not to be null
+   ✓ 80C In golfers' words shows only complete reviews > a review with no text is excluded 5ms
+   ✓ 80C In golfers' words shows only complete reviews > a review with a missing category score is excluded 4ms
+   ✓ 80C In golfers' words shows only complete reviews > a review with no overall score is excluded 4ms
+   ✓ 80C In golfers' words shows only complete reviews > a review with no photo or video is excluded 4ms
+   ✓ 80C In golfers' words shows only complete reviews > the heading is hidden when no review qualifies 2ms
+ ✓ src/test/canonicalSectionHeading.test.tsx (6 tests) 48ms
+stderr | src/test/whatsBeenPlayedHero.test.tsx > hero record row > shows the list card row: face, COURSE RECORD, name and gross
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/whatsBeenPlayedHero.test.tsx > hero record row > keeps the crown line when the holder gross differs or is missing
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+stderr | src/test/whatsBeenPlayedHero.test.tsx > hero record row > hardest hole is unchanged: no record row
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ src/test/whatsBeenPlayedHero.test.tsx (3 tests | 3 failed) 64ms
+   × hero record row > shows the list card row: face, COURSE RECORD, name and gross 46ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × hero record row > keeps the crown line when the holder gross differs or is missing 10ms
+     → No QueryClient set, use QueryClientProvider to set one
+   × hero record row > hardest hole is unchanged: no record row 6ms
+     → No QueryClient set, use QueryClientProvider to set one
+ ✓ src/test/coursesSectionHeads.test.tsx (5 tests) 56ms
+ ✓ src/test/heroStartLine.test.tsx (4 tests) 13ms
+ ✓ src/test/courseListFacesV2.test.tsx (3 tests) 156ms
+stdout | src/components/courses/browse/__tests__/toughTracks.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/ringNewAnyUnseen.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/components/courses/browse/__tests__/toughTracks.test.ts (5 tests) 83ms
+ ✓ src/test/ringNewAnyUnseen.test.ts (6 tests) 23ms
+ ✓ src/test/localeEnglishOnly.test.ts (3 tests) 108ms
+stderr | src/test/latestReviewHeroLoading.test.tsx > Latest reviews hero record waiting > shows only the record-shaped placeholder until settled, even with cached matching data
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+Error: Uncaught [Error: No QueryClient set, use QueryClientProvider to set one]
+    at reportException (/dev-server/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLUnknownElementImpl._dispatch (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLUnknownElement.dispatchEvent (/dev-server/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at Object.invokeGuardedCallbackDev (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4213:16)
+    at invokeGuardedCallback (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:4277:31)
+    at beginWork$1 (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:27490:7)
+    at performUnitOfWork (/dev-server/node_modules/react-dom/cjs/react-dom.development.js:26599:12) Error: No QueryClient set, use QueryClientProvider to set one
+    at useQueryClient [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/QueryClientProvider.tsx:18:11[90m)[39m
+    at useBaseQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useBaseQuery.ts:53:18[90m)[39m
+    at Module.useQuery [90m(file:///dev-server/[39mnode_modules/[4m@tanstack/react-query[24m/src/useQuery.ts:46:10[90m)[39m
+    at CoursesPageHeroInner [90m(/dev-server/[39msrc/components/courses/CoursesPageHero.tsx:69:17[90m)[39m
+    at renderWithHooks [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:15486:18[90m)[39m
+    at updateFunctionComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19617:20[90m)[39m
+    at updateSimpleMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19454:10[90m)[39m
+    at updateMemoComponent [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:19303:14[90m)[39m
+    at beginWork [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:21712:16[90m)[39m
+    at HTMLUnknownElement.callCallback [90m(/dev-server/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom.development.js:4164:14[90m)[39m
+The above error occurred in the <CoursesPageHeroInner> component:
+
+    at CoursesPageHeroInner (/dev-server/src/components/courses/CoursesPageHero.tsx:201:44)
+    at Router (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1174:17)
+    at MemoryRouter (/dev-server/node_modules/react-router/dist/umd/react-router.development.js:1069:7)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+ ❯ src/test/latestReviewHeroLoading.test.tsx (1 test | 1 failed) 59ms
+   × Latest reviews hero record waiting > shows only the record-shaped placeholder until settled, even with cached matching data 56ms
+     → No QueryClient set, use QueryClientProvider to set one
+ ✓ src/test/exploreRatingCountLocales.test.ts (6 tests) 45ms
+ ✓ src/test/courseListCardOutlineGuard.test.ts (6 tests) 6ms
+stdout | src/test/featuredReviewPostOnce.test.ts
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+ ✓ src/test/featuredReviewPostOnce.test.ts (1 test) 4ms
+ ✓ src/test/heroCourseRecordNames.test.ts (4 tests) 7ms
+ ✓ src/test/heroScrimCanon.test.ts (4 tests) 9ms
+ ✓ src/components/courses/browse/__tests__/rotation.test.ts (4 tests) 8ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/brief18EyebrowInk.test.tsx > every Part 1 eyebrow declaration computes to rgb(248, 250, 252)
+AssertionError: src/components/courses/browse/ListScopeHeader.tsx [CAPTION] is found exactly once: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ src/test/brief18EyebrowInk.test.tsx:181:68
+    179|     } else {
+    180|       const found = locate(site);
+    181|       expect(found.length, `${label(site)} is found exactly once`).toB…
+       |                                                                    ^
+    182|       colour = evaluate(site.file, found[0].initializer);
+    183|       if (typeof colour === 'string') colour = cssColour(colour, css);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  src/test/brief32ClbhouzTen.test.tsx > Brief 32 chart rules > consumes canonical heading roles without a week stamp
+TypeError: Cannot read properties of null (reading 'style')
+ ❯ src/test/brief32ClbhouzTen.test.tsx:41:18
+     39|   const { container } = render(<MemoryRouter><ClbhouzTenSection /></Me…
+     40|   const eyebrow = container.querySelector('.clb-ten-eyebrow') as HTMLE…
+     41|   expect(eyebrow.style.fontSize).toBe(`${SECTION_EYEBROW.fontSize}px`)…
+       |                  ^
+     42|   expect(container.textContent).not.toContain('2026-11-23');
+     43|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  src/test/brief32ClbhouzTen.test.tsx > Brief 32 chart rules > binds up and down movement pills to the signed-off colors
+AssertionError: expected '/* Brief 32 signed-off surface tokens…' to contain '--ten-up:#5BD38A'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- --ten-up:#5BD38A[39m
+[31m+ /* Brief 32 signed-off surface tokens; shared by rail, shell and reusable sheet. */[39m
+[31m+ :root {[39m
+[31m+  --ten-ink:#F8FAFC; --ten-photo-ink:#FFFFFF; --ten-surface:#0A0A0C; --ten-switch:#1C1C21; --ten-shell-text:transparent;[39m
+[31m+  --ten-muted:rgba(248,250,252,.62); --ten-dim:rgba(248,250,252,.42); --ten-line:rgba(255,255,255,.10);[39m
+[31m+  --ten-tick:rgba(248,250,252,.16); --ten-pill:rgba(10,10,12,.5); --ten-same:rgba(248,250,252,.5);[39m
+[31m+  --ten-up:#3DDC97; --ten-down:#F0544A; --ten-sheet-up:#3DDC97; --ten-sheet-down:#F0544A;[39m
+[31m+  --ten-county:rgba(255,255,255,.72); --ten-label:rgba(255,255,255,.55); --ten-story:rgba(255,255,255,.7);[39m
+[31m+  --ten-rule:rgba(255,255,255,.16); --ten-row-line:rgba(255,255,255,.06); --ten-explanation:rgba(248,250,252,.72);[39m
+[31m+  --ten-fade:linear-gradient(0deg,rgba(4,6,4,.88) 0%,rgba(4,6,4,.45) 34%,rgba(4,6,4,0) 58%);[39m
+[31m+  --ten-rank-shadow:0 4px 30px rgba(0,0,0,.25);[39m
+[31m+ }[39m
+[31m+ .clb-ten{padding:0;color:var(--ten-ink);container-type:inline-size;font-variant-numeric:tabular-nums}[39m
+[31m+ .clb-ten-head{padding:0 16px}.clb-ten-eyebrow-row{display:flex;justify-content:space-between;align-items:center;min-height:11px;gap:8px}[39m
+[31m+ .clb-ten-eyebrow{flex-shrink:0}.clb-ten-title{margin-bottom:0}[39m
+[31m+ .clb-ten-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--ten-switch);border:1px solid var(--ten-line);flex-shrink:0}[39m
+[31m+ .clb-ten .clb-ten-option{height:auto;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ten-muted);white-space:nowrap}[39m
+[31m+ .clb-ten .clb-ten-option[aria-pressed=true]{background:var(--ten-ink);color:var(--ten-surface)}[39m
+[31m+ .clb-ten .clb-ten-option:active{opacity:.7}[39m
+[31m+ .clb-ten-rail{display:flex;gap:10px;padding:0 16px;margin-top:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;will-change:transform}[39m
+[31m+ .clb-ten-rail::-webkit-scrollbar{display:none}[39m
+[31m+ .clb-ten .clb-ten-card,.clb-ten-shell-card{position:relative;overflow:hidden;border-radius:20px;flex:none;scroll-snap-align:start;padding:0;display:block;border:0;text-align:left;white-space:normal;color:var(--ten-photo-ink);width:var(--ten-card-w);height:var(--ten-card-h)}[39m
+[31m+ .clb-ten-card>div{height:100%}.clb-ten-fade{position:absolute;inset:0;background:var(--ten-fade)}[39m
+[31m+ .clb-ten-rank{position:absolute;left:16px;top:10px;font-size:76px;font-weight:600;letter-spacing:-.06em;line-height:1;text-shadow:var(--ten-rank-shadow)}[39m
+[31m+ .clb-ten-movement{position:absolute;right:14px;top:16px;font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:4px 9px;border-radius:999px;background:var(--ten-pill);backdrop-filter:blur(10px);color:var(--ten-photo-ink)}[39m
+[31m+ .clb-ten-movement[data-movement=up]{color:var(--ten-up)}.clb-ten-movement[data-movement=down]{color:var(--ten-down)}.clb-ten-movement[data-movement=same]{color:var(--ten-same)}[39m
+[31m+ .clb-ten-bottom{position:absolute;left:16px;right:16px;bottom:16px}.clb-ten-name{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}[39m
+[31m+ .clb-ten-county{margin-top:4px;font-size:12px;font-weight:600;color:var(--ten-county);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[39m
+[31m+ .clb-ten-stats{display:flex;gap:14px;margin-top:12px;padding-top:11px;border-top:1px solid var(--ten-rule)}.clb-ten-stat{text-align:center;flex-shrink:0}[39m
+[31m+ .clb-ten-stat b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.clb-ten-stat small{display:block;margin-top:2px;font-size:8.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ten-label);line-height:1.2}[39m
+[31m+ .clb-ten-story{flex:1;min-width:0;align-self:flex-end;text-align:right;font-size:11px;font-weight:600;color:var(--ten-story);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[39m
+[31m+ .clb-ten-ticks{display:flex;gap:4px;padding:0 16px;margin-top:14px}.clb-ten .clb-ten-tick{position:relative;flex:1;min-width:0;height:3px;padding:0;border-radius:2px;background:var(--ten-tick)}.clb-ten-tick::after{content:'';position:absolute;inset:-9px 0}.clb-ten .clb-ten-tick[aria-current=true]{background:var(--ten-ink)}[39m
+[31m+ .clb-ten-hint{display:flex;justify-content:space-between;padding:0 16px;margin-top:10px;font-size:12px;font-weight:600;color:var(--ten-dim);line-height:1.2}.clb-ten .clb-ten-full{height:auto;padding:0;font-size:12px;font-weight:600;line-height:1.2;color:var(--ten-ink)}[39m
+[31m+ .clb-ten-shell-line{height:11px;border-radius:2px}.clb-ten-shell-title{color:var(--ten-shell-text)}.clb-ten-shell-card{background:var(--ten-switch)}[39m
+[31m+ .clb-ten-sheet{color:var(--ten-ink);background:var(--ten-surface)!important;max-height:85dvh;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 16px)!important}[39m
+[31m+ .clb-ten-sheet>div:first-child{padding:12px 0 14px}.clb-ten-sheet>div:first-child>div{width:40px;height:4px;border-radius:2px;background:var(--ten-rule)}[39m
+[31m+ .clb-ten-sheet-title{font-size:10px!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase;line-height:1}[39m
+[31m+ .clb-ten-sheet-description{margin-top:5px;font-size:12.5px!important;font-weight:600;line-height:1.45;color:var(--ten-explanation)!important}[39m
+[31m+ .clb-ten-sheet-list{overflow-y:auto;margin-top:14px;will-change:transform}[39m
+[31m+ .clb-ten-sheet .clb-ten-sheet-row{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;height:auto;padding:10px 0;border-top:1px solid var(--ten-row-line);border-radius:0;color:var(--ten-ink);text-align:left}.clb-ten-sheet-row:first-child{border-top:0!important}.clb-ten-sheet-row[data-highlight=true]{background:var(--ten-row-line)}[39m
+[31m+ .clb-ten-sheet-rank{width:18px;flex-shrink:0;text-align:right;font-size:13px;font-weight:700;color:var(--ten-dim)}.clb-ten-sheet-photo{width:44px;height:34px;border-radius:8px;flex-shrink:0;overflow:hidden}.clb-ten-sheet-photo>div{height:100%}[39m
+[31m+ .clb-ten-sheet-text{flex:1;min-width:0}.clb-ten-sheet-name{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clb-ten-sheet-county{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--ten-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[39m
+[31m+ .clb-ten-sheet-figure{min-width:42px;text-align:center}.clb-ten-sheet-figure b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.02em}.clb-ten-sheet-figure small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ten-dim)}[39m
+[31m+ .clb-ten-sheet-movement{min-width:34px;text-align:right;font-size:11px;font-weight:700}.clb-ten-sheet-movement[data-movement=up]{color:var(--ten-sheet-up)}.clb-ten-sheet-movement[data-movement=down]{color:var(--ten-sheet-down)}.clb-ten-sheet-movement[data-movement=same]{color:var(--ten-dim)}[39m
+[31m+ @media(prefers-reduced-motion:reduce){.clb-ten-rail{scroll-behavior:auto}.clb-ten .clb-ten-card{transition:none}}[39m
+[31m+[39m
+
+ ❯ src/test/brief32ClbhouzTen.test.tsx:61:15
+     59|   expect(container.querySelector('[data-movement=down]')).toHaveTextCo…
+     60|   const css = readFileSync('src/styles/clbhouz-ten.css', 'utf8');
+     61|   expect(css).toContain('--ten-up:#5BD38A'); expect(css).toContain('--…
+       |               ^
+     62|   expect(css).toContain('.clb-ten-movement[data-movement=up]{color:var…
+     63|   expect(css).toContain('.clb-ten-movement[data-movement=down]{color:v…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > puts the full location and round tail under the name with no kicker
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > retains list order and rating formatting in preference to rounds
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (null, Essex)
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (Britain & Ireland, null)
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > drops absent location parts (null, null)
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > starts with the list when both locations are absent
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > keeps the existing one-line place style, in ink and no uppercase or tracking
+ FAIL  src/test/coursesHeroPlaceScrim.test.tsx > Courses-only place line > layers the shared photo-band fade beneath the text
+ FAIL  src/test/latestReviewHeroLoading.test.tsx > Latest reviews hero record waiting > shows only the record-shaped placeholder until settled, even with cached matching data
+ FAIL  src/test/whatsBeenPlayedHero.test.tsx > hero record row > shows the list card row: face, COURSE RECORD, name and gross
+ FAIL  src/test/whatsBeenPlayedHero.test.tsx > hero record row > keeps the crown line when the holder gross differs or is missing
+ FAIL  src/test/whatsBeenPlayedHero.test.tsx > hero record row > hardest hole is unchanged: no record row
+Error: No QueryClient set, use QueryClientProvider to set one
+ ❯ useQueryClient node_modules/@tanstack/react-query/src/QueryClientProvider.tsx:18:11
+ ❯ useBaseQuery node_modules/@tanstack/react-query/src/useBaseQuery.ts:53:18
+ ❯ Module.useQuery node_modules/@tanstack/react-query/src/useQuery.ts:46:10
+ ❯ CoursesPageHeroInner src/components/courses/CoursesPageHero.tsx:69:17
+     67|   const courseId = hero?.course_id;
+     68| 
+     69|   const place = useQuery({
+       |                 ^
+     70|     queryKey: ['courses-hero-place', courseId],
+     71|     enabled: !!courseId,
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom.development.js:15486:18
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom.development.js:19617:20
+ ❯ updateSimpleMemoComponent node_modules/react-dom/cjs/react-dom.development.js:19454:10
+ ❯ updateMemoComponent node_modules/react-dom/cjs/react-dom.development.js:19303:14
+ ❯ beginWork node_modules/react-dom/cjs/react-dom.development.js:21712:16
+ ❯ beginWork$1 node_modules/react-dom/cjs/react-dom.development.js:27465:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  src/test/coursesListPhotoCards.test.tsx > courses list photo cards — the list head > a region scope counts all rounds while retaining the region tile scored average
+AssertionError: expected 'Every course in KentRated by golfers2…' not to contain '−1.6'
+
+Expected: [32m"−1.6"[39m
+Received: [31m"Every course in KentRated by golfers2Coursesin Kent56Rounds−1.6 to par1,008Holes18 per round"[39m
+
+ ❯ src/test/coursesListPhotoCards.test.tsx:143:31
+    141|     expect(h.textContent).toContain('56');
+    142|     expect(h.textContent).toContain('1,008');
+    143|     expect(h.textContent).not.toContain('\u22121.6');
+       |                               ^
+    144|   });
+    145| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  src/test/coursesListPhotoCards.test.tsx > courses list photo cards — the card body > browse cards sit 10px apart in card view
+AssertionError: expected '0px' to be '10px' // Object.is equality
+
+Expected: [32m"[7m1[27m0px"[39m
+Received: [31m"0px"[39m
+
+ ❯ src/test/coursesListPhotoCards.test.tsx:235:40
+    233|     const { container } = renderBrowse();
+    234|     const wrapper = screen.getByRole('button', { name: 'View Royal Ash…
+    235|     expect(wrapper.style.marginBottom).toBe('10px');
+       |                                        ^
+    236|     expect(container).toBeTruthy();
+    237|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  src/test/coursesRecentlyPlayed79A.test.tsx > the section head carries Recently played and Picked for you without the old subline
+AssertionError: expected 'Recently playedPicked for youThe last…' to contain 'RECENTLY PLAYED'
+
+Expected: [32m"R[7mECENTLY PLAYED[27m"[39m
+Received: [31m"R[7mecently playedPicked for youThe last 30 days, nearest first.For youKentEnglandGB&INEW1 roundEtchinghillKentDarren GoffLatest round85+11[27m"[39m
+
+ ❯ src/test/coursesRecentlyPlayed79A.test.tsx:48:76
+     46|   f.hook = { rounds: q([round()]), posts: q([]), reviews: q([]), faces…
+     47|   const { container } = render(<QueryClientProvider client={new QueryC…
+     48|   expect(container.querySelector('[data-whats-been-played]')?.textCont…
+       |                                                                            ^
+     49|   expect(container.querySelector('[data-whats-been-played] h2')).toHav…
+     50|   expect(container.querySelector('[data-played-subline]')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  src/test/coursesTrim80C.test.tsx > 80C In golfers' words shows only complete reviews > a complete review appears
+AssertionError: expected null not to be null
+ ❯ src/test/coursesTrim80C.test.tsx:46:58
+     44|     const v = render(<LatestReviewsSection reviews={[complete()]} onRe…
+     45|     expect(v.container.querySelector('[data-review="ok"]')).not.toBeNu…
+     46|     expect(v.container.querySelector('[data-head]')).not.toBeNull();
+       |                                                          ^
+     47|   });
+     48|   it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  src/test/latestHolesSection.test.tsx > BRIEF_COURSES_LATEST_HOLES > the kicker reads "Through members' eyes"
+TestingLibraryElementError: Unable to find an element with the text: Through members' eyes. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"ct118-section"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"cp86-head"[39m
+        [33mdata-ov48-head[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"ov48-kicker"[39m
+          [36m>[39m
+            [0mThrough members’ eyes[0m
+          [36m</span>[39m
+          [36m<h2[39m
+            [33mclass[39m=[32m"cp86-title"[39m
+          [36m>[39m
+            [0mLatest holes[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"scrollbar-hide"[39m
+        [33mstyle[39m=[32m"display: flex; overflow-x: auto; margin-left: 0px; margin-right: 0px; padding-left: 16px; padding-right: 16px; gap: 8px; margin-top: 14px; will-change: transform;"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course first, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-first.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse first[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course second, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-second.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse second[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Hole 4, Course third, Par 3, 182 yards, Thomas Holmes · Jun 2025"[39m
+          [33mclass[39m=[32m"latest-hole-card"[39m
+          [33mstyle[39m=[32m"width: 220px; height: 293px; background: rgb(22, 22, 26); opacity: 1; isolation: isolate;"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-media"[39m
+            [33mstyle[39m=[32m"position: absolute; inset: 0; z-index: 0;"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mloading[39m=[32m"lazy"[39m
+              [33msrc[39m=[32m"/photo-third.jpg"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-bottom"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-scrim latest-hole-corner"[39m
+            [33mstyle[39m=[32m"z-index: 1;"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-figure"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-number"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-label"[39m
+            [36m>[39m
+              [0mPAR [0m
+              [0m3[0m
+              [0m · [0m
+              [0m182[0m
+              [0m YDS[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"latest-hole-name"[39m
+            [33mstyle[39m=[32m"z-index: 2;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-course"[39m
+            [36m>[39m
+              [0mCourse third[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"latest-hole-credit"[39m
+            [36m>[39m
+              [0mThomas Holmes · Jun 2025[0m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ getByText node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/latestHolesSection.test.tsx:126:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  src/test/latestReviewsTwoReads.test.tsx > Latest reviews two reads > (a) 80 newer score-only ratings never crowd out older media and text reviews
+AssertionError: expected null not to be null
+ ❯ src/test/latestReviewsTwoReads.test.tsx:47:58
+     45|     await waitFor(() => expect(result.current.pool.map(r => r.reviewId…
+     46|     const v = render(<LatestReviewsSection reviews={result.current.poo…
+     47|     expect(v.container.querySelector('[data-head]')).not.toBeNull();
+       |                                                          ^
+     48|     expect(v.container.querySelector('[data-rails]')).not.toBeNull();
+     49|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+
+ Test Files  10 failed | 63 passed (73)
+      Tests  21 failed | 820 passed (841)
+   Start at  07:02:15
+   Duration  147.63s (transform 10.25s, setup 12.15s, collect 72.66s, tests 32.70s, environment 134.82s, prepare 10.49s)
+
+JSON report written to /dev-server/.lovable/reports/brief118/focused/affected.json
