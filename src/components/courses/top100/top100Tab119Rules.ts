@@ -29,6 +29,11 @@ export function top100ControlCount(count: number, me?: CareerRow) {
   return `${count} courses${me ? ` · you’ve played ${me.value}` : ''}`;
 }
 
+/** Ben's below-five ruling: the placed non-leader suffix waits for five played. */
+export function top100Behind(leader: CareerRow, me: CareerRow): number | null {
+  return me.pos !== 1 && me.value >= 5 ? leader.value - me.value : null;
+}
+
 /** Same edge rules as the unchanged leaderboard sheet. */
 export function hundredBar(played: number, leader: number, size = 100) {
   const pct = (value: number) => size > 0 ? Math.max(0, Math.min(100, value / size * 100)) : 0;

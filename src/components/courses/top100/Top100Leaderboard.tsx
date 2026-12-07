@@ -27,7 +27,7 @@ import { settled, useSectionReady } from '../browse/PageLoadGate';
 import './top100Compare.css';
 import { Head86 } from '../course-detail/about/lower86Bits';
 import { YOUR_HUNDRED_MIN } from '@/features/played/YourHundredBlock';
-import { hundredBar } from './top100Tab119Rules';
+import { hundredBar, top100Behind } from './top100Tab119Rules';
 
 const LISTS: RankListSlug[] = ['global', 'gb-i', 'europe', 'usa'];
 
@@ -49,7 +49,8 @@ function cardSub(rows: CareerRow[], viewerId: string | undefined) {
         : <>You lead on <em>{me.value}</em>.</>;
     }
     if (me.pos === 1) return <>You share the lead on <em>{me.value}</em>.</>;
-    return <><InlineProMemberName userId={leader.user_id}>{leader.display_name}</InlineProMemberName> leads on <em>{leader.value}</em>. You're <em>{posText(me)}</em> of {n}.</>;
+    const behind = top100Behind(leader, me);
+    return <><InlineProMemberName userId={leader.user_id}>{leader.display_name}</InlineProMemberName> leads on <em>{leader.value}</em>. You're <em>{posText(me)}</em> of {n}{behind !== null ? <>, <em>{behind}</em> behind</> : null}.</>;
   }
   return <><InlineProMemberName userId={leader.user_id}>{leader.display_name}</InlineProMemberName> leads on <em>{leader.value}</em>. You haven't played one yet.</>;
 }
@@ -158,7 +159,7 @@ export function Top100Leaderboard({ viewerId, list, listSize }: { viewerId: stri
       <button type="button" className="t100b-lb-card t119-lb-card" aria-labelledby={titleId} onClick={() => setOpen(true)}>
         <span className="t119-lb-top">
         <span className="t100b-lb-stack">{rows.slice(0, 3).map((r, i) => (
-          <span className="t100b-lb-av" key={r.user_id} style={i === 0 ? { marginLeft: 0 } : undefined}><SquircleAvatar src={r.photo_url} alt={r.display_name ?? ''} size={34} hideRing /></span>
+          <span className="t100b-lb-av" key={r.user_id} style={i === 0 ? { marginLeft: 0 } : undefined}><SquircleAvatar src={r.photo_url} alt={r.display_name ?? ''} size={34} hairlineRing /></span>
         ))}</span>
         <span className="t100b-lb-copy">{cardSub(rows, viewerId)}</span>
         <ChevronRight size={16} className="t100b-lb-chev" aria-hidden />

@@ -2,7 +2,7 @@
 
 ## Brief 119 — Top 100 tab
 - [x] Implement independent picker, shared heads/chart counts, uncapped near rail, board-owned hundred block, list controls/cards and shells; build signal OK, final two leaderboard details held.
-- [ ] Resolve below-five leaderboard sentence conflict and existing card avatar-ring difference; hold only these details for Ben.
+- [x] Ben ruled: below-five placed viewers omit behind; 5+ non-leaders show it. Card-only 34px avatars use canonical hairline inside unchanged overlap/separation wrappers; sheet frozen.
 - [ ] New top100Tab119 rules/tests added, no existing test edits; finish held-state coverage before the affected gate and one combined failure report.
 - [ ] After authorized corrections and clean affected gate, run four sequential JSON shards, commit each and reconcile against 12,751 / 1,071.
 - [ ] Capture available 390px/320px states and live near/sub-score counts; report board-versus-progress check and final report commit.

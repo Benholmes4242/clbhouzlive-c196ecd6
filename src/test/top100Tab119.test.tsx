@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -31,7 +32,7 @@ import { BrowseCourseCard } from '@/components/courses/BrowseCourseCard';
 import { Top100CompareChart, chartRows } from '@/components/courses/top100/Top100CompareChart';
 import { Top100OneRatingAway } from '@/components/courses/top100/Top100OneRatingAway';
 import { Top100Leaderboard } from '@/components/courses/top100/Top100Leaderboard';
-import { comparisonLead, hasTop100Rating, hundredBar, top100CardLead, top100ControlCount, top100ViewerRow } from '@/components/courses/top100/top100Tab119Rules';
+import { comparisonLead, hasTop100Rating, hundredBar, top100Behind, top100CardLead, top100ControlCount, top100ViewerRow } from '@/components/courses/top100/top100Tab119Rules';
 import { Top100PageShell } from '@/components/courses/top100/top100Shells';
 import { MIN_RATINGS } from '@/components/courses/top100/theArgument';
 import { RATED_RANK_MIN } from '@/components/courses/courseListCardRules';
@@ -90,6 +91,10 @@ describe('Brief 119 page interactions and data', () => {
 });
 
 describe('Brief 119 hundred arrival and remembered shapes', () => {
+  it.each([1,4])('placed viewer on %s has no behind clause', value => { f.user={id:'me'}; f.board=[{...career(40),user_id:'leader',display_name:'Andrew Yetzes',pos:1,is_viewer:false},career(value)]; const {container}=render(leaderboard()); expect(top100Behind(f.board[0],f.board[1])).toBeNull(); expect(container.querySelector('.t100b-lb-copy')?.textContent).toBe("Andrew Yetzes leads on 40. You're 2nd of 2."); });
+  it.each([5,24])('placed non-leader on %s gets the exact behind figure', value => { f.user={id:'me'}; f.board=[{...career(40),user_id:'leader',display_name:'Andrew Yetzes',pos:1,is_viewer:false},career(value)]; const {container}=render(leaderboard()); expect(top100Behind(f.board[0],f.board[1])).toBe(40-value); expect(container.querySelector('.t100b-lb-copy')?.textContent).toBe(`Andrew Yetzes leads on 40. You're 2nd of 2, ${40-value} behind.`); });
+  it.each([false,true])('first place has no behind figure (tie %s)', is_tie => { expect(top100Behind(career(40),{...career(40),pos:1,is_tie})).toBeNull(); });
+  it('card avatar callers opt into the traced hairline without altering the frozen sheet', () => { const source=readFileSync('src/components/courses/top100/Top100Leaderboard.tsx','utf8'); const card=source.slice(source.indexOf('export function Top100Leaderboard')); expect(card).toMatch(/size=\{34\} hairlineRing/); expect(card).not.toContain('hideRing'); expect(source.slice(0,source.indexOf('export function Top100Leaderboard'))).toContain('size={40} hideRing'); f.board=[career()]; const {container}=render(leaderboard()); expect(container.querySelectorAll('.t100b-lb-stack > .t100b-lb-av')).toHaveLength(1); });
   it.each([undefined,4])('hundred stays absent for guest or %s played', value => { f.user=value===undefined ? undefined : {id:'me'}; f.board=[career(value ?? 9)]; const {container}=render(leaderboard()); expect(container.querySelector('[data-t119-hundred]')).toBeNull(); });
   it('five played reveals the board figures, and null rated omits that figure', () => { f.user={id:'me'}; f.board=[career(5,null)]; const {container}=render(leaderboard()); expect(container.querySelectorAll('.t119-hundred-row b')).toHaveLength(1); expect(container.querySelector('.t119-hundred-row b')?.textContent).toBe('5'); });
   it('below-five first arrival remains absent when the value later grows', () => { f.user={id:'me'}; f.board=[career(4)]; const {container,rerender}=render(leaderboard()); f.board=[career(9)]; rerender(leaderboard()); expect(container.querySelector('[data-t119-hundred]')).toBeNull(); });
