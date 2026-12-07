@@ -16,7 +16,7 @@ export function CoachActivityBody({ row, viewerId }: { row: ActivityFeedRowV2; v
   if (pronounRow && !businessCoach && (gender.isPending || gender.isError)) return null;
 
   const name = row.actor_display_name?.trim() || 'this coach';
-  const sentence = coachActivitySentence113(row.notif_type, name, data, gender.data, businessCoach && !golferPronoun) ?? coachActivitySentence(row.notif_type, name, data.requested_by, gender.data, businessCoach);
+  const sentence = coachActivitySentence113(row.notif_type, name, data, gender.data, businessCoach && (!golferPronoun || (row.notif_type === 'coach_dates' && data.proposed_by === 'coach'))) ?? coachActivitySentence(row.notif_type, name, data.requested_by, gender.data, businessCoach);
   const proActorId = row.actor_kind === 'business' ? null : row.actor_route_id ?? row.actor_user_id;
   const businessActorId = row.actor_kind === 'business' ? row.actor_route_id : null;
   return <><ProMemberName businessId={businessActorId} userId={proActorId}><b>{name}</b></ProMemberName>{sentence.slice(name.length)}</>;

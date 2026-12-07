@@ -1,5 +1,5 @@
 /** Brief 108: shared voice and presentation only. Confirmation/expiry and all figures remain RPC-owned. */
-import { averageCoached, monthLabel, periodPhrase, wasLabel } from './coachPeriodRules';
+import { averageCoached, isMonth, monthLabel, periodPhrase, wasLabel } from './coachPeriodRules';
 import { coachId, type CoachResults, type CoachRequest, type MyCoach, type MyCoachRequests } from './contracts';
 
 export function coachVoice(name?: string | null, gender?: string | null, business = false) {
@@ -87,7 +87,11 @@ export function addGolferToast(name: string, status: 'pending' | 'confirmed', al
 export function coachActivitySentence113(type: string, name: string, data: Record<string, unknown>, gender?: string | null, business = false) {
   const v = coachVoice(name, gender, business); const period = periodPhrase(data.start, data.end);
   const past = data.past === true || data.past === 'true';
-  if (type === 'coach_dates' && period) return `${name} changed when you started coaching ${v.him} to ${monthLabel(data.start)}.`;
+  /* Brief 121: proposed_by 'coach' reaches the golfer; anything else is the golfer's own change reaching the coach. */
+  if (type === 'coach_dates' && period) {
+    if (isMonth(data.end)) return `${name} changed your coaching dates to ${monthLabel(data.start)} to ${monthLabel(data.end)}.`;
+    return data.proposed_by === 'coach' ? `${name} changed when ${v.he} started coaching you to ${monthLabel(data.start)}.` : `${name} changed when you started coaching ${v.him} to ${monthLabel(data.start)}.`;
+  }
   if (type === 'coach_request' && period) return past ? `${name} named you as a past coach, ${period}.` : `${name} named you as ${v.his} coach, since ${monthLabel(data.start)}.`;
   if (type === 'coach_invite' && period) return past ? `${name} wants to add you as one of ${v.his} golfers, ${period}.` : `${name} wants to add you as one of ${v.his} golfers, since ${monthLabel(data.start)}.`;
   if (type === 'coach_confirmed' && period) return `${name} confirmed your dates: ${past ? period : `${monthLabel(data.start)} to now`}.`;
@@ -98,7 +102,14 @@ export function coachActivityMeta113(type: string, name: string, data: Record<st
   const first = coachVoice(name, null, business).first; const pending = data.status === 'pending' || data.status == null;
   if (!periodPhrase(data.start, data.end)) return null;
   const past = data.past === true || data.past === 'true';
-  if (type === 'coach_dates') return wasLabel(data.was_start) ? `It was ${wasLabel(data.was_start)}.` : '';
+  if (type === 'coach_dates') {
+    const was = wasLabel(data.was_start) ? `${wasLabel(data.was_start)}${isMonth(data.end) ? ` to ${wasLabel(data.was_end) || 'now'}` : ''}` : '';
+    if (data.proposed_by === 'coach') {
+      if (data.status === 'confirmed') return isMonth(data.end) ? 'You confirmed. Your results count over those dates' : `You confirmed. Your progress counts from ${monthLabel(data.start)}`;
+      if (pending) return was ? `It was ${was}. Confirm if that’s right.` : 'Confirm if that’s right.';
+    }
+    return was ? `It was ${was}.` : '';
+  }
   if (type === 'coach_request') return past || !pending ? '' : `Confirm if you’ve coached ${first} since then.`;
   if (type === 'coach_invite') return past || !pending ? '' : `Confirm if ${first} has coached you since then.`;
   if (type === 'coach_confirmed') return `Your progress counts from ${monthLabel(data.start)}`;

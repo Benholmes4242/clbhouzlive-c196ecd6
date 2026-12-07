@@ -539,7 +539,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
         {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
           {coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
         </div>}
-        {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} dates={coachDates} periods={coachMeta != null} />}
+        {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} dates={coachDates} periods={coachMeta != null} quiet={coachDates && data.proposed_by === 'coach' && data.status === 'confirmed'} />}
         </>}
         {sharePrompt && <SharePromptAction candidate={sharePrompt} />}
 

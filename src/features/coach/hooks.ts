@@ -2,8 +2,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
-import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers } from './contracts';
-import { normalizeCoachGolfers, normalizeCoachResults } from './readNormalization';
+import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers, type CoachPeers } from './contracts';
+import { normalizeCoachGolfers, normalizeCoachPeers, normalizeCoachResults } from './readNormalization';
 export { useMyCoachRequests, respondCoachLink, cancelCoachRequest, addCoachGolfer } from './requestHooks';
 export async function coachRpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (supabase as unknown as { rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }).rpc(name, args);
@@ -24,6 +24,15 @@ export function useCoachResults(target?: CoachReadTarget, viewer?: string, enabl
 export function useCoachGolfers(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);
   return useQuery({ queryKey: coachKeys.golfers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachGolfers(await coachRpc<unknown>('get_coach_golfers', args)) });
+}
+/** Brief 121: viewer-scoped peers of a shared coach; the server decides who is a golfer and who shares. */
+export function useCoachPeers(target?: CoachReadTarget, viewer?: string, enabled = true) {
+  const { id, args } = coachTargetParts(target);
+  return useQuery<CoachPeers>({ queryKey: coachKeys.peers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachPeers(await coachRpc<unknown>('get_coach_peers', { p_business_id: null, p_coach_user_id: null, ...args })) });
+}
+/** Brief 121: set_coach_options with peers invalidation; null leaves a field alone. */
+export async function setCoachOptions(show: boolean | null, share: boolean | null) {
+  return coachRpc<unknown>('set_coach_options', { p_show_on_profile: show, p_share_name: share });
 }
 /** Activity's feed payload omits gender: read only the named coach's profile field, session-scoped. */
 export function useCoachActorGender(id?: string, viewer?: string) {
@@ -47,6 +56,7 @@ export function useInvalidateCoach(viewer?: string) {
       client.invalidateQueries({ queryKey: ['get_my_coach_requests'] }),
       client.invalidateQueries({ queryKey: ['get_coach_results'] }),
       client.invalidateQueries({ queryKey: ['get_coach_golfers'] }),
+      client.invalidateQueries({ queryKey: ['get_coach_peers'] }),
       client.invalidateQueries({ queryKey: ['get_member_coach'] }),
       client.invalidateQueries({ queryKey: ['get_my_coach'] }),
       client.invalidateQueries({ queryKey: ['activity-v2'] }),

@@ -226,3 +226,38 @@ button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:in
 .coach113-waiting .coach108-kicker { color:rgba(248,250,252,.55); }
 .coach113-former { padding:11px 0 13px;border-top:1px solid var(--coach-row-hair);font-size:12px;line-height:1.45;color:rgba(248,250,252,.5);margin:0; }
 .coach113-axis { display:flex;justify-content:space-between;font-size:10.5px;color:rgba(248,250,252,.4);margin-top:4px; }
+/* Brief 121: coach-dates waiting blocks, golfer previews, manage switches and opt-in peers; opacity-only press. */
+.coach121-wait { margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;line-height:1.5;color:rgba(248,250,252,.7); }
+.coach121-wait p { margin:4px 0 0; }
+.coach121-wait b,.coach121-ep b { color:#F8FAFC;font-weight:600; }
+.coach121-kick { font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,250,252,.55);overflow-wrap:anywhere; }
+.coach121-kick-bright,.coach121-waitcard .coach108-kicker { color:#F8FAFC; }
+.coach121-cancel { color:rgba(248,250,252,.7);margin-top:6px; }
+.coach121-ep { padding:13px 0;border-top:1px solid rgba(255,255,255,.07); }
+.coach121-ep p { margin:4px 0 0;font-size:13.5px;line-height:1.5;color:rgba(248,250,252,.7); }
+.coach121-waitcard { border:1px solid rgba(255,255,255,.14); }
+.coach113-prev.coach121-prev { margin-top:12px;padding:10px 12px;border-radius:12px; }
+.coach113-prev.coach121-prev16 { margin-top:16px; }
+.coach121-owait { display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#F8FAFC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.coach121-swrow { display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07); }
+.coach121-swrow>span { flex:1;min-width:0; }
+.coach121-swrow b { display:block;font-size:14.5px;font-weight:600;color:#F8FAFC; }
+.coach121-swrow small { display:block;margin-top:2px;font-size:12px;line-height:1.4;color:rgba(248,250,252,.55); }
+.coach121-peers { margin:12px 16px 0;padding:14px;border-radius:18px;background:#141418;border:1px solid rgba(255,255,255,.07);color:#F8FAFC; }
+.coach121-peers-prompt>b { display:block;font-size:14.5px;font-weight:600; }
+.coach121-peers-prompt p { margin:4px 0 0;font-size:12.5px;line-height:1.45;color:rgba(248,250,252,.6); }
+.coach121-peers-btn { display:inline-flex;align-items:center;height:34px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:#F8FAFC;color:#0A0A0C;font:inherit;font-size:13px;font-weight:700;transition:opacity .15s;max-width:100%; }
+.coach121-peers-btn:active,.coach121-peer:active { opacity:.7; }
+.coach121-peers-btn:disabled { opacity:.5; }
+.coach121-peers-list { padding:2px 14px; }
+.coach121-peers-head { display:flex;justify-content:space-between;gap:12px;padding:13px 0 4px;font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:rgba(248,250,252,.5); }
+.coach121-peers-head span:first-child { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.coach121-peer { display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;padding:10px 0;border:0;border-top:1px solid rgba(255,255,255,.05);background:transparent;color:inherit;font:inherit;text-align:left;transition:opacity .15s; }
+.coach121-peer-av { width:34px;height:34px;border-radius:11px;background:#232329;display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;color:rgba(248,250,252,.8); }
+.coach121-peer-av img { width:100%;height:100%;object-fit:cover; }
+.coach121-peer-text { min-width:0; }
+.coach121-peer-text b { display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.coach121-peer-text small { display:block;margin-top:1px;font-size:11.5px;color:rgba(248,250,252,.5); }
+.coach121-peer i { font-style:normal;color:rgba(248,250,252,.45); }
+.coach121-peers-foot { margin:0;padding:11px 0 13px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;line-height:1.45;color:rgba(248,250,252,.5); }
+.coach121-peers-list[data-coach-peers='empty'] .coach121-peers-foot { border-top:1px solid rgba(255,255,255,.05); }

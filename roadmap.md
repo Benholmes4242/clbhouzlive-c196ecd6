@@ -1,10 +1,11 @@
 # Brief 115 — Golf club profile
 
 ## Brief 121 — Coaching dates and peer sharing
-- [ ] Resolve three written-brief/mock conflicts: Activity preview, waiting manage switches and naming step 3 wording; no app/test changes before ruling.
-- [ ] Implement live date proposal/end/confirmation contracts and shared coach/golfer screens without SQL or migrations.
-- [ ] Implement server-owned opt-in peers and naming/manage switches, preserving owner and unrelated visitor surfaces.
-- [ ] Add coachDatesPeers121 tests, run all affected files and stop once on unexpected failures; no existing test edits authorized.
+- [x] Ben ruled the three conflicts: Activity follows mock (no preview); waiting manage sheet uses both new switches; step 3 uses the brief's neutral wording.
+- [x] Implement live date proposal/end/confirmation contracts and shared coach/golfer screens without SQL or migrations.
+- [x] Implement server-owned opt-in peers and naming/manage switches, preserving owner and unrelated visitor surfaces.
+- [x] Add coachDatesPeers121 (53/53); affected gate 2,516/2,541; stopped once with 23 expected failures in .lovable/reviews/brief121-stop.md.
+- [ ] Waiting on Ben's approval of the 23 test-only corrections, then four full-suite shards.
 - [ ] Verify four sequential JSON shards by file against 12,538 / 1,069, attempt permitted 390px/320px captures and commit final report.
 
 ## Brief 120 — Shared switches and coach copy

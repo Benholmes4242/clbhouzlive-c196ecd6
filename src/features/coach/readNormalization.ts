@@ -1,5 +1,5 @@
 /** Brief 108 iterable RPC payloads are normalized before caching; optional editor requests also guard legacy/partial cache values without delaying established states. */
-import type { CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach } from './contracts';
+import type { CoachPeer, CoachPeers, CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach } from './contracts';
 import { isMonth } from './coachPeriodRules';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -46,11 +46,20 @@ function isPastCoach(value: unknown): value is PastCoach {
 }
 /** Period fields on get_my_coach: anything malformed reads as "nothing to show". */
 export function coachPeriodOf(coach: MyCoach | null | undefined) {
-  if (!isPlainObject(coach)) return { periodSet: false, proposedStart: null as string | null, proposedBy: null as 'golfer' | 'coach' | null, past: [] as PastCoach[] };
+  if (!isPlainObject(coach)) return { periodSet: false, proposedStart: null as string | null, proposedEnd: null as string | null, proposedBy: null as 'golfer' | 'coach' | null, past: [] as PastCoach[] };
   return {
     periodSet: coach.period_set === true,
     proposedStart: isMonth(coach.proposed_start) ? coach.proposed_start : null,
+    proposedEnd: isMonth(coach.proposed_start) && isMonth(coach.proposed_end) ? coach.proposed_end : null,
     proposedBy: coach.proposed_by === 'golfer' || coach.proposed_by === 'coach' ? coach.proposed_by : null,
     past: Array.isArray(coach.past) ? coach.past.filter(isPastCoach) : [],
   };
+}
+/** Brief 121: a malformed peers payload reads as "not a golfer" so nothing new shows. */
+const count = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+function isPeer(v: unknown): v is CoachPeer { return isPlainObject(v) && typeof v.user_id === 'string' && typeof v.display_name === 'string' && isMonth(v.started_at); }
+export function normalizeCoachPeers(raw: unknown): CoachPeers {
+  if (!isPlainObject(raw) || raw.golfer !== true || typeof raw.link_id !== 'string') return { golfer: false };
+  if (raw.sharing !== true) return { golfer: true, sharing: false, link_id: raw.link_id, others: count(raw.others) };
+  return { golfer: true, sharing: true, link_id: raw.link_id, others: count(raw.others), peers: Array.isArray(raw.peers) ? raw.peers.filter(isPeer).map(p => ({ ...p, profile_photo_url: typeof p.profile_photo_url === 'string' ? p.profile_photo_url : null })) : [], hidden: count(raw.hidden) };
 }
