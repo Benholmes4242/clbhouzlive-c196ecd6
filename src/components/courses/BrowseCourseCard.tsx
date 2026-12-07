@@ -11,6 +11,8 @@ import { shortCoursePart } from '@/lib/courseMedia/memberShotPosts';
 import type { StatBrowseRow, StatLens } from './useStatBrowse';
 import type { CourseRecordHolderEntry, CourseListPlayer } from './useCourseRecordHolders';
 import { courseListLead } from './courseListCardRules';
+import { top100CardLead, hasTop100Rating } from './top100/top100Tab119Rules';
+import { ordinal } from '@/lib/text/numbers';
 import { fmtCount } from './browse/format';
 import './courseListCard.css';
 import { PlayedPill, PlayedTickButton, PlayedYouLine, WithPlayedTick, OFF_TICK, type Tick, type PlayedTickSource } from '@/features/played/PlayedTick';
@@ -25,6 +27,7 @@ interface BrowseCourseCardProps {
   lens?: StatLens;
   rank?: number | null;
   officialRank?: number | null;
+  golfersRank?: number | null;
   difficultyPercentile?: number | null;
   viewerRounds?: number;
   viewerBest?: number | null;
@@ -41,10 +44,11 @@ export function BrowseCourseCard(props: BrowseCourseCardProps) {
     : <BrowseCourseCardBody {...props} tick={OFF_TICK} />;
 }
 function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played', rank = null,
-  officialRank = null, recordHolder = null, players = [], holder = null, viewerId = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
+  officialRank = null, golfersRank = null, recordHolder = null, players = [], holder = null, viewerId = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
   const top100 = variant === 'top100';
-  const effectiveLens = top100 ? (officialRank != null ? 'rated' : 'played') : lens;
-  const lead = courseListLead(effectiveLens, row);
+  const ratedTop100 = top100 && hasTop100Rating(row.review_count);
+  const effectiveLens = top100 ? (ratedTop100 || officialRank != null ? 'rated' : 'played') : lens;
+  const lead = top100 ? top100CardLead(row, golfersRank) : courseListLead(effectiveLens, row);
   const shortName = shortCoursePart(row.name);
   const location = [row.region, row.sub_country].filter(Boolean).join(', ') || row.country;
   const record = holder && row.course_record != null && holder.holderName.trim() &&
@@ -58,8 +62,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
   const sideWord = effectiveLens === 'played'
     ? (row.played_members === 1 ? 'member' : 'members')
     : leadIsRounds ? (row.members === 1 ? 'member' : 'members') : (row.rounds === 1 ? 'round' : 'rounds');
-  const card = <Button variant="ghost" type="button" className="course-list-card" onClick={onClick}
-    aria-label={`View ${row.name}`} style={{ '--course-list-under': TOPAR_RED } as React.CSSProperties}>
+  const contents = <>
     <div className="course-list-photo" style={{ height: top100 ? TOP100_PHOTO_H : PHOTO_H }}>
       {row.image_url ? <img src={getOptimizedImageUrl(row.image_url, { width: 640 })}
         srcSet={generateImageSrcSet(row.image_url, [{ width: 400 }, { width: 640 }, { width: 800 }])}
@@ -68,12 +71,12 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
       <div className="course-list-name-block">
         {rank != null ? <div className="course-list-position">{rank}</div> : null}
         <div className="course-list-name-column"><h3 className="course-list-name">{shortName}</h3>
-          <div className="course-list-area">{location}{top100 && officialRank != null ? ` · Official #${officialRank}` : ''}<PlayedPill status={tick.pill} /></div>
+          <div className="course-list-area">{location}{top100 && officialRank != null ? ` · Officially ${ordinal(officialRank)}` : ''}<PlayedPill status={tick.pill} /></div>
         </div>
       </div>
     </div>
     <div className="course-list-body">
-    {noRounds ? <div className="course-list-no-rounds">No member has logged an official round yet. <span>Be the first.</span></div> : <>
+    {noRounds && !ratedTop100 ? <div className="course-list-no-rounds">No member has logged an official round yet. <span>Be the first.</span></div> : <>
       <div className="course-list-lead">
         <div className="course-list-lead-value"><div className="course-list-figure" data-tone={effectiveLens === 'lowest' && recordMine ? 'mine' : lead.tone}>{lead.value}</div><div className="course-list-lead-label">{lead.label}</div></div>
         {sideCount > 0 ? <div className="course-list-members" data-side={leadIsRounds ? 'members' : 'rounds'}>
@@ -85,7 +88,8 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
           <span><b>{fmtCount(sideCount)}</b> {sideWord}</span>
         </div> : null}
       </div>
-      {record ? <div className="course-list-record" data-mine={recordMine ? '' : undefined}>
+      {noRounds ? <div className="course-list-no-rounds t119-rated-no-rounds">No official rounds logged yet. <span>Be the first.</span></div> : null}
+      {!noRounds && record ? <div className="course-list-record" data-mine={recordMine ? '' : undefined}>
         <SquircleAvatar src={record.photoUrl} userId={record.holderId} size={26} alt={top100 ? recordHolder ?? record.holderName : record.holderName} surface="canvas" hairlineRing />
         <div className="course-list-holder"><div className="course-list-record-label">LOWEST GROSS</div><div className="course-list-holder-name">{top100 ? recordHolder : record.holderName}</div></div>
         {effectiveLens !== 'lowest' ? <div className="course-list-record-score" style={{ flex: 'none', whiteSpace: 'nowrap' }}><div className="course-list-gross">{row.course_record}</div><div className="course-list-gross-label">GROSS</div></div> : null}
@@ -94,7 +98,10 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
     {[row.design_score, row.condition_score, row.clubhouse_score, row.facilities_score].some(value => value != null) ?
       <CategoryScores layout="strip" scores={{ design: row.design_score, condition: row.condition_score, clubhouse: row.clubhouse_score, facilities: row.facilities_score }} /> : null}
   </div>
-  </Button>;
+  </>;
+  const card = top100
+    ? <button type="button" className="course-list-card t119-course-card" onClick={onClick} aria-label={`View ${row.name}`}>{contents}</button>
+    : <Button variant="ghost" type="button" className="course-list-card" onClick={onClick} aria-label={`View ${row.name}`} style={{ '--course-list-under': TOPAR_RED } as React.CSSProperties}>{contents}</Button>;
   if (!tick.on) return card;
   return <div className="pl-wrap" data-played-card>
     {card}

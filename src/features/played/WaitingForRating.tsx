@@ -9,6 +9,7 @@ import { waitingForRating, waitingSubLine } from '@/hooks/played/playedRules';
 import { getOptimizedImageUrl } from '@/utils/enhancedImageOptimization';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import './played.css';
+import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 
 export interface WaitingCourse { id: string; name: string; imageUrl: string | null; rank: number | null }
 
@@ -26,14 +27,8 @@ export function WaitingForRating({ courses, now }: { courses: Map<string, Waitin
     navigate(`/courses/${id}/rate`);
   };
   return (
-    <section data-waiting-rating>
-      <div className="pl-hd">
-        <div style={{ minWidth: 0 }}>
-          <div className="pl-eb">Waiting for your rating</div>
-          <div className="pl-ti">{waitingTitle(list.length)}</div>
-        </div>
-        <button type="button" className="pl-lk" onClick={() => setAll(true)}>See all ›</button>
-      </div>
+    <section className="t100b-section t119-waiting" data-waiting-rating>
+      <Head86 kicker="Waiting for your rating" title={waitingTitle(list.length)} meta={<button type="button" className="pl-lk" onClick={() => setAll(true)}>See all ›</button>} />
       <div className="pl-rail">
         {list.slice(0, 10).map(e => {
           const c = courses.get(e.course_id)!;

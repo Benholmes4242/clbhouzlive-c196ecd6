@@ -1,5 +1,12 @@
 # Brief 115 — Golf club profile
 
+## Brief 119 — Top 100 tab
+- [x] Implement independent picker, shared heads/chart counts, uncapped near rail, board-owned hundred block, list controls/cards and shells; build signal OK, final two leaderboard details held.
+- [ ] Resolve below-five leaderboard sentence conflict and existing card avatar-ring difference; hold only these details for Ben.
+- [ ] New top100Tab119 rules/tests added, no existing test edits; finish held-state coverage before the affected gate and one combined failure report.
+- [ ] After authorized corrections and clean affected gate, run four sequential JSON shards, commit each and reconcile against 12,751 / 1,071.
+- [ ] Capture available 390px/320px states and live near/sub-score counts; report board-versus-progress check and final report commit.
+
 ## Brief 122 — Coaching every state
 - [x] Ben added former_list.official_index (current official index, nullable); use it for former rows/cards, with No official handicap yet when null.
 - [x] Ben confirmed historical start_index/end_index; preview uses those spell endpoints and is omitted if either is null, preserving the sentence.

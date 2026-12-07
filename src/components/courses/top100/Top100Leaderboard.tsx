@@ -14,7 +14,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  * The list-neutral page card also retains its last settled board during page
  * chip switches; errors and settled empty boards still suppress it.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
@@ -25,6 +25,9 @@ import { RANK_SCOPE_LABEL, type RankListSlug } from '@/features/explore-magazine
 import { Top100ListProgressSheet } from '@/components/top100/sheets/Top100ListProgressSheet';
 import { settled, useSectionReady } from '../browse/PageLoadGate';
 import './top100Compare.css';
+import { Head86 } from '../course-detail/about/lower86Bits';
+import { YOUR_HUNDRED_MIN } from '@/features/played/YourHundredBlock';
+import { hundredBar } from './top100Tab119Rules';
 
 const LISTS: RankListSlug[] = ['global', 'gb-i', 'europe', 'usa'];
 
@@ -132,24 +135,43 @@ export function Top100Leaderboard({ viewerId, list, listSize }: { viewerId: stri
   const board = useCareerBoard(viewerId, TOP100_METRIC[list], 100);
   useSectionReady('race', settled(board));
   const [open, setOpen] = useState(false);
+  const titleId = useId();
+  const frozenHundred = useRef<boolean | null>(null);
+  const settledScope = useRef({ list, size: listSize ?? 100 });
   const settledRows = useRef<CareerRow[]>([]);
   useEffect(() => {
     if (!board.isPlaceholderData && !board.isError && settled(board)) {
       settledRows.current = board.data ?? [];
+      settledScope.current = { list, size: listSize ?? 100 };
     }
-  }, [board.data, board.isPlaceholderData, board.isError, board.isFetched, board.status]);
+  }, [board.data, board.isPlaceholderData, board.isError, board.isFetched, board.status, list, listSize]);
   if (board.isError) return null;
   const rows = board.isPlaceholderData ? settledRows.current : board.data ?? [];
+  const me = viewerId ? viewerRow(rows, viewerId) : undefined;
+  if (viewerId && !board.isPlaceholderData && settled(board) && frozenHundred.current === null) frozenHundred.current = (me?.value ?? 0) >= YOUR_HUNDRED_MIN;
   if (rows.length === 0) return null;
+  const shown = board.isPlaceholderData ? settledScope.current : { list, size: listSize ?? 100 };
+  const bar = hundredBar(me?.value ?? 0, rows[0].value, shown.size);
   return (
     <section className="t100b-section">
-      <div className="t100b-kicker">TOP 100 LEADERBOARD</div>
-      <button type="button" className="t100b-lb-card" onClick={() => setOpen(true)}>
+      <Head86 kicker="Top 100 leaderboard" title="Who's played the most" id={titleId} />
+      <button type="button" className="t100b-lb-card t119-lb-card" aria-labelledby={titleId} onClick={() => setOpen(true)}>
+        <span className="t119-lb-top">
         <span className="t100b-lb-stack">{rows.slice(0, 3).map((r, i) => (
           <span className="t100b-lb-av" key={r.user_id} style={i === 0 ? { marginLeft: 0 } : undefined}><SquircleAvatar src={r.photo_url} alt={r.display_name ?? ''} size={34} hideRing /></span>
         ))}</span>
-        <span className="t100b-lb-copy"><b>Who's played the most</b><span>{cardSub(rows, viewerId)}</span></span>
+        <span className="t100b-lb-copy">{cardSub(rows, viewerId)}</span>
         <ChevronRight size={16} className="t100b-lb-chev" aria-hidden />
+        </span>
+        {viewerId && me && frozenHundred.current === true ? <span className="t119-hundred" data-t119-hundred>
+          <span className="t100b-lb-bar" aria-hidden><span className="t100b-lb-fill" style={{ width: `${bar.fill}%` }} /><span className="t100b-lb-tick" style={{ left: `${bar.tick}%` }} /></span>
+          <span className="t100b-lb-labels" aria-hidden>
+            {bar.showZero ? <span style={{ left: 0 }}>0</span> : null}
+            <span style={bar.labelSide === 'left' ? { left: 0 } : bar.labelSide === 'right' ? { right: 0 } : { left: `${bar.tick}%`, transform: 'translateX(-50%)' }}>LEADER {rows[0].value}</span>
+            {bar.showSize ? <span style={{ right: 0 }}>{shown.size}</span> : null}
+          </span>
+          <span className="t119-hundred-row"><span>Your {RANK_SCOPE_LABEL[shown.list]} hundred</span><span><b>{me.value}</b> played{me.rated != null ? <> · <b>{me.rated}</b> rated</> : null}</span></span>
+        </span> : null}
       </button>
       {open ? <Sheet viewerId={viewerId} pageList={list} pageListSize={listSize} onClose={() => setOpen(false)} /> : null}
     </section>

@@ -29,14 +29,12 @@ import './top100Compare.css';
 
 function Head({ children }: { children: React.ReactNode }) {
   return (
-    <section aria-hidden style={SECTION_WRAP}>
-      <div style={{ height: HEAD_KICKER_SIZE, display: 'flex', alignItems: 'center' }}>
-        <Bar style={{ height: HEAD_KICKER_SIZE - 2, width: 96 }} />
+    <section aria-hidden className="t100b-section">
+      <div className="t119-shell-head">
+        <Bar style={{ height: 11, width: 72 }} />
+        <Bar style={{ marginTop: 6, height: 22, width: 180, maxWidth: '70%' }} />
       </div>
-      <div style={{ marginTop: HEAD_TITLE_GAP, height: HEAD_TITLE_SIZE * HEAD_TITLE_LINE_HEIGHT, display: 'flex', alignItems: 'center' }}>
-        <Bar style={{ height: HEAD_TITLE_SIZE - 3, width: 200 }} />
-      </div>
-      <div style={{ marginTop: HEAD_GAP }}>{children}</div>
+      <div style={{ marginTop: 14 }}>{children}</div>
     </section>
   );
 }
@@ -56,7 +54,7 @@ export function YourHundredShell() {
 export function ArgumentShell() {
   return (
     <Head>
-      <div className="t100b-chart-shell">{Array.from({length:10},(_,i) => <div className="t100b-shell-row" key={i}><Bar className="t100b-shell-name" /><Bar className="t100b-shell-track" /></div>)}</div>
+      <div className="t100b-chart-shell">{Array.from({length:5},(_,i) => <div className="t100b-shell-row" key={i}><Bar className="t100b-shell-name" /><Bar className="t100b-shell-track" /></div>)}</div>
     </Head>
   );
 }
@@ -80,21 +78,7 @@ function Line({ className, w, style }: { className?: string; w: number | string;
 /** Golfers versus the official list at its smallest settled state: the always-present one-line caption, then three chart rows, no see-all. */
 export function ComparisonShell() {
   return (
-    <section aria-hidden className="t100b-section" data-comparison-shell>
-      <Line className="t100b-kicker" w={220} />
-      <div className="t100b-title"><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '86%', height: '0.72em' }} />{' '}<br /><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '52%', height: '0.72em' }} />{' '}</div>
-      <div className="t100b-chart">
-        <Line className="t100b-caption" w={240} />
-        <div className="t100b-keyrow"><Line className="t100b-key" w={92} /></div>
-        <div className="t100b-axis"><Bar style={{ width: 18, height: 7 }} /><Bar style={{ width: 26, height: 7 }} /></div>
-        {[0, 1, 2].map(i => (
-          <div className="t100b-crow" key={i}>
-            <span className="t100b-name-line"><Line className="t100b-name" w={[110, 84, 128][i]} /><Line className="t100b-badge" w={22} /></span>
-            <span className="t100b-track" />
-          </div>
-        ))}
-      </div>
-    </section>
+    <div data-comparison-shell><ArgumentShell /></div>
   );
 }
 
@@ -102,16 +86,9 @@ export function ComparisonShell() {
 export function OneRatingAwayShell() {
   return (
     <section aria-hidden className="t100b-section" data-near-shell>
-      <Line className="t100b-kicker" w={130} />
-      <Line className="t100b-title" w="72%" />
-      <div className="t100b-sub"><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '94%', height: '0.72em' }} />{' '}<br /><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: '40%', height: '0.72em' }} />{' '}</div>
+      <div className="t119-shell-head"><Bar style={{ height: 11, width: 72 }} /><Bar style={{ marginTop: 6, width: 180, maxWidth: '70%', height: 22 }} /></div>
       <div className="t100b-near-rail">
-        <div className="t100b-near-card">
-          <Bar style={{ width: 156, height: 96, borderRadius: 12 }} />
-          <Line className="t100b-near-name" w={96} />
-          <Line className="t100b-near-line" w={120} />
-          <Bar style={{ width: 72, height: 30, borderRadius: 999 }} />
-        </div>
+        {[0,1,2].map(i => <Bar key={i} style={{ width: 156, height: 96, borderRadius: 12, flex: 'none' }} />)}
       </div>
     </section>
   );
@@ -136,7 +113,7 @@ export function Top100PageShell({ comparison = true, near = true, listView = fal
       {comparison ? <ComparisonShell /> : null}
       {near ? <OneRatingAwayShell /> : null}
       <ListHeadShell />
-      <div style={{ paddingTop: 24 }}>{listView ? <CourseListRowsShell /> : <Top100CardListShell />}</div>
+      <div className="t119-list-content">{listView ? <CourseListRowsShell /> : <Top100CardListShell />}</div>
     </div>
   );
 }

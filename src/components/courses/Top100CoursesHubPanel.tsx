@@ -8,7 +8,6 @@ import { CourseListViewToggle } from './CourseListViewToggle';
 import { CourseListRow, CourseListColumns, CourseListRowsShell } from './CourseListRow';
 import { useCourseRecordHolders } from './useCourseRecordHolders';
 import type { StatBrowseRow } from './useStatBrowse';
-import { RailChips, railChipStyle } from '@/components/ui/RailChips';
 import { communityOrder } from './top100/communityOrder';
 import { PageLoadGate, usePageRevealed, useSectionReady } from './browse/PageLoadGate';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -18,7 +17,12 @@ import type { CourseListMembership } from '@/hooks/useGolfCoursesSearch';
 import { getPageScrollTop, scrollPageTo } from '@/lib/getScrollParent';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { CoursesSearchField } from '@/features/explore-magazine/CoursesSearchField';
-import { SectionHead, SECTION_WRAP } from './browse/SectionHead';
+import { Head86 } from './course-detail/about/lower86Bits';
+import { emphasiseDigitRuns } from './browse/coursesTab118Rules';
+import './browse/coursesTab118.css';
+import './course-detail/coursePageTop82.css';
+import { hasTop100Rating, top100ControlCount, top100ViewerRow } from './top100/top100Tab119Rules';
+import { useCareerBoard, TOP100_METRIC, type CareerRow } from '@/hooks/top100/useTop100Race';
 import { Top100Leaderboard } from './top100/Top100Leaderboard';
 import { isGuestUser } from '@/features/guest/useIsGuest';
 import type { RankListSlug } from '@/features/explore-magazine/useTop100RankIndex';
@@ -34,7 +38,6 @@ import { TOP100_PROGRESS_STALE_TIME, useTop100ProgressForUser } from '@/hooks/us
 import { useTop100GolferBaseline } from '@/hooks/top100/useTop100GolferBaseline';
 import { Top100OneRatingAway, oneRatingAway } from './top100/Top100OneRatingAway';
 import './top100/top100Compare.css';
-import { YourHundredBlock } from '@/features/played/YourHundredBlock';
 import { WaitingForRating, type WaitingCourse } from '@/features/played/WaitingForRating';
 
 const LISTS = [
@@ -111,6 +114,7 @@ function toBrowseRow(
   list: string,
 ): StatBrowseRow {
   const hasRounds = (data?.roundsTracked ?? 0) > 0;
+  const hasRating = hasTop100Rating(data?.ratingCount);
   return {
     course_id: course.id,
     name: course.name,
@@ -132,10 +136,10 @@ function toBrowseRow(
     course_record: data?.recordGross ?? null,
     open_crowns: 0,
     total_count: 0,
-    design_score: hasRounds ? data?.subScores.design ?? null : null,
-    condition_score: hasRounds ? data?.subScores.condition ?? null : null,
-    clubhouse_score: hasRounds ? data?.subScores.clubhouse ?? null : null,
-    facilities_score: hasRounds ? data?.subScores.facilities ?? null : null,
+    design_score: hasRating ? data?.subScores?.design ?? null : null,
+    condition_score: hasRating ? data?.subScores?.condition ?? null : null,
+    clubhouse_score: hasRating ? data?.subScores?.clubhouse ?? null : null,
+    facilities_score: hasRating ? data?.subScores?.facilities ?? null : null,
     difficulty_percentile: hasRounds ? data?.harderThanPct ?? null : null,
     memberships: rankFor(course, list) == null ? [] : [{ list_slug: list, rank: rankFor(course, list) as number }],
   };
@@ -162,6 +166,14 @@ const Top100CoursesHubPanel: React.FC = () => {
   // Commit the settled slug after render, never mutate it in speculative renders.
   useEffect(() => { if (!isPlaceholderData) settledList.current = selectedList; }, [selectedList, isPlaceholderData]);
   const renderedList = isPlaceholderData ? settledList.current : selectedList;
+  // Exactly the leaderboard's query key; no second server read for list counts.
+  const board = useCareerBoard(memberId, TOP100_METRIC[renderedList as RankListSlug], 100);
+  const settledBoard = useRef<CareerRow[]>([]);
+  useEffect(() => {
+    if (!board.isPlaceholderData && !board.isError && board.data) settledBoard.current = board.data;
+  }, [board.data, board.isPlaceholderData, board.isError]);
+  const boardRows = board.isError ? [] : board.isPlaceholderData ? settledBoard.current : board.data ?? [];
+  const boardMe = top100ViewerRow(boardRows, memberId);
 
   const chosenThisMount = useRef(false);
   const defaultApplied = useRef(false);
@@ -218,6 +230,7 @@ const Top100CoursesHubPanel: React.FC = () => {
           variant="top100"
           rank={rank}
           officialRank={withOfficial ? rankFor(course, renderedList) : undefined}
+          golfersRank={!withOfficial ? comparisonRanks.get(course.id) : undefined}
           viewerRounds={item?.yourRounds ?? 0}
           viewerBest={item?.yourBest ?? null}
           recordHolder={item?.recordHolder ?? null}
@@ -258,6 +271,7 @@ const Top100CoursesHubPanel: React.FC = () => {
     return { id: c.id, name: c.name ?? '', imageUrl: c.thumbnail_image ?? null, publishedRank: rankFor(c, renderedList), rating: e?.rating ?? null, ratingCount: e?.ratingCount ?? 0, subScores:e?.subScores, ratedByYou:e?.ratedByYou ?? false };
   });
   const comparisonRows = compareRows(argumentInputs);
+  const comparisonRanks = new Map(comparisonRows.map(row => [row.id, row.memberRank]));
   const listLabel = LISTS.find(l => l.id === renderedList)?.label ?? renderedList;
   /* BRIEF_TOP100_MONTHLY_MOVE: the golfers' order four weeks ago, for the
      list the rows on screen belong to. Empty while loading or on error — the
@@ -306,55 +320,9 @@ const Top100CoursesHubPanel: React.FC = () => {
   };
 
   return (
-    <div>
-      <div style={{ padding: '0 16px' }}>
-        <RailChips
-          options={LISTS}
-          value={selectedList}
-          onChange={chooseList}
-          ariaLabel="Top 100 region"
-          align="center-when-fit"
-          size="sm"
-          fixedTrailing
-          trailing={(
-            <div className="course-view-trailing">
-            <button
-              type="button"
-              onClick={() => {
-                if (searchOpen) setNameQuery('');
-                setSearchOpen((prev) => !prev);
-              }}
-              aria-label="Search this list"
-              aria-expanded={searchOpen}
-              style={{
-                ...railChipStyle(searchOpen, 'sm'),
-                alignSelf: 'stretch',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {searchOpen ? (
-                <X className="h-4 w-4" style={{ color: 'currentColor' }} aria-hidden />
-              ) : (
-                <Search className="h-4 w-4" style={{ color: 'currentColor' }} aria-hidden />
-              )}
-            </button>
-            <CourseListViewToggle view={view} onChange={changeView} />
-            </div>
-          )}
-        />
-        {searchOpen ? (
-          <div style={{ marginTop: 10 }}>
-            <CoursesSearchField
-              value={nameQuery}
-              onChange={setNameQuery}
-              padding="0"
-              autoFocus
-              placeholder="Search these courses"
-            />
-          </div>
-        ) : null}
+    <div className="t100b t119">
+      <div className="ov48-switcher cp82-switcher t119-picker" role="tablist" aria-label="Top 100 region">
+        {LISTS.map(list => <button type="button" role="tab" key={list.id} aria-pressed={selectedList === list.id} aria-selected={selectedList === list.id} onClick={() => chooseList(list.id)}>{list.label}</button>)}
       </div>
       <PageLoadGate expect={TOP100_GATE_IDS} fallback={<Top100PageShell comparison={shape.cmp} near={shape.near} listView={view === 'list'} />}>
       <div className="t100b">
@@ -380,13 +348,18 @@ const Top100CoursesHubPanel: React.FC = () => {
       }} />
       <WaitingForRating courses={waitingCourses} />
       <Top100Leaderboard viewerId={memberId} list={renderedList as RankListSlug} listSize={viewerList?.total} />
-      <YourHundredBlock memberId={memberId} listSlug={renderedList} played={viewerList?.played ?? 0} rated={viewerList?.rated ?? 0} total={viewerList?.total ?? 0} ready={memberId ? progressReady : false} />
-      <section className="t100b-section">
-        <div className="t100b-list-head"><div><div className="t100b-kicker">THE LIST</div><div className="t100b-title">{heading}</div></div><div className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</div></div>
-        {ranking === 'community' ? <div className="t100b-note">Ranked by golfers' average rating across the {community.rated.length} courses with two or more ratings. The rest follow in official order.</div> : null}
+      <section className="t100b-section" data-t119-list>
+        <Head86 kicker="The list" title={heading} meta={<span className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</span>} />
+        {ranking === 'community' ? <div className="ct118-lead" data-ct118-lead>{emphasiseDigitRuns(`Ranked by golfers’ average rating across the ${community.rated.length} courses with 2 or more ratings. The rest follow in official order.`).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div> : null}
+        <div className="t119-controls" data-t119-controls>
+          <div className="t119-control-count">{emphasiseDigitRuns(top100ControlCount(courses.length,boardMe)).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div>
+          <button type="button" className="t119-search" aria-label="Search this list" aria-expanded={searchOpen} onClick={() => { if (searchOpen) setNameQuery(''); setSearchOpen(prev => !prev); }}>{searchOpen ? <X size={16} aria-hidden /> : <Search size={16} aria-hidden />}</button>
+          <CourseListViewToggle view={view} onChange={changeView} />
+        </div>
+        {searchOpen ? <div className="t119-search-field"><CoursesSearchField value={nameQuery} onChange={setNameQuery} padding="0" autoFocus placeholder="Search these courses" /></div> : null}
       </section>
 
-      <div style={{ paddingTop: 24 }}>
+      <div className="t119-list-content">
         {view === 'list' ? <CourseListColumns lens={ranking === 'community' ? 'rated' : 'played'} /> : null}
         {isLoading || (ranking === 'community' && communityPending) ? (view === 'list' ? <CourseListRowsShell /> : <Top100CardListShell />) : isError ? (
           <div style={{ padding: '48px 0', textAlign: 'center', color: A.MUTE }}>
@@ -404,20 +377,10 @@ const Top100CoursesHubPanel: React.FC = () => {
             {communityRated.map(({ course, position }, index) =>
               renderCard(course, position, index < communityRated.length - 1, true))}
             {communityUnrated.length > 0 ? (
-              <section
-                style={{
-                  ...(communityRated.length > 0 ? { marginTop: 40, borderTop: `1px solid ${A.TRACK}` } : {}),
-                  padding: '20px 16px 0',
-                }}
-              >
-                <div data-eyebrow="top100-courses-hub-panel-1" className="t100b-label" style={{ color: A.INK }}>FEWER THAN TWO RATINGS</div>
-                <div style={{ marginTop: 8, fontSize: 12, lineHeight: 1.4, color: A.DIM }}>
-                  {`${communityUnrated.length} courses, in official order.`}
-                </div>
-              </section>
+              <><div className="ct118-divider" data-ct118-divider>Fewer than 2 ratings</div><div className="ct118-lead t119-unrated-lead" data-ct118-lead>{emphasiseDigitRuns(`${communityUnrated.length} courses, in official order.`).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div></>
             ) : null}
             {communityUnrated.length > 0 ? (
-              <div style={{ paddingTop: 24 }}>
+              <div className="t119-unrated-cards">
                 {communityUnrated.map((course, index) =>
                   renderCard(course, null, index < communityUnrated.length - 1, true))}
               </div>
