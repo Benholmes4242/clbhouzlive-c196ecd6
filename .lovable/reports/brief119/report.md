@@ -1,8 +1,10 @@
-# Brief 119 — implemented; affected gate stopped for authorization
+# Brief 119 — affected gate passed; shard 1 stopped
 
 ## Baseline and test status
+**Latest status:** All 19 authorized corrections are applied, including #13's selector-only `.cp86-title`. No app changes. The complete affected rerun passed **1,486/1,486 tests across 105 files**; evidence commit `d386870380`. Shard 1 then stopped at **2,591/2,592 across 268 files**, with one failure in `brief18EyebrowInk.test.tsx:189:68`. No rerun, post-failure correction, or shards 2–4 started. The exact error and single unapplied proposal are in `.lovable/reviews/brief119-shard1-stop.md`.
+
 Last verified full suite: **12,751 tests / 1,071 files**, Brief 122 report commit `7e1678ff80`.
-No existing test was edited, renamed or deleted. Added `src/test/top100Tab119.test.tsx`: **51/51 passed**. Full-suite before: **12,751 / 1,071**; expected inventory after: **12,802 / 1,072**, solely this new file's +51 tests/+1 file. This is not a verified full-suite after-total. Every affected filename/count reconciles to Brief 122 in `affected-reconciliation-by-file.json`.
+At the initial gate, no existing test had been edited, renamed or deleted. Added `src/test/top100Tab119.test.tsx`: **51/51 passed**, also passing in the approved affected rerun. Full-suite before: **12,751 / 1,071**; expected inventory after: **12,802 / 1,072**, solely this new file's +51 tests/+1 file. The authorized test-only correction pass leaves that expected total unchanged. This is not a verified full-suite after-total. Every initial affected filename/count reconciles to Brief 122 in `affected-reconciliation-by-file.json`; the clean rerun accounting is in `rulings/affected-approved-reconciliation.json`.
 
 The complete affected gate stopped at **1,467/1,486 passed across 105 files; 19 failed, zero pending**. No correction, rerun or full-suite shard followed. All exact errors, locations, original assertion lines and 19 unapplied proposals are in `.lovable/reviews/brief119-stop.md`; complete messages/stacks are retained in `affected.json` and `failures-by-case.json`. No existing test inventory delta.
 
@@ -39,3 +41,17 @@ Await permission for the 19 proposed corrections, then rerun the complete affect
 Ben approved all 19 corrections with no app changes. Applied the other **18** exactly within their authorized scope across seven test files. Correction #13 is held: the proposal incorrectly names `.ov48-h2`, but `src/components/courses/course-detail/about/lower86Bits.tsx:16` renders `<h2 id={id} className="cp86-title">{title}</h2>`. Narrow permission has been requested to use `.cp86-title`; neither proposed nor replacement selector has been applied to that case.
 
 No affected rerun or full-suite shard started while #13 awaits that ruling. Before/expected after this correction pass remain **12,802 / 1,072**, with no count delta, no added/deleted tests and no app edits. Four case-name changes (including one parameter-expanded name) and every modified assertion are disclosed in `rulings/test-change-audit.md`, alongside original assertions, reasons and exact diffs. Latest preview signal: **build OK at 2026-12-07T21:39:07Z**.
+
+## Correction #13 approved; clean affected gate and shard 1 STOP
+Ben authorized the actual `.cp86-title` selector only; headline and no-sub-line assertions were unchanged, commit `91a664e4c4`. The completed 19-correction audit is `rulings/final-approved-test-change-audit.md`; the earlier audit/checkpoint above is historical. No tests added/deleted during the corrections, four disclosed case-name changes, no case-count delta.
+
+```text
+bunx vitest run $(cat .lovable/reports/brief119/affected-files.txt) --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/rulings/affected-approved.json > .lovable/reports/brief119/rulings/affected-approved.log 2>&1
+bunx vitest run $(cat .lovable/reports/brief119/full-suite/shard-1-files.txt) --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/shard-1.json > .lovable/reports/brief119/full-suite/shard-1.log 2>&1
+```
+
+Affected: **1,486/1,486 passed, 105 files, zero failed/pending**. Four disjoint ordered 268-file shard lists were prepared from the complete 1,072-file inventory. Shard 1: **2,591/2,592 passed, 268 files, one failed, zero pending**, exit 1. Every filename matches its ordered list exactly; no missing/unexpected/duplicate files and no case-count delta in this shard. Full JSON/log and filename reconciliation are retained under `full-suite/shard-1*`.
+
+Exact failure: `AssertionError: src/components/courses/Top100CoursesHubPanel.tsx [top100-courses-hub-panel-1] is found exactly once: expected +0 to be 1 // Object.is equality`, at `src/test/brief18EyebrowInk.test.tsx:189:68`, case `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`.
+
+The retired declaration was the Fewer than two ratings heading, replaced by the explicitly requested canonical divider, not a Head86 title. The single old fixture remains; the proposed fixture/test correction is unapplied and requires permission. No app changes, reruns or later shards followed this failure. Latest preview signal checked: **build OK at 2026-12-07T21:53:08Z**. Public/device captures, live near/subscore counts and signed-in board-versus-progress comparison remain unverified at this stop.
