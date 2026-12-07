@@ -3,20 +3,21 @@
 ## Brief 118 — Courses tab
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
 - [x] Apply the two subsequently approved test-only corrections (class/source z-index and direct sibling adjacency); all other assertions and counts unchanged.
-- [ ] Continue joint verification at shard 2: rerun from scratch and wait for final JSON; if it times out, split only shard 2 sequentially in the same ordering; then shards 3 and 4, screenshots and both final reports. Expected 12,492 / 1,068.
+- [x] Fresh shard 2 passed 3,067/3,067 in one call; discarded prior partial output, no split needed; committed `50d2d363c3`.
+- [ ] STOP: shard 3 passed 3,162/3,163; fixOverflowSource:66 reports FullBoardSheet search-button grid lacks columns. One-line app-only proposal awaits approval; shard 4, screenshots and final verified totals blocked.
 - [x] Write Brief 117 report with source-audited Nedbank THRU cause, other changed board states and saved counts; final joint verification remains pending.
-- [ ] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
-- [ ] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
-- [ ] Remove gold except viewer-owned records; rank Best rated only at the shared two-rating floor, with chunked enrichment and in-memory reveals.
+- [x] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
+- [x] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
+- [x] Remove gold except viewer-owned records; rank Best rated only at the shared two-rating floor, with chunked enrichment and in-memory reveals.
 - [x] Add pure rules and `coursesTab118.test.tsx` (38/38); run every affected file and stop once with all unexpected failures.
 - [x] Approved corrections resolved both failures: all 73 affected files passed 841/841; all four gap checks and flush-list case passed.
 - [ ] After the new approval and a clean affected gate, run four sequential full-suite shards jointly verifying Briefs 117/118, expected 12,492 / 1,068, with evidence commits and every-file reconciliation.
 - [ ] Attempt the required 390px/320px screenshots, measure the Top 100 switcher gap, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
 
 ## Brief 117 — Full board sheet
-- [ ] Rebuild only the full-board head, opt-in search, field average and EVERYONE heading from existing sheet data.
-- [ ] Apply the shared THRU visibility correction; identify the Nedbank root cause and every other affected board.
-- [ ] Add pure fullBoard117 rules and comprehensive tests without changing existing tests.
+- [x] Rebuild only the full-board head, opt-in search, field average and EVERYONE heading from existing sheet data.
+- [x] Apply the shared THRU visibility correction; identify the Nedbank root cause and every other affected board.
+- [x] Add pure fullBoard117 rules and comprehensive tests without changing existing tests.
 - [ ] Run every affected file, then four sequential full-suite shards; reconcile against Brief 116's 12,413 tests / 1,066 files.
 - [ ] Attempt 390px/320px finished/live sheet verification, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
 

@@ -1,0 +1,452 @@
+{
+  "before": {
+    "tests": 841,
+    "files": 73
+  },
+  "after": {
+    "tests": 841,
+    "files": 73,
+    "passed": 841
+  },
+  "renamedCases": [],
+  "files": [
+    {
+      "file": "src/components/courses/Top100CoursesHubPanel.test.tsx",
+      "before": 8,
+      "after": 8,
+      "passed": 8
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/byRegionRotation.test.tsx",
+      "before": 5,
+      "after": 5,
+      "passed": 5
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/rotation.test.ts",
+      "before": 4,
+      "after": 4,
+      "passed": 4
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/toughTracks.test.ts",
+      "before": 5,
+      "after": 5,
+      "passed": 5
+    },
+    {
+      "file": "src/test/allHeroesMatch.test.tsx",
+      "before": 20,
+      "after": 20,
+      "passed": 20
+    },
+    {
+      "file": "src/test/brief18EyebrowInk.test.tsx",
+      "before": 1,
+      "after": 1,
+      "passed": 1
+    },
+    {
+      "file": "src/test/brief32ClbhouzTen.test.tsx",
+      "before": 13,
+      "after": 13,
+      "passed": 13
+    },
+    {
+      "file": "src/test/brief33CourseTopTen.test.tsx",
+      "before": 10,
+      "after": 10,
+      "passed": 10
+    },
+    {
+      "file": "src/test/brief34ProfileTenRail.test.tsx",
+      "before": 12,
+      "after": 12,
+      "passed": 12
+    },
+    {
+      "file": "src/test/brief45TenOwnerScore.test.tsx",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/brief50Played.test.tsx",
+      "before": 20,
+      "after": 20,
+      "passed": 20
+    },
+    {
+      "file": "src/test/brief51EveryPlayedCourse.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/brief51PlayedReads.test.tsx",
+      "before": 4,
+      "after": 4,
+      "passed": 4
+    },
+    {
+      "file": "src/test/brief70TenMedia.test.tsx",
+      "before": 7,
+      "after": 7,
+      "passed": 7
+    },
+    {
+      "file": "src/test/brief78PlayedRails.test.tsx",
+      "before": 16,
+      "after": 16,
+      "passed": 16
+    },
+    {
+      "file": "src/test/businessHeadingCanon.test.tsx",
+      "before": 11,
+      "after": 11,
+      "passed": 11
+    },
+    {
+      "file": "src/test/buttonBaseClassGuard.test.ts",
+      "before": 2,
+      "after": 2,
+      "passed": 2
+    },
+    {
+      "file": "src/test/canonicalSectionHeading.test.tsx",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/courseCardV3.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/courseHeroesMatch.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/courseListCardOutlineGuard.test.ts",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/courseListCardV2.test.tsx",
+      "before": 25,
+      "after": 25,
+      "passed": 25
+    },
+    {
+      "file": "src/test/courseListFacesV2.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/courseListViewToggle.test.tsx",
+      "before": 21,
+      "after": 21,
+      "passed": 21
+    },
+    {
+      "file": "src/test/coursePageStates87.test.tsx",
+      "before": 30,
+      "after": 30,
+      "passed": 30
+    },
+    {
+      "file": "src/test/coursePageTop82.test.tsx",
+      "before": 16,
+      "after": 16,
+      "passed": 16
+    },
+    {
+      "file": "src/test/courseRailAutoplay.test.tsx",
+      "before": 18,
+      "after": 18,
+      "passed": 18
+    },
+    {
+      "file": "src/test/courseRatingConsistency.test.ts",
+      "before": 19,
+      "after": 19,
+      "passed": 19
+    },
+    {
+      "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/coursesHeroPlaceScrim.test.tsx",
+      "before": 10,
+      "after": 10,
+      "passed": 10
+    },
+    {
+      "file": "src/test/coursesListPhotoCards.test.tsx",
+      "before": 20,
+      "after": 20,
+      "passed": 20
+    },
+    {
+      "file": "src/test/coursesListStickyRow.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/coursesPageV5Sections.test.tsx",
+      "before": 8,
+      "after": 8,
+      "passed": 8
+    },
+    {
+      "file": "src/test/coursesPhotoTopScrims.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/coursesRailsUnlimited.test.tsx",
+      "before": 15,
+      "after": 15,
+      "passed": 15
+    },
+    {
+      "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+      "before": 45,
+      "after": 45,
+      "passed": 45
+    },
+    {
+      "file": "src/test/coursesSectionHeads.test.tsx",
+      "before": 5,
+      "after": 5,
+      "passed": 5
+    },
+    {
+      "file": "src/test/coursesSectionSettled.test.tsx",
+      "before": 8,
+      "after": 8,
+      "passed": 8
+    },
+    {
+      "file": "src/test/coursesTab118.test.tsx",
+      "before": 38,
+      "after": 38,
+      "passed": 38
+    },
+    {
+      "file": "src/test/coursesTrim80C.test.tsx",
+      "before": 8,
+      "after": 8,
+      "passed": 8
+    },
+    {
+      "file": "src/test/coursesWholePageHold.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/exploreRatingCountLocales.test.ts",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/eyebrowColourCanon.test.tsx",
+      "before": 10,
+      "after": 10,
+      "passed": 10
+    },
+    {
+      "file": "src/test/featuredReviewPostOnce.test.ts",
+      "before": 1,
+      "after": 1,
+      "passed": 1
+    },
+    {
+      "file": "src/test/guestStage22.test.tsx",
+      "before": 5,
+      "after": 5,
+      "passed": 5
+    },
+    {
+      "file": "src/test/hb3CoursesDock.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/heroCourseRecordNames.test.ts",
+      "before": 4,
+      "after": 4,
+      "passed": 4
+    },
+    {
+      "file": "src/test/heroScrimCanon.test.ts",
+      "before": 4,
+      "after": 4,
+      "passed": 4
+    },
+    {
+      "file": "src/test/heroStartLine.test.tsx",
+      "before": 4,
+      "after": 4,
+      "passed": 4
+    },
+    {
+      "file": "src/test/latestCoursesRailHeight.test.tsx",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/latestCoursesSection.test.tsx",
+      "before": 21,
+      "after": 21,
+      "passed": 21
+    },
+    {
+      "file": "src/test/latestHolesSection.test.tsx",
+      "before": 32,
+      "after": 32,
+      "passed": 32
+    },
+    {
+      "file": "src/test/latestReviewHeroLoading.test.tsx",
+      "before": 1,
+      "after": 1,
+      "passed": 1
+    },
+    {
+      "file": "src/test/latestReviewTap.test.tsx",
+      "before": 1,
+      "after": 1,
+      "passed": 1
+    },
+    {
+      "file": "src/test/latestReviewsTwoReads.test.tsx",
+      "before": 8,
+      "after": 8,
+      "passed": 8
+    },
+    {
+      "file": "src/test/localeEnglishOnly.test.ts",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/noPressScale.test.ts",
+      "before": 2,
+      "after": 2,
+      "passed": 2
+    },
+    {
+      "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/portraitReviewCards80A.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    },
+    {
+      "file": "src/test/proStatusSurfaceCoverage.test.tsx",
+      "before": 13,
+      "after": 13,
+      "passed": 13
+    },
+    {
+      "file": "src/test/proVerification2B.test.tsx",
+      "before": 17,
+      "after": 17,
+      "passed": 17
+    },
+    {
+      "file": "src/test/profile99.test.tsx",
+      "before": 29,
+      "after": 29,
+      "passed": 29
+    },
+    {
+      "file": "src/test/railTileShapes.test.tsx",
+      "before": 22,
+      "after": 22,
+      "passed": 22
+    },
+    {
+      "file": "src/test/ringNewAnyUnseen.test.ts",
+      "before": 6,
+      "after": 6,
+      "passed": 6
+    },
+    {
+      "file": "src/test/t100Race.test.tsx",
+      "before": 33,
+      "after": 33,
+      "passed": 33
+    },
+    {
+      "file": "src/test/top100GolfersVersus.test.tsx",
+      "before": 42,
+      "after": 42,
+      "passed": 42
+    },
+    {
+      "file": "src/test/top100Ticks80B.test.tsx",
+      "before": 12,
+      "after": 12,
+      "passed": 12
+    },
+    {
+      "file": "src/test/whatsBeenPlayed.test.tsx",
+      "before": 18,
+      "after": 18,
+      "passed": 18
+    },
+    {
+      "file": "src/test/whatsBeenPlayedHero.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV2.test.tsx",
+      "before": 3,
+      "after": 3,
+      "passed": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV3.test.tsx",
+      "before": 5,
+      "after": 5,
+      "passed": 5
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV4.test.tsx",
+      "before": 7,
+      "after": 7,
+      "passed": 7
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV6.test.tsx",
+      "before": 9,
+      "after": 9,
+      "passed": 9
+    }
+  ]
+}

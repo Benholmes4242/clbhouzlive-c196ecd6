@@ -1,0 +1,4 @@
+Command: lovable auth-session --json --self
+Exit: 1
+Tool response: gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it; check the pages that need no sign-in, tell the user signed-in checks are not available for this project, and do not ask them for credentials
+No credentials requested, no guest or auth account created.

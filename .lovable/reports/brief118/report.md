@@ -1,6 +1,87 @@
-# Brief 118 — Courses tab: approved corrections and second affected-gate STOP
+# Brief 118 — Courses tab: joint-suite shard 3 STOP
 
-## Approved continuation — 7 December 2026
+## Latest continuation — full-suite shard 3 STOP
+
+**Unexpected failure: shard 3 passed 3,162/3,163 tests across 267 files (266 passed files / 1 failed file).** Shard 4 and browser screenshots were not started. No app code or test was changed during this verification continuation, and the failing test was not rerun or edited.
+
+### Verified runs and counts
+
+| Run | Passed / executed tests | Files | Evidence commit |
+| --- | ---: | ---: | --- |
+| All affected files after the two authorized corrections | 841 / 841 | 73 | `6e871c9aac` |
+| Joint shard 1 | 3,055 / 3,055 | 267 | `5ea66d0f7c` |
+| Fresh joint shard 2 | 3,067 / 3,067 | 267 | `50d2d363c3` |
+| Joint shard 3 | 3,162 / 3,163 | 267 | Committed with this stop report |
+| Joint shard 4 | Not run | 267 expected | Blocked by the unexpected failure |
+
+- Executed joint-suite subset: **9,285 tests / 801 distinct files**, **9,284 passed / 1 failed**. These are not the full-suite total.
+- Full target remains **12,492 / 1,068**, reconciled against Brief 116 **12,413 / 1,066**, then `fullBoard117.test.tsx` **+41 / +1** and `coursesTab118.test.tsx` **+38 / +1**. Derived Brief 117 standalone after-total: **12,454 / 1,067**, not claimed as an independently executed complete suite.
+- Every executed file matches its expected case count; no duplicates, missing cases or unexpected new files in the executed subset. `full-suite/reconciliation.json` names all **267 unverified files** and all **801 verified file counts**; each shard has its own file-by-file reconciliation.
+- No count change from either subsequent test-only approval. All four #13 spacing assertions (**10px / 0px / 22px / 12px**) and the existing flush-list case passed in the 73-file run. Both authorized before/after edits are quoted in `final-focused/approved-two-corrections.md` and the exact diff; all affected-file counts reconcile in `final-focused/reconciliation.json`.
+- Existing cases deleted: **none**. Only the previously approved #14, #20, #21 case renames occurred; their complete old/new names remain in `approved/affected-reconciliation.json`. Every initial authorized assertion change remains quoted in `approved/correction-ledger.md`.
+
+### Shard 2 timeout handling
+
+The earlier foreground waiting timeout produced **no result**. Its partial output was deleted and not reused. Shard 2 was rerun from scratch with exactly the same Vitest arguments, in one call allowed to finish, and produced final passing JSON after **570.58 seconds**. **No 2a/2b split was needed.** The longer-running command used a 3,600-second execution allowance; a background task's final notice supplied its result, not intermediate output. Shard 3 likewise ran once and produced final JSON (709.56 seconds), with the unexpected failure below.
+
+### Exact unexpected failure and proposed correction (not applied)
+
+`src/test/fixOverflowSource.test.ts:66:24` — **FIX_OVERFLOW_1 scoped source contracts all non-test inline grids declare columns except the three wizard-owned files**.
+
+Tool's words:
+
+```text
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/features/tourhub/tournament-v2/sections/FullBoardSheet.tsx: {
++         width: 28,
++         height: 28,
++         borderRadius: 9,
++         border: '1px solid rgba(255,255,255,0.14)',
++         background: 'transparent',
++         color: 'rgba(248,250,252,0.75)',
++         display: 'grid',
++         placeItems: 'center',
++         padding: 0,
++         cursor: 'pointer',
++       }",
++ ]
+```
+
+Failing assertion: `expect(violations).toEqual([])`; complete stack and runner output are in `full-suite/shard-3-failures.json`, `shard-3.json` and `shard-3.log`.
+
+Source cause: the native 28px search button at `FullBoardSheet.tsx:169–180` declares `display: 'grid'` at line **176** without an explicit grid column. The app-wide source guard requires every non-exempt inline grid to declare its columns; this button is not one of its three authorized exceptions.
+
+**Proposed app-only correction:** add only `gridTemplateColumns: 'minmax(0, 1fr)'` next to `display: 'grid'` in that button's style. This preserves the 28×28 size, centered icon, search behavior and every test assertion/count. Do not edit the guard or add an exception. No correction has been applied because the unexpected failure requires stopping.
+
+### Exact commands
+
+```sh
+bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-1.json
+bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-2.json
+bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=.lovable/reports/brief118/full-suite/shard-3.json
+```
+
+Each run's stdout/stderr is retained in the matching `.log`; only completed JSON counts as evidence. The final affected command is the same 73-file array command, with output saved in `final-focused/affected.json` / `affected.log`.
+
+### Screenshots and remaining report items
+
+- Required screenshots for both briefs were not started, because the joint suite failed before the requested screenshot stage.
+- A fresh `lovable auth-session --json --self` access check refused: `gateway error (failed_precondition): this project's Supabase backend is user-managed; Lovable does not sign its tokens, so no session can be minted for it`. No credentials were requested and no guest account was created; the exact refusal is saved in `verification/access-check.txt`.
+- All areas live rated-row count remains **not read**, not invented from fixtures. Top 100 gap remains **source-derived 8px before / 8px after**, not browser-measured. Required Courses states and Nedbank/live full-board captures remain unverified.
+- Shared record-color changes outside the Courses tab remain the **Top 100 card view (`BrowseCourseCard`) and list view (`CourseListRow`)**; the existing Top 100 session supplies viewer ownership. The shared switcher also deliberately changes both tabs; no Top 100 content was changed.
+- Latest preview build: **2026-12-07T08:50:21Z — build OK**. No SQL, migrations, `feed_config`, `round_pool_cap`, deployment or publishing changes.
+
+Approval of the one-line app-only grid correction is required to continue: fix it without touching tests, verify the guard and affected coverage, rerun shard 3 and then shard 4 sequentially with evidence commits, complete all-file reconciliation, attempt both briefs' screenshots and finalize both reports. The full **12,492 / 1,068** total is still unverified.
+
+## Historical affected-gate stops (superseded by the passing affected run above)
+
+## Historical approved continuation — 7 December 2026
 
 **STOP: 839 passed / 2 failed of 841 tests across all 73 affected files.** No full-suite shards or screenshots were started. Every test count is unchanged in this continuation. The only case renames are #14, #20 and #21, reconciled by file and full case name in `approved/affected-reconciliation.json`. New `coursesTab118.test.tsx` remains **38/38**.
 
