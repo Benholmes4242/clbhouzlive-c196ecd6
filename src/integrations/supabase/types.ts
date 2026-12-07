@@ -2900,6 +2900,7 @@ export type Database = {
           responded_by: string | null
           share_name: boolean
           show_on_profile: boolean
+          show_to_golfers: boolean
           start_index: number
           started_at: string
           status: string
@@ -2929,6 +2930,7 @@ export type Database = {
           responded_by?: string | null
           share_name?: boolean
           show_on_profile?: boolean
+          show_to_golfers?: boolean
           start_index: number
           started_at?: string
           status?: string
@@ -2955,6 +2957,7 @@ export type Database = {
           responded_by?: string | null
           share_name?: boolean
           show_on_profile?: boolean
+          show_to_golfers?: boolean
           start_index?: number
           started_at?: string
           status?: string
@@ -25300,6 +25303,10 @@ export type Database = {
         }[]
       }
       get_coach_golfers: {
+        Args: { p_business_id?: string; p_coach_user_id?: string }
+        Returns: Json
+      }
+      get_coach_peers: {
         Args: { p_business_id?: string; p_coach_user_id?: string }
         Returns: Json
       }
