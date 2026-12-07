@@ -123,6 +123,13 @@ export interface CutState {
   extraCount: number;
 }
 
+export interface BoardFieldAverage {
+  rounds: Array<{ round: number; text: string | null; hardest: boolean }>;
+  totalText: string;
+  scoredRows: number;
+  hardestRound: number | null;
+}
+
 interface Props {
   entries: BoardEntry[];
   cutState: CutState;
@@ -167,6 +174,8 @@ interface Props {
   followError?: boolean;
   yourPlayers?: boolean;
   tourSlug?: string | null;
+  /** Brief 117 sheet-only aggregate row, already derived from the sheet's entries. */
+  fieldAverage?: BoardFieldAverage | null;
 
 }
 
@@ -263,11 +272,12 @@ export function computeBoardColumns(
   // 2.3 — decided ONCE per table: a round is in progress when at least one
   // player is out there and has not finished it.
   const showThru =
+    !complete &&
     started &&
     entries.some((e) => {
       if (isDemoted(e.status)) return false;
       if (todayFromEntry(e, currentRound) == null) return false;
-      return e.thru != null && e.thru < 18;
+      return e.thru != null && e.thru > 0 && e.thru < 18;
     });
   const preTournament =
     entries.length > 0 &&
@@ -333,7 +343,7 @@ export function boardGridTemplate(c: BoardColumns, chrome?: { thruW?: number; to
   return [
     'minmax(0,1fr)',
     ...c.rounds.map(() => `${c.cellW}px`),
-    `${chrome?.thruW ?? THRU_W}px`, `${chrome?.totW ?? TOT_W}px`, c.showPrize ? `${PRIZE_W}px` : '',
+    c.showThru ? `${chrome?.thruW ?? THRU_W}px` : '', `${chrome?.totW ?? TOT_W}px`, c.showPrize ? `${PRIZE_W}px` : '',
   ].filter(Boolean).join(' ');
 }
 
@@ -483,6 +493,7 @@ export function BoardTable({
   renderExpanded,
   headerLead,
   headerMarginTop,
+  fieldAverage = null,
 }: Props) {
   const { t } = useTranslation('tourhub');
 
@@ -568,6 +579,7 @@ export function BoardTable({
     return (
       <div
         key="__cut__"
+        data-board-cut={cutState.kind}
         style={{
           background: 'rgba(255,255,255,0.04)',
           padding: '10px 16px',
@@ -664,7 +676,7 @@ export function BoardTable({
                 {`R${r}`}
               </div>
             ))}
-            {true && (
+            {effColumns.showThru && (
               <div data-board-thru-header style={{ ...labelStyle, letterSpacing: 0, textAlign: 'center' }}>{t('board.columns.thru')}</div>
             )}
             <div style={{ ...labelStyle, textAlign: 'center' }}>{t('board.columns.tot')}</div>
@@ -825,7 +837,7 @@ export function BoardTable({
               );
             })}
 
-            {true && (
+            {effColumns.showThru && (
               <div
                 data-board-thru-cell
                 style={{
@@ -880,6 +892,41 @@ export function BoardTable({
     );
   };
 
+  const fieldAverageRow = fieldAverage && !effColumns.preTournament ? (
+    <div
+      data-fb117-field
+      style={{
+        display: 'grid',
+        gridTemplateColumns: template,
+        columnGap: effColumns.gap,
+        alignItems: 'center',
+        height: 34,
+        padding: `0 ${padX}px`,
+        background: 'rgba(255,255,255,0.02)',
+        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        fontFamily: F,
+        fontVariantNumeric: 'tabular-nums lining-nums',
+      }}
+    >
+      <span style={{ minWidth: 0, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.13em', color: 'rgba(248,250,252,0.5)', whiteSpace: 'nowrap' }}>
+        {containerW > 0 && containerW < 360 ? 'FIELD AVG' : 'FIELD AVERAGE'}
+      </span>
+      {fieldAverage.rounds.map(item => (
+        <span
+          key={item.round}
+          data-fb117-field-round={item.round}
+          data-fb117-hardest={item.hardest || undefined}
+          style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: item.hardest ? TOUR_INK : 'rgba(248,250,252,0.55)', whiteSpace: 'nowrap' }}
+        >
+          {item.text ?? ''}
+        </span>
+      ))}
+      {effColumns.showThru && <span aria-hidden="true" />}
+      <span data-fb117-field-total style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: 'rgba(248,250,252,0.55)', whiteSpace: 'nowrap' }}>{fieldAverage.totalText}</span>
+      {effColumns.showPrize && <span aria-hidden="true" />}
+    </div>
+  ) : null;
+
   const parts: React.ReactNode[] = [];
   const pushRow = (e: BoardEntry, opts?: { demoted?: boolean; tie?: string }) => {
     parts.push(renderRow(e, opts));
@@ -903,6 +950,7 @@ export function BoardTable({
   return (
     <div className="tour-board-shell" ref={rootRef} data-board-name-tier={tier} data-board-show-prize={columns.showPrize ? 'true' : 'false'}>
       {renderHeader()}
+      {fieldAverageRow}
       {parts}
     </div>
   );

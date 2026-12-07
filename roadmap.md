@@ -1,5 +1,12 @@
 # Brief 115 — Golf club profile
 
+## Brief 117 — Full board sheet
+- [ ] Rebuild only the full-board head, opt-in search, field average and EVERYONE heading from existing sheet data.
+- [ ] Apply the shared THRU visibility correction; identify the Nedbank root cause and every other affected board.
+- [ ] Add pure fullBoard117 rules and comprehensive tests without changing existing tests.
+- [ ] Run every affected file, then four sequential full-suite shards; reconcile against Brief 116's 12,413 tests / 1,066 files.
+- [ ] Attempt 390px/320px finished/live sheet verification, finish the report and provide its commit hash. No SQL, migrations, feed_config changes, deployment or publishing.
+
 ## Brief 116 — Profile-only people
 - [x] Build RPC-only feature reads/writes, invite option and title validation without membership changes.
 - [x] Add admin list, activity acceptance and Settings listings; replace public people reads only.
