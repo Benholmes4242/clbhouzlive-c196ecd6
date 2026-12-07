@@ -15,7 +15,7 @@ vi.mock('@/features/home-club/useHomeClubSearch', () => ({ useHomeClubSearch: (q
 vi.mock('@/features/home-club/useSetHomeClub', () => ({ useSetHomeClub: () => ({ isPending: false, mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useUserTopTenCourses', () => ({ useUserTopTenCourses: () => ({ topTen: [] }) }));
 vi.mock('@/components/profile/courses/AddCourseModal', () => ({ AddCourseModal: () => null }));
-vi.mock('@/features/coach/hooks', () => ({ useMyCoach: () => ({ data: h.coach, isSuccess: true, isError: false }), useInvalidateCoach: () => vi.fn(), useCoachHandicap: () => ({ current: 1, loading: false }), coachRpc: vi.fn(async (name: string) => name === 'search_coaches' ? h.hits.map(b => ({ kind: 'business', id: b.id, name: b.name, avatar_url: b.logo_url, slug: b.slug, subtitle: b.category })) : null) }));
+vi.mock('@/features/coach/hooks', () => ({ useMyCoach: () => ({ data: h.coach, isSuccess: true, isError: false }), useMyPastCoaches: () => ({ data: [], isSuccess: true, isError: false }), useCoachFinder: (query: string) => ({ data: { following: [], results: query.trim() ? h.hits.map(b => ({ kind: 'business', id: b.id, name: b.name, avatar_url: b.logo_url, slug: b.slug, subtitle: b.category, relation: 'none' })) : [] }, searchQuery: query.trim(), isSuccess: true, isError: false, isPending: false, isSearching: false }), useInvalidateCoach: () => vi.fn(), useCoachHandicap: () => ({ current: 1, loading: false }), coachRpc: vi.fn(async (name: string) => name === 'search_coaches' ? h.hits.map(b => ({ kind: 'business', id: b.id, name: b.name, avatar_url: b.logo_url, slug: b.slug, subtitle: b.category })) : null) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => {
   const c: Record<string, unknown> = {}; for (const k of ['select', 'ilike', 'eq', 'in']) c[k] = () => c; c.limit = async () => ({ data: h.hits, error: null }); return c;
 } } }));
@@ -105,9 +105,10 @@ describe('Brief 59 §3 coach search result subtitle', () => {
     const ref = createRef<CoachRowActions>();
     wrap(<YourCoachRow ref={ref} viewerId="me" appearance="editProfile" />);
     act(() => ref.current?.open());
+    fireEvent.click(document.querySelector('[data-coach-find-action]') as HTMLElement);
     fireEvent.change(document.querySelector('[data-coach-search]')!, { target: { value: 'co' } });
     for (const id of ['c', 'g']) {
-      const sub = (await waitFor(() => { const el = document.querySelector(`[data-coach-search-result="${id}"] small`); if (!el) throw new Error('no result'); return el; })).textContent ?? '';
+      const sub = (await waitFor(() => { const el = document.querySelector(`[data-coach-picker-row="${id}"] small`); if (!el) throw new Error('no result'); return el; })).textContent ?? '';
       expect(sub.length).toBeGreaterThan(0);
       expect(sub).not.toMatch(/^business\.hero\.word\./);
     }

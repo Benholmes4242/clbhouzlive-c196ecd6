@@ -30,29 +30,29 @@ const bizCoach: MyCoach = { ...proCoach, kind: 'business', business_id: 'biz-1',
 describe('Brief 60 search', () => {
   it('searchCoaches calls search_coaches with the trimmed query', async () => { await searchCoaches('Thomas'); expect(s.calls).toContainEqual(['search_coaches', { p_query: 'Thomas' }]); });
   it('the sheet passes a trimmed query and renders pro and business rows', async () => {
-    s.data.search_coaches = [
+    s.data.coach_finder = { following: [], results: [
       { kind: 'pro', id: 'pro-1', name: 'Thomas Muchmore', avatar_url: null, slug: 'thomasm', subtitle: 'Ashford (Kent) Golf Club' },
       { kind: 'pro', id: 'pro-2', name: 'Tess Null', avatar_url: null, slug: null, subtitle: null },
       { kind: 'business', id: 'biz-1', name: 'CoachTalk', avatar_url: null, slug: 'coachtalk', subtitle: 'Coach / Instructor' },
-    ];
+    ].map(c => ({ ...c, relation: 'none' })) };
     const ref = createRef<CoachRowActions>(); s.data.get_my_coach = null;
     mount(<YourCoachRow ref={ref} viewerId="me" />);
-    await waitFor(() => el('[data-your-coach]')); fireEvent.click(el('[data-your-coach]'));
+    await waitFor(() => el('[data-your-coach]')); fireEvent.click(el('[data-your-coach]')); fireEvent.click(el('[data-coach-find-action]'));
     fireEvent.change(el('[data-coach-search]'), { target: { value: '  T ' } });
-    await waitFor(() => el('[data-coach-search-result="biz-1"]'));
-    expect(s.calls).toContainEqual(['search_coaches', { p_query: 'T' }]);
-    const ids = Array.from(document.querySelectorAll('[data-coach-search-result]')).map(n => n.getAttribute('data-coach-search-result'));
+    await waitFor(() => el('[data-coach-picker-row="biz-1"]'));
+    expect(s.calls).toContainEqual(['coach_finder', { p_query: 'T' }]);
+    const ids = Array.from(document.querySelectorAll('[data-coach-picker-row]')).map(n => n.getAttribute('data-coach-picker-row'));
     expect(ids).toEqual(['pro-1', 'pro-2', 'biz-1']);
-    const pro = el('[data-coach-search-result="pro-1"]');
+    const pro = el('[data-coach-picker-row="pro-1"]');
     expect(pro.querySelector('.pro-label')).not.toBeNull();
     expect(pro.querySelector('.member-verified-tick')).toBeNull();
-    const withClub = pro.querySelector('[data-coach-subtitle]')!.textContent ?? '';
-    const noClub = el('[data-coach-search-result="pro-2"] [data-coach-subtitle]').textContent ?? '';
+    const withClub = pro.querySelector('small')!.textContent ?? '';
+    const noClub = el('[data-coach-picker-row="pro-2"] small').textContent ?? '';
     expect(noClub.length).toBeGreaterThan(0); expect(withClub).toContain('Ashford (Kent) Golf Club'); expect(withClub.startsWith(noClub)).toBe(true); expect(noClub).not.toContain('·');
-    const biz = el('[data-coach-search-result="biz-1"]');
+    const biz = el('[data-coach-picker-row="biz-1"]');
     expect(biz.querySelector('.pro-label')).toBeNull();
-    expect((biz.querySelector('[data-coach-subtitle]')!.textContent ?? '').length).toBeGreaterThan(0);
-    expect(biz.querySelector('[data-coach-subtitle]')!.textContent).not.toBe(noClub);
+    expect((biz.querySelector('small')!.textContent ?? '').length).toBeGreaterThan(0);
+    expect(biz.querySelector('small')!.textContent).not.toBe(noClub);
   });
 });
 

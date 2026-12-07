@@ -114,7 +114,7 @@ describe('coach Change dates sheet', () => {
   });
   it('no_handicap copy', async () => {
     s.errors.propose_coach_dates = { message: 'no_handicap' }; dates(); fireEvent.click(el('[data-coach-dates-send]'));
-    await waitFor(() => expect(el('[data-coach-dates-error]').textContent).toBe('Billy has no official handicap for June 2024. Choose a later month.'));
+    await waitFor(() => expect(el('[data-coach-dates-error]').textContent).toBe("Billy's handicap record doesn't go back to June 2024. Choose a later month."));
   });
 });
 

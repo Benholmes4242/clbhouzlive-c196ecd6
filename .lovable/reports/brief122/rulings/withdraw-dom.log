@@ -1,0 +1,192 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+stdout | src/test/coachingStates122.test.tsx
+[chrome] statusbar.set skipped (bridge-down) { style: [32m'dark'[39m, color: [32m'FF0A0A0C'[39m, overlay: [33mtrue[39m, blur: [33mfalse[39m }
+
+stdout | src/test/coachingStates122.test.tsx > picker actions > withdraw sends only the invitation link id
+WITHDRAW_DOM <div></div><div class="fixed inset-0 transition-opacity duration-300 opacity-100" style="z-index: 1400; background-color: rgba(0, 0, 0, 0.6);" aria-hidden="true"></div><div class="fixed bottom-0 left-0 right-0 transition-transform duration-300 ease-out translate-y-0 coach109-sheet coach122-panel coach122-tall" style="z-index: 1401; max-height: 85dvh; min-height: 0; border-top-left-radius: 24px; border-top-right-radius: 24px; display: flex; flex-direction: column; overflow: hidden; background: rgb(20, 20, 24);" role="dialog" aria-modal="true" aria-labelledby="coach122-add-title"><div class="w-full cursor-grab active:cursor-grabbing touch-none" style="padding: 10px 0px 14px;"><div style="width: 36px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); margin: 0px auto;"></div></div><div style="flex: 1; min-height: 0; overflow-y: auto;"><div class="coach109-sheet-body coach122-body"><div data-coach-add-golfer="true"><h3 id="coach122-add-title">Add a golfer</h3><p class="coach122-lead">They confirm the dates, then their official handicap over that time counts towards your results.</p><div class="coach122-search" data-filled="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input aria-label="Search golfers" placeholder="Search golfers by name or club" value=""></div><div data-coach-group="invites"><div class="coach122-group"><span>Waiting for them</span><span>1</span></div><button type="button" class="coach122-row" data-coach-picker-row="i" data-coach-status="withdraw"><span class="coach122-avatar coach122-avatar-38">A</span><span class="coach122-row-text"><b>Alfie</b><small>Invited 5 Dec · since <b>March 2025</b></small></span><span class="coach122-withdraw">Withdraw</span></button></div></div></div></div></div>
+
+ ❯ src/test/coachingStates122.test.tsx (159 tests | 1 failed | 158 skipped) 125ms
+   ↓ server payload normalization > keeps former current official index independently from historical change
+   ↓ server payload normalization > missing or invalid former index null remains absent
+   ↓ server payload normalization > missing or invalid former index undefined remains absent
+   ↓ server payload normalization > missing or invalid former index NaN remains absent
+   ↓ server payload normalization > keeps both historical endpoint indices
+   ↓ server payload normalization > drops invalid former spell dates
+   ↓ server payload normalization > drops invalid picker statuses and preserves server order
+   ↓ server payload normalization > hides figures from a hidden finder card
+   ↓ server payload normalization > preserves reopen on every request channel
+   ↓ server payload normalization > does not invent reopen from pending
+   ↓ server payload normalization > does not invent reopen from true
+   ↓ server payload normalization > does not invent reopen from 1
+   ↓ server payload normalization > does not invent reopen from null
+   ↓ reopen and endpoint rules > start 2023-08-01 carries on through the left month
+   ↓ reopen and endpoint rules > start 2023-09-01 carries on through the left month
+   ↓ reopen and endpoint rules > start 2026-12-01 carries on through the left month
+   ↓ reopen and endpoint rules > earlier chosen start is the opening shown for a reopened spell
+   ↓ reopen and endpoint rules > later chosen start keeps the original opening in the carry-on rule
+   ↓ reopen and endpoint rules > a later month is a separate spell
+   ↓ reopen and endpoint rules > past spell has no carry-on note
+   ↓ reopen and endpoint rules > preview computes actual historical change, not the current index
+   ↓ reopen and endpoint rules > missing endpoint {"start_index":null,"end_index":8.4} has no preview
+   ↓ reopen and endpoint rules > missing endpoint {"start_index":10.3,"end_index":null} has no preview
+   ↓ reopen and endpoint rules > missing endpoint {"start_index":null,"end_index":8.4} has no preview
+   ↓ reopen and endpoint rules > only selectable picker status none can open
+   ↓ reopen and endpoint rules > only selectable picker status former can open
+   ↓ reopen and endpoint rules > only selectable picker status golfer can open
+   ↓ reopen and endpoint rules > only selectable picker status invited can open
+   ↓ reopen and endpoint rules > only selectable picker status asked can open
+   ↓ picker actions > search debounce is exactly 250 milliseconds
+   ↓ picker actions > reads the dedicated picker before typing without a mentions query
+   × picker actions > withdraw sends only the invitation link id 119ms
+     → Missing [data-coach-picker-row=i]
+   ↓ picker actions > status golfer cannot start a second invitation
+   ↓ picker actions > status invited cannot start a second invitation
+   ↓ picker actions > status asked cannot start a second invitation
+   ↓ picker actions > new golfer sends an open spell from this month
+   ↓ picker actions > add back defaults to the original start
+   ↓ picker actions > past add-back sends an end too
+   ↓ picker actions > business invitation includes only its own business target
+   ↓ picker actions > no official handicap still permits an invitation
+   ↓ picker actions > search is debounced for 250ms and retains the preceding results while waiting
+   ↓ finder and naming actions > uses coach_finder without a search query
+   ↓ finder and naming actions > invited finder row opens that coach page, never names automatically
+   ↓ finder and naming actions > finder relation current cannot send another request
+   ↓ finder and naming actions > finder relation asked cannot send another request
+   ↓ finder and naming actions > past Name again keeps the original start in the naming send
+   ↓ finder and naming actions > both naming options are passed on final send, never on Continue
+   ↓ finder and naming actions > connect action navigates to handicap without sending a request
+   ↓ past spell and stopping actions > Coach row with no coach opens choices rather than searching immediately
+   ↓ past spell and stopping actions > stop requires a second explicit confirmation
+   ↓ past spell and stopping actions > past spell changes send start and end, never name_coach
+   ↓ past spell and stopping actions > own past proposal cancels by its link
+   ↓ past spell and stopping actions > coach past proposal confirms by its link
+   ↓ past spell and stopping actions > former Add back carries that server spell into the picker send
+   ↓ past spell and stopping actions > former row navigation opens the golfer, not the coach
+   ↓ past spell and stopping actions > former visitor does not name a coach until their action is pressed
+   ↓ error lifecycle and invalidation > extracts known RPC code overlap
+   ↓ error lifecycle and invalidation > extracts known RPC code no_handicap
+   ↓ error lifecycle and invalidation > extracts known RPC code waiting_on_you
+   ↓ error lifecycle and invalidation > extracts known RPC code not_a_coach
+   ↓ error lifecycle and invalidation > extracts known RPC code own_business
+   ↓ error lifecycle and invalidation > extracts known RPC code not_found
+   ↓ error lifecycle and invalidation > extracts known RPC code not_yours
+   ↓ error lifecycle and invalidation > extracts known RPC code in_future
+   ↓ error lifecycle and invalidation > extracts known RPC code before_whs
+   ↓ error lifecycle and invalidation > extracts known RPC code end_before_start
+   ↓ error lifecycle and invalidation > extracts known RPC code already_pending
+   ↓ error lifecycle and invalidation > refresh policy waiting_on_you is true
+   ↓ error lifecycle and invalidation > refresh policy not_found is true
+   ↓ error lifecycle and invalidation > refresh policy not_yours is true
+   ↓ error lifecycle and invalidation > refresh policy overlap is false
+   ↓ error lifecycle and invalidation > refresh policy no_handicap is false
+   ↓ error lifecycle and invalidation > no_handicap on confirming with current index null connects only if absent
+   ↓ error lifecycle and invalidation > no_handicap on confirming with current index 8 connects only if absent
+   ↓ error lifecycle and invalidation > reopened confirmation is accepted without creating any new link
+   ↓ error lifecycle and invalidation > waiting_on_you refreshes the coach date read without settling success
+   ↓ error lifecycle and invalidation > not_yours on removal refreshes without reporting success
+   ↓ error lifecycle and invalidation > Activity confirmation errors do not mark the request answered
+   ↓ error lifecycle and invalidation > all mutations refresh the three new read families
+   ↓ known errors never settle an action as successful > Add a golfer error overlap keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error no_handicap keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error waiting_on_you keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error not_a_coach keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error own_business keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error not_found keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error not_yours keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error in_future keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error before_whs keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error end_before_start keeps the dates open
+   ↓ known errors never settle an action as successful > Add a golfer error already_pending keeps the dates open
+   ↓ known errors never settle an action as successful > Coach dates error overlap does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error no_handicap does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error waiting_on_you does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error not_a_coach does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error own_business does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error not_found does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error not_yours does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error in_future does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error before_whs does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error end_before_start does not send or close
+   ↓ known errors never settle an action as successful > Coach dates error already_pending does not send or close
+   ↓ known errors never settle an action as successful > Confirm error overlap leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error no_handicap leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error waiting_on_you leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error not_a_coach leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error own_business leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error not_found leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error not_yours leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error in_future leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error before_whs leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error end_before_start leaves the request unanswered
+   ↓ known errors never settle an action as successful > Confirm error already_pending leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error overlap leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error no_handicap leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error waiting_on_you leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error not_a_coach leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error own_business leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error not_found leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error not_yours leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error in_future leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error before_whs leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error end_before_start leaves the request unanswered
+   ↓ known errors never settle an action as successful > Decline error already_pending leaves the request unanswered
+   ↓ known errors never settle an action as successful > Cancel error overlap leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error no_handicap leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error waiting_on_you leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error not_a_coach leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error own_business leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error not_found leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error not_yours leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error in_future leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error before_whs leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error end_before_start leaves the request in place
+   ↓ known errors never settle an action as successful > Cancel error already_pending leaves the request in place
+   ↓ known errors never settle an action as successful > Date confirmation error overlap leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error no_handicap leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error waiting_on_you leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error not_a_coach leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error own_business leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error not_found leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error not_yours leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error in_future leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error before_whs leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error end_before_start leaves dates unanswered
+   ↓ known errors never settle an action as successful > Date confirmation error already_pending leaves dates unanswered
+   ↓ known errors never settle an action as successful > Activity error overlap never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error no_handicap never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error waiting_on_you never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error not_a_coach never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error own_business never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error not_found never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error not_yours never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error in_future never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error before_whs never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error end_before_start never prints a settled answer
+   ↓ known errors never settle an action as successful > Activity error already_pending never prints a settled answer
+   ↓ staff inclusion control > staff false toggles to the opposite value without changing inclusion automatically
+   ↓ staff inclusion control > staff true toggles to the opposite value without changing inclusion automatically
+   ↓ launch teardown > reassertRouteChrome returns without throwing when window is undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/coachingStates122.test.tsx > picker actions > withdraw sends only the invitation link id
+Error: Missing [data-coach-picker-row=i]
+ ❯ el src/test/coachingStates122.test.tsx:53:107
+
+ ❯ click src/test/coachingStates122.test.tsx:54:53
+ ❯ src/test/coachingStates122.test.tsx:85:233
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 158 skipped (159)
+   Start at  20:02:12
+   Duration  4.98s (transform 1.38s, setup 188ms, collect 2.04s, tests 125ms, environment 1.55s, prepare 150ms)
+

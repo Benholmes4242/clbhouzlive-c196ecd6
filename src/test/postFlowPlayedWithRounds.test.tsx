@@ -30,10 +30,10 @@ describe('post flow: switch, Played with, Choose a round', () => {
     expect(sw.className).toBe('composer-golf-switch');
     const track = css.match(/\.composer-golf \.composer-golf-switch\{([^}]*)\}/)![1];
     expect(track).toContain('justify-content:flex-start');
-    expect(track).toContain('width:46px'); expect(track).toContain('padding:3px');
+    expect(track).toContain('width:44px'); expect(track).toContain('height:26px'); expect(track).toContain('padding:3px');
     expect(css).toMatch(/\.composer-golf-switch\[aria-checked=true\] i\{transform:translateX\(18px\)\}/);
-    // 46 - 3 padding - 22 knob - 18 translate = 3px inside the right edge.
-    expect(46 - 3 - 22 - 18).toBe(3);
+    // 44 - 3 padding - 20 knob - 18 translate = 3px inside the right edge.
+    expect(44 - 3 - 20 - 18).toBe(3);
   });
   it('(b) a result tapped after the input blurs still adds the person as a chip', async () => {
     render(<Harness results={[groves]} />);

@@ -35,3 +35,30 @@ No real signed-in coaching write/readback or requested 390px/320px screen captur
 - Obtain authorization for the proposed mock/expectation corrections, then rerun the affected gate.
 - Only after a clean affected gate, run four sequential JSON shards (one call and evidence commit per shard), splitting a timeout by its ordered file list as instructed, then reconcile every filename against the final inventory.
 - Signed-in device evidence remains unavailable here; Ben checks after publishing.
+
+## Stop rulings follow-up — 7 December 2026
+
+Applied the authorized complete coach-hook mock extensions, finder/picker fixtures and entry sequences, stop confirmation checks, explanation-point count, date/error wording and composer geometry expectations. Restored the existing naming toast path for every non-overlap error; overlap remains inline. The four regression-protecting naming tests (#10–12 and #20) are unchanged. No other application behavior was changed.
+
+Added exactly one case in `cb116NameCoach.test.tsx`: **unconnected fixture still opens Connect without naming or success**, asserting `state.current = null` opens `[data-coach-connect]`, leaves no naming sheet, performs no `name_coach` write, does not close and does not toast success.
+
+Inventory before this follow-up: **12,750 tests / 1,071 files** (expected inventory from Brief 122’s stopped run, not a verified full-suite pass). Expected after: **12,751 / 1,071**, sole delta `cb116NameCoach.test.tsx` **+1 case / +0 files**. Last verified full-suite pass remains **12,591 / 1,070**. No test was deleted. Renames: `cb116NameCoach`’s two connected no_handicap cases now name short-record feedback, `coach108`’s add case now names the dedicated picker and sent-flow close, and `ep52SheetsCropperCoach`’s pending case now names retained rows. Original names/assertions are preserved in the first stop note and the full before/after test diff at `rulings/approved-test-diff.patch.txt`; every changed case in that diff is authorized by the uploaded numbered rulings. The four editor hook-mock files retain all assertions; required new no-coach entry clicks are setup only.
+
+### Withdraw investigation: neither approved conditional branch matches
+
+The row **does render**, and it is marked with the **invitation link id `i`**, not the golfer user id. It is itself the Withdraw button. The failure is the unquoted selector: jsdom returns null for `[data-coach-picker-row=i]` despite the rendered attribute being `i`; the quoted selector `[data-coach-picker-row="i"]` finds it. A minimal independent jsdom check printed `unquoted: false quoted: true`. This is neither an absent-row app bug nor the user-id row branch described in the ruling, so **no Withdraw app or test edit was made**. Requested narrowly scoped approval to quote that selector, preserving `{ p_link_id: 'i' }`.
+
+Authorized diagnostic reproduction command (not a clean affected gate):
+```bash
+bunx vitest run src/test/coachingStates122.test.tsx -t 'withdraw sends only' --maxWorkers=2 --reporter=json --outputFile=/tmp/brief122-withdraw-investigation.json > /tmp/brief122-withdraw-investigation.log 2>&1
+```
+It reproduced **0 passed / 1 failed / 158 skipped** in one file:
+```text
+Error: Missing [data-coach-picker-row=i]
+    at el (/dev-server/src/test/coachingStates122.test.tsx:53:107)
+    at click (/dev-server/src/test/coachingStates122.test.tsx:54:53)
+    at /dev-server/src/test/coachingStates122.test.tsx:85:233
+```
+A temporary diagnostic configuration outside the project captured the DOM at the lookup; its exact output is `rulings/withdraw-dom.log`. No project tests were instrumented.
+
+**Pending:** quoted-selector approval, all 94 affected files rerun, then four sequential JSON shards with evidence commits and filename reconciliation against **12,751 / 1,071**. No clean after-total or completed real signed-in flow is claimed. Signed-in device checks retain the previously documented user-managed Supabase limitation.

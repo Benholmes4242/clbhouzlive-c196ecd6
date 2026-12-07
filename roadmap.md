@@ -7,7 +7,8 @@
 - [x] Build add-back, former-only, naming, past/manage/waiting/stop and business visitor states; initial stop report names remaining verification/regressions.
 - [x] Implement known-code errors, explanation sheets, final two switch colours and routeChrome teardown guard.
 - [x] Add coachingStates122 (158/159), run all 94 affected files once (1,881/1,956); STOP with all 75 failures, no existing test edits or reruns.
-- [ ] Waiting for Ben’s ruling: investigate Withdraw, restore four unintended naming-toast paths, and authorize the listed mock/changed-brief expectations; see .lovable/reviews/brief122-stop.md.
+- [x] Apply approved mocks/expectations, restore non-overlap naming toasts, and add one unconnected case; no unrelated changes.
+- [ ] Withdraw investigation: row renders with link id i, but the unquoted selector misses it; awaiting authorization to quote that selector, preserving p_link_id:i.
 - [ ] After the affected gate, run four sequential JSON shards and reconcile every file against 12,591 / 1,070; attempt permitted device captures and save final report.
 
 ## Brief 121 — Coaching dates and peer sharing

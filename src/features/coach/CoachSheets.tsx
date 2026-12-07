@@ -119,7 +119,7 @@ export function CoachPeriodSheet({ business, current, viewerId, show, share = fa
       const code = coachErrorCode(error);
       if (code === 'no_handicap') { toast.error(coachErrorCopy(code, first, { month: start, connected: handicap.current != null })); if (handicap.current == null) onNoHandicap(); }
       else if (code === 'overlap') { const hit = ownPeriods(current).find(p => periodsOverlap(start, still ? null : end, p.start, p.end)) ?? ownPeriods(current)[0]; setOverlap(hit ? overlapCopy(hit.name, hit.start) : coachErrorCopy('overlap', first)); }
-      else { setOverlap(coachErrorCopy(code, business.name, { month: start })); if (coachErrorNeedsRefresh(code)) await invalidate(business.id); }
+      else { toast.error(coachErrorCopy(code, business.name, { month: start })); if (coachErrorNeedsRefresh(code)) await invalidate(business.id); }
     } finally { setBusy(false); }
   };
   return <PeriodShell onClose={onClose} busy={busy} label="coach113-name-title"><h3 id="coach113-name-title">{c121('golferSheetTitle', { first }, t)}</h3><p>Choose the month you started. {first} confirms the dates, then your results count from then.</p><CoachPeriodPicker start={start} end={end} still={still} onStart={setStart} onEnd={setEnd} onStill={setStill} stillLabel={`${first} still coaches me`} now={now} /><IndexPreview viewerId={viewerId} start={start} />{overlap && <div className="coach113-err" data-coach-overlap>{overlap}</div>}<button type="button" className="coach109-remove coach113-send" data-coach-period-send disabled={busy} onClick={() => void submit()}>Send to {first}</button><button type="button" className="coach109-cancel" data-coach-period-back disabled={busy} onClick={onBack}>Back</button></PeriodShell>;

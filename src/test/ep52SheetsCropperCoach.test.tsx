@@ -9,7 +9,7 @@ const s = vi.hoisted(() => ({ search: Promise.resolve({ data: [] as unknown[], e
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/whs/hooks', () => ({ useWhsConnection: () => ({ data: { id: 'conn' }, isLoading: false, isError: false }), useHandicapTrend: () => ({ data: { current: 12 }, isLoading: false, isError: false }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
-  rpc: async (name: string) => name === 'search_coaches' ? s.search : { data: null, error: null },
+  rpc: async (name: string, args?: { p_query?: string | null }) => name === 'coach_finder' ? args?.p_query ? s.search.then(r => ({ ...r, data: { following: [], results: r.data } })) : { data: { following: [{ kind: 'business', id: 'existing', name: 'Existing Coach', subtitle: 'Golf Academy', relation: 'none' }], results: [] }, error: null } : { data: null, error: null },
   from: () => { const q: Record<string, unknown> = {}; for (const m of ['select', 'ilike', 'eq', 'in', 'limit']) q[m] = () => q; q.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => s.search.then(resolve, reject); return q; },
 } }));
 import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
@@ -63,18 +63,22 @@ describe('EP5.2 coach search states', () => {
     render(<QueryClientProvider client={client}><MemoryRouter><YourCoachRow viewerId="me" /></MemoryRouter></QueryClientProvider>);
     await waitFor(() => expect(document.querySelector('[data-your-coach]')).not.toBeNull());
     fireEvent.click(document.querySelector('[data-your-coach]') as HTMLElement);
+    fireEvent.click(document.querySelector('[data-coach-find-action]') as HTMLElement);
+    await waitFor(() => expect(document.querySelector('[data-coach-picker-row=existing]')).not.toBeNull());
     const input = await waitFor(() => { const n = document.querySelector('[data-coach-search]'); if (!n) throw new Error('no field'); return n as HTMLInputElement; });
     fireEvent.change(input, { target: { value: 'zzz' } });
   };
-  it('shows a status while pending', async () => {
+  it('retains rows without an empty-result flash while pending', async () => {
     s.search = new Promise(() => {});
     await open();
-    await waitFor(() => expect(document.querySelector('[data-coach-search-loading][role="status"]')).not.toBeNull());
+    await new Promise(resolve => setTimeout(resolve, 300));
+    expect(document.querySelector('[data-coach-picker-row=existing]')).not.toBeNull();
+    expect(document.querySelector('[data-coach-search-empty]')).toBeNull();
   });
   it('shows the no-match lines on an empty result', async () => {
     s.search = Promise.resolve({ data: [], error: null });
     await open();
-    await waitFor(() => expect(document.querySelectorAll('[data-coach-search-empty] p')).toHaveLength(2));
+    await waitFor(() => expect(document.querySelectorAll('[data-coach-search-empty] b')).toHaveLength(1));
   });
   it('shows the error line on failure', async () => {
     s.search = Promise.resolve({ data: null as unknown as unknown[], error: { message: 'boom' } });
