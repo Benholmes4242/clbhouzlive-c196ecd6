@@ -1,5 +1,12 @@
 # Brief 115 — Golf club profile
 
+## Brief 121 — Coaching dates and peer sharing
+- [ ] Resolve three written-brief/mock conflicts: Activity preview, waiting manage switches and naming step 3 wording; no app/test changes before ruling.
+- [ ] Implement live date proposal/end/confirmation contracts and shared coach/golfer screens without SQL or migrations.
+- [ ] Implement server-owned opt-in peers and naming/manage switches, preserving owner and unrelated visitor surfaces.
+- [ ] Add coachDatesPeers121 tests, run all affected files and stop once on unexpected failures; no existing test edits authorized.
+- [ ] Verify four sequential JSON shards by file against 12,538 / 1,069, attempt permitted 390px/320px captures and commit final report.
+
 ## Brief 120 — Shared switches and coach copy
 - [x] Use Ben's approved Brief 118 baseline: 12,492 tests / 1,068 files; Brief 119 follows with Brief 120's final total.
 - [x] Unify shared-switch variants and remove caller colour overrides only; preserve hand-built switches and report their on colours.
