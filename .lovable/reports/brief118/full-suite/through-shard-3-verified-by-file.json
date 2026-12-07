@@ -1,0 +1,7537 @@
+{
+  "baseline": {
+    "tests": 12413,
+    "files": 1066
+  },
+  "expected": {
+    "tests": 12492,
+    "files": 1068
+  },
+  "verified": {
+    "tests": 9285,
+    "passed": 9285,
+    "files": 801
+  },
+  "shards": [
+    {
+      "shard": 1,
+      "tests": 3055,
+      "passed": 3055,
+      "failed": 0,
+      "files": 267,
+      "success": true
+    },
+    {
+      "shard": 2,
+      "tests": 3067,
+      "passed": 3067,
+      "failed": 0,
+      "files": 267,
+      "success": true
+    },
+    {
+      "shard": 3,
+      "tests": 3163,
+      "passed": 3163,
+      "failed": 0,
+      "files": 267,
+      "success": true
+    }
+  ],
+  "deltaByFile": [
+    {
+      "file": "src/test/coursesTab118.test.tsx",
+      "before": 0,
+      "after": 38,
+      "delta": 38
+    },
+    {
+      "file": "src/test/fullBoard117.test.tsx",
+      "before": 0,
+      "after": 41,
+      "delta": 41
+    }
+  ],
+  "missingFiles": [
+    "src/components/courses/Top100CoursesHubPanel.test.tsx",
+    "src/components/courses/top100/__tests__/TheArgumentSection.test.tsx",
+    "src/components/explore-tab-new/courseled/__tests__/CourseImageFallback.pending.test.tsx",
+    "src/components/explore-tab-new/courseled/stableMasonry.test.ts",
+    "src/components/media-system/hooks/__tests__/useSuggestedFeed.paging.test.tsx",
+    "src/components/profile/courses/DossierCard.metaLines.test.tsx",
+    "src/components/profile/handicap/whs/sections/__tests__/LockedCard.test.ts",
+    "src/components/profile/handicap/whs/sections/__tests__/RoundsThatCountSection.pairing.test.tsx",
+    "src/components/profile/rounds/roundsDerivations.test.ts",
+    "src/components/ui/SquircleAvatar.cachedPhoto.test.tsx",
+    "src/features/activity-v2/utils/__tests__/activityLinks.round.test.ts",
+    "src/features/activity-v2/utils/__tests__/activityLinks.roundReactions.test.ts",
+    "src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts",
+    "src/features/admin/AdminShell.test.tsx",
+    "src/features/admin/components/analytics/analytics.test.tsx",
+    "src/features/admin/lib/caribbeanVocabulary.test.ts",
+    "src/features/admin/lib/tourDataDisplay.test.ts",
+    "src/features/business/__tests__/claimClub.test.ts",
+    "src/features/composer-flow/__tests__/handoffRules.test.ts",
+    "src/features/composer-flow/__tests__/postLeadingControl.test.ts",
+    "src/features/explore-magazine/__tests__/roundsPageHold.test.ts",
+    "src/features/post-v2/__tests__/postPhase3.test.ts",
+    "src/features/tourhub/hooks/useTourSelection.test.ts",
+    "src/lib/auth/isNewSignup.test.ts",
+    "src/lib/courses/listRank.test.ts",
+    "src/lib/whs/strokesGo.test.ts",
+    "src/test/accountGlance.test.tsx",
+    "src/test/adminAnalyticsV3Health.test.tsx",
+    "src/test/adminCoursePhotoR2.test.ts",
+    "src/test/adminCreateClub.test.tsx",
+    "src/test/alsoWeekRebuild.test.tsx",
+    "src/test/authCodeStep.test.tsx",
+    "src/test/authLogoTransition.test.tsx",
+    "src/test/avatarFallbackCanonical.test.tsx",
+    "src/test/bc1BusinessCreate.test.tsx",
+    "src/test/bc3BusinessCreate.test.tsx",
+    "src/test/bc5CreateBusiness.test.ts",
+    "src/test/bizcSheetRoot.test.tsx",
+    "src/test/brief13HeadingCanon.test.tsx",
+    "src/test/brief20ReviewTapDismiss.test.tsx",
+    "src/test/brief20TileSources.test.tsx",
+    "src/test/brief21HomeClubButtons.test.tsx",
+    "src/test/brief21PlayerEyebrows.test.tsx",
+    "src/test/brief21VideosGrid.test.tsx",
+    "src/test/brief21ViewerChrome.test.tsx",
+    "src/test/brief21bScorecardIntegrity.test.ts",
+    "src/test/brief21bScorecardWrites.test.ts",
+    "src/test/brief23PostStrip.test.tsx",
+    "src/test/brief36OneReviewRail.test.tsx",
+    "src/test/brief43CoachingEveryCoach.test.tsx",
+    "src/test/brief50Played.test.tsx",
+    "src/test/brief50ProfileCourses.test.tsx",
+    "src/test/brief52MessageActions.test.tsx",
+    "src/test/brief53VerifiedTick.test.tsx",
+    "src/test/brief58HeadToHeadGross.test.tsx",
+    "src/test/brief58Profile.test.tsx",
+    "src/test/brief59EditProfile.test.tsx",
+    "src/test/brief62RulingsDuration.test.tsx",
+    "src/test/brief63dSearch.test.tsx",
+    "src/test/brief64Story.test.tsx",
+    "src/test/brief66Schedule.test.tsx",
+    "src/test/brief70TenMedia.test.tsx",
+    "src/test/brief71PlayerImmersive.test.ts",
+    "src/test/brief71aPlayerSkeleton.test.tsx",
+    "src/test/brief75EventSwitcher.test.tsx",
+    "src/test/brief77cSignIn.test.tsx",
+    "src/test/brief77eWaitlistNotify.test.tsx",
+    "src/test/businessPostsAlwaysEveryone.test.tsx",
+    "src/test/canonicalGalleryChrome.test.tsx",
+    "src/test/canvasSurfaceToken.test.ts",
+    "src/test/cb100CoursesRowCaption.test.tsx",
+    "src/test/cb101ReplySheetLine.test.tsx",
+    "src/test/cb104ClubYou.test.tsx",
+    "src/test/cb109MediaFirstEverywhere.test.tsx",
+    "src/test/cb110CourseReviewsLanding.test.tsx",
+    "src/test/cb113BusinessYouCard.test.tsx",
+    "src/test/cb114BusinessNearby.test.tsx",
+    "src/test/cb116NameCoach.test.tsx",
+    "src/test/cb52VideoTimings.test.ts",
+    "src/test/cb531WarmQuality.test.ts",
+    "src/test/cb56LikedByReserve.test.tsx",
+    "src/test/cb71ImageUploadName.test.ts",
+    "src/test/cb75TeamSectionOne.test.tsx",
+    "src/test/cb78TeamSectionFour.test.tsx",
+    "src/test/cb79InvitePage.test.tsx",
+    "src/test/cb831InsightsPostCount.test.tsx",
+    "src/test/cb89InsightsReviews.test.tsx",
+    "src/test/cb91CoursesTop.test.tsx",
+    "src/test/cb95TeeSheet.test.tsx",
+    "src/test/cb98PageEnd.test.tsx",
+    "src/test/cb98Sample.test.tsx",
+    "src/test/championsElsewhere.test.tsx",
+    "src/test/clubGolferRecords.test.ts",
+    "src/test/clubhouseExploreHeadingCanon.test.tsx",
+    "src/test/comingUpSection.test.tsx",
+    "src/test/competitionBoards.test.tsx",
+    "src/test/completedWeekFacts.test.tsx",
+    "src/test/composerHoleTags.test.tsx",
+    "src/test/composerTagging.test.tsx",
+    "src/test/connectIntroTryIt.test.tsx",
+    "src/test/contentReactionsActor.test.tsx",
+    "src/test/courseGallery.test.tsx",
+    "src/test/courseHeroesMatch.test.tsx",
+    "src/test/courseLegacyCard.test.tsx",
+    "src/test/courseMediaV2.test.tsx",
+    "src/test/courseMediaViewerAddendum.test.tsx",
+    "src/test/coursePageTop82.test.tsx",
+    "src/test/courseRailAutoplay.test.tsx",
+    "src/test/courseVerdict83.test.tsx",
+    "src/test/cssImportOrder.test.ts",
+    "src/test/defendsParTypes.test.ts",
+    "src/test/exploreCopy.test.ts",
+    "src/test/exploreReviewTileC5.test.tsx",
+    "src/test/exploreShelfHeadCanon.test.tsx",
+    "src/test/eyebrowColourCanon.test.tsx",
+    "src/test/featRarityLines.test.ts",
+    "src/test/featuredReviewPostOnce.test.ts",
+    "src/test/featuredRoundNet.test.tsx",
+    "src/test/fieldExcludingViewerHasOneHome.test.ts",
+    "src/test/fix6SetupGuard.test.tsx",
+    "src/test/fixGridClearance.test.ts",
+    "src/test/fixRoNoise1.test.tsx",
+    "src/test/fixTourNotif1.test.tsx",
+    "src/test/formatAgo.test.ts",
+    "src/test/fullscreenViewerRedesign.test.tsx",
+    "src/test/fw1FeaturedRead.test.tsx",
+    "src/test/g2aCourseTabs.test.tsx",
+    "src/test/galleryControls.test.tsx",
+    "src/test/geocodeGolfClub.test.ts",
+    "src/test/geocodePlayedClubsBudget.test.ts",
+    "src/test/guestEntryPoints.test.tsx",
+    "src/test/guestSignIn.test.tsx",
+    "src/test/guestStage22.test.tsx",
+    "src/test/guestStage27.test.tsx",
+    "src/test/hb5ProfileBackName.test.tsx",
+    "src/test/heldFrameCB28.test.tsx",
+    "src/test/heroBlocks.test.tsx",
+    "src/test/heroHeadRules.test.ts",
+    "src/test/heroScrimCanon.test.ts",
+    "src/test/holeLibraryVideosStage2.test.tsx",
+    "src/test/holeMediaTidy.test.tsx",
+    "src/test/holePanelCarousel.test.tsx",
+    "src/test/holePhotoFastPaths.test.tsx",
+    "src/test/holeWalk.test.tsx",
+    "src/test/invalidateHandicapPrivacyCaches.test.ts",
+    "src/test/islandSoftFade.test.tsx",
+    "src/test/islandsRound2.test.tsx",
+    "src/test/lastYearTourScope.test.tsx",
+    "src/test/latestHolesSection.test.tsx",
+    "src/test/latestReviewHeroLoading.test.tsx",
+    "src/test/leaderboardsPage.test.tsx",
+    "src/test/likedByCollapse.test.tsx",
+    "src/test/likedByRowNoBubble.test.tsx",
+    "src/test/linkedHandicapManage.test.tsx",
+    "src/test/linkedHandicapProfile.test.tsx",
+    "src/test/linkedHandicapState.test.tsx",
+    "src/test/linkedImportedCounts.test.tsx",
+    "src/test/liveBoardTeeAndZone.test.tsx",
+    "src/test/mediaEmptyStates.test.tsx",
+    "src/test/mediaRetag.test.tsx",
+    "src/test/mediaTagFix.test.ts",
+    "src/test/memberFacesFullColumns.test.tsx",
+    "src/test/memberRadarDisplay.test.ts",
+    "src/test/ms2MessagesFourball.test.tsx",
+    "src/test/navSq1.test.tsx",
+    "src/test/navTourLiveLabel.test.tsx",
+    "src/test/newsBottomClearance.test.ts",
+    "src/test/ob13AuthHolding.test.tsx",
+    "src/test/oneIndexChart.test.tsx",
+    "src/test/oneMarkPerMember.test.tsx",
+    "src/test/overviewNewsN1.test.tsx",
+    "src/test/overviewNewsReads.test.tsx",
+    "src/test/overviewRoundParity.test.tsx",
+    "src/test/overviewTourButtons.test.tsx",
+    "src/test/owgrEventImportRules.test.ts",
+    "src/test/persistedCourseSignals.test.tsx",
+    "src/test/pf1Drafts.test.ts",
+    "src/test/pf3aVideoRules.test.ts",
+    "src/test/pf3aVideoUi.test.tsx",
+    "src/test/pf3aVideoWrites.test.tsx",
+    "src/test/pf3bVideoSurfaces.test.tsx",
+    "src/test/pickSheetV2.test.tsx",
+    "src/test/picksBeforeFirstTee.test.tsx",
+    "src/test/picksFieldCheck.test.ts",
+    "src/test/picksLock.test.ts",
+    "src/test/playerRebuildRules.test.ts",
+    "src/test/playersPage.test.tsx",
+    "src/test/portraitReviewCards80A.test.tsx",
+    "src/test/postAuthorBusiness.test.tsx",
+    "src/test/postLikesOneStore.test.tsx",
+    "src/test/previewFix1.test.tsx",
+    "src/test/proAskSection.test.tsx",
+    "src/test/proLabelCoverage.test.ts",
+    "src/test/proPolish.test.tsx",
+    "src/test/proResultsSwitch.test.tsx",
+    "src/test/proStatusControls.test.tsx",
+    "src/test/proVerification2Surfaces.test.tsx",
+    "src/test/profileCoursesSignature.test.tsx",
+    "src/test/profileCoursesVoice.test.tsx",
+    "src/test/profileFeedInViewGate.test.tsx",
+    "src/test/profileOnly116.test.tsx",
+    "src/test/profilePostsCount107.test.ts",
+    "src/test/profileRailFollowup.test.tsx",
+    "src/test/profileScrollStage2.test.tsx",
+    "src/test/profileSheetRebuild.test.tsx",
+    "src/test/railTileShapes.test.tsx",
+    "src/test/ratingsWhite.test.ts",
+    "src/test/recordBookStackInitials.test.tsx",
+    "src/test/reviewCardRedesign.test.tsx",
+    "src/test/reviewCourseNoReopen.test.tsx",
+    "src/test/reviewEditorSafety.test.tsx",
+    "src/test/reviewPlayedWith.test.tsx",
+    "src/test/reviewReceiptHero.test.tsx",
+    "src/test/reviewReceiptNextCourse.test.tsx",
+    "src/test/reviewSuggestions.test.tsx",
+    "src/test/reviewUploadProgress.test.tsx",
+    "src/test/reviewsState2.test.tsx",
+    "src/test/roundCardHoleStripActual.test.tsx",
+    "src/test/roundCoursePar.test.ts",
+    "src/test/roundGrossActual.test.ts",
+    "src/test/roundMomentCourseRecord.test.ts",
+    "src/test/roundPostCourseMeta.test.ts",
+    "src/test/roundsGate.test.ts",
+    "src/test/roundsGateNav.test.tsx",
+    "src/test/scorecardNotPlayedLine.test.tsx",
+    "src/test/scorecardTileRedesign.test.tsx",
+    "src/test/scraperSeasonYear.test.ts",
+    "src/test/seasonRecapNextUp.test.tsx",
+    "src/test/seasonRollover.test.tsx",
+    "src/test/shareFidelityRules.test.ts",
+    "src/test/speed93.test.ts",
+    "src/test/st1SettingsAccountHelp.test.tsx",
+    "src/test/st4SettingsNotificationsFriends.test.tsx",
+    "src/test/st5RoundsCsv.test.ts",
+    "src/test/storyEngagementActor.test.tsx",
+    "src/test/top100ClubLadder.test.ts",
+    "src/test/top100Leaderboard.test.tsx",
+    "src/test/topTenOwnerLabel.test.ts",
+    "src/test/topTenOwnerLabelRender.test.tsx",
+    "src/test/topTenSheet1.test.tsx",
+    "src/test/tourChampionAvatarCandidates.test.tsx",
+    "src/test/tourLiveStates.test.tsx",
+    "src/test/tourMoversNoTile.test.tsx",
+    "src/test/tourOverviewBand.test.tsx",
+    "src/test/tourOverviewNotStartedPicks.test.tsx",
+    "src/test/tourPlayersByNames94.test.ts",
+    "src/test/tourScorecardCourseDoor.test.tsx",
+    "src/test/tourSlot.test.tsx",
+    "src/test/tourTeeAlert.test.tsx",
+    "src/test/tournamentContest.test.ts",
+    "src/test/tournamentContestSections.test.tsx",
+    "src/test/tournamentMeasuredFallbacks.test.tsx",
+    "src/test/useCourseReviews.test.ts",
+    "src/test/userCourseMomentsReviewRead.test.tsx",
+    "src/test/venueGeography.test.ts",
+    "src/test/videoPosterAutoplay.test.tsx",
+    "src/test/videoPosterUrl.test.ts",
+    "src/test/viewPost1Refresh.test.tsx",
+    "src/test/wagrCareer.test.tsx",
+    "src/test/watchFrameNoLetterbox.test.tsx",
+    "src/test/watchNoViews.test.tsx",
+    "src/test/weightCanonSweep.test.ts",
+    "src/test/whatsBeenPlayedV2.test.tsx",
+    "src/test/whatsBeenPlayedV3.test.tsx",
+    "src/test/ws3WatchBottom.test.tsx",
+    "src/test/yc1YourCourses.test.tsx",
+    "src/test/youTabState3.test.ts"
+  ],
+  "unexpectedFiles": [],
+  "errors": [],
+  "files": [
+    {
+      "file": "src/components/courses/browse/__tests__/byRegionRotation.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/rotation.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/toughTracks.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/components/courses/course-detail/__tests__/categoryScoresSplit.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/components/courses/top100/__tests__/communityOrder.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/explore-tab-new/courseled/__tests__/LatestReviews.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/explore-tab-new/courseled/__tests__/boardFloors.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/explore-tab-new/courseled/__tests__/dayLadder.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/feed/FeedCommentPreview.mention.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/feed/injectWireStories.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/fullscreen-feed/__tests__/scrubberMath.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/media-system/hooks/__tests__/useSuggestedFeed.refetch.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/media-system/utils/feedMapper.streamId.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/profile/clubs/ClubsCard.zeroRounds.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/profile/handicap/whs/sections/__tests__/IndexSection.window.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/components/profile/handicap/whs/sections/course-legends/_shared/championsOrder.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/components/profile/rounds/sections/splitClubCourse.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/ui/SquircleAvatar.initials.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/components/ui/SquircleAvatar.ringWidth.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/activity-v2/utils/__tests__/activityLinks.reviewLike.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/activity-v2/utils/__tests__/activityLinks.roundLike.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/admin/AdminDrawer.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/admin/components/content/CoursesSection.gapChips.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/admin/components/content/TourDataSection.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/admin/components/content/faultChip.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/admin/components/health/health.test.ts",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/admin/lib/courseTypes.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/admin/pages/SettingsPage.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.nameFallback.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.nameMatch.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.openPlayer.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/admin/pages/rankingEventRules.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/amateur/__tests__/circleRungSkip.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/amateur/__tests__/entryBoard.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/amateur/__tests__/gateScopeMin.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/business/clubAnalytics/courseLead.test.ts",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/comments-v2/components/ReplyRow.mention.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/courses/_shared/ScoreMark.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/courses/_shared/courseLabel.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/courses/_shared/courseRankLabels.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/gateScopeSwitch.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/momentViewerPosts.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/rareAir.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/rareAirBadge.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/rareAirKeys.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/rareAirOrder.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/scoresLeadBoard.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/find-people/__tests__/followTileRules.test.ts",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/features/post-v2/__tests__/postCardCaption.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/review-v2/__tests__/reviewDraftFallback.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/review-v2/__tests__/reviewPhase2.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/features/review-v2/components/__tests__/scrubberEmptyState.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/features/tourhub/overview/sections/__tests__/ComingUp.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/hooks/__tests__/useNudgeArrival.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/hooks/top100/hundredRaceRules.test.ts",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/lib/media/__tests__/fullscreenBand.test.ts",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/lib/mentions/__tests__/format.test.ts",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/lib/posts/__tests__/isRoundPost.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/lib/storeLinks.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/lib/whs/__tests__/connectReach.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/lib/whs/ageingOut.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/lib/whs/countryVocabulary.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/lib/whs/coursePlay.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/lib/whs/handicapMath.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/pages/gate/gateRoutes.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/aboutStripViewerFit.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ac1ActivityRounds.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ac2ActivityFold.test.tsx",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/accountDoorFit.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/accountGlanceWiring.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/activeRing.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/adminAddCourseClub.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/adminAnalyticsV3Behaviour.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/adminAnalyticsV3Journeys.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/adminAnalyticsV3Screens.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/adminCommandCentreV3.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/adminContentV3Courses.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/adminContentV3Newsroom.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/adminContentV3Pages.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/adminContentV3TourData.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/adminCourseSearchFold.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/adminHealthRoleLoading.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/adminHoleTagging.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/adminInboxV3.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/adminMembersV3.test.tsx",
+      "baseline": 37,
+      "expected": 37,
+      "executed": 37,
+      "passed": 37,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/adminSettingsV3.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/allHeroesMatch.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/alsoWeekReads.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/alsoWeekSection.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/alsoWeekSpacing.test.ts",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/amateurMembersCache.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/appDownloadGateBadges.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/authHeroKeyboard.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/authSquircles.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/bc2BusinessCreate.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/bc4BusinessCreate.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/bc5BusinessFinish.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/bc5BusinessFlow.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/be1BusinessEditSettings.test.tsx",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/be2BusinessPreview.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/be3BusinessWhereContact.test.tsx",
+      "baseline": 41,
+      "expected": 41,
+      "executed": 41,
+      "passed": 41,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/boardCompetitionChip.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/boardHeadersNoPosPlayer.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/boardRowFlush.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brandCase.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief12CloseOut2.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief16LevelFallback.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief18EyebrowInk.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief20Engagement.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief20OverlayLayers.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief20OverlayRendered.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief20WhoToFollow.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief21BoardHoles.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief21VideoStills.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief21bRoundCompleteBody.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief22SecondPass.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief24aSetupFixes.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief24bPendingClub.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief25Geocode.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief25PendingFollowUps.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief26Search.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief28Geocode.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief29Geocode.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief30Geocode.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief31ResolvedTopTen.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief31TopTen.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief32ClbhouzTen.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief33CourseTopTen.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief34ProfileTenRail.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief35ShareCard.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief37ProfileSectionTitles.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief37aProPronouns.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief38FeedTenRail.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief39TopTenAlertPost.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief40VerifiedTick.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief41Geocode.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief42WatchForYou.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief42aTop100Redirect.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief44TourFlags.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief44aRaceLabels.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief45TenOwnerScore.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief46ClubsBrands.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief47Continue.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief47SkinsGame.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief47aSkinsFinal.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief49ClubhousePostArrival.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief49TopTenAlertsPills.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief50NullLastPlayed.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief50Reminders.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief51EveryPlayedCourse.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief51PlayedReads.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief54PlayedTickPin.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief55FreshGate.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief55Top100Progress.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief56PressFeedback.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief57Rulings.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief57TournamentLive.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief57aTournamentFinal.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief57bTournamentUpcoming.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief57cTournamentSkins.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief57dTournamentCup.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief57eHolesSheet.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief58AvatarPinch.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief58CompareTop100.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief58PushQueueGuard.test.ts",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief59ClubConfirmation.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief60CoachPros.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief62AddendumMedia.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief62CoachRowMedia.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief63CutBoundary.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief63LiveTab.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief63Rulings.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief63aBetween.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief63bStartsToday.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief63cSuspended.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief64News.test.tsx",
+      "baseline": 36,
+      "expected": 36,
+      "executed": 36,
+      "passed": 36,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief65Overview.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief67Players.test.tsx",
+      "baseline": 32,
+      "expected": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief68News.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief69Player.test.tsx",
+      "baseline": 36,
+      "expected": 36,
+      "executed": 36,
+      "passed": 36,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/brief73Top100OneChart.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief74SameWeek.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief77bWaitlist.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief77dPayoff.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/brief77fBandAlignment.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/brief78PlayedRails.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/businessAuthorAppWide.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/businessHeadingCanon.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/businessProfile110.test.tsx",
+      "baseline": 126,
+      "expected": 126,
+      "executed": 126,
+      "passed": 126,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/buttonBaseClassGuard.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/canonicalFullscreenViewer.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/canonicalHeadingFollowups.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/canonicalSectionHeading.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/canonicalSharedHeads.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cardOpenGate.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/caseInsensitivePaths.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/categoryBarGrid.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb102BusinessWelcome.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb103ClubHero.test.tsx",
+      "baseline": 24,
+      "expected": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb105ClubHowItPlays.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb106ClubWhatGolfersSay.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb107ClubVisiting.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb108ClubFeed.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb111RoundScoreLed.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb112BusinessHero.test.tsx",
+      "baseline": 38,
+      "expected": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb115BusinessFollowers.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb117BusinessMentions.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb118BusinessVisiting.test.tsx",
+      "baseline": 37,
+      "expected": 37,
+      "executed": 37,
+      "passed": 37,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb119BusinessPosts.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb49FullscreenGestures.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb49VideoWakeLock.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb50Buffering.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb50BufferingEngine.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb53VerticalWarm.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb57HeroBoardRemovals.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb58LeadersGroup.test.tsx",
+      "baseline": 49,
+      "expected": 49,
+      "executed": 49,
+      "passed": 49,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb60RoundTileCourseLine.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb61SheetDoors.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb65BusinessFixes.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb66BusinessHomeHeader.test.tsx",
+      "baseline": 34,
+      "expected": 34,
+      "executed": 34,
+      "passed": 34,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb67BusinessWeek.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb67BusinessWeekPlacement.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb68DoNext.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb68DoNextPlacement.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb69CourseNameLink.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb70CourseMediaOpensTapped.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb74TeamFixes.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb75DotOneNoticeDot.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb76TeamSectionTwo.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb77TeamInvites.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb78PartC.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb792InviteHistory.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb80BusinessPosts.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb82InsightsFunnel.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb83InsightsLoading.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb83InsightsVisits.test.tsx",
+      "baseline": 35,
+      "expected": 35,
+      "executed": 35,
+      "passed": 35,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb84InsightsAudience.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb85InsightsPosts.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb86InsightsFollowers.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb87SignupAnalytics.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb88InsightsEngagement.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb90ReviewsNeutral.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb92HowItPlays.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb92HowItPlaysPage.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb93HoleByHole.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb94CardAgainstCourse.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cb96WhoPlays.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb971TitleTracking.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cb97TeesRecords.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/cb99InsightsCourse.test.tsx",
+      "baseline": 25,
+      "expected": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ch1ChampionsTidy.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/champions90.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/championsNetSource.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/championsState1.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/championsState2.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/championsState3.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/circleHandicap.test.ts",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/claimCourseSheetRebuild.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/climb.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/club115.test.tsx",
+      "baseline": 39,
+      "expected": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/clubhouseCommentsTappedPost.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cm1Community.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coach108.test.tsx",
+      "baseline": 67,
+      "expected": 67,
+      "executed": 67,
+      "passed": 67,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/coach109.test.tsx",
+      "baseline": 52,
+      "expected": 52,
+      "executed": 52,
+      "passed": 52,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/coach113.test.tsx",
+      "baseline": 76,
+      "expected": 76,
+      "executed": 76,
+      "passed": 76,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/comingUpReads.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/comingUpRules.test.ts",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/commentLikesActor.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/commentPhotoR2.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/commentsNetScore.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/commentsSheetCounts.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/connectDoneChrome.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/connectWhsAttemptRules.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/contentReactionsLikersKey.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseCardV3.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseDetailHeadingCanon.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseGalleryOpening.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/courseGalleryPrefetch.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseHonours.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/courseLately84.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/courseLatelyTiles.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/courseListCardOutlineGuard.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseListCardV2.test.tsx",
+      "baseline": 25,
+      "expected": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/courseListFacesV2.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseListViewToggle.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseMappingOnSync.test.ts",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/coursePageStates87.test.tsx",
+      "baseline": 30,
+      "expected": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursePersonalStatusSplit.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/coursePlaceTagging.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/courseRatingConsistency.test.ts",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/courseRecordSignal.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseTabLower86.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseTees85.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseTitleNameVerdict.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/courseVerdict.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/courseWebsiteSheet.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursesHeroPlaceScrim.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesListPhotoCards.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/coursesListStickyRow.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursesPageLoadGate.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesPageV5Sections.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesPhotoTopScrims.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesRailsUnlimited.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+      "baseline": 45,
+      "expected": 45,
+      "executed": 45,
+      "passed": 45,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesSectionHeads.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursesSectionSettled.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursesTab118.test.tsx",
+      "baseline": 0,
+      "expected": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/coursesTrim80C.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/coursesWholePageHold.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cr1CreatorChoice.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/cr2CreatorProfile.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/cs1CourseLately.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/currentSeason.test.ts",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/currentSeasonRankings.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/dedupeStream.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/defendsParColors.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/dropUnresolvedRounds.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/effectiveCurrentRound.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/ep1EditProfile.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ep21UsernameRule.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/ep2EditProfileYou.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ep3EditProfileGolf.test.tsx",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ep4LinksPrivacy.test.tsx",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ep51SearchAndCarets.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ep52SheetsCropperCoach.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/ep5Completion.test.tsx",
+      "baseline": 39,
+      "expected": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/er1ExploreCommunity.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/er2CreatorsRegion.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/er3LongFormRails.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/expRing1.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/exploreAllTabTrial.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreCardTreatment.test.ts",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreHeroCard.test.tsx",
+      "baseline": 30,
+      "expected": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/exploreNetChips.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/exploreRankCards.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/exploreRatingCountLocales.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreRoundCardEngagement.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreRoundEngagementHooks.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/exploreRoundFeats.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreRoundOfWeekNet.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/exploreRoundShapeUnderParFill.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreRoundTileLikedByNoBubble.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/exploreRoundTreatment.test.ts",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/exploreSheetShell.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/exploreStoryTileTourHero.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/exploreWatchLikeCache.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/featuredRoundChamp.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/featuredRoundCorrections.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/featuredRoundOptionB.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/featuredRoundTrigger.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/featuredTop100Active.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/feedActionsRight.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/feedActorPickerTidy.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/feedCourseBandNoFigure.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/feedEndDot.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/feedGrossDots.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/feedMediaChrome.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/feedPhotoGrid.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/feedPhotoGridCard.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/feedReviewGlass.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/feedRoundNet.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/feedRoundUnderParFill.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/feedTourLead.test.tsx",
+      "baseline": 34,
+      "expected": 34,
+      "executed": 34,
+      "passed": 34,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fix6CommentsSurface.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fix6Cropper.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/fixLiveDot1.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fixOverflowSource.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fixProfileCompare1.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fixProfileCompare1Close.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fixUnblock2.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/followTilesB.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/followUpRulings.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fourFixes.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/freeEmailDomains.parity.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fsNotch1.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/fullBoard117.test.tsx",
+      "baseline": 0,
+      "expected": 41,
+      "executed": 41,
+      "passed": 41,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/fullscreenHoleTileRow.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fullscreenStackAndUploadWhite.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fullscreenViewer79B.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/fullscreenViewerFollow.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/fullscreenViewerStack.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/funnelTracking1.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/g2bTourHeaders.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/g2cRoundsHeader.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/g2dVideoGrids.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/g2eFindPeopleHeader.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/g2fActivityHeader.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/geocodePlayedClubs.test.ts",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/gi1GuestIslandReducedMotion.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/glassToastsOneConfirmation.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/golfTravelCategory.test.ts",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/golferVerificationMessages.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/guestBrowsing.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/guestMintAllowed.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/guestScrollLockShortPage.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/guestSessionHold.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/guestStage2.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/guestStage21.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/guestStage23.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/guestStage24.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/guestStage25.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/guestStage27SwitchOff.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/guestStage3.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/guestSwitchOff.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/handicapReconnectFlow.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/hb2ExploreDock.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/hb3CoursesDock.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/hb4CourseBackName.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/hb6Group1.test.tsx",
+      "baseline": 27,
+      "expected": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/hcpChartTone.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/headerB1.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/headshotS3Encode.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/heroBandsNoDividers.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/heroBoardExpand.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/heroCarouselHandover.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/heroConnectExample.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/heroConnectPanel.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/heroCourseRecordNames.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/heroHeadRender.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/heroStartLine.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/hh3EntryGate.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/hh3HeadToHead.test.tsx",
+      "baseline": 24,
+      "expected": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/holeInlineAutoplay.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/holeMediaVideos.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/holePhotoError.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/holePhotoPicker.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/holePhotoTagging.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/holePhotoVerdict.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/holeTagBatchV3.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/holeTagOwnerControls.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/holeTagSingleToast.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/holeTilesBoardBuild.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/holeViewerItems.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/holeWalkNoRounds.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/homeRailCadence.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/homeRailEmpty.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/hs2ConnectSeat.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/if1InviteSheet.test.tsx",
+      "baseline": 42,
+      "expected": 42,
+      "executed": 42,
+      "passed": 42,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/inboxRailAvatarRing.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/inboxWorkTheQueue.test.ts",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/islandSquircle.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/islandsNav.test.tsx",
+      "baseline": 24,
+      "expected": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/keyboardDismiss.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/kindRails.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/lastFiveCounting.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/latestCoursesRailHeight.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/latestCoursesSection.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/latestHolesSwipeCaption.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/latestReviewMediaTaps.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/latestReviewTap.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/latestReviewsTwoReads.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/launchStatusBar.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/leaderboardRealtimeCoalesce.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/leaderboardsScorePairs.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/leaderboardsSection.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/likesSheetTiers.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/linePicks.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/linkedHandicapDone.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/localeEnglishOnly.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/majorWholeWord.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/media92.test.tsx",
+      "baseline": 25,
+      "expected": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/mediaEmptyAddFlow.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/mediaEmptyStatesR.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/mediaPreviewEdgeBounce.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/mediaRetagOneStep.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/mediaTrayAddTileFirst.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/mediaTrust.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/mediaV3.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberBadgeCard.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/memberDataFreshness.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/memberFaces.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberRadarMessaging.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberRadarRules.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberShotCredit.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/memberShotGalleryLayout.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberShotPosts.test.ts",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/memberShotViewerPolish.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/memberShotsVerticalPaging.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/memberTapProfile.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/membersListRules.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/mentionsPanelPlacement.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/messageThreadNotch.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/messagesAmberGlassBubble.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/messagingHairlineAvatars.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/missingLeaderboards.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/momentReviewPages.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/moveDialogVideoPreview.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ms1MessagesHeadToHead.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/ms3MessagesShare.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/newsFixes.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/newsIslands.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/noPressScale.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/notRoundPostGuard.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ob14LinkedElsewhere.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ob15SetupConnect.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ob1Welcome.test.tsx",
+      "baseline": 81,
+      "expected": 81,
+      "executed": 81,
+      "passed": 81,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ourRecordResultsOnly.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ourRecordV2.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/overflowRightIsland.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/overviewCloseTheGap.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/overviewHeroBStrip.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/overviewHybridPhotoNavigation.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/overviewNarrowFixes.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/overviewNewsRebuild.test.tsx",
+      "baseline": 66,
+      "expected": 66,
+      "executed": 66,
+      "passed": 66,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/overviewRhythm.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/overviewTightIntro.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/overviewTypeScale.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/overviewUpcomingCupRead.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/owgrCronAuth.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/owgrEventGeography.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/owgrParse.test.ts",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pageScroller.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/personalBestsShelf.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pf1ComposerGolf.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pf1bFeedCard.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pf1bPostGolfContext.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pf2HoleGuide.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pf3aVideoComposerMounted.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/pf3bVideoDetails.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pf3bVideoSheet.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/pf3cRoundRules.test.ts",
+      "baseline": 30,
+      "expected": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pf3cRoundUi.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pf3cRoundWrites.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pf4ComposerRules.test.tsx",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/photoCropperWholePhoto.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pickRing.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/pickTees24Hour.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/picksCleanReasons.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/picksEnabledForTour.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/picksSheetCopy.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pk1RecordHeading.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pk2WinnerChance.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/playedGolferNames.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/playedWithTags.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/playerInitialAvatar.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/playerRebuildPage.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/playerSeason.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/playersIslands.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/playersRules.test.ts",
+      "baseline": 34,
+      "expected": 34,
+      "executed": 34,
+      "passed": 34,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/postCourseBandNoRating.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/postFlowNoMember.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/postFlowPlayedWithRounds.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/postFlowRules.test.ts",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postFlowScreens.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postOrReviewSheet.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postPageFollowup.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postPageGolf.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/postReviewTab.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postUploadCoverCorrections.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/postWithErrorSurface.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/previewFix2.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proBadgeMembers.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proCollectionRules.test.ts",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proCollectionSections.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proLabelMemberRows.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proOwgrAtApproval.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proOwnHandicapState.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proOwnerClubs.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proOwnerRedesign.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proPolishAdmin.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proProfileBuildOne.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proProfileBuildOneB.test.tsx",
+      "baseline": 50,
+      "expected": 50,
+      "executed": 50,
+      "passed": 50,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proProfileBuildOneRules.test.ts",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proProfileOwnerMenu.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/proProfileScale.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proProfileSeason.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proResultsSwitchPage.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proSeasonForm.test.tsx",
+      "baseline": 43,
+      "expected": 43,
+      "executed": 43,
+      "passed": 43,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proStatusSurfaceCoverage.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proThreadNameElement.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proVerification1.test.tsx",
+      "baseline": 43,
+      "expected": 43,
+      "executed": 43,
+      "passed": 43,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proVerification2.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proVerification2B.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/proVerification2Hero.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/proWorldRankAdmin.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profile100.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profile101.test.tsx",
+      "baseline": 24,
+      "expected": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/profile103.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/profile104.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/profile106.test.tsx",
+      "baseline": 52,
+      "expected": 52,
+      "executed": 52,
+      "passed": 52,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/profile98.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profile99.test.tsx",
+      "baseline": 29,
+      "expected": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profileAchievementsPane.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profileBioFull.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/profileCoursesArchive.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profileCoursesRecord.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/profileCoverFallback.test.tsx",
+      "baseline": 24,
+      "expected": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/profileHeadingCanon.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/profileHeroClubWhite.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/profileRoundsVoice.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/profileSheetV3.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/publicDeleteAccountAccess.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/pushTitleLength.test.ts",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/rankedPlayerRow.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/rc2Wording.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/rc3Wording.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reactionReadersActor.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/recapOurPicks.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/recordAvatarsKeyboardBar.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/removeBadges1.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/removeBoardHoleMarks.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reportSheetCanon.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewComposerChrome.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewConfirmationRedesign.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewCourseSearch.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewExcerptTextFlow.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewFeedMediaSizing.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewGhostScore.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewGridScores.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewMediaOwnership.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewMentionsPreview.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewPostCard.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewPostScoreBlockB2.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewPostScoreCompact.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewReceiptAverageLine.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewScoreRow.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewSheetCalibration.test.tsx",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewStepOne.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewStepTwo.test.tsx",
+      "baseline": 39,
+      "expected": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/reviewStepTwoBars.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewTile79C.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewVideoPoster.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewVideoTilePosters.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviews91.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewsSample1.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewsState1.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/reviewsState3.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/reviewsState4.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ringNewAnyUnseen.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundAndReviewComments.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundCardFollowCB29.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundCommentsOneIdentity.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundCommentsStacked.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundCourseIds.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundDelay.test.ts",
+      "baseline": 29,
+      "expected": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundDelayOverview.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundDetailNetRead.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundNotificationOverlay.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundPlotLineStrip.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundPlotScale.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundPostConsequence.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundResults.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundShapeCarriesPar.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundShareCard.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundSheetPaging.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundSheetPeek.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/roundSheetSeed.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundTilePlot.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundsGateAnalytics.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/roundsGateLookLock.test.tsx",
+      "baseline": 25,
+      "expected": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/roundsGateShortScreen.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/rsRoundsShelf.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/scheduleAcrossSeasons.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/scheduleIslands.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/scheduleRebuild.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/scheduleSeasonRow.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/scoreLabelSpacing.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/scorecardFeat.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/scorecardGlassAccessibility.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/scorecardHeadPar.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/scorecardSheetBasis.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/scorecardSubjectCopy.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/searchOrderAndFallback.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/searchOverlayYourCourses.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/seasonRecap.test.tsx",
+      "baseline": 31,
+      "expected": 31,
+      "executed": 31,
+      "passed": 31,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/seasonRecapPgaStandings.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/shareCourseName.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/sheetTopV5.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/signInRedesign.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/signinFix1.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/speed95.test.ts",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/speed96.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/speed97.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/sportradarCadence.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/st2SettingsHandicapCard.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/st3SettingsPrivacy.test.tsx",
+      "baseline": 20,
+      "expected": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/st5SettingsYourData.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/standoutRounds.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/stickySafeAreaGate.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/stillToRate.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/suggestionReasonLine.test.ts",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/syntheticScrubberOwnerKey.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/t100Race.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/top100CompareCss.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/top100DefaultList.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/top100GolfersVersus.test.tsx",
+      "baseline": 42,
+      "expected": 42,
+      "executed": 42,
+      "passed": 42,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/top100Ticks80B.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/topTenShareCard.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/topTenTileWidth.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourCloseOnlyWhenFinal.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourCoursePhotoResolver.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourDockCorrections.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourHeroRefinements.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourHubN2Shell.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourInterpolationGuard.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourIsland.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourIslandStarts.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourLeaderboardReads.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourLeaderboardRebuild.test.tsx",
+      "baseline": 27,
+      "expected": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourMenuLiveBoard.test.tsx",
+      "baseline": 21,
+      "expected": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourNewsCard.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourNewsPage.test.tsx",
+      "baseline": 31,
+      "expected": 31,
+      "executed": 31,
+      "passed": 31,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourOverviewDesignA.test.ts",
+      "baseline": 62,
+      "expected": 62,
+      "executed": 62,
+      "passed": 62,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewGate.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourOverviewHeadsCanon.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourOverviewHeroFixes.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48.test.tsx",
+      "baseline": 37,
+      "expected": 37,
+      "executed": 37,
+      "passed": 37,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48d.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewMagazineCopy.test.ts",
+      "baseline": 26,
+      "expected": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourOverviewMergedAiry.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewMovementColumn.test.ts",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewNotStarted.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewPicksChipsFullBoard.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourOverviewPicksTeeLine.test.tsx",
+      "baseline": 17,
+      "expected": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourOverviewScorecardTap.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewShellV2.test.tsx",
+      "baseline": 22,
+      "expected": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourOverviewWhatsNext.test.ts",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourPlayerHeroBand.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourPlayoffShortenedEvents.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourPro114.test.tsx",
+      "baseline": 51,
+      "expected": 51,
+      "executed": 51,
+      "passed": 51,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourRetirement.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourRoundHandoverEvidence.test.ts",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourScorecardProfileDoor.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourSheetHeadingCanon.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourSheetsAndTeeTimes.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourSlotStates.test.tsx",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourSlotVisit.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourSubTabHeader.test.tsx",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourSyncBatching.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tourSyncOverviewBoards.test.ts",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tourSyncTournamentWrites.test.ts",
+      "baseline": 16,
+      "expected": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tourhubColumnKeys.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tournamentHeadRules.test.ts",
+      "baseline": 102,
+      "expected": 102,
+      "executed": 102,
+      "passed": 102,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tournamentNotch.test.ts",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/tournamentPickInsights.test.tsx",
+      "baseline": 45,
+      "expected": 45,
+      "executed": 45,
+      "passed": 45,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tournamentSectionHeads.test.tsx",
+      "baseline": 10,
+      "expected": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tournamentV3Page.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/tournamentV3Rules.test.ts",
+      "baseline": 60,
+      "expected": 60,
+      "executed": 60,
+      "passed": 60,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tournamentV3Sections.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/tournamentsCacheNonStrokeGate.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/trajectorySparklinePoints.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/unknownConnectionFallback.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/upcomingHeroNewOrder.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/upcomingLastYearBoard.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/upcomingLastYearWon.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/upcomingOverviewPlus.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/useCourseReviewSample.test.ts",
+      "baseline": 2,
+      "expected": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/useEffectiveRound.test.tsx",
+      "baseline": 28,
+      "expected": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/useOptimisticReviewUpdate.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/useSingleReviewContext.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/venueCountryCodes.test.ts",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/venuePlace.test.ts",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/videoAudioAnalytics.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/videoAudioRoleRecovery.test.tsx",
+      "baseline": 15,
+      "expected": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/videoCreditPushRoute.test.ts",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/videoPosterPick.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/viewPost1Composer.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/viewPost1Navigation.test.tsx",
+      "baseline": 13,
+      "expected": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/viewerContent.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/viewerFixes.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/voiceReviewFormat.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/voiceReviewHint.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/voiceReviewOutcomes.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/wagrAdmin.test.tsx",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/wagrAmBadge.test.tsx",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/wagrProfileLine.test.tsx",
+      "baseline": 12,
+      "expected": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/wagrProfileLinePage.test.tsx",
+      "baseline": 1,
+      "expected": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/wagrRankingTab.test.tsx",
+      "baseline": 32,
+      "expected": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/wagrSettings.test.tsx",
+      "baseline": 33,
+      "expected": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/watchPageRules.test.ts",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/webHome2.test.tsx",
+      "baseline": 25,
+      "expected": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/webHomeFixes.test.tsx",
+      "baseline": 29,
+      "expected": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/wf1FindPeople.test.tsx",
+      "baseline": 27,
+      "expected": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/wf2FeedRail.test.tsx",
+      "baseline": 32,
+      "expected": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/wfFixRail.test.tsx",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayed.test.tsx",
+      "baseline": 18,
+      "expected": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayedHero.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV4.test.tsx",
+      "baseline": 7,
+      "expected": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV6.test.tsx",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/whsFetchCore13.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/whsQueueRules.test.ts",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/whsReleaseStamp.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/worldRankingsRebuild.test.tsx",
+      "baseline": 36,
+      "expected": 36,
+      "executed": 36,
+      "passed": 36,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/ws1WatchTop.test.tsx",
+      "baseline": 44,
+      "expected": 44,
+      "executed": 44,
+      "passed": 44,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/ws2WatchMiddle.test.tsx",
+      "baseline": 23,
+      "expected": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/yc2YourCoursesOpen.test.tsx",
+      "baseline": 46,
+      "expected": 46,
+      "executed": 46,
+      "passed": 46,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/youAndTour.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/youTab89.test.ts",
+      "baseline": 19,
+      "expected": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/youTabBoardList.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/youTabCircleNames.test.ts",
+      "baseline": 6,
+      "expected": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/youTabDerivations.test.ts",
+      "baseline": 14,
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed",
+      "shard": 1
+    },
+    {
+      "file": "src/test/youTabNoGate.test.ts",
+      "baseline": 9,
+      "expected": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/youTabStandings.test.tsx",
+      "baseline": 8,
+      "expected": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/youTabState1.test.ts",
+      "baseline": 5,
+      "expected": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed",
+      "shard": 3
+    },
+    {
+      "file": "src/test/youTabState2.test.tsx",
+      "baseline": 4,
+      "expected": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/yourHundredPeek.test.tsx",
+      "baseline": 11,
+      "expected": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed",
+      "shard": 2
+    },
+    {
+      "file": "src/test/yourPickRemoval.test.tsx",
+      "baseline": 3,
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed",
+      "shard": 1
+    }
+  ]
+}

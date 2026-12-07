@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ src/test/fullBoard117.test.tsx (41 tests) 880ms
+ ✓ src/test/fixOverflowSource.test.ts (9 tests) 3449ms
+   ✓ FIX_OVERFLOW_1 scoped source contracts > all non-test inline grids declare columns except the three wizard-owned files  3415ms
+
+ Test Files  2 passed (2)
+      Tests  50 passed (50)
+   Start at  08:58:03
+   Duration  7.93s (transform 1.25s, setup 463ms, collect 2.98s, tests 4.33s, environment 3.95s, prepare 349ms)
+
+JSON report written to /dev-server/.lovable/reports/brief118/approved-grid/focused.json

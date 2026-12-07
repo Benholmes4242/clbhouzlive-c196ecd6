@@ -174,6 +174,7 @@ export function FullBoardSheet({ open, onClose, tournamentId, meta, entries }: P
         background: 'transparent',
         color: 'rgba(248,250,252,0.75)',
         display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
         placeItems: 'center',
         padding: 0,
         cursor: 'pointer',

@@ -4,7 +4,7 @@
 - [x] Apply exactly the 21 approved corrections; #13 retains adjacent ranked 10px and separate 0px/22px/12px boundary assertions; only #14/#20/#21 rename cases.
 - [x] Apply the two subsequently approved test-only corrections (class/source z-index and direct sibling adjacency); all other assertions and counts unchanged.
 - [x] Fresh shard 2 passed 3,067/3,067 in one call; discarded prior partial output, no split needed; committed `50d2d363c3`.
-- [ ] STOP: shard 3 passed 3,162/3,163; fixOverflowSource:66 reports FullBoardSheet search-button grid lacks columns. One-line app-only proposal awaits approval; shard 4, screenshots and final verified totals blocked.
+- [ ] Approved continuation: add only explicit search-button grid columns; verify fixOverflowSource/fullBoard117, rerun shard 3 fresh and then shard 4 sequentially with evidence commits, reconcile all files and attempt both briefs' screenshots.
 - [x] Write Brief 117 report with source-audited Nedbank THRU cause, other changed board states and saved counts; final joint verification remains pending.
 - [x] Rebuild the hero and shared Courses/Top 100 switcher from canonical course-page pieces.
 - [x] Move every Courses-tab section to Head86 and the signed-off spacing, leads, tiles and loading shells.
