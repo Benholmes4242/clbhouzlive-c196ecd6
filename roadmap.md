@@ -9,8 +9,9 @@
 - [x] Add coachingStates122 (158/159), run all 94 affected files once (1,881/1,956); STOP with all 75 failures, no existing test edits or reruns.
 - [x] Apply approved mocks/expectations, restore non-overlap naming toasts, and add one unconnected case; no unrelated changes.
 - [x] Approved quoted Withdraw selector only; concrete p_link_id:i assertion unchanged, case and coachingStates122 159/159 passed.
-- [ ] Second affected gate STOP: 1,953/1,957 across 94 files; four prior correction mistakes await exact test-only approval in .lovable/reviews/brief122-rerun-stop.md; no reruns or shards.
-- [ ] After a clean affected gate, run four sequential JSON shards, commit evidence per shard, and reconcile every filename against expected 12,751 / 1,071; final report/device evidence remain pending.
+- [x] Apply the four exactly approved test-only corrections after the second stop; all 94 affected files pass 1,957/1,957, with no app edits.
+- [x] Four sequential JSON shards pass 2,591 + 3,636 + 3,081 + 3,443; every filename reconciles to 12,751/12,751 across 1,071/1,071, evidence committed per shard and final report/audit completed.
+- [ ] Signed-in Brief 122 coaching write/readback and requested 390px/320px states: blocked here by user-managed Supabase refusing session mint; Ben checks on device.
 
 ## Brief 121 — Coaching dates and peer sharing
 - [x] Ben ruled the three conflicts: Activity follows mock (no preview); waiting manage sheet uses both new switches; step 3 uses the brief's neutral wording.
