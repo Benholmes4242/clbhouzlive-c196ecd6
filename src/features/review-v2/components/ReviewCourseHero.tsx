@@ -17,10 +17,12 @@ export function ReviewCourseHero({ courseId, courseRegion, subCountry, country, 
   const morph = useComposerFlowStore(s => s.morphCourseId) === courseId && !!courseId;
   const kicker = courseMastheadKicker({ sub_country: subCountry, region: courseRegion, country }, standing);
   return <div data-photo-header className={`rv2-photo${className ? ` ${className}` : ''}`} style={{ position: 'relative', height: height, ...(className ? {} : { paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }) }}>
-    {thumbnail ? <img src={thumbnail} alt="" data-morph-photo={morph || undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition, ...(morph ? { viewTransitionName: 'review-course-photo' } : null) } as CSSProperties} />
-      : <div style={{ position: 'absolute', inset: 0, background: 'var(--post-review-photo-fallback)' }} />}
-    <PhotoBandFade canvas={RV2.canvas} />
+    <div className="rv2-photo-layer" data-morph-layer={morph || undefined} style={{ position: 'absolute', inset: 0, ...(morph ? { viewTransitionName: 'review-course-photo' } : null) } as CSSProperties}>
+      {thumbnail ? <img src={thumbnail} alt="" data-morph-photo={morph || undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition }} />
+        : <div style={{ position: 'absolute', inset: 0, background: 'var(--post-review-photo-fallback)' }} />}
+      <PhotoBandFade canvas={RV2.canvas} />
+    </div>
     {children}
-    <div style={{ ...(className ? { position: 'absolute' as const, left: 20, right: 20, bottom: 14 } : { position: 'relative' as const, margin: '0 20px' }) }}><CourseMasthead as="div" photoBand nameClamp={2} kicker={kicker} name={name ?? ''} place={country || null}>{reference}</CourseMasthead></div>
+    <div style={{ ...(morph ? { viewTransitionName: 'review-course-masthead' } : null), ...(className ? { position: 'absolute' as const, left: 20, right: 20, bottom: 14 } : { position: 'relative' as const, margin: '0 20px' }) }}><CourseMasthead as="div" photoBand nameClamp={2} kicker={kicker} name={name ?? ''} place={country || null}>{reference}</CourseMasthead></div>
   </div>;
 }

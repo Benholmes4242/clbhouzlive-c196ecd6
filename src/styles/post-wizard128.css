@@ -229,7 +229,7 @@
 .pw-hero-photo[data-fading=true]{animation:pw134-fade 150ms ease both}
 @keyframes pw134-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.pw-hero-photo[data-fading=true]{animation:none}}
-.pw-hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;z-index:1}
+.pw-hero-play{position:absolute;width:44px;height:44px;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;z-index:1}
 [data-testid=strip-tile][data-shown]::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px #F8FAFC;pointer-events:none;z-index:2}
 .pw-tagged-done{flex:none;margin-left:auto;padding:0 0 0 8px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#F8FAFC;cursor:pointer;letter-spacing:0}
 .pw-tagged-done:active{opacity:.7}

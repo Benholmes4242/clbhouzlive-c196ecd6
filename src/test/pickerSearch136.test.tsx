@@ -80,8 +80,9 @@ describe('Brief 136 expanding', () => {
     expect(document.activeElement).not.toBe(field());
     expect(screen.queryByTestId('bottom-sheet')).toBeNull();
     const css = readFileSync('src/features/composer-flow/post-review-picker.css', 'utf8');
-    expect(css).toContain('.prp[data-view=search] .prp-blur{background:rgba(10,10,12,calc(.80 * var(--prp-k)))}');
-    expect(css).toContain('.prp[data-view=search] .prp-tile[data-tile=review]{overflow:hidden;cursor:default;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}');
+    expect(css).toContain('.prp-blur{background:rgba(10,10,12,calc(.80 * var(--prp-k)))');
+    expect(css).toContain('border-radius:28px;background:rgba(255,255,255,.05);');
+    expect(css).toContain('border:1px solid rgba(255,255,255,.12);padding:20px');
   });
   it('tracks review_search_opened on every expand', () => {
     mount();

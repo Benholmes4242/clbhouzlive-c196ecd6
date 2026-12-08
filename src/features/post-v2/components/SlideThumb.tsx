@@ -23,7 +23,7 @@ export function StillShimmer() {
 export function PlayGlyph({ size = 22 }: { size?: number }) {
   return (
     <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-      <span style={{ width: size, height: size, borderRadius: 999, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ width: size, height: size, minWidth: size, flex: 'none', borderRadius: 999, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <svg width={size * 0.42} height={size * 0.42} viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z" /></svg>
       </span>
     </span>

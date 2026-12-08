@@ -2,10 +2,10 @@
 .prp{position:fixed;inset:0;touch-action:none}
 .prp-blur{position:absolute;inset:0;background:rgba(10,10,12,.92)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-  .prp-blur{-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);background:rgba(10,10,12,.55)}
+  .prp-blur{-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);background:rgba(10,10,12,.80)}
 }
 .prp-col{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:10px}
-.prp-tile{flex:1 1 0;min-height:0;position:relative;box-sizing:border-box;border-radius:28px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8FAFC;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.prp-tile{flex:1 1 0;min-height:0;position:relative;box-sizing:border-box;border-radius:28px;background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8FAFC;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .prp-tile:focus-visible{box-shadow:0 0 0 2px #F7931E}
 .prp-disc{flex:none;width:56px;height:56px;border-radius:50%;background:#F8FAFC;color:#0A0A0C;display:grid;place-items:center}
 .prp-disc svg{width:24px;height:24px;display:block}
@@ -13,11 +13,11 @@
 .prp-line{margin:6px 0 0;font-size:14.5px;font-weight:400;line-height:1.4;color:rgba(248,250,252,.66);max-width:280px}
 .prp-tile[data-tight] .prp-line{display:none}
 .prp-chips{margin-top:16px;display:flex;justify-content:center;flex-wrap:nowrap;gap:8px;width:100%}
-.prp-chip{box-sizing:border-box;display:block;min-width:0;max-width:calc(50% - 4px);height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#F8FAFC;font:inherit;font-size:12.5px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.prp-chip{box-sizing:border-box;display:block;min-width:0;max-width:calc(50% - 4px);height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.36);background:transparent;color:#F8FAFC;font:inherit;font-size:12.5px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .prp-chips[data-count="1"] .prp-chip{max-width:100%}
 .prp-actions{margin-top:20px;width:100%;max-width:320px;display:flex;gap:8px}
 .prp-actions .pw-input-owner{flex:1 1 0;min-width:0;display:flex}
-.prp-btn{flex:1 1 0;min-width:0;width:100%;height:46px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.28);color:#F8FAFC;cursor:pointer;position:relative}
+.prp-btn{flex:1 1 0;min-width:0;width:100%;height:46px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.36);color:#F8FAFC;cursor:pointer;position:relative}
 .prp-btn svg{width:16px;height:16px;flex:none}
 .prp-btn[data-filled]{background:#F8FAFC;color:#0A0A0C;border-color:#F8FAFC}
 @media (max-width:359.98px){
@@ -49,17 +49,16 @@
 /* ── Brief 136 (mock136): Find a course grows the Review tile into the search. ── */
 .prp{--prp-dy:0px;--prp-k:1}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-  .prp-blur{background:rgba(10,10,12,calc(.55 * var(--prp-k)));-webkit-backdrop-filter:blur(calc(26px * var(--prp-k))) saturate(1.3);backdrop-filter:blur(calc(26px * var(--prp-k))) saturate(1.3);transition:background-color 300ms cubic-bezier(.2,.8,.2,1)}
-  .prp[data-view=search] .prp-blur{background:rgba(10,10,12,calc(.80 * var(--prp-k)))}
+  .prp-blur{background:rgba(10,10,12,calc(.80 * var(--prp-k)));-webkit-backdrop-filter:blur(calc(26px * var(--prp-k))) saturate(1.3);backdrop-filter:blur(calc(26px * var(--prp-k))) saturate(1.3)}
 }
 .prp-col{transform:translateY(var(--prp-dy));transition:bottom 250ms cubic-bezier(.17,.59,.4,.77)}
 .prp[data-dragging] .prp-col,.prp[data-dragging] .prp-blur{transition:none}
 .prp[data-springing] .prp-col{transition:transform 220ms cubic-bezier(.2,.8,.2,1),bottom 250ms cubic-bezier(.17,.59,.4,.77)}
 .prp[data-springing] .prp-blur{transition:background-color 220ms cubic-bezier(.2,.8,.2,1),backdrop-filter 220ms cubic-bezier(.2,.8,.2,1),-webkit-backdrop-filter 220ms cubic-bezier(.2,.8,.2,1)}
 .prp-tile[data-tile=review]>:not(.prp-x){opacity:1;transition:opacity 160ms ease 120ms}
-.prp-tile{transition:flex-grow 300ms cubic-bezier(.2,.8,.2,1),background-color 300ms cubic-bezier(.2,.8,.2,1),border-color 300ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 180ms ease,margin-top 300ms cubic-bezier(.2,.8,.2,1)}
+.prp-tile{transition:flex-grow 300ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 180ms ease,margin-top 300ms cubic-bezier(.2,.8,.2,1)}
 .prp[data-expanded-once]:not([data-closing]) .prp-tile{animation:none}
-.prp[data-view=search] .prp-tile[data-tile=review]{overflow:hidden;cursor:default;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.prp[data-view=search] .prp-tile[data-tile=review]{overflow:hidden;cursor:default}
 .prp[data-view=search] .prp-tile[data-tile=review]>:not(.prp-x){opacity:0;pointer-events:none;transition:opacity 120ms ease}
 .prp[data-view=search] .prp-tile[data-tile=post]{flex-grow:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-10px;overflow:hidden;opacity:0;transform:translateY(24px);pointer-events:none}
 .prp-x{position:absolute;inset:0;z-index:1;display:flex;align-items:stretch;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 120ms ease;text-align:left;cursor:default}
@@ -128,4 +127,11 @@
 ::view-transition-group(review-course-photo){animation-duration:450ms;animation-timing-function:cubic-bezier(.2,.8,.2,1);overflow:hidden;border-radius:0}
 ::view-transition-image-pair(review-course-photo){overflow:hidden;animation:prp-photo-corners 450ms cubic-bezier(.2,.8,.2,1) both}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:300ms}
+/* Brief 138 §3: the photo layer (photo + its PhotoBandFade) morphs; neither snapshot stretches. */
+::view-transition-old(review-course-photo),::view-transition-new(review-course-photo){object-fit:cover;height:100%;width:100%}
+/* The masthead is new-only: hidden until 250ms, then a 200ms fade with a 6px rise. */
+::view-transition-old(review-course-masthead){display:none}
+::view-transition-group(review-course-masthead){animation:none}
+::view-transition-new(review-course-masthead){animation:prp-masthead-in 200ms ease-out 250ms both}
+@keyframes prp-masthead-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes prp-photo-corners{from{border-radius:15px}to{border-radius:0}}
