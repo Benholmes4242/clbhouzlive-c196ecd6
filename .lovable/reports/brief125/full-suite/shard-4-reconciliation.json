@@ -1,0 +1,14 @@
+{
+ "shard": "4",
+ "total": 3554,
+ "passed": 3554,
+ "failed": 0,
+ "suites": 815,
+ "failedSuites": 0,
+ "files": 270,
+ "expectedFiles": 270,
+ "expectedTests": 3554,
+ "fails": [],
+ "deltas": {},
+ "runtimeErrors": null
+}
