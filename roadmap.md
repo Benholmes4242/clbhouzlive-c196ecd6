@@ -1,3 +1,9 @@
+# Brief 133 — A push never repeats its own text
+- [x] Deduplicate outgoing overflow bodies and add the six approved short titles; queue and Activity rows untouched.
+- [ ] Run new and affected tests, then four sequential shards with each JSON committed before the next; reconcile against 13,031 / 1,081.
+- [ ] Deploy process-push-queue and write the report with record commits.
+- [ ] Ben checks review-like delivery on device after deployment.
+
 # Brief 132 — Expanded course map never opens blank
 - [x] Reproduce the blank sheet: desktop Chromium retains a 300px canvas inside a 379px container and two live maps; no style, token or WebGL error observed there.
 - [x] Create only after a non-zero ResizeObserver measurement, resize thereafter, pause the course preview, and provide loading/static fallbacks with one status event per open.

@@ -1,5 +1,7 @@
 /** Final outgoing-only guard: queue/Activity titles remain untouched. All sends
- * pass through this pure helper; provider copy never writes back into the row. */
+ * pass through this pure helper; provider copy never writes back into the row.
+ * Overflow deduplication compares normalised sentences but sends the original
+ * body unchanged, preserving punctuation and detail without repeating the title. */
 import { PUSH_TITLE_MAX, type PushCopy } from '../_shared/pushCopy.ts';
 
 const TITLES: Record<string, string> = {
@@ -12,15 +14,25 @@ const TITLES: Record<string, string> = {
   review_response_posted: '💬 Response to your review',
   business_member_added: 'Added to a business team',
   business_team_added: 'Added to a business team',
+  reaction: '❤️ New like',
+  like: '❤️ New like',
+  post_like: '❤️ New like',
+  review_like: '❤️ New like',
+  mention: '@ You were mentioned',
+  tag: '🏷️ You were tagged',
 };
+
+const normaliseSentence = (text: string): string => text.trim().toLowerCase().replace(/[.!?]+$/, '').trimEnd();
 
 export function outgoingPushCopy(title: string, body: string, type: string | null, data: { parent_comment_id?: unknown } = {}): PushCopy {
   if (title.length <= PUSH_TITLE_MAX) return { title, body };
+  const normalisedTitle = normaliseSentence(title);
+  const bodyRepeatsTitle = normalisedTitle.length > 0 && normaliseSentence(body).startsWith(normalisedTitle);
   const opening = /[.!?]$/.test(title) ? title : `${title}.`;
   // comments_v2_notify encodes ordinary replies as comment + parent_comment_id.
   const outgoingType = type === 'comment' && data.parent_comment_id ? 'comment_reply' : type;
   return {
     title: (outgoingType && TITLES[outgoingType]) || 'clbhouz',
-    body: body ? `${opening} ${body}` : opening,
+    body: bodyRepeatsTitle ? body : body ? `${opening} ${body}` : opening,
   };
 }
