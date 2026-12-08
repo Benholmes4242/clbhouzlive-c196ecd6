@@ -80,7 +80,7 @@ describe('PF3A mounted composer media transitions', () => {
     expect(primary()).toBeEnabled();
     // Translation mocks intentionally return ''; assert the mode and real
     // button, not invented translations or modified production defaults.
-    fireEvent.click(screen.getByRole('button', { name: 'Photo 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit photo 2' }));
     const mediaSheet = screen.getByRole('dialog', { name: '' });
     const removeButtons = within(mediaSheet).getAllByRole('button', { name: 'Remove' });
     const removePhoto = removeButtons[1];

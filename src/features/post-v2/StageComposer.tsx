@@ -1187,11 +1187,10 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
 
   // Brief 134 §4: a tile tap only shows the shot in the hero; the + Tag chip
   // alone opens "What's in this shot?".
-  // With no course there is no chip, so the tile keeps opening the editor as
-  // before (flagged for Ben's ruling in the Brief 134 report).
+  // Ben's ruling (Option B): this holds with or without a course; only the
+  // pencil opens the editor.
   const openShot = (i: number) => {
     setHeroShotId(state.media[i]?.id ?? null);
-    if (state.courses.length === 0) { setActiveIndex(i); setOpenMediaIndex(i); }
   };
   const openTag = (i: number) => {
     setActiveIndex(i);

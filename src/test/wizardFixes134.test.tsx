@@ -7,13 +7,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const h = vi.hoisted(() => ({ actor: { type: 'personal', id: 'me', name: 'Me' }, submit: vi.fn(), reset: vi.fn(), dirty: true }));
+const h = vi.hoisted(() => ({ actor: { type: 'personal', id: 'me', name: 'Me' }, submit: vi.fn(), reset: vi.fn(), dirty: true, media: [{ id: 'photo', type: 'image', previewUrl: '/photo.jpg', frame: 'original' }] as Array<Record<string, unknown>> }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: { id: 'me' } }) }));
 vi.mock('@/features/post-v2/hooks/useComposerActor', () => ({ useComposerActor: () => ({ activeActor: h.actor, selectActor: vi.fn(), applyDraftActor: vi.fn() }) }));
 vi.mock('@/features/post-v2/hooks/usePostSubmit', () => ({ usePostSubmit: () => ({ submit: h.submit, submitting: false }) }));
 vi.mock('@/features/post-v2/hooks/useStageComposer', () => ({ MAX_MEDIA: 10, useStageComposer: () => ({
-  state: { media: [{ id: 'photo', type: 'image', previewUrl: '/photo.jpg', frame: 'original' }], caption: 'New post', courses: [], course: null, activeIndex: 0, scheduledAt: null, dirty: h.dirty },
+  state: { media: h.media, caption: 'New post', courses: [], course: null, activeIndex: 0, scheduledAt: null, dirty: h.dirty },
   addFiles: vi.fn(), removeAt: vi.fn(), reorder: vi.fn(), setActiveIndex: vi.fn(), updateActive: vi.fn(), setCaption: vi.fn(), setCourse: vi.fn(), setCourses: vi.fn(), setScheduledAt: vi.fn(), restoreDraft: vi.fn(), hydrate: vi.fn(), reset: h.reset,
 }) }));
 vi.mock('@/features/post-v2/hooks/useDrafts', () => ({ useDrafts: () => ({ drafts: [], save: vi.fn(), remove: vi.fn() }) }));
@@ -51,7 +51,7 @@ const media = (id: string, type: 'image' | 'video' = 'image'): StageMediaItem =>
 const person = (id: string, sameRound = false): WithCandidate => ({ id, name: `First${id} Last${id}`, avatarUrl: null, sameRound, lastInteraction: '' } as WithCandidate);
 const src = (p: string) => readFileSync(p, 'utf8');
 
-beforeEach(() => { h.dirty = true; });
+beforeEach(() => { h.dirty = true; h.media = [{ id: 'photo', type: 'image', previewUrl: '/photo.jpg', frame: 'original' }]; });
 afterEach(cleanup);
 
 describe('Brief 134 §1 review search opens at full height', () => {
@@ -98,6 +98,19 @@ describe('Brief 134 §4 tapping a shot shows it', () => {
     expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'b');
     rerender(<WizardHero {...props} media={[media('a')]} shownId="b" />);
     expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'a');
+  });
+});
+
+describe('Ben ruling (Brief 134 Option B): a tile tap with no course', () => {
+  it('changes the photo at the top and opens no dialog', async () => {
+    h.media = [{ id: 'a', type: 'image', previewUrl: '/a.jpg', frame: 'original' }, { id: 'b', type: 'image', previewUrl: '/b.jpg', frame: 'original' }];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
+    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'a');
+    const dialogs = document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length;
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Photo 2' })); });
+    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'b');
+    expect(document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length).toBe(dialogs);
   });
 });
 

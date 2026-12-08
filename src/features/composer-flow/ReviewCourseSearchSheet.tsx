@@ -82,7 +82,7 @@ export default function ReviewCourseSearchSheet({ open, userId, onClose, onPick,
 function SkeletonSection({ list, title }: { list: PickList; title: string }) {
   return (
     <section className="rcs-section" data-skeleton-list={list} data-skeleton="true" aria-hidden="true">
-      <h2 data-eyebrow="review-course-search-sheet-1" style={{ color: A.INK }}>{title}</h2>
+      <h2 style={{ color: A.INK }}>{title}</h2>
       <div className="rcs-rows">{[0, 1].map(i => (
         <div key={i} className="rcs-row rcs-skel" data-testid="rcs-skeleton-row">
           <span className="rcs-thumb" />
