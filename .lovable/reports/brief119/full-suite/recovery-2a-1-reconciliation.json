@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-2a-1",
+  "command": "bunx vitest run src/test/categoryBarGrid.test.tsx src/test/cb100CoursesRowCaption.test.tsx src/test/cb101ReplySheetLine.test.tsx src/test/cb102BusinessWelcome.test.tsx src/test/cb103ClubHero.test.tsx src/test/cb104ClubYou.test.tsx src/test/cb105ClubHowItPlays.test.tsx src/test/cb106ClubWhatGolfersSay.test.tsx src/test/cb107ClubVisiting.test.tsx src/test/cb108ClubFeed.test.tsx src/test/cb109MediaFirstEverywhere.test.tsx src/test/cb110CourseReviewsLanding.test.tsx src/test/cb111RoundScoreLed.test.tsx src/test/cb112BusinessHero.test.tsx src/test/cb113BusinessYouCard.test.tsx src/test/cb114BusinessNearby.test.tsx src/test/cb115BusinessFollowers.test.tsx src/test/cb116NameCoach.test.tsx src/test/cb117BusinessMentions.test.tsx src/test/cb118BusinessVisiting.test.tsx src/test/cb119BusinessPosts.test.tsx src/test/cb49FullscreenGestures.test.tsx src/test/cb49VideoWakeLock.test.tsx src/test/cb50Buffering.test.ts src/test/cb50BufferingEngine.test.tsx src/test/cb52VideoTimings.test.ts src/test/cb531WarmQuality.test.ts src/test/cb53VerticalWarm.test.ts src/test/cb56LikedByReserve.test.tsx src/test/cb57HeroBoardRemovals.test.tsx src/test/cb58LeadersGroup.test.tsx src/test/cb60RoundTileCourseLine.test.tsx src/test/cb61SheetDoors.test.tsx src/test/cb65BusinessFixes.test.tsx src/test/cb66BusinessHomeHeader.test.tsx src/test/cb67BusinessWeek.test.tsx src/test/cb67BusinessWeekPlacement.test.tsx src/test/cb68DoNext.test.tsx src/test/cb68DoNextPlacement.test.tsx src/test/cb69CourseNameLink.test.tsx src/test/cb70CourseMediaOpensTapped.test.tsx src/test/cb71ImageUploadName.test.ts src/test/cb74TeamFixes.test.tsx src/test/cb75DotOneNoticeDot.test.tsx src/test/cb75TeamSectionOne.test.tsx src/test/cb76TeamSectionTwo.test.tsx src/test/cb77TeamInvites.test.tsx src/test/cb78PartC.test.tsx src/test/cb78TeamSectionFour.test.tsx src/test/cb792InviteHistory.test.tsx src/test/cb79InvitePage.test.tsx src/test/cb80BusinessPosts.test.tsx src/test/cb82InsightsFunnel.test.tsx src/test/cb831InsightsPostCount.test.tsx src/test/cb83InsightsLoading.test.tsx src/test/cb83InsightsVisits.test.tsx src/test/cb84InsightsAudience.test.tsx src/test/cb85InsightsPosts.test.tsx src/test/cb86InsightsFollowers.test.tsx src/test/cb87SignupAnalytics.test.tsx src/test/cb88InsightsEngagement.test.tsx src/test/cb89InsightsReviews.test.tsx src/test/cb90ReviewsNeutral.test.tsx src/test/cb91CoursesTop.test.tsx src/test/cb92HowItPlays.test.tsx src/test/cb92HowItPlaysPage.test.tsx src/test/cb93HoleByHole.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-2a-1.json",
+  "exitCode": 0,
+  "durationSeconds": 93.12,
+  "tests": 1036,
+  "passed": 1036,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/categoryBarGrid.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb100CoursesRowCaption.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb101ReplySheetLine.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb102BusinessWelcome.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb103ClubHero.test.tsx",
+      "baseline": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb104ClubYou.test.tsx",
+      "baseline": 31,
+      "executed": 31,
+      "passed": 31,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb105ClubHowItPlays.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb106ClubWhatGolfersSay.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb107ClubVisiting.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb108ClubFeed.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb109MediaFirstEverywhere.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb110CourseReviewsLanding.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb111RoundScoreLed.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb112BusinessHero.test.tsx",
+      "baseline": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb113BusinessYouCard.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb114BusinessNearby.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb115BusinessFollowers.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb116NameCoach.test.tsx",
+      "baseline": 45,
+      "executed": 45,
+      "passed": 45,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb117BusinessMentions.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb118BusinessVisiting.test.tsx",
+      "baseline": 37,
+      "executed": 37,
+      "passed": 37,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb119BusinessPosts.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb49FullscreenGestures.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb49VideoWakeLock.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb50Buffering.test.ts",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb50BufferingEngine.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb52VideoTimings.test.ts",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb531WarmQuality.test.ts",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb53VerticalWarm.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb56LikedByReserve.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb57HeroBoardRemovals.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb58LeadersGroup.test.tsx",
+      "baseline": 49,
+      "executed": 49,
+      "passed": 49,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb60RoundTileCourseLine.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb61SheetDoors.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb65BusinessFixes.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb66BusinessHomeHeader.test.tsx",
+      "baseline": 34,
+      "executed": 34,
+      "passed": 34,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb67BusinessWeek.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb67BusinessWeekPlacement.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb68DoNext.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb68DoNextPlacement.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb69CourseNameLink.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb70CourseMediaOpensTapped.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb71ImageUploadName.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb74TeamFixes.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb75DotOneNoticeDot.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb75TeamSectionOne.test.tsx",
+      "baseline": 35,
+      "executed": 35,
+      "passed": 35,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb76TeamSectionTwo.test.tsx",
+      "baseline": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb77TeamInvites.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb78PartC.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb78TeamSectionFour.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb792InviteHistory.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb79InvitePage.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb80BusinessPosts.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb82InsightsFunnel.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb831InsightsPostCount.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb83InsightsLoading.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb83InsightsVisits.test.tsx",
+      "baseline": 35,
+      "executed": 35,
+      "passed": 35,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb84InsightsAudience.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb85InsightsPosts.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb86InsightsFollowers.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb87SignupAnalytics.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb88InsightsEngagement.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb89InsightsReviews.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb90ReviewsNeutral.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb91CoursesTop.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb92HowItPlays.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb92HowItPlaysPage.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb93HoleByHole.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    }
+  ]
+}
