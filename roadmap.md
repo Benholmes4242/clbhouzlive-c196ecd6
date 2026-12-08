@@ -3,9 +3,10 @@
 ## Brief 124 — Coaching levels from one measured golfer
 - [x] Update only approved copy and foot display rule; preserve server figures, contract, normaliser, geometry and visibility.
 - [x] Apply authorised changes in coachLevels123 only: remove held-back case, update wording/foot case and add one-level absence case (70 → 70).
-- [ ] Run all affected files; stop on any unexpected failure.
-- [ ] Run foreground sequential full-suite shards/pieces; verify and commit each JSON before the next, then reconcile every filename/count against 12,872 / 1,073.
-- [ ] Finish report with record commits and test-change disclosures. Ben checks Thomas’s −3.8 / −10.4 and Alfie’s unplayed line on device after publishing.
+- [x] All 86 affected files pass 1,985/1,985; no unexpected failures.
+- [x] Four sequential foreground shards committed individually; every filename/count reconciles to 12,872/12,872 across 1,073/1,073, no missing/duplicate/unexpected files or count deltas.
+- [x] Finish report with all record commits and named/quoted test-change disclosures (70→70; one removed, one added).
+- [ ] Ben checks Thomas’s −3.8 / −10.4 and Alfie’s unplayed line on device after publishing; live device verification is outside this environment.
 
 ## Brief 123 — Coaching results by starting handicap
 - [x] Build the server-owned levels card on all four results surfaces, privacy/under-three states, viewer marks, visibility switch, remembered loading shell and six-point results sheet.
