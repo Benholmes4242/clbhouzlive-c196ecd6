@@ -49,4 +49,4 @@ This is a successful deployment response, not proof of device delivery. No notif
 ## Commits
 - Implementation and new/affected passing evidence: `0aac5b655a`
 - Sequential records: `374959ca83`, `cfcd30e465`, `c3eb3bba78`, `f12748b326`
-- Report commit: recorded below after creation.
+- Report commit: `0cffcb20ef24a667bb29c7e87e4f05f82939e2de` (this hash was appended in a subsequent bookkeeping commit).
