@@ -1,7 +1,7 @@
 # Brief 133 — A push never repeats its own text
 - [x] Deduplicate outgoing overflow bodies and add the six approved short titles; queue and Activity rows untouched.
-- [ ] Run new and affected tests, then four sequential shards with each JSON committed before the next; reconcile against 13,031 / 1,081.
-- [ ] Deploy process-push-queue and write the report with record commits.
+- [x] Run new 12/12 and affected 46/46 tests; four sequential shards committed before each next run pass 13,043 / 1,082, sole delta pushCopy133 +12 / +1.
+- [x] Deploy process-push-queue successfully and write the report with record commits and full file-count reconciliation.
 - [ ] Ben checks review-like delivery on device after deployment.
 
 # Brief 132 — Expanded course map never opens blank
