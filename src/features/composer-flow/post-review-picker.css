@@ -13,11 +13,11 @@
 .prp-line{margin:6px 0 0;font-size:14.5px;font-weight:400;line-height:1.4;color:rgba(248,250,252,.66);max-width:280px}
 .prp-tile[data-tight] .prp-line{display:none}
 .prp-chips{margin-top:16px;display:flex;justify-content:center;flex-wrap:nowrap;gap:8px;width:100%}
-.prp-chip{box-sizing:border-box;display:block;min-width:0;max-width:calc(50% - 4px);height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.36);background:transparent;color:#F8FAFC;font:inherit;font-size:12.5px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.prp-chip{box-sizing:border-box;display:block;min-width:0;max-width:calc(50% - 4px);height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:transparent;color:#F8FAFC;font:inherit;font-size:12.5px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .prp-chips[data-count="1"] .prp-chip{max-width:100%}
 .prp-actions{margin-top:20px;width:100%;max-width:320px;display:flex;gap:8px}
 .prp-actions .pw-input-owner{flex:1 1 0;min-width:0;display:flex}
-.prp-btn{flex:1 1 0;min-width:0;width:100%;height:46px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.36);color:#F8FAFC;cursor:pointer;position:relative}
+.prp-btn{flex:1 1 0;min-width:0;width:100%;height:46px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.42);color:#F8FAFC;cursor:pointer;position:relative}
 .prp-btn svg{width:16px;height:16px;flex:none}
 .prp-btn[data-filled]{background:#F8FAFC;color:#0A0A0C;border-color:#F8FAFC}
 @media (max-width:359.98px){
