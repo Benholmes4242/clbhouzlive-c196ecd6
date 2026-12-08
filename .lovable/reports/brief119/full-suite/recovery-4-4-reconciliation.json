@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-4-4",
+  "command": "bunx vitest run src/test/upcomingOverviewPlus.test.tsx src/test/useCourseReviewSample.test.ts src/test/useCourseReviews.test.ts src/test/useEffectiveRound.test.tsx src/test/useOptimisticReviewUpdate.test.ts src/test/useSingleReviewContext.test.ts src/test/userCourseMomentsReviewRead.test.tsx src/test/venueCountryCodes.test.ts src/test/venueGeography.test.ts src/test/venuePlace.test.ts src/test/videoAudioAnalytics.test.ts src/test/videoAudioRoleRecovery.test.tsx src/test/videoCreditPushRoute.test.ts src/test/videoPosterAutoplay.test.tsx src/test/videoPosterPick.test.ts src/test/videoPosterUrl.test.ts src/test/viewPost1Composer.test.tsx src/test/viewPost1Navigation.test.tsx src/test/viewPost1Refresh.test.tsx src/test/viewerContent.test.tsx src/test/viewerFixes.test.tsx src/test/voiceReviewFormat.test.tsx src/test/voiceReviewHint.test.tsx src/test/voiceReviewOutcomes.test.tsx src/test/wagrAdmin.test.tsx src/test/wagrAmBadge.test.tsx src/test/wagrCareer.test.tsx src/test/wagrProfileLine.test.tsx src/test/wagrProfileLinePage.test.tsx src/test/wagrRankingTab.test.tsx src/test/wagrSettings.test.tsx src/test/watchFrameNoLetterbox.test.tsx src/test/watchNoViews.test.tsx src/test/watchPageRules.test.ts src/test/webHome2.test.tsx src/test/webHomeFixes.test.tsx src/test/weightCanonSweep.test.ts src/test/wf1FindPeople.test.tsx src/test/wf2FeedRail.test.tsx src/test/wfFixRail.test.tsx src/test/whatsBeenPlayed.test.tsx src/test/whatsBeenPlayedHero.test.tsx src/test/whatsBeenPlayedV2.test.tsx src/test/whatsBeenPlayedV3.test.tsx src/test/whatsBeenPlayedV4.test.tsx src/test/whatsBeenPlayedV6.test.tsx src/test/whsFetchCore13.test.ts src/test/whsQueueRules.test.ts src/test/whsReleaseStamp.test.ts src/test/worldRankingsRebuild.test.tsx src/test/ws1WatchTop.test.tsx src/test/ws2WatchMiddle.test.tsx src/test/ws3WatchBottom.test.tsx src/test/yc1YourCourses.test.tsx src/test/yc2YourCoursesOpen.test.tsx src/test/youAndTour.test.tsx src/test/youTab89.test.ts src/test/youTabBoardList.test.tsx src/test/youTabCircleNames.test.ts src/test/youTabDerivations.test.ts src/test/youTabNoGate.test.ts src/test/youTabStandings.test.tsx src/test/youTabState1.test.ts src/test/youTabState2.test.tsx src/test/youTabState3.test.ts src/test/yourHundredPeek.test.tsx src/test/yourPickRemoval.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-4-4.json",
+  "exitCode": 0,
+  "durationSeconds": 93.57,
+  "tests": 1002,
+  "passed": 1002,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/upcomingOverviewPlus.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/useCourseReviewSample.test.ts",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/useCourseReviews.test.ts",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/useEffectiveRound.test.tsx",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/useOptimisticReviewUpdate.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/useSingleReviewContext.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/userCourseMomentsReviewRead.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/venueCountryCodes.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/venueGeography.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/venuePlace.test.ts",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoAudioAnalytics.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoAudioRoleRecovery.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoCreditPushRoute.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoPosterAutoplay.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoPosterPick.test.ts",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/videoPosterUrl.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/viewPost1Composer.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/viewPost1Navigation.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/viewPost1Refresh.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/viewerContent.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/viewerFixes.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/voiceReviewFormat.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/voiceReviewHint.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/voiceReviewOutcomes.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrAdmin.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrAmBadge.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrCareer.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrProfileLine.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrProfileLinePage.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrRankingTab.test.tsx",
+      "baseline": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wagrSettings.test.tsx",
+      "baseline": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/watchFrameNoLetterbox.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/watchNoViews.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/watchPageRules.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/webHome2.test.tsx",
+      "baseline": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/webHomeFixes.test.tsx",
+      "baseline": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/weightCanonSweep.test.ts",
+      "baseline": 179,
+      "executed": 179,
+      "passed": 179,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wf1FindPeople.test.tsx",
+      "baseline": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wf2FeedRail.test.tsx",
+      "baseline": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/wfFixRail.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayed.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayedHero.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV2.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV3.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV4.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV6.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whsFetchCore13.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whsQueueRules.test.ts",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/whsReleaseStamp.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/worldRankingsRebuild.test.tsx",
+      "baseline": 36,
+      "executed": 36,
+      "passed": 36,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ws1WatchTop.test.tsx",
+      "baseline": 44,
+      "executed": 44,
+      "passed": 44,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ws2WatchMiddle.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ws3WatchBottom.test.tsx",
+      "baseline": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/yc1YourCourses.test.tsx",
+      "baseline": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/yc2YourCoursesOpen.test.tsx",
+      "baseline": 46,
+      "executed": 46,
+      "passed": 46,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youAndTour.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTab89.test.ts",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabBoardList.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabCircleNames.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabDerivations.test.ts",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabNoGate.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabStandings.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabState1.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabState2.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/youTabState3.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/yourHundredPeek.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/yourPickRemoval.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    }
+  ]
+}
