@@ -32,7 +32,7 @@ function Head({ children }: { children: React.ReactNode }) {
     <section aria-hidden className="t100b-section">
       <div className="t119-shell-head">
         <Bar style={{ height: 11, width: 72 }} />
-        <Bar style={{ marginTop: 6, height: 22, width: 180, maxWidth: '70%' }} />
+        <Bar style={{ marginTop: 5, height: 21, width: 180, maxWidth: '70%' }} />
       </div>
       <div style={{ marginTop: 14 }}>{children}</div>
     </section>
@@ -54,6 +54,15 @@ export function YourHundredShell() {
 export function ArgumentShell() {
   return (
     <Head>
+      {/* Brief 126: two lead lines, then the toggle row (segments left, See all right). */}
+      <div style={{ padding: '0 20px' }} data-argument-shell-lead>
+        <Bar style={{ width: '100%', height: 12 }} />
+        <Bar style={{ marginTop: 6, width: '70%', height: 12 }} />
+      </div>
+      <div data-argument-shell-toggle style={{ margin: '14px 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <Bar style={{ width: 190, height: 34, borderRadius: 999, flex: 'none' }} />
+        <Bar style={{ width: 70, height: 11, flex: 'none' }} />
+      </div>
       <div className="t100b-chart-shell">{Array.from({length:5},(_,i) => <div className="t100b-shell-row" key={i}><Bar className="t100b-shell-name" /><Bar className="t100b-shell-track" /></div>)}</div>
     </Head>
   );
@@ -71,10 +80,6 @@ export function Top100CardListShell() {
 }
 
 /** A bar sitting in a real text line: the line keeps the real class's font, so its height is the real line's. */
-function Line({ className, w, style }: { className?: string; w: number | string; style?: React.CSSProperties }) {
-  return <div className={className} style={style}><Bar style={{ display: 'inline-block', verticalAlign: 'middle', width: w, height: '0.72em' }} />{' '}</div>;
-}
-
 /** Golfers versus the official list at its smallest settled state: the always-present one-line caption, then three chart rows, no see-all. */
 export function ComparisonShell() {
   return (
@@ -99,7 +104,7 @@ export function ListHeadShell() {
   return (
     <section aria-hidden className="t100b-section" data-list-head-shell>
       <div className="t100b-list-head">
-        <div><Line className="t100b-kicker" w={64} /><Line className="t100b-title" w={150} /></div>
+        <div><Bar style={{ height: 11, width: 64 }} /><Bar style={{ marginTop: 5, height: 21, width: 150 }} /></div>
         <Bar style={{ width: 168, height: 38, borderRadius: 999, flex: 'none' }} />
       </div>
     </section>
@@ -107,11 +112,10 @@ export function ListHeadShell() {
 }
 
 /** The Top 100 tab's gate fallback, in page order. A section the list was last seen without is left out, so the reveal only ever grows. */
-export function Top100PageShell({ comparison = true, near = true, listView = false }: { comparison?: boolean; near?: boolean; listView?: boolean }) {
+export function Top100PageShell({ comparison = true, listView = false }: { comparison?: boolean; listView?: boolean }) {
   return (
     <div className="t100b" aria-hidden data-top100-fallback>
       {comparison ? <ComparisonShell /> : null}
-      {near ? <OneRatingAwayShell /> : null}
       <ListHeadShell />
       <div className="t119-list-content">{listView ? <CourseListRowsShell /> : <Top100CardListShell />}</div>
     </div>

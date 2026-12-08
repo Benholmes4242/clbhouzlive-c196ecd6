@@ -19,10 +19,9 @@ import { formatRatingValue } from '@/utils/formatters';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
 import { useCourseMediaCounts } from '@/hooks/useCourseMediaCounts';
 import { shortCoursePart } from '@/lib/courseMedia/memberShotPosts';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { ALL_COURSES_ANCHOR } from './ByRegionSection';
 import { fmtCount } from './format';
-import { cardSummary, isNewRing, pickCardBackground, playedCardLocation, railShowsSeeAll, roundsLately, toParText, type RailPlan, type SeenMap } from './playedRings';
+import { cardSummary, pickCardBackground, playedCardLocation, railShowsSeeAll, roundsLately, toParText, type RailPlan, type SeenMap } from './playedRings';
 import type { PlayedCourse } from './usePlayedRounds';
 import { GLASS, MemberFace, PLAYED_SCRIM } from './playedParts';
 import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
@@ -36,8 +35,6 @@ export const RAIL_CARD_H = 216;
 /** Brief 78: rail heads sit 26px apart; each rail scrolls 14px below its head. */
 export const RAIL_HEAD_TOP = 26;
 export const RAIL_ROW_TOP = 14;
-/** Brief 78 §3 NEW tag: dark glass, amber letters (the HARDEST tag's look); never solid amber. */
-export const NEW_TAG_STYLE: React.CSSProperties = { position: 'absolute', top: 10, left: 8, padding: '3px 6px', borderRadius: 6, background: 'rgba(10,10,12,.6)', color: A.AMBER, fontSize: 8, fontWeight: 700, letterSpacing: '.1em', lineHeight: '10px' };
 /** §4 step 4: the course's own image is drawn muted. */
 export const STOCK_FILTER = 'saturate(.75) brightness(.85)';
 
@@ -69,7 +66,7 @@ export function cardActivityIdentity(group: CourseGroup): string {
   return JSON.stringify([lead, group.latestKey, group.faces[0]?.userId, group.latestDate]);
 }
 
-export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCountry }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; isNew: boolean; homeCountry?: string | null }) {
+export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null }) {
   const { user } = useSupabaseSession();
   const [ref, near] = useNearViewport<HTMLButtonElement>();
   const summary = cardSummary(group);
@@ -96,7 +93,6 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, isNew, homeCo
           </span>
         ) : null}
         <span style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_SCRIM }} />
-        {isNew ? <span data-rail-new="" style={{ ...LAYER, ...NEW_TAG_STYLE }}>NEW</span> : null}
         <span data-rail-count="" style={{ ...glassTop, fontSize: 10, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: '#FFFFFF' }}>{summary.chip}</span>
         <span style={bottom}>
           <b data-card-name="" className="played79-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
@@ -128,12 +124,12 @@ function ActivityStat({ courseId }: { courseId: string }) {
   return text ? <span data-activity-stat="" className="played79-latest">{text}</span> : null;
 }
 
-export function RegionRails({ rails, groups, courseMap, onOpen, seen, homeCountry, hideFeaturedHeading = false }: {
+export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hideFeaturedHeading = false }: {
   rails: RailPlan[]; groups: CourseGroup[]; courseMap: Map<string, PlayedCourse> | undefined; onOpen: (courseId: string) => void;
   homeCountry?: string | null;
   /** Brief 79A: the section's own head already labels its top rail. */
   hideFeaturedHeading?: boolean;
-  /** Live seen map: NEW drops the moment a sheet opens (order comes from the load snapshot). */
+  /** Brief 126: tiles carry no NEW tag; the seen map still orders rails upstream. */
   seen?: SeenMap | null;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -163,7 +159,7 @@ export function RegionRails({ rails, groups, courseMap, onOpen, seen, homeCountr
           <div className="scrollbar-hide" style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
             {rail.courseIds.map((id) => {
               const g = byGroup.get(id); const c = courseMap.get(id);
-              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} isNew={seen !== undefined && isNewRing(g, seen)} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
+              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
             })}
           </div>
         </div>

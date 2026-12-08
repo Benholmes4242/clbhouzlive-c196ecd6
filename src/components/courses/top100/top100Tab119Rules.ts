@@ -5,10 +5,13 @@ import type { StatBrowseRow } from '../useStatBrowse';
 import { courseListLead } from '../courseListCardRules';
 import { ordinal } from '@/lib/text/numbers';
 
-export function comparisonLead(n: number, listLabel: string): string {
-  return n > 12
-    ? `The 10 biggest gaps among the ${n} ${listLabel} courses with 2 or more golfer ratings, in official order. Tap a course to see why.`
-    : `The ${n} ${listLabel} courses with 2 or more golfer ratings, in official order. Tap a course to see why.`;
+export type CompareView = 'official' | 'golfers';
+/** Brief 126: lead for the page's top-10 view. */
+export function comparisonLead(n: number, listLabel: string, view: CompareView = 'official'): string {
+  if (n > 10) return view === 'official'
+    ? `The official top 10 of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.`
+    : `Golfers’ top 10 of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where the official list puts each. Tap a course to see why.`;
+  return `The ${n} ${listLabel} courses with 2 or more golfer ratings, in ${view === 'official' ? 'official' : 'golfers’'} order. Tap a course to see why.`;
 }
 
 export const hasTop100Rating = (ratingCount: number | undefined) => (ratingCount ?? 0) >= 1;

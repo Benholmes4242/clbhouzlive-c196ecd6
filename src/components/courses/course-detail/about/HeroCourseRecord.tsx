@@ -42,9 +42,9 @@ export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: Cours
       <div className="ov48-glass cp82-glass" data-hero-course-record data-record-empty>
         <div className="ov48-glass-left">
           <div className="ov48-glass-copy">
-            <div className="ov48-glass-label">Course record</div>
+            <div className="ov48-glass-label">Lowest gross</div>
             <div className="cp87-empty-title">No rounds logged here yet</div>
-            <div className="cp87-empty-sub">The first member round sets the record</div>
+            <div className="cp87-empty-sub">The first member round sets it</div>
           </div>
         </div>
       </div>
@@ -66,9 +66,9 @@ export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: Cours
           ))}
         </span>
         <div className="ov48-glass-copy">
-          <div className="ov48-glass-label">Course record</div>
+          <div className="ov48-glass-label">Lowest gross</div>
           <div className="ov48-glass-name" data-record-names>{names}</div>
-          {r > 0 ? <div className="ov48-glass-sub">Lowest gross of {formatNumber(r)} rounds</div> : null}
+          {r > 0 ? <div className="ov48-glass-sub">Best of {formatNumber(r)} rounds</div> : null}
         </div>
       </div>
       <div className="ov48-glass-figure" data-record-figure>

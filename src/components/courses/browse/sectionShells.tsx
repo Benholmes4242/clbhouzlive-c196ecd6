@@ -66,7 +66,7 @@ function Head118Shell({ children, lead = false, who = false }: { children: React
     <section aria-hidden className="ct118-section" data-who-shell={who ? '' : undefined}>
       <div style={{ padding: '0 20px' }}>
         <Bar style={{ width: 72, height: 11 }} />
-        <div style={{ marginTop: 6 }}><Bar style={{ width: 180, maxWidth: '70%', height: 22 }} /></div>
+        <div style={{ marginTop: 5 }}><Bar style={{ width: 180, maxWidth: '70%', height: 21 }} /></div>
       </div>
       {lead ? <div style={{ margin: '8px 20px 0' }}><Bar style={{ width: 220, maxWidth: '70%', height: 13 }} /></div> : null}
       <div style={{ marginTop: lead ? 12 : 14 }}>{children}</div>

@@ -23,7 +23,6 @@ import './browse/coursesTab118.css';
 import './course-detail/coursePageTop82.css';
 import { hasTop100Rating, top100ControlCount, top100ViewerRow } from './top100/top100Tab119Rules';
 import { useCareerBoard, TOP100_METRIC, type CareerRow } from '@/hooks/top100/useTop100Race';
-import { Top100Leaderboard } from './top100/Top100Leaderboard';
 import { isGuestUser } from '@/features/guest/useIsGuest';
 import type { RankListSlug } from '@/features/explore-magazine/useTop100RankIndex';
 import './top100/t100Race.css';
@@ -36,7 +35,6 @@ export const TOP100_CARD_GAP = 10;
 import { compareRows, MIN_QUALIFYING } from './top100/theArgument';
 import { TOP100_PROGRESS_STALE_TIME, useTop100ProgressForUser } from '@/hooks/useTop100ProgressForUser';
 import { useTop100GolferBaseline } from '@/hooks/top100/useTop100GolferBaseline';
-import { Top100OneRatingAway, oneRatingAway } from './top100/Top100OneRatingAway';
 import './top100/top100Compare.css';
 import { WaitingForRating, type WaitingCourse } from '@/features/played/WaitingForRating';
 
@@ -70,14 +68,15 @@ function savedRanking(): Top100Ranking {
 
 /** The remembered section shape per list, so a list without a section never
  * draws its shell. Missing or unreadable storage means the full fallback. */
-function readTop100Shape(list: string): { cmp: boolean; near: boolean } {
+function readTop100Shape(list: string): { cmp: boolean } {
   try {
     const parsed = JSON.parse(localStorage.getItem(`top100-shape:${list}`) ?? 'null');
-    if (typeof parsed?.cmp === 'boolean' && typeof parsed?.near === 'boolean') return parsed;
+    /* Brief 126: a stored near (One rating away, removed) is ignored. */
+    if (typeof parsed?.cmp === 'boolean') return { cmp: parsed.cmp };
   } catch {
     /* storage failing leaves the defaults */
   }
-  return { cmp: true, near: true };
+  return { cmp: true };
 }
 
 function savedList(): string {
@@ -256,7 +255,6 @@ const Top100CoursesHubPanel: React.FC = () => {
   // Fresh cached figures may reveal immediately; older cached figures retain
   // the refetch hold so last season's totals never paint as current.
   const progressReady = Boolean(progress && (progressFetchedAfterMount || Date.now() - progressUpdatedAt < TOP100_PROGRESS_STALE_TIME));
-  const viewerList = progress?.lists.find((list) => list.listSlug === renderedList);
 
   /* The tab opens where the member's golf is. This runs ONCE, only when nothing has been chosen — a saved list or a tap in this mount both win over it, because a default that overrides a member's own choice is not a default, it is a bug. A tie for the most played, or none played at all, falls back to Global. It is safe to change the list here because PageLoadGate is already waiting on 'progress', so the page has not painted yet. */
   useEffect(() => {
@@ -292,7 +290,6 @@ const Top100CoursesHubPanel: React.FC = () => {
     try {
       localStorage.setItem(`top100-shape:${renderedList}`, JSON.stringify({
         cmp: comparisonRows.length >= MIN_QUALIFYING,
-        near: oneRatingAway(argumentInputs).length > 0,
       }));
     } catch {
       /* storage failing leaves the defaults */
@@ -324,7 +321,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       <div className="ov48-switcher cp82-switcher t119-picker" role="tablist" aria-label="Top 100 region">
         {LISTS.map(list => <button type="button" role="tab" key={list.id} aria-pressed={selectedList === list.id} aria-selected={selectedList === list.id} onClick={() => chooseList(list.id)}>{list.label}</button>)}
       </div>
-      <PageLoadGate expect={TOP100_GATE_IDS} fallback={<Top100PageShell comparison={shape.cmp} near={shape.near} listView={view === 'list'} />}>
+      <PageLoadGate expect={TOP100_GATE_IDS} fallback={<Top100PageShell comparison={shape.cmp} listView={view === 'list'} />}>
       <div className="t100b">
       <GateReport id="list" ready={!isLoading} />
       {/* isLoading false does not mean the server has answered — it means we have something to draw. For a member's own figures those are different things, and the gap between them is how a member gets shown last season's totals with no loading state. */}
@@ -342,12 +339,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       ) : isLoading || enrichmentLoading ? (
         <ArgumentShell />
       ) : null}
-      <Top100OneRatingAway courses={argumentInputs} listLabel={listLabel} onOpenCourse={openCourse} onRate={id => {
-        sessionStorage.setItem('top100-scroll', String(getPageScrollTop()));
-        navigate(memberId ? `/courses/${id}/rate` : '/auth');
-      }} />
       <WaitingForRating courses={waitingCourses} />
-      <Top100Leaderboard viewerId={memberId} list={renderedList as RankListSlug} listSize={viewerList?.total} />
       <section className="t100b-section" data-t119-list>
         <Head86 kicker="The list" title={heading} meta={<span className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</span>} />
         {ranking === 'community' ? <div className="ct118-lead" data-ct118-lead>{emphasiseDigitRuns(`Ranked by golfers’ average rating across the ${community.rated.length} courses with 2 or more ratings. The rest follow in official order.`).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div> : null}
@@ -407,7 +399,7 @@ const Top100CoursesHubPanel: React.FC = () => {
 
 export default Top100CoursesHubPanel;
 
-const TOP100_GATE_IDS = ['list', 'progress', 'enrichment', 'race'] as const;
+const TOP100_GATE_IDS = ['list', 'progress', 'enrichment'] as const;
 
 /** Reports panel-owned readiness from inside the gate's context. */
 function GateReport({ id, ready }: { id: string; ready: boolean }) {

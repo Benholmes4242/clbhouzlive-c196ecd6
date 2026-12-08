@@ -137,7 +137,7 @@ export function WhoPlayingSection() {
     if (!fixedLower) return [];
     const excluded = new Set(fixedLower.excluded);
     for (const g of featuredCourses(groups, signals, fixedLower.seen)) excluded.add(g.courseId);
-    return buildRails(courses, groups, excluded, played.home, { county: true, seen: fixedLower.seen });
+    return buildRails(courses, groups, excluded, played.home, { county: false, seen: fixedLower.seen }).filter((plan) => plan.kind === 'abroad');
   }, [courses, groups, signals, played.home, fixedLower]);
   const rails = useMemo<RailPlan[]>(() => {
     const area = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab);

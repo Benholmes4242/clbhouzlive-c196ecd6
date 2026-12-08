@@ -435,10 +435,10 @@ const CoursesContent: React.FC<CoursesContentProps> = ({ username, displayName }
 
                {activeTab === 'top100' ? (
 
-                <Top100CoursesHubPanel />
+                <div data-ct126-heads="" style={{ display: 'contents' }}><Top100CoursesHubPanel /></div>
               ) : (
                 <>
-                  <div className="px-4 pt-0">
+                  <div className="px-4 pt-0" data-ct126-heads="">
                     <CoursesListStuckContext.Provider value={setListChipsStuck}>
                     <CoursesBrowsePage
                       onOpenDirectory={(c) => {

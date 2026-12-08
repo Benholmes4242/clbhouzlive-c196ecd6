@@ -81,8 +81,14 @@
 .t119-hundred-row > span:last-child { margin-left:auto; white-space:nowrap; }
 .t119-hundred-row b { color:var(--t100b-ink); font-size:15px; font-weight:700; }
 .t119-course-card:active { opacity:.7; }
-.t119-course-card .course-list-body { gap:0; }
-.t119-course-card .course-list-record,.t119-course-card [data-course-breakdown] { margin-top:10px; padding-top:10px; border-top:1px solid var(--ov48-border); }
-.t119-rated-no-rounds { margin-top:10px; padding-top:10px; border-top:1px solid var(--ov48-border); color:var(--t100b-dim); }
+.t119-rated-no-rounds { color:var(--t100b-dim); }
 .t119-rated-no-rounds span { color:var(--t100b-mute); }
 @media(max-width:359px) { .t119-picker.ov48-switcher > button { font-size:11px; } .t100b-key { gap:6px 10px; } }
+/* Brief 126: comparison toggle row, own key row, sheet toggle, Tour-style sheet heads. */
+.t100b-togglerow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:14px 20px 0; min-width:0; }
+.t100b-togglerow ~ .t100b-keyrow { margin:12px 20px 0; }
+.t100b-sheet-toggle { margin-top:12px; }
+.t100b-short { display:none; }
+@media (max-width:359px) { .t100b-long { display:none; } .t100b-short { display:inline; } }
+.t100b-sheet .t100b-kicker { color:var(--ov48-ink, #F8FAFC); font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; line-height:1; }
+.t100b-sheet .t100b-title { margin:5px 0 0; font-size:21px; font-weight:700; letter-spacing:-.035em; line-height:1.05; }
