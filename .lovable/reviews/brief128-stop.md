@@ -1,11 +1,11 @@
-# Brief 128 — affected-gate stop
+# Brief 128 — original affected-gate stop and approved recovery
 
-**No corrections below have been applied. No rerun or full-suite shard has started.**
+**Historical stop evidence. Ben’s scoped 13:17 corrections are now applied; the affected rerun passes 8,515/8,515 and four sequential shards pass 13,003/13,003 across 1,078 files. Rejected uppercase-name test changes were not applied. Exact disclosures: `.lovable/reports/brief128/approved-corrections.md`; final counts/records: `.lovable/reports/brief128/report.md`.**
 
 Baseline: Brief 129, **12,937 / 1,077**, report `160494be25`.
-Affected gate: **8,476/8,509 passed, 33 failed, 610 files**. New postWizard128 at that gate: **59/60**. After Ben's confirmed notification ruling, expected complete-suite inventory is **13,003 / 1,078**, solely +66/+1 from postWizard128; not verified by a full run. The six additional cases and two directly authorised rule updates are disclosed in the build report; the separate notification-only run passed 11/11, with 55 cases skipped. The original 33-failure proposals remain unapplied.
+Affected gate: **8,476/8,509 passed, 33 failed, 610 files**. New postWizard128 at that gate: **59/60**. After Ben's confirmed notification ruling, expected complete-suite inventory is **13,003 / 1,078**, solely +66/+1 from postWizard128; not verified by a full run. The six additional cases and two directly authorised rule updates are disclosed in the build report; the separate notification-only run passed 11/11, with 55 cases skipped. The original 33-failure proposals below are retained as evidence; only Ben’s later scoped approvals were applied.
 
-No existing test was edited, renamed, deleted or rewritten. Every affected existing file retains its baseline count (see affected-reconciliation.json). The preview's latest log reports build OK.
+At the original gate no existing test was edited, renamed, deleted or rewritten. The approved recovery changes no existing-file count; every affected existing file retains its baseline count (see affected-reconciliation.json). The preview's latest log reports build OK.
 
 ## Exact failures and proposed corrections
 
@@ -251,7 +251,7 @@ These are proposed as well, not silently included:
 
 Ben confirmed that he changed the live server: tags notify only visible recipients, never Only you, and Followers only when the tagged member follows the author or is an accepted friend. Notifications send after publication, including upload completion or scheduled publication, and read "{name} tagged you in a post." No SQL or trigger changes were made here.
 
-The client now uses `NOTIFIED_OUTCOME_VISIBILITIES = ['anyone']` as its one-line rule for posted and scheduled outcomes: Everyone displays Notified with "{names}, tagged" and its mentioned sub-line; Followers and Only you display Tagged with names only. Restricted mention-only posts invent neither tagged names nor notification claims. Full-suite work no longer waits for the trigger ruling, but still waits for explicit approval of the existing 33-failure corrections above.
+The client now uses `NOTIFIED_OUTCOME_VISIBILITIES = ['anyone']` as its one-line rule for posted and scheduled outcomes: Everyone displays Notified with "{names}, tagged" and its mentioned sub-line; Followers and Only you display Tagged with names only. Restricted mention-only posts invent neither tagged names nor notification claims. Ben subsequently approved the scoped recovery; all affected tests and four sequential full-suite shards now pass, as detailed in the final report.
 
 ## Device checks
 
