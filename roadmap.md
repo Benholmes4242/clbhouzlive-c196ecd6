@@ -3,9 +3,10 @@
 ## Brief 129 — Comment mention destinations
 - [x] Resolve server-carried review and Top 10 comment mentions before legacy post fallback; preserve round routing and all inbox presentation.
 - [x] Add commentMentionLinks129 (11 tests); no existing test edits.
-- [ ] Run all affected files; stop on any failure.
-- [ ] Four sequential foreground shards; verify and commit each JSON before the next, reconcile against Brief 127's 12,926 / 1,076 (expected 12,937 / 1,077).
-- [ ] Finish report with record commits; Ben checks actual notification delivery and destination on device after publishing.
+- [x] All affected files passed: 3,512/3,512 across 184 files; no existing test edits or failures.
+- [x] Four sequential foreground shards, each JSON confirmed and committed before the next; every filename/count reconciles against Brief 127's 12,926 / 1,076 to 12,937 / 1,077 (+11/+1 solely commentMentionLinks129).
+- [x] Finish report with all record commits and full inventory reconciliation.
+- [ ] Ben checks actual notification delivery and destination on device after publishing; signed-in verification is unavailable because user-managed Supabase refuses session minting.
 
 ## Brief 124 — Coaching levels from one measured golfer
 - [x] Update only approved copy and foot display rule; preserve server figures, contract, normaliser, geometry and visibility.
