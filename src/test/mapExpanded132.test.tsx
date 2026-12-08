@@ -138,6 +138,19 @@ afterEach(() => {
 });
 
 describe('Brief 132 — expanded course map', () => {
+  it('registers when the container arrives after open and creates on the first non-zero size', () => {
+    const { rerender } = renderExpanded({ open: false });
+    expect(observers).toHaveLength(0);
+
+    rerender(<MemoryRouter><MapExpandedView {...baseProps} open /></MemoryRouter>);
+    expect(mapObserver().target).not.toBeNull();
+    expect(mapbox.maps).toHaveLength(0);
+    measure(0, 0);
+    expect(mapbox.maps).toHaveLength(0);
+    measure(390, 379);
+    expect(mapbox.maps).toHaveLength(1);
+  });
+
   it('waits for a non-zero measurement, creates once, and resizes on later measurements', () => {
     renderExpanded();
     expect(mapbox.maps).toHaveLength(0);

@@ -68,7 +68,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const primaryMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const secondaryMarkersRef = useRef<mapboxgl.Marker[]>([]);
@@ -94,7 +94,6 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
 
     let cancelled = false;
     let fallbackTimer: number | null = null;
-    const container = mapContainerRef.current;
     stateRef.current = 'loading';
     trackedRef.current = false;
     openedAtRef.current = performance.now();
@@ -211,7 +210,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
       clearFallbackTimer();
       removeLiveMap();
     };
-  }, [open, lat, lng, colorful, courseId]);
+  }, [open, container, lat, lng, colorful, courseId]);
 
   // Nearby pins follow the live map only; the static fallback keeps the course pin.
   useEffect(() => {
@@ -303,7 +302,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
         </div>
 
         <div className="flex-1 min-h-0 relative" data-map-expanded-stage>
-          <div ref={mapContainerRef} className="absolute inset-0" data-map-expanded-canvas />
+          <div ref={setContainer} className="absolute inset-0" data-map-expanded-canvas />
           {state === 'loading' ? (
             <div className="absolute inset-0 overflow-hidden" data-map-expanded-loading>
               <div
