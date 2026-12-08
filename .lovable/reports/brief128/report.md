@@ -7,8 +7,8 @@
 - Affected command: `bun x vitest run $(cat .lovable/reports/brief128/affected-files.txt) --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief128/affected-run1.json`.
 - Executed affected total: **8,509 tests / 610 files**; **8,476 passed / 33 failed / 0 pending**.
 - New `src/test/postWizard128.test.tsx`: **60 cases, 59 passed / 1 failed** (the actor selector expected an accessible name without the avatar's repeated name).
-- Expected after-total, **not full-suite verified**: **12,997 tests / 1,078 files**. Sole inventory delta is +60 tests / +1 file, postWizard128. `affected-reconciliation.json` reconciles every affected filename and count against Brief 129; every existing affected-file count is unchanged.
-- No existing test was edited, deleted, renamed or rewritten. No test delta is hidden behind the failure report.
+- Expected after-total, **not full-suite verified**: **13,003 tests / 1,078 files**. Sole inventory delta is +66 tests / +1 file, postWizard128: the initial +60 and six cases for Ben's confirmed notification ruling. `affected-reconciliation.json` is the original 60-case gate reconciliation, not a new full run.
+- At the original gate no existing test was edited, deleted, renamed or rewritten. The notification follow-up changes two postWizard128 cases directly encoding Ben's superseded rule and adds six cases; every change is disclosed below. No prior failure-correction proposal has been applied.
 - Implementation, affected JSON, exact failures, reconciliation and stop proposal: **`2853397a54`**.
 - Full-suite record commits: **none**, because the affected gate failed. Four foreground sequential shards remain pending; each must be confirmed and committed before the next when authorised.
 - This report's commit hash is supplied in the closing chat summary.
@@ -49,8 +49,29 @@ The proposals are **not applied**. They include complete mocks, current selector
 
 `reviewPlayedWith` and the other existing review tests in the affected selection passed untouched. The latest preview log reports **build OK**; no manual build or typecheck was run.
 
-## post_with trigger answer
-**Not confirmed.** No live-trigger definition is present in the repository, and no SQL was run. Ben ruled to continue while omitting Notified for Only you, centralised in **`PRIVATE_POST_TAGS_NOTIFY = false`** in wizardOutcome.ts. This is a one-line change after his live-trigger confirmation; absence of confirmation is not claimed as proof that the server does not notify.
+## post_with trigger answer — confirmed by Ben, 8 December
+Ben reported running the server change himself. Tag notifications go only to visible recipients: never Only you; Followers only for tagged members who follow the author or are accepted friends. They send only after publication (upload completion or scheduled release), with "{name} tagged you in a post." No SQL or trigger changes were made here and no client-side follower eligibility read was introduced.
+
+`NOTIFIED_OUTCOME_VISIBILITIES = ['anyone']` is the single shared, one-line presentation rule in wizardOutcome.ts. Everyone shows Notified with "{names}, tagged" and the mentioned sub-line; Followers and Only you show Tagged with names only. Scheduled outcomes use the same rule and suffix. Edit outcomes remain unchanged.
+
+### Notification-only verification and exact test disclosures
+Command: `bun x vitest run src/test/postWizard128.test.tsx -t 'posted facts retain|Only you reports|Followers reports|scheduled notification facts|restricted mention-only|scheduled facts omit|edit facts omit|absent facts never' --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief128/notification-ruling-run.json`.
+
+Result: **11/11 executed cases passed, 0 failed, 55 skipped**, one file; inventory **60 → 66**. Original affected gate and all 33 failures remain held, not rerun. Latest preview signal after the code change: **build OK** at 2026-12-08T13:13:17Z. No manual build/typecheck or full-suite shard was run.
+
+Two rule-encoding cases updated under Ben's new brief:
+- `posted facts retain actual round figures and only supplied hole tags`: replaced `expect(facts.find(r=>r.label==='Notified')?.sub).toBeDefined()` with exact `{label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'}` and absence of a Tagged row; actual round and hole assertions are unchanged. Why: verify the precise Everyone outcome now ruled by Ben.
+- `Only you follows Ben’s temporary no-notification constant` → `Only you reports tagged names without notification claims`: replaced `expect(PRIVATE_POST_TAGS_NOTIFY).toBe(false)` and `expect(outcomeFacts({...result,visibility:'private'}).some(f=>f.label==='Notified')).toBe(false)` with exact `{label:'Tagged',value:'Thomas and Billy'}` plus no Notified row or mentioned sub-line. Why: Ben replaced temporary row omission with a Tagged row. Net count 1 → 1.
+
+Six added cases, with no deletions:
+- `Followers reports tagged names without claiming recipient eligibility`: exact `{label:'Tagged',value:'Thomas and Billy'}`, no Notified row or sub-line (+1).
+- `scheduled notification facts follow the same anyone visibility rule`: exact `{label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'}`, no Tagged row (+1).
+- `scheduled notification facts follow the same followers visibility rule`: exact Tagged names, no Notified row (+1).
+- `scheduled notification facts follow the same private visibility rule`: exact Tagged names, no Notified row (+1).
+- `restricted mention-only followers facts never claim notifications or invent tagged names`: no Tagged/Notified row or sub-line when taggedNames is empty (+1).
+- `restricted mention-only private facts never claim notifications or invent tagged names`: same absence rule for Only you (+1).
+
+Full-suite accounting: last verified **12,937/1,077** → initial unverified **12,997/1,078** → current expected **13,003/1,078**; sole delta this follow-up **+6 tests / 0 files**, all named above. Full execution remains blocked by explicit approval of the existing stop-report corrections. Signed-in end-to-end verification remains unavailable as documented below; these helper tests do not claim to verify server delivery.
 
 ## Remaining device verification
 Signed-in access was refused by `lovable auth-session --json --self`:

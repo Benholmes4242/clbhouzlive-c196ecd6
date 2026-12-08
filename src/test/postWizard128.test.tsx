@@ -35,7 +35,7 @@ import DraftsSheetV2 from '@/features/post-v2/components/DraftsSheetV2';
 import PostSuccessV2 from '@/features/post-v2/components/PostSuccessV2';
 import { groupDraftPreviews, readDraftPreviews } from '@/features/post-v2/lib/draftPreviewReads';
 import { wizardMediaTitle, wizardPageName, wizardShotHint, taggedOrder, sameDayLead, roundMarkCells, roundNineFacts } from '@/features/post-v2/lib/wizardPresentation';
-import { outcomeFacts, PRIVATE_POST_TAGS_NOTIFY } from '@/features/post-v2/lib/wizardOutcome';
+import { outcomeFacts } from '@/features/post-v2/lib/wizardOutcome';
 import { toggleWith } from '@/features/post-v2/lib/golfPostRules';
 
 const media = (id: string, type: 'image' | 'video' = 'image'): StageMediaItem => ({ id, type, previewUrl: `/${id}.jpg`, frame: 'original', duration: type === 'video' ? 74 : undefined });
@@ -182,8 +182,15 @@ describe('Brief 128 draft and outcome facts', () => {
     await waitFor(()=>expect(container.querySelector('.pw-draft-thumb img')).toHaveAttribute('src','/draft.jpg'));expect(container.querySelector('.pw-draft-text b')?.textContent).not.toContain('(u:');expect(container.querySelector('.pw-draft-count')).toHaveTextContent('1');expect(h.from).toHaveBeenCalledTimes(1);
   });
   it('absent facts never create zero or dash rows', () => expect(outcomeFacts({kind:'published',postId:'post'})).toEqual([]));
-  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')?.sub).toBeDefined();});
-  it('Only you follows Ben’s temporary no-notification constant', () => {expect(PRIVATE_POST_TAGS_NOTIFY).toBe(false);expect(outcomeFacts({...result,visibility:'private'}).some(f=>f.label==='Notified')).toBe(false);});
+  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')).toEqual({label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'});expect(facts.some(f=>f.label==='Tagged')).toBe(false);});
+  it('Only you reports tagged names without notification claims', () => {const facts=outcomeFacts({...result,visibility:'private'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+  it('Followers reports tagged names without claiming recipient eligibility', () => {const facts=outcomeFacts({...result,visibility:'followers'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+  it.each(['anyone','followers','private'] as const)('scheduled notification facts follow the same %s visibility rule', visibility => {
+    const facts=outcomeFacts({...result,kind:'scheduled',visibility},true);
+    expect(facts.find(f=>f.label==='Notified'||f.label==='Tagged')).toEqual(visibility==='anyone'?{label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'}:{label:'Tagged',value:'Thomas and Billy'});
+    expect(facts.some(f=>f.label===(visibility==='anyone'?'Tagged':'Notified'))).toBe(false);
+  });
+  it.each(['followers','private'] as const)('restricted mention-only %s facts never claim notifications or invent tagged names', visibility => {const facts=outcomeFacts({...result,taggedNames:[],visibility});expect(facts.some(f=>f.label==='Tagged'||f.label==='Notified'||f.sub!=null)).toBe(false);});
   it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Tagged at','Notified','Who can see it']));
   it('edit facts omit posting notifications and creation-only course/round rows', () => expect(outcomeFacts({...result,isEdit:true}).map(f=>f.label)).toEqual(['Tagged','Hole pages','Who can see it']));
   it('edit save keeps remote media and View post callback', () => {

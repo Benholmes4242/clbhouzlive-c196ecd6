@@ -3,7 +3,7 @@
 **No corrections below have been applied. No rerun or full-suite shard has started.**
 
 Baseline: Brief 129, **12,937 / 1,077**, report `160494be25`.
-Affected gate: **8,476/8,509 passed, 33 failed, 610 files**. New postWizard128: **59/60**. Expected complete-suite inventory: **12,997 / 1,078**, solely +60/+1 from postWizard128; not verified by a full run.
+Affected gate: **8,476/8,509 passed, 33 failed, 610 files**. New postWizard128 at that gate: **59/60**. After Ben's confirmed notification ruling, expected complete-suite inventory is **13,003 / 1,078**, solely +66/+1 from postWizard128; not verified by a full run. The six additional cases and two directly authorised rule updates are disclosed in the build report; the separate notification-only run passed 11/11, with 55 cases skipped. The original 33-failure proposals remain unapplied.
 
 No existing test was edited, renamed, deleted or rewritten. Every affected existing file retains its baseline count (see affected-reconciliation.json). The preview's latest log reports build OK.
 
@@ -247,9 +247,11 @@ These are proposed as well, not silently included:
 - postFlowScreens' currently passing `unconfirmed hole tags do not render completion facts` (line 39) must query `[data-outcome-fact]` instead of the removed `.pf-fact`; its expected zero stays zero. Otherwise the assertion passes vacuously.
 - The brief23 chip/hint case names, entry-order case name, edit-confirmation case name and postPhase3 header case name would change as listed above; counts stay unchanged and each old/new name/assertion will be disclosed in the next report.
 
-## Private notification rule
+## Confirmed notification rule — Ben, 8 December
 
-Live post_with trigger definition is absent from the repository; no SQL was run. Ben's temporary ruling is applied through `PRIVATE_POST_TAGS_NOTIFY = false` in wizardOutcome.ts. Only you omits Notified; the constant is a one-line change after Ben confirms the live rule. Full-suite work must also wait for that confirmation as instructed.
+Ben confirmed that he changed the live server: tags notify only visible recipients, never Only you, and Followers only when the tagged member follows the author or is an accepted friend. Notifications send after publication, including upload completion or scheduled publication, and read "{name} tagged you in a post." No SQL or trigger changes were made here.
+
+The client now uses `NOTIFIED_OUTCOME_VISIBILITIES = ['anyone']` as its one-line rule for posted and scheduled outcomes: Everyone displays Notified with "{names}, tagged" and its mentioned sub-line; Followers and Only you display Tagged with names only. Restricted mention-only posts invent neither tagged names nor notification claims. Full-suite work no longer waits for the trigger ruling, but still waits for explicit approval of the existing 33-failure corrections above.
 
 ## Device checks
 
