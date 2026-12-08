@@ -21,7 +21,7 @@ Commits: implementation b2cea6bbcf; shard 1 2c3e6be345; shard 2 69ae66b35f; shar
 Can't tell from the client: `toggle_comment_like_v2` is typed `Returns: Json`, and no migration in the repo defines it, so which count it returns can't be confirmed here. The client no longer uses it.
 
 ## comment_mention answer (§4)
-**No, as far as the repo's migrations show.** The only `comment_mention` writer is `create_comment_mention_notification()`, a trigger that joins `post_comments` (the legacy table). `comments_v2_notify` (20260918142223) writes `comment` / `top_ten_reply` / `top_ten_comment` only and has no mention branch, and no comments_v2 mention table or trigger was found. The live database may differ; Ben to confirm and supply SQL if needed. The reply still notifies the top-level author via comment_reply.
+**No, as far as the repo's migrations show.** The only `comment_mention` writer is `create_comment_mention_notification()`, a trigger that joins `post_comments` (the legacy table). `comments_v2_notify` (20260918142223) writes `comment` / `top_ten_reply` / `top_ten_comment` only and has no mention branch, and no comments_v2 mention table or trigger was found. The live database may differ; Ben to confirm and supply SQL if needed. The reply still notifies the top-level author through comments_v2_notify (its parent branch writes type `comment`, not `comment_reply`).
 
 ## Visual checks
 Not taken: the preview is on /auth (signed out). Ben to check on device at 390: Picked for you without a line, Home around the slab, and Reply on a reply with "Replying to …" and the mention.
