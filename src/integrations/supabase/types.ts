@@ -1259,6 +1259,7 @@ export type Database = {
           club_id: string | null
           club_key: string | null
           club_name: string | null
+          coach_levels_public: boolean
           coach_results_public: boolean
           country: string | null
           cover_image_url: string | null
@@ -1313,6 +1314,7 @@ export type Database = {
           club_id?: string | null
           club_key?: string | null
           club_name?: string | null
+          coach_levels_public?: boolean
           coach_results_public?: boolean
           country?: string | null
           cover_image_url?: string | null
@@ -1366,6 +1368,7 @@ export type Database = {
           club_id?: string | null
           club_key?: string | null
           club_name?: string | null
+          coach_levels_public?: boolean
           coach_results_public?: boolean
           country?: string | null
           cover_image_url?: string | null
@@ -18964,6 +18967,7 @@ export type Database = {
           business_website: string | null
           champions_visibility: string
           city: string
+          coach_levels_public: boolean
           coach_results_public: boolean
           college_id: string | null
           college_normalized: string | null
@@ -19106,6 +19110,7 @@ export type Database = {
           business_website?: string | null
           champions_visibility?: string
           city?: string
+          coach_levels_public?: boolean
           coach_results_public?: boolean
           college_id?: string | null
           college_normalized?: string | null
@@ -19247,6 +19252,7 @@ export type Database = {
           business_website?: string | null
           champions_visibility?: string
           city?: string
+          coach_levels_public?: boolean
           coach_results_public?: boolean
           college_id?: string | null
           college_normalized?: string | null
@@ -24154,6 +24160,7 @@ export type Database = {
         Args: { p_business_id: string; p_coach_user_id: string }
         Returns: boolean
       }
+      coach_level_band: { Args: { p_index: number }; Returns: string }
       coach_link_change: {
         Args: {
           p_link: Omit<
@@ -25348,6 +25355,10 @@ export type Database = {
         }[]
       }
       get_coach_golfers: {
+        Args: { p_business_id?: string; p_coach_user_id?: string }
+        Returns: Json
+      }
+      get_coach_levels: {
         Args: { p_business_id?: string; p_coach_user_id?: string }
         Returns: Json
       }
@@ -31127,6 +31138,10 @@ export type Database = {
       set_business_mention_hidden: {
         Args: { p_business_id: string; p_hidden: boolean; p_post_id: string }
         Returns: undefined
+      }
+      set_coach_levels_public: {
+        Args: { p_business_id?: string; p_public: boolean }
+        Returns: Json
       }
       set_coach_options: {
         Args: { p_share_name: boolean; p_show_on_profile: boolean }
