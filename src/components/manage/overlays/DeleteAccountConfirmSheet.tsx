@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -50,7 +51,7 @@ export default function DeleteAccountConfirmSheet({
         style={{
           fontFamily: FONT,
           color: INK,
-          background: A.PANEL,
+          background: SHEET_CANVAS,
           paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
         }}
       >

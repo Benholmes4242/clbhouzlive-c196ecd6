@@ -47,8 +47,10 @@ const DrawerContent = React.forwardRef<
         "fixed inset-x-0 bottom-0 z-[10002] mt-24 flex h-auto flex-col rounded-t-2xl data-[state=closed]:pointer-events-none",
         className
       )}
+      data-sheet-canon=""
       style={{
-        background: 'var(--cm-surface-card)',
+        background: '#0A0A0C',
+        borderTop: '1px solid rgba(255,255,255,.08)',
         paddingBottom: 'env(safe-area-inset-bottom, 16px)',
       }}
       {...props}

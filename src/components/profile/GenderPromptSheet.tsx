@@ -14,9 +14,10 @@ import { toast } from '@/lib/toast';
 // Daylight tokens - kept in-file so this component never depends on a
 // section-scoped stylesheet.
 const SF_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const INK = '#0F172A';
-const INK_55 = '#64748B';
-const INK_10 = 'rgba(15,23,42,0.08)';
+// Brief 137: dark sheet canon (was a white sheet).
+const INK = '#F8FAFC';
+const INK_55 = 'rgba(248,250,252,0.62)';
+const INK_10 = 'rgba(255,255,255,0.18)';
 const AMBER = '#F7931E';
 
 const STORAGE_KEY = 'gender_prompt_seen';
@@ -152,7 +153,8 @@ export const GenderPromptSheet: React.FC = () => {
         hideCloseButton
         className="p-0 max-h-[85dvh] rounded-t-2xl"
         style={{
-          background: '#FFFFFF',
+          background: '#0A0A0C',
+          borderTop: '1px solid rgba(255,255,255,.08)',
           color: INK,
           fontFamily: SF_STACK,
           paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
@@ -214,8 +216,8 @@ export const GenderPromptSheet: React.FC = () => {
               fontFamily: SF_STACK,
               fontSize: 15,
               fontWeight: 700,
-              color: '#FFFFFF',
-              background: canSave ? INK : 'rgba(15,23,42,0.35)',
+              color: canSave ? '#0A0A0C' : 'rgba(248,250,252,0.42)',
+              background: canSave ? '#F8FAFC' : 'rgba(255,255,255,0.08)',
               transition: 'background 160ms ease',
             }}
           >

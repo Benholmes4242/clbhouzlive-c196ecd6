@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -103,7 +104,7 @@ const Panel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div
     style={{
       margin: '0 16px',
-      background: CHART.PANEL,
+      background: SHEET_CARD,
       border: `1px solid ${CHART.BORDER}`,
       borderRadius: 14,
       overflow: 'hidden',

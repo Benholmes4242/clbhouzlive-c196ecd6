@@ -1,10 +1,11 @@
 // ScheduledPostsList - Dark glass theme matching ScheduleSheet
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Clock, Trash2, Calendar, Play, Pencil } from 'lucide-react';
 import { formatMonthDayYearShort, formatTimeHm } from '@/i18n/format';
 import { useScheduledPosts, ScheduledPost } from '@/hooks/useScheduledPosts';
-import { INK_ON_LIGHT, MEMBER_CELL, MEMBER_PANEL } from '@/lib/tokens/surfaces';
+import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 
 interface ScheduledPostsListProps {
   isOpen: boolean;
@@ -50,7 +51,7 @@ const ScheduledPostsList: React.FC<ScheduledPostsListProps> = ({
           <div className="flex items-center justify-between px-4 pb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-semibold text-[#F2F4F7]">Scheduled Posts</h2>
-              <span className="px-2 py-0.5 rounded-full text-[rgba(242,244,247,0.55)] text-xs font-medium border border-white/10" style={{ backgroundColor: MEMBER_CELL }}>
+              <span className="px-2 py-0.5 rounded-full text-[rgba(242,244,247,0.55)] text-xs font-medium border border-white/10" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
                 {scheduledPosts.length}
               </span>
             </div>
@@ -80,7 +81,7 @@ const ScheduledPostsList: React.FC<ScheduledPostsListProps> = ({
                   <div
                     key={post.id}
                     className="p-3 rounded-2xl border border-white/10 space-y-3 hover:border-white/20 transition-colors"
-                    style={{ backgroundColor: MEMBER_PANEL }}
+                    style={{ backgroundColor: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}` }}
                   >
                     <div className="flex items-start gap-3">
                       {/* Thumbnail */}
@@ -89,10 +90,10 @@ const ScheduledPostsList: React.FC<ScheduledPostsListProps> = ({
                           src={thumbnail}
                           alt="Post thumbnail"
                           className="w-14 h-14 rounded-xl object-cover flex-shrink-0"
-                          style={{ backgroundColor: MEMBER_CELL }}
+                          style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-xl flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: MEMBER_CELL }}>
+                        <div className="w-14 h-14 rounded-xl flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
                           <Calendar className="w-6 h-6 text-[rgba(242,244,247,0.38)]" />
                         </div>
                       )}
@@ -116,7 +117,7 @@ const ScheduledPostsList: React.FC<ScheduledPostsListProps> = ({
                         onClick={() => handleDelete(post.id)}
                         disabled={isDeleting}
                         className="w-8 h-8 rounded-xl border border-white/10 flex items-center justify-center text-[rgba(242,244,247,0.38)] hover:text-red-500 hover:bg-red-50 hover:border-red-200 transition-colors flex-shrink-0 disabled:opacity-50"
-                        style={{ backgroundColor: MEMBER_CELL }}
+                        style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -137,7 +138,7 @@ const ScheduledPostsList: React.FC<ScheduledPostsListProps> = ({
                         <button 
                           onClick={() => onEditPost(post)}
                           className="px-3 py-1.5 rounded-xl text-[#F2F4F7] border border-white/10 text-xs font-medium hover:bg-white/10 transition-colors flex items-center gap-1.5"
-                          style={{ backgroundColor: MEMBER_CELL }}
+                          style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
                         >
                           <Pencil className="w-3 h-3" />
                           Edit

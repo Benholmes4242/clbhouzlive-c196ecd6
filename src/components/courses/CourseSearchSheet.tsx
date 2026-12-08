@@ -11,7 +11,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { FIGS, TITLE, SECTION_TITLE } from '@/lib/tokens/type';
 import { courseSubScoreTone } from '@/features/courses/components/holes/analytical/tokens';
-import { MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_EDGE, surfaceWithAlpha } from '@/lib/tokens/surfaces';
 
 interface Course {
   id: string;
@@ -196,7 +196,8 @@ export function CourseSearchSheet({
             style={{
               maxHeight: 'min(85dvh, calc(100dvh - max(env(safe-area-inset-top, 47px), 47px) - 20px))',
               paddingBottom: isMobile ? 'env(safe-area-inset-bottom)' : 0,
-              backgroundColor: MEMBER_PANEL,
+              backgroundColor: SHEET_CANVAS,
+              borderTop: `1px solid ${SHEET_EDGE}`,
             }}
           >
             {/* Handle bar */}
@@ -335,7 +336,7 @@ export function CourseSearchSheet({
               {items && items.length > 4 && (
                 <div
                   className="absolute bottom-0 left-0 right-0 h-6 pointer-events-none"
-                  style={{ background: `linear-gradient(to top, ${MEMBER_PANEL}, ${surfaceWithAlpha(MEMBER_PANEL, 0)})` }}
+                  style={{ background: `linear-gradient(to top, ${SHEET_CANVAS}, ${surfaceWithAlpha(SHEET_CANVAS, 0)})` }}
                 />
               )}
             </div>

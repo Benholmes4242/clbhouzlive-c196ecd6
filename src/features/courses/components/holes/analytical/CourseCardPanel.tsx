@@ -35,11 +35,12 @@
  * TYPE: nothing on the sheet renders at weight 800 and nothing below 8.5px.
  * Figures get bigger and tighter, never heavier. The scale's values are used
  * locally - the canonical KICKER / LABEL / TITLE exports are NOT repointed,
- * since ~76 files import them and that is a separate run.
+ * since ~76 files import import them and that is a separate run.
  *
  * Presentation only - every figure comes from useCourseTeeSets, which the page
  * already loads. No new query.
  */
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React, { useEffect, useMemo, useState } from 'react';
 import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
 import { useTranslation } from 'react-i18next';
@@ -500,8 +501,8 @@ const shFig = (size: number, color: string = A.INK): React.CSSProperties => ({
 const SUMMARY_CELL: React.CSSProperties = { textAlign: 'center', minWidth: 0 };
 
 const SHEET_PANEL: React.CSSProperties = {
-  background: A.PANEL,
-  border: `1px solid ${A.BORDER}`,
+  background: SHEET_CARD,
+  border: `1px solid ${SHEET_CARD_EDGE}`,
   borderRadius: 16,
 };
 
@@ -1095,7 +1096,7 @@ const SheetBody: React.FC<{
             position: 'sticky',
             top: 0,
             zIndex: 1,
-            background: A.PANEL,
+            background: SHEET_CARD,
             margin: '0 -16px',
             padding: '14px 16px 10px',
             borderTopLeftRadius: 16,

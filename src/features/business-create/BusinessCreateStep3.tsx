@@ -36,6 +36,7 @@ export function BizcSheet({ title, sub, onDone, children, testId, hideHeader = f
       <div className="bizc-sheet-scrim" onClick={onDone} aria-hidden="true" />
       <div
         className="bizc-sheet"
+        data-sheet-canon=""
         role="dialog"
         aria-modal="true"
         aria-label={title}

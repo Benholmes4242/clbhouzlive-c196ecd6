@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { compareRouteFor } from '@/components/friend-sheet/useMemberTapResolver';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE THREAD DETAILS SHEET.
@@ -81,13 +82,14 @@ import { FIELD_PAINT_RAISED_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/
 
 /** §5 — the sheet is a step lighter than the canvas. No new tokens declared. */
 const SHEET = EC.PANEL;
-const RAISED = EC.RAISED;
+/* Brief 137: raised surfaces on the sheet canon. */
+const RAISED = SHEET_CARD;
 const INK = MSG.INK;
 const SUB = MSG.INK_2;
 const HINT = MSG.INK_3;
 const AMBER = MSG.AMBER;
 const DANGER = MSG.DANGER;
-const HAIRLINE = EC.LINE;
+const HAIRLINE = SHEET_EDGE;
 
 interface Props {
   open: boolean;

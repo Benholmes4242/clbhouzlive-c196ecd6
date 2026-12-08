@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -70,7 +71,7 @@ export const ExternalLinkSheet: React.FC<ExternalLinkSheetProps> = ({
       <SheetContent
         side="bottom"
         className="rounded-t-3xl border-t px-0 pb-8"
-        style={{ background: A.PANEL, borderTopColor: A.BORDER }}
+        style={{ background: SHEET_CANVAS, borderTopColor: SHEET_EDGE }}
       >
         {/* Grabber Handle */}
         <div className="flex justify-center pt-2 pb-4">
@@ -147,7 +148,7 @@ export const ExternalLinkSheet: React.FC<ExternalLinkSheetProps> = ({
                 flex: 2,
                 background: A.INK,
                 border: 'none',
-                color: A.PANEL,
+                color: SHEET_CANVAS,
                 fontSize: 13.5,
                 fontWeight: 700,
                 borderRadius: 14,

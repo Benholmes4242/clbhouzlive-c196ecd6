@@ -13,6 +13,8 @@ interface RequestCourseCTAProps {
    * surface, so the light hero is retained rather than deleted.
    */
   tone?: 'light' | 'dark';
+  /** Brief 137: on a sheet the dark hero is a sheet card. Default off. */
+  onSheet?: boolean;
   className?: string;
   /**
    * Marks the request as a HOME CLUB request for the signed-in member
@@ -46,6 +48,7 @@ export function RequestCourseCTA({
   className = '',
   onBeforeOpen,
   tone = 'light',
+  onSheet = false,
   homeClub = false,
 }: RequestCourseCTAProps) {
   const dark = tone === 'dark';
@@ -66,8 +69,8 @@ export function RequestCourseCTA({
         className={`mx-auto w-full overflow-hidden rounded-2xl ${className}`}
         style={{
           maxWidth: 340,
-          background: dark ? A.PANEL : '#FFFFFF',
-          border: `1px solid ${dark ? A.BORDER : 'hsl(var(--border) / 0.6)'}`,
+          background: dark ? (onSheet ? '#1B1B20' : A.PANEL) : '#FFFFFF',
+          border: `1px solid ${dark ? (onSheet ? 'rgba(255,255,255,.06)' : A.BORDER) : 'hsl(var(--border) / 0.6)'}`,
         }}
       >
         {/* Top amber band */}

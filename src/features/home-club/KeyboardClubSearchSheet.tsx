@@ -32,7 +32,7 @@ export function KeyboardClubSearchSheet(p: { open: boolean; onClose: () => void;
       <Button variant="ghost" className="rcs-row" disabled={setter.isPending} onClick={() => void confirm()}>{setter.isPending ? 'Saving…' : p.mode === 'additional' ? 'Add club' : 'Confirm home club'}</Button>
     </div> : <>
       {p.pendingName && <p className="rcs-count">We're adding this club — you'll be connected automatically.</p>}
-      {query.trim().length < 2 ? null : results.loading ? <p className="rcs-count">Searching…</p> : results.error ? <p className="rcs-count" role="alert">{results.error}</p> : results.data.length === 0 ? <RequestCourseCTA variant="hero" tone="dark" prefillName={query.trim()} homeClub onBeforeOpen={p.onClose} /> : results.data.map(club => <Button key={club.id} variant="ghost" className="rcs-row" data-club={club.id} onClick={() => setCandidate(club)}><MapPin size={18} /><span className="rcs-text"><b className="rcs-name">{club.name}</b><span className="rcs-place">{place(club)}</span></span></Button>)}
+      {query.trim().length < 2 ? null : results.loading ? <p className="rcs-count">Searching…</p> : results.error ? <p className="rcs-count" role="alert">{results.error}</p> : results.data.length === 0 ? <RequestCourseCTA variant="hero" tone="dark" onSheet prefillName={query.trim()} homeClub onBeforeOpen={p.onClose} /> : results.data.map(club => <Button key={club.id} variant="ghost" className="rcs-row" data-club={club.id} onClick={() => setCandidate(club)}><MapPin size={18} /><span className="rcs-text"><b className="rcs-name">{club.name}</b><span className="rcs-place">{place(club)}</span></span></Button>)}
     </>}
   </KeyboardSearchSheet>;
 }

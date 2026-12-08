@@ -4,6 +4,7 @@
 // The publisher cron is the surface that flips scheduled -> published;
 // the composer does NOT create posts via .from('posts').
 
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
@@ -89,16 +90,16 @@ export default function ScheduledPostsSheetV2({ open, onClose, userId, onCountCh
 
   return (
     <>
-      <BottomSheet open={open} title="Scheduled posts" onClose={onClose} fullHeight surfaceClassName="pw134-sheet">
+      <BottomSheet open={open} title="Scheduled posts" onClose={onClose} fullHeight >
         {loading && rows.length === 0 && (
           <>
             {[0, 1, 2].map((i) => (
               <div key={`sk-${i}`} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 16px', borderTop: `1px solid ${CT.hairline}` }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div className="clb-shimmer-dark" style={{ height: 14, width: '70%', borderRadius: 6, backgroundColor: MEMBER_CELL }} />
-                  <div className="clb-shimmer-dark" style={{ height: 11, width: '40%', borderRadius: 6, backgroundColor: MEMBER_CELL }} />
+                  <div className="clb-shimmer-dark" style={{ height: 14, width: '70%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                  <div className="clb-shimmer-dark" style={{ height: 11, width: '40%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)' }} />
                 </div>
-                <div className="clb-shimmer-dark" style={{ height: 22, width: 92, borderRadius: 999, backgroundColor: MEMBER_CELL }} />
+                <div className="clb-shimmer-dark" style={{ height: 22, width: 92, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)' }} />
               </div>
             ))}
           </>

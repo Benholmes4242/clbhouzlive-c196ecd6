@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { AccountName } from '@/features/pro-verification/AccountName';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE COMPOSE SHEET.
@@ -60,7 +61,8 @@ import type { Json } from '@/integrations/supabase/types';
 /** §2 the sheet's own surface — one step lighter than the canvas behind it. */
 const SHEET = EC.PANEL;
 /** The lifted tone: a selected row, the search field, the disabled action. */
-const RAISED = EC.RAISED;
+/* Brief 137: raised surfaces on the sheet canon. */
+const RAISED = SHEET_CARD;
 
 /** How many played-with rows may fetch their course/date. */
 const CONTEXT_CAP = 8;
@@ -426,7 +428,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                   gap: 6,
                   padding: '4px 8px 4px 4px',
                   background: RAISED,
-                  border: `0.5px solid ${MSG.EDGE}`,
+                  border: `0.5px solid rgba(255,255,255,.08)`,
                   borderRadius: 999,
                   color: MSG.INK,
                   fontSize: 13,
@@ -466,7 +468,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
         {showFourball && fourballLine && (
           <div
             data-testid="fourball-card"
-            style={{ margin: '14px 16px 0', background: '#1E1E23', borderRadius: 16, padding: 14 }}
+            style={{ margin: '14px 16px 0', background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}`, borderRadius: 16, padding: 14 }}
           >
             <div style={{ display: 'flex' }}>
               {fourballMembers.map((m: FourballMember, i: number) => (
@@ -474,7 +476,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                   key={m.user_id}
                   style={{
                     marginLeft: i === 0 ? 0 : -8,
-                    boxShadow: '0 0 0 1.5px #1E1E23',
+                    boxShadow: `0 0 0 1.5px ${SHEET_CARD}`,
                     borderRadius: '34%',
                     lineHeight: 0,
                   }}
@@ -631,7 +633,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               flexShrink: 0,
               background: actionEnabled ? '#FFFFFF' : RAISED,
               color: actionEnabled ? MSG.BLACK : MSG.INK_3,
-              border: actionEnabled ? 'none' : `0.5px solid ${MSG.EDGE}`,
+              border: actionEnabled ? 'none' : `0.5px solid rgba(255,255,255,.08)`,
               fontSize: 14,
               fontWeight: 700,
               padding: '11px 18px',

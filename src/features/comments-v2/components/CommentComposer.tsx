@@ -16,7 +16,7 @@ import { uploadToR2Only } from '@/utils/r2OnlyUpload';
 import { toast } from '@/lib/toast';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { SHEET_SURFACE } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE } from '@/lib/tokens/surfaces';
 import { MentionsComposerInput } from '@/components/mentions/MentionsComposerInput';
 import { nextReplyText, type ReplyTarget } from '../lib/replyTarget';
 import { useActiveActor } from '@/context/ActiveActorContext';
@@ -29,7 +29,7 @@ import { readCommentDraft, writeCommentDraft, clearCommentDraft, COMMENT_DRAFT_D
 
 /*
   DARK BASELINE (MICRO_BRIEF_COMMENTS_DARK §1). The comments sheet is no
-  longer a light-forced surface: the bar shares SHEET_SURFACE, the field
+  longer a light-forced surface: the bar shares SHEET_CANVAS, the field
   is a 6% well on it, and AMBER keeps its single meaning (the viewing
   member) — it is not used for chrome here.
 */
@@ -188,7 +188,7 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
     <div
       className="shrink-0"
       style={{
-        background: SHEET_SURFACE,
+        background: SHEET_CANVAS,
         borderTop: `1px solid ${A.BORDER}`,
         padding: '12px',
         paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
@@ -251,7 +251,7 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
           <div
             style={{
               position: 'absolute', bottom: 44, left: 0, zIndex: 20,
-              background: A.PANEL, border: `1px solid ${A.BORDER}`,
+              background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}`,
               borderRadius: 12, minWidth: 200, padding: 4,
               boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
             }}

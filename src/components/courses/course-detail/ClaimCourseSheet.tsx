@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { BusinessName } from '@/features/pro-verification/AccountName';
 /**
  * CLAIM SHEET REBUILD — presentation follows claim-sheet-signed-off.html
@@ -49,7 +50,7 @@ interface ClaimCourseSheetProps {
 }
 
 /* Mock tokens (claim-sheet-signed-off.html). */
-const SHEET = '#16161A';
+const SHEET = SHEET_CANVAS;
 const INKC = '#F8FAFC';
 const ON_INK = '#0A0A0C';
 const MUTE = 'rgba(248,250,252,0.62)';

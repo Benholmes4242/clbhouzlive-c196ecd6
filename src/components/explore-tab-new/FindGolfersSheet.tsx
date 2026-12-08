@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
 /**
  * FindGolfersSheet (BRIEF_FIND_GOLFERS_SHEET) — the sheet the Discover
@@ -644,7 +645,7 @@ export function FindGolfersSheet({ open, onClose }: Props) {
               </div>
               <div
                 style={{
-                  background: A.PANEL,
+                  background: SHEET_CARD,
                   border: `1px solid ${A.BORDER}`,
                   borderRadius: 16,
                   padding: '2px 16px',
@@ -675,7 +676,7 @@ export function FindGolfersSheet({ open, onClose }: Props) {
             borderRadius: 999,
             border: 'none',
             background: A.INK,
-            color: A.PANEL,
+            color: SHEET_CANVAS,
             fontFamily: SANS,
             fontSize: 13,
             fontWeight: 700,

@@ -4,6 +4,7 @@
  * ends at the latest-reviews rail. Kept on disk against that decision being
  * reversed — putting it back is one mount and one open handler.
  */
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -257,8 +258,8 @@ export function LatestReviewsSheet({
                   fontFamily: SANS,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  background: on ? A.INK : A.PANEL,
-                  color: on ? A.PANEL : A.BODY,
+                  background: on ? A.INK : 'rgba(255,255,255,0.08)',
+                  color: on ? SHEET_CANVAS : A.BODY,
                   border: on ? '1px solid transparent' : `1px solid ${A.BORDER}`,
                 }}
               >

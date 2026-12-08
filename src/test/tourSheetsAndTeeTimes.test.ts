@@ -12,11 +12,11 @@ describe('FullBoardSheet surface (§1a/§1b)', () => {
   const css = read('src/features/tourhub/leaderboard/leaderboard.css');
 
   it('paints the whole sheet SHEET_SURFACE, never the near-black board canvas', () => {
-    expect(sheet).toContain('SHEET_SURFACE');
-    expect(sheet).toContain("['--tour-board-canvas' as string]: SHEET_SURFACE");
-    expect(sheet).toContain("['--tour-board-head' as string]: 'rgba(22,22,26,.94)'");
-    expect(sheet).toContain("['--hero-round-surface' as string]: SHEET_SURFACE");
-    expect(sheet).toContain('background: SHEET_SURFACE');
+    expect(sheet).toContain('SHEET_CANVAS');
+    expect(sheet).toContain("['--tour-board-canvas' as string]: SHEET_CANVAS");
+    expect(sheet).toContain("['--tour-board-head' as string]: 'rgba(10,10,12,.94)'");
+    expect(sheet).toContain("['--hero-round-surface' as string]: SHEET_CANVAS");
+    expect(sheet).toContain('background: SHEET_CANVAS');
     expect(sheet).not.toContain("background:'var(--tour-board-canvas)'");
   });
 

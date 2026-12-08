@@ -14,10 +14,11 @@ import { pushSheetEntry, releaseSheetEntry } from './sheetHistory';
  * band, it uses a hairline or a PANEL panel INSIDE the body — never a second
  * full-width fill, which is what produced the seams this brief removed.
  */
-import { SHEET_SURFACE, surfaceWithAlpha } from '@/lib/tokens/surfaces';
-export { SHEET_SURFACE };
+import { SHEET_SURFACE, SHEET_CANVAS, SHEET_CARD, SHEET_EDGE, surfaceWithAlpha } from '@/lib/tokens/surfaces';
+export { SHEET_SURFACE, SHEET_CANVAS, SHEET_CARD, SHEET_EDGE };
 /** The 'panel' named variant's surface (BRIEF_WHATS_BEEN_PLAYED_V4 §4). */
-export const PANEL_SHEET_SURFACE = '#141418';
+/** Brief 137: the panel variant paints the sheet canon too; it keeps only its 0.6 backdrop. */
+export const PANEL_SHEET_SURFACE = SHEET_CANVAS;
 
 
 interface BottomSheetProps {
@@ -155,7 +156,7 @@ export function BottomSheet({
   onHorizontalDrag = null,
   surface = 'canon',
 }: BottomSheetProps) {
-  const surfaceColor = surface === 'panel' ? PANEL_SHEET_SURFACE : SHEET_SURFACE;
+  const surfaceColor = surface === 'panel' ? PANEL_SHEET_SURFACE : SHEET_CANVAS;
   const backdropColor = surface === 'panel' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.55)';
   const sheetRef = useRef<HTMLDivElement>(null);
   const dragStartY = useRef<number | null>(null);
@@ -562,8 +563,11 @@ export function BottomSheet({
              `...style` deliberately: a caller's own background cannot win, or
               the canon is advisory. Value = the canonical SHEET_SURFACE. */
           background: surfaceColor,
+          /* Brief 137: 1px edge following the rounded top. */
+          borderTop: `1px solid ${SHEET_EDGE}`,
         }}
         role="dialog"
+        data-sheet-canon=""
         aria-modal="true"
         aria-labelledby={ariaLabelledBy}
       >

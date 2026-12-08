@@ -21,7 +21,7 @@ import { usePostDeletion } from '@/hooks/usePostDeletion';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 import { MORE_SHEET_Z } from '@/lib/zLayers';
 import type { FeedPost } from '@/components/media-system/types/media';
-import { LIGHT_ROUTE_CANVAS } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 
 /**
  * Shared non-owner "more options" sheet used by:
@@ -177,7 +177,8 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
               bottom: 0,
               zIndex: moreZ + 1,
               width: '100%',
-              background: LIGHT_ROUTE_CANVAS,
+              background: SHEET_CANVAS,
+              borderTop: `1px solid ${SHEET_EDGE}`,
               borderRadius: '20px 20px 0 0',
               display: 'flex',
               flexDirection: 'column',
@@ -186,19 +187,19 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
           >
             {/* Grabber */}
             <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8, paddingBottom: 4 }}>
-              <div style={{ width: 36, height: 4, borderRadius: 999, background: 'rgba(0,0,0,0.14)' }} />
+              <div style={{ width: 36, height: 4, borderRadius: 999, background: 'rgba(255,255,255,0.18)' }} />
             </div>
 
             <div style={{ padding: '4px 0 0' }}>
               {canReport && (
                 <button onClick={onReport} style={rowStyle}>
-                  <Flag className="w-5 h-5" style={{ color: 'rgba(15,23,42,0.35)' }} />
+                  <Flag className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                   <span style={rowLabelStyle}>Report this post</span>
                 </button>
               )}
               {!isOwnPost && (
                 <button onClick={onNotInterested} style={rowStyle}>
-                  <EyeOff className="w-5 h-5" style={{ color: 'rgba(15,23,42,0.35)' }} />
+                  <EyeOff className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                   <span style={rowLabelStyle}>Not interested</span>
                 </button>
               )}
@@ -209,7 +210,7 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
                   borderBottom: (canBlock || canOwnerEdit) ? rowStyle.borderBottom : 'none',
                 }}
               >
-                <LinkIcon className="w-5 h-5" style={{ color: 'rgba(15,23,42,0.35)' }} />
+                <LinkIcon className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                 <span style={rowLabelStyle}>Copy link</span>
               </button>
               {canOwnerEdit && isReviewDerived && (
@@ -218,14 +219,14 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
                   disabled={!reviewCourseId}
                   style={{ ...rowStyle, borderBottom: 'none', opacity: reviewCourseId ? 1 : 0.5 }}
                 >
-                  <ExternalLink className="w-5 h-5" style={{ color: 'rgba(15,23,42,0.35)' }} />
+                  <ExternalLink className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                   <span style={rowLabelStyle}>Manage review</span>
                 </button>
               )}
               {canOwnerEdit && !isReviewDerived && (
                 <>
                   <button onClick={handleEdit} style={rowStyle}>
-                    <Pencil className="w-5 h-5" style={{ color: 'rgba(15,23,42,0.35)' }} />
+                    <Pencil className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                     <span style={rowLabelStyle}>Edit post</span>
                   </button>
                   <button
@@ -334,7 +335,7 @@ const rowStyle: React.CSSProperties = {
 
 const rowLabelStyle: React.CSSProperties = {
   fontSize: 15,
-  color: '#0F172A',
+  color: '#F8FAFC',
   fontWeight: 500,
 };
 

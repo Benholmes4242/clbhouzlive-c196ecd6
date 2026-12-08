@@ -235,4 +235,3 @@
 .pw-tagged-done:active{opacity:.7}
 
 /* Brief 134 §9: every sheet in the post, review and composer-flow wizards is the canvas. */
-.post-v2-sheet.pw134-sheet{background:#0A0A0C!important;border-top:1px solid rgba(255,255,255,.08)!important}

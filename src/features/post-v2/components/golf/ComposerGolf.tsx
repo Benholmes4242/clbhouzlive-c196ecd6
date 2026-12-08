@@ -53,7 +53,7 @@ export function ComposerRoundsSheet({open,onClose,rounds,onPick,selectedId=null,
  const list=rounds.slice(0,10); const cut=daysBefore(7,now??new Date());
  const groups=[{key:'week',label:'THIS WEEK',rows:list.filter(r=>r.play_date>=cut)},{key:'earlier',label:'EARLIER',rows:list.filter(r=>r.play_date<cut)}].filter(g=>g.rows.length);
  const ticked=attachedId??selectedId;
- return <BottomSheet open={open} onClose={onClose} surfaceClassName="pw128-sheet pw134-sheet"><div className="composer-rounds" data-testid="rounds-sheet">
+ return <BottomSheet open={open} onClose={onClose} surfaceClassName="pw128-sheet"><div className="composer-rounds" data-testid="rounds-sheet">
   <div className="composer-rounds-head"><div><h3>Choose a round</h3><p>Your last 10 rounds. The one you pick goes on the post.</p></div><button type="button" className="composer-rounds-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
   {groups.map(g=><div key={g.key} data-group={g.key}><div className="composer-rounds-grp">{g.label}</div>{g.rows.map(r=>{const d=new Date(`${r.play_date}T12:00:00`);const tp=roundToPar(r);const on=r.whs_score_id===ticked;return <button type="button" key={r.whs_score_id} className="composer-rounds-row" data-selected={on||undefined} onClick={()=>{onPick(r);onClose();}}>
    <span className="composer-rounds-dt"><small>{d.toLocaleDateString('en-GB',{weekday:'short'})}</small><b>{d.getDate()}</b><small>{d.toLocaleDateString('en-GB',{month:'short'})}</small></span>

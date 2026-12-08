@@ -20,7 +20,7 @@ export default function ScheduleSheetV2({open,onClose,value,onChange,onOpenSched
   const remaining=countdown(chosen,now);const dayKey=scheduleDayKey(chosen,now);const dateLabel=dayKey?t(`postFlow.${dayKey}`):datedSchedule(chosen);
   const useDate=peak==null?null:nextHourDate(peak,now);const max=Math.max(0,...rows.map(r=>r.active_followers));
   const select=(d:Date)=>{setChosen(d);setPreset(null);};
-  return <BottomSheet open={open} onClose={onClose} surfaceClassName="pf-sheet pw134-sheet"><div className="pf">
+  return <BottomSheet open={open} onClose={onClose} surfaceClassName="pf-sheet"><div className="pf">
     <PostFlowHeader title={t('postFlow.schedule')} onClose={onClose}/>
     {rows.length>0&&peak!=null&&useDate&&<div className="pf-best" data-testid="best-time"><div className="pf-best-head"><span>{t('postFlow.bestTime')}</span><span>{t('postFlow.last30Days')}</span></div>
       <div className="pf-best-copy">{t('postFlow.bestLead')} <b className="pf-num">{String(peak).padStart(2,'0')}:00</b>.</div>

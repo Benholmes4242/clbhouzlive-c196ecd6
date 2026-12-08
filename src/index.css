@@ -271,7 +271,7 @@
   --standout-skeleton: #141417;
   --pro-controls-canvas: #0A0A0C;
   --pro-controls-card: #17171B;
-  --pro-controls-sheet: #16161A;
+  --pro-controls-sheet: #0A0A0C;
   --pro-controls-confirm: #1E1E23;
   --pro-controls-ink: #F8FAFC;
   --pro-controls-muted: rgba(248,250,252,0.62);
@@ -5994,3 +5994,29 @@ em-emoji-picker input:focus {
 .mentions-empty-caret { display: inline-block; width: 2px; height: 1.15em; vertical-align: -0.2em; background: #F8FAFC; border-radius: 1px; animation: mentions-caret-blink 1.06s steps(1, end) infinite; }
 @keyframes mentions-caret-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mentions-empty-caret-layer { display: none; } }
+
+/* Brief 137 — THE SHEET CANON. Every sheet primitive carries [data-sheet-canon].
+   Shared tokens keep their page values; inside a sheet the surfaces that sit on
+   the old #16161A ground are re-pointed to the canon: cards #1B1B20 with a .06
+   edge, fields #141418 with a .08 edge, on-card controls white .08. */
+[data-sheet-canon]{
+  --team-role-surface:#1B1B20;
+  --team-invite-surface:#1B1B20;
+  --tee-sheet-inset:rgba(255,255,255,.08);
+  --pw-cell:#1B1B20;
+  --pw-card:#1B1B20;
+  --pw-card-solid:#1B1B20;
+  --pw-empty:#1B1B20;
+  --pf-panel:#1B1B20;
+  --pro-profile-card:#1B1B20;
+  --pro-profile-card2:#1B1B20;
+  --pro-controls-card:#1B1B20;
+  --ov48-card:#1B1B20;
+  --ov48-border:rgba(255,255,255,.06);
+  --cm-surface-card:#0A0A0C;
+}
+[data-sheet-canon] .t100b{--t100b-panel:#1B1B20}
+[data-sheet-canon] .pf-search input,[data-sheet-canon] .pf-time{background:#141418;border-color:rgba(255,255,255,.08)}
+[data-sheet-canon] .pf-best{border-color:rgba(255,255,255,.06)}
+[data-sheet-canon] .team-invite-mail{background:#1B1B20}
+[data-sheet-canon] input::placeholder,[data-sheet-canon] textarea::placeholder{color:rgba(248,250,252,.42)}

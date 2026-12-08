@@ -1,4 +1,4 @@
 /* Brief 128 entry-only geometry. Brief 135 removed the entry sheet's own rules;
    the surface stays for KeyboardSearchSheet (review course search, club search). */
-.post-or-review-surface {background:var(--pw-canvas)!important;border-radius:24px 24px 0 0!important;padding-bottom:0!important;position:relative}
+.post-or-review-surface {background:#0A0A0C!important;border-radius:24px 24px 0 0!important;padding-bottom:0!important;position:relative}
 .post-or-review-surface>div:first-child{position:absolute;top:0;left:0;right:0;pointer-events:none}

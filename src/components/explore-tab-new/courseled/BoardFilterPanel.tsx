@@ -1,3 +1,4 @@
+import { SHEET_FIELD, SHEET_EDGE } from '@/lib/tokens/surfaces';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
@@ -202,7 +203,7 @@ function Chip({
         padding: '8px 11px',
         borderRadius: 8,
         border: `1px solid ${A.BORDER}`,
-        background: selected ? 'rgba(255,255,255,0.14)' : A.PANEL,
+        background: selected ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)',
         fontFamily: SANS,
         opacity: disabled ? 0.35 : 1,
         cursor: disabled ? 'default' : 'pointer',
@@ -686,8 +687,8 @@ export function BoardFilterPanel({
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    background: A.PANEL,
-                    border: `1px solid ${A.BORDER}`,
+                    background: SHEET_FIELD,
+                    border: `1px solid ${SHEET_EDGE}`,
                     borderRadius: 8,
                     color: A.INK,
                     fontFamily: SANS,

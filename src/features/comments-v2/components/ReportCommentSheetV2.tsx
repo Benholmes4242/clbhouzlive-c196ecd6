@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check } from 'lucide-react';
 import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
-import { INK_ON_LIGHT, MEMBER_PANEL } from '@/lib/tokens/surfaces';
+import { INK_ON_LIGHT, SHEET_CANVAS, SHEET_CARD, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 
 const INK = '#F8FAFC';
 const SECONDARY = 'rgba(248,250,252,0.60)';
@@ -66,7 +66,7 @@ export function ReportCommentSheetV2({ open, onClose, onSubmit }: Props) {
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
             className="fixed left-0 right-0 bottom-0 z-[12007] mx-auto"
             style={{
-               maxWidth: 560, background: MEMBER_PANEL,
+               maxWidth: 560, background: SHEET_CANVAS, borderTop: `1px solid ${SHEET_EDGE}`,
               borderRadius: '20px 20px 0 0',
               paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
             }}
@@ -99,7 +99,7 @@ export function ReportCommentSheetV2({ open, onClose, onSubmit }: Props) {
                         style={{
                           borderRadius: 12,
                           border: `1px solid ${active ? AMBER : HAIRLINE}`,
-                           background: active ? 'rgba(247,147,30,0.10)' : MEMBER_PANEL,
+                           background: active ? 'rgba(247,147,30,0.10)' : SHEET_CARD,
                         }}
                       >
                         <span style={{ fontSize: 15, color: INK }}>{r.label}</span>
@@ -153,7 +153,7 @@ export function ReportCommentSheetV2({ open, onClose, onSubmit }: Props) {
                     className="flex-1 py-3 cursor-pointer"
                     style={{
                       borderRadius: 12, border: `1px solid ${HAIRLINE}`,
-                      background: MEMBER_PANEL, color: INK,
+                      background: SHEET_CARD, color: INK,
                       /* CAPS BUTTON */
                       fontSize: 13, fontWeight: 600,
                       textTransform: 'uppercase', letterSpacing: '0.10em',

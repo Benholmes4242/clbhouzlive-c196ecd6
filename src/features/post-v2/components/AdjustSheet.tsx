@@ -166,7 +166,7 @@ export default function AdjustSheet({ open, onClose, item, onApply }: Props) {
   const STAGE_H = 360;
 
   return (
-    <BottomSheet open={open} title="Adjust" onClose={onClose} surfaceClassName="pw134-sheet">
+    <BottomSheet open={open} title="Adjust" onClose={onClose} >
       <div style={{ padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Frame stage */}
         <div style={{ background: '#000', borderRadius: 14, height: STAGE_H, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -247,7 +247,7 @@ export default function AdjustSheet({ open, onClose, item, onApply }: Props) {
           </button>
           <button
             onClick={done}
-            style={{ flex: 2, background: CT.ink, color: CT.canvas, border: 0, borderRadius: 12, padding: '12px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.10em', cursor: 'pointer' }}
+            style={{ flex: 2, background: CT.ink, color: '#0A0A0C', border: 0, borderRadius: 12, padding: '12px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.10em', cursor: 'pointer' }}
           >
             Done
           </button>

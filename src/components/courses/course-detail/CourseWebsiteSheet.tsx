@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 /**
  * BEFORE_YOU_GO — the course website sheet, replacing ExternalLinkSheet on
  * the course About tab (ExternalLinkSheet.tsx itself is untouched on disk).
@@ -46,7 +47,7 @@ import { pickHardestHole } from '@/components/business/ClubHowItPlays';
 import { toParParts } from '@/features/courses/components/holes/analytical/tokens';
 import { ordinal } from '@/lib/text/numbers';
 
-const BG = '#16161A';
+const BG = SHEET_CANVAS;
 const INK = '#F8FAFC';
 const ON_INK = '#0A0A0C';
 const MUTE = 'rgba(248,250,252,0.62)';
@@ -347,7 +348,7 @@ const CourseWebsiteSheet: React.FC<CourseWebsiteSheetProps> = ({
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'linear-gradient(to bottom, rgba(22,22,26,0) 40%, #16161A 100%)',
+                  background: 'linear-gradient(to bottom, rgba(10,10,12,0) 40%, #0A0A0C 100%)',
                 }}
               />
             </div>

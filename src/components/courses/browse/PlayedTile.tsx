@@ -49,7 +49,8 @@ export const FACES_TOP = 12;
 export const FACE_SIZE = 22;
 export const BUTTON_TOP = 12;
 export const BUTTON_H = 44;
-const BEST_BG = '#16161B';
+// Brief 137: card on the sheet canon.
+const BEST_BG = '#1B1B20';
 const BUTTON_BG = '#1B1B20';
 
 type FacesMap = ReadonlyMap<string, { displayName: string | null; username: string | null; photoUrl: string | null }>;

@@ -58,7 +58,7 @@
 .video-creator .vc-add:first-child{border:0}
 .video-creator .vc-glyph{width:30px;height:30px;border-radius:9px;border:1px solid var(--video-edge);display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;color:var(--video-mute)}
 .video-creator .vc-sheet{padding:4px 18px 34px}
-.vc-sheet-surface{background:var(--video-sheet,#17171B)!important;border-radius:24px 24px 0 0!important}
+.vc-sheet-surface{background:#0A0A0C!important;border-radius:24px 24px 0 0!important}
 .vc-sheet-surface>div:nth-child(2)>div{font-size:21px;font-weight:700;letter-spacing:0}
 .video-creator .vc-search{width:100%;height:50px;border-radius:14px;border:1px solid var(--video-edge);padding:0 14px;background:transparent;color:var(--video-ink);font-size:15px;outline:none;margin-top:10px}
 .video-creator .vc-search:focus{border-color:var(--video-focus)}

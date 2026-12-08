@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { A, Panel, LABEL } from '@/features/courses/components/holes/analytical/tokens';
+import { SHEET_CARD, SHEET_CARD_EDGE } from '@/lib/tokens/surfaces';
+
+/** Brief 137: this tab renders only inside sheets, so its panels are sheet cards. */
+const ON_SHEET: React.CSSProperties = { background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}` };
 import { type BusinessRole } from '@/hooks/useBusinessTeam';
 import { useBusinessPeople } from '@/features/business/profilePeople/hooks';
 import { ProMemberName } from '@/features/pro-verification/ProLabel';
@@ -51,7 +55,7 @@ export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) 
 
   if (isLoading) {
     return (
-      <Panel kicker={t('business.team.kicker')}>
+      <Panel kicker={t('business.team.kicker')} style={ON_SHEET}>
         {[0, 1, 2].map(i => (
           <div key={i} className="flex items-center gap-3 py-2.5">
             <Skeleton className="w-10 h-10 rounded-[34%]" />
@@ -69,6 +73,7 @@ export const BusinessTeamTab: React.FC<BusinessTeamTabProps> = ({ businessId }) 
 
   return (
     <Panel
+      style={ON_SHEET}
       kicker={t('business.team.kicker')}
       aside={t('business.team.count', { count: publicMembers.length })}
     >

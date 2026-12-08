@@ -1,5 +1,5 @@
 import type React from 'react';
-import { MEMBER_CELL, MEMBER_PANEL, SHEET_SURFACE } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_CARD } from '@/lib/tokens/surfaces';
 
 // Dark handicap tokens for the unified friend sheet.
 //
@@ -8,9 +8,10 @@ import { MEMBER_CELL, MEMBER_PANEL, SHEET_SURFACE } from '@/lib/tokens/surfaces'
 // to nothing inside the sheet and render invisible / light. These constants
 // are HARDCODED hexes so every sheet renders correctly regardless of portal
 // scope. See BRIEF: DARK MODE FOR HANDICAP-AREA BOTTOM SHEETS.
-export const BG_0 = SHEET_SURFACE;                       // sheet surface
-export const BG_1 = MEMBER_PANEL;                     // raised card
-export const BG_2 = MEMBER_CELL;                      // cell / chip
+// Brief 137: sheet canon. Canvas, card, and the on-card control fill.
+export const BG_0 = SHEET_CANVAS;                       // sheet surface
+export const BG_1 = SHEET_CARD;                         // raised card
+export const BG_2 = 'rgba(255,255,255,.08)';            // cell / chip on a card
 export const T100 = '#F2F4F7';                       // ink
 export const T80 = 'rgba(242,244,247,0.72)';         // ink (soft)
 export const T60 = 'rgba(242,244,247,0.55)';         // dim

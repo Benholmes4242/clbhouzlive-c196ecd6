@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -266,7 +267,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
       <SheetContent
         side="bottom"
         className="h-[75dvh] p-0 !rounded-t-2xl overflow-hidden flex flex-col immersive-map-sheet expanded-map-glass-controls"
-        style={{ background: MEMBER_PANEL }}
+        style={{ background: SHEET_CANVAS }}
         hideCloseButton
       >
         <div className="flex-none flex justify-center pt-2.5 pb-1">

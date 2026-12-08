@@ -219,7 +219,7 @@ export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, 
 }) {
   const course = courses[courseIndex] ?? courses[0];
   const sameCourse = !!roundCourseId && roundCourseId === course?.id;
-  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet pw134-sheet">
+  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet">
     <div data-testid="shot-tag-sheet" style={{ padding: '0 16px 30px' }}>
       {courses.length > 1 && <div role="tablist" aria-label="Course" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 14, willChange: 'transform' }}>{courses.map((c, i) => <button key={c.id} role="tab" aria-selected={i === courseIndex} type="button" onClick={() => onCourseIndex(i)} style={chipStyle(i === courseIndex)}>{c.name}</button>)}</div>}
       <div className="pw-shot-header"><span className="pw-shot-thumb">{item && <SlideThumb item={item} glyph={0}/>}</span><div className="pw-shot-header-main"><h3>What's in this shot?</h3><p>{course?.name}</p></div><button type="button" className="pw-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
@@ -357,10 +357,10 @@ export function FindSomeoneSheet({ open, onClose, search, onPick }: {
     return () => { cancelled = true; clearTimeout(t); };
   }, [q, open, search]);
   return (
-    <BottomSheet open={open} onClose={onClose} title="Find someone" surfaceClassName="pw134-sheet">
+    <BottomSheet open={open} onClose={onClose} title="Find someone" >
       <div style={{ padding: '0 16px 24px' }}>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members"
-          style={{ width: '100%', height: 46, borderRadius: 14, background: GP.panel, border: `1px solid ${GP.line}`, padding: '0 14px', color: GP.ink, fontSize: 15, caretColor: GP.ink, outline: 'none' }} />
+          style={{ width: '100%', height: 46, borderRadius: 14, background: '#141418', border: '1px solid rgba(255,255,255,.08)', padding: '0 14px', color: GP.ink, fontSize: 15, caretColor: GP.ink, outline: 'none' }} />
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 8 }}>
           {rows.map((p) => (
             <button key={p.id} type="button" onClick={() => { onPick(p); onClose(); }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', background: 'transparent', border: 0, color: GP.ink, cursor: 'pointer', textAlign: 'left' }}>

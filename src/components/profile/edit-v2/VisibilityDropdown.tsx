@@ -103,15 +103,15 @@ export const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                className="fixed bottom-0 left-0 right-0 z-[301] bg-background rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
+                className="fixed bottom-0 left-0 right-0 z-[301] bg-[#0A0A0C] border-t border-white/[.08] rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
               >
                 {/* Handle */}
                 <div className="flex justify-center pt-3 pb-1">
-                  <div className="w-9 h-1 rounded-full bg-muted-foreground/30" />
+                  <div className="w-9 h-1 rounded-full bg-white/[.18]" />
                 </div>
 
                 {/* Title */}
-                <p className="text-sm font-semibold text-foreground text-center py-2">
+                <p className="text-sm font-semibold text-[#F8FAFC] text-center py-2">
                   {SHEET_TITLE}
                 </p>
 
@@ -126,12 +126,12 @@ export const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({
                         type="button"
                         onClick={() => handleSelect(option.value)}
                         className={cn(
-                          'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted min-h-[52px]',
-                          isSelected && 'bg-muted/60'
+                          'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors active:bg-white/[.08] min-h-[52px]',
+                          isSelected && 'bg-white/[.08]'
                         )}
                       >
-                        <OptionIcon className="h-5 w-5 text-muted-foreground" />
-                        <span className="flex-1 text-sm font-medium text-foreground">
+                        <OptionIcon className="h-5 w-5 text-[rgba(248,250,252,.62)]" />
+                        <span className="flex-1 text-sm font-medium text-[#F8FAFC]">
                           {option.label}
                         </span>
                         {isSelected && (

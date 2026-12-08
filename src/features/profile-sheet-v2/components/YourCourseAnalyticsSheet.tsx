@@ -14,6 +14,7 @@
  * course. The list is sorted by last played, most recent first.
  */
 
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
@@ -102,7 +103,7 @@ interface Props {
  * the answer is lifting the CARD FILL a step, never brightening the ring.
  */
 const CARD = (open = false): React.CSSProperties => ({
-  background: A.PANEL,
+  background: SHEET_CARD,
   border: `1px solid ${open ? 'rgba(255,255,255,0.28)' : A.BORDER}`,
 
   borderRadius: 14,
@@ -123,7 +124,7 @@ const CARD_LIST: React.CSSProperties = {
  * rows keep the shared CARD above). Open state keeps the settled 28% ring.
  */
 const COURSE_CARD = (open = false): React.CSSProperties => ({
-  background: '#17171B',
+  background: SHEET_CARD,
   border: `1px solid ${open ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.08)'}`,
   borderRadius: 18,
   overflow: 'hidden',
@@ -664,7 +665,7 @@ export default function YourCourseAnalyticsSheet({ open, onClose, onNavigate, sy
                   alignItems: 'center',
                   gap: 7,
                   height: 44,
-                  background: '#1E1E23',
+                  background: SHEET_FIELD,
                   border: '1px solid rgba(255,255,255,0.08)',
                   borderRadius: 14,
                   padding: '0 13px',
@@ -715,7 +716,7 @@ export default function YourCourseAnalyticsSheet({ open, onClose, onNavigate, sy
                   type="button"
                   onClick={() => focusCourse(course)}
                   style={{
-                    background: '#1E1E23',
+                    background: SHEET_CARD,
                     border: 0,
                     borderRadius: 14,
                     padding: '11px 12px',
@@ -858,7 +859,7 @@ export default function YourCourseAnalyticsSheet({ open, onClose, onNavigate, sy
             <div style={{ padding: '4px 20px 20px' }}>
               <div
                 style={{
-                  background: A.PANEL,
+                  background: SHEET_CARD,
                   border: `1px solid ${A.BORDER}`,
                   borderRadius: 16,
                   padding: 20,

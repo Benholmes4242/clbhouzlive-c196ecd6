@@ -4,7 +4,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  * and editorial cards. Fetches via useCommentsV2 (RPC-only writes); realtime
  * merges via useCommentsRealtimeV2.
  *
- * Design: shared SHEET_SURFACE, matching LikesSheet; FIX6 replaces page canvas,
+ * Design: shared SHEET_CANVAS, matching LikesSheet; FIX6 replaces page canvas,
  * comments as hairline
  * separated ROWS (no cards). Height is content-driven, capped at 75dvh.
  * Keyboard-aware via useKeyboardHeight.
@@ -53,7 +53,7 @@ import { useCommentsSubject, useThreadStandings } from './hooks/useCommentsConte
 import { firstAppearanceStandings, standingUserId } from './lib/standing';
 import { useMemo } from 'react';
 import { TITLE as TITLE_SCALE, BODY, SECTION_TITLE } from '@/lib/tokens/type';
-import { SHEET_SURFACE } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS } from '@/lib/tokens/surfaces';
 
 import {
   AlertDialog,
@@ -70,7 +70,7 @@ import {
   Dark baseline. Rows carry no fill; separation is the hairline alone, which
   is why BORDER steps up one notch from the light value it replaces.
 */
-const CANVAS = SHEET_SURFACE;
+const CANVAS = SHEET_CANVAS;
 const INK = A.INK;
 const MUTE = A.MUTE;
 const AMBER = '#F7931E';

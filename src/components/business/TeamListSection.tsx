@@ -1,3 +1,4 @@
+import { Switch } from '@/components/ui/switch';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -178,10 +179,11 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
           if (item === 'jobTitle') return <button key={item} type="button" className="team-list-item" data-menu-item={item} onClick={() => openSheet('jobTitle', s)}>{t(`${P}.menu.jobTitle`)}<span className="team-list-item-value"><span className="team-list-item-title">{currentTitle}</span><ChevronRight size={14} /></span></button>;
           if (item === 'visibility') {
             const on = isPublic(s);
-            return <button key={item} type="button" role="switch" aria-checked={on} className="team-list-item" data-menu-item={item} disabled={visSaving} onClick={() => void toggleVisibility(s)}>
-              <span className="team-list-item-label">{t(`${P}.menu.visibility`)}{!on && <span className="team-list-item-sub">{t(`${P}.menu.hiddenFrom`, { business: businessName })}</span>}</span>
-              <span className={on ? 'team-list-toggle team-list-toggle--on' : 'team-list-toggle'} aria-hidden="true" />
-            </button>;
+            // Brief 137: the shared Switch replaces the hand-built toggle.
+            return <div key={item} className="team-list-item">
+              <span className="team-list-item-label" id={`team-vis-${s.user_profile_id}`}>{t(`${P}.menu.visibility`)}{!on && <span className="team-list-item-sub">{t(`${P}.menu.hiddenFrom`, { business: businessName })}</span>}</span>
+              <Switch checked={on} data-menu-item={item} aria-labelledby={`team-vis-${s.user_profile_id}`} disabled={visSaving} onCheckedChange={() => void toggleVisibility(s)} />
+            </div>;
           }
           if (item === 'makeOwner') return <button key={item} type="button" className="team-list-item" data-menu-item={item} onClick={() => openSheet('makeOwner', s)}>{t(`${P}.menu.makeOwner`)}</button>;
           if (item === 'remove') return <button key={item} type="button" className="team-list-item team-list-item--quiet" data-menu-item={item} onClick={() => openSheet('remove', s)}>{t(`${P}.menu.remove`)}</button>;

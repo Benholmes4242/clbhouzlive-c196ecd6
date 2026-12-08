@@ -26,7 +26,7 @@ export default function KeyboardSearchSheet(p: Props) {
     else if (!p.query.length) setHeldHeight(content.current?.getBoundingClientRect().height ?? null);
     p.onQueryChange(next);
   };
-  return <BottomSheet open={p.open} onClose={p.onClose} surfaceClassName={club ? "post-or-review-surface" : "post-or-review-surface pw134-sheet"} fullHeight={p.reserveHeight}>
+  return <BottomSheet open={p.open} onClose={p.onClose} surfaceClassName="post-or-review-surface" fullHeight={p.reserveHeight}>
     <div ref={content} className="rcs" data-mode={club ? 'club' : 'review'} data-testid={p.testId} data-reserved={p.reserveHeight ? 'true' : undefined} style={{ minHeight: heldHeight ?? undefined }}>
       <header className="rcs-head"><h1>{p.title}</h1><Button variant="ghost" size="icon" className="rcs-close" aria-label={p.closeLabel} onClick={p.onClose}><X size={17} strokeWidth={2.2} /></Button></header>
       <label className="rcs-field" data-filled={p.query.length > 0}>

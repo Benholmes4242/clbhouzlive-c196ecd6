@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 /**
  * ActivityActionsSheet — long-press action sheet for Activity V2 rows.
  * Actions: mute this notif type, mute the actor user, delete notification.
@@ -150,7 +151,7 @@ export const ActivityActionsSheet: React.FC<Props> = ({ open, row, onClose }) =>
         className="rounded-t-[20px]"
         style={{
           paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
-          background: A.PANEL,
+          background: SHEET_CANVAS,
           borderColor: ACT.HAIR,
         }}
       >

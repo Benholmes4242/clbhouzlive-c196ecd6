@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLiveTournaments } from '../hooks/useLiveTournaments';
 import { useEffectiveRounds } from '@/features/tourhub/hooks/useEffectiveRound';
-import { MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE } from '@/lib/tokens/surfaces';
 import type { LucideIcon } from 'lucide-react';
 import {
   Compass,
@@ -169,9 +169,9 @@ export const TourSideMenu: React.FC<TourSideMenuProps> = ({
           // Ground taken from the app's translucent dark chrome
           // (GlobalBottomNavigation's rgba(27,30,39,0.86) = A.PANEL alpha'd),
           // held at the menu's original 0.94 so the page still shows faintly.
-          background: surfaceWithAlpha(MEMBER_PANEL, 0.94),
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          // Brief 137: side drawer takes the sheet canon, opaque, with a 1px edge.
+          background: SHEET_CANVAS,
+          borderRight: `1px solid ${SHEET_EDGE}`,
           boxShadow: '0 24px 60px rgba(0,0,0,0.55)',
           transform: slideTransform,
           transition: `transform ${DURATION}ms ${ease}`,
@@ -278,8 +278,8 @@ export const TourSideMenu: React.FC<TourSideMenuProps> = ({
                 <div
                   style={{
                     margin: '0 16px',
-                    background: A.PANEL,
-                    border: `1px solid ${A.BORDER}`,
+                    background: SHEET_CARD,
+                    border: `1px solid ${SHEET_CARD_EDGE}`,
                     borderRadius: 16,
                     overflow: 'hidden',
                   }}

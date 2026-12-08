@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import React from 'react';
 import { X } from 'lucide-react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -30,7 +31,7 @@ export default function DisconnectConfirmSheet({ open, onClose, onConfirm, isWor
         style={{
           fontFamily: FONT,
           color: INK,
-          background: A.PANEL,
+          background: SHEET_CANVAS,
           paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
         }}
       >

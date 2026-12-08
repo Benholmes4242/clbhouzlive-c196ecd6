@@ -1047,7 +1047,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         />
   
         {/* More options sheet */}
-        <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title="Options" surfaceClassName="pw134-sheet">
+        <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title="Options">
           <div style={{ padding: '4px 12px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button
               onClick={() => setSheet('schedule')}
@@ -1069,7 +1069,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         </BottomSheet>
   
         <ComposerRoundsSheet open={roundSheetOpen} onClose={()=>setRoundSheetOpen(false)} rounds={golfRounds} selectedId={selectedRound?.whs_score_id ?? null} attachedId={state.attachedScoreId ?? null} onPick={r=>{setSelectedRoundId(r.whs_score_id);if(state.attachedScoreId)setGolf({attachedScoreId:r.whs_score_id});}} />
-        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'} surfaceClassName="pw134-sheet">
+        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'}>
           <div style={{padding:'0 18px 34px',display:'flex',flexDirection:'column',gap:16,color:GP.ink}}>
             <p style={{fontSize:14,color:GP.mute,lineHeight:1.45,margin:0}}>{isEditMode ? t('closeGuard.body') : 'Save it as a draft and pick it up later from Drafts.'}</p>
             {!isEditMode&&<><div className="composer-draft-keeps">

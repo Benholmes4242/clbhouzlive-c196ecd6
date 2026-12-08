@@ -36,7 +36,7 @@ export default function DraftsSheetV2({ open, onClose, drafts, onRestore, onDele
     void readDraftPreviews(ids ? ids.split(',') : []).then(rows => { if (live) setPreviews(rows); }).catch(() => { if (live) setPreviews({}); });
     return () => { live = false; };
   }, [open, ids]);
-  return <BottomSheet open={open} title="Drafts" onClose={onClose} fullHeight surfaceClassName="pw128-sheet pw134-sheet">
+  return <BottomSheet open={open} title="Drafts" onClose={onClose} fullHeight surfaceClassName="pw128-sheet">
     {!drafts.length ? <div className="pw-drafts" style={{ textAlign: 'center', paddingTop: 32 }}><Pencil size={22}/><h3>Nothing saved yet</h3><p className="pw-sharing-copy">Close a post mid-write and we'll offer to keep it here - ready when you are.</p></div> : <div className="pw-drafts">{drafts.map(d => {
       const business = d.actor_type === 'business' ? actors.find(a => a.type === 'business' && a.id === d.actor_id)?.name : null;
       const text = stripMentionMarkup(d.content ?? '');

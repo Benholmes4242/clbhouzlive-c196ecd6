@@ -30,6 +30,21 @@ export const PAGE_CANVAS = '#0A0A0C';
 /** The ground a sheet is painted on. See components/ui/BottomSheet. */
 export const SHEET_SURFACE = '#16161A';
 
+/** Brief 137: the ground every member-facing sheet is painted on (the page canvas). */
+export const SHEET_CANVAS = PAGE_CANVAS;
+
+/** Brief 137: cards, rows, tiles and list cells raised on a SHEET_CANVAS sheet. */
+export const SHEET_CARD = '#1B1B20';
+
+/** Brief 137: the 1px edge that follows a sheet's rounded top. */
+export const SHEET_EDGE = 'rgba(255,255,255,.08)';
+
+/** Brief 137: the 1px border around a SHEET_CARD. */
+export const SHEET_CARD_EDGE = 'rgba(255,255,255,.06)';
+
+/** Brief 137: fields and search boxes on a sheet. */
+export const SHEET_FIELD = '#141418';
+
 /** Foreground ink for inverted controls (dark text on a light/amber chip). */
 export const INK_ON_LIGHT = '#0A0A0C';
 

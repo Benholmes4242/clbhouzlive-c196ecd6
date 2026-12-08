@@ -3,19 +3,20 @@
   --tour-split-par: #4A4A52;
   --tour-split-bogey: #AFC6F5;
   --tour-split-double: #6F9BEA;
-  --tour-holes-surface: #111114;
-  --tour-holes-control: #141418;
+  --tour-holes-control: rgba(255,255,255,.08);
   --tour-holes-ink: #F8FAFC;
   --tour-holes-inverse: #0A0A0C;
   --tour-holes-muted: rgba(248,250,252,.55);
   --tour-holes-sub: rgba(248,250,252,.5);
   --tour-holes-eyebrow: rgba(248,250,252,.62);
-  --tour-holes-faint: rgba(248,250,252,.45);
+  --tour-holes-faint: rgba(248,250,252,.55);
   --tour-holes-panel: rgba(255,255,255,.04);
   --tour-holes-line: rgba(255,255,255,.06);
   --tour-holes-tag: rgba(255,255,255,.18);
 }
-.tv57e-sheet { background:var(--tour-holes-surface)!important; overflow:hidden; }
+.tv57e-sheet { overflow:hidden; }
+/* Brief 137: cards on the sheet canon. */
+.tv57e-sheet .ov48-card { background:#1B1B20; border-color:rgba(255,255,255,.06); }
 .tv57e-body { display:flex; flex-direction:column; max-height:calc(85dvh - 28px - env(safe-area-inset-bottom,0px)); color:var(--tour-holes-ink); }
 .tv57e-header { padding:12px 20px 8px; flex:none; }
 .tv57e-eyebrow { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--tour-holes-eyebrow); }

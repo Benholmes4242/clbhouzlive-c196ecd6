@@ -13,6 +13,7 @@
  * figure derives from entries/meta/todayFromEntry already supplied here;
  * no query or table read is added. Other LiveBoard callers keep their head.
  */
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
@@ -27,7 +28,6 @@ import type { TournamentMeta } from '../../leaderboard/useTournamentMeta';
 import { resolveCutDisplay, tournamentIsFinished } from '../../_shared/cutDisplay';
 import { FONT, INK, TOPAR_UNDER_DARK } from '../../_shared/tokens';
 import { resolveBoardEntity, teamNamesNeedInitials } from '../../_shared/boardEntity';
-import { SHEET_SURFACE } from '@/lib/tokens/surfaces';
 import { HeroRoundPanel } from './HeroRoundPanel';
 import { heroDefaultRound, heroStartedRounds } from './heroRoundRules';
 import {
@@ -216,9 +216,9 @@ export function FullBoardSheet({ open, onClose, tournamentId, meta, entries }: P
           display: 'flex', flexDirection: 'column',
           /* ONE surface for the whole sheet: rows, the sticky column head
              and the hole-mark rings all read these variables. */
-          ['--tour-board-canvas' as string]: SHEET_SURFACE,
-          ['--tour-board-head' as string]: 'rgba(22,22,26,.94)',
-          ['--hero-round-surface' as string]: SHEET_SURFACE,
+          ['--tour-board-canvas' as string]: SHEET_CANVAS,
+          ['--tour-board-head' as string]: 'rgba(10,10,12,.94)',
+          ['--hero-round-surface' as string]: SHEET_CANVAS,
           ['--hero-board-side' as string]: '20px',
         }}
       >
@@ -254,7 +254,7 @@ export function FullBoardSheet({ open, onClose, tournamentId, meta, entries }: P
         {meta && tiles.length > 0 ? (
           <div data-fb117-tiles style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, padding: '0 16px' }}>
             {tiles.map(tile => (
-              <div key={tile.key} data-fb117-tile={tile.key} style={{ minWidth: 0, borderRadius: 16, background: '#1E1E23', padding: '11px 10px' }}>
+              <div key={tile.key} data-fb117-tile={tile.key} style={{ minWidth: 0, borderRadius: 16, background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}`, padding: '11px 10px' }}>
                 <span style={{ display: 'block', color: 'rgba(248,250,252,0.5)', fontSize: 9, fontWeight: 700, letterSpacing: '0.13em', textTransform: 'uppercase' }}>{tile.label}</span>
                 <b style={{ display: 'block', marginTop: 4, color: tile.underPar ? TOPAR_UNDER_DARK : INK, fontSize: 21, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{tile.value}</b>
                 <small style={{ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden', marginTop: 5, color: 'rgba(248,250,252,0.55)', fontSize: 11, lineHeight: 1.3 }}>{tile.caption}</small>
@@ -268,7 +268,7 @@ export function FullBoardSheet({ open, onClose, tournamentId, meta, entries }: P
         ) : null}
 
         {/* Column header stays inside BoardTable in lockstep with every row. */}
-        <div style={{ overflowY: 'auto', flex: 1, minHeight: 0, willChange: 'transform', background: SHEET_SURFACE }}>
+        <div style={{ overflowY: 'auto', flex: 1, minHeight: 0, willChange: 'transform', background: SHEET_CANVAS }}>
           <LiveBoard
             tournamentId={tournamentId}
             enabled={open}

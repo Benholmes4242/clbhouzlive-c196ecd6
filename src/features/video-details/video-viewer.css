@@ -5,7 +5,7 @@
 .video-teaser .video-chapter{display:block;height:auto;max-width:100%;white-space:normal;padding:0;margin-top:8px;border-radius:0;background:none;color:var(--video-about-mute);font-size:12px;line-height:1.4;text-align:left;overflow-wrap:break-word}
 .video-teaser-mirror{position:absolute;visibility:hidden;pointer-events:none;inset:0 auto auto 0;white-space:nowrap;font-size:13.5px;line-height:1.4}
 .video-teaser-feed{padding:10px 14px 12px}.video-teaser-feed .video-title{font-size:15px;margin-top:0}.video-teaser-feed .video-teaser-description{font-size:13px;margin-top:4px}.video-teaser-feed .video-teaser-mirror{font-size:13px}
-.video-about-surface{background:var(--video-about-sheet)!important;border-radius:24px 24px 0 0!important;border-top:1px solid var(--video-about-edge)}
+.video-about-surface{background:#0A0A0C!important;border-radius:24px 24px 0 0!important;border-top:1px solid rgba(255,255,255,.08)}
 .video-about-surface>div:first-child{padding:10px 0 0!important}.video-about-surface>div:first-child>div{background:var(--video-about-grab)!important}
 .video-about{padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 24px);color:var(--video-about-ink);min-width:0;letter-spacing:0;will-change:transform}
 .video-about h2{font-size:var(--section-title-size);font-weight:var(--section-title-weight);letter-spacing:var(--section-title-tracking);line-height:var(--section-title-leading);font-synthesis:var(--section-title-synthesis);overflow-wrap:break-word;margin:0}

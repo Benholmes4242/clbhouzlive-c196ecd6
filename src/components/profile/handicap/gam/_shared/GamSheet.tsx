@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { SHEET_SURFACE } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS } from '@/lib/tokens/surfaces';
 
 interface GamSheetProps {
   open: boolean;
@@ -33,7 +33,7 @@ interface GamSheetProps {
 export const GamSheet: React.FC<GamSheetProps> = ({
   open,
   onClose,
-  surface = SHEET_SURFACE,
+  surface = SHEET_CANVAS,
   children,
 }) => (
   <BottomSheet

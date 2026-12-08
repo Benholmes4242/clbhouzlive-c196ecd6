@@ -1,3 +1,4 @@
+import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { useEffect, useState } from 'react';
 import { Search, X, MapPin, Check, ChevronLeft, Loader2 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -72,7 +73,7 @@ export function HomeClubPickerSheet({ open, onClose, onSelected }: Props) {
             </h2>
             <div
               className="mt-3 rounded-[14px] px-4 py-3.5"
-              style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
+              style={{ background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}` }}
             >
               <div className="flex items-center gap-2.5">
                 <MapPin size={16} style={{ color: A.AMBER }} />

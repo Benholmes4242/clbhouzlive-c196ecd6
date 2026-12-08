@@ -184,22 +184,29 @@ describe('Brief 134 §8 Tagged search closes', () => {
 });
 
 describe('Brief 134 §9 every wizard sheet is the canvas', () => {
+  // Brief 137 (Ben's ruling 1): the canvas now comes from the primitive, never a per-sheet override.
   const tagged = [
-    ['src/features/composer-flow/KeyboardSearchSheet.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/CourseTagSheet.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/golf/GolfPostSections.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/golf/ComposerGolf.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/ScheduleSheetV2.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/ScheduledPostsSheetV2.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/DraftsSheetV2.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/CoverFrameSheet.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/AdjustSheet.tsx', 'pw134-sheet'],
-    ['src/features/post-v2/components/video/VideoDetailsSheets.tsx', 'pw134-sheet'],
+    ['src/features/composer-flow/KeyboardSearchSheet.tsx', 'post-v2/components/BottomSheet'],
+    ['src/features/post-v2/components/CourseTagSheet.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/golf/GolfPostSections.tsx', '../BottomSheet'],
+    ['src/features/post-v2/components/golf/ComposerGolf.tsx', '../BottomSheet'],
+    ['src/features/post-v2/components/ScheduleSheetV2.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/ScheduledPostsSheetV2.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/DraftsSheetV2.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/CoverFrameSheet.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/AdjustSheet.tsx', './BottomSheet'],
+    ['src/features/post-v2/components/video/VideoDetailsSheets.tsx', '../BottomSheet'],
   ] as const;
-  it.each(tagged)('%s uses the canvas sheet surface', (file, cls) => { expect(src(file)).toContain(cls); });
+  it.each(tagged)('%s renders SHEET_CANVAS through its primitive', (file, primitive) => {
+    expect(src(file)).toContain(`import BottomSheet from '${primitive.startsWith('post-v2') ? '@/features/' + primitive : primitive}'`);
+    expect(src(file)).not.toContain('pw134-sheet');
+  });
   it('the keep sheet and the shared rules use #0A0A0C with the top edge', () => {
-    expect(src('src/features/post-v2/StageComposer.tsx')).toMatch(/'Keep this post\?'\} surfaceClassName="pw134-sheet"/);
-    expect(src('src/styles/post-wizard128.css')).toContain('.post-v2-sheet.pw134-sheet{background:#0A0A0C!important;border-top:1px solid rgba(255,255,255,.08)!important}');
+    const primitive = src('src/features/post-v2/components/BottomSheet.tsx');
+    expect(primitive).toContain('background: SHEET_CANVAS,');
+    expect(primitive).toContain('borderTop: `1px solid ${SHEET_EDGE}`,');
+    expect(src('src/features/post-v2/StageComposer.tsx')).toMatch(/'Keep this post\?'\}>/);
+    expect(src('src/styles/post-wizard128.css')).not.toContain('pw134-sheet');
     expect(src('src/styles/review-wizard130.css')).toContain('.rw-sheet{width:100%;max-width:480px;background:#0A0A0C;border-top:1px solid rgba(255,255,255,.08);');
     expect(src('src/features/review-v2/components/ReviewHoleTags.tsx')).toContain("background: '#0A0A0C'");
   });

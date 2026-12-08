@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Z } from '@/config/zIndex';
 import { CT } from '@/features/_shared/composerTokens';
 import { SECTION_TITLE as TITLE } from '@/lib/tokens/type';
+import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
 
 interface Props {
   open: boolean;
@@ -70,13 +71,15 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
       onClick={onClose}
     >
       <div
+        data-sheet-canon=""
         className={`post-v2-sheet ${surfaceClassName ?? ''}`}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
           maxHeight: cap(fixedHeight ?? '85dvh'),
           height: fixedHeight ? cap(fixedHeight) : (fullHeight ? cap('85dvh') : 'auto'),
-          background: CT.canvas,
+          background: SHEET_CANVAS,
+          borderTop: `1px solid ${SHEET_EDGE}`,
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           display: 'flex',
