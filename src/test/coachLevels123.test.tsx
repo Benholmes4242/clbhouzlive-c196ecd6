@@ -83,11 +83,11 @@ describe('levelsLead', () => {
   it.each([[-2.7, 'down **2.7**'], [1.2, 'up **1.2**'], [0.02, 'are level on average with Thomas']])('personal %s', (c, part) => { const t = levelsLead({ ...base, rows: rows([[2, 2, null], [4, 3, -1], [5, 4, c], [4, 3, -4.1], [2, 1, null]]), viewer: { kind: 'now', key: '10_15', index: 12 } }); expect(t).toContain('where you are now, at **10 to 15**'); expect(t).toContain(part); });
   it('two or more shown: the biggest fall leads, ties to the lower level', () => { expect(levelsLead({ ...base, rows: full, viewer: null })).toBe('Golfers who started at **15 to 20** have come down the most, **4.1** on average.'); expect(levelsLead({ ...base, rows: rows([[3, 3, -2], [3, 3, -2], [0, 0, null], [0, 0, null], [0, 0, null]]), viewer: null })).toContain('**under 5**'); });
   it('none down', () => expect(levelsLead({ ...base, rows: rows([[3, 3, 0.4], [3, 3, 0], [0, 0, null], [0, 0, null], [0, 0, null]]), viewer: null })).toBe(COPY123.leadNoneDown));
-  it('exactly one shown', () => { expect(levelsLead({ ...base, rows: one(-1.5), viewer: null })).toBe('Golfers who started at **10 to 15** are down **1.5** on average. Other levels show theirs once 3 golfers in each have been measured.'); expect(levelsLead({ ...base, rows: one(0.8), viewer: null })).toContain('up **0.8**'); });
+  it('exactly one shown', () => { expect(levelsLead({ ...base, rows: one(-1.5), viewer: null })).toBe('Golfers who started at **10 to 15** are down **1.5** on average. Other levels show theirs once one of their golfers has played since starting.'); expect(levelsLead({ ...base, rows: one(0.8), viewer: null })).toContain('up **0.8**'); });
   const none = (g: number[]) => rows(g.map(n => [n, 0, null] as [number, number, null]));
   it('none shown: majority, plurality, tie; own vs visitor voice', () => {
-    expect(levelsLead({ ...base, rows: none([1, 4, 1, 0, 0]), viewer: null })).toBe('Most of Thomas’s golfers started at **5 to 10**. Each level shows its average once 3 golfers in it have been measured.');
-    expect(levelsLead({ ...base, own: true, mine: true, rows: none([1, 3, 2, 1, 0]), viewer: null })).toBe('More of your golfers started at **5 to 10** than at any other level. Each level shows its average once 3 golfers in it have been measured.');
+    expect(levelsLead({ ...base, rows: none([1, 4, 1, 0, 0]), viewer: null })).toBe('Most of Thomas’s golfers started at **5 to 10**. Each level shows its average once one of its golfers has played since starting.');
+    expect(levelsLead({ ...base, own: true, mine: true, rows: none([1, 3, 2, 1, 0]), viewer: null })).toBe('More of your golfers started at **5 to 10** than at any other level. Each level shows its average once one of its golfers has played since starting.');
     expect(levelsLead({ ...base, own: true, mine: true, rows: none([2, 2, 1, 0, 0]), viewer: null })).toMatch(/^Your golfers are spread/);
     expect(levelsLead({ ...base, first: 'Fairway Academy', rows: none([2, 2, 1, 0, 0]), viewer: null })).toMatch(/^Fairway Academy’s golfers are spread/);
   });
@@ -95,8 +95,8 @@ describe('levelsLead', () => {
 });
 
 describe('levelsFoot', () => {
-  it('adds the threshold when 2+ shown and a dash', () => expect(levelsFoot(full, 0)).toEqual({ first: COPY123.foot + COPY123.footShows, second: null }));
-  it('held-back variant when a measured≥3 level dashes', () => expect(levelsFoot(rows([[3, 3, null], [4, 3, -1.4], [5, 4, -2.7], [0, 0, null], [0, 0, null]]), 0).first).toBe(COPY123.foot + COPY123.footHeld));
+  it('adds the unplayed sentence when 2+ shown and a populated level dashes', () => expect(levelsFoot(rows([[1, 0, null], [1, 1, -3.8], [0, 0, null], [0, 0, null], [1, 1, -10.4]]), 0)).toEqual({ first: COPY123.foot + ' A level with — has no golfer who has played since starting yet.', second: null }));
+  it('no unplayed sentence when only one level is shown', () => expect(levelsFoot(rows([[1, 0, null], [1, 1, -3.8], [0, 0, null], [0, 0, null], [0, 0, null]]), 1)).toEqual({ first: COPY123.foot, second: COPY123.footUnmeasuredOne }));
   it('no second sentence when every populated level shows', () => expect(levelsFoot(rows([[3, 3, -1], [4, 3, -1.4], [0, 0, null], [0, 0, null], [0, 0, null]]), 0)).toEqual({ first: COPY123.foot, second: null }));
   it('unmeasured singular and plural', () => { expect(levelsFoot(full, 1).second).toBe(COPY123.footUnmeasuredOne); expect(levelsFoot(full, 4).second).toBe('4 golfers haven’t played since starting, so they’re counted here but not in an average yet.'); });
 });
@@ -150,7 +150,7 @@ describe('loading', () => {
 });
 
 describe('How these results work', () => {
-  it('results sheet has six points with the new 5 and 6', () => { mount(<CoachHowSheet onClose={() => {}} name="Thomas" />); expect(all('[data-coach-how-step]')).toHaveLength(6); expect(el('[data-coach-how-step="5"] b').textContent).toBe('By starting handicap.'); expect(el('[data-coach-how-step="6"] b').textContent).toBe('From November 2020.'); expect(COPY122.howResults5Body).toBe('Golfers grouped by their index when coaching started. A level shows its average once 3 of its golfers have been measured.'); });
+  it('results sheet has six points with the new 5 and 6', () => { mount(<CoachHowSheet onClose={() => {}} name="Thomas" />); expect(all('[data-coach-how-step]')).toHaveLength(6); expect(el('[data-coach-how-step="5"] b').textContent).toBe('By starting handicap.'); expect(el('[data-coach-how-step="6"] b').textContent).toBe('From November 2020.'); expect(COPY122.howResults5Body).toBe('Golfers grouped by their index when coaching started, with each level’s average change once one of its golfers has played since starting.'); });
   it('owner sheet still five', () => { mount(<CoachHowSheet onClose={() => {}} mode="owner" own />); expect(all('[data-coach-how-step]')).toHaveLength(5); });
   it('common.json mirrors the copy', () => { const c = (common as unknown as { coach: { c122: Record<string, string>; c123: Record<string, string> } }).coach; expect(c.c123).toEqual(COPY123); expect(c.c122.howResults6Title).toBe(COPY122.howResults6Title); expect(c.c122.howResults5Body).toBe(COPY122.howResults5Body); });
 });

@@ -1,5 +1,12 @@
 # Brief 115 — Golf club profile
 
+## Brief 124 — Coaching levels from one measured golfer
+- [x] Update only approved copy and foot display rule; preserve server figures, contract, normaliser, geometry and visibility.
+- [x] Apply authorised changes in coachLevels123 only: remove held-back case, update wording/foot case and add one-level absence case (70 → 70).
+- [ ] Run all affected files; stop on any unexpected failure.
+- [ ] Run foreground sequential full-suite shards/pieces; verify and commit each JSON before the next, then reconcile every filename/count against 12,872 / 1,073.
+- [ ] Finish report with record commits and test-change disclosures. Ben checks Thomas’s −3.8 / −10.4 and Alfie’s unplayed line on device after publishing.
+
 ## Brief 123 — Coaching results by starting handicap
 - [x] Build the server-owned levels card on all four results surfaces, privacy/under-three states, viewer marks, visibility switch, remembered loading shell and six-point results sheet.
 - [x] Add `coachLevels123` (70 tests); apply only Ben's approved cb116 five-to-six assertion and comment-delimiter correction. All 86 affected files pass 1,985/1,985.

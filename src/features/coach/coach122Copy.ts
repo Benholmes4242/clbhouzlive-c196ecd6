@@ -103,7 +103,7 @@ export const COPY122 = {
   "howResults4Title": "The chart.",
   "howResults4Body": "Average Handicap Index by years since each golfer started, ending on each golfer’s latest index.",
   "howResults5Title": "By starting handicap.",
-  "howResults5Body": "Golfers grouped by their index when coaching started. A level shows its average once 3 of its golfers have been measured.",
+  "howResults5Body": "Golfers grouped by their index when coaching started, with each level’s average change once one of its golfers has played since starting.",
   "howResults6Title": "From November 2020.",
   "howResults6Body": "Handicap Index history starts when the World Handicap System began in Great Britain and Ireland.",
   "howCoach1Title": "Add your golfers.",

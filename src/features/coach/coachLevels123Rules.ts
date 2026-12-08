@@ -42,7 +42,7 @@ export function levelsLead({ rows, viewer, mine, own, first }: { rows: CoachLeve
 export function levelsFoot(rows: CoachLevelRow[], unmeasured: number) {
   const dashed = rows.filter(r => r.golfers > 0 && r.change == null);
   let first = c123('foot');
-  if (rows.filter(shown).length >= 2 && dashed.length > 0) first += c123(dashed.some(r => r.measured >= 3) ? 'footHeld' : 'footShows');
+  if (rows.filter(shown).length >= 2 && dashed.length > 0) first += c123('footUnplayed');
   const second = unmeasured >= 1 ? (unmeasured === 1 ? c123('footUnmeasuredOne') : c123('footUnmeasuredMany', { n: unmeasured })) : null;
   return { first, second };
 }
