@@ -6725,6 +6725,47 @@ export type Database = {
         }
         Relationships: []
       }
+      feed_own_post_seen: {
+        Row: {
+          post_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          post_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          post_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_own_post_seen_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feed_own_post_seen_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "review_post_like_count_drift"
+            referencedColumns: ["post_id"]
+          },
+          {
+            foreignKeyName: "feed_own_post_seen_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "round_post_like_count_drift"
+            referencedColumns: ["post_id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -27318,6 +27359,14 @@ export type Database = {
         Args: { p_tour: string; p_year: number }
         Returns: Json
       }
+      get_own_feed_posts: {
+        Args: { p_actor_id: string; p_actor_type: string; p_review_id?: string }
+        Returns: {
+          created_at: string
+          post_id: string
+          review_id: string
+        }[]
+      }
       get_pending_reviews: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -30235,6 +30284,10 @@ export type Database = {
         Returns: undefined
       }
       mark_message_read: { Args: { p_message_id: string }; Returns: undefined }
+      mark_own_feed_posts_seen: {
+        Args: { p_post_ids: string[] }
+        Returns: number
+      }
       mark_surface_seen: {
         Args: { p_seen_at?: string; p_surface_key: string }
         Returns: string
@@ -30526,12 +30579,17 @@ export type Database = {
       normalize_course_name: { Args: { name: string }; Returns: string }
       normalize_key: { Args: { p_text: string }; Returns: string }
       notifications_minute_bucket: { Args: { ts: string }; Returns: string }
+      notify_mention: { Args: { p_mention_id: string }; Returns: undefined }
       notify_moderators: {
         Args: { _data: Json; _message: string; _title: string }
         Returns: undefined
       }
       notify_post_with_tag: {
         Args: { p_post_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      notify_review_with_tag: {
+        Args: { p_review_id: string; p_user_id: string }
         Returns: undefined
       }
       notify_video_credits: { Args: { p_post_id: string }; Returns: undefined }
@@ -30580,6 +30638,10 @@ export type Database = {
       post_is_round: { Args: { p_post_id: string }; Returns: boolean }
       post_proof_liked: {
         Args: { p_actor_ids: string[]; p_post_id: string; p_since: string }
+        Returns: boolean
+      }
+      post_visible_to_member: {
+        Args: { p_member: string; p_post_id: string }
         Returns: boolean
       }
       post_with_count_for_author: {
