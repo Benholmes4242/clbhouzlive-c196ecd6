@@ -30,7 +30,7 @@ export default function CoverFrameSheet({ open, onClose, item, onApply, chosenTi
   if (!item || item.type !== 'video') return null;
 
   return (
-    <BottomSheet open={open} title="Cover frame" onClose={onClose}>
+    <BottomSheet open={open} title="Cover frame" onClose={onClose} surfaceClassName="pw134-sheet">
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <video
           ref={videoRef}

@@ -123,7 +123,7 @@ export function ReviewHoleTags(props: Props) {
     })}</div>
     <p className="mt-3" style={note}>{summary}</p></>}
     <Sheet open={!!active} onOpenChange={open => { if (!open) closeSheet(); }}>
-      <SheetContent side="bottom" hideCloseButton className="hole-photo-batch rw130-holes p-0 gap-0 rounded-t-[24px] sm:max-w-[480px] sm:mx-auto" style={{ background: '#16161A', color: RV2.ink, borderColor: RV2.hairline, ...theme }}>
+      <SheetContent side="bottom" hideCloseButton className="hole-photo-batch rw130-holes p-0 gap-0 rounded-t-[24px] sm:max-w-[480px] sm:mx-auto" data-sheet-surface="canvas" style={{ background: '#0A0A0C', color: RV2.ink, borderColor: RV2.hairline, borderTop: '1px solid rgba(255,255,255,.08)', ...theme }}>
         <div data-sheet-body className="overflow-y-auto flex flex-col gap-3" style={{ paddingTop: 10, paddingLeft: 16, paddingRight: 16, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', willChange: 'transform' }}>
           <div className="rw-grabber" style={{ marginBottom: 2 }} />
           <div className="hole-photo-batch-top" style={{ marginTop: -6 }}>

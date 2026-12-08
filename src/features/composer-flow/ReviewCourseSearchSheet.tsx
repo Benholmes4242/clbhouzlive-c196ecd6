@@ -50,12 +50,13 @@ export default function ReviewCourseSearchSheet({ open, userId, onClose, onPick,
     setTimeout(() => openRequestCourseSheet(name || undefined), 0);
   };
   const lists = idle.isError ? null : idle.data;
+  const idleLoading = !idle.isError && !idle.data;
   const rows = results.isError ? [] : results.data ?? [];
   const ready = searching && results.term === q.trim() && results.isSuccess;
 
   return (
     <KeyboardSearchSheet open={open} onClose={onClose} query={q} onQueryChange={setQ} testId="review-course-search"
-      title={t('reviewSearch.title', { defaultValue: 'Review a golf course' })} mode="review" closeLabel={t('close', { defaultValue: 'Close' })}
+      title={t('reviewSearch.title', { defaultValue: 'Review a golf course' })} mode="review" reserveHeight closeLabel={t('close', { defaultValue: 'Close' })}
       clearLabel={t('reviewSearch.clear', { defaultValue: 'Clear search' })} placeholder={t('reviewSearch.placeholder', { defaultValue: 'Search 23,000 courses' })}>
           {searching ? (ready && <>
             {rows.length > 0 && <>
@@ -64,12 +65,32 @@ export default function ReviewCourseSearchSheet({ open, userId, onClose, onPick,
             </>}
             {rows.length === 0 && <p className="rcs-none" data-testid="rcs-none">No courses match “<b>{q.trim()}</b>”. Check the spelling, or ask us to add it.</p>}
             <button type="button" className="rcs-ask" data-alone={rows.length === 0} onClick={ask}><span className="rcs-ask-plus" aria-hidden="true">+</span>{t('reviewSearch.ask', { defaultValue: 'Not here? Ask us to add it' })}</button>
-          </>) : lists && <>
+          </>) : idleLoading ? <>
+            <SkeletonSection list="recent" title={t('reviewSearch.recent', { defaultValue: 'Looked at recently' })} />
+            <SkeletonSection list="threshold" title={t('reviewSearch.threshold', { defaultValue: 'One review from its full scores' })} />
+            <SkeletonSection list="popular" title={t('reviewSearch.popular', { defaultValue: 'Most reviewed this month' })} />
+          </> : lists && <>
             <Section  list="recent" title={t('reviewSearch.recent', { defaultValue: 'Looked at recently' })} rows={lists.recent} min={min} onPick={pick} />
             <Section  list="threshold" title={t('reviewSearch.threshold', { defaultValue: 'One review from its full scores' })} explainer={thresholdExplainer(min)} rows={lists.threshold} min={min} onPick={pick} />
             <Section  list="popular" title={t('reviewSearch.popular', { defaultValue: 'Most reviewed this month' })} rows={lists.popular} min={min} onPick={pick} />
           </>}
     </KeyboardSearchSheet>
+  );
+}
+
+/** Brief 134 §1: loading cards share the real row geometry (52 thumb, two text bones, right column). */
+function SkeletonSection({ list, title }: { list: PickList; title: string }) {
+  return (
+    <section className="rcs-section" data-skeleton-list={list} data-skeleton="true" aria-hidden="true">
+      <h2 data-eyebrow="review-course-search-sheet-1" style={{ color: A.INK }}>{title}</h2>
+      <div className="rcs-rows">{[0, 1].map(i => (
+        <div key={i} className="rcs-row rcs-skel" data-testid="rcs-skeleton-row">
+          <span className="rcs-thumb" />
+          <span className="rcs-text"><span className="rcs-bone" style={{ width: '62%', height: 14 }} /><span className="rcs-bone" style={{ width: '44%', height: 11, marginTop: 6 }} /></span>
+          <span className="rcs-right"><span className="rcs-bone" style={{ width: 28, height: 15 }} /><span className="rcs-bone" style={{ width: 40, height: 10, marginTop: 5 }} /></span>
+        </div>
+      ))}</div>
+    </section>
   );
 }
 

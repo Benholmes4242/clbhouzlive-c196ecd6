@@ -86,7 +86,7 @@
 .rw-footer-line b{color:rgba(248,250,252,.75);font-weight:600}
 /* Step 2 */
 .rw130 .review-score-theme{--score-footer:#0A0A0C}
-.rw130 .review-score-heading-row{padding:118px 20px 0}
+.rw130 .review-score-heading-row{padding:28px 20px 0}
 .rw130 .review-score-heading{font-size:24px}
 .rw130 .review-score-step-label{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1;color:rgba(248,250,252,.5)}
 .rw130 .review-overall-number{font-size:64px;line-height:.9}
@@ -108,7 +108,7 @@
 /* Sheets */
 .rw130-sheet{color:#F8FAFC;letter-spacing:0}
 .rw-scrim{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.rw-sheet{width:100%;max-width:480px;background:#16161A;border-radius:24px 24px 0 0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 20px);box-sizing:border-box}
+.rw-sheet{width:100%;max-width:480px;background:#0A0A0C;border-top:1px solid rgba(255,255,255,.08);border-radius:24px 24px 0 0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 20px);box-sizing:border-box}
 .rw-grabber{width:40px;height:5px;border-radius:999px;background:rgba(255,255,255,.18);margin:0 auto}
 .rw-sheet-head{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 0 20px}
 .rw-sheet-title{flex:1;min-width:0;margin:0;color:#F8FAFC}
@@ -146,3 +146,8 @@
 
 /* Hole sheet title: canon type from .canon-sheet-title; layout only here. */
 .rw130-holes .hole-photo-fast-title{flex:1;min-width:0;margin:16px 0 0;color:#F8FAFC}
+/* Brief 134 §3: step 2 body fills the screen; current gaps are minimums. */
+.rw134-score-body{display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.rw134-score-body .rw134-contents,.rw134-score-body .review-score-categories{display:contents}
+.rw134-score-body .review-score-category{padding-left:20px;padding-right:20px}
+@media(max-width:340px){.rw134-score-body .review-score-category{padding-left:16px;padding-right:16px}}

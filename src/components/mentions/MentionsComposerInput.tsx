@@ -192,6 +192,9 @@ interface Props {
    * itself sits on the keyboard (comments). Chosen by the host, never guessed.
    */
   panelPlacement?: MentionsPanelMode;
+  /** Brief 134 §5 (post caption and review words only): a blinking caret at the
+   *  placeholder's start while empty, and taps anywhere in the area focus the field. */
+  emptyCaret?: boolean;
 }
 
 const DEFAULT_TEXT_STYLE: Required<Pick<MentionsTextStyle, 'fontSize' | 'lineHeight' | 'padding' | 'color' | 'caretColor'>> = {
@@ -704,6 +707,7 @@ export function MentionsComposerInput({
   textStyle,
   currentUserId,
   panelPlacement = 'dock',
+  emptyCaret = false,
 }: Props) {
   const mentionsStyle = React.useMemo(() => buildMentionsStyle(textStyle), [textStyle]);
   const anchorRef = React.useRef<HTMLDivElement | null>(null);
@@ -746,6 +750,11 @@ export function MentionsComposerInput({
   return (
     <div
       ref={anchorRef}
+      data-empty-caret-host={emptyCaret || undefined}
+      onMouseDown={emptyCaret ? (e) => {
+        const ta = anchorRef.current?.querySelector('textarea');
+        if (ta && e.target !== ta && document.activeElement !== ta) { e.preventDefault(); ta.focus(); }
+      } : undefined}
       style={{
         position: 'relative',
         flex: 1,
@@ -800,6 +809,12 @@ export function MentionsComposerInput({
           style={mentionStyle}
         />
       </MentionsInput>
+      {emptyCaret && !value && (
+        <span aria-hidden="true" data-testid="empty-caret-layer" className="mentions-empty-caret-layer"
+          style={{ padding: mentionsStyle.input.padding as any, fontSize: mentionsStyle.input.fontSize as any, lineHeight: mentionsStyle.input.lineHeight as any }}>
+          <span className="mentions-empty-caret" data-testid="empty-caret" />
+        </span>
+      )}
     </div>
   );
 }

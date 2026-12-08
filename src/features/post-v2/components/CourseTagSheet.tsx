@@ -42,7 +42,7 @@ export default function CourseTagSheet({open,onClose,onDone,selected,userId,acto
   const results=rankCourseSearch(rows,q,played); const selectedIds=new Set(draft.map(c=>c.id));
   const toggle=(c:StageCourse)=>{if(selectionMode==='single'){onDone([c]);onClose();return;}setDraft(cur=>cur.some(x=>x.id===c.id)?cur.filter(x=>x.id!==c.id):[...cur,c]);};
   const labels=['yourClub','yourCourses','popular'];
-  return <BottomSheet open={open} onClose={onClose} bottomOffset={keyboardHeight} fixedHeight="85dvh" surfaceClassName="pf-sheet pw128-sheet pw-course-sheet">
+  return <BottomSheet open={open} onClose={onClose} bottomOffset={keyboardHeight} fixedHeight="85dvh" surfaceClassName="pf-sheet pw128-sheet pw-course-sheet pw134-sheet">
     <div className="pf" style={{display:'flex',flexDirection:'column',height:'100%',minHeight:0}}>
       <PostFlowHeader title={title??t('postFlow.tagCourse')} onClose={onClose}/>
       <div className="pf-search"><Search size={16}/><input autoFocus aria-label={t('postFlow.searchAny')} value={q} onChange={e=>setQ(e.target.value)} placeholder={placeholder}/></div>

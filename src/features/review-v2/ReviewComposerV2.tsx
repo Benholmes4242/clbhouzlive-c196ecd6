@@ -909,6 +909,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
   const keyboard = useKeyboardDismiss(composerRootRef);
   const [footerH, setFooterH] = useState(0);
   const heroFold = useHeroFold(step === FIRST_STEP);
+  const islandBottom = useIslandBottom(step === LAST_STEP);
   const leaveFacts = {
     words: countWords(composer.state.reviewText),
     media: media.count,
@@ -1030,6 +1031,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
                   onChange={composer.setReviewText}
                   placeholder={t('review.wizard.stepOne.typePlaceholder')}
                   currentUserId={userId}
+                  emptyCaret
                   textStyle={{
                     fontSize: 16,
                     // PX, NOT A FACTOR: a unitless line-height is computed per
@@ -1117,7 +1119,10 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
       {/* ================= STEP 2 — THE SCORE =================
           No hero and no header bar: the named island clears the heading. */}
       {step === LAST_STEP && (
-        <div className="review-score-theme">
+        <div className="review-score-theme" data-score-body-wrap style={{ paddingTop: islandBottom }}>
+          {/* Brief 134 §3: the body starts at the measured island bottom and fills
+              the screen above the measured footer; gaps grow evenly from their minimums. */}
+          <div className="rw134-score-body" data-score-body style={{ minHeight: `calc(100dvh - ${islandBottom}px - ${footerH}px)` }}>
           <ReviewStepHeading step={step - 1} total={REVIEW_TOTAL_STEPS - 1} edit={isEditMode} />
           <div ref={overallCardRef} className="review-overall-card">
             <OverallScrubber value={composer.state.overall} onChange={composer.setOverall}
@@ -1125,10 +1130,11 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
               members={headerFacts} savedRating={existing?.rating} calibration={calibrationLine} />
           </div>
           <ReviewCategoriesHeading scores={composer.state.scores} />
-          <div ref={scoreRowsRef}>
+          <div ref={scoreRowsRef} className="rw134-contents">
             <CategoryGrid values={composer.state.scores} cats={cats} onChange={composer.setCategory} />
           </div>
           <div style={{ height: 24 }} />
+          </div>
         </div>
       )}
 
@@ -1183,4 +1189,23 @@ export default function ReviewComposerV2() {
       </div>
     </AccessControl>
   );
+}
+
+/** Brief 134 §3: the fixed back island's bottom edge, measured (never a fixed number). */
+function useIslandBottom(active: boolean): number {
+  const [bottom, setBottom] = useState(0);
+  useLayoutEffect(() => {
+    if (!active) return;
+    const read = () => {
+      const el = document.querySelector('[data-island-back]');
+      setBottom(el ? Math.round(el.getBoundingClientRect().bottom) : 0);
+    };
+    read();
+    const el = document.querySelector('[data-island-back]');
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(read) : null;
+    if (ro && el) ro.observe(el);
+    window.addEventListener('resize', read);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', read); };
+  }, [active]);
+  return bottom;
 }

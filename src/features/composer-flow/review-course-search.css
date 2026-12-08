@@ -83,3 +83,10 @@
 .rcs[data-mode=review] .rcs-ask[data-alone=true]{margin-top:12px}
 .rcs-ask-plus{font-size:20px;line-height:1;font-weight:400}
 .rcs[data-mode=review] .rcs-row:focus-visible,.rcs[data-mode=review] .rcs-ask:focus-visible,.rcs[data-mode=review] .rcs-clear:focus-visible{outline:2px solid hsl(var(--ring))}
+
+/* Brief 134 §1: loading cards hold the full-height sheet's list area (review mode only). */
+.rcs[data-mode=review] .rcs-skel{cursor:default}
+.rcs[data-mode=review] .rcs-skel .rcs-thumb{background:rgba(255,255,255,.06)}
+.rcs[data-mode=review] .rcs-bone{display:block;border-radius:5px;background:rgba(255,255,255,.08)}
+.rcs[data-mode=review] .rcs-right .rcs-bone{margin-left:auto}
+.rcs[data-mode=review][data-reserved=true]{flex:1 1 auto}

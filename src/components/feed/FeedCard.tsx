@@ -750,7 +750,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
 
   /* THE FOOTER (section A). ONE always-present object, last on every card.
      `compact` is the review card's tightened rows (action row 40, liked-by 26). */
-  const renderFooter = (gutter: number, compact: boolean, mediaFirstSlots?: { caption: React.ReactNode; addComment: React.ReactNode; actionsTop?: number; likedByRound?: { subjectId: string; isOwnRound: boolean; subject: SubjectContext | null } }) => (() => {
+  const renderFooter = (gutter: number, compact: boolean, mediaFirstSlots?: { caption: React.ReactNode; addComment: React.ReactNode; actionsTop?: number; likedByRound?: { subjectId: string; isOwnRound: boolean; subject: SubjectContext | null } }, opts?: { afterCourseBand?: boolean }) => (() => {
         /* SHOW WHO LIKED A POST — the liked-by line is the SINGLE entry point on
            a card. The like count in the actions row stays untappable: two
            targets six pixels apart is a mis-tap. Zero likes renders no line and
@@ -787,7 +787,9 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               /* 1px, matching PostCourseBand's rules and the card's own top
                  rule. The app gets ONE hairline weight on this surface.
                  CB108 mediaFirst: the signed-off mock draws no rule under the media. */
-              borderTop: mediaFirstSlots ? undefined : `1px solid ${LINE}`,
+              /* Brief 134 §7: no rule between the course line and the
+                 actor/actions row on the standard card (feed and preview alike). */
+              borderTop: mediaFirstSlots || opts?.afterCourseBand ? undefined : `1px solid ${LINE}`,
             }}
           >
             {/* POST ACTIONS RIGHT, ACTOR LEFT (Ben, 20 Oct): matches the
@@ -1191,7 +1193,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
           post with a course and a post without one end on the same object. */}
       {renderCourseBand()}
 
-      {renderFooter(FOOTER_GUTTER, false)}
+      {renderFooter(FOOTER_GUTTER, false, undefined, { afterCourseBand: Boolean(post.courseName || courseContext) })}
       </>}
 
       </div>

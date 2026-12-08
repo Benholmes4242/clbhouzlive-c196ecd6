@@ -3,7 +3,8 @@
  * actor, course, caption, media, hole chips and "with" names all go through
  * the card's own props. Back unmounts nothing in the composer underneath.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { pushSheetEntry, releaseSheetEntry } from '@/components/ui/sheetHistory';
 import { ChevronLeft } from 'lucide-react';
 import { FeedCard } from '@/components/feed/FeedCard';
 import { generateStreamHlsUrl } from '@/config/cloudflareStream';
@@ -98,6 +99,21 @@ export function PostPreview({ open, onBack, post, tags, pars, withPeople, share 
   share?: PreviewShare;
 }) {
   const videoDims = useProbedVideoDims(post, open);
+  // Brief 134 §7: the OS back closes the preview (one stack with the sheets).
+  const backRef = useRef(onBack); backRef.current = onBack;
+  useEffect(() => {
+    if (!open) return;
+    const entry = pushSheetEntry(() => backRef.current());
+    return () => releaseSheetEntry(entry);
+  }, [open]);
+  // Brief 134 §7: the header clears the islands by 8px, measured from the island bottom.
+  const [islandBottom, setIslandBottom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const read = () => { const el = document.querySelector('[data-island-back]'); setIslandBottom(el ? Math.round(el.getBoundingClientRect().bottom) : null); };
+    read(); window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, [open]);
   const shownPost = useMemo(() => {
     if (!videoDims) return post;
     let changed = false;
@@ -137,7 +153,7 @@ export function PostPreview({ open, onBack, post, tags, pars, withPeople, share 
       transform: open ? 'none' : 'translateX(100%)', transition: 'transform 280ms cubic-bezier(.2,.8,.2,1)',
       pointerEvents: open ? 'auto' : 'none',
     }}>
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'max(env(safe-area-inset-top), 47px) 16px 6px' }}>
+      <div data-preview-header style={{ flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', boxSizing: 'border-box', padding: 'max(env(safe-area-inset-top), 47px) 16px 6px', minHeight: islandBottom != null ? islandBottom + 8 : undefined }}>
         <button type="button" aria-label="Back" onClick={onBack} style={{ width: 40, height: 40, borderRadius: '50%', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', background: 'transparent', border: 0, cursor: 'pointer' }}>
           <ChevronLeft size={22} color={GP.ink} />
         </button>

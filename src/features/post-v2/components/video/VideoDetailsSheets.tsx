@@ -43,7 +43,7 @@ export function VideoDetailsSheets({ kind, credits, thanks, onClose, onCredit, o
     if (kind === 'gear') onGear(query.trim());
     onClose();
   };
-  return <BottomSheet open={kind !== null} title={title} onClose={onClose} surfaceClassName="vc-sheet-surface">
+  return <BottomSheet open={kind !== null} title={title} onClose={onClose} surfaceClassName="vc-sheet-surface pw134-sheet">
     <div className="video-creator vc-sheet" role="dialog" aria-label={title}>
       <input className="vc-search" aria-label={kind === 'credits' ? 'Search people' : kind === 'thanks' ? 'Search businesses' : kind === 'links' ? 'Link address' : 'Gear'} placeholder={kind === 'links' ? 'https://' : kind === 'gear' ? 'Gear in this video' : 'Search'} value={query} maxLength={kind === 'gear' ? 60 : kind === 'links' ? 300 : undefined} onChange={e => setQuery(e.target.value)} />
       {loading && <div className="vc-note" role="status">Searching…</div>}{error && <div className="vc-note" role="alert">Could not search. Try again.</div>}

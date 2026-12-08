@@ -22,13 +22,24 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
   const inputRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const pointerPicked = useRef(false);
+  const fieldRef = useRef<HTMLLabelElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const swallowClick = useRef(false);
+  const close = () => { setFocused(false); setQuery(''); inputRef.current?.blur(); };
   const limited = tagged.length >= MAX_PLAYED_WITH;
   const activeRef = useRef(onActiveChange); activeRef.current = onActiveChange;
   useEffect(() => { activeRef.current?.(focused); }, [focused]);
   useEffect(() => () => activeRef.current?.(false), []);
   useEffect(() => {
     if (!focused) return;
-    const outside = (e: Event) => { if (!sectionRef.current?.contains(e.target as Node)) setFocused(false); };
+    // Brief 134 §8: anything outside the field and the results card closes the
+    // list, the avatars row included; that first tap never toggles a person.
+    const outside = (e: Event) => {
+      const t = e.target as Node;
+      if (fieldRef.current?.contains(t) || resultsRef.current?.contains(t)) return;
+      if (sectionRef.current?.contains(t)) swallowClick.current = true;
+      close();
+    };
     document.addEventListener('pointerdown', outside, true);
     const frame = requestAnimationFrame(() => sectionRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
     return () => { document.removeEventListener('pointerdown', outside, true); cancelAnimationFrame(frame); };
@@ -52,13 +63,14 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
     {lead && <p className="pw-lead">{lead}</p>}
     <div className="pw-tagged-avatars">{taggedOrder(tagged, suggestions, selfId).map(p => {
       const selected = isAdded(p.id);
-      return <button type="button" className="pw-tagged-person" key={p.id} data-tag-person={p.id} aria-label={`Tag ${p.name}`} aria-pressed={selected} disabled={limited && !selected} onClick={() => onToggle(p)}>
+      return <button type="button" className="pw-tagged-person" key={p.id} data-tag-person={p.id} aria-label={`Tag ${p.name}`} aria-pressed={selected} disabled={limited && !selected} onClick={() => { if (swallowClick.current) { swallowClick.current = false; return; } onToggle(p); }}>
         <span className="pw-tagged-face">{avatar(p, 56, selected)}{selected && <i className="pw-tagged-tick"><Check size={9} strokeWidth={3} /></i>}</span>
         <span className="pw-tagged-person-name">{p.name.trim().split(/\s+/)[0]}</span>
       </button>;
     })}</div>
-    <label className="pw-field"><Search size={17} /><input ref={inputRef} aria-label={inputLabel} placeholder={limited ? '8 people tagged' : placeholder} disabled={limited} value={query} onFocus={() => setFocused(true)} onChange={e => setQuery(e.target.value)} /></label>
-    {focused && !limited && (shown.length > 0 || loading || !!query.trim()) && <div className="pw-card pw-tagged-results" aria-busy={loading} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
+    <label ref={fieldRef} className="pw-field"><Search size={17} /><input ref={inputRef} aria-label={inputLabel} placeholder={limited ? '8 people tagged' : placeholder} disabled={limited} value={query} onFocus={() => { swallowClick.current = false; setFocused(true); }} onBlur={() => { setFocused(false); setQuery(''); }} onChange={e => setQuery(e.target.value)} />
+      {focused && <button type="button" className="pw-tagged-done" data-testid="tagged-done" onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} onClick={close}>Done</button>}</label>
+    {focused && !limited && (shown.length > 0 || loading || !!query.trim()) && <div ref={resultsRef} className="pw-card pw-tagged-results" aria-busy={loading} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
       {loading ? <p role="status" className="pw-sharing-copy">Searching…</p> : !shown.length ? <p role="status" className="pw-sharing-copy">No golfers match “{query}”</p> : shown.map(p => <button type="button" className="pw-tagged-result" key={p.id} aria-disabled={isAdded(p.id)}
         onPointerUp={() => { pointerPicked.current = true; add(p); }} onClick={() => { if (pointerPicked.current) { pointerPicked.current = false; return; } add(p); }}>
         {avatar(p, 40)}<span className="pw-tagged-result-main"><b>{p.name}</b><small>{[p.username ? `@${p.username}` : null, p.homeClub].filter(Boolean).join(' · ')}</small></span><span className="pw-tagged-command">{isAdded(p.id) ? '✓ Added' : 'Add'}</span>

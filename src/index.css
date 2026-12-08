@@ -5985,3 +5985,12 @@ em-emoji-picker input:focus {
  * Wraps, never ellipsises. Colour stays the surface's own ink. */
 .canon-sheet-title.canon-sheet-title.canon-sheet-title{font-size:var(--section-title-size);font-weight:var(--section-title-weight);letter-spacing:var(--section-title-tracking);line-height:var(--section-title-leading);text-transform:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .canon-sheet-eyebrow.canon-sheet-eyebrow.canon-sheet-eyebrow{font-size:var(--section-eyebrow-size);font-weight:var(--section-eyebrow-weight);letter-spacing:var(--section-eyebrow-tracking);line-height:1;text-transform:uppercase;color:var(--ep-ink,#F8FAFC)}
+
+/* Brief 134 §5: the textarea (and its caret) always draws above the inert
+   highlight layer; the empty-caption caret marks where to tap. */
+.mentions-composer__highlighter { position: relative; z-index: 0; pointer-events: none; }
+.mentions-composer__input, .mentions-composer textarea { z-index: 1; }
+.mentions-empty-caret-layer { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; z-index: 2; box-sizing: border-box; display: block; }
+.mentions-empty-caret { display: inline-block; width: 2px; height: 1.15em; vertical-align: -0.2em; background: #F8FAFC; border-radius: 1px; animation: mentions-caret-blink 1.06s steps(1, end) infinite; }
+@keyframes mentions-caret-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mentions-empty-caret-layer { display: none; } }

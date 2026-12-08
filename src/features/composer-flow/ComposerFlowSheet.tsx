@@ -67,7 +67,7 @@ export default function ComposerFlowSheet({ open, onClose, returnPath }: Props) 
     onClose();
   };
   return <>
-    <BottomSheet open={open && !courseOpen} onClose={onClose} surfaceClassName="post-or-review-surface">
+    <BottomSheet open={open && !courseOpen} onClose={onClose} surfaceClassName="post-or-review-surface pw134-sheet">
       <div className="post-or-review pw128-sheet">
         <header className="post-or-review-header">
           <h1>{t('title')}</h1>

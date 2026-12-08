@@ -44,9 +44,10 @@ type Lift = { index: number; id: string; pointerId: number; startX: number; star
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const capture = (el: Element, id: number) => { try { (el as HTMLElement).setPointerCapture?.(id); } catch { /* jsdom / stale pointer */ } };
 
-export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility, edit = false }: {
+export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility, edit = false }: {
   media: StageMediaItem[]; tags: Record<string, ShotTag>; courseName: string | null;
-  onTap: (i: number) => void; onAdd: () => void; onEdit?: (i: number) => void; onReorder?: (from: number, to: number) => void;
+  /** Brief 134 §4: a tile tap shows the shot in the hero; only the chip opens tagging. */
+  onTap: (i: number) => void; onTag?: (i: number) => void; shownId?: string | null; onAdd: () => void; onEdit?: (i: number) => void; onReorder?: (from: number, to: number) => void;
   visibility?: PostVisibility; personal?: boolean; onVisibility?: () => void; edit?: boolean;
 }) {
   const { t } = useTranslation('composer');
@@ -166,7 +167,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
           const transform = `translateX(${x}px)`;
           const transition = reduce || isLifted || (settling && !settling.animate) ? 'none' : SLIDE;
           return (
-            <div key={m.id} role="button" tabIndex={0} aria-label={`${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined}
+            <div key={m.id} role="button" tabIndex={0} aria-label={`${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined} data-shown={shownId === m.id || undefined}
               onClick={() => tap(() => onTap(i))}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(i); } }}
               onPointerDown={onPointerDown(i, m.id)} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
@@ -181,12 +182,13 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
               <SlideThumb item={m} glyph={0} />
               {m.type === 'video' && <><span className="pw-strip-duration">{chapterTime(videoDuration(m) ?? 0)}</span><span className="pw-strip-play"><PlayGlyph size={30}/></span></>}
               {courseName && (
-                <span data-testid="shot-chip" data-tagged={!!tag || undefined} style={{
+                <button type="button" data-testid="shot-chip" data-tagged={!!tag || undefined}
+                  onClick={(e) => { e.stopPropagation(); tap(() => (onTag ?? onTap)(i)); }} style={{ padding: 0, cursor: 'pointer', zIndex: 1, fontFamily: 'inherit',
                   position: 'absolute', left: 6, right: 6, bottom: 6, height: 26, borderRadius: 8, fontSize: 11, fontWeight: 700,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, whiteSpace: 'nowrap',
                   background: 'var(--pw-glass)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
                   border: `1px ${tag ? 'solid' : 'dashed'} var(${tag ? '--pw-tag-selected' : '--pw-tag-edge'})`, color: tag ? 'var(--pw-ink)' : 'var(--pw-photo-mute)',
-                }}>{tag ? shotTagLabel(tag) : '+ Tag'}</span>
+                }}>{tag ? shotTagLabel(tag) : '+ Tag'}</button>
               )}
               <button type="button" data-testid="strip-edit" aria-label={`Edit ${kind} ${i + 1}`}
                 onClick={(e) => { e.stopPropagation(); tap(() => (onEdit ?? onTap)(i)); }}
@@ -217,7 +219,7 @@ export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, 
 }) {
   const course = courses[courseIndex] ?? courses[0];
   const sameCourse = !!roundCourseId && roundCourseId === course?.id;
-  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet">
+  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet pw134-sheet">
     <div data-testid="shot-tag-sheet" style={{ padding: '0 16px 30px' }}>
       {courses.length > 1 && <div role="tablist" aria-label="Course" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 14, willChange: 'transform' }}>{courses.map((c, i) => <button key={c.id} role="tab" aria-selected={i === courseIndex} type="button" onClick={() => onCourseIndex(i)} style={chipStyle(i === courseIndex)}>{c.name}</button>)}</div>}
       <div className="pw-shot-header"><span className="pw-shot-thumb">{item && <SlideThumb item={item} glyph={0}/>}</span><div className="pw-shot-header-main"><h3>What's in this shot?</h3><p>{course?.name}</p></div><button type="button" className="pw-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
@@ -355,7 +357,7 @@ export function FindSomeoneSheet({ open, onClose, search, onPick }: {
     return () => { cancelled = true; clearTimeout(t); };
   }, [q, open, search]);
   return (
-    <BottomSheet open={open} onClose={onClose} title="Find someone">
+    <BottomSheet open={open} onClose={onClose} title="Find someone" surfaceClassName="pw134-sheet">
       <div style={{ padding: '0 16px 24px' }}>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members"
           style={{ width: '100%', height: 46, borderRadius: 14, background: GP.panel, border: `1px solid ${GP.line}`, padding: '0 14px', color: GP.ink, fontSize: 15, caretColor: GP.ink, outline: 'none' }} />

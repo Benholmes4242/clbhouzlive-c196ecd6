@@ -44,6 +44,7 @@ export default function CaptionField({
       currentUserId={currentUserId}
       autoFocus={autoFocus}
       inputRef={inputRef}
+      emptyCaret={wizard}
       textStyle={{
         fontSize: wizard ? 17 : light ? 17 : 16,
         lineHeight: wizard ? 1.45 : light ? '25px' : '24px',

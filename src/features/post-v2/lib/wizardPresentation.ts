@@ -15,6 +15,8 @@ export function wizardMediaTitle(media: readonly StageMediaItem[]) {
 export function wizardPageName(edit: boolean, video: boolean, long: boolean) {
   return edit ? 'Edit post' : video ? long ? 'New video' : 'New short' : 'New post';
 }
+/** Brief 134 §4: tile taps show a shot; + Tag says which hole. */
+export const WIZARD_STRIP_HINT = 'Tap a shot to see it. Tap + Tag to say which hole. Hold to reorder.';
 export function wizardShotHint({ media, tags, courseName, visibility, personal, edit }: {
   media: readonly StageMediaItem[]; tags: Record<string, ShotTag>; courseName: string | null;
   visibility: PostVisibility; personal: boolean; edit: boolean;
@@ -23,7 +25,7 @@ export function wizardShotHint({ media, tags, courseName, visibility, personal, 
   if (!courseName) return { text: 'Tag the course and you can say which hole each shot is from.' };
   if (!personal) return { text: 'Hole pages only show golfers’ own posts, so this one stays off them.' };
   const holes = media.filter(m => isHoleTag(tags[m.id])).length;
-  if (!holes) return { text: media.length === 1 ? 'Tap the shot to tag its hole.' : 'Hold to reorder. Tap a shot to tag its hole.' };
+  if (!holes) return { text: WIZARD_STRIP_HINT };
   if (visibility !== 'anyone') return { text: ` to add your ${holes} hole ${holes === 1 ? 'shot' : 'shots'}.`, action: true };
   return { count: `${holes} ${holes === 1 ? 'shot' : 'shots'}`, text: ` will also appear on ${shortCourseName(courseName)}’s hole pages, credited to you.` };
 }
@@ -33,7 +35,7 @@ export function taggedOrder(tagged: readonly WithCandidate[], suggestions: reado
 export function sameDayLead(suggestions: readonly WithCandidate[], taggedCount: number) {
   const names = suggestions.filter(p => p.sameRound).map(p => p.name.trim().split(/\s+/)[0]);
   if (!names.length) return null;
-  const who = names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]}, ${names[1]} and ${names.length - 2} others`;
+  const who = names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]}, ${names[1]} and ${names.length - 2} ${names.length - 2 === 1 ? 'other' : 'others'}`;
   return `${who} played the same day.${taggedCount ? ' Tap anyone to tag them.' : ''}`;
 }
 export const WIZARD_VISIBILITY_COPY: Record<PostVisibility, string> = {

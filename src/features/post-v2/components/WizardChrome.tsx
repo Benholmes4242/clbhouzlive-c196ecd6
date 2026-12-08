@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'r
 import { Camera, Images } from 'lucide-react';
 export { WizardIslands } from './WizardIslands';
 import { extractPoster, getCachedPoster } from '../lib/videoPoster';
-import { fallbackPoster, StillShimmer } from './SlideThumb';
+import { fallbackPoster, PlayGlyph, StillShimmer } from './SlideThumb';
 import type { StageMediaItem } from '../hooks/useStageComposer';
 import { wizardMediaTitle } from '../lib/wizardPresentation';
 
@@ -39,11 +39,14 @@ export function WizardMediaButtons({ library, camera, onFiles }: {
     </button></div>
   </div>;
 }
-export function WizardHero({ name, media, onOpen, onFold, library, camera, onFiles }: {
+export function WizardHero({ name, media, onOpen, onFold, library, camera, onFiles, shownId }: {
   name: string; media: StageMediaItem[]; onOpen: () => void; onFold: (past: boolean) => void;
+  /** Brief 134 §4: the strip's shown shot; falls back to shot 1 (the cover). */
+  shownId?: string | null;
   library: RefObject<HTMLInputElement>; camera: RefObject<HTMLInputElement>; onFiles: (e: ChangeEvent<HTMLInputElement>) => void;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const shown = media.find(m => m.id === shownId) ?? media[0] ?? null;
   useEffect(() => {
     const title = titleRef.current;
     if (!title || typeof IntersectionObserver === 'undefined') return;
@@ -57,11 +60,30 @@ export function WizardHero({ name, media, onOpen, onFold, library, camera, onFil
     return () => observer.disconnect();
   }, [onFold, media.length]);
   return <div className="pw-hero" data-empty={media.length === 0} data-testid="composer-hero">
-    {media[0] && <div className="pw-hero-photo"><WizardPoster item={media[0]} /></div>}
+    {shown && <HeroLayers item={shown} />}
     <div className="pw-hero-shade" />
     {media.length > 0 && <button type="button" className="pw-hero-open" aria-label="Edit first slide" onClick={onOpen} />}
     <div className="pw-hero-copy"><span className="pw-kicker">{name}</span><h1 ref={titleRef} className="pw-title">{wizardMediaTitle(media)}</h1>
       {!media.length && <WizardMediaButtons library={library} camera={camera} onFiles={onFiles} />}
     </div>
   </div>;
+}
+
+/** Brief 134 §4: the new shot crossfades over the previous one for 150ms. */
+function HeroLayers({ item }: { item: StageMediaItem }) {
+  const [prev, setPrev] = useState<StageMediaItem | null>(null);
+  const last = useRef(item);
+  useEffect(() => {
+    if (last.current.id === item.id) { last.current = item; return; }
+    setPrev(last.current); last.current = item;
+    const t = setTimeout(() => setPrev(null), 150);
+    return () => clearTimeout(t);
+  }, [item]);
+  return <>
+    {prev && <div className="pw-hero-photo" data-hero-prev key={`prev-${prev.id}`}><WizardPoster item={prev} /></div>}
+    <div className="pw-hero-photo" data-hero-shown={item.id} data-fading={prev ? 'true' : undefined} key={item.id}>
+      <WizardPoster item={item} />
+      {item.type === 'video' && <span className="pw-hero-play" aria-hidden="true"><PlayGlyph size={44} /></span>}
+    </div>
+  </>;
 }

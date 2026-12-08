@@ -49,9 +49,14 @@ export function holeLine(courseName: string | null, holeShots: number, visibilit
   };
 }
 
+/** Brief 134 §8: more than three tagged reads "{A}, {B} and {n} more". */
+export function notifiedNames(names: readonly string[]): string {
+  return names.length > 3 ? `${names[0]}, ${names[1]} and ${names.length - 2} more` : names.join(', ');
+}
+
 export function shareSubLine(names: readonly string[], holeShots: number): string {
   const bits: string[] = [];
-  if (names.length) bits.push(`${names.join(', ')} will be notified`);
+  if (names.length) bits.push(`${notifiedNames(names)} will be notified`);
   if (holeShots) bits.push(`${holeShots} hole ${holeShots === 1 ? 'shot' : 'shots'} added to the course`);
   return bits.join(' · ') || 'Shares to your Clubhouse feed';
 }

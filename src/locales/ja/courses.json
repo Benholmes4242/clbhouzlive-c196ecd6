@@ -2065,6 +2065,8 @@
         "speakMoreSub": "Each go adds to what's already there.",
         "listeningTitle": "Listening…",
         "listeningSub": "Tap the square when you've finished.",
+        "speakSubV134": "Tap the mic to talk and we’ll write your review for you. Tap again to stop.",
+        "listeningSubV134": "Tap again to stop.",
         "writingTitle": "Writing it down…",
         "writingSub": "Your words appear below in a moment.",
         "orTypeIt": "OR TYPE IT",

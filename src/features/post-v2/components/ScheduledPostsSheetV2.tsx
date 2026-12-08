@@ -89,7 +89,7 @@ export default function ScheduledPostsSheetV2({ open, onClose, userId, onCountCh
 
   return (
     <>
-      <BottomSheet open={open} title="Scheduled posts" onClose={onClose} fullHeight>
+      <BottomSheet open={open} title="Scheduled posts" onClose={onClose} fullHeight surfaceClassName="pw134-sheet">
         {loading && rows.length === 0 && (
           <>
             {[0, 1, 2].map((i) => (

@@ -504,8 +504,8 @@ function SpeakHeroCard({ state, hasText, duration, stream, reduced, onPress }: {
   const compact = state === 'idle' && hasText;
   const title = state === 'listening' ? t(`${k}listeningTitle`) : state === 'writing' ? t(`${k}writingTitle`)
     : hasText ? t(`${k}speakMoreTitle`) : t(`${k}speakTitle`);
-  const sub = state === 'listening' ? t(`${k}listeningSub`) : state === 'writing' ? t(`${k}writingSub`)
-    : hasText ? t(`${k}speakMoreSub`) : t(`${k}speakSub`);
+  const sub = state === 'listening' ? t(`${k}listeningSubV134`) : state === 'writing' ? t(`${k}writingSub`)
+    : hasText ? t(`${k}speakMoreSub`) : t(`${k}speakSubV134`);
   const heroState = state === 'idle' ? (hasText ? 'idle-more' : 'idle') : state;
   const size = compact ? 40 : 56;
   return (

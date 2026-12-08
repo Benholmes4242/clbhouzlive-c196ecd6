@@ -204,6 +204,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
      can see this and Preview. Rules: lib/golfPostRules.ts. */
   const [shotTagMap, setShotTagMap] = useState<Record<string, ShotTagChoice>>({});
   const [tagIndex, setTagIndex] = useState<number | null>(null);
+  /** Brief 134 §4: starts on shot 1 each time the composer mounts; a removed shot falls back to it. */
+  const [heroShotId, setHeroShotId] = useState<string | null>(null);
   const [tagCourseIdx, setTagCourseIdx] = useState(0);
   const [courseReason, setCourseReason] = useState<string | null>(null);
   const [whereChanging, setWhereChanging] = useState(false);
@@ -856,6 +858,9 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
      composer meets the close guard first — ← does not bypass it. */
   const leadingControl = postLeadingControl(handoff);
   const handleLeading = () => {
+    // Brief 134 §7: while previewing, back only closes the preview; the keep
+    // sheet belongs to leaving the composer itself.
+    if (previewOpen) { setPreviewOpen(false); return; }
     if (state.dirty) {
       setSheet('close-guard');
       return;
@@ -1042,7 +1047,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         />
   
         {/* More options sheet */}
-        <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title="Options">
+        <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title="Options" surfaceClassName="pw134-sheet">
           <div style={{ padding: '4px 12px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button
               onClick={() => setSheet('schedule')}
@@ -1064,7 +1069,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         </BottomSheet>
   
         <ComposerRoundsSheet open={roundSheetOpen} onClose={()=>setRoundSheetOpen(false)} rounds={golfRounds} selectedId={selectedRound?.whs_score_id ?? null} attachedId={state.attachedScoreId ?? null} onPick={r=>{setSelectedRoundId(r.whs_score_id);if(state.attachedScoreId)setGolf({attachedScoreId:r.whs_score_id});}} />
-        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'}>
+        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'} surfaceClassName="pw134-sheet">
           <div style={{padding:'0 18px 34px',display:'flex',flexDirection:'column',gap:16,color:GP.ink}}>
             <p style={{fontSize:14,color:GP.mute,lineHeight:1.45,margin:0}}>{isEditMode ? t('closeGuard.body') : 'Save it as a draft and pick it up later from Drafts.'}</p>
             {!isEditMode&&<><div className="composer-draft-keeps">
@@ -1180,12 +1185,17 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     </div>
   );
 
+  // Brief 134 §4: a tile tap only shows the shot in the hero; the + Tag chip
+  // alone opens "What's in this shot?".
+  // With no course there is no chip, so the tile keeps opening the editor as
+  // before (flagged for Ben's ruling in the Brief 134 report).
   const openShot = (i: number) => {
+    setHeroShotId(state.media[i]?.id ?? null);
+    if (state.courses.length === 0) { setActiveIndex(i); setOpenMediaIndex(i); }
+  };
+  const openTag = (i: number) => {
     setActiveIndex(i);
-    // A tagged course turns a tap into "What's in this shot?"; without one the
-    // tap keeps opening the photo editor exactly as before.
     if (state.courses.length > 0) { setTagCourseIdx(0); setTagIndex(i); }
-    else setOpenMediaIndex(i);
   };
   const withNames = withTagged.map((p) => p.name.split(/\s+/)[0]);
 
@@ -1230,11 +1240,11 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   // ---- STEP 2 — ONE SCREEN --------------------------------------------------
   return (
     <div className="pw128 pw128-root" style={{ zIndex: POST_COMPOSER_Z }}>
-      <WizardIslands name={wizardPageName(isEditMode, videoComposer, longVideo)} folded={heroFolded} leading={leadingControl} onLeading={handleLeading} canPreview={canSubmit} onPreview={() => setPreviewOpen(true)} />
+      <WizardIslands name={wizardPageName(isEditMode, videoComposer, longVideo)} folded={heroFolded} leading={leadingControl} onLeading={handleLeading} canPreview={canSubmit} onPreview={() => setPreviewOpen(true)} showPreview={!previewOpen} />
       <input ref={stageAddInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleStageAddFiles} />
       <div ref={keyboardScrollRef} data-testid="golf-page" className="pw-scroll">
-        <WizardHero name={wizardPageName(isEditMode, videoComposer, longVideo)} media={state.media} onOpen={() => { setActiveIndex(0); setOpenMediaIndex(0); }} onFold={setHeroFolded} library={emptyLibraryInputRef} camera={emptyCameraInputRef} onFiles={handleStageAddFiles}/>
-        {!emptyStage && !videoComposer && <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} edit={isEditMode} onVisibility={isPersonalActor ? () => setVisibility('anyone') : undefined} />}
+        <WizardHero name={wizardPageName(isEditMode, videoComposer, longVideo)} media={state.media} onOpen={() => { const i = Math.max(0, state.media.findIndex(m => m.id === heroShotId)); setActiveIndex(i); setOpenMediaIndex(i); }} onFold={setHeroFolded} shownId={heroShotId} library={emptyLibraryInputRef} camera={emptyCameraInputRef} onFiles={handleStageAddFiles}/>
+        {!emptyStage && !videoComposer && <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onTag={openTag} shownId={state.media.some(m => m.id === heroShotId) ? heroShotId : state.media[0]?.id ?? null} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} edit={isEditMode} onVisibility={isPersonalActor ? () => setVisibility('anyone') : undefined} />}
         {videoComposer ? <VideoTitleDescription details={videoData} description={state.caption} duration={videoItem ? videoDuration(videoItem) : undefined} long={longVideo} currentUserId={profile?.id ?? null} onChange={setVideoData} onDetails={() => setVideoDetailsOpen(true)} /> : <div className="pw-caption">
           <CaptionField wizard value={state.caption} onChange={handleSetCaption} currentUserId={profile?.id ?? null} variant="dark" minHeight={60} placeholder="What’s on your mind" autoFocus={!isEditMode} inputRef={el => { captionElRef.current = el; }}/>
           <div className="pw-caption-hint">@mention friends and businesses</div>
