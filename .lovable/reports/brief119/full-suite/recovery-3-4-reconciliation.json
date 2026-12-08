@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-3-4",
+  "command": "bunx vitest run src/test/postFlowRules.test.ts src/test/postFlowScreens.test.tsx src/test/postLikesOneStore.test.tsx src/test/postOrReviewSheet.test.tsx src/test/postPageFollowup.test.tsx src/test/postPageGolf.test.tsx src/test/postReviewTab.test.tsx src/test/postUploadCoverCorrections.test.tsx src/test/postWithErrorSurface.test.ts src/test/previewFix1.test.tsx src/test/previewFix2.test.tsx src/test/proAskSection.test.tsx src/test/proBadgeMembers.test.ts src/test/proCollectionRules.test.ts src/test/proCollectionSections.test.tsx src/test/proLabelCoverage.test.ts src/test/proLabelMemberRows.test.tsx src/test/proOwgrAtApproval.test.tsx src/test/proOwnHandicapState.test.tsx src/test/proOwnerClubs.test.tsx src/test/proOwnerRedesign.test.tsx src/test/proPolish.test.tsx src/test/proPolishAdmin.test.tsx src/test/proProfileBuildOne.test.tsx src/test/proProfileBuildOneB.test.tsx src/test/proProfileBuildOneRules.test.ts src/test/proProfileOwnerMenu.test.tsx src/test/proProfileScale.test.tsx src/test/proProfileSeason.test.tsx src/test/proResultsSwitch.test.tsx src/test/proResultsSwitchPage.test.tsx src/test/proSeasonForm.test.tsx src/test/proStatusControls.test.tsx src/test/proStatusSurfaceCoverage.test.tsx src/test/proThreadNameElement.test.tsx src/test/proVerification1.test.tsx src/test/proVerification2.test.tsx src/test/proVerification2B.test.tsx src/test/proVerification2Hero.test.tsx src/test/proVerification2Surfaces.test.tsx src/test/proWorldRankAdmin.test.tsx src/test/profile100.test.tsx src/test/profile101.test.tsx src/test/profile103.test.tsx src/test/profile104.test.tsx src/test/profile106.test.tsx src/test/profile98.test.tsx src/test/profile99.test.tsx src/test/profileAchievementsPane.test.tsx src/test/profileBioFull.test.tsx src/test/profileCoursesArchive.test.tsx src/test/profileCoursesRecord.test.tsx src/test/profileCoursesSignature.test.tsx src/test/profileCoursesVoice.test.tsx src/test/profileCoverFallback.test.tsx src/test/profileFeedInViewGate.test.tsx src/test/profileHeadingCanon.test.tsx src/test/profileHeroClubWhite.test.tsx src/test/profileOnly116.test.tsx src/test/profilePostsCount107.test.ts src/test/profileRailFollowup.test.tsx src/test/profileRoundsVoice.test.tsx src/test/profileScrollStage2.test.tsx src/test/profileSheetRebuild.test.tsx src/test/profileSheetV3.test.tsx src/test/publicDeleteAccountAccess.test.tsx src/test/pushTitleLength.test.ts --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-3-4.json",
+  "exitCode": 0,
+  "durationSeconds": 108.4,
+  "tests": 935,
+  "passed": 935,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/postFlowRules.test.ts",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postFlowScreens.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postLikesOneStore.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postOrReviewSheet.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postPageFollowup.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postPageGolf.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postReviewTab.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postUploadCoverCorrections.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/postWithErrorSurface.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/previewFix1.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/previewFix2.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proAskSection.test.tsx",
+      "baseline": 35,
+      "executed": 35,
+      "passed": 35,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proBadgeMembers.test.ts",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proCollectionRules.test.ts",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proCollectionSections.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proLabelCoverage.test.ts",
+      "baseline": 73,
+      "executed": 73,
+      "passed": 73,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proLabelMemberRows.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proOwgrAtApproval.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proOwnHandicapState.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proOwnerClubs.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proOwnerRedesign.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proPolish.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proPolishAdmin.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileBuildOne.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileBuildOneB.test.tsx",
+      "baseline": 50,
+      "executed": 50,
+      "passed": 50,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileBuildOneRules.test.ts",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileOwnerMenu.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileScale.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proProfileSeason.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proResultsSwitch.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proResultsSwitchPage.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proSeasonForm.test.tsx",
+      "baseline": 43,
+      "executed": 43,
+      "passed": 43,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proStatusControls.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proStatusSurfaceCoverage.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proThreadNameElement.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proVerification1.test.tsx",
+      "baseline": 43,
+      "executed": 43,
+      "passed": 43,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proVerification2.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proVerification2B.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proVerification2Hero.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proVerification2Surfaces.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/proWorldRankAdmin.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile100.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile101.test.tsx",
+      "baseline": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile103.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile104.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile106.test.tsx",
+      "baseline": 52,
+      "executed": 52,
+      "passed": 52,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile98.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profile99.test.tsx",
+      "baseline": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileAchievementsPane.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileBioFull.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileCoursesArchive.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileCoursesRecord.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileCoursesSignature.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileCoursesVoice.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileCoverFallback.test.tsx",
+      "baseline": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileFeedInViewGate.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileHeadingCanon.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileHeroClubWhite.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileOnly116.test.tsx",
+      "baseline": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profilePostsCount107.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileRailFollowup.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileRoundsVoice.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileScrollStage2.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileSheetRebuild.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/profileSheetV3.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/publicDeleteAccountAccess.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/pushTitleLength.test.ts",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    }
+  ]
+}
