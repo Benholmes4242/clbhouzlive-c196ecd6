@@ -75,11 +75,10 @@ describe('Brief 48B upcoming priority', () => {
   it('no available facts produce no tiles', () => expect(hybridUpcomingTiles({ field: 0, purse: null, wonAt: null, par: null, yards: null, par5s: null })).toEqual([]));
 });
 describe('Overview glass-card identities and pick statuses', () => {
-  it('a confirmed stroke champion has one face and a to-par figure', () => { const c = overviewStrokeCard(tm, rows, true, 2); expect(c?.champion).toBe(true); expect(c?.figure).toBe('−3'); expect(c?.faces).toHaveLength(1); });
-  it('tied live leaders retain the true count and two faces', () => { const c = overviewStrokeCard(tm, [row('A'), row('B')], false, 2); expect(c?.faces).toHaveLength(2); expect(c?.champion).toBeUndefined(); });
-  it('no resolvable champion never invents a champion face', () => { const c = overviewStrokeCard({ ...tm, winnerId: null }, rows, true, 2); expect(c?.faces).toBeUndefined(); expect(c?.champion).toBeUndefined(); });
+  it('a confirmed stroke champion has no face and a to-par figure', () => { const c = overviewStrokeCard(tm, rows, true, 2); expect(c?.champion).toBe(true); expect(c?.figure).toBe('−3'); expect(c).not.toHaveProperty('faces'); });
+  it('tied live leaders retain the true count and no faces', () => { const c = overviewStrokeCard(tm, [row('A'), row('B')], false, 2); expect(c?.name).toBe('2 tied'); expect(c).not.toHaveProperty('faces'); expect(c?.champion).toBeUndefined(); });
+  it('no resolvable champion never invents a champion face', () => { const c = overviewStrokeCard({ ...tm, winnerId: null }, rows, true, 2); expect(c).not.toHaveProperty('faces'); expect(c?.champion).toBeUndefined(); });
   it('skins champion retains a skins figure, never gross strokes', () => { const r = skinsFromScorecards([{ id: 'A', name: 'Alex A', holes: [{ hole_number: 1, strokes: 3 }] }, { id: 'B', name: 'Alex B', holes: [{ hole_number: 1, strokes: 4 }] }], { finished: true, championId: 'A' }); const c = overviewSkinsCard(r, rows, 'pga', true, 'sr:A'); expect(c.figure).toBe(1); expect(c.champion).toBe(true); });
-  it('glass faces are capped at three', () => { const { container } = render(<HybridGlassCard card={{ label: '', name: '', faces: Array.from({ length: 4 }, (_, i) => ({ key: String(i), name: String(i), candidates: [] })) }} />); expect(container.querySelectorAll('[data-face]')).toHaveLength(3); });
   it('finished pick uses actual round strokes and F', () => expect(hybridPickStatus(row('A'), 2, null, 'UTC', 72)).toBe('70 today · F'));
   it('on-course pick status uses its thru value', () => expect(hybridPickStatus(row('A', { thru: 12 }), 2, null, 'UTC', 72)).toBe('Thru 12'));
   it('not-started pick uses the existing event-zone tee', () => expect(hybridPickStatus(undefined, 2, '2026-11-28T07:30:00Z', 'UTC', 72)).toBe('Sat 07:30'));

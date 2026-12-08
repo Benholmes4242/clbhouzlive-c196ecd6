@@ -267,7 +267,7 @@ describe('Brief 64 News rules and shared controls', () => {
     const tm = newsGlassTournament(tournament());
     const card = newsEventGlassCard(tm, { kind: 'results', variant: 'standard', finishDate: tm.endDate, meta: '' }, board());
     expect(card).toMatchObject({ label: 'Australian PGA · FINAL', champion: true, figure: '−16', under: true });
-    expect(card?.faces?.[0].key).toBe('winner');
+    expect(card).not.toHaveProperty('faces'); expect(card?.name).toBe('Nicolai Von Dellingshausen');
   });
   it('live card uses the event and current round, never champion', () => {
     const card = newsEventGlassCard(newsGlassTournament(tournament()), { kind: 'live', round: 2, totalRounds: 4 }, board());
@@ -281,7 +281,7 @@ describe('Brief 64 News rules and shared controls', () => {
     const tm = newsGlassTournament({ ...tournament(), start_date: '2027-01-01' });
     const state = { kind: 'upcoming', variant: 'far', countdown: '', meta: '' } as const;
     const empty = newsEventGlassCard(tm, state, []); const populated = newsEventGlassCard(tm, state, board());
-    expect(empty?.figure).toBeUndefined(); expect(empty?.faces).toBeUndefined();
+    expect(empty?.figure).toBeUndefined(); expect(empty).not.toHaveProperty('faces');
     expect(empty?.sub?.length).toBeGreaterThan(populated?.sub?.length ?? 0);
     expect(empty?.name).toContain('1 Jan');
   });
