@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-3-1",
+  "command": "bunx vitest run src/test/guestStage23.test.tsx src/test/guestStage24.test.tsx src/test/guestStage25.test.tsx src/test/guestStage27.test.tsx src/test/guestStage27SwitchOff.test.tsx src/test/guestStage3.test.tsx src/test/guestSwitchOff.test.tsx src/test/handicapReconnectFlow.test.tsx src/test/hb2ExploreDock.test.tsx src/test/hb3CoursesDock.test.tsx src/test/hb4CourseBackName.test.tsx src/test/hb5ProfileBackName.test.tsx src/test/hb6Group1.test.tsx src/test/hcpChartTone.test.tsx src/test/headerB1.test.tsx src/test/headshotS3Encode.test.ts src/test/heldFrameCB28.test.tsx src/test/heroBandsNoDividers.test.ts src/test/heroBlocks.test.tsx src/test/heroBoardExpand.test.tsx src/test/heroCarouselHandover.test.tsx src/test/heroConnectExample.test.tsx src/test/heroConnectPanel.test.tsx src/test/heroCourseRecordNames.test.ts src/test/heroHeadRender.test.tsx src/test/heroHeadRules.test.ts src/test/heroScrimCanon.test.ts src/test/heroStartLine.test.tsx src/test/hh3EntryGate.test.tsx src/test/hh3HeadToHead.test.tsx src/test/holeInlineAutoplay.test.tsx src/test/holeLibraryVideosStage2.test.tsx src/test/holeMediaTidy.test.tsx src/test/holeMediaVideos.test.tsx src/test/holePanelCarousel.test.tsx src/test/holePhotoError.test.ts src/test/holePhotoFastPaths.test.tsx src/test/holePhotoPicker.test.tsx src/test/holePhotoTagging.test.tsx src/test/holePhotoVerdict.test.ts src/test/holeTagBatchV3.test.tsx src/test/holeTagOwnerControls.test.tsx src/test/holeTagSingleToast.test.tsx src/test/holeTilesBoardBuild.test.tsx src/test/holeViewerItems.test.ts src/test/holeWalk.test.tsx src/test/holeWalkNoRounds.test.tsx src/test/homeRailCadence.test.ts src/test/homeRailEmpty.test.tsx src/test/hs2ConnectSeat.test.tsx src/test/if1InviteSheet.test.tsx src/test/inboxRailAvatarRing.test.tsx src/test/inboxWorkTheQueue.test.ts src/test/invalidateHandicapPrivacyCaches.test.ts src/test/islandSoftFade.test.tsx src/test/islandSquircle.test.tsx src/test/islandsNav.test.tsx src/test/islandsRound2.test.tsx src/test/keyboardDismiss.test.tsx src/test/kindRails.test.tsx src/test/lastFiveCounting.test.tsx src/test/lastYearTourScope.test.tsx src/test/latestCoursesRailHeight.test.tsx src/test/latestCoursesSection.test.tsx src/test/latestHolesSection.test.tsx src/test/latestHolesSwipeCaption.test.tsx src/test/latestReviewHeroLoading.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-3-1.json",
+  "exitCode": 0,
+  "durationSeconds": 109.54,
+  "tests": 820,
+  "passed": 820,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/guestStage23.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestStage24.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestStage25.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestStage27.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestStage27SwitchOff.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestStage3.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/guestSwitchOff.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/handicapReconnectFlow.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hb2ExploreDock.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hb3CoursesDock.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hb4CourseBackName.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hb5ProfileBackName.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hb6Group1.test.tsx",
+      "baseline": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hcpChartTone.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/headerB1.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/headshotS3Encode.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heldFrameCB28.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroBandsNoDividers.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroBlocks.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroBoardExpand.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroCarouselHandover.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroConnectExample.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroConnectPanel.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroCourseRecordNames.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroHeadRender.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroHeadRules.test.ts",
+      "baseline": 77,
+      "executed": 77,
+      "passed": 77,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroScrimCanon.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/heroStartLine.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hh3EntryGate.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hh3HeadToHead.test.tsx",
+      "baseline": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeInlineAutoplay.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeLibraryVideosStage2.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeMediaTidy.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeMediaVideos.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePanelCarousel.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePhotoError.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePhotoFastPaths.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePhotoPicker.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePhotoTagging.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holePhotoVerdict.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeTagBatchV3.test.tsx",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeTagOwnerControls.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeTagSingleToast.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeTilesBoardBuild.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeViewerItems.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeWalk.test.tsx",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/holeWalkNoRounds.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/homeRailCadence.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/homeRailEmpty.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/hs2ConnectSeat.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/if1InviteSheet.test.tsx",
+      "baseline": 42,
+      "executed": 42,
+      "passed": 42,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/inboxRailAvatarRing.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/inboxWorkTheQueue.test.ts",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/invalidateHandicapPrivacyCaches.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/islandSoftFade.test.tsx",
+      "baseline": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/islandSquircle.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/islandsNav.test.tsx",
+      "baseline": 24,
+      "executed": 24,
+      "passed": 24,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/islandsRound2.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/keyboardDismiss.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/kindRails.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/lastFiveCounting.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/lastYearTourScope.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestCoursesRailHeight.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestCoursesSection.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestHolesSection.test.tsx",
+      "baseline": 32,
+      "executed": 32,
+      "passed": 32,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestHolesSwipeCaption.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestReviewHeroLoading.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    }
+  ]
+}
