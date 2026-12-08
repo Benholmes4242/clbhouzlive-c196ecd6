@@ -29,7 +29,8 @@ import { INK_ON_LIGHT, MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfa
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { QueryClientContext } from '@tanstack/react-query';
-import { useProfileData } from '@/hooks/useProfileData';
+import { useSupabaseSession } from '@/hooks/useSupabaseSession';
+import { isGuestUser } from '@/features/guest/useIsGuest';
 import { prefetchReviewSuggestions } from '@/features/composer-flow/hooks/useReviewSuggestions';
 
 
@@ -168,7 +169,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   const { t: tFlow } = useTranslation('composerFlow');
   // Brief 135 ruling: no provider (some test renders) means no prefetch, never a throw.
   const queryClient = React.useContext(QueryClientContext);
-  const { profile: navProfile } = useProfileData();
+  // Brief 135 stop 2: user_profiles.id is the session user id, so the key matches the picker's.
+  const { user: navUser } = useSupabaseSession();
 
   const theme = useNavTheme();
   const tokens = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
@@ -496,7 +498,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                           }}
                           onPointerDown={() => {
                             warmChunkOnce('composer');
-                            if (!createOpen && queryClient) prefetchReviewSuggestions(queryClient, navProfile?.id, tFlow);
+                            // A guest never triggers the suggestions reads (pointerdown precedes the guest gate).
+                            if (!createOpen && queryClient && navUser && !isGuestUser(navUser)) prefetchReviewSuggestions(queryClient, navUser.id, tFlow);
                           }}
                           style={{
                             appearance: 'none',

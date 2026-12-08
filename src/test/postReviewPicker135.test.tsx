@@ -7,6 +7,8 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 const h = vi.hoisted(() => ({ suggestions: [] as any[], error: false, track: vi.fn(), begin: vi.fn(), openPost: vi.fn(), settled: vi.fn(), entries: [] as Array<() => void>, released: 0 }));
+const session = vi.hoisted(() => ({ user: null as any }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: session.user, session: null, loading: false }) }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: { id: 'member' } }) }));
 vi.mock('@/features/composer-flow/hooks/useReviewSuggestions', () => ({ useReviewSuggestions: () => ({ data: h.suggestions, isError: h.error }), prefetchReviewSuggestions: vi.fn() }));
 vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: (select: any) => select({ openPostStudio: h.openPost }) }));
@@ -173,5 +175,15 @@ describe('Brief 135 nav centre slot', () => {
     fireEvent.click(close);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Post or review' })).toBeInTheDocument());
     expect(document.querySelector('[data-nav-slot][data-inert]')).toBeNull();
+  });
+  it('a guest session pointerdown on the centre slot makes no suggestions request', async () => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const { prefetchReviewSuggestions } = await import('@/features/composer-flow/hooks/useReviewSuggestions');
+    session.user = { id: 'guest', is_anonymous: true };
+    try {
+      render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={['/clubhouse']}><GlobalBottomNavigation /></MemoryRouter></QueryClientProvider>);
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Post or review' }));
+      expect(prefetchReviewSuggestions).not.toHaveBeenCalled();
+    } finally { session.user = null; }
   });
 });
