@@ -6,7 +6,6 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
-import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useOverviewBandReady } from './overviewShells';
 import { PhotoBandFade } from './HybridHeroBands/photoBandMaterial';
 import type React from 'react';
@@ -15,12 +14,10 @@ import '@/styles/tour-overview-hybrid.css';
 export interface HybridCardData {
   label: string; name: string; sub?: string | null; figure?: ReactNode; unit?: string | null;
   under?: boolean; champion?: boolean;
-  faces?: Array<{ key: string; name: string; candidates: string[] }>;
 }
 export function HybridGlassCard({ card }: { card: HybridCardData }) {
   return <div className="ov48-glass" data-overview-glass-card>
     <div className="ov48-glass-left">
-      {card.faces?.length ? <div className="ov48-faces" data-overview-card-faces>{card.faces.slice(0, 3).map(face => <span key={face.key} className="ov48-face"><SquircleAvatar size={48} srcCandidates={face.candidates} alt={face.name} userId={face.key} hideRing /></span>)}</div> : null}
       <div className="ov48-glass-copy"><div className={card.champion ? 'ov48-glass-label ov48-gold' : 'ov48-glass-label'}>{card.label}</div><div className="ov48-glass-name">{card.name}</div>{card.sub ? <div className="ov48-glass-sub">{card.sub}</div> : null}</div>
     </div>
     {card.figure != null ? <div className={card.under ? 'ov48-glass-figure ov48-under' : 'ov48-glass-figure'}>{card.figure}{card.unit ? <span className="ov48-glass-unit">{card.unit}</span> : null}</div> : null}

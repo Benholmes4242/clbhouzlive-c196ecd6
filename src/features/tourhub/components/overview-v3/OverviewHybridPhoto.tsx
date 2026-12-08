@@ -6,14 +6,12 @@ import { useTranslation } from 'react-i18next';
 import type { BoardEntry } from '../../leaderboard/BoardTable';
 import { todayFromEntry } from '../../leaderboard/BoardTable';
 import { resolveBoardEntity, resolveChampionEntry } from '../../_shared/boardEntity';
-import { resolvePlayerAvatarCandidates } from '../../_shared/resolvePlayerAvatar';
 import { fullTourLabel } from '../../_shared/tourOrder';
-import { surnameOf } from '../../_shared/playerName';
 import { useTourLeaderboard } from '../../hooks/useTourHubData';
 import { fmtScore } from '../../utils/fmtScore';
 import { skinsLeaders, skinsLeadLine, type SkinsResult } from '../../skins/skinsRules';
 import { venueTee } from './upcomingOverviewRules';
-import { initialSurname, type OverviewRoundStateResult } from './liveStateRules';
+import { type OverviewRoundStateResult } from './liveStateRules';
 import { heroStateLine } from './HybridHeroBands/heroStateLine';
 import type { HeroState } from './HybridHero.utils';
 import type { OverviewCountdownUnit } from './HybridHeroBands/PhotoBand';
@@ -22,10 +20,6 @@ import { hybridFinalWeekday } from './hybridOverviewRules';
 import { numberWord } from '../../_shared/numberLanguage';
 
 const marginWord = (n: number) => numberWord(Math.abs(n));
-function facesFor(entry: BoardEntry, tour: string) {
-  const people = entry.team ? (entry.team.members ?? []).map(m => m.player).filter(p => p != null) : entry.player ? [entry.player] : [];
-  return people.map((p, i) => ({ key: p.id ?? `${entry.id}-${i}`, name: p.full_name ?? '', candidates: resolvePlayerAvatarCandidates({ name: p.full_name, photoUrl: p.photo_url, tourSlug: tour }) }));
-}
 export function overviewStrokeCard(tm: HeroTournament, rows: BoardEntry[], completed: boolean, round: number): HybridCardData | null {
   const top = rows.find(e => e.score != null && e.position === 1) ?? rows.find(e => e.score != null);
   if (!top || top.score == null) return null;
@@ -33,9 +27,9 @@ export function overviewStrokeCard(tm: HeroTournament, rows: BoardEntry[], compl
   const entry = winner ?? top;
   const tied = rows.filter(e => e.position === 1 && e.score === top.score);
   const team = !!entry.team;
-  const name = team ? resolveBoardEntity(entry, false, 'surname').lines.join(' / ') : initialSurname(entry.player?.full_name);
+  const name = team ? resolveBoardEntity(entry, false, 'full').lines.join('\n') : (entry.player?.full_name ?? '').trim();
   if (completed && !winner) return { label: 'FINAL', name: `${tied.length || 1} tied`, figure: fmtScore(top.score), under: top.score < 0 };
-  if (!completed && tied.length > 1) return { label: 'LEADERS', name: `${tied.length} tied`, sub: tied.map(e => surnameOf(e.player?.full_name ?? resolveBoardEntity(e, false).prose)).join(' · '), faces: tied.flatMap(e => facesFor(e, tm.tourSlug)).slice(0, 3), figure: fmtScore(top.score), under: top.score < 0 };
+  if (!completed && tied.length > 1) return { label: 'LEADERS', name: `${tied.length} tied`, sub: tied.map(e => e.team ? resolveBoardEntity(e, false, 'full').prose : (e.player?.full_name ?? '').trim()).join(' · '), figure: fmtScore(top.score), under: top.score < 0 };
   const runners = rows.filter(e => e.id !== entry.id && e.score != null).map(e => e.score as number);
   const margin = runners.length && entry.score != null ? Math.min(...runners) - entry.score : null;
   const today = todayFromEntry(entry, round);
@@ -44,7 +38,7 @@ export function overviewStrokeCard(tm: HeroTournament, rows: BoardEntry[], compl
   const sub = completed
     ? margin === 0 ? 'Won in a playoff' : [margin != null ? `Won by ${team ? margin : marginWord(margin)}` : null, !team && gross != null && day ? `${gross} on ${day}` : null].filter(Boolean).join(' · ')
     : margin === 0 ? 'Tied for the lead' : [!team ? (entry.thru ?? 0) >= 18 && gross != null ? `${gross} today` : (entry.thru ?? 0) > 0 ? `Thru ${entry.thru}` : null : null, margin != null ? `${team ? 'Lead' : 'Leads'} by ${margin}` : null].filter(Boolean).join(' · ');
-  return { label: completed ? 'CHAMPION' : team ? 'LEADERS' : 'LEADER', name, sub, figure: entry.score != null ? fmtScore(entry.score) : null, under: entry.score != null && entry.score < 0, champion: completed, faces: facesFor(entry, tm.tourSlug) };
+  return { label: completed ? 'CHAMPION' : team ? 'LEADERS' : 'LEADER', name, sub, figure: entry.score != null ? fmtScore(entry.score) : null, under: entry.score != null && entry.score < 0, champion: completed };
 }
 export function overviewSkinsCard(result: SkinsResult, rows: BoardEntry[], tour: string, completed: boolean, championId: string | null): HybridCardData {
   const leaders = skinsLeaders(result);
@@ -52,13 +46,12 @@ export function overviewSkinsCard(result: SkinsResult, rows: BoardEntry[], tour:
   const winner = winnerEntry?.player ? result.players.find(p => p.id === winnerEntry.player?.id) : null;
   const top = winner ?? leaders[0];
   const tied = !winner && leaders.length > 1;
-  const name = tied ? completed ? `${leaders.map(p => p.surname).join(' and ')} shared the most` : leaders.length === 2 ? leaders.map(p => p.surname).join(' and ') : `${leaders.length} players` : top?.name ?? 'Every hole has carried so far';
-  const entry = winnerEntry ?? rows.find(e => e.player?.id === top?.id);
+  const name = tied ? completed ? `${leaders.map(p => p.name).join(' and ')} shared the most` : leaders.length === 2 ? leaders.map(p => p.name).join(' and ') : `${leaders.length} players` : top?.name ?? 'Every hole has carried so far';
   const next = skinsLeadLine(result).split(/(?<=\.)\s+/).slice(1).join(' ');
   const other = result.players.filter(p => p.id !== top?.id);
   const margin = top ? top.skins - Math.max(0, ...other.map(p => p.skins)) : null;
   const sub = completed ? result.playoff && winner ? `Took the last ${result.playoff.pot} in a playoff` : margin != null && !tied ? `Won by ${margin} ${margin === 1 ? 'skin' : 'skins'}` : null : next || 'Every hole has carried so far.';
-  return { label: completed ? winner ? 'CHAMPION' : 'FINAL' : tied ? 'SKINS LEADERS' : 'SKINS LEADER', name, sub, figure: top?.skins ?? 0, unit: 'SKINS', champion: !!winner, faces: !tied && entry ? facesFor(entry, tour) : [] };
+  return { label: completed ? winner ? 'CHAMPION' : 'FINAL' : tied ? 'SKINS LEADERS' : 'SKINS LEADER', name, sub, figure: top?.skins ?? 0, unit: 'SKINS', champion: !!winner };
 }
 export function CupGlassCard({ rows, countdown }: { rows: BoardEntry[]; countdown?: OverviewCountdownUnit }) {
   const pair = rows.slice(0, 2); const a = pair[0]?.score; const b = pair[1]?.score;
