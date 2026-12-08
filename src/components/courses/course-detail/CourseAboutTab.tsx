@@ -179,6 +179,7 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
         {/* §3.9 — WHERE IT IS. Same map card, same cached nearby pins, now
             under a heading with the place named beside it. */}
         <WhereItIs
+          courseId={course.id}
           courseName={course.name}
           locationText={placeText(course)}
           heroPhoto={course.thumbnail_image ?? null}

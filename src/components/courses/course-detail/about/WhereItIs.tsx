@@ -36,6 +36,7 @@ export interface NearbyPin {
 export const MAP_TIMEOUT_MS = 8000;
 
 interface WhereItIsProps {
+  courseId?: string;
   courseName: string;
   /** Brief 86: "{county}, {nation}" (placeText), never the grouping. */
   locationText: string;
@@ -51,6 +52,7 @@ interface WhereItIsProps {
 type MapState = 'loading' | 'loaded' | 'failed';
 
 const WhereItIs: React.FC<WhereItIsProps> = ({
+  courseId,
   courseName,
   locationText,
   coords,
@@ -66,11 +68,12 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
   const lng = coords?.lng;
 
   React.useEffect(() => {
+    if (expanded) return;
     setState('loading');
     if (lat == null || lng == null) return;
     const timer = window.setTimeout(() => setState((s) => (s === 'loaded' ? s : 'failed')), MAP_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [lat, lng]);
+  }, [lat, lng, expanded]);
 
   const onStatus = React.useCallback((s: 'loaded' | 'failed') => {
     setState((prev) => (prev === 'failed' && s === 'loaded' ? prev : s));
@@ -105,7 +108,9 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
     );
   }
 
-  const showFallback = !coords || state !== 'loaded';
+  // Only one WebGL map stays alive: opening the sheet releases the preview,
+  // and the course photo fills its card until the preview loads again on close.
+  const showFallback = !coords || expanded || state !== 'loaded';
   const open = () => { if (coords) setExpanded(true); };
 
   return (
@@ -122,7 +127,7 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
           }}
         >
-          {coords && state !== 'failed' ? (
+          {coords && state !== 'failed' && !expanded ? (
             <MapPreview lat={coords.lat} lng={coords.lng} name={courseName} height={170} showExpandButton={false} colorful onStatus={onStatus} />
           ) : null}
           {showFallback ? (
@@ -159,6 +164,8 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
           locationText={locationText}
           colorful
           nearby={nearby}
+          courseId={courseId}
+          heroPhoto={heroPhoto}
         />
       ) : null}
     </Section86>

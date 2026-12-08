@@ -48,6 +48,7 @@ export const EVENT_LABELS: Record<string, string> = {
 
   // ─── Courses / ratings ────────────────────────────────────────
   course_view: 'Course viewed',
+  map_expanded_status: 'Expanded map outcome',
   course_tab_viewed: 'Course tab viewed',
   course_holes_expanded: 'Course hole table expanded',
   course_record_book_opened: 'Course record book opened',

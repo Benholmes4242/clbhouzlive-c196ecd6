@@ -1,3 +1,9 @@
+# Brief 132 — Expanded course map never opens blank
+- [x] Reproduce the blank sheet: desktop Chromium retains a 300px canvas inside a 379px container and two live maps; no style, token or WebGL error observed there.
+- [x] Create only after a non-zero ResizeObserver measurement, resize thereafter, pause the course preview, and provide loading/static fallbacks with one status event per open.
+- [ ] Add mapExpanded132 tests; STOP: all seven fail before render because vi.stubGlobal cannot redefine the shared non-configurable ResizeObserver. Proposed new-test-only setup correction is in .lovable/reports/brief132/stop.md; awaiting Ben's ruling before rerunning or continuing to affected files/shards.
+- [ ] Finish .lovable/reports/brief132/report.md with cause, totals and commit hashes; Ben checks a physical device after publishing.
+
 # Brief 115 — Golf club profile
 
 ## Brief 128 — Signed-off post wizard
