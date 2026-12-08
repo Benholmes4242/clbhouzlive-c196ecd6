@@ -302,7 +302,12 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
         </div>
 
         <div className="flex-1 min-h-0 relative" data-map-expanded-stage>
-          <div ref={setContainer} className="absolute inset-0" data-map-expanded-canvas />
+          <div
+            ref={setContainer}
+            className="absolute inset-0"
+            style={{ position: 'absolute', inset: 0 }}
+            data-map-expanded-canvas
+          />
           {state === 'loading' ? (
             <div className="absolute inset-0 overflow-hidden" data-map-expanded-loading>
               <div

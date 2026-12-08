@@ -71,3 +71,18 @@ Only one canvas exists, so preview pausing works. No Mapbox request failure, pag
 
 ### Proposed correction for Ben's ruling
 Make the existing map canvas container's positioning non-overridable by Mapbox, for example inline `style={{ position: 'absolute', inset: 0 }}` on `[data-map-expanded-canvas]` (or an equivalent important absolute-position rule). Do not change the callback ref, observer, fallback logic or tests. Then repeat the real preview geometry/screenshot check, the new file, affected files and required suite evidence. No app or test change for this newly discovered CSS cause has been attempted.
+
+## Fourth stop — jsdom serialises numeric inset differently
+
+Ben's inline-position fix was applied to the existing expanded-map container. The audit found only two `new mapboxgl.Map` construction sites: `MapExpandedView` and `MapPreview`. `MapPreview.tsx:173` uses `w-full h-full` inside a parent with an explicit numeric height, not absolute/inset positioning, so `.mapboxgl-map { position: relative }` does not collapse it and no change is needed. `LocationMapCard` owns no Mapbox container: it delegates its preview to `MapPreview` and its sheet to the corrected `MapExpandedView`, so it needs no separate change.
+
+Real public-preview verification now succeeds on Trump Turnberry Resort - Ailsa. At 300ms, 3s and 7s the stage, map container and Mapbox canvas each measure **390 × 379**; inline position is `absolute`, computed position is `absolute`, and inline inset is `0px` in Chromium. The loading photo and spinner are visible at 300ms; the drawn outdoor map, amber pin and zoom controls are visible at 3s and 7s; both Open in Maps rows remain present and only one canvas exists. Screenshots/log: `/tmp/browser/brief132/inline-{300ms,3s,7s}.png` and `verify-inline.log`.
+
+The new-file rerun then stopped at **7 passed / 1 failed / 8 total**. The added source-guard assertion at `src/test/mapExpanded132.test.tsx:153` expects jsdom to serialise numeric inset as `0px`, but jsdom returns `0`:
+
+```text
+AssertionError: expected { position: 'absolute', inset: '0' } to deeply equal { position: 'absolute', inset: '0px' }
+    at /dev-server/src/test/mapExpanded132.test.tsx:153:88
+```
+
+The component and real browser are correct; this is solely the new assertion's unit expectation. Proposed correction for Ben's ruling: change only that new assertion's expected `inset` from `'0px'` to `'0'`, preserving the actual inline `style={{ position: 'absolute', inset: 0 }}` and all other assertions. No further app/test edit, affected-file run or shard run followed this stop.
