@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-2b-1",
+  "command": "bunx vitest run src/test/courseRecordSignal.test.ts src/test/courseTabLower86.test.tsx src/test/courseTees85.test.tsx src/test/courseTitleNameVerdict.test.tsx src/test/courseVerdict.test.ts src/test/courseVerdict83.test.tsx src/test/courseWebsiteSheet.test.tsx src/test/coursesBrowseHighestRatedRemoval.test.tsx src/test/coursesHeroPlaceScrim.test.tsx src/test/coursesListPhotoCards.test.tsx src/test/coursesListStickyRow.test.tsx src/test/coursesPageLoadGate.test.tsx src/test/coursesPageV5Sections.test.tsx src/test/coursesPhotoTopScrims.test.tsx src/test/coursesRailsUnlimited.test.tsx src/test/coursesRecentlyPlayed79A.test.tsx src/test/coursesSectionHeads.test.tsx src/test/coursesSectionSettled.test.tsx src/test/coursesTab118.test.tsx src/test/coursesTrim80C.test.tsx src/test/coursesWholePageHold.test.tsx src/test/cr1CreatorChoice.test.tsx src/test/cr2CreatorProfile.test.tsx src/test/cs1CourseLately.test.tsx src/test/cssImportOrder.test.ts src/test/currentSeason.test.ts src/test/currentSeasonRankings.test.ts src/test/dedupeStream.test.ts src/test/defendsParColors.test.tsx src/test/defendsParTypes.test.ts src/test/dropUnresolvedRounds.test.ts src/test/effectiveCurrentRound.test.tsx src/test/ep1EditProfile.test.tsx src/test/ep21UsernameRule.test.tsx src/test/ep2EditProfileYou.test.tsx src/test/ep3EditProfileGolf.test.tsx src/test/ep4LinksPrivacy.test.tsx src/test/ep51SearchAndCarets.test.tsx src/test/ep52SheetsCropperCoach.test.tsx src/test/ep5Completion.test.tsx src/test/er1ExploreCommunity.test.tsx src/test/er2CreatorsRegion.test.tsx src/test/er3LongFormRails.test.tsx src/test/expRing1.test.tsx src/test/exploreAllTabTrial.test.ts src/test/exploreCardTreatment.test.ts src/test/exploreCopy.test.ts src/test/exploreHeroCard.test.tsx src/test/exploreNetChips.test.tsx src/test/exploreRankCards.test.ts src/test/exploreRatingCountLocales.test.ts src/test/exploreReviewTileC5.test.tsx src/test/exploreRoundCardEngagement.test.tsx src/test/exploreRoundEngagementHooks.test.tsx src/test/exploreRoundFeats.test.ts src/test/exploreRoundOfWeekNet.test.tsx src/test/exploreRoundShapeUnderParFill.test.tsx src/test/exploreRoundTileLikedByNoBubble.test.tsx src/test/exploreRoundTreatment.test.ts src/test/exploreSheetShell.test.tsx src/test/exploreShelfHeadCanon.test.tsx src/test/exploreStoryTileTourHero.test.tsx src/test/exploreWatchLikeCache.test.tsx src/test/eyebrowColourCanon.test.tsx src/test/featRarityLines.test.ts src/test/featuredReviewPostOnce.test.ts src/test/featuredRoundChamp.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-2b-1.json",
+  "exitCode": 0,
+  "durationSeconds": 102.52,
+  "tests": 800,
+  "passed": 800,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/courseRecordSignal.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseTabLower86.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseTees85.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseTitleNameVerdict.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseVerdict.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseVerdict83.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseWebsiteSheet.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesHeroPlaceScrim.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesListPhotoCards.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesListStickyRow.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesPageLoadGate.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesPageV5Sections.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesPhotoTopScrims.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesRailsUnlimited.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+      "baseline": 45,
+      "executed": 45,
+      "passed": 45,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesSectionHeads.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesSectionSettled.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesTab118.test.tsx",
+      "baseline": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesTrim80C.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursesWholePageHold.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cr1CreatorChoice.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cr2CreatorProfile.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cs1CourseLately.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cssImportOrder.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/currentSeason.test.ts",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/currentSeasonRankings.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/dedupeStream.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/defendsParColors.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/defendsParTypes.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/dropUnresolvedRounds.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/effectiveCurrentRound.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep1EditProfile.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep21UsernameRule.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep2EditProfileYou.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep3EditProfileGolf.test.tsx",
+      "baseline": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep4LinksPrivacy.test.tsx",
+      "baseline": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep51SearchAndCarets.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep52SheetsCropperCoach.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ep5Completion.test.tsx",
+      "baseline": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/er1ExploreCommunity.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/er2CreatorsRegion.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/er3LongFormRails.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/expRing1.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreAllTabTrial.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreCardTreatment.test.ts",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreCopy.test.ts",
+      "baseline": 44,
+      "executed": 44,
+      "passed": 44,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreHeroCard.test.tsx",
+      "baseline": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreNetChips.test.tsx",
+      "baseline": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRankCards.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRatingCountLocales.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreReviewTileC5.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundCardEngagement.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundEngagementHooks.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundFeats.test.ts",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundOfWeekNet.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundShapeUnderParFill.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundTileLikedByNoBubble.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreRoundTreatment.test.ts",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreSheetShell.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreShelfHeadCanon.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreStoryTileTourHero.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/exploreWatchLikeCache.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/eyebrowColourCanon.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/featRarityLines.test.ts",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/featuredReviewPostOnce.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/featuredRoundChamp.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    }
+  ]
+}
