@@ -12,7 +12,7 @@ import { MentionText } from '@/components/mentions/MentionText';
 import { formatRelativeMonths as relativeTime } from '@/i18n/format';
 import { getActorRouteByType } from '@/types/actor';
 import { CommentImageV2 } from './CommentImageV2';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
+import { FIGS, A } from '@/features/courses/components/holes/analytical/tokens';
 import { isEmojiOnly } from '../lib/emojiOnly';
 import type { CommentV2 } from '../hooks/useCommentsV2';
 import type { Standing } from '../lib/standing';
@@ -33,11 +33,13 @@ interface Props {
   highlighted?: boolean;
   onLike: (id: string) => void;
   onMore: (c: CommentV2) => void;
+  /** Brief 127: Reply on a reply; absent on deleted replies. */
+  onReply?: (c: CommentV2) => void;
   onClose?: () => void;
   standing?: Standing | null;
 }
 
-export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onLike, onMore, onClose, standing }: Props) {
+export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onLike, onReply, onMore, onClose, standing }: Props) {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
   /* Amber = the viewer, and nothing else on this surface. */
@@ -136,6 +138,17 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
               </span>
             )}
           </button>
+          {!deleted && onReply ? (
+            <button
+              type="button"
+              data-reply-row-reply=""
+              onClick={() => onReply(comment)}
+              className="bg-transparent border-0 p-0 cursor-pointer"
+              style={{ ...FIGS, fontSize: 13, fontWeight: 600, color: MUTE }}
+            >
+              {t('comments.reply')}
+            </button>
+          ) : null}
         </div>
       </div>
 

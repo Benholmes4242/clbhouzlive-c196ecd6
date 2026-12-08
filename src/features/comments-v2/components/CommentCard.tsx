@@ -46,6 +46,8 @@ interface Props {
   registerRef?: (id: string) => (el: HTMLDivElement | null) => void;
   highlightedId?: string | null;
   onReply: (c: CommentV2) => void;
+  /** Brief 127: Reply on a reply (posts under this comment). */
+  onReplyToReply?: (r: CommentV2) => void;
   onLike: (id: string) => void;
   onMore: (c: CommentV2) => void;
   onClose?: () => void;
@@ -60,6 +62,7 @@ export function CommentCard({
   registerRef,
   highlightedId,
   onReply,
+  onReplyToReply,
   onLike,
   onMore,
   onClose,
@@ -219,6 +222,7 @@ export function CommentCard({
               registerRef={registerRef}
               highlighted={highlightedId === r.id}
               onLike={onLike}
+              onReply={onReplyToReply}
               onMore={onMore}
               onClose={onClose}
               standing={standings?.get(r.id)}

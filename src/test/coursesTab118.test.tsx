@@ -263,7 +263,7 @@ describe('Brief 118 section, colour and locale wiring', () => {
   it('uses Head86 and the signed-off Recently played lead', () => {
     const who = source('src/components/courses/browse/WhoPlayingSection.tsx');
     expect(who).toContain('<Head86 kicker="Recently played" title="Picked for you" />');
-    expect(who).toContain('data-ct118-lead>{PLAYED_SUBLINE}');
+    expect(who).not.toContain('data-ct118-lead');
     for (const file of ['ClbhouzTenSection.tsx', 'LatestHolesSection.tsx', 'LatestReviewsSection.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
   });
   it('keeps See all as a native Head86 meta button and cohort as meta', () => {

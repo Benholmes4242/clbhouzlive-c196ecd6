@@ -47,7 +47,7 @@ it('the Head86 section carries Recently played, Picked for you and the signed-of
   const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
   expect(container.querySelector('[data-whats-been-played] [data-ov48-head] .ov48-kicker')).not.toBeNull();
   expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
-  expect(container.querySelector('[data-ct118-lead]')).toHaveTextContent('The last 30 days, nearest first.');
+  expect(container.querySelector('[data-ct118-lead]')).toBeNull();
 });
 function railFixture(abroad = false) {
   const featured = Array.from({ length: 15 }, (_, i) => ({ ...course, id: `featured${i}`, region: i < 2 ? 'Kent' : 'Hertfordshire' }));

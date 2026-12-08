@@ -32,7 +32,6 @@ import { PlayedTileSheet } from './PlayedTileSheet';
  * Guests see nothing (get_recent_rounds is 401 signed out).
  */
 /** Brief 78 sub-line under the head. */
-export const PLAYED_SUBLINE = 'The last 30 days, nearest first.';
 
 export interface CourseGroup extends RingGroup {
   rows: PlayedRoundRow[];
@@ -187,8 +186,7 @@ export function WhoPlayingSection() {
   return (
     <section data-whats-been-played="" className="ct118-section" style={{ overflow: 'hidden' }}>
       <Head86 kicker="Recently played" title="Picked for you" />
-      <div className="ct118-lead" data-ct118-lead>{PLAYED_SUBLINE}</div>
-      <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 12, padding: '0 16px' }} />
+      <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 14, padding: '0 16px' }} />
       <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={nationOf(played.home)} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
       {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
         <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />

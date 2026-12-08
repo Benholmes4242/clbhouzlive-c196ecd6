@@ -48,6 +48,7 @@ import { CLUBHOUSE_WIRE_STORIES } from '@/config/featureFlags';
 import { useTourStories } from '@/features/tourhub/news/useTourStories';
 import { useAmateurStories } from '@/features/amateur/news/useAmateurStories';
 import { injectWireStories } from '@/components/feed/injectWireStories';
+import { filterWeekPickRoundPost } from '@/components/feed/weekPickFilter';
 // buildSuggestedFeed/buildFriendsFeed are called inside the feed hooks — not here
 
 // ── Clubhouse UI overlays ──
@@ -248,7 +249,6 @@ const ClubhouseContent = () => {
   // identity-stable (CardFeed's itemContent depends on it), so the post count
   // reaches it through a ref and the rail fetches its own data.
   const postsLenRef = useRef(0);
-  postsLenRef.current = posts.length;
   const renderBeforePost = useCallback((postIndex: number) => {
     if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
     const slot = railSlotForPostIndex(postIndex, postsLenRef.current);
@@ -257,20 +257,6 @@ const ClubhouseContent = () => {
     const kind = kindRailForPostIndex(postIndex, postsLenRef.current);
     return kind ? <KindRail kind={kind} /> : null;
   }, []);
-  // Reversible editorial injection: remove this one call and pass `posts`
-  // directly to CardFeed to restore a social-only Clubhouse feed.
-  // CLUBHOUSE_WIRE_STORIES off: feedItems is undefined and CardFeed takes its
-  // posts-only path; the injection machinery stays intact for a flip back.
-  const feedItems = useMemo(
-    () =>
-      !CLUBHOUSE_WIRE_STORIES ? undefined : injectWireStories(
-        posts,
-        wireQuery.isError ? [] : wireQuery.stories,
-        amateurQuery.isError ? [] : amateurQuery.stories,
-      ),
-    [posts, wireQuery.isError, wireQuery.stories, amateurQuery.isError, amateurQuery.stories],
-  );
-
   // C1 — batched course data for the whole visible page. ONE rpc call for all
   // posts; never one per card. Passed down into CardFeed -> FeedCard.
   const feedCourseIds = useMemo(
@@ -367,6 +353,42 @@ const ClubhouseContent = () => {
     featuredDecisions.current = new Map();
   }
   const [roundSheet, setRoundSheet] = useState<{ scoreId: string; userId: string } | null>(null);
+  /* Brief 127 — while a round is the week's pick its own round post is left
+     out of Home (the slab shows it). Batched reads above stay on `posts` so
+     the score-id map deciding the filter is never derived from its output.
+     Painted-latch: round posts painted as ordinary cards stay this session. */
+  const paintedRoundPosts = useRef(new Set<string>());
+  const paintedUser = useRef(user?.id);
+  if (paintedUser.current !== user?.id) {
+    paintedUser.current = user?.id;
+    paintedRoundPosts.current = new Set();
+  }
+  const feedHasNextPage = activeFeed.hasNextPage ?? false;
+  const displayPosts = useMemo(
+    () => filterWeekPickRoundPost(posts, {
+      signedIn: !!user?.id,
+      weekPickScoreId,
+      hasNextPage: feedHasNextPage,
+      postScoreIdMap,
+      painted: paintedRoundPosts.current,
+    }),
+    [posts, user?.id, weekPickScoreId, feedHasNextPage, postScoreIdMap],
+  );
+  postsLenRef.current = displayPosts.length;
+  // Reversible editorial injection: remove this one call and pass `posts`
+  // directly to CardFeed to restore a social-only Clubhouse feed.
+  // CLUBHOUSE_WIRE_STORIES off: feedItems is undefined and CardFeed takes its
+  // posts-only path; the injection machinery stays intact for a flip back.
+  const feedItems = useMemo(
+    () =>
+      !CLUBHOUSE_WIRE_STORIES ? undefined : injectWireStories(
+        displayPosts,
+        wireQuery.isError ? [] : wireQuery.stories,
+        amateurQuery.isError ? [] : amateurQuery.stories,
+      ),
+    [displayPosts, wireQuery.isError, wireQuery.stories, amateurQuery.isError, amateurQuery.stories],
+  );
+
 
   /* SKELETON SHAPE — reserve the shape of the card that is actually coming.
      Cold start has nothing to derive from, so it falls back to the SHORTEST
@@ -380,7 +402,7 @@ const ClubhouseContent = () => {
   if (hintRef.current === null) hintRef.current = readSkeletonShapeHint() ?? COLD_START_SHAPE;
 
   const derivedShape = useMemo<SkeletonShape | null>(() => {
-    const first = posts[0];
+    const first = displayPosts[0];
     if (!first) return null;
     const m = first.mediaItems?.[0];
     return {
@@ -388,7 +410,7 @@ const ClubhouseContent = () => {
       mediaRatio: ratioFromDimensions(m?.width, m?.height) ?? COLD_START_SHAPE.mediaRatio,
       isVideo: m?.type === 'video',
     };
-  }, [posts]);
+  }, [displayPosts]);
 
   useEffect(() => {
     if (derivedShape) writeSkeletonShapeHint(derivedShape);
@@ -404,7 +426,7 @@ const ClubhouseContent = () => {
   // The skeleton and the round chain agree: the skeleton holds until the
   // chain settles, capped by useRoundChainGate so a slow network never
   // turns a fast feed into a blank screen.
-  const roundsReady = useRoundChainGate(roundChainSettled && consequenceFetched && courseMetaFetched, !isLoading && posts.length > 0);
+  const roundsReady = useRoundChainGate(roundChainSettled && consequenceFetched && courseMetaFetched && (!user?.id || weekPickScoreId !== undefined), !isLoading && posts.length > 0);
   
   // Skeleton timing — first-content-ready contract
   const {
@@ -418,6 +440,12 @@ const ClubhouseContent = () => {
   // first video canplaythrough + min-hold). This is the LCP-equivalent for
   // the feed and drives the `content` settle number in nav summaries.
   usePageReady(skeletonMode === 'hidden');
+  /* Brief 127 latch: while the pick is still unknown, every round post that
+     paints as an ordinary card is remembered, so a late pick cannot remove it. */
+  useEffect(() => {
+    if (skeletonMode !== 'hidden' || typeof weekPickScoreId === 'string') return;
+    for (const p of displayPosts) if (postScoreIdMap.get(p.id)) paintedRoundPosts.current.add(p.id);
+  }, [skeletonMode, weekPickScoreId, displayPosts, postScoreIdMap]);
 
 
   // Apple 2.1 safety net: never let the skeleton be the terminal state.
@@ -715,11 +743,11 @@ const ClubhouseContent = () => {
             <CardFeed
               key={`${FEED_TAB}:${feedResetKey}`}
               tab={FEED_TAB}
-               initialState={postArrival.hasTarget ? undefined : safeInitialState(virtuosoSnapshots.current[FEED_TAB], feedItems?.length ?? posts.length)}
+               initialState={postArrival.hasTarget ? undefined : safeInitialState(virtuosoSnapshots.current[FEED_TAB], feedItems?.length ?? displayPosts.length)}
               postArrival={postArrival.arrival}
               onPostArrivalPlaced={postArrival.onPlaced}
               onSnapshot={(s) => { virtuosoSnapshots.current[FEED_TAB] = s; }}
-              posts={posts}
+              posts={displayPosts}
                feedItems={feedItems}
               homeRails
                homeRoundPlot
@@ -768,6 +796,7 @@ const ClubhouseContent = () => {
                 // the refetch resolves.
                 virtuosoSnapshots.current[FEED_TAB] = undefined;
                 featuredDecisions.current.clear();
+                paintedRoundPosts.current.clear();
                 // PTR also rotates the Tour slot, but only while it is still
                 // below the fold (the hook owns that guard).
                 tourSlotVisit.refresh?.();

@@ -18,6 +18,7 @@ import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { SHEET_SURFACE } from '@/lib/tokens/surfaces';
 import { MentionsComposerInput } from '@/components/mentions/MentionsComposerInput';
+import { nextReplyText, type ReplyTarget } from '../lib/replyTarget';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { compressImage, COMPRESSION_PRESETS } from '@/uploads/imageCompression';
@@ -44,7 +45,7 @@ export interface CommentComposerHandles {
 }
 
 interface Props {
-  replyingTo: { id: string; displayName: string } | null;
+  replyingTo: ReplyTarget | null;
   onClearReply: () => void;
   onSubmit: (input: {
     content?: string;
@@ -90,8 +91,24 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
   const hasText = text.trim().length > 0;
   const canSend = (hasText || hasImage) && !isSubmitting && !uploading;
 
+  /* Brief 127: a reply to a reply prefills the author's mention; clearing or
+     switching drops it only while untouched. */
+  const insertedRef = useRef<string | null>(null);
+  const firstReplyRun = useRef(true);
   useEffect(() => {
-    if (replyingTo) requestAnimationFrame(() => inputRef.current?.focus());
+    if (firstReplyRun.current) { firstReplyRun.current = false; if (!replyingTo?.mention) return; }
+    setText((cur) => {
+      const r = nextReplyText(cur, insertedRef.current, replyingTo);
+      insertedRef.current = r.inserted;
+      return r.text;
+    });
+    if (replyingTo) requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      const end = el.value.length;
+      try { el.setSelectionRange(end, end); } catch { /* not a text field */ }
+    });
   }, [replyingTo]);
 
   useEffect(() => {

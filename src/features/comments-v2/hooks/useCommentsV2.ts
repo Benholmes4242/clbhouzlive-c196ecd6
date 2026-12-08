@@ -490,6 +490,8 @@ export function useCommentsV2({
     },
   });
 
+  // Brief 127: in-flight toggles per comment, so only the last settles `liked`.
+  const likeInflightRef = useRef(new Map<string, number>());
   const toggleLike = useMutation({
     mutationFn: async (id: string) => {
       const { data, error } = await supabase.rpc('toggle_comment_like_v2', {
@@ -502,8 +504,13 @@ export function useCommentsV2({
     },
     onMutate: async (id: string) => {
       await qc.cancelQueries({ queryKey: keyRoot as unknown as readonly unknown[] });
+      // Brief 127: also cancel any in-flight enrichment read so a stale
+      // response cannot overwrite the optimistic figure.
+      await qc.cancelQueries({ queryKey: enrichmentKey as unknown as readonly unknown[] });
       // Optimistic like toggle for the row cache — we mutate enrichment directly.
       type EnrichmentCache = { myLikes: Set<string>; likeCounts: Map<string, number> } & Record<string, unknown>;
+      const snapshot = qc.getQueryData<EnrichmentCache>(enrichmentKey);
+      likeInflightRef.current.set(id, (likeInflightRef.current.get(id) ?? 0) + 1);
       // Same builder as the read above — never rebuilt by hand.
       qc.setQueryData(enrichmentKey, (old: EnrichmentCache | undefined) => {
         if (!old) return old;
@@ -519,24 +526,33 @@ export function useCommentsV2({
         }
         return { ...old, myLikes, likeCounts };
       });
+      return { snapshot };
     },
     onSuccess: (res, id) => {
-      // Reconcile from RPC return { liked, count }.
-      if (!res || typeof res !== 'object') return;
-      const liked = !!res.liked;
-      const count = Number(res.count ?? 0);
-      type EnrichmentCache = { myLikes: Set<string>; likeCounts: Map<string, number> } & Record<string, unknown>;
-      // Same builder as the read above — never rebuilt by hand.
-      qc.setQueryData(enrichmentKey, (old: EnrichmentCache | undefined) => {
-        if (!old) return old;
-        const myLikes = new Set<string>(old.myLikes);
-        const likeCounts = new Map<string, number>(old.likeCounts);
-        if (liked) myLikes.add(id); else myLikes.delete(id);
-        likeCounts.set(id, count);
-        return { ...old, myLikes, likeCounts };
-      });
+      // Brief 127: the RPC's `count` is not the figure the sheet reads, so it
+      // is never written. Only `liked` is taken; the count is re-read from
+      // comment_likes_v2 rows by the enrichment (keepPreviousData holds the
+      // optimistic figure on screen meanwhile).
+      const left = (likeInflightRef.current.get(id) ?? 1) - 1;
+      if (left > 0) likeInflightRef.current.set(id, left); else likeInflightRef.current.delete(id);
+      if (left <= 0 && res && typeof res === 'object') {
+        const liked = !!res.liked;
+        type EnrichmentCache = { myLikes: Set<string>; likeCounts: Map<string, number> } & Record<string, unknown>;
+        qc.setQueryData(enrichmentKey, (old: EnrichmentCache | undefined) => {
+          if (!old) return old;
+          const myLikes = new Set<string>(old.myLikes);
+          if (liked) myLikes.add(id); else myLikes.delete(id);
+          return { ...old, myLikes };
+        });
+      }
+      void qc.invalidateQueries({ queryKey: enrichmentKey as unknown as readonly unknown[], refetchType: 'active' });
     },
-    onError: () => invalidate(),
+    onError: (_err, id, ctx) => {
+      const left = (likeInflightRef.current.get(id) ?? 1) - 1;
+      if (left > 0) likeInflightRef.current.set(id, left); else likeInflightRef.current.delete(id);
+      if (ctx && 'snapshot' in ctx && ctx.snapshot !== undefined) qc.setQueryData(enrichmentKey, ctx.snapshot);
+      invalidate();
+    },
   });
 
   const hideComment = useMutation({

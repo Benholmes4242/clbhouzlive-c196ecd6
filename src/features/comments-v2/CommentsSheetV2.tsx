@@ -9,6 +9,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  * separated ROWS (no cards). Height is content-driven, capped at 75dvh.
  * Keyboard-aware via useKeyboardHeight.
  */
+import { replyTargetForComment, replyTargetForReply, type ReplyTarget } from './lib/replyTarget';
 import { useClaimedLayer } from '@/lib/overlayLayers';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
@@ -138,7 +139,7 @@ function CommentsSheetV2Inner({
   /* Every page + the global total must be in before the count is printed. */
   const countReady = threadFetched && totalCountFetched;
 
-  const [replyingTo, setReplyingTo] = useState<{ id: string; displayName: string } | null>(null);
+  const [replyingTo, setReplyingTo] = useState<ReplyTarget | null>(null);
   const [editing, setEditing] = useState<CommentV2 | null>(null);
   const [editText, setEditText] = useState('');
   const [actionTarget, setActionTarget] = useState<CommentV2 | null>(null);
@@ -283,8 +284,11 @@ function CommentsSheetV2Inner({
 
   // Handlers
   const onReply = useCallback((c: CommentV2) => {
-    setReplyingTo({ id: c.id, displayName: c.display_name });
+    setReplyingTo(replyTargetForComment(c));
   }, []);
+  const onReplyToReply = useCallback((r: CommentV2) => {
+    setReplyingTo(replyTargetForReply(r, user?.id ?? null));
+  }, [user?.id]);
   const onLike = useCallback((id: string) => { toggleLike.mutate(id); }, [toggleLike]);
 
   const onMore = useCallback((c: CommentV2) => setActionTarget(c), []);
@@ -478,6 +482,7 @@ function CommentsSheetV2Inner({
                       registerRef={registerRef}
                       highlightedId={highlightedId}
                       onReply={onReply}
+                      onReplyToReply={onReplyToReply}
                       onLike={onLike}
                       onMore={onMore}
                       onClose={onClose}

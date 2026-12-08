@@ -81,7 +81,7 @@ function Head118Shell({ children, lead = false, who = false }: { children: React
  */
 export function WhoPlayingShell() {
   return (
-    <Head118Shell lead who>
+    <Head118Shell who>
       <div style={{ overflow: 'hidden' }}>
         <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, padding: '0 16px', overflow: 'hidden' }}>
           {[72, 60, 82, 62, 76].map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 13 }} />)}
