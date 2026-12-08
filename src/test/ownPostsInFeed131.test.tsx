@@ -6,9 +6,28 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: h.rpc } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: h.rpc, from: vi.fn(() => ({ insert: vi.fn(), select: vi.fn() })) } }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'u1' } }) }));
+// CardFeed plumbing (as wf2FeedRail): Virtuoso renders every item; FeedCard and HomeRail are stubs exposing what they receive.
+vi.mock('react-virtuoso', () => ({
+  Virtuoso: ({ data, itemContent, computeItemKey }: any) => (
+    <div>{(data ?? []).map((d: any, i: number) => <div key={computeItemKey(i, d)}>{itemContent(i, d)}</div>)}</div>
+  ),
+}));
+vi.mock('@/components/feed/FeedCard', () => ({
+  FeedCard: ({ post, courseContext, postRound }: any) => (
+    <div data-testid={`feed-card-${post.id}`}>
+      {courseContext ? <span data-testid={`course-band-${post.id}`} /> : null}
+      {postRound ? <span data-testid={`round-card-${post.id}`} /> : null}
+    </div>
+  ),
+}));
+vi.mock('@/components/feed/HomeRail', () => ({ HomeRail: ({ kind }: any) => <div data-testid={`home-rail-${kind}`} /> }));
+vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map() }) }));
+vi.mock('@/hooks/feed/usePostGolfTags', () => ({ usePostGolfTags: () => ({ withByPost: new Map(), slideTags: new Map() }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: { type: 'personal', id: 'u1' } }) }));
-vi.mock('@/components/media-system/utils/feedMapper', () => ({
+vi.mock('@/components/media-system/utils/feedMapper', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   mapRowToFeedPost: (r: { id: string }) => ({ id: r.id }),
   groupMultiMedia: (ps: { id: string }[]) => ps,
 }));
@@ -18,6 +37,16 @@ import { railSlotForPostIndex, kindRailForPostIndex } from '@/features/find-peop
 import { tourSlotPlacement } from '@/features/clubhouse-tour/tourSlotRules';
 import { filterWeekPickRoundPost } from '@/components/feed/weekPickFilter';
 import type { FeedPost } from '@/components/media-system/types/media';
+import { CardFeed } from '@/components/feed/CardFeed';
+
+function feed(posts: FeedPost[], extra: Record<string, unknown> = {}) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}><MemoryRouter>
+      <CardFeed posts={posts} onLike={() => {}} onComment={() => {}} onShare={() => {}} onProfile={() => {}} getLikeState={() => null} getCommentCount={() => 0} {...extra as any} />
+    </MemoryRouter></QueryClientProvider>,
+  );
+}
 
 const P = (id: string) => ({ id }) as unknown as FeedPost;
 function rpcTable(table: Record<string, unknown>) {
@@ -84,5 +113,29 @@ describe('Brief 131 own posts in feed', () => {
     expect(screen.getByTestId('state').textContent).toBe('null');
     expect(h.rpc.mock.calls.some(c => c[0] === 'get_own_feed_posts' && (c[1] as { p_review_id?: string }).p_review_id === 'R9')).toBe(true);
     window.removeEventListener('clbhouz-active-tab-retap', retap);
+  });
+
+  it('with own posts present, the featured-round slab still lands after the sixth RANKED card', () => {
+    const own = [P('o1'), P('o2')];
+    const ranked = Array.from({ length: 8 }, (_, i) => P(`r${i}`));
+    const view = feed(mergeOwnFeedPosts(own, ranked), { homeRails: true, leadCount: own.length });
+    const order = Array.from(view.container.querySelectorAll('[data-testid^="feed-card-"],[data-testid^="home-rail-"]')).map(e => e.getAttribute('data-testid'));
+    expect(order.indexOf('home-rail-featuredRound')).toBe(order.indexOf('feed-card-r5') + 1);
+    expect(order.filter(t => t === 'home-rail-featuredRound')).toHaveLength(1);
+  });
+
+  it('an own review with a course shows its course band; an own post attaching a round shows its round card', () => {
+    const review = { id: 'own-rv', isReview: true, courseId: 'c1' } as unknown as FeedPost;
+    const roundPost = { id: 'own-rd' } as unknown as FeedPost;
+    const view = feed(mergeOwnFeedPosts([review, roundPost], [P('r1')]), {
+      leadCount: 2,
+      courseContextMap: new Map([['c1', { id: 'c1' }]]),
+      resolveCourseId: (p: FeedPost) => (p as unknown as { courseId?: string }).courseId ?? null,
+      postScoreIdMap: new Map([['own-rd', 's1']]),
+      postRoundMap: new Map([['s1', { whsScoreId: 's1' }]]),
+      postRoundsSettled: true,
+    });
+    expect(view.getByTestId('course-band-own-rv')).toBeTruthy();
+    expect(view.getByTestId('round-card-own-rd')).toBeTruthy();
   });
 });

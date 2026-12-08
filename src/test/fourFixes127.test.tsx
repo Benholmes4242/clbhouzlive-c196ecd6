@@ -87,9 +87,10 @@ describe('Brief 127 §2 Home leaves out the week pick round post', () => {
     expect(homeRailAfter(5)).toBe('featuredRound');
     expect(homeRailAfter(4)).toBeNull();
     const club = src('src/pages/Clubhouse.tsx');
-    expect(club).toContain('posts={displayPosts}');
+    expect(club).toContain('posts={feedList}');
+    expect(club).toContain('mergeOwnFeedPosts(acceptedOwn, displayPosts)');
     expect(club).toContain('postsLenRef.current = displayPosts.length;');
-    expect(club).toContain('injectWireStories(\n        displayPosts,');
+    expect(club).toContain('injectWireStories(\n        feedList,');
     expect(club).toContain('const feedPostIds = useMemo(() => posts.map((p) => p.id), [posts]);');
   });
   it('gates on the pick when signed in and not when signed out', () => {

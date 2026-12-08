@@ -62,7 +62,7 @@ import { WireFeedSlide } from '@/features/tourhub/news/WireFeedSlide';
 import type { ClubhouseFeedItem } from './injectWireStories';
 import { CANVAS, SLAB } from './feedSurfaces';
 import { HomeRail } from './HomeRail';
-import { homeRailKindFor, homeRailOrdinalAfter } from './homeRailCadence';
+import { homeRailKindFor, homeRailOrdinalAfterRanked } from './homeRailCadence';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { track as trackImpression } from '@/lib/impressions/impressionTracker';
 import { useFeedPostArrivalScroll } from './useFeedPostArrivalScroll';
@@ -250,6 +250,8 @@ export interface CardFeedProps {
   featuredDecisions?: Map<string, import('./featuredRoundTrigger').FeaturedTrigger | null>;
   /** Home only: interleave the Phase 3 rails (homeRailCadence). */
   homeRails?: boolean;
+  /** Brief 131 — own posts above the first ranked card; home rail cadence counts ranked cards only. */
+  leadCount?: number;
   /** Home only (BRIEF_ROUND_TILE_1): round traces draw on the card canvas
    *  under the text block, never over the photograph. */
   homeRoundPlot?: boolean;
@@ -317,6 +319,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   weekPickScoreId,
   featuredDecisions,
   homeRails = false,
+  leadCount = 0,
   homeRoundPlot = false,
   renderBeforePost,
 }, ref) {
@@ -1087,7 +1090,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
         {/* Rails sit OUTSIDE the indexed card element: they never consume a
             feedIndex, and keyed on postIndex they stay put across pages. */}
         {homeRails && (() => {
-          const ordinal = homeRailOrdinalAfter(index);
+          const ordinal = homeRailOrdinalAfterRanked(index, leadCount);
           const kind = ordinal == null ? null : homeRailKindFor(ordinal);
           return kind == null || ordinal == null ? null : (
             <HomeRail kind={kind} viewerId={currentUserId} pos={ordinal} />

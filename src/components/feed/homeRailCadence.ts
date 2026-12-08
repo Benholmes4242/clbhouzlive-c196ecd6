@@ -27,3 +27,10 @@ export function homeRailAfter(postIndex: number): HomeRailKind | null {
   const ordinal = homeRailOrdinalAfter(postIndex);
   return ordinal == null ? null : homeRailKindFor(ordinal);
 }
+
+/** Brief 131 — the rail ordinal after display card `index` when `leadCount` own
+ *  posts sit above the first ranked card; own posts never move the slab. */
+export function homeRailOrdinalAfterRanked(index: number, leadCount: number): number | null {
+  const ranked = index - leadCount;
+  return ranked < 0 ? null : homeRailOrdinalAfter(ranked);
+}

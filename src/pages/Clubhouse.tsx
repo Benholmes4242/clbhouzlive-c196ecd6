@@ -244,6 +244,20 @@ const ClubhouseContent = () => {
     viewer: { userId: user?.id, actorId: activeActor?.id ?? null, actorType: activeActor?.type === 'business' ? 'business' : 'personal' },
   });
   const posts = postArrival.posts;
+  const ownTarget = useOwnFeedArrival(isClubhouseRoute);
+  const ownFeed = useOwnFeedPosts(user?.id, ownTarget, isClubhouseRoute);
+  const [acceptedOwn, setAcceptedOwn] = useState<FeedPost[]>([]);
+  useEffect(() => {
+    // Slide in only before the member scrolls past the first card (or on a receipt arrival).
+    if (!ownFeed.isFetched) return;
+    if (ownTarget || activeIndex === 0) setAcceptedOwn(ownFeed.posts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownFeed.posts, ownFeed.isFetched]);
+  /* Brief 131 — own cards render exactly as for anyone else: the enrichment
+     reads run over ranked PLUS own ids. feedPostIds, the gate's postScoreIdMap
+     and the week-pick filter inputs stay ranked-only. */
+  const ownPostIds = useMemo(() => acceptedOwn.map((p) => p.id), [acceptedOwn]);
+  const enrichPosts = useMemo(() => mergeOwnFeedPosts(acceptedOwn, posts), [acceptedOwn, posts]);
   const tourSlotVisit = useTourSlotVisit();
   const tourSlotComment = useRef<(post: FeedPost, source: import('@/types/commentOpenSource').CommentOpenSource) => void>(() => {});
   const videoDetailsMap = usePostVideoDetails(useMemo(() => singleVideoPostIds(posts), [posts]));
@@ -268,8 +282,8 @@ const ClubhouseContent = () => {
   // C1 — batched course data for the whole visible page. ONE rpc call for all
   // posts; never one per card. Passed down into CardFeed -> FeedCard.
   const feedCourseIds = useMemo(
-    () => posts.map((p) => resolvePostCourseId(p)).filter((id): id is string => !!id),
-    [posts],
+    () => enrichPosts.map((p) => resolvePostCourseId(p)).filter((id): id is string => !!id),
+    [enrichPosts],
   );
   const courseContextMap = usePostCourseContext(feedCourseIds, FEED_SCOPE);
 
@@ -283,17 +297,22 @@ const ClubhouseContent = () => {
   const postRoundMap = usePostRounds(feedScoreIds, FEED_SCOPE);
   const roundChainSettled = postScoreIdMap.settled && postRoundMap.settled;
   const roundChainFetching = postScoreIdMap.fetching || postRoundMap.fetching;
-  const roundShapeMap = useRoundHoleShapes(feedScoreIds);
-  const roundMedals = useBatchRoundMedals(feedScoreIds);
-  const roundCompetition = useBatchRoundCompetition(feedScoreIds);
+  const enrichIds = useMemo(() => ownPostIds.length === 0 ? feedPostIds : Array.from(new Set([...ownPostIds, ...feedPostIds])), [ownPostIds, feedPostIds]);
+  const enrichScoreIdMap = usePostScoreIds(enrichIds, FEED_SCOPE);
+  const enrichScoreIds = useMemo(() => Array.from(enrichScoreIdMap.values()), [enrichScoreIdMap]);
+  const enrichRoundMap = usePostRounds(enrichScoreIds, FEED_SCOPE);
+  const enrichSettled = enrichScoreIdMap.settled && enrichRoundMap.settled && !enrichScoreIdMap.fetching && !enrichRoundMap.fetching;
+  const roundShapeMap = useRoundHoleShapes(enrichScoreIds);
+  const roundMedals = useBatchRoundMedals(enrichScoreIds);
+  const roundCompetition = useBatchRoundCompetition(enrichScoreIds);
   /* PF1B — the page's golf context (hole chip + attached round), ONE batched
      rpc per page, passed down like the round chain above. Round posts are the
      round already: once the score-id map settles their ids never reach the
      RPC. Hole par/yards come from the same tee-set source the composer uses,
      one read per DISTINCT course; strip shapes are the shared batched read. */
   const golfPostIds = useMemo(
-    () => (postScoreIdMap.settled ? feedPostIds.filter((id) => !postScoreIdMap.has(id)) : []),
-    [feedPostIds, postScoreIdMap],
+    () => (enrichScoreIdMap.settled ? enrichIds.filter((id) => !enrichScoreIdMap.has(id)) : []),
+    [enrichIds, enrichScoreIdMap],
   );
   const golfContextMap = usePostGolfContext(golfPostIds);
   const golfCourseIds = useMemo(() => {
@@ -322,7 +341,7 @@ const ClubhouseContent = () => {
     return map;
   }, [standing.rows]);
   const bests = useViewerCourseBests(user?.id);
-  const roundCourseIds = useMemo(() => roundCourseIdsFor(posts, postScoreIdMap), [posts, postScoreIdMap]);
+  const roundCourseIds = useMemo(() => roundCourseIdsFor(enrichPosts, enrichScoreIdMap), [enrichPosts, enrichScoreIdMap]);
   const records = useCourseRecordSignal(user?.id, roundCourseIds);
   /* Course image/region for round cards — the same read Explore uses. isFetched,
      never isLoading; an empty id list is ready (the query is disabled then). */
@@ -386,15 +405,6 @@ const ClubhouseContent = () => {
   /* BRIEF 131 — OWN NEW POSTS. Server-owned eligibility (useOwnFeedPosts). The
      receipt's "See it in the Clubhouse" arrives with state { ownFeed: { reviewId } }:
      scroll to top, request that review first, then clear the state by replace. */
-  const ownTarget = useOwnFeedArrival(isClubhouseRoute);
-  const ownFeed = useOwnFeedPosts(user?.id, ownTarget, isClubhouseRoute);
-  const [acceptedOwn, setAcceptedOwn] = useState<FeedPost[]>([]);
-  useEffect(() => {
-    // Slide in only before the member scrolls past the first card (or on a receipt arrival).
-    if (!ownFeed.isFetched) return;
-    if (ownTarget || activeIndex === 0) setAcceptedOwn(ownFeed.posts);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownFeed.posts, ownFeed.isFetched]);
   const feedList = useMemo(() => mergeOwnFeedPosts(acceptedOwn, displayPosts), [acceptedOwn, displayPosts]);
   ownCountRef.current = acceptedOwn.length;
   ownPendingRef.current = !!ownTarget && !ownFeed.isFetched;
@@ -781,9 +791,10 @@ const ClubhouseContent = () => {
               renderBeforePost={renderBeforePost}
               courseContextMap={courseContextMap}
               resolveCourseId={resolvePostCourseId}
-              postScoreIdMap={postScoreIdMap}
-              postRoundMap={postRoundMap}
-              postRoundsSettled={roundChainSettled && !roundChainFetching}
+              postScoreIdMap={enrichScoreIdMap}
+              postRoundMap={enrichRoundMap}
+              postRoundsSettled={roundChainSettled && !roundChainFetching && enrichSettled}
+              leadCount={acceptedOwn.length}
               roundShapeMap={roundShapeMap}
               roundMedalMap={roundMedals.isSuccess ? roundMedals.medals : undefined}
               roundCompetitionMap={roundCompetition.isSuccess ? roundCompetition.competition : undefined}
