@@ -30,6 +30,12 @@ export async function setCoachResultsPublic(value: boolean, target: CoachReadTar
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !('results_public' in raw) || typeof raw.results_public !== 'boolean') return null;
   return { results_public: raw.results_public };
 }
+/** Brief 123: same shape as setCoachResultsPublic; malformed replies are never a completed action. */
+export async function setCoachLevelsPublic(value: boolean, target: CoachReadTarget) {
+  const raw = await coachRpc<unknown>('set_coach_levels_public', { p_public: value, ...('businessId' in target ? { p_business_id: target.businessId } : {}) });
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !('levels_public' in raw) || typeof raw.levels_public !== 'boolean') return null;
+  return { levels_public: raw.levels_public };
+}
 export async function removeCoachGolfer(linkId: string) {
   if (!linkId.trim()) return null;
   const raw = await coachRpc<unknown>('remove_coach_golfer', { p_link_id: linkId });
@@ -42,6 +48,7 @@ export function useInvalidateCoachControls(target: CoachReadTarget) {
   return async (golferId?: string) => {
     await Promise.all([
       client.invalidateQueries({ queryKey: ['get_coach_results', kind, id ?? null] }),
+      client.invalidateQueries({ queryKey: ['get_coach_levels', kind, id ?? null] }),
       client.invalidateQueries({ queryKey: ['get_coach_golfers', kind, id ?? null] }),
       client.invalidateQueries({ queryKey: ['coach_golfer_picker'] }),
       client.invalidateQueries({ queryKey: ['coach_finder'] }),

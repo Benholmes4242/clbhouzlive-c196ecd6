@@ -3,8 +3,8 @@ import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-quer
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
-import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers, type CoachPeers } from './contracts';
-import { normalizeCoachGolfers, normalizeCoachPeers, normalizeCoachResults, normalizeCoachGolferPicker, normalizeCoachFinder, normalizePastCoaches } from './readNormalization';
+import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers, type CoachPeers, type CoachLevels } from './contracts';
+import { normalizeCoachGolfers, normalizeCoachPeers, normalizeCoachResults, normalizeCoachGolferPicker, normalizeCoachFinder, normalizePastCoaches, normalizeCoachLevels } from './readNormalization';
 export { useMyCoachRequests, respondCoachLink, cancelCoachRequest, addCoachGolfer } from './requestHooks';
 export async function coachRpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (supabase as unknown as { rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }).rpc(name, args);
@@ -42,6 +42,11 @@ export function useCoachResults(target?: CoachReadTarget, viewer?: string, enabl
   /* Brief 113: results are open to guests; the viewer-null key keeps their cache apart. */
   return useQuery({ queryKey: coachKeys.results(target, viewer), enabled: !!id && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachResults(await coachRpc<unknown>('get_coach_results', args)) });
 }
+/** Brief 123: shaped like useCoachResults; guests allowed, a failed read renders nothing. */
+export function useCoachLevels(target?: CoachReadTarget, viewer?: string, enabled = true) {
+  const { id, args } = coachTargetParts(target);
+  return useQuery<CoachLevels | null>({ queryKey: coachKeys.levels(target, viewer), enabled: !!id && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachLevels(await coachRpc<unknown>('get_coach_levels', { p_business_id: null, p_coach_user_id: null, ...args })) });
+}
 export function useCoachGolfers(target?: CoachReadTarget, viewer?: string, enabled = true) {
   const { id, args } = coachTargetParts(target);
   return useQuery({ queryKey: coachKeys.golfers(target, viewer), enabled: !!id && !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: async () => normalizeCoachGolfers(await coachRpc<unknown>('get_coach_golfers', args)) });
@@ -76,6 +81,7 @@ export function useInvalidateCoach(viewer?: string) {
       client.invalidateQueries({ queryKey: ['get_member_coach', viewer] }),
       client.invalidateQueries({ queryKey: ['get_my_coach_requests'] }),
       client.invalidateQueries({ queryKey: ['get_coach_results'] }),
+      client.invalidateQueries({ queryKey: ['get_coach_levels'] }),
       client.invalidateQueries({ queryKey: ['get_coach_golfers'] }),
       client.invalidateQueries({ queryKey: ['get_coach_peers'] }),
       client.invalidateQueries({ queryKey: ['coach_golfer_picker'] }),

@@ -1,5 +1,5 @@
 /** Brief 108 iterable RPC payloads are normalized before caching; optional editor requests also guard legacy/partial cache values without delaying established states. */
-import type { CoachPeer, CoachPeers, CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach, FormerGolfer, CoachPickerGolfer, CoachGolferPicker, CoachFinderCard, CoachFinder } from './contracts';
+import type { CoachLevels, CoachLevelKey, CoachPeer, CoachPeers, CoachDateChange, CoachGolfers, CoachRequest, CoachResults, MyCoach, MyCoachRequests, PastCoach, FormerGolfer, CoachPickerGolfer, CoachGolferPicker, CoachFinderCard, CoachFinder } from './contracts';
 import { isMonth } from './coachPeriodRules';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -80,4 +80,29 @@ export function normalizeCoachPeers(raw: unknown): CoachPeers {
   if (!isPlainObject(raw) || raw.golfer !== true || typeof raw.link_id !== 'string') return { golfer: false };
   if (raw.sharing !== true) return { golfer: true, sharing: false, link_id: raw.link_id, others: count(raw.others) };
   return { golfer: true, sharing: true, link_id: raw.link_id, others: count(raw.others), peers: Array.isArray(raw.peers) ? raw.peers.filter(isPeer).map(p => ({ ...p, profile_photo_url: typeof p.profile_photo_url === 'string' ? p.profile_photo_url : null })) : [], hidden: count(raw.hidden) };
+}
+/** Brief 123: anything malformed reads as null and renders nothing; level averages are never derived here. */
+export const COACH_LEVEL_KEYS: readonly CoachLevelKey[] = ['under_5', '5_10', '10_15', '15_20', '20_plus'];
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+export function normalizeCoachLevels(raw: unknown): CoachLevels | null {
+  if (!isPlainObject(raw)) return null;
+  if (raw.visible === false) return { visible: false };
+  if (raw.visible !== true) return null;
+  const { mine, results_public, levels_public, enough, golfers, needed, unmeasured, rows, viewer } = raw;
+  if (typeof mine !== 'boolean' || typeof results_public !== 'boolean' || typeof levels_public !== 'boolean' || typeof enough !== 'boolean') return null;
+  if (!isCount(golfers) || !isCount(needed) || !isCount(unmeasured) || !Array.isArray(rows)) return null;
+  if (rows.length !== 0 && rows.length !== 5) return null;
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (!isPlainObject(r) || r.key !== COACH_LEVEL_KEYS[i] || !isCount(r.golfers) || !isCount(r.measured)) return null;
+    if (r.change !== null && !(typeof r.change === 'number' && Number.isFinite(r.change))) return null;
+    out.push({ key: r.key as CoachLevelKey, golfers: r.golfers, measured: r.measured, change: r.change as number | null });
+  }
+  let v: { kind: 'now' | 'start'; key: CoachLevelKey; index: number } | null = null;
+  if (viewer != null) {
+    if (!isPlainObject(viewer) || (viewer.kind !== 'now' && viewer.kind !== 'start') || !COACH_LEVEL_KEYS.includes(viewer.key as CoachLevelKey) || typeof viewer.index !== 'number' || !Number.isFinite(viewer.index)) return null;
+    v = { kind: viewer.kind, key: viewer.key as CoachLevelKey, index: viewer.index };
+  }
+  return { visible: true, mine, results_public, levels_public, enough, golfers, needed, unmeasured, rows: out, viewer: v };
 }

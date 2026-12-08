@@ -11,6 +11,10 @@ export interface MemberCoach { kind?: 'business' | 'pro'; business_id: string | 
 export interface MyCoach extends MemberCoach { link_id: string; started_at: string; start_index: number; current_index: number; measured: boolean; change: number | null; show_on_profile: boolean; share_name: boolean; period_set?: boolean; proposed_start?: string | null; proposed_by?: 'golfer' | 'coach' | null; proposed_end?: string | null; show_to_golfers?: boolean; past?: PastCoach[] }
 /** Brief 113: a former coach on get_my_coach.past. */
 export interface PastCoach { link_id: string; name: string; kind?: 'business' | 'pro'; business_id?: string | null; coach_user_id?: string | null; logo_url?: string | null; slug?: string | null; started_at: string; ended_at: string; start_index?: number | null; end_index?: number | null; change: number | null; proposed_start?: string | null; proposed_end?: string | null; proposed_by?: 'golfer' | 'coach' | null }
+/** Brief 123: get_coach_levels; the server owns every level average and hold-back. */
+export type CoachLevelKey = 'under_5' | '5_10' | '10_15' | '15_20' | '20_plus';
+export interface CoachLevelRow { key: CoachLevelKey; golfers: number; measured: number; change: number | null }
+export type CoachLevels = { visible: false } | { visible: true; mine: boolean; results_public: boolean; levels_public: boolean; enough: boolean; golfers: number; needed: number; unmeasured: number; rows: CoachLevelRow[]; viewer: { kind: 'now' | 'start'; key: CoachLevelKey; index: number } | null };
 export type CoachReadTarget = { businessId: string | undefined } | { coachUserId: string | undefined };
 export interface CoachResults { hidden?: true; results_public?: boolean | null; coached: number; n: number; avg_change?: number | null; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }>; coached_ever?: number; avg_months?: number | null; step?: number }
 export interface CoachGolfer { link_id?: string | null; user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null; period_set?: boolean; proposed_start?: string | null; proposed_end?: string | null; proposed_by?: 'golfer' | 'coach' | null }
@@ -39,6 +43,7 @@ export const coachKeys = {
   results: (target?: CoachReadTarget, viewer?: string) => ['get_coach_results', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
   golfers: (target?: CoachReadTarget, viewer?: string) => ['get_coach_golfers', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
   peers: (target?: CoachReadTarget, viewer?: string) => ['get_coach_peers', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
+  levels: (target?: CoachReadTarget, viewer?: string) => ['get_coach_levels', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, viewer ?? null] as const,
   requests: (viewer?: string) => ['get_my_coach_requests', viewer ?? null] as const,
   past: (viewer?: string) => ['get_my_past_coaches', viewer ?? null] as const,
   picker: (target: CoachReadTarget, query: string) => ['coach_golfer_picker', coachTargetParts(target).kind, coachTargetParts(target).id ?? null, query] as const,

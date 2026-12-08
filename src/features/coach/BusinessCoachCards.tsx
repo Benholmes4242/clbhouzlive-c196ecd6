@@ -8,6 +8,7 @@ import { HeadToHeadFace } from '@/components/profile/handicap/whs/sections/compa
 import { isCoachCategory, coachId, coachRoute, formatCoachChange, coachDate, type CoachBusiness, type CoachResults } from './contracts';
 import { CoachNamingFlow } from './CoachSheets';
 import { CoachResultsCard, CoachOwnerBlock } from './CoachingSection';
+import { CoachLevelsCard } from './CoachLevelsCard';
 import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { coachingTitle, coachingLead, coachVoice } from './coaching108Rules';
 export { CoachResultsChart } from './CoachingSection';
@@ -33,7 +34,7 @@ export function BusinessCoachResults({ business, viewerId, isClub, isTeam }: { b
   if (!eligible) return null;
   const results = q.isSuccess && !q.isError ? q.data ?? null : null;
   const team = isTeam && golfers.isSuccess && !golfers.isError ? golfers.data ?? null : null;
-  return isTeam && viewerId ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, (team?.requests?.length ?? 0) + (team?.date_changes?.length ?? 0), publicOverride ?? (typeof team?.results_public === 'boolean' ? team.results_public : null), typeof team?.former === 'number' ? team.former : 0)}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} onPublicChange={setPublicOverride} /></section> : results && results.hidden !== true ? <CoachResultsCard results={results} name={business.name} /> : null;
+  return isTeam && viewerId ? <section className="coach108" data-coaching><Head86 kicker="Coaching" title={coachingTitle(results, business.name, true)} /><p className="coach108-lead">{coachingLead(results, coachVoice(business.name, null, true), true, (team?.requests?.length ?? 0) + (team?.date_changes?.length ?? 0), publicOverride ?? (typeof team?.results_public === 'boolean' ? team.results_public : null), typeof team?.former === 'number' ? team.former : 0)}</p><CoachOwnerBlock results={results} golfers={team} target={target} viewerId={viewerId} onPublicChange={setPublicOverride} /></section> : results && results.hidden !== true ? <><CoachResultsCard results={results} name={business.name} /><CoachLevelsCard target={target} viewerId={viewerId} results={results} name={business.name} business /></> : null;
 }
 export function coachStrip(results: CoachResults | null, followers: number, posts: number) {
   /* Three figures at most: four do not fit the row under the buttons on a 320 phone (no wrap, no sideways scroll). */

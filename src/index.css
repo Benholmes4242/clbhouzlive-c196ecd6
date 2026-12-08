@@ -588,6 +588,15 @@
   --coach109-sheet-hair:rgba(255,255,255,.08);
   --coach109-copy:rgba(248,250,252,.68);
   --coach109-avatar-hair:rgba(255,255,255,.22);
+  --coach123-lead:rgba(248,250,252,.72);
+  --coach123-colhead:rgba(248,250,252,.38);
+  --coach123-bar:rgba(248,250,252,.38);
+  --coach123-faint:rgba(248,250,252,.32);
+  --coach123-mark:rgba(248,250,252,.62);
+  --coach123-pip:rgba(248,250,252,.6);
+  --coach123-tag:rgba(255,255,255,.08);
+  --coach123-bone:rgba(255,255,255,.07);
+  --coach123-off-ink:rgba(248,250,252,.4);
   --media-v2-ink: #F8FAFC;
   --media-v2-photo-ink: #FFFFFF;
   --media-v2-canvas: #0A0A0C;

@@ -322,3 +322,40 @@ button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:in
 @media(prefers-reduced-motion:reduce){.coach122-row{transition:none}}
 
 .coach122-panel .coach122-row:disabled{opacity:1}
+/* Brief 123: results by starting handicap. Tokens only; nothing here is pressable. */
+.coach123-card { margin:14px 16px 0;padding:14px 14px 12px;border-radius:22px;background:var(--coach-card-gradient);border:1px solid var(--coach-card-hair);color:var(--coach-ink); }
+.coach123-head { display:flex;justify-content:space-between;align-items:center;gap:10px; }
+.coach123-kicker { font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--coach-label); }
+.coach123-tag { flex:none;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--coach123-tag);color:var(--coach-heading-muted);white-space:nowrap; }
+.coach123-lead { margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--coach123-lead); }
+.coach123-lead b { color:var(--coach-ink);font-weight:600; }
+.coach123-cols,.coach123-row { display:grid;grid-template-columns:92px minmax(0,1fr) 22px 44px;gap:10px; }
+.coach123-cols { margin-top:14px;padding-bottom:6px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--coach123-colhead); }
+.coach123-cols span:nth-child(3),.coach123-cols span:nth-child(4) { text-align:right; }
+.coach123-row { align-items:center;min-height:40px;padding:5px 0;border-top:1px solid var(--coach-row-hair); }
+.coach123-label { min-width:0; }
+.coach123-label b { display:block;font-size:13.5px;font-weight:600;white-space:nowrap; }
+.coach123-label small { display:block;margin-top:1px;font-size:10.5px;font-weight:600;color:var(--coach123-mark);white-space:nowrap; }
+.coach123-track { display:block;height:6px;border-radius:3px;background:var(--coach-grid);overflow:hidden; }
+.coach123-track i { display:block;height:100%;border-radius:3px;background:var(--coach123-bar); }
+.coach123-track-none { background:transparent; }
+.coach123-count { text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums; }
+.coach123-change { text-align:right;font-size:14.5px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums; }
+.coach123-na { color:var(--coach123-faint);font-weight:600; }
+.coach123-empty .coach123-label b,.coach123-empty .coach123-count { color:var(--coach123-faint); }
+.coach123-you { margin:0 -8px;padding:5px 8px;border-radius:12px;background:var(--coach-grid);border-top-color:transparent; }
+.coach123-you .coach123-track i { background:var(--coach-ink); }
+.coach123-you + .coach123-row { border-top-color:transparent; }
+.coach123-foot { margin-top:8px;padding-top:10px;border-top:1px solid var(--coach-row-hair);font-size:11.5px;line-height:1.5;color:var(--coach-dim); }
+.coach123-foot p { margin:0; }
+.coach123-foot p+p { margin-top:4px; }
+.coach123-pips { display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;color:var(--coach123-mark); }
+.coach123-pips i { width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.3px var(--coach123-pip); }
+.coach123-pips i.coach123-pip-on { background:var(--coach-ink);box-shadow:none; }
+.coach123-pips span { margin-left:4px; }
+.coach123-bone { display:block;border-radius:6px;background:var(--coach123-bone); }
+.coach123-right { justify-self:end; }
+.coach123-skel-rows { margin-top:14px; }
+.coach109-setting.coach123-setting { margin-top:8px; }
+.coach123-setting-off b,.coach123-setting-off span { color:var(--coach123-off-ink); }
+.coach123-setting-off .coach109-switch { opacity:.4; }
