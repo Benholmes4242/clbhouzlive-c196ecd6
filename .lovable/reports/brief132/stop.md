@@ -51,3 +51,23 @@ Error: Expanded map ResizeObserver not found
 The failing test locations are lines 144, 163, 176, 190, 204 and 239. No observer registered against `[data-map-expanded-canvas]`. In `src/components/map/MapExpandedView.tsx:96-139`, the open effect reads `mapContainerRef.current` and returns at line 139 when it is null; this is the relevant app path for the next ruling. Per Ben's instruction, no component change or further test correction was attempted.
 
 The affected-file run and four shards did not follow this stop. Baseline remains **13,023 tests / 1,080 files**; no final total is claimed. The intended delta is still the new file's **+7 tests / +1 file**, with no existing-test edits. JSON: `.lovable/reports/brief132/new-tests.json`.
+
+## Third stop — real preview still blank after the callback-ref fix
+
+Ben's callback-ref correction and the additional later-container test were applied exactly. The new file passed **8/8**; all **10 affected files** passed **131/131**. Four sequential foreground shards passed **3,156; 3,158; 3,301; 3,416**, reconciling to **13,031 tests / 1,081 files**, solely `mapExpanded132.test.tsx` **+8 tests / +1 file** over Brief 131. Record commits: `196bdba228`, `2d1eaa86b6`, `ae83ddd1cc`, `fd88a1b567`, `b298fefbc3`.
+
+A fresh public desktop-Chromium run on Trump Turnberry Resort - Ailsa then failed the real never-blank requirement at 300ms, 3s and 7s. Screenshots and DOM records are under `/tmp/browser/brief132/verify-{300ms,3s,7s}.png` and `verify-states.log`.
+
+Exact runtime geometry at 3s and 7s:
+
+```text
+stage [data-map-expanded-stage]: 390 × 379
+container [data-map-expanded-canvas]: 390 × 0
+Mapbox canvas: 390 × 300
+loading: false; static: false; spinner: false
+```
+
+Only one canvas exists, so preview pausing works. No Mapbox request failure, page error, WebGL error or context loss occurred; only Chromium GPU-stall performance warnings appeared. The container has classes `absolute inset-0 mapboxgl-map`. Mapbox's loaded stylesheet declares `.mapboxgl-map { position: relative; }` (`mapbox-gl/dist/mapbox-gl.css:1`), overriding the Tailwind `absolute` class. The absolute inset therefore no longer stretches the container to the stage; its auto height is zero, Mapbox creates its default 300px canvas, `load` clears the loading state, and no fallback fires.
+
+### Proposed correction for Ben's ruling
+Make the existing map canvas container's positioning non-overridable by Mapbox, for example inline `style={{ position: 'absolute', inset: 0 }}` on `[data-map-expanded-canvas]` (or an equivalent important absolute-position rule). Do not change the callback ref, observer, fallback logic or tests. Then repeat the real preview geometry/screenshot check, the new file, affected files and required suite evidence. No app or test change for this newly discovered CSS cause has been attempted.
