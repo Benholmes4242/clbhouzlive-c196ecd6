@@ -7,7 +7,14 @@ import { Pencil, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { triggerHaptic } from '@/lib/ui/haptics';
 import { Button } from '@/components/ui/button';
-import { ShotTagChoices } from '@/components/course-media-tab/ShotTagChoices';
+import { PLACE_LABELS } from '@/components/course-media-tab/ShotTagChoices';
+import { COURSE_PLACES } from '@/lib/courseMedia/places';
+import { HoleMarks } from '@/features/tourhub/leaderboard/BoardRound';
+import '@/features/tourhub/leaderboard/leaderboard.css';
+import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
+import { wizardShotHint } from '../../lib/wizardPresentation';
+import { chapterTime, videoDuration } from '../../lib/videoDetails';
+import { PlayGlyph } from '../SlideThumb';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import BottomSheet from '../BottomSheet';
@@ -37,14 +44,14 @@ type Lift = { index: number; id: string; pointerId: number; startX: number; star
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const capture = (el: Element, id: number) => { try { (el as HTMLElement).setPointerCapture?.(id); } catch { /* jsdom / stale pointer */ } };
 
-export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility }: {
+export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility, edit = false }: {
   media: StageMediaItem[]; tags: Record<string, ShotTag>; courseName: string | null;
   onTap: (i: number) => void; onAdd: () => void; onEdit?: (i: number) => void; onReorder?: (from: number, to: number) => void;
-  visibility?: PostVisibility; personal?: boolean; onVisibility?: () => void;
+  visibility?: PostVisibility; personal?: boolean; onVisibility?: () => void; edit?: boolean;
 }) {
   const { t } = useTranslation('composer');
   const holes = media.filter((m) => isHoleTag(tags[m.id])).length;
-  const line = holeLine(courseName, holes, visibility, personal);
+  const line = wizardShotHint({ media, tags, courseName, visibility, personal, edit });
   const stripRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef<Lift | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -149,7 +156,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
 
   return (
     <>
-      <div ref={stripRef} data-testid="golf-strip" style={{ display: 'flex', gap: 8, padding: '10px 16px 0', overflowX: 'auto', scrollbarWidth: 'none' }}>
+      <div ref={stripRef} data-testid="golf-strip" style={{ display: 'flex', gap: 8, padding: '14px 16px 0', overflowX: 'auto', scrollbarWidth: 'none' }}>
         {media.map((m, i) => {
           const tag = tags[m.id];
           const kind = m.type === 'video' ? 'video' : 'photo';
@@ -159,7 +166,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
           const transform = `translateX(${x}px)`;
           const transition = reduce || isLifted || (settling && !settling.animate) ? 'none' : SLIDE;
           return (
-            <div key={m.id} role="button" tabIndex={0} aria-label={`Photo ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined}
+            <div key={m.id} role="button" tabIndex={0} aria-label={`${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined}
               onClick={() => tap(() => onTap(i))}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(i); } }}
               onPointerDown={onPointerDown(i, m.id)} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
@@ -171,21 +178,22 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
                 outline: isLifted ? '1px solid var(--composer-drag-outline)' : undefined, outlineOffset: 0,
                 touchAction: 'pan-x', WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none',
               } as React.CSSProperties}>
-              <SlideThumb item={m} glyph={22} />
+              <SlideThumb item={m} glyph={0} />
+              {m.type === 'video' && <><span className="pw-strip-duration">{chapterTime(videoDuration(m) ?? 0)}</span><span className="pw-strip-play"><PlayGlyph size={30}/></span></>}
               {courseName && (
                 <span data-testid="shot-chip" data-tagged={!!tag || undefined} style={{
-                  position: 'absolute', left: 6, right: 38, bottom: 6, height: 26, borderRadius: 8, fontSize: 11, fontWeight: 700,
+                  position: 'absolute', left: 6, right: 6, bottom: 6, height: 26, borderRadius: 8, fontSize: 11, fontWeight: 700,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, whiteSpace: 'nowrap',
-                  background: 'var(--composer-tag-glass)',
-                  border: `1px ${tag ? 'solid' : 'dashed'} var(--composer-tag-edge)`, color: tag ? GP.ink : GP.mute,
+                  background: 'var(--pw-glass)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+                  border: `1px ${tag ? 'solid' : 'dashed'} var(${tag ? '--pw-tag-selected' : '--pw-tag-edge'})`, color: tag ? 'var(--pw-ink)' : 'var(--pw-photo-mute)',
                 }}>{tag ? shotTagLabel(tag) : '+ Tag'}</span>
               )}
               <button type="button" data-testid="strip-edit" aria-label={`Edit ${kind} ${i + 1}`}
                 onClick={(e) => { e.stopPropagation(); tap(() => (onEdit ?? onTap)(i)); }}
                 style={{
-                  position: 'absolute', right: 6, bottom: 6, width: 26, height: 26, borderRadius: '50%', padding: 0, cursor: 'pointer',
-                  display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', background: 'rgba(10,10,12,0.62)',
-                  backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.16)', zIndex: 1,
+                  position: 'absolute', right: 6, top: 6, width: 26, height: 26, borderRadius: '50%', padding: 0, cursor: 'pointer',
+                  display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', background: 'var(--pw-duration)',
+                  backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid var(--pw-chip-edge)', zIndex: 1,
                 } as React.CSSProperties}>
                 <Pencil size={13} color={GP.ink} strokeWidth={2.4} aria-hidden />
               </button>
@@ -194,58 +202,34 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onAdd, onEdit, o
         })}
         <button type="button" aria-label="Add" onClick={onAdd} style={{ flex: 'none', width: 92, height: 116, borderRadius: 14, border: `1.5px dashed ${GP.line2}`, background: 'transparent', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', color: GP.mute, fontSize: 26, cursor: 'pointer' }}>+</button>
       </div>
-      {media.length >= 2 && (
-        <p data-testid="reorder-hint" style={{ margin: '10px 16px 0', fontSize: 12.5, color: GP.mute, lineHeight: 1.45 }}>{t('golfStrip.reorderHint', { defaultValue: 'Hold and drag to reorder.' })}</p>
-      )}
-      {line && (
-        <div data-testid="hole-line" style={{ padding: `${media.length >= 2 ? 6 : 10}px 16px 0`, fontSize: 12.5, color: GP.mute, lineHeight: 1.45 }}>
-          {line.visibilityAction ? <Button variant="ghost" className="pf4-hole-audience" onClick={onVisibility}>Hole pages only show posts everyone can see. Change <strong>Who can see this</strong> to Everyone to add your {holes} hole {holes === 1 ? 'shot' : 'shots'}.</Button> : <>{line.count && <b style={{ color: GP.ink, fontWeight: 600 }}>{line.count}</b>}{line.text}</>}
-        </div>
-      )}
+      <p data-testid="hole-line" className="pw-strip-hint">
+        {line.action ? <>Hole pages only show posts everyone can see. <button type="button" className="pw-make-everyone" onClick={onVisibility}>Make it Everyone</button>{line.text}</> : <>{line.count && <b>{line.count}</b>}{line.text}</>}
+      </p>
     </>
   );
 }
 
 /* ---- WHAT'S IN THIS SHOT? ---------------------------------------------- */
-export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, holes, tag, onChoose, onClose, onEditPhoto }: {
+export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, holes, pars = new Map(), roundCourseId, roundShape, tag, onChoose, onClose, onEditPhoto }: {
   open: boolean; item: StageMediaItem | null; courses: StageCourse[]; courseIndex: number; onCourseIndex: (i: number) => void;
-  holes: readonly number[]; tag: ShotTag | null; onChoose: (t: ShotTag | null) => void; onClose: () => void; onEditPhoto: () => void;
+  holes: readonly number[]; pars?: ReadonlyMap<number, number>; roundCourseId?: string | null; roundShape?: HoleShape | null;
+  tag: ShotTag | null; onChoose: (t: ShotTag | null) => void; onClose: () => void; onEditPhoto: () => void;
 }) {
   const course = courses[courseIndex] ?? courses[0];
-  return (
-    <BottomSheet open={open && !!item} onClose={onClose}>
-      <div data-testid="shot-tag-sheet" style={{ padding: '0 16px 30px', color: GP.ink }}>
-        {courses.length > 1 && (
-          <div role="tablist" aria-label="Course" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 14 }}>
-            {courses.map((c, i) => (
-              <button key={c.id} role="tab" aria-selected={i === courseIndex} type="button" onClick={() => onCourseIndex(i)} style={chipStyle(i === courseIndex)}>{c.name}</button>
-            ))}
-          </div>
-        )}
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <span style={{ position: 'relative', width: 64, height: 80, borderRadius: 12, overflow: 'hidden', flex: 'none' }}>{item && <SlideThumb item={item} glyph={0} />}</span>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <h3 style={{ margin: 0, fontSize: 18 }}>What's in this shot?</h3>
-            <p style={{ margin: '3px 0 0', fontSize: 12.5, color: GP.mute }}>{course?.name}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={() => { onClose(); onEditPhoto(); }}
-            style={{ ...chipStyle(false), height: 32, padding: '0 12px', fontSize: 12.5, fontWeight: 700 }}>Edit photo</Button>
-        </div>
-        <div style={{ marginTop: 18 }}>
-          <ShotTagChoices
-            holes={holes}
-            hole={tag && isHoleTag(tag) ? tag.hole : null}
-            onHole={(h) => onChoose({ hole: h })}
-            place={tag && !isHoleTag(tag) ? tag.place : null}
-            onPlace={(p) => onChoose({ place: p })}
-          />
-        </div>
-        {tag && (
-          <button type="button" onClick={() => onChoose(null)} style={{ ...chipStyle(false), marginTop: 16, width: '100%', justifyContent: 'center' }}>Clear tag</button>
-        )}
-      </div>
-    </BottomSheet>
-  );
+  const sameCourse = !!roundCourseId && roundCourseId === course?.id;
+  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet">
+    <div data-testid="shot-tag-sheet" style={{ padding: '0 16px 30px' }}>
+      {courses.length > 1 && <div role="tablist" aria-label="Course" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 14, willChange: 'transform' }}>{courses.map((c, i) => <button key={c.id} role="tab" aria-selected={i === courseIndex} type="button" onClick={() => onCourseIndex(i)} style={chipStyle(i === courseIndex)}>{c.name}</button>)}</div>}
+      <div className="pw-shot-header"><span className="pw-shot-thumb">{item && <SlideThumb item={item} glyph={0}/>}</span><div className="pw-shot-header-main"><h3>What's in this shot?</h3><p>{course?.name}</p></div><button type="button" className="pw-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
+      {holes.length > 0 && <section className="pw-shot-group"><div className="pw-shot-group-head"><span className="pw-kicker">A hole on the course</span>{sameCourse && <small>Your round attached</small>}</div><div className="pw-shot-holes">{holes.map(n => {
+        const selected = !!tag && isHoleTag(tag) && tag.hole === n;
+        const scored = sameCourse ? roundShape?.holes.find(h => h.holeNo === n) : null;
+        return <button key={n} type="button" className="pw-shot-hole" aria-label={`Hole ${n}`} aria-pressed={selected} onClick={() => onChoose({ hole: n })}><b>{n}</b>{pars.get(n) != null && <small>Par {pars.get(n)}</small>}{scored && <HoleMarks holes={[{ strokes: scored.strokes, par: scored.par }]} surface={selected ? 'var(--pw-ink)' : 'var(--pw-cell)'}/>}</button>;
+      })}</div></section>}
+      <section className="pw-shot-group"><div className="pw-shot-group-head"><span className="pw-kicker">Somewhere else</span></div><div className="pw-shot-places">{COURSE_PLACES.map(p => <button key={p.id} type="button" className="pw-shot-place" aria-pressed={!!tag && !isHoleTag(tag) && tag.place === p.id} onClick={() => onChoose({ place: p.id })}>{PLACE_LABELS[p.id]}</button>)}</div></section>
+      <div className="pw-shot-foot"><button type="button" className="pw-pill pw-pill-outline" onClick={() => { onClose(); onEditPhoto(); }}>EDIT PHOTO</button>{tag && <button type="button" className="pw-pill pw-pill-outline" onClick={() => onChoose(null)}>CLEAR TAG</button>}</div>
+    </div>
+  </BottomSheet>;
 }
 
 /* ---- WHERE ------------------------------------------------------------- */
@@ -383,20 +367,6 @@ export function FindSomeoneSheet({ open, onClose, search, onPick }: {
             </button>
           ))}
         </div>
-      </div>
-    </BottomSheet>
-  );
-}
-
-/* ---- WHO CAN SEE THIS -------------------------------------------------- */
-export function VisibilitySheet({ open, value, onChange, onClose }: { open: boolean; value: PostVisibility; onChange: (v: PostVisibility) => void; onClose: () => void }) {
-  return (
-    <BottomSheet open={open} onClose={onClose} title="Who can see this">
-      <div role="radiogroup" style={{ padding: '0 16px 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {VISIBILITY_OPTIONS.map((o) => (
-          <button key={o.value} role="radio" aria-checked={value === o.value} type="button" onClick={() => { onChange(o.value); onClose(); }}
-            style={{ ...chipStyle(value === o.value), height: 48, justifyContent: 'flex-start', padding: '0 16px', fontSize: 15 }}>{o.label}</button>
-        ))}
       </div>
     </BottomSheet>
   );

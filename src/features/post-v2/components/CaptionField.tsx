@@ -20,6 +20,8 @@ interface Props {
   autoFocus?: boolean;
   /** Host handle on the textarea so focus can be chained off a tap. */
   inputRef?: (el: HTMLTextAreaElement | null) => void;
+  /** Post-wizard presentation only; review and legacy callers retain defaults. */
+  wizard?: boolean;
 }
 
 export default function CaptionField({
@@ -31,6 +33,7 @@ export default function CaptionField({
   placeholder = 'Say something about it',
   autoFocus = false,
   inputRef,
+  wizard = false,
 }: Props) {
   const light = variant === 'light';
   return (
@@ -42,8 +45,8 @@ export default function CaptionField({
       autoFocus={autoFocus}
       inputRef={inputRef}
       textStyle={{
-        fontSize: light ? 17 : 16,
-        lineHeight: light ? '25px' : '24px',
+        fontSize: wizard ? 17 : light ? 17 : 16,
+        lineHeight: wizard ? 1.45 : light ? '25px' : '24px',
         color: light ? LIGHT_INK : CT_DARK.ink,
         /*
           ONE CARET COLOUR (MICRO_BRIEF_REVIEW_WIZARD_FIELDS §2). Was amber
@@ -55,9 +58,9 @@ export default function CaptionField({
 
         // The highlighter has no placeholder layer, so the field must name its
         // own placeholder fill (see MentionsTextStyle.placeholderColor).
-        placeholderColor: light ? 'rgba(14,18,22,0.38)' : 'rgba(255,255,255,0.38)',
+        placeholderColor: wizard ? 'var(--pw-dim)' : light ? 'rgba(14,18,22,0.38)' : 'rgba(255,255,255,0.38)',
         minHeight,
-        padding: light ? '2px 0' : '12px 0',
+        padding: wizard ? '0' : light ? '2px 0' : '12px 0',
       }}
     />
   );

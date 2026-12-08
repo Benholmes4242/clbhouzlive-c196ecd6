@@ -42,12 +42,12 @@ export default function CourseTagSheet({open,onClose,onDone,selected,userId,acto
   const results=rankCourseSearch(rows,q,played); const selectedIds=new Set(draft.map(c=>c.id));
   const toggle=(c:StageCourse)=>{if(selectionMode==='single'){onDone([c]);onClose();return;}setDraft(cur=>cur.some(x=>x.id===c.id)?cur.filter(x=>x.id!==c.id):[...cur,c]);};
   const labels=['yourClub','yourCourses','popular'];
-  return <BottomSheet open={open} onClose={onClose} bottomOffset={keyboardHeight} fixedHeight="85dvh" surfaceClassName="pf-sheet">
+  return <BottomSheet open={open} onClose={onClose} bottomOffset={keyboardHeight} fixedHeight="85dvh" surfaceClassName="pf-sheet pw128-sheet pw-course-sheet">
     <div className="pf" style={{display:'flex',flexDirection:'column',height:'100%',minHeight:0}}>
       <PostFlowHeader title={title??t('postFlow.tagCourse')} onClose={onClose}/>
       <div className="pf-search"><Search size={16}/><input autoFocus aria-label={t('postFlow.searchAny')} value={q} onChange={e=>setQ(e.target.value)} placeholder={placeholder}/></div>
       <div className="pf-scroll">
-        {!q.trim()?idle.map((group,i)=>group.length>0?<section key={labels[i]} data-course-group={labels[i]}><div className="pf-group"><span>{t(`postFlow.${labels[i]}`)}</span><span>{i===1?t('postFlow.fromRounds'):''}</span></div>{group.map(c=><CourseRow key={c.id} row={c} selected={selectedIds.has(c.id)} query="" onToggle={toggle}/>)}</section>:null):<section data-course-group="results">
+        {!q.trim()?idle.map((group,i)=>group.length>0?<section key={labels[i]} data-course-group={labels[i]}><div className="pf-group"><span>{i===2?<>Popular on <span className="pw-brand">clbhouz</span></>:t(`postFlow.${labels[i]}`)}</span><span>{i===1?'From your rounds':''}</span></div>{group.map(c=><CourseRow key={c.id} row={c} selected={selectedIds.has(c.id)} query="" onToggle={toggle}/>)}</section>:null):<section data-course-group="results">
           <div className="pf-group"><span>{t('postFlow.results')}</span><span>{t('postFlow.resultCount',{count:results.length})}</span></div>
           {results.map(c=><CourseRow key={c.id} row={c} selected={selectedIds.has(c.id)} query={q} onToggle={toggle}/>)}
           {searching&&<div role="status" className="pf-empty">{t('postFlow.searching')}</div>}
@@ -55,7 +55,7 @@ export default function CourseTagSheet({open,onClose,onDone,selected,userId,acto
         </section>}
         {!q.trim()&&!loaded&&<div role="status" className="pf-empty">{t('postFlow.searching')}</div>}
       </div>
-      {selectionMode!=='single'&&<div className="pf-footer"><span className="pf-selected"><b>{t('postFlow.selected',{count:draft.length})}</b>{draft[0]&&<> · {draft[0].name}</>}</span><Button variant="ghost" className="pf-pill" onClick={()=>{onDone(draft);onClose();}}>{t('postFlow.done')}</Button></div>}
+      {selectionMode!=='single'&&<div className="pf-footer"><span className="pf-selected"><b>{t('postFlow.selected',{count:draft.length})}</b>{draft[0]&&<> · {draft[0].name}</>}</span><button type="button" className="pw-pill" onClick={()=>{onDone(draft);onClose();}}>DONE</button></div>}
     </div>
   </BottomSheet>;
 }

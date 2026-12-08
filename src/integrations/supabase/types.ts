@@ -30530,6 +30530,10 @@ export type Database = {
         Args: { _data: Json; _message: string; _title: string }
         Returns: undefined
       }
+      notify_post_with_tag: {
+        Args: { p_post_id: string; p_user_id: string }
+        Returns: undefined
+      }
       notify_video_credits: { Args: { p_post_id: string }; Returns: undefined }
       ordinal_en: { Args: { n: number }; Returns: string }
       owgr_auto_match: { Args: { p_id: string }; Returns: string }

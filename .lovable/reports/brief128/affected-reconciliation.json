@@ -1,0 +1,3065 @@
+{
+  "baseline_full_tests": 12937,
+  "baseline_full_files": 1077,
+  "expected_full_tests": 12997,
+  "expected_full_files": 1078,
+  "full_suite_run": false,
+  "affected_files": [
+    {
+      "file": "src/components/courses/Top100CoursesHubPanel.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/byRegionRotation.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/components/courses/browse/__tests__/toughTracks.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/components/explore-tab-new/courseled/__tests__/LatestReviews.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/components/feed/FeedCommentPreview.mention.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/components/profile/courses/DossierCard.metaLines.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/components/profile/handicap/whs/sections/__tests__/PersonalBestsSection.tap.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/features/admin/AdminDrawer.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/features/admin/AdminShell.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/features/admin/components/content/faultChip.test.ts",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/features/admin/pages/SettingsPage.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.nameFallback.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.nameMatch.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/features/admin/pages/TourSection.openPlayer.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/features/amateur/__tests__/circleRungSkip.test.ts",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/features/amateur/__tests__/entryBoard.test.ts",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/features/amateur/__tests__/gateScopeMin.test.ts",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/features/comments-v2/components/ReplyRow.mention.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/gateScopeSwitch.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/features/explore-magazine/__tests__/scoresLeadBoard.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/features/post-v2/__tests__/postCardCaption.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/features/post-v2/__tests__/postPhase3.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/features/review-v2/__tests__/reviewPhase2.test.ts",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/ac1ActivityRounds.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/ac2ActivityFold.test.tsx",
+      "before": 26,
+      "after": 26
+    },
+    {
+      "file": "src/test/accountDoorFit.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/accountGlance.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/accountGlanceWiring.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/activeRing.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/adminCommandCentreV3.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/adminContentV3Newsroom.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/adminHoleTagging.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/adminMembersV3.test.tsx",
+      "before": 37,
+      "after": 37
+    },
+    {
+      "file": "src/test/adminSettingsV3.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/allHeroesMatch.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/alsoWeekRebuild.test.tsx",
+      "before": 64,
+      "after": 64
+    },
+    {
+      "file": "src/test/alsoWeekSection.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/alsoWeekSpacing.test.ts",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/authHeroKeyboard.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/authLogoTransition.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/avatarFallbackCanonical.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/bc1BusinessCreate.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/boardCompetitionChip.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/boardHeadersNoPosPlayer.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/boardRowFlush.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief13HeadingCanon.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief16LevelFallback.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief18EyebrowInk.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/brief20OverlayLayers.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/brief20OverlayRendered.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/brief20ReviewTapDismiss.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief20TileSources.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief20WhoToFollow.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief21PlayerEyebrows.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/brief21ViewerChrome.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief23PostStrip.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/brief24aSetupFixes.test.ts",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief24bPendingClub.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/brief25PendingFollowUps.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/brief26Search.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/brief31TopTen.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/brief33CourseTopTen.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/brief34ProfileTenRail.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/brief37ProfileSectionTitles.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief37aProPronouns.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/brief38FeedTenRail.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief40VerifiedTick.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief42WatchForYou.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/brief43CoachingEveryCoach.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief44TourFlags.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/brief45TenOwnerScore.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief46ClubsBrands.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief47Continue.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief47SkinsGame.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/brief47aSkinsFinal.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief50Played.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/brief50ProfileCourses.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief51EveryPlayedCourse.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/brief52MessageActions.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/brief53VerifiedTick.test.tsx",
+      "before": 34,
+      "after": 34
+    },
+    {
+      "file": "src/test/brief55FreshGate.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/brief57Rulings.test.ts",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/brief57TournamentLive.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief57aTournamentFinal.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/brief57bTournamentUpcoming.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief57cTournamentSkins.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/brief57dTournamentCup.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/brief57eHolesSheet.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/brief58HeadToHeadGross.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief58Profile.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief59ClubConfirmation.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/brief59EditProfile.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/brief60CoachPros.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/brief62AddendumMedia.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief62CoachRowMedia.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief63CutBoundary.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/brief63LiveTab.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/brief63Rulings.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/brief63aBetween.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief63bStartsToday.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/brief63cSuspended.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief63dSearch.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/brief64News.test.tsx",
+      "before": 36,
+      "after": 36
+    },
+    {
+      "file": "src/test/brief64Story.test.tsx",
+      "before": 39,
+      "after": 39
+    },
+    {
+      "file": "src/test/brief65Overview.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/brief66Schedule.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/brief67Players.test.tsx",
+      "before": 32,
+      "after": 32
+    },
+    {
+      "file": "src/test/brief68News.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/brief69Player.test.tsx",
+      "before": 36,
+      "after": 36
+    },
+    {
+      "file": "src/test/brief70TenMedia.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief71PlayerImmersive.test.ts",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/brief75EventSwitcher.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief77bWaitlist.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/brief77cSignIn.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/brief77dPayoff.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/brief77eWaitlistNotify.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/brief77fBandAlignment.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/brief78PlayedRails.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/businessAuthorAppWide.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/businessHeadingCanon.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/businessProfile110.test.tsx",
+      "before": 126,
+      "after": 126
+    },
+    {
+      "file": "src/test/buttonBaseClassGuard.test.ts",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/canonicalFullscreenViewer.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/canonicalGalleryChrome.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/canonicalHeadingFollowups.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/canonicalSectionHeading.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/canvasSurfaceToken.test.ts",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/categoryBarGrid.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/cb101ReplySheetLine.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/cb103ClubHero.test.tsx",
+      "before": 24,
+      "after": 24
+    },
+    {
+      "file": "src/test/cb104ClubYou.test.tsx",
+      "before": 31,
+      "after": 31
+    },
+    {
+      "file": "src/test/cb106ClubWhatGolfersSay.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/cb107ClubVisiting.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/cb108ClubFeed.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/cb109MediaFirstEverywhere.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/cb110CourseReviewsLanding.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/cb111RoundScoreLed.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/cb112BusinessHero.test.tsx",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "file": "src/test/cb113BusinessYouCard.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/cb114BusinessNearby.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/cb115BusinessFollowers.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/cb116NameCoach.test.tsx",
+      "before": 45,
+      "after": 45
+    },
+    {
+      "file": "src/test/cb117BusinessMentions.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/cb118BusinessVisiting.test.tsx",
+      "before": 37,
+      "after": 37
+    },
+    {
+      "file": "src/test/cb119BusinessPosts.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/cb53VerticalWarm.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/cb56LikedByReserve.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/cb57HeroBoardRemovals.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/cb58LeadersGroup.test.tsx",
+      "before": 49,
+      "after": 49
+    },
+    {
+      "file": "src/test/cb60RoundTileCourseLine.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/cb61SheetDoors.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/cb65BusinessFixes.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/cb69CourseNameLink.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/cb70CourseMediaOpensTapped.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/cb74TeamFixes.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/cb78PartC.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/cb792InviteHistory.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/cb79InvitePage.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/cb80BusinessPosts.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/cb86InsightsFollowers.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/cb88InsightsEngagement.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/cb90ReviewsNeutral.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/ch1ChampionsTidy.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/champions90.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/championsNetSource.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/championsState1.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/championsState2.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/championsState3.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/claimCourseSheetRebuild.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/club115.test.tsx",
+      "before": 39,
+      "after": 39
+    },
+    {
+      "file": "src/test/clubhouseCommentsTappedPost.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/clubhouseExploreHeadingCanon.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/cm1Community.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/coach108.test.tsx",
+      "before": 67,
+      "after": 67
+    },
+    {
+      "file": "src/test/coach109.test.tsx",
+      "before": 52,
+      "after": 52
+    },
+    {
+      "file": "src/test/coach113.test.tsx",
+      "before": 76,
+      "after": 76
+    },
+    {
+      "file": "src/test/coachDatesPeers121.test.tsx",
+      "before": 53,
+      "after": 53
+    },
+    {
+      "file": "src/test/coachLevels123.test.tsx",
+      "before": 70,
+      "after": 70
+    },
+    {
+      "file": "src/test/coachingStates122.test.tsx",
+      "before": 159,
+      "after": 159
+    },
+    {
+      "file": "src/test/commentPhotoR2.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/commentsNetScore.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/competitionBoards.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/completedWeekFacts.test.tsx",
+      "before": 31,
+      "after": 31
+    },
+    {
+      "file": "src/test/composerHoleTags.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/connectDoneChrome.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/connectIntroTryIt.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/contentReactionsLikersKey.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/courseCardV3.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/courseDetailHeadingCanon.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/courseGallery.test.tsx",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "file": "src/test/courseGalleryOpening.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/courseGalleryPrefetch.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/courseHeroesMatch.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/courseHonours.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/courseLately84.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/courseLatelyTiles.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/courseLegacyCard.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/courseListCardV2.test.tsx",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "file": "src/test/courseListViewToggle.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/courseMappingOnSync.test.ts",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/courseMediaV2.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/courseMediaViewerAddendum.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/coursePageStates87.test.tsx",
+      "before": 30,
+      "after": 30
+    },
+    {
+      "file": "src/test/coursePageTop82.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/coursePlaceTagging.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/courseRailAutoplay.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/courseRatingConsistency.test.ts",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/coursesHeroPlaceScrim.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/coursesListPhotoCards.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/coursesListStickyRow.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/coursesPage126.test.tsx",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "file": "src/test/coursesPageV5Sections.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/coursesPhotoTopScrims.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/coursesRailsUnlimited.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+      "before": 44,
+      "after": 44
+    },
+    {
+      "file": "src/test/coursesSectionSettled.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/coursesTab118.test.tsx",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "file": "src/test/coursesTrim80C.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/coursesWholePageHold.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/cr1CreatorChoice.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/cr2CreatorProfile.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/cs1CourseLately.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/effectiveCurrentRound.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/ep1EditProfile.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/ep21UsernameRule.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/ep2EditProfileYou.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/ep3EditProfileGolf.test.tsx",
+      "before": 26,
+      "after": 26
+    },
+    {
+      "file": "src/test/ep4LinksPrivacy.test.tsx",
+      "before": 26,
+      "after": 26
+    },
+    {
+      "file": "src/test/ep51SearchAndCarets.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/ep52SheetsCropperCoach.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/ep5Completion.test.tsx",
+      "before": 39,
+      "after": 39
+    },
+    {
+      "file": "src/test/er1ExploreCommunity.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/er2CreatorsRegion.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/er3LongFormRails.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/expRing1.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/exploreHeroCard.test.tsx",
+      "before": 30,
+      "after": 30
+    },
+    {
+      "file": "src/test/exploreNetChips.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/exploreReviewTileC5.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/exploreRoundCardEngagement.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/exploreRoundFeats.test.ts",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/exploreRoundOfWeekNet.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/exploreRoundTileLikedByNoBubble.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/exploreSheetShell.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/exploreShelfHeadCanon.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/exploreStoryTileTourHero.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/eyebrowColourCanon.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/featuredReviewPostOnce.test.ts",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/featuredRoundChamp.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/featuredRoundCorrections.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/featuredRoundNet.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/featuredRoundOptionB.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/feedActionsRight.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/feedActorPickerTidy.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/feedCourseBandNoFigure.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/feedMediaChrome.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/test/feedPhotoGridCard.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/feedReviewGlass.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/feedRoundNet.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/feedTourLead.test.tsx",
+      "before": 34,
+      "after": 34
+    },
+    {
+      "file": "src/test/fieldExcludingViewerHasOneHome.test.ts",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/fix6CommentsSurface.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/fixGridClearance.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/fixOverflowSource.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/fixProfileCompare1.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/fixProfileCompare1Close.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/fixTourNotif1.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/followTilesB.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/followUpRulings.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/fourFixes.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/fourFixes127.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/fullBoard117.test.tsx",
+      "before": 41,
+      "after": 41
+    },
+    {
+      "file": "src/test/fullscreenHoleTileRow.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/fullscreenStackAndUploadWhite.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/fullscreenViewer79B.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/fullscreenViewerFollow.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/fullscreenViewerRedesign.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/fullscreenViewerStack.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/g2aCourseTabs.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/g2bTourHeaders.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/g2dVideoGrids.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/g2eFindPeopleHeader.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/g2fActivityHeader.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/galleryControls.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/gi1GuestIslandReducedMotion.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/golferVerificationMessages.test.ts",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/guestStage22.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/guestStage3.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/handicapReconnectFlow.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/hb5ProfileBackName.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/hb6Group1.test.tsx",
+      "before": 27,
+      "after": 27
+    },
+    {
+      "file": "src/test/headerB1.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/heldFrameCB28.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/heroBlocks.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/heroBoardExpand.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/heroConnectExample.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/heroConnectPanel.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/heroHeadRender.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/heroScrimCanon.test.ts",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/heroStartLine.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/hh3EntryGate.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/hh3HeadToHead.test.tsx",
+      "before": 24,
+      "after": 24
+    },
+    {
+      "file": "src/test/holeInlineAutoplay.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/holeLibraryVideosStage2.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/holeMediaTidy.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/holeMediaVideos.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/holePanelCarousel.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/holePhotoFastPaths.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/holeTagBatchV3.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/holeTagSingleToast.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/holeTilesBoardBuild.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/holeWalk.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/holeWalkNoRounds.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/homeRailEmpty.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/hs2ConnectSeat.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/inboxRailAvatarRing.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/islandSoftFade.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/islandSquircle.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/islandsNav.test.tsx",
+      "before": 24,
+      "after": 24
+    },
+    {
+      "file": "src/test/islandsRound2.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/keyboardDismiss.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/kindRails.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/lastFiveCounting.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/latestCoursesRailHeight.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/latestCoursesSection.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/latestHolesSection.test.tsx",
+      "before": 32,
+      "after": 32
+    },
+    {
+      "file": "src/test/latestHolesSwipeCaption.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/latestReviewTap.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/latestReviewsTwoReads.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/leaderboardsPage.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/leaderboardsScorePairs.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/leaderboardsSection.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/likedByCollapse.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/likedByRowNoBubble.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/likesSheetTiers.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/linkedHandicapDone.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/linkedHandicapProfile.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/linkedHandicapState.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/liveBoardTeeAndZone.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/media92.test.tsx",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "file": "src/test/mediaEmptyAddFlow.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/mediaPreviewEdgeBounce.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/mediaRetagOneStep.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/mediaV3.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/memberBadgeCard.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/test/memberFacesFullColumns.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/memberShotCredit.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/memberShotPosts.test.ts",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/memberShotViewerPolish.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/memberShotsVerticalPaging.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/memberTapProfile.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/membersListRules.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/mentionsPanelPlacement.test.ts",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/messagesAmberGlassBubble.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/messagingHairlineAvatars.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/momentReviewPages.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/ms1MessagesHeadToHead.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/ms2MessagesFourball.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/ms3MessagesShare.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/navSq1.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/navTourLiveLabel.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/newsBottomClearance.test.ts",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/newsIslands.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/noPressScale.test.ts",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/ob14LinkedElsewhere.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/ob15SetupConnect.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/ob1Welcome.test.tsx",
+      "before": 81,
+      "after": 81
+    },
+    {
+      "file": "src/test/oneIndexChart.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/oneMarkPerMember.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/overflowRightIsland.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/overviewCloseTheGap.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/overviewHeroBStrip.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/overviewNarrowFixes.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/overviewNewsN1.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/overviewNewsRebuild.test.tsx",
+      "before": 66,
+      "after": 66
+    },
+    {
+      "file": "src/test/overviewRhythm.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/overviewRoundParity.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/overviewTourButtons.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/overviewTypeScale.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/overviewUpcomingCupRead.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/personalBestsShelf.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/pf1ComposerGolf.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/pf1bFeedCard.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/pf1bPostGolfContext.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/pf2HoleGuide.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/pf3aVideoComposerMounted.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/pf3aVideoUi.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/pf3bVideoSheet.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/pf3bVideoSurfaces.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/pf3cRoundUi.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/pf3cRoundWrites.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/pf4ComposerRules.test.tsx",
+      "before": 26,
+      "after": 26
+    },
+    {
+      "file": "src/test/photoCropperWholePhoto.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/pickTees24Hour.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/picksBeforeFirstTee.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/playedWithTags.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/playerRebuildPage.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/playersIslands.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/playersPage.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/portraitReviewCards80A.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/postAuthorBusiness.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/postFlowPlayedWithRounds.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/postFlowScreens.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/postOrReviewSheet.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/postPageFollowup.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/postReviewTab.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/postUploadCoverCorrections.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/postWithErrorSurface.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "before": null,
+      "after": 60
+    },
+    {
+      "file": "src/test/previewFix1.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/previewFix2.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/proBadgeMembers.test.ts",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/proLabelCoverage.test.ts",
+      "before": 73,
+      "after": 73
+    },
+    {
+      "file": "src/test/proLabelMemberRows.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/proOwgrAtApproval.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/proOwnerClubs.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/proPolish.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/proPolishAdmin.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/proProfileBuildOne.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/proProfileBuildOneB.test.tsx",
+      "before": 50,
+      "after": 50
+    },
+    {
+      "file": "src/test/proProfileOwnerMenu.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/proResultsSwitch.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/proResultsSwitchPage.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/proSeasonForm.test.tsx",
+      "before": 43,
+      "after": 43
+    },
+    {
+      "file": "src/test/proStatusControls.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/proStatusSurfaceCoverage.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/proThreadNameElement.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/proVerification1.test.tsx",
+      "before": 43,
+      "after": 43
+    },
+    {
+      "file": "src/test/proVerification2.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/proVerification2B.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/proVerification2Hero.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/proVerification2Surfaces.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/profile100.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/profile101.test.tsx",
+      "before": 24,
+      "after": 24
+    },
+    {
+      "file": "src/test/profile103.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/profile104.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/profile106.test.tsx",
+      "before": 52,
+      "after": 52
+    },
+    {
+      "file": "src/test/profile98.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/profile99.test.tsx",
+      "before": 29,
+      "after": 29
+    },
+    {
+      "file": "src/test/profileBioFull.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/profileCoursesArchive.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/profileCoursesRecord.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/profileCoursesVoice.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/profileCoverFallback.test.tsx",
+      "before": 24,
+      "after": 24
+    },
+    {
+      "file": "src/test/profileFeedInViewGate.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/profileHeadingCanon.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/profileHeroClubWhite.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/profileOnly116.test.tsx",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "file": "src/test/profileRailFollowup.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/profileRoundsVoice.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/profileScrollStage2.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/railTileShapes.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/rc3Wording.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/recapOurPicks.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/removeBadges1.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/removeBoardHoleMarks.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/reviewCardRedesign.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/reviewComposerChrome.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/reviewConfirmationRedesign.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/reviewCourseNoReopen.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/reviewCourseSearch.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/reviewExcerptTextFlow.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/reviewFeedMediaSizing.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/reviewGridScores.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/test/reviewPostCard.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/reviewPostScoreBlockB2.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/reviewPostScoreCompact.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/reviewReceiptAverageLine.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/reviewReceiptHero.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/reviewReceiptNextCourse.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/reviewScoreRow.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/reviewSheetCalibration.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/reviewStepOne.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/reviewTile79C.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/reviewVideoTilePosters.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/reviews91.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/reviewsState1.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/reviewsState2.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/reviewsState3.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/reviewsState4.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/ringNewAnyUnseen.test.ts",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/roundAndReviewComments.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/roundCardFollowCB29.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/roundCommentsOneIdentity.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/roundCommentsStacked.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/roundDelayOverview.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/roundDetailNetRead.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/roundNotificationOverlay.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/roundPlotLineStrip.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/roundResults.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/roundShapeCarriesPar.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/roundSheetPeek.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/roundSheetSeed.test.ts",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/roundsGate.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/roundsGateAnalytics.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/roundsGateLookLock.test.tsx",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "file": "src/test/roundsGateNav.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/roundsGateShortScreen.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/rsRoundsShelf.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/scheduleIslands.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/scoreLabelSpacing.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/scorecardGlassAccessibility.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/scorecardHeadPar.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/scorecardSheetBasis.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/scorecardTileRedesign.test.tsx",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/searchOrderAndFallback.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/searchOverlayYourCourses.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/seasonRecap.test.tsx",
+      "before": 31,
+      "after": 31
+    },
+    {
+      "file": "src/test/seasonRecapNextUp.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/seasonRollover.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/speed93.test.ts",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/speed95.test.ts",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/speed96.test.ts",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/st1SettingsAccountHelp.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/st2SettingsHandicapCard.test.tsx",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "file": "src/test/st3SettingsPrivacy.test.tsx",
+      "before": 20,
+      "after": 20
+    },
+    {
+      "file": "src/test/st4SettingsNotificationsFriends.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/standoutRounds.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/switchesCoachCopy120.test.tsx",
+      "before": 46,
+      "after": 46
+    },
+    {
+      "file": "src/test/t100Race.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/top100DefaultList.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/top100GolfersVersus.test.tsx",
+      "before": 42,
+      "after": 42
+    },
+    {
+      "file": "src/test/top100Leaderboard.test.tsx",
+      "before": 26,
+      "after": 26
+    },
+    {
+      "file": "src/test/top100Tab119.test.tsx",
+      "before": 51,
+      "after": 51
+    },
+    {
+      "file": "src/test/top100Ticks80B.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/topTenOwnerLabel.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/topTenOwnerLabelRender.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/topTenTileWidth.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/tourChampionAvatarCandidates.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/tourCloseOnlyWhenFinal.test.ts",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/tourDockCorrections.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/tourHeroNames125.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/tourHeroRefinements.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/tourHubN2Shell.test.ts",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/tourIsland.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/tourLiveStates.test.tsx",
+      "before": 47,
+      "after": 47
+    },
+    {
+      "file": "src/test/tourMenuLiveBoard.test.tsx",
+      "before": 21,
+      "after": 21
+    },
+    {
+      "file": "src/test/tourMoversNoTile.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/tourNewsCard.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/tourNewsPage.test.tsx",
+      "before": 31,
+      "after": 31
+    },
+    {
+      "file": "src/test/tourOverviewBand.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/tourOverviewDesignA.test.ts",
+      "before": 62,
+      "after": 62
+    },
+    {
+      "file": "src/test/tourOverviewHeroFixes.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48.test.tsx",
+      "before": 36,
+      "after": 36
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48d.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/tourOverviewMergedAiry.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/tourOverviewMovementColumn.test.ts",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/tourOverviewNotStartedPicks.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/tourOverviewPicksChipsFullBoard.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/tourOverviewPicksTeeLine.test.tsx",
+      "before": 17,
+      "after": 17
+    },
+    {
+      "file": "src/test/tourOverviewScorecardTap.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/tourPlayerHeroBand.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/tourPlayoffShortenedEvents.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/tourPro114.test.tsx",
+      "before": 51,
+      "after": 51
+    },
+    {
+      "file": "src/test/tourRetirement.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/tourRoundHandoverEvidence.test.ts",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/tourScorecardCourseDoor.test.tsx",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "file": "src/test/tourScorecardProfileDoor.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/tourSheetHeadingCanon.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/tourSheetsAndTeeTimes.test.ts",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/tourSlot.test.tsx",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "file": "src/test/tourSlotStates.test.tsx",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "file": "src/test/tourSyncOverviewBoards.test.ts",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/tourSyncTournamentWrites.test.ts",
+      "before": 16,
+      "after": 16
+    },
+    {
+      "file": "src/test/tournamentContestSections.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/tournamentNotch.test.ts",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/tournamentSectionHeads.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/tournamentV3Page.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/tournamentV3Sections.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/upcomingHeroNewOrder.test.tsx",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "file": "src/test/upcomingLastYearBoard.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/upcomingLastYearWon.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/upcomingOverviewPlus.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/test/useEffectiveRound.test.tsx",
+      "before": 28,
+      "after": 28
+    },
+    {
+      "file": "src/test/videoAudioRoleRecovery.test.tsx",
+      "before": 15,
+      "after": 15
+    },
+    {
+      "file": "src/test/videoPosterAutoplay.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/viewPost1Composer.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/viewPost1Navigation.test.tsx",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "file": "src/test/viewerFixes.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/wagrAmBadge.test.tsx",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/wagrProfileLine.test.tsx",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "file": "src/test/wagrProfileLinePage.test.tsx",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "file": "src/test/wagrRankingTab.test.tsx",
+      "before": 32,
+      "after": 32
+    },
+    {
+      "file": "src/test/wagrSettings.test.tsx",
+      "before": 33,
+      "after": 33
+    },
+    {
+      "file": "src/test/watchFrameNoLetterbox.test.tsx",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "file": "src/test/weightCanonSweep.test.ts",
+      "before": 179,
+      "after": 179
+    },
+    {
+      "file": "src/test/wf1FindPeople.test.tsx",
+      "before": 27,
+      "after": 27
+    },
+    {
+      "file": "src/test/wf2FeedRail.test.tsx",
+      "before": 32,
+      "after": 32
+    },
+    {
+      "file": "src/test/wfFixRail.test.tsx",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/whatsBeenPlayed.test.tsx",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV2.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV3.test.tsx",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV4.test.tsx",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "file": "src/test/whatsBeenPlayedV6.test.tsx",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/worldRankingsRebuild.test.tsx",
+      "before": 36,
+      "after": 36
+    },
+    {
+      "file": "src/test/ws1WatchTop.test.tsx",
+      "before": 44,
+      "after": 44
+    },
+    {
+      "file": "src/test/ws2WatchMiddle.test.tsx",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "file": "src/test/ws3WatchBottom.test.tsx",
+      "before": 32,
+      "after": 32
+    },
+    {
+      "file": "src/test/youAndTour.test.tsx",
+      "before": 11,
+      "after": 11
+    },
+    {
+      "file": "src/test/youTab89.test.ts",
+      "before": 19,
+      "after": 19
+    },
+    {
+      "file": "src/test/youTabBoardList.test.tsx",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "file": "src/test/youTabCircleNames.test.ts",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "file": "src/test/youTabNoGate.test.ts",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "file": "src/test/youTabState1.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/youTabState2.test.tsx",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "file": "src/test/youTabState3.test.ts",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "file": "src/test/yourPickRemoval.test.tsx",
+      "before": 3,
+      "after": 3
+    }
+  ],
+  "delta": {
+    "src/test/postWizard128.test.tsx": [
+      null,
+      60
+    ]
+  }
+}

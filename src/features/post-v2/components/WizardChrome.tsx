@@ -1,0 +1,67 @@
+/** Post-only hero/islands. Mirrors IslandBackCapsule markup/folding without
+ * registering overlay titles in the route's global back-name store. Posters
+ * use the existing videoPoster pipeline; no playback or upload ownership. */
+import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react';
+import { Camera, Images } from 'lucide-react';
+export { WizardIslands } from './WizardIslands';
+import { extractPoster, getCachedPoster } from '../lib/videoPoster';
+import { fallbackPoster, StillShimmer } from './SlideThumb';
+import type { StageMediaItem } from '../hooks/useStageComposer';
+import { wizardMediaTitle } from '../lib/wizardPresentation';
+
+export function WizardPoster({ item }: { item: StageMediaItem }) {
+  const time = item.posterTimestamp;
+  const key = time != null ? `${item.id}:cover:${time}` : item.id;
+  const [poster, setPoster] = useState<string | null>(() => getCachedPoster(key) ?? item.posterUrl ?? null);
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    if (item.type !== 'video') return;
+    let live = true;
+    const cached = getCachedPoster(key);
+    if (cached || (item.posterUrl && time == null)) { setPoster(cached ?? item.posterUrl ?? null); return; }
+    setPoster(null); setPending(true);
+    void extractPoster(key, item.previewUrl, time ?? .1).then(url => {
+      if (live) { setPoster(url ?? fallbackPoster(item)); setPending(false); }
+    });
+    return () => { live = false; };
+  }, [item.id, item.type, item.previewUrl, item.posterUrl, key, time]);
+  return item.type === 'image' ? <img src={item.previewUrl} alt="" /> : poster ? <img src={poster} alt="" /> : pending ? <StillShimmer /> : null;
+}
+export function WizardMediaButtons({ library, camera, onFiles }: {
+  library: RefObject<HTMLInputElement>; camera: RefObject<HTMLInputElement>; onFiles: (e: ChangeEvent<HTMLInputElement>) => void;
+}) {
+  return <div className="pw-hero-actions">
+    <div className="pw-input-owner"><button type="button" className="pw-pill" onClick={e => { if (e.target !== library.current) library.current?.click(); }}><Images size={16} />Choose from library
+      <input ref={library} type="file" accept="image/*,video/*" multiple className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={onFiles} />
+    </button></div>
+    <div className="pw-input-owner"><button type="button" className="pw-pill pw-pill-outline" onClick={e => { if (e.target !== camera.current) camera.current?.click(); }}><Camera size={16} />Take photo or video
+      <input ref={camera} type="file" accept="image/*,video/*" capture="environment" className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={onFiles} />
+    </button></div>
+  </div>;
+}
+export function WizardHero({ name, media, onOpen, onFold, library, camera, onFiles }: {
+  name: string; media: StageMediaItem[]; onOpen: () => void; onFold: (past: boolean) => void;
+  library: RefObject<HTMLInputElement>; camera: RefObject<HTMLInputElement>; onFiles: (e: ChangeEvent<HTMLInputElement>) => void;
+}) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const title = titleRef.current;
+    if (!title || typeof IntersectionObserver === 'undefined') return;
+    const root = title.closest('.pw-scroll');
+    const sat = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[0];
+      if (entry) onFold(!entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? sat + 64));
+    }, { root, rootMargin: `-${sat + 64}px 0px 0px 0px`, threshold: 0 });
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, [onFold, media.length]);
+  return <div className="pw-hero" data-empty={media.length === 0} data-testid="composer-hero">
+    {media[0] && <div className="pw-hero-photo"><WizardPoster item={media[0]} /></div>}
+    <div className="pw-hero-shade" />
+    {media.length > 0 && <button type="button" className="pw-hero-open" aria-label="Edit first slide" onClick={onOpen} />}
+    <div className="pw-hero-copy"><span className="pw-kicker">{name}</span><h1 ref={titleRef} className="pw-title">{wizardMediaTitle(media)}</h1>
+      {!media.length && <WizardMediaButtons library={library} camera={camera} onFiles={onFiles} />}
+    </div>
+  </div>;
+}

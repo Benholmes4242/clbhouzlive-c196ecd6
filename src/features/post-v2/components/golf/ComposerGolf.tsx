@@ -1,5 +1,9 @@
 /** PF1 presentation only. StageComposer owns manual choice and all persistence. */
 import {Flag,Search,X} from 'lucide-react';
+import { HoleMarks } from '@/features/tourhub/leaderboard/BoardRound';
+import '@/features/tourhub/leaderboard/leaderboard.css';
+import { useCourseSearchPlaceholder } from '../../hooks/useCourseCatalogueCount';
+import { roundMarkCells, roundNineFacts } from '../../lib/wizardPresentation';
 import {Button} from '@/components/ui/button';
 import {useCoursePhoto} from '../../hooks/useCoursePhoto';
 import type {StageCourse} from '../../hooks/useStageComposer';
@@ -11,16 +15,26 @@ import BottomSheet from '../BottomSheet';
 import './composerGolf.css';
 function CoursePhoto({course}:{course:StageCourse}) {const photo=useCoursePhoto(course);return <span className="composer-golf-photo">{photo?<img src={photo} alt=""/>:<Flag size={18}/>}</span>;}
 export function ComposerCourseBlock({course,reason,suggestions,hole,tags,holes,onChange,onPick,onHole,onTags}:{course:StageCourse|null;reason:string|null;suggestions:CourseSuggestion[];hole:number|null;tags:PostShotTag[];holes:readonly TeeHole[];onChange:()=>void;onPick:(c:StageCourse)=>void;onHole:(h:number|null)=>void;onTags:(t:PostShotTag[])=>void}) {
- return <section className="composer-golf"><div className="composer-golf-head"><span className="composer-golf-kicker">On the course</span>{reason&&<span className="composer-golf-source">● {reason}</span>}</div>
- {!course&&<><Button variant="ghost" className="composer-golf-search" onClick={onChange}><Search size={16}/>Where was this?</Button>{suggestions.slice(0,3).map(c=><Button key={c.id} variant="ghost" className="composer-golf-suggestion" onClick={()=>onPick(c)}><CoursePhoto course={c}/><span>{c.name}<small>{c.reason}</small></span></Button>)}</>}
- {course&&<div className="composer-golf-box"><div className="composer-golf-course"><CoursePhoto course={course}/><div className="composer-golf-name">{course.name}<small>{[course.sub_country,course.country].filter(Boolean).join(', ')}</small></div><Button variant="ghost" className="composer-golf-action" onClick={onChange}>Change</Button></div></div>}</section>;
+ const placeholder=useCourseSearchPlaceholder();
+ return <section className="pw-section" data-testid="composer-course"><div className="pw-head"><div className="pw-head-main"><span className="pw-kicker">On the course</span><h2 className="pw-title">{course?.name ?? 'Where was this?'}</h2></div>{course&&<button type="button" className="pw-meta" onClick={onChange}>Change</button>}</div>
+ {course ? <>{[course.sub_country,course.country].some(Boolean)&&<p className="pw-lead">{[course.sub_country,course.country].filter(Boolean).join(' · ')}</p>}{reason&&<div className="pw-course-source"><i/>{reason}</div>}</> : <><button type="button" className="pw-field" onClick={onChange}><Search size={17}/>{placeholder}</button>{suggestions.length>0&&<div className="pw-course-suggestions">{suggestions.slice(0,3).map(c=><button type="button" key={c.id} className="pw-course-suggestion" onClick={()=>onPick(c)}><CoursePhoto course={c}/><span className="pw-course-suggestion-main"><b>{c.name}</b><small>{c.reason}</small></span><span className="pw-tag-pill">+ TAG</span></button>)}</div>}</>}</section>;
 }
 
 /* PF_SWITCH: a plain role="switch" button (not the shared Button, whose base
  * classes centre the knob). Track 46x28 / 3px padding, knob starts left and
  * translates 18px so it sits 3px inside the right edge when on. */
 function Switch({label,on,onChange,disabled}:{label:string;on:boolean;onChange:()=>void;disabled?:boolean}) {return <button type="button" role="switch" aria-label={label} aria-checked={on} className="composer-golf-switch" disabled={disabled} onClick={disabled?undefined:onChange}><i/></button>;}
-export function ComposerAttachRound({round,on,onToggle,onDifferent,shape,hole}:{round:ComposerRound;on:boolean;onToggle:()=>void;onDifferent:()=>void;shape:HoleShape|null;hole:number|null}) {return <section className="composer-golf"><div className="composer-golf-box" data-on={on}><div className="composer-golf-att"><div><b>Attach your round</b><p><strong>{round.gross_score}</strong>{roundToPar(round)!=null?` (${signedScore(roundToPar(round))})`:''} at {shortCourseName(round.course_name??'')} · {roundDay(round.play_date)}</p></div><Switch label="Attach your round" on={on} onChange={onToggle}/></div>{on&&shape&&<div className="composer-golf-round-strip">{Array.from({length:18},(_,i)=>{const h=shape.holes.find(h=>h.holeNo===i+1);const delta=h?.strokes!=null&&h.par!=null?h.strokes-h.par:null;return <div key={i} data-selected={hole===i+1} data-tone={delta==null?'missing':delta<0?'under':delta===0?'par':delta===1?'bogey':'worse'}><i/><span>{h?.strokes??''}</span></div>;})}</div>}<div className="composer-golf-part"><Button variant="ghost" className="composer-golf-action" onClick={onDifferent}>Different round ›</Button></div></div></section>;}
+export function ComposerAttachRound({round,on,onToggle,onDifferent,shape,hole}:{round:ComposerRound;on:boolean;onToggle:()=>void;onDifferent:()=>void;shape:HoleShape|null;hole:number|null}) {
+ const tp=roundToPar(round); const nines=roundNineFacts(shape,round.holes_played); const marks=roundMarkCells(shape,round.holes_played);
+ return <section className="pw-card pw-round composer-golf" data-on={on} data-testid="composer-round">
+  <div className="pw-round-top"><span>YOUR ROUND · {roundDay(round.play_date).toUpperCase()}</span><Switch label="Attach your round" on={on} onChange={onToggle}/></div>
+  {!on ? <p className="pw-round-off"><b>{round.gross_score}</b>{tp!=null?` (${signedScore(tp)})`:''} at {shortCourseName(round.course_name??'')}</p> : <>
+   <div className="pw-round-score"><div className="pw-round-gross"><b>{round.gross_score}</b>{tp!=null&&<span data-under={tp<0}>{tp===0?'E':signedScore(tp)}</span>}</div>{nines&&<div className="pw-round-nines">{nines.map((nine,i)=>nine&&<div key={i}><b>{nine.gross}</b><small>{i===0?'OUT':'IN'} {nine.toPar===0?'E':signedScore(nine.toPar)}</small></div>)}</div>}</div>
+   {marks.length>0&&<div className="pw-round-marks"><HoleMarks holes={marks} surface="var(--pw-card-solid)"/></div>}
+  </>}
+  <div className="pw-round-foot"><button type="button" onClick={onDifferent}>Different round ›</button>{on&&<span>Goes on the post</span>}</div>
+ </section>;
+}
 /* PF2_GUIDE: with any audience other than Everyone the switch shows off at 40%
  * and cannot be turned on; tapping anywhere on the row opens Who can see this.
  * The member's own choice is kept by the caller and restored on Everyone. */
@@ -39,7 +53,7 @@ export function ComposerRoundsSheet({open,onClose,rounds,onPick,selectedId=null,
  const list=rounds.slice(0,10); const cut=daysBefore(7,now??new Date());
  const groups=[{key:'week',label:'THIS WEEK',rows:list.filter(r=>r.play_date>=cut)},{key:'earlier',label:'EARLIER',rows:list.filter(r=>r.play_date<cut)}].filter(g=>g.rows.length);
  const ticked=attachedId??selectedId;
- return <BottomSheet open={open} onClose={onClose}><div className="composer-rounds" data-testid="rounds-sheet">
+ return <BottomSheet open={open} onClose={onClose} surfaceClassName="pw128-sheet"><div className="composer-rounds" data-testid="rounds-sheet">
   <div className="composer-rounds-head"><div><h3>Choose a round</h3><p>Your last 10 rounds. The one you pick goes on the post.</p></div><button type="button" className="composer-rounds-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
   {groups.map(g=><div key={g.key} data-group={g.key}><div className="composer-rounds-grp">{g.label}</div>{g.rows.map(r=>{const d=new Date(`${r.play_date}T12:00:00`);const tp=roundToPar(r);const on=r.whs_score_id===ticked;return <button type="button" key={r.whs_score_id} className="composer-rounds-row" data-selected={on||undefined} onClick={()=>{onPick(r);onClose();}}>
    <span className="composer-rounds-dt"><small>{d.toLocaleDateString('en-GB',{weekday:'short'})}</small><b>{d.getDate()}</b><small>{d.toLocaleDateString('en-GB',{month:'short'})}</small></span>

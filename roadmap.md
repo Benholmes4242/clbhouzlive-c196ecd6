@@ -1,5 +1,15 @@
 # Brief 115 — Golf club profile
 
+## Brief 128 — Signed-off post wizard
+- [x] Implement entry sheet, composer hero/islands, shot/caption/course/round/Tagged/Sharing/video/loading presentation, preserving existing writes and the review PlayedWithSection.
+- [x] Implement sheets and outcome states plus batched draft-media read; remove unreferenced ActorSheet file and VisibilitySheet export.
+- [x] Apply Ben's temporary Only you omission via PRIVATE_POST_TAGS_NOTIFY=false; live trigger definition absent from repository, no SQL run.
+- [x] Add postWizard128 (60 cases); affected run stopped at 8,476/8,509, 33 failures across 610 files; new file 59/60, existing tests untouched.
+- [ ] Await Ben's ruling on the exact stop-report corrections, including the new test's selector, and rerun the affected gate only after authorisation.
+- [ ] Four sequential foreground shards blocked by affected failures and pending live-trigger confirmation; baseline 12,937/1,077, expected 12,997/1,078 (+60/+1).
+- [x] Write stop report, error evidence and affected filename/count reconciliation.
+- [ ] Ben's 390/320 checks: signed-in access refused for user-managed Supabase; hero/islands with keyboard, shared round marks and edit-saved photos remain unverified.
+
 ## Brief 129 — Comment mention destinations
 - [x] Resolve server-carried review and Top 10 comment mentions before legacy post fallback; preserve round routing and all inbox presentation.
 - [x] Add commentMentionLinks129 (11 tests); no existing test edits.

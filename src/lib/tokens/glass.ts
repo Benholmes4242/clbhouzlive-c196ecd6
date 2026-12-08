@@ -1,5 +1,14 @@
 import type { CSSProperties } from 'react';
 
+/** Launch-safe shared photo-chrome material; ChromeIsland re-exports it so
+ * skeletons can reuse the canonical material without loading header hooks. */
+export const DARK_CHROME_GLASS_MATERIAL: CSSProperties = {
+  background: 'rgba(20,22,28,0.72)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  backdropFilter: 'blur(16px)',
+  WebkitBackdropFilter: 'blur(16px)',
+};
+
 /** Shared floating-tile material. Glances, scorecards and reviews consume this
  * source without overriding its material; geometry and lifecycle stay local. */
 export const GLASS_CARD = {

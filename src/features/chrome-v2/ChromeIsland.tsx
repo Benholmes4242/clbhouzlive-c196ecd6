@@ -49,7 +49,7 @@ import { IslandBackCapsule } from './IslandBackCapsule';
 import { IndexGlance } from './IndexGlance';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { ConnectGlance } from './ConnectGlance';
-import { ISLAND_GLASS } from '@/lib/tokens/glass';
+import { ISLAND_GLASS, DARK_CHROME_GLASS_MATERIAL } from '@/lib/tokens/glass';
 import { Button } from '@/components/ui/button';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useIsGuest } from '@/features/guest/useIsGuest';
@@ -77,12 +77,7 @@ const TOP_GAP = 10;
 const HEADER_H = 72; // 10 gap + 46 island + 16 canon islandClearance
 
 /** Shared dark glass material for controls that visually belong to the chrome islands. */
-export const DARK_CHROME_GLASS_MATERIAL: React.CSSProperties = {
-  background: 'rgba(20,22,28,0.72)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  backdropFilter: 'blur(16px)',
-  WebkitBackdropFilter: 'blur(16px)',
-};
+export { DARK_CHROME_GLASS_MATERIAL } from '@/lib/tokens/glass';
 
 export const CHROME_LOGO_SRC = '/lovable-uploads/29e83040-b5c5-48e4-84d7-3f99640e4a80.png';
 

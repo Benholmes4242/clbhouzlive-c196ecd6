@@ -70,7 +70,7 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
       onClick={onClose}
     >
       <div
-        className={surfaceClassName}
+        className={`post-v2-sheet ${surfaceClassName ?? ''}`}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -91,13 +91,13 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
         </div>
         {title && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 12px' }}>
-            <div style={{ ...TITLE, color: CT.ink }}>{title}</div>
+            <div className="pw128-sheet-title" style={{ color: CT.ink }}>{title}</div>
             <button
               onClick={onClose}
               aria-label={t('action.close')}
-              style={{ background: 'transparent', border: 0, color: CT.ink, cursor: 'pointer', padding: 4 }}
+              className="pw-close"
             >
-              <X size={20} />
+              <X size={14} />
             </button>
           </div>
         )}

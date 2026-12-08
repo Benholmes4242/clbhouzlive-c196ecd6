@@ -51,6 +51,7 @@ export interface SubmitInput {
   postShotTags?: PostShotTag[];
   attachedScoreId?: string | null;
   roundHoles?: number | null;
+  round?: { gross: number | null; toPar: number | null };
   /** PF1B: the hole-guide toggle. Written to posts.add_to_hole_guide in the
    *  same posts patch; the server adds the media to the hole guide. */
   addToGuide?: boolean;
@@ -101,10 +102,13 @@ export interface SubmitResult {
   actorId?: string | null;
   /** Ordered picked media for the card's media block. `file` is absent for
    *  already-uploaded items (edit path) — those have no local preview. */
-  playedWithNames?: string[];
+  taggedNames?: string[];
+  mentionNames?: string[];
+  visibility?: PostVisibility;
+  isEdit?: boolean;
   holeTags?: { courseId: string; courseName: string; hole: number }[];
   bestHour?: number | null;
-  mediaPreviews?: { id: string; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null }[];
+  mediaPreviews?: { id: string; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null; url?: string; posterUrl?: string | null; streamId?: string | null }[];
 }
 
 export function usePostSubmit() {
@@ -217,7 +221,7 @@ export function usePostSubmit() {
       // database trigger on post_with; nothing is sent from here.
       const withResult = input.playedWith?.length ? await writePostWith(postId, userId, input.playedWith) : { saved: [], error: null };
       reportPostWithError(withResult.error, input.playedWith?.length ?? 0, 'create');
-      const playedWithNames = withResult.saved.flatMap(id => { const p = input.playedWithPeople?.find(p => p.id === id); return p ? [p.name] : []; });
+      const taggedNames = withResult.saved.flatMap(id => { const p = input.playedWithPeople?.find(p => p.id === id); return p ? [p.name] : []; });
       const holeTags = input.actorType !== 'personal' || (input.visibility ?? 'anyone') !== 'anyone' ? [] : Object.values(input.shotTags?.items ?? {}).flatMap(choice => {
         if (!('hole' in choice.tag)) return [];
         const course = (input.courses ?? (input.course ? [input.course] : [])).find(c => c.id === choice.courseId);
@@ -236,7 +240,11 @@ export function usePostSubmit() {
           postId,
           scheduledAt: bornObj.scheduled_at ?? input.scheduledAt?.toISOString(),
           isScheduled,
-          playedWithNames,
+          taggedNames,
+          mentionNames: mentions.map(m => m.display.replace(/^@/, '')),
+          visibility: input.visibility ?? 'anyone',
+          round: input.round,
+          holeTags,
           bestHour: input.bestHour,
           courseName: input.course?.name,
           caption: input.caption,
@@ -264,7 +272,10 @@ export function usePostSubmit() {
 
       return {
         kind: 'uploading',
-        playedWithNames,
+        taggedNames,
+        mentionNames: mentions.map(m => m.display.replace(/^@/, '')),
+        visibility: input.visibility ?? 'anyone',
+        round: input.round,
         holeTags,
         bestHour: input.bestHour,
         postId,
@@ -279,7 +290,7 @@ export function usePostSubmit() {
         actorName: input.authorName,
         actorAvatarUrl: input.authorAvatarUrl,
         actorId: input.actorId,
-        mediaPreviews: input.media.map((m) => ({ id: m.id, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp })),
+        mediaPreviews: input.media.map((m) => ({ id: m.id, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
       };
     } catch (e) {
       // Roll back the optimistic pending card - the post was never born.

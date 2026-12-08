@@ -1,0 +1,65 @@
+/** Post-only Tagged presentation. Review PlayedWithSection remains untouched.
+ * Inline search retains PF4's pointer-up selection, outside/Escape dismissal,
+ * caption offers and active-field footer handoff; it never edits the caption. */
+import { useEffect, useRef, useState } from 'react';
+import { Check, Search } from 'lucide-react';
+import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { getInitialsFromName } from '@/lib/avatarFallback';
+import { MAX_PLAYED_WITH, type WithCandidate } from '../../lib/golfPostRules';
+import { sameDayLead, taggedOrder } from '../../lib/wizardPresentation';
+
+export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfId, mentioned = [], onActiveChange }: {
+  suggestions: WithCandidate[]; tagged: WithCandidate[]; onToggle: (p: WithCandidate) => void;
+  search: (q: string) => Promise<WithCandidate[]>; selfId: string | null;
+  mentioned?: WithCandidate[]; onActiveChange?: (active: boolean) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [results, setResults] = useState<WithCandidate[]>([]);
+  const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointerPicked = useRef(false);
+  const limited = tagged.length >= MAX_PLAYED_WITH;
+  const activeRef = useRef(onActiveChange); activeRef.current = onActiveChange;
+  useEffect(() => { activeRef.current?.(focused); }, [focused]);
+  useEffect(() => () => activeRef.current?.(false), []);
+  useEffect(() => {
+    if (!focused) return;
+    const outside = (e: Event) => { if (!sectionRef.current?.contains(e.target as Node)) setFocused(false); };
+    document.addEventListener('pointerdown', outside, true);
+    const frame = requestAnimationFrame(() => sectionRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
+    return () => { document.removeEventListener('pointerdown', outside, true); cancelAnimationFrame(frame); };
+  }, [focused]);
+  useEffect(() => {
+    if (!focused || !query.trim() || limited) { setResults([]); setLoading(false); return; }
+    let cancelled = false; setLoading(true); setResults([]);
+    const timer = setTimeout(() => { void search(query).then(rows => { if (!cancelled) setResults(rows); }).catch(() => { if (!cancelled) setResults([]); }).finally(() => { if (!cancelled) setLoading(false); }); }, 180);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [query, focused, limited, search]);
+  const isAdded = (id: string) => tagged.some(t => t.id === id);
+  const shown = (query.trim() ? results : suggestions).filter(p => p.id !== selfId);
+  const offers = mentioned.filter(p => p.id !== selfId && !isAdded(p.id));
+  const add = (p: WithCandidate) => { if (isAdded(p.id) || limited) return; onToggle(p); setQuery(''); inputRef.current?.focus(); };
+  const avatar = (p: WithCandidate, size: number, selected = false) => <SquircleAvatar src={p.avatarUrl} alt={p.name} fallback={getInitialsFromName(p.name)} userId={p.id} surface="canvas" size={size} hairlineRing ringColor={selected ? 'var(--pw-ink)' : undefined} />;
+  const lead = sameDayLead(suggestions.filter(p => p.id !== selfId), tagged.length);
+  return <section ref={sectionRef} className="pw-section" data-testid="post-tagged" style={{ scrollMarginTop: 72 }} onKeyDown={e => { if (e.key === 'Escape') setFocused(false); }}>
+    <div className="pw-head"><span className="pw-kicker">Tagged</span><span className="pw-meta">{tagged.length ? `${tagged.length} of 8` : 'Up to 8'}</span></div>
+    {lead && <p className="pw-lead">{lead}</p>}
+    <div className="pw-tagged-avatars">{taggedOrder(tagged, suggestions, selfId).map(p => {
+      const selected = isAdded(p.id);
+      return <button type="button" className="pw-tagged-person" key={p.id} data-tag-person={p.id} aria-label={`Tag ${p.name}`} aria-pressed={selected} disabled={limited && !selected} onClick={() => onToggle(p)}>
+        <span className="pw-tagged-face">{avatar(p, 56, selected)}{selected && <i className="pw-tagged-tick"><Check size={9} strokeWidth={3} /></i>}</span>
+        <span className="pw-tagged-person-name">{p.name.trim().split(/\s+/)[0]}</span>
+      </button>;
+    })}</div>
+    <label className="pw-field"><Search size={17} /><input ref={inputRef} aria-label="Tag someone else" placeholder={limited ? '8 people tagged' : 'Tag someone else'} disabled={limited} value={query} onFocus={() => setFocused(true)} onChange={e => setQuery(e.target.value)} /></label>
+    {focused && !limited && (shown.length > 0 || loading || !!query.trim()) && <div className="pw-card pw-tagged-results" aria-busy={loading} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
+      {loading ? <p role="status" className="pw-sharing-copy">Searching…</p> : !shown.length ? <p role="status" className="pw-sharing-copy">No golfers match “{query}”</p> : shown.map(p => <button type="button" className="pw-tagged-result" key={p.id} aria-disabled={isAdded(p.id)}
+        onPointerUp={() => { pointerPicked.current = true; add(p); }} onClick={() => { if (pointerPicked.current) { pointerPicked.current = false; return; } add(p); }}>
+        {avatar(p, 40)}<span className="pw-tagged-result-main"><b>{p.name}</b><small>{[p.username ? `@${p.username}` : null, p.homeClub].filter(Boolean).join(' · ')}</small></span><span className="pw-tagged-command">{isAdded(p.id) ? '✓ ADDED' : 'ADD'}</span>
+      </button>)}
+    </div>}
+    {!limited && offers.map(p => <button type="button" className="pw-tagged-offer" key={p.id} data-offer={p.id} onClick={() => add(p)}>{avatar(p, 28)}<span><b>{p.name}</b> is in your caption</span><strong>+ ADD</strong></button>)}
+  </section>;
+}

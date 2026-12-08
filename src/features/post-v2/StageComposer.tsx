@@ -11,7 +11,7 @@ import { AccountName } from '@/features/pro-verification/AccountName';
 // ONE SCREEN (phase 3 of BRIEF_THE_UNIFIED_COMPOSER). The post path used to be
 // two pages inside this file - media (dark) then words - each drawing its own
 // "1 / 2" and "2 / 2" counter beside step 1's "Step 1 of 2". It is now a single
-// step 2 under the shared ComposerStepHeader, and page 1's contents live on in
+// page with hero/islands (Brief 128), and page 1's contents live on in
 // THE MEDIA SHEET (openMediaIndex): nothing there was rewritten, it was moved.
 //
 // Owns: header, media rail + media sheet, caption field,
@@ -45,7 +45,12 @@ import { useTranslation } from 'react-i18next';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { notifyComposerCompleted, useComposerFlowStore } from '@/features/composer-flow/composerFlowStore';
 import { postLeadingControl } from '@/features/composer-flow/handoffRules';
-import ComposerStepHeader from '@/features/composer-flow/components/ComposerStepHeader';
+import { WizardHero, WizardIslands } from './components/WizardChrome';
+import { PostTaggedSection } from './components/golf/PostTaggedSection';
+import { ComposerSharing } from './components/golf/ComposerSharing';
+import { wizardPageName } from './lib/wizardPresentation';
+import { useActiveActor } from '@/context/ActiveActorContext';
+import { extractMentions } from '@/lib/mentions/format';
 
 import { usePostSubmit, type SubmitResult } from './hooks/usePostSubmit';
 import { useDrafts } from './hooks/useDrafts';
@@ -59,7 +64,6 @@ import MediaTray from './components/MediaTray';
 import SlideThumb from './components/SlideThumb';
 import CaptionField from './components/CaptionField';
 import CourseTagSheet from './components/CourseTagSheet';
-import ActorSheet from './components/ActorSheet';
 import ScheduleSheetV2 from './components/ScheduleSheetV2';
 import DraftsSheetV2 from './components/DraftsSheetV2';
 import ScheduledPostsSheetV2 from './components/ScheduledPostsSheetV2';
@@ -78,7 +82,7 @@ import { STATUS_BAR_CANVAS } from '@/lib/tokens/surfaces';
 import { useCourseHoleAnalysis } from '@/hooks/gam/useCourseHoleAnalysis';
 import { courseWalkHoles } from '@/lib/courseMedia/holeWalk';
 import { keptMediaDisplayOrders } from './lib/mediaOrder';
-import { GolfShotStrip, ShotTagSheet, WhereSection, PlayedWithSection, VisibilitySheet } from './components/golf/GolfPostSections';
+import { GolfShotStrip, ShotTagSheet, WhereSection } from './components/golf/GolfPostSections';
 import { PostPreview, buildDraftFeedPost } from './components/golf/PostPreview';
 import { ShareFooter } from './components/golf/ShareFooter';
 import { GP } from './components/golf/golfPageTokens';
@@ -91,7 +95,7 @@ import { refreshAuthorPosts } from './lib/refreshAuthorPosts';
 import {ComposerCourseBlock,ComposerAttachRound,ComposerRoundsSheet} from './components/golf/ComposerGolf';
 import {useRoundHoleShapes} from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import {readComposerRounds,readClaimedCourse,readNearbyCourse,readGolfCourse,roundIsRecent} from './lib/composerGolfReads';
-import {chooseCourseSource,recentRound,roundDay,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
+import {chooseCourseSource,recentRound,roundDay,roundToPar,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
 import {loadComposerDraft} from './lib/composerDrafts';
 import { isLongFormVideo } from '@/constants/videoRules';
 import { emptyVideoDetails, singleVideo, videoDuration, premarkHoles, videoCoverSelection } from './lib/videoDetails';
@@ -117,6 +121,8 @@ interface Props {
 
 export default function StageComposer({ onClose, onPosted, onViewPost, initialMedia = [], editPostId, draftId, initialActorType, initialActorId }: Props) {
   const { profile } = useProfileData();
+  const { availableActors } = useActiveActor();
+  const [heroFolded, setHeroFolded] = useState(false);
   const { t } = useTranslation('composer');
   const [scheduleBestHour, setScheduleBestHour] = useState<number | null>(null);
 
@@ -209,8 +215,6 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   const visibilityActorType = isEditMode ? editable.data?.actorType ?? activeActor?.type : activeActor?.type;
   const { visibility, setVisibility } = useComposerVisibility(visibilityActorType);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [visibilityOpen, setVisibilityOpen] = useState(false);
-  useEffect(() => { if (visibilityActorType === 'business') setVisibilityOpen(false); }, [visibilityActorType]);
   const initialVisibilityRef = useRef<PostVisibility>('anyone');
   const initialWithIdsRef = useRef<string[]>([]);
   const existingTagsRef = useRef<ExistingTags>({ holes: [], places: [] });
@@ -385,10 +389,10 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   const handoff = useComposerFlowStore((st) => st.handoff);
   const requestReopen = useComposerFlowStore((st) => st.requestReopen);
 
-  const [sheet, setSheet] = useState<null | 'course' | 'actor' | 'schedule' | 'drafts' | 'scheduled' | 'cover' | 'adjust' | 'close-guard' | 'more'>(null);
+  const [sheet, setSheet] = useState<null | 'course' | 'schedule' | 'drafts' | 'scheduled' | 'cover' | 'adjust' | 'close-guard' | 'more'>(null);
 
   const [success, setSuccess] = useState<SubmitResult | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState<SubmitResult | null>(null);
   const [scheduledCount, setScheduledCount] = useState<number>(0);
   const [restoredDraftId, setRestoredDraftId] = useState<string | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
@@ -615,8 +619,9 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   };
 
 
-  const authorName = useMemo(() => activeActor?.name ?? profile?.display_name ?? 'You', [activeActor, profile]);
-  const authorAvatar = activeActor?.type==='business' ? activeActor.avatarUrl??null : activeActor?.avatarUrl ?? profile?.profile_photo_url ?? null;
+  const displayActor = isEditMode ? availableActors.find(a => a.id === editable.data?.actorId && a.type === editable.data?.actorType) ?? activeActor : activeActor;
+  const authorName = useMemo(() => displayActor?.name ?? profile?.display_name ?? 'You', [displayActor, profile]);
+  const authorAvatar = displayActor?.type==='business' ? displayActor.avatarUrl??null : displayActor?.avatarUrl ?? profile?.profile_photo_url ?? null;
   const authorUsername = activeActor?.slug ?? profile?.username ?? null;
 
   const isPersonalActor = visibilityActorType !== 'business';
@@ -653,6 +658,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         bestHour: scheduleBestHour,
         shotTags: newShotTagJob(state.media),
         attachedScoreId:isPersonalActor?state.attachedScoreId:null,
+        round: isPersonalActor && state.attachedScoreId && selectedRound ? { gross: selectedRound.gross_score, toPar: roundToPar(selectedRound) } : undefined,
         roundHoles: roundVideo?.holes ?? null,
         videoData: state.videoData,
       });
@@ -804,13 +810,24 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         actor_type: activeActor?.type ?? editable.data.actorType,
         total_ms: Math.round(Date.now() - mountedAtRef.current),
       });
-      setSaveSuccess(true);
+      setSaveSuccess({ kind: 'published', isEdit: true, postId: editPostId,
+        caption: state.caption, actorName: authorName,
+        actorId: editable.data.actorId, actorAvatarUrl: authorAvatar, courseName: state.course?.name,
+        visibility, taggedNames: isPersonalActor ? withTagged.map(p => p.name) : [],
+        mentionNames: extractMentions(state.caption).map(m => m.display.replace(/^@/, '')),
+        holeTags: !isPersonalActor || visibility !== 'anyone' ? [] : Object.values(shotTagMap).flatMap(choice => {
+          if (!isHoleTag(choice.tag)) return [];
+          const course = state.courses.find(c => c.id === choice.courseId);
+          return course ? [{ courseId: course.id, courseName: course.name, hole: choice.tag.hole }] : [];
+        }),
+        mediaPreviews: state.media.map(m => ({ id: m.id, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
+      });
     } catch (e) {
       toast.error(notLiveErrorMessage(e) ?? (e instanceof Error ? e.message : "Couldn't save changes"));
     } finally {
       setSaving(false);
     }
-  }, [editPostId, editable.data, state, saving, editStatus, removedExistingIds, queryClient, activeActor, mode, visibility, isPersonalActor, withTagged, shotTags, profile?.id, tagHoles, newShotTagJob]);
+  }, [editPostId, editable.data, state, saving, editStatus, removedExistingIds, queryClient, activeActor, mode, visibility, isPersonalActor, withTagged, shotTags, profile?.id, tagHoles, newShotTagJob, authorName, authorAvatar]);
 
   const onPrimary = () => {
     if (isEditMode) return void doSaveEdit();
@@ -820,9 +837,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   // Removal wrapper: track existing-id removals for the save phase.
   const handleRemoveAt = useCallback((idx: number) => {
     const item = state.media[idx];
-    if (item?.existingId) {
-      setRemovedExistingIds((ids) => (ids.includes(item.existingId!) ? ids : [...ids, item.existingId!]));
-    }
+    const existingId = item?.existingId;
+    if (existingId) setRemovedExistingIds(ids => ids.includes(existingId) ? ids : [...ids, existingId]);
     removeAt(idx);
   }, [state.media, removeAt]);
 
@@ -895,8 +911,9 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     return (
       <div style={{ position: 'fixed', inset: 0, background: CT_DARK.bg, display: 'flex', flexDirection: 'column', zIndex: POST_COMPOSER_Z }}>
         <PostSuccessV2
-          result={{ kind: 'published', postId: editPostId ?? '' }}
-          onDone={() => { setSaveSuccess(false); onPosted?.(); onClose(); }}
+          result={saveSuccess}
+          onViewPost={() => onViewPost?.(saveSuccess.postId, editable.data?.actorType === 'business' ? `/business/${editable.data.actorId}` : '/profile')}
+          onDone={() => { setSaveSuccess(null); onPosted?.(); onClose(); }}
         />
       </div>
     );
@@ -974,14 +991,15 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           courseIndex={tagCourseIdx}
           onCourseIndex={setTagCourseIdx}
           holes={tagHoles}
+          pars={tagPars}
+          roundCourseId={state.attachedScoreId ? selectedRound?.course_id : null}
+          roundShape={state.attachedScoreId ? shapes?.get(state.attachedScoreId) ?? null : null}
           tag={tagIndex !== null ? shotTags[state.media[tagIndex]?.id] ?? null : null}
           onChoose={(t) => { const it = tagIndex !== null ? state.media[tagIndex] : null; if (it) chooseShotTag(it.id, t); }}
           onClose={() => setTagIndex(null)}
           onEditPhoto={() => { if (tagIndex !== null) { setActiveIndex(tagIndex); setOpenMediaIndex(tagIndex); } }}
         />
-        {isPersonalActor && <VisibilitySheet open={visibilityOpen} value={visibility} onChange={setVisibility} onClose={() => setVisibilityOpen(false)} />}
-        <ActorSheet open={sheet === 'actor'} onClose={() => setSheet(null)} onSelect={(a) => selectActor(a)} selectedId={activeActor?.id ?? null} />
-  
+
         <ScheduleSheetV2
           open={sheet === 'schedule'}
           onClose={() => setSheet(null)}
@@ -996,6 +1014,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           open={sheet === 'drafts'}
           onClose={() => setSheet(null)}
           drafts={drafts.drafts}
+          actors={availableActors}
           onRestore={(d) => {
             if(!profile?.id)return;
             void loadComposerDraft(d.id,profile.id).then(saved=>{if(!saved)return;applyDraftActor(saved.row.actor_type,saved.row.actor_id);memberChoseCourseRef.current=true;restoreDraft(saved.state);setShotTagMap(saved.shotTagMap);setVisibility(composerVisibility(saved.row.actor_type,saved.visibility));setRestoredDraftId(d.id);}).catch(error=>toast.error(error instanceof Error?error.message:'Could not restore draft'));
@@ -1045,15 +1064,15 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         </BottomSheet>
   
         <ComposerRoundsSheet open={roundSheetOpen} onClose={()=>setRoundSheetOpen(false)} rounds={golfRounds} selectedId={selectedRound?.whs_score_id ?? null} attachedId={state.attachedScoreId ?? null} onPick={r=>{setSelectedRoundId(r.whs_score_id);if(state.attachedScoreId)setGolf({attachedScoreId:r.whs_score_id});}} />
-        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':t('closeGuard.title')}>
+        <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'}>
           <div style={{padding:'0 18px 34px',display:'flex',flexDirection:'column',gap:16,color:GP.ink}}>
-            <p style={{fontSize:14,color:GP.mute,lineHeight:1.45,margin:0}}>{t('closeGuard.body')}</p>
+            <p style={{fontSize:14,color:GP.mute,lineHeight:1.45,margin:0}}>{isEditMode ? t('closeGuard.body') : 'Save it as a draft and pick it up later from Drafts.'}</p>
             {!isEditMode&&<><div className="composer-draft-keeps">
               {state.media.length>0&&<div><span>Photos and video</span><b>{state.media.length}</b></div>}
               {state.caption&&<div><span>Words</span><b>Kept</b></div>}
               {state.course&&<div><span>Course and tags</span><b>{state.course.name}{state.media.filter(m=>shotTags[m.id]).length>0 ? ` · ${state.media.filter(m=>shotTags[m.id]).length} tagged` : ''}</b></div>}
               {state.attachedScoreId&&selectedRound&&<div><span>Round</span><b>{selectedRound.gross_score} attached</b></div>}
-            </div><button onClick={saveAsDraft} disabled={savingDraft} style={{height:54,background:GP.ink,color:GP.onInk,border:0,borderRadius:999,fontSize:15,fontWeight:700,textTransform:'uppercase',letterSpacing:'.14em'}}>{savingDraft?'Saving':t('closeGuard.saveDraft')}</button>
+            </div><button onClick={saveAsDraft} disabled={savingDraft} style={{height:54,background:GP.ink,color:GP.onInk,border:0,borderRadius:999,fontSize:15,fontWeight:700,textTransform:'uppercase',letterSpacing:'.14em'}}>{savingDraft?'Saving':'SAVE DRAFT'}</button>
             {state.scheduledAt&&<p style={{fontSize:12,color:GP.mute}}>{t('closeGuard.saveDraftLosesSchedule')}</p>}</>}
             <button onClick={()=>{setSheet(null);reset();onClose();}} style={{background:'none',border:0,color:'var(--composer-golf-under)',fontSize:13,fontWeight:700,letterSpacing:'.14em'}}>DISCARD</button>
           </div>
@@ -1170,18 +1189,11 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   };
   const withNames = withTagged.map((p) => p.name.split(/\s+/)[0]);
 
-  const metaRow = (label: string, value: React.ReactNode, onClick: () => void, first: boolean) => (
-    <button type="button" onClick={onClick} style={{ ...page2RowStyle(!first), padding: '14px 16px' }}>
-      <span style={{ fontSize: 15, fontWeight: 600, flex:'none', color: GP.ink }}>{label}</span>
-      <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, minWidth:0, fontSize: 14, color: GP.mute }}>{value}</span>
-      <ChevronRight size={14} color={GP.dim} style={{ marginLeft: 6, flex: 'none' }} />
-    </button>
-  );
-
   const tagAndDetails = (
     <>
+      {videoItem && <VideoCoverChapters item={videoItem} details={videoData} description={state.caption} long={longVideo} round={roundVideo} onMark={() => setMarkHolesOpen(true)} onChange={setVideoData} onFrame={ts => { updateActive({ posterTimestamp: ts }); setVideoData({ coverFrame: ts }); }} onCover={() => { setActiveIndex(0); setSheet('cover'); }} />}
+
       <ComposerCourseBlock course={state.course} reason={courseReason} suggestions={golfSuggestions} hole={state.holeNo??null} tags={state.postShotTags??[]} holes={[]} onChange={()=>{openDetail('course');setSheet('course');}} onPick={c=>chooseCourses([c])} onHole={holeNo=>setGolf({holeNo})} onTags={postShotTags=>setGolf({postShotTags})}/>
-      {isPersonalActor&&selectedRound&&golfRounds.some(roundIsRecent)&&<ComposerAttachRound round={selectedRound} on={!!state.attachedScoreId} hole={state.holeNo??null} shape={shapes?.get(state.attachedScoreId??'')??null} onToggle={()=>setGolf({attachedScoreId:state.attachedScoreId?null:selectedRound.whs_score_id})} onDifferent={()=>setRoundSheetOpen(true)}/>}
 
       {state.courses.length > 1 && (
         <div style={{ display: 'flex', gap: 6, margin: '10px 16px 0', flexWrap: 'wrap' }}>
@@ -1194,8 +1206,9 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           ))}
         </div>
       )}
+      {isPersonalActor&&selectedRound&&golfRounds.some(roundIsRecent)&&<ComposerAttachRound round={selectedRound} on={!!state.attachedScoreId} hole={state.holeNo??null} shape={shapes?.get(state.attachedScoreId??'')??null} onToggle={()=>setGolf({attachedScoreId:state.attachedScoreId?null:selectedRound.whs_score_id})} onDifferent={()=>setRoundSheetOpen(true)}/>}
       {isPersonalActor && (
-        <PlayedWithSection
+        <PostTaggedSection
           suggestions={withSuggestions}
           tagged={withTagged}
           onToggle={(p) => setWithTagged((cur) => toggleWith(cur, p, profile?.id ?? null))}
@@ -1206,81 +1219,28 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         />
       )}
 
-      {videoItem && <VideoCoverChapters item={videoItem} details={videoData} description={state.caption} long={longVideo} round={roundVideo} onMark={() => setMarkHolesOpen(true)} onChange={setVideoData} onFrame={ts => { updateActive({ posterTimestamp: ts }); setVideoData({ coverFrame: ts }); }} onCover={() => { setActiveIndex(0); setSheet('cover'); }} />}
-      <div className="composer-golf-head" style={{margin:'22px 16px 10px'}}><span className="composer-golf-kicker">Sharing</span></div>
-      <div data-testid="meta-panel" style={{ background:'var(--composer-golf-card)', border:'1px solid var(--composer-golf-line)', borderRadius:16, margin:'0 16px', overflow: 'hidden' }}>
-        {metaRow(t('stage.postingAs'), <>
-          <span style={{minWidth:0,whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'right'}}><AccountName actorType={activeActor?.type} actorId={activeActor?.id ?? profile?.id}>{authorName}</AccountName></span>
-          <SquircleAvatar src={authorAvatar} alt={authorName} size={24} hairlineRing ringColor={DARK_HAIRLINE} />
-        </>, () => { openDetail('actor'); setSheet('actor'); }, true)}
-        {isPersonalActor && metaRow('Who can see this', visibilityLabel(visibility), () => setVisibilityOpen(true), false)}
-        {showScheduleRow && metaRow(t('stage.scheduleForLater'),
-          <span style={{ color: state.scheduledAt ? GP.ink : GP.mute }}>{state.scheduledAt ? state.scheduledAt.toLocaleString() : t('stage.off')}</span>,
-          () => { openDetail('schedule'); setSheet('schedule'); }, false)}
-        {!isEditMode && drafts.drafts.length > 0 && metaRow(t('stage.drafts'),
-          <span style={{ fontVariantNumeric: 'tabular-nums' }}>{drafts.drafts.length}</span>, () => setSheet('drafts'), false)}
-      </div>
+      <ComposerSharing personal={isPersonalActor} visibility={visibility} onVisibility={setVisibility}
+        actors={availableActors} actor={activeActor} authorName={authorName} edit={isEditMode}
+        onActor={a => { openDetail('actor'); selectActor(a); }} showSchedule={showScheduleRow} scheduledAt={state.scheduledAt}
+        onSchedule={() => { openDetail('schedule'); setSheet('schedule'); }} drafts={drafts.drafts.length} onDrafts={() => setSheet('drafts')} />
       <div style={{ height: 24 }} />
     </>
   );
 
   // ---- STEP 2 — ONE SCREEN --------------------------------------------------
   return (
-    <div style={{ position: 'fixed', inset: 0, height: '100dvh', background: GP.canvas, display: 'flex', flexDirection: 'column', overflow: 'hidden', zIndex: POST_COMPOSER_Z }}>
-      {/* THE SHARED HEADER, on both paths, with the page title and Preview
-          laid over it. No local counter. */}
-      <div style={{ flex: 'none', paddingTop: 'max(env(safe-area-inset-top), 12px)', position: 'relative' }}>
-        <ComposerStepHeader step={1} total={1} left={leadingControl} onLeft={handleLeading} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: GP.ink }}>{isEditMode ? 'Edit post' : videoComposer ? longVideo ? 'New video' : 'New short' : 'New post'}</span>
-          <button type="button" onClick={() => setPreviewOpen(true)} disabled={!canSubmit}
-            style={{ position: 'absolute', right: 16, pointerEvents: 'auto', height: 32, padding: '0 14px', borderRadius: 999, border: `1px solid ${GP.line2}`, background: 'transparent', fontSize: 13, fontWeight: 700, color: GP.ink, cursor: 'pointer', opacity: canSubmit ? 1 : 0.4 }}>
-            Preview
-          </button>
-        </div>
-      </div>
-
+    <div className="pw128 pw128-root" style={{ zIndex: POST_COMPOSER_Z }}>
+      <WizardIslands name={wizardPageName(isEditMode, videoComposer, longVideo)} folded={heroFolded} leading={leadingControl} onLeading={handleLeading} canPreview={canSubmit} onPreview={() => setPreviewOpen(true)} />
       <input ref={stageAddInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleStageAddFiles} />
-
-      {emptyStage ? (
-        /* EMPTY STATE keeps its original single-scroller layout. */
-        <div ref={keyboardScrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '2px 0 16px', display: 'flex', flexDirection: 'column' }}>
-          {/* Nothing here auto-fires a picker: no effect opens a file input on
-              mount. Both inputs are anchored EXACTLY OVER THEIR OWN BUTTON so
-              the iOS chooser opens from the control tapped. Do not consolidate. */}
-            <div style={{ padding: '4px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ position: 'relative' }}>
-                <button onClick={() => emptyLibraryInputRef.current?.click()} style={emptyPrimaryButtonStyle}>
-                  {t('stage.chooseFromLibrary')}
-                </button>
-                <input ref={emptyLibraryInputRef} type="file" accept="image/*,video/*" multiple onChange={handleStageAddFiles} tabIndex={-1} aria-hidden="true" style={anchoredInputStyle} />
-              </div>
-              <div style={{ position: 'relative' }}>
-                <button onClick={() => emptyCameraInputRef.current?.click()} style={emptySecondaryButtonStyle}>
-                  {t('stage.takePhotoOrVideo')}
-                </button>
-                <input ref={emptyCameraInputRef} type="file" accept="image/*,video/*" capture="environment" onChange={handleStageAddFiles} tabIndex={-1} aria-hidden="true" style={anchoredInputStyle} />
-              </div>
-            </div>
-          <div style={{ padding: '10px 16px 0' }}>
-            <CaptionField value={state.caption} onChange={handleSetCaption} currentUserId={profile?.id ?? null} variant="dark" minHeight={96}
-              placeholder={t('stage.captionPlaceholder')} autoFocus={!isEditMode} inputRef={(el) => { captionElRef.current = el; }} />
-            <div style={{ fontSize: 11, color: PAGE2.dim, marginTop: 2 }}>{t('stage.mentionHint')}</div>
-          </div>
-          {tagAndDetails}
-        </div>
-      ) : (
-        /* ONE SCROLLER: strip, hole line, caption, Where, Played with, meta. */
-        <div ref={keyboardScrollRef} data-testid="golf-page" style={{ flex: 1, minHeight: 0, overflowY:'auto',willChange:'transform',WebkitOverflowScrolling:'touch' }}>
-          <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} onVisibility={isPersonalActor ? () => setVisibilityOpen(true) : undefined} />
-          {videoComposer ? <VideoTitleDescription details={videoData} description={state.caption} duration={videoItem ? videoDuration(videoItem) : undefined} long={longVideo} currentUserId={profile?.id ?? null} onChange={setVideoData} onDetails={() => setVideoDetailsOpen(true)} /> : <div style={{ padding: '14px 16px 0' }}>
-            <CaptionField value={state.caption} onChange={handleSetCaption} currentUserId={profile?.id ?? null} variant="dark" minHeight={60}
-              placeholder={t('stage.captionPlaceholder')} autoFocus={!isEditMode} inputRef={(el) => { captionElRef.current = el; }} />
-            <div style={{ fontSize: 11.5, color: GP.dim, marginTop: 2 }}>{t('stage.mentionHint')}</div>
-          </div>}
-          {tagAndDetails}
-        </div>
-      )}
+      <div ref={keyboardScrollRef} data-testid="golf-page" className="pw-scroll">
+        <WizardHero name={wizardPageName(isEditMode, videoComposer, longVideo)} media={state.media} onOpen={() => { setActiveIndex(0); setOpenMediaIndex(0); }} onFold={setHeroFolded} library={emptyLibraryInputRef} camera={emptyCameraInputRef} onFiles={handleStageAddFiles}/>
+        {!emptyStage && !videoComposer && <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} edit={isEditMode} onVisibility={isPersonalActor ? () => setVisibility('anyone') : undefined} />}
+        {videoComposer ? <VideoTitleDescription details={videoData} description={state.caption} duration={videoItem ? videoDuration(videoItem) : undefined} long={longVideo} currentUserId={profile?.id ?? null} onChange={setVideoData} onDetails={() => setVideoDetailsOpen(true)} /> : <div className="pw-caption">
+          <CaptionField wizard value={state.caption} onChange={handleSetCaption} currentUserId={profile?.id ?? null} variant="dark" minHeight={60} placeholder="What’s on your mind" autoFocus={!isEditMode} inputRef={el => { captionElRef.current = el; }}/>
+          <div className="pw-caption-hint">@mention friends and businesses</div>
+        </div>}
+        {tagAndDetails}
+      </div>
 
       <KeyboardDonePill {...keyboard} />
 
@@ -1288,7 +1248,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           with the Preview page so the two cannot drift (PV1). */}
       {!withActive && <ShareFooter
         label={primaryLabel}
-        subLine={(state.scheduledAt ? `Scheduled for ${state.scheduledAt.toLocaleString()}` : shareSubLine(isPersonalActor ? withNames : [], isPersonalActor && visibility === 'anyone' ? holeShotCount : 0)) + (videoComposer ? longVideo ? ' · Long form on your profile' : ' · Shorts on your profile' : '')}
+        subLine={emptyStage ? 'Add a photo or video to share' : (state.scheduledAt ? `Scheduled for ${state.scheduledAt.toLocaleString()}` : shareSubLine(isPersonalActor ? withNames : [], isPersonalActor && visibility === 'anyone' ? holeShotCount : 0)) + (videoComposer ? longVideo ? ' · Long form on your profile' : ' · Shorts on your profile' : '')}
         disabled={!canSubmit}
         busy={submitting || saving}
         onShare={onPrimary}
@@ -1309,7 +1269,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
              tapping it posts through the very same onPrimary path. */
           share={{
             label: primaryLabel,
-            subLine: (state.scheduledAt ? `Scheduled for ${state.scheduledAt.toLocaleString()}` : shareSubLine(isPersonalActor ? withNames : [], isPersonalActor && visibility === 'anyone' ? holeShotCount : 0)) + (videoComposer ? longVideo ? ' · Long form on your profile' : ' · Shorts on your profile' : ''),
+            subLine: emptyStage ? 'Add a photo or video to share' : (state.scheduledAt ? `Scheduled for ${state.scheduledAt.toLocaleString()}` : shareSubLine(isPersonalActor ? withNames : [], isPersonalActor && visibility === 'anyone' ? holeShotCount : 0)) + (videoComposer ? longVideo ? ' · Long form on your profile' : ' · Shorts on your profile' : ''),
             disabled: !canSubmit,
             busy: submitting || saving,
             onShare: onPrimary,
