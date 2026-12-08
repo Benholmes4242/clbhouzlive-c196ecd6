@@ -269,6 +269,17 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
       if (pid) return `/post/${pid}`;
     }
     if (src === 'comment') {
+      // Brief 129: comments_v2's server trigger owns mention synchronization;
+      // resolve its carried target before legacy post fallbacks. Round mentions
+      // retain the earlier ROUND_REACTION_TYPES destination unchanged.
+      if (data.target_type === 'review') {
+        const courseId = data.course_id;
+        const reviewId = data.review_id ?? data.target_id;
+        if (courseId && reviewId) return `/courses/${courseId}?tab=reviews&review=${reviewId}`;
+        if (courseId) return `/courses/${courseId}?tab=reviews`;
+        return '';
+      }
+      if (data.target_type === 'top_ten') return buildTopTenLink(row, data);
       const pid = data.post_id;
       const cid = data.comment_id ?? (entity_type === 'comment' ? entity_id : null);
       if (pid && cid) return `/post/${pid}/comment/${cid}`;

@@ -1,5 +1,12 @@
 # Brief 115 — Golf club profile
 
+## Brief 129 — Comment mention destinations
+- [x] Resolve server-carried review and Top 10 comment mentions before legacy post fallback; preserve round routing and all inbox presentation.
+- [x] Add commentMentionLinks129 (11 tests); no existing test edits.
+- [ ] Run all affected files; stop on any failure.
+- [ ] Four sequential foreground shards; verify and commit each JSON before the next, reconcile against Brief 127's 12,926 / 1,076 (expected 12,937 / 1,077).
+- [ ] Finish report with record commits; Ben checks actual notification delivery and destination on device after publishing.
+
 ## Brief 124 — Coaching levels from one measured golfer
 - [x] Update only approved copy and foot display rule; preserve server figures, contract, normaliser, geometry and visibility.
 - [x] Apply authorised changes in coachLevels123 only: remove held-back case, update wording/foot case and add one-level absence case (70 → 70).
