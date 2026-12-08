@@ -259,7 +259,8 @@ describe('ReviewCourseSearchSheet', () => {
 describe('wiring', () => {
   it('Post or review opens the new sheet; CourseTagSheet loses only the review branch', () => {
     const flow = readFileSync('src/features/composer-flow/ComposerFlowSheet.tsx', 'utf8');
-    expect(flow).toContain('<ReviewCourseSearchSheet');
+    expect(flow).toContain('<PostReviewPicker');
+    expect(readFileSync('src/features/composer-flow/PostReviewPicker.tsx', 'utf8')).toContain('<ReviewCourseSearchBody');
     expect(flow).not.toContain('CourseTagSheet');
     const tag = readFileSync('src/features/post-v2/components/CourseTagSheet.tsx', 'utf8');
     expect(tag).not.toContain('excludeReviewedForUserId');
