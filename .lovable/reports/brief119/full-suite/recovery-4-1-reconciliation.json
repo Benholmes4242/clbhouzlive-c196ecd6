@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-4-1",
+  "command": "bunx vitest run src/test/railTileShapes.test.tsx src/test/rankedPlayerRow.test.tsx src/test/ratingsWhite.test.ts src/test/rc2Wording.test.tsx src/test/rc3Wording.test.tsx src/test/reactionReadersActor.test.tsx src/test/recapOurPicks.test.tsx src/test/recordAvatarsKeyboardBar.test.tsx src/test/recordBookStackInitials.test.tsx src/test/removeBadges1.test.tsx src/test/removeBoardHoleMarks.test.tsx src/test/reportSheetCanon.test.tsx src/test/reviewCardRedesign.test.tsx src/test/reviewComposerChrome.test.tsx src/test/reviewConfirmationRedesign.test.tsx src/test/reviewCourseNoReopen.test.tsx src/test/reviewCourseSearch.test.tsx src/test/reviewEditorSafety.test.tsx src/test/reviewExcerptTextFlow.test.tsx src/test/reviewFeedMediaSizing.test.tsx src/test/reviewGhostScore.test.tsx src/test/reviewGridScores.test.tsx src/test/reviewMediaOwnership.test.ts src/test/reviewMentionsPreview.test.tsx src/test/reviewPlayedWith.test.tsx src/test/reviewPostCard.test.tsx src/test/reviewPostScoreBlockB2.test.tsx src/test/reviewPostScoreCompact.test.tsx src/test/reviewReceiptAverageLine.test.tsx src/test/reviewReceiptHero.test.tsx src/test/reviewReceiptNextCourse.test.tsx src/test/reviewScoreRow.test.tsx src/test/reviewSheetCalibration.test.tsx src/test/reviewStepOne.test.tsx src/test/reviewStepTwo.test.tsx src/test/reviewStepTwoBars.test.tsx src/test/reviewSuggestions.test.tsx src/test/reviewTile79C.test.tsx src/test/reviewUploadProgress.test.tsx src/test/reviewVideoPoster.test.ts src/test/reviewVideoTilePosters.test.tsx src/test/reviews91.test.tsx src/test/reviewsSample1.test.tsx src/test/reviewsState1.test.tsx src/test/reviewsState2.test.tsx src/test/reviewsState3.test.tsx src/test/reviewsState4.test.tsx src/test/ringNewAnyUnseen.test.ts src/test/roundAndReviewComments.test.tsx src/test/roundCardFollowCB29.test.tsx src/test/roundCardHoleStripActual.test.tsx src/test/roundCommentsOneIdentity.test.tsx src/test/roundCommentsStacked.test.tsx src/test/roundCourseIds.test.ts src/test/roundCoursePar.test.ts src/test/roundDelay.test.ts src/test/roundDelayOverview.test.tsx src/test/roundDetailNetRead.test.tsx src/test/roundGrossActual.test.ts src/test/roundMomentCourseRecord.test.ts src/test/roundNotificationOverlay.test.ts src/test/roundPlotLineStrip.test.tsx src/test/roundPlotScale.test.ts src/test/roundPostConsequence.test.ts src/test/roundPostCourseMeta.test.ts src/test/roundResults.test.tsx src/test/roundShapeCarriesPar.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-4-1.json",
+  "exitCode": 0,
+  "durationSeconds": 84.4,
+  "tests": 653,
+  "passed": 653,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/railTileShapes.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/rankedPlayerRow.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ratingsWhite.test.ts",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/rc2Wording.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/rc3Wording.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reactionReadersActor.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/recapOurPicks.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/recordAvatarsKeyboardBar.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/recordBookStackInitials.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/removeBadges1.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/removeBoardHoleMarks.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reportSheetCanon.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewCardRedesign.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewComposerChrome.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewConfirmationRedesign.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewCourseNoReopen.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewCourseSearch.test.tsx",
+      "baseline": 20,
+      "executed": 20,
+      "passed": 20,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewEditorSafety.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewExcerptTextFlow.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewFeedMediaSizing.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewGhostScore.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewGridScores.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewMediaOwnership.test.ts",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewMentionsPreview.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewPostCard.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewPostScoreBlockB2.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewPostScoreCompact.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewReceiptAverageLine.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewReceiptHero.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewReceiptNextCourse.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewScoreRow.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewSheetCalibration.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewStepOne.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewStepTwo.test.tsx",
+      "baseline": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewStepTwoBars.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewSuggestions.test.tsx",
+      "baseline": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewTile79C.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewUploadProgress.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewVideoPoster.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewVideoTilePosters.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviews91.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewsSample1.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewsState1.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewsState2.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewsState3.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/reviewsState4.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ringNewAnyUnseen.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundAndReviewComments.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCardFollowCB29.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCardHoleStripActual.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCommentsOneIdentity.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCommentsStacked.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCourseIds.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundCoursePar.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundDelay.test.ts",
+      "baseline": 29,
+      "executed": 29,
+      "passed": 29,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundDelayOverview.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundDetailNetRead.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundGrossActual.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundMomentCourseRecord.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundNotificationOverlay.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundPlotLineStrip.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundPlotScale.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundPostConsequence.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundPostCourseMeta.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundResults.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/roundShapeCarriesPar.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    }
+  ]
+}
