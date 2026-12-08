@@ -27,7 +27,7 @@
 :root { --eyebrow-ink: #F8FAFC; }
 /* Brief 120: shared Switch paint is independent of surface and legacy variant. */
 :root {
-  --switch-track-off: rgba(255,255,255,.16);
+  --switch-track-off: rgba(255,255,255,.36);
   --switch-track-on: #F8FAFC;
   --switch-thumb-off: #F8FAFC;
   --switch-thumb-on: #0A0A0C;
@@ -6020,3 +6020,12 @@ em-emoji-picker input:focus {
 [data-sheet-canon] .pf-best{border-color:rgba(255,255,255,.06)}
 [data-sheet-canon] .team-invite-mail{background:#1B1B20}
 [data-sheet-canon] input::placeholder,[data-sheet-canon] textarea::placeholder{color:rgba(248,250,252,.42)}
+
+/* Brief 137 Phase 2 ruling 3 — destructive red TEXT and ICONS inside sheets read #EF4444
+   (5.26:1 on #0A0A0C, 4.56:1 on #1B1B20); #DC2626 fails on cards. Filled red buttons keep
+   their #DC2626 ground with white text. Red outside sheets is unchanged. */
+[data-sheet-canon] .text-destructive,[data-sheet-canon] .text-red-600,[data-sheet-canon] .text-red-700,
+[data-sheet-canon] [style^="color: rgb(220, 38, 38)"],[data-sheet-canon] [style*=" color: rgb(220, 38, 38)"],
+[data-sheet-canon] [style*=";color: rgb(220, 38, 38)"]{color:#EF4444 !important}
+[data-sheet-canon] [stroke="#DC2626" i]{stroke:#EF4444}
+[data-sheet-canon] [fill="#DC2626" i]{fill:#EF4444}

@@ -46,6 +46,6 @@ describe('messaging avatars: hairline everywhere', () => {
     const src = readFileSync(`${DIR}/NewConversationSheet.tsx`, 'utf8');
     const card = src.slice(src.indexOf('data-testid="fourball-card"'), src.indexOf("compose.lastFourball"));
     expect(card).not.toMatch(/2px solid/);
-    expect(card).toMatch(/boxShadow: '0 0 0 1\.5px #1E1E23'/);
+    expect(card).toMatch(/boxShadow: `0 0 0 1\.5px \$\{SHEET_CARD\}`/);
   });
 });

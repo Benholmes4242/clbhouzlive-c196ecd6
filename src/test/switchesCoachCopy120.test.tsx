@@ -37,7 +37,7 @@ describe('Brief 120 shared Switch', () => {
       render(<Switch variant={variant} checked={checked} aria-label="Test switch" />);
       const root = screen.getByRole('switch');
       sharedLook(root, checked);
-      expect(css).toContain('--switch-track-off: rgba(255,255,255,.16)');
+      expect(css).toContain('--switch-track-off: rgba(255,255,255,.36)');
       expect(css).toContain('--switch-track-on: #F8FAFC');
       expect(root.classList.contains('!rounded-full')).toBe(true);
     });
