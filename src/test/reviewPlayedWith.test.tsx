@@ -111,8 +111,8 @@ function wizard(edit = false) {
 }
 async function pick(view: ReturnType<typeof wizard>) {
   fireEvent.focus(screen.getByRole('textbox', { name: 'Who did you play with?' }));
-  await waitFor(() => expect(view.container.querySelector('.pf4-with-result')).not.toBeNull());
-  fireEvent.click(required(view.container, '.pf4-with-result'));
+  await waitFor(() => expect(view.container.querySelector('.pw-tagged-result')).not.toBeNull());
+  fireEvent.click(required(view.container, '.pw-tagged-result'));
 }
 function pressSave(view: ReturnType<typeof wizard>) {
   fireEvent.click(required(view.container, '[data-review-primary]'));
@@ -127,7 +127,7 @@ function card(p = post(), extra: Partial<FeedCardProps> = {}) {
 
 describe('review Played with', () => {
   it('(a) personal wizard puts unchanged selection after text and before the tray', () => {
-    const view = wizard(); const words = required(view.container, '[data-step1-words]'); const selection = required(view.container, '[data-testid="played-with"]');
+    const view = wizard(); const words = required(view.container, '[data-step1-words]'); const selection = required(view.container, '[data-testid="post-tagged"]');
     expect(words.nextElementSibling).toBe(selection); expect(selection.nextElementSibling).toHaveAttribute('data-step1-photos');
   });
   it('(a) business wizard has no Played with selection or suggestions read', () => {
@@ -143,7 +143,7 @@ describe('review Played with', () => {
   });
   it('(b) edit preloads tags then syncs removal and addition after save', async () => {
     h.reviewRows = [{ review_id: 'review-1', user_id: 'a' }]; h.rpc.mockResolvedValue({ data: { rating_id: 'review-1' }, error: null });
-    const view = wizard(true); await screen.findByRole('button', { name: 'Remove Thomas Holmes' }); fireEvent.click(screen.getByRole('button', { name: 'Remove Thomas Holmes' }));
+    const view = wizard(true); await screen.findByRole('button', { name: 'Tag Thomas Holmes', pressed: true }); fireEvent.click(screen.getByRole('button', { name: 'Tag Thomas Holmes', pressed: true }));
     await pick(view); pressSave(view);
     await waitFor(() => expect(h.deleted).toHaveBeenCalledWith('review_with', [['review_id', 'review-1'], ['user_id', ['a']]]));
     expect(h.insert).toHaveBeenCalledWith('review_with', [{ review_id: 'review-1', user_id: 'b' }]);

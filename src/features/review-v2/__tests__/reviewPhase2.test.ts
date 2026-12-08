@@ -77,8 +77,11 @@ describe('what came off the composer', () => {
   });
 
   it('keeps the shared counter on step 1 and uses the score heading on step 2', () => {
-    expect(composer).toContain('{step === FIRST_STEP && <ReviewStepHeading');
-    expect(src('src/features/review-v2/components/ReviewScoreHeadings.tsx')).toContain('if (step !== total) return <ComposerStepHeader');
+    // Brief 130 ruling: step 1 shows the "Step 1 of 2" kicker with no bars; step 2 keeps its score heading.
+    expect(composer).toContain("<div className=\"pw-kicker\">{t('step', { ns: 'composerFlow', n: 1, m: 2, defaultValue: 'Step 1 of 2' })}</div>");
+    expect(composer).not.toContain('{step === FIRST_STEP && <ReviewStepHeading');
+    expect(composer).not.toContain('<ComposerStepHeader');
+    expect(src('src/features/review-v2/components/ReviewScoreHeadings.tsx')).toContain('<h1 className="review-score-heading">');
     expect(composer).not.toContain('stepLabels');
   });
 

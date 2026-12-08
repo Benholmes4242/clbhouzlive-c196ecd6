@@ -102,17 +102,17 @@ describe('COMPOSER_HOLES_1 optional assignments', () => {
     expect(screen.getByRole('button', { name: 'Hole 2' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Hole 2' }));
     expect(screen.getByRole('button', { name: 'Hole 2' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: 'Confirm tag' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pick a hole' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Hole 9' }));
     expect(screen.getByRole('button', { name: 'Hole 9' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Hole 2' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: 'Confirm tag' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Tag it to the 9th' })).toBeEnabled();
   });
   it('two photographs can choose the same used hole', () => {
     const assign = vi.fn(); render(<ReviewHoleTags {...props({ shots: [photo, { ...photo, id: 'q' }], assignments: { p: 2 }, assign })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tag photo 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hole 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm tag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag it to the 2nd' }));
     expect(assign).toHaveBeenCalledWith('q', 2);
   });
   it('a used hole renders exactly like every other hole in the grid', () => {
@@ -139,12 +139,12 @@ describe('COMPOSER_HOLES_1 optional assignments', () => {
     render(<ReviewHoleTags {...props({ shots: [photo, video, { ...photo, id: 'q' }], assignments: { v: 2 }, assign })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tag photo 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hole 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm tag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag it to the 2nd' }));
     expect(assign).toHaveBeenCalledWith('p', 2);
     const sheet = screen.getByRole('dialog');
     expect(sheet).toHaveTextContent('Photo tagged to the 2nd.');
     expect(sheet.querySelector('[data-chip]')).toHaveTextContent('3 / 3');
-    expect(screen.getByRole('button', { name: 'Confirm tag' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pick a hole' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Hole 9' })).toHaveAttribute('aria-pressed', 'false');
   });
   it('tapping a tagged thumbnail shows Remove tag and dims the other holes', () => {
@@ -165,7 +165,7 @@ describe('COMPOSER_HOLES_1 optional assignments', () => {
     expect(unassign).toHaveBeenCalledWith('p');
     expect(screen.getByRole('dialog')).toHaveTextContent('Tag removed. Pick the right hole.');
     expect(screen.getByRole('button', { name: 'Hole 9' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Confirm tag' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pick a hole' })).toBeDisabled();
   });
   it('with every shot tagged a row open shows the tagged state with Remove tag', () => {
     render(<ReviewHoleTags {...props({ shots: [photo, video], assignments: { p: 9, v: 2 } })} />);
@@ -180,7 +180,7 @@ describe('COMPOSER_HOLES_1 optional assignments', () => {
     render(<ReviewHoleTags {...props({ shots: [photo, video], assignments, assign })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tag video 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hole 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm tag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag it to the 2nd' }));
     expect(assign).toHaveBeenCalledWith('v', 2);
     expect(screen.getByRole('button', { name: 'All tagged' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Hole 2' })).toHaveAttribute('aria-pressed', 'false');
@@ -196,7 +196,7 @@ describe('COMPOSER_HOLES_1 optional assignments', () => {
     render(<ReviewHoleTags {...props({ shots: [photo, { ...photo, id: 'q' }], holes: [7, 9] })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tag photo 1' }));
     expect(screen.queryByRole('button', { name: 'Remove tag' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Confirm tag' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pick a hole' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Hole 7' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: 'Hole 9' })).not.toHaveStyle({ opacity: '0.4' });
   });

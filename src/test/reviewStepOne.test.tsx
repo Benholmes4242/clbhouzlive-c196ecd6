@@ -31,7 +31,6 @@ vi.mock('@/lib/transcribeAudio', () => ({ transcribeAudio: vi.fn(() => new Promi
 import { VoiceDictateButton } from '@/features/review-v2/components/VoiceDictateButton';
 import { MediaTray } from '@/features/review-v2/components/MediaTray';
 import { ReviewHoleTags } from '@/features/review-v2/components/ReviewHoleTags';
-import { SubmitBar } from '@/features/review-v2/components/SubmitBar';
 import { headerScore } from '@/features/review-v2/hooks/useReviewHeaderFacts';
 import { courseMastheadKicker } from '@/features/courses/_shared/courseRankLabels';
 import type { MediaItem } from '@/features/review-v2/types';
@@ -93,18 +92,25 @@ describe('speak card', () => {
 const item = (id: string): MediaItem => ({ id, type: 'image', previewUrl: `https://m.test/${id}.jpg`, status: 'uploaded', progress: 100 });
 
 describe('photo row', () => {
-  it('step 1 tiles are 88px with the add tile after them and chips drawn', () => {
+  // Brief 130 ruling: sizes follow the mock (92×116) and are CSS-owned by the scoped wizard sheet.
+  const wizardCss = readFileSync('src/styles/review-wizard130.css', 'utf8');
+  it('step 1 tiles are 92×116 with the add tile after them and chips drawn', () => {
     const { container } = render(<MediaTray appearance="step1" items={[item('a')]} onPick={vi.fn()} onRemove={vi.fn()} renderChip={() => <span data-chip-probe />} />);
     const add = container.querySelector('[data-step1-add]') as HTMLElement;
     expect(add.getAttribute('data-step1-add')).toBe('more');
-    expect(add.style.width).toBe('56px');
+    expect(add.className).toBe('rw-add');
+    expect(container.querySelector('.rw-tile')).not.toBeNull();
+    expect(wizardCss).toMatch(/\.rw-tile\{[^}]*width:92px;height:116px/);
+    expect(wizardCss).toMatch(/\.rw-add\{[^}]*width:92px;height:116px/);
     expect(add.parentElement!.lastElementChild).toBe(add);
     expect(container.querySelectorAll('[data-chip-probe]')).toHaveLength(1);
   });
-  it('empty step 1 shows the 88px Add with the aside beside it', () => {
+  it('empty step 1 shows the 92×116 Add with the aside beside it', () => {
     const { container } = render(<MediaTray appearance="step1" items={[]} onPick={vi.fn()} onRemove={vi.fn()} emptyAside={<span data-aside />} />);
-    expect((container.querySelector('[data-step1-add]') as HTMLElement).style.width).toBe('88px');
-    expect(container.querySelector('[data-aside]')).not.toBeNull();
+    const add = container.querySelector('[data-step1-add]') as HTMLElement;
+    expect(add.className).toBe('rw-add');
+    expect(wizardCss).toMatch(/\.rw-add\{[^}]*width:92px;height:116px/);
+    expect(add.nextElementSibling?.querySelector('[data-aside]')).not.toBeNull();
   });
 });
 
@@ -128,12 +134,3 @@ describe('hole tagger from the chip', () => {
   });
 });
 
-describe('step 1 footer', () => {
-  it('skip renders only when a skip label is given; button is 54px', () => {
-    const { container, rerender } = render(<SubmitBar appearance="step1" label="x" enabled onPress={vi.fn()} skipLabel="s" onSkip={vi.fn()} />);
-    expect(container.querySelector('[data-step1-skip]')).not.toBeNull();
-    expect((container.querySelector('button') as HTMLElement).style.height).toBe('54px');
-    rerender(<SubmitBar appearance="step1" label="x" enabled onPress={vi.fn()} skipLabel={null} />);
-    expect(container.querySelector('[data-step1-skip]')).toBeNull();
-  });
-});

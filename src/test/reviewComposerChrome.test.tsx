@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -28,14 +28,14 @@ vi.mock('@/components/mentions/MentionsComposerInput', () => ({ MentionsComposer
 vi.mock('@/features/review-v2/components/VoiceDictateButton', () => ({ VoiceDictateButton: () => null }));
 
 import ReviewComposerV2 from '@/features/review-v2/ReviewComposerV2';
-import { RV2 } from '@/features/review-v2/tokens';
 import { claimOverlayChrome, releaseOverlayChrome } from '@/lib/routeChrome';
 import { DRAFT_VERSION, writeDraft } from '@/features/review-v2/hooks/useReviewComposer';
 
 beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
 afterEach(cleanup);
 
-const canvasClaim = { id: 'review-composer', statusBarStyle: 'light', statusBarColor: 'FF16161A', shieldColor: RV2.canvas };
+// Brief 130 ruling: the wizard canvas is #0A0A0C; step 1's scrolling hero runs behind the notch.
+const canvasClaim = { id: 'review-composer', statusBarStyle: 'light', statusBarColor: 'FF0A0A0C', shieldColor: '#0A0A0C' };
 const photoClaim = { ...canvasClaim, statusBarColor: '00000000', shieldColor: 'transparent' };
 
 function mount({ overlay = false, edit = false } = {}) {
@@ -55,33 +55,24 @@ function expectOneRelease(unmount: () => void) {
   expect(releaseOverlayChrome).toHaveBeenCalledWith('review-composer');
 }
 
-it.each([false, true])('claims transparent photo then canvas after folding, overlay=%s, with one unmount release', overlay => {
+it.each([false, true])('step 1 claims transparent in create, overlay=%s, with one unmount release', overlay => {
   const view = mount({ overlay });
-  expect(view.container.querySelector('header')).toHaveAttribute('data-header-form', 'photo');
+  expect(view.container.querySelector('[data-step1-hero]')).not.toBeNull();
   expect(claimOverlayChrome).toHaveBeenLastCalledWith(photoClaim);
-  const initialCalls = vi.mocked(claimOverlayChrome).mock.calls.length;
-  fireEvent.change(view.getByRole('textbox', { name: 'Review' }), { target: { value: 'A' } });
-  expect(view.container.querySelector('header')).toHaveAttribute('data-header-form', 'compact');
-  expect(claimOverlayChrome).toHaveBeenLastCalledWith(canvasClaim);
-  expect(claimOverlayChrome).toHaveBeenCalledTimes(initialCalls + 1);
-  fireEvent.change(view.getByRole('textbox', { name: 'Review' }), { target: { value: '' } });
-  expect(claimOverlayChrome).toHaveBeenCalledTimes(initialCalls + 1);
   expectOneRelease(view.unmount);
 });
 
-it('claims canvas on step 2 and releases once', () => {
+it.each([false, true])('step 1 claims transparent in edit, overlay=%s, with one unmount release', overlay => {
+  const view = mount({ overlay, edit: true });
+  expect(view.container.querySelector('[data-step1-hero]')).not.toBeNull();
+  expect(claimOverlayChrome).toHaveBeenLastCalledWith(photoClaim);
+  expectOneRelease(view.unmount);
+});
+
+it.each([false, true])('step 2 claims canvas, overlay=%s, and releases once', overlay => {
   writeDraft('course', { v: DRAFT_VERSION, step: 3, savedAt: Date.now(), overall: null, scores: { design: null, condition: null, clubhouse: null, facilities: null }, reviewText: '', shareToFeed: true, teeLabel: null });
-  const view = mount();
-  expect(view.container.querySelector('header')).toHaveAttribute('data-header-form', 'compact');
+  const view = mount({ overlay });
+  expect(view.container.querySelector('[data-step1-hero]')).toBeNull();
   expect(claimOverlayChrome).toHaveBeenLastCalledWith(canvasClaim);
-  expect(vi.mocked(claimOverlayChrome).mock.calls.some(([claim]) => claim.shieldColor === 'transparent')).toBe(false);
-  expectOneRelease(view.unmount);
-});
-
-it('claims canvas in edit mode and releases once', () => {
-  const view = mount({ edit: true });
-  expect(view.container.querySelector('header')).toHaveAttribute('data-header-form', 'compact');
-  expect(claimOverlayChrome).toHaveBeenLastCalledWith(canvasClaim);
-  expect(vi.mocked(claimOverlayChrome).mock.calls.some(([claim]) => claim.shieldColor === 'transparent')).toBe(false);
   expectOneRelease(view.unmount);
 });

@@ -24,6 +24,7 @@ vi.mock('@/features/review-v2/lib/reviewUploadController', () => ({ subscribeToR
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 
 import { ReviewReceipt } from '@/features/review-v2/components/ReviewReceipt';
+import { ReviewStepOneHero } from '@/features/review-v2/components/ReviewStepOneHero';
 import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 
 afterEach(cleanup);
@@ -49,6 +50,27 @@ it('receipt hero uses Step 1 geometry: HERO_CONTENT padding, no height override,
   expect(hero.style.paddingTop).toBe(`${HERO_CONTENT_TOP}px`);
   expect(hero.style.paddingBottom).toBe(`${HERO_CONTENT_BOTTOM}px`);
   expect(hero.style.height).toBe('');
+});
+
+// Brief 130 ruling: rewritten to compare against ReviewStepOneHero (ReviewComposerHeader is deleted).
+it('receipt and Step 1 photo heroes produce identical box geometry', () => {
+  const receipt = render(
+    <ReviewReceipt
+      ratingId="r1" course={course} overall={7.5} scores={scores} shareToFeed={false}
+      onClubhouse={() => {}} onBack={() => {}} onNextCourse={() => {}}
+    />,
+  );
+  const stepOne = render(
+    <ReviewStepOneHero
+      courseId={course.id} courseRegion={course.region} subCountry={null} country={course.country}
+      name={course.name} thumbnail={course.thumbnail_image} facts={{ avg: null, count: 0 }}
+    />,
+  );
+  const a = heroOf(receipt.container);
+  const b = heroOf(stepOne.container);
+  expect(a.style.paddingTop).toBe(b.style.paddingTop);
+  expect(a.style.paddingBottom).toBe(b.style.paddingBottom);
+  expect(a.style.height).toBe(b.style.height);
 });
 
 it('the receipt stylesheet carries no hero height override', () => {

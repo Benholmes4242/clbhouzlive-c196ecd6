@@ -54,7 +54,7 @@ describe('provisional removal of published media', () => {
 });
 
 describe('confirm before a save that loses content', () => {
-  it('(d) clearing published text or removing a published photo raises the sheet; Keep submits nothing, Remove and save submits', () => {
+  it('(d) clearing published text or removing a published photo raises the sheet; Keep submits nothing, Save anyway submits', () => {
     expect(editLoss('Lovely links', '  ', [])).toEqual({ textRemoved: true, photos: 0, videos: 0 });
     expect(editLoss('', '', [{ type: 'image' }])).toEqual({ textRemoved: false, photos: 1, videos: 0 });
     const submit = vi.fn(); const keep = vi.fn();
@@ -63,7 +63,7 @@ describe('confirm before a save that loses content', () => {
     expect(document.querySelector('[data-edit-loss-list]')?.textContent).toBe('Your written review, 3 photos and 1 video will be removed.');
     fireEvent.click(screen.getByRole('button', { name: 'Keep them' }));
     expect(keep).toHaveBeenCalledTimes(1); expect(submit).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove and save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save anyway' }));
     expect(submit).toHaveBeenCalledTimes(1);
   });
   it('(e) no sheet when only scores change', () => {
@@ -78,6 +78,6 @@ describe('removing a review states what it takes', () => {
   it('(f) the remove-review confirm names the media count', () => {
     expect(removeReviewCopy({ photos: 3 })).toBe("This deletes your review, its 3 photos and its post. This can't be undone.");
     render(<RemoveReviewSheetV2 open onCancel={vi.fn()} onConfirm={vi.fn()} hasText photos={1} videos={2} />);
-    expect(screen.getByText("This deletes your review, its written review, its 1 photo, its 2 videos and its post. This can't be undone.")).not.toBeNull();
+    expect(screen.getByText("Your score, your words, 1 photo and 2 videos come off the course page and the Clubhouse. This can’t be undone.")).not.toBeNull();
   });
 });

@@ -109,7 +109,7 @@ describe('list rules', () => {
     expect(l.popular).toEqual(['g', 'h', 'i']);
   });
   it('explainer and Be the ordinal follow the threshold', () => {
-    expect(thresholdExplainer(3)).toBe('Two members have reviewed each of these. A third review shows their design, condition, clubhouse and facilities scores.');
+    expect(thresholdExplainer(3)).toBe('Two members have scored each of these. A third review puts all four of their scores on the course page.');
     expect(thresholdExplainer(4)).toMatch(/^Three members .* A fourth review/);
     expect(rightState({ mine: null, avg: 8, count: 3 }, 'threshold', 4)).toEqual({ kind: 'bethe', label: 'Be the fourth', count: '3 reviews' });
   });

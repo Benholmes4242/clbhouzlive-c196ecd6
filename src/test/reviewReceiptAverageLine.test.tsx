@@ -33,11 +33,9 @@ function Providers({ children }: { children: ReactNode }) { return <QueryClientP
 function receipt(overall: number | null = 7.3) {
   return render(<Providers><ReviewReceipt ratingId="rating" course={{ id: 'course', name: 'Quinta do Lago Laranjal', region: 'Algarve', country: 'Portugal' }} overall={overall} scores={{ design: 7.4, condition: 8, clubhouse: 1.4, facilities: 1.2 }} shareToFeed={false} onClubhouse={() => {}} onBack={() => {}} onNextCourse={() => {}} /></Providers>);
 }
-const firstLine = () => screen.getByText((_text, element) => {
-  const sentence = 'Quinta do Lago Laranjal is now 7.8 from 3 members';
-  return element?.tagName === 'DIV' && element.textContent === sentence
-    && !Array.from(element.querySelectorAll('*')).some(child => child.textContent === sentence);
-});
+// Brief 130 ruling: the Members' score row compares against avg_before with the "before you" wording.
+const members = () => screen.getByTestId('receipt-members');
+const comparison = /^Yours (is \d\.\d (above|below)|matches) /;
 
 describe('receipt displayed-average comparison', () => {
   it('receipt uses the same half-up category mean of 8.4 rather than the overall', () => {
@@ -47,43 +45,43 @@ describe('receipt displayed-average comparison', () => {
       onClubhouse={() => {}} onBack={() => {}} onNextCourse={() => {}} /></Providers>);
     expect(container.querySelector('.receipt-score-head b')?.textContent).toBe('8.4');
   });
-  it('names the displayed average and measures 7.3 against 7.8, not avg_before 8.1', () => {
+  it('shows the members row and measures 7.3 against avg_before 8.1, not the displayed 7.8', () => {
     receipt();
-    expect(firstLine()).toBeTruthy();
-    expect(screen.getByText('Your 7.3 is 0.5 below it')).toBeTruthy();
-    expect(screen.queryByText(/0\.8 below/)).toBeNull();
+    expect(members()).toHaveTextContent('7.8 from 3 members');
+    expect(screen.getByText('Yours is 0.8 below the first two')).toBeTruthy();
+    expect(screen.queryByText(/0\.5 below/)).toBeNull();
   });
-  it('measures an above-average 8.4 as 0.6 above 7.8', () => {
+  it('measures an above-average 8.4 as 0.3 above avg_before 8.1', () => {
     receipt(8.4);
-    expect(screen.getByText('Your 8.4 is 0.6 above it')).toBeTruthy();
+    expect(screen.getByText('Yours is 0.3 above the first two')).toBeTruthy();
   });
-  it('always shows the equality line when 7.8 matches 7.8', () => {
-    receipt(7.8);
-    expect(screen.getByText('Your 7.8 matches it')).toBeTruthy();
+  it('always shows the matches line when 8.1 matches avg_before 8.1', () => {
+    receipt(8.1);
+    expect(screen.getByText('Yours matches the first two')).toBeTruthy();
   });
-  it('uses the equality line when the absolute gap rounds below one tenth', () => {
-    receipt(7.84);
-    expect(screen.getByText('Your 7.8 matches it')).toBeTruthy();
+  it('uses the matches line when the absolute gap is under 0.05', () => {
+    receipt(8.14);
+    expect(screen.getByText('Yours matches the first two')).toBeTruthy();
   });
-  it('shows the first-member title and score sub with one rating', () => {
+  it('shows "Yours is the first" and the score sub with one rating', () => {
     if (!fixture.receipt) throw new Error('Missing receipt fixture');
     fixture.receipt.rating_count = 1;
     receipt();
-    const line = screen.getByText((_text, element) => element?.className === 'receipt-impact-title' && element.textContent === "You're the first member to review Quinta do Lago Laranjal");
-    expect(line.parentElement?.children).toHaveLength(2);
-    expect(screen.queryByText(/is 0\.[0-9] (above|below) it|matches it/)).toBeNull();
+    expect(members()).toHaveTextContent('Yours is the first');
+    expect(members()).toHaveTextContent('Your 7.3 stands until others add theirs');
+    expect(screen.queryByText(comparison)).toBeNull();
   });
-  it('shows the first-member title and score sub when the community average is null', () => {
+  it('shows "Yours is the first" and the score sub when the community average is null', () => {
     if (!fixture.receipt) throw new Error('Missing receipt fixture');
     fixture.receipt.community_avg = null;
     receipt();
-    const line = screen.getByText((_text, element) => element?.className === 'receipt-impact-title' && element.textContent === "You're the first member to review Quinta do Lago Laranjal");
-    expect(line.parentElement?.children).toHaveLength(2);
-    expect(screen.queryByText(/is 0\.[0-9] (above|below) it|matches it/)).toBeNull();
+    expect(members()).toHaveTextContent('Yours is the first');
+    expect(members()).toHaveTextContent('Your 7.3 stands until others add theirs');
+    expect(screen.queryByText(comparison)).toBeNull();
   });
   it('does not invent a comparison without an overall score', () => {
     receipt(null);
-    expect(firstLine()).toBeTruthy();
-    expect(screen.queryByText(/is 0\.[0-9] (above|below) it|matches it/)).toBeNull();
+    expect(members()).toHaveTextContent('7.8 from 3 members');
+    expect(screen.queryByText(comparison)).toBeNull();
   });
 });

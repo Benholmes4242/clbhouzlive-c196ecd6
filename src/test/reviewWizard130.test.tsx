@@ -259,3 +259,21 @@ describe('review tag notifications (server live)', () => {
     expect(resolveKind({ notif_type: 'tag', data: { source_type: 'review' } } as never).left).toBe('actor');
   });
 });
+
+import { ReviewStepOneHero } from '@/features/review-v2/components/ReviewStepOneHero';
+describe('step 1 hero reference line (replaces the removed header-form tests)', () => {
+  const hero = (facts: { avg: number | null; count: number }) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter>
+    <ReviewStepOneHero courseId="course" courseRegion="Berkshire" subCountry={null} country="England" name="Bearwood Lakes Golf Club" thumbnail="/hero.jpg" facts={facts} />
+  </MemoryRouter></QueryClientProvider>);
+  it('leads with the "{avg} from {n} members" figure when the course has reviews', () => {
+    const view = hero({ avg: 7.84, count: 12 });
+    const ref = required(view.container, '[data-header-reference]');
+    expect(ref.firstElementChild?.tagName).toBe('B');
+    expect(ref.firstElementChild).toHaveTextContent('7.8');
+  });
+  it('omits it when the course has no reviews', () => {
+    const view = hero({ avg: null, count: 0 });
+    expect(view.container.querySelector('[data-header-reference]')).toBeNull();
+    expect(view.container.querySelector('[data-header-reference] b')).toBeNull();
+  });
+});

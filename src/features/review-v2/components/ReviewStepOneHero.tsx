@@ -65,7 +65,7 @@ export function ReviewStepOneHero({
   const hasReference = !!score || refParts.length > 0;
   return (
     <div className="rw-hero" data-step1-hero>
-      <ReviewCourseHero className="rw-hero-photo" objectPosition="center 46%" courseId={courseId} courseRegion={courseRegion} subCountry={subCountry} country={country} name={name} thumbnail={thumbnail} reference={hasReference ? (
+      <ReviewCourseHero objectPosition="center 46%" courseId={courseId} courseRegion={courseRegion} subCountry={subCountry} country={country} name={name} thumbnail={thumbnail} reference={hasReference ? (
         <div data-header-reference className="tabular-nums lining-nums" style={{ fontSize: 13, fontWeight: 600, color: SURFACE.dark.body }}>
           {score && <><b style={{ fontWeight: 700, color: '#F8FAFC' }}>{score.avg}</b> {fromMembers}{refParts.length > 0 && <RefSep />}</>}
           {refParts.map((part, i) => <Fragment key={i}>{i > 0 && <RefSep />}{part}</Fragment>)}

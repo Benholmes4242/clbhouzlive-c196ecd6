@@ -95,7 +95,7 @@ export function ReviewReceipt({ ratingId, pending, course, overall, scores, shar
     <WizardIslands name={short} folded={folded} leading="close" onLeading={() => action('close')} canPreview={false} onPreview={() => {}} showPreview={false} />
     <div className="receipt-content" ref={contentRef}>
       <div className="rw-hero" data-receipt-hero>
-        <ReviewCourseHero className="rw-hero-photo" objectPosition="center 46%" courseId={course.id} name={course.name} courseRegion={course.region} subCountry={course.sub_country} country={course.country} thumbnail={course.thumbnail_image} />
+        <ReviewCourseHero objectPosition="center 46%" courseId={course.id} name={course.name} courseRegion={course.region} subCountry={course.sub_country} country={course.country} thumbnail={course.thumbnail_image} />
         <div ref={heroSentinel} aria-hidden className="rw-hero-sentinel" />
       </div>
       <div className="receipt-status" data-testid="receipt-status" data-tone={status.tone} data-phase={live ? 'live' : failed ? 'failed' : 'posting'}>

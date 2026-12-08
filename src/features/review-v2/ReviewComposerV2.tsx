@@ -1,3 +1,4 @@
+import { SECTION_TITLE } from '@/lib/tokens/type';
 import { mediaCountKey } from './lib/mediaUploadSummary';
 /**
  * ReviewComposerV2 - steps 2 and 3 of the unified composer's review path.
@@ -966,7 +967,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
 
           <section data-step1-heading className="rw-heading">
             <div className="pw-kicker">{t('step', { ns: 'composerFlow', n: 1, m: 2, defaultValue: 'Step 1 of 2' })}</div>
-            <h1>{t(isEditMode ? 'review.wizard.stepOne.headingEdit' : 'review.wizard.stepOne.headingStep1')}</h1>
+            <h1 style={{ ...SECTION_TITLE }}>{t(isEditMode ? 'review.wizard.stepOne.headingEdit' : 'review.wizard.stepOne.headingStep1')}</h1>
             <p>{t(isEditMode ? 'review.wizard.stepOne.ledeEdit' : 'review.wizard.stepOne.ledeStep1')}</p>
           </section>
 

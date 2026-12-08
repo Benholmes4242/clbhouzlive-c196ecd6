@@ -66,7 +66,7 @@ function mount(edit = false) {
 async function receiptA() { fireEvent.click(screen.getByTestId('primary')); await screen.findByTestId('receipt-score-card'); expect(h.submit).toHaveBeenCalledWith(expect.objectContaining({ courseId: 'a' })); }
 function expectNewB() {
   expect(screen.queryByTestId('receipt-status')).toBeNull();
-  expect(Array.from(document.querySelectorAll('header [data-photo-header] div')).some((d) => d.textContent === 'Course B')).toBe(true);
+  expect(Array.from(document.querySelectorAll('[data-step1-hero] [data-photo-header] div')).some((d) => d.textContent === 'Course B')).toBe(true);
   expect(document.querySelector('[data-step1-words]')).not.toBeNull();
   expect(h.state.overall).toBeNull(); expect(h.state.scores).toEqual(emptyScores); expect(h.state.reviewText).toBe('');
 }

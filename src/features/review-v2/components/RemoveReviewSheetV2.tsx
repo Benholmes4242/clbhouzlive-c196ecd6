@@ -5,6 +5,8 @@
 
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { SECTION_TITLE } from '@/lib/tokens/type';
+import { RV2 } from '../tokens';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 
 interface Props {
@@ -48,7 +50,7 @@ export function RemoveReviewSheetV2({ open, submitting, onCancel, onConfirm, has
       <div className="rw-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="rw-grabber" />
         <div className="rw-sheet-head">
-          <h2 id="rw-remove-title" className="rw-sheet-title">Remove your review?</h2>
+          <h2 id="rw-remove-title" className="rw-sheet-title" style={{ ...SECTION_TITLE, color: RV2.ink }}>Remove your review?</h2>
           <button type="button" aria-label="Close" className="rw-sheet-close" onClick={onCancel}><X strokeWidth={2.4} /></button>
         </div>
         <p className="rw-sheet-lede">{removeReviewLede({ hasText, photos, videos, course })}</p>

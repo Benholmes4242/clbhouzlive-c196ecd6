@@ -19,11 +19,15 @@ describe('brief 13 heading canon', () => {
   });
 
   it('Review v2 Remove review sheet title spreads SECTION_TITLE', () => {
-    expect(src('features/review-v2/components/RemoveReviewSheetV2.tsx')).toMatch(/\.\.\.SECTION_TITLE, color: RV2\.ink \}\}>Remove review\?/);
+    expect(src('features/review-v2/components/RemoveReviewSheetV2.tsx')).toMatch(/\.\.\.SECTION_TITLE, color: RV2\.ink \}\}>Remove your review\?/);
   });
 
-  it('ReviewComposerV2 step heading keeps 24 and takes -0.035em / 1.05', () => {
-    expect(src('features/review-v2/ReviewComposerV2.tsx')).toMatch(/<h1 style=\{\{ fontSize: 24, fontWeight: 700, letterSpacing: '-0\.035em', lineHeight: 1\.05,/);
+  it('ReviewComposerV2 step 1 title spreads SECTION_TITLE; step 2 heading keeps 24 / -0.035em / 1.05', () => {
+    const text = src('features/review-v2/ReviewComposerV2.tsx');
+    expect(text).toMatch(/<h1 style=\{\{ \.\.\.SECTION_TITLE \}\}>\{t\(isEditMode \? 'review\.wizard\.stepOne\.headingEdit'/);
+    expect(src('features/review-v2/components/ReviewScoreHeadings.tsx')).toContain('<h1 className="review-score-heading">');
+    expect(src('styles/review-wizard130.css')).toContain('.rw130 .review-score-heading{font-size:24px}');
+    expect(src('index.css')).toMatch(/\.review-score-heading \{[^}]*letter-spacing:-0\.035em; line-height:1\.05;/);
   });
 
   it('admin Settings Diagnostics sheet title spreads SECTION_TITLE', () => {

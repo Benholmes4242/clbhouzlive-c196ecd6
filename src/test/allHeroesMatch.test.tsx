@@ -49,7 +49,9 @@ describe('ALL_HEROES_MATCH step 0 — the shared fade', () => {
 describe('ALL_HEROES_MATCH review wizard step 1', () => {
   it('the photo header flows from the shared reference', () => {
     expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
-    expect(src('features/review-v2/components/reviewComposerHeader.css')).toContain('.rv2-header--photo { height: auto; }');
+    // Brief 130 ruling: ReviewStepOneHero renders ReviewCourseHero in its default branch (no class, no height).
+    expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).toMatch(/<ReviewCourseHero objectPosition=/);
+    expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).not.toMatch(/height=|safe-area-inset/);
   });
   it('the fade ends on the wizard canvas and the masthead is the photo band', () => {
     const hero = src('features/review-v2/components/ReviewCourseHero.tsx');
@@ -184,7 +186,9 @@ describe('HERO_350 — every photo hero is 350px with the notch counted inside',
   });
   it('the review photo header flows with no safe-area term', () => {
     expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
-    expect(src('features/review-v2/components/reviewComposerHeader.css')).toContain('.rv2-header--photo { height: auto; }');
+    // Brief 130 ruling: ReviewStepOneHero renders ReviewCourseHero in its default branch (no class, no height).
+    expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).toMatch(/<ReviewCourseHero objectPosition=/);
+    expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).not.toMatch(/height=|safe-area-inset/);
   });
   it('the golfer cover band flows with no safe-area term', () => {
     const band = src('components/profile/hero/ProfileCoverBand.tsx');

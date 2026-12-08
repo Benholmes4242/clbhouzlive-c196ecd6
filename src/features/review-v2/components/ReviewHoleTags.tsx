@@ -127,7 +127,7 @@ export function ReviewHoleTags(props: Props) {
         <div data-sheet-body className="overflow-y-auto flex flex-col gap-3" style={{ paddingTop: 10, paddingLeft: 16, paddingRight: 16, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', willChange: 'transform' }}>
           <div className="rw-grabber" style={{ marginBottom: 2 }} />
           <div className="hole-photo-batch-top" style={{ marginTop: -6 }}>
-            <SheetTitle className="rw-sheet-title" style={{ marginTop: 16 }}>Which hole is this?</SheetTitle>
+            <SheetTitle className="hole-photo-fast-title canon-sheet-title">Which hole is this?</SheetTitle>
             <button type="button" className="rw-sheet-close" style={{ marginTop: 16 }} aria-label="Close" onClick={closeSheet}><X strokeWidth={2.4} /></button>
           </div>
           <SheetDescription className="hole-photo-fast-lede">{`${props.shots.length} ${props.shots.length === 1 ? 'photo' : 'photos'}. Tap any one to tag it.`}</SheetDescription>

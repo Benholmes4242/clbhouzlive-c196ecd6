@@ -23,8 +23,12 @@ describe('HERO_START_LINE ruling', () => {
   });
   it('keeps the review offset measured, with the first-paint fallback', () => {
     const text = source('features/review-v2/ReviewComposerV2.tsx');
-    expect(text).toContain("style.setProperty('--review-header-height', `${header.getBoundingClientRect().height}px`)");
-    expect(text).toContain('var(--review-header-height, ${HERO_PHOTO_HEIGHT}px)');
+    // Brief 130 ruling: the deleted ReviewComposerHeader / --review-header-height give way to
+    // ReviewStepOneHero, which flows from the shared start line (default ReviewCourseHero branch).
+    const hero = source('features/review-v2/components/ReviewStepOneHero.tsx');
+    expect(text).toContain('<ReviewStepOneHero');
+    expect(hero).toMatch(/<ReviewCourseHero objectPosition=/);
+    expect(source('features/review-v2/components/ReviewCourseHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
     expect(text).not.toContain('PHOTO_HEADER_H_CSS');
   });
   it('shares the reference across every converted hero and named skeleton', () => {
