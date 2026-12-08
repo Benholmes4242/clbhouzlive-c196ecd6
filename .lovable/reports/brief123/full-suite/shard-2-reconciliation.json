@@ -1,0 +1,16 @@
+{
+  "shard": 2,
+  "recordBytes": 1083415,
+  "success": true,
+  "tests": 3640,
+  "passed": 3640,
+  "failed": 0,
+  "pending": 0,
+  "files": 268,
+  "expectedFiles": 268,
+  "expectedTests": 3640,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": []
+}
