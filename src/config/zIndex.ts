@@ -10,6 +10,9 @@
 export const Z = {
   // Base UI layers
   header: 1000,
+  // Brief 135 Post or review picker: above the top chrome, below sheetBackdrop so
+  // Review a golf course still opens over it. The nav rises to postPicker + 1.
+  postPicker: 1410,
   nav: 999,
   // The floating bottom nav's real layer; deliberately below sheets, drawers, dialogs and croppers.
   bottomNav: 100,

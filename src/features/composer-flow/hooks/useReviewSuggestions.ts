@@ -11,7 +11,7 @@
  * exclusion or count read must not offer a course.
  * user_follows.follower_id -> following_id is the app's outgoing people graph.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { format } from 'date-fns';
@@ -163,4 +163,9 @@ export function useReviewSuggestions(open: boolean) {
     staleTime: 60_000,
     queryFn: () => userId ? loadReviewSuggestions(userId, t) : Promise.resolve([]),
   });
+}
+/** Brief 135: the nav slot warms this exact query on pointerdown, so the picker's chips are usually ready when it opens. */
+export function prefetchReviewSuggestions(client: QueryClient, userId: string | null | undefined, t: TFunction<'composerFlow'>) {
+  if (!userId) return;
+  void client.prefetchQuery({ queryKey: ['composer-review-suggestions', userId], staleTime: 60_000, queryFn: () => loadReviewSuggestions(userId, t) });
 }

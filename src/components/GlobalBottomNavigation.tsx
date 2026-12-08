@@ -26,6 +26,11 @@ import { useComposerFlowStore } from '@/features/composer-flow/composerFlowStore
 import { nextHandoffAction } from '@/features/composer-flow/handoffRules';
 import { NAV_CLEARANCE, NAV_PILL_H_FALLBACK, NAV_PILL_H_VAR } from '@/lib/navClearance';
 import { INK_ON_LIGHT, MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfaces';
+import { Camera, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { useProfileData } from '@/hooks/useProfileData';
+import { prefetchReviewSuggestions } from '@/features/composer-flow/hooks/useReviewSuggestions';
 
 
 /**
@@ -38,7 +43,7 @@ const LIVE_DIM = (() => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0.62)`;
 })();
 
-/* Centre tab (centred option B): cap-trimmed words and ink-cropped arrows
+/* Centre tab (centred option B; Brief 135 camera row): cap-trimmed words and the camera
    share even gaps; unsupported text-box keeps centred line-height boxes.
    Labels share the other tabs' style; the -0.13em right margin cancels
    trailing tracking so each word centres. */
@@ -51,11 +56,7 @@ export function PostReviewMark({ color }: { color: string }) {
   return (
     <>
       <span aria-hidden="true" className="post-review-word" data-post-review-row="post" style={{ ...POST_REVIEW_WORD, color }}>Post</span>
-      <svg aria-hidden="true" data-post-review-row="arrows" width={14} height={11.9} viewBox="0 1.8 24 20.4" style={{ display: 'block' }}
-        fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 7H20M16 3l4 4-4 4" />
-        <path d="M16 17H4M8 13l-4 4 4 4" />
-      </svg>
+      <Camera aria-hidden="true" data-post-review-row="camera" width={15} height={15} size={15} color={color} strokeWidth={2.2} style={{ display: 'block' }} />
       <span aria-hidden="true" className="post-review-word" data-post-review-row="review" style={{ ...POST_REVIEW_WORD, color }}>Review</span>
     </>
   );
@@ -164,6 +165,9 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   // query, and leaving Discover writes the stamp, which zeroes it.
   const discoverNewCount = useDiscoverNewTotal();
   const [createOpen, setCreateOpen] = useState(false);
+  const { t: tFlow } = useTranslation('composerFlow');
+  const queryClient = useQueryClient();
+  const { profile: navProfile } = useProfileData();
 
   const theme = useNavTheme();
   const tokens = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
@@ -285,7 +289,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
     HIDDEN_ROUTES.includes(location.pathname) ||
     HIDDEN_ROUTE_PREFIXES.some(prefix => location.pathname.startsWith(prefix)) ||
     HIDDEN_ROUTE_PATTERNS.some(re => re.test(location.pathname));
-  const showNavigation = isVisible && !shouldHideForRoute;
+  // Brief 135: the picker's Close lives in the nav, so it is forced visible while open.
+  const showNavigation = (isVisible && !shouldHideForRoute) || createOpen;
 
   // The pill MEASURES ITSELF into --nav-pill-h, and --bottom-nav-height carries
   // the full clearance expression (pill + 20px gap + 16px breathing + home
@@ -315,14 +320,17 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   // Chrome hidden — reflect in a11y.
   useEffect(() => {
     if (!navRef.current) return;
-    const isHidden = chromeState === 'hidden';
+    // Brief 135: the open picker forces the nav visible; its inert items keep
+    // the tabIndex React gives them.
+    const isHidden = chromeState === 'hidden' && !createOpen;
     navRef.current.setAttribute('aria-hidden', String(isHidden));
+    if (createOpen) return;
     const els = navRef.current.querySelectorAll('button, a, input');
     els.forEach(el => {
       if (isHidden) el.setAttribute('tabindex', '-1');
       else el.removeAttribute('tabindex');
     });
-  }, [chromeState]);
+  }, [chromeState, createOpen]);
 
   const handleTabClickWithCamera = (tab: { id: string; path: string | null; isAction?: boolean }) => {
     if (tab.isAction && tab.id === 'post') {
@@ -404,7 +412,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
               left: 0,
               right: 0,
               bottom: 20,
-              zIndex: guestRaised ? GUEST_RAISED_Z.nav : Z.bottomNav,
+              zIndex: createOpen ? Z.postPicker + 1 : guestRaised ? GUEST_RAISED_Z.nav : Z.bottomNav,
               pointerEvents: 'none',
               display: 'flex',
               justifyContent: 'center',
@@ -451,16 +459,16 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                   const Icon = tab.icon;
                   const badgeCount = badges[tab.id] ?? 0;
 
-                  // The composer action is the app's ONE sanctioned amber control (create
-                  // action). Every other tab — Tour included — is the ink/dim
-                  // pair, except that Tour swaps ink/dim for the live green
-                  // pair while play is genuinely in progress (state, not
-                  // identity). Same active/inactive relationship, same alpha.
+                  // Every tab, the Post / Review slot included (Brief 135), is the
+                  // ink/dim pair; the slot is full ink while its picker is open.
+                  // Tour swaps ink/dim for the live green pair while play is
+                  // genuinely in progress (state, not identity). Same
+                  // active/inactive relationship, same alpha.
                   const iconColor =
                     tab.id === 'post'
-                      ? isActive
-                        ? '#F7931E'
-                        : 'rgba(247,147,30,0.72)'
+                      ? isActive || createOpen
+                        ? tokens.ink
+                        : tokens.dim
                       : tab.id === 'tourhub' && tourLive
                         ? isActive
                           ? LIVE_INK
@@ -472,22 +480,27 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
 
 
                   return (
-                    <li key={tab.id} data-nav-slot={tab.id} style={{ flex: tab.id === 'post' ? 1.15 : 0.96, display: 'flex', justifyContent: 'center' }}>
+                    <li key={tab.id} data-nav-slot={tab.id} data-inert={(createOpen && tab.id !== 'post') || undefined} style={{ flex: tab.id === 'post' ? 1.15 : 0.96, display: 'flex', justifyContent: 'center', ...(createOpen && tab.id !== 'post' ? { opacity: 0.28, pointerEvents: 'none' as const } : null) }}>
                       {tab.id === 'post' ? (
                         <button
                           type="button"
-                          aria-label="Post or review"
-                          aria-current={isActive ? 'page' : undefined}
+                          aria-label={createOpen ? tFlow('close', { defaultValue: 'Close' }) : 'Post or review'}
+                          aria-expanded={createOpen ? true : undefined}
+                          aria-current={isActive && !createOpen ? 'page' : undefined}
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
+                            if (createOpen) { setCreateOpen(false); return; }
                             handleTabClickWithCamera(tab);
                           }}
-                          onPointerDown={() => warmChunkOnce('composer')}
+                          onPointerDown={() => {
+                            warmChunkOnce('composer');
+                            if (!createOpen) prefetchReviewSuggestions(queryClient, navProfile?.id, tFlow);
+                          }}
                           style={{
                             appearance: 'none',
                             border: 0,
-                            background: isActive ? tokens.lozenge : 'transparent',
+                            background: isActive && !createOpen ? tokens.lozenge : 'transparent',
                             color: iconColor,
                             padding: '0 3px',
                             boxSizing: 'border-box',
@@ -505,12 +518,20 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                             transition: BUTTON_TRANSITION,
                           }}
                         >
-                          <PostReviewMark color={iconColor} />
+                          {createOpen ? (
+                            <>
+                              <X aria-hidden="true" data-post-review-row="close-icon" size={20} color={tokens.ink} strokeWidth={2.4} style={{ display: 'block' }} />
+                              <span aria-hidden="true" className="post-review-word" data-post-review-row="close" style={{ ...POST_REVIEW_WORD, color: tokens.ink }}>{tFlow('nav.close', { defaultValue: 'Close' })}</span>
+                            </>
+                          ) : (
+                            <PostReviewMark color={iconColor} />
+                          )}
                         </button>
                       ) : (
                       <button
                         type="button"
                         aria-label={tab.id === 'tourhub' && tourLive ? 'Tour, live now' : tab.label}
+                        tabIndex={createOpen ? -1 : undefined}
                         aria-current={isActive ? 'page' : undefined}
                         onClick={(e) => {
                           e.preventDefault();

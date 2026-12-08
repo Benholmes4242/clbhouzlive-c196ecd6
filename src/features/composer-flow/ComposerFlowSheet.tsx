@@ -1,5 +1,7 @@
 /**
  * ComposerFlowSheet — direct Post or Review entry, not a numbered step.
+ * Brief 135: renders the full-screen PostReviewPicker instead of a BottomSheet;
+ * name, props and file are kept for the nav import and test mocks.
  * File inputs belong to their buttons and click in the user-activation tick.
  * Suggestion/read ownership lives in useReviewSuggestions; handoff remains shared.
  *
@@ -17,32 +19,32 @@
  */
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Camera, Images, Search, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { afterSheetHistorySettled } from '@/components/ui/sheetHistory';
 import { useProfileData } from '@/hooks/useProfileData';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import BottomSheet from '@/features/post-v2/components/BottomSheet';
 import ReviewCourseSearchSheet from './ReviewCourseSearchSheet';
+import PostReviewPicker from './PostReviewPicker';
 import { MAX_MEDIA } from '@/features/post-v2/hooks/useStageComposer';
 import { useComposerFlowStore } from './composerFlowStore';
-import { useReviewSuggestions } from './hooks/useReviewSuggestions';
+import { useReviewSuggestions, type ReviewSuggestion } from './hooks/useReviewSuggestions';
 import './post-or-review.css';
 
 interface Props { open: boolean; onClose: () => void; returnPath?: string }
 export default function ComposerFlowSheet({ open, onClose, returnPath }: Props) {
-  const { t } = useTranslation('composerFlow');
   const { profile } = useProfileData();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const openPostStudio = usePostStudioStore(s => s.openPostStudio);
   const beginHandoff = useComposerFlowStore(s => s.beginHandoff);
   const [courseOpen, setCourseOpen] = useState(false);
-  const camera = useRef<HTMLInputElement>(null);
-  const library = useRef<HTMLInputElement>(null);
   const suggestions = useReviewSuggestions(open);
   const courses = suggestions.isError ? [] : suggestions.data ?? [];
+  // Brief 135: the chips are decided when the picker opens and never added
+  // while it stays open, so nothing in the Review tile moves.
+  const [chips, setChips] = useState<ReviewSuggestion[] | null>(null);
+  if (open && chips === null) setChips(courses.slice(0, 2));
+  if (!open && chips !== null) setChips(null);
   const pendingNav = useRef<string | null>(null);
   const navigateAfterClose = (to: string) => { pendingNav.current = to; onClose(); };
   useEffect(() => {
@@ -67,48 +69,13 @@ export default function ComposerFlowSheet({ open, onClose, returnPath }: Props) 
     onClose();
   };
   return <>
-    <BottomSheet open={open && !courseOpen} onClose={onClose} surfaceClassName="post-or-review-surface pw134-sheet">
-      <div className="post-or-review pw128-sheet">
-        <header className="post-or-review-header">
-          <h1>{t('title')}</h1>
-          <button type="button" className="pw-close post-or-review-close" aria-label={t('close')} onClick={onClose}><X size={14} strokeWidth={2.2} /></button>
-        </header>
-        <div className="post-or-review-body">
-          <section data-entry-section="review">
-            <div className="pw-head"><span className="pw-kicker">Review</span></div>
-            <p className="pw-lead">Score a course out of 10 and say how it plays.</p>
-            <button type="button" className="pw-field post-or-review-search" onClick={() => setCourseOpen(true)}><Search size={17} /><span>Find a course to review</span></button>
-            {courses.length > 0 && <div className="post-or-review-suggestions">
-              {courses.slice(0, 2).map(c => <button type="button" key={c.courseId} className="post-or-review-suggestion" onClick={() => {
-                analyticsEvents.track('composer_course_source', { source: 'suggested', reason: c.reasonKind });
-                review(c.courseId);
-              }}>
-                {c.thumbnail && <img src={c.thumbnail} alt="" />}
-                <span className="post-or-review-tile-shade" />
-                <span className="post-or-review-course"><strong>{c.courseName}</strong><small>{c.reason}</small></span>
-                <span className="post-or-review-pill">Review</span>
-              </button>)}
-            </div>}
-          </section>
-          <section className="pw-section" data-entry-section="post">
-            <div className="pw-head"><span className="pw-kicker">Post</span></div>
-            <p className="pw-lead">Photos or video for the Clubhouse. Tag the course, the hole and anyone in it.</p>
-            <div className="post-or-review-actions">
-              <div className="pw-input-owner">
-                <button type="button" className="pw-pill post-or-review-library" onClick={e => { if (e.target !== library.current) library.current?.click(); }}><Images size={16} />Choose from library
-                  <input ref={library} type="file" accept="image/*,video/*" multiple className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={e => post('library', e)} />
-                </button>
-              </div>
-              <div className="pw-input-owner">
-                <button type="button" className="pw-pill pw-pill-outline post-or-review-camera" onClick={e => { if (e.target !== camera.current) camera.current?.click(); }}><Camera size={16} />Take photo or video
-                  <input ref={camera} type="file" accept="image/*,video/*" capture="environment" className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={e => post('camera', e)} />
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-    </BottomSheet>
+    <PostReviewPicker open={open && !courseOpen} onClose={onClose} chips={chips ?? []}
+      onFindCourse={() => setCourseOpen(true)}
+      onChip={c => {
+        analyticsEvents.track('composer_course_source', { source: 'suggested', reason: c.reasonKind });
+        review(c.courseId);
+      }}
+      onFiles={post} />
     <ReviewCourseSearchSheet open={courseOpen} userId={profile?.id ?? null} onClose={() => setCourseOpen(false)}
       onBeforeRequest={() => setCourseOpen(false)}
       onPick={id => {

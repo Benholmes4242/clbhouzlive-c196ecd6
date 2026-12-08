@@ -27,5 +27,21 @@
     "followed_other": "Reviewed by {{name}} + {{n}} you follow",
     "popular_one": "{{count}} review this month",
     "popular_other": "{{count}} reviews this month"
+  },
+  "picker": {
+    "review": {
+      "title": "Review a course",
+      "line": "Score it out of 10 and say how it plays.",
+      "find": "Find a course"
+    },
+    "post": {
+      "title": "Post photos or video",
+      "line": "For the Clubhouse. Tag the course, the hole and anyone in it.",
+      "library": "Library",
+      "camera": "Camera"
+    }
+  },
+  "nav": {
+    "close": "Close"
   }
 }

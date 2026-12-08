@@ -1,17 +1,4 @@
-/* Brief 128 entry-only geometry. File inputs remain anchored to their own buttons. */
+/* Brief 128 entry-only geometry. Brief 135 removed the entry sheet's own rules;
+   the surface stays for KeyboardSearchSheet (review course search, club search). */
 .post-or-review-surface {background:var(--pw-canvas)!important;border-radius:24px 24px 0 0!important;padding-bottom:0!important;position:relative}
 .post-or-review-surface>div:first-child{position:absolute;top:0;left:0;right:0;pointer-events:none}
-.post-or-review{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
-.post-or-review-header{display:flex;align-items:center;padding:26px 16px 0 20px;gap:12px}
-.post-or-review-header h1{flex:1;margin:0;font-size:21px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
-.post-or-review-body{margin-top:26px}
-.post-or-review-search{justify-content:flex-start;text-align:left}
-.post-or-review-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 16px 0}
-.post-or-review-suggestion{position:relative;isolation:isolate;height:168px;min-width:0;border-radius:18px;overflow:hidden;padding:0;border:0;background:var(--pw-empty);color:var(--pw-ink);text-align:left}
-.post-or-review-suggestion>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.post-or-review-tile-shade{position:absolute;inset:0;background:var(--pw-tile-shade)}
-.post-or-review-course{position:absolute;left:12px;right:12px;bottom:12px;min-width:0}
-.post-or-review-course strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-.post-or-review-course small{display:block;font-size:11px;font-weight:400;color:var(--pw-photo-mute);margin-top:4px;overflow-wrap:anywhere}
-.post-or-review-pill{position:absolute;top:10px;right:10px;border-radius:999px;padding:5px 9px;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--pw-glass);border:1px solid var(--pw-chip-edge);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.post-or-review-actions{display:flex;flex-direction:column;gap:8px;margin:14px 16px 0}

@@ -1,0 +1,47 @@
+/* Brief 135 Post or review picker (mock135). Nothing scales: press feedback is none. */
+.prp{position:fixed;inset:0;touch-action:none}
+.prp-blur{position:absolute;inset:0;background:rgba(10,10,12,.92)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .prp-blur{-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);background:rgba(10,10,12,.55)}
+}
+.prp-col{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:10px}
+.prp-tile{flex:1 1 0;min-height:0;position:relative;box-sizing:border-box;border-radius:28px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F8FAFC;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.prp-tile:focus-visible{box-shadow:0 0 0 2px #F7931E}
+.prp-disc{flex:none;width:56px;height:56px;border-radius:50%;background:#F8FAFC;color:#0A0A0C;display:grid;place-items:center}
+.prp-disc svg{width:24px;height:24px;display:block}
+.prp-title{margin:16px 0 0;font-size:28px;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:#F8FAFC}
+.prp-line{margin:6px 0 0;font-size:14.5px;font-weight:400;line-height:1.4;color:rgba(248,250,252,.66);max-width:280px}
+.prp-tile[data-tight] .prp-line{display:none}
+.prp-chips{margin-top:16px;display:flex;justify-content:center;flex-wrap:nowrap;gap:8px;width:100%}
+.prp-chip{box-sizing:border-box;display:block;min-width:0;max-width:calc(50% - 4px);height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#F8FAFC;font:inherit;font-size:12.5px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.prp-chips[data-count="1"] .prp-chip{max-width:100%}
+.prp-actions{margin-top:20px;width:100%;max-width:320px;display:flex;gap:8px}
+.prp-actions .pw-input-owner{flex:1 1 0;min-width:0;display:flex}
+.prp-btn{flex:1 1 0;min-width:0;width:100%;height:46px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.28);color:#F8FAFC;cursor:pointer;position:relative}
+.prp-btn svg{width:16px;height:16px;flex:none}
+.prp-btn[data-filled]{background:#F8FAFC;color:#0A0A0C;border-color:#F8FAFC}
+@media (max-width:359.98px){
+  .prp-tile{padding:14px;border-radius:24px}
+  .prp-disc{width:44px;height:44px}.prp-disc svg{width:20px;height:20px}
+  .prp-title{font-size:23px;margin-top:10px}
+  .prp-actions{margin-top:12px}.prp-btn{height:42px;font-size:11px}
+  .prp-chips{margin-top:10px;gap:6px}.prp-chip{height:30px;padding:0 10px;font-size:11.5px;line-height:28px}
+  .prp-chips:not([data-count="1"]) .prp-chip{max-width:calc(50% - 3px)}
+}
+@media (min-width:430px){.prp-title{font-size:30px}}
+/* Motion: 220ms in, 180ms out, Post 40ms behind Review; no scale. */
+.prp-blur{animation:prp-fade 220ms ease-out both}
+.prp-tile{animation:prp-rise 220ms cubic-bezier(.2,.8,.2,1) both}
+.prp-tile[data-tile=post]{animation-delay:40ms}
+.prp[data-closing] .prp-blur{animation:prp-fade-out 180ms ease-in both}
+.prp[data-closing] .prp-tile{animation:prp-sink 180ms cubic-bezier(.8,.2,.8,.2) both}
+.prp[data-closing] .prp-tile[data-tile=review]{animation-delay:40ms}
+.prp[data-closing] .prp-tile[data-tile=post]{animation-delay:0ms}
+@keyframes prp-fade{from{opacity:0}to{opacity:1}}
+@keyframes prp-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes prp-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes prp-sink{from{opacity:1;transform:none}to{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){
+  .prp-blur,.prp-tile{animation:prp-fade 150ms ease-out both!important}
+  .prp[data-closing] .prp-blur,.prp[data-closing] .prp-tile{animation:prp-fade-out 150ms ease-out both!important}
+}
