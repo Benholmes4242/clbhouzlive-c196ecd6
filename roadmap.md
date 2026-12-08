@@ -1,5 +1,11 @@
 # Brief 115 — Golf club profile
 
+## Brief 123 — Coaching results by starting handicap
+- [x] Build the server-owned levels card on all four results surfaces, privacy/under-three states, viewer marks, visibility switch, remembered loading shell and six-point results sheet.
+- [x] Add `coachLevels123` (70 tests); apply only Ben's approved cb116 five-to-six assertion and comment-delimiter correction. All 86 affected files pass 1,985/1,985.
+- [x] Run and commit four sequential foreground JSON shards; every filename/count reconciles to 12,872/12,872 across 1,073/1,073, with only coachLevels123 +70/+1 over Brief 119.
+- [ ] Requested signed-in 390px/320px coach/team/visitor captures and switch/readback checks remain unverified; signed-in preview access is unavailable and Ben checks on device.
+
 ## Brief 119 — Top 100 tab
 - [x] Implement picker, shared heads/chart counts, uncapped near rail, board-owned hundred block, list controls/cards and shells; both leaderboard rulings resolved.
 - [x] Ben ruled: below-five placed viewers omit behind; 5+ non-leaders show it. Card-only 34px avatars use canonical hairline inside unchanged overlap/separation wrappers; sheet frozen.
