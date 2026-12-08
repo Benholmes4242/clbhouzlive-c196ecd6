@@ -35,3 +35,19 @@ The shared setup defines `window.ResizeObserver` as writable but not configurabl
 Change only the new file's observer installation/restoration: save `const originalResizeObserver = window.ResizeObserver`, assign `window.ResizeObserver = ResizeObserverMock` in `beforeEach`, restore the original in `afterEach`, and remove `vi.stubGlobal`/`vi.unstubAllGlobals` for this observer. This follows existing project tests and changes no assertion or app code. Then rerun the new file, every affected file, and—only if clean—the four sequential foreground shards with committed JSON records.
 
 No affected-file or full-suite run followed this stop. Final after-totals are not yet verified; the expected delta remains +7 tests / +1 file. No SQL, migrations or `feed_config` changes.
+
+## Second stop after Ben's approved mock correction
+
+Only the new `src/test/mapExpanded132.test.tsx` observer installation/restoration changed: direct assignments to `window.ResizeObserver` and `globalThis.ResizeObserver`, with the original restored in `afterEach`. The controllable `measure(width, height)` helper and every assertion remain unchanged. No other test or component was edited.
+
+The same command now reports **1 passed / 6 failed / 7 total**. The preview close/reopen test passes. The other six tests fail when `measure(...)` calls `mapObserver()`:
+
+```text
+Error: Expanded map ResizeObserver not found
+    at mapObserver (/dev-server/src/test/mapExpanded132.test.tsx:105:21)
+    at measure (/dev-server/src/test/mapExpanded132.test.tsx:110:17)
+```
+
+The failing test locations are lines 144, 163, 176, 190, 204 and 239. No observer registered against `[data-map-expanded-canvas]`. In `src/components/map/MapExpandedView.tsx:96-139`, the open effect reads `mapContainerRef.current` and returns at line 139 when it is null; this is the relevant app path for the next ruling. Per Ben's instruction, no component change or further test correction was attempted.
+
+The affected-file run and four shards did not follow this stop. Baseline remains **13,023 tests / 1,080 files**; no final total is claimed. The intended delta is still the new file's **+7 tests / +1 file**, with no existing-test edits. JSON: `.lovable/reports/brief132/new-tests.json`.

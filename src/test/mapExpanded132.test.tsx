@@ -82,6 +82,7 @@ class ResizeObserverMock {
 }
 
 const track = vi.mocked(analyticsEvents.track);
+const originalResizeObserver = window.ResizeObserver;
 const baseProps = {
   open: true,
   onOpenChange: vi.fn(),
@@ -125,13 +126,15 @@ beforeEach(() => {
   mapbox.maps.length = 0;
   observers.length = 0;
   track.mockReset();
-  vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+  window.ResizeObserver = ResizeObserverMock;
+  globalThis.ResizeObserver = ResizeObserverMock;
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  vi.unstubAllGlobals();
+  window.ResizeObserver = originalResizeObserver;
+  globalThis.ResizeObserver = originalResizeObserver;
 });
 
 describe('Brief 132 — expanded course map', () => {
