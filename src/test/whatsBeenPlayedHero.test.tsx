@@ -37,7 +37,7 @@ describe('hero record row', () => {
     expect(row.querySelector('.ov48-glass-label')?.textContent).toBe('Lowest gross');
     expect(row.querySelector('[data-record-names]')?.textContent).toBe('Alex Turner');
     expect(row.querySelector('[data-record-figure]')?.textContent).toBe('68Gross');
-    expect(row.querySelector('.ov48-glass-sub')?.textContent).toBe('Lowest gross of 172 rounds');
+    expect(row.querySelector('.ov48-glass-sub')?.textContent).toBe('Best of 172 rounds');
   });
   it('hides the record glass when gross differs or holders are missing', () => {
     s.fact = fact('course_record', 70);
