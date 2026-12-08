@@ -43,3 +43,8 @@ Total **13,154 tests / 1,087 files**, 0 failures. Per-file comparison against Br
 
 ## Commits
 App `b4602a37d8`; Brief 137 report correction `6589659cd0`; shards above; this report is the next commit. An earlier background shard-1 commit `a03b709d90` was lost when the turn ended (the same cause as Brief 137) and is not on main.
+
+## Ruling follow-up (after 6e90b39153)
+- Chip border and Camera outline raised .36 → **rgba(255,255,255,.42)**. Measured: **4.09:1** on the app's #0A0A0C page and **3.13:1** with a white page behind the picker, so both meet 3:1. Nothing else changed. No test asserted .36 for these edges, so no test was edited.
+- App commit `14cc086e77`. Affected run **140 / 140, 9 files** (`affected-2.json`).
+- Shards in the foreground, each JSON committed and checked before the next: 1/4 3,145 `b2cc87b598`; 2/4 3,211 `8afa20621e`; 3/4 3,304 `4fd36fe539`; 4/4 3,494 `d5630a58cf`. Total **13,154 / 1,087**, 0 failures, identical to the baseline.
