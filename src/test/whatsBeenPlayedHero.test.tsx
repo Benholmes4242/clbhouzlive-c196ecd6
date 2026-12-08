@@ -34,7 +34,7 @@ describe('hero record row', () => {
     const { container } = show();
     const row = container.querySelector('[data-hero-course-record]') as HTMLElement;
     expect(row.classList.contains('ov48-glass')).toBe(true);
-    expect(row.querySelector('.ov48-glass-label')?.textContent).toBe('Course record');
+    expect(row.querySelector('.ov48-glass-label')?.textContent).toBe('Lowest gross');
     expect(row.querySelector('[data-record-names]')?.textContent).toBe('Alex Turner');
     expect(row.querySelector('[data-record-figure]')?.textContent).toBe('68Gross');
     expect(row.querySelector('.ov48-glass-sub')?.textContent).toBe('Lowest gross of 172 rounds');

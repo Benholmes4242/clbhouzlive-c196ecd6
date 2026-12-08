@@ -190,8 +190,8 @@ describe('CS1 Lately here', () => {
     expect(f.calls.length).toBe(0);
   });
 
-  it('(j) hero label reads Course record', () => {
+  it('(j) hero label reads Lowest gross', () => {
     render(<HeroCourseRecord holders={[{ user_id: 'a', user_display_name: 'Lennon Hill', value: 65 } as never]} />);
-    expect(screen.getByText('Course record')).toBeTruthy();
+    expect(screen.getByText('Lowest gross')).toBeTruthy();
   });
 });

@@ -126,9 +126,9 @@ describe('Brief 87 — top of the page', () => {
   it('S2: no rounds — the glass card invites the first round, no faces, no figure', () => {
     const { container } = render(<HeroCourseRecord holders={[]} rounds={0} />);
     const card = container.querySelector('[data-record-empty]')!;
-    expect(card.textContent).toContain('Course record');
+    expect(card.textContent).toContain('Lowest gross');
     expect(card.textContent).toContain('No rounds logged here yet');
-    expect(card.textContent).toContain('The first member round sets the record');
+    expect(card.textContent).toContain('The first member round sets it');
     expect(card.querySelector('[data-record-figure]')).toBeNull();
     expect(card.querySelector('.ov48-faces')).toBeNull();
     expect(rule(css87, '.cp87-empty-title')).toMatch(/font-size:16px;.*font-weight:700/);

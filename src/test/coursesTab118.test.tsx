@@ -207,7 +207,7 @@ describe('Brief 118 switcher and hero', () => {
     mocks.fact = fact('course_record', { record_gross: 68 });
     mocks.holders = [holder()];
     renderHero();
-    expect(await screen.findByText('Course record')).toBeInTheDocument();
+    expect(await screen.findByText('Lowest gross')).toBeInTheDocument();
     expect(document.querySelector('[data-hero-course-record]')).toBeInTheDocument();
     expect(mocks.track).toHaveBeenCalledWith('hero_fact_shown', expect.objectContaining({ fact_kind: 'course_record' }));
   });
@@ -223,7 +223,7 @@ describe('Brief 118 switcher and hero', () => {
     mocks.fact = fact('course_record', { record_gross: 68 });
     mocks.holders = [holder('viewer')];
     renderHero();
-    await screen.findByText('Course record');
+    await screen.findByText('Lowest gross');
     expect(document.querySelector('[data-hero-course-record]')).toHaveAttribute('data-record-mine', 'true');
   });
   it('renders the hardest-hole glass and analytics', async () => {
@@ -275,7 +275,7 @@ describe('Brief 118 section, colour and locale wiring', () => {
     expect(shells).toContain('function Head118Shell');
     expect(shells).toContain("padding: '0 20px'");
     expect(shells).toContain('width: 72, height: 11');
-    expect(shells).toContain("width: 180, maxWidth: '70%', height: 22");
+    expect(shells).toContain("width: 180, maxWidth: '70%', height: 21");
   });
   it('changes only the four ten movement tokens to the signed-off colours', () => {
     const css = source('src/styles/clbhouz-ten.css');

@@ -35,7 +35,7 @@ describe('Brief 73 — one chart', () => {
 
   it('(b) both caption variants end "Tap a course to see why."', () => {
     const capped = render(<Top100CompareChart rows={rows(19)} onOpenCourse={vi.fn()} />);
-    expect(capped.container.querySelector('[data-ct118-lead]')?.textContent).toBe('The 10 biggest gaps among the 19 Global courses with 2 or more golfer ratings, in official order. Tap a course to see why.');
+    expect(capped.container.querySelector('[data-ct118-lead]')?.textContent).toBe('The official top 10 of the 19 Global courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.');
     capped.unmount();
     const { container } = render(<Top100CompareChart rows={rows(8)} onOpenCourse={vi.fn()} />);
     expect(container.querySelector('[data-ct118-lead]')?.textContent).toBe('The 8 Global courses with 2 or more golfer ratings, in official order. Tap a course to see why.');

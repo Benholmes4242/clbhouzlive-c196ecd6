@@ -73,12 +73,12 @@ describe('Course headers match the Tour material', () => {
     expect(title.classList.contains('ov48-title')).toBe(true);
     const overlay = title.closest('h1')?.parentElement?.parentElement?.parentElement?.parentElement;
     expect(title.closest('.cp82-hero')).not.toBeNull(); expect(title.closest('.cp82-hero')).not.toBeNull(); expect(overlay?.style.bottom).toBe('');
-    expect(Boolean(screen.queryByText('Course record'))).toBe(record);
+    expect(Boolean(screen.queryByText('Lowest gross'))).toBe(record);
   });
-  it('renders the record in the glass card with Course record, 48px faces and a white figure', () => {
+  it('renders the record in the glass card with Lowest gross, 48px faces and a white figure', () => {
     const { container } = render(<HeroCourseRecord holders={[holder('Lennon Hill', 'a')]} />);
     expect(container.querySelector('.ov48-glass')).not.toBeNull();
-    expect(screen.getByText('Course record')).toBeTruthy();
+    expect(screen.getByText('Lowest gross')).toBeTruthy();
     expect(container.querySelector('.ov48-face [style*="48px"]')).not.toBeNull();
     const figure = container.querySelector('[data-record-figure]') as HTMLElement;
     expect(figure).toHaveTextContent('65');

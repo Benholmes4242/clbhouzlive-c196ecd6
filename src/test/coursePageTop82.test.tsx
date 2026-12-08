@@ -91,7 +91,7 @@ describe('Brief 82 hero text', () => {
     expect(container.querySelector('[data-record-figure]')?.closest('.cp82-glass')).not.toBeNull();
     expect(css).toMatch(/\.cp82-glass \.ov48-glass-figure \{ color:var\(--ov48-ink\); \}/);
     expect(css).toMatch(/--ov48-ink: #F8FAFC;/);
-    expect(container.querySelector('[data-hero-course-record]')?.textContent).toContain('Lowest gross of 1,707 rounds');
+    expect(container.querySelector('[data-hero-course-record]')?.textContent).toContain('Best of 1,707 rounds');
   });
   it('no record → no glass card', () => {
     const { container } = hero(KENT);

@@ -107,13 +107,6 @@ describe('leaderboard replaces the page dropdown', () => {
       unmount();
     }
   });
-
-  it('the leaderboard card shows with four played', () => {
-    f.progress.mockReturnValue({ data: progressData(4, 0), isLoading: false, isFetchedAfterMount: true });
-    f.career.mockReturnValue({ data: [{ pos: 1, is_tie: false, user_id: 'u1', display_name: 'Member', photo_url: null, value: 4, total_members: 1, is_viewer: true }], isPending: false, isFetched: true, isPlaceholderData: false, isError: false });
-    mount();
-    expect(screen.getByRole('button', { name: /Who's played the most/ })).toBeInTheDocument();
-  });
 });
 
 /* BRIEF_TOP100_GOLFERS_VS_OFFICIAL — the argument section against the panel. */

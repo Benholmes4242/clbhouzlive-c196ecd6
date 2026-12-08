@@ -25,7 +25,7 @@ const review = { id: 'v', course_id: 'c', user_id: 'thomas', rating: 8.5, review
 const faces = new Map([['thomas', { displayName: 'Thomas Holmes', username: null, photoUrl: null }]]);
 const group = () => groupActivity([], [], [review], faces)[0];
 const image = (w: number, h: number) => ({ media_type: 'image', media_url: '/m.jpg', post_user_id: 'thomas', post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: w, height: h });
-const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><PlayedCard group={group()} course={course} homeCountry="England" isNew autoplayGroup="80a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>);
+const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><PlayedCard group={group()} course={course} homeCountry="England" autoplayGroup="80a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>);
 beforeEach(() => { f.near = false; f.media = []; });
 afterEach(cleanup);
 

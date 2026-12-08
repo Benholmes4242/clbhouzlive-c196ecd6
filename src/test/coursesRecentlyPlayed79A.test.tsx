@@ -36,7 +36,7 @@ const faces = new Map([['simon', { displayName: 'Simon Savage', username: null, 
 const groups = (rows: PlayedRoundRow[] = [], reviews = [] as typeof review[], posts = [] as typeof post[]) => groupActivity(rows, posts, reviews, faces)[0];
 function mount(group = groups([round()]), c = course) {
   const onOpen = vi.fn();
-  const v = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><PlayedCard group={group} course={c} homeCountry="England" isNew autoplayGroup="79a" onOpen={onOpen} /></MemoryRouter></QueryClientProvider>);
+  const v = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><PlayedCard group={group} course={c} homeCountry="England" autoplayGroup="79a" onOpen={onOpen} /></MemoryRouter></QueryClientProvider>);
   return { ...v, onOpen };
 }
 beforeEach(() => { window.localStorage.clear(); f.photos = 1; f.videos = 0; f.reads = []; f.fail = false; f.near = false; f.media = []; f.mediaReads = []; });
@@ -49,9 +49,10 @@ it('the Head86 section carries Recently played, Picked for you and the signed-of
   expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
   expect(container.querySelector('[data-ct118-lead]')).toHaveTextContent('The last 30 days, nearest first.');
 });
-function railFixture() {
+function railFixture(abroad = false) {
   const featured = Array.from({ length: 15 }, (_, i) => ({ ...course, id: `featured${i}`, region: i < 2 ? 'Kent' : 'Hertfordshire' }));
   const lower = [{ ...course, id: 'county' }, { ...course, id: 'nation', region: 'Surrey' }, { ...course, id: 'rest', region: 'Co. Cork', subCountry: 'Ireland' }];
+  if (abroad) lower.forEach((c) => { c.country = 'Spain'; });
   const all = [...featured, ...lower];
   const rows = all.map((c, i) => ({ ...round(`r${i}`, 85, 74, `2026-12-${i === 0 ? '01' : '02'}`), course_id: c.id, user_id: i < 15 ? 'me' : 'darren' }));
   // featured0's played signal outranks the busier county course when Kent is selected.
@@ -77,16 +78,12 @@ describe('79A ruled rails and shell', () => {
     expect(idsIn(container, 'featured')).toEqual(['featured1', 'featured0', 'county']);
     expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
   });
-  it('Your county renders below the default For you rail when unselected courses remain', () => {
-    const { container } = railFixture();
-    expect(idsIn(container, 'county')).toEqual(['county']);
-    expect(container.querySelector('[data-region-rail="county"] h2')).toHaveTextContent('Your county');
-  });
   it('initial For you courses never appear in any lower rail', () => {
-    const { container } = railFixture();
+    const { container } = railFixture(true);
     const top = idsIn(container, 'featured');
     expect(top).toHaveLength(15);
     const lower = lowerIds(container).flatMap((rail) => rail.ids);
+    expect(idsIn(container, 'abroad')).toHaveLength(3);
     expect(lower).toHaveLength(3);
     expect(lower.filter((id) => top.includes(id))).toEqual([]);
   });
@@ -105,8 +102,8 @@ describe('79A ruled rails and shell', () => {
     expect(container.querySelectorAll('[data-who-shell-rail]')).toHaveLength(1);
   });
   it('background promotion excludes current For you while retaining the original exclusion snapshot', () => {
-    const v = railFixture();
-    expect(idsIn(v.container, 'county')).toEqual(['county']);
+    const v = railFixture(true);
+    expect(idsIn(v.container, 'abroad')).toEqual(['county', 'nation', 'rest']);
     f.hook = { ...f.hook, rounds: { ...f.hook.rounds, data: [...f.hook.rounds.data, { ...round('promoted'), course_id: 'county', user_id: 'me' }] } };
     v.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
     expect(idsIn(v.container, 'featured')).toContain('county');
@@ -116,12 +113,12 @@ describe('79A ruled rails and shell', () => {
     expect(lower.some((id) => id?.startsWith('featured'))).toBe(false);
   });
   it('background activity refreshes lower cards without replacing their load-time seen ordering', () => {
-    const v = railFixture();
+    const v = railFixture(true);
     const before = lowerIds(v.container);
     f.hook = { ...f.hook, rounds: { ...f.hook.rounds, data: [...f.hook.rounds.data, { ...round('fresh-lower', 79, 72, '2026-12-03'), course_id: 'nation' }] } };
     v.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
     expect(lowerIds(v.container)).toEqual(before);
-    expect(v.container.querySelector('[data-region-rail="home"] [data-card-round] b')).toHaveTextContent('79');
+    expect(v.container.querySelector('[data-region-rail="abroad"] [data-rail-course="nation"] [data-card-round] b')).toHaveTextContent('79');
   });
 });
 describe('79A card activity', () => {
@@ -179,7 +176,7 @@ describe('79A card activity', () => {
 });
 describe('79A Stage 5 displayed media', () => {
   const image = (owner: string, url: string) => ({ media_type: 'image', media_url: url, post_user_id: owner, post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: 100, height: 150 });
-  const card = (group: ReturnType<typeof groups>, client: QueryClient) => <QueryClientProvider client={client}><MemoryRouter><PlayedCard group={group} course={course} homeCountry="England" isNew autoplayGroup="79a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;
+  const card = (group: ReturnType<typeof groups>, client: QueryClient) => <QueryClientProvider client={client}><MemoryRouter><PlayedCard group={group} course={course} homeCountry="England" autoplayGroup="79a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;
   it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes media through the existing query key', async (kind) => {
     f.near = true;
     const before = kind === 'rounds' ? groups([round()]) : kind === 'review' ? groups([], [review]) : groups([], [], [post]);

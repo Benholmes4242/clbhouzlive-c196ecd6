@@ -29,7 +29,6 @@ vi.mock('@/components/courses/browse/usePlayedRounds', async () => {
 import { WhoPlayingSection, groupActivity } from '@/components/courses/browse/WhoPlayingSection';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { NEW_TAG_STYLE } from '@/components/courses/browse/RegionRails';
 import { PlayedTile } from '@/components/courses/browse/PlayedTile';
 import { buildRails, cardSummary, pickCardBackground, readSeen, type HomePlace, type PlacedCourse } from '@/components/courses/browse/playedRings';
 
@@ -106,10 +105,8 @@ describe('Brief 78 (d) opening a sheet marks seen', () => {
     const county = () => container.querySelector<HTMLElement>('[data-region-rail="featured"]')!;
     expect(cardIds(county())).toEqual(['kentb', 'kenta']);
     const card = () => county().querySelector<HTMLElement>('[data-rail-course="kenta"]')!;
-    expect(card().querySelector('[data-rail-new]')).not.toBeNull();
     fireEvent.click(card());
     expect(readSeen('me')?.kenta).toEqual(['round:1']);
-    expect(card().querySelector('[data-rail-new]')).toBeNull();
     expect(cardIds(county())).toEqual(['kentb', 'kenta']);
   });
 });
@@ -161,14 +158,3 @@ describe('Brief 78 (g) sheet tile', () => {
   });
 });
 
-describe('Brief 78 (h) NEW tag', () => {
-  it('is dark glass with amber letters, never solid amber', () => {
-    expect(NEW_TAG_STYLE.background).toBe('rgba(10,10,12,.6)');
-    expect(String(NEW_TAG_STYLE.background)).not.toMatch(/F7931E/i);
-    setHook({ rounds: [round('1', 'kenta', 'ann', 70)], courses: all });
-    const { container } = mount();
-    const tag = container.querySelector<HTMLElement>('[data-rail-new]')!;
-    expect(tag.style.background).toBe('rgba(10, 10, 12, 0.6)');
-    for (const el of container.querySelectorAll<HTMLElement>('[data-rail-card] *')) expect(el.style.background).not.toMatch(/247, 147, 30|#F7931E/i);
-  });
-});
