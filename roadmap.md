@@ -9,9 +9,9 @@
 - [x] Approved affected rerun passed 1,486/1,486 across 105 files; exact file counts reconciled and evidence committed.
 - [x] Ben approved the retired-eyebrow correction only: remove its fixture, 95→94, and assert the shared divider/copy/45%-opacity rule in the same case; every remaining site unchanged, no app edits.
 - [x] All 106 affected files passed 1,487/1,487; fresh shard 1 passed 2,592/2,592 across 268 files with saved evidence.
-- [ ] Recover missing shards 2a/2b/3/4 using 12 sequential foreground pieces of 67 files; verify JSON on disk and commit each before starting the next, then reconcile every filename against all.txt and 12,802 / 1,072. Any failure stops work.
-- [ ] After authorized correction and clean affected gate, run four fresh sequential JSON shards, commit each and reconcile against baseline 12,751 / 1,071 and expected 12,802 / 1,072.
-- [ ] Capture available 390px/320px states and live near/sub-score counts; report board-versus-progress check and final report commit.
+- [x] Recovered shards 2a/2b/3/4 in twelve sequential foreground pieces; each record verified against its commit. Shard 1 plus recovery records reconcile every filename/count against all.txt: 12,802/12,802 across 1,072/1,072; no missing, duplicate or unexpected files.
+- [x] Final report replaces stale stop statuses with verified 12,802 / 1,072 and all thirteen record commit hashes; sole baseline delta is top100Tab119 +51 tests/+1 file.
+- [ ] Brief 119 device/readback checks: 390px/320px captures, live near/sub-score counts and board-versus-progress figures remain unverified; signed-in access blocked by user-managed Supabase session refusal. Reporting-only finish does not attempt these checks.
 
 ## Brief 122 — Coaching every state
 - [x] Ben added former_list.official_index (current official index, nullable); use it for former rows/cards, with No official handicap yet when null.
