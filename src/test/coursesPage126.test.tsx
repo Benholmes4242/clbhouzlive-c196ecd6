@@ -11,6 +11,7 @@ import { HeroCourseRecord } from '@/components/courses/course-detail/about/HeroC
 import { Top100CompareChart, chartRows, sortedRows } from '@/components/courses/top100/Top100CompareChart';
 import { comparisonLead } from '@/components/courses/top100/top100Tab119Rules';
 import { ArgumentShell, Top100PageShell } from '@/components/courses/top100/top100Shells';
+import { holdRailOrder, type RailPlan } from '@/components/courses/browse/playedRings';
 import type { ArgumentRow } from '@/components/courses/top100/theArgument';
 
 afterEach(cleanup);
@@ -48,6 +49,13 @@ describe('Brief 126 Courses tab rails', () => {
   });
   it('no NEW tag on rail tiles', () => {
     expect(rails).not.toMatch(/data-rail-new|NEW_TAG_STYLE|isNew/);
+  });
+  it('a fresh round does not reorder the Abroad rail and a new course appends at the end', () => {
+    const plan = (ids: string[]): RailPlan => ({ key: 'abroad', kind: 'abroad', nations: [], kicker: '', title: '', courseIds: ids, allIds: ids, playedTotal: ids.length, activity: 0 });
+    const held = new Map<string, string[]>();
+    expect(holdRailOrder([plan(['a', 'b', 'c'])], held)[0].courseIds).toEqual(['a', 'b', 'c']);
+    expect(holdRailOrder([plan(['c', 'a', 'b'])], held)[0].courseIds).toEqual(['a', 'b', 'c']);
+    expect(holdRailOrder([plan(['d', 'c', 'a', 'b'])], held)[0].courseIds).toEqual(['a', 'b', 'c', 'd']);
   });
   it('unseen-first order and the seen read/write remain', () => {
     expect(who).toMatch(/unseenFirst\(/); expect(who).toMatch(/readSeen\(/); expect(who).toMatch(/writeSeen/);

@@ -54,7 +54,7 @@ function railFixture(abroad = false) {
   const lower = [{ ...course, id: 'county' }, { ...course, id: 'nation', region: 'Surrey' }, { ...course, id: 'rest', region: 'Co. Cork', subCountry: 'Ireland' }];
   if (abroad) lower.forEach((c) => { c.country = 'Spain'; });
   const all = [...featured, ...lower];
-  const rows = all.map((c, i) => ({ ...round(`r${i}`, 85, 74, `2026-12-${i === 0 ? '01' : '02'}`), course_id: c.id, user_id: i < 15 ? 'me' : 'darren' }));
+  const rows = all.map((c, i) => ({ ...round(`r${i}`, 85, 74, `2026-12-${i === 0 || (abroad && c.id === 'rest') ? '01' : '02'}`), course_id: c.id, user_id: i < 15 ? 'me' : 'darren' }));
   // featured0's played signal outranks the busier county course when Kent is selected.
   rows.push({ ...round('county-extra1'), course_id: 'county' }, { ...round('county-extra2'), course_id: 'county' });
   const q = (data: unknown) => ({ data, isFetched: true, isError: false });

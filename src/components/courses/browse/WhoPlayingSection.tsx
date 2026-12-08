@@ -3,7 +3,7 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useSectionReady } from './PageLoadGate';
 import { settled } from './PageLoadGate';
 import { WhoPlayingShell } from './sectionShells';
-import { buildAreaTabs, buildRails, featuredCourses, NO_SIGNALS, orderRings, readSeen, ringKeys, unseenFirst, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
+import { buildAreaTabs, buildRails, featuredCourses, holdRailOrder, NO_SIGNALS, orderRings, readSeen, ringKeys, unseenFirst, writeSeen, type FeaturedSignals, type RailPlan, type RingGroup, type SeenMap } from './playedRings';
 import { RailChips } from '@/components/ui/RailChips';
 import { useFeaturedSignals } from './useFeaturedSignals';
 import { FEATURED_TAB_ID, nationOf } from './playedRings';
@@ -128,6 +128,8 @@ export function WhoPlayingSection() {
     lowerSnapshot.current = { userId, seen: snapshot, excluded: new Set(featuredCourses(groups, signals, snapshot).map((g) => g.courseId)) };
   }
   const fixedLower = lowerSnapshot.current;
+  const heldLowerOrder = useRef<{ snap: typeof fixedLower; order: Map<string, string[]> }>({ snap: null, order: new Map() });
+  if (heldLowerOrder.current.snap !== fixedLower) heldLowerOrder.current = { snap: fixedLower, order: new Map() };
   const areaTabs = useMemo(() => buildAreaTabs(courses, played.home), [courses, played.home]);
   const options = useMemo(() => [{ id: FEATURED_TAB_ID, label: 'For you' }, ...areaTabs], [areaTabs]);
   // Stage 5: exclude both initial and current For you, never the selected area.
@@ -137,7 +139,7 @@ export function WhoPlayingSection() {
     if (!fixedLower) return [];
     const excluded = new Set(fixedLower.excluded);
     for (const g of featuredCourses(groups, signals, fixedLower.seen)) excluded.add(g.courseId);
-    return buildRails(courses, groups, excluded, played.home, { county: false, seen: fixedLower.seen }).filter((plan) => plan.kind === 'abroad');
+    return holdRailOrder(buildRails(courses, groups, excluded, played.home, { county: false, seen: fixedLower.seen }).filter((plan) => plan.kind === 'abroad'), heldLowerOrder.current.order);
   }, [courses, groups, signals, played.home, fixedLower]);
   const rails = useMemo<RailPlan[]>(() => {
     const area = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab);

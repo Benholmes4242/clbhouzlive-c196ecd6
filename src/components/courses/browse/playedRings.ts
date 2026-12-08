@@ -131,7 +131,7 @@ export function isNewRing(g: RingGroup, seen: SeenMap | null): boolean {
 
 /* ── §4 region rails (BRIEF_WHATS_BEEN_PLAYED_V3 §4) ──────────────────── */
 export type RailKind = 'featured' | 'county' | 'home' | 'rest' | 'abroad';
-export interface RailPlan { key: string; kind: RailKind; nations: string[]; region?: string | null; kicker: string; title: string; courseIds: string[]; playedTotal: number; activity: number }
+export interface RailPlan { key: string; kind: RailKind; nations: string[]; region?: string | null; kicker: string; title: string; courseIds: string[]; playedTotal: number; activity: number; /** Uncapped ordered membership. */ allIds?: string[] }
 
 const isIreland = (n: string | null) => !!n && (IRELAND_NATIONS as readonly string[]).includes(n);
 /** Nation key inside the grouping: the nation, Ireland merged. */
@@ -194,11 +194,30 @@ export function buildRails<T extends RingGroup>(courses: PlacedCourse[], groups:
     plans.push({
       key: kind, kind, nations, region: kind === 'county' ? county : null, ...railHeading(kind, kind === 'abroad' ? null : homeLabel, grouping, county),
       courseIds: ordered.slice(0, RAIL_MAX).map((g) => g.courseId),
+      allIds: ordered.map((g) => g.courseId),
       playedTotal: ordered.length,
       activity: b.groups.reduce((n, g) => n + g.activity, 0),
     });
   }
   return plans;
+}
+
+/** Brief 126 #5 / Brief 78: lower rails keep the order they had at first ready.
+ *  Held courses that still qualify keep their place, newly qualifying courses
+ *  append at the end in the rail's own order, dropped courses leave, cap RAIL_MAX.
+ *  Card contents still come from live groups; only the order is held. */
+export function holdRailOrder(fresh: RailPlan[], held: Map<string, string[]>): RailPlan[] {
+  return fresh.map((plan) => {
+    const live = plan.allIds ?? plan.courseIds;
+    const prior = held.get(plan.key);
+    if (!prior) { held.set(plan.key, [...live]); return plan; }
+    const liveSet = new Set(live);
+    const kept = prior.filter((id) => liveSet.has(id));
+    const keptSet = new Set(kept);
+    const order = [...kept, ...live.filter((id) => !keptSet.has(id))];
+    held.set(plan.key, order);
+    return { ...plan, courseIds: order.slice(0, RAIL_MAX), allIds: order };
+  });
 }
 
 /** "See all ›": the county and home nation rails only, more active courses than a rail shows. */
