@@ -150,7 +150,8 @@ describe('Brief 132 — expanded course map', () => {
     measure(390, 379);
     expect(mapbox.maps).toHaveLength(1);
     const mapContainer = mapbox.maps[0].options.container as HTMLElement;
-    expect({ position: mapContainer.style.position, inset: mapContainer.style.inset }).toEqual({ position: 'absolute', inset: '0px' });
+    expect(mapContainer.style.position).toBe('absolute');
+    expect(['0', '0px']).toContain(mapContainer.style.inset);
   });
 
   it('waits for a non-zero measurement, creates once, and resizes on later measurements', () => {

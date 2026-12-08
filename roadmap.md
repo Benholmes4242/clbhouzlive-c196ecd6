@@ -3,8 +3,9 @@
 - [x] Create only after a non-zero ResizeObserver measurement, resize thereafter, pause the course preview, and provide loading/static fallbacks with one status event per open.
 - [x] Add eight mapExpanded132 tests, including the later-container case; new file 8/8, ten affected files 131/131, four shards 13,031/1,081 all pass with only the new-file delta.
 - [x] Apply inline absolute/inset positioning; real preview now draws the map with stage, container and canvas all measured 390×379, loading photo/spinner and both directions rows retained. MapPreview and LocationMapCard audit found no other matching container.
-- [ ] STOP: new mapExpanded132 source guard expects jsdom inset `0px` but receives `0` (7/8 pass). Proposed new-assertion-only unit correction is in .lovable/reports/brief132/stop.md; affected files and fresh shards await Ben's ruling.
-- [ ] Finish .lovable/reports/brief132/report.md with cause, totals and commit hashes after the test stop is resolved; Ben checks a physical device after publishing.
+- [x] Ruling ac148f1743: guard asserts position absolute and inset '0' or '0px'; new file 8/8, affected 131/131, shards 13,031/1,081 pass.
+- [x] Final report written.
+- [ ] Ben checks a physical device after publishing.
 
 # Brief 115 — Golf club profile
 
