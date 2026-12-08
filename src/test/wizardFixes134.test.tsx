@@ -185,7 +185,6 @@ describe('Brief 134 §8 Tagged search closes', () => {
 
 describe('Brief 134 §9 every wizard sheet is the canvas', () => {
   const tagged = [
-    ['src/features/composer-flow/ComposerFlowSheet.tsx', 'pw134-sheet'],
     ['src/features/composer-flow/KeyboardSearchSheet.tsx', 'pw134-sheet'],
     ['src/features/post-v2/components/CourseTagSheet.tsx', 'pw134-sheet'],
     ['src/features/post-v2/components/golf/GolfPostSections.tsx', 'pw134-sheet'],

@@ -53,24 +53,25 @@ afterEach(() => { cleanup(); capsStyle.remove(); vi.clearAllMocks(); });
 
 describe('Brief 128 entry and hero', () => {
   it('keeps review ahead of post and owns exactly two anchored inputs', () => {
-    const { container } = render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
-    expect([...container.querySelectorAll('[data-entry-section]')].map(el => el.getAttribute('data-entry-section'))).toEqual(['review', 'post']);
-    const inputs = container.querySelectorAll('input[type=file]'); expect(inputs).toHaveLength(2);
+    render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
+    expect([...document.querySelectorAll('[data-tile]')].map(el => el.getAttribute('data-tile'))).toEqual(['review', 'post']);
+    const inputs = document.querySelectorAll('input[type=file]'); expect(inputs).toHaveLength(2);
     for (const input of inputs) expect(input.closest('button')).not.toBeNull();
-    expect(container.querySelector('input[multiple]')).not.toBeNull(); expect(container.querySelector('input[capture=environment]')).not.toBeNull();
-    expect(container.querySelector('.post-or-review-divider,.post-or-review-icon')).toBeNull();
+    expect(document.querySelector('input[multiple]')).not.toBeNull(); expect(document.querySelector('input[capture=environment]')).not.toBeNull();
+    expect(document.querySelector('.post-or-review-divider,.post-or-review-icon')).toBeNull();
   });
   it('renders two suggestions and keeps their course-source analytics', () => {
     h.suggestions = ['a','b'].map(courseId => ({ courseId, courseName: courseId, reason: 'Recent', reasonKind: 'round', thumbnail: '/course.jpg' }));
-    const { container } = render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
-    expect(container.querySelectorAll('.post-or-review-suggestion')).toHaveLength(2);
-    expect(container.querySelectorAll('.post-or-review-pill')).toHaveLength(2);
-    fireEvent.click(container.querySelectorAll('.post-or-review-suggestion')[0]);
+    render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
+    expect(document.querySelectorAll('.prp-chip')).toHaveLength(2);
+    expect(document.querySelectorAll('.prp-chips')).toHaveLength(1);
+    fireEvent.click(document.querySelectorAll('.prp-chip')[0]);
     expect(h.track).toHaveBeenCalledWith('composer_course_source', { source: 'suggested', reason: 'round' });
   });
   it('omits the suggestion grid completely without suggestions', () => {
-    const { container } = render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
-    expect(container.querySelector('.post-or-review-suggestions')).toBeNull();
+    render(<MemoryRouter><ComposerFlowSheet open onClose={() => {}}/></MemoryRouter>);
+    expect(document.querySelector('[data-tile="review"]')).not.toBeNull();
+    expect(document.querySelector('.prp-chips')).toBeNull();
   });
   it.each([[1,'1 photo'],[2,'2 photos'],[3,'3 photos']])('counts %i photos without a video', (count, expected) => expect(wizardMediaTitle(Array.from({ length: Number(count) }, (_,i) => media(String(i))))).toBe(expected));
   it('counts mixed media without inventing another slide', () => expect(wizardMediaTitle([media('a'),media('b'),media('v','video')])).toBe('2 photos and a video'));

@@ -18,7 +18,7 @@ vi.mock('@/features/composer-flow/hooks/useReviewSuggestions', () => ({ useRevie
 vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: (select: any) => select({ openPostStudio: h.openPost }) }));
 vi.mock('@/features/composer-flow/composerFlowStore', () => ({ useComposerFlowStore: (select: any) => select({ beginHandoff: h.begin }) }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: h.track } }));
-vi.mock('@/components/ui/sheetHistory', () => ({ afterSheetHistorySettled: (fn: () => void) => { h.settled(fn); } }));
+vi.mock('@/components/ui/sheetHistory', () => ({ afterSheetHistorySettled: (fn: () => void) => { h.settled(fn); }, pushSheetEntry: () => null, releaseSheetEntry: () => {} }));
 vi.mock('@/features/post-v2/components/BottomSheet', () => ({ default: ({ open, children, fullHeight }: any) => open ? <div data-testid="sheet" data-full-height={String(!!fullHeight)}>{children}</div> : null }));
 vi.mock('@/features/composer-flow/ReviewCourseSearchSheet', () => ({ default: (props: any) => {
   h.picker = props;
@@ -42,21 +42,21 @@ function mount(returnPath?: string) {
 beforeEach(() => { cleanup(); vi.clearAllMocks(); h.suggestions = []; h.error = false; h.profile = { id: 'member' }; });
 describe('direct entry sheet', () => {
   it('renders a heading and Review then Post, without OR, a counter or NEXT', () => {
-    const { container } = mount();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Post or review');
-    const boxes = [...container.querySelectorAll('[data-entry-section]')];
+    mount();
+    expect(screen.getByRole('dialog', { name: 'Post or review' })).toBeInTheDocument();
+    const boxes = [...document.querySelectorAll('[data-tile]')];
     expect(boxes).toHaveLength(2);
-    expect(boxes.map(box => box.getAttribute('data-entry-section'))).toEqual(['review', 'post']);
-    expect(container.querySelector('.post-or-review-divider,.post-or-review-icon')).toBeNull();
+    expect(boxes.map(box => box.getAttribute('data-tile'))).toEqual(['review', 'post']);
+    expect(document.querySelector('.post-or-review-divider,.post-or-review-icon')).toBeNull();
     expect(screen.queryByText(/Step \d of/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'NEXT' })).toBeNull();
-    expect(screen.getByTestId('sheet')).toHaveAttribute('data-full-height', 'false');
+    expect(screen.queryByTestId('sheet')).toBeNull();
   });
   it.each(['camera', 'library'] as const)('%s clicks only its own input synchronously', source => {
-    const { container } = mount();
-    const inputs = [container.querySelector('input[capture="environment"]'), container.querySelector('input[type=file][multiple]')] as HTMLInputElement[];
+    mount();
+    const inputs = [document.querySelector('input[capture="environment"]'), document.querySelector('input[type=file][multiple]')] as HTMLInputElement[];
     const clicks = inputs.map(input => vi.spyOn(input, 'click').mockImplementation(() => {}));
-    fireEvent.click(screen.getByRole('button', { name: source === 'camera' ? 'Take photo or video' : 'Choose from library' }));
+    fireEvent.click(screen.getByRole('button', { name: source === 'camera' ? 'Camera' : 'Library' }));
     const index = source === 'camera' ? 0 : 1;
     expect(clicks[index]).toHaveBeenCalledTimes(1);
     expect(clicks[1 - index]).not.toHaveBeenCalled();
@@ -65,9 +65,9 @@ describe('direct entry sheet', () => {
     expect(inputs[0].multiple).toBe(false);
     expect(inputs[1].multiple).toBe(true);
   });
-  it.each(['camera', 'library'] as const)('%s files open the studio with original files and close the sheet', source => {
-    const { container } = mount('/amateur');
-    const input = container.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
+  it.each(['camera', 'library'] as const)('%s files open the studio with original files and close the sheet', async source => {
+    mount('/amateur');
+    const input = document.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
     if (!input) throw new Error('Source input missing');
     const file = new File(['photo'], 'golf.jpg', { type: 'image/jpeg' });
     fireEvent.change(input, { target: { files: [file] } });
@@ -75,23 +75,23 @@ describe('direct entry sheet', () => {
     expect(h.begin).toHaveBeenCalledWith('/amateur');
     expect(h.openPost).toHaveBeenCalledWith({ media: [file], returnPath: '/amateur' });
     expect(h.begin.mock.invocationCallOrder[0]).toBeLessThan(h.openPost.mock.invocationCallOrder[0]);
-    expect(screen.queryByTestId('sheet')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(input).toHaveValue('');
   });
   it.each(['camera', 'library'] as const)('%s cancel leaves the sheet open without a handoff', source => {
-    const { container } = mount();
-    const input = container.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
+    mount();
+    const input = document.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
     if (!input) throw new Error('Source input missing');
     fireEvent.change(input, { target: { files: [] } });
     expect(h.openPost).not.toHaveBeenCalled();
     expect(h.begin).not.toHaveBeenCalled();
     expect(h.track).not.toHaveBeenCalled();
-    expect(screen.getByTestId('sheet')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Post or review' })).toBeInTheDocument();
   });
   it('keeps the existing ten-media cap', () => {
-    const { container } = mount();
+    mount();
     const files = Array.from({ length: 12 }, (_, i) => new File(['x'], `${i}.jpg`, { type: 'image/jpeg' }));
-    const input = container.querySelector('input[type=file][multiple]');
+    const input = document.querySelector('input[type=file][multiple]');
     if (!input) throw new Error('Library input missing');
     fireEvent.change(input, { target: { files } });
     expect(h.openPost).toHaveBeenCalledWith({ media: files.slice(0, 10), returnPath: undefined });
@@ -99,11 +99,11 @@ describe('direct entry sheet', () => {
   });
   it('search opens the Review a course sheet and only navigates after close settles', async () => {
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Find a course to review' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Find a course' }));
     expect(screen.getByTestId('picker')).toBeInTheDocument();
     expect(h.picker.userId).toBe('member');
     fireEvent.click(screen.getByRole('button', { name: 'pick' }));
-    expect(screen.queryByTestId('sheet')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(h.track).toHaveBeenCalledWith('composer_course_source', { source: 'search' });
     expect(h.begin).toHaveBeenCalledWith('/clubhouse');
     expect(screen.getByTestId('location')).toHaveTextContent('/clubhouse');
@@ -118,17 +118,17 @@ describe('direct entry sheet', () => {
     expect(row.querySelectorAll('button')).toHaveLength(0);
     fireEvent.click(row);
     expect(h.track).toHaveBeenCalledWith('composer_course_source', { source: 'suggested', reason: 'club' });
-    expect(screen.queryByTestId('sheet')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(h.settled).toHaveBeenCalledTimes(1));
     h.settled.mock.calls[0][0]();
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/courses/club/rate'));
   });
   it('no suggestions leaves search as the last review control', () => {
-    const { container } = mount();
-    const box = container.querySelector('[data-entry-section="review"]');
+    mount();
+    const box = document.querySelector('[data-tile="review"]');
     if (!box) throw new Error('Review section missing');
     expect(box.querySelectorAll('button')).toHaveLength(1);
-    expect(box.lastElementChild).toHaveClass('post-or-review-search');
+    expect(box.lastElementChild).toHaveClass('prp-actions');
   });
   it('a failed read hides even cached suggestion rows', () => {
     h.error = true; h.suggestions = [{ courseId: 'bad', courseName: 'Cached course' }];

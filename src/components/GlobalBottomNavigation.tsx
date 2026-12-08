@@ -28,7 +28,7 @@ import { NAV_CLEARANCE, NAV_PILL_H_FALLBACK, NAV_PILL_H_VAR } from '@/lib/navCle
 import { INK_ON_LIGHT, MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfaces';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useProfileData } from '@/hooks/useProfileData';
 import { prefetchReviewSuggestions } from '@/features/composer-flow/hooks/useReviewSuggestions';
 
@@ -166,7 +166,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   const discoverNewCount = useDiscoverNewTotal();
   const [createOpen, setCreateOpen] = useState(false);
   const { t: tFlow } = useTranslation('composerFlow');
-  const queryClient = useQueryClient();
+  // Brief 135 ruling: no provider (some test renders) means no prefetch, never a throw.
+  const queryClient = React.useContext(QueryClientContext);
   const { profile: navProfile } = useProfileData();
 
   const theme = useNavTheme();
@@ -495,7 +496,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                           }}
                           onPointerDown={() => {
                             warmChunkOnce('composer');
-                            if (!createOpen) prefetchReviewSuggestions(queryClient, navProfile?.id, tFlow);
+                            if (!createOpen && queryClient) prefetchReviewSuggestions(queryClient, navProfile?.id, tFlow);
                           }}
                           style={{
                             appearance: 'none',

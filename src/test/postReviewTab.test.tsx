@@ -23,18 +23,17 @@ import { navigationTabs } from '@/components/bottom-navigation/navigationTabs';
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('Post or review centre tab', () => {
-  it('renders POST, the arrows and REVIEW in order with cap-trimmed words and ink-cropped arrows', () => {
+  it('renders POST, the camera and REVIEW in order with cap-trimmed words', () => {
     const { container } = render(<PostReviewMark color="#F7931E" />);
     const rows = [...container.querySelectorAll('[data-post-review-row]')].map((el) => el.getAttribute('data-post-review-row'));
-    expect(rows).toEqual(['post', 'arrows', 'review']);
+    expect(rows).toEqual(['post', 'camera', 'review']);
     const svg = container.querySelector('svg');
-    if (!svg) throw new Error('Missing arrows svg');
-    expect(svg.getAttribute('width')).toBe('14');
-    expect(svg.getAttribute('height')).toBe('11.9');
-    expect(svg.getAttribute('viewBox')).toBe('0 1.8 24 20.4');
-    expect(svg.getAttribute('stroke-width')).toBe('2.4');
-    expect(svg.querySelectorAll('path')[0].getAttribute('d')).toBe('M8 7H20M16 3l4 4-4 4');
-    expect(svg.querySelectorAll('path')[1].getAttribute('d')).toBe('M16 17H4M8 13l-4 4 4 4');
+    if (!svg) throw new Error('Missing camera svg');
+    expect(svg.getAttribute('data-post-review-row')).toBe('camera');
+    expect(svg.getAttribute('width')).toBe('15');
+    expect(svg.getAttribute('height')).toBe('15');
+    expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(svg.getAttribute('stroke-width')).toBe('2.2');
     const cssText = readFileSync(resolve(__dirname, '../components/bottom-navigation/postReviewMark.css'), 'utf8');
     for (const word of container.querySelectorAll<HTMLElement>('span[data-post-review-row]')) {
       expect(word.style.display).toBe('block');
@@ -53,6 +52,7 @@ describe('Post or review centre tab', () => {
     expect(button.closest('li')?.style.flex).toMatch(/^1\.15/);
     expect(document.querySelector('[data-composer-flow-sheet]')).toBeNull();
     fireEvent.click(button);
+    // Brief 135: the tap now opens the picker (ComposerFlowSheet stays mocked).
     expect(document.querySelector('[data-composer-flow-sheet]')).not.toBeNull();
   });
 });
