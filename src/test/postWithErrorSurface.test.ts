@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 type EditablePost = NonNullable<ReturnType<typeof import('@/hooks/useEditablePost').useEditablePost>['data']>;
 const h = vi.hoisted(() => ({ actor: { type: 'personal', id: 'me', name: 'Me' }, reset: vi.fn(), upload: vi.fn(), track: vi.fn(), toast: vi.fn(), insert: vi.fn(), remove: vi.fn(), patch: vi.fn(), rpc: vi.fn(), editable: null as EditablePost | null }));
-vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: h.actor }) }));
+vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: h.actor, availableActors: [h.actor] }) }));
 vi.mock('@/lib/toast', () => ({ toast: { error: h.toast } }));
 vi.mock('@/features/post-v2/lib/videoDetailsWrites', () => ({ writeVideoDetails: async () => {} }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: h.rpc, from: (table: string) => {
@@ -43,6 +43,7 @@ vi.mock('@/features/post-v2/components/CoverFrameSheet', () => ({ default: () =>
 vi.mock('@/features/post-v2/components/AdjustSheet', () => ({ default: () => null }));
 vi.mock('@/features/post-v2/components/BottomSheet', () => ({ default: () => null }));
 vi.mock('@/features/post-v2/components/golf/GolfPostSections', () => ({ GolfShotStrip: () => null, ShotTagSheet: () => null, WhereSection: () => null, PlayedWithSection: ({ onToggle }: { onToggle: (p: unknown) => void }) => React.createElement('button', { 'aria-label': 'add-person', onClick: () => onToggle({ id: 'b', name: 'Danny', avatarUrl: null, sameRound: false, lastInteraction: '' }) }), FindSomeoneSheet: () => null, VisibilitySheet: () => null }));
+vi.mock('@/features/post-v2/components/golf/PostTaggedSection', () => ({ PostTaggedSection: ({ onToggle }: { onToggle: (p: unknown) => void }) => React.createElement('button', { 'aria-label': 'add-person', onClick: () => onToggle({ id: 'b', name: 'Danny', avatarUrl: null, sameRound: false, lastInteraction: '' }) }) }));
 vi.mock('@/features/post-v2/components/golf/PostPreview', () => ({ PostPreview: () => null, buildDraftFeedPost: () => ({}) }));
 
 import StageComposer from '@/features/post-v2/StageComposer';
@@ -91,13 +92,13 @@ describe('Played with save errors', () => {
   it('submit failure still resolves the post, reports diagnostics and omits success names', async () => {
     h.insert.mockResolvedValue({ error: failure });
     const result = await submit();
-    expect(result).toMatchObject({ kind: 'published', postId: 'post-1', playedWithNames: [] });
+    expect(result).toMatchObject({ kind: 'published', postId: 'post-1', taggedNames: [] });
     expectFailure('create', 3);
   });
   it('media submit failure still starts uploading and omits unsaved names', async () => {
     h.insert.mockResolvedValue({ error: failure });
     const result = await submit([{ id: 'image', type: 'image', frame: 'original', previewUrl: '/photo.jpg' }]);
-    expect(result).toMatchObject({ kind: 'uploading', postId: 'post-1', playedWithNames: [] });
+    expect(result).toMatchObject({ kind: 'uploading', postId: 'post-1', taggedNames: [] });
     expect(h.upload).toHaveBeenCalledOnce(); expectFailure('create', 3);
   });
   it('edit save sync error shows the same toast, tracks edit and reaches success', async () => {
@@ -108,7 +109,7 @@ describe('Played with save errors', () => {
     client.clear();
   });
   it('successful submit preserves saved names without a toast or failure event', async () => {
-    expect(await submit()).toMatchObject({ postId: 'post-1', playedWithNames: ['Thomas', 'Danny', 'Mike'] });
+    expect(await submit()).toMatchObject({ postId: 'post-1', taggedNames: ['Thomas', 'Danny', 'Mike'] });
     expect(h.toast).not.toHaveBeenCalled(); expect(h.track).not.toHaveBeenCalled();
   });
   it('successful edit emits no failure toast or event', async () => {

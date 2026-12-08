@@ -227,7 +227,7 @@ export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, 
         return <button key={n} type="button" className="pw-shot-hole" aria-label={`Hole ${n}`} aria-pressed={selected} onClick={() => onChoose({ hole: n })}><b>{n}</b>{pars.get(n) != null && <small>Par {pars.get(n)}</small>}{scored && <HoleMarks holes={[{ strokes: scored.strokes, par: scored.par }]} surface={selected ? 'var(--pw-ink)' : 'var(--pw-cell)'}/>}</button>;
       })}</div></section>}
       <section className="pw-shot-group"><div className="pw-shot-group-head"><span className="pw-kicker">Somewhere else</span></div><div className="pw-shot-places">{COURSE_PLACES.map(p => <button key={p.id} type="button" className="pw-shot-place" aria-pressed={!!tag && !isHoleTag(tag) && tag.place === p.id} onClick={() => onChoose({ place: p.id })}>{PLACE_LABELS[p.id]}</button>)}</div></section>
-      <div className="pw-shot-foot"><button type="button" className="pw-pill pw-pill-outline" onClick={() => { onClose(); onEditPhoto(); }}>EDIT PHOTO</button>{tag && <button type="button" className="pw-pill pw-pill-outline" onClick={() => onChoose(null)}>CLEAR TAG</button>}</div>
+      <div className="pw-shot-foot"><button type="button" className="pw-pill pw-pill-outline" onClick={() => { onClose(); onEditPhoto(); }}>Edit photo</button>{tag && <button type="button" className="pw-pill pw-pill-outline" onClick={() => onChoose(null)}>Clear tag</button>}</div>
     </div>
   </BottomSheet>;
 }

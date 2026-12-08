@@ -37,11 +37,11 @@ describe('posting upload and cover corrections', () => {
   it('custom 19.75s choice replaces only the first tile and is the only pressed extracted frame', async () => {
     const view = render(<VideoCoverChapters item={item} details={emptyVideoDetails()} description="" long={false} onChange={() => {}} onFrame={() => {}} onCover={() => {}} />);
     const frames = [...view.container.querySelectorAll('.vc-frame')];
-    expect(frames).toHaveLength(4);
-    expect(frames.map(frame => frame.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(frames).toHaveLength(5);
+    expect(frames.map(frame => frame.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false']);
     await waitFor(() => expect(frames[0].querySelector('img')?.getAttribute('src')).toBe('/frame-19.75.jpg'));
     expect(poster).toHaveBeenCalledWith('v:cover:19.75', '/video.mp4', 19.75);
-    expect(frames.map(frame => frame.getAttribute('aria-label'))).toEqual(['Cover frame at 19.8 seconds', 'Cover frame at 7.3 seconds', 'Cover frame at 12.6 seconds', 'Cover frame at 17.8 seconds']);
+    expect(frames.map(frame => frame.getAttribute('aria-label'))).toEqual(['Cover frame at 19.8 seconds', 'Cover frame at 7.3 seconds', 'Cover frame at 12.6 seconds', 'Cover frame at 17.8 seconds', 'Cover frame at 20.6 seconds']);
   });
   it('pressed tile draws a white overlay ring instead of a suppressed outline', () => {
     const css = source('src/features/post-v2/components/video/videoCreator.css');

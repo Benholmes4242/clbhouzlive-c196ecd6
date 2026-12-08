@@ -46,8 +46,10 @@ const round = { whs_score_id: 'score', course_id: 'course', course_name: course.
 const shape: HoleShape = { coursePar: 71, series: [], beads: [], played: 18, birdies: 1, holes: Array.from({ length: 18 }, (_, i) => ({ holeNo: i + 1, par: 4, strokes: i === 0 ? 3 : 5, sheetStrokes: 4 })) };
 const result: SubmitResult = { kind: 'published', postId: 'post', actorName: 'Self', actorId: 'self', caption: 'A round', mediaPreviews: [{ id: 'one', type: 'image', url: '/saved.jpg' }], courseName: course.name, taggedNames: ['Thomas Holmes', 'Billy Holmes'], mentionNames: ['Danny Holmes'], visibility: 'anyone', round: { gross: 82, toPar: 11 }, holeTags: [{ courseId: 'course', courseName: course.name, hole: 12 }] };
 
-beforeEach(() => { h.suggestions = []; h.snapshot = null; h.mediaRows = []; h.from.mockReset(); h.from.mockImplementation(() => ({ select: () => ({ in: () => ({ order: async () => ({ data: h.mediaRows, error: null }) }) }) })); });
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+const capsStyle = document.createElement('style');
+capsStyle.textContent = readFileSync('src/styles/post-wizard128.css', 'utf8');
+beforeEach(() => { document.head.append(capsStyle); h.suggestions = []; h.snapshot = null; h.mediaRows = []; h.from.mockReset(); h.from.mockImplementation(() => ({ select: () => ({ in: () => ({ order: async () => ({ data: h.mediaRows, error: null }) }) }) })); });
+afterEach(() => { cleanup(); capsStyle.remove(); vi.clearAllMocks(); });
 
 describe('Brief 128 entry and hero', () => {
   it('keeps review ahead of post and owns exactly two anchored inputs', () => {
@@ -159,7 +161,7 @@ describe('Brief 128 Tagged and Sharing', () => {
     const change=vi.fn();render(<ComposerSharing {...sharingProps} visibility={value} onVisibility={change}/>);const radio=screen.getAllByRole('radio').find(r=>r.getAttribute('aria-checked')==='true');expect(radio).toBeDefined();if(!radio)throw new Error('Selected audience absent');fireEvent.click(radio);expect(change).toHaveBeenCalledWith(value);expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('actor chips select only available actors and disappear with a single actor', () => {
-    const select=vi.fn();const {rerender,container}=render(<ComposerSharing {...sharingProps} onActor={select}/>);fireEvent.click(screen.getByRole('button',{name:'Shop'}));expect(select).toHaveBeenCalledWith(actors[1]);rerender(<ComposerSharing {...sharingProps} actors={[actors[0]]}/>);expect(container.querySelector('.pw-actors')).toBeNull();
+    const select=vi.fn();const {rerender,container}=render(<ComposerSharing {...sharingProps} onActor={select}/>);const business=container.querySelector('.pw-actors button[aria-pressed="false"]');expect(business).not.toBeNull();if(!business)throw new Error('Business actor missing');fireEvent.click(business);expect(select).toHaveBeenCalledWith(actors[1]);rerender(<ComposerSharing {...sharingProps} actors={[actors[0]]}/>);expect(container.querySelector('.pw-actors')).toBeNull();
   });
   it('edit actor is static, business hides visibility, and schedule/drafts retain callbacks', () => {
     const schedule=vi.fn(),drafts=vi.fn();const {rerender,container}=render(<ComposerSharing {...sharingProps} onSchedule={schedule} onDrafts={drafts}/>);fireEvent.click(screen.getByRole('button',{name:/Schedule for later/}));fireEvent.click(screen.getByRole('button',{name:/Drafts/}));expect(schedule).toHaveBeenCalledTimes(1);expect(drafts).toHaveBeenCalledTimes(1);rerender(<ComposerSharing {...sharingProps} personal={false} edit/>);expect(screen.queryByRole('radio')).toBeNull();expect(container.querySelector('.pw-actors')).toBeNull();expect(screen.queryByRole('button',{name:/Drafts/})).toBeNull();
@@ -194,16 +196,16 @@ describe('Brief 128 draft and outcome facts', () => {
   it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Tagged at','Notified','Who can see it']));
   it('edit facts omit posting notifications and creation-only course/round rows', () => expect(outcomeFacts({...result,isEdit:true}).map(f=>f.label)).toEqual(['Tagged','Hole pages','Who can see it']));
   it('edit save keeps remote media and View post callback', () => {
-    const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-hero] img')).toHaveAttribute('src','/saved.jpg');fireEvent.click(screen.getByRole('button',{name:'VIEW POST'}));expect(view).toHaveBeenCalledTimes(1);
+    const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-hero] img')).toHaveAttribute('src','/saved.jpg');const button=screen.getByRole('button',{name:'View post'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(view).toHaveBeenCalledTimes(1);
   });
   it('scheduled outcome keeps both scheduled/done callbacks', () => {
-    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);fireEvent.click(screen.getByRole('button',{name:'VIEW SCHEDULED'}));expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(screen.getByRole('button',{name:'DONE'}));expect(done).toHaveBeenCalledTimes(1);
+    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'View scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('uppercase');expect(getComputedStyle(finish).textTransform).toBe('uppercase');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
   });
   it('uploading progress reads the controller and Keep using retains the handover', () => {
     h.snapshot={phase:'running',stage:'uploading',overallProgress:86,bytesUploaded:11000000,bytesTotal:15000000,completedFiles:0,currentItemId:'one'} as UploadJobSnapshot;
-    const done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','86');fireEvent.click(screen.getByRole('button',{name:'KEEP USING THE APP'}));expect(done).toHaveBeenCalledTimes(1);
+    const done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','86');const button=screen.getByRole('button',{name:'Keep using the app'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
   });
   it('failed outcome neither closes on backdrop nor renders a tap-close hint', () => {
-    h.snapshot={phase:'failed',completedFiles:0} as UploadJobSnapshot;const done=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(baseElement.querySelector('.pw-outcome-hint')).toBeNull();fireEvent.click(screen.getByRole('dialog'));expect(done).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'DONE'}));expect(done).toHaveBeenCalledTimes(1);
+    h.snapshot={phase:'failed',completedFiles:0} as UploadJobSnapshot;const done=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(baseElement.querySelector('.pw-outcome-hint')).toBeNull();fireEvent.click(screen.getByRole('dialog'));expect(done).not.toHaveBeenCalled();const button=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
   });
 });

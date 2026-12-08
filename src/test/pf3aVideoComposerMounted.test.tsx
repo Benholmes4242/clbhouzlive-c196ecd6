@@ -54,7 +54,7 @@ describe('PF3A mounted composer media transitions', () => {
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: vi.fn() });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const view = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
-    await screen.findByText('New video', { exact: true });
+    await within(screen.getByTestId('composer-hero')).findByText('New video', { exact: true });
     const primary = () => view.container.querySelector('[data-testid="share-sub"]')?.previousElementSibling;
     expect(primary()).toHaveTextContent('PUBLISH VIDEO');
     fireEvent.change(screen.getByRole('textbox', { name: 'Video title' }), { target: { value: 'Retained film title' } });
@@ -64,12 +64,17 @@ describe('PF3A mounted composer media transitions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ADD GEAR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to composer' }));
 
+    fireEvent.click(screen.getByRole('button', { name: 'Edit first slide' }));
+    const editor = screen.getByRole('dialog', { name: '' });
+    const add = within(editor).getAllByRole('button', { name: '' }).find(button => button.style.marginLeft === 'auto');
+    if (!add) throw new Error('Editor Add button missing');
     const picker = view.container.querySelector('input[type="file"][hidden]');
     expect(picker).not.toBeNull();
     if (!picker) throw new Error('Composer file picker missing');
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.click(add);
     await act(async () => { fireEvent.change(picker, { target: { files: [new File(['photo'], 'added.jpg', { type: 'image/jpeg' })] } }); });
-    await screen.findByText('New post', { exact: true });
+    fireEvent.click(within(editor).getByRole('button', { name: 'Close' }));
+    await within(screen.getByTestId('composer-hero')).findByText('New post', { exact: true });
     expect(screen.queryByRole('textbox', { name: 'Video title' })).toBeNull();
     expect(screen.queryByText('PUBLISH VIDEO', { exact: true })).toBeNull();
     expect(primary()).toBeEnabled();
@@ -82,7 +87,7 @@ describe('PF3A mounted composer media transitions', () => {
     expect(removePhoto).toBeDefined();
     if (!removePhoto) throw new Error('Added photo removal missing');
     fireEvent.click(removePhoto);
-    await waitFor(() => expect(screen.getByText('New video', { exact: true })).toBeInTheDocument());
+    await waitFor(() => expect(within(screen.getByTestId('composer-hero')).getByText('New video', { exact: true })).toBeInTheDocument());
     expect(primary()).toHaveTextContent('PUBLISH VIDEO');
     expect(screen.getByRole('textbox', { name: 'Video title' })).toHaveValue('Retained film title');
     expect(screen.getByRole('button', { name: /^Description/ })).toHaveTextContent('Original description');

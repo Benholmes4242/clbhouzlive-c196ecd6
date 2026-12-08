@@ -86,7 +86,7 @@ export default function ComposerFlowSheet({ open, onClose, returnPath }: Props) 
                 {c.thumbnail && <img src={c.thumbnail} alt="" />}
                 <span className="post-or-review-tile-shade" />
                 <span className="post-or-review-course"><strong>{c.courseName}</strong><small>{c.reason}</small></span>
-                <span className="post-or-review-pill">REVIEW</span>
+                <span className="post-or-review-pill">Review</span>
               </button>)}
             </div>}
           </section>

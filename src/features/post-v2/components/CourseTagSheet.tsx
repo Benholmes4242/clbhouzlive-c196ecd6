@@ -55,7 +55,7 @@ export default function CourseTagSheet({open,onClose,onDone,selected,userId,acto
         </section>}
         {!q.trim()&&!loaded&&<div role="status" className="pf-empty">{t('postFlow.searching')}</div>}
       </div>
-      {selectionMode!=='single'&&<div className="pf-footer"><span className="pf-selected"><b>{t('postFlow.selected',{count:draft.length})}</b>{draft[0]&&<> · {draft[0].name}</>}</span><button type="button" className="pw-pill" onClick={()=>{onDone(draft);onClose();}}>DONE</button></div>}
+      {selectionMode!=='single'&&<div className="pf-footer"><span className="pf-selected"><b>{t('postFlow.selected',{count:draft.length})}</b>{draft[0]&&<> · {draft[0].name}</>}</span><button type="button" className="pw-pill" onClick={()=>{onDone(draft);onClose();}}>Done</button></div>}
     </div>
   </BottomSheet>;
 }

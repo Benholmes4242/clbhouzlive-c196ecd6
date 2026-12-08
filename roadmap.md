@@ -6,8 +6,8 @@
 - [x] Apply Ben's confirmed visibility ruling in one outcome constant: Everyone shows Notified with tagged/mentioned facts; Followers and Only you show Tagged names only, including scheduled posts; server changes were made by Ben, no SQL or trigger changes here.
 - [x] Add postWizard128 (60 cases); affected run stopped at 8,476/8,509, 33 failures across 610 files; new file 59/60, existing tests untouched.
 - [x] Verify Ben's confirmed notification outcome ruling: 11/11 selected cases pass, 55 skipped; postWizard128 60→66 with six named additions and two disclosed rule-encoding updates; prior failure proposals remain untouched.
-- [ ] Await Ben's ruling on the exact stop-report corrections, including the new test's selector, and rerun the affected gate only after authorisation.
-- [ ] Four sequential foreground shards blocked by affected failures awaiting explicit correction approval; live-trigger ruling confirmed. Baseline 12,937/1,077, expected 13,003/1,078 (+66/+1, including six added notification-ruling cases).
+- [x] Apply Ben's scoped 13:17 ruling: sentence-case button strings with CSS caps first, canonical BottomSheet TITLE restoration, only approved test corrections and named dependent fixtures; rejected uppercase test changes must remain untouched; then rerun all affected files: 8,515/8,515 pass across 610 files; only the already-disclosed six notification cases change the original gate inventory.
+- [ ] Run four sequential foreground shards, checking and committing each record before the next; affected gate and live-trigger ruling now pass. Baseline 12,937/1,077, expected 13,003/1,078 (+66/+1, including six added notification-ruling cases).
 - [x] Write stop report, error evidence and affected filename/count reconciliation.
 - [ ] Ben's 390/320 checks: signed-in access refused for user-managed Supabase; hero/islands with keyboard, shared round marks and edit-saved photos remain unverified.
 

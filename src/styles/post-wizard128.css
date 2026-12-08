@@ -64,7 +64,7 @@
 .pw-course-suggestion-main{flex:1;min-width:0}
 .pw-course-suggestion-main b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pw-course-suggestion-main small{display:block;font-size:12px;color:var(--pw-half);margin-top:3px}
-.pw-tag-pill{height:32px;flex:none;border:1px solid var(--pw-chip-edge);border-radius:999px;padding:0 11px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em}
+.pw-tag-pill{height:32px;flex:none;border:1px solid var(--pw-chip-edge);border-radius:999px;padding:0 11px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .pw-round{padding:14px}
 .pw-round[data-on=true]{border-color:var(--pw-selected-edge)}
 .pw-round-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--pw-half)}
@@ -95,11 +95,11 @@
 .pw-tagged-result-main{flex:1;min-width:0}
 .pw-tagged-result-main b{font-size:15px;font-weight:600;display:block;overflow-wrap:anywhere}
 .pw-tagged-result-main small{display:block;font-size:12px;color:var(--pw-half)}
-.pw-tagged-command{font-size:11px;font-weight:700;letter-spacing:.12em;flex:none}
+.pw-tagged-command{font-size:11px;font-weight:700;letter-spacing:.12em;flex:none;text-transform:uppercase}
 .pw-tagged-offer{margin:12px 16px 0;width:calc(100% - 32px);border:1px dashed var(--pw-outline);border-radius:16px;background:none;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--pw-mute);text-align:left}
 .pw-tagged-offer>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .pw-tagged-offer b{color:var(--pw-ink);font-weight:600}
-.pw-tagged-offer strong{font-size:11px;letter-spacing:.1em;color:var(--pw-ink);flex:none}
+.pw-tagged-offer strong{font-size:11px;letter-spacing:.1em;color:var(--pw-ink);flex:none;text-transform:uppercase}
 .pw-sharing{padding:16px;display:flex;flex-direction:column;gap:20px}
 .pw-sharing-label{font-size:15px;font-weight:600;display:block}
 .pw-visibility{margin-top:10px;display:flex;background:var(--pw-track);border-radius:14px;padding:4px}

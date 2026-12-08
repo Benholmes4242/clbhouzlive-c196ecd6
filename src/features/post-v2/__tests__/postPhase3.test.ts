@@ -55,7 +55,9 @@ describe('the media sheet cannot unmount the rail or the caption', () => {
     expect(SRC).not.toMatch(/>2 \/ 2</);
   });
 
-  it('draws the shared header, not a counter of its own', () => {
-    expect(SRC).toContain('<ComposerStepHeader step={1} total={1}');
+  it('draws the hero and islands, not a counter of its own', () => {
+    expect(SRC).toContain('<WizardIslands');
+    expect(SRC).toContain('<WizardHero');
+    expect(SRC).not.toContain('<ComposerStepHeader');
   });
 });

@@ -57,9 +57,9 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
     {focused && !limited && (shown.length > 0 || loading || !!query.trim()) && <div className="pw-card pw-tagged-results" aria-busy={loading} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
       {loading ? <p role="status" className="pw-sharing-copy">Searching…</p> : !shown.length ? <p role="status" className="pw-sharing-copy">No golfers match “{query}”</p> : shown.map(p => <button type="button" className="pw-tagged-result" key={p.id} aria-disabled={isAdded(p.id)}
         onPointerUp={() => { pointerPicked.current = true; add(p); }} onClick={() => { if (pointerPicked.current) { pointerPicked.current = false; return; } add(p); }}>
-        {avatar(p, 40)}<span className="pw-tagged-result-main"><b>{p.name}</b><small>{[p.username ? `@${p.username}` : null, p.homeClub].filter(Boolean).join(' · ')}</small></span><span className="pw-tagged-command">{isAdded(p.id) ? '✓ ADDED' : 'ADD'}</span>
+        {avatar(p, 40)}<span className="pw-tagged-result-main"><b>{p.name}</b><small>{[p.username ? `@${p.username}` : null, p.homeClub].filter(Boolean).join(' · ')}</small></span><span className="pw-tagged-command">{isAdded(p.id) ? '✓ Added' : 'Add'}</span>
       </button>)}
     </div>}
-    {!limited && offers.map(p => <button type="button" className="pw-tagged-offer" key={p.id} data-offer={p.id} onClick={() => add(p)}>{avatar(p, 28)}<span><b>{p.name}</b> is in your caption</span><strong>+ ADD</strong></button>)}
+    {!limited && offers.map(p => <button type="button" className="pw-tagged-offer" key={p.id} data-offer={p.id} onClick={() => add(p)}>{avatar(p, 28)}<span><b>{p.name}</b> is in your caption</span><strong>+ Add</strong></button>)}
   </section>;
 }

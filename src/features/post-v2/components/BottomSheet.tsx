@@ -91,7 +91,7 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
         </div>
         {title && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 12px' }}>
-            <div className="pw128-sheet-title" style={{ color: CT.ink }}>{title}</div>
+            <div className="pw128-sheet-title" style={{ ...TITLE, color: CT.ink }}>{title}</div>
             <button
               onClick={onClose}
               aria-label={t('action.close')}

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 const h = vi.hoisted(() => ({ started: [] as unknown[][] }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
-vi.mock('@/features/post-v2/components/SlideThumb', () => ({ default: () => null }));
+vi.mock('@/features/post-v2/components/SlideThumb', async importOriginal => ({ ...await importOriginal<typeof import('@/features/post-v2/components/SlideThumb')>(), default: () => null }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async () => ({ data: { post_id: 'p1', status: 'processing' }, error: null }), from: () => ({ update: () => ({ eq: async () => ({ error: null }) }), insert: async () => ({ error: null }) }) } }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: { type: 'personal', id: 'me' } }) }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: { id: 'me' } }) }));
@@ -51,10 +51,11 @@ describe('Brief 23 edit badge', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Photo 1' }));
     expect(onTap).toHaveBeenCalledWith(0); expect(onEdit).not.toHaveBeenCalled();
   });
-  it('shot chip ends before the badge', () => {
+  it('shot chip spans the bottom and the badge sits at the top right', () => {
     render(<Harness initial={three} onReorder={vi.fn()} courseName="Kingsbarns" />);
-    expect(screen.getAllByTestId('shot-chip')[0].style.right).toBe('38px');
+    expect(screen.getAllByTestId('shot-chip')[0].style.right).toBe('6px');
     expect(screen.getAllByTestId('strip-edit')[0].style.right).toBe('6px');
+    expect(screen.getAllByTestId('strip-edit')[0].style.top).toBe('6px');
   });
 });
 
@@ -93,11 +94,12 @@ describe('Brief 23 hold and drag', () => {
 });
 
 describe('Brief 23 hint line', () => {
-  it('shows with two items, above the hole line', () => {
+  it('shows exactly one hole line following the strip, without a reorder hint', () => {
     render(<GolfShotStrip media={[item('a'), item('b')]} tags={{ a: { hole: 2 } }} courseName="Kingsbarns" onTap={vi.fn()} onAdd={vi.fn()} />);
-    const hint = screen.getByTestId('reorder-hint'), hole = screen.getByTestId('hole-line');
-    expect(hint.compareDocumentPosition(hole) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(hole.style.paddingTop).toBe('6px');
+    const hole = screen.getByTestId('hole-line');
+    expect(screen.getAllByTestId('hole-line')).toHaveLength(1);
+    expect(screen.queryByTestId('reorder-hint')).toBeNull();
+    expect(screen.getAllByTestId('strip-tile')[0].compareDocumentPosition(hole) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it('absent with one item', () => {
     render(<GolfShotStrip media={[item('a')]} tags={{}} courseName={null} onTap={vi.fn()} onAdd={vi.fn()} />);

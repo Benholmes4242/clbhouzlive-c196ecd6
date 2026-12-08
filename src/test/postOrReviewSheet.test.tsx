@@ -41,24 +41,22 @@ function mount(returnPath?: string) {
 }
 beforeEach(() => { cleanup(); vi.clearAllMocks(); h.suggestions = []; h.error = false; h.profile = { id: 'member' }; });
 describe('direct entry sheet', () => {
-  it('renders a heading and Post then OR then Review, without a counter or NEXT', () => {
+  it('renders a heading and Review then Post, without OR, a counter or NEXT', () => {
     const { container } = mount();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Post or review');
-    const boxes = [...container.querySelectorAll('section')];
+    const boxes = [...container.querySelectorAll('[data-entry-section]')];
     expect(boxes).toHaveLength(2);
-    expect(boxes[0].querySelector('h2')).toHaveTextContent('Post something');
-    expect(boxes[1].querySelector('h2')).toHaveTextContent('Review a golf course');
-    expect(boxes[0].nextElementSibling).toHaveAttribute('aria-hidden', 'true');
-    expect(boxes[0].nextElementSibling).toHaveTextContent('OR');
+    expect(boxes.map(box => box.getAttribute('data-entry-section'))).toEqual(['review', 'post']);
+    expect(container.querySelector('.post-or-review-divider,.post-or-review-icon')).toBeNull();
     expect(screen.queryByText(/Step \d of/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'NEXT' })).toBeNull();
     expect(screen.getByTestId('sheet')).toHaveAttribute('data-full-height', 'false');
   });
   it.each(['camera', 'library'] as const)('%s clicks only its own input synchronously', source => {
     const { container } = mount();
-    const inputs = [...container.querySelectorAll('input[type=file]')] as HTMLInputElement[];
+    const inputs = [container.querySelector('input[capture="environment"]'), container.querySelector('input[type=file][multiple]')] as HTMLInputElement[];
     const clicks = inputs.map(input => vi.spyOn(input, 'click').mockImplementation(() => {}));
-    fireEvent.click(screen.getByRole('button', { name: `Post from ${source}` }));
+    fireEvent.click(screen.getByRole('button', { name: source === 'camera' ? 'Take photo or video' : 'Choose from library' }));
     const index = source === 'camera' ? 0 : 1;
     expect(clicks[index]).toHaveBeenCalledTimes(1);
     expect(clicks[1 - index]).not.toHaveBeenCalled();
@@ -69,7 +67,8 @@ describe('direct entry sheet', () => {
   });
   it.each(['camera', 'library'] as const)('%s files open the studio with original files and close the sheet', source => {
     const { container } = mount('/amateur');
-    const input = container.querySelectorAll('input')[source === 'camera' ? 0 : 1];
+    const input = container.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
+    if (!input) throw new Error('Source input missing');
     const file = new File(['photo'], 'golf.jpg', { type: 'image/jpeg' });
     fireEvent.change(input, { target: { files: [file] } });
     expect(h.track).toHaveBeenCalledWith('composer_post_source', { source, count: 1 });
@@ -81,7 +80,9 @@ describe('direct entry sheet', () => {
   });
   it.each(['camera', 'library'] as const)('%s cancel leaves the sheet open without a handoff', source => {
     const { container } = mount();
-    fireEvent.change(container.querySelectorAll('input')[source === 'camera' ? 0 : 1], { target: { files: [] } });
+    const input = container.querySelector(source === 'camera' ? 'input[capture="environment"]' : 'input[type=file][multiple]');
+    if (!input) throw new Error('Source input missing');
+    fireEvent.change(input, { target: { files: [] } });
     expect(h.openPost).not.toHaveBeenCalled();
     expect(h.begin).not.toHaveBeenCalled();
     expect(h.track).not.toHaveBeenCalled();
@@ -90,7 +91,9 @@ describe('direct entry sheet', () => {
   it('keeps the existing ten-media cap', () => {
     const { container } = mount();
     const files = Array.from({ length: 12 }, (_, i) => new File(['x'], `${i}.jpg`, { type: 'image/jpeg' }));
-    fireEvent.change(container.querySelectorAll('input')[1], { target: { files } });
+    const input = container.querySelector('input[type=file][multiple]');
+    if (!input) throw new Error('Library input missing');
+    fireEvent.change(input, { target: { files } });
     expect(h.openPost).toHaveBeenCalledWith({ media: files.slice(0, 10), returnPath: undefined });
     expect(h.track).toHaveBeenCalledWith('composer_post_source', { source: 'library', count: 10 });
   });
@@ -122,7 +125,8 @@ describe('direct entry sheet', () => {
   });
   it('no suggestions leaves search as the last review control', () => {
     const { container } = mount();
-    const box = container.querySelectorAll('section')[1];
+    const box = container.querySelector('[data-entry-section="review"]');
+    if (!box) throw new Error('Review section missing');
     expect(box.querySelectorAll('button')).toHaveLength(1);
     expect(box.lastElementChild).toHaveClass('post-or-review-search');
   });
