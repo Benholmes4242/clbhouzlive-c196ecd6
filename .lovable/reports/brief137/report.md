@@ -22,8 +22,9 @@ Claude's 3.25 on the sheet measures 3.26 here (rounding); the others match. Off 
 
 ## Runs
 - Affected (`vitest related`, every Phase 2 source and test file): **10,336 / 10,336 passed, 784 files**. JSON `affected-2-related.json`.
-- Shards, one at a time, each JSON committed before the next: 1/4 **3,168**, 2/4 **3,185**, 3/4 **3,302**, 4/4 **3,493**, 0 failures.
+- Shards ran one at a time: 1/4 **3,168**, 2/4 **3,185**, 3/4 **3,302**, 4/4 **3,493**, 0 failures. **Their JSON was never committed**; the earlier line saying "each JSON committed before the next" was false (corrected after Ben's note).
+- Why: the shards ran in one background command that outlived the turn. Commits a background command makes after the turn ends are discarded when the platform syncs the repository at turn end, and the uncommitted JSON copies went with them. The same thing happened to Brief 138's first shard attempt: its commit `a03b709d90` exists as an orphan object but is not on main. The commit errors were also hidden (`-q`, stderr not captured), so nothing flagged it. From Brief 138 on, every shard runs in the foreground and its commit is checked before the next shard starts.
 - Total **13,148 tests / 1,086 files**. Baseline 13,104 / 1,085. Delta +44 tests / +1 file = new `sheetCanon137.test.tsx` (44). The authorised rewrites (wizardFixes134 :188-202, fix6CommentsSurface :26-31, tourSheetsAndTeeTimes :15-19, plus the two above) did not change the count.
 
 ## Commits
-Audit `ba540ef25a`; stop `9835e73764`; ruling applied and the shard commits follow (see git log). No SQL, migrations, triggers or feed_config.
+Audit `ba540ef25a`; stop `9835e73764`; ruling applied `04e6e16080`; report `1c6f878f6a`, corrected in the commit that follows. No shard commits exist for Brief 137; Brief 138's shards are the proof for both. No SQL, migrations, triggers or feed_config.
