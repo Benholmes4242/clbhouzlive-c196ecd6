@@ -4,8 +4,6 @@
  * pattern as RemoveReviewSheetV2; "Keep them" changes nothing.
  */
 import React, { useEffect } from 'react';
-import { RV2 } from '../tokens';
-import { TITLE, SECTION_TITLE } from '@/lib/tokens/type';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 
 export interface EditLoss { textRemoved: boolean; photos: number; videos: number }
@@ -38,22 +36,15 @@ export function EditLossSheet({ loss, onKeep, onConfirm }: { loss: EditLoss | nu
   }, [open]);
   if (!loss) return null;
   const list = lossList(loss);
-  const action: React.CSSProperties = { flex: 1, padding: 12, borderRadius: 12, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.10em', cursor: 'pointer' };
   return (
-    <div role="dialog" aria-modal="true" data-edit-loss-sheet onClick={onKeep}
-      style={{ position: 'fixed', inset: 0, zIndex: 10000, background: RV2.scrim, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div onClick={(e) => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 480, background: RV2.canvas, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: '16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div style={{ width: 36, height: 4, borderRadius: 999, background: RV2.trackStrong }} />
-        </div>
-        <div>
-          <div style={{ ...SECTION_TITLE, color: RV2.ink }}>Remove from your review?</div>
-          <div data-edit-loss-list style={{ fontSize: 13, color: RV2.secondary, marginTop: 2 }}>{list.charAt(0).toUpperCase() + list.slice(1)} will be removed.</div>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={onConfirm} style={{ ...action, background: RV2.ghost, border: `1px solid ${RV2.hairline}`, fontWeight: 600, color: RV2.ink }}>Remove and save</button>
-          <button type="button" onClick={onKeep} style={{ ...action, background: RV2.ink, border: 'none', fontWeight: 700, color: RV2.canvas }}>Keep them</button>
+    <div role="dialog" aria-modal="true" aria-labelledby="rw-loss-title" data-edit-loss-sheet className="rw-scrim rw130-sheet" onClick={onKeep}>
+      <div className="rw-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="rw-grabber" />
+        <div className="rw-sheet-head"><h2 id="rw-loss-title" className="rw-sheet-title">Remove from your review?</h2></div>
+        <p className="rw-sheet-lede" data-edit-loss-list>{list.charAt(0).toUpperCase() + list.slice(1)} will be removed.</p>
+        <div className="rw-sheet-actions">
+          <button type="button" className="rw-btn rw-btn-sm rw-btn-outline" onClick={onKeep}>Keep them</button>
+          <button type="button" className="rw-btn rw-btn-sm" onClick={onConfirm}>Save anyway</button>
         </div>
       </div>
     </div>

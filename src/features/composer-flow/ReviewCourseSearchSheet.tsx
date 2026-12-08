@@ -7,7 +7,6 @@
  * current content height before results change; clearing/closing releases it.
  * The shared sheet owns the viewport cap and keyboard behaviour. */
 import { useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { useTranslation } from 'react-i18next';
 import KeyboardSearchSheet from './KeyboardSearchSheet';
@@ -56,14 +55,15 @@ export default function ReviewCourseSearchSheet({ open, userId, onClose, onPick,
 
   return (
     <KeyboardSearchSheet open={open} onClose={onClose} query={q} onQueryChange={setQ} testId="review-course-search"
-      title={t('reviewSearch.title', { defaultValue: 'Review a golf course' })} closeLabel={t('close', { defaultValue: 'Close' })}
+      title={t('reviewSearch.title', { defaultValue: 'Review a golf course' })} mode="review" closeLabel={t('close', { defaultValue: 'Close' })}
       clearLabel={t('reviewSearch.clear', { defaultValue: 'Clear search' })} placeholder={t('reviewSearch.placeholder', { defaultValue: 'Search 23,000 courses' })}>
           {searching ? (ready && <>
             {rows.length > 0 && <>
               <div className="rcs-count" data-testid="rcs-count">{`${rows.length} ${rows.length === 1 ? 'course' : 'courses'}`}</div>
               <div className="rcs-results" data-list="search">{rows.map(r => <CourseRow key={r.id} row={r} list="search" min={min} q={q} onPick={pick} />)}</div>
             </>}
-            <button type="button" className="rcs-ask" data-alone={rows.length === 0} onClick={ask}><Plus size={16} aria-hidden="true" />{t('reviewSearch.ask', { defaultValue: 'Not here? Ask us to add it' })}</button>
+            {rows.length === 0 && <p className="rcs-none" data-testid="rcs-none">No courses match “<b>{q.trim()}</b>”. Check the spelling, or ask us to add it.</p>}
+            <button type="button" className="rcs-ask" data-alone={rows.length === 0} onClick={ask}><span className="rcs-ask-plus" aria-hidden="true">+</span>{t('reviewSearch.ask', { defaultValue: 'Not here? Ask us to add it' })}</button>
           </>) : lists && <>
             <Section  list="recent" title={t('reviewSearch.recent', { defaultValue: 'Looked at recently' })} rows={lists.recent} min={min} onPick={pick} />
             <Section  list="threshold" title={t('reviewSearch.threshold', { defaultValue: 'One review from its full scores' })} explainer={thresholdExplainer(min)} rows={lists.threshold} min={min} onPick={pick} />

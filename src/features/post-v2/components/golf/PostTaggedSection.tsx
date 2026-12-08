@@ -8,10 +8,12 @@ import { getInitialsFromName } from '@/lib/avatarFallback';
 import { MAX_PLAYED_WITH, type WithCandidate } from '../../lib/golfPostRules';
 import { sameDayLead, taggedOrder } from '../../lib/wizardPresentation';
 
-export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfId, mentioned = [], onActiveChange }: {
+export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfId, mentioned = [], onActiveChange, kicker = 'Tagged', lead: leadOverride, placeholder = 'Tag someone else', offerWhere = 'is in your caption', inputLabel = 'Tag someone else' }: {
   suggestions: WithCandidate[]; tagged: WithCandidate[]; onToggle: (p: WithCandidate) => void;
   search: (q: string) => Promise<WithCandidate[]>; selfId: string | null;
   mentioned?: WithCandidate[]; onActiveChange?: (active: boolean) => void;
+  /** Opt-in review labels (Brief 130 §2.3); defaults keep the post's Tagged unchanged. */
+  kicker?: string; lead?: string; placeholder?: string; offerWhere?: string; inputLabel?: string;
 }) {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
@@ -42,9 +44,11 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
   const offers = mentioned.filter(p => p.id !== selfId && !isAdded(p.id));
   const add = (p: WithCandidate) => { if (isAdded(p.id) || limited) return; onToggle(p); setQuery(''); inputRef.current?.focus(); };
   const avatar = (p: WithCandidate, size: number, selected = false) => <SquircleAvatar src={p.avatarUrl} alt={p.name} fallback={getInitialsFromName(p.name)} userId={p.id} surface="canvas" size={size} hairlineRing ringColor={selected ? 'var(--pw-ink)' : undefined} />;
-  const lead = sameDayLead(suggestions.filter(p => p.id !== selfId), tagged.length);
+  const others = suggestions.filter(p => p.id !== selfId);
+  // An override lead shows only while there are suggestions to tap.
+  const lead = leadOverride !== undefined ? (others.length ? leadOverride : null) : sameDayLead(others, tagged.length);
   return <section ref={sectionRef} className="pw-section" data-testid="post-tagged" style={{ scrollMarginTop: 72 }} onKeyDown={e => { if (e.key === 'Escape') setFocused(false); }}>
-    <div className="pw-head"><span className="pw-kicker">Tagged</span><span className="pw-meta">{tagged.length ? `${tagged.length} of 8` : 'Up to 8'}</span></div>
+    <div className="pw-head"><span className="pw-kicker">{kicker}</span><span className="pw-meta">{tagged.length ? `${tagged.length} of 8` : 'Up to 8'}</span></div>
     {lead && <p className="pw-lead">{lead}</p>}
     <div className="pw-tagged-avatars">{taggedOrder(tagged, suggestions, selfId).map(p => {
       const selected = isAdded(p.id);
@@ -53,13 +57,13 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
         <span className="pw-tagged-person-name">{p.name.trim().split(/\s+/)[0]}</span>
       </button>;
     })}</div>
-    <label className="pw-field"><Search size={17} /><input ref={inputRef} aria-label="Tag someone else" placeholder={limited ? '8 people tagged' : 'Tag someone else'} disabled={limited} value={query} onFocus={() => setFocused(true)} onChange={e => setQuery(e.target.value)} /></label>
+    <label className="pw-field"><Search size={17} /><input ref={inputRef} aria-label={inputLabel} placeholder={limited ? '8 people tagged' : placeholder} disabled={limited} value={query} onFocus={() => setFocused(true)} onChange={e => setQuery(e.target.value)} /></label>
     {focused && !limited && (shown.length > 0 || loading || !!query.trim()) && <div className="pw-card pw-tagged-results" aria-busy={loading} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()}>
       {loading ? <p role="status" className="pw-sharing-copy">Searching…</p> : !shown.length ? <p role="status" className="pw-sharing-copy">No golfers match “{query}”</p> : shown.map(p => <button type="button" className="pw-tagged-result" key={p.id} aria-disabled={isAdded(p.id)}
         onPointerUp={() => { pointerPicked.current = true; add(p); }} onClick={() => { if (pointerPicked.current) { pointerPicked.current = false; return; } add(p); }}>
         {avatar(p, 40)}<span className="pw-tagged-result-main"><b>{p.name}</b><small>{[p.username ? `@${p.username}` : null, p.homeClub].filter(Boolean).join(' · ')}</small></span><span className="pw-tagged-command">{isAdded(p.id) ? '✓ Added' : 'Add'}</span>
       </button>)}
     </div>}
-    {!limited && offers.map(p => <button type="button" className="pw-tagged-offer" key={p.id} data-offer={p.id} onClick={() => add(p)}>{avatar(p, 28)}<span><b>{p.name}</b> is in your caption</span><strong>+ Add</strong></button>)}
+    {!limited && offers.map(p => <button type="button" className="pw-tagged-offer" key={p.id} data-offer={p.id} onClick={() => add(p)}>{avatar(p, 28)}<span><b>{p.name}</b> {offerWhere}</span><strong>+ Add</strong></button>)}
   </section>;
 }

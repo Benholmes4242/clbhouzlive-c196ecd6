@@ -9,12 +9,12 @@ import { courseMastheadKicker } from '@/features/courses/_shared/courseRankLabel
 import { useCourseTop100Standing } from '@/hooks/useCourseTop100Standing';
 import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 import { RV2 } from '../tokens';
-interface Props { courseId?: string; courseRegion?: string | null; subCountry?: string | null; country?: string | null; name?: string | null; thumbnail?: string | null; height?: string; className?: string; children?: ReactNode; reference?: ReactNode }
-export function ReviewCourseHero({ courseId, courseRegion, subCountry, country, name, thumbnail, height, className, children, reference }: Props) {
+interface Props { courseId?: string; courseRegion?: string | null; subCountry?: string | null; country?: string | null; name?: string | null; thumbnail?: string | null; height?: string; className?: string; objectPosition?: string; children?: ReactNode; reference?: ReactNode }
+export function ReviewCourseHero({ courseId, courseRegion, subCountry, country, name, thumbnail, height, className, children, reference, objectPosition = 'center 40%' }: Props) {
   const { data: standing } = useCourseTop100Standing(courseId);
   const kicker = courseMastheadKicker({ sub_country: subCountry, region: courseRegion, country }, standing);
   return <div data-photo-header className={`rv2-photo${className ? ` ${className}` : ''}`} style={{ position: 'relative', height: height, ...(className ? {} : { paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }) }}>
-    {thumbnail ? <img src={thumbnail} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 40%' }} />
+    {thumbnail ? <img src={thumbnail} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition }} />
       : <div style={{ position: 'absolute', inset: 0, background: 'var(--post-review-photo-fallback)' }} />}
     <PhotoBandFade canvas={RV2.canvas} />
     {children}

@@ -19,6 +19,7 @@
 @import './styles/tour-hub-tokens.css';
 @import './styles/business-profile-110.css';
 @import './styles/post-wizard128.css';
+@import './styles/review-wizard130.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

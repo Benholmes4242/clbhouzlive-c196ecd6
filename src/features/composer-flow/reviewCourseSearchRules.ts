@@ -77,7 +77,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function thresholdExplainer(min: number) {
   const have = min - 1;
-  return `${cap(numberWord(have))} ${have === 1 ? 'member has' : 'members have'} reviewed each of these. A ${ordinalWord(min)} review shows their design, condition, clubhouse and facilities scores.`;
+  return `${cap(numberWord(have))} ${have === 1 ? 'member has' : 'members have'} scored each of these. A ${ordinalWord(min)} review puts all four of their scores on the course page.`;
 }
 
 export const reviewsLabel = (n: number) => `${n} ${n === 1 ? 'review' : 'reviews'}`;

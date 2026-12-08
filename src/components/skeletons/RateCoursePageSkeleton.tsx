@@ -1,123 +1,48 @@
 /**
- * RateCoursePageSkeleton
- * Mirrors ReviewComposerV2 step 0 (Score): fixed header, 3-segment step rail,
- * heading, single overall-scrubber card, pinned submit bar.
+ * RateCoursePageSkeleton (Brief 130 §2.6, group 2 Loading)
+ * Mirrors the review wizard's step 1: a 300 hero bone with the masthead bones
+ * at its foot, the heading bones, the words card shape, five 56 face bones,
+ * the fixed footer with an empty quiet button, and the close island.
+ * Bones only grow outwards from where content lands.
  * Used as BOTH the route Suspense fallback and the in-component data hold
  * so chunk-load and data-load read as one continuous state.
  */
 
 import React from 'react';
-import { RV2 } from '@/features/review-v2/tokens';
 import { MEMBER_CELL } from '@/lib/tokens/surfaces';
+import { WizardIslands } from '@/features/post-v2/components/WizardIslands';
 
-const CANVAS = RV2.canvas;
 const TILE = MEMBER_CELL;
-const HAIRLINE = RV2.hairline;
 
 function Block({ style }: { style?: React.CSSProperties }) {
-  return (
-    <div
-      className="clb-shimmer-dark"
-      style={{ backgroundColor: TILE, borderRadius: 6, ...style }}
-    />
-  );
+  return <div className="clb-shimmer-dark" style={{ backgroundColor: TILE, borderRadius: 6, ...style }} />;
 }
 
-export const RateCoursePageSkeleton = () => {
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: CANVAS,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {/* Fixed header mirror */}
-      <header
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          margin: '0 auto',
-          width: '100%',
-          maxWidth: 480,
-          zIndex: 50,
-          background: CANVAS,
-          borderBottom: `1px solid ${HAIRLINE}`,
-          paddingTop: 'calc(env(safe-area-inset-top, 0px) + 8px)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px 10px' }}>
-          <Block style={{ width: 44, height: 44, borderRadius: 10 }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <Block style={{ width: 170, height: 13, marginBottom: 6 }} />
-            <Block style={{ width: 110, height: 10 }} />
-          </div>
-        </div>
-      </header>
-
-      {/* Header spacer (matches 54px in RV2) */}
-      <div aria-hidden style={{ height: 54, flexShrink: 0 }} />
-
-      {/* Step rail mirror — 3 segments, first active */}
-      <div aria-hidden style={{ display: 'flex', gap: 6, padding: '14px 16px 18px' }}>
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ flex: 1 }}>
-            <div
-              style={{
-                height: 3,
-                borderRadius: 999,
-                marginBottom: 6,
-                background: i === 0 ? RV2.dark : 'rgba(255,255,255,0.12)',
-              }}
-            />
-            <Block style={{ width: i === 0 ? 44 : 56, height: 8, borderRadius: 3 }} />
-          </div>
-        ))}
-      </div>
-
-      {/* Step 0 — heading + overall scrubber card */}
-      <section style={{ padding: '0 16px 16px' }}>
-        <Block style={{ width: '62%', height: 20, borderRadius: 5, marginBottom: 16 }} />
-        <div
-          style={{
-            background: RV2.cardBg,
-            borderRadius: RV2.cardRadius,
-            border: `1px solid ${HAIRLINE}`,
-            padding: '18px 18px 16px',
-          }}
-        >
-          {/* big value + band label */}
-          <Block style={{ width: 92, height: 40, borderRadius: 8, marginBottom: 14 }} />
-          {/* scrubber track */}
-          <Block style={{ width: '100%', height: 34, borderRadius: 999, marginBottom: 14 }} />
-          {/* tick labels */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
-            <Block style={{ width: 22, height: 9, borderRadius: 3 }} />
-            <Block style={{ width: 22, height: 9, borderRadius: 3 }} />
-            <Block style={{ width: 22, height: 9, borderRadius: 3 }} />
-          </div>
-          {/* caption */}
-          <Block style={{ width: '74%', height: 11, borderRadius: 3 }} />
-        </div>
-      </section>
-
-      <div style={{ flex: 1, minHeight: 16 }} />
-
-      {/* Pinned submit bar mirror */}
-      <div
-        style={{
-          position: 'sticky',
-          bottom: 0,
-          padding: '12px 16px calc(env(safe-area-inset-bottom, 0px) + 14px)',
-          background: CANVAS,
-          borderTop: `1px solid ${HAIRLINE}`,
-        }}
-      >
-        <Block style={{ width: '100%', height: 52, borderRadius: 999 }} />
+export const RateCoursePageSkeleton = () => (
+  <div className="pw128 rw130" data-testid="rate-course-skeleton" aria-busy="true" style={{ paddingBottom: 120 }}>
+    <WizardIslands name="" folded={false} leading="close" onLeading={() => window.history.back()} canPreview={false} onPreview={() => {}} showPreview={false} />
+    <div className="rw-hero" style={{ height: 300, background: '#121216', position: 'relative' }}>
+      <div style={{ position: 'absolute', left: 20, right: 20, bottom: 14 }}>
+        <Block style={{ width: 120, height: 11 }} />
+        <Block style={{ width: '72%', height: 30, marginTop: 10, borderRadius: 8 }} />
+        <Block style={{ width: 160, height: 13, marginTop: 10 }} />
       </div>
     </div>
-  );
-};
+    <div className="rw-heading">
+      <Block style={{ width: 70, height: 11 }} />
+      <Block style={{ width: 190, height: 21, marginTop: 5 }} />
+      <Block style={{ width: '80%', height: 13.5, marginTop: 8 }} />
+    </div>
+    <div className="rw-words-section" style={{ padding: '0 20px' }}><Block style={{ width: 84, height: 11 }} /></div>
+    <Block style={{ margin: '12px 16px 0', height: 160, borderRadius: 22 }} />
+    <div className="pw-section" style={{ padding: '0 20px' }}><Block style={{ width: 90, height: 11 }} /></div>
+    <div style={{ display: 'flex', gap: 14, padding: '14px 20px 0', overflow: 'hidden' }}>
+      {Array.from({ length: 5 }, (_, i) => <Block key={i} style={{ width: 56, height: 56, flex: 'none', borderRadius: '34%' }} />)}
+    </div>
+    <div className="rw-footer" aria-hidden>
+      <div className="rw-btn" data-quiet="true" />
+    </div>
+  </div>
+);
+
+export default RateCoursePageSkeleton;

@@ -34,4 +34,14 @@ export function scoreFooter(state: Pick<ReviewComposerState, 'overall' | 'scores
 export function scoreShareKey(mediaCount: number, hasWords: boolean) {
   if (mediaCount > 0) return hasWords ? 'shareMediaWords' : 'shareMedia';
   return hasWords ? 'shareWords' : 'shareScore';
+}/** Brief 130 §3.4: the score footer's threshold line. n = existing ratings + 1.
+ * n === min: this review turns the full scores on; n < min: they come later;
+ * n > min, an edit, or an unknown count: no line (never a false promise). */
+export function thresholdLineKey(existingRatings: number | null | undefined, min: number, edit: boolean):
+  { key: 'step3.thresholdLive' | 'step3.thresholdFirst'; n: number; min: number } | null {
+  if (edit || existingRatings == null || !Number.isFinite(existingRatings)) return null;
+  const n = existingRatings + 1;
+  if (n === min) return { key: 'step3.thresholdLive', n, min };
+  if (n < min) return { key: 'step3.thresholdFirst', n, min };
+  return null;
 }

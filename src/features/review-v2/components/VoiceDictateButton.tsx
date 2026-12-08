@@ -65,11 +65,15 @@ function LiveWaveform({
   stream,
   reduced,
   height = 22,
+  tone = 'amber',
 }: {
   stream: MediaStream | null;
   reduced: boolean;
   height?: number;
+  /** Brief 130: the review words card draws a white level line, never amber. */
+  tone?: 'amber' | 'white';
 }) {
+  const white = tone === 'white';
   const [levels, setLevels] = useState<number[]>(() => new Array(BAR_COUNT).fill(0));
   const rafRef = useRef<number>(0);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -151,23 +155,26 @@ function LiveWaveform({
         flex: 1,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 2,
+        justifyContent: white ? 'flex-start' : 'space-between',
+        gap: white ? 4 : 2,
         height,
+        overflow: 'hidden',
       }}
     >
       {bars.map((v, i) => {
-        const h = Math.max(2, Math.round(2 + v * (height - 2)));
+        const h = Math.max(white ? 3 : 2, Math.round(2 + v * (height - 2)));
         return (
           <span
             key={i}
+            data-level-bar={white ? (v < 0.08 && !reduced ? 'quiet' : 'live') : undefined}
             style={{
               display: 'inline-block',
-              width: 2,
+              flex: 'none',
+              width: white ? 3 : 2,
               height: h,
-              borderRadius: 1,
-              background: AMBER,
-              opacity: reduced ? 0.55 : 0.35 + v * 0.65,
+              borderRadius: white ? 1.5 : 1,
+              background: white ? (v < 0.08 && !reduced ? 'rgba(248,250,252,0.25)' : '#F8FAFC') : AMBER,
+              opacity: white ? 1 : reduced ? 0.55 : 0.35 + v * 0.65,
               transition: reduced ? 'none' : 'height 60ms linear, opacity 60ms linear',
             }}
           />
@@ -478,9 +485,11 @@ export function VoiceDictateButton({ onAppend, idleVariant = 'pill', onChooseTyp
   );
 }
 
-/** STEP 1 HERO CARD (BRIEF_REVIEW_STEP_ONE §3). One button over the same
- * recorder and transcribe path as the pill and chooser; words arrive only when
- * transcription returns. Four states: idle (empty / has text), listening, writing. */
+/** STEP 1 SPEAK ROW (Brief 130 §2.2). The top row of the review's one words
+ * card: the same recorder and transcribe path as the pill and chooser; words
+ * arrive only when transcription returns. White only — amber means "you".
+ * Four states: idle (empty / has text), listening, writing. The composer owns
+ * the card, its one divider and the input below this row. */
 function SpeakHeroCard({ state, hasText, duration, stream, reduced, onPress }: {
   state: 'idle' | 'listening' | 'writing';
   hasText: boolean;
@@ -492,64 +501,61 @@ function SpeakHeroCard({ state, hasText, duration, stream, reduced, onPress }: {
   const { t } = useTranslation('courses');
   const live = state !== 'idle';
   const k = 'review.wizard.stepOne.';
+  const compact = state === 'idle' && hasText;
   const title = state === 'listening' ? t(`${k}listeningTitle`) : state === 'writing' ? t(`${k}writingTitle`)
     : hasText ? t(`${k}speakMoreTitle`) : t(`${k}speakTitle`);
   const sub = state === 'listening' ? t(`${k}listeningSub`) : state === 'writing' ? t(`${k}writingSub`)
     : hasText ? t(`${k}speakMoreSub`) : t(`${k}speakSub`);
   const heroState = state === 'idle' ? (hasText ? 'idle-more' : 'idle') : state;
+  const size = compact ? 40 : 56;
   return (
-    <button
-      type="button"
-      onClick={onPress}
-      data-speak-state={heroState}
-      role={live ? 'status' : undefined}
-      aria-live={live ? 'polite' : undefined}
-      style={{
-        display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left',
-        borderRadius: 18, padding: 16, cursor: 'pointer', color: '#F8FAFC',
-        background: live ? 'rgba(247,147,30,0.10)' : 'rgba(247,147,30,0.07)',
-        border: `1.5px solid ${live ? 'rgba(247,147,30,0.60)' : 'rgba(247,147,30,0.32)'}`,
-      }}
-    >
-      <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <div data-speak-row={heroState}>
+      <button
+        type="button"
+        onClick={onPress}
+        data-speak-state={heroState}
+        role={live ? 'status' : undefined}
+        aria-live={live ? 'polite' : undefined}
+        className="rw-speak"
+        data-compact={compact}
+      >
         <span
           data-speak-circle
           aria-hidden
+          className="rw-speak-circle"
           style={{
-            width: 56, height: 56, borderRadius: 999, flexShrink: 0, display: 'grid', placeItems: 'center',
-            background: state === 'writing' ? 'rgba(247,147,30,0.35)' : '#F7931E',
-            boxShadow: state === 'listening' ? '0 0 0 7px rgba(247,147,30,0.18)' : 'none',
+            width: size, height: size,
+            background: state === 'writing' ? 'rgba(248,250,252,0.12)' : '#F8FAFC',
+            boxShadow: state === 'listening' ? '0 0 0 6px rgba(248,250,252,0.14), 0 0 0 12px rgba(248,250,252,0.06)' : 'none',
           }}
         >
-          {state === 'idle' && <Mic size={26} strokeWidth={2.2} color="#0A0A0C" />}
+          {state === 'idle' && <Mic size={compact ? 19 : 24} strokeWidth={2.2} color="#0A0A0C" />}
           {state === 'listening' && <span data-speak-stop style={{ width: 18, height: 18, borderRadius: 4, background: '#0A0A0C' }} />}
           {state === 'writing' && (
             <span
               data-speak-spinner
               style={{
-                width: 22, height: 22, boxSizing: 'border-box', borderRadius: 999,
-                border: '3px solid rgba(10,10,12,0.25)', borderTopColor: '#0A0A0C',
+                width: 24, height: 24, boxSizing: 'border-box', borderRadius: 999,
+                border: '2.5px solid rgba(248,250,252,0.2)', borderTopColor: '#F8FAFC',
                 animation: reduced ? 'none' : 'rv2-hero-spin 0.9s linear infinite',
               }}
             />
           )}
         </span>
-        <span style={{ flex: 1, minWidth: 0, display: 'block' }}>
-          <span data-speak-title style={{ display: 'block', fontSize: 17, fontWeight: 700, color: '#F8FAFC' }}>{title}</span>
-          <span data-speak-sub style={{ display: 'block', marginTop: 4, fontSize: 12.5, lineHeight: 1.4, color: 'rgba(248,250,252,0.62)' }}>{sub}</span>
+        <span className="rw-speak-copy">
+          <span data-speak-title className="rw-speak-title">{title}</span>
+          <span data-speak-sub className="rw-speak-sub">{sub}</span>
         </span>
         {state === 'listening' && (
-          <span data-speak-timer style={{ fontSize: 13, fontWeight: 700, color: '#F7931E', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-            {formatTime(duration)}
-          </span>
+          <span data-speak-timer className="rw-speak-timer">{formatTime(duration)}</span>
         )}
-      </span>
+      </button>
       {state === 'listening' && (
-        <span data-speak-wave style={{ display: 'flex', marginTop: 12, width: '100%' }}>
-          <LiveWaveform stream={stream} reduced={reduced} height={24} />
+        <span data-speak-wave className="rw-speak-wave">
+          <LiveWaveform stream={stream} reduced={reduced} height={34} tone="white" />
         </span>
       )}
       <style>{`@keyframes rv2-hero-spin { to { transform: rotate(360deg); } }`}</style>
-    </button>
+    </div>
   );
 }

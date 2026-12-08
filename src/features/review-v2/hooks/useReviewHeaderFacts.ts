@@ -15,11 +15,7 @@ export interface ReviewHeaderFacts {
   count: number;
 }
 
-/** "{avg} from {n} members" applies only with at least one review and an average. */
-export function headerScore(facts: ReviewHeaderFacts): { avg: string; count: number } | null {
-  if (!facts.count || facts.avg == null || !Number.isFinite(facts.avg)) return null;
-  return { avg: facts.avg.toFixed(1), count: facts.count };
-}
+export { headerScore } from '../lib/headerScore';
 
 export function useReviewHeaderFacts(courseId: string | undefined): ReviewHeaderFacts {
   const agg = useCourseRatingAggregates(courseId);

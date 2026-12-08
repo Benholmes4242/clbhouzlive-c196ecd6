@@ -6,11 +6,11 @@ import ComposerStepHeader from '@/features/composer-flow/components/ComposerStep
 import { categoryAverage } from '../lib/categoryAverage';
 import type { CategoryKey } from '../types';
 
-export function ReviewStepHeading({ step, total }: { step: number; total: number }) {
+export function ReviewStepHeading({ step, total, edit = false }: { step: number; total: number; edit?: boolean }) {
   const { t } = useTranslation(['courses', 'composerFlow']);
   if (step !== total) return <ComposerStepHeader step={step} total={total} left="none" />;
   return <div className="review-score-heading-row" data-score-step-heading>
-    <h1 className="review-score-heading">{t('review.wizard.step3.heading')}</h1>
+    <h1 className="review-score-heading">{t(edit ? 'review.wizard.step3.headingEdit' : 'review.wizard.step3.heading')}</h1>
     <span className="review-score-step-label">{t('step', { ns: 'composerFlow', n: step, m: total })}</span>
   </div>;
 }

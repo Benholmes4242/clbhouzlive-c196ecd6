@@ -2,10 +2,11 @@
  * snapshot render immediately; receipt figures wait for the RPC. Suggestions
  * reuse the review search's idle lists, never round-derived receipt fields. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Check, LineChart, Search, Trophy, Users, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { WizardIslands } from '@/features/post-v2/components/WizardIslands';
+import { useHeroFold } from './ReviewStepOneHero';
+import { receiptRows } from '../lib/reviewReceiptRows';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useTop100Config } from '@/hooks/top100/useTop100Config';
 import ReviewCourseSearchSheet, { CourseRow } from '@/features/composer-flow/ReviewCourseSearchSheet';
@@ -26,6 +27,8 @@ interface Props {
   scores: Record<CategoryKey, number | null>; shareToFeed: boolean; mediaCount?: number; hasText?: boolean; userId?: string | null;
   onClubhouse: () => void; onBack: () => void; onNextCourse: (courseId: string) => void;
   uploadKey?: string | null; onPublished?: (ratingId: string) => void;
+  /** Composer state at submit (Brief 130 §5): never re-read by the receipt. */
+  taggedNames?: string[]; holeShots?: number; holes?: number[];
 }
 const CAT_ORDER: CategoryKey[] = ['design', 'condition', 'clubhouse', 'facilities'];
 export function ordinal(n: number): string {
@@ -38,7 +41,7 @@ export function ordinal(n: number): string {
   return `${n}th`;
 }
 
-export function ReviewReceipt({ ratingId, pending, course, overall, scores, shareToFeed, mediaCount = 0, hasText = false, userId = null, onClubhouse, onBack, onNextCourse, uploadKey, onPublished }: Props) {
+export function ReviewReceipt({ ratingId, pending, course, overall, scores, shareToFeed, mediaCount = 0, hasText = false, userId = null, onClubhouse, onBack, onNextCourse, uploadKey, onPublished, taggedNames = [], holeShots = 0, holes = [] }: Props) {
   const { t } = useTranslation('courses');
   const [pub, setPub] = useState<ReviewPublishState | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -73,37 +76,47 @@ export function ReviewReceipt({ ratingId, pending, course, overall, scores, shar
   const peers = receipt?.your_total_rated == null ? 0 : receipt.your_total_rated - 1;
   const calibration = receipt?.your_rank_of_rated != null && peers >= CALIBRATION_MIN_PEERS
     ? t(`review.wizard.step3.${receipt.your_rank_of_rated === 1 ? 'calibrationFirst' : 'calibration'}`, { ordinal: ordinal(receipt.your_rank_of_rated), count: receipt.your_total_rated }) : null;
-  const first = receipt && ((receipt.rating_count ?? 0) <= 1 || receipt.community_avg == null);
-  const delta = overall != null && receipt?.community_avg != null ? Math.round(Math.abs(overall - receipt.community_avg) * 10) / 10 : null;
   const action = (which: 'back' | 'close' | 'clubhouse') => { analyticsEvents.track('review_receipt_action', { course_id: course.id, action: which }); if (which === 'clubhouse') onClubhouse(); else onBack(); };
   const key = (name: string) => `review.wizard.receipt.${name}`;
   const bold = { b: <b /> };
   const phase = pub?.phase ?? 'uploading';
+  const failed = !live && phase === 'failed';
   const progress = pending && uploadKey && (phase === 'uploading' || phase === 'publishing');
   const percent = phase === 'publishing' ? 100 : pub?.percent ?? 0;
-  const pendingTitle = !uploadKey ? 'pendingTitle' : phase === 'failed' ? 'failedTitle' : phase === 'publishing' ? 'publishingTitle' : 'uploadingTitle';
-  const impact = (id: string, icon: ReactNode, title: ReactNode, sub: ReactNode) => <div className="receipt-impact" data-testid={`receipt-${id}`}><span className="receipt-impact-icon" aria-hidden>{icon}</span><div><div className="receipt-impact-title">{title}</div>{sub && <div className="receipt-impact-sub">{sub}</div>}</div></div>;
-  return <div className="review-receipt">
+  const pendingTitle = !uploadKey ? 'pendingTitle' : phase === 'publishing' ? 'publishingTitle' : 'uploadingTitle';
+  const { ref: heroSentinel, folded } = useHeroFold();
+  const rows = live && receipt ? receiptRows(receipt, { overall, taggedNames, holeShots, holes, min: subscoreMinRatings, ordinalWord }, t) : [];
+  const status = live
+    ? { tone: shareToFeed ? 'green' : 'white', kicker: t(key(shareToFeed ? 'liveKicker' : 'pageKicker')), title: t(key(shareToFeed ? 'liveTitle' : 'pageTitle')),
+      line: shareToFeed ? `${t(`review.wizard.step3.${scoreShareKey(mediaCount, hasText)}`, { count: mediaCount })}.` : t(key('statusSavedSub')) }
+    : failed ? { tone: 'red', kicker: t(key('failedKicker')), title: t(key('failedHeadline')), line: t(key('failedLine')) }
+    : { tone: 'white', kicker: t(key('postingKicker')), title: t(key(pendingTitle)), line: t(key(progress ? 'uploadingBody' : 'pendingBody')) };
+  return <div className="review-receipt pw128">
+    <WizardIslands name={short} folded={folded} leading="close" onLeading={() => action('close')} canPreview={false} onPreview={() => {}} showPreview={false} />
     <div className="receipt-content" ref={contentRef}>
-      <ReviewCourseHero courseId={course.id} name={course.name} courseRegion={course.region} subCountry={course.sub_country} country={course.country} thumbnail={course.thumbnail_image}>
-        <Button variant="ghost" className="receipt-close" aria-label={t(key('close'))} onClick={() => action('close')}><X size={17} strokeWidth={2.2} /></Button>
-      </ReviewCourseHero>
-      {live ? <div className="receipt-status" data-testid="receipt-status"><span className="receipt-check" aria-hidden><Check size={13.2} strokeWidth={3} /></span><div><div className="receipt-status-title">{t(key(shareToFeed ? 'statusPosted' : 'statusSaved'))}</div><div className="receipt-status-sub">{shareToFeed ? t(`review.wizard.step3.${scoreShareKey(mediaCount, hasText)}`, { count: mediaCount }) : t(key('statusSavedSub'))}</div></div></div>
-        : <div className="receipt-pending" data-testid="receipt-status"><div className="receipt-pending-head"><span>{t(key(pendingTitle))}</span>{progress && phase === 'uploading' && <span>{t(key('uploadingCount'), { done: pub?.uploaded ?? 0, total: pub?.total ?? mediaCount })}</span>}</div>
-          {progress && <div className="receipt-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div style={{ width: `${percent}%` }} /></div>}
-          <p>{t(key(phase === 'failed' ? 'failedBody' : progress ? 'uploadingBody' : 'pendingBody'))}</p></div>}
+      <div className="rw-hero" data-receipt-hero>
+        <ReviewCourseHero className="rw-hero-photo" objectPosition="center 46%" courseId={course.id} name={course.name} courseRegion={course.region} subCountry={course.sub_country} country={course.country} thumbnail={course.thumbnail_image} />
+        <div ref={heroSentinel} aria-hidden className="rw-hero-sentinel" />
+      </div>
+      <div className="receipt-status" data-testid="receipt-status" data-tone={status.tone} data-phase={live ? 'live' : failed ? 'failed' : 'posting'}>
+        <div className="receipt-status-kicker"><i aria-hidden />{status.kicker}</div>
+        <h1 className="receipt-status-title">{status.title}</h1>
+        {progress && <>
+          <div className="receipt-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div style={{ width: `${percent}%` }} /></div>
+          <div className="receipt-progress-row"><span><Trans ns="courses" i18nKey={key('photosProgress')} values={{ done: pub?.uploaded ?? 0, total: pub?.total ?? mediaCount }} components={bold} /></span><span>{percent}%</span></div>
+        </>}
+        <p className="receipt-status-sub">{status.line}</p>
+      </div>
       <div className="receipt-score-card" data-testid="receipt-score-card"><div className="receipt-score-head"><h2>{t(key('yourScore'))}</h2>{avg != null && <span>{t(key('average'))} <b>{avg.toFixed(1)}</b></span>}</div>
         <div className="receipt-overall"><b>{score}</b><span>/ 10</span></div><div className="receipt-calibration" data-testid="receipt-calibration">{calibration}</div>
         <div className="receipt-categories">{CAT_ORDER.map(category => <div className="receipt-category" key={category} data-category={category}><span>{t(`review.subscore.${category}`)}</span><div className="receipt-category-track"><i style={{ width: `${(scores[category] ?? 0) * 10}%` }} /></div><b data-empty={scores[category] == null}>{scores[category] == null ? '—' : scores[category]?.toFixed(1)}</b></div>)}</div>
       </div>
-      {live && receipt && <section className="receipt-did"><h2>{t(key('didEyebrow'))}</h2><div className="receipt-impacts">
-        {impact('members', <Users size={15} strokeWidth={2.2} />, <Trans ns="courses" i18nKey={key(first ? 'membersFirst' : 'members')} values={{ course: short, avg: receipt.community_avg?.toFixed(1), count: receipt.rating_count }} components={bold} />, first ? overall != null && t(key('firstSub'), { score }) : delta != null && t(key(delta < 0.1 ? 'deltaEqual' : overall != null && overall > Number(receipt.community_avg) ? 'deltaAbove' : 'deltaBelow'), { score, delta: delta.toFixed(1) }))}
-        {receipt.subscore_threshold_met && impact('full-scores', <LineChart size={15} strokeWidth={2.2} />, <Trans ns="courses" i18nKey={key('fullScores')} values={{ ordinal: ordinalWord(subscoreMinRatings) }} components={bold} />, t(key('fullScoresSub')))}
-        {receipt.top100_rank != null && impact('top100', <Trophy size={15} strokeWidth={2.2} />, <Trans ns="courses" i18nKey={key('top100')} values={{ rank: receipt.top100_rank, list: receipt.top100_list }} components={bold} />, t(key('top100Sub'), { count: receipt.your_rated_in_list ?? 0 }))}
+      {rows.length > 0 && <section className="receipt-did"><h2>{t(key('didEyebrow'))}</h2><div className="receipt-rows">
+        {rows.map(row => <div className="receipt-row" key={row.id} data-testid={`receipt-${row.id}`}><span className="receipt-row-label">{row.label}</span><span className="receipt-row-main"><b>{row.value}</b>{row.sub && <small>{row.sub}</small>}</span></div>)}
       </div></section>}
-      {live && <section className="receipt-next"><h2>{t(key('nextEyebrow'))}</h2><div className="rcs-rows">{suggestions.map(({ row, list }) => <CourseRow key={row.id} row={row} list={list} min={subscoreMinRatings} onPick={(r, l) => { analyticsEvents.track('review_next_course_tapped', { from_course_id: course.id, to_course_id: r.id, list: l }); onNextCourse(r.id); }} />)}</div><Button variant="ghost" className="receipt-find" onClick={() => setSearchOpen(true)}><Search size={16} strokeWidth={2.2} />{t(key('findAnother'))}</Button></section>}
+      {live && <section className="receipt-next"><h2>{t(key('nextEyebrow'))}</h2><div className="rcs-rows">{suggestions.map(({ row, list }) => <CourseRow key={row.id} row={row} list={list} min={subscoreMinRatings} onPick={(r, l) => { analyticsEvents.track('review_next_course_tapped', { from_course_id: course.id, to_course_id: r.id, list: l }); onNextCourse(r.id); }} />)}</div><button type="button" className="receipt-find" onClick={() => setSearchOpen(true)}><Search size={17} strokeWidth={2.2} />{t(key('findAnother'))}</button></section>}
     </div>
-    <div className="receipt-footer" ref={footerRef}><Button variant="ghost" className="receipt-back" onClick={() => action('back')}>{t(key('back'), { course: short })}</Button>{live && shareToFeed && <Button variant="ghost" className="receipt-clubhouse" onClick={() => action('clubhouse')}>{t(key('clubhouse'))}</Button>}</div>
+    <div className="receipt-footer" ref={footerRef}><button type="button" className="rw-btn receipt-back" onClick={() => action(failed ? 'close' : 'back')}>{failed ? t(key('done')) : t(key('back'), { course: short })}</button>{live && shareToFeed && <button type="button" className="receipt-clubhouse" onClick={() => action('clubhouse')}>{t(key('clubhouse'))}</button>}</div>
     <ReviewCourseSearchSheet  open={searchOpen} userId={userId} onClose={() => setSearchOpen(false)} onBeforeRequest={() => setSearchOpen(false)} onPick={id => { setSearchOpen(false); onNextCourse(id); }} />
   </div>;
 }

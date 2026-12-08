@@ -34,6 +34,8 @@ type Props = ReturnType<typeof useReviewHoleTags> & {
   focusShotId?: string | null;
   /** Called when the sheet closes so the opener can clear its request. */
   onFocusClosed?: () => void;
+  /** Brief 130 §4: the hole grid's kicker names the course. */
+  courseName?: string;
 };
 
 const dateLabel = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -121,14 +123,14 @@ export function ReviewHoleTags(props: Props) {
     })}</div>
     <p className="mt-3" style={note}>{summary}</p></>}
     <Sheet open={!!active} onOpenChange={open => { if (!open) closeSheet(); }}>
-      <SheetContent side="bottom" hideCloseButton className="hole-photo-batch p-0 gap-0 rounded-t-[14px] sm:max-w-[480px] sm:mx-auto" style={{ background: RV2.canvas, color: RV2.ink, borderColor: RV2.hairline, ...theme }}>
+      <SheetContent side="bottom" hideCloseButton className="hole-photo-batch rw130-holes p-0 gap-0 rounded-t-[24px] sm:max-w-[480px] sm:mx-auto" style={{ background: '#16161A', color: RV2.ink, borderColor: RV2.hairline, ...theme }}>
         <div data-sheet-body className="overflow-y-auto flex flex-col gap-3" style={{ paddingTop: 10, paddingLeft: 16, paddingRight: 16, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', willChange: 'transform' }}>
-          <div className="w-9 h-1 rounded-full mx-auto mb-[2px]" style={{ background: 'rgba(255,255,255,0.18)' }} />
+          <div className="rw-grabber" style={{ marginBottom: 2 }} />
           <div className="hole-photo-batch-top" style={{ marginTop: -6 }}>
-            <SheetTitle className="hole-photo-fast-title canon-sheet-title">Which hole is this?</SheetTitle>
-            <button type="button" className="hole-photo-batch-close" aria-label="Close" onClick={closeSheet}><X size={20} strokeWidth={2.5} /></button>
+            <SheetTitle className="rw-sheet-title" style={{ marginTop: 16 }}>Which hole is this?</SheetTitle>
+            <button type="button" className="rw-sheet-close" style={{ marginTop: 16 }} aria-label="Close" onClick={closeSheet}><X strokeWidth={2.4} /></button>
           </div>
-          <SheetDescription className="hole-photo-fast-lede">{capitalPhotoCount(props.shots.length)} photos or videos. Tap any one to tag it.</SheetDescription>
+          <SheetDescription className="hole-photo-fast-lede">{`${props.shots.length} ${props.shots.length === 1 ? 'photo' : 'photos'}. Tap any one to tag it.`}</SheetDescription>
           {active && <>
             <div className="hole-photo-batch-hero" data-hero={active.id}>
               {active.type === 'video'
@@ -155,8 +157,9 @@ export function ReviewHoleTags(props: Props) {
                 </button>;
               })}</div>
             </div>
+            <div className="rw-holes-head" data-holes-head><span>{props.courseName ?? 'Holes'}</span><span>{`${props.holes.length} holes`}</span></div>
             <HolePhotoPicker holeCount={props.holes.length} knownHoleNumbers={props.holes} selectedHole={inTaggedState ? activeHole ?? null : selected} disabled={allTagged || inTaggedState} dimOthers={inTaggedState} onSelect={hole => { if (!allTagged && !inTaggedState) setSelected(prev => (prev === hole ? null : hole)); }} />
-            <button type="button" className="hole-photo-batch-confirm" disabled={!confirmEnabled} data-enabled={confirmEnabled || undefined} onClick={() => { if (inTaggedState) removeTag(); else confirmTag(); }}>{inTaggedState ? 'Remove tag' : allTagged ? 'All tagged' : 'Confirm tag'}</button>
+            <button type="button" className="hole-photo-batch-confirm" disabled={!confirmEnabled} data-enabled={confirmEnabled || undefined} onClick={() => { if (inTaggedState) removeTag(); else confirmTag(); }}>{inTaggedState ? 'Remove tag' : allTagged ? 'All tagged' : selected != null ? `Tag it to the ${ordinal(selected)}` : 'Pick a hole'}</button>
           </>}
         </div>
       </SheetContent>

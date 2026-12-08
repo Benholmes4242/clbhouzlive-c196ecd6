@@ -92,6 +92,7 @@ export const EVENT_LABELS: Record<string, string> = {
   post_composer_abandoned: 'Post composer abandoned',
   post_submitted: 'Post submitted',
   review_score_nudge: 'Review score nudge',
+  review_calibration_shown: 'Review calibration shown',
   review_voice_started: 'Review voice started',
   review_voice_finished: 'Review voice finished',
   review_voice_failed: 'Review voice failed',

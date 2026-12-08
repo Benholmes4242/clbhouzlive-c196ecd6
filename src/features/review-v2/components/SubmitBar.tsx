@@ -20,7 +20,7 @@ interface Props {
   label: string;
   enabled: boolean;
   onPress: () => void;
-  summary?: string | null;
+  summary?: React.ReactNode;
   skipLabel?: string | null;
   onSkip?: () => void;
   /** 'step1' = BRIEF_REVIEW_STEP_ONE §5 restyle; default unchanged. */
@@ -36,7 +36,7 @@ export function SubmitBar({ label, enabled, onPress, summary, skipLabel, onSkip,
   // keep their historical sticky lifecycle and geometry.
   useLayoutEffect(() => {
     const footer = scoreFooterRef.current;
-    if (appearance !== 'score' || !footer || !onHeightChange) return;
+    if ((appearance !== 'score' && appearance !== 'step1') || !footer || !onHeightChange) return;
     const read = () => onHeightChange(footer.getBoundingClientRect().height);
     read();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null;
@@ -52,46 +52,12 @@ export function SubmitBar({ label, enabled, onPress, summary, skipLabel, onSkip,
     </div>
   );
   if (appearance === 'step1') {
+    // Brief 130 §2.5: one fixed footer button; the line under it names what
+    // is being sent. No skip link (it ran the same handler as the button).
     return (
-      <div
-        data-submit-appearance="step1"
-        style={{
-          position: 'sticky',
-          bottom: 0,
-          background: 'linear-gradient(180deg, rgba(22,22,26,0) 0%, #16161A 22%)',
-          padding: '24px 20px calc(env(safe-area-inset-bottom, 0px) + 18px)',
-        }}
-      >
-        {summary ? (
-          <div style={{ fontSize: 12, lineHeight: 1.4, color: 'rgba(248,250,252,0.62)', textAlign: 'center', marginBottom: 10 }}>
-            {summary}
-          </div>
-        ) : null}
-        <button
-          type="button"
-          disabled={!enabled}
-          onClick={onPress}
-          style={{
-            width: '100%', height: 54, borderRadius: 16, border: 'none',
-            background: '#F3F5F7', color: '#0A0A0C', fontSize: 16.5, fontWeight: 700,
-            cursor: enabled ? 'pointer' : 'not-allowed', opacity: enabled ? 1 : 0.6,
-          }}
-        >
-          {label}
-        </button>
-        {skipLabel && onSkip ? (
-          <button
-            type="button"
-            onClick={onSkip}
-            data-step1-skip
-            style={{
-              display: 'block', width: '100%', marginTop: 12, background: 'transparent', border: 'none',
-              padding: 0, fontSize: 13, fontWeight: 600, color: 'rgba(248,250,252,0.62)', textAlign: 'center', cursor: 'pointer',
-            }}
-          >
-            {skipLabel}
-          </button>
-        ) : null}
+      <div ref={scoreFooterRef} className="rw-footer" data-submit-appearance="step1">
+        <button type="button" className="rw-btn" disabled={!enabled} onClick={onPress}>{label}</button>
+        {summary ? <div className="rw-footer-line" data-footer-line>{summary}</div> : null}
       </div>
     );
   }

@@ -1,4 +1,3 @@
-import { HERO_PHOTO_HEIGHT } from '@/lib/heroHeights';
 import { mediaCountKey } from './lib/mediaUploadSummary';
 /**
  * ReviewComposerV2 - steps 2 and 3 of the unified composer's review path.
@@ -39,7 +38,13 @@ import { useActiveActor } from '@/context/ActiveActorContext';
 import { MentionsComposerInput } from '@/components/mentions/MentionsComposerInput';
 import AccessControl from '@/components/AccessControl';
 import { useDraftDismissGuard } from '@/components/ui/useDraftDismissGuard';
-import { DiscardDraftDialog } from '@/components/ui/DiscardDraftDialog';
+import { ReviewLeaveSheet, countWords } from './components/ReviewLeaveSheet';
+import { WizardIslands } from '@/features/post-v2/components/WizardIslands';
+import { PostTaggedSection } from '@/features/post-v2/components/golf/PostTaggedSection';
+import { Trash2 } from 'lucide-react';
+import { DARK_CHROME_GLASS_MATERIAL } from '@/lib/tokens/glass';
+import { useMyRatedScores, calibrationRank } from './hooks/useMyRatedScores';
+import { ordinalWord } from '@/features/composer-flow/reviewCourseSearchRules';
 import { useTranslation } from 'react-i18next';
 
 import { RV2 } from './tokens';
@@ -56,10 +61,9 @@ import { OverallScrubber } from './components/OverallScrubber';
 import { CategoryGrid, type CategoryCopy } from './components/CategoryGrid';
 import { MediaTray } from './components/MediaTray';
 import { ReviewHoleTags } from './components/ReviewHoleTags';
-import { ReviewComposerHeader } from './components/ReviewComposerHeader';
+import { ReviewStepOneHero, useHeroFold } from './components/ReviewStepOneHero';
 import { useReviewHeaderFacts } from './hooks/useReviewHeaderFacts';
 import { useTextClearedTracking } from './hooks/useTextClearedTracking';
-import { usePhotoHeaderForm } from './lib/stepOneFold';
 import { useReviewHoleTags } from './hooks/useReviewHoleTags';
 import { ShareToggle } from './components/ShareToggle';
 import { SubmitBar } from './components/SubmitBar';
@@ -73,38 +77,15 @@ import { ReviewStepHeading, ReviewCategoriesHeading } from './components/ReviewS
 import { shortCourseName } from '@/features/courses/_shared/courseLabel';
 import { useComposerFlowStore } from '@/features/composer-flow/composerFlowStore';
 import { useTop100Config } from '@/hooks/top100/useTop100Config';
-import { missingScores, scoreAction, scoreFooter, scoreShareKey } from './lib/scoreStepRules';
+import { missingScores, scoreAction, scoreFooter, scoreShareKey, thresholdLineKey } from './lib/scoreStepRules';
 import { focusMissingScore } from './lib/scoreStepNavigation';
-import { PlayedWithSection } from '@/features/post-v2/components/golf/GolfPostSections';
 import { useReviewPlayedWith } from './hooks/useReviewPlayedWith';
 import { saveReviewSocial } from './lib/saveReviewSocial';
 import { useKeyboardDismiss } from '@/lib/keyboard/useKeyboardDismiss';
 import { KeyboardDonePill } from '@/lib/keyboard/KeyboardDonePill';
 
-/**
- * THE HEADER'S OWN GEOMETRY — one expression, two consumers.
- *
- * This page renders in TWO contexts: as a route at /courses/:courseId/rate
- * inside .app-shell, AND as a fixed overlay (position: fixed; inset: 0,
- * App.tsx backgroundLocation path) that is OUTSIDE .app-shell's safe-area
- * padding. The fixed header pays env(safe-area-inset-top) ITSELF in both
- * contexts, so the spacer that clears it must pay it too. A spacer that
- * assumed .app-shell had already paid the inset was correct on the route and
- * hid the step strip in the overlay on any device with a notch.
- *
- * The spacer therefore reads the header's MEASURED height (below), with this
- * expression only as the first-paint fallback. Neither number is retyped.
- */
-const RV2_HEADER_CHROME_H = 8 + 6 + 44 + 10 + 1; // pad + row pad + 44 row + pad + rule
-const RV2_HEADER_H_CSS = `calc(env(safe-area-inset-top, 0px) + ${RV2_HEADER_CHROME_H}px)`;
-/** Breathing room between the header rule and the step strip. */
-const RV2_HEADER_GAP = 14;
-
-
-/** Step 1 section heading (BRIEF_REVIEW_STEP_ONE §3). */
-const STEP1_HEADING: React.CSSProperties = {
-  fontSize: 10.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(248,250,252,0.42)',
-};
+/** Brief 130: the review flow's canvas, replacing RV2.canvas on these surfaces only. */
+const RW_CANVAS = '#0A0A0C';
 
 /* THE TEE ROW IS GONE FROM THE COMPOSER (phase 2 §7).
  *
@@ -134,6 +115,10 @@ interface ReceiptState {
   shareToFeed: boolean;
   overall: number | null;
   scores: Record<CategoryKey, number | null>;
+  /** Brief 130 §5: composer state at submit, so the receipt never re-reads it. */
+  taggedNames: string[];
+  holeShots: number;
+  holes: number[];
 }
 
 function InnerComposer() {
@@ -156,17 +141,16 @@ function InnerComposer() {
   }, [courseId]);
 
   // The claim stack owns the notch in both route and overlay contexts.
-  // The photo form AND the confirmation receipt are transparent (the receipt
-  // hero is Step 1's hero — the photo runs behind the notch); loading and
-  // compact retain canvas.
+  // Step 1's scrolling hero AND the confirmation receipt are transparent (the
+  // photo runs behind the notch); loading and step 2 retain the canvas.
   const receiptShowing = !!(success && success.courseId === courseId);
   const immersiveNotch = photoHeader || receiptShowing;
   useLayoutEffect(() => {
     claimOverlayChrome({
       id: 'review-composer',
       statusBarStyle: 'light',
-      statusBarColor: immersiveNotch ? '00000000' : 'FF' + RV2.canvas.replace('#', '').toUpperCase(),
-      shieldColor: immersiveNotch ? 'transparent' : RV2.canvas,
+      statusBarColor: immersiveNotch ? '00000000' : 'FF' + RW_CANVAS.replace('#', '').toUpperCase(),
+      shieldColor: immersiveNotch ? 'transparent' : RW_CANVAS,
     });
   }, [immersiveNotch]);
   useLayoutEffect(() => () => releaseOverlayChrome('review-composer'), []);
@@ -240,7 +224,7 @@ function InnerComposer() {
       <div
         style={{
           minHeight: '100vh',
-          background: RV2.canvas,
+          background: RW_CANVAS,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -317,6 +301,9 @@ function InnerComposer() {
         shareToFeed={success.shareToFeed}
         mediaCount={success.mediaCount}
         hasText={success.hasText}
+        taggedNames={success.taggedNames}
+        holeShots={success.holeShots}
+        holes={success.holes}
         userId={userId}
         onClubhouse={() => navigate('/clubhouse')}
         onBack={() => navigate(`/courses/${courseQ.data!.id}`, { replace: true })}
@@ -663,6 +650,8 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
     try {
       const mediaExpected = media.pendingMediaCount();
       const holeJob = holeTags.capture();
+      const holeValues = Object.values(holeJob?.assignments ?? {});
+      const submitFacts = { taggedNames: playedWith.tagged.map(person => person.name), holeShots: holeValues.length, holes: holeValues };
 
       if (mediaExpected === 0) {
         // ---- NO NEW FILES: today's path, unchanged, and still instant. ----
@@ -694,6 +683,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
           shareToFeed: composer.state.shareToFeed,
           overall: composer.state.overall,
           scores: composer.state.scores,
+          ...submitFacts,
         });
       } else {
         // ---- FILES ATTACHED: stage, leave, let the controller finish. ----
@@ -720,6 +710,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
           shareToFeed: composer.state.shareToFeed,
           overall: composer.state.overall,
           scores: composer.state.scores,
+          ...submitFacts,
         });
       }
 
@@ -849,17 +840,9 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
      placeholder - when there is nothing to name. */
   const hasWords = composer.state.reviewText.trim().length > 0;
   const hasAnyText = composer.state.reviewText.length > 0;
-  /* THE EMPTY RULE (BRIEF_REVIEW_STEP_ONE §1). Photo header and heading only
-     while step 1 holds nothing and nothing is under way; once anything starts
-     the header folds and stays compact for the rest of the flow. */
-  const photoForm = usePhotoHeaderForm({
-    onFirstStep: step === FIRST_STEP,
-    textLength: composer.state.reviewText.length,
-    mediaCount: media.count,
-    voiceActive,
-    isEditMode,
-  });
-  useLayoutEffect(() => { onHeaderFormChange(photoForm); }, [photoForm, onHeaderFormChange]);
+  /* Brief 130 §2.1: the hero shows in every step 1 state (edit and recording
+     included) and scrolls; the notch is immersive while it is on screen. */
+  useLayoutEffect(() => { onHeaderFormChange(step === FIRST_STEP); }, [step, onHeaderFormChange]);
   const markDictated = useTextClearedTracking(composer.state.reviewText, step === FIRST_STEP);
   const appendDictation = (text: string) => {
     const prev = composer.state.reviewText;
@@ -870,31 +853,47 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
   };
   const hasMedia = media.count > 0;
 
-  let footerSummary: string | null = null;
+  /* THE FOOTER LINE (Brief 130 §2.5) names what is being sent, with <b> on
+     the parts; with nothing added it says both are optional. */
+  let footerSummary: React.ReactNode = null;
   if (step === FIRST_STEP) {
     const parts: string[] = [];
-    if (hasMedia) {
-      parts.push(
-        t(`review.wizard.step2.${mediaCountKey(media.items)}`, { count: media.count }),
-      );
-    }
+    if (hasMedia) parts.push(t(`review.wizard.step2.${mediaCountKey(media.items)}`, { count: media.count }));
     if (hasWords) parts.push(t('review.wizard.step2.summaryWords'));
     if (parts.length > 0) {
-      footerSummary = t('review.wizard.step2.summary', {
-        what: parts.join(t('review.wizard.step2.summaryJoin')),
-      });
+      const MARK = '\u0001';
+      const [before = '', after = ''] = t(isEditMode ? 'review.wizard.step2.summaryEdit' : 'review.wizard.step2.summary', { what: MARK }).split(MARK);
+      const joiner = t('review.wizard.step2.summaryJoin');
+      footerSummary = <>{before}{parts.map((part, i) => <React.Fragment key={i}>{i > 0 && joiner}<b>{part}</b></React.Fragment>)}{after}</>;
+    } else {
+      footerSummary = t('review.wizard.stepOne.optionalLine');
     }
   }
 
-  const existingRatings = ratingCountQ.data;
-  const thresholdLine = existingRatings != null && existingRatings < subscoreMinRatings
-    ? t('review.wizard.step3.threshold', { ordinal: ordinal(existingRatings + 1) }) : null;
+  /* THE THRESHOLD LINE (Brief 130 §3.4): true for a first, second and the
+     threshold review; nothing past it or on an edit. step3.threshold stays in
+     the locale files unused. */
+  const threshold = thresholdLineKey(ratingCountQ.data, subscoreMinRatings, isEditMode);
+  const thresholdLine = threshold ? t(`review.wizard.${threshold.key}`, { ordinal: ordinalWord(threshold.n), min: ordinalWord(threshold.min) }) : null;
   if (step === LAST_STEP) {
     const line = scoreFooter(composer.state, thresholdLine);
     footerSummary = line?.threshold ?? null;
   }
-  // Step 1's empty-state skip remains; the score step has no path-changing skip.
-  const skipLabel = step === FIRST_STEP && !hasMedia && !hasWords ? t('review.wizard.stepOne.skipToScore') : null;
+
+  /* THE CALIBRATION LINE (Brief 130 §3.2): where the overall sits among the
+     member's own rated courses, live while dragging; only with 5+ others. */
+  const myRated = useMyRatedScores(userId, course.id);
+  const calibration = step === LAST_STEP ? calibrationRank(composer.state.overall, myRated.data) : null;
+  const calibrationShownRef = useRef(false);
+  useEffect(() => { if (step !== LAST_STEP) calibrationShownRef.current = false; }, [step]);
+  useEffect(() => {
+    if (!calibration || calibrationShownRef.current) return;
+    calibrationShownRef.current = true;
+    analyticsEvents.track('review_calibration_shown', { course_id: course.id, ordinal: calibration.ordinal, total: calibration.total });
+  }, [calibration, course.id]);
+  const calibrationLine = calibration
+    ? t(`review.wizard.step3.${calibration.ordinal === 1 ? 'calibrationFirst' : 'calibration'}`, { ordinal: ordinal(calibration.ordinal), count: calibration.total })
+    : null;
 
   const cats: CategoryCopy[] = [
     { key: 'design', label: t('review.subscore.design'), hint: t('review.wizard.hint.design') },
@@ -903,272 +902,107 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
     { key: 'facilities', label: t('review.subscore.facilities'), hint: t('review.wizard.hint.facilities') },
   ];
 
-  const region = [course.region, course.sub_country || course.country].filter(Boolean).join(', ');
-
-  // The spacer cannot hold its own opinion about how tall the header is: it
-  // measures the header's BOTTOM EDGE against its own TOP EDGE (which is
-  // independent of its height) and reserves exactly the difference. That is
-  // one derivation, correct in BOTH render contexts — it never has to know
-  // whether .app-shell or the fixed header paid env(safe-area-inset-top).
   const composerRootRef = useRef<HTMLDivElement | null>(null);
   const keyboard = useKeyboardDismiss(composerRootRef);
-  const headerRef = useRef<HTMLElement | null>(null);
-  const spacerRef = useRef<HTMLDivElement | null>(null);
-  const [spacerH, setSpacerH] = useState<number | null>(null);
-  const [scoreFooterH, setScoreFooterH] = useState(0);
-  useEffect(() => {
-    const header = headerRef.current;
-    const spacer = spacerRef.current;
-    if (!header || !spacer) return;
-    const read = () => {
-      composerRootRef.current?.style.setProperty('--review-header-height', `${header.getBoundingClientRect().height}px`);
-      const overlap = header.getBoundingClientRect().bottom - spacer.getBoundingClientRect().top;
-      setSpacerH(Math.max(0, Math.round(overlap)) + (photoForm ? 6 : RV2_HEADER_GAP));
-    };
-    read();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null;
-    ro?.observe(header);
-    // Safe-area values can land after first paint on a cold launch.
-    const timer = window.setTimeout(read, 300);
-    window.addEventListener('resize', read);
-    return () => {
-      ro?.disconnect();
-      window.clearTimeout(timer);
-      window.removeEventListener('resize', read);
-    };
-  }, [photoForm]);
-
+  const [footerH, setFooterH] = useState(0);
+  const heroFold = useHeroFold(step === FIRST_STEP);
+  const leaveFacts = {
+    words: countWords(composer.state.reviewText),
+    media: media.count,
+    playedWith: playedWith.tagged.map(person => person.name),
+    overall: composer.state.overall,
+  };
 
   return (
-
     <div
       ref={composerRootRef}
-      style={{
-        minHeight: '100vh',
-        background: RV2.canvas,
-        color: RV2.ink,
-        display: 'flex',
-        flexDirection: 'column',
-        paddingBottom: step === LAST_STEP ? scoreFooterH : undefined,
-      }}
+      className="pw128 rw130"
+      data-review-step={step}
+      style={{ paddingBottom: footerH }}
     >
-      {/* Header (BRIEF_REVIEW_STEP_ONE §1): photo while empty, compact after. */}
-      <ReviewComposerHeader
-        ref={headerRef}
-        form={photoForm ? 'photo' : 'compact'}
-        name={course.name}
-        region={region}
-        thumbnail={course.thumbnail_image}
-        facts={headerFacts}
-        courseId={course.id}
-        courseRegion={course.region}
-        subCountry={course.sub_country}
-        country={course.country}
-        leadingIsClose={leadingIsClose}
-        onBack={handleBack}
-        isEditMode={isEditMode}
-        onDelete={() => setRemoveOpen(true)}
-      />
-      {/* THE RESERVATION for the FIXED header above.
-          This page renders BOTH as a route at /courses/:courseId/rate inside
-          .app-shell AND as a fixed overlay (position: fixed; inset: 0, the
-          App.tsx backgroundLocation path) OUTSIDE it. The header is fixed and
-          pays env(safe-area-inset-top) itself in both contexts; .app-shell
-          additionally pays var(--sat) on the route path only. So "who paid the
-          inset" has two different answers, and the old flat 69 assumed one of
-          them — true on the route, false in the overlay, which is why the step
-          strip vanished behind the header on any device with a notch.
-          DO NOT REPLACE THIS WITH ARITHMETIC. The obvious instinct is
-          `env(safe-area-inset-top) + 69 + 14`, and it is wrong: that is right
-          in the OVERLAY (where only the header pays the inset) and wrong on the
-          ROUTE (where .app-shell pays var(--sat) and the fixed header pays
-          env(safe-area-inset-top) again, so the sum double-counts the notch).
-          Any fixed number, or any sum, has to assume an answer to "who paid the
-          inset" — and there are two answers on this one page, so the assumption
-          drifts the moment the render context changes.
-          The spacer therefore holds NO opinion of its own: it measures the
-          header's bottom edge against its own top edge and reserves exactly
-          the overlap plus the gap. That derivation needs no answer at all. The
-          CSS value below is the first-paint fallback only (the header's full
-          self-paid box), replaced on layout. */}
-      <div
-        ref={spacerRef}
-        aria-hidden
-        style={{
-          height:
-            spacerH != null
-              ? `${spacerH}px`
-              : `calc(${photoForm ? `var(--review-header-height, ${HERO_PHOTO_HEIGHT}px)` : RV2_HEADER_H_CSS} + ${photoForm ? 6 : RV2_HEADER_GAP}px)`,
-          flexShrink: 0,
-        }}
-      />
-
-
-
-      {/* THE SHARED COUNTER (phase 2 §3). The composer's own three-step strip -
-          SCORE / BREAKDOWN / WORDS - is gone: it numbered a different flow and
-          disagreed with step 1's counter at the boundary. ComposerStepHeader is
-          the one implementation of "Step N of 3" and the segmented bar for the
-          whole flow. left="none": the fixed header above already owns the one
-          leading control (back arrow, or × when nothing is behind us), and two
-          back buttons on one screen is a worse answer than a counter beneath. */}
-      {step === FIRST_STEP && <ReviewStepHeading step={step - 1} total={REVIEW_TOTAL_STEPS - 1} />}
-
-      {/* RESTORED EDIT DRAFT (_04 §1). Says so out loud, and offers the way back
-          to the published version. Not amber: amber means the viewing member. */}
-      {retryOfPendingId && (
-        <div
-          role="status"
-          style={{
-            margin: '0 16px 16px',
-            padding: '12px 14px',
-            border: `1px solid ${RV2.hairline}`,
-            borderRadius: 12,
-            fontSize: 12.5,
-            lineHeight: 1.45,
-            color: RV2.secondary,
-          }}
-        >
-          {t('review.pending.retryNotice')}
-        </div>
-      )}
-
-      {!retryOfPendingId && composer.restoredFromDraft && (
-        <div
-          role="status"
-          style={{
-            margin: '0 16px 16px',
-            padding: '12px 14px',
-            border: `1px solid ${RV2.hairline}`,
-            borderRadius: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.10em', textTransform: 'uppercase', color: RV2.ink }}>
-            {t('review.wizard.draftRestored.title')}
-          </div>
-          <div style={{ fontSize: 12.5, lineHeight: 1.45, color: RV2.secondary }}>
-            {t('review.wizard.draftRestored.body')}
-          </div>
-          {/* WHAT IT COULD NOT KEEP (_05 §1). Named inside the same notice, so a
-              member reading one sentence reads both. */}
-          {restoredMediaLine && (
-            <div style={{ fontSize: 12.5, lineHeight: 1.45, color: RV2.secondary }}>
-              {restoredMediaLine}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={composer.discardRestoredDraft}
-            style={{
-              alignSelf: 'flex-start',
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: '0.10em',
-              textTransform: 'uppercase',
-              color: RV2.danger,
-              cursor: 'pointer',
-            }}
-          >
-            {t('review.wizard.draftRestored.discard')}
+      {/* THE ISLANDS (Brief 130): the post wizard's markup and material, no
+          Preview. Left: × when nothing is behind, else back; it grows the
+          short name once the hero has scrolled away, and on step 2 from the
+          start. Right, edit mode on step 1 only: the bin. */}
+      <WizardIslands
+        name={shortName}
+        folded={step === LAST_STEP || heroFold.folded}
+        leading={leadingIsClose ? 'close' : 'back'}
+        onLeading={handleBack}
+        canPreview={false}
+        onPreview={() => {}}
+        showPreview={false}
+        trailing={isEditMode && step === FIRST_STEP ? (
+          <button type="button" className="rw-island-bin" data-island-bin aria-label={t('review.wizard.deleteA11y')} style={DARK_CHROME_GLASS_MATERIAL} onClick={() => setRemoveOpen(true)}>
+            <Trash2 strokeWidth={2.2} />
           </button>
-        </div>
-      )}
-
-      {/* CREATE MODE (_05 §1). A create restore stays otherwise silent — there
-          is no published version to differ from — but silence is exactly what
-          made the media loss invisible, so the media sentence stands alone and
-          is dismissible without discarding the words. */}
-      {!retryOfPendingId && !composer.restoredFromDraft && restoredMediaLine && (
-        <div
-          role="status"
-          style={{
-            margin: '0 16px 16px',
-            padding: '12px 14px',
-            border: `1px solid ${RV2.hairline}`,
-            borderRadius: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <div style={{ fontSize: 12.5, lineHeight: 1.45, color: RV2.secondary }}>
-            {restoredMediaLine}
-          </div>
-          <button
-            type="button"
-            onClick={composer.acknowledgeRestoredMedia}
-            style={{
-              alignSelf: 'flex-start',
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: '0.10em',
-              textTransform: 'uppercase',
-              color: RV2.secondary,
-              cursor: 'pointer',
-            }}
-          >
-            {t('review.wizard.draftRestored.mediaDismiss')}
-          </button>
-        </div>
-      )}
-
-
-
+        ) : null}
+      />
 
       <div
         aria-live="polite"
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          whiteSpace: 'nowrap',
-        }}
+        style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}
       >
         {t('review.wizard.a11yStepNumber', { n: step, m: REVIEW_TOTAL_STEPS })}
       </div>
 
-      {/* ================= STEP 2 of 3 - PHOTOS AND A FEW WORDS =================
-          TWO BLOCKS, NOT FOUR: the media tray, then the words. The tee row is
-          gone (§7) and the share toggle has moved to step 3 (§6), where the
-          footer can name it on the same screen as the button that sends it.
-
-          THE PIPELINE IS PATH-SPECIFIC AND THE SHELL IS NOT. This layout is
-          shared with the post path; its ENGINE is not. The review path renders
-          review-v2's MediaTray over useReviewMediaPipeline /
-          reviewUploadController, and the post path keeps its own tray and
-          postUploadController. Different upload semantics, different retry
-          behaviour, different cache sweeps - not to be unified or adapted. */}
+      {/* ================= STEP 1 — WORDS, PEOPLE, PHOTOS =================
+          THE PIPELINE IS PATH-SPECIFIC AND THE SHELL IS NOT. The review path
+          renders review-v2's MediaTray over useReviewMediaPipeline /
+          reviewUploadController; the post path keeps its own tray and
+          postUploadController. Not to be unified or adapted. */}
       {step === FIRST_STEP && (
         <>
-          {/* THE HEADING folds away with the photo header (§2). */}
-          {photoForm && (
-            <section data-step1-heading style={{ padding: '14px 20px 0' }}>
-              <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05, margin: 0, color: '#F8FAFC' }}>
-                {t('review.wizard.stepOne.headingStep1')}
-              </h1>
-              <p style={{ marginTop: 6, marginBottom: 0, fontSize: 13.5, color: 'rgba(248,250,252,0.62)' }}>
-                {t('review.wizard.stepOne.ledeStep1')}
-              </p>
-            </section>
+          <ReviewStepOneHero
+            courseId={course.id}
+            courseRegion={course.region}
+            subCountry={course.sub_country}
+            country={course.country}
+            name={course.name}
+            thumbnail={course.thumbnail_image}
+            facts={headerFacts}
+            sentinelRef={heroFold.ref}
+          />
+
+          <section data-step1-heading className="rw-heading">
+            <div className="pw-kicker">{t('step', { ns: 'composerFlow', n: 1, m: 2, defaultValue: 'Step 1 of 2' })}</div>
+            <h1>{t(isEditMode ? 'review.wizard.stepOne.headingEdit' : 'review.wizard.stepOne.headingStep1')}</h1>
+            <p>{t(isEditMode ? 'review.wizard.stepOne.ledeEdit' : 'review.wizard.stepOne.ledeStep1')}</p>
+          </section>
+
+          {/* THE NOTICES (retry / restored drafts) as one card; copy unchanged.
+              Not amber: amber means the viewing member. */}
+          {retryOfPendingId && (
+            <div role="status" className="rw-notice" data-step1-notice="retry">
+              <div className="rw-notice-body">{t('review.pending.retryNotice')}</div>
+            </div>
+          )}
+          {!retryOfPendingId && composer.restoredFromDraft && (
+            <div role="status" className="rw-notice" data-step1-notice="restored">
+              <div className="rw-notice-title">{t('review.wizard.draftRestored.title')}</div>
+              <div className="rw-notice-body">{t('review.wizard.draftRestored.body')}</div>
+              {/* WHAT IT COULD NOT KEEP (_05 §1), inside the same notice. */}
+              {restoredMediaLine && <div className="rw-notice-body">{restoredMediaLine}</div>}
+              <button type="button" className="rw-notice-link" onClick={composer.discardRestoredDraft}>
+                {t('review.wizard.draftRestored.discard')}
+              </button>
+            </div>
+          )}
+          {/* CREATE MODE (_05 §1): the media sentence stands alone and is
+              dismissible without discarding the words. */}
+          {!retryOfPendingId && !composer.restoredFromDraft && restoredMediaLine && (
+            <div role="status" className="rw-notice" data-step1-notice="media">
+              <div className="rw-notice-body">{restoredMediaLine}</div>
+              <button type="button" className="rw-notice-link" data-quiet="true" onClick={composer.acknowledgeRestoredMedia}>
+                {t('review.wizard.draftRestored.mediaDismiss')}
+              </button>
+            </div>
           )}
 
-          {/* YOUR WORDS (§3). The box is always present; the Speak card sits above it. */}
-          <section data-step1-words style={{ padding: '0 20px' }}>
-            <div style={{ ...STEP1_HEADING, marginTop: photoForm ? 18 : 16 }}>
-              {t('review.wizard.stepOne.wordsHeading')}
-            </div>
-            <div style={{ marginTop: 10 }}>
+          {/* YOUR WORDS (§2.2): speaking and typing are one card. */}
+          <section data-step1-words className="rw-words-section">
+            <div className="pw-head"><span className="pw-kicker">{t('review.wizard.stepOne.wordsHeading')}</span></div>
+            <div className="rw-words" data-words-card data-live={voiceActive}>
               <VoiceDictateButton
                 idleVariant="hero"
                 hasText={hasAnyText}
@@ -1180,73 +1014,61 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
                   analyticsEvents.track('review_voice_started', { has_text: hasAnyText });
                 }}
               />
-            </div>
-            {!hasAnyText && (
-              <div data-or-type-it aria-hidden style={{ margin: '14px 2px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(248,250,252,0.42)' }}>
-                  {t('review.wizard.stepOne.orTypeIt')}
-                </span>
-                <span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
+              <div className="rw-words-rule" aria-hidden />
+              <div
+                key={dictationFlashKey}
+                data-step1-box
+                className="rw-words-input"
+                data-dim={voiceActive}
+                data-flash={dictationFlashKey > 0}
+              >
+                <MentionsComposerInput
+                  value={composer.state.reviewText}
+                  onChange={composer.setReviewText}
+                  placeholder={t('review.wizard.stepOne.typePlaceholder')}
+                  currentUserId={userId}
+                  textStyle={{
+                    fontSize: 16,
+                    // PX, NOT A FACTOR: a unitless line-height is computed per
+                    // element, so the two layers can resolve it differently.
+                    lineHeight: '23px',
+                    minHeight: 66,
+                    maxHeight: 260,
+                    padding: '0',
+                    color: '#F8FAFC',
+                    caretColor: '#F8FAFC',
+                    placeholderColor: 'rgba(248,250,252,0.42)',
+                  }}
+                />
+                {hasAnyText && <div className="rw-words-hint" data-mention-hint>{t('review.wizard.stepOne.mentionHint')}</div>}
               </div>
-            )}
-            <div
-              key={dictationFlashKey}
-              data-step1-box
-              style={{
-                marginTop: hasAnyText ? 10 : 12,
-                background: 'rgba(255,255,255,0.05)',
-                // The flash keyframe cannot read a JS token, so the resting
-                // colour is published to CSS as a custom property (§2.3).
-                ['--rv2-flash-rest' as string]: 'rgba(255,255,255,0.05)',
-                border: `1px solid ${hasAnyText ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.12)'}`,
-                borderRadius: 16,
-                padding: '13px 14px',
-                minHeight: hasAnyText ? 110 : 76,
-                boxSizing: 'border-box',
-                animation: dictationFlashKey > 0 ? 'rv2-dictation-flash 900ms ease-out' : 'none',
-              }}
-            >
-              <style>{`
-                @keyframes rv2-dictation-flash {
-                  0%   { background-color: rgba(247,147,30,0.16); box-shadow: 0 0 0 2px rgba(247,147,30,0.28); }
-                  100% { background-color: var(--rv2-flash-rest); box-shadow: 0 0 0 0 rgba(247,147,30,0); }
-                }
-                @media (prefers-reduced-motion: reduce) {
-                  [data-rv2-flash="1"] { animation: none !important; }
-                }
-              `}</style>
-              <MentionsComposerInput
-                value={composer.state.reviewText}
-                onChange={composer.setReviewText}
-                placeholder={t('review.wizard.stepOne.typePlaceholder')}
-                currentUserId={userId}
-                textStyle={{
-                  fontSize: 15,
-                  // PX, NOT A FACTOR: a unitless line-height is computed per
-                  // element, so the two layers can resolve it differently.
-                  lineHeight: '22px',
-                  minHeight: 44,
-                  maxHeight: 260,
-                  padding: '0',
-                  color: '#F8FAFC',
-                  caretColor: '#F8FAFC',
-                  placeholderColor: 'rgba(248,250,252,0.42)',
-                }}
-              />
             </div>
           </section>
 
-          {personal && <PlayedWithSection suggestions={playedWith.suggestions} tagged={playedWith.tagged}
-            mentioned={playedWith.mentioned} selfId={userId} search={playedWith.search} onToggle={playedWith.onToggle} />}
+          {/* PLAYED WITH (§2.3): the post's Tagged presentation, review labels. */}
+          {personal && (
+            <PostTaggedSection
+              suggestions={playedWith.suggestions}
+              tagged={playedWith.tagged}
+              mentioned={playedWith.mentioned}
+              selfId={userId}
+              search={playedWith.search}
+              onToggle={playedWith.onToggle}
+              kicker={t('review.wizard.stepOne.playedWithKicker')}
+              lead={t('review.wizard.stepOne.playedWithLead')}
+              placeholder={t('review.wizard.stepOne.playedWithPlaceholder')}
+              offerWhere={t('review.wizard.stepOne.playedWithOffer')}
+              inputLabel="Who did you play with?"
+            />
+          )}
 
-          {/* PHOTOS AND VIDEOS (§4). Tray chips open the existing tagging sheet. */}
-          <section data-step1-photos style={{ padding: '0 20px' }}>
-            <div style={{ marginTop: hasMedia || hasAnyText ? 18 : 22, marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={STEP1_HEADING}>{t('review.wizard.stepOne.photosHeading')}</div>
-              <div data-photos-count style={{ fontSize: 11.5, color: 'rgba(248,250,252,0.42)' }}>
+          {/* PHOTOS AND VIDEOS (§2.4). Tile chips open the tagging sheet. */}
+          <section data-step1-photos className="pw-section">
+            <div className="pw-head">
+              <span className="pw-kicker">{t('review.wizard.stepOne.photosHeading')}</span>
+              <span className="pw-meta" data-photos-count>
                 {hasMedia ? t('review.wizard.stepOne.photosCount', { n: media.count }) : t('review.wizard.stepOne.photosUpTo')}
-              </div>
+              </span>
             </div>
             {/* R1 §1.3c — onRetry wired: with no reviewId the item returns to
                 pending and the pending set re-uploads. */}
@@ -1259,9 +1081,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
               pickerError={media.pickerError}
               onClearError={media.clearPickerError}
               emptyAside={holeTags.holes.length > 0 ? (
-                <span data-hole-guide-hint style={{ fontSize: 12, lineHeight: 1.45, color: 'rgba(248,250,252,0.62)' }}>
-                  {t('review.wizard.stepOne.holeGuideHint', { course: shortName })}
-                </span>
+                <span data-hole-guide-hint>{t('review.wizard.stepOne.holeGuideHint2')}</span>
               ) : null}
               renderChip={holeTags.holes.length > 0 ? (it) => {
                 const hole = holeTags.assignments[it.id];
@@ -1269,26 +1089,12 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
                 return (
                   <button
                     type="button"
+                    className="rw-hole-chip"
                     data-hole-chip={tagged ? 'tagged' : 'untagged'}
                     aria-label={tagged ? `Tagged to the ${ordinal(hole)}` : 'Tag hole'}
                     onClick={(e) => { e.stopPropagation(); setTagShotId(it.id); }}
-                    style={{
-                      position: 'absolute', left: 6, bottom: 6, height: 22, borderRadius: 7, padding: '0 7px',
-                      border: 'none', display: 'inline-flex', alignItems: 'center', gap: 4,
-                      fontSize: 10.5, fontWeight: 700, cursor: 'pointer', zIndex: 2,
-                      background: tagged ? 'rgba(14,14,16,0.78)' : 'rgba(243,245,247,0.94)',
-                      color: tagged ? '#F8FAFC' : '#0A0A0C',
-                    }}
                   >
-                    {tagged ? (
-                      <>
-                        <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <path d="M5 21V4" />
-                          <path d="M5 4h11l-2 4 2 4H5" />
-                        </svg>
-                        {ordinal(hole)}
-                      </>
-                    ) : t('review.wizard.stepOne.tagHole')}
+                    {tagged ? ordinal(hole) : '+ Hole'}
                   </button>
                 );
               } : undefined}
@@ -1298,52 +1104,54 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
           <ReviewHoleTags
             {...holeTags}
             hideShotList
+            courseName={shortName}
             focusShotId={tagShotId}
             onFocusClosed={() => setTagShotId(null)}
           />
         </>
       )}
 
-      {/* Signed-off Step 2: the frozen compact/shared headers remain above. */}
+      {/* ================= STEP 2 — THE SCORE =================
+          No hero and no header bar: the named island clears the heading. */}
       {step === LAST_STEP && (
         <div className="review-score-theme">
-          <ReviewStepHeading step={step - 1} total={REVIEW_TOTAL_STEPS - 1} />
+          <ReviewStepHeading step={step - 1} total={REVIEW_TOTAL_STEPS - 1} edit={isEditMode} />
           <div ref={overallCardRef} className="review-overall-card">
             <OverallScrubber value={composer.state.overall} onChange={composer.setOverall}
               caption={t('review.wizard.step3.rulerHint')} ariaLabel={t('review.wizard.step0.a11y')}
-              members={headerFacts} savedRating={existing?.rating} />
+              members={headerFacts} savedRating={existing?.rating} calibration={calibrationLine} />
           </div>
           <ReviewCategoriesHeading scores={composer.state.scores} />
           <div ref={scoreRowsRef}>
             <CategoryGrid values={composer.state.scores} cats={cats} onChange={composer.setCategory} />
           </div>
+          <div style={{ height: 24 }} />
         </div>
       )}
-
-      {step !== LAST_STEP && <div style={{ flex: 1, minHeight: 16 }} />}
 
       <div className={step === LAST_STEP ? "review-score-theme" : undefined}>
       <SubmitBar
         appearance={step === FIRST_STEP ? 'step1' : 'score'}
-        quiet={action.quiet}
+        quiet={step === LAST_STEP ? action.quiet : undefined}
         label={buttonLabel}
         enabled={!submit.submitting}
         onPress={handlePrimary}
         summary={footerSummary}
-        onHeightChange={step === LAST_STEP ? setScoreFooterH : undefined}
+        onHeightChange={setFooterH}
         share={step === LAST_STEP ? <ShareToggle appearance="score" value={composer.state.shareToFeed} onChange={composer.setShareToFeed}
           title={t('review.wizard.step3.shareTitle')}
           sub={t(`review.wizard.step3.${scoreShareKey(media.count, hasWords)}`, { count: media.count })} /> : undefined}
-        skipLabel={skipLabel}
-        onSkip={skipLabel ? handlePrimary : undefined}
       />
       </div>
 
       <KeyboardDonePill {...keyboard} />
 
-      {/* §1a: the one question before several paragraphs are thrown away. */}
-      <DiscardDraftDialog
+      {/* §1a: the one question before several paragraphs are thrown away —
+          the review's own leave sheet (the shared DiscardDraftDialog is unchanged). */}
+      <ReviewLeaveSheet
         open={exitGuard.confirmOpen}
+        edit={isEditMode}
+        facts={leaveFacts}
         onKeepEditing={exitGuard.keepEditing}
         onDiscard={exitGuard.discard}
       />
@@ -1352,6 +1160,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
 
       <RemoveReviewSheetV2
         open={removeOpen}
+        course={shortName}
         hasText={(existing?.review ?? '').trim().length > 0}
         photos={existingMedia.filter(m => m.media_type !== 'video').length}
         videos={existingMedia.filter(m => m.media_type === 'video').length}

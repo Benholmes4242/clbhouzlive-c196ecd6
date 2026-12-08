@@ -13,8 +13,10 @@ interface Props {
   ariaLabel: string;
   members?: ReviewHeaderFacts;
   savedRating?: number | null;
+  /** Brief 130 §3.2: the member's own calibration line once a score is set. */
+  calibration?: React.ReactNode;
 }
-export function OverallScrubber({ value, onChange, caption, ariaLabel, members, savedRating }: Props) {
+export function OverallScrubber({ value, onChange, caption, ariaLabel, members, savedRating, calibration }: Props) {
   const { t } = useTranslation('courses');
   const base = membersComparisonBase(members?.avg ?? null, members?.count ?? 0, savedRating);
   const difference = value != null && base != null ? Math.round((value - base) * 10) / 10 : null;
@@ -34,5 +36,6 @@ export function OverallScrubber({ value, onChange, caption, ariaLabel, members, 
     </div>
     <ScoreBar value={value} onChange={onChange} ariaLabel={ariaLabel} />
     {value == null && <div className="review-overall-caption">{caption}</div>}
+    {value != null && calibration != null ? <div className="rw-calibration" data-calibration>{calibration}</div> : null}
   </div>;
 }

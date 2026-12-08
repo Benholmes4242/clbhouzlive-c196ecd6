@@ -4,12 +4,12 @@
  */
 
 import React, { useRef } from 'react';
-import { Plus, X, Check, Loader2, AlertCircle, Camera } from 'lucide-react';
+import { Plus, X, Check, Loader2, AlertCircle, Camera, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { RV2, REVIEW_V2_LIMITS } from '../tokens';
 import { Button } from '@/components/ui/button';
 import { ReviewMediaPreview } from './ReviewMediaPreview';
-import { mediaUploadSummary } from '../lib/mediaUploadSummary';
+import { mediaUploadSummary, mediaCountKey } from '../lib/mediaUploadSummary';
 import type { MediaItem } from '../types';
 
 interface Props {
@@ -66,6 +66,62 @@ export function MediaTray({
       {empty && <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(248,250,252,0.62)' }}>Add</span>}
     </button>
   ) : null;
+
+  if (step1) {
+    // Brief 130 §2.4: the post wizard's strip — 92×116 tiles, add tile last,
+    // one percentage on the batch line and never a done-of-total beside it.
+    const fresh = items.filter(i => !i.isExisting && i.status !== 'existing');
+    const kindKey = mediaCountKey(fresh.length ? fresh : items).replace('summary', '');
+    const uploadingKey = kindKey === 'Mixed' ? 'uploadingMixed' : kindKey.startsWith('Video') ? 'uploadingVideos' : 'uploadingPhotos';
+    const addTile = canAdd ? (
+      <button type="button" className="rw-add" onClick={() => inputRef.current?.click()} aria-label="Add photo or video" data-step1-add={empty ? 'empty' : 'more'}>
+        <b aria-hidden>+</b><span>{t('review.wizard.stepOne.addTile')}</span>
+      </button>
+    ) : null;
+    return (
+      <div data-review-media>
+        <div className="rw-media">
+          {empty ? (
+            <div className="rw-media-empty">{addTile}{emptyAside ? <div className="rw-media-empty-hint">{emptyAside}</div> : null}</div>
+          ) : (
+            <div className="rw-strip" data-review-strip>
+              {items.map((it) => (
+                <div key={it.id} className="rw-tile" data-tile-status={it.analysing ? 'analysing' : it.status}>
+                  <ReviewMediaPreview {...it} />
+                  {it.type === 'video' && it.durationSeconds != null && <span className="rw-duration">{Math.floor(it.durationSeconds / 60)}:{String(Math.floor(it.durationSeconds % 60)).padStart(2, '0')}</span>}
+                  {it.type === 'video' && <span className="rw-play" aria-hidden><Play size={12} fill="currentColor" strokeWidth={0} /></span>}
+                  {it.analysing ? <div className="rw-tile-overlay" aria-label="Preparing"><Loader2 size={18} className="motion-safe:animate-spin" /></div>
+                    : it.status === 'uploading' ? <div className="rw-tile-overlay" role="progressbar" aria-label="Upload progress" aria-valuenow={Math.round(it.progress)} aria-valuemin={0} aria-valuemax={100}>
+                      <svg className="rw-tile-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.5" strokeWidth="3" fill="none" stroke="rgba(255,255,255,0.22)" /><circle cx="22" cy="22" r="20.5" strokeWidth="3" fill="none" stroke="#F8FAFC" strokeLinecap="round" strokeDasharray={2 * Math.PI * 20.5} strokeDashoffset={2 * Math.PI * 20.5 * (1 - Math.max(0, Math.min(100, it.progress)) / 100)} transform="rotate(-90 22 22)" /></svg>
+                      <span className="rw-tile-percent">{Math.round(it.progress)}%</span>
+                    </div>
+                    : it.status === 'pending' ? <div className="rw-tile-overlay"><span className="rw-tile-word">Waiting</span></div>
+                    : it.status === 'failed' ? <button type="button" onClick={() => onRetry?.(it.id)} aria-label="Retry upload" className="rw-tile-overlay" data-failed="true"><span className="rw-tile-word">Retry</span></button>
+                    : null}
+                  {renderChip ? renderChip(it) : null}
+                  <button type="button" className="rw-remove" onClick={() => onRemove(it.id)} aria-label="Remove"><X strokeWidth={2.6} /></button>
+                </div>
+              ))}
+              {addTile}
+            </div>
+          )}
+        </div>
+        {batch.total > 0 && <div className="rw-batch" aria-live="polite" data-review-batch>
+          {batch.active ? <><div className="rw-batch-row"><span>{t(`review.wizard.stepOne.${uploadingKey}`, { count: batch.total })}</span><span>{batch.percent}%</span></div><div className="rw-batch-track"><div style={{ width: `${batch.percent}%` }} /></div><p>{t('review.wizard.stepOne.uploadingBody')}</p></>
+            : batch.failed ? <div className="rw-batch-failed">{batch.failed} couldn't upload. Tap a red tile to retry.</div>
+            : <div className="rw-batch-done"><i aria-hidden />{t('review.wizard.stepOne.allUploaded', { count: batch.total })}</div>}
+        </div>}
+        {pickerError && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '10px 16px 0', padding: '8px 10px', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, color: '#F8FAFC', fontSize: 13 }}>
+            <AlertCircle size={14} color="#FF6B6B" />
+            <span style={{ flex: 1 }}>{pickerError}</span>
+            {onClearError && <button type="button" onClick={onClearError} aria-label="Dismiss" style={{ background: 'transparent', border: 'none', color: 'rgba(248,250,252,0.62)', cursor: 'pointer', padding: 0 }}><X size={14} /></button>}
+          </div>
+        )}
+        <input ref={inputRef} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { const files = Array.from(e.target.files ?? []); if (files.length) onPick(files); e.target.value = ''; }} />
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

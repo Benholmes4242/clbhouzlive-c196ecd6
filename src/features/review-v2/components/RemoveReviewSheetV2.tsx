@@ -4,9 +4,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { X, Trash2 } from 'lucide-react';
-import { RV2 } from '../tokens';
-import { TITLE, SECTION_TITLE } from '@/lib/tokens/type';
+import { X } from 'lucide-react';
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 
 interface Props {
@@ -18,6 +16,8 @@ interface Props {
   hasText?: boolean;
   photos?: number;
   videos?: number;
+  /** The course the review comes off (Brief 130 lede). */
+  course?: string | null;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -26,7 +26,15 @@ export function removeReviewCopy({ hasText = false, photos = 0, videos = 0 }: { 
   return `This deletes ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}. This can't be undone.`;
 }
 
-export function RemoveReviewSheetV2({ open, submitting, onCancel, onConfirm, hasText, photos, videos }: Props) {
+/** Brief 130 §4: the sheet's lede, from the same facts as removeReviewCopy. */
+export function removeReviewLede({ hasText = false, photos = 0, videos = 0, course }: { hasText?: boolean; photos?: number; videos?: number; course?: string | null }): string {
+  const parts = ['your score', hasText ? 'your words' : null, photos ? plural(photos, 'photo') : null, videos ? plural(videos, 'video') : null].filter(Boolean) as string[];
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  const what = list.charAt(0).toUpperCase() + list.slice(1);
+  return `${what} ${parts.length > 1 ? 'come' : 'comes'} off ${course || 'the course page'} and the Clubhouse. This can’t be undone.`;
+}
+
+export function RemoveReviewSheetV2({ open, submitting, onCancel, onConfirm, hasText, photos, videos, course }: Props) {
   useEffect(() => {
     if (!open) return;
     lockBodyScroll();
@@ -36,120 +44,17 @@ export function RemoveReviewSheetV2({ open, submitting, onCancel, onConfirm, has
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 10000,
-        background: RV2.scrim,
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-      }}
-      onClick={onCancel}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          background: RV2.canvas,
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          padding: '16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div style={{ width: 36, height: 4, borderRadius: 999, background: RV2.trackStrong }} />
+    <div role="dialog" aria-modal="true" aria-labelledby="rw-remove-title" className="rw-scrim rw130-sheet" data-remove-review-sheet onClick={onCancel}>
+      <div className="rw-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="rw-grabber" />
+        <div className="rw-sheet-head">
+          <h2 id="rw-remove-title" className="rw-sheet-title">Remove your review?</h2>
+          <button type="button" aria-label="Close" className="rw-sheet-close" onClick={onCancel}><X strokeWidth={2.4} /></button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 12,
-              background: 'rgba(239,68,68,0.10)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Trash2 size={18} color={RV2.danger} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ ...SECTION_TITLE, color: RV2.ink }}>Remove review?</div>
-            <div style={{ fontSize: 13, color: RV2.secondary, marginTop: 2 }}>
-              {removeReviewCopy({ hasText, photos, videos })}
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onCancel}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: '50%',
-              background: RV2.ghost,
-              border: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <X size={14} color={RV2.secondary} />
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={submitting}
-            style={{
-              flex: 1,
-              padding: 12,
-              borderRadius: 12,
-              background: RV2.ghost,
-              border: `1px solid ${RV2.hairline}`,
-              /* CAPS ACTION (§5) — two points down, height unchanged. */
-              fontSize: 12,
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.10em',
-              color: RV2.ink,
-              cursor: submitting ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Keep it
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={submitting}
-            style={{
-              flex: 1,
-              padding: 12,
-              borderRadius: 12,
-              background: RV2.danger,
-              border: 'none',
-              /* CAPS ACTION (§5) — destructive, DANGER ground kept. */
-              fontSize: 12,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.10em',
-              color: RV2.dark,
-              cursor: submitting ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {submitting ? 'Removing...' : 'Remove'}
-          </button>
+        <p className="rw-sheet-lede">{removeReviewLede({ hasText, photos, videos, course })}</p>
+        <div className="rw-sheet-actions">
+          <button type="button" className="rw-btn rw-btn-sm rw-btn-outline" onClick={onCancel} disabled={submitting}>Cancel</button>
+          <button type="button" className="rw-btn rw-btn-sm rw-btn-danger" onClick={onConfirm} disabled={submitting}>{submitting ? 'Removing…' : 'Remove'}</button>
         </div>
       </div>
     </div>
