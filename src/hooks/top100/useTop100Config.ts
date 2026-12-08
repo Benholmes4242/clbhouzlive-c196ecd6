@@ -46,31 +46,32 @@ const FALLBACK: Top100Config = {
 };
 
 
-/** Brief 136: the cached min-ratings value, read without a new feed_config read,
- * so a prefetch keyed on it matches the key useTop100Config later produces. */
 export const TOP100_CONFIG_KEY = ['top100-verdict-config'] as const;
-export function cachedSubscoreMinRatings(read: (key: readonly unknown[]) => unknown): number {
-  const map = read(TOP100_CONFIG_KEY) as Record<string, number> | undefined;
-  return map?.t100_subscore_min_ratings ?? FALLBACK.subscoreMinRatings;
+
+/** Brief 136: the one query definition; the hook and the picker prefetch share it. */
+export const top100ConfigQuery = {
+  queryKey: TOP100_CONFIG_KEY,
+  queryFn: async (): Promise<Record<string, number>> => {
+    const { data, error } = await supabase
+      .from('feed_config')
+      .select('key, value')
+      .in('key', KEYS as unknown as string[]);
+    if (error) throw error;
+    const map: Record<string, number> = {};
+    for (const row of data ?? []) map[row.key] = Number(row.value);
+    return map;
+  },
+  staleTime: 10 * 60 * 1000,
+  gcTime: 30 * 60 * 1000,
+};
+
+/** Live t100_subscore_min_ratings from a loaded config map, or FALLBACK if the row is missing. */
+export function subscoreMinFrom(map: Record<string, number>): number {
+  return map.t100_subscore_min_ratings ?? FALLBACK.subscoreMinRatings;
 }
 
 export function useTop100Config(): Top100Config {
-  const { data } = useQuery({
-    queryKey: ['top100-verdict-config'],
-    queryFn: async (): Promise<Record<string, number>> => {
-      const { data, error } = await supabase
-        .from('feed_config')
-        .select('key, value')
-        .in('key', KEYS as unknown as string[]);
-      if (error) throw error;
-      const map: Record<string, number> = {};
-      for (const row of data ?? []) map[row.key] = Number(row.value);
-      return map;
-    },
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-  });
+  const { data } = useQuery({ ...top100ConfigQuery, refetchOnWindowFocus: false });
 
   if (!data) return FALLBACK;
 

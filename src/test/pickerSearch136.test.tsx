@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: ()
 const row = (id: string, name: string, thumbnail: string | null = `/${id}.jpg`) => ({ id, name, region: 'Surrey', subCountry: null, country: 'England', thumbnail, avg: 8.1, count: 6, mine: null, rank: null });
 const h = vi.hoisted(() => ({
   idle: { data: undefined as any, isError: false }, results: { data: [] as any[], isSuccess: true, isError: false, term: '' },
-  user: { id: 'member', is_anonymous: false } as any, track: vi.fn(), settled: [] as Array<() => void>, entries: [] as Array<() => void>, request: vi.fn(),
+  user: { id: 'member', is_anonymous: false } as any, track: vi.fn(), settled: [] as Array<() => void>, config: vi.fn(async () => ({ t100_subscore_min_ratings: 5 }) as Record<string, number>), entries: [] as Array<() => void>, request: vi.fn(),
 }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: { id: 'member' } }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: h.user, session: null, loading: false }) }));
@@ -21,7 +21,7 @@ vi.mock('@/features/composer-flow/hooks/useReviewCourseSearch', () => ({
   useReviewCourseIdle: () => h.idle,
   useReviewCourseResults: (_o: boolean, _u: string | null, q: string) => ({ ...h.results, term: q.trim() }),
 }));
-vi.mock('@/hooks/top100/useTop100Config', () => ({ useTop100Config: () => ({ subscoreMinRatings: 5 }), cachedSubscoreMinRatings: () => 5 }));
+vi.mock('@/hooks/top100/useTop100Config', () => ({ useTop100Config: () => ({ subscoreMinRatings: 5 }), top100ConfigQuery: { queryKey: ['top100-verdict-config'], queryFn: () => h.config(), staleTime: 600000 }, subscoreMinFrom: (m: Record<string, number>) => m.t100_subscore_min_ratings ?? 3 }));
 vi.mock('@/components/courses/requestCourseSheetStore', () => ({ openRequestCourseSheet: h.request }));
 vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: (select: any) => select({ openPostStudio: vi.fn() }) }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: h.track } }));
@@ -56,6 +56,7 @@ const flush = () => act(async () => { await Promise.resolve(); });
 const settle = async () => { await waitFor(() => expect(h.settled.length).toBeGreaterThan(0)); act(() => { h.settled.splice(0).forEach(fn => fn()); }); };
 
 beforeEach(() => {
+  h.config.mockClear();
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   h.idle = { data: { recent: [row('r1', 'Royal St George')], threshold: [], popular: [row('p1', 'Sunningdale Old'), row('p2', 'Woking')] }, isError: false };
   h.results = { data: [], isSuccess: true, isError: false, term: '' };
@@ -162,18 +163,43 @@ describe('Brief 136 search content', () => {
 });
 
 describe('Brief 136 prefetch', () => {
-  it('prefetches the idle lists on open with the shared key', () => {
+  it('prefetches the idle lists on open with the shared key', async () => {
     const spy = vi.spyOn(QueryClient.prototype, 'prefetchQuery');
     mount();
-    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['review-course-idle', 'member', 5] }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['review-course-idle', 'member', 5] })));
     spy.mockRestore();
   });
-  it('never for a guest', () => {
-    h.user = { id: 'guest', is_anonymous: true };
+  it('with the config uncached, the idle prefetch waits for it and uses the live min', async () => {
+    let resolve!: (m: Record<string, number>) => void;
+    h.config.mockImplementationOnce(() => new Promise(r => { resolve = r; }));
     const spy = vi.spyOn(QueryClient.prototype, 'prefetchQuery');
     mount();
-    expect(spy).not.toHaveBeenCalled();
+    await waitFor(() => expect(h.config).toHaveBeenCalledTimes(1));
+    expect(spy).not.toHaveBeenCalledWith(expect.objectContaining({ queryKey: expect.arrayContaining(['review-course-idle']) }));
+    await act(async () => { resolve({ t100_subscore_min_ratings: 7 }); });
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['review-course-idle', 'member', 7] })));
+    expect(spy).not.toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['review-course-idle', 'member', 3] }));
     spy.mockRestore();
+  });
+  it('with the config read failing, no idle prefetch happens', async () => {
+    h.config.mockImplementationOnce(async () => { throw new Error('config down'); });
+    const spy = vi.spyOn(QueryClient.prototype, 'prefetchQuery');
+    mount();
+    await waitFor(() => expect(h.config).toHaveBeenCalledTimes(1));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(spy).not.toHaveBeenCalledWith(expect.objectContaining({ queryKey: expect.arrayContaining(['review-course-idle']) }));
+    spy.mockRestore();
+  });
+  it('never for a guest', async () => {
+    h.user = { id: 'guest', is_anonymous: true };
+    const spy = vi.spyOn(QueryClient.prototype, 'prefetchQuery');
+    const fetchSpy = vi.spyOn(QueryClient.prototype, 'fetchQuery');
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(spy).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(h.config).not.toHaveBeenCalled();
+    spy.mockRestore(); fetchSpy.mockRestore();
   });
 });
 

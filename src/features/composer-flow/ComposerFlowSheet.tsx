@@ -37,7 +37,7 @@ import { useComposerFlowStore } from './composerFlowStore';
 import { useReviewSuggestions, type ReviewSuggestion } from './hooks/useReviewSuggestions';
 import { reviewCourseIdleQuery } from './hooks/useReviewCourseSearch';
 import type { ReviewCourseRow } from './reviewCourseSearchRules';
-import { cachedSubscoreMinRatings } from '@/hooks/top100/useTop100Config';
+import { top100ConfigQuery, subscoreMinFrom } from '@/hooks/top100/useTop100Config';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { isGuestUser } from '@/features/guest/useIsGuest';
 
@@ -92,8 +92,13 @@ export default function ComposerFlowSheet({ open, onClose, returnPath }: Props) 
   // Brief 136 §2: the idle lists are prefetched on open, same key and queryFn; never for a guest.
   useEffect(() => {
     if (!open || !queryClient || !sessionUser || isGuestUser(sessionUser)) return;
-    const min = cachedSubscoreMinRatings(k => queryClient.getQueryData(k as unknown[]));
-    void queryClient.prefetchQuery(reviewCourseIdleQuery(sessionUser.id, min));
+    // Ben's stop-2 ruling: wait for the real config; a failed read skips the prefetch, never the fallback.
+    let live = true;
+    queryClient.fetchQuery(top100ConfigQuery).then(
+      map => { if (live) void queryClient.prefetchQuery(reviewCourseIdleQuery(sessionUser.id, subscoreMinFrom(map))); },
+      () => {},
+    );
+    return () => { live = false; };
   }, [open, queryClient, sessionUser]);
   useEffect(() => {
     if (open) { setLeave(null); return; }

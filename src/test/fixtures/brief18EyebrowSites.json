@@ -236,7 +236,7 @@
     "key": "media.v3.around"
   },
   {
-    "file": "src/features/composer-flow/ReviewCourseSearchSheet.tsx",
+    "file": "src/features/composer-flow/ReviewCourseSearchBody.tsx",
     "eyebrow": "review-course-search-sheet-1"
   },
   {
