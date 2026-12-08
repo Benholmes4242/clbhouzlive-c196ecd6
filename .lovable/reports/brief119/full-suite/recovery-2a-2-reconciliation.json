@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-2a-2",
+  "command": "bunx vitest run src/test/cb94CardAgainstCourse.test.tsx src/test/cb95TeeSheet.test.tsx src/test/cb96WhoPlays.test.tsx src/test/cb971TitleTracking.test.ts src/test/cb97TeesRecords.test.tsx src/test/cb98PageEnd.test.tsx src/test/cb98Sample.test.tsx src/test/cb99InsightsCourse.test.tsx src/test/ch1ChampionsTidy.test.tsx src/test/champions90.test.tsx src/test/championsElsewhere.test.tsx src/test/championsNetSource.test.tsx src/test/championsState1.test.tsx src/test/championsState2.test.tsx src/test/championsState3.test.tsx src/test/circleHandicap.test.ts src/test/claimCourseSheetRebuild.test.tsx src/test/climb.test.ts src/test/club115.test.tsx src/test/clubGolferRecords.test.ts src/test/clubhouseCommentsTappedPost.test.tsx src/test/clubhouseExploreHeadingCanon.test.tsx src/test/cm1Community.test.tsx src/test/coach108.test.tsx src/test/coach109.test.tsx src/test/coach113.test.tsx src/test/coachDatesPeers121.test.tsx src/test/coachingStates122.test.tsx src/test/comingUpReads.test.ts src/test/comingUpRules.test.ts src/test/comingUpSection.test.tsx src/test/commentLikesActor.test.tsx src/test/commentPhotoR2.test.tsx src/test/commentsNetScore.test.tsx src/test/commentsSheetCounts.test.ts src/test/competitionBoards.test.tsx src/test/completedWeekFacts.test.tsx src/test/composerHoleTags.test.tsx src/test/composerTagging.test.tsx src/test/connectDoneChrome.test.tsx src/test/connectIntroTryIt.test.tsx src/test/connectWhsAttemptRules.test.ts src/test/contentReactionsActor.test.tsx src/test/contentReactionsLikersKey.test.tsx src/test/courseCardV3.test.tsx src/test/courseDetailHeadingCanon.test.tsx src/test/courseGallery.test.tsx src/test/courseGalleryOpening.test.tsx src/test/courseGalleryPrefetch.test.tsx src/test/courseHeroesMatch.test.tsx src/test/courseHonours.test.tsx src/test/courseLately84.test.tsx src/test/courseLatelyTiles.test.tsx src/test/courseLegacyCard.test.tsx src/test/courseListCardOutlineGuard.test.ts src/test/courseListCardV2.test.tsx src/test/courseListFacesV2.test.tsx src/test/courseListViewToggle.test.tsx src/test/courseMappingOnSync.test.ts src/test/courseMediaV2.test.tsx src/test/courseMediaViewerAddendum.test.tsx src/test/coursePageStates87.test.tsx src/test/coursePageTop82.test.tsx src/test/coursePersonalStatusSplit.test.ts src/test/coursePlaceTagging.test.tsx src/test/courseRailAutoplay.test.tsx src/test/courseRatingConsistency.test.ts --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-2a-2.json",
+  "exitCode": 0,
+  "durationSeconds": 96.38,
+  "tests": 1175,
+  "passed": 1175,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/cb94CardAgainstCourse.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb95TeeSheet.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb96WhoPlays.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb971TitleTracking.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb97TeesRecords.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb98PageEnd.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb98Sample.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cb99InsightsCourse.test.tsx",
+      "baseline": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ch1ChampionsTidy.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/champions90.test.tsx",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/championsElsewhere.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/championsNetSource.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/championsState1.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/championsState2.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/championsState3.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/circleHandicap.test.ts",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/claimCourseSheetRebuild.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/climb.test.ts",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/club115.test.tsx",
+      "baseline": 39,
+      "executed": 39,
+      "passed": 39,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/clubGolferRecords.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/clubhouseCommentsTappedPost.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/clubhouseExploreHeadingCanon.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/cm1Community.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coach108.test.tsx",
+      "baseline": 67,
+      "executed": 67,
+      "passed": 67,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coach109.test.tsx",
+      "baseline": 52,
+      "executed": 52,
+      "passed": 52,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coach113.test.tsx",
+      "baseline": 76,
+      "executed": 76,
+      "passed": 76,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coachDatesPeers121.test.tsx",
+      "baseline": 53,
+      "executed": 53,
+      "passed": 53,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coachingStates122.test.tsx",
+      "baseline": 159,
+      "executed": 159,
+      "passed": 159,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/comingUpReads.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/comingUpRules.test.ts",
+      "baseline": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/comingUpSection.test.tsx",
+      "baseline": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/commentLikesActor.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/commentPhotoR2.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/commentsNetScore.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/commentsSheetCounts.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/competitionBoards.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/completedWeekFacts.test.tsx",
+      "baseline": 31,
+      "executed": 31,
+      "passed": 31,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/composerHoleTags.test.tsx",
+      "baseline": 33,
+      "executed": 33,
+      "passed": 33,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "baseline": 12,
+      "executed": 12,
+      "passed": 12,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/connectDoneChrome.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/connectIntroTryIt.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/connectWhsAttemptRules.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/contentReactionsActor.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/contentReactionsLikersKey.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseCardV3.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseDetailHeadingCanon.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseGallery.test.tsx",
+      "baseline": 48,
+      "executed": 48,
+      "passed": 48,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseGalleryOpening.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseGalleryPrefetch.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseHeroesMatch.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseHonours.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseLately84.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseLatelyTiles.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseLegacyCard.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseListCardOutlineGuard.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseListCardV2.test.tsx",
+      "baseline": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseListFacesV2.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseListViewToggle.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseMappingOnSync.test.ts",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseMediaV2.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseMediaViewerAddendum.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursePageStates87.test.tsx",
+      "baseline": 30,
+      "executed": 30,
+      "passed": 30,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursePageTop82.test.tsx",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursePersonalStatusSplit.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/coursePlaceTagging.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseRailAutoplay.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/courseRatingConsistency.test.ts",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    }
+  ]
+}
