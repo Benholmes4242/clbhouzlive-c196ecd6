@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-3-2",
+  "command": "bunx vitest run src/test/latestReviewMediaTaps.test.tsx src/test/latestReviewTap.test.tsx src/test/latestReviewsTwoReads.test.tsx src/test/launchStatusBar.test.ts src/test/leaderboardRealtimeCoalesce.test.tsx src/test/leaderboardsPage.test.tsx src/test/leaderboardsScorePairs.test.tsx src/test/leaderboardsSection.test.tsx src/test/likedByCollapse.test.tsx src/test/likedByRowNoBubble.test.tsx src/test/likesSheetTiers.test.tsx src/test/linePicks.test.tsx src/test/linkedHandicapDone.test.tsx src/test/linkedHandicapManage.test.tsx src/test/linkedHandicapProfile.test.tsx src/test/linkedHandicapState.test.tsx src/test/linkedImportedCounts.test.tsx src/test/liveBoardTeeAndZone.test.tsx src/test/localeEnglishOnly.test.ts src/test/majorWholeWord.test.ts src/test/media92.test.tsx src/test/mediaEmptyAddFlow.test.tsx src/test/mediaEmptyStates.test.tsx src/test/mediaEmptyStatesR.test.tsx src/test/mediaPreviewEdgeBounce.test.tsx src/test/mediaRetag.test.tsx src/test/mediaRetagOneStep.test.tsx src/test/mediaTagFix.test.ts src/test/mediaTrayAddTileFirst.test.tsx src/test/mediaTrust.test.tsx src/test/mediaV3.test.tsx src/test/memberBadgeCard.test.tsx src/test/memberDataFreshness.test.ts src/test/memberFaces.test.tsx src/test/memberFacesFullColumns.test.tsx src/test/memberRadarDisplay.test.ts src/test/memberRadarMessaging.test.tsx src/test/memberRadarRules.test.ts src/test/memberShotCredit.test.tsx src/test/memberShotGalleryLayout.test.tsx src/test/memberShotPosts.test.ts src/test/memberShotViewerPolish.test.tsx src/test/memberShotsVerticalPaging.test.tsx src/test/memberTapProfile.test.tsx src/test/membersListRules.test.ts src/test/mentionsPanelPlacement.test.ts src/test/messageThreadNotch.test.ts src/test/messagesAmberGlassBubble.test.tsx src/test/messagingHairlineAvatars.test.tsx src/test/missingLeaderboards.test.ts src/test/momentReviewPages.test.tsx src/test/moveDialogVideoPreview.test.tsx src/test/ms1MessagesHeadToHead.test.tsx src/test/ms2MessagesFourball.test.tsx src/test/ms3MessagesShare.test.tsx src/test/navSq1.test.tsx src/test/navTourLiveLabel.test.tsx src/test/newsBottomClearance.test.ts src/test/newsFixes.test.tsx src/test/newsIslands.test.tsx src/test/noPressScale.test.ts src/test/notRoundPostGuard.test.ts src/test/ob13AuthHolding.test.tsx src/test/ob14LinkedElsewhere.test.tsx src/test/ob15SetupConnect.test.tsx src/test/ob1Welcome.test.tsx src/test/oneIndexChart.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-3-2.json",
+  "exitCode": 0,
+  "durationSeconds": 99.76,
+  "tests": 572,
+  "passed": 572,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/latestReviewMediaTaps.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestReviewTap.test.tsx",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/latestReviewsTwoReads.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/launchStatusBar.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/leaderboardRealtimeCoalesce.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/leaderboardsPage.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/leaderboardsScorePairs.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/leaderboardsSection.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/likedByCollapse.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/likedByRowNoBubble.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/likesSheetTiers.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linePicks.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linkedHandicapDone.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linkedHandicapManage.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linkedHandicapProfile.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linkedHandicapState.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/linkedImportedCounts.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/liveBoardTeeAndZone.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/localeEnglishOnly.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/majorWholeWord.test.ts",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/media92.test.tsx",
+      "baseline": 25,
+      "executed": 25,
+      "passed": 25,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaEmptyAddFlow.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaEmptyStates.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaEmptyStatesR.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaPreviewEdgeBounce.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaRetag.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaRetagOneStep.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaTagFix.test.ts",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaTrayAddTileFirst.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaTrust.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mediaV3.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberBadgeCard.test.tsx",
+      "baseline": 23,
+      "executed": 23,
+      "passed": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberDataFreshness.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberFaces.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberFacesFullColumns.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberRadarDisplay.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberRadarMessaging.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberRadarRules.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberShotCredit.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberShotGalleryLayout.test.tsx",
+      "baseline": 9,
+      "executed": 9,
+      "passed": 9,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberShotPosts.test.ts",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberShotViewerPolish.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberShotsVerticalPaging.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/memberTapProfile.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/membersListRules.test.ts",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/mentionsPanelPlacement.test.ts",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/messageThreadNotch.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/messagesAmberGlassBubble.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/messagingHairlineAvatars.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/missingLeaderboards.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/momentReviewPages.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/moveDialogVideoPreview.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ms1MessagesHeadToHead.test.tsx",
+      "baseline": 28,
+      "executed": 28,
+      "passed": 28,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ms2MessagesFourball.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ms3MessagesShare.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/navSq1.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/navTourLiveLabel.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/newsBottomClearance.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/newsFixes.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/newsIslands.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/noPressScale.test.ts",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/notRoundPostGuard.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ob13AuthHolding.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ob14LinkedElsewhere.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ob15SetupConnect.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/ob1Welcome.test.tsx",
+      "baseline": 81,
+      "executed": 81,
+      "passed": 81,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/oneIndexChart.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    }
+  ]
+}
