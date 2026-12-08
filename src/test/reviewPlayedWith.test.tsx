@@ -131,7 +131,7 @@ describe('review Played with', () => {
     expect(words.nextElementSibling).toBe(selection); expect(selection.nextElementSibling).toHaveAttribute('data-step1-photos');
   });
   it('(a) business wizard has no Played with selection or suggestions read', () => {
-    h.actor = 'business'; const view = wizard(); expect(view.container.querySelector('[data-testid="played-with"]')).toBeNull(); expect(h.suggestions).not.toHaveBeenCalled();
+    h.actor = 'business'; const view = wizard(); expect(view.container.querySelector('[data-testid="post-tagged"]')).toBeNull(); expect(h.suggestions).not.toHaveBeenCalled();
   });
   it('(b) create waits for the returned review id before writing selected ids', async () => {
     let finish: ((v: unknown) => void) | undefined; h.rpc.mockImplementation(() => new Promise(resolve => { finish = resolve; }));

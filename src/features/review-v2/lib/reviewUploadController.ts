@@ -34,6 +34,7 @@
  * row older than a day.
  */
 
+import { requestOwnFeedRefresh } from '@/lib/ownFeedRefresh';
 import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
 import { generateStreamHlsUrl, generateStreamThumbnailUrl } from '@/config/cloudflareStream';
 import { uploadVideoResilient } from '@/uploads/resilientVideoUpload';
@@ -470,6 +471,7 @@ export async function uploadAndPublishReview(
     });
     onPublished?.();
     setPublishState(key, { phase: 'published', ratingId });
+    requestOwnFeedRefresh();
     return { ok: true, ratingId };
   } catch (e) {
     // SUPERSEDED, NOT FAILED. The member submitted again for this course and

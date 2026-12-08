@@ -184,6 +184,8 @@ const UpToDateDivider: React.FC<{ index: number; loadedCount: number }> = ({ ind
 export interface CardFeedProps {
   postArrival?: FeedPostArrival | null;
   onPostArrivalPlaced?: (key: string) => void;
+  /** Brief 131 — called at the same dwell point as the feed impression. */
+  onImpression?: (postId: string) => void;
   videoDetailsMap?: Map<string, PostVideoDetails>;
   posts: FeedPost[];
   feedItems?: ClubhouseFeedItem[];
@@ -271,6 +273,7 @@ const PTR_MAX_PULL = 96;
 export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardFeed({
   postArrival,
   onPostArrivalPlaced,
+  onImpression,
   posts: incomingPosts = [],
   feedItems: incomingFeedItems,
   onLike,
@@ -501,6 +504,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   // visibility/scroll ref pattern above.
   const playingIdxRef = useRef(0);
   const postsRef = useRef(posts);
+  const onImpressionRef = useRef(onImpression);
+  onImpressionRef.current = onImpression;
   useEffect(() => { playingIdxRef.current = playingIdx; }, [playingIdx]);
   useEffect(() => { postsRef.current = posts; }, [posts]);
 
@@ -695,7 +700,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
               const t = window.setTimeout(() => {
                 dwellTimers.current.delete(idx);
                 const id = posts[idx]?.id;
-                if (id) trackImpression(id);
+                if (id) { trackImpression(id); onImpressionRef.current?.(id); }
               }, SEEN_DWELL_MS);
               dwellTimers.current.set(idx, t);
             }

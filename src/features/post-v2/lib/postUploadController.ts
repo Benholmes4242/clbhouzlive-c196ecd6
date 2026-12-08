@@ -35,6 +35,7 @@
 // Emits the same pendingPostsStore/eventBus lifecycle the old orchestrator
 // did so feed pending cards + toasts remain unchanged.
 
+import { requestOwnFeedRefresh } from '@/lib/ownFeedRefresh';
 import { imageUploadFileName, assertSavableImageUrl } from '@/lib/media/imageUploadName';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadEventBus } from '@/uploads/uploadEventBus';
@@ -448,6 +449,7 @@ export function startPostUpload(ctx: UploadJobContext, items: StageMediaItem[]):
       job.snapshot.phase = 'complete';
       job.snapshot.overallProgress = 100;
       emitSnapshot(job);
+      requestOwnFeedRefresh();
       // Retain briefly so late subscribers still see the terminal state.
       setTimeout(() => jobs.delete(ctx.jobId), 30_000);
     })

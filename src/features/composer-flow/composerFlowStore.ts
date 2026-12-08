@@ -33,6 +33,7 @@
  *   - the app being backgrounded and restored
  *   - the composer being closed by anything other than back
  */
+import { requestOwnFeedRefresh } from '@/lib/ownFeedRefresh';
 import { create } from 'zustand';
 
 interface Handoff {
@@ -91,4 +92,5 @@ export const useComposerFlowStore = create<ComposerFlowState>((set) => ({
  */
 export function notifyComposerCompleted(): void {
   useComposerFlowStore.getState().clearHandoff();
+  requestOwnFeedRefresh();
 }

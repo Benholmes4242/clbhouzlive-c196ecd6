@@ -1,4 +1,5 @@
 import { SECTION_TITLE } from '@/lib/tokens/type';
+import { useOpenOwnFeed } from '@/components/media-system/hooks/useOwnFeedPosts';
 import { mediaCountKey } from './lib/mediaUploadSummary';
 /**
  * ReviewComposerV2 - steps 2 and 3 of the unified composer's review path.
@@ -125,6 +126,7 @@ interface ReceiptState {
 function InnerComposer() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
+  const openOwnFeed = useOpenOwnFeed();
   const { user, loading: sessionLoading } = useSupabaseSession();
   const userId = user?.id ?? null;
 
@@ -306,7 +308,7 @@ function InnerComposer() {
         holeShots={success.holeShots}
         holes={success.holes}
         userId={userId}
-        onClubhouse={() => navigate('/clubhouse')}
+        onClubhouse={() => openOwnFeed(success.ratingId)}
         onBack={() => navigate(`/courses/${courseQ.data!.id}`, { replace: true })}
         onNextCourse={(nextId) => {
           setSuccess(null);

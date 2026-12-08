@@ -43,6 +43,8 @@ import { useClubhouseStore } from '@/store/clubhouseStore';
 // ── Data hooks ──
 import type { FeaturedTrigger } from '@/components/feed/featuredRoundTrigger';
 import { useSuggestedFeed } from '@/components/media-system/hooks/useSuggestedFeed';
+import { useOwnFeedPosts, mergeOwnFeedPosts, markOwnFeedPostSeen, rankedIndexFor, useOwnFeedArrival } from '@/components/media-system/hooks/useOwnFeedPosts';
+import { CardSkeleton } from '@/components/clubhouse/ClubhouseSkeletonShimmer';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { CLUBHOUSE_WIRE_STORIES } from '@/config/featureFlags';
 import { useTourStories } from '@/features/tourhub/news/useTourStories';
@@ -249,7 +251,13 @@ const ClubhouseContent = () => {
   // identity-stable (CardFeed's itemContent depends on it), so the post count
   // reaches it through a ref and the rail fetches its own data.
   const postsLenRef = useRef(0);
-  const renderBeforePost = useCallback((postIndex: number) => {
+  // Brief 131 — own posts sit above the first ranked card; cadence counts ranked only.
+  const ownCountRef = useRef(0);
+  const ownPendingRef = useRef(false);
+  const renderBeforePost = useCallback((displayIndex: number) => {
+    if (displayIndex === 0 && ownPendingRef.current) return <CardSkeleton variant="review" />;
+    const postIndex = rankedIndexFor(displayIndex, ownCountRef.current);
+    if (postIndex === null) return null;
     if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
     const slot = railSlotForPostIndex(postIndex, postsLenRef.current);
     if (slot) return <WhoToFollowRail slot={slot} />;
@@ -375,6 +383,24 @@ const ClubhouseContent = () => {
     [posts, user?.id, weekPickScoreId, feedHasNextPage, postScoreIdMap],
   );
   postsLenRef.current = displayPosts.length;
+  /* BRIEF 131 — OWN NEW POSTS. Server-owned eligibility (useOwnFeedPosts). The
+     receipt's "See it in the Clubhouse" arrives with state { ownFeed: { reviewId } }:
+     scroll to top, request that review first, then clear the state by replace. */
+  const ownTarget = useOwnFeedArrival(isClubhouseRoute);
+  const ownFeed = useOwnFeedPosts(user?.id, ownTarget, isClubhouseRoute);
+  const [acceptedOwn, setAcceptedOwn] = useState<FeedPost[]>([]);
+  useEffect(() => {
+    // Slide in only before the member scrolls past the first card (or on a receipt arrival).
+    if (!ownFeed.isFetched) return;
+    if (ownTarget || activeIndex === 0) setAcceptedOwn(ownFeed.posts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownFeed.posts, ownFeed.isFetched]);
+  const feedList = useMemo(() => mergeOwnFeedPosts(acceptedOwn, displayPosts), [acceptedOwn, displayPosts]);
+  ownCountRef.current = acceptedOwn.length;
+  ownPendingRef.current = !!ownTarget && !ownFeed.isFetched;
+  const ownIdsRef = useRef(new Set<string>());
+  ownIdsRef.current = new Set(acceptedOwn.map(p => p.id));
+  const onFeedImpression = useCallback((id: string) => { if (ownIdsRef.current.has(id)) markOwnFeedPostSeen(id); }, []);
   // Reversible editorial injection: remove this one call and pass `posts`
   // directly to CardFeed to restore a social-only Clubhouse feed.
   // CLUBHOUSE_WIRE_STORIES off: feedItems is undefined and CardFeed takes its
@@ -382,11 +408,11 @@ const ClubhouseContent = () => {
   const feedItems = useMemo(
     () =>
       !CLUBHOUSE_WIRE_STORIES ? undefined : injectWireStories(
-        displayPosts,
+        feedList,
         wireQuery.isError ? [] : wireQuery.stories,
         amateurQuery.isError ? [] : amateurQuery.stories,
       ),
-    [displayPosts, wireQuery.isError, wireQuery.stories, amateurQuery.isError, amateurQuery.stories],
+    [feedList, wireQuery.isError, wireQuery.stories, amateurQuery.isError, amateurQuery.stories],
   );
 
 
@@ -743,11 +769,12 @@ const ClubhouseContent = () => {
             <CardFeed
               key={`${FEED_TAB}:${feedResetKey}`}
               tab={FEED_TAB}
-               initialState={postArrival.hasTarget ? undefined : safeInitialState(virtuosoSnapshots.current[FEED_TAB], feedItems?.length ?? displayPosts.length)}
+               initialState={postArrival.hasTarget ? undefined : safeInitialState(virtuosoSnapshots.current[FEED_TAB], feedItems?.length ?? feedList.length)}
               postArrival={postArrival.arrival}
               onPostArrivalPlaced={postArrival.onPlaced}
               onSnapshot={(s) => { virtuosoSnapshots.current[FEED_TAB] = s; }}
-              posts={displayPosts}
+              posts={feedList}
+              onImpression={onFeedImpression}
                feedItems={feedItems}
               homeRails
                homeRoundPlot
