@@ -1,0 +1,487 @@
+{
+  "piece": "recovery-4-3",
+  "command": "bunx vitest run src/test/tourCloseOnlyWhenFinal.test.ts src/test/tourCoursePhotoResolver.test.tsx src/test/tourDockCorrections.test.tsx src/test/tourHeroRefinements.test.tsx src/test/tourHubN2Shell.test.ts src/test/tourInterpolationGuard.test.ts src/test/tourIsland.test.tsx src/test/tourIslandStarts.test.ts src/test/tourLeaderboardReads.test.tsx src/test/tourLeaderboardRebuild.test.tsx src/test/tourLiveStates.test.tsx src/test/tourMenuLiveBoard.test.tsx src/test/tourMoversNoTile.test.tsx src/test/tourNewsCard.test.tsx src/test/tourNewsPage.test.tsx src/test/tourOverviewBand.test.tsx src/test/tourOverviewDesignA.test.ts src/test/tourOverviewGate.test.tsx src/test/tourOverviewHeadsCanon.test.tsx src/test/tourOverviewHeroFixes.test.tsx src/test/tourOverviewHybrid48.test.tsx src/test/tourOverviewHybrid48d.test.tsx src/test/tourOverviewMagazineCopy.test.ts src/test/tourOverviewMergedAiry.test.tsx src/test/tourOverviewMovementColumn.test.ts src/test/tourOverviewNotStarted.test.tsx src/test/tourOverviewNotStartedPicks.test.tsx src/test/tourOverviewPicksChipsFullBoard.test.tsx src/test/tourOverviewPicksTeeLine.test.tsx src/test/tourOverviewScorecardTap.test.tsx src/test/tourOverviewShellV2.test.tsx src/test/tourOverviewWhatsNext.test.ts src/test/tourPlayerHeroBand.test.tsx src/test/tourPlayersByNames94.test.ts src/test/tourPlayoffShortenedEvents.test.tsx src/test/tourPro114.test.tsx src/test/tourRetirement.test.tsx src/test/tourRoundHandoverEvidence.test.ts src/test/tourScorecardCourseDoor.test.tsx src/test/tourScorecardProfileDoor.test.tsx src/test/tourSheetHeadingCanon.test.tsx src/test/tourSheetsAndTeeTimes.test.ts src/test/tourSlot.test.tsx src/test/tourSlotStates.test.tsx src/test/tourSlotVisit.test.tsx src/test/tourSubTabHeader.test.tsx src/test/tourSyncBatching.test.ts src/test/tourSyncOverviewBoards.test.ts src/test/tourSyncTournamentWrites.test.ts src/test/tourTeeAlert.test.tsx src/test/tourhubColumnKeys.test.ts src/test/tournamentContest.test.ts src/test/tournamentContestSections.test.tsx src/test/tournamentHeadRules.test.ts src/test/tournamentMeasuredFallbacks.test.tsx src/test/tournamentNotch.test.ts src/test/tournamentPickInsights.test.tsx src/test/tournamentSectionHeads.test.tsx src/test/tournamentV3Page.test.tsx src/test/tournamentV3Rules.test.ts src/test/tournamentV3Sections.test.tsx src/test/tournamentsCacheNonStrokeGate.test.ts src/test/trajectorySparklinePoints.test.ts src/test/unknownConnectionFallback.test.tsx src/test/upcomingHeroNewOrder.test.tsx src/test/upcomingLastYearBoard.test.tsx src/test/upcomingLastYearWon.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief119/full-suite/recovery-4-3.json",
+  "exitCode": 0,
+  "durationSeconds": 99.86,
+  "tests": 1041,
+  "passed": 1041,
+  "failed": 0,
+  "pending": 0,
+  "files": 67,
+  "missingFiles": [],
+  "unexpectedFiles": [],
+  "duplicateFiles": [],
+  "countDeltas": [],
+  "errors": [],
+  "filesByName": [
+    {
+      "file": "src/test/tourCloseOnlyWhenFinal.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourCoursePhotoResolver.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourDockCorrections.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourHeroRefinements.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourHubN2Shell.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourInterpolationGuard.test.ts",
+      "baseline": 1,
+      "executed": 1,
+      "passed": 1,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourIsland.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourIslandStarts.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourLeaderboardReads.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourLeaderboardRebuild.test.tsx",
+      "baseline": 27,
+      "executed": 27,
+      "passed": 27,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourLiveStates.test.tsx",
+      "baseline": 47,
+      "executed": 47,
+      "passed": 47,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourMenuLiveBoard.test.tsx",
+      "baseline": 21,
+      "executed": 21,
+      "passed": 21,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourMoversNoTile.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourNewsCard.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourNewsPage.test.tsx",
+      "baseline": 31,
+      "executed": 31,
+      "passed": 31,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewBand.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewDesignA.test.ts",
+      "baseline": 62,
+      "executed": 62,
+      "passed": 62,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewGate.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewHeadsCanon.test.tsx",
+      "baseline": 19,
+      "executed": 19,
+      "passed": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewHeroFixes.test.tsx",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48.test.tsx",
+      "baseline": 37,
+      "executed": 37,
+      "passed": 37,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewHybrid48d.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewMagazineCopy.test.ts",
+      "baseline": 26,
+      "executed": 26,
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewMergedAiry.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewMovementColumn.test.ts",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewNotStarted.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewNotStartedPicks.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewPicksChipsFullBoard.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewPicksTeeLine.test.tsx",
+      "baseline": 17,
+      "executed": 17,
+      "passed": 17,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewScorecardTap.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewShellV2.test.tsx",
+      "baseline": 22,
+      "executed": 22,
+      "passed": 22,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourOverviewWhatsNext.test.ts",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourPlayerHeroBand.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourPlayersByNames94.test.ts",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourPlayoffShortenedEvents.test.tsx",
+      "baseline": 18,
+      "executed": 18,
+      "passed": 18,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourPro114.test.tsx",
+      "baseline": 51,
+      "executed": 51,
+      "passed": 51,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourRetirement.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourRoundHandoverEvidence.test.ts",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourScorecardCourseDoor.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourScorecardProfileDoor.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSheetHeadingCanon.test.tsx",
+      "baseline": 5,
+      "executed": 5,
+      "passed": 5,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSheetsAndTeeTimes.test.ts",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSlot.test.tsx",
+      "baseline": 38,
+      "executed": 38,
+      "passed": 38,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSlotStates.test.tsx",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSlotVisit.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSubTabHeader.test.tsx",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSyncBatching.test.ts",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSyncOverviewBoards.test.ts",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourSyncTournamentWrites.test.ts",
+      "baseline": 16,
+      "executed": 16,
+      "passed": 16,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourTeeAlert.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tourhubColumnKeys.test.ts",
+      "baseline": 2,
+      "executed": 2,
+      "passed": 2,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentContest.test.ts",
+      "baseline": 14,
+      "executed": 14,
+      "passed": 14,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentContestSections.test.tsx",
+      "baseline": 11,
+      "executed": 11,
+      "passed": 11,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentHeadRules.test.ts",
+      "baseline": 102,
+      "executed": 102,
+      "passed": 102,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentMeasuredFallbacks.test.tsx",
+      "baseline": 6,
+      "executed": 6,
+      "passed": 6,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentNotch.test.ts",
+      "baseline": 13,
+      "executed": 13,
+      "passed": 13,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentPickInsights.test.tsx",
+      "baseline": 45,
+      "executed": 45,
+      "passed": 45,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentSectionHeads.test.tsx",
+      "baseline": 10,
+      "executed": 10,
+      "passed": 10,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentV3Page.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentV3Rules.test.ts",
+      "baseline": 60,
+      "executed": 60,
+      "passed": 60,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentV3Sections.test.tsx",
+      "baseline": 15,
+      "executed": 15,
+      "passed": 15,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/tournamentsCacheNonStrokeGate.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/trajectorySparklinePoints.test.ts",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/unknownConnectionFallback.test.tsx",
+      "baseline": 3,
+      "executed": 3,
+      "passed": 3,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/upcomingHeroNewOrder.test.tsx",
+      "baseline": 8,
+      "executed": 8,
+      "passed": 8,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/upcomingLastYearBoard.test.tsx",
+      "baseline": 7,
+      "executed": 7,
+      "passed": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/test/upcomingLastYearWon.test.tsx",
+      "baseline": 4,
+      "executed": 4,
+      "passed": 4,
+      "status": "passed"
+    }
+  ]
+}
