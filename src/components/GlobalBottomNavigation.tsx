@@ -171,6 +171,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   const queryClient = React.useContext(QueryClientContext);
   // Brief 135 stop 2: user_profiles.id is the session user id, so the key matches the picker's.
   const { user: navUser } = useSupabaseSession();
+  // Brief 136 §4: hidden while the picker's search has the keyboard up.
+  const pickerKeyboard = useComposerFlowStore(s => s.pickerKeyboard) === true;
 
   const theme = useNavTheme();
   const tokens = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
@@ -420,6 +422,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
               display: 'flex',
               justifyContent: 'center',
             }}
+            data-picker-keyboard={(createOpen && pickerKeyboard) || undefined}
             role="navigation"
             aria-label="Main"
           >
@@ -432,7 +435,8 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
               className={cn('glass-nav-pill')}
 
               style={{
-                pointerEvents: 'auto',
+                pointerEvents: createOpen && pickerKeyboard ? 'none' : 'auto',
+                ...(createOpen && pickerKeyboard ? { opacity: 0 } : null),
                 margin: '0 auto',
                 maxWidth: condensed ? PILL_MAX_CONDENSED : PILL_MAX_EXPANDED,
                 width: '100%',
@@ -442,7 +446,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                 // NAV_SQ1: local squircle geometry; shared radius canon is frozen.
                 borderRadius: 20,
                 padding: pillPadding,
-                transition: PILL_TRANSITION,
+                transition: createOpen ? (PILL_TRANSITION === 'none' ? 'opacity 150ms ease' : `${PILL_TRANSITION}, opacity 150ms ease`) : PILL_TRANSITION,
                 WebkitTapHighlightColor: 'transparent',
               }}
             >

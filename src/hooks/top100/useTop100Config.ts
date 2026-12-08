@@ -46,6 +46,14 @@ const FALLBACK: Top100Config = {
 };
 
 
+/** Brief 136: the cached min-ratings value, read without a new feed_config read,
+ * so a prefetch keyed on it matches the key useTop100Config later produces. */
+export const TOP100_CONFIG_KEY = ['top100-verdict-config'] as const;
+export function cachedSubscoreMinRatings(read: (key: readonly unknown[]) => unknown): number {
+  const map = read(TOP100_CONFIG_KEY) as Record<string, number> | undefined;
+  return map?.t100_subscore_min_ratings ?? FALLBACK.subscoreMinRatings;
+}
+
 export function useTop100Config(): Top100Config {
   const { data } = useQuery({
     queryKey: ['top100-verdict-config'],

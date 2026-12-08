@@ -53,41 +53,45 @@ async function coursesByIds(ids: string[]) {
   return ids.map(id => by.get(id)).filter((c): c is CourseRow => !!c);
 }
 
-export function useReviewCourseIdle(open: boolean, userId: string | null, minRatings: number) {
-  return useQuery({
-    queryKey: ['review-course-idle', userId, minRatings],
-    enabled: open,
+/** Brief 136: one key and one queryFn, shared by the read and the picker's prefetch. */
+export function reviewCourseIdleQuery(userId: string | null, minRatings: number) {
+  return {
+    queryKey: ['review-course-idle', userId, minRatings] as const,
     staleTime: 60_000,
-    retry: false,
-    queryFn: async () => {
-      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-      const [mine, recentRatings, monthRatings] = await Promise.all([
-        reviewedMap(userId),
-        supabase.from('course_ratings').select('course_id, created_at').eq('is_mock', false).order('created_at', { ascending: false }).limit(300),
-        supabase.from('course_ratings').select('course_id, created_at').eq('is_mock', false).gte('created_at', since).limit(1000),
-      ]);
-      if (recentRatings.error) throw recentRatings.error;
-      if (monthRatings.error) throw monthRatings.error;
-      const newest = newestFirst((recentRatings.data ?? []) as Array<{ course_id: string; created_at: string }>);
-      let threshold: string[] = [];
-      if (newest.length) {
-        const { data, error } = await supabase.from('course_rating_aggregates').select('course_id, review_count').in('course_id', newest).eq('review_count', minRatings - 1);
-        if (error) throw error;
-        const ok = new Set(((data ?? []) as Array<{ course_id: string }>).map(r => r.course_id));
-        threshold = newest.filter(id => ok.has(id));
-      }
-      const lists = buildIdleLists({
-        recent: readRecentCourseViews().map(v => v.courseId),
-        threshold,
-        popular: rankPopular((monthRatings.data ?? []) as Array<{ course_id: string; created_at: string }>),
-        reviewed: new Set(mine.keys()),
-      });
-      const rows = await enrich(await coursesByIds([...lists.recent, ...lists.threshold, ...lists.popular]), mine);
-      const by = new Map(rows.map(r => [r.id, r]));
-      const pick = (ids: string[]) => ids.map(id => by.get(id)).filter((r): r is ReviewCourseRow => !!r);
-      return { recent: pick(lists.recent), threshold: pick(lists.threshold), popular: pick(lists.popular) };
-    },
-  });
+    retry: false as const,
+      queryFn: async () => {
+        const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+        const [mine, recentRatings, monthRatings] = await Promise.all([
+          reviewedMap(userId),
+          supabase.from('course_ratings').select('course_id, created_at').eq('is_mock', false).order('created_at', { ascending: false }).limit(300),
+          supabase.from('course_ratings').select('course_id, created_at').eq('is_mock', false).gte('created_at', since).limit(1000),
+        ]);
+        if (recentRatings.error) throw recentRatings.error;
+        if (monthRatings.error) throw monthRatings.error;
+        const newest = newestFirst((recentRatings.data ?? []) as Array<{ course_id: string; created_at: string }>);
+        let threshold: string[] = [];
+        if (newest.length) {
+          const { data, error } = await supabase.from('course_rating_aggregates').select('course_id, review_count').in('course_id', newest).eq('review_count', minRatings - 1);
+          if (error) throw error;
+          const ok = new Set(((data ?? []) as Array<{ course_id: string }>).map(r => r.course_id));
+          threshold = newest.filter(id => ok.has(id));
+        }
+        const lists = buildIdleLists({
+          recent: readRecentCourseViews().map(v => v.courseId),
+          threshold,
+          popular: rankPopular((monthRatings.data ?? []) as Array<{ course_id: string; created_at: string }>),
+          reviewed: new Set(mine.keys()),
+        });
+        const rows = await enrich(await coursesByIds([...lists.recent, ...lists.threshold, ...lists.popular]), mine);
+        const by = new Map(rows.map(r => [r.id, r]));
+        const pick = (ids: string[]) => ids.map(id => by.get(id)).filter((r): r is ReviewCourseRow => !!r);
+        return { recent: pick(lists.recent), threshold: pick(lists.threshold), popular: pick(lists.popular) };
+      },
+  };
+}
+
+export function useReviewCourseIdle(open: boolean, userId: string | null, minRatings: number) {
+  return useQuery({ ...reviewCourseIdleQuery(userId, minRatings), enabled: open });
 }
 
 export function useReviewCourseResults(open: boolean, userId: string | null, q: string) {

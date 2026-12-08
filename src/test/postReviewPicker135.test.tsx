@@ -19,6 +19,7 @@ vi.mock('@/components/ui/sheetHistory', () => ({
   pushSheetEntry: (close: () => void) => { h.entries.push(close); return { close }; },
   releaseSheetEntry: () => { h.released += 1; },
 }));
+vi.mock('@/features/composer-flow/ReviewCourseSearchBody', () => ({ default: (p: any) => <div data-testid="search-body" data-surface={p.surface} /> }));
 vi.mock('@/features/composer-flow/ReviewCourseSearchSheet', () => ({ default: (p: any) => p.open ? <div data-testid="course-search"><button onClick={p.onClose}>close-search</button></div> : null }));
 
 vi.mock('@/contexts/BottomNavigationContext', () => ({ useBottomNavigation: () => ({ isVisible: true }) }));
@@ -92,12 +93,15 @@ describe('Brief 135 picker structure', () => {
     rerender(<MemoryRouter initialEntries={['/clubhouse']}><Host /></MemoryRouter>);
     expect(document.querySelector('.prp-chips')).toBeNull();
   });
-  it('the Review tile opens Review a golf course and hides the picker; closing it returns', async () => {
+  it('the Review tile expands into the course search inside the picker; the back arrow returns', async () => {
     mount();
     fireEvent.click(document.querySelector('[data-tile="review"]') as HTMLElement);
-    expect(screen.getByTestId('course-search')).toBeInTheDocument();
-    await gone();
-    fireEvent.click(screen.getByRole('button', { name: 'close-search' }));
+    expect(screen.queryByTestId('course-search')).toBeNull();
+    expect(dialog()).not.toBeNull();
+    expect((dialog() as HTMLElement).getAttribute('data-view')).toBe('search');
+    expect(screen.getByTestId('search-body')).toHaveAttribute('data-surface', 'glass');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect((dialog() as HTMLElement).getAttribute('data-view')).toBe('tiles');
     expect(dialog()).not.toBeNull();
   });
   it('the Post tile and Library use the library input, Camera the capture input; exactly two anchored inputs', () => {
@@ -120,8 +124,8 @@ describe('Brief 135 picker structure', () => {
     mount();
     // A tap inside a tile is that tile's action, never a close.
     fireEvent.click(document.querySelector('[data-tile="review"] .prp-title') as HTMLElement);
-    expect(screen.getByTestId('course-search')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'close-search' }));
+    expect((dialog() as HTMLElement).getAttribute('data-view')).toBe('search');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(dialog()).not.toBeNull();
     fireEvent.click(screen.getByTestId('post-picker-backdrop'));
     await gone();

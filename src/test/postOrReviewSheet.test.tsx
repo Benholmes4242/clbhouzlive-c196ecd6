@@ -24,6 +24,10 @@ vi.mock('@/features/composer-flow/ReviewCourseSearchSheet', () => ({ default: (p
   h.picker = props;
   return props.open ? <div data-testid="picker"><button onClick={() => props.onPick('picked')}>pick</button><button onClick={props.onClose}>cancel-picker</button></div> : null;
 } }));
+vi.mock('@/features/composer-flow/ReviewCourseSearchBody', () => ({ default: (props: any) => {
+  h.picker = props;
+  return props.open ? <div data-testid="picker"><button onClick={() => props.onPick({ id: 'picked', name: 'Picked', region: null, subCountry: null, country: null, thumbnail: null, avg: null, count: 0, mine: null, rank: null })}>pick</button></div> : null;
+} }));
 import ComposerFlowSheet from '@/features/composer-flow/ComposerFlowSheet';
 import ComposerStepHeader from '@/features/composer-flow/components/ComposerStepHeader';
 import { ReviewStepHeading } from '@/features/review-v2/components/ReviewScoreHeadings';
@@ -97,10 +101,12 @@ describe('direct entry sheet', () => {
     expect(h.openPost).toHaveBeenCalledWith({ media: files.slice(0, 10), returnPath: undefined });
     expect(h.track).toHaveBeenCalledWith('composer_post_source', { source: 'library', count: 10 });
   });
-  it('search opens the Review a course sheet and only navigates after close settles', async () => {
+  it('search expands the Review tile into the course search and only navigates after close settles', async () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Find a course' }));
+    expect(screen.getByRole('dialog', { name: 'Post or review' })).toHaveAttribute('data-view', 'search');
     expect(screen.getByTestId('picker')).toBeInTheDocument();
+    expect(h.picker.surface).toBe('glass');
     expect(h.picker.userId).toBe('member');
     fireEvent.click(screen.getByRole('button', { name: 'pick' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

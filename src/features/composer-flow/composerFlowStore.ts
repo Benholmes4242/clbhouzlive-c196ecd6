@@ -71,6 +71,16 @@ interface ComposerFlowState {
   requestReopen: () => void;
   /** GlobalBottomNavigation spends the flag once it has opened step 1. */
   consumeReopen: () => void;
+  /**
+   * Brief 136 §6: the course whose review hero carries the photo
+   * view-transition name. Set only for the length of one picker pick's
+   * transition and cleared when it finishes, so no other way in names it.
+   */
+  morphCourseId: string | null;
+  setMorphCourseId: (id: string | null) => void;
+  /** Brief 136 §4: the picker's search field has the keyboard up; the nav hides. */
+  pickerKeyboard: boolean;
+  setPickerKeyboard: (up: boolean) => void;
 }
 
 export const useComposerFlowStore = create<ComposerFlowState>((set) => ({
@@ -83,6 +93,10 @@ export const useComposerFlowStore = create<ComposerFlowState>((set) => ({
   requestReopen: () =>
     set((s) => (s.handoff ? { handoff: null, reopenRequested: true } : s)),
   consumeReopen: () => set({ reopenRequested: false }),
+  morphCourseId: null,
+  setMorphCourseId: (morphCourseId) => set({ morphCourseId }),
+  pickerKeyboard: false,
+  setPickerKeyboard: (pickerKeyboard) => set({ pickerKeyboard }),
 }));
 
 /**
