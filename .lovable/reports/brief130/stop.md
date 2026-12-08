@@ -57,3 +57,8 @@ Outside the list (STOP — each from a brief/mock change):
 - reviewConfirmationRedesign ×5, reviewReceiptAverageLine ×7, reviewReceiptNextCourse ×3: receipt rebuilt into rows (§4); old titles/average sentences/failure copy and selectors gone.
 - reviewEditorSafety ×2: edit-loss button is "Save anyway"; remove sheet copy per mock.
 - reviewPlayedWith ×5, reviewPhase2 ×1: Played with now renders the post's Tagged section (.pw-tagged-person, not .pf4-with-result / "Remove {name}"); step 1 heading replaced. Save/tag-write logic itself unchanged.
+
+## Typecheck fix (authorised category: removed compact header / photo fold)
+- reviewStepOne.test.tsx: removed describe 'header fold' (3 tests on isStepOneEmpty/usePhotoHeaderForm, e.g. "edit mode starts compact") and 9 'header forms' tests rendering ReviewComposerHeader (e.g. "compact header leads with region and the score when reviewed"); kept the locale-plural test. Why: the module is deleted by §1.
+- reviewReceiptHero.test.tsx: removed "receipt and Step 1 photo heroes produce identical box geometry" (compares against ReviewComposerHeader). Why: same.
+Now loading, these files show 4 further failures: "step 1 footer > skip renders only when a skip label is given" (skip link — authorised), and outside the list: "photo row > step 1 tiles are 88px…", "photo row > empty step 1 shows the 88px Add…", "receipt hero uses Step 1 geometry…". Awaiting rulings.

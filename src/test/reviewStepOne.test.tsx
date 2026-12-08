@@ -28,8 +28,6 @@ vi.mock('@/hooks/useVoiceRecorder', () => ({ useVoiceRecorder: () => rec }));
 let resolveTranscript: (s: string) => void = () => {};
 vi.mock('@/lib/transcribeAudio', () => ({ transcribeAudio: vi.fn(() => new Promise<string>(r => { resolveTranscript = r; })) }));
 
-import { isStepOneEmpty, usePhotoHeaderForm, type StepOneInput } from '@/features/review-v2/lib/stepOneFold';
-import { ReviewComposerHeader } from '@/features/review-v2/components/ReviewComposerHeader';
 import { VoiceDictateButton } from '@/features/review-v2/components/VoiceDictateButton';
 import { MediaTray } from '@/features/review-v2/components/MediaTray';
 import { ReviewHoleTags } from '@/features/review-v2/components/ReviewHoleTags';
@@ -44,148 +42,8 @@ beforeEach(() => {
   mockStanding = null; mockRefLine = null;
 });
 
-const base: StepOneInput = { onFirstStep: true, textLength: 0, mediaCount: 0, voiceActive: false, isEditMode: false };
-
-describe('header fold', () => {
-  it('empty only on step 1 with nothing in it and not editing', () => {
-    expect(isStepOneEmpty(base)).toBe(true);
-    expect(isStepOneEmpty({ ...base, textLength: 1 })).toBe(false);
-    expect(isStepOneEmpty({ ...base, mediaCount: 1 })).toBe(false);
-    expect(isStepOneEmpty({ ...base, voiceActive: true })).toBe(false);
-    expect(isStepOneEmpty({ ...base, isEditMode: true })).toBe(false);
-    expect(isStepOneEmpty({ ...base, onFirstStep: false })).toBe(false);
-  });
-
-  it.each([
-    ['speak', { voiceActive: true }],
-    ['type', { textLength: 1 }],
-    ['pick', { mediaCount: 1 }],
-  ])('folds on %s and stays compact after it is undone and after step 2', (_n, change) => {
-    const { result, rerender } = renderHook((p: StepOneInput) => usePhotoHeaderForm(p), { initialProps: base });
-    expect(result.current).toBe(true);
-    rerender({ ...base, ...change });
-    expect(result.current).toBe(false);
-    rerender(base);
-    expect(result.current).toBe(false);
-    rerender({ ...base, onFirstStep: false });
-    expect(result.current).toBe(false);
-  });
-
-  it('edit mode starts compact', () => {
-    const { result } = renderHook(() => usePhotoHeaderForm({ ...base, isEditMode: true }));
-    expect(result.current).toBe(false);
-  });
-});
 
 describe('header forms', () => {
-  const props = {
-    name: 'Kingsbarns', region: 'Fife, Scotland', thumbnail: 'https://x.test/k.jpg',
-    courseId: 'course-1', courseRegion: 'Fife', subCountry: null as string | null, country: 'Scotland',
-    leadingIsClose: false, onBack: vi.fn(), isEditMode: false, onDelete: vi.fn(),
-  };
-  it('photo header is one block the photograph covers, with the name block below it gone', () => {
-    const { container } = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: 8.64, count: 12 }} />);
-    const photo = container.querySelector('[data-photo-header]');
-    const img = photo?.querySelector('img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe(props.thumbnail);
-    expect(img.style.objectFit).toBe('cover');
-    expect(img.style.objectPosition).toBe('center 40%');
-    expect(img.style.position).toBe('absolute');
-    expect(img.style.inset).toBe('0');
-    expect(container.querySelector('[data-photo-name-block]')).toBeNull();
-    expect(container.querySelector('header')?.getAttribute('data-header-form')).toBe('photo');
-  });
-  it('lays the shared photo-band fade, ending on the wizard canvas, over the photo, never taking taps', () => {
-    const { container } = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: 8.64, count: 12 }} />);
-    const layers = Array.from(container.querySelectorAll('[data-photo-header] [aria-hidden]')) as HTMLElement[];
-    expect(layers).toHaveLength(1);
-    for (const layer of layers) {
-      expect(layer.style.position).toBe('absolute');
-      expect(layer.style.inset).toBe('0');
-      expect(layer.style.pointerEvents).toBe('none');
-    }
-    expect(container.querySelector('[data-photo-band-fade]')).not.toBeNull();
-    // jsdom drops gradient values from the DOM, so the fade itself is asserted
-    // in the source: the shared PhotoBandFade built on the wizard's canvas.
-    const src = readFileSync(resolve(__dirname, '../features/review-v2/components/ReviewCourseHero.tsx'), 'utf8');
-    expect(src).toContain('<PhotoBandFade canvas={RV2.canvas} />');
-    expect(src).not.toContain('HERO_CANON_WASH');
-    expect(src).not.toContain('rgba(22,22,26');
-  });
-  it('renders the course page masthead over the photo: shared kicker, place, two-line name clamp', () => {
-    mockStanding = { globalRank: 16, regionalRank: 14, usaRank: null };
-    const { container } = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: 8.64, count: 12 }} />);
-    const masthead = container.querySelector('[data-photo-header] > div:last-child') as HTMLElement;
-    expect(masthead.style.position).toBe('relative');
-    expect(masthead.style.margin).toBe('0px 20px');
-    expect(masthead.style.left).toBe('');
-    expect(masthead.style.bottom).toBe('');
-    const kickerEl = Array.from(masthead.querySelectorAll('div')).find((d) => d.textContent === 'Fife · #16 World · #14 GB&I') as HTMLElement;
-    expect(kickerEl).toBeTruthy();
-    expect(kickerEl.style.textTransform).toBe('uppercase');
-    const nameEl = Array.from(masthead.querySelectorAll('div')).find((d) => d.textContent === 'Kingsbarns') as HTMLElement;
-    // jsdom drops -webkit-line-clamp, so the two-line clamp is proven by its
-    // box siblings and by the nameClamp the header hands CourseMasthead.
-    expect(nameEl.style.display).toBe('-webkit-box');
-    expect(nameEl.style.overflow).toBe('hidden');
-    const headerSrc = readFileSync(resolve(__dirname, '../features/review-v2/components/ReviewCourseHero.tsx'), 'utf8');
-    expect(headerSrc).toContain('nameClamp={2}');
-    expect(Array.from(masthead.querySelectorAll('div')).some((d) => d.textContent === 'Scotland')).toBe(true);
-  });
-  it('keeps CourseTitleOverlay\u2019s kicker rule in the shared helper, country deciding the regional list', () => {
-    const standing = { globalRank: 16, regionalRank: 14, usaRank: 9 };
-    expect(courseMastheadKicker({ sub_country: null, region: 'Fife', country: 'Scotland' }, standing)).toBe('Fife · #16 World · #14 GB&I');
-    expect(courseMastheadKicker({ sub_country: 'Norfolk', region: 'East', country: 'England' }, standing)).toBe('Norfolk · #16 World · #14 GB&I');
-    expect(courseMastheadKicker({ sub_country: null, region: 'California', country: 'United States' }, standing)).toBe('California · #16 World · #9 USA');
-    expect(courseMastheadKicker({ sub_country: null, region: 'Algarve', country: 'Continental Europe' }, standing)).toBe('Algarve · #16 World · #14 Europe');
-    expect(courseMastheadKicker({ sub_country: null, region: 'Fife', country: 'Scotland' }, null)).toBe('Fife');
-    expect(courseMastheadKicker({ sub_country: null, region: null, country: 'Scotland' }, null)).toBeNull();
-  });
-  it('leads the reference line with the members\u2019 score, then the tee parts', () => {
-    mockRefLine = 'Par 72 · 6,915 yds · 73.6 / 135';
-    const { container } = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: 8.24, count: 1 }} />);
-    const line = container.querySelector('[data-header-reference]') as HTMLElement;
-    expect(line).not.toBeNull();
-    expect(line.style.fontSize).toBe('13px');
-    expect(line.style.fontWeight).toBe('600');
-    const score = line.querySelector('b') as HTMLElement;
-    expect(score.textContent).toBe('8.2');
-    expect(score.style.fontWeight).toBe('700');
-    expect(line.textContent).toContain('Par 72');
-    expect(line.textContent).toContain('6,915 yds');
-    expect(line.textContent).toContain('73.6 / 135');
-  });
-  it('omits the score with 0 reviews and drops the hairline row with neither score nor reference', () => {
-    mockRefLine = 'Par 72';
-    const withRef = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: null, count: 0 }} />);
-    const line = withRef.container.querySelector('[data-header-reference]') as HTMLElement;
-    expect(line.querySelector('b')).toBeNull();
-    expect(line.textContent).toBe('Par 72');
-    expect(headerScore({ avg: 9, count: 0 })).toBeNull();
-    withRef.unmount();
-    mockRefLine = null;
-    const bare = render(<ReviewComposerHeader {...props} form="photo" facts={{ avg: null, count: 0 }} />);
-    expect(bare.container.querySelector('[data-header-reference]')).toBeNull();
-    const divs = Array.from(bare.container.querySelectorAll('div')) as HTMLElement[];
-    expect(divs.some((d) => d.style.borderTop.includes('rgba(255, 255, 255, 0.18)'))).toBe(false);
-  });
-  it('uses content-sized photo height and preserves compact height through the measured fold', () => {
-    const ref = React.createRef<HTMLElement>();
-    const facts = { avg: null, count: 0 };
-    const { container, rerender } = render(<ReviewComposerHeader ref={ref} {...props} form="photo" facts={facts} />);
-    const header = ref.current;
-    expect(container.querySelector('[data-photo-header]')).toHaveClass('rv2-photo');
-    expect(header).toHaveClass('rv2-header--photo');
-    const cssText = readFileSync(resolve(__dirname, '../features/review-v2/components/reviewComposerHeader.css'), 'utf8');
-    expect(cssText).toContain('.rv2-header--photo { height: auto; }');
-    expect(cssText).toContain('.rv2-header--compact { height: calc(env(safe-area-inset-top, 0px) + 68px); }');
-    expect(cssText).toContain('.rv2-photo { height: auto; }');
-    expect(cssText).toContain('transition: height 200ms ease');
-    rerender(<ReviewComposerHeader ref={ref} {...props} form="compact" facts={facts} />);
-    expect(ref.current).toBe(header);
-    expect(header).toHaveClass('rv2-header--compact');
-    expect(container.querySelector('[data-photo-header]')).toBeNull();
-  });
   it('splits the members copy into singular and plural in every locale', () => {
     for (const loc of ['en', 'en-XA', 'de', 'es', 'ja', 'ko']) {
       const json = JSON.parse(readFileSync(resolve(__dirname, `../../src/locales/${loc}/courses.json`), 'utf8'));
@@ -194,18 +52,6 @@ describe('header forms', () => {
       expect(stepOne.fromMembers_one).toBe('from {{count}} member');
       expect(stepOne.fromMembers_other).toBe('from {{count}} members');
     }
-  });
-  it('compact header carries region only at 0 reviews and keeps delete in edit mode', () => {
-    const { container, getAllByRole } = render(<ReviewComposerHeader {...props} form="compact" isEditMode facts={{ avg: null, count: 0 }} />);
-    expect(container.querySelector('[data-photo-header]')).toBeNull();
-    expect(container.querySelector('[data-compact-meta]')?.textContent).toBe('Fife, Scotland');
-    expect(getAllByRole('button')).toHaveLength(2);
-  });
-  it('compact header leads with region and the score when reviewed', () => {
-    const { container } = render(<ReviewComposerHeader {...props} form="compact" facts={{ avg: 8.64, count: 3 }} />);
-    const meta = container.querySelector('[data-compact-meta]');
-    expect(meta?.textContent).toContain('Fife, Scotland');
-    expect(meta?.textContent).toContain('8.6');
   });
 });
 
