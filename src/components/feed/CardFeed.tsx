@@ -702,7 +702,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
             if (!dwellTimers.current.has(idx)) {
               const t = window.setTimeout(() => {
                 dwellTimers.current.delete(idx);
-                const id = posts[idx]?.id;
+                // Brief 139: the observed card's own id, never posts[idx].
+                const id = (e.target as HTMLElement).dataset.postId;
                 if (id) { trackImpression(id); onImpressionRef.current?.(id); }
               }, SEEN_DWELL_MS);
               dwellTimers.current.set(idx, t);
@@ -720,13 +721,15 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       { threshold: [0, 0.1, 0.2, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] },
     );
     observerRef.current = observer;
+    // Brief 139: cards already mounted registered with the previous observer
+    // during commit; re-observe them so a posts change never leaves them unseen.
+    cardEls.current.forEach((el) => observer.observe(el));
     return () => {
       observer.disconnect();
       observerRef.current = null;
       dwellTimers.current.forEach((t) => window.clearTimeout(t));
       dwellTimers.current.clear();
       visibilityRef.current.clear();
-      cardEls.current.clear();
     };
   }, [recheckActive, posts]);
 

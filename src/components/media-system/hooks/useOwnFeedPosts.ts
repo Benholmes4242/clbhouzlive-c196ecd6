@@ -12,12 +12,23 @@ import type { FeedPost, FeedRpcRow } from '../types/media';
 import { mapRowToFeedPost, groupMultiMedia } from '../utils/feedMapper';
 
 import { OWN_FEED_REFRESH_EVENT } from '@/lib/ownFeedRefresh';
+import { trackError } from '@/lib/errorTracking';
 
 const seenThisSession = new Set<string>();
 export function markOwnFeedPostSeen(id: string): void {
   if (seenThisSession.has(id)) return;
   seenThisSession.add(id);
-  void supabase.rpc('mark_own_feed_posts_seen' as never, { p_post_ids: [id] } as never);
+  // Brief 139: a PostgREST builder sends nothing until it is awaited/then'd, so the
+  // old `void supabase.rpc(...)` never made the request. Always .then() it, and
+  // never swallow the error: console in development, error tracker in production.
+  Promise.resolve(supabase.rpc('mark_own_feed_posts_seen' as never, { p_post_ids: [id] } as never))
+    .then(({ error }) => { if (error) reportSeenFailure(id, error); }, (err) => reportSeenFailure(id, err));
+}
+function reportSeenFailure(id: string, error: unknown): void {
+  seenThisSession.delete(id); // a later dwell may retry
+  const message = `mark_own_feed_posts_seen failed: ${(error as { message?: string })?.message ?? String(error)}`;
+  if (import.meta.env.DEV) console.error('[ownFeedSeen]', message, error);
+  else trackError({ kind: 'error', error, message });
 }
 /** Test-only reset of the per-session seen set. */
 export function __resetOwnFeedSeen(): void { seenThisSession.clear(); }
