@@ -20,6 +20,8 @@ const TITLES: Record<string, string> = {
   review_like: '❤️ New like',
   mention: '@ You were mentioned',
   tag: '🏷️ You were tagged',
+  /* Brief 141: a decline on either side reads as a coach request. */
+  coach_declined: 'Coach request',
 };
 
 const normaliseSentence = (text: string): string => text.trim().toLowerCase().replace(/[.!?]+$/, '').trimEnd();

@@ -94,8 +94,8 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
   if (type === 'team_profile_invite') return data.business_slug || data.business_id ? `/business/${data.business_slug || data.business_id}` : '';
 
   // Brief 108: confirmations return to whichever side originally asked.
-  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed' || type === 'coach_dates') {
-    const coachSide = type === 'coach_request' || (type === 'coach_dates' && data.proposed_by !== 'coach') || (type === 'coach_confirmed' && data.requested_by === 'coach');
+  if (type === 'coach_request' || type === 'coach_invite' || type === 'coach_confirmed' || type === 'coach_dates' || type === 'coach_declined') {
+    const coachSide = type === 'coach_request' || (type === 'coach_dates' && data.proposed_by !== 'coach') || (type === 'coach_confirmed' && data.requested_by === 'coach') || (type === 'coach_declined' && String(data.suggested) === 'true');
     if (coachSide) return data.business_id ? `/business/${data.business_id}?coaching=1` : '/profile?tab=overview&coaching=1';
     if (data.business_id) return `/business/${data.business_id}`;
     const id = data.coach_user_id ?? row.actor_user_id;

@@ -17,7 +17,7 @@ export async function coachRpc<T>(name: string, args?: Record<string, unknown>):
   }
   return data as T;
 }
-export const COACH_WRITE_RPCS = new Set(['name_coach', 'respond_coach_link', 'propose_coach_dates', 'respond_coach_dates', 'cancel_coach_request', 'coach_add_golfer', 'remove_coach_golfer']);
+export const COACH_WRITE_RPCS = new Set(['name_coach', 'respond_coach_link', 'propose_coach_dates', 'respond_coach_dates', 'cancel_coach_request', 'coach_add_golfer', 'remove_coach_golfer', 'suggest_coach_dates', 'cancel_coach_suggestion']);
 export function useMyCoach(viewer?: string, enabled = true) {
   return useQuery({ queryKey: coachKeys.mine(viewer), enabled: !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<MyCoach | null>('get_my_coach') });
 }

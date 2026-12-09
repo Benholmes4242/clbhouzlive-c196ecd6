@@ -16,6 +16,9 @@ export const addCoachGolfer = (golferId: string, businessId?: string, start?: st
 /** Brief 113 period writes; the server owns validation, overlap and notifications. */
 export const proposeCoachDates = (linkId: string, start: string, end?: string | null) => coachRpc<unknown>('propose_coach_dates', { p_link_id: linkId, p_start: start, ...(end ? { p_end: end } : {}) });
 export const respondCoachDates = (linkId: string, accept: boolean) => coachRpc<{ status: string; link_id?: string }>('respond_coach_dates', { p_link_id: linkId, p_accept: accept });
+/** Brief 141: the coach turns a golfer's pending request into his own dated offer, or takes it back. */
+export const suggestCoachDates = (linkId: string, start: string, end?: string | null) => coachRpc<{ status: string; link_id: string; suggested: boolean }>('suggest_coach_dates', { p_link_id: linkId, p_start: start, ...(end ? { p_end: end } : {}) });
+export const cancelCoachSuggestion = (linkId: string) => coachRpc<{ status: string; link_id: string; suggested: boolean }>('cancel_coach_suggestion', { p_link_id: linkId });
 export const cancelCoachDates = (linkId: string) => coachRpc<unknown>('cancel_coach_dates', { p_link_id: linkId });
 /** The golfer's own index history, for the naming preview only; a failed read hides the preview. */
 export function useCoachIndexHistory(viewer?: string, enabled = true) {

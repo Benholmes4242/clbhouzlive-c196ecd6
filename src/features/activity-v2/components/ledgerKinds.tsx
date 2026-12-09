@@ -136,7 +136,7 @@ export function resolveKind(row: {
   const t = row.notif_type;
   if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
 
-  if (t === 'coach_request' || t === 'coach_invite' || t === 'coach_confirmed' || t === 'coach_dates') return { left: 'actor', right: 'none' };
+  if (t === 'coach_request' || t === 'coach_invite' || t === 'coach_confirmed' || t === 'coach_dates' || t === 'coach_declined') return { left: 'actor', right: 'none' };
 
   // LIKES ------------------------------------------------------------
   if (t === 'like' || t === 'like_post') {

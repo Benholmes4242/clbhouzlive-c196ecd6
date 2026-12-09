@@ -30,6 +30,7 @@ import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent'
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import '../activity-rounds.css';
 import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
+import { CoachDeclinedMeta, CoachDeclinedNameAgain, coachActivityMeta141 } from '@/features/coach/coachSuggest141';
 import { CoachActivityBody } from '@/features/coach/CoachActivityBody';
 import { coachActivityMeta113 } from '@/features/coach/coaching108Rules';
 import { ProfileInviteActivity, ProfileInviteBody, ProfileInviteLogo } from '@/features/business/profilePeople/ProfileInviteActivity';
@@ -293,9 +294,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const coachRequest = row.notif_type === 'coach_request';
   const coachInvite = row.notif_type === 'coach_invite';
   const coachDates = row.notif_type === 'coach_dates';
-  const isCoach = coachRequest || coachInvite || coachDates || row.notif_type === 'coach_confirmed';
-  /* Brief 113: dated coach rows carry their own sub line; null keeps the 108 line. */
-  const coachMeta = isCoach ? coachActivityMeta113(row.notif_type, row.actor_display_name?.trim() || 'this coach', data, row.actor_kind === 'business' || !!data.business_id) : null;
+  const coachDeclined = row.notif_type === 'coach_declined';
+  const isCoach = coachRequest || coachInvite || coachDates || coachDeclined || row.notif_type === 'coach_confirmed';
+  /* Brief 113: dated coach rows carry their own sub line; null keeps the 108 line. Brief 141 rows come first. */
+  const coachMeta = isCoach ? coachDeclined ? '' : coachActivityMeta141(row.notif_type, row.actor_display_name?.trim() || 'this coach', data) ?? coachActivityMeta113(row.notif_type, row.actor_display_name?.trim() || 'this coach', data, row.actor_kind === 'business' || !!data.business_id) : null;
   const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
   const isProfileInvite = row.notif_type === 'team_profile_invite';
 
@@ -537,9 +539,9 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
           {bodyNode}
         </div>
         {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
-          {coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
+          {coachDeclined && <CoachDeclinedMeta row={row} viewerId={user?.id} />}{coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
         </div>}
-        {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} start={data.start} name={row.actor_kind === 'business' ? row.actor_display_name ?? undefined : coachFirst} coachTarget={{ id: data.coach_user_id ?? data.business_id ?? '', kind: data.business_id ? 'business' : 'pro', name: row.actor_display_name ?? '', slug: row.actor_username }} errorSide={coachRequest || (coachDates && data.proposed_by !== 'coach') ? 'coach' : 'confirm'} dates={coachDates} periods={coachMeta != null} quiet={coachDates && data.proposed_by === 'coach' && data.status === 'confirmed'} />}
+        {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} start={data.start} name={row.actor_kind === 'business' ? row.actor_display_name ?? undefined : coachFirst} coachTarget={{ id: data.coach_user_id ?? data.business_id ?? '', kind: data.business_id ? 'business' : 'pro', name: row.actor_display_name ?? '', slug: row.actor_username }} errorSide={coachRequest || (coachDates && data.proposed_by !== 'coach') ? 'coach' : 'confirm'} dates={coachDates} periods={coachMeta != null} quiet={coachDates && data.proposed_by === 'coach' && data.status === 'confirmed'} golferName={row.actor_display_name ?? undefined} golferId={row.actor_user_id ?? undefined} end={data.end} suggested={coachInvite && String(data.suggested) === 'true'} answers={coachRequest && coachMeta != null} />}{coachDeclined && <CoachDeclinedNameAgain row={row} viewerId={user?.id} />}
         </>}
         {sharePrompt && <SharePromptAction candidate={sharePrompt} />}
 

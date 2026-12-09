@@ -27,13 +27,15 @@ export function normalizeCoachGolfers(raw: unknown): CoachGolfers | null {
     ...raw,
     named: Array.isArray(raw.named) ? raw.named : [],
     requests: Array.isArray(raw.requests) ? raw.requests.map(v => isPlainObject(v) ? { ...v, reopen: v.reopen === true } : v) : [],
-    invites: Array.isArray(raw.invites) ? raw.invites.map(v => isPlainObject(v) ? { ...v, reopen: v.reopen === true } : v) : [],
+    invites: Array.isArray(raw.invites) ? raw.invites.map(v => isPlainObject(v) ? { ...v, reopen: v.reopen === true, ...suggestedFields(v) } : v) : [],
     former_list: Array.isArray(raw.former_list) ? raw.former_list.filter(isFormerGolfer).map(g => ({ ...g, official_index: finite(g.official_index) })) : [],
     former: typeof raw.former === 'number' && Number.isFinite(raw.former) ? raw.former : undefined,
     date_changes: Array.isArray(raw.date_changes) ? raw.date_changes.filter(isDateChange) : [],
   } as unknown as CoachGolfers;
 }
-const normalizeRequest = (r: CoachRequest): CoachRequest => ({ ...r, reopen: r.reopen === true });
+/* Brief 141: suggested invites carry the golfer's original ask; malformed months are dropped, never invented. */
+const suggestedFields = (v: Record<string, unknown>) => ({ suggested: v.suggested === true, asked_start: isMonth(v.asked_start) ? v.asked_start as string : null, asked_end: isMonth(v.asked_end) ? v.asked_end as string : null });
+const normalizeRequest = (r: CoachRequest): CoachRequest => ({ ...r, reopen: r.reopen === true, ...suggestedFields(r as unknown as Record<string, unknown>) });
 function isFormerGolfer(v: unknown): v is FormerGolfer { return isPlainObject(v) && typeof v.link_id === 'string' && typeof v.user_id === 'string' && typeof v.display_name === 'string' && isMonth(v.started_at) && isMonth(v.ended_at); }
 /** Brief 122: dedicated RPC payloads keep server ordering; malformed rows are omitted, figures are never invented. */
 export function normalizePastCoaches(raw: unknown): PastCoach[] {

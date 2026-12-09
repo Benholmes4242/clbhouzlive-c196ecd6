@@ -18,7 +18,7 @@ export type CoachLevels = { visible: false } | { visible: true; mine: boolean; r
 export type CoachReadTarget = { businessId: string | undefined } | { coachUserId: string | undefined };
 export interface CoachResults { hidden?: true; results_public?: boolean | null; coached: number; n: number; avg_change?: number | null; down?: number; level?: number; up?: number; months?: Array<{ m: number; n: number; avg: number }>; coached_ever?: number; avg_months?: number | null; step?: number }
 export interface CoachGolfer { link_id?: string | null; user_id: string; display_name: string; profile_photo_url: string | null; started_at: string; change: number | null; period_set?: boolean; proposed_start?: string | null; proposed_end?: string | null; proposed_by?: 'golfer' | 'coach' | null }
-export interface CoachGolferRequest { link_id: string; user_id: string; display_name: string; profile_photo_url: string | null; requested_at: string; start?: string | null; end?: string | null; past?: boolean; start_index?: number | null; end_index?: number | null; reopen?: boolean }
+export interface CoachGolferRequest { link_id: string; user_id: string; display_name: string; profile_photo_url: string | null; requested_at: string; start?: string | null; end?: string | null; past?: boolean; start_index?: number | null; end_index?: number | null; reopen?: boolean; suggested?: boolean; asked_start?: string | null; asked_end?: string | null }
 /** Brief 113: a golfer's proposed start waiting on the coach. */
 export interface CoachDateChange { link_id: string; user_id: string; display_name: string; profile_photo_url: string | null; proposed_at: string; start: string; end?: string | null; was_start: string; start_index?: number | null; end_index?: number | null }
 /** Brief 121: get_coach_peers; peers are server-ordered and never carry a handicap figure. */
@@ -30,7 +30,7 @@ export interface CoachGolferPicker { following: CoachPickerGolfer[]; results: Co
 export interface CoachFinderCard extends CoachCandidate { results_hidden: boolean; golfers: number | null; avg_change: number | null; relation: 'current' | 'asked' | 'invited' | 'former' | 'none' }
 export interface CoachFinder { following: CoachFinderCard[]; results: CoachFinderCard[] }
 export interface CoachGolfers { results_public?: boolean | null; active: number; named: CoachGolfer[]; requests: CoachGolferRequest[]; invites: CoachGolferRequest[]; former?: number; former_list?: FormerGolfer[]; date_changes?: CoachDateChange[] }
-export interface CoachRequest extends MemberCoach { link_id: string; requested_at: string; start?: string | null; end?: string | null; reopen?: boolean }
+export interface CoachRequest extends MemberCoach { link_id: string; requested_at: string; start?: string | null; end?: string | null; reopen?: boolean; suggested?: boolean; asked_start?: string | null; asked_end?: string | null }
 export interface MyCoachRequests { pending: CoachRequest | null; invites: CoachRequest[]; past_pending?: CoachRequest[] }
 export function coachTargetParts(target?: CoachReadTarget) {
   if (target && 'coachUserId' in target) return { kind: 'pro', id: target.coachUserId, args: { p_coach_user_id: target.coachUserId } };
