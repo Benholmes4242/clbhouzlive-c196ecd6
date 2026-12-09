@@ -7,6 +7,7 @@ export interface WhsSyncConfig {
   quiet_start_hour: number;
   window_open_hour: number;
   claim_batch: number;
+  drain_window_minutes: number;
   concurrency: number;
   max_attempts: number;
   stale_after_minutes: number;

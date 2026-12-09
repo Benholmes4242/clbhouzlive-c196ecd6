@@ -1,5 +1,6 @@
 // whs-sync-worker — pg_cron every two minutes, all day. Claims ONCE per
-// invocation (claim_batch per tick is the England Golf rate limit), processes
+// invocation, paced across drain_window_minutes from the current run's earliest
+// enqueued_at (Addendum 16); claim_batch is only a per-tick ceiling. Processes
 // the batch through a promise pool of width `concurrency`, and exits.
 // Addendum 15: the local claim hour decides release. Day runs stamp rounds and
 // their queue rows released and notify immediately; quiet-hours runs defer.
@@ -8,7 +9,7 @@
 // increments attempts on claim, ordering claimed_at NULLS FIRST, enqueued_at.
 // Do not reorder that claim. OVERALL_BUDGET_MS stays 90s (Addendum 2).
 import { adminClient, cronAuthFailure, readConfig } from "../_shared/whsQueueRuntime.ts";
-import { stampReleasedAtClaim, promisePool, REPAIR_MARK } from "../_shared/whsQueueRules.ts";
+import { stampReleasedAtClaim, promisePool, REPAIR_MARK, pacedClaimCount } from "../_shared/whsQueueRules.ts";
 import { syncOneConnection, computeNextSyncAfter, type ConnectionRow } from "./syncConnection.ts";
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 import { notifyRoundsReleased } from "../_shared/whsRoundsReleased.ts";
@@ -34,10 +35,18 @@ Deno.serve(async (req) => {
       return Response.json({ ok: false, error: "token_unavailable", reason: tokenProblem.reason }, { status: 503 });
     }
 
+    // Addendum 16: the current run is the newest (run_date, run_hour) enqueued.
+    const pace = await currentRunPace(admin);
+    const toClaim = pacedClaimCount({
+      ...pace, now: new Date(),
+      drainWindowMinutes: cfg.drain_window_minutes, claimBatch: cfg.claim_batch,
+    });
+    if (toClaim === 0) return Response.json({ ok: true, claimed: 0, toClaim, ...pace, releaseOnArrival });
+
     const claimToken = crypto.randomUUID();
     const { data: claimed, error: claimErr } = await admin.rpc("claim_whs_sync_batch", {
       p_claim_token: claimToken,
-      p_limit: cfg.claim_batch,
+      p_limit: toClaim,
       p_max_attempts: cfg.max_attempts,
       p_stale_after: `${cfg.stale_after_minutes} minutes`,
     });
@@ -127,7 +136,7 @@ Deno.serve(async (req) => {
     });
 
     // historyFetches (300-score pages) are several times the cost of latestFetches (30).
-    const summary = { claimed: rows.length, succeeded: ok, failed, preauth, historyFetches, latestFetches, notified, releaseOnArrival, durationMs: Date.now() - startedAt };
+    const summary = { claimed: rows.length, toClaim, runTotal: pace.total, runDone: pace.done, succeeded: ok, failed, preauth, historyFetches, latestFetches, notified, releaseOnArrival, durationMs: Date.now() - startedAt };
     console.log(JSON.stringify({ fn: "whs-sync-worker", ...summary }));
     return Response.json({ ok: true, ...summary });
   } catch (err) {
@@ -136,3 +145,19 @@ Deno.serve(async (req) => {
     return Response.json({ ok: false, error: message }, { status: 500 });
   }
 });
+
+async function currentRunPace(admin: ReturnType<typeof adminClient>) {
+  const { data: latest, error } = await admin.from("whs_sync_queue")
+    .select("run_date, run_hour").order("enqueued_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw new Error(`run read failed: ${error.message}`);
+  if (!latest) return { total: 0, done: 0, earliestEnqueuedAt: null as string | null };
+  const [tot, dn, first] = await Promise.all([
+    admin.from("whs_sync_queue").select("id", { count: "exact", head: true }).eq("run_date", latest.run_date).eq("run_hour", latest.run_hour),
+    admin.from("whs_sync_queue").select("id", { count: "exact", head: true }).eq("run_date", latest.run_date).eq("run_hour", latest.run_hour)
+      .or("completed_at.not.is.null,failed_at.not.is.null"),
+    admin.from("whs_sync_queue").select("enqueued_at").eq("run_date", latest.run_date).eq("run_hour", latest.run_hour)
+      .order("enqueued_at", { ascending: true }).limit(1).maybeSingle(),
+  ]);
+  for (const r of [tot, dn, first]) if (r.error) throw new Error(`run read failed: ${r.error.message}`);
+  return { total: tot.count ?? 0, done: dn.count ?? 0, earliestEnqueuedAt: (first.data?.enqueued_at as string | undefined) ?? null };
+}

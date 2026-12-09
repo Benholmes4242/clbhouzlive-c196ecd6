@@ -87,3 +87,19 @@ export async function promisePool<T>(items: T[], width: number, fn: (t: T) => Pr
   });
   await Promise.all(lanes);
 }
+
+/** Addendum 16 — pace a run across its drain window. Pure; the worker feeds it
+ *  counts for the run's own rows. claim_batch is a per-tick ceiling, not the rate.
+ *  Paced from the run's earliest enqueued_at, so a late start gets a full window. */
+export function pacedClaimCount(args: {
+  total: number; done: number; earliestEnqueuedAt: string | null; now: Date;
+  drainWindowMinutes: number; claimBatch: number;
+}): number {
+  const { total, done, earliestEnqueuedAt, now, drainWindowMinutes, claimBatch } = args;
+  if (!(total > 0) || !earliestEnqueuedAt) return 0;
+  const elapsed = Math.max(0, (now.getTime() - Date.parse(earliestEnqueuedAt)) / 60_000);
+  const fraction = drainWindowMinutes > 0 ? Math.min(1, elapsed / drainWindowMinutes) : 1;
+  // ceil of a positive fraction is ≥ 1, so a small run never stalls at zero.
+  const target = Math.ceil(total * fraction);
+  return Math.max(0, Math.min(target - done, claimBatch));
+}
