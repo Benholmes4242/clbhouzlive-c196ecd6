@@ -21802,6 +21802,7 @@ export type Database = {
         Row: {
           claim_batch: number
           concurrency: number
+          drain_window_minutes: number
           id: boolean
           max_attempts: number
           quiet_start_hour: number
@@ -21814,6 +21815,7 @@ export type Database = {
         Insert: {
           claim_batch?: number
           concurrency?: number
+          drain_window_minutes?: number
           id?: boolean
           max_attempts?: number
           quiet_start_hour?: number
@@ -21825,6 +21827,7 @@ export type Database = {
         Update: {
           claim_batch?: number
           concurrency?: number
+          drain_window_minutes?: number
           id?: boolean
           max_attempts?: number
           quiet_start_hour?: number
