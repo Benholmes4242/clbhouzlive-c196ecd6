@@ -142,3 +142,9 @@
 - [ ] Signed-in named-club 390px/320px visual verification remains unverified: no authenticated named-club browser fixture was established in the prior build; not part of this final test/report continuation.
 - [x] Reconcile every file against 12,336 tests / 1,064 files: solely club115 +39 tests / +1 file; every existing file count unchanged.
 - [x] Finish `.lovable/reports/brief115/report.md` with all approved before/after, historical stop errors and final passing evidence; commit and provide its hash. No SQL, migrations, deployment or publishing.
+
+## WHS Addendum 15 — release on arrival
+- [x] Verify current full-suite baseline: 13,154 tests / 1,087 files from Brief 138 committed records.
+- [ ] Resolve contradictory four-runs/day versus unchanged daily queue key — blocked on Ben's queue-identity ruling; see addendum-15-stop.md.
+- [ ] Implement release-on-arrival/quiet-hours rules and unchanged Addendum 10 notification, category, evaluator and pipeline-card requirements after the ruling.
+- [ ] Run affected tests and four sequential shards, commit each record before the next, reconcile every file, then deploy only the named functions; do not publish.
