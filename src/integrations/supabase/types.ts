@@ -30808,6 +30808,10 @@ export type Database = {
         Returns: undefined
       }
       publish_top_ten_backfill: { Args: { p_limit?: number }; Returns: number }
+      queue_due_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       queue_push_notification: {
         Args: {
           p_body: string
