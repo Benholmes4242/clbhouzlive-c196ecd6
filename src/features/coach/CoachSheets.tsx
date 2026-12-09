@@ -166,7 +166,8 @@ export function ChangeDatesSheet({ coach, viewerId, onClose, first: firstName, g
 export function CoachNamingFlow({ business, current, viewerId, onClose }: { business: CoachTarget; current: MyCoach | null; viewerId: string; onClose: () => void }) {
   const handicap = useCoachHandicap(viewerId); const [forceConnect, setForceConnect] = useState(false);
   if (handicap.loading) return null;
-  return handicap.current == null || forceConnect
+  /* Brief 140: connect only when the connection is known absent; name_coach's no_handicap stays the authority. */
+  return handicap.noConnection || forceConnect
     ? <CoachConnectSheet business={business} open onClose={onClose} />
     : <CoachNameSheet business={business} current={current} viewerId={viewerId} open onClose={onClose} onNoHandicap={() => setForceConnect(true)} />;
 }

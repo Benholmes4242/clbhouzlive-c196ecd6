@@ -2,15 +2,22 @@
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { trackError } from '@/lib/errorTracking';
+import { coachErrorCode } from './coachPeriodRules';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
 import { coachKeys, coachTargetParts, type CoachReadTarget, type MyCoach, type MemberCoach, type CoachResults, type CoachGolfers, type CoachPeers, type CoachLevels } from './contracts';
 import { normalizeCoachGolfers, normalizeCoachPeers, normalizeCoachResults, normalizeCoachGolferPicker, normalizeCoachFinder, normalizePastCoaches, normalizeCoachLevels } from './readNormalization';
 export { useMyCoachRequests, respondCoachLink, cancelCoachRequest, addCoachGolfer } from './requestHooks';
 export async function coachRpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (supabase as unknown as { rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }).rpc(name, args);
-  if (error) throw error;
+  if (error) {
+    /* Brief 140: coach write failures are tracked; the member still sees the caller's own message. */
+    if (COACH_WRITE_RPCS.has(name)) trackError({ kind: 'error', error, message: `coach_rpc ${name} ${coachErrorCode(error)}` });
+    throw error;
+  }
   return data as T;
 }
+export const COACH_WRITE_RPCS = new Set(['name_coach', 'respond_coach_link', 'propose_coach_dates', 'respond_coach_dates', 'cancel_coach_request', 'coach_add_golfer', 'remove_coach_golfer']);
 export function useMyCoach(viewer?: string, enabled = true) {
   return useQuery({ queryKey: coachKeys.mine(viewer), enabled: !!viewer && enabled, retry: false, staleTime: 60_000, queryFn: () => coachRpc<MyCoach | null>('get_my_coach') });
 }
@@ -71,7 +78,9 @@ export function useCoachActorGender(id?: string, viewer?: string) {
 export function useCoachHandicap(viewer?: string) {
   const connection = useWhsConnection(viewer);
   const trend = useHandicapTrend(connection.data?.id);
-  return { current: connection.isError || trend.isError ? null : trend.data?.current ?? null, loading: !!viewer && (connection.isLoading || (!!connection.data?.id && trend.isLoading)), isError: connection.isError || trend.isError };
+  return { current: connection.isError || trend.isError ? null : trend.data?.current ?? null, loading: !!viewer && (connection.isLoading || (!!connection.data?.id && trend.isLoading)), isError: connection.isError || trend.isError,
+    /* Brief 140: only a settled read that found no connection is known to have none. */
+    noConnection: connection.isSuccess && !connection.isError && !connection.data };
 }
 export function useInvalidateCoach(viewer?: string) {
   const client = useQueryClient();
