@@ -21809,6 +21809,7 @@ export type Database = {
           released_at: string | null
           rounds_new: number
           run_date: string
+          run_hour: number
           user_id: string
         }
         ComputedFields: never
@@ -21826,6 +21827,7 @@ export type Database = {
           released_at?: string | null
           rounds_new?: number
           run_date: string
+          run_hour: number
           user_id: string
         }
         Update: {
@@ -21842,6 +21844,7 @@ export type Database = {
           released_at?: string | null
           rounds_new?: number
           run_date?: string
+          run_hour?: number
           user_id?: string
         }
         Relationships: [
@@ -24085,6 +24088,7 @@ export type Database = {
           released_at: string | null
           rounds_new: number
           run_date: string
+          run_hour: number
           user_id: string
         }[]
         SetofOptions: {
@@ -24115,6 +24119,7 @@ export type Database = {
           released_at: string | null
           rounds_new: number
           run_date: string
+          run_hour: number
           user_id: string
         }[]
         SetofOptions: {
