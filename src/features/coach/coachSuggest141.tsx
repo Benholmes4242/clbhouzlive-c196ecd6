@@ -13,6 +13,7 @@ import { CoachPeriodPicker } from './CoachPeriodPicker';
 import { CoachNamingFlow, PeriodShell } from './CoachSheets';
 import type { CoachGolferRequest, CoachTarget } from './contracts';
 import './coach.css';
+import './coach141.css';
 
 export const COPY141 = {
   confirm: 'Confirm',
@@ -58,8 +59,8 @@ const cap = (s: string) => s ? s[0].toUpperCase() + s.slice(1) : s;
 const truthy = (v: unknown) => v === true || v === 'true';
 export const isSuggested = (data: Record<string, unknown> | null | undefined) => !!data && truthy(data.suggested);
 
-/** The suggested month the coach's settled coach_request row reports; null when the payload carries none. */
-export const suggestedMonthOf = (data: Record<string, unknown>) => [data.suggested_start, data.proposed_start, data.new_start].find(isMonth) as string | undefined;
+/** Brief 141b: the coach's settled coach_request row holds suggested_start / suggested_end; rows without them use the fallback copy. */
+export const suggestedMonthOf = (data: Record<string, unknown>) => isMonth(data.suggested_start) ? data.suggested_start as string : undefined;
 
 /** Pure Activity copy for Brief 141 rows; null leaves the row to earlier rules. */
 export function coachActivitySentence141(type: string, name: string, data: Record<string, unknown>, his: string) {
@@ -70,7 +71,7 @@ export function coachActivitySentence141(type: string, name: string, data: Recor
 export function coachActivityMeta141(type: string, name: string, data: Record<string, unknown>, voice?: { him: string; his: string; he: string }) {
   const first = name.trim().split(/\s+/)[0] || name;
   if (type === 'coach_invite' && isSuggested(data) && isMonth(data.asked_start)) return c141('golferAskedMeta', { asked: monthLabel(data.asked_start) });
-  if (type === 'coach_request' && data.status === 'suggested') { const m = suggestedMonthOf(data); return m ? c141('coachSuggestedMeta', { month: monthLabel(m), first }) : c141('coachSuggestedMetaNoMonth', { first }); }
+  if (type === 'coach_request' && data.status === 'suggested') { const m = suggestedMonthOf(data); return m ? c141('coachSuggestedMeta', { month: isMonth(data.suggested_end) ? `${monthLabel(m)} to ${monthLabel(data.suggested_end)}` : monthLabel(m), first }) : c141('coachSuggestedMetaNoMonth', { first }); }
   if (type === 'coach_declined') {
     const v = voice ?? { him: 'them', his: 'their', he: 'they' };
     if (isSuggested(data)) return c141('coachDeclinedMeta', { His: cap(v.his), He: cap(v.he) });

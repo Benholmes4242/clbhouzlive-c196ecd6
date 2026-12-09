@@ -20,8 +20,12 @@ const TITLES: Record<string, string> = {
   review_like: '❤️ New like',
   mention: '@ You were mentioned',
   tag: '🏷️ You were tagged',
-  /* Brief 141: a decline on either side reads as a coach request. */
+  /* Brief 141 ruling: coach types use the titles stored on their rows. */
+  coach_request: 'Coach request',
+  coach_invite: 'Coach request',
   coach_declined: 'Coach request',
+  coach_confirmed: 'Coach confirmed',
+  coach_dates: 'Coaching dates',
 };
 
 const normaliseSentence = (text: string): string => text.trim().toLowerCase().replace(/[.!?]+$/, '').trimEnd();

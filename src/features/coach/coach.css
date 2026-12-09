@@ -359,19 +359,3 @@ button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:in
 .coach109-setting.coach123-setting { margin-top:8px; }
 .coach123-setting-off b,.coach123-setting-off span { color:var(--coach123-off-ink); }
 .coach123-setting-off .coach109-switch { opacity:.4; }
-/* Brief 141: three answers, suggestion waiting card, Name again (mock141 .a3/.rq). */
-.coach141-acts { display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:nowrap; }
-.coach141-confirm,.coach141-suggest,.coach141-decline { display:inline-flex;align-items:center;height:34px;border-radius:12px;font:inherit;font-size:13px;white-space:nowrap;transition:opacity .15s; }
-.coach141-confirm { padding:0 14px;border:0;background:#F8FAFC;color:#0A0A0C;font-weight:700; }
-.coach141-suggest { padding:0 12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F8FAFC;font-weight:600; }
-.coach141-decline { padding:0 4px;border:0;background:transparent;color:rgba(248,250,252,.62);font-weight:600; }
-.coach141-confirm:active,.coach141-suggest:active,.coach141-decline:active { opacity:.7; }
-.coach141-card { margin-top:14px;padding:14px;border-radius:18px;background:#141418;border:1px solid rgba(255,255,255,.14); }
-.coach141-kick { font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#F8FAFC; }
-.coach141-row { display:grid;grid-template-columns:40px minmax(0,1fr);gap:11px;align-items:center;margin-top:10px; }
-.coach141-row b { display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.coach141-row span { display:block;margin-top:2px;font-size:12.5px;color:rgba(248,250,252,.6); }
-.coach141-row span b { display:inline;font-size:inherit;color:#F8FAFC;font-weight:600; }
-.coach141-face { width:40px;height:40px;border-radius:34%;background:#232329;display:grid;place-items:center;font-size:13px;font-weight:700;overflow:hidden; }
-.coach141-face img { width:100%;height:100%;object-fit:cover; }
-.coach141-outline-wide { display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:10px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F8FAFC;font:inherit;font-size:15px;font-weight:600; }
