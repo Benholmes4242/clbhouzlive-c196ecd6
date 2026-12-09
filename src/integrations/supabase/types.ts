@@ -2883,6 +2883,8 @@ export type Database = {
       }
       coach_links: {
         Row: {
+          asked_end: string | null
+          asked_start: string | null
           business_id: string | null
           coach_user_id: string | null
           created_at: string
@@ -2908,12 +2910,16 @@ export type Database = {
           start_index: number
           started_at: string
           status: string
+          suggested_at: string | null
+          suggested_by: string | null
           user_id: string
           coach_link_change: number | null
           coach_link_measured: boolean | null
         }
         ComputedFields: "coach_link_change" | "coach_link_measured"
         Insert: {
+          asked_end?: string | null
+          asked_start?: string | null
           business_id?: string | null
           coach_user_id?: string | null
           created_at?: string
@@ -2939,9 +2945,13 @@ export type Database = {
           start_index: number
           started_at?: string
           status?: string
+          suggested_at?: string | null
+          suggested_by?: string | null
           user_id: string
         }
         Update: {
+          asked_end?: string | null
+          asked_start?: string | null
           business_id?: string | null
           coach_user_id?: string | null
           created_at?: string
@@ -2967,6 +2977,8 @@ export type Database = {
           start_index?: number
           started_at?: string
           status?: string
+          suggested_at?: string | null
+          suggested_by?: string | null
           user_id?: string
         }
         Relationships: [
@@ -24045,6 +24057,7 @@ export type Database = {
       }
       cancel_coach_dates: { Args: { p_link_id: string }; Returns: Json }
       cancel_coach_request: { Args: { p_link_id: string }; Returns: Json }
+      cancel_coach_suggestion: { Args: { p_link_id: string }; Returns: Json }
       canonical_club_name_v2: { Args: { p_name: string }; Returns: string }
       capture_all_leaderboard_snapshots: {
         Args: Record<PropertyKey, never>
@@ -32002,6 +32015,10 @@ export type Database = {
           p_reported_user_id?: string
         }
         Returns: string
+      }
+      suggest_coach_dates: {
+        Args: { p_end?: string; p_link_id: string; p_start: string }
+        Returns: Json
       }
       suggest_tournament_venue_matches: {
         Args: { p_limit_per_tournament?: number; p_min_similarity?: number }
