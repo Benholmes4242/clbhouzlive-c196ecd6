@@ -104,4 +104,3 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
-- A Supabase query builder sends nothing until awaited or .then'd; never `void` one, and never swallow its error (dev console, prod trackError).
