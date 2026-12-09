@@ -6766,6 +6766,47 @@ export type Database = {
           },
         ]
       }
+      feed_own_post_served: {
+        Row: {
+          first_served_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_served_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          first_served_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feed_own_post_served_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feed_own_post_served_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "review_post_like_count_drift"
+            referencedColumns: ["post_id"]
+          },
+          {
+            foreignKeyName: "feed_own_post_served_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "round_post_like_count_drift"
+            referencedColumns: ["post_id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
