@@ -146,5 +146,6 @@
 ## WHS Addendum 15 — release on arrival
 - [x] Verify current full-suite baseline: 13,154 tests / 1,087 files from Brief 138 committed records.
 - [x] Ben resolved queue identity: per-run `(connection_id, run_date, run_hour)` using the London local date/hour; four daily runs remain, old release boundary withdrawn.
-- [ ] Implement release-on-arrival/quiet-hours rules and unchanged Addendum 10 notification, category, evaluator and pipeline-card requirements under that ruling.
-- [ ] Run affected tests and four sequential shards, commit each record before the next, reconcile every file, then deploy only the named functions; do not publish.
+- [x] Implement release-on-arrival/quiet-hours rules and unchanged Addendum 10 notification, category, evaluator and pipeline-card requirements under that ruling.
+- [x] Run 630/630 affected tests across 35 files and four sequential shards, committing each record before the next; reconcile 13,154/1,087 → 13,170/1,089 (+16/+2) and deploy seven changed/requested functions; no publishing.
+- [ ] Ben hand-runs the pipeline and due-sweep definitions, schedules the five-minute due sweep, performs cutover job changes and checks live delivery/admin readback; see addendum-15-report.md.
