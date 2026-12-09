@@ -1,7 +1,15 @@
--- HAND-RUN ONLY. General send_after sweep for Ben's updated notification trigger.
--- This is not a migration and the agent has not run it.
--- Schedule after applying: every five minutes, SELECT public.queue_due_notifications();
--- Null send_after is untouched. Due rows queue once, then become ordinary ledger rows.
+-- HAND-RUN ONLY. Not a migration; the agent has not run it.
+-- Ben applied the authoritative version on 9 Dec 2026. This file mirrors his
+-- description of it; if the two ever differ, the applied function wins.
+--
+-- Releasing a row is the job's only business. Setting send_after to NULL fires
+-- on_notification_queue_push_when_due (AFTER UPDATE OF send_after), which calls
+-- auto_queue_push_notification and queues the push with its mutes, business
+-- recipient branch and title/body fallbacks. Never insert into
+-- push_notification_queue here: the superseded draft did, which would have
+-- queued every deferred notification twice.
+--
+-- Schedule: every five minutes, SELECT public.queue_due_notifications();
 
 CREATE OR REPLACE FUNCTION public.queue_due_notifications()
 RETURNS integer
@@ -11,61 +19,30 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-  queued integer := 0;
+  released integer := 0;
 BEGIN
   IF NOT (auth.uid() IS NULL AND session_user <> 'authenticator') THEN
     RAISE EXCEPTION 'not authorised';
   END IF;
 
   WITH due AS (
-    SELECT n.*
+    SELECT n.id
     FROM public.notifications n
     WHERE n.send_after IS NOT NULL
       AND n.send_after <= now()
     ORDER BY n.send_after, n.id
+    LIMIT 500
     FOR UPDATE SKIP LOCKED
-  ), inserted AS (
-    INSERT INTO public.push_notification_queue
-      (user_id, device_id, title, body, data)
-    SELECT d.user_id,
-           device.onesignal_external_id,
-           d.title,
-           d.message,
-           coalesce(d.data, '{}'::jsonb) || jsonb_build_object(
-             'type', d.type,
-             'notification_id', d.id,
-             'entity_type', d.entity_type,
-             'entity_id', d.entity_id,
-             'actor_user_id', d.actor_id
-           )
-    FROM due d
-    JOIN public.user_push_devices device
-      ON device.user_id = d.user_id AND device.enabled = true
-    LEFT JOIN public.notification_preferences prefs
-      ON prefs.user_id = d.user_id
-    WHERE NOT (d.type = ANY(coalesce(prefs.muted_types, '{}'::text[])))
-      AND NOT EXISTS (
-        SELECT 1 FROM public.push_notification_queue q
-        WHERE q.device_id = device.onesignal_external_id
-          AND q.data->>'notification_id' = d.id::text
-      )
-    RETURNING id
-  ), cleared AS (
-    UPDATE public.notifications n
-    SET send_after = NULL
-    FROM due d
-    WHERE n.id = d.id
-    RETURNING n.id
   )
-  SELECT count(*) INTO queued FROM inserted;
+  UPDATE public.notifications n
+  SET send_after = NULL
+  FROM due d
+  WHERE n.id = d.id;
 
-  RETURN queued;
+  GET DIAGNOSTICS released = ROW_COUNT;
+  RETURN released;
 END;
 $$;
 
 REVOKE ALL ON FUNCTION public.queue_due_notifications() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.queue_due_notifications() TO service_role;
-
--- Verification for Ben after applying:
--- SELECT public.queue_due_notifications();
--- Cron requested: every five minutes. No more frequent schedule is needed.
