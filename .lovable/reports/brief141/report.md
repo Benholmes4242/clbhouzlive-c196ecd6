@@ -9,7 +9,7 @@ Stop `9e12a87e5d`; ruling applied in `05b7d122e7`.
    New line: `fireEvent.click(el('[data-coach-request=past] [data-coach-decline]')); fireEvent.click(el('[data-coach-decline-confirm]')); await waitFor(...)`
    Assertion `{ p_link_id: 'r2', p_accept: false }` unchanged.
 2. Every Brief 141 rule moved from `coach.css` to `src/features/coach/coach141.css`, imported by `coachSuggest141.tsx`. No test edit.
-3. Push titles (`process-push-queue/outgoingCopy.ts`): coach_request, coach_invite, coach_declined → 'Coach request'; coach_confirmed → 'Coach confirmed'; coach_dates → 'Coaching dates'. All ≤ PUSH_TITLE_MAX (28). Brief 133 dedupe unchanged. Not deployed in this turn.
+3. Push titles (`process-push-queue/outgoingCopy.ts`): coach_request, coach_invite, coach_declined → 'Coach request'; coach_confirmed → 'Coach confirmed'; coach_dates → 'Coaching dates'. All ≤ PUSH_TITLE_MAX (28). Brief 133 dedupe unchanged. Deployed `process-push-queue`, source SHA-256 `9c2578da6ec98b9a2e6d5d47779849c7c26d13fe971a13255dd56eeee4339b66`.
 4. `suggestedMonthOf` reads `data.suggested_start` only (proposed_start/new_start dropped); with valid `suggested_end` the copy reads "{start} to {end}". Fallback kept.
 5–6. Accepted as built.
 
