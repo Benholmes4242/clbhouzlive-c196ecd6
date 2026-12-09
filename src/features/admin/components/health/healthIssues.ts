@@ -90,11 +90,11 @@ export function buildIssues(i: IssueInput): Issue[] {
   // a. England Golf
   if (i.eg?.token_unavailable) add({ tone: 'danger', title: 'England Golf sign-in has expired', body: 'No rounds are syncing until the pre-auth token is renewed.', lens: 'golf', area: 'eg' });
   const fresh = i.eg?.freshest_hours_ago;
-  if (fresh != null && fresh > 12) add({ tone: 'danger', title: `No England Golf sync for ${Math.round(fresh)} hours`, lens: 'golf', area: 'eg' });
+  if (fresh != null && fresh > 30) add({ tone: 'danger', title: `No England Golf sync for ${Math.round(fresh)} hours`, lens: 'golf', area: 'eg' });
   const c = i.golf?.connections;
   if (c) {
     if (c.connected && c.stale != null && c.stale / c.connected > 0.25) {
-      add({ tone: 'danger', title: 'England Golf sync is behind', body: `${c.stale} of ${plural(c.connected, 'connection')} have not synced in 12 hours.`, lens: 'golf', area: 'eg' });
+      add({ tone: 'danger', title: 'England Golf sync is behind', body: `${c.stale} of ${plural(c.connected, 'connection')} have not synced in 30 hours.`, lens: 'golf', area: 'eg' });
     }
     if ((c.reauth ?? 0) > 0) add({ tone: 'warn', title: `${plural(c.reauth!, 'member')} ${c.reauth === 1 ? 'needs' : 'need'} to reconnect England Golf`, lens: 'golf', area: 'eg' });
     if ((c.failing ?? 0) > 0) add({ tone: 'warn', title: `${plural(c.failing!, 'England Golf connection')} ${c.failing === 1 ? 'keeps' : 'keep'} failing`, lens: 'golf', area: 'eg' });

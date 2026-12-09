@@ -1,15 +1,17 @@
 // whs-sync-worker — pg_cron every two minutes, all day. Claims ONCE per
 // invocation (claim_batch per tick is the England Golf rate limit), processes
-// the batch through a promise pool of width `concurrency`, and exits. Writes
-// rounds with released_at null; whs-release releases them at 07:00.
+// the batch through a promise pool of width `concurrency`, and exits.
+// Addendum 15: the local claim hour decides release. Day runs stamp rounds and
+// their queue rows released and notify immediately; quiet-hours runs defer.
 //
 // Assumes claim_whs_sync_batch (Ben's DDL) stamps claimed_at/claim_token and
 // increments attempts on claim, ordering claimed_at NULLS FIRST, enqueued_at.
 // Do not reorder that claim. OVERALL_BUDGET_MS stays 90s (Addendum 2).
 import { adminClient, cronAuthFailure, readConfig } from "../_shared/whsQueueRuntime.ts";
-import { shouldStopClaiming, promisePool, REPAIR_MARK } from "../_shared/whsQueueRules.ts";
+import { stampReleasedAtClaim, promisePool, REPAIR_MARK } from "../_shared/whsQueueRules.ts";
 import { syncOneConnection, computeNextSyncAfter, type ConnectionRow } from "./syncConnection.ts";
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
+import { notifyRoundsReleased } from "../_shared/whsRoundsReleased.ts";
 
 const OVERALL_BUDGET_MS = 90_000;
 
@@ -25,9 +27,7 @@ Deno.serve(async (req) => {
   const admin = adminClient();
   try {
     const cfg = await readConfig(admin);
-    if (shouldStopClaiming(new Date(), cfg.release_hour)) {
-      return Response.json({ ok: true, skipped: "pre_release_quiet" });
-    }
+    const releaseOnArrival = stampReleasedAtClaim(new Date(), cfg.quiet_start_hour, cfg.release_hour);
     const tokenProblem = preAuthTokenProblem();
     if (tokenProblem) {
       console.warn(`[whs-sync-worker] token_unavailable reason=${tokenProblem.reason}`);
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     });
     if (claimErr) throw new Error(`claim failed: ${claimErr.message}`);
     const rows = (claimed ?? []) as QueueRow[];
-    if (rows.length === 0) return Response.json({ ok: true, claimed: 0 });
+    if (rows.length === 0) return Response.json({ ok: true, claimed: 0, releaseOnArrival });
 
     const { data: connData, error: connErr } = await admin
       .from("whs_connections")
@@ -52,10 +52,14 @@ Deno.serve(async (req) => {
     if (connErr) throw new Error(`connections read failed: ${connErr.message}`);
     const conns = new Map((connData ?? []).map((c: any) => [c.id as string, c]));
 
-    let ok = 0, failed = 0, preauth = 0, historyFetches = 0, latestFetches = 0;
-    const markRow = async (row: QueueRow, patch: Record<string, unknown>) => {
+    let ok = 0, failed = 0, preauth = 0, historyFetches = 0, latestFetches = 0, notified = 0;
+    const markRow = async (row: QueueRow, patch: Record<string, unknown>): Promise<boolean> => {
       const { error } = await admin.from("whs_sync_queue").update(patch).eq("id", row.id).eq("claim_token", claimToken);
-      if (error) console.error(`[whs-sync-worker] queue write failed id=${row.id}:`, error.message);
+      if (error) {
+        console.error(`[whs-sync-worker] queue write failed id=${row.id}:`, error.message);
+        return false;
+      }
+      return true;
     };
     const fail = async (row: QueueRow, message: string) => {
       failed++;
@@ -75,9 +79,9 @@ Deno.serve(async (req) => {
       }
       await admin.from("whs_connections").update({ last_attempted_at: new Date().toISOString() }).eq("id", conn.id);
       try {
-        // Release mode (inline for an incomplete initial sync) is decided in
-        // ./syncConnection.ts; deferred runs return the index for the queue row.
-        const r = await syncOneConnection(admin, conn);
+        // Initial imports still release inline; established connections follow
+        // the one local quiet-hours decision made at claim time above.
+        const r = await syncOneConnection(admin, conn, releaseOnArrival);
         if (r.historyFetch === true) historyFetches++;
         else if (r.historyFetch === false) latestFetches++;
         if (r.status === "preauth_expired") {
@@ -87,12 +91,23 @@ Deno.serve(async (req) => {
         }
         if (r.ok) {
           ok++;
-          // Deferred: the index waits here; whs-release applies it to user_profiles
-          // and writes the snapshot when it stamps the rounds (Addendum 13).
-          await markRow(row, {
-            completed_at: new Date().toISOString(), rounds_new: r.newRoundsImported ?? 0, last_error: null,
+          const completedAt = new Date().toISOString();
+          // A released queue row is the idempotency boundary. In particular,
+          // whs-release can never claim a daytime row and notify it again.
+          const marked = await markRow(row, {
+            completed_at: completedAt,
+            ...(r.released ? { released_at: completedAt } : {}),
+            rounds_new: r.newRoundsImported ?? 0,
+            last_error: null,
             handicap_index_pending: r.released ? null : (r.handicapIndexPending ?? null),
           });
+          if (marked && r.released && (r.newRows?.length ?? 0) > 0) {
+            try {
+              if (await notifyRoundsReleased(admin, conn, r.newRows!)) notified++;
+            } catch (error) {
+              console.error(`[whs-sync-worker] rounds_released failed conn=${conn.id} (non-fatal):`, error);
+            }
+          }
         } else {
           // syncOneConnection already applied consecutive_failures/next_sync_after.
           await fail(row, `${r.status}: ${r.error ?? ""}`);
@@ -112,7 +127,7 @@ Deno.serve(async (req) => {
     });
 
     // historyFetches (300-score pages) are several times the cost of latestFetches (30).
-    const summary = { claimed: rows.length, succeeded: ok, failed, preauth, historyFetches, latestFetches, durationMs: Date.now() - startedAt };
+    const summary = { claimed: rows.length, succeeded: ok, failed, preauth, historyFetches, latestFetches, notified, releaseOnArrival, durationMs: Date.now() - startedAt };
     console.log(JSON.stringify({ fn: "whs-sync-worker", ...summary }));
     return Response.json({ ok: true, ...summary });
   } catch (err) {

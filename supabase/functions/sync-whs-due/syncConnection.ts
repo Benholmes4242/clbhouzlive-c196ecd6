@@ -6,8 +6,8 @@
 // preauth_expired rule (row left exactly as it was), error-to-status mapping,
 // backoff (markFailure / computeNextSyncAfter, deliberately a separate copy in
 // whs-sync-worker), partial detection, the handicap snapshot,
-// the drain hole pass, the course_analytics_updated push,
-// and initial_sync_complete, set only after a successful scores fetch.
+// the drain hole pass, and initial_sync_complete, set only after a successful
+// scores fetch. The retired course_analytics_updated push has no caller.
 
 import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
@@ -18,7 +18,6 @@ import {
   decryptVaultSecret,
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, enrichPendingHoles, HISTORY_PAGE } from "../_shared/whs-fetch-core.ts";
-import { maybeEnqueueAnalyticsPush } from "../_shared/course-analytics-push.ts";
 
 const TAG = "sync-whs-due";
 const DRAIN_HOLES = 50;
@@ -52,7 +51,6 @@ export interface SyncResult {
   handicapChanged?: boolean;
   holesEnriched?: number;
   newRoundsImported?: number;
-  analyticsPushEnqueued?: boolean;
   error?: string;
 }
 
@@ -162,16 +160,6 @@ export async function syncOneConnection(
   let holesEnriched = core.holesEnriched;
   if (drain) holesEnriched += await enrichPendingHoles(admin, conn, token, DRAIN_HOLES);
 
-  let analyticsPushEnqueued = false;
-  // Skip on the first-ever sync: the member is already looking at their analytics.
-  if (core.newRows.length > 0 && conn.initial_sync_complete === true) {
-    try {
-      analyticsPushEnqueued = await maybeEnqueueAnalyticsPush(admin, conn, core.newRows);
-    } catch (err) {
-      console.error(`[${TAG}] analytics push failed for ${conn.id} (non-fatal):`, err);
-    }
-  }
-
   // Partial: a run is "ok" only when every upstream call succeeded AND every
   // score row stored. A partial does NOT increment consecutive_failures and
   // does NOT hold back next_sync_after.
@@ -210,7 +198,6 @@ export async function syncOneConnection(
   result.handicapChanged = handicapChanged;
   result.holesEnriched = holesEnriched;
   result.newRoundsImported = core.newRows.length;
-  result.analyticsPushEnqueued = analyticsPushEnqueued;
   return result;
 }
 

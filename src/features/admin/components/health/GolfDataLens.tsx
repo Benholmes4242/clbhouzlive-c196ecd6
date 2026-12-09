@@ -8,7 +8,8 @@ import { adminTheme as t } from '../../theme';
 import ConfirmDialog from '../ConfirmDialog';
 import { FooterButton, Head, Muted, Panel, ROW_RULE, Slot, FIG_LABEL } from '../analytics/analyticsUi';
 import { dateLabel, num } from '../analytics/analyticsFormat';
-import { useHealthGolf, useHealthJobs, type HealthGolf } from '../../hooks/useHealthLenses';
+import { useHealthGolf, useHealthJobs, useWhsPipeline, type HealthGolf } from '../../hooks/useHealthLenses';
+import WhsPipelineCard from './WhsPipelineCard';
 import { ageOf, ageSecs, minsText, plural, secsText } from './healthText';
 import { Bar, H, META, PillButton } from './healthUi';
 import { nextSyncText } from './cronText';
@@ -83,8 +84,8 @@ function Connections({ g }: { g: HealthGolf }) {
         <span style={{ fontSize: 13, fontWeight: 600, color: t.inkMuted }}>members connected</span>
       </div>
       <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
-        {tile('Fresh', c.fresh, 'under 12h', 'fresh')}
-        {tile('Stale', c.stale, 'over 12h', 'warn')}
+        {tile('Fresh', c.fresh, 'under 30h', 'fresh')}
+        {tile('Stale', c.stale, 'over 30h', 'warn')}
         {tile('Re-auth', c.reauth, 'login expired', 'warn')}
         {tile('Failing', c.failing, '3+ in a row', 'warn')}
       </div>
@@ -279,10 +280,12 @@ function FixTools() {
 
 export default function GolfDataLens() {
   const golf = useHealthGolf();
+  const pipeline = useWhsPipeline();
   return (
     <>
       <Slot q={golf} height={420}>{(g) => <Journey g={g} />}</Slot>
       <Slot q={golf} height={330}>{(g) => <Connections g={g} />}</Slot>
+      <Slot q={pipeline} height={240}>{(d) => <WhsPipelineCard data={d} />}</Slot>
       <Slot q={golf} height={300}>{(g) => <Quality g={g} />}</Slot>
       <Slot q={golf} height={240}>{(g) => <ToMatch g={g} />}</Slot>
       <Slot q={golf} height={96}>{(g) => <Stuck g={g} />}</Slot>

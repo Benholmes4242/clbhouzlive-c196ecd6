@@ -32,9 +32,9 @@ export interface EgSyncHealth {
   poisoned_count: number;
   /** Newest last_synced_at across all non-deleted connections. */
   freshest_sync_at: string | null;
-  /** Age of that newest sync. Red above 12h — this is the outage detector. */
+  /** Age of that newest sync. Red above 30h — this is the outage detector. */
   freshest_hours_ago: number | null;
-  /** Connections whose own last_synced_at is older than 12h. */
+  /** Connections whose own last_synced_at is older than 30h (legacy field name). */
   stale_12h_count: number;
   last_attempt_at: string | null;
   cron_last_run_at: string | null;

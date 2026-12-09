@@ -1,9 +1,10 @@
-// Shared runtime for the nightly WHS queue functions: cron auth, the service
+// Shared runtime for the scheduled WHS queue functions: cron auth, the service
 // client and the single-row whs_sync_config read.
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 export interface WhsSyncConfig {
   release_hour: number;
+  quiet_start_hour: number;
   window_open_hour: number;
   claim_batch: number;
   concurrency: number;

@@ -38,10 +38,12 @@ export const ratePrompt = (course: string): PushCopy => ({
   body: `Rate ${course} and help other members.`,
 });
 
-// ─── sync-whs-due ────────────────────────────────────────────────────────────
-export const courseAnalyticsUpdated = (course: string): PushCopy => ({
-  title: 'Course analytics updated',
-  body: `Your ${course} analytics are updated. See where the shots go.`,
+// ─── WHS release (worker on day runs; whs-release after quiet hours) ─────────
+export const roundsReleased = (count: number, course: string): PushCopy => ({
+  title: 'Your rounds are in',
+  body: count === 1
+    ? `Your round at ${course} is ready to look at.`
+    : `${count} rounds are ready. Most recent at ${course}.`,
 });
 
 // ─── played-rating-reminders ─────────────────────────────────────────────────

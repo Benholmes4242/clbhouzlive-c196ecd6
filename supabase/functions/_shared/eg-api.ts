@@ -661,8 +661,8 @@ export async function upsertScores(
   // RELEASE STAMP (WHS addendum 5). whs_scores.released_at gates the evaluator
   // and friend-recompute triggers and every social reader. A NEW round gets
   // released_at = now() inline (connect-whs, sync-whs-one, the legacy sweep)
-  // or null (the nightly worker, released by whs-release at 07:00). An
-  // EXISTING round is upserted WITHOUT the column, so a re-sync can never
+  // or null (a quiet-hours worker run, released by whs-release at release_hour).
+  // An EXISTING round is upserted WITHOUT the column, so a re-sync can never
   // un-release or re-stamp it. Default "now" preserves every legacy caller.
   const release = opts.release ?? "now";
   const empty: ScoreUpsertResult = { written: 0, rejected: 0, failures: [] };

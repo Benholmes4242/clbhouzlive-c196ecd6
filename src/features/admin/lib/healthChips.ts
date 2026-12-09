@@ -54,7 +54,7 @@ export function computeEgChip(eg: ReturnType<typeof useDashboard>['egSyncHealth'
   // of the newest sync in the estate tells the truth.
   const fresh = d.freshest_hours_ago as number | null | undefined;
   if (fresh == null) return { tone: 'danger', label: 'EG sync', detail: 'never synced' };
-  if (fresh > 12) return { tone: 'danger', label: 'EG sync', detail: `${Math.round(fresh)}h stale` };
+  if (fresh > 30) return { tone: 'danger', label: 'EG sync', detail: `${Math.round(fresh)}h stale` };
   if (d.status === 'red') return { tone: 'danger', label: 'EG sync', detail: `${d.auth_failed} re-auth` };
   if ((d.stale_12h_count ?? 0) > 0) return { tone: 'warn', label: 'EG sync', detail: `${d.stale_12h_count} stale` };
   if (d.auth_failed > 0) return { tone: 'warn', label: 'EG sync', detail: `${d.auth_failed} re-auth` };

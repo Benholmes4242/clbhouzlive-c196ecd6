@@ -146,6 +146,49 @@ export function useHealthJobs(): UseQueryResult<HealthJobs> {
   return q;
 }
 
+// ─── WHS queue pipeline ─────────────────────────────────────────────────────
+export interface WhsPipeline {
+  run_date: string | null;
+  run_hour: number | null;
+  enqueued: number | null;
+  completed: number | null;
+  failed: number | null;
+  released: number | null;
+  drain_seconds: number | null;
+  errors: { auth: number | null; transient: number | null; other: number | null };
+  slowest: { user_id: string; name: string | null; seconds: number | null; rounds_new: number | null }[];
+  token_state: 'ok' | 'token_expiring' | null;
+  token_reason: 'missing' | 'expired' | null;
+  token_expired_at: string | null;
+}
+
+export function mapWhsPipeline(raw: any): WhsPipeline {
+  const d = raw ?? {};
+  const e = d.errors ?? {};
+  const token = d.token ?? {};
+  return {
+    run_date: s(d.run_date), run_hour: n(d.run_hour),
+    enqueued: n(d.enqueued), completed: n(d.completed), failed: n(d.failed), released: n(d.released), drain_seconds: n(d.drain_seconds),
+    errors: { auth: n(e.auth), transient: n(e.transient), other: n(e.other) },
+    slowest: arr(d.slowest).slice(0, 5).map((x) => ({
+      user_id: String(x?.user_id ?? ''), name: s(x?.name), seconds: n(x?.seconds), rounds_new: n(x?.rounds_new),
+    })),
+    token_state: token.state === 'token_expiring' ? 'token_expiring' : token.state === 'ok' ? 'ok' : null,
+    token_reason: token.reason === 'missing' || token.reason === 'expired' ? token.reason : null,
+    token_expired_at: s(token.expiredAt ?? token.expired_at),
+  };
+}
+
+export function useWhsPipeline(): UseQueryResult<WhsPipeline> {
+  const q = useQuery({
+    queryKey: ['admin-v2', 'health', 'whs-pipeline'],
+    queryFn: async () => { const { data, error } = await rpc('get_admin_whs_pipeline'); if (error) throw error; return mapWhsPipeline(data); },
+    staleTime: 60_000, refetchInterval: 120_000,
+  });
+  useAdminRefetch(q.refetch);
+  return q;
+}
+
 // ─── Admin log ─────────────────────────────────────────────────────────────
 export type LogKind = 'all' | 'courses' | 'accounts' | 'content' | 'jobs';
 export interface HealthLogRow {

@@ -26,7 +26,8 @@ describe('healthIssues', () => {
   });
   it('England Golf rules', () => {
     expect(titles({ eg: { token_unavailable: true } })).toEqual(['danger:England Golf sign-in has expired']);
-    expect(titles({ eg: { freshest_hours_ago: 13 } })).toEqual(['danger:No England Golf sync for 13 hours']);
+    expect(titles({ eg: { freshest_hours_ago: 13 } })).toEqual([]);
+    expect(titles({ eg: { freshest_hours_ago: 31 } })).toEqual(['danger:No England Golf sync for 31 hours']);
     expect(titles({ golf: golf({ connections: { connected: 20, stale: 6, reauth: 1, failing: 2 } }) })).toEqual([
       'danger:England Golf sync is behind', 'warn:1 member needs to reconnect England Golf', 'warn:2 England Golf connections keep failing',
     ]);

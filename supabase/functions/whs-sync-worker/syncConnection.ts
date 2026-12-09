@@ -17,7 +17,7 @@ import {
   insertHandicapSnapshotIfChanged,
   decryptVaultSecret,
 } from "../_shared/eg-api.ts";
-import { fetchAndUpsertRounds, HISTORY_PAGE } from "../_shared/whs-fetch-core.ts";
+import { fetchAndUpsertRounds, HISTORY_PAGE, type NewRoundRow } from "../_shared/whs-fetch-core.ts";
 
 
 const TAG = "whs-sync-worker";
@@ -56,7 +56,7 @@ export interface SyncResult {
   handicapChanged?: boolean;
   holesEnriched?: number;
   newRoundsImported?: number;
-  analyticsPushEnqueued?: boolean;
+  newRows?: NewRoundRow[];
   error?: string;
 }
 
@@ -93,10 +93,11 @@ export function computeNextSyncAfter(
 export async function syncOneConnection(
   admin: SupabaseClient,
   conn: ConnectionRow,
+  releaseOnArrival: boolean,
 ): Promise<SyncResult> {
-  // A connection that has never completed an initial sync releases inline: the
-  // member is in the connect flow and must not wait for 07:00.
-  const stampReleased = conn.initial_sync_complete !== true;
+  // A connection that has never completed an initial sync releases inline.
+  // Established connections use the worker's one claim-time quiet-hours rule.
+  const stampReleased = conn.initial_sync_complete !== true || releaseOnArrival;
   const result: SyncResult = { connectionId: conn.id, ok: false, status: "unknown_error" };
 
   let password: string;
@@ -204,6 +205,7 @@ export async function syncOneConnection(
   result.handicapChanged = handicapChanged;
   result.holesEnriched = holesEnriched;
   result.newRoundsImported = core.newRows.length;
+  result.newRows = core.newRows;
   result.released = stampReleased;
   result.handicapIndexPending = stampReleased ? null : core.handicapIndex;
   return result;

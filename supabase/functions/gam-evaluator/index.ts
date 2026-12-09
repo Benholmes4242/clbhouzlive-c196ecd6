@@ -4,6 +4,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { ratePrompt } from "../_shared/pushCopy.ts";
+import { ratePromptSendAfter } from "../_shared/ratePromptSchedule.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { assignCompetitionRanks, crownSetDelta } from './legendRanks.ts';
@@ -2528,20 +2529,6 @@ async function maybeEmitCrownDelta(courseId: string): Promise<void> {
 // Copy is score-agnostic (no performance reference), per the standing rule
 // for analytics-derived notifications.
 // ─────────────────────────────────────────────────────────────────────────────
-function isDaylightHour(now: Date, tz: string): boolean {
-  // Emit only when it's 08:00–20:59 local. The notifications INSERT trigger
-  // pushes immediately, so we gate at the writer instead of the dispatcher
-  // (which doesn't touch the notifications table).
-  try {
-    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: tz });
-    const h = parseInt(fmt.format(now), 10);
-    return h >= 8 && h < 21;
-  } catch {
-    const h = now.getUTCHours();
-    return h >= 8 && h < 21;
-  }
-}
-
 async function maybeEmitRateCoursePrompt(
   userId: string,
   courseId: string,
@@ -2578,10 +2565,8 @@ async function maybeEmitRateCoursePrompt(
     .maybeSingle();
   if (recent) return;
 
-  // Daylight gate — the notifications INSERT trigger pushes immediately, so
-  // if it's currently outside the user's local 08:00–20:59 window we skip and
-  // rely on the next round (or next evaluator pass) to re-check. Ledger dedup
-  // is preserved via the unique index if we later succeed.
+  // Defer, never drop. Inside 08:00–20:59 send_after is null and the existing
+  // trigger queues immediately; outside it, the row waits for the due sweep.
   let tz = "Europe/London";
   try {
     const { data: profile } = await supabase
@@ -2591,7 +2576,7 @@ async function maybeEmitRateCoursePrompt(
       .maybeSingle();
     tz = (profile as any)?.preferred_timezone ?? "Europe/London";
   } catch { /* non-fatal */ }
-  if (!isDaylightHour(new Date(), tz)) return;
+  const sendAfter = ratePromptSendAfter(new Date(), tz);
 
   const route = `/rate-course-v2/${courseId}`;
   const { error } = await supabase.from("notifications").insert({
@@ -2604,6 +2589,7 @@ async function maybeEmitRateCoursePrompt(
     entity_id: courseId,
     title: ratePrompt(trimmedName).title,
     message: ratePrompt(trimmedName).body,
+    send_after: sendAfter,
     data: {
       course_id: courseId,
       course_name: trimmedName,

@@ -432,6 +432,15 @@ export function resolveKind(row: {
       isSystem: true,
     };
   }
+  if (t === 'rounds_released') {
+    return {
+      left: 'tile',
+      right: 'none',
+      tile: { icon: Clock, fg: ACT.AMBER_DEEP, bg: ACT.AMBER_SOFT },
+      isSystem: true,
+      bold: 'course_name',
+    };
+  }
   if (t === 'rate_course_prompt') {
     // System-authored, no actor avatar — render the star tile that mirrors
     // in-app "rate this course" nudges so tap target and iconography agree.

@@ -244,10 +244,10 @@ export function routeForNotif(input: NotifRouteInput): string {
     if (cid) return `/rate-course-v2/${cid}`;
   }
 
-  // course analytics updated (WHS post-sync deep link — Phase D)
-  if (type === 'course_analytics_updated') {
-    const cid = (data.course_id as string | undefined) ?? (entity_type === 'course' ? entity_id : null);
-    if (cid) return `/courses/${cid}?tab=holes`;
+  // WHS release: one round opens its scorecard; several open the member's Rounds.
+  if (type === 'rounds_released') {
+    const scoreId = data.whs_score_id ?? (entity_type === 'score' ? entity_id : null);
+    return scoreId ? `/round/${encodeURIComponent(scoreId)}` : '/profile?tab=rounds';
   }
 
 

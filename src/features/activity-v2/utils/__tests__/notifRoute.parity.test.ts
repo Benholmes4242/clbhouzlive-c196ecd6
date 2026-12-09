@@ -111,7 +111,8 @@ const FIXTURES: Fixture[] = [
 
   // course surfaces
   { name: 'rate_course_prompt', row: { notif_type: 'rate_course_prompt', entity_id: CID, data: { course_id: CID } } },
-  { name: 'course_analytics_updated', row: { notif_type: 'course_analytics_updated', data: { course_id: CID } } },
+  { name: 'rounds_released (several)', row: { notif_type: 'rounds_released', data: { rounds_new: 3, course_id: CID } } },
+  { name: 'rounds_released (one)', row: { notif_type: 'rounds_released', entity_type: 'score', entity_id: SID, data: { whs_score_id: SID, course_id: CID } } },
   { name: 'friend_course_review', row: { notif_type: 'friend_course_review', entity_type: 'course', entity_id: CID, data: { course_id: CID, review_id: RID } } },
   { name: 'course_review', row: { notif_type: 'course_review', data: { course_id: CID, rating_id: RID } } },
   { name: 'course_review_received', row: { notif_type: 'course_review_received', data: { course_id: CID, review_id: RID } } },
@@ -226,11 +227,6 @@ const N4_SHADOW_FIXTURES: Array<Fixture & { route: string }> = [
     name: 'rate_course_prompt with entity_type course',
     row: { notif_type: 'rate_course_prompt', entity_type: 'course', entity_id: CID, data: { course_id: CID } },
     route: `/rate-course-v2/${CID}`,
-  },
-  {
-    name: 'course_analytics_updated with entity_type course',
-    row: { notif_type: 'course_analytics_updated', entity_type: 'course', entity_id: CID, data: { course_id: CID } },
-    route: `/courses/${CID}?tab=holes`,
   },
   {
     // entity_id differs from data.course_id so the assertion can tell

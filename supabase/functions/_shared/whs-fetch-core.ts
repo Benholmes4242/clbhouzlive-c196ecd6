@@ -16,7 +16,8 @@
 // (including the rule that preauth_expired leaves the row untouched), handicap
 // snapshots, the deferred index (worker stores it on whs_sync_queue.
 // handicap_index_pending; whs-release applies it), next_sync_after and
-// backoff, pushes, the response/error codes the app reads, initial_sync_complete.
+// backoff, the response/error codes the app reads, initial_sync_complete.
+// rounds_released is shared by the worker and release job in whsRoundsReleased.
 //
 // Page size is a data rule, not a caller switch: a connection that has not
 // completed its initial sync imports history (300), otherwise the latest 30.
@@ -42,7 +43,7 @@ export interface CoreConnection {
   initial_sync_complete: boolean | null;
 }
 
-export interface NewRoundRow { upstream_score_id: unknown; course_id: string | null; play_date: string | null }
+export interface NewRoundRow { id: string; upstream_score_id: unknown; course_id: string | null; play_date: string | null }
 
 export interface FetchCoreResult {
   /** Coerced, finite index or null (coerceHandicapIndex). Returned in both modes;
@@ -172,7 +173,7 @@ export async function fetchAndUpsertRounds(
   try {
     const { data } = await sb
       .from("whs_scores")
-      .select("upstream_score_id, course_id, play_date")
+      .select("id, upstream_score_id, course_id, play_date")
       .eq("connection_id", conn.id)
       .order("play_date", { ascending: false });
     newRows = (data ?? []).filter((r: any) => !beforeIds.has(String(r.upstream_score_id)));
