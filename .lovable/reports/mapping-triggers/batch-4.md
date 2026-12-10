@@ -74,3 +74,12 @@ Item 7 includes both:
 - Pulse events are not gated: rank-1 inserts write `win`, displacements write `threat`, both with `occurred_at = attained_at`. Readers in the repo: `gam-weekly-digest` (two reads) windows by `occurred_at` — safe; `useCourseRecordSignal.ts` documents it does not read the table for record loss. Readers inside database functions are not in the repo and cannot be checked from here; Ben to confirm none orders by insertion (`id`/`created_at`).
 - Ben's catalogue search (10 Dec): only `gam_emit_legend_pulse_event` (writer) and `get_legend_pulse(p_user_id, p_days=14)` (reader, `occurred_at` window, ordered by sort_bucket then `occurred_at DESC`) reference the table; no views. Recent-rounds check: zero in last two days at all six (latest 16 Oct, Etchinghill). Cleared to apply after the before capture. Comparison must report boards that end SHORTER, especially any losing its last holder.
 - APPLIED 10 Dec 15:48 UTC: all six courses, 18 categories each, `unknown: []`, ~16s, no warnings logged (crown delta included). Expectations corrected by Ben from the before capture: Farleigh Purple already rebuilt by requeue (Akers 19/23/1) — near no-op is correct; Cray Valley expected no-op; Etchinghill (Gardner's three 2023-03-05 legends) is the test; Stoke by Nayland most likely to shorten. Awaiting after capture.
+
+## 4.5 After capture — chain proven end to end (Ben, 10 Dec)
+
+- Etchinghill: Gardner removed entirely (five boards, not the three predicted); Percival's 2023-09-17 Valley round also removed (lowest gross 92→94, rounds 3→2). The recompute removed MORE than the predicted list and this was correct: it rebuilt from attribution, not from a human-named list. Five boards shortened by one rank.
+- Burhill New: Holmes, Gough, Shanny removed (the four Burhill-Old rounds); JohnL sole holder; course record 65→93. `most_birdies_all_time` now EMPTY — the board-emptied case.
+- West Malling: Minter removed; AFC89 and Gary Lux reduced (ten Hurricane rounds); five boards shortened by one.
+- Stoke by Nayland: Conor Blake's 2023-08-07 Constable round removed, values corrected; no board emptied.
+- Farleigh Purple, Cray Valley: exact no-ops.
+- No notification fired. Detach → clear attribution → rebuild is the sequence item 7's permanent trigger must reproduce automatically.
