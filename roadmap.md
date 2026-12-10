@@ -164,3 +164,4 @@
 - [ ] Ben checks the real member feed on device; signed-in preview session unavailable for this user-managed Supabase project.
 
 - Mapping fixes: batch 2 with Ben (2.4b Stoke Constable/Addington Colt after 2.6 and ruling); legends recompute for Etchinghill, Farleigh Purple, Burhill New, West Malling via item 7
+- Admin Course Matching: shared-course view (claim order, reviewed flag) — after the seven mapping items

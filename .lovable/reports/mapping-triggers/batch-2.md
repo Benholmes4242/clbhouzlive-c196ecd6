@@ -102,7 +102,7 @@ drop view if exists public.whs_effective_course_map;
 
 2.3a: singles (14 rows, 14 requeues of mostly single-figure round counts)
 ```sql
-update public.whs_to_golf_course_map set reviewed_at = now()
+update public.whs_to_golf_course_map set reviewed_at = now(), reviewed_by = '8c240997-b6a1-408c-a953-794bc17ee35c'
 where reviewed_at is null and whs_course_id in (
  'd744dce5-3505-4138-a947-0d943eefc37e','13e29ebe-69e6-4163-b38f-55debaf50d61',
  '8fc835d6-cfae-453f-a578-828379696681','3424774b-9d25-4586-b97e-8dc9f343aedd',
@@ -116,7 +116,7 @@ Expected: `UPDATE 14`.
 
 2.3b: pairs (Dom Pedro, Islantilla, Monte Rei, Prince's, Reflection Bay: 10 rows)
 ```sql
-update public.whs_to_golf_course_map set reviewed_at = now()
+update public.whs_to_golf_course_map set reviewed_at = now(), reviewed_by = '8c240997-b6a1-408c-a953-794bc17ee35c'
 where reviewed_at is null and whs_course_id in (
  'ee394d65-9821-44f8-8970-aac0661685f3','ca387a71-2f56-41db-881c-e0b188bd5b02',
  '9b08c8eb-07bf-4049-ba48-55f66daf72b0','ae1e1539-43ec-41bd-a7df-6454a94d0f35',
@@ -128,7 +128,7 @@ Expected: `UPDATE 10`.
 
 2.3c: Quinta do Lago North (5 rows, 5 requeues of North)
 ```sql
-update public.whs_to_golf_course_map set reviewed_at = now()
+update public.whs_to_golf_course_map set reviewed_at = now(), reviewed_by = '8c240997-b6a1-408c-a953-794bc17ee35c'
 where reviewed_at is null and whs_course_id in (
  'c012ea60-2481-4da9-ac89-cb996ce4b79b','9131ac2e-8c0d-4ca7-8a0a-868f231a4a0d',
  'af012cc7-a890-4727-84a2-d9a02f78825e','b8d6140a-db91-41b1-a393-b00bbd4494e3',
@@ -138,7 +138,7 @@ Expected: `UPDATE 5`.
 
 2.3d: Quinta do Lago South (7 rows, 7 requeues of South)
 ```sql
-update public.whs_to_golf_course_map set reviewed_at = now()
+update public.whs_to_golf_course_map set reviewed_at = now(), reviewed_by = '8c240997-b6a1-408c-a953-794bc17ee35c'
 where reviewed_at is null and whs_course_id in (
  '07a006b5-bf58-4795-b93b-eb2ee3e3e217','5af056fd-930c-4fab-8426-394441b3c69d',
  'dbea8eed-d4d6-4508-b94a-437dd8ff5f72','471f59e3-5de4-4ff8-8ffb-4dcbd74f3383',
@@ -237,3 +237,11 @@ select
  (select count(*) from public.gam_round_stats grs join public.whs_scores ws on ws.id = grs.whs_score_id where grs.course_id is not null and ws.course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a','59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861')) as attributed;
 ```
 Undo: put the 2.4-pre values back with one update per row. Rounds come back through the attach trigger. **Legends:** Farleigh Purple, Burhill New and the West Malling record stay overstated until `recompute_course_legends` exists (item 7). That is the same open gap as Etchinghill and Farleigh Purple from this morning.
+
+## Ben's review (15:01), folded in
+
+- 2.3a–d now also set `reviewed_by = '8c240997-b6a1-408c-a953-794bc17ee35c'`.
+- The begin/rollback version of 2.4 is **superseded**. The SQL editor commits before any count is visible. Ben's replacement is a DO block: `GET DIAGNOSTICS` captures both counts and raises unless they are 5 and 55, so a wrong count rolls back automatically. Every future multi-statement change uses this self-checking shape.
+- Farleigh Purple loses 53 rounds of history in total (41 here and 12 this morning) until the Green and Orange courses exist. That is correct, not a regression. The courses-to-add list goes from 15 to 20.
+- The Addington Colt is held until 2.6 shows its claim order and round counts.
+- The admin "shared course" view is approved as a separate item after the seven.
