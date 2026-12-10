@@ -31133,6 +31133,10 @@ export type Database = {
           pos: number
         }[]
       }
+      resolve_whs_course_effective: {
+        Args: { p_country?: string; p_name: string }
+        Returns: string
+      }
       respond_coach_dates: {
         Args: { p_accept: boolean; p_link_id: string }
         Returns: Json
