@@ -107,6 +107,21 @@ Deno.serve(async (req) => {
     const recommendation = recommendationFor(consensus, attachThreshold);
     const matchMethod = methodFor(recommendation);
 
+    // Item 5 ruling: an unreadable threshold is an infrastructure failure, not
+    // a judgement. Record nothing; the course keeps no course id, so the next
+    // six-hourly orchestrator pass picks it up again. echo_review stays
+    // reserved for "a person must judge this".
+    if (attachThreshold === null) {
+      return json({
+        whs_course_id: whsId,
+        whs_name: whs.name,
+        consensus,
+        recommendation: "deferred",
+        match_method: null,
+        deferred_reason: "threshold_unreadable",
+      });
+    }
+
     if (!dryRun) {
       await persist(
         supabase,
