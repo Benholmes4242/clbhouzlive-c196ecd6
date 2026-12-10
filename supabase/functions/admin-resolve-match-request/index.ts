@@ -101,15 +101,18 @@ serve(async (req: Request) => {
         return json({ error: "whs_name required" }, 400, headers);
       }
 
-      const { error: aliasErr } = await svc.from("whs_course_aliases").insert({
-        course_id: reqRow.golf_course_id,
-        whs_name,
-        whs_name_norm: whs_name.toLowerCase().trim(),
-        match_method: "manual_request",
-      } as any);
+      // Through upsert_whs_course_alias (batch 5.3), not a raw insert: a raw
+      // insert hit the unique key on an existing fuzzy alias and the admin's
+      // correction was silently dropped while the request reported "matched".
+      const { error: aliasErr } = await svc.rpc("upsert_whs_course_alias", {
+        p_whs_name: whs_name,
+        p_whs_name_norm: whs_name.toLowerCase().trim(),
+        p_course_id: reqRow.golf_course_id,
+        p_match_method: "manual_request",
+      });
 
-      if (aliasErr && !/duplicate key|unique constraint/i.test(aliasErr.message)) {
-        return json({ error: `Alias insert failed: ${aliasErr.message}` }, 500, headers);
+      if (aliasErr) {
+        return json({ error: `Alias upsert failed: ${aliasErr.message}` }, 500, headers);
       }
 
       const { error: updErr } = await svc

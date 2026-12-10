@@ -185,3 +185,4 @@ Grants survive CREATE OR REPLACE. Verify (null country, as the app calls it): re
 
 ## 5.4b Delete (final)
 Returns full rows for undo; expect ≤ 39 rows (5.4a fanned out over duplicate WHS names). Verify: 5.4a → 0 rows.
+- 17:50 UTC: admin-resolve-match-request now writes through upsert_whs_course_alias (manual_request), was a raw insert that silently dropped corrections on duplicate key. Deployed. Untested live. An existing exact/normalised/manual alias still wins (5.3 rule).
