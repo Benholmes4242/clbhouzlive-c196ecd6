@@ -159,7 +159,7 @@ where m.golf_course_id is not null
 order by gc.name, m.matched_at;
 ```
 
-Expected: only unreviewed rows. They are either below 0.70, or a later, unreviewed member of one of the 24 shared-course groups. No exact count can be given ahead of time, because it depends on the review still under way. **Before batch 2 goes live this must return 0 rows, or only rows Ben has chosen to leave unattached.** Every row it returns would lose its rounds once the evaluator switches.
+Expected (Ben, 14:34): 25–35 rows, every one a later unreviewed member of a shared-course group. The low-confidence unreviewed rows were all corrected this afternoon. This is the review worklist, not a pass/fail check. **A row that is not a later member of a shared group is a finding, to be reported before batch 2.** The evaluator switch in batch 2 waits until each listed row is reviewed or corrected.
 
 Undo 1.3:
 
