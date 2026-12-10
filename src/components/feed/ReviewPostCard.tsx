@@ -118,13 +118,13 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   const top100Ids = useFeedReviewTop100();
   const isTop100 = top100Ids.has(review?.courseId ?? post.courseId ?? '');
   /* FEED MEDIA CHROME §7-8: course name (17px), the full region on its own
-     line, then the glass score tile. */
+     line, then the plain feed score row (Brief 142). */
   const scoreContents = <>
     <div data-review-glass-name style={{ minWidth: 0 }}>
       {courseName ? <CourseNameLink as="div" onNavigate={onOpenCourse} courseId={review?.courseId ?? post.courseId} wrapperStyle={{ pointerEvents: 'auto', minWidth: 0 }} textProps={{ 'data-review-course': '' }} style={{ ...COURSE_NAME_STYLE, fontSize: 17, fontWeight: 700, letterSpacing: undefined, lineHeight: 1.2, display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{courseName}</CourseNameLink> : null}
       {region ? <div data-review-region-line style={{ marginTop: 2, fontSize: 12.5, lineHeight: 1.3, color: A.MUTE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{region}</div> : null}
     </div>
-    <ReviewScoreRow variant="tile" overall={rating} breakdown={scores} style={{ marginTop: 10 }} />
+    <ReviewScoreRow variant="feed" overall={rating} breakdown={scores} style={{ marginTop: 10 }} />
   </>;
   const profileDate = dateLabel(post.createdAt);
   const pills = (

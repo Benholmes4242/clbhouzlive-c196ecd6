@@ -88,7 +88,7 @@ describe('Brief 103 — profile review card', () => {
     expect(c.querySelector('[data-pp99-band]')).toBeNull();
     expect(c.querySelector('[data-pp99-fade]')).toBeNull();
     const grid = c.querySelector('[data-review-grid-scores]')!;
-    expect(grid.querySelector('[data-review-score-row][data-variant="tile"]')).not.toBeNull();
+    expect(grid.querySelector('[data-review-score-row][data-variant="feed"]')).not.toBeNull();
     const media = c.querySelector('[data-media]')!;
     expect(media.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -101,7 +101,7 @@ describe('Brief 103 — profile review card', () => {
     const grid = c.querySelector('[data-feed-photo-grid]')!;
     expect(grid).not.toBeNull();
     const block = c.querySelector('[data-review-grid-scores]')!;
-    expect(block.querySelector('[data-variant="tile"]')).not.toBeNull();
+    expect(block.querySelector('[data-variant="feed"]')).not.toBeNull();
     expect(grid.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(c.querySelector('[data-pp99-band]')).toBeNull();
   });

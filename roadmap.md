@@ -149,3 +149,9 @@
 - [x] Implement release-on-arrival/quiet-hours rules and unchanged Addendum 10 notification, category, evaluator and pipeline-card requirements under that ruling.
 - [x] Run 630/630 affected tests across 35 files and four sequential shards, committing each record before the next; reconcile 13,154/1,087 → 13,170/1,089 (+16/+2) and deploy seven changed/requested functions; no publishing.
 - [ ] Ben hand-runs the pipeline and due-sweep definitions, schedules the five-minute due sweep, performs cutover job changes and checks live delivery/admin readback; see addendum-15-report.md.
+
+## Brief 142 — Plain feed review scores
+- [x] Replace only the media-first review tile with the signed-off shared feed row and responsive gaps.
+- [x] Apply only authorised existing-test edits and add feedScoreRow142 coverage.
+- [ ] Run affected tests, then four foreground shards, committing each JSON before the next.
+- [ ] Reconcile against 13,206 / 1,093 and write the report with every authorised edit.

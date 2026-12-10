@@ -36,7 +36,7 @@ describe('photo-grid review scores', () => {
       expect(block?.nextElementSibling?.querySelector('[data-footer]')).not.toBeNull();
       expect(block?.querySelector('[data-review-course]')?.textContent).toBe('Camiral');
       expect(block?.querySelector('[data-review-region-line]')?.textContent).toBe('Catalonia, Spain');
-      expect(block?.querySelector('[data-review-score-row][data-variant="tile"]')).not.toBeNull();
+      expect(block?.querySelector('[data-review-score-row][data-variant="feed"]')).not.toBeNull();
       expect(container.querySelector('[data-review-score-strip]')).toBeNull();
       expect(container.querySelector('[data-review-glass-fade]')).toBeNull();
       expect(media?.style.getPropertyValue('--review-glass-h')).toBe('');

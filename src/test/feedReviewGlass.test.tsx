@@ -40,7 +40,7 @@ describe('feed review glass', () => {
     const strip = container.querySelector('[data-review-grid-scores]');
     expect(strip?.querySelector('[data-course-name-link]')).not.toBeNull();
     expect(strip?.querySelector('[data-review-region-line]')?.textContent).toBe('Catalonia, Spain');
-    expect(strip?.querySelector('[data-review-score-row][data-variant="tile"]')).not.toBeNull();
+    expect(strip?.querySelector('[data-review-score-row][data-variant="feed"]')).not.toBeNull();
     const caption = container.querySelector('[data-caption-slot]');
     expect(caption?.querySelector('[data-review-course], [data-review-score-row], [data-review-glass-region]')).toBeNull();
     expect(caption?.querySelector('[data-review-body]')?.textContent).toBe('Member Review body');
