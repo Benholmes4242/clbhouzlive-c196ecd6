@@ -32438,6 +32438,25 @@ export type Database = {
           rounds: number
         }[]
       }
+      whs_mapping_attach_threshold: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      whs_mapping_is_failure_method: {
+        Args: { p_match_method: string }
+        Returns: boolean
+      }
+      whs_mapping_row_eligible: {
+        Args: {
+          p_golf_course_id: string
+          p_match_confidence: number
+          p_match_method: string
+          p_matched_at: string
+          p_reviewed_at: string
+          p_whs_course_id: string
+        }
+        Returns: boolean
+      }
       whs_score_publicly_visible: {
         Args: { p_score_id: string }
         Returns: boolean
