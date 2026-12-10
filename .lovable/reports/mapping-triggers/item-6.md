@@ -42,3 +42,15 @@ Pass: exactly 13 rows and every `row_ok` true — ten `protected` untouched with
 Fail, guard: any `protected` row false — fix has not held; do not repeat the restore until selection is corrected.
 Fail, engine: protected all true but any `control` false — selection excludes too much (or the pass did not run); a false clean, not a working fix.
 False-pass risks: running before the pass finishes (controls false → reads as engine fail, rerun later, not a pass); a missing map row gives null `row_ok`, which is not true, so it cannot pass.
+
+## Amendment 18:52 UTC — engine criterion raised one level
+Ben's amended query is authoritative: the control branch reads a table-wide `rows_attempted_in_pass` (rows with `echo_attempted_at >= 2026-12-11 00:00`) > 0. Pass stays 13 rows, `row_ok` all true. Zero attempted = pass not finished, not engine broken. The three control rows stay in the output as evidence for item 7's retry cap (track them at 00:00, 06:00, 12:00: fixed 0.300, no suggestion each time = the loop to cap).
+
+## Finding: orchestrator batch size (from code, gam-course-mapping-orchestrator/index.ts)
+- `BATCH_SIZE = 25` (line 27): at most 25 candidates per scheduled pass. `COURSES_MODE_MAX_IDS = 25` for named-list mode.
+- Order: whs_courses with no map row first, then retryable map rows, then `.slice(0, 25)`. No ordering on either read, so which retryable rows enter is not deterministic.
+- Defect: the two selection reads use `.limit(50000)`, but PostgREST returns at most 1000 rows (the same file's `pageAll` says so and pages correctly elsewhere). If either table exceeds 1000 rows, mapped courses past row 1000 are classed as "no map row", fill the front of the batch, and are then dropped at the pre-tier re-check as `skipped_already_mapped`. That is a candidate explanation for 15 attempted of 23 null rows with a batch of 25; it is an inference, not measured. Logs for the 18:00 run are not retrievable from here.
+- Measure (read-only, Ben):
+  `select (select count(*) from public.whs_to_golf_course_map) as map_rows, (select count(*) from public.whs_courses) as whs_courses;`
+  Either over 1000 confirms the truncation path is live.
+- Not fixed tonight: changing selection the night its first post-fix pass runs would confound the 00:00 check. Proposed fix (switch both reads to `pageAll`) waits for a ruling. Item 7's reconciliation must not assume one pass sees every candidate.
