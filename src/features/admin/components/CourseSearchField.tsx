@@ -57,7 +57,7 @@ export function useCourseSearch(
 }
 
 export default function CourseSearchField({
-  placeholder, initialQuery = '', onPick, autoFocus = false, disabled = false, whsCountry = null, compact = false,
+  placeholder, initialQuery = '', onPick, autoFocus = false, disabled = false, whsCountry = null, compact = false, popoverSpansRow = false,
 }: {
   placeholder: string;
   initialQuery?: string;
@@ -68,6 +68,8 @@ export default function CourseSearchField({
   whsCountry?: string | null;
   /** ADMIN_INBOX_V3 opt-in: 30px inset field with no border, 12px text. Default unchanged. */
   compact?: boolean;
+  /** Brief 152 opt-in: the popover positions against the caller's row, not the field. Default unchanged. */
+  popoverSpansRow?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
@@ -80,7 +82,7 @@ export default function CourseSearchField({
   const showPopover = open && query.trim().length >= 2;
 
   return (
-    <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+    <div style={{ position: popoverSpansRow ? 'static' : 'relative', flex: 1, minWidth: 0 }}>
       <label
         style={compact ? {
           display: 'flex', alignItems: 'center', gap: 7, height: 30, padding: '0 10px', boxSizing: 'border-box',
@@ -113,9 +115,10 @@ export default function CourseSearchField({
         <div
           role="listbox"
           style={{
-            position: 'absolute', top: 40, left: 0, right: 0, zIndex: 20,
+            position: 'absolute', top: popoverSpansRow ? 'calc(100% + 6px)' : 40, left: 0, right: 0, zIndex: 20,
             background: t.surface, border: `1px solid ${t.line}`, borderRadius: 10,
             boxShadow: t.shadowCard, overflow: 'hidden',
+            maxHeight: 'min(60vh, 420px)', overflowY: 'auto',
           }}
         >
           {searching && hits.length === 0 ? (
@@ -131,14 +134,14 @@ export default function CourseSearchField({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => { setOpen(false); onPick(h); }}
               style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px',
+                display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px',
                 background: 'transparent', border: 'none', cursor: 'pointer',
                 borderTop: i === 0 ? 'none' : `1px solid ${t.hairline}`,
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600, color: t.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.name}</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: t.ink, whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.3 }}>{h.name}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: 11, color: t.inkFaint }}>
-                {[h.sub_country, h.country].filter(Boolean).join(' \u00b7 ') || '\u2014'}
+                {[h.region, h.sub_country, h.country].filter(Boolean).join(' \u00b7 ') || '\u2014'}
                 <CandidateCountryFlag whsCountry={whsCountry} subCountry={h.sub_country} />
               </div>
             </button>

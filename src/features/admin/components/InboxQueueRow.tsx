@@ -155,7 +155,7 @@ export default function InboxQueueRow({ item, first, onOpen, onResolved, isFullA
           {item.closedOutcome ?? 'Closed'}
         </div>
       ) : (
-        <div style={{ marginTop: 9, display: 'flex', gap: 6, alignItems: 'center' }}>
+        <div data-action-row style={{ marginTop: 9, display: 'flex', gap: 6, alignItems: 'center', position: 'relative' }}>
           <ActionRow item={item} onOpen={onOpen} onResolved={onResolved} isFullAdmin={isFullAdmin} catalogueTotal={catalogueTotal} />
         </div>
       )}
@@ -261,6 +261,7 @@ function UnmatchedActions({ item, row, onResolved, catalogueTotal }: RowActionPr
             whsCountry={row.whs_country_name}
             onPick={(hit) => void link(hit.id)}
             compact
+            popoverSpansRow
           />
           <button type="button" disabled={busy} onClick={() => setCreateOpen(true)} style={btnOutline(busy)}>CREATE</button>
         </>
