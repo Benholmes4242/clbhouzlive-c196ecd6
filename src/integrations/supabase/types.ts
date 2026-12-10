@@ -4212,6 +4212,61 @@ export type Database = {
           },
         ]
       }
+      course_divergence_ledger: {
+        Row: {
+          cleared_at: string | null
+          cleared_by: string | null
+          confirmed_at: string | null
+          effective_course_id: string | null
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          rerun_requested_at: string | null
+          stored_course_id: string | null
+          whs_score_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleared_at?: string | null
+          cleared_by?: string | null
+          confirmed_at?: string | null
+          effective_course_id?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          rerun_requested_at?: string | null
+          stored_course_id?: string | null
+          whs_score_id: string
+        }
+        Update: {
+          cleared_at?: string | null
+          cleared_by?: string | null
+          confirmed_at?: string | null
+          effective_course_id?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          rerun_requested_at?: string | null
+          stored_course_id?: string | null
+          whs_score_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_divergence_ledger_whs_score_id_fkey"
+            columns: ["whs_score_id"]
+            isOneToOne: false
+            referencedRelation: "whs_friend_course_bests"
+            referencedColumns: ["best_score_id"]
+          },
+          {
+            foreignKeyName: "course_divergence_ledger_whs_score_id_fkey"
+            columns: ["whs_score_id"]
+            isOneToOne: false
+            referencedRelation: "whs_scores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_dna_profiles: {
         Row: {
           avg_cut_line: number | null
@@ -24977,6 +25032,10 @@ export type Database = {
         Returns: Json
       }
       get_admin_course_coverage: { Args: { p_limit?: number }; Returns: Json }
+      get_admin_course_divergence: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_admin_dashboard_glance: { Args: { p_tz?: string }; Returns: Json }
       get_admin_event_aggregates: {
         Args: {
