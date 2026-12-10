@@ -111,6 +111,33 @@ Deno.serve(async (req) => {
       return json(res);
     }
 
+    // RECOMPUTE COURSE LEGENDS (mapping-triggers design-2). Rebuilds every
+    // LEGEND_CATS board for the named courses from their CURRENT rounds, with
+    // no trigger round, so crown notices stay silent (isTriggerFreshForCrownNotice
+    // needs a trigger). Dry run unless apply === true. Ids are validated uuids
+    // and must exist in golf_courses; unknown ids are reported, never processed.
+    if (body?.action === "recompute_course_legends") {
+      const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const ids = Array.isArray(body?.course_ids) ? body.course_ids : null;
+      if (!ids || ids.length === 0 || ids.length > 50 || !ids.every((x: unknown) => typeof x === "string" && UUID.test(x))) {
+        return json({ ok: false, error: "course_ids must be 1-50 uuids" }, 400);
+      }
+      const { data: found, error: fErr } = await supabase.from("golf_courses").select("id, name").in("id", ids);
+      if (fErr) throw fErr;
+      const known = new Set((found ?? []).map((c: any) => c.id));
+      const unknown = ids.filter((x: string) => !known.has(x));
+      if (body?.apply !== true) return json({ ok: true, dry_run: true, courses: found, unknown });
+      const done: any[] = [];
+      for (const c of found ?? []) {
+        for (const cfg of LEGEND_CATS) await recomputeLegend(c.id, cfg);
+        await maybeEmitCrownDelta(c.id).catch((e) => {
+          console.warn("[gam-evaluator] maybeEmitCrownDelta failed", (e as Error).message);
+        });
+        done.push({ id: c.id, name: c.name, categories: LEGEND_CATS.length });
+      }
+      return json({ ok: true, applied: true, done, unknown });
+    }
+
     // Cron drain
 
     await reapStaleLocks();

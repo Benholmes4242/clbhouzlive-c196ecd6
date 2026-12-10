@@ -53,3 +53,16 @@ Known remaining gap, owned by item 7: a change to a *sibling* row (for example, 
 Item 7 includes both:
 - (a) Already-claimed re-run inside the single trigger, over the rows sharing OLD/NEW golf_course_id.
 - (b) **Yes to the safety net.** A once-daily reconciliation (1 run per day) compares every score's `gam_round_stats.course_id` with `whs_effective_golf_course(whs_scores.course_id)`. Each mismatch goes to the same ledger and Health amber count as a failed recompute, with Re-run, and is never auto-fixed silently. It runs outside the 08:00/14:00/20:00/02:00 UTC sync runs. Reason: a missed re-run otherwise leaves no second chance, as the July mapping proved by staying unnoticed until December.
+
+## 4.3 Deploy and recompute (10 Dec 2026)
+
+- 4.1 verify: `uses_gate = true, has_literal = false`. 4.2 verify: `AFTER INSERT OR UPDATE OF golf_course_id, match_confidence, reviewed_at, match_method, matched_at`.
+- `gam-evaluator` deployed with the effective-course read, then redeployed with the new `recompute_course_legends` action (body `{action, course_ids: uuid[1..50], apply}`; dry run unless `apply: true`; unknown ids reported, never processed; no trigger round, so crown notices are silent; `maybeEmitCrownDelta` per course). Caveat: the DB trigger `gam_legend_pulse_emit` on `gam_course_legends` writes the Activity mirror for `legend_lost` independently of the evaluator; whether it fires on a recompute-driven change is Ben's to confirm before apply.
+- Edge-function tests 41 → 45 (+4, new `recomputeCourseLegends_test.ts`).
+- Six courses awaiting ids from Ben (no SQL run here): Etchinghill, Farleigh Purple, Burhill New, West Malling, Stoke by Nayland Gainsborough, Cray Valley. Sequence: dry run → Ben checks names → apply.
+
+## Item 7 addendum — daily reconciliation requirements (approved)
+
+1. Age, not only count. Each mismatch row carries `first_seen_at` (kept across runs while the mismatch persists) and the panel shows elapsed time. Bands: under 1 day = a missed re-run; 1–7 days = stale; over 7 days = persistent, shown first.
+2. Systemic divergence. If one run finds more than 50 mismatches, or more than 5 courses each with more than 10, the panel shows one red "Reconciliation found a systemic divergence" line naming the courses involved with per-course counts and oldest age, instead of listing rows. Rows stay in the ledger; nothing is fixed automatically. Below that, amber rows per round with Re-run.
+3. Runs once daily clear of 08:00/14:00/20:00/02:00 UTC syncs.
