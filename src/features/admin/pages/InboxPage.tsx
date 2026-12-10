@@ -72,7 +72,8 @@ function useWorkbenchCount(enabled: boolean) {
       const { count: n } = await supabase
         .from('whs_to_golf_course_map' as any)
         .select('whs_course_id', { count: 'exact', head: true })
-        .is('golf_course_id', null);
+        .is('golf_course_id', null)
+        .neq('match_method', 'not_a_venue');
       if (!cancelled) setCount(n ?? 0);
     })();
     return () => { cancelled = true; };

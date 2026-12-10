@@ -77,6 +77,7 @@ async function fetchQueue(): Promise<QueueRow[]> {
        whs_courses:whs_course_id ( name, country_name )`
     )
     .is('golf_course_id', null)
+    .neq('match_method', 'not_a_venue')
     .limit(500);
   if (mapErr) throw mapErr;
 
