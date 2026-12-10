@@ -158,3 +158,30 @@ Expected: the same rows as 5.4a. Verify: re-run 5.4a → zero rows. Undo: re-ins
 - "London-International" (method manual) and "Marlborough" (method normalised) are outside the 5.3 upgrade set and can never self-correct; deletion is the only route.
 - A human-set (manual) alias is wrong: the alias-table equivalent of Stoke by Nayland. A review proves someone looked, not that they were shown enough to decide.
 - 5.4b HELD: not written until the name-resolved list is read. Rows where the alias looks right and the mapping wrong become mapping corrections instead.
+
+## Verdict (Ben, 17:42 UTC)
+All 39 aliases delete. Separate items after 5.4b: (1) The Warwickshire Earls mapped to Castle: mapping correction, Stoke by Nayland pattern; (2) Belfry Brabazon duplicate golf_courses records: dedupe, confirm which carries rounds first; (3) Trump International Old vs generic Aberdeen record: duplicate plus precision. Catalogue notes: Orpington Golf Centre / Cray Valley duplicate (Cray Valley correct); "St Mellion (Nicholas)" typo for Nicklaus. Barnham Broom Hill = Steel: mapping right, unreachable by name matching.
+
+## 5.2b Duplicate names that agree resolve (run BEFORE 5.4b)
+```sql
+create or replace function public.resolve_whs_course_effective(p_name text, p_country text default null)
+returns uuid language sql stable security definer set search_path = public
+as $$
+  with hits as (
+    select e.golf_course_id
+    from public.whs_courses w
+    left join public.whs_effective_course_map e on e.whs_course_id = w.id
+    where lower(trim(w.name)) = lower(trim(p_name))
+      and (p_country is null or lower(trim(w.country_name)) = lower(trim(p_country)))
+  )
+  select case when count(*) > 0
+               and count(golf_course_id) = count(*)
+               and count(distinct golf_course_id) = 1
+              then min(golf_course_id::text)::uuid end
+  from hits
+$$;
+```
+Grants survive CREATE OR REPLACE. Verify (null country, as the app calls it): resolved > 551, St Andrews Old Course → 9bcbd3c5…. Undo: re-run 5.2.
+
+## 5.4b Delete (final)
+Returns full rows for undo; expect ≤ 39 rows (5.4a fanned out over duplicate WHS names). Verify: 5.4a → 0 rows.
