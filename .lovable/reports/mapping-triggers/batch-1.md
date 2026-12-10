@@ -132,7 +132,7 @@ select
 
 Expected: one row, `reviewed = true, confident = true, below_gate = false, failure_method = false, no_course = false`.
 
-Verify 1.3b: reviewed rows are never refused.
+Verify 1.3b: **regression guard, not a data test.** It cannot fail by construction against today's 1.3 and only catches a future edit that refuses reviewed rows.
 
 ```sql
 select count(*) as reviewed_but_ineligible
@@ -161,16 +161,10 @@ order by gc.name, m.matched_at;
 
 Expected (Ben, 14:34): 25–35 rows, every one a later unreviewed member of a shared-course group. The low-confidence unreviewed rows were all corrected this afternoon. This is the review worklist, not a pass/fail check. **A row that is not a later member of a shared group is a finding, to be reported before batch 2.** The evaluator switch in batch 2 waits until each listed row is reviewed or corrected.
 
-Undo 1.3:
+Undo 1.3 (explicit types, per Ben's review):
 
 ```sql
-drop function if exists public.whs_mapping_row_eligible(
-  public.whs_to_golf_course_map.whs_course_id%type,
-  public.whs_to_golf_course_map.golf_course_id%type,
-  public.whs_to_golf_course_map.match_method%type,
-  public.whs_to_golf_course_map.match_confidence%type,
-  public.whs_to_golf_course_map.reviewed_at%type,
-  public.whs_to_golf_course_map.matched_at%type);
+drop function if exists public.whs_mapping_row_eligible(uuid, uuid, text, numeric, timestamptz, timestamptz);
 ```
 
 Undo order if everything must go: 1.3, then 1.2, then 1.1.
@@ -178,3 +172,9 @@ Undo order if everything must go: 1.3, then 1.2, then 1.1.
 ## Next batch, after Ben reports
 
 Batch 2: the check constraint, validated from the start (zero rows conflict, confirmed by Ben). Then the effective-course view and function, with the evaluator switching first. The evaluator switch stays held until 1.3c returns 0.
+
+## Review notes folded in (Ben, 14:37)
+
+- **Failure methods:** `not_a_venue` is missing from 1.2. Batch 2 recreates 1.2 with it. `manual_club_level` is deliberately **not** a failure method, because it is a human-approved venue-level mapping and passes the gate. `trigram_medium`, `echo_consensus` and `echo_consensus_majority` are not failure methods either. They pass only on confidence (and Echo is tightened in item 5).
+- **Known property of first-claim:** a blocking row `o` is not itself put through the gate. An earlier row that is unreviewed and below 0.70, or that has a failure method, would still block. Today no such row exists: low-confidence unreviewed rows were all corrected, and no course sits with a failure method. Once batch 2's check constraint is in, the failure-method case cannot arise. This is deliberate, guarded by the constraint, and not an oversight.
+- **Worklist ordering noise:** repairs made today reset `matched_at`, so a repaired row can lose its first claim to an older sibling (Islantilla: Azul Verde and Amar Verde are listed, Azul Amar is not). This is expected wherever today's repairs touched a shared group. It is not a finding.
