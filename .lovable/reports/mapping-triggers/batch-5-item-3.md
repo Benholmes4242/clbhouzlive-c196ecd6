@@ -186,3 +186,8 @@ Grants survive CREATE OR REPLACE. Verify (null country, as the app calls it): re
 ## 5.4b Delete (final)
 Returns full rows for undo; expect ≤ 39 rows (5.4a fanned out over duplicate WHS names). Verify: 5.4a → 0 rows.
 - 17:50 UTC: admin-resolve-match-request now writes through upsert_whs_course_alias (manual_request), was a raw insert that silently dropped corrections on duplicate key. Deployed. Untested live. An existing exact/normalised/manual alias still wins (5.3 rule).
+
+## 17:48 UTC: Ben accepted 5.2b/5.4b; expect 38 distinct alias rows (St Andrews Old Course listed twice in 5.4a over one alias). Anything else: stop.
+- 5.4b reshaped to the batch-2 self-checking DO block (raises unless 38), with a read-only snapshot first for the undo.
+- 5.4c cross-reference: whs_course_match_requests records status 'matched' + resolved_at + whs_course_name + golf_course_id. Run before 5.4b (it reads the aliases).
+- Rule (pairs with the batch-2 self-checking rule, same principle from the other end): a write path that reports success on a swallowed error is worse than one that fails. A failure gets retried; a false success gets trusted.
