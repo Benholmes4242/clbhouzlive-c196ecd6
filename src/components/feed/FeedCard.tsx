@@ -1005,7 +1005,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         activeMediaIndex={visibleSlide}
         media={items.length ? renderMedia(layout !== 'mediaFirst') : null}
         footer={renderFooter(14, true)}
-        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment })}
+        mediaFirstFooter={(caption) => renderFooter(14, true, { caption, addComment, actionsTop: 14 })}
         {...(ownerCard ? { profileCard: true } : {})}
       />
     );

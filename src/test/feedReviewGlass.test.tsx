@@ -43,8 +43,9 @@ describe('feed review glass', () => {
     expect(strip?.querySelector('[data-review-verdict]')).not.toBeNull();
     const caption = container.querySelector('[data-caption-slot]');
     expect(caption?.querySelector('[data-review-course], [data-review-score-row], [data-review-glass-region]')).toBeNull();
-    expect(caption?.querySelector('[data-review-body]')?.textContent).toBe('Member Review body');
-    expect(caption?.querySelector('[data-review-cta]')).not.toBeNull();
+    expect(container.querySelector('[data-review-body]')?.textContent).toBe('Member Review body');
+    expect(container.querySelector('[data-review-cta]')).not.toBeNull();
+    expect(container.querySelector('[data-caption-slot] [data-review-body], [data-caption-slot] [data-review-cta]')).toBeNull();
   });
   it('(a2) region falls back to subcountry then joins the country, de-duplicated', () => {
     for (const [courseRegion, courseSubCountry, expected] of [['', 'Girona', 'Girona, Spain'], ['', '', 'Spain'], ['Spain', '', 'Spain']]) {

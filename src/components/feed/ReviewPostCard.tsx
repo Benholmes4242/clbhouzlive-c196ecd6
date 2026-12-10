@@ -177,7 +177,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
       <ReviewScoreRow overall={rating} breakdown={scores} style={{ flex: 'none', padding: `0 ${GUTTER}px 14px` }} />
       </> : null}
       {body ? (
-        <div data-review-body-wrap style={{ flex: 'none', display: 'flex', padding: `0 ${GUTTER}px 6px` }}>
+        <div data-review-body-wrap style={{ flex: 'none', display: 'flex', padding: mediaLeads ? '10px 16px 0' : `0 ${GUTTER}px 6px` }}>
           <div data-review-body style={{ fontSize: 15, lineHeight: 1.4, color: A.INK, ...REVIEW_BODY_CLAMP }}>
             {mediaLeads ? <><span data-review-body-lead style={{ fontWeight: 600, color: A.INK }}>{post.displayName}</span>{' '}</> : null}
             <MentionText text={body} />
@@ -185,7 +185,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
         </div>
       ) : null}
       <button type="button" data-review-cta onClick={(e) => { e.stopPropagation(); onReadReview(e); }}
-        style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 4, padding: `0 ${GUTTER}px 12px`, background: 'transparent', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: A.INK }}>
+        style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 4, padding: mediaLeads ? (body ? '6px 16px 0' : '10px 16px 0') : `0 ${GUTTER}px 12px`, background: 'transparent', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: A.INK }}>
         {t('feed.reviewPost.readFullReview')}
         <span aria-hidden style={{ color: T40 }}>{'\u203A'}</span>
       </button>
@@ -278,9 +278,11 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
       ) : null}
 
       {showGridScores ? <div data-review-grid-scores>{scoreContents}</div> : null}
+      {/* Brief 147: media-first reviews read first, then the social parts. */}
+      {isMediaFirst && mediaFirstFooter && mediaLeads ? reviewBlock : null}
 
       {/* G — engagement, unchanged objects */}
-      <div style={{ flex: 'none' }}>{isMediaFirst && mediaFirstFooter ? mediaFirstFooter(mediaLeads ? reviewBlock : null) : <>{mediaLeads ? reviewBlock : null}{footer}</>}</div>
+      <div style={{ flex: 'none' }}>{isMediaFirst && mediaFirstFooter ? mediaFirstFooter(null) : <>{mediaLeads ? reviewBlock : null}{footer}</>}</div>
       {people && onPlayedWithProfile && <PlayedWithSheet open={withSheetOpen} people={people} onClose={() => setWithSheetOpen(false)} onOpenProfile={onPlayedWithProfile} />}
     </article>
   );
