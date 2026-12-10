@@ -131,3 +131,17 @@ select
 ```
 Undo: write the pre-capture values back. Rounds return through the attach trigger.
 Side effects: the mapping triggers fire on one row. The attach gate fails at confidence 0, and a requeue of 2 scores is possible and harmless. Stoke by Nayland Gainsborough legends stay overstated until recompute (item 7).
+
+## 2.4b HELD (Ben, 15:18)
+The expected round count of 2 was wrong. It belonged to the Gainsborough mapping (ccdfc5b4), not the Constable (db56661f). 2.4b will be reissued with the figures measured live by the query below.
+
+**Rule:** never inherit an expected count from prose. Every self-checking block's expected figures come from a live query run immediately beforehand, quoted in the report together with that query.
+
+Count query for 2.4b (read-only):
+```sql
+select
+ (select count(*) from public.whs_scores where course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4') as whs_scores_rows,
+ (select count(*) from public.gam_round_stats grs join public.whs_scores ws on ws.id = grs.whs_score_id
+   where ws.course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4' and grs.course_id is not null) as attributed_rows;
+```
+3.1c answered: 0, because the Colt was ruled a variant and blessed.
