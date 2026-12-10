@@ -10,7 +10,7 @@ import type { LatestReview } from '@/components/explore-tab-new/courseled/hooks/
 import { useContentReactions } from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
 import { useStoryEngagement } from '@/features/stories/useStoryEngagement';
 import { railReviews, type RailEngagement } from '../ReviewRailSlot';
-import { isCompleteReview } from './LatestReviewsSection';
+import { isCompleteReview } from './completeReview';
 
 export function latestReviewRailIds(reviews: readonly LatestReview[]): string[] {
   return railReviews(reviews.filter(isCompleteReview)).map((r) => r.reviewId).filter((id): id is string => !!id);
