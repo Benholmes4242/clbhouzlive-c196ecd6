@@ -7,7 +7,8 @@ import { courseSubScoreTone } from '@/features/courses/components/holes/analytic
 interface CourseCommunityRatingProps {
   rating: number;
   className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  /** 'row' (Brief 151 §5, opt-in): the search row's right column — 15px / 700, right-aligned, min-width 30. */
+  size?: 'sm' | 'md' | 'lg' | 'row';
   /** Show the Clbhouz orange logomark to the left of the rating */
   showLogo?: boolean;
   /** Force the rating text to foreground color regardless of tier */
@@ -38,16 +39,23 @@ export const CourseCommunityRating: React.FC<CourseCommunityRatingProps> = ({
     sm: 'text-xs',
     md: 'text-sm',
     lg: 'text-base',
+    row: 'text-[15px]',
   }[size];
 
   const logoSize = {
     sm: 'w-3.5 h-3.5',
     md: 'w-4 h-4',
     lg: 'w-[18px] h-[18px]',
+    row: 'w-4 h-4',
   }[size];
+  const isRow = size === 'row';
 
   return (
-    <div className={`flex items-center flex-shrink-0 gap-1.5 ${className}`}>
+    <div
+      className={`flex items-center flex-shrink-0 gap-1.5 ${isRow ? 'justify-end' : ''} ${className}`}
+      style={isRow ? { minWidth: 30, textAlign: 'right' } : undefined}
+      data-rating-size={isRow ? 'row' : undefined}
+    >
       {showLogo && (
         <img
           src="/assets/logomark-orange.png"
@@ -59,7 +67,7 @@ export const CourseCommunityRating: React.FC<CourseCommunityRatingProps> = ({
       <span
         className={cn(
           textClasses,
-          'font-semibold tabular-nums',
+          isRow ? 'font-bold tabular-nums' : 'font-semibold tabular-nums',
           forceNeutral && !onDark ? 'text-foreground' : ''
         )}
         style={

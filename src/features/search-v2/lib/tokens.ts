@@ -39,6 +39,12 @@ export const S = {
 /** The one row press treatment for all eight row types. */
 export const ROW_PRESS = 'active:bg-white/[0.04]';
 
-/** The one row geometry for all eight row types. */
+/** The one row geometry for all eight row types (Brief 151 §1: 10px top/bottom, 64 min). */
 export const ROW_BASE =
-  `w-full flex items-center gap-3 px-4 min-h-[60px] text-left ${ROW_PRESS}`;
+  `w-full flex items-center gap-3 px-4 py-[10px] min-h-[64px] text-left ${ROW_PRESS}`;
+
+/** Brief 151 §1 — row title and subline type. */
+export const ROW_TITLE = { fontSize: 15, fontWeight: 500, color: S.INK, lineHeight: 1.3 } as const;
+export const ROW_SUB = { fontSize: 13, color: S.QUIET, marginTop: 3 } as const;
+/** Brief 151 §2 — every overlay section heading. */
+export const HEADING_PAD = '20px 16px 6px';

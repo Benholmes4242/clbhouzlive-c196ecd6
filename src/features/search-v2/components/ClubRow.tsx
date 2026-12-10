@@ -2,7 +2,7 @@ import type { ClubHit } from '../lib/searchNavigation';
 import { BusinessName } from '@/features/pro-verification/AccountName';
 import { Highlight } from './Highlight';
 import { ResultTile } from './ResultTile';
-import { ROW_BASE, S } from '../lib/tokens';
+import { ROW_BASE, ROW_SUB, ROW_TITLE } from '../lib/tokens';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { avatarFallbackFill, AVATAR_FALLBACK_INK, getInitialsFromName } from '@/lib/avatarFallback';
 
@@ -40,11 +40,11 @@ export function ClubRow({ club, query, onSelect, subline }: Props) {
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <BusinessName businessId={club.id}><p className="text-[15px] font-medium truncate" style={{ color: S.INK }}>
+        <BusinessName businessId={club.id}><p className="text-[15px] font-medium truncate" style={ROW_TITLE}>
           <Highlight text={club.name} query={query} />
         </p></BusinessName>
         {sub && (
-          <p className="text-[13px] truncate" style={{ color: S.QUIET }}>
+          <p className="text-[13px] truncate" style={ROW_SUB}>
             {sub}
           </p>
         )}

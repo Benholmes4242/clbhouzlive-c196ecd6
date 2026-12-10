@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { useTranslation } from 'react-i18next';
 import { suggestionReasonLine } from '@/features/social-suggestions/suggestionReasonLine';
-import { Check, Zap } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { PlayerInitialAvatar } from '@/features/tourhub/_shared/PlayerInitialAvatar';
 import { getPlayerHeadshotCandidates } from '@/utils/playerHeadshot';
@@ -24,7 +24,7 @@ import { useFollowState } from '@/hooks/useFollowState';
 import { useToggleFollow } from '@/hooks/useToggleFollow';
 import { isAnyMajor } from '@/features/tourhub/utils/majorScope';
 import CountryFlag from '@/components/ui/country-flag';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CourseRow } from './CourseRow';
 import { useUserAnalyticsCourses } from '@/hooks/gam/useUserAnalyticsCourses';
 import YourCourseAnalyticsSheet from '@/features/profile-sheet-v2/components/YourCourseAnalyticsSheet';
@@ -34,8 +34,14 @@ import {
   type EmptyStateSuggestion,
 } from '../hooks/useSearchEmptyStateV2';
 import { navCourse } from '../lib/searchNavigation';
+import type { RecentEntity } from '../hooks/useRecentSearchesV2';
+import { useCourseThumbnails } from '../hooks/useCourseThumbnails';
+import { courseEntity, personEntity, playerEntity, yourCoursesParts } from '../lib/rowLines';
+import { TOUR_DISPLAY } from '@/features/clubhouse-tour/tourSlotRules';
+import { TOUR_LIVE_GREEN } from '@/features/tourhub/_shared/tokens';
+import { SECTION_TITLE } from '@/lib/tokens/type';
 import { A as ANALYTICAL, KICKER } from '@/features/courses/components/holes/analytical/tokens';
-import { A, ROW_BASE, S } from '../lib/tokens';
+import { A, HEADING_PAD, ROW_BASE, ROW_SUB, ROW_TITLE, S } from '../lib/tokens';
 
 
 /** How many of the member's courses the zero state lists before See all. */
@@ -43,9 +49,19 @@ const YOUR_COURSES_SHOWN = 3;
 
 interface Props {
   onSelect: () => void; // called before navigation (parent uses to close)
+  /** Brief 151 §3: every row opened here saves the entity to Recent. */
+  onEntity?: (e: RecentEntity) => void;
 }
 
-export function SearchEmptyState({ onSelect }: Props) {
+/** Brief 151 §4: tour name from TOUR_DISPLAY; unknown slug → none. There is
+ *  no shared normaliseTourSlug in the codebase; the slug is lower-cased and
+ *  trimmed, as resolveTourSlot does with tour_name. */
+export function liveTourName(slug: string | null | undefined): string | null {
+  const k = (slug ?? '').trim().toLowerCase();
+  return (TOUR_DISPLAY as Record<string, string>)[k] ?? null;
+}
+
+export function SearchEmptyState({ onSelect, onEntity }: Props) {
   const { data, isLoading, isError, refetch } = useSearchEmptyStateV2(true);
   const navigate = useNavigate();
 
@@ -63,10 +79,16 @@ export function SearchEmptyState({ onSelect }: Props) {
   const [allCoursesOpen, setAllCoursesOpen] = useState(false);
 
   const liveEvent = event?.is_live ? event : null;
-  const eyebrowLabel = liveEvent
-    ? `IN ACTION AT ${liveEvent.name.toUpperCase()}`
-    : 'TOUR PLAYERS';
+  const liveTour = liveEvent ? liveTourName(liveEvent.tour_slug) : null;
   const isMajorEvent = liveEvent ? isAnyMajor(liveEvent.name) : false;
+  const courseIds = useMemo(
+    () => [...yourCourses.map((c) => c.course_id), ...courses.map((c) => c.id)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [yourCourses.map((c) => c.course_id).join('|'), courses.map((c) => c.id).join('|')],
+  );
+  // One read for the two course lists on this screen.
+  const thumbs = useCourseThumbnails(courseIds);
+  const thumbFor = (id: string) => thumbs?.get(id) ?? null;
   const showPlayersRail = isLoading || players.length > 0;
 
   if (isError) {
@@ -111,11 +133,25 @@ export function SearchEmptyState({ onSelect }: Props) {
       {/* ============ IN ACTION rail ============ */}
       {showPlayersRail && (
         <>
-          <SectionEyebrow
-            label={eyebrowLabel}
-            gold={isMajorEvent}
-            rightChip={liveEvent ? <LiveChip /> : null}
-          />
+          {liveEvent ? (
+            <>
+              <div data-live-eyebrow style={{ display: 'flex', alignItems: 'center', padding: HEADING_PAD }}>
+                <span style={{ ...KICKER, display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }} data-gold={isMajorEvent || undefined}>
+                  <i
+                    aria-hidden
+                    data-live-dot
+                    style={{ width: 7, height: 7, borderRadius: '50%', background: TOUR_LIVE_GREEN, boxShadow: '0 0 0 3px rgba(52,215,127,0.18)', flexShrink: 0 }}
+                  />
+                  <span className="truncate">{liveTour ? `Live now \u00B7 ${liveTour}` : 'Live now'}</span>
+                </span>
+              </div>
+              <h3 data-live-title style={{ ...SECTION_TITLE, color: S.INK, padding: '4px 16px 12px', margin: 0, whiteSpace: 'normal' }}>
+                {liveEvent.name}
+              </h3>
+            </>
+          ) : (
+            <SectionEyebrow label="Tour players" gold={isMajorEvent} />
+          )}
           {isLoading && players.length === 0 ? (
             <PlayerRailSkeleton />
           ) : (
@@ -134,6 +170,7 @@ export function SearchEmptyState({ onSelect }: Props) {
                   player={p}
                   tourSlug={liveEvent?.tour_slug ?? event?.tour_slug ?? 'pga'}
                   onTap={() => {
+                    onEntity?.(playerEntity({ id: p.id, full_name: p.full_name, country: p.country, country_code: p.country_code }));
                     onSelect();
                     navigate(`/tourhub/player/${p.id}`);
                   }}
@@ -160,18 +197,32 @@ export function SearchEmptyState({ onSelect }: Props) {
             }
           />
           <div>
-            {yourCourses.map((c) => (
-              <CourseRow
-                key={c.course_id}
-                course={{ id: c.course_id, name: c.course_name }}
-                query=""
-                ownRoundsTone={A.AMBER}
-                onSelect={() => {
-                  onSelect();
-                  navCourse(navigate, { id: c.course_id, name: c.course_name });
-                }}
-              />
-            ))}
+            {yourCourses.map((c) => {
+              const parts = yourCoursesParts(c);
+              const hit = { id: c.course_id, name: c.course_name };
+              return (
+                <CourseRow
+                  key={c.course_id}
+                  course={hit}
+                  query=""
+                  thumbUrl={thumbFor(c.course_id)}
+                  hideRating
+                  figures={
+                    parts.rounds || parts.rest.length ? (
+                      <span data-your-course-line>
+                        {parts.rounds && <strong style={{ color: S.INK, fontWeight: 600 }}>{parts.rounds}</strong>}
+                        {parts.rest.length > 0 && `${parts.rounds ? ' · ' : ''}${parts.rest.join(' · ')}`}
+                      </span>
+                    ) : null
+                  }
+                  onSelect={() => {
+                    onEntity?.(courseEntity(hit, thumbFor(c.course_id)));
+                    onSelect();
+                    navCourse(navigate, hit);
+                  }}
+                />
+              );
+            })}
           </div>
           <YourCourseAnalyticsSheet
             open={allCoursesOpen}
@@ -199,6 +250,7 @@ export function SearchEmptyState({ onSelect }: Props) {
                   key={s.id}
                   suggestion={s}
                   onSelect={() => {
+                    onEntity?.(personEntity({ id: s.id, display_name: s.display_name ?? null, username: s.username ?? null, profile_photo_url: s.profile_photo_url ?? null }));
                     onSelect();
                     navigate(`/profile/${s.username ?? s.id}`);
                   }}
@@ -222,7 +274,9 @@ export function SearchEmptyState({ onSelect }: Props) {
                   key={c.id}
                   course={c}
                   query=""
+                  thumbUrl={thumbFor(c.id)}
                   onSelect={() => {
+                    onEntity?.(courseEntity(c, thumbFor(c.id)));
                     onSelect();
                     navCourse(navigate, c);
                   }}
@@ -254,7 +308,7 @@ function SectionEyebrow({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '18px 16px 8px',
+        padding: HEADING_PAD,
         gap: 8,
       }}
     >
@@ -264,30 +318,6 @@ function SectionEyebrow({
       </span>
       {rightChip}
     </div>
-  );
-}
-
-function LiveChip() {
-  return (
-    <span
-      className="animate-pulse"
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '4px 10px',
-        borderRadius: 999,
-        // ACCENT, not a fault: white label over the live green chip.
-        background: '#22C55E',
-        color: '#fff',
-        fontSize: 12,
-        fontWeight: 600,
-        letterSpacing: '0.02em',
-      }}
-    >
-      <Zap style={{ width: 12, height: 12 }} />
-      LIVE
-    </span>
   );
 }
 
@@ -406,10 +436,10 @@ function SuggestionRow({
         ringColor={DARK_HAIRLINE}
       />
       <div className="flex-1 min-w-0">
-        <ProMemberName userId={suggestion.id}><p className="text-[15px] font-medium truncate" style={{ color: S.INK }}>
+        <ProMemberName userId={suggestion.id}><p className="text-[15px] font-medium truncate" style={ROW_TITLE}>
           {name}
         </p></ProMemberName>
-        <p className="text-[13px] truncate" style={{ color: S.QUIET }}>
+        <p className="text-[13px] truncate" style={ROW_SUB}>
           {suggestionReasonLine(suggestion, t)}
         </p>
       </div>
@@ -490,7 +520,7 @@ function PeopleSkeleton() {
   return (
     <div>
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 px-4 min-h-[60px]">
+        <div key={i} className="flex items-center gap-3 px-4 py-[10px] min-h-[64px]">
           <div
             className="clb-shimmer-dark shrink-0"
             style={{ width: 42, height: 42, borderRadius: '34%' }}
@@ -513,10 +543,10 @@ function CoursesSkeleton() {
   return (
     <div>
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 px-4 min-h-[60px]">
+        <div key={i} className="flex items-center gap-3 px-4 py-[10px] min-h-[64px]">
           <div
             className="clb-shimmer-dark shrink-0"
-            style={{ width: 42, height: 42, borderRadius: 12 }}
+            style={{ width: 44, height: 44, borderRadius: 12 }}
           />
           <div className="flex-1 space-y-2">
             <div className="h-3.5 w-40 rounded clb-shimmer-dark" />

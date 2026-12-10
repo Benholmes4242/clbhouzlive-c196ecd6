@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PlayerHit } from '../lib/searchNavigation';
 import { Highlight } from './Highlight';
 import { ResultTile, TILE_INITIALS } from './ResultTile';
-import { ROW_BASE, S } from '../lib/tokens';
+import { ROW_BASE, ROW_SUB, ROW_TITLE } from '../lib/tokens';
+import CountryFlag from '@/components/ui/country-flag';
+import { countryCase } from '../lib/rowLines';
 import { resolvePlayerAvatarCandidates } from '@/features/tourhub/_shared/resolvePlayerAvatar';
 
 interface Props { player: PlayerHit; query: string; onSelect: () => void }
@@ -61,11 +63,19 @@ export function PlayerRow({ player, query, onSelect }: Props) {
         ) : null}
       </ResultTile>
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-medium truncate" style={{ color: S.INK }}>
+        <p className="text-[15px] font-medium truncate" style={ROW_TITLE}>
           <Highlight text={player.full_name} query={query} />
         </p>
-        <p className="text-[13px] truncate" style={{ color: S.QUIET }}>
-          {player.country ?? 'Tour player'}
+        {/* Brief 151 §8: flag, then the country in normal case. */}
+        <p className="text-[13px] truncate flex items-center" style={ROW_SUB}>
+          {countryCase(player.country) ? (
+            <>
+              <span data-player-flag style={{ marginRight: 6, display: 'inline-flex', flexShrink: 0 }}>
+                <CountryFlag country={player.country_code || player.country} size="sm" />
+              </span>
+              <span className="truncate">{countryCase(player.country)}</span>
+            </>
+          ) : 'Tour player'}
         </p>
       </div>
     </button>

@@ -14,7 +14,7 @@ vi.mock('@/features/pro-verification/ProLabel', () => ({
 vi.mock('@/features/search-v2/components/SearchEmptyState', () => ({ SearchEmptyState: () => null }));
 vi.mock('@/features/search-v2/components/RequestCourseCTAV2', () => ({ RequestCourseCTAV2: () => null }));
 vi.mock('@/features/search-v2/hooks/useRecentSearchesV2', () => ({
-  useRecentSearchesV2: () => ({ items: [], save: () => {}, clear: () => {} }),
+  useRecentSearchesV2: () => ({ items: [], save: () => {}, clear: () => {}, saveEntity: () => {}, remove: () => {} }),
 }));
 vi.mock('@/lib/routeChrome', () => ({ claimOverlayChrome: () => {}, releaseOverlayChrome: () => {} }));
 vi.mock('@/lib/bodyScrollLock', () => ({ lockBodyScroll: () => {}, unlockBodyScroll: () => {} }));

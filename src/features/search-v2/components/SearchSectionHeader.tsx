@@ -1,6 +1,7 @@
 import type React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
+import { HEADING_PAD } from '../lib/tokens';
 import { SECTION_EYEBROW, LABEL as LABEL_METRICS } from '@/lib/tokens/type';
 
 /**
@@ -30,7 +31,7 @@ export function SearchSectionHeader({ label, onSeeAll, right }: Props) {
         display: 'flex',
         alignItems: 'baseline',
         justifyContent: 'space-between',
-        padding: '16px 16px 12px',
+        padding: HEADING_PAD,
       }}
     >
       <span style={KICKER}>{label}</span>

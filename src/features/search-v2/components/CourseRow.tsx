@@ -1,63 +1,50 @@
-import { MapPin } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import type React from 'react';
 import type { CourseHit } from '../lib/searchNavigation';
 import { Highlight } from './Highlight';
 import { CourseCommunityRating } from '@/components/courses/CourseCommunityRating';
-import { BarChartGlyph } from '@/components/courses/YourStatsChip';
 import { useUserStatsRoundsForCourse } from '@/contexts/UserStatsCoursesContext';
-import { A, KICKER, NUM } from '@/features/courses/components/holes/analytical/tokens';
-import { ResultTile } from './ResultTile';
-import { ROW_BASE, S } from '../lib/tokens';
+import { CourseTile } from './CourseTile';
+import { ROW_BASE, ROW_SUB, ROW_TITLE, S } from '../lib/tokens';
+import { roundsWord } from '../lib/rowLines';
 
 interface Props {
   course: CourseHit;
   query: string;
   onSelect: () => void;
-  /** Colour of the "Your rounds" marker. Omitted = today's KICKER tone; the
-   *  zero state's "Your courses" passes A.AMBER, the viewing member's colour. */
-  ownRoundsTone?: string;
+  /** Brief 151 §5: the list's thumbnail (parent reads them once per list). */
+  thumbUrl?: string | null;
+  /** Brief 151 §6: Your courses replaces the subline with the member's figures. */
+  figures?: React.ReactNode;
+  /** Brief 151 §6: Your courses rows carry no rating column. */
+  hideRating?: boolean;
 }
 
-export function CourseRow({ course, query, onSelect, ownRoundsTone }: Props) {
-  const { t } = useTranslation('courses');
-  const sub = [course.sub_country, course.country].filter(Boolean).join(', ');
-  const yourStatsRounds = useUserStatsRoundsForCourse(course.id);
+/** Brief 151 §5 — photo tile, name up to two lines, one-line subline,
+ *  rating as its own right column. Amber in search marks only matched letters. */
+export function CourseRow({ course, query, onSelect, thumbUrl, figures, hideRating }: Props) {
+  const location = [course.sub_country, course.country].filter(Boolean).join(', ');
+  const rounds = useUserStatsRoundsForCourse(course.id);
+  const sub: React.ReactNode = figures !== undefined
+    ? figures
+    : rounds != null
+      ? (<><strong style={{ color: S.INK, fontWeight: 600 }}>{roundsWord(rounds)}</strong>{location ? ` · ${location}` : ''}</>)
+      : (location || null);
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={ROW_BASE}
-    >
-      <ResultTile>
-        <MapPin size={18} color={A.MUTE} strokeWidth={2.25} />
-      </ResultTile>
-      <div className="flex-1 min-w-0 flex flex-col gap-1">
-        {/* Row 1: name + rating (single source of truth: CourseCommunityRating). */}
-        <div className="flex items-center gap-2 min-w-0">
-          <p className="text-[15px] font-medium truncate min-w-0" style={{ color: S.INK }}>
-            <Highlight text={course.name} query={query} />
-          </p>
-          {course.avg_rating != null && (
-            <CourseCommunityRating rating={course.avg_rating} size="sm" />
-          )}
-        </div>
-
-        {yourStatsRounds != null && (
-          <div className="flex items-center gap-1.5" style={{ color: ownRoundsTone ?? KICKER.color }}>
-            <BarChartGlyph size={10} />
-            <span style={{ ...KICKER, color: ownRoundsTone ?? KICKER.color }}>{t('search.yourRounds', 'Your rounds')}</span>
-            <span style={{ ...KICKER, ...NUM, color: ownRoundsTone ?? KICKER.color }}>
-              {yourStatsRounds}
-            </span>
-          </div>
-        )}
-
+    <button type="button" onClick={onSelect} className={ROW_BASE}>
+      <CourseTile url={thumbUrl} />
+      <div className="flex-1 min-w-0">
+        <p className="text-[15px] font-medium line-clamp-2" data-course-name style={ROW_TITLE}>
+          <Highlight text={course.name} query={query} />
+        </p>
         {sub && (
-          <p className="text-[13px] truncate" style={{ color: S.QUIET }}>
+          <p className="text-[13px] truncate tabular-nums" data-course-sub style={ROW_SUB}>
             {sub}
           </p>
         )}
       </div>
+      {!hideRating && course.avg_rating != null && (
+        <CourseCommunityRating rating={course.avg_rating} size="row" />
+      )}
     </button>
   );
 }

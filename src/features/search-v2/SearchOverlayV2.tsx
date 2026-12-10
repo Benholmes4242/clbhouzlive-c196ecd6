@@ -22,7 +22,12 @@ import { RecentsList } from './components/RecentsList';
 import { RequestCourseCTAV2 } from './components/RequestCourseCTAV2';
 import { SearchEmptyState } from './components/SearchEmptyState';
 import { useGlobalSearchV2, type Scope } from './hooks/useGlobalSearchV2';
-import { useRecentSearchesV2 } from './hooks/useRecentSearchesV2';
+import { useRecentSearchesV2, type RecentEntity } from './hooks/useRecentSearchesV2';
+import { useCourseThumbnails } from './hooks/useCourseThumbnails';
+import { useVisibleHandicaps } from '@/lib/handicap/useVisibleHandicaps';
+import { clubEntity, courseEntity, personEntity, playerEntity } from './lib/rowLines';
+import type { CommitFn } from './components/ProRow';
+import { HEADING_PAD } from './lib/tokens';
 import {
   navPerson,
   navCourse,
@@ -30,6 +35,10 @@ import {
   navClub,
   navVideo,
   navPost,
+  type ClubHit,
+  type CourseHit,
+  type PersonHit,
+  type PlayerHit,
 } from './lib/searchNavigation';
 
 interface Props {
@@ -53,8 +62,8 @@ interface Props {
 
 function RowSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-4 min-h-[60px]">
-      <div className="w-[42px] h-[42px] rounded-[12px] clb-shimmer-dark shrink-0" />
+    <div className="flex items-center gap-3 px-4 py-[10px] min-h-[64px]">
+      <div className="w-[44px] h-[44px] rounded-[12px] clb-shimmer-dark shrink-0" />
       <div className="flex-1 space-y-2">
         <div className="h-3.5 w-32 rounded clb-shimmer-dark" />
         <div className="h-3 w-20 rounded clb-shimmer-dark" />
@@ -66,7 +75,7 @@ function RowSkeleton() {
 function LoadingBlock() {
   return (
     <div>
-      <div style={{ padding: '16px 16px 12px' }}>
+      <div style={{ padding: HEADING_PAD }}>
         <div className="h-3 w-16 rounded clb-shimmer-dark" />
       </div>
       <RowSkeleton />
@@ -90,7 +99,7 @@ export function SearchOverlayV2({
   const initialScope: Scope =
     mode === 'videos' || mode === 'commit' ? 'videos' : 'all';
   const [scope, setScope] = useState<Scope>(initialScope);
-  const { items: recents, save, clear } = useRecentSearchesV2();
+  const { items: recents, save, saveEntity, remove, clear } = useRecentSearchesV2();
 
   useEffect(() => {
     if (isOpen) {
@@ -141,13 +150,28 @@ export function SearchOverlayV2({
     onClose();
   }, [onClose]);
 
-  const commit = useCallback(
-    (fn: () => void) => {
-      if (q) save(q);
+  /** Brief 151 §3: opening a result saves the ENTITY it opened, never the
+   *  typed text; videos and posts pass none and save nothing. Enter/Search
+   *  still saves the words (onSubmit below), as does Watch's commit mode. */
+  const commit: CommitFn = useCallback(
+    (fn: () => void, entity?: RecentEntity) => {
+      if (entity) saveEntity(entity);
       fn();
       onClose();
     },
-    [q, save, onClose],
+    [saveEntity, onClose],
+  );
+
+  const openRecent = useCallback(
+    (e: RecentEntity) => {
+      const hit = e.hit as unknown;
+      if (e.kind === 'person' || e.kind === 'pro') navPerson(navigate, hit as PersonHit);
+      else if (e.kind === 'club' || e.kind === 'business') navClub(navigate, hit as ClubHit);
+      else if (e.kind === 'course') navCourse(navigate, hit as CourseHit);
+      else if (e.kind === 'player') navPlayer(navigate, hit as PlayerHit);
+      onClose();
+    },
+    [navigate, onClose],
   );
 
   const commitTerm = useCallback(
@@ -182,6 +206,12 @@ export function SearchOverlayV2({
     data.posts.length;
 
   const allEmpty = hasQuery && !isLoading && totalHits === 0;
+
+  // Brief 151 §5/§7 — one read per rendered list, never per row.
+  const thumbs = useCourseThumbnails(data.courses.map((c) => c.id));
+  const hcps = useVisibleHandicaps(data.people.map((p) => p.id));
+  const hcpFor = (id: string) => hcps?.get(id) ?? null;
+  const thumbFor = (id: string) => thumbs?.get(id) ?? null;
 
   const goScope = (s: Scope) => setScope(s);
 
@@ -258,10 +288,12 @@ export function SearchOverlayV2({
                     if (isCommit) commitTerm(qq);
                     else setInputValue(qq);
                   }}
+                  onOpen={isCommit ? undefined : openRecent}
+                  onRemove={remove}
                   onClear={clear}
                 />
                 {mode === 'default' && (
-                  <SearchEmptyState onSelect={onClose} />
+                  <SearchEmptyState onSelect={onClose} onEntity={saveEntity} />
                 )}
               </>
             )}
@@ -315,7 +347,8 @@ export function SearchOverlayV2({
                             key={p.id}
                             person={p}
                             query={q}
-                            onSelect={() => commit(() => navPerson(navigate, p))}
+                            hcp={hcpFor(p.id)}
+                            onSelect={() => commit(() => navPerson(navigate, p), personEntity(p))}
                           />
                         ))}
                       </div>
@@ -348,7 +381,7 @@ export function SearchOverlayV2({
                             key={b.id}
                             club={b}
                             query={q}
-                            onSelect={() => commit(() => navClub(navigate, b))}
+                            onSelect={() => commit(() => navClub(navigate, b), clubEntity(b))}
                           />
                         ))}
                       </div>
@@ -381,7 +414,8 @@ export function SearchOverlayV2({
                             key={c.id}
                             course={c}
                             query={q}
-                            onSelect={() => commit(() => navCourse(navigate, c))}
+                            thumbUrl={thumbFor(c.id)}
+                            onSelect={() => commit(() => navCourse(navigate, c), courseEntity(c, thumbFor(c.id)))}
                           />
                         ))}
                       </div>
@@ -400,7 +434,7 @@ export function SearchOverlayV2({
                             key={p.id}
                             player={p}
                             query={q}
-                            onSelect={() => commit(() => navPlayer(navigate, p))}
+                            onSelect={() => commit(() => navPlayer(navigate, p), playerEntity(p))}
                           />
                         ))}
                       </div>
@@ -472,6 +506,8 @@ export function SearchOverlayV2({
                   </>
                 ) : (
                   <SingleScope
+                    hcpFor={hcpFor}
+                    thumbFor={thumbFor}
                     scope={scope}
                     query={q}
                     data={data}
@@ -498,11 +534,15 @@ function SingleScope({
   onCommit,
   navigate,
   onClose,
+  hcpFor,
+  thumbFor,
 }: {
+  hcpFor: (id: string) => number | null;
+  thumbFor: (id: string) => string | null;
   scope: Scope;
   query: string;
   data: ReturnType<typeof useGlobalSearchV2>['data'];
-  onCommit: (fn: () => void) => void;
+  onCommit: CommitFn;
   navigate: ReturnType<typeof useNavigate>;
   onClose: () => void;
 }) {
@@ -539,7 +579,8 @@ function SingleScope({
             key={p.id}
             person={p}
             query={query}
-            onSelect={() => onCommit(() => navPerson(navigate, p))}
+            hcp={hcpFor(p.id)}
+            onSelect={() => onCommit(() => navPerson(navigate, p), personEntity(p))}
           />
         ))}
       </div>
@@ -556,7 +597,8 @@ function SingleScope({
               key={c.id}
               course={c}
               query={query}
-              onSelect={() => onCommit(() => navCourse(navigate, c))}
+              thumbUrl={thumbFor(c.id)}
+              onSelect={() => onCommit(() => navCourse(navigate, c), courseEntity(c, thumbFor(c.id)))}
             />
           ))
         )}
@@ -574,7 +616,7 @@ function SingleScope({
             key={p.id}
             player={p}
             query={query}
-            onSelect={() => onCommit(() => navPlayer(navigate, p))}
+            onSelect={() => onCommit(() => navPlayer(navigate, p), playerEntity(p))}
           />
         ))}
       </div>
@@ -590,7 +632,7 @@ function SingleScope({
             key={b.id}
             club={b}
             query={query}
-            onSelect={() => onCommit(() => navClub(navigate, b))}
+            onSelect={() => onCommit(() => navClub(navigate, b), clubEntity(b))}
           />
         ))}
       </div>
