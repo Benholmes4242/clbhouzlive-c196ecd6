@@ -2,6 +2,7 @@
 // Triggers: cron (every 30s, drains up to 50), or POST { whs_score_id } / POST { user_id, replay:true }.
 // Idempotent via gam_lock_for_eval + evaluator_version_last.
 
+import { resolveEffectiveCourse } from "./effectiveCourse.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { ratePrompt } from "../_shared/pushCopy.ts";
 import { ratePromptSendAfter } from "../_shared/ratePromptSchedule.ts";
@@ -258,18 +259,13 @@ async function processSingle(whsScoreId: string) {
   let clbhouzCourseId: string | null = null;
   let clbhouzCourseName: string | null = null;
   let clbhouzCoursePar: number | null = null;
-  if (scoreRow.course_id) {
-    const { data: mapRow } = await supabase
-      .from("whs_to_golf_course_map")
-      .select("golf_course_id, golf_courses:golf_course_id(id,name)")
-      .eq("whs_course_id", scoreRow.course_id)
-      .maybeSingle();
-    if (mapRow?.golf_courses) {
-      clbhouzCourseId = (mapRow.golf_courses as any).id;
-      clbhouzCourseName = (mapRow.golf_courses as any).name;
-      // golf_courses has no `par` column; computeRoundStats falls back to summing hole pars.
-      clbhouzCoursePar = null;
-    }
+  // Effective course only (see effectiveCourse.ts header).
+  const effective = await resolveEffectiveCourse(supabase, scoreRow.course_id);
+  if (effective) {
+    clbhouzCourseId = effective.id;
+    clbhouzCourseName = effective.name;
+    // golf_courses has no `par` column; computeRoundStats falls back to summing hole pars.
+    clbhouzCoursePar = null;
   }
 
   // HOLES — READ UNCONDITIONALLY (BRIEF_EVALUATOR_HOLE_RACE §1).

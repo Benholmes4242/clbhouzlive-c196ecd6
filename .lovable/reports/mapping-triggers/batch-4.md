@@ -1,0 +1,32 @@
+# Batch 4: evaluator switch (code; NOT deployed)
+
+Batches 1–3 fully applied (Ben, 15:23): 2.4b NOTICE confirmed; mapped 0, attributed 0, refused 0; 3.1b returned no rows.
+
+## Change
+- New `supabase/functions/gam-evaluator/effectiveCourse.ts`: `resolveEffectiveCourse()` calls `rpc('whs_effective_golf_course')`, then reads only the course's id and name from `golf_courses`. On a lookup error it **throws**, so the queue retries rather than writing a null course.
+- `gam-evaluator/index.ts`: the ungated `whs_to_golf_course_map` read is replaced by that helper. `index.ts` no longer references `whs_to_golf_course_map`.
+- Tests: `effectiveCourse_test.ts` (4): eligible resolves via the gate and never touches the map table; gate null means no course; no WHS id means no lookup; lookup error throws.
+- `supabase--test_edge_functions gam-evaluator`: **41 passed, 0 failed** (37 existing + 4 new). The vitest suite does not cover Deno functions, so it was not run.
+
+## Before deploy (Ben, immediately before, both must be 0)
+```sql
+select (select count(*) from public.whs_to_golf_course_map where golf_course_id is not null)
+     - (select count(*) from public.whs_effective_course_map) as refused;
+```
+```sql
+select m.golf_course_id, gc.name, count(*) as mappings
+from public.whs_to_golf_course_map m
+left join public.golf_courses gc on gc.id = m.golf_course_id
+where m.golf_course_id is not null
+group by m.golf_course_id, gc.name
+having not bool_or(public.whs_mapping_row_eligible(m.whs_course_id, m.golf_course_id, m.match_method,
+                                                   m.match_confidence, m.reviewed_at, m.matched_at));
+```
+Expected: `refused = 0`, and 0 rows. Then I deploy `gam-evaluator` only.
+Undo: revert this commit and redeploy.
+
+## Recorded for the shared-course admin view (priority raised by Ben)
+The Stoke by Nayland Constable mapping was reviewed on 2026-10-06 05:16 by 8c240997-b6a1-408c-a953-794bc17ee35c (Ben) and was wrong, because nothing on screen showed that the clbhouz record was the Gainsborough course. "A review is evidence that someone looked, not evidence that they were shown enough to decide." The view must show every mapping already on a course, with its England Golf name, before asking for another approval, and it approves a group as one unit.
+
+## State of the data (Ben)
+Of 43 refused: 2 corrected, 37 blessed, 6 unmapped. 80 rounds deliberately detached (23 this morning + 55 + 2). Courses-to-add: 21. Recompute is owed for 6 courses: Etchinghill, Farleigh Purple, Burhill New, West Malling, Stoke by Nayland Gainsborough and Cray Valley.
