@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { normaliseCourseName } from "../_shared/normaliseCourseName.ts";
 const ALLOWED_ORIGINS = new Set([
   "https://clbhouz.com",
   "https://www.clbhouz.com",
@@ -106,7 +107,7 @@ serve(async (req: Request) => {
       // correction was silently dropped while the request reported "matched".
       const { error: aliasErr } = await svc.rpc("upsert_whs_course_alias", {
         p_whs_name: whs_name,
-        p_whs_name_norm: whs_name.toLowerCase().trim(),
+        p_whs_name_norm: normaliseCourseName(whs_name),
         p_course_id: reqRow.golf_course_id,
         p_match_method: "manual_request",
       });

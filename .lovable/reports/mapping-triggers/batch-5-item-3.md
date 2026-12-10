@@ -191,3 +191,10 @@ Returns full rows for undo; expect ≤ 39 rows (5.4a fanned out over duplicate W
 - 5.4b reshaped to the batch-2 self-checking DO block (raises unless 38), with a read-only snapshot first for the undo.
 - 5.4c cross-reference: whs_course_match_requests records status 'matched' + resolved_at + whs_course_name + golf_course_id. Run before 5.4b (it reads the aliases).
 - Rule (pairs with the batch-2 self-checking rule, same principle from the other end): a write path that reports success on a swallowed error is worse than one that fails. A failure gets retried; a false success gets trusted.
+
+## 17:50 UTC: 5.4c corrected by Ben
+- Join is lower(trim(a.whs_name)) = lower(trim(r.whs_course_name)), raw to raw. The norm join would have under-counted to ~4-5 rows.
+- Rule: when a query produces a number that goes into a report as fact, state what would make it under-count BEFORE it runs. A raw-vs-normalised join looks right and silently under-reports.
+- Remaining under-count risk in corrected 5.4c: the admin flow stores whs_name from the request body, not r.whs_course_name; if the admin edited the name before matching, raw-to-raw misses it.
+- Same fault found in the writer: admin-resolve-match-request (original raw insert, and my 17:50 fix) wrote whs_name_norm = lower(trim), not the normaliser. For names where normalisation changes anything, the unique key never collided: no swallowed error, but a second alias row beside the wrong one. Fixed: _shared/normaliseCourseName.ts copy, parity test (3), deployed. Untested live.
+- Query for those side-by-side rows (read-only): manual_request aliases whose whs_name_norm <> the app normaliser's output.
