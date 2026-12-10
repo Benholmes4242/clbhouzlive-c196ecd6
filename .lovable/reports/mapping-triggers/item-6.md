@@ -13,20 +13,32 @@ Design points:
 - 6.2 keeps unqualified `drop table if exists _open` (pg_temp suggestion withdrawn). 6.1/6.2 approved; double-call verify reads the last result set.
 - Open for item 7: echo_review rows (Carnoustie Burnside, Dale Hill-The Old Course, Royal Ashdown West) are re-attempted every pass at fixed 0.300, no suggestion — decide a retry cap.
 
-## Post-00:00 check (read-only, run after the 11 Dec 00:00 UTC pass)
+## Post-00:00 check — one check, two conditions (read-only, run after the 11 Dec 00:00 UTC pass has finished)
+Neither half is ever reported without the other: the ten untouched proves the guard; the three touched proves the engine still runs.
 ```sql
-select c.name, w.match_method, w.golf_course_id, w.echo_attempted_at,
-       (w.echo_attempted_at >= '2026-12-11 00:00:00+00') as touched_after_fix
-from public.whs_to_golf_course_map w
-join public.whs_courses c on c.id = w.whs_course_id
-where w.whs_course_id in (
-  '141a6f7e-4165-45c6-8282-bcebc346987a','cff119a9-147a-455b-8c06-ad84768d2457',
-  '562c1cda-fa57-4758-9629-ce2aebc3869c','733a1f05-8cb1-45f4-93ac-bf324c954672',
-  'e469e51c-ecb7-4722-b88b-157caf549ed5','e622ef83-c910-4c6e-bee6-b790e447416d',
-  '30ac6b01-581c-4418-9d59-5cce16bd83cb','7bf44fc9-da6e-4f0f-82a2-c5e56408b38c',
-  '7e66dc1b-fdd0-4b1e-8e8f-edde82f17f63','c0b824de-3a75-41fd-9d19-d6fb4fc19003')
-order by c.name;
+with ids(whs_course_id, role) as (values
+  ('141a6f7e-4165-45c6-8282-bcebc346987a'::uuid,'protected'),('cff119a9-147a-455b-8c06-ad84768d2457','protected'),
+  ('562c1cda-fa57-4758-9629-ce2aebc3869c','protected'),('733a1f05-8cb1-45f4-93ac-bf324c954672','protected'),
+  ('e469e51c-ecb7-4722-b88b-157caf549ed5','protected'),('e622ef83-c910-4c6e-bee6-b790e447416d','protected'),
+  ('30ac6b01-581c-4418-9d59-5cce16bd83cb','protected'),('7bf44fc9-da6e-4f0f-82a2-c5e56408b38c','protected'),
+  ('7e66dc1b-fdd0-4b1e-8e8f-edde82f17f63','protected'),('c0b824de-3a75-41fd-9d19-d6fb4fc19003','protected'),
+  ('8770b007-d23c-4eba-b1af-7f88c38d7d48','control'),('94ffc7ef-0fd6-4f52-a899-0da1419b2569','control'),
+  ('acd26d6d-3159-4f92-9751-c2de729614b7','control'))
+select i.role, c.name, w.match_method, w.golf_course_id, w.reviewed_at, w.echo_attempted_at,
+       coalesce(w.echo_attempted_at >= '2026-12-11 00:00:00+00', false) as attempted_after_fix,
+       case i.role
+         when 'protected' then w.golf_course_id is null
+              and coalesce(w.echo_attempted_at >= '2026-12-11 00:00:00+00', false) = false
+              and w.match_method = case when i.whs_course_id = 'c0b824de-3a75-41fd-9d19-d6fb4fc19003'
+                                        then 'not_a_venue' else 'create_new_course_suggested' end
+         else coalesce(w.echo_attempted_at >= '2026-12-11 00:00:00+00', false)
+       end as row_ok
+from ids i
+left join public.whs_to_golf_course_map w on w.whs_course_id = i.whs_course_id
+left join public.whs_courses c on c.id = i.whs_course_id
+order by i.role desc, c.name;
 ```
-Pass: 10 rows; nine `create_new_course_suggested`, International Course `not_a_venue`; all courses null; every `touched_after_fix` false or null.
-Fail: any row true or relabelled → the fix has not held; do not repeat the restore until selection is corrected.
-Under-count risk: none for a pass/fail — a missing row (fewer than 10) is itself a failure. Caveat: if the 00:00 pass has not finished when this runs, a pass means "not yet touched", so run it after the orchestrator's run completes.
+Pass: exactly 13 rows and every `row_ok` true — ten `protected` untouched with their labels and no course, three `control` attempted at or after 00:00.
+Fail, guard: any `protected` row false — fix has not held; do not repeat the restore until selection is corrected.
+Fail, engine: protected all true but any `control` false — selection excludes too much (or the pass did not run); a false clean, not a working fix.
+False-pass risks: running before the pass finishes (controls false → reads as engine fail, rerun later, not a pass); a missing map row gives null `row_ok`, which is not true, so it cannot pass.
