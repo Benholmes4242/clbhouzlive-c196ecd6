@@ -149,3 +149,12 @@ Expected: the same rows as 5.4a. Verify: re-run 5.4a → zero rows. Undo: re-ins
 - 5.4a shows whs_course_id; duplicate WHS names (Reflection Bay x3, St Andrews Old x2) fan out and are deduped when read.
 - 5.2 has no index behind lower(trim(name)); fine at current size, but it now sits on every course link resolution. Slow verify is to be reported, not accepted.
 - 5.1 travel_reads_aliases expected false (Ben's catalogue search: only the writer references the table).
+
+## Results (Ben, 10 Dec 2026 17:39 UTC)
+- 5.1: whs_courses RLS on (whs_courses_select_all); whs_effective_golf_course is not definer, view is service_role only, so the definer wrapper was required. travel_reads_aliases false.
+- 5.2: 551 resolved / 28 fell through of 579 (unmapped, two England Golf placeholders, duplicate names). App change published; step 0 live.
+- 5.3: upgrades, stamps, ranks, definer all true.
+- 5.4a: 39 rows. Live fault: "St Andrews Old Course" (x2) and "The Old Course St Andrews" alias to 8b8ca3ab (Eden); mapping says 9bcbd3c5 (Old). Until step 0 went live, Old Course taps reached Eden.
+- "London-International" (method manual) and "Marlborough" (method normalised) are outside the 5.3 upgrade set and can never self-correct; deletion is the only route.
+- A human-set (manual) alias is wrong: the alias-table equivalent of Stoke by Nayland. A review proves someone looked, not that they were shown enough to decide.
+- 5.4b HELD: not written until the name-resolved list is read. Rows where the alias looks right and the mapping wrong become mapping corrections instead.
