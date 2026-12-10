@@ -54,3 +54,32 @@ Ben's amended query is authoritative: the control branch reads a table-wide `row
   `select (select count(*) from public.whs_to_golf_course_map) as map_rows, (select count(*) from public.whs_courses) as whs_courses;`
   Either over 1000 confirms the truncation path is live.
 - Not fixed tonight: changing selection the night its first post-fix pass runs would confound the 00:00 check. Proposed fix (switch both reads to `pageAll`) waits for a ruling. Item 7's reconciliation must not assume one pass sees every candidate.
+
+## Ruling 18:59 — two findings kept apart
+
+### Finding A — 15 of 23 attempted at 18:00: UNEXPLAINED
+The batch cap did not bind (23 < 25). Recorded as unexplained pending the mechanism; not attributed to pagination.
+
+Code read of the pre-fix orchestrator (`2b7eb33334^`, version `2026-10-26-courses-mode-v3`), selection lines 132–157:
+- No cooldown, no country filter, no round-count filter, no ordering, no downstream limit below 25. Every map row with `golf_course_id` null became a candidate. Selection, as code, cannot exclude an eligible null row unless missing-map-row courses (which go first) take more than 2 of the 25 slots.
+
+Per-course paths that end without writing `echo_attempted_at` (only `persist` in echo `index.ts:629` writes it):
+1. Tier 1–3 backfill returned a mapping method → course attached, no Echo (would show a course, so not one of the eight unless later detached).
+2. Echo returned non-OK (`index.ts:148` catch → 500; orchestrator logs `course_error`, `continue`).
+3. Echo deferred on unreadable threshold (`index.ts:115`) — no write.
+4. Not in code: the platform's wall-clock limit ends a sequential run of up to 25 × (backfill + three model calls) part-way; every candidate after the cut is untouched. This fits "the first N attempted, the rest not", but is a hypothesis, not a measurement.
+
+Logs: no orchestrator logs retrievable (checked again 18:59). Distinguishing query (read-only, run any time; under-counts nothing but cannot show order for rows Echo never wrote):
+```sql
+select m.whs_course_id, w.name, m.match_method, m.echo_attempted_at, m.matched_at
+from whs_to_golf_course_map m join whs_courses w on w.id = m.whs_course_id
+where m.echo_attempted_at >= '2026-12-10 18:00+00' and m.echo_attempted_at < '2026-12-10 19:00+00'
+order by m.echo_attempted_at;
+```
+Read: if the 15 timestamps run steadily and stop abruptly near the platform limit after 18:00, path 4. If they stop early with gaps, paths 2/3. If any missing-map-row course was created around 18:00, count those in the 25.
+
+### Batch membership decided the labels
+Tournament Course and International Course were recorded identically within a minute of each other this afternoon. Tonight Tournament Course still carries `not_a_venue` only because it was not in the 18:00 batch; International Course was in the batch and lost its label. Their divergence came purely from batch membership — the clearest demonstration that pre-fix selection was indiscriminate. The other three not attempted: Hever Castle-Princes, Forest Of Arden Marriott-Aylesford, North Foreland - Northcliffe.
+
+### Finding B — pagination: LATENT defect, separate
+Both selection reads use `.limit(50000)`; PostgREST returns at most 1,000. Changes behaviour only when a table exceeds 1,000 rows. Estimated sizes (~580 map rows, 579 whs_courses) are below that, so it did not cause Finding A. Live when either count from the measure query is > 1,000. Fix tomorrow, after the 00:00 check: page both reads like `pageAll`, plus a test that fails if either read is left unpaged. Fixing B must not close A.
