@@ -41,3 +41,8 @@ Window if we wait for item 7: **longer than a day.** Item 7 is the ledger, the s
 ## 4.1: handle_whs_mapping_change uses the gate (from the live definition, 15:31)
 Only the `v_should_act` assignment changes. Everything below it is byte-for-byte the live body. Statement and undo are in chat (15:31). Verify: `pg_get_functiondef` contains `whs_mapping_row_eligible` and no `0.70`.
 One behaviour difference: a row with **no course** used to act whenever confidence was at or above 0.70, which requeued its scores with no attribution change. Now it never acts. Detach-requeue remains with the existing requeue triggers until item 7.
+
+## 4.2: trigger column list re-derived (Ben, 15:33)
+**Rule:** when a trigger function's inputs change, re-derive its `UPDATE OF` list from what the function actually reads. The list is a cache of the function's dependencies and goes stale silently.
+`whs_mapping_row_eligible` reads golf_course_id, match_confidence, reviewed_at, match_method and matched_at (whs_course_id is the key and is not updated). Statement, verify and undo are in chat (15:33).
+Known remaining gap, owned by item 7: a change to a *sibling* row (for example, detaching the first claim) can make this row eligible without any write to this row, so this trigger never fires for it. Item 7's already-claimed re-run covers it.
