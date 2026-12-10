@@ -66,3 +66,9 @@ Item 7 includes both:
 1. Age, not only count. Each mismatch row carries `first_seen_at` (kept across runs while the mismatch persists) and the panel shows elapsed time. Bands: under 1 day = a missed re-run; 1–7 days = stale; over 7 days = persistent, shown first.
 2. Systemic divergence. If one run finds more than 50 mismatches, or more than 5 courses each with more than 10, the panel shows one red "Reconciliation found a systemic divergence" line naming the courses involved with per-course counts and oldest age, instead of listing rows. Rows stay in the ledger; nothing is fixed automatically. Below that, amber rows per round with Re-run.
 3. Runs once daily clear of 08:00/14:00/20:00/02:00 UTC syncs.
+
+## 4.4 Dry run and gate reliance (10 Dec 2026)
+
+- Dry run of `recompute_course_legends` on the six ids Ben confirmed: all six found, `unknown: []`, nothing written. APPLY HELD until Ben's recent-rounds check returns zero rounds in the last two days at all six; if any course has one, the apply waits until that round leaves the window. No workaround.
+- `recompute_course_legends` has no suppression of its own beyond passing no trigger round. It relies on both existing gates: `gam_legend_pulse_emit`'s freshness test (`attained_at` against UTC date − 2, paired with `LEGEND_NOTIFY_MAX_AGE_DAYS = 2`) and its all-time category test (paired with `cfg.windowDays === null`). Changing either half of either pair without the other would silently re-expose recompute notifications.
+- Pulse events are not gated: rank-1 inserts write `win`, displacements write `threat`, both with `occurred_at = attained_at`. Readers in the repo: `gam-weekly-digest` (two reads) windows by `occurred_at` — safe; `useCourseRecordSignal.ts` documents it does not read the table for record loss. Readers inside database functions are not in the repo and cannot be checked from here; Ben to confirm none orders by insertion (`id`/`created_at`).
