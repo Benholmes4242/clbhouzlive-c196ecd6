@@ -104,3 +104,4 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
+- A WHS score's clbhouz course is read only through `whs_effective_golf_course` / `whs_effective_course_map` (see gam-evaluator/effectiveCourse.ts header), never the raw map, so one gate decides attribution everywhere.
