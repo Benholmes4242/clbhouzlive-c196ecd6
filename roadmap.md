@@ -1,8 +1,8 @@
 # Nine-hole audit follow-up and approved non-venue queue filter
-- [ ] Finish questions 1–3 and the reviewed-or-0.70 surface analysis from Ben's supplied functions and views, including the stats-batch wrapper; keep all definition source out of committed files.
+- [x] Finish questions 1–3 and the reviewed-or-0.70 surface analysis from Ben's supplied functions and views, including the stats-batch wrapper; no definition source committed.
 - [ ] Identify and report the unsafe mapping write before changing it; current admin linking already records method, confidence, reviewer and review time.
 - [x] Trace D: filter `not_a_venue` from the course-matching queue and its workbench count; report the independent Inbox behavior without changing it.
-- [ ] Add focused coverage, run related tests and typecheck, then four sequential shards with each JSON committed before the next; reconcile against Brief 148's 13,261 / 1,100 baseline.
+- [x] Add two focused tests; related 5/5 and typecheck passed; four sequential shards committed before each next run passed 13,263 / 1,101, solely the new filter tests +2/+1 over Brief 148.
 
 # Brief 133 — A push never repeats its own text
 - [x] Deduplicate outgoing overflow bodies and add the six approved short titles; queue and Activity rows untouched.
