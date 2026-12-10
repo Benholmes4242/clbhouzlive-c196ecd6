@@ -26,7 +26,7 @@ function Placeholder({ golfers, business }: { golfers: number; business: boolean
   return <div className="coach123-card" data-coach-levels data-coach-levels-placeholder><Head tag business={business} /><p className="coach123-lead" data-coach-levels-lead>{rich121(c123('placeholderLead'))}</p><div className="coach123-pips" data-coach-levels-pips>{[0, 1, 2].map(i => <i key={i} data-pip={i < filled ? 'filled' : 'empty'} className={i < filled ? 'coach123-pip-on' : undefined} />)}<span>{c123('pips', { n: golfers })}</span></div></div>;
 }
 function Card({ data, name, own, business }: { data: Visible; name: string; own: boolean; business: boolean }) {
-  const you = !data.mine && data.viewer ? data.viewer : null;
+  const you = !data.mine && data.viewer?.kind === 'start' ? data.viewer : null;
   const foot = levelsFoot(data.rows, data.unmeasured);
   return <div className="coach123-card" data-coach-levels><Head tag={data.mine && (!data.results_public || !data.levels_public)} business={business} /><p className="coach123-lead" data-coach-levels-lead>{rich121(levelsLead({ rows: data.rows, viewer: data.viewer, mine: data.mine, own, first: name }))}</p><div className="coach123-cols"><span>{c123('colStarted')}</span><span>{c123('colGolfers')}</span><span /><span>{c123('colChange')}</span></div>{data.rows.map(r => {
     const empty = r.golfers === 0; const mark = you && you.key === r.key;

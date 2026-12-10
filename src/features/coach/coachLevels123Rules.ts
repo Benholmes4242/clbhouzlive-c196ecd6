@@ -13,13 +13,6 @@ const abs = (n: number) => Math.abs(n).toFixed(1);
 type Viewer = Extract<CoachLevels, { visible: true }>['viewer'];
 
 export function levelsLead({ rows, viewer, mine, own, first }: { rows: CoachLevelRow[]; viewer: Viewer; mine: boolean; own: boolean; first: string }) {
-  if (!mine && viewer?.kind === 'now') {
-    const row = rows.find(r => r.key === viewer.key);
-    if (row && shown(row)) {
-      const vars = { label: levelLabel(row.key), x: abs(row.change), first };
-      return c123(Math.abs(row.change) < .05 ? 'leadYouLevel' : row.change < 0 ? 'leadYouDown' : 'leadYouUp', vars);
-    }
-  }
   const withChange = rows.filter(shown);
   if (withChange.length >= 2) {
     let best = withChange[0];
