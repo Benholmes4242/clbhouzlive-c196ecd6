@@ -8,13 +8,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { type Consensus, type Decision, type Recommendation, recommendationFor, storedConfidence } from './decision.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
 // handler-scoped. Reassigned per request as the first line of the handler.
 let corsHeaders: Record<string, string> = corsFor(null);
 const GBI = "Britain & Ireland";
 
-type Decision = "MATCH" | "NO_MATCH" | "CREATE_NEW";
 
 interface LlmResponse {
   provider: "anthropic" | "openai" | "gemini";
@@ -100,7 +100,11 @@ Deno.serve(async (req) => {
 
     const llmResponses = await runLlmConsensus(whs, candidates);
     const consensus = computeConsensus(llmResponses);
-    const recommendation = recommendationFor(consensus);
+    // Item 5: the 3/3 bar is the gate's own threshold, read live.
+    const { data: thr, error: thrErr } = await supabase.rpc("whs_mapping_attach_threshold");
+    if (thrErr) console.error("[gam-course-mapping-echo] threshold read failed; no auto-apply", thrErr);
+    const attachThreshold = !thrErr && typeof thr === "number" ? thr : null;
+    const recommendation = recommendationFor(consensus, attachThreshold);
     const matchMethod = methodFor(recommendation);
 
     if (!dryRun) {
@@ -108,7 +112,7 @@ Deno.serve(async (req) => {
         supabase,
         whsId,
         consensus.golf_course_id,
-        consensus.confidence,
+        storedConfidence(consensus),
         matchMethod,
         consensus.reasoning,
         consensus.agreement_count,
@@ -490,15 +494,6 @@ function errorResp(
 
 // ---- Consensus ---------------------------------------------------------------
 
-interface Consensus {
-  decision: Decision;
-  golf_course_id: string | null;
-  agreement_count: number;
-  confidence: number;
-  min_confidence: number; // min confidence across the top-voting LLMs (MATCH only)
-  reasoning: string;
-}
-
 function computeConsensus(responses: LlmResponse[]): Consensus {
   const valid = responses.filter((r) => !r.error);
   // Tally MATCH votes by id.
@@ -572,30 +567,6 @@ function computeConsensus(responses: LlmResponse[]): Consensus {
       "Split decision across LLMs — no 2/3 majority. " +
       valid.map((r) => `${r.provider}=${r.decision}`).join(", "),
   };
-}
-
-type Recommendation =
-  | "auto_apply"
-  | "auto_apply_majority"
-  | "admin_review"
-  | "no_match"
-  | "suggest_create_new";
-
-// Confidence floor required for a 2/3 MATCH majority to auto-apply.
-// Both top-voting LLMs must individually meet this bar.
-const MAJORITY_AUTO_APPLY_MIN_CONFIDENCE = 0.9;
-
-function recommendationFor(c: Consensus): Recommendation {
-  if (c.decision === "MATCH" && c.agreement_count === 3) return "auto_apply";
-  if (c.decision === "MATCH" && c.agreement_count === 2) {
-    return c.min_confidence >= MAJORITY_AUTO_APPLY_MIN_CONFIDENCE
-      ? "auto_apply_majority"
-      : "admin_review";
-  }
-  if (c.decision === "MATCH") return "admin_review";
-  if (c.decision === "NO_MATCH" && c.agreement_count >= 2) return "no_match";
-  if (c.decision === "CREATE_NEW" && c.agreement_count >= 2) return "suggest_create_new";
-  return "admin_review";
 }
 
 function methodFor(r: Recommendation): string {
