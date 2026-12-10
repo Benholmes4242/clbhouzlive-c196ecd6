@@ -15,8 +15,8 @@ import { CommentImageV2 } from './CommentImageV2';
 import { FIGS, A } from '@/features/courses/components/holes/analytical/tokens';
 import { isEmojiOnly } from '../lib/emojiOnly';
 import type { CommentV2 } from '../hooks/useCommentsV2';
-import type { Standing } from '../lib/standing';
-import { StandingLine } from './StandingLine';
+import type { CommentIdentity } from '../lib/standing';
+import { CommentPersonLine, COMMENT_HIGHLIGHT } from './CommentPersonLine';
 
 /* Dark baseline (MICRO_BRIEF_COMMENTS_DARK §2). */
 const INK = A.INK;
@@ -24,7 +24,6 @@ const INK = A.INK;
 const BODY_INK = 'rgba(248,250,252,0.88)';
 const MUTE = A.MUTE;
 const DIM = 'rgba(248,250,252,0.42)';
-const AMBER = '#F7931E';
 
 interface Props {
   comment: CommentV2;
@@ -36,10 +35,12 @@ interface Props {
   /** Brief 127: Reply on a reply; absent on deleted replies. */
   onReply?: (c: CommentV2) => void;
   onClose?: () => void;
-  standing?: Standing | null;
+  identity?: CommentIdentity;
+  /** Brief 150 §5 — this reply is being edited in the composer. */
+  editing?: boolean;
 }
 
-export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onLike, onReply, onMore, onClose, standing }: Props) {
+export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onLike, onReply, onMore, onClose, identity, editing }: Props) {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
   /* Amber = the viewer, and nothing else on this surface. */
@@ -51,14 +52,13 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
     <div
       ref={registerRef?.(comment.id)}
       className="flex"
-      style={{
-        gap: 11,
-        padding: '10px 0 0',
-        transition: 'background-color 300ms',
-        background: highlighted ? 'rgba(247,147,30,0.12)' : 'transparent',
-      }}
+      data-comment-editing={editing ? 'true' : undefined}
+      style={{ gap: 11, alignItems: 'flex-start', position: 'relative' }}
     >
+      {/* Full-bleed highlight, no amber (Brief 150 §3). */}
+      <span aria-hidden data-comment-highlight={highlighted ? 'true' : undefined} style={{ position: 'absolute', top: -7, bottom: -7, left: -53, right: -16, background: highlighted ? COMMENT_HIGHLIGHT : 'transparent', transition: 'background-color 300ms', pointerEvents: 'none' }} />
       <button
+        data-comment-avatar="true"
         type="button"
         disabled={deleted}
         onClick={() => {
@@ -67,7 +67,7 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
           navigateOverViewer(navigate, getActorRouteByType(comment.actor_type, comment.actor_id, comment.slug));
         }}
         className="shrink-0 bg-transparent border-0 p-0"
-        style={{ cursor: deleted ? 'default' : 'pointer' }}
+        style={{ cursor: deleted ? 'default' : 'pointer', alignSelf: 'flex-start', display: 'block', lineHeight: 0, position: 'relative' }}
       >
         <SquircleAvatar
           size={30}
@@ -78,34 +78,27 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
         />
       </button>
 
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0" style={{ position: 'relative' }}>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <ProMemberName businessId={!deleted && comment.actor_type === 'business' ? comment.actor_id : null} userId={deleted || comment.actor_type === 'business' ? null : comment.actor_id ?? comment.user_id}><span className="truncate" style={{ fontSize: 13.5, fontWeight: 600, color: isViewer ? A.AMBER : INK, letterSpacing: '-0.01em' }}>
+          <ProMemberName businessId={!deleted && comment.actor_type === 'business' ? comment.actor_id : null} userId={deleted || comment.actor_type === 'business' ? null : comment.actor_id ?? comment.user_id}><span className="truncate" style={{ fontSize: 14, fontWeight: 600, color: isViewer ? A.AMBER : INK, letterSpacing: '-0.01em' }}>
             {comment.display_name}
             {isViewer ? ' · You' : null}
           </span></ProMemberName>
-          {comment.actor_type === 'business' && (
-            <span style={{
-              padding: '1px 5px', borderRadius: 3, fontSize: 11, fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.14em',
-              background: 'rgba(247,147,30,0.16)', color: AMBER,
-            }}>{t('comments.business')}</span>
-          )}
-          <span style={{ fontSize: 11.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>
+          <span style={{ ...FIGS, fontSize: 12, color: DIM, fontVariantNumeric: 'tabular-nums' }}>
             {relativeTime(comment.created_at)}
           </span>
-          {comment.is_edited && <span style={{ fontSize: 11.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{'\u00B7'} {t('comments.edited')}</span>}
+          {comment.is_edited && <span style={{ ...FIGS, fontSize: 12, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{'\u00B7'} {t('comments.edited')}</span>}
         </div>
-        <StandingLine standing={standing} />
+        <CommentPersonLine identity={identity} />
 
         {comment.content && (
           <MentionText
             as="div"
             text={comment.content}
-            className="mt-0.5 whitespace-pre-wrap"
+            className="whitespace-pre-wrap"
             style={big
-              ? { fontSize: 30, lineHeight: 1.15, color: INK }
-              : { fontSize: 14.5, lineHeight: 1.52, color: BODY_INK }}
+              ? { marginTop: 6, fontSize: 30, lineHeight: 1.15, color: INK }
+              : { marginTop: 6, fontSize: 14.5, lineHeight: 1.45, color: BODY_INK }}
             onMentionTap={(m) => {
               onClose?.();
               navigateOverViewer(navigate, m.entityType === 'business' ? `/business/${m.entityId}` : `/profile/${m.entityId}`);
@@ -117,15 +110,15 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
           <CommentImageV2 mediaUrl={comment.media_url} height={110} />
         )}
 
-        <div className="flex items-center gap-3 mt-1">
+        <div className="flex items-center" style={{ gap: 18, marginTop: 9 }}>
           <button
             type="button"
             onClick={() => onLike(comment.id)}
-            className="flex items-center gap-1 bg-transparent border-0 p-0 cursor-pointer"
+            className="flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer"
             aria-label={comment.has_liked ? t('comments.unlike') : t('comments.like')}
           >
             <ThumbsUp
-              size={13}
+              size={15}
               strokeWidth={2}
               style={{
                 fill: comment.has_liked ? '#FFFFFF' : 'none',
@@ -159,7 +152,7 @@ export function ReplyRow({ comment, currentUserId, registerRef, highlighted, onL
         aria-label={t('comments.more')}
         style={{ color: DIM }}
       >
-        <MoreHorizontal size={14} />
+        <MoreHorizontal size={16} />
       </button>
     </div>
   );

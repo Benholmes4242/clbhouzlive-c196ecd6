@@ -27,20 +27,14 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { LIKES_SHEET_Z } from '@/lib/zLayers';
-import { formatHcp } from '@/lib/formatHcp';
 import { usePostLikers } from '@/hooks/usePostLikers';
 import type { LikeSource } from '@/hooks/usePostLikes';
 import { SubjectContextLine, type SubjectContext } from '@/components/sheets/SubjectContextLine';
 import { useLikerStandings } from '@/features/comments-v2/hooks/useCommentsContext';
 import type { LikerStanding } from '@/features/comments-v2/lib/standing';
-import { SC_FILL_GOLD } from '@/features/courses/components/holes/_constants';
+import { PersonLine, businessCategoryLabel } from '@/components/sheets/PersonLine';
 
 const PAGE = 30;
-
-function businessTypeLabel(type: string | null): string {
-  if (!type) return 'Business';
-  return type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 export interface LikesSheetProps {
   /** Group ink is origin-owned; counts, HCP and business metadata never opt in. */
@@ -59,11 +53,11 @@ export interface LikesSheetProps {
 }
 
 /** H.4 — one segment after the handicap; null renders nothing at all. */
-function standingSegment(s: LikerStanding | undefined): { text: string; record: boolean } | null {
+function standingSegment(s: LikerStanding | undefined): { text: string; record: boolean; tier: string } | null {
   if (!s) return null;
-  if (s.kind === 'record') return { text: `Lowest gross \u00B7 ${s.value}`, record: true };
-  if (s.kind === 'best') return { text: `Best here ${s.value}`, record: false };
-  return { text: s.n === 1 ? 'Played here once' : `Played here ${s.n} times`, record: false };
+  if (s.kind === 'record') return { text: `Lowest gross \u00B7 ${s.value}`, record: true, tier: 'record' };
+  if (s.kind === 'best') return { text: `Best here ${s.value}`, record: false, tier: 'best' };
+  return { text: s.n === 1 ? 'Played here once' : `Played here ${s.n} times`, record: false, tier: 'played' };
 }
 
 export function LikesSheet({ open, onClose, postId, count, source = 'post', kind = 'like', subject = null }: LikesSheetProps) {
@@ -132,7 +126,7 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
           alignItems: 'center',
           gap: 12,
           width: '100%',
-          padding: firstPad ? '14px 16px 10px' : '10px 16px',
+          padding: firstPad ? '12px 16px 10px' : '10px 16px',
           background: 'transparent',
           border: 'none',
           textAlign: 'left',
@@ -152,9 +146,9 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
         <div style={{ minWidth: 0, flex: 1 }}>
           <ProMemberName businessId={isBusiness ? actorId : null} userId={isBusiness ? null : actorId}><div
             style={{
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: 600,
-              letterSpacing: '-0.1px',
+              letterSpacing: '-0.01em',
               /* Amber = the viewer, and nothing else on this surface. */
               color: isViewer ? A.AMBER : A.INK,
               whiteSpace: 'nowrap',
@@ -165,31 +159,13 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
             {l.displayName || l.username}
             {isViewer ? ' · You' : null}
           </div></ProMemberName>
-          {isBusiness ? (
-            <span style={{ display: 'block', fontSize: 9, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.DIM, marginTop: 5 }}>
-              {businessTypeLabel(l.businessType)}
-            </span>
-          ) : l.handicapIndex !== null ? (
-            /* CircleShelf grammar: label then figure. Withheld and absent both land here as null → no line. */
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 3 }}>
-              <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.19em', textTransform: 'uppercase', color: A.DIM }}>HCP</span>
-              <span style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '-0.1px', color: A.MUTE, fontVariantNumeric: 'tabular-nums' }}>
-                {formatHcp(l.handicapIndex)}
-              </span>
-              {(() => {
-                const seg = standingSegment(standingByUser?.get(actorId));
-                if (!seg) return null;
-                return (
-                  <span data-liker-standing={seg.record ? 'record' : 'other'} style={{ display: 'contents' }}>
-                    <span aria-hidden style={{ fontSize: 12.5, color: A.DIM }}>{'\u00B7'}</span>
-                    <span style={{ fontSize: 12, fontWeight: seg.record ? 700 : 600, color: seg.record ? SC_FILL_GOLD : A.DIM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
-                      {seg.text}
-                    </span>
-                  </span>
-                );
-              })()}
-            </div>
-          ) : null}
+          {/* Brief 150 — the one identity line shared with Comments. */}
+          <PersonLine
+            hcp={isBusiness ? null : l.handicapIndex}
+            businessLabel={isBusiness ? businessCategoryLabel(l.businessType) : null}
+            standing={isBusiness ? null : standingSegment(standingByUser?.get(actorId))}
+            dataAttr="liker-standing"
+          />
         </div>
         <ChevronRight size={16} color={A.DIM} aria-hidden style={{ flexShrink: 0 }} />
       </button>
@@ -197,7 +173,7 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
   };
 
   const eyebrow = (label: string) => (
-    <div data-eyebrow="likes-sheet-1" style={{ padding: '14px 16px 7px', fontSize: 9, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.INK }}>
+    <div data-eyebrow="likes-sheet-1" style={{ padding: '16px 16px 6px', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.INK }}>
       {label}
     </div>
   );
@@ -209,13 +185,13 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
       zIndexBase={likesZ}
       maxHeight="85dvh"
     >
-      <div style={{ padding: '4px 16px 12px', borderBottom: `1px solid ${A.BORDER}` }}>
+      <div style={{ padding: '4px 16px 13px', borderBottom: `1px solid ${A.BORDER}` }}>
         <div style={{ ...SECTION_TITLE, color: A.INK }}>
           {kind === 'celebrate' ? t('reactions.sheetTitleCelebrated') : 'Likes'}
         </div>
         <SubjectContextLine subject={subject} dataAttr="likes-context" />
         {/* The surface's own count — never likers.length. */}
-        <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.DIM, marginTop: 4 }}>
+        <div data-likes-count="true" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.DIM, marginTop: 8 }}>
           {count === 1 ? '1 person' : `${count.toLocaleString()} people`}
         </div>
       </div>
@@ -226,7 +202,7 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
         style={{ overflowY: 'auto', maxHeight: '68dvh', overscrollBehavior: 'contain' }}
       >
         {isLoading && rows.length === 0 ? (
-          <div style={{ padding: '20px 16px', fontSize: 12.5, color: A.MUTE }}>Loading…</div>
+          <LikesSkeleton />
         ) : (
           <>
             {viewerRows.length > 0 && (
@@ -250,6 +226,26 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
         )}
       </div>
     </BottomSheet>
+  );
+}
+
+/** Brief 150 §8 — four rows in the row geometry while likers load. */
+const LIKES_SKELETON_NAMES = [120, 96, 138, 110];
+function LikesSkeleton() {
+  const SH = 'rgba(255,255,255,0.08)';
+  return (
+    <div data-likes-skeleton="true">
+      {LIKES_SKELETON_NAMES.map((w, i) => (
+        <div key={i} data-likes-skeleton-row="true" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, padding: i === 0 ? '12px 16px 10px' : '10px 16px' }}>
+          {i > 0 && <span aria-hidden style={{ position: 'absolute', top: 0, left: 68, right: 0, height: 1, background: A.SOFT }} />}
+          <div className="rounded-[34%]" style={{ width: 40, height: 40, flexShrink: 0, background: SH }} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="rounded" style={{ width: w, height: 12, background: SH }} />
+            <div className="rounded" style={{ width: w - 34, height: 9, marginTop: 8, background: SH }} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

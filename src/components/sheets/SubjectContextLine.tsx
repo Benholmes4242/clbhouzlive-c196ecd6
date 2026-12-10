@@ -2,7 +2,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
 /**
  * THE ONE CONTEXT LINE for the comments and likes sheets (BRIEF_COMMENTS_SHEET
  * G.3, lifted for BRIEF_LIKES_SHEET H.3 so the two sheets cannot drift).
- * 11px, A.MUTE, tabular, one line with ellipsis. Rounds and reviews only;
+ * 12.5px (Brief 150), A.MUTE, tabular, one line with ellipsis. Rounds and reviews only;
  * with no author or course it renders nothing and the header is unchanged.
  */
 import { useTranslation } from 'react-i18next';
@@ -48,7 +48,7 @@ export function SubjectContextLine({ subject, dataAttr = 'subject-context' }: { 
     <div
       {...{ [`data-${dataAttr}`]: 'true' }}
       className="truncate"
-      style={{ ...FIGS, fontSize: 11, color: A.MUTE, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}
+      style={{ ...FIGS, fontSize: 12.5, color: A.MUTE, marginTop: 5, fontVariantNumeric: 'tabular-nums' }}
     >
       <span style={strong}><InlineProMemberName userId={subject.actorType === 'personal' ? subject.authorUserId : undefined}>{subject.authorName}</InlineProMemberName></span>
       {' \u00B7 '}{shortCourseName(subject.courseName)}

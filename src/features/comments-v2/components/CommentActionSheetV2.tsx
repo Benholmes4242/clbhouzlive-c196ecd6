@@ -6,14 +6,14 @@
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Flag, EyeOff, Pencil, Trash2 } from 'lucide-react';
-import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
+import { SHEET_CANVAS, SHEET_EDGE, SHEET_CARD, SHEET_CARD_EDGE } from '@/lib/tokens/surfaces';
+import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 /* Dark baseline (MICRO_BRIEF_COMMENTS_DARK §2). Destructive red is the
    shipped dark danger value, not the light #B42318. */
 const INK = '#F8FAFC';
-const HAIRLINE = 'rgba(255,255,255,0.10)';
 const DANGER = '#FF5A5A';
-const ICON = 'rgba(248,250,252,0.62)';
+const ICON = A.MUTE;
 
 interface Props {
   open: boolean;
@@ -53,29 +53,31 @@ export function CommentActionSheetV2({
               <div style={{ width: 36, height: 4, borderRadius: 999, background: 'rgba(255,255,255,0.18)' }} />
             </div>
 
+            <div data-comment-actions-tile="true" style={{ margin: '6px 16px 0', background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}`, borderRadius: 14, overflow: 'hidden' }}>
             {isOwn ? (
               <>
-                <Row icon={<Pencil size={18} />} label="Edit comment" onClick={() => { onEdit?.(); onClose(); }} />
+                <Row icon={<Pencil size={19} />} label="Edit comment" onClick={() => { onEdit?.(); onClose(); }} />
                 <Divider />
-                <Row icon={<Copy size={18} />} label="Copy text" onClick={() => { onCopy?.(); onClose(); }} />
+                <Row icon={<Copy size={19} />} label="Copy text" onClick={() => { onCopy?.(); onClose(); }} />
                 <Divider />
-                <Row icon={<Trash2 size={18} />} label="Delete comment" destructive onClick={() => { onDelete?.(); onClose(); }} />
+                <Row icon={<Trash2 size={19} />} label="Delete comment" destructive onClick={() => { onDelete?.(); onClose(); }} />
               </>
             ) : (
               <>
-                <Row icon={<Copy size={18} />} label="Copy text" onClick={() => { onCopy?.(); onClose(); }} />
+                <Row icon={<Copy size={19} />} label="Copy text" onClick={() => { onCopy?.(); onClose(); }} />
                 <Divider />
-                <Row icon={<EyeOff size={18} />} label="Hide comment" onClick={() => { onHide?.(); onClose(); }} />
+                <Row icon={<EyeOff size={19} />} label="Hide comment" onClick={() => { onHide?.(); onClose(); }} />
                 <Divider />
-                <Row icon={<Flag size={18} />} label="Report" onClick={() => { onReport?.(); onClose(); }} />
+                <Row icon={<Flag size={19} />} label="Report" onClick={() => { onReport?.(); onClose(); }} />
               </>
             )}
+            </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-full mt-1 py-4 bg-transparent border-0 cursor-pointer"
-              style={{ fontSize: 13, fontWeight: 600, color: INK, textTransform: 'uppercase', letterSpacing: '0.10em' }}
+              className="w-full bg-transparent border-0 cursor-pointer"
+              style={{ height: 50, marginTop: 8, fontSize: 15.5, fontWeight: 600, color: INK }}
             >
               Cancel
             </button>
@@ -95,8 +97,8 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-5 py-4 bg-transparent border-0 cursor-pointer text-left"
-      style={{ color: destructive ? DANGER : INK, fontSize: 13, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.10em' }}
+      className="w-full flex items-center bg-transparent border-0 cursor-pointer text-left"
+      style={{ height: 52, padding: '0 16px', gap: 13, color: destructive ? DANGER : INK, fontSize: 15.5, fontWeight: 500 }}
     >
       <span style={{ color: destructive ? DANGER : ICON }}>{icon}</span>
       <span>{label}</span>
@@ -105,7 +107,7 @@ function Row({
 }
 
 function Divider() {
-  return <div className="mx-4" style={{ height: 1, background: HAIRLINE }} />;
+  return <div aria-hidden style={{ height: 1, marginLeft: 48, background: A.SOFT }} />;
 }
 
 export default CommentActionSheetV2;

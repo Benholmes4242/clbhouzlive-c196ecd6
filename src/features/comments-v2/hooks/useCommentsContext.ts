@@ -244,3 +244,46 @@ export function useLikerStandings(courseId: string | null, userIds: string[], en
     },
   });
 }
+
+/**
+ * Brief 150 — commenters' handicaps and business categories, ONE read of each
+ * per open sheet. Handicaps go through the same privacy-gated
+ * get_visible_handicaps call usePostLikers makes: a withheld index returns no
+ * row, so it is indistinguishable from none and shows no HCP.
+ */
+export interface ThreadIdentities {
+  hcpByUser: Map<string, number>;
+  categoryByBusiness: Map<string, string | null>;
+}
+
+export function useThreadIdentities(personalIds: string[], businessIds: string[], enabled: boolean) {
+  const p = useMemo(() => Array.from(new Set(personalIds.filter(Boolean))).sort(), [personalIds]);
+  const b = useMemo(() => Array.from(new Set(businessIds.filter(Boolean))).sort(), [businessIds]);
+  return useQuery<ThreadIdentities>({
+    queryKey: ['comments-v2', 'identities', p.join('|'), b.join('|')],
+    enabled: enabled && (p.length > 0 || b.length > 0),
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const [hRes, bRes] = await Promise.all([
+        p.length > 0
+          ? (supabase as any).rpc('get_visible_handicaps', { p_ids: p })
+          : Promise.resolve({ data: [], error: null }),
+        b.length > 0
+          ? supabase.from('business_accounts').select('id, category').in('id', b)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      const hcpByUser = new Map<string, number>();
+      if (!hRes.error && Array.isArray(hRes.data)) {
+        for (const r of hRes.data as Array<{ user_id: string; handicap_index: number | string | null }>) {
+          const n = r.handicap_index == null ? NaN : Number(r.handicap_index);
+          if (r.user_id && Number.isFinite(n)) hcpByUser.set(r.user_id, n);
+        }
+      }
+      const categoryByBusiness = new Map<string, string | null>();
+      if (!bRes.error && Array.isArray(bRes.data)) {
+        for (const r of bRes.data as Array<{ id: string; category: string | null }>) categoryByBusiness.set(r.id, r.category ?? null);
+      }
+      return { hcpByUser, categoryByBusiness };
+    },
+  });
+}

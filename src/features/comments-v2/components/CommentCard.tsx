@@ -18,8 +18,9 @@ import { ReplyRow } from './ReplyRow';
 import { FIGS, A } from '@/features/courses/components/holes/analytical/tokens';
 import { isEmojiOnly } from '../lib/emojiOnly';
 import type { CommentV2 } from '../hooks/useCommentsV2';
-import type { Standing } from '../lib/standing';
-import { StandingLine } from './StandingLine';
+import type { CommentIdentity } from '../lib/standing';
+import { CommentPersonLine, COMMENT_HIGHLIGHT } from './CommentPersonLine';
+export { COMMENT_HIGHLIGHT };
 
 /* Dark baseline (MICRO_BRIEF_COMMENTS_DARK §2). Row separation is hairline
    only, so the border sits one step stronger than its light counterpart. */
@@ -28,7 +29,6 @@ const INK = A.INK;
 const BODY_INK = 'rgba(248,250,252,0.88)';
 const MUTE = A.MUTE;
 const DIM = 'rgba(248,250,252,0.42)';
-const AMBER = '#F7931E';
 const CONNECTOR = 'rgba(255,255,255,0.14)';
 
 const INITIAL_REPLIES = 3;
@@ -51,8 +51,11 @@ interface Props {
   onLike: (id: string) => void;
   onMore: (c: CommentV2) => void;
   onClose?: () => void;
-  /** G.4 — keyed by comment id; only a commenter's first appearance is present. */
-  standings?: Map<string, Standing>;
+  /** Brief 150 — identity line data keyed by comment id; only a commenter's
+   *  first appearance is present (firstAppearanceIdentities). */
+  identities?: Map<string, CommentIdentity>;
+  /** Brief 150 §5 — the comment being edited in the composer. */
+  editingId?: string | null;
 }
 
 export function CommentCard({
@@ -66,7 +69,8 @@ export function CommentCard({
   onLike,
   onMore,
   onClose,
-  standings,
+  identities,
+  editingId,
 }: Props) {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
@@ -80,24 +84,27 @@ export function CommentCard({
   const visibleReplies = showAll ? replies : replies.slice(replies.length - INITIAL_REPLIES);
   const hiddenCount = replies.length - visibleReplies.length;
   const big = isEmojiOnly(comment.content);
+  const lit = highlightedId === comment.id || editingId === comment.id;
 
   return (
     <div
       ref={registerRef?.(comment.id)}
+      data-comment-editing={editingId === comment.id ? 'true' : undefined}
       style={{
-        padding: isFirst ? '0 0 16px' : '16px 0',
+        padding: isFirst ? '12px 0 16px' : '16px 0',
         position: 'relative',
-        transition: 'background-color 300ms',
-        background: highlightedId === comment.id ? 'rgba(247,147,30,0.12)' : 'transparent',
       }}
     >
+      {/* Full-bleed highlight: 16px beyond the text column both sides. */}
+      <span aria-hidden data-comment-highlight={lit ? 'true' : undefined} style={{ position: 'absolute', top: 0, bottom: 0, left: -16, right: -16, background: lit ? COMMENT_HIGHLIGHT : 'transparent', transition: 'background-color 300ms', pointerEvents: 'none' }} />
       {/* Inset rule from 49px (avatar column unbroken), A.SOFT; none above the first row. */}
       {!isFirst && (
         <span aria-hidden data-comment-rule="true" style={{ position: 'absolute', top: 0, left: COMMENT_RULE_INSET, right: 0, height: 1, background: A.SOFT }} />
       )}
       {/* Parent row */}
-      <div className="flex" style={{ gap: 11 }}>
+      <div className="flex" style={{ gap: 11, alignItems: 'flex-start', position: 'relative' }}>
         <button
+          data-comment-avatar="true"
           type="button"
           disabled={deleted}
           onClick={() => {
@@ -106,7 +113,7 @@ export function CommentCard({
             navigateOverViewer(navigate, getActorRouteByType(comment.actor_type, comment.actor_id, comment.slug));
           }}
           className="shrink-0 bg-transparent border-0 p-0"
-          style={{ cursor: deleted ? 'default' : 'pointer' }}
+          style={{ cursor: deleted ? 'default' : 'pointer', alignSelf: 'flex-start', display: 'block', lineHeight: 0 }}
         >
           <SquircleAvatar
             size={COMMENT_AVATAR_SIZE}
@@ -119,32 +126,25 @@ export function CommentCard({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <ProMemberName businessId={!deleted && comment.actor_type === 'business' ? comment.actor_id : null} userId={deleted || comment.actor_type === 'business' ? null : comment.actor_id ?? comment.user_id}><span className="truncate" style={{ fontSize: 14.5, fontWeight: 600, color: isViewer ? A.AMBER : INK, letterSpacing: '-0.01em' }}>
+            <ProMemberName businessId={!deleted && comment.actor_type === 'business' ? comment.actor_id : null} userId={deleted || comment.actor_type === 'business' ? null : comment.actor_id ?? comment.user_id}><span className="truncate" style={{ fontSize: 15, fontWeight: 600, color: isViewer ? A.AMBER : INK, letterSpacing: '-0.01em' }}>
               {comment.display_name}
               {isViewer ? ' · You' : null}
             </span></ProMemberName>
-            {comment.actor_type === 'business' && (
-              <span style={{
-                padding: '1px 5px', borderRadius: 3, fontSize: 11, fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: '0.14em',
-                background: 'rgba(247,147,30,0.16)', color: AMBER,
-              }}>{t('comments.business')}</span>
-            )}
-            <span style={{ ...FIGS, fontSize: 11.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ ...FIGS, fontSize: 12, color: DIM, fontVariantNumeric: 'tabular-nums' }}>
               {relativeTime(comment.created_at)}
             </span>
-            {comment.is_edited && <span style={{ ...FIGS, fontSize: 11.5, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{'\u00B7'} {t('comments.edited')}</span>}
+            {comment.is_edited && <span style={{ ...FIGS, fontSize: 12, color: DIM, fontVariantNumeric: 'tabular-nums' }}>{'\u00B7'} {t('comments.edited')}</span>}
           </div>
-          <StandingLine standing={standings?.get(comment.id)} />
+          <CommentPersonLine identity={identities?.get(comment.id)} />
 
           {comment.content && (
             <MentionText
               as="div"
               text={comment.content}
-              className="mt-1 whitespace-pre-wrap"
+              className="whitespace-pre-wrap"
               style={big
-                ? { fontSize: 32, lineHeight: 1.15, color: INK }
-                : { fontSize: 14.5, lineHeight: 1.52, color: BODY_INK }}
+                ? { marginTop: 6, fontSize: 32, lineHeight: 1.15, color: INK }
+                : { marginTop: 6, fontSize: 15, lineHeight: 1.45, color: BODY_INK }}
               onMentionTap={(m) => {
                 onClose?.();
                 navigateOverViewer(navigate, m.entityType === 'business' ? `/business/${m.entityId}` : `/profile/${m.entityId}`);
@@ -157,7 +157,7 @@ export function CommentCard({
           )}
 
           {/* Action bar */}
-          <div className="flex items-center gap-4 mt-2">
+          <div className="flex items-center" style={{ gap: 18, marginTop: 9 }}>
             <button
               type="button"
               onClick={() => onLike(comment.id)}
@@ -203,13 +203,13 @@ export function CommentCard({
 
       {/* Replies */}
       {replies.length > 0 && (
-        <div style={{ marginLeft: 17, paddingLeft: 20, marginTop: 8, borderLeft: `1px solid ${CONNECTOR}` }}>
+        <div style={{ position: 'relative', marginLeft: 17, paddingLeft: 20, marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14, borderLeft: `1px solid ${CONNECTOR}` }}>
           {hiddenCount > 0 && (
             <button
               type="button"
               onClick={() => setExpanded(true)}
               className="bg-transparent border-0 p-0 cursor-pointer"
-              style={{ ...FIGS, fontSize: 13, fontWeight: 600, color: MUTE, marginBottom: 4 }}
+              style={{ ...FIGS, fontSize: 13, fontWeight: 600, color: MUTE, alignSelf: 'flex-start' }}
             >
               {t('comments.viewMoreReplies', { count: hiddenCount })}
             </button>
@@ -220,12 +220,13 @@ export function CommentCard({
               comment={r}
               currentUserId={currentUserId}
               registerRef={registerRef}
-              highlighted={highlightedId === r.id}
+              highlighted={highlightedId === r.id || editingId === r.id}
+              editing={editingId === r.id}
               onLike={onLike}
               onReply={onReplyToReply}
               onMore={onMore}
               onClose={onClose}
-              standing={standings?.get(r.id)}
+              identity={identities?.get(r.id)}
             />
           ))}
         </div>

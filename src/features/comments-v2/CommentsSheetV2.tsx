@@ -12,7 +12,6 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
 import { replyTargetForComment, replyTargetForReply, type ReplyTarget } from './lib/replyTarget';
 import { useClaimedLayer } from '@/lib/overlayLayers';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
 import { createPortal } from 'react-dom';
 import { hideOthers } from 'aria-hidden';
 import { DiscardDraftDialog } from '@/components/ui/DiscardDraftDialog';
@@ -49,22 +48,14 @@ import { FIGS, A } from '@/features/courses/components/holes/analytical/tokens';
 import { MessageCircle, EyeOff } from 'lucide-react';
 import { Trans } from 'react-i18next';
 import { SubjectContextLine } from '@/components/sheets/SubjectContextLine';
-import { useCommentsSubject, useThreadStandings } from './hooks/useCommentsContext';
-import { firstAppearanceStandings, standingUserId } from './lib/standing';
+import { useCommentsSubject, useThreadStandings, useThreadIdentities } from './hooks/useCommentsContext';
+import { firstAppearanceIdentities, standingUserId } from './lib/standing';
+import { businessCategoryLabel } from '@/components/sheets/PersonLine';
+import { DeleteCommentSheetV2 } from './components/DeleteCommentSheetV2';
 import { useMemo } from 'react';
 import { TITLE as TITLE_SCALE, BODY, SECTION_TITLE } from '@/lib/tokens/type';
 import { SHEET_CANVAS } from '@/lib/tokens/surfaces';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 
 /*
   Dark baseline. Rows carry no fill; separation is the hairline alone, which
@@ -73,7 +64,6 @@ import {
 const CANVAS = SHEET_CANVAS;
 const INK = A.INK;
 const MUTE = A.MUTE;
-const AMBER = '#F7931E';
 const BORDER = A.BORDER;
 const HAIRLINE = BORDER;
 const SHIMMER = 'rgba(255,255,255,0.08)';
@@ -132,9 +122,22 @@ function CommentsSheetV2Inner({
     [threads],
   );
   const { data: standingByUser } = useThreadStandings(subject?.courseId ?? null, commenterIds, isOpen);
-  const standings = useMemo(
-    () => firstAppearanceStandings(threads, standingByUser ?? new Map()),
-    [threads, standingByUser],
+  /* Brief 150 — handicaps and business categories: one read of each per open sheet. */
+  const businessIds = useMemo(
+    () => threads.flatMap((c) => [c, ...c.replies]).filter((c) => c.actor_type === 'business' && !!c.actor_id).map((c) => c.actor_id as string),
+    [threads],
+  );
+  const { data: identityData } = useThreadIdentities(commenterIds, businessIds, isOpen);
+  /* The WHOLE identity line follows the first-appearance rule. */
+  const identities = useMemo(
+    () => firstAppearanceIdentities(
+      threads,
+      standingByUser ?? new Map(),
+      identityData?.hcpByUser ?? new Map(),
+      identityData?.categoryByBusiness ?? new Map(),
+      businessCategoryLabel,
+    ),
+    [threads, standingByUser, identityData],
   );
   /* Every page + the global total must be in before the count is printed. */
   const countReady = threadFetched && totalCountFetched;
@@ -146,7 +149,6 @@ function CommentsSheetV2Inner({
   const [reportTarget, setReportTarget] = useState<CommentV2 | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CommentV2 | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [confirmDeleteWithReplies, setConfirmDeleteWithReplies] = useState(false);
 
   /* BRIEF_SHEET_BACK_BEHAVIOUR_02 §3 — DRAFT-HOLDING SHEET.
      Two drafts live here: the composer's typed text or attached image
@@ -241,7 +243,7 @@ function CommentsSheetV2Inner({
     if (!isOpen) {
       setReplyingTo(null); setEditing(null); setEditText('');
       setActionTarget(null); setReportTarget(null); setDeleteTarget(null);
-      setHighlightedId(null); setConfirmDeleteWithReplies(false);
+      setHighlightedId(null);
     }
   }, [isOpen]);
 
@@ -304,10 +306,13 @@ function CommentsSheetV2Inner({
      cannot surface in the box where a fresh comment is typed. A stored edit
      seeds the field; with none, the published text does, as before. */
   const beginEdit = useCallback((c: CommentV2) => {
+    /* Brief 150 §5 — edit happens in the composer; any reply target clears. */
     const stored = readCommentDraft(commentEditDraftKey(c.id));
+    setReplyingTo(null);
     setEditing(c);
     setEditText(stored || (c.content ?? ''));
   }, []);
+
 
   /* Debounced write of the in-progress edit, 400ms, matching the composer. */
   const editDraftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -326,10 +331,15 @@ function CommentsSheetV2Inner({
     };
   }, [editing, editText]);
 
-  const saveEdit = useCallback(async () => {
+  const cancelEdit = useCallback(() => {
+    if (editDraftTimer.current) clearTimeout(editDraftTimer.current);
+    setEditing(null); setEditText('');
+  }, []);
+
+  const saveEdit = useCallback(async (next: string) => {
     if (!editing) return;
     try {
-      await editComment.mutateAsync({ id: editing.id, content: editText });
+      await editComment.mutateAsync({ id: editing.id, content: next });
       toast.success('Comment updated');
       if (editDraftTimer.current) clearTimeout(editDraftTimer.current);
       clearCommentDraft(commentEditDraftKey(editing.id));
@@ -337,11 +347,10 @@ function CommentsSheetV2Inner({
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to update');
     }
-  }, [editing, editText, editComment]);
+  }, [editing, editComment]);
 
   const beginDelete = useCallback((c: CommentV2) => {
     setDeleteTarget(c);
-    setConfirmDeleteWithReplies(c.reply_count > 0);
   }, []);
   const confirmDelete = useCallback(async () => {
     if (!deleteTarget) return;
@@ -429,7 +438,7 @@ function CommentsSheetV2Inner({
                 ChromeIsland, the profile counters, the review wizard's step
                 strip, and this sheet. Reaching for isLoading is the natural
                 thing to write and it has been wrong every time. */}
-            <div className="px-5 pb-3 shrink-0" style={{ borderBottom: `1px solid ${BORDER}` }}>
+            <div className="shrink-0" style={{ padding: '4px 16px 13px', borderBottom: `1px solid ${BORDER}` }}>
               {/* Title and count split, matching LikesSheet. */}
               <div style={{ ...SECTION_TITLE, color: INK }}>
                 {t('comments.sheetTitle')}
@@ -439,11 +448,11 @@ function CommentsSheetV2Inner({
               {!countReady ? (
                 <div
                   className="rounded-sm"
-                  style={{ width: 72, height: 11, marginTop: 6, background: SHIMMER }}
+                  style={{ width: 84, height: 10, marginTop: 8, background: SHIMMER }}
                 />
               ) : visibleCount === 0 ? null /* No count line at zero (incl. all-hidden) — the body states it. */ : (
                 /* Uppercase by textTransform — the locale strings stay sentence case. */
-                <div style={{ ...FIGS, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.DIM, marginTop: 6 }}>
+                <div data-comments-count="true" style={{ ...FIGS, fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: A.DIM, marginTop: 8 }}>
                   {t('comments.count', { count: visibleCount })}
                 </div>
               )}
@@ -486,7 +495,8 @@ function CommentsSheetV2Inner({
                       onLike={onLike}
                       onMore={onMore}
                       onClose={onClose}
-                      standings={standings}
+                      identities={identities}
+                      editingId={editing?.id ?? null}
                     />
                   ))}
                   {hasNextPage && (
@@ -495,8 +505,9 @@ function CommentsSheetV2Inner({
                       type="button"
                       onClick={() => fetchNextPage()}
                       disabled={isFetchingNextPage}
+                      data-comments-view-earlier="true"
                       className="mt-1 mx-auto py-2 px-3 bg-transparent border-0 cursor-pointer"
-                      style={{ fontSize: 13, fontWeight: 700, color: AMBER, letterSpacing: '0.06em' }}
+                      style={{ fontSize: 13, fontWeight: 600, color: MUTE }}
                     >
                       {isFetchingNextPage ? t('comments.loading') : t('comments.viewEarlier')}
                     </button>
@@ -505,7 +516,7 @@ function CommentsSheetV2Inner({
                   {hiddenCount > 0 && (
                     <div
                       data-comments-hidden-foot="true"
-                      style={{ ...FIGS, borderTop: `1px solid ${BORDER}`, paddingTop: 12, marginTop: 4, textAlign: 'center', fontSize: 11, color: A.DIM }}
+                      style={{ ...FIGS, borderTop: `1px solid ${BORDER}`, paddingTop: 12, marginTop: 6, textAlign: 'center', fontSize: 12, color: A.DIM }}
                     >
                       {t('comments.hiddenCount', { count: hiddenCount })}
                     </div>
@@ -523,6 +534,11 @@ function CommentsSheetV2Inner({
               onDirtyChange={setComposerDirty}
               draftKey={commentsDraftKey}
               focusToken={composerFocusToken}
+              editing={editing ? { id: editing.id, initialText: editText } : null}
+              onEditTextChange={setEditText}
+              onSaveEdit={saveEdit}
+              onCancelEdit={cancelEdit}
+              isSavingEdit={editComment.isPending}
             />
 
 
@@ -577,60 +593,14 @@ function CommentsSheetV2Inner({
             }}
           />
 
-          {/* Edit dialog */}
-          <AlertDialog open={!!editing} onOpenChange={(o) => { if (!o) { setEditing(null); setEditText(''); } }}>
-            <AlertDialogContent className="z-[12008]">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Edit comment</AlertDialogTitle>
-                <AlertDialogDescription>Your comment will be marked as edited.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <textarea
-                value={editText}
-                onChange={(e) => setEditText(e.target.value)}
-                /* FIELD CANON (lib/tokens/field.ts). Textarea: minHeight
-                   governs, no height exception. */
-                className={`${FIELD_PAINT_CLASS} ${FIELD_PLACEHOLDER_CLASS} w-full outline-none`}
-                style={{
-                  minHeight: 96, padding: 12,
-                  fontSize: 14, color: INK, resize: 'vertical',
-                }}
-              />
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={saveEdit}
-                  disabled={editComment.isPending || !editText.trim()}
-                  style={{ background: AMBER, color: '#FFFFFF' }}
-                >
-                  {editComment.isPending ? 'Saving\u2026' : 'Save'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          {/* Delete confirm */}
-          <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
-            <AlertDialogContent className="z-[12008]">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete comment?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {confirmDeleteWithReplies
-                    ? `This comment has ${deleteTarget?.reply_count ?? 0} ${(deleteTarget?.reply_count ?? 0) === 1 ? 'reply' : 'replies'} that will also be removed. This can't be undone.`
-                    : "This can't be undone."}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={confirmDelete}
-                  disabled={deleteComment.isPending}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  {deleteComment.isPending ? 'Deleting\u2026' : 'Delete'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          {/* Delete asks in a black sheet (Brief 150 §6). */}
+          <DeleteCommentSheetV2
+            open={!!deleteTarget}
+            replyCount={deleteTarget?.reply_count ?? 0}
+            pending={deleteComment.isPending}
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={confirmDelete}
+          />
         </>
       )}
     </AnimatePresence>
@@ -640,27 +610,26 @@ function CommentsSheetV2Inner({
 }
 
 function SkeletonRows() {
+  const bodies = [[85, 55], [70, 40], [90, 62]];
   return (
     <div style={{ padding: '4px 16px 16px' }}>
-      {[0, 1, 2].map((i) => (
+      {bodies.map(([a, b], i) => (
         <div
           key={i}
+          data-comments-skeleton-row="true"
           className="flex"
-          style={{
-            gap: 11,
-            position: 'relative',
-            padding: i === 0 ? '0 0 16px' : '16px 0',
-          }}
+          style={{ gap: 11, alignItems: 'flex-start', position: 'relative', padding: i === 0 ? '12px 0 16px' : '16px 0' }}
         >
           {i > 0 && (
             <span aria-hidden style={{ position: 'absolute', top: 0, left: COMMENT_RULE_INSET, right: 0, height: 1, background: A.SOFT }} />
           )}
           {/* 34% squircle = SquircleAvatar's radius, sized from the row's constant. */}
           <div className="rounded-[34%] shrink-0" style={{ width: COMMENT_AVATAR_SIZE, height: COMMENT_AVATAR_SIZE, background: SHIMMER }} />
-          <div className="flex-1 space-y-2 py-0.5">
-            <div className="h-4 w-24 rounded" style={{ background: SHIMMER }} />
-            <div className="h-4 w-[85%] rounded" style={{ background: SHIMMER }} />
-            <div className="h-4 w-[55%] rounded" style={{ background: SHIMMER }} />
+          <div className="flex-1 min-w-0">
+            <div className="rounded" style={{ width: 104, height: 12, background: SHIMMER }} />
+            <div className="rounded" style={{ width: 132, height: 9, marginTop: 7, background: SHIMMER }} />
+            <div className="rounded" style={{ width: `${a}%`, height: 12, marginTop: 11, background: SHIMMER }} />
+            <div className="rounded" style={{ width: `${b}%`, height: 12, marginTop: 7, background: SHIMMER }} />
           </div>
         </div>
       ))}
@@ -681,13 +650,13 @@ function EmptyState({ hiddenCount, name, userId }: { hiddenCount: number; name: 
       style={{
         flex: 1, display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-        padding: '22px 28px 20px', gap: 6, minHeight: 132,
+        padding: '26px 28px 24px', gap: 7, minHeight: 150,
       }}
     >
       {hidden
         ? <EyeOff size={24} strokeWidth={1.5} color={A.DIM} aria-hidden />
         : <MessageCircle size={24} strokeWidth={1.5} color={A.DIM} aria-hidden />}
-      <div style={{ fontSize: 15, fontWeight: 600, color: A.INK, letterSpacing: '-0.1px' }}>
+      <div style={{ fontSize: 15, fontWeight: 600, color: A.INK }}>
         {hidden ? t('comments.hiddenCount', { count: hiddenCount }) : t('comments.countNone')}
       </div>
       <div style={{ fontSize: 13, lineHeight: 1.45, color: A.MUTE, maxWidth: 260 }}>

@@ -64,25 +64,81 @@ export function standingUserId(c: Pick<CommentV2, 'actor_type' | 'actor_id' | 'u
 /**
  * A REPLY INHERITS NOTHING AND REPEATS NOTHING: walking the thread in render
  * order, only a commenter's FIRST appearance carries their line.
+ * Brief 150: the same walk carries the WHOLE identity line (hcp, standing,
+ * business label) via firstAppearanceIdentities — one rule, two payloads.
  */
-export function firstAppearanceStandings(
+function firstAppearanceWalk<T>(
   threads: CommentV2[],
-  byUser: Map<string, Standing>,
-): Map<string, Standing> {
-  const out = new Map<string, Standing>();
+  keyOf: (c: CommentV2) => string | null,
+  valueOf: (key: string, c: CommentV2) => T | null | undefined,
+): Map<string, T> {
+  const out = new Map<string, T>();
   const seen = new Set<string>();
   const visit = (c: CommentV2) => {
-    const uid = standingUserId(c);
-    if (!uid || seen.has(uid)) return;
-    seen.add(uid);
-    const s = byUser.get(uid);
-    if (s) out.set(c.id, s);
+    const k = keyOf(c);
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    const v = valueOf(k, c);
+    if (v) out.set(c.id, v);
   };
   for (const t of threads) {
     visit(t);
     for (const r of t.replies) visit(r);
   }
   return out;
+}
+
+export function firstAppearanceStandings(
+  threads: CommentV2[],
+  byUser: Map<string, Standing>,
+): Map<string, Standing> {
+  return firstAppearanceWalk(threads, standingUserId, (uid) => byUser.get(uid));
+}
+
+/** Brief 150 — the comment standing's printed text (existing locale strings). */
+export function commentStandingSegment(
+  s: Standing | null | undefined,
+  t: (k: string, o?: Record<string, unknown>) => string,
+): { text: string; record: boolean; tier: string } | null {
+  if (!s) return null;
+  const text =
+    s.kind === 'record' ? t('comments.standingRecord', { value: s.value })
+    : s.kind === 'top_ten' ? t('comments.standingTopTen')
+    : s.kind === 'played' ? t('comments.standingPlayed', { count: s.n })
+    : t('comments.standingFirst');
+  return { text, record: s.kind === 'record', tier: s.kind };
+}
+
+/** Brief 150 — the identity line's data for one commenter. */
+export interface CommentIdentity {
+  hcp: number | null;
+  standing: Standing | null;
+  businessLabel: string | null;
+}
+
+/** Business key is namespaced so a business id can never collide with a member id. */
+function identityKey(c: CommentV2): string | null {
+  if (c.actor_type === 'business') return c.actor_id ? `b:${c.actor_id}` : null;
+  const uid = standingUserId(c);
+  return uid ? `p:${uid}` : null;
+}
+
+export function firstAppearanceIdentities(
+  threads: CommentV2[],
+  standingByUser: Map<string, Standing>,
+  hcpByUser: Map<string, number>,
+  categoryByBusiness: Map<string, string | null>,
+  labelFor: (category: string | null) => string,
+): Map<string, CommentIdentity> {
+  return firstAppearanceWalk(threads, identityKey, (key) => {
+    const id = key.slice(2);
+    if (key.startsWith('b:')) {
+      return { hcp: null, standing: null, businessLabel: labelFor(categoryByBusiness.get(id) ?? null) };
+    }
+    const hcp = hcpByUser.get(id) ?? null;
+    const standing = standingByUser.get(id) ?? null;
+    return hcp == null && !standing ? null : { hcp, standing, businessLabel: null };
+  });
 }
 
 /** Familiarity with best gross (get_course_familiarity now returns rounds, best_gross). */

@@ -67,10 +67,22 @@ interface Props {
   draftKey?: string | null;
   /** Bump to focus the input once (CommentsSheetV2 autoFocusComposer). */
   focusToken?: number;
+  /* Brief 150 §5 — EDIT MODE. The sheet owns the edit text and its
+     commentEditDraftKey persistence; while editing, the field shows that text
+     and reports changes back, so the new-comment text (and its thread key) is
+     never touched and returns on Save or Cancel. Edits are text only. */
+  editing?: { id: string; initialText: string } | null;
+  onEditTextChange?: (text: string) => void;
+  onSaveEdit?: (text: string) => Promise<void>;
+  onCancelEdit?: () => void;
+  isSavingEdit?: boolean;
 }
 
 
-export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitting, onDirtyChange, draftKey, focusToken = 0 }: Props) {
+export function CommentComposer({
+  replyingTo, onClearReply, onSubmit, isSubmitting, onDirtyChange, draftKey, focusToken = 0,
+  editing = null, onEditTextChange, onSaveEdit, onCancelEdit, isSavingEdit = false,
+}: Props) {
   const { user } = useSupabaseSession();
   const { t } = useTranslation('common');
   const { activeActor, availableActors, setActiveActor } = useActiveActor();
@@ -90,6 +102,27 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
   const hasImage = !!pendingImage;
   const hasText = text.trim().length > 0;
   const canSend = (hasText || hasImage) && !isSubmitting && !uploading;
+  const isEditing = !!editing;
+  const editText = editing?.initialText ?? '';
+  const canSave = isEditing && editText.trim().length > 0 && !isSavingEdit;
+
+  /* Entering edit: focus with the caret at the end. */
+  const editingId = editing?.id ?? null;
+  useEffect(() => {
+    if (!editingId) return;
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      const end = el.value.length;
+      try { el.setSelectionRange(end, end); } catch { /* not a text field */ }
+    });
+  }, [editingId]);
+
+  const handleSaveEdit = async () => {
+    if (!canSave || !onSaveEdit) return;
+    await onSaveEdit(editText);
+  };
 
   /* Brief 127: a reply to a reply prefills the author's mention; clearing or
      switching drops it only while untouched. */
@@ -194,7 +227,21 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
         paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
       }}
     >
-      {replyingTo && (
+      {isEditing && (
+        <div data-composer-editing="true" className="flex items-center justify-between mb-2">
+          <span style={{ fontSize: 12.5, color: A.MUTE }}>Editing your comment</span>
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="bg-transparent border-0 p-1 cursor-pointer"
+            style={{ fontSize: 12.5, fontWeight: 600, color: INK }}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {!isEditing && replyingTo && (
         <div className="flex items-center justify-between mb-2">
           <span style={{ fontSize: 13, color: SECONDARY }}>
             {t('comments.replyingTo')} <span style={{ color: INK, fontWeight: 600 }}>{replyingTo.displayName}</span>
@@ -211,7 +258,7 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
         </div>
       )}
 
-      {pendingImage && (
+      {!isEditing && pendingImage && (
         <div className="mb-2 flex items-center gap-2">
           <div className="w-14 h-14 rounded-[10px] bg-white/[0.06] flex items-center justify-center overflow-hidden">
             <ImageIcon size={18} style={{ color: SECONDARY }} />
@@ -230,8 +277,8 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
       )}
 
       <div className="flex items-end gap-2 relative">
-        {/* Self actor picker */}
-        <button
+        {/* Self actor picker — hidden while editing (edits are text only). */}
+        {!isEditing && <button
           type="button"
           onClick={() => canPick && setPickerOpen((v) => !v)}
           className="shrink-0 bg-transparent border-0 p-0"
@@ -245,9 +292,9 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
             userId={selfActor?.id ?? null}
             hairlineRing ringColor={DARK_HAIRLINE}
           />
-        </button>
+        </button>}
 
-        {pickerOpen && (
+        {!isEditing && pickerOpen && (
           <div
             style={{
               position: 'absolute', bottom: 44, left: 0, zIndex: 20,
@@ -307,10 +354,10 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
         >
           <MentionsComposerInput
             panelPlacement="above"
-            value={text}
-            onChange={setText}
-            onSubmit={handleSend}
-            placeholder={replyingTo
+            value={isEditing ? editText : text}
+            onChange={isEditing ? (v: string) => onEditTextChange?.(v) : setText}
+            onSubmit={isEditing ? handleSaveEdit : handleSend}
+            placeholder={!isEditing && replyingTo
               ? t('comments.replyPlaceholder', { name: replyingTo.displayName })
               : t('comments.placeholder')}
             inputRef={(el) => { inputRef.current = el; }}
@@ -322,7 +369,7 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
             }}
           />
 
-          <button
+          {!isEditing && <button
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading || hasImage}
@@ -331,7 +378,7 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
             style={{ color: MUTED }}
           >
             <ImageIcon size={18} />
-          </button>
+          </button>}
           <input
             ref={fileRef}
             type="file"
@@ -347,21 +394,21 @@ export function CommentComposer({ replyingTo, onClearReply, onSubmit, isSubmitti
 
         <button
           type="button"
-          onClick={handleSend}
-          disabled={!canSend}
+          onClick={isEditing ? handleSaveEdit : handleSend}
+          disabled={isEditing ? !canSave : !canSend}
           className="shrink-0"
-          aria-label="Send"
+          aria-label={isEditing ? 'Save' : 'Send'}
           style={{
             width: 38, height: 38, borderRadius: '50%',
-            background: canSend ? 'var(--comment-send-bg)' : 'rgba(255,255,255,0.08)',
-            color: canSend ? 'var(--comment-send-ink)' : MUTED,
-            border: 0, cursor: canSend ? 'pointer' : 'not-allowed',
+            background: (isEditing ? canSave : canSend) ? 'var(--comment-send-bg)' : 'rgba(255,255,255,0.08)',
+            color: (isEditing ? canSave : canSend) ? 'var(--comment-send-ink)' : MUTED,
+            border: 0, cursor: (isEditing ? canSave : canSend) ? 'pointer' : 'not-allowed',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: 'none',
             transition: 'background 150ms',
           }}
         >
-          <Send size={16} />
+          {isEditing ? <Check size={17} strokeWidth={2.6} /> : <Send size={16} />}
         </button>
       </div>
     </div>
