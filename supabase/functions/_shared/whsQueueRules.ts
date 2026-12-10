@@ -103,3 +103,15 @@ export function pacedClaimCount(args: {
   const target = Math.ceil(total * fraction);
   return Math.max(0, Math.min(target - done, claimBatch));
 }
+
+/**
+ * Addendum 17: next_sync_after is purely a failure backoff for the worker.
+ * Success -> null (eligible for the very next scheduled run; the queue key
+ * (connection_id, run_date, run_hour) prevents double enqueue within a run).
+ * Failure -> unchanged exponential backoff: 5, 10, 20 ... minutes, capped at 24h.
+ */
+export function nextSyncAfter(ok: boolean, consecutiveFailures: number, now: Date): string | null {
+  if (ok) return null;
+  const minutes = Math.min(5 * Math.pow(2, consecutiveFailures), 24 * 60);
+  return new Date(now.getTime() + minutes * 60_000).toISOString();
+}

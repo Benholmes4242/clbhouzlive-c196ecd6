@@ -17,6 +17,7 @@ import {
   insertHandicapSnapshotIfChanged,
   decryptVaultSecret,
 } from "../_shared/eg-api.ts";
+import { nextSyncAfter } from "../_shared/whsQueueRules.ts";
 import { fetchAndUpsertRounds, HISTORY_PAGE, type NewRoundRow } from "../_shared/whs-fetch-core.ts";
 
 
@@ -24,7 +25,6 @@ const TAG = "whs-sync-worker";
 
 
 // Configuration
-const DEFAULT_SYNC_INTERVAL_HOURS = 4;    // defer < cron tick (6h) so it cannot drift past the due window
 export const MAX_CONSECUTIVE_FAILURES = 50;      // give up after this many in a row.
                                           // High because pre-auth token expiry
                                           // causes simultaneous failures on all
@@ -62,32 +62,16 @@ export interface SyncResult {
 
 
 /**
- * Compute the next sync time given current state.
- * - On success: now + 6h
- * - On any failure: exponential backoff, capped at 24h
- *
- * NOTE: All failure modes (including auth_failed) use the same backoff.
- * This is intentional: the most common cause of auth_failed is our shared
- * EG_PREAUTH_TOKEN being expired (a system issue, not a user-credential
- * issue) — when that happens, every connection 401s simultaneously, and
- * they all need to retry on the next cron run after we refresh the token.
- * A long exile would block automatic recovery.
- *
- * If a user's stored credentials are genuinely invalid (rare), they'll
- * plateau at 24h retries and the MAX_CONSECUTIVE_FAILURES gate will
- * eventually stop them.
+ * Addendum 17: next_sync_after is a failure backoff only. Success clears it
+ * (the cron schedule plus the queue's per-run unique key own routine cadence);
+ * failures keep the unchanged exponential backoff. Rule lives in
+ * _shared/whsQueueRules.ts nextSyncAfter so it is unit-tested.
  */
 export function computeNextSyncAfter(
   status: "ok" | Exclude<EgErrorKind, "preauth_expired">,
   consecutiveFailures: number,
-): string {
-  const now = Date.now();
-  if (status === "ok") {
-    return new Date(now + DEFAULT_SYNC_INTERVAL_HOURS * 3600_000).toISOString();
-  }
-  // All failure modes: exp backoff in minutes — 5, 10, 20, 40, 80, 160, 320 → cap at 1440 (24h)
-  const minutes = Math.min(5 * Math.pow(2, consecutiveFailures), 24 * 60);
-  return new Date(now + minutes * 60_000).toISOString();
+): string | null {
+  return nextSyncAfter(status === "ok", consecutiveFailures, new Date());
 }
 
 export async function syncOneConnection(
