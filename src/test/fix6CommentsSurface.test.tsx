@@ -8,7 +8,7 @@ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: { id: 'member', type: 'personal' }, availableActors: [] }) }));
 vi.mock('@/features/comments-v2/hooks/useCommentsV2', () => ({ useCommentsV2: () => ({ threads: [], visibleCount: 0, hiddenCount: 0, threadFetched: true, totalCountFetched: true, isFetched: true, isLoading: false, hasNextPage: false, addComment: { isPending: false }, editComment: { isPending: false }, deleteComment: { isPending: false }, toggleLike: { isPending: false }, hideComment: { isPending: false }, reportComment: { isPending: false } }) }));
 vi.mock('@/features/comments-v2/hooks/useCommentsRealtimeV2', () => ({ useCommentsRealtimeV2: () => {} }));
-vi.mock('@/features/comments-v2/hooks/useCommentsContext', () => ({ useCommentsSubject: () => ({ data: null }), useThreadStandings: () => ({ data: null }) }));
+vi.mock('@/features/comments-v2/hooks/useCommentsContext', () => ({ useCommentsSubject: () => ({ data: null }), useThreadStandings: () => ({ data: null }), useThreadIdentities: () => ({ data: null }) }));
 vi.mock('@/hooks/messaging/useKeyboardHeight', () => ({ useKeyboardHeight: () => 0 }));
 vi.mock('@/components/mentions/MentionsComposerInput', () => ({ MentionsComposerInput: () => <input data-comment-input /> }));
 vi.mock('@/features/comments-v2/components/CommentActionSheetV2', () => ({ CommentActionSheetV2: () => null }));

@@ -32,6 +32,11 @@ vi.mock('@/components/mentions/MentionsComposerInput', () => ({
 }));
 vi.mock('@/hooks/usePostLikers', () => ({ usePostLikers: () => lk.state }));
 const lk = vi.hoisted(() => ({ state: { likers: [] as any[], isLoading: true } }));
+const ls = vi.hoisted(() => ({ data: null as Map<string, unknown> | null }));
+vi.mock('@/features/comments-v2/hooks/useCommentsContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/comments-v2/hooks/useCommentsContext')>()),
+  useLikerStandings: () => ({ data: ls.data }),
+}));
 
 import { PersonLine, businessCategoryLabel } from '@/components/sheets/PersonLine';
 import { CommentCard } from '@/features/comments-v2/components/CommentCard';
@@ -211,6 +216,16 @@ describe('(h) Likes', () => {
     expect(eyebrows.length).toBe(2);
     for (const e of eyebrows) expect([e.style.fontSize, e.style.letterSpacing]).toEqual(['11px', '0.16em']);
     expect(document.querySelector('[data-person-business]')!.textContent).toBe('Business');
+  });
+  it('a personal liker with no handicap and a best standing has no identity line', () => {
+    ls.data = new Map([['f', { kind: 'best', value: 82 }]]);
+    lk.state = { likers: [
+      { userId: 'f', actorId: 'f', actorType: 'personal', displayName: 'Simon', username: 'f', avatarUrl: null, isViewer: false, isFollowing: false, handicapIndex: null },
+    ], isLoading: false };
+    wrap(<LikesSheet open onClose={() => {}} postId="p" count={1} subject={{ courseId: 'c' } as any} />);
+    expect(document.querySelector('[data-liker-standing]')).toBeNull();
+    expect(document.querySelector('[data-person-line]')).toBeNull();
+    ls.data = null;
   });
 });
 

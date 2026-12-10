@@ -159,13 +159,15 @@ export function LikesSheet({ open, onClose, postId, count, source = 'post', kind
             {l.displayName || l.username}
             {isViewer ? ' · You' : null}
           </div></ProMemberName>
-          {/* Brief 150 — the one identity line shared with Comments. */}
-          <PersonLine
+          {/* Brief 150 — the one identity line shared with Comments. Ruling 4: a
+              personal liker with no handicap (withheld or absent) gets no line at
+              all — a standing is a score and must not stand in for the handicap. */}
+          {(isBusiness || l.handicapIndex != null) && <PersonLine
             hcp={isBusiness ? null : l.handicapIndex}
             businessLabel={isBusiness ? businessCategoryLabel(l.businessType) : null}
             standing={isBusiness ? null : standingSegment(standingByUser?.get(actorId))}
             dataAttr="liker-standing"
-          />
+          />}
         </div>
         <ChevronRight size={16} color={A.DIM} aria-hidden style={{ flexShrink: 0 }} />
       </button>

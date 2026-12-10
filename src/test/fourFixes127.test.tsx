@@ -173,7 +173,8 @@ describe('Brief 127 §4 Reply on replies', () => {
     const btn = container.querySelector('[data-reply-row-reply]') as HTMLButtonElement;
     expect(btn).not.toBeNull();
     expect(btn.tagName).toBe('BUTTON');
-    expect(btn.parentElement?.className).toContain('flex items-center gap-3 mt-1');
+    expect(btn.parentElement?.className).toContain('flex items-center');
+    expect([btn.parentElement!.style.gap, btn.parentElement!.style.marginTop]).toEqual(['18px', '9px']);
     expect(btn.parentElement?.className).not.toContain('flex-wrap');
     unmount();
     const { container: c2 } = renderRow({ ...reply, user_id: null, display_name: 'Deleted user' } as unknown as CommentV2);

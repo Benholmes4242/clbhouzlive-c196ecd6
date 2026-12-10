@@ -33,7 +33,7 @@ vi.mock('@/features/comments-v2/hooks/useCommentsV2', () => ({ useCommentsV2: ()
   reportComment: { isPending: false, mutate: vi.fn(), mutateAsync: vi.fn() },
 }) }));
 vi.mock('@/features/comments-v2/hooks/useCommentsRealtimeV2', () => ({ useCommentsRealtimeV2: () => {} }));
-vi.mock('@/features/comments-v2/hooks/useCommentsContext', () => ({ useCommentsSubject: () => ({ data: null }), useThreadStandings: () => ({ data: null }) }));
+vi.mock('@/features/comments-v2/hooks/useCommentsContext', () => ({ useCommentsSubject: () => ({ data: null }), useThreadStandings: () => ({ data: null }), useThreadIdentities: () => ({ data: null }) }));
 vi.mock('@/hooks/messaging/useKeyboardHeight', () => ({ useKeyboardHeight: () => 0 }));
 vi.mock('@/features/comments-v2/components/CommentActionSheetV2', () => ({ CommentActionSheetV2: () => null }));
 vi.mock('@/features/comments-v2/components/ReportCommentSheetV2', () => ({ ReportCommentSheetV2: () => null }));
