@@ -21,7 +21,8 @@ import { requireInternalSecret } from "../_shared/internalAuth.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { parseCoursesBody, neverProcessed } from "./coursesMode.ts";
-const FUNCTION_VERSION = "2026-10-26-courses-mode-v3";
+import { isProtected, isRetryable } from "./selection.ts";
+const FUNCTION_VERSION = "2026-12-10-protected-rows-v4";
 const LOCK_NAME = "gam-course-mapping-orchestrator";
 const BATCH_SIZE = 25;
 const TIER_1_3_METHODS = new Set([
@@ -131,14 +132,16 @@ Deno.serve(async (req) => {
     // whs_course ids that have no mapped golf_course_id yet.
     const { data: mapRows, error: mapErr } = await supabase
       .from("whs_to_golf_course_map")
-      .select("whs_course_id, golf_course_id")
+      .select("whs_course_id, golf_course_id, match_method, reviewed_at")
       .limit(50000);
     if (mapErr) throw mapErr;
+    // Every existing map row counts as "has a row"; only retryable ones
+    // (unmapped, unreviewed, non-terminal) become candidates. See selection.ts.
     const mappedSet = new Set<string>();
     const unmappedFromMap: string[] = [];
     for (const r of mapRows ?? []) {
-      if (r.golf_course_id) mappedSet.add(r.whs_course_id);
-      else unmappedFromMap.push(r.whs_course_id);
+      if (isRetryable(r)) unmappedFromMap.push(r.whs_course_id);
+      else mappedSet.add(r.whs_course_id);
     }
 
     const { data: allCourses, error: coursesErr } = await supabase
@@ -191,7 +194,7 @@ Deno.serve(async (req) => {
     for (const whsCourseId of candidates) {
       try {
         // Re-check: still unmapped?
-        if (await isAlreadyMapped(supabase, whsCourseId)) {
+        if (await shouldSkipBeforeTiers(supabase, whsCourseId)) {
           counts.skipped_already_mapped++;
           results.push({
             whs_course_id: whsCourseId,
@@ -232,7 +235,7 @@ Deno.serve(async (req) => {
         }
 
         // Re-check before Echo (backfill may have raced with admin)
-        if (await isAlreadyMapped(supabase, whsCourseId)) {
+        if (await shouldSkipBeforeTiers(supabase, whsCourseId)) {
           counts.skipped_already_mapped++;
           results.push({
             whs_course_id: whsCourseId,
@@ -565,6 +568,28 @@ async function isAlreadyMapped(
   }
   // Non-null target required - see comment above.
   return Boolean(data?.golf_course_id);
+}
+
+// Pre-tier re-check: skip a course that is now mapped OR protected (reviewed
+// or terminal, selection.ts), closing the race after batch selection. Fails
+// closed: an unreadable row is skipped this pass, never overwritten. The
+// post-ladder queue checks keep isAlreadyMapped, so a terminal verdict Echo
+// has just written still reaches the unmatched queue.
+async function shouldSkipBeforeTiers(
+  supabase: any,
+  whsCourseId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("whs_to_golf_course_map")
+    .select("golf_course_id, match_method, reviewed_at")
+    .eq("whs_course_id", whsCourseId)
+    .maybeSingle();
+  if (error) {
+    console.error("recheck_error", whsCourseId, error.message);
+    return true;
+  }
+  if (!data) return false;
+  return Boolean(data.golf_course_id) || isProtected(data);
 }
 
 async function invokeFn(

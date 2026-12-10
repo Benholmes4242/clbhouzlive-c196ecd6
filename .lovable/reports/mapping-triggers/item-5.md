@@ -19,3 +19,11 @@
 - Known issue logged: pre-existing type error gam-course-mapping-echo/index.ts:221 (untyped parameter in candidate building). Not fixed.
 - 18:00 UTC live pass report: pending; needs Ben's query of rows with echo_attempted_at >= 18:00.
 - UNTESTED (logged 17:20 UTC): the threshold-unreadable defer path has no test of its own and has not been exercised live.
+
+## 18:22 UTC: 18:00 pass findings and orchestrator fix (Ben's corrected brief)
+- 15 rows attempted, none detached (all already null). Nine create_new_course_suggested and one not_a_venue (International Course) labels overwritten; reviewed rows (Orpington Cray Valley-Ruxley Park 9, reviewed 2026-11-04; Woodlands-The Masters, 2026-12-08) overwritten regardless, so reviewed_at now predates matched_at: a reconciliation tell.
+- Review path stores a FIXED value: 0.300 for agreement 1, 0.000 for 0. Not a confidence; never report it as one. Null echo_suggested_golf_course_id on all eleven is a separate defect (review queue unworkable).
+- matched_at overwritten on all 15; originals lost, not restored or inferred.
+- Gap: a deliberate detach has no terminal marker, so the orchestrator re-attempts it (Farleigh-Orange, Stoke Constable). Terminal "deliberately detached" method decided in item 7.
+- Rule: no count in prose is an expected figure; every expectation comes from a query run immediately before the statement.
+- FIX deployed 18:2x UTC (orchestrator v4, before the 00:00 pass): selection.ts isRetryable/isProtected. Batch selection and both pre-tier re-checks skip rows with reviewed_at set or method not_a_venue/create_new_course_suggested; pre-tier re-check fails closed on read error. Post-ladder queue checks unchanged so a terminal verdict Echo writes still reaches the unmatched queue. Courses mode already only takes rows with no map row. selection_test.ts 4/4. Untested live.
