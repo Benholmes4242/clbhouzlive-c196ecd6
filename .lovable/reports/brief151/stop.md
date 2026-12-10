@@ -47,3 +47,16 @@ The brief authorises one edit in brief26Search (the recents mock, applied) and e
 - No other test edited. None of the authorised rule-change assertions (min-h 60, paddings, YOUR ROUNDS, ownRoundsTone, LiveChip, MapPin, caps country) failed.
 - Shards not run, because of the stop. Projected total if the ruling is option 1: 13,286 + 22 = 13,308 tests / 1,104 files.
 - No screenshots.
+
+## Ruling applied (20:22 UTC) and second stop
+
+Edits, as authorised:
+- src/test/brief26Search.test.tsx renderOverlay: `render(<MemoryRouter …>…</MemoryRouter>)` → same tree wrapped in `<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>`. Plus one import line `import { QueryClient, QueryClientProvider } from '@tanstack/react-query';` (needed for the wrap; not otherwise authorised — named here).
+- src/test/searchOverlayYourCourses.test.tsx renderIt: `render(<MemoryRouter><SearchEmptyState …/></MemoryRouter>)` → same wrapped in the provider above. Plus the same import line.
+
+Result: both files pass (13 + 3), searchOverlay151 22/22.
+
+STOP: searchOverlayYourCourses.test.tsx makes real network calls. A temporary fetch probe (deleted, not committed) recorded three live requests from useCourseThumbnails:
+`GET https://ybxkehyomcakqjvuhnna.supabase.co/rest/v1/golf_courses?select=id,thumbnail_image&id=in.(p1)` (x2) and `…id=in.(east,p1,west)`.
+Cause: the file does not mock @/integrations/supabase/client and setup.ts does not either. brief26Search.test.tsx mocks the client with `rpc` only, so its `.from` throws inside the query and no request leaves.
+No mock added, per ruling. Related run and shards not started.

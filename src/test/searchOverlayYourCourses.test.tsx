@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 let myCourses: { course_id: string; course_name: string; rounds_count: number }[] = [];
 
@@ -18,7 +19,7 @@ vi.mock('@/features/profile-sheet-v2/components/YourCourseAnalyticsSheet', () =>
 
 import { SearchEmptyState } from '@/features/search-v2/components/SearchEmptyState';
 
-const renderIt = () => render(<MemoryRouter><SearchEmptyState onSelect={() => {}} /></MemoryRouter>);
+const renderIt = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><SearchEmptyState onSelect={() => {}} /></MemoryRouter></QueryClientProvider>);
 
 describe('BRIEF_SEARCH_OVERLAY zero state', () => {
   beforeEach(() => { myCourses = []; });
