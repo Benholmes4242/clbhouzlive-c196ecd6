@@ -15,6 +15,9 @@
  * CARDS / YOUNGEST cells read a standings source only when that source's own
  * date is on or after the final event's end date: tour_season_rankings.scraped_at
  * (lpga/pgad/liv/champ/euro) or max sr_player_statistics.updated_at (pga).
+ * For pga the date compared is pgaPointsAnchor (the last event carrying FedExCup
+ * points), not the final event's end, because unofficial late events carry none.
+ * The pga champion is the TOUR Championship winner (pgaCupDecider), never the points leader.
  * tour_standings_snapshots is NOT a source: it re-dates copies, so its date proves nothing.
  * Otherwise the recap falls back to the winners sentence and the EVENTS /
  * WINNERS / MOST WINS facts. A stale list is never shown as FINAL.
@@ -50,6 +53,22 @@ export function isBetweenSeasons({ lastEnd, seasonYear, nextStart, raceFinal, no
   const end = dayStart(lastEnd);
   const stale = Number.isFinite(end) && t - end > RECAP_AFTER_DAYS * DAY;
   return stale || raceFinal;
+}
+
+export interface RecapSeasonEvent { name: string | null; endDate: string | null; points: number | null; winnerId: string | null }
+
+/** Date FedExCup points stop moving: latest end among events with points > 0, else TOUR Championship end, else finalEnd. */
+export function pgaPointsAnchor(events: RecapSeasonEvent[], finalEnd: string): string {
+  let best: string | null = null;
+  for (const e of events) if (Number(e.points) > 0 && e.endDate && (!best || e.endDate > best)) best = e.endDate;
+  if (best) return best;
+  const tc = events.find((e) => /tour championship/i.test(e.name ?? '') && e.endDate);
+  return tc?.endDate ?? finalEnd;
+}
+
+/** The TOUR Championship with a winner decides the FedExCup; null otherwise. */
+export function pgaCupDecider(events: RecapSeasonEvent[]): RecapSeasonEvent | null {
+  return events.find((e) => /tour championship/i.test(e.name ?? '') && !!e.winnerId) ?? null;
 }
 
 /** Standings source date (scraped_at / snapshot_date) on or after the final event's end date. */

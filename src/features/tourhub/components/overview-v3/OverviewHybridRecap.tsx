@@ -33,7 +33,7 @@ export function HybridRecapPhoto({ slide, state, data, nextTournament = null, no
   const { t } = useTranslation('tourhub'); const tm = slide.tournament; const tour = tm.tourSlug as TourId;
   const adapter = useMemo(() => [{ id: tm.id, venue_name: tm.venueName, venue_course_name: tm.venueCourseName, venue_city: tm.venueCity, venue_state: tm.venueState, venue_country: tm.venueCountry }], [tm.id, tm.venueName, tm.venueCourseName, tm.venueCity, tm.venueState, tm.venueCountry]);
   const { data: images } = useBatchCourseImages(adapter); const year = tm.seasonYear ?? new Date(tm.endDate ?? tm.startDate).getUTCFullYear();
-  const winner = data?.standings?.[0];
+  const winner = tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];
   const card = winner ? { label: t(`overview.recap.championLabel.${tour}`), name: winner.name, sub: tour === 'pgad' && data?.cardLine ? `${data.cardLine.n} earned ${year + 1} PGA Tour cards` : `The ${year} season is over`, champion: true, figure: <Trophy size={34} className="ov48-gold" /> } : { label: `THE ${year} SEASON`, name: data ? `${data.winners} winners from ${data.events} events` : '' };
   return <HybridPhotoFrame title={t('overview.recap.title')} kicker={`${fullTourLabel(tour)} · ${year} SEASON`} image={images?.get(tm.id) ?? null} card={<HybridGlassCard card={card} />} footer={nextTournament ? <HybridRecapNextUp tournament={nextTournament} now={now} /> : null} onOpen={onOpen} stateKey="recap" />;
 }

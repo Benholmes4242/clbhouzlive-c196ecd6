@@ -25,8 +25,8 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import { firstPerTour, mapFallbackTournament } from './useOverviewFallbackSlides';
 import {
-  RECAP_CARD_LINE, ageAt, cardListName, displayName, isFreshStandings, seasonWinnerFacts, surname,
-  type CardEarner, type StandingRow,
+  RECAP_CARD_LINE, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaPointsAnchor, seasonWinnerFacts, surname,
+  type CardEarner, type RecapSeasonEvent, type StandingRow,
 } from './seasonRecapRules';
 
 const SELECT = `
@@ -88,6 +88,8 @@ export interface SeasonRecapData {
   standingsSource: { table: 'tour_season_rankings' | 'tour_standings_snapshots' | 'sr_player_statistics'; date: string } | null;
   cardLine: { label: string; n: number } | null;
   cardEarners: CardEarner[];
+  /** pga only: the TOUR Championship winner; null elsewhere or when not found. */
+  champion?: { name: string } | null;
 }
 
 /**
@@ -136,11 +138,11 @@ export async function freshStandings(tour: TourId, year: number, finalEnd: strin
 }
 
 export async function fetchSeasonRecap(tour: TourId, seasonId: string | null, year: number, finalEnd: string): Promise<SeasonRecapData> {
-  let events: Array<{ id: string; winner_id: string | null; end_date: string }> = [];
+  let events: Array<{ id: string; winner_id: string | null; end_date: string; name: string | null; points: number | null }> = [];
   if (seasonId) {
     const ev = await supabase
       .from('sr_tournaments')
-      .select('id, winner_id, end_date')
+      .select('id, winner_id, end_date, name, points')
       .eq('season_id', seasonId)
       .in('event_type', ['stroke', 'team'])
       .in('status', ['closed', 'complete']);
@@ -155,7 +157,18 @@ export async function fetchSeasonRecap(tour: TourId, seasonId: string | null, ye
     mostWinsSurname = p?.last_name || surname(p?.full_name) || null;
   }
 
-  const fresh = await freshStandings(tour, year, finalEnd, seasonId);
+  const recapEvents: RecapSeasonEvent[] = events.map((e) => ({ name: e.name ?? null, endDate: e.end_date ?? null, points: e.points ?? null, winnerId: e.winner_id ?? null }));
+  const anchor = tour === 'pga' ? pgaPointsAnchor(recapEvents, finalEnd) : finalEnd;
+  let champion: SeasonRecapData['champion'] = null;
+  if (tour === 'pga') {
+    const decider = pgaCupDecider(recapEvents);
+    if (decider?.winnerId) {
+      const c = await supabase.from('sr_players').select('full_name').eq('sr_id', decider.winnerId).maybeSingle();
+      const name = (c.data as { full_name: string | null } | null)?.full_name;
+      champion = name ? { name } : null;
+    }
+  }
+  const fresh = await freshStandings(tour, year, anchor, seasonId);
   let standings = fresh?.rows ?? null;
   let cardLine: SeasonRecapData['cardLine'] = null;
   let cardEarners: CardEarner[] = [];
@@ -194,7 +207,7 @@ export async function fetchSeasonRecap(tour: TourId, seasonId: string | null, ye
   }
   return {
     events: facts.events, winners: facts.winners, maxWins: facts.maxWins, mostWinsSurname, tiedLeaders: facts.leaders.length,
-    standings, standingsSource: fresh?.source ?? null, cardLine, cardEarners,
+    standings, standingsSource: fresh?.source ?? null, cardLine, cardEarners, champion,
   };
 }
 
