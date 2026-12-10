@@ -153,5 +153,6 @@
 ## Brief 142 — Plain feed review scores
 - [x] Replace only the media-first review tile with the signed-off shared feed row and responsive gaps.
 - [x] Apply only authorised existing-test edits and add feedScoreRow142 coverage.
-- [ ] Run affected tests, then four foreground shards, committing each JSON before the next.
-- [ ] Reconcile against 13,206 / 1,093 and write the report with every authorised edit.
+- [x] Run affected tests (1,730/1,730), then four foreground shards, committing each JSON before the next (13,214/1,094).
+- [x] Reconcile against 13,206 / 1,093: only feedScoreRow142 +8/+1; report quotes every authorised edit.
+- [ ] Ben checks the real member feed on device; signed-in preview session unavailable for this user-managed Supabase project.
