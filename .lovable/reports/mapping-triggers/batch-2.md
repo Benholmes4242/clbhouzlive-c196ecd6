@@ -93,3 +93,87 @@ drop view if exists public.whs_effective_course_map;
 - **2.3 Bless part B:** needs the explicit whs_course_id list for the ~33 rows, plus the three repair-reset rows (both Islantilla combinations and St Andrews Old). It will be written as `update ... set reviewed_at = now() where whs_course_id in (...)`. Each row fires `handle_whs_mapping_change`, which requeues every score at its course. Quinta do Lago South would requeue 7 times and North 5 times, so 2.3 will be split per course, with a read-only count of queued scores for each. It must avoid the 20:00 and 02:00 UTC sync runs.
 - **2.4 Unmap part C:** the current triggers never detach rounds on unmap (defect 1). Setting golf_course_id to null alone would leave those rounds attributed to the wrong course and their legends standing. This morning's unmaps cleared `gam_round_stats` by hand. 2.4 needs that same clearing statement, and Farleigh Purple, West Malling, Burhill New, The Addington and Stoke by Nayland Gainsborough will need their legends rebuilt once the recompute action exists (item 7).
 - **Evaluator switch:** last, only when 2.5a returns 0.
+
+---
+
+## 2.3: bless part B (36 rows; written from Ben's 14:52 classification)
+
+**Fires triggers.** Each row fires `handle_whs_mapping_change` once and requeues every score at its course. Splitting the statements does not reduce the requeues, because the trigger runs once per row whichever statement carries it. Splitting limits each burst and makes the expected count exact. Quinta do Lago South requeues 7 times and North 5 times. That is redundant work, not wrong work. Run between the sync runs (not near 20:00 or 02:00 UTC) and leave a few minutes between 2.3c and 2.3d.
+
+2.3a: singles (14 rows, 14 requeues of mostly single-figure round counts)
+```sql
+update public.whs_to_golf_course_map set reviewed_at = now()
+where reviewed_at is null and whs_course_id in (
+ 'd744dce5-3505-4138-a947-0d943eefc37e','13e29ebe-69e6-4163-b38f-55debaf50d61',
+ '8fc835d6-cfae-453f-a578-828379696681','3424774b-9d25-4586-b97e-8dc9f343aedd',
+ '52004158-86ec-493a-bc29-223212d0a502','f684b36f-a535-4df4-9177-2a05d5574c9f',
+ '7e24afb4-62fd-4538-a3ef-e8002843e4be','0fa72cd2-0d2e-4347-8bd5-6c39c7373ca5',
+ '6d2a9ea5-2e46-465d-abb9-113f839b9164','ccdfc5b4-9190-498b-8626-90b8481da0c2',
+ '0f2fc1eb-33e7-4bb9-867f-e4da4871c4ea','d0adb65a-da8b-4816-bd9f-b3fa698f669d',
+ 'b029f1b7-3164-428f-94c5-459fe547d410','21fabc6c-b30e-4af5-b7c9-3c71f7b655bd');
+```
+Expected: `UPDATE 14`.
+
+2.3b: pairs (Dom Pedro, Islantilla, Monte Rei, Prince's, Reflection Bay: 10 rows)
+```sql
+update public.whs_to_golf_course_map set reviewed_at = now()
+where reviewed_at is null and whs_course_id in (
+ 'ee394d65-9821-44f8-8970-aac0661685f3','ca387a71-2f56-41db-881c-e0b188bd5b02',
+ '9b08c8eb-07bf-4049-ba48-55f66daf72b0','ae1e1539-43ec-41bd-a7df-6454a94d0f35',
+ '6d9dbbd1-0289-4739-9027-d3a8859d9e5c','ef290bd0-daf1-4e67-a1e2-2caeee0804d8',
+ '1e116433-287d-4780-a6ce-8266135a619e','77a49a69-4fe1-4e39-b158-78c688d09f15',
+ '661f2cff-0098-48e3-8f01-3d4d118fec95','8ff0e5ce-1b66-409b-b679-0acd4d5d9819');
+```
+Expected: `UPDATE 10`.
+
+2.3c: Quinta do Lago North (5 rows, 5 requeues of North)
+```sql
+update public.whs_to_golf_course_map set reviewed_at = now()
+where reviewed_at is null and whs_course_id in (
+ 'c012ea60-2481-4da9-ac89-cb996ce4b79b','9131ac2e-8c0d-4ca7-8a0a-868f231a4a0d',
+ 'af012cc7-a890-4727-84a2-d9a02f78825e','b8d6140a-db91-41b1-a393-b00bbd4494e3',
+ 'b6ba2874-44e4-4f8a-82da-e0fcd4aabe8d');
+```
+Expected: `UPDATE 5`.
+
+2.3d: Quinta do Lago South (7 rows, 7 requeues of South)
+```sql
+update public.whs_to_golf_course_map set reviewed_at = now()
+where reviewed_at is null and whs_course_id in (
+ '07a006b5-bf58-4795-b93b-eb2ee3e3e217','5af056fd-930c-4fab-8426-394441b3c69d',
+ 'dbea8eed-d4d6-4508-b94a-437dd8ff5f72','471f59e3-5de4-4ff8-8ffb-4dcbd74f3383',
+ '8113d4a0-10e6-4486-81aa-ec0d18adadca','bfbb7cf5-4f9a-4bf2-bb5f-e3880667fecc',
+ '62a4ea84-1bc0-49dd-8cfc-33236986fc92');
+```
+Expected: `UPDATE 7`.
+
+Verify 2.3 (expected: `blessed = 36`, then `refused = 5` from 2.5a, which are exactly the five C rows):
+```sql
+select count(*) as blessed
+from public.whs_to_golf_course_map
+where reviewed_at is not null and whs_course_id in (
+ 'd744dce5-3505-4138-a947-0d943eefc37e','13e29ebe-69e6-4163-b38f-55debaf50d61','8fc835d6-cfae-453f-a578-828379696681','3424774b-9d25-4586-b97e-8dc9f343aedd','52004158-86ec-493a-bc29-223212d0a502','f684b36f-a535-4df4-9177-2a05d5574c9f','7e24afb4-62fd-4538-a3ef-e8002843e4be','0fa72cd2-0d2e-4347-8bd5-6c39c7373ca5','6d2a9ea5-2e46-465d-abb9-113f839b9164','ccdfc5b4-9190-498b-8626-90b8481da0c2','0f2fc1eb-33e7-4bb9-867f-e4da4871c4ea','d0adb65a-da8b-4816-bd9f-b3fa698f669d','b029f1b7-3164-428f-94c5-459fe547d410','21fabc6c-b30e-4af5-b7c9-3c71f7b655bd',
+ 'ee394d65-9821-44f8-8970-aac0661685f3','ca387a71-2f56-41db-881c-e0b188bd5b02','9b08c8eb-07bf-4049-ba48-55f66daf72b0','ae1e1539-43ec-41bd-a7df-6454a94d0f35','6d9dbbd1-0289-4739-9027-d3a8859d9e5c','ef290bd0-daf1-4e67-a1e2-2caeee0804d8','1e116433-287d-4780-a6ce-8266135a619e','77a49a69-4fe1-4e39-b158-78c688d09f15','661f2cff-0098-48e3-8f01-3d4d118fec95','8ff0e5ce-1b66-409b-b679-0acd4d5d9819',
+ 'c012ea60-2481-4da9-ac89-cb996ce4b79b','9131ac2e-8c0d-4ca7-8a0a-868f231a4a0d','af012cc7-a890-4727-84a2-d9a02f78825e','b8d6140a-db91-41b1-a393-b00bbd4494e3','b6ba2874-44e4-4f8a-82da-e0fcd4aabe8d',
+ '07a006b5-bf58-4795-b93b-eb2ee3e3e217','5af056fd-930c-4fab-8426-394441b3c69d','dbea8eed-d4d6-4508-b94a-437dd8ff5f72','471f59e3-5de4-4ff8-8ffb-4dcbd74f3383','8113d4a0-10e6-4486-81aa-ec0d18adadca','bfbb7cf5-4f9a-4bf2-bb5f-e3880667fecc','62a4ea84-1bc0-49dd-8cfc-33236986fc92');
+```
+Undo: set `reviewed_at = null` with the same id list. That requeues the courses once more, and reviewed_at stays null as before.
+
+## 2.6: who holds each claim (read-only; run after 2.3)
+
+Lists every member of every multi-mapped course. A row with `reviewed = true` is always accepted, however wrong it is, so read those rows by eye. Stoke by Nayland Constable and The Addington - Colt will show here.
+```sql
+select gc.name as clbhouz_course, w.name as england_golf_course, m.whs_course_id,
+       m.reviewed_at is not null as reviewed, m.match_method, m.match_confidence, m.matched_at,
+       row_number() over (partition by m.golf_course_id order by m.matched_at, m.whs_course_id) as claim_order
+from public.whs_to_golf_course_map m
+join public.whs_courses w on w.id = m.whs_course_id
+join public.golf_courses gc on gc.id = m.golf_course_id
+where m.golf_course_id in (
+  select golf_course_id from public.whs_to_golf_course_map
+  where golf_course_id is not null group by 1 having count(*) > 1)
+order by gc.name, claim_order;
+```
+Expected: one row for every mapping in the 24 groups (plus any group created since). No rows change.
+
+2.4 (unmap C, now 5 rows plus Stoke Constable and, if ruled distinct, Addington Colt) is still held for this morning's round-clearing statement.
