@@ -11,6 +11,8 @@ import { WhoPlayingSection } from './browse/WhoPlayingSection';
 import { ClbhouzTenSection } from './browse/ClbhouzTenSection';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { PageLoadGate, settled, useSectionReady } from './browse/PageLoadGate';
+import { useLatestReviewEngagement } from './browse/useLatestReviewEngagement';
+import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 
 const GATE_IDS = ['whoPlaying', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures', 'list'] as const;
 
@@ -46,6 +48,8 @@ export default function CoursesBrowsePage({ onOpenDirectory }: Props) {
   // The reviews rail is app-wide: no country, no region.
   const { pool: reviewPool, isLoading: reviewsLoading, isPending: reviewsPending } = useBrowseReviews(null, null);
   const handleReviewTile = useOpenLatestReview();
+  // Brief 145: like/comment on rail tiles, read outside the rail.
+  const { engagement: reviewEngagement, commentsId, closeComments } = useLatestReviewEngagement(reviewPool);
 
   return (
     <div>
@@ -63,10 +67,11 @@ export default function CoursesBrowsePage({ onOpenDirectory }: Props) {
         <WhoPlayingSection />
         <ClbhouzTenSection />
         <LatestHolesSection />
-        <LatestReviewsSection reviews={reviewPool} onReviewPress={handleReviewTile} loading={reviewsLoading} />
+        <LatestReviewsSection reviews={reviewPool} onReviewPress={handleReviewTile} loading={reviewsLoading} engagement={reviewEngagement} />
       </div>
       <StatBrowse onOpenDirectory={onOpenDirectory} />
       </PageLoadGate>
+      {commentsId ? <CommentsSheetV2 isOpen onClose={closeComments} targetType="review" targetId={commentsId} /> : null}
     </div>
   );
 }

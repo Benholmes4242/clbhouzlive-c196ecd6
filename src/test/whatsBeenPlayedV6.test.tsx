@@ -136,18 +136,18 @@ describe('V6 §5 review card (magazine rails)', () => {
     expect(reviewMediaLine(3, 0)).toBe('3 videos');
     expect(reviewMediaLine(0, 0)).toBe('');
   });
-  it('the media card footer carries the media counts and age; the written card footer carries the age only', () => {
+  it('both footers carry the name and the age in the name span, with no media line', () => {
     const withMedia = rv({
       videoCount: 2, photoCount: 6,
       media: [{ id: 'm1', type: 'image', url: 'https://x/a.jpg', posterUrl: null, streamId: null, durationSeconds: null }],
     });
     const { container } = wrap(<ReviewRailSlot reviews={[withMedia, rv({ reviewId: 'r2' })]} onReviewPress={() => {}} />);
-    const mediaFoot = container.querySelector('[data-review-media-card] [data-review-foot]') as HTMLElement;
-    expect(mediaFoot.textContent).toContain('Benjamin Holmes');
-    expect(mediaFoot.querySelector('[data-review-media-line]')!.textContent).toBe('2 videos · 6 photos · Nov');
-    const writtenFoot = container.querySelector('[data-review-written-card] [data-review-foot]') as HTMLElement;
-    expect(writtenFoot.textContent).toContain('Benjamin Holmes');
-    expect(writtenFoot.querySelector('[data-review-media-line]')!.textContent).toBe('Nov');
+    for (const sel of ['[data-review-media-card] [data-review-foot]', '[data-review-written-card] [data-review-foot]']) {
+      const foot = container.querySelector(sel) as HTMLElement;
+      expect(foot.textContent).toContain('Benjamin Holmes');
+      expect(foot.querySelector('[data-review-foot-name]')!.textContent).toContain('Nov');
+      expect(foot.querySelector('[data-review-media-line]')).toBeNull();
+    }
   });
   it('the whole card, course name included, opens the review sheet', () => {
     const press = vi.fn();

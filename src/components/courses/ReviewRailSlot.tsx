@@ -33,6 +33,24 @@ import { reviewFeedPost, latestReviewInput } from '@/lib/reviews/reviewFeedPost'
 import { Button } from '@/components/ui/button';
 import { holeMediaPoster } from '@/lib/courseMedia/holePhotoData';
 import { gradientForCourse } from '@/components/explore-tab-new/courseled/CourseImageFallback';
+import { ReactionAction } from '@/components/explore-tab-new/courseled/ReactionAction';
+import { CommentAction } from '@/components/explore-tab-new/courseled/CommentAction';
+
+/** Brief 145: like and comment on rail tiles. Supplied by the page (hooks live
+ *  outside the rail); absent or hidden → no actions (also the signed-out state). */
+export interface RailEngagement {
+  hidden: boolean;
+  viewerId: string | null;
+  stateFor(reviewId: string): { count: number; mine: boolean } | null;
+  toggle(reviewId: string): void;
+  commentCountFor(reviewId: string): number;
+  openComments(reviewId: string): void;
+}
+
+/** BRIEF 36: the reviews the rail shows — media or quote, pool order, cap 20. */
+export function railReviews(reviews: readonly LatestReview[]): LatestReview[] {
+  return reviews.filter((r) => (r.media ?? []).length >= 1 || (r.quote ?? '').trim()).slice(0, 20);
+}
 
 /** Review videos share canonical poster derivation, but never paint playback
  * URLs when the legacy helper returns an unrecognised source unchanged. */
@@ -123,16 +141,37 @@ function ScoreNumbers({ r, style }: { r: LatestReview; style?: React.CSSProperti
   );
 }
 
-/** Golfer face + name, then right-aligned meta ("2 videos · 4 photos · 3d", or the age alone). */
-function ReviewFooter({ r, name, withMedia, style }: { r: LatestReview; name: string; withMedia: boolean; style?: React.CSSProperties }) {
-  const media = withMedia ? reviewMediaLine(r.videoCount ?? 0, r.photoCount ?? 0) : '';
+/** Golfer face, then "{name} · {age}" in one ellipsis span; Brief 145 like and
+ *  comment on the right when engagement is supplied. */
+function ReviewFooter({ r, name, engagement, style }: { r: LatestReview; name: string; engagement?: RailEngagement; style?: React.CSSProperties }) {
   const age = shortAge(r.at) ?? '';
-  const meta = [media, age].filter(Boolean).join(' · ');
+  const id = r.reviewId;
+  const showActions = !!engagement && !engagement.hidden && !!id;
+  const state = showActions ? engagement!.stateFor(id) : null;
   return (
-    <div data-review-foot="" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, ...style }}>
+    <div data-review-foot="" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, height: REVIEW_AVATAR, ...style }}>
       <SquircleAvatar src={r.reviewerAvatar} userId={r.userId} alt={name} size={REVIEW_AVATAR} surface="canvas" hairlineRing />
-      <span style={{ fontSize: 12, fontWeight: 600, minWidth: 0, ...ELL }}>{name}</span>
-      {meta ? <span data-review-media-line="" style={{ marginLeft: 'auto', flex: 'none', fontSize: 11, color: INK_FAINT }}>{meta}</span> : null}
+      <span data-review-foot-name="" style={{ fontSize: 12, fontWeight: 600, minWidth: 0, ...ELL }}>
+        {name}
+        {age ? <span data-review-foot-age="" style={{ fontSize: 11, fontWeight: 500, color: INK_FAINT }}>{` \u00b7 ${age}`}</span> : null}
+      </span>
+      {showActions ? (
+        <div data-review-foot-actions="" style={{ marginLeft: 'auto', flex: 'none', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <ReactionAction
+            tone="glass" kind="helpful" size={15} figureSize={11.5}
+            count={state?.count ?? 0} reacted={!!state?.mine}
+            onToggle={() => engagement!.toggle(id)}
+            label="Like this review"
+            readOnly={!!r.userId && r.userId === engagement!.viewerId}
+          />
+          <CommentAction
+            tone="glass" size={15} figureSize={11.5}
+            count={engagement!.commentCountFor(id)}
+            label="Comment on this review"
+            onOpen={() => engagement!.openComments(id)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -215,7 +254,7 @@ function cardProps(r: LatestReview, onReviewPress: (r: LatestReview) => void) {
 }
 
 /** SEEN ON THE COURSE — the magazine card for a review with media. */
-function MediaReviewCard({ r, name, onReviewPress, onMediaOpen }: { r: LatestReview; name: string; onReviewPress: (r: LatestReview) => void; onMediaOpen: (item: ReviewMediaItem, el: HTMLElement) => void }) {
+function MediaReviewCard({ r, name, onReviewPress, onMediaOpen, engagement }: { r: LatestReview; name: string; onReviewPress: (r: LatestReview) => void; onMediaOpen: (item: ReviewMediaItem, el: HTMLElement) => void; engagement?: RailEngagement }) {
   const media = (r.media ?? []).slice(0, 3);
   const more = (r.media ?? []).length - media.length;
   const count = media.length;
@@ -259,7 +298,7 @@ function MediaReviewCard({ r, name, onReviewPress, onMediaOpen }: { r: LatestRev
           </p>
         ) : null}
         <ScoreNumbers r={r} style={{ marginTop: 14 }} />
-        <ReviewFooter r={r} name={name} withMedia style={{ marginTop: 14 }} />
+        <ReviewFooter r={r} name={name} engagement={engagement} style={{ marginTop: 14 }} />
       </div>
     </div>
   );
@@ -268,7 +307,7 @@ function MediaReviewCard({ r, name, onReviewPress, onMediaOpen }: { r: LatestRev
 /** A review with no media (BRIEF 36): same width as the media card, and the
  *  course photo — blurred and darkened like the media card's ambient layer —
  *  fills the whole card. The rail stretches it to the media card's height. */
-function WrittenReviewCard({ r, name, onReviewPress }: { r: LatestReview; name: string; onReviewPress: (r: LatestReview) => void }) {
+function WrittenReviewCard({ r, name, onReviewPress, engagement }: { r: LatestReview; name: string; onReviewPress: (r: LatestReview) => void; engagement?: RailEngagement }) {
   const photo = r.courseImage ? imageSrc(r.courseImage, 480) : '';
   return (
     <div
@@ -302,7 +341,7 @@ function WrittenReviewCard({ r, name, onReviewPress }: { r: LatestReview; name: 
         </div>
         <div style={{ flex: 1 }} />
         <ScoreNumbers r={r} style={{ marginTop: 14 }} />
-        <ReviewFooter r={r} name={name} withMedia={false} style={{ marginTop: 14 }} />
+        <ReviewFooter r={r} name={name} engagement={engagement} style={{ marginTop: 14 }} />
       </div>
     </div>
   );
@@ -322,12 +361,13 @@ function ReviewRail({ label, labelStyle, children }: { label?: string; labelStyl
 interface Props {
   reviews: LatestReview[];
   onReviewPress: (r: LatestReview) => void;
+  engagement?: RailEngagement;
 }
 
-export const ReviewRailSlot: React.FC<Props> = ({ reviews, onReviewPress }) => {
+export const ReviewRailSlot: React.FC<Props> = ({ reviews, onReviewPress, engagement }) => {
   const { t } = useTranslation('courses');
   // BRIEF 36: one rail in pool order (newest first), media or quote, cap 20.
-  const rail = reviews.filter((r) => (r.media ?? []).length >= 1 || (r.quote ?? '').trim()).slice(0, 20);
+  const rail = railReviews(reviews);
   // The viewer pages through media reviews only; its index is media-only.
   const mediaRail = rail.filter((r) => (r.media ?? []).length >= 1);
   if (rail.length === 0) return null;
@@ -346,8 +386,8 @@ export const ReviewRailSlot: React.FC<Props> = ({ reviews, onReviewPress }) => {
     <section>
       <ReviewRail>
         {rail.map((r) => ((r.media ?? []).length >= 1
-          ? <MediaReviewCard key={r.reviewId} r={r} name={nameOf(r)} onReviewPress={onReviewPress} onMediaOpen={(item, el) => openMedia(r, item, el)} />
-          : <WrittenReviewCard key={r.reviewId} r={r} name={nameOf(r)} onReviewPress={onReviewPress} />))}
+          ? <MediaReviewCard key={r.reviewId} r={r} name={nameOf(r)} onReviewPress={onReviewPress} onMediaOpen={(item, el) => openMedia(r, item, el)} engagement={engagement} />
+          : <WrittenReviewCard key={r.reviewId} r={r} name={nameOf(r)} onReviewPress={onReviewPress} engagement={engagement} />))}
       </ReviewRail>
     </section>
   );
