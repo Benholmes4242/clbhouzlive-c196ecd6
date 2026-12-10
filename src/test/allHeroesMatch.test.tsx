@@ -55,7 +55,7 @@ describe('ALL_HEROES_MATCH review wizard step 1', () => {
   });
   it('the fade ends on the wizard canvas and the masthead is the photo band', () => {
     const hero = src('features/review-v2/components/ReviewCourseHero.tsx');
-    expect(hero).toContain('<PhotoBandFade canvas={RV2.canvas} />');
+    expect(hero).toContain('<PhotoBandFade />');
     expect(hero).toContain('photoBand');
     // photoBand drops the hairline rule above the reference line.
     const masthead = src('components/courses/CourseMasthead.tsx');

@@ -190,6 +190,26 @@ export function comparisonLead(delta: number): string {
   return `${Math.abs(Math.round(delta * 10) / 10).toFixed(1)} ${delta > 0 ? 'above' : 'below'}`;
 }
 
+/** Brief 144: the comparison lead — above green, below red, each with a
+ * triangle; level stays ink. Text content is exactly comparisonLead's. */
+export const COMPARE_ABOVE = '#5EE9A6';
+export const COMPARE_BELOW = '#FF6B6B';
+function ComparisonLeadText({ delta }: { delta: number }) {
+  const lead = comparisonLead(delta);
+  const level = lead === 'Level with';
+  const color = level ? INK : delta > 0 ? COMPARE_ABOVE : COMPARE_BELOW;
+  return (
+    <b data-compare-dir={level ? 'level' : delta > 0 ? 'above' : 'below'} style={{ fontWeight: 600, color }}>
+      {!level && (
+        <svg aria-hidden="true" width={10} height={10} viewBox="0 0 24 24" style={{ marginRight: 4, verticalAlign: '-1px' }}>
+          <path d={delta > 0 ? 'M12 5l8 13H4z' : 'M12 19L4 6h16z'} fill={color} stroke={color} strokeWidth={2} strokeLinejoin="round" />
+        </svg>
+      )}
+      {lead}
+    </b>
+  );
+}
+
 export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
   isOpen,
   onClose,
@@ -419,14 +439,14 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
 
   const metaSeg = playedAgo(reviewDate);
 
-  /* Comparison sentence — two plain clauses, never coloured. */
+  /* Comparison sentence — two clauses. Brief 144: above green, below red, with a triangle. */
   const reviewerAvg = effectiveStats?.averageRating ?? null;
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
   const ownClause = rating != null && reviewerAvg != null
-    ? <><b style={{ fontWeight: 600, color: INK }}>{comparisonLead(rating - reviewerAvg)}</b>{` ${firstName}'s usual ${reviewerAvg.toFixed(1)}`}</>
+    ? <><ComparisonLeadText delta={rating - reviewerAvg} />{` ${firstName}'s usual ${reviewerAvg.toFixed(1)}`}</>
     : null;
   const courseClause = showReference && communityAvg != null
-    ? <><b style={{ fontWeight: 600, color: INK }}>{comparisonLead(rating - communityAvg)}</b>{` the course's ${communityAvg.toFixed(1)} from ${ratingCount} ratings`}</>
+    ? <><ComparisonLeadText delta={rating - communityAvg} />{` the course's ${communityAvg.toFixed(1)} from ${ratingCount} ratings`}</>
     : null;
   const coursesRated = effectiveStats?.coursesRated ?? null;
   const metaLine = [
@@ -688,9 +708,14 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                           if (viewer.isOpen) {
                             // Replacement, not a nested open: no FLIP from a
                             // departing sheet and no restored viewer on close.
+                            // Brief 144: the replacement keeps the stacking floor
+                            // of the viewer it replaces, so a viewer first opened
+                            // above a page sheet (e.g. a Courses tile sheet) stays
+                            // above that sheet instead of dropping to FS_OVERLAY_Z.
+                            const floorZ = viewer.zIndex;
                             onClose();
                             viewer.close({ reason: 'navigating' });
-                            requestAnimationFrame(() => openWithOrigin({ ...openArgs, originEl: null }));
+                            requestAnimationFrame(() => openWithOrigin({ ...openArgs, originEl: null, zIndex: floorZ }));
                           } else {
                             openWithOrigin({ ...openArgs, originEl: e.currentTarget, zIndex: VIEWER_ABOVE_SHEETS_Z });
                           }

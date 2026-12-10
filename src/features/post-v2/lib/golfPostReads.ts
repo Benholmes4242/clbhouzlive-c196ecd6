@@ -1,18 +1,15 @@
 /** Composer reads for the golf post page. Pure decisions live in
  * golfPostRules.ts; this file only fetches.
  *
- * THE SUGGESTION QUERY (Played with):
- *   1. follows where follower_actor_type='personal', follower_actor_id=me,
- *      following_actor_type='personal'            -> people I follow
- *   2. follows where following_actor_type='personal', following_actor_id=me,
- *      follower_actor_type='personal', follower_actor_id IN (1)
- *                                                 -> of those, who follow me back
- *   3. when the page found a round course/day: gam_round_stats where
- *      user_id IN (2), course_id = that course, play_date = that day
- *                                                 -> sameRound
- *   4. user_profiles for names/avatars.
- *   Rank: sameRound first, then most recent mutual interaction — the later of
- *   the two follow rows' created_at. Eight at most, never the poster.
+ * THE SUGGESTION QUERY (Played with, Brief 144):
+ *   1. user_friends rows involving me: accepted -> friends (tier 0, dated
+ *      updated_at ?? created_at); blocked either way -> excluded.
+ *   2. follows out and back (personal -> personal, 1000 each): mutual -> tier 1
+ *      (later created_at), one-way either direction -> tier 2.
+ *   3. with a round course/day: ONE gam_round_stats read by course and day,
+ *      intersected client-side -> sameRound.
+ *   4. rankPlayedWith (tier, sameRound, recency, cap 30), then user_profiles
+ *      for the final ids only. Never the poster.
  */
 import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
@@ -50,35 +47,53 @@ export async function fetchRecentCourses(userId: string): Promise<StageCourse[]>
 }
 
 export async function fetchPlayedWithSuggestions(userId: string, round: { courseId: string; day: string } | null): Promise<WithCandidate[]> {
+  // Brief 144: friends first, then mutual follows, then one-way follows.
+  const { data: friendRows } = await supabase.from('user_friends').select('user_id, friend_id, status, created_at, updated_at')
+    .or(`user_id.eq.${userId},friend_id.eq.${userId}`);
+  const blocked = new Set<string>();
+  const friends = new Map<string, string>();
+  for (const r of (friendRows ?? []) as Array<{ user_id: string; friend_id: string; status: string; created_at: string | null; updated_at: string | null }>) {
+    const other = r.user_id === userId ? r.friend_id : r.user_id;
+    if (r.status === 'blocked') blocked.add(other);
+    else if (r.status === 'accepted') friends.set(other, r.updated_at ?? r.created_at ?? '');
+  }
   const { data: out } = await supabase.from('follows').select('following_actor_id, created_at')
     .eq('follower_actor_type', 'personal').eq('follower_actor_id', userId).eq('following_actor_type', 'personal').limit(1000);
-  const outIds = (out ?? []).map((r) => r.following_actor_id).filter((id) => id !== userId);
-  if (!outIds.length) return [];
   const { data: back } = await supabase.from('follows').select('follower_actor_id, created_at')
-    .eq('following_actor_type', 'personal').eq('following_actor_id', userId).eq('follower_actor_type', 'personal')
-    .in('follower_actor_id', outIds);
-  const outAt = new Map((out ?? []).map((r) => [r.following_actor_id, r.created_at]));
-  const mutual = new Map<string, string>();
-  for (const r of back ?? []) {
-    const a = outAt.get(r.follower_actor_id) ?? '';
-    mutual.set(r.follower_actor_id, a > r.created_at ? a : r.created_at);
+    .eq('following_actor_type', 'personal').eq('following_actor_id', userId).eq('follower_actor_type', 'personal').limit(1000);
+  const outAt = new Map((out ?? []).map((r) => [r.following_actor_id, r.created_at ?? '']));
+  const backAt = new Map((back ?? []).map((r) => [r.follower_actor_id, r.created_at ?? '']));
+  const tierOf = new Map<string, { tier: 0 | 1 | 2; at: string }>();
+  for (const [id, at] of friends) tierOf.set(id, { tier: 0, at });
+  for (const id of new Set([...outAt.keys(), ...backAt.keys()])) {
+    if (tierOf.has(id)) continue;
+    const a = outAt.get(id); const b = backAt.get(id);
+    if (a !== undefined && b !== undefined) tierOf.set(id, { tier: 1, at: a > b ? a : b });
+    else tierOf.set(id, { tier: 2, at: (a ?? b) ?? '' });
   }
-  const ids = [...mutual.keys()];
-  if (!ids.length) return [];
+  tierOf.delete(userId);
+  for (const id of blocked) tierOf.delete(id);
+  if (!tierOf.size) return [];
   let same = new Set<string>();
   if (round) {
+    // One read for the course and day, intersected here: no huge IN list.
     const { data: rounds } = await supabase.from('gam_round_stats').select('user_id')
-      .in('user_id', ids).eq('course_id', round.courseId).eq('play_date', round.day);
-    same = new Set((rounds ?? []).map((r) => r.user_id));
+      .eq('course_id', round.courseId).eq('play_date', round.day);
+    same = new Set((rounds ?? []).map((r) => r.user_id).filter((id) => tierOf.has(id)));
   }
+  const ranked = rankPlayedWith([...tierOf].map(([id, v]) => ({
+    id, name: '', avatarUrl: null, sameRound: same.has(id), lastInteraction: v.at, tier: v.tier,
+  })), userId);
+  const ids = ranked.map((r) => r.id);
+  if (!ids.length) return [];
   const { data: visible } = await supabase.from('user_profiles').select('id, display_name, first_name, username, profile_photo_url, home_club').in('id', ids);
   // Unconnected public members come from public_profiles (see readMemberFaces).
   const profiles = await fillMissingFaces(visible as Array<{ id: string; display_name: string | null; first_name?: string | null; username: string | null; profile_photo_url: string | null; home_club?: string | null }> | null, ids, ['first_name', 'home_club']);
-  const rows: WithCandidate[] = profiles.map((p) => ({
-    id: p.id, name: p.display_name || p.first_name || p.username || 'Golfer', avatarUrl: p.profile_photo_url ?? null,
-    sameRound: same.has(p.id), lastInteraction: mutual.get(p.id) ?? '', username: p.username, homeClub: p.home_club ?? null,
-  }));
-  return rankPlayedWith(rows, userId);
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  return ranked.flatMap((r) => {
+    const p = byId.get(r.id);
+    return p ? [{ ...r, name: p.display_name || p.first_name || p.username || 'Golfer', avatarUrl: p.profile_photo_url ?? null, username: p.username, homeClub: p.home_club ?? null }] : [];
+  });
 }
 
 /** "Find someone": the @mention member search, members only. */

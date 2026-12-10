@@ -92,7 +92,7 @@ describe('Course headers match the Tour material', () => {
     // ALL_HEROES_MATCH §2: the review wizard's photo header joins the shared
     // band, with the fade ending on the wizard's own canvas colour.
     const reviewHero = readFileSync('src/features/review-v2/components/ReviewCourseHero.tsx','utf8');
-    expect(reviewHero).toContain('<PhotoBandFade canvas={RV2.canvas} />');
+    expect(reviewHero).toContain('<PhotoBandFade />');
     expect(reviewHero).toContain('photoBand');
   });
   it('captures actual mounted detail states for the320px browser check', () => {

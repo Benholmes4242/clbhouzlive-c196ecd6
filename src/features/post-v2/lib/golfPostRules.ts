@@ -16,6 +16,8 @@ import { ordinal } from './composerGolfRules';
 export type ShotTag = { hole: number } | { place: CoursePlace };
 export const MAX_PLAYED_WITH = 8;
 export const MAX_RECENT_COURSES = 4;
+/** Suggestions shown under Played with; tagging stays capped at MAX_PLAYED_WITH. */
+export const MAX_PLAYED_WITH_SUGGESTIONS = 30;
 
 /** post_visibility values create_post_v2 accepts, with their member labels. */
 export const VISIBILITY_OPTIONS = [
@@ -76,12 +78,12 @@ export function roundReason(day: string): string {
   return `Your round on ${wd} ${date.getDate()} ${mo}, the day these were taken`;
 }
 
-export interface WithCandidate { id: string; name: string; avatarUrl: string | null; sameRound: boolean; lastInteraction: string; username?: string | null; homeClub?: string | null }
-/** Same course + same day first, then most recent mutual interaction; never self; cap eight. */
+export interface WithCandidate { id: string; name: string; avatarUrl: string | null; sameRound: boolean; lastInteraction: string; username?: string | null; homeClub?: string | null; tier?: 0 | 1 | 2 }
+/** Tier (friends, mutual, one-way), then same course + day, then most recent interaction; never self; cap thirty. */
 export function rankPlayedWith(rows: readonly WithCandidate[], selfId: string | null): WithCandidate[] {
   return rows.filter((r) => r.id !== selfId)
-    .sort((a, b) => Number(b.sameRound) - Number(a.sameRound) || b.lastInteraction.localeCompare(a.lastInteraction))
-    .slice(0, MAX_PLAYED_WITH);
+    .sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0) || Number(b.sameRound) - Number(a.sameRound) || b.lastInteraction.localeCompare(a.lastInteraction))
+    .slice(0, MAX_PLAYED_WITH_SUGGESTIONS);
 }
 
 /** Toggle a member in the tagged list: never self, never past eight. */

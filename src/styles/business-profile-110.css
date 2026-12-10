@@ -221,3 +221,7 @@
 }
 
 
+
+/* Brief 144: club tile chevrons sit top-right, as on golfer and tour pro tiles. */
+[data-club115-tile] { position:relative; }
+[data-club115-tile] .coach108-tile-arrow { position:absolute; top:8px; right:9px; font-size:13px; line-height:1; color:var(--ov48-muted); }

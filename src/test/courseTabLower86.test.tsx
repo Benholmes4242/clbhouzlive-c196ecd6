@@ -206,22 +206,16 @@ describe('D — photos, where it is, links, managing club', () => {
     expect(placeText({ country: 'Britain & Ireland', sub_country: null, region: null })).toBe('');
     expect(placeText({ country: 'USA', sub_country: 'California', region: null })).toBe('California, USA');
   });
-  it('shows the dimmed photo while loading and after a failure, the map once loaded', () => {
-    const props = { courseName: 'C', locationText: 'Kent, England', nearby: [], heroPhoto: 'https://x/p.jpg' };
-    const { container, rerender } = wrap(<WhereItIs {...props} coords={null} coordsLoading />);
-    expect(container.querySelector('[data-where-fallback]')).not.toBeNull();
-    rerender(<MemoryRouter><WhereItIs {...props} coords={{ lat: 51, lng: 0 }} coordsLoading={false} /></MemoryRouter>);
-    expect(container.querySelector('[data-where-fallback="loading"]')).not.toBeNull();
-    expect((container.querySelector('[data-where-fallback]') as HTMLElement).style.backgroundImage).toContain('p.jpg');
-    act(() => state.mapStatus!('loaded'));
+  it('the card is the static course map with the glassy marker, never a photo', () => {
+    const props = { courseName: 'C', locationText: 'Kent, England', nearby: [] };
+    const { container } = wrap(<WhereItIs {...props} coords={{ lat: 51, lng: 0 }} coordsLoading={false} />);
+    const img = container.querySelector('[data-static-map-image]') as HTMLImageElement;
+    expect(img).not.toBeNull();
+    expect(img.src).toContain('/outdoors-v12/static/');
+    expect(img.src).toContain(',13/');
+    expect(container.querySelector('[data-static-map-pin] #marker-gradient')).not.toBeNull();
+    expect([...container.querySelectorAll<HTMLElement>('*')].some((el) => /url\(/.test(el.style.backgroundImage))).toBe(false);
     expect(container.querySelector('[data-where-fallback]')).toBeNull();
-    cleanup();
-    const second = wrap(<WhereItIs {...props} coords={{ lat: 51, lng: 0 }} coordsLoading={false} />);
-    act(() => state.mapStatus!('failed'));
-    expect(second.container.querySelector('[data-where-fallback="failed"]')).not.toBeNull();
-    expect(second.container.querySelector('[data-testid="map-preview"]')).toBeNull();
-    expect(second.container.querySelector('[data-where-place]')!.textContent).toBe('Kent, England');
-    expect(rule('.cp86-fallback')).toContain('brightness(.55)');
   });
   const base = { id: 'c1', name: 'C', country: 'Britain & Ireland', sub_country: 'England', region: 'Kent' };
   it('the website row opens the URL directly and is absent without one', () => {

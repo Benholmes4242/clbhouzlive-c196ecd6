@@ -5,9 +5,11 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { LoaderCircle, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useSwipeable } from 'react-swipeable';
-import { createGlassyMarkerElement, MapMarkerSVG } from './MapMarker';
+import { createGlassyMarkerElement } from './MapMarker';
+import { StaticCourseMap } from './StaticCourseMap';
+export { staticMapUrl } from './staticMapUrl';
 import { applyClbhouzMapDeclutter, applyClbhouzMapStyle, MAP_CONFIG } from '@/config/maps';
 import { MEMBER_PANEL } from '@/lib/tokens/surfaces';
 import { openMapsUrl } from '@/utils/median/openMapsUrl';
@@ -32,9 +34,8 @@ interface MapExpandedViewProps {
   locationText?: string;
   colorful?: boolean;
   nearby?: MapExpandedViewNearbyPin[];
-  /** Course pages supply these for Analytics and the never-blank photo state. */
+  /** Course pages supply this for Analytics. */
   courseId?: string;
-  heroPhoto?: string | null;
 }
 
 type ExpandedMapState = 'loading' | 'loaded' | 'static';
@@ -42,18 +43,14 @@ type ExpandedMapFallbackReason = 'timeout' | 'webgl' | 'error';
 
 export const MAP_EXPANDED_LOAD_TIMEOUT_MS = 6000;
 
-function staticMapUrl(lat: number, lng: number, colorful: boolean, width: number, height: number) {
-  const style = colorful ? 'outdoors-v12' : 'dark-v11';
-  const w = Math.max(1, Math.min(1280, Math.round(width)));
-  const h = Math.max(1, Math.min(1280, Math.round(height)));
-  return `https://api.mapbox.com/styles/v1/mapbox/${style}/static/${lng},${lat},${MAP_CONFIG.ZOOM.EXPANDED}/${w}x${h}@2x?access_token=${encodeURIComponent(MAP_CONFIG.TOKEN)}`;
-}
-
 /**
  * Expanded bottom-sheet map for the course detail location card.
  * The sheet animation owns the initial geometry: ResizeObserver creates the
  * live map only at a real size, then keeps its canvas matched to the sheet.
- * A loading photo, then a static Mapbox image, means no failure leaves a hole.
+ * Brief 144: the static course map (never a photo) shows while loading and
+ * after a fatal failure or the 6s timeout. Only WebGL failures, or a style
+ * failure before load, are fatal; tile/source errors are ignored, and after
+ * 'load' no error tears the live map down. The timeout only tracks.
  */
 export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
   open,
@@ -65,7 +62,6 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
   colorful = false,
   nearby,
   courseId,
-  heroPhoto = null,
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
@@ -77,6 +73,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
   const trackedRef = useRef(false);
   const openedAtRef = useRef(0);
   const [state, setState] = useState<ExpandedMapState>('loading');
+  const [timedOut, setTimedOut] = useState(false);
   const [mapVersion, setMapVersion] = useState(0);
   const [staticSize, setStaticSize] = useState<{ width: number; height: number } | null>(null);
 
@@ -99,6 +96,7 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
     trackedRef.current = false;
     openedAtRef.current = performance.now();
     setState('loading');
+    setTimedOut(false);
     setStaticSize(null);
 
     const clearFallbackTimer = () => {
@@ -196,12 +194,20 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
         trackOnce('loaded', null);
       });
       map.on('error', (event) => {
-        const message = (event as { error?: { message?: string } })?.error?.message ?? '';
-        showStatic(/webgl/i.test(message) ? 'webgl' : 'error');
+        if (stateRef.current === 'loaded') return;
+        const e = event as { error?: { message?: string }; sourceId?: string; tile?: unknown };
+        const message = e?.error?.message ?? '';
+        if (/webgl/i.test(message)) { showStatic('webgl'); return; }
+        if (!e?.sourceId && !e?.tile) showStatic('error');
       });
       map.on('webglcontextlost', () => showStatic('webgl'));
 
-      fallbackTimer = window.setTimeout(() => showStatic('timeout'), MAP_EXPANDED_LOAD_TIMEOUT_MS);
+      // The timeout only records the outcome; the live map still shows if it loads later.
+      fallbackTimer = window.setTimeout(() => {
+        if (cancelled || stateRef.current !== 'loading') return;
+        setTimedOut(true);
+        trackOnce('static', 'timeout');
+      }, MAP_EXPANDED_LOAD_TIMEOUT_MS);
     });
 
     observer.observe(container);
@@ -258,10 +264,6 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
         { key: 'apple', label: t('map.openAppleMaps'), url: appleMapsUrl },
       ];
 
-  const photoStyle = heroPhoto
-    ? { backgroundImage: `url("${heroPhoto}")` }
-    : undefined;
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -309,44 +311,18 @@ export const MapExpandedView: React.FC<MapExpandedViewProps> = ({
             style={{ position: 'absolute', inset: 0 }}
             data-map-expanded-canvas
           />
-          {state === 'loading' ? (
+          {state === 'loading' && !timedOut ? (
             <div className="absolute inset-0 overflow-hidden" data-map-expanded-loading>
-              <div
-                className="absolute inset-0"
-                style={{ background: '#141418 center / cover no-repeat', filter: 'brightness(.55)', ...photoStyle }}
-                aria-hidden="true"
-              />
-              <LoaderCircle
-                className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-spin"
-                color="#F8FAFC"
-                role="status"
-                aria-label="Loading map"
-                data-map-expanded-spinner
-              />
+              <StaticCourseMap lat={lat} lng={lng} colorful={colorful} zoom={MAP_CONFIG.ZOOM.EXPANDED} markerSize="sm" size={staticSize} alt={`Map of ${name}`} />
             </div>
           ) : null}
-          {state === 'static' ? (
+          {state === 'static' || (state === 'loading' && timedOut) ? (
             <div className="absolute inset-0 overflow-hidden" data-map-expanded-static>
-              <div
-                className="absolute inset-0"
-                style={{ background: '#141418 center / cover no-repeat', filter: 'brightness(.55)', ...photoStyle }}
-                aria-hidden="true"
+              <StaticCourseMap
+                lat={lat} lng={lng} colorful={colorful} zoom={MAP_CONFIG.ZOOM.EXPANDED} markerSize="sm" size={staticSize} alt={`Map of ${name}`}
+                imgProps={{ 'data-map-expanded-static-image': true }}
+                pinProps={{ 'data-map-expanded-static-pin': true }}
               />
-              {staticSize && MAP_CONFIG.TOKEN ? (
-                <img
-                  className="absolute inset-0 h-full w-full object-cover"
-                  src={staticMapUrl(lat, lng, colorful, staticSize.width, staticSize.height)}
-                  alt={`Map of ${name}`}
-                  data-map-expanded-static-image
-                />
-              ) : null}
-              <div
-                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full"
-                data-map-expanded-static-pin
-                aria-hidden="true"
-              >
-                <MapMarkerSVG size="sm" />
-              </div>
             </div>
           ) : null}
         </div>

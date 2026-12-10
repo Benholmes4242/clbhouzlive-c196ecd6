@@ -82,14 +82,19 @@ describe('comparison sentence', () => {
     expect(q('[data-review-calibration]').length).toBe(0);
   });
 
-  it('bold parts are ink, never green or red', () => {
-    sheet({ count: 3, reviewerAvg: 7.6 });
-    q('[data-review-calibration] b').forEach((n) => {
-      const c = (n as HTMLElement).style.color;
-      expect(c).not.toBe('');
-      const div = document.createElement('div');
-      div.style.color = A.GREEN; expect(c).not.toBe(div.style.color);
-      div.style.color = A.RED; expect(c).not.toBe(div.style.color);
+  it('above is #5EE9A6 with an up triangle, below is #FF6B6B with a down triangle, level is ink with none', () => {
+    const colour = (c: string) => { const d = document.createElement('div'); d.style.color = c; return d.style.color; };
+    const first = sheet({ count: 3, reviewerAvg: 7.6 });
+    const [own, course] = [...q('[data-review-calibration] b')] as HTMLElement[];
+    expect(own.style.color).toBe(colour('#5EE9A6'));
+    expect(own.querySelector('svg path')!.getAttribute('d')).toBe('M12 5l8 13H4z');
+    expect(course.style.color).toBe(colour('#FF6B6B'));
+    expect(course.querySelector('svg path')!.getAttribute('d')).toBe('M12 19L4 6h16z');
+    first.unmount();
+    sheet({ count: 3, reviewerAvg: 8.3, avg: 8.3 });
+    (([...q('[data-review-calibration] b')] as HTMLElement[])).forEach((n) => {
+      expect(n.style.color).toBe(colour(A.INK));
+      expect(n.querySelector('svg')).toBeNull();
     });
   });
 

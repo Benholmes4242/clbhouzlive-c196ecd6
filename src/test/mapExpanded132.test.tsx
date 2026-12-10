@@ -165,9 +165,7 @@ describe('Brief 132 — expanded course map', () => {
     expect(mapbox.maps).toHaveLength(1);
     expect(mapbox.maps[0].options).toMatchObject({ center: [-0.25, 51.5], zoom: 14 });
     expect(document.querySelector('[data-map-expanded-loading]')).not.toBeNull();
-    const photo = document.querySelector('[data-map-expanded-loading] > div') as HTMLElement;
-    expect(photo.style.filter).toBe('brightness(.55)');
-    expect(photo.style.backgroundImage).toContain('course.jpg');
+    expect(document.querySelector('[data-map-expanded-loading] [data-static-map-image]')).not.toBeNull();
 
     measure(390, 379);
     expect(mapbox.maps).toHaveLength(1);
@@ -227,7 +225,7 @@ describe('Brief 132 — expanded course map', () => {
     expectDestinations();
   });
 
-  it('unmounts the course preview while the sheet is open and restores it after close', () => {
+  it("the card's static map stays while the sheet is open and after close", () => {
     render(
       <MemoryRouter>
         <WhereItIs
@@ -237,16 +235,15 @@ describe('Brief 132 — expanded course map', () => {
           coords={{ lat: 51.5, lng: -0.25 }}
           coordsLoading={false}
           nearby={[]}
-          heroPhoto="https://images.test/course.jpg"
         />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('map-preview')).not.toBeNull();
+    const card = () => document.querySelector('[data-where-card] [data-static-map-image]');
+    expect(card()).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Expand map for Test Course' }));
-    expect(screen.queryByTestId('map-preview')).toBeNull();
-    expect(document.querySelector('[data-where-fallback]')).not.toBeNull();
+    expect(card()).not.toBeNull();
     fireEvent.click(document.querySelector('[data-map-expanded-close]')!);
-    expect(screen.getByTestId('map-preview')).not.toBeNull();
+    expect(card()).not.toBeNull();
   });
 
   it('keeps both Open in Maps rows in loading, loaded and static states and tracks only once per open', () => {
@@ -256,7 +253,8 @@ describe('Brief 132 — expanded course map', () => {
     act(() => mapbox.maps[0].emit('load'));
     expectDestinations();
     act(() => mapbox.maps[0].emit('error', { error: { message: 'Style request failed' } }));
-    expect(document.querySelector('[data-map-expanded-static-image]')).not.toBeNull();
+    expect(document.querySelector('[data-map-expanded-static-image]')).toBeNull();
+    expect(mapbox.maps[0].remove).not.toHaveBeenCalled();
     expectDestinations();
     expect(track).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith('map_expanded_status', expect.objectContaining({ status: 'loaded' }));

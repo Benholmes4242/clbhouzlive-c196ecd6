@@ -182,7 +182,6 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
           courseId={course.id}
           courseName={course.name}
           locationText={placeText(course)}
-          heroPhoto={course.thumbnail_image ?? null}
           coords={coords ?? null}
           coordsLoading={coordsLoading}
           nearby={nearbyPins}

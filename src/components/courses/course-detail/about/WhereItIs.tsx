@@ -5,11 +5,11 @@
  * small Directions button. The place is "{county}, {nation}" from placeText
  * (never the data's grouping, e.g. "Britain & Ireland").
  *
- * THE MAP NEVER SHOWS EMPTY: while coordinates resolve, while tiles load, and
- * after a failure or MAP_TIMEOUT_MS, the course hero photo shows dimmed
- * (brightness .55) behind the pin. MapPreview reports its status through the
- * opt-in onStatus prop. Taps (map and Directions) open the same expanded map
- * LocationMapCard opened; LocationMapCard itself is untouched on disk.
+ * Brief 144: THE CARD IS ALWAYS THE MAP. With coordinates it renders the
+ * course's static map image (StaticCourseMap) with the glassy orange pin,
+ * never the course photo, and no load/fail state machine. Being an image, it
+ * stays mounted while the expanded sheet's live map is open. Taps (map and
+ * Directions) open MapExpandedView; LocationMapCard is untouched.
  *
  * No coordinates at all — one plain sentence, as before.
  */
@@ -17,7 +17,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Navigation } from 'lucide-react';
 
-import { MapPreview } from '@/components/map/MapPreview';
+import { StaticCourseMap } from '@/components/map/StaticCourseMap';
+import { MAP_CONFIG } from '@/config/maps';
 import { MapExpandedView } from '@/components/map/MapExpandedView';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { Head86, Section86 } from './lower86Bits';
@@ -32,9 +33,6 @@ export interface NearbyPin {
   category: string;
 }
 
-/** After this long without a loaded map, the photo fallback stays for good. */
-export const MAP_TIMEOUT_MS = 8000;
-
 interface WhereItIsProps {
   courseId?: string;
   courseName: string;
@@ -45,11 +43,7 @@ interface WhereItIsProps {
   nearby: NearbyPin[];
   /** True when coords came from the club geocoding fallback (OpenStreetMap data), not the course row. */
   osmAttribution?: boolean;
-  /** The course hero photo, used dimmed while the map loads or after it fails. */
-  heroPhoto?: string | null;
 }
-
-type MapState = 'loading' | 'loaded' | 'failed';
 
 const WhereItIs: React.FC<WhereItIsProps> = ({
   courseId,
@@ -59,25 +53,9 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
   coordsLoading,
   nearby,
   osmAttribution = false,
-  heroPhoto = null,
 }) => {
   const { t } = useTranslation('courses');
-  const [state, setState] = React.useState<MapState>('loading');
   const [expanded, setExpanded] = React.useState(false);
-  const lat = coords?.lat;
-  const lng = coords?.lng;
-
-  React.useEffect(() => {
-    if (expanded) return;
-    setState('loading');
-    if (lat == null || lng == null) return;
-    const timer = window.setTimeout(() => setState((s) => (s === 'loaded' ? s : 'failed')), MAP_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
-  }, [lat, lng, expanded]);
-
-  const onStatus = React.useCallback((s: 'loaded' | 'failed') => {
-    setState((prev) => (prev === 'failed' && s === 'loaded' ? prev : s));
-  }, []);
 
   const head = (
     <Head86
@@ -108,9 +86,6 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
     );
   }
 
-  // Only one WebGL map stays alive: opening the sheet releases the preview,
-  // and the course photo fills its card until the preview loads again on close.
-  const showFallback = !coords || expanded || state !== 'loaded';
   const open = () => { if (coords) setExpanded(true); };
 
   return (
@@ -127,19 +102,8 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
           }}
         >
-          {coords && state !== 'failed' && !expanded ? (
-            <MapPreview lat={coords.lat} lng={coords.lng} name={courseName} height={170} showExpandButton={false} colorful onStatus={onStatus} />
-          ) : null}
-          {showFallback ? (
-            <>
-              <div
-                className="cp86-fallback"
-                data-where-fallback={state}
-                style={heroPhoto ? { backgroundImage: `url("${heroPhoto}")` } : undefined}
-                aria-hidden="true"
-              />
-              <MapPin className="cp86-pin" size={28} strokeWidth={2.2} aria-hidden="true" />
-            </>
+          {coords ? (
+            <StaticCourseMap lat={coords.lat} lng={coords.lng} colorful zoom={MAP_CONFIG.ZOOM.PREVIEW} markerSize="xs" height={170} alt={`Map of ${courseName}`} />
           ) : null}
         </div>
         <div className="cp86-mapf">
@@ -165,7 +129,6 @@ const WhereItIs: React.FC<WhereItIsProps> = ({
           colorful
           nearby={nearby}
           courseId={courseId}
-          heroPhoto={heroPhoto}
         />
       ) : null}
     </Section86>
