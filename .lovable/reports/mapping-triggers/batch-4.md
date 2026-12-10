@@ -30,3 +30,10 @@ The Stoke by Nayland Constable mapping was reviewed on 2026-10-06 05:16 by 8c240
 
 ## State of the data (Ben)
 Of 43 refused: 2 corrected, 37 blessed, 6 unmapped. 80 rounds deliberately detached (23 this morning + 55 + 2). Courses-to-add: 21. Recompute is owed for 6 courses: Etchinghill, Farleigh Purple, Burhill New, West Malling, Stoke by Nayland Gainsborough and Cray Valley.
+
+## Two-gates window (Ben, 15:28): decision
+After this deploy, the evaluator uses the gate, but `handle_whs_mapping_change` keeps its inline `reviewed_at is not null or confidence >= 0.70`. That means a new mapping at or above 0.70 onto an already-claimed course would be attached by the trigger and refused by the evaluator.
+
+Window if we wait for item 7: **longer than a day.** Item 7 is the ledger, the single trigger, the `recompute_course_legends` action and the pg_net call. That is several batches with Ben, each reported before the next. The legends recompute (the oldest fault) goes ahead of it. Job 88 runs every six hours in the meantime.
+
+**Decision: substitute now.** `v_should_act` calls `whs_mapping_row_eligible(...)` in place of the inline test. Against current data it changes nothing (refused = 0). It closes the divergence immediately, and the churn is small because item 7 later replaces the trigger as a whole. Order: trigger substitution first (statement 4.1, written from the live definition), then the `gam-evaluator` deploy, so the two agree from the first minute.
