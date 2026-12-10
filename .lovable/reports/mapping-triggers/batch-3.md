@@ -79,3 +79,55 @@ Undo 3.1: rerun 1.3 from batch 1 (the reviewed-blocks version).
 
 ## Next
 2.4b (Stoke by Nayland Constable, needs its whs_course_id from 2.6), then the evaluator switch once 2.5a = 0 and 3.1b = 0.
+
+## Review tally (Ben, 15:14)
+Of 43 refused by 1.3c: 2 mislabelled (103 rounds), corrected; 5 genuinely wrong, unmapped (55 rounds); 36 legitimate, blessed. The Addington - Colt is the same course (named for its designer), so it was blessed. still_refused = 0, 2.5a = 0. Shared-course review complete. Courses-to-add list: 21 with Stoke by Nayland (Constable).
+
+## 2.4b: unmap Stoke by Nayland Constable (self-checking)
+Expected inside the block: 1 mapping row, 2 rounds (Ben's earlier figure). Any other count raises and rolls the whole block back.
+```sql
+do $$
+declare
+  v_map int;
+  v_rounds int;
+begin
+  update public.whs_to_golf_course_map
+  set golf_course_id = null,
+      match_confidence = 0.0,
+      match_method = 'create_new_course_suggested',
+      matched_at = now(),
+      reviewed_at = null,
+      reviewed_by = null,
+      notes = 'Constable Course is a separate eighteen and sat on the Stoke by Nayland (Gainsborough) record. Add Stoke by Nayland (Constable) as its own course.'
+  where whs_course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4'
+    and golf_course_id is not null;
+  get diagnostics v_map = row_count;
+
+  update public.gam_round_stats grs
+  set course_id = null, course_name = null, updated_at = now()
+  from public.whs_scores ws
+  where grs.whs_score_id = ws.id
+    and grs.course_id is not null
+    and ws.course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4';
+  get diagnostics v_rounds = row_count;
+
+  if v_map <> 1 or v_rounds <> 2 then
+    raise exception '2.4b aborted: expected 1 mapping and 2 rounds, got % and %', v_map, v_rounds;
+  end if;
+  raise notice '2.4b ok: % mapping, % rounds detached', v_map, v_rounds;
+end $$;
+```
+Pre-capture for undo (run first, keep output):
+```sql
+select whs_course_id, golf_course_id, match_method, match_confidence, reviewed_at, reviewed_by, matched_at, notes
+from public.whs_to_golf_course_map where whs_course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4';
+```
+Verify (expected `mapped = 0, attributed = 0`; 2.5a still 0; 3.1b still 0 rows):
+```sql
+select
+ (select count(*) from public.whs_to_golf_course_map where whs_course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4' and golf_course_id is not null) as mapped,
+ (select count(*) from public.gam_round_stats grs join public.whs_scores ws on ws.id = grs.whs_score_id
+   where ws.course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4' and grs.course_id is not null) as attributed;
+```
+Undo: write the pre-capture values back. Rounds return through the attach trigger.
+Side effects: the mapping triggers fire on one row. The attach gate fails at confidence 0, and a requeue of 2 scores is possible and harmless. Stoke by Nayland Gainsborough legends stay overstated until recompute (item 7).
