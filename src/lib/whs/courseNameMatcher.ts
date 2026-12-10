@@ -189,7 +189,10 @@ export async function resolveCourseFromWhsName(
     return null;
   }
 
-  const mapped = await resolveFromEffectiveMapping(whsName, gate.whsCountryName ?? whsCountry ?? null);
+  // Country is deliberately null: callers pass a WHS-side name that may be
+  // derived from a code map and is not guaranteed to equal whs_courses.country_name.
+  // A wrong value would silently null every lookup; the single-hit check guards ambiguity.
+  const mapped = await resolveFromEffectiveMapping(whsName, null);
   if (mapped) return mapped;
 
   const norm = normaliseCourseName(whsName);

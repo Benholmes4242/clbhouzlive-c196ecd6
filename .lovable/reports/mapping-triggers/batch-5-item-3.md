@@ -119,7 +119,7 @@ Rather than hand-typing five replacements, the wrong aliases identify themselves
 
 5.4a (read-only):
 ```sql
-select a.whs_name, a.whs_name_norm, a.match_method, a.course_id as alias_course,
+select w.id as whs_course_id, a.whs_name, a.whs_name_norm, a.match_method, a.resolved_at, a.course_id as alias_course,
        e.golf_course_id as mapped_course
 from public.whs_course_aliases a
 join public.whs_courses w on lower(trim(w.name)) = lower(trim(a.whs_name))
@@ -145,3 +145,7 @@ Expected: the same rows as 5.4a. Verify: re-run 5.4a → zero rows. Undo: re-ins
 - 5.4b held until the 5.4a list is read jointly.
 - Logged untested: item 5 threshold-unreadable defer path has no test and has not run live.
 - Logged projected, not measured: four-shard total 13,291 / 1,104 for item 3; reconcile at the next full run.
+- 17:26 UTC: app now passes p_country = null (callers pass a WHS-side name possibly derived from a code map; not guaranteed equal to whs_courses.country_name). 5.2's verify self-matches on country and would not catch this.
+- 5.4a shows whs_course_id; duplicate WHS names (Reflection Bay x3, St Andrews Old x2) fan out and are deduped when read.
+- 5.2 has no index behind lower(trim(name)); fine at current size, but it now sits on every course link resolution. Slow verify is to be reported, not accepted.
+- 5.1 travel_reads_aliases expected false (Ben's catalogue search: only the writer references the table).
