@@ -46,3 +46,10 @@ One behaviour difference: a row with **no course** used to act whenever confiden
 **Rule:** when a trigger function's inputs change, re-derive its `UPDATE OF` list from what the function actually reads. The list is a cache of the function's dependencies and goes stale silently.
 `whs_mapping_row_eligible` reads golf_course_id, match_confidence, reviewed_at, match_method and matched_at (whs_course_id is the key and is not updated). Statement, verify and undo are in chat (15:33).
 Known remaining gap, owned by item 7: a change to a *sibling* row (for example, detaching the first claim) can make this row eligible without any write to this row, so this trigger never fires for it. Item 7's already-claimed re-run covers it.
+
+## Named design constraint: cross-row gates (Ben, 15:35)
+**A gate that depends on other rows cannot be maintained by per-row triggers alone.** A write to a sibling can change this row's eligibility without any write to this row. Maintenance therefore needs (a) a re-run across the affected group whenever a member changes, and (b) a periodic reconciliation as a safety net.
+
+Item 7 includes both:
+- (a) Already-claimed re-run inside the single trigger, over the rows sharing OLD/NEW golf_course_id.
+- (b) **Yes to the safety net.** A once-daily reconciliation (1 run per day) compares every score's `gam_round_stats.course_id` with `whs_effective_golf_course(whs_scores.course_id)`. Each mismatch goes to the same ledger and Health amber count as a failed recompute, with Re-run, and is never auto-fixed silently. It runs outside the 08:00/14:00/20:00/02:00 UTC sync runs. Reason: a missed re-run otherwise leaves no second chance, as the July mapping proved by staying unnoticed until December.
