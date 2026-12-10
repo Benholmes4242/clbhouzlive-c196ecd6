@@ -18,3 +18,4 @@
   - West Kent's create_new_course_suggested + course id was not produced by current code: earlier code version or a hand write.
 - Known issue logged: pre-existing type error gam-course-mapping-echo/index.ts:221 (untyped parameter in candidate building). Not fixed.
 - 18:00 UTC live pass report: pending; needs Ben's query of rows with echo_attempted_at >= 18:00.
+- UNTESTED (logged 17:20 UTC): the threshold-unreadable defer path has no test of its own and has not been exercised live.

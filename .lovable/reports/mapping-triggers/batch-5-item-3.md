@@ -61,32 +61,57 @@ Undo: `drop function public.resolve_whs_course_effective(text, text);` (app fall
 
 ## 5.3 `upsert_whs_course_alias` — fuzzy may be upgraded, manual never overwritten
 
-Before running, send its live definition if it differs from the four-argument `(p_whs_name text, p_whs_name_norm text, p_course_id uuid, p_match_method text)` DO NOTHING version — the replacement must match its signature and conflict target exactly. Assuming the conflict target is `whs_name_norm`:
+Live definition received (17:20 UTC): plpgsql, SECURITY DEFINER, `ON CONFLICT ON CONSTRAINT whs_course_aliases_norm_unique DO NOTHING`. Replacement keeps signature, language, definer and conflict target; only the conflict action changes, and an upgrade stamps `resolved_at = now()`.
 
 ```sql
-create or replace function public.upsert_whs_course_alias(
-  p_whs_name text, p_whs_name_norm text, p_course_id uuid, p_match_method text)
-returns void
-language sql
-security definer
-set search_path = public
-as $$
-  insert into public.whs_course_aliases (whs_name, whs_name_norm, course_id, match_method)
-  values (p_whs_name, p_whs_name_norm, p_course_id, p_match_method)
-  on conflict (whs_name_norm) do update
-    set course_id = excluded.course_id,
-        whs_name = excluded.whs_name,
-        match_method = excluded.match_method
-    where public.whs_course_aliases.match_method in ('rpc','suffix','dash','fuzzy')
-      and excluded.match_method in ('exact','normalised','manual_request','manual_admin');
-$$;
+CREATE OR REPLACE FUNCTION public.upsert_whs_course_alias(p_whs_name text, p_whs_name_norm text, p_course_id uuid, p_match_method text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  INSERT INTO whs_course_aliases (whs_name, whs_name_norm, course_id, match_method)
+  VALUES (p_whs_name, p_whs_name_norm, p_course_id, p_match_method)
+  ON CONFLICT ON CONSTRAINT whs_course_aliases_norm_unique
+  DO UPDATE SET
+    course_id    = EXCLUDED.course_id,
+    whs_name     = EXCLUDED.whs_name,
+    match_method = EXCLUDED.match_method,
+    resolved_at  = now()
+  WHERE whs_course_aliases.match_method IN ('rpc','suffix','dash','fuzzy')
+    AND EXCLUDED.match_method IN ('exact','normalised','manual_request','manual_admin');
+END;
+$function$;
 ```
-Expected: `CREATE FUNCTION`. Verify:
+Expected: `CREATE FUNCTION`. Fires no trigger, touches no rows.
+
+Verify:
 ```sql
-select prosrc ilike '%do update%' as upgrades, prosrc ilike '%manual_admin%' as ranks
+select prosrc ilike '%do update%' as upgrades,
+       prosrc ilike '%resolved_at%' as stamps,
+       prosrc ilike '%manual_admin%' as ranks,
+       prosecdef as definer
 from pg_proc where proname = 'upsert_whs_course_alias' and pronamespace = 'public'::regnamespace;
 ```
-Expected: `true, true`. Undo: re-run the live definition you send with 5.1.
+Expected: `true, true, true, true`.
+
+Undo (the live definition as received):
+```sql
+CREATE OR REPLACE FUNCTION public.upsert_whs_course_alias(p_whs_name text, p_whs_name_norm text, p_course_id uuid, p_match_method text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  INSERT INTO whs_course_aliases (whs_name, whs_name_norm, course_id, match_method)
+  VALUES (p_whs_name, p_whs_name_norm, p_course_id, p_match_method)
+  ON CONFLICT ON CONSTRAINT whs_course_aliases_norm_unique
+  DO NOTHING;
+END;
+$function$;
+```
 
 ## 5.4 The five wrong aliases
 
@@ -102,7 +127,7 @@ join public.whs_effective_course_map e on e.whs_course_id = w.id
 where e.golf_course_id is distinct from a.course_id
 order by a.whs_name;
 ```
-Expected: the five (Essendon New/Old, both Hawkstone, Cray Valley/Ruxley), plus any others the same flaw produced — tell me if it returns more than five before 5.4b.
+Expected: likely more than five (the whole table has never been compared). Send the full list; 5.4b is not run until we have both read it, whatever its size.
 
 5.4b — delete them. A deleted alias is rebuilt only by an exact or normalised hit; after 5.2 these names resolve through the mapping anyway.
 ```sql
@@ -114,3 +139,9 @@ where lower(trim(w.name)) = lower(trim(a.whs_name))
 returning a.whs_name, a.course_id, a.match_method;
 ```
 Expected: the same rows as 5.4a. Verify: re-run 5.4a → zero rows. Undo: re-insert from the `returning` output.
+
+## Rulings and open items (17:20 UTC)
+- Country check is NOT applied to a mapping hit (ruled: a mapping is an explicit assertion; country vocabularies differ).
+- 5.4b held until the 5.4a list is read jointly.
+- Logged untested: item 5 threshold-unreadable defer path has no test and has not run live.
+- Logged projected, not measured: four-shard total 13,291 / 1,104 for item 3; reconcile at the next full run.
