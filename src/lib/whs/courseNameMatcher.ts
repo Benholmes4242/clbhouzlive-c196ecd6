@@ -15,6 +15,10 @@
  * behaviour is preserved.
  *
  * Strategy:
+ *   0. MAPPING FIRST (item 3, Dec 2026): resolve the name to exactly one WHS
+ *      course and read its gated effective mapping via
+ *      `resolve_whs_course_effective`. A hit is the truth and skips every step
+ *      below, alias cache included. Any error, ambiguity or null falls through.
  *   1. Canonicalise to a `whs_name_norm` form.
  *   2. Check the alias cache (country-verified).
  *   3. Try exact match.
@@ -22,7 +26,9 @@
  *   5. Try the dash-rewrite for "Foo-Bar Course" patterns.
  *   6. Try fuzzy ilike with the dash core.
  *   7. Server-side RPC fallback (country-verified on the way out).
- *   8. On success, persist into whs_course_aliases.
+ *   8. On success, persist into whs_course_aliases - only `exact` and
+ *      `normalised` hits. Fuzzy hits (suffix, dash, fuzzy, rpc) are display
+ *      suggestions and are never stored.
  */
 
 import { supabase } from '@/integrations/supabase/client';
@@ -91,13 +97,35 @@ function dashVariants(name: string): string[] {
   return Array.from(variants);
 }
 
+/** Fuzzy means suggestion, never memory. */
+const STORED_METHODS: ReadonlySet<MatchMethod> = new Set<MatchMethod>(['exact', 'normalised']);
+
+/** Step 0: the gated mapping. Null on any error, ambiguity or no eligible mapping. */
+async function resolveFromEffectiveMapping(
+  whsName: string,
+  whsCountry: string | null,
+): Promise<GolfCourseLite | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: id, error } = await (supabase.rpc as any)('resolve_whs_course_effective', {
+      p_name: whsName.trim(),
+      p_country: whsCountry ?? null,
+    });
+    if (error || typeof id !== 'string' || !id) return null;
+    const { data } = await supabase.from('golf_courses').select(CANDIDATE_SELECT).eq('id', id).maybeSingle();
+    return data ? strip(data as CandidateRow) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function persistAlias(
   whsName: string,
   whsNameNorm: string,
   courseId: string,
   method: MatchMethod,
 ): Promise<void> {
-  if (method === 'cache') return;
+  if (!STORED_METHODS.has(method)) return;
   try {
     await supabase.rpc('upsert_whs_course_alias', {
       p_whs_name: whsName,
@@ -160,6 +188,9 @@ export async function resolveCourseFromWhsName(
     });
     return null;
   }
+
+  const mapped = await resolveFromEffectiveMapping(whsName, gate.whsCountryName ?? whsCountry ?? null);
+  if (mapped) return mapped;
 
   const norm = normaliseCourseName(whsName);
 
