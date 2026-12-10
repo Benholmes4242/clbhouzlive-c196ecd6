@@ -37,3 +37,7 @@ After this deploy, the evaluator uses the gate, but `handle_whs_mapping_change` 
 Window if we wait for item 7: **longer than a day.** Item 7 is the ledger, the single trigger, the `recompute_course_legends` action and the pg_net call. That is several batches with Ben, each reported before the next. The legends recompute (the oldest fault) goes ahead of it. Job 88 runs every six hours in the meantime.
 
 **Decision: substitute now.** `v_should_act` calls `whs_mapping_row_eligible(...)` in place of the inline test. Against current data it changes nothing (refused = 0). It closes the divergence immediately, and the churn is small because item 7 later replaces the trigger as a whole. Order: trigger substitution first (statement 4.1, written from the live definition), then the `gam-evaluator` deploy, so the two agree from the first minute.
+
+## 4.1: handle_whs_mapping_change uses the gate (from the live definition, 15:31)
+Only the `v_should_act` assignment changes. Everything below it is byte-for-byte the live body. Statement and undo are in chat (15:31). Verify: `pg_get_functiondef` contains `whs_mapping_row_eligible` and no `0.70`.
+One behaviour difference: a row with **no course** used to act whenever confidence was at or above 0.70, which requeued its scores with no attribution change. Now it never acts. Detach-requeue remains with the existing requeue triggers until item 7.
