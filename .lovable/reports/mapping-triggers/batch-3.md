@@ -145,3 +145,5 @@ select
    where ws.course_id = 'db56661f-f48b-48f9-974a-1ed03c0f48b4' and grs.course_id is not null) as attributed_rows;
 ```
 3.1c answered: 0, because the Colt was ruled a variant and blessed.
+
+2.4b cleared (Ben, 15:19). Live counts measured with the query above: whs_scores_rows = 2, attributed_rows = 2. The expected 1 mapping and 2 rounds are now verified. The earlier match with Gainsborough's 2 was a coincidence.
