@@ -25,7 +25,7 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import { firstPerTour, mapFallbackTournament } from './useOverviewFallbackSlides';
 import {
-  RECAP_CARD_LINE, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaPointsAnchor, seasonWinnerFacts, surname,
+  RECAP_CARD_LINE, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
   type CardEarner, type RecapSeasonEvent, type StandingRow,
 } from './seasonRecapRules';
 
@@ -149,7 +149,8 @@ export async function fetchSeasonRecap(tour: TourId, seasonId: string | null, ye
     if (ev.error) throw ev.error;
     events = (ev.data ?? []) as typeof events;
   }
-  const facts = seasonWinnerFacts(events.map((e) => ({ id: e.id, winnerId: e.winner_id, endDate: e.end_date })));
+  const factEvents = tour === 'pga' ? pgaOfficialEvents(events) : events;
+  const facts = seasonWinnerFacts(factEvents.map((e) => ({ id: e.id, winnerId: e.winner_id, endDate: e.end_date })));
   let mostWinsSurname: string | null = null;
   if (facts.leaders.length === 1) {
     const w = await supabase.from('sr_players').select('sr_id, last_name, full_name').eq('sr_id', facts.leaders[0]).maybeSingle();

@@ -66,6 +66,12 @@ export function pgaPointsAnchor(events: RecapSeasonEvent[], finalEnd: string): s
   return tc?.endDate ?? finalEnd;
 }
 
+/** Brief 149: official PGA events are those with FedExCup points > 0; when no event carries points (data missing), all events are kept. */
+export function pgaOfficialEvents<T extends { points: number | null }>(events: T[]): T[] {
+  const official = events.filter((e) => Number(e.points) > 0);
+  return official.length > 0 ? official : events;
+}
+
 /** The TOUR Championship with a winner decides the FedExCup; null otherwise. */
 export function pgaCupDecider(events: RecapSeasonEvent[]): RecapSeasonEvent | null {
   return events.find((e) => /tour championship/i.test(e.name ?? '') && !!e.winnerId) ?? null;
