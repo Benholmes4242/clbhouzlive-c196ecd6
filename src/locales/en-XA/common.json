@@ -338,6 +338,11 @@
       "most_birdies_all_time": "[~~Ṁőšţ ƀířđíéš~~]"
     },
     "reviewPost": {
+      "vsAvgAbove": "[~~{{diff}} àƀôṽé àṽĝ~~]",
+      "vsAvgBelow": "[~~{{diff}} ƀéļôŵ àṽĝ~~]",
+      "vsAvgLevel": "[~~Ļéṽéļ ŵîţĥ àṽĝ~~]",
+      "vsAvgFirst": "[~~Ƒîŕšţ ŕàţîñĝ~~]",
+      "vsAvgOverall": "[~~Ôṽéŕàļļ~~]",
       "pillReview": "REVIEW",
       "pillTop100": "TOP 100",
       "hcp": "[~~ĤĈƤ {{index}}~~]",

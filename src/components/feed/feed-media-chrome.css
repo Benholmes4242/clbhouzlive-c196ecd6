@@ -8,6 +8,3 @@
   [data-hole-card-title]{font-size:14px}
   [data-hole-card-label]{font-size:7px;letter-spacing:.06em}
 }
-[data-review-score-row][data-variant="feed"]{column-gap:16px}
-@media (max-width:389.98px){[data-review-score-row][data-variant="feed"]{column-gap:10px}}
-@media (max-width:339.98px){[data-review-score-row][data-variant="feed"]{column-gap:6px}}

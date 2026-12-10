@@ -226,21 +226,3 @@ describe('region line', () => {
   });
 });
 
-describe('feed score row', () => {
-  it('plain row with ordered cells, divider and 700 figures and labels', () => {
-    const { container } = render(<ReviewScoreRow variant="feed" overall={8.7} breakdown={{ design: 8.7, condition: 8.8, clubhouse: 8.7, facilities: 7 }} />);
-    const row = container.querySelector<HTMLElement>('[data-review-score-row][data-variant="feed"]');
-    if (!row) throw new Error('missing feed row');
-    expect([row.style.background, row.style.borderRadius]).toEqual(['', '']);
-    const kids = [...row.children] as HTMLElement[];
-    expect(kids.map((k) => k.getAttribute('data-score-cell') ?? (k.hasAttribute('data-score-divider') ? 'divider' : '?'))).toEqual(['overall', 'divider', 'design', 'condition', 'clubhouse', 'facilities']);
-    expect(kids[1].style.width).toBe('1px');
-    for (const f of row.querySelectorAll<HTMLElement>('[data-score-figure], [data-score-label]')) expect(f.style.fontWeight).toBe('700');
-  });
-  it('responsive column gaps are 16px, 10px and 6px', () => {
-    const css = readFileSync('src/components/feed/feed-media-chrome.css', 'utf8');
-    for (const gap of [16, 10, 6]) expect(css).toContain(`[data-review-score-row][data-variant="feed"]{column-gap:${gap}px}`);
-    expect(css).toContain('@media (max-width:389.98px)');
-    expect(css).toContain('@media (max-width:339.98px)');
-  });
-});

@@ -977,6 +977,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
     const reviewOpenCourse = reviewCourseId ? () => navigate(`/courses/${reviewCourseId}`) : undefined;
     return (
       <ReviewPostCard
+        courseContext={courseContext}
         layout={layout}
         post={post}
         articleRef={articleRef}

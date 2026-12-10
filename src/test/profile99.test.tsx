@@ -271,7 +271,7 @@ describe('FeedCard / ReviewPostCard — profileCard', () => {
     expect(c.querySelector('[data-pp99-fade]')).toBeNull();
     expect(c.querySelector('[data-variant="bandOverall"]')).toBeNull();
     expect(c.querySelector('[data-variant="band"]')).toBeNull();
-    expect(c.querySelector('[data-review-grid-scores] [data-variant="feed"]')).not.toBeNull();
+    expect(c.querySelector('[data-review-grid-scores] [data-review-verdict]')).not.toBeNull();
     expect(c.querySelector('[data-played-with-anchor]')).not.toBeNull();
     expect(c.querySelector('[data-pp99-band-with]')).toBeNull();
   });

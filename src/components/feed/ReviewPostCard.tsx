@@ -30,6 +30,9 @@ import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { formatRelativeWithSeconds as timeAgo } from '@/i18n/format';
 import { CARD, LINE, T100, T60, T40 } from './feedTokens';
 import { REVIEW_CARD_MAX_HEIGHT, REVIEW_MEDIA_MIN_HEIGHT, REVIEW_BODY_CLAMP, REVIEW_COURSE_CLAMP } from './reviewPostCard';
+import { formatRatingValue } from '@/utils/formatters';
+import type { PostCourseContext } from '@/hooks/feed/usePostCourseContext';
+import { reviewVsAverage } from './reviewVsAverage';
 import { formatRegionLine } from '@/lib/courses/regionLine';
 import { dateLabel } from '@/components/posts-tab/golfer/postsTabRules';
 import { PlayedWithByline, PlayedWithMediaOverlay, PlayedWithNameFaces, PlayedWithSheet, type PlayedWithPerson } from './PostGolfTags';
@@ -71,11 +74,13 @@ export interface ReviewPostCardProps {
    *  reviewer row; below the header the card is the Clubhouse card (Brief 103).
    *  Default false = today. */
   profileCard?: boolean;
+  /** Brief 143: the batched course context (FeedCard's courseContext), for the vs-average label. */
+  courseContext?: PostCourseContext | null;
 }
 
 export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   post, articleRef, feedIndex, onProfile, onReadReview, onPrefetch, onOpenCourse, followPill, ownerMenu, media, footer,
-  layout = 'standard', mediaFirstFooter, playedWith, onPlayedWithProfile, activeMediaIndex = 0, profileCard = false,
+  layout = 'standard', mediaFirstFooter, playedWith, onPlayedWithProfile, activeMediaIndex = 0, profileCard = false, courseContext,
 }) => {
   const { t } = useTranslation('common');
   const { t: tCourses } = useTranslation('courses');
@@ -117,15 +122,34 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
     : activeVideo ? 'review-video' as const : 'review' as const;
   const top100Ids = useFeedReviewTop100();
   const isTop100 = top100Ids.has(review?.courseId ?? post.courseId ?? '');
-  /* FEED MEDIA CHROME §7-8: course name (17px), the full region on its own
-     line, then the plain feed score row (Brief 142). */
-  const scoreContents = <>
-    <div data-review-glass-name style={{ minWidth: 0 }}>
+  /* FEED MEDIA CHROME §7-8: one row — course name (17px) and region left,
+     the golfer's overall against the average right (Brief 143). */
+  const verdict = reviewVsAverage(rating, courseContext, review?.courseId ?? post.courseId ?? null);
+  const verdictColor = verdict?.kind === 'above' ? '#5EE9A6' : verdict?.kind === 'below' ? '#FF6B6B' : 'rgba(248,250,252,0.55)';
+  const verdictText = !verdict ? '' : verdict.kind === 'above'
+    ? t('feed.reviewPost.vsAvgAbove', { diff: verdict.diff.toFixed(1), defaultValue: '{{diff}} above avg' })
+    : verdict.kind === 'below'
+      ? t('feed.reviewPost.vsAvgBelow', { diff: verdict.diff.toFixed(1), defaultValue: '{{diff}} below avg' })
+      : verdict.kind === 'level' ? t('feed.reviewPost.vsAvgLevel', { defaultValue: 'Level with avg' })
+        : verdict.kind === 'first' ? t('feed.reviewPost.vsAvgFirst', { defaultValue: 'First rating' })
+          : t('feed.reviewPost.vsAvgOverall', { defaultValue: 'Overall' });
+  const scoreContents = <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+    <div data-review-glass-name style={{ flex: 1, minWidth: 0 }}>
       {courseName ? <CourseNameLink as="div" onNavigate={onOpenCourse} courseId={review?.courseId ?? post.courseId} wrapperStyle={{ pointerEvents: 'auto', minWidth: 0 }} textProps={{ 'data-review-course': '' }} style={{ ...COURSE_NAME_STYLE, fontSize: 17, fontWeight: 700, letterSpacing: undefined, lineHeight: 1.2, display: 'block', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{courseName}</CourseNameLink> : null}
       {region ? <div data-review-region-line style={{ marginTop: 2, fontSize: 12.5, lineHeight: 1.3, color: A.MUTE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{region}</div> : null}
     </div>
-    <ReviewScoreRow variant="feed" overall={rating} breakdown={scores} style={{ marginTop: 10 }} />
-  </>;
+    {verdict && rating != null ? (
+      <div data-review-verdict data-review-score-container data-verdict-kind={verdict.kind} style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        <span data-verdict-figure style={{ fontSize: 22, fontWeight: 700, lineHeight: 1, color: '#FFFFFF', fontVariantNumeric: 'tabular-nums lining-nums', letterSpacing: '-0.02em' }}>{formatRatingValue(Number(rating))}</span>
+        <span data-verdict-label style={{ marginTop: 5, fontSize: 8.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4, color: verdictColor }}>
+          {verdict.kind === 'above' || verdict.kind === 'below' ? (
+            <svg aria-hidden width={8} height={8} viewBox="0 0 24 24"><path d={verdict.kind === 'above' ? 'M12 5l8 13H4z' : 'M12 19L4 6h16z'} fill={verdictColor} stroke={verdictColor} strokeWidth={2} strokeLinejoin="round" /></svg>
+          ) : null}
+          {verdictText}
+        </span>
+      </div>
+    ) : null}
+  </div>;
   const profileDate = dateLabel(post.createdAt);
   const pills = (
     <div data-review-header-pills style={{ marginLeft: profileCard ? undefined : 'auto', flex: 'none', display: 'flex', gap: 6, alignSelf: 'center' }}>

@@ -633,6 +633,11 @@
       "most_birdies_all_time": "Most birdies"
     },
     "reviewPost": {
+      "vsAvgAbove": "{{diff}} above avg",
+      "vsAvgBelow": "{{diff}} below avg",
+      "vsAvgLevel": "Level with avg",
+      "vsAvgFirst": "First rating",
+      "vsAvgOverall": "Overall",
       "pillReview": "REVIEW",
       "pillTop100": "TOP 100",
       "hcp": "HCP {{index}}",
