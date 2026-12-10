@@ -23367,6 +23367,51 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      whs_effective_course_map: {
+        Row: {
+          golf_course_id: string | null
+          whs_course_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          golf_course_id?: string | null
+          whs_course_id?: string | null
+        }
+        Update: {
+          golf_course_id?: string | null
+          whs_course_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whs_to_golf_course_map_golf_course_id_fkey"
+            columns: ["golf_course_id"]
+            isOneToOne: false
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "whs_to_golf_course_map_golf_course_id_fkey"
+            columns: ["golf_course_id"]
+            isOneToOne: false
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whs_to_golf_course_map_golf_course_id_fkey"
+            columns: ["golf_course_id"]
+            isOneToOne: false
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
+          },
+          {
+            foreignKeyName: "whs_to_golf_course_map_whs_course_id_fkey"
+            columns: ["whs_course_id"]
+            isOneToOne: true
+            referencedRelation: "whs_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whs_friend_course_bests: {
         Row: {
           best_gross: number | null
@@ -32429,6 +32474,10 @@ export type Database = {
           p_slope_rating: number
         }
         Returns: number
+      }
+      whs_effective_golf_course: {
+        Args: { p_whs_course_id: string }
+        Returns: string
       }
       whs_imported_counts: {
         Args: { p_connection_id: string }
