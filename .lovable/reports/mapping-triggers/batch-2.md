@@ -177,3 +177,63 @@ order by gc.name, claim_order;
 Expected: one row for every mapping in the 24 groups (plus any group created since). No rows change.
 
 2.4 (unmap C, now 5 rows plus Stoke Constable and, if ruled distinct, Addington Colt) is still held for this morning's round-clearing statement.
+
+---
+
+## 2.4: unmap part C (5 rows, 55 rounds), row-targeted (shape from Ben's 14:54 sequence)
+
+Stoke by Nayland Constable and The Addington - Colt are **not** in 2.4. Their ids come from 2.6, and Colt needs Ben's ruling first. They go in 2.4b.
+
+2.4-pre: capture for undo (read-only; keep the output)
+```sql
+select m.whs_course_id, m.golf_course_id, m.match_method, m.match_confidence,
+       m.reviewed_at, m.matched_at, m.notes
+from public.whs_to_golf_course_map m
+where m.whs_course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a',
+  '59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861');
+```
+Expected: 5 rows, every one with golf_course_id set.
+
+2.4: one transaction (unmap, then clear only those rounds)
+```sql
+begin;
+
+update public.whs_to_golf_course_map m
+set golf_course_id = null,
+    match_confidence = 0.0,
+    match_method = 'create_new_course_suggested',
+    matched_at = now(),
+    reviewed_at = null,
+    reviewed_by = null,
+    notes = case m.whs_course_id
+      when '41ccda02-4e28-4cff-bd62-ae8916cbf8e6' then 'Burhill Old Course sat on the New Course record. Add Burhill Golf Club (Old Course) as its own course.'
+      when '9d4cca89-e591-4550-9437-f4054088754a' then 'Green composite (Blue + Yellow) sat on the Purple (Blue + Red) record. Add Farleigh Golf Club - Green Course (Blue + Yellow).'
+      when '59e454ee-55a9-4222-a546-bff0e7a4f57b' then 'Green composite (Yellow & Blue) sat on the Purple (Blue + Red) record. Add Farleigh Golf Club - Green Course (Blue + Yellow).'
+      when '20862987-2370-4bee-9092-678fd0acd40d' then 'Orange composite (Red & Yellow) sat on the Purple (Blue + Red) record. Add Farleigh Golf Club - Orange Course (Red + Yellow).'
+      when '38dfa540-25e7-45ea-b24e-51c2a525f861' then 'Hurricane Course is a separate eighteen from the course it sat on. Add West Malling Golf Club (Hurricane Course).'
+    end
+where m.whs_course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a',
+  '59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861')
+returning m.whs_course_id, m.golf_course_id, m.match_method;
+
+update public.gam_round_stats grs
+set course_id = null, course_name = null, updated_at = now()
+from public.whs_scores ws
+where grs.whs_score_id = ws.id
+  and grs.course_id is not null
+  and ws.course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a',
+  '59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861')
+returning grs.whs_score_id, ws.course_id as whs_course_id;
+
+commit;
+```
+Expected: the first `UPDATE 5`, every row with a null golf_course_id. The second `UPDATE 55` (4, 22, 1, 18 and 10). If either count differs, run `rollback;` instead of `commit;`.
+Triggers: the mapping update fires the mapping triggers. Their attach gate fails at confidence 0, so nothing attaches. Any requeue trigger may queue these 55 scores once, which does no harm. The constraint passes: a failure method with no course. Run away from 20:00 and 02:00 UTC.
+
+Verify 2.4 (expected: `mapped = 0, attributed = 0`, then 2.5a `refused = 0`):
+```sql
+select
+ (select count(*) from public.whs_to_golf_course_map where golf_course_id is not null and whs_course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a','59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861')) as mapped,
+ (select count(*) from public.gam_round_stats grs join public.whs_scores ws on ws.id = grs.whs_score_id where grs.course_id is not null and ws.course_id in ('41ccda02-4e28-4cff-bd62-ae8916cbf8e6','9d4cca89-e591-4550-9437-f4054088754a','59e454ee-55a9-4222-a546-bff0e7a4f57b','20862987-2370-4bee-9092-678fd0acd40d','38dfa540-25e7-45ea-b24e-51c2a525f861')) as attributed;
+```
+Undo: put the 2.4-pre values back with one update per row. Rounds come back through the attach trigger. **Legends:** Farleigh Purple, Burhill New and the West Malling record stay overstated until `recompute_course_legends` exists (item 7). That is the same open gap as Etchinghill and Farleigh Purple from this morning.

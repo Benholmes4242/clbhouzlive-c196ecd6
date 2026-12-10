@@ -162,3 +162,5 @@
 - [x] Run affected tests (1,730/1,730), then four foreground shards, committing each JSON before the next (13,214/1,094).
 - [x] Reconcile against 13,206 / 1,093: only feedScoreRow142 +8/+1; report quotes every authorised edit.
 - [ ] Ben checks the real member feed on device; signed-in preview session unavailable for this user-managed Supabase project.
+
+- Mapping fixes: batch 2 with Ben (2.4b Stoke Constable/Addington Colt after 2.6 and ruling); legends recompute for Etchinghill, Farleigh Purple, Burhill New, West Malling via item 7
