@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+vi.mock('@/integrations/supabase/client', () => { const chain: any = { select: () => chain, in: () => Promise.resolve({ data: [], error: null }), eq: () => chain, order: () => chain, limit: () => Promise.resolve({ data: [], error: null }) }; return { SUPABASE_URL: 'https://ybxkehyomcakqjvuhnna.supabase.co', supabase: { from: () => chain, rpc: () => Promise.resolve({ data: [], error: null }) } }; });
 
 let myCourses: { course_id: string; course_name: string; rounds_count: number }[] = [];
 
