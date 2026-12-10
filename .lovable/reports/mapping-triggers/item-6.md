@@ -83,3 +83,6 @@ Tournament Course and International Course were recorded identically within a mi
 
 ### Finding B — pagination: LATENT defect, separate
 Both selection reads use `.limit(50000)`; PostgREST returns at most 1,000. Changes behaviour only when a table exceeds 1,000 rows. Estimated sizes (~580 map rows, 579 whs_courses) are below that, so it did not cause Finding A. Live when either count from the measure query is > 1,000. Fix tomorrow, after the 00:00 check: page both reads like `pageAll`, plus a test that fails if either read is left unpaged. Fixing B must not close A.
+
+## 19:41 UTC — hole-count finding (see item-8-hole-count.md)
+Item 7 must not assume a stored hole count. Four manual matches stay attached tonight. Restore skips, not aborts, on attached rows (admin concurrency race).
