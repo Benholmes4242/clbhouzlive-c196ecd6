@@ -245,3 +245,14 @@ Undo: put the 2.4-pre values back with one update per row. Rounds come back thro
 - Farleigh Purple loses 53 rounds of history in total (41 here and 12 this morning) until the Green and Orange courses exist. That is correct, not a regression. The courses-to-add list goes from 15 to 20.
 - The Addington Colt is held until 2.6 shows its claim order and round counts.
 - The admin "shared course" view is approved as a separate item after the seven.
+
+## Review is contagious within a shared group (Ben, 15:03)
+
+After the 31 blessings, still_refused = 18: the 5 C rows plus 13 earlier claim holders. Those 13 were unreviewed, and they are now blocked by siblings that have just been reviewed, because the clause treats *any* reviewed sibling as a blocker whatever its order.
+
+Consequences recorded:
+- **Go-live condition** for the evaluator switch: every member of every shared-course group is reviewed or deliberately unmapped (not merely "every refused row reviewed"). 2.5a = 0 and 2.6 showing no unreviewed member of any multi-member group.
+- **Admin shared-course view:** a group is presented and approved as one unit. One-row-at-a-time approval would detach the unreached members' rounds with no warning.
+- The 13 are blessed by explicit id (2.3e) once listed, never by predicate.
+
+Alternative for Ben to rule on (not applied): block only on *earlier* siblings, i.e. drop `o.reviewed_at is not null or` from the clause. A reviewed row is still always eligible itself, so review stops demoting the incumbent and contagion disappears. The trade-off is that a reviewed later row no longer bars an unreviewed earlier one. That is fine for name variants, and an unreviewed wrong earlier row would still be caught by 2.6.
