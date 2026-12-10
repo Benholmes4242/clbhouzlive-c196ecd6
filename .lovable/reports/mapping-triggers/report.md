@@ -51,3 +51,24 @@ Answered in `.lovable/reports/nine-hole-followup/report.md`: the eighteen-hole a
 
 ## D
 Shipped last batch (`not_a_venue` filter on the matching queue and its count). A, B, C, and the three proposals here wait for Ben.
+
+## Addendum — recompute path for detached rounds (supersedes Defect 1 step 2)
+
+Read from `supabase/functions/gam-evaluator/index.ts` and the refresh functions' migration. Nothing run.
+
+**The correct path is the evaluator's `recomputeLegend`, run for every category in `LEGEND_CATS` at the course the rounds left.** It rebuilds each board in full from `gam_round_stats` rows currently attributed to the course (`course_id = course`, `holes_played = 18`), marks the old board not current and inserts the new one. That fixes both cases, with no extra deletion:
+- a single-round record held by a detached round (Gardner at Etchinghill, ranks 5/4/5) is simply absent from the rebuilt board, and the ranks below move up;
+- running totals (most rounds, birdies, eagles, and the other sum categories) are summed again from the remaining rounds, so Akers drops to 37 rounds at Farleigh Purple.
+
+My earlier step 2 (delete the detached round's legends rows, then requeue) is withdrawn. Deleting rows by hand would copy part of the board logic and break the stored board signature. Rebuilding the board is the existing mechanism.
+
+**What the three named routines do:**
+- `refresh_legendary_leaders`, `refresh_eagle_leaders`: they only build `discover_rail_cache` rails from boards that already exist. They don't rebuild boards. Run them **after** the rebuild so the rails stop showing the stale holders.
+- `gam_requeue_scores` on the **detached** scores: has no effect on the old course. When those rounds are evaluated, `course_id` is null, so `applyCourseLegends` logs a skip and returns.
+- `gam_requeue_scores` on a score **still attributed** to the old course: indirectly works, because evaluating it runs `applyCourseLegends` for its course. Two gaps: (a) if no round remains at the course, nothing can be queued and the board stays stale for good; (b) it re-runs a member's whole evaluation just to rebuild one course. I haven't confirmed that every evaluation path reaches `applyCourseLegends`. Some update paths that change only one column skip recomputation.
+
+**So something new is needed, but only an entry point, not new logic:** a `recompute_course_legends` action on `gam-evaluator` taking `course_ids[]`. For each course it loops `LEGEND_CATS` through the existing `recomputeLegend` with no trigger round. Its own comments say a recompute with no trigger round stays silent, so no crown notifications go out. It then runs `maybeEmitCrownDelta` as `applyCourseLegends` does, and refreshes the two leader rails once at the end. An empty course correctly ends with empty boards.
+
+**Permanent trigger (Defect 1):** after detaching, the trigger calls this action for the old course (and the new course, on a repoint). It should go through the same route the database already uses to call edge functions (Ben to confirm whether that is pg_net), in addition to `gam_requeue_scores` for the moved scores. If database-to-function calls are not allowed, the fallback is to requeue one remaining score at the old course, with gap (a) above.
+
+**One-off repair for today (not run):** call `recompute_course_legends` for Etchinghill Golf Club and Farleigh Golf Club - Purple Course, then `refresh_legendary_leaders()` and `refresh_eagle_leaders()`. Expected result: Gardner's three entries are gone, and Akers shows 37 rounds, with birdies and eagles reduced by his twelve detached rounds.
