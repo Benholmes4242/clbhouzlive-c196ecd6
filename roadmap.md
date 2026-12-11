@@ -3,7 +3,8 @@
 - [ ] Add email/opt-out functions, Activity routes and silent saved-link claiming.
 - [x] Apply the exact null-toast and fixture rulings; brief163.test.tsx unchanged, focused 33/33.
 - [x] Resolve STOP 2 with Ben’s exact inviteConnected.css fixture removal and count/comment 92 → 91; brief163.test.tsx unchanged.
-- [ ] Rerun related tests and sequential s1–s4, committing each JSON before the next; stop on any failure.
+- [x] Related 7,953/7,953 and s1–s4 pass; completed JSON evidence saved.
+- [ ] STOP 3: reconcile expected 13,555 with actual 13,549 / 1,117; legacy IF1 had 42 expanded cases, not 36. Await Ben’s ruling; no tests changed.
 - [ ] Deploy send-member-invite, invite-optout and process-push-queue; finish report with reconciled 13,555 / 1,117 and unchecked device/delivery states.
 
 # Brief 161 — Request a course and live-course notifications

@@ -34,3 +34,15 @@ Tool words: `Error: ENOENT: no such file or directory, open '/dev-server/src/com
 The fixture still contains `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` at lines 250–253. Brief 163 §2 expressly deleted this stylesheet. The prior ruling authorised only the SentInvitesSheet fixture entry, so this second entry and the expected count remain unchanged at 92.
 `brief163.test.tsx` passes unchanged 33/33 in this related run. The four protected provider files also pass unchanged: activeRing 28, brief20OverlayRendered 2, kindRails 15, wf1FindPeople 27.
 No retry, test edit, shard or deployment followed this failure. No full-suite result is claimed. The only proposed additional edit is removal of this one retired stylesheet fixture and count 92 → 91 with a Brief 163 comment; it requires Ben’s ruling.
+
+
+## STOP 3 — final inventory reconciliation (current)
+Focused: 33/33; related: 7,953/7,953 across 545 files. All four shards pass: s1 3,257; s2 3,307; s3 3,423; s4 3,562. Actual final total: **13,549 / 1,117**, not the expected 13,555 / 1,117.
+
+Baseline JSON records 13,558 / 1,117, including **42** expanded cases in `src/test/if1InviteSheet.test.tsx`, not the previously reported 36. Named deltas only: `src/test/if1InviteSheet.test.tsx` 42 → 0 (authorised deletion); `src/test/brief163.test.tsx` 0 → 33 (unchanged). Every other file count is unchanged. The previous 36-case disclosure was incorrect; the quoted original source above remains the assertion evidence.
+
+Command: `python3 /tmp/brief163-reconcile.py`. File: `/tmp/brief163-reconcile.py:14`. Tool words:
+```text
+AssertionError: [{'file': 'src/test/brief163.test.tsx', 'before': 0, 'after': 33}, {'file': 'src/test/if1InviteSheet.test.tsx', 'before': 42, 'after': 0}]
+```
+No failing test, test edit, rerun or deployment followed this reconciliation error. All three deployments remain held pending Ben’s ruling on the corrected total. The background log records each shard JSON committed before the next shard started (66a96fe2ad, 803e707c79, 712b1de776, c006648809); those background repository writes were not retained in the foreground snapshot. Completed JSON evidence has therefore been restored from the finished job’s /tmp output; this is not a new test run.

@@ -1,0 +1,25 @@
+{
+  "before": {
+    "tests": 13558,
+    "files": 1117
+  },
+  "after": {
+    "tests": 13549,
+    "files": 1117
+  },
+  "expectedTests": 13555,
+  "delta": [
+    {
+      "file": "src/test/brief163.test.tsx",
+      "before": 0,
+      "after": 33
+    },
+    {
+      "file": "src/test/if1InviteSheet.test.tsx",
+      "before": 42,
+      "after": 0
+    }
+  ],
+  "allOtherCountsUnchanged": true,
+  "status": "STOP: expected total differs from observed inventory"
+}

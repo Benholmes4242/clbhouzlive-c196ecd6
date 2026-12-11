@@ -1,6 +1,6 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **CHECKING after the second fixture ruling**, historical stops retained in stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
+Status: **STOP 3 — count reconciliation after passing tests**, historical stops retained in stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
 
 ## Work present, not fully verified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
@@ -159,3 +159,15 @@ No retry, test edit, shard or deployment followed this failure. No full-suite re
 
 ## Second fixture ruling
 Ben authorised removing only `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` and changing `expect(sites).toHaveLength(92)` to `expect(sites).toHaveLength(91)` with `Brief 163: inviteConnected.css deleted (§2)`. No other entry or assertion changed; brief163.test.tsx is unchanged. Related tests and all shards will now run on final code.
+
+
+## STOP 3 — final inventory reconciliation (current)
+Focused: 33/33; related: 7,953/7,953 across 545 files. All four shards pass: s1 3,257; s2 3,307; s3 3,423; s4 3,562. Actual final total: **13,549 / 1,117**, not the expected 13,555 / 1,117.
+
+Baseline JSON records 13,558 / 1,117, including **42** expanded cases in `src/test/if1InviteSheet.test.tsx`, not the previously reported 36. Named deltas only: `src/test/if1InviteSheet.test.tsx` 42 → 0 (authorised deletion); `src/test/brief163.test.tsx` 0 → 33 (unchanged). Every other file count is unchanged. The previous 36-case disclosure was incorrect; the quoted original source above remains the assertion evidence.
+
+Command: `python3 /tmp/brief163-reconcile.py`. File: `/tmp/brief163-reconcile.py:14`. Tool words:
+```text
+AssertionError: [{'file': 'src/test/brief163.test.tsx', 'before': 0, 'after': 33}, {'file': 'src/test/if1InviteSheet.test.tsx', 'before': 42, 'after': 0}]
+```
+No failing test, test edit, rerun or deployment followed this reconciliation error. All three deployments remain held pending Ben’s ruling on the corrected total. The background log records each shard JSON committed before the next shard started (66a96fe2ad, 803e707c79, 712b1de776, c006648809); those background repository writes were not retained in the foreground snapshot. Completed JSON evidence has therefore been restored from the finished job’s /tmp output; this is not a new test run.
