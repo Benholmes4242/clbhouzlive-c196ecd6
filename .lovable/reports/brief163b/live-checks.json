@@ -1,0 +1,21 @@
+{
+  "getStatus": 200,
+  "getContentType": "text/plain",
+  "getCsp": "default-src 'none'; sandbox",
+  "getNoStore": "no-store",
+  "actionableButton": false,
+  "optionsStatus": 200,
+  "optionsBody": "ok",
+  "optionsNoStore": "no-store",
+  "optionsCors": "*",
+  "postInvalidToken": {
+    "status": 200,
+    "body": "That link has expired.",
+    "requestBody": "List-Unsubscribe=One-Click"
+  },
+  "put": {
+    "status": 405,
+    "body": "That link has expired."
+  },
+  "realOptoutPerformed": false
+}
