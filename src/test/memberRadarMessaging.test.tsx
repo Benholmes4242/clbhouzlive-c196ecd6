@@ -23,6 +23,6 @@ describe('Member personal conversation handoff', () => {
     const { result } = renderHook(() => useStartConversation());
     await act(() => result.current.start({ actorType: 'personal', actorId: 'member' }, undefined, { asActor: { actorType: 'personal', actorId: 'admin-account' } }));
     expect(mocks.navigate).not.toHaveBeenCalled();
-    expect(mocks.toast).toHaveBeenCalledWith('Could not start conversation');
+    expect(mocks.toast).toHaveBeenCalledWith("You can't message this person");
   });
 });
