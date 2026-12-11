@@ -26,6 +26,7 @@ import { useComposerFlowStore } from '@/features/composer-flow/composerFlowStore
 import { nextHandoffAction } from '@/features/composer-flow/handoffRules';
 import { NAV_CLEARANCE, NAV_PILL_H_FALLBACK, NAV_PILL_H_VAR } from '@/lib/navClearance';
 import { INK_ON_LIGHT, MEMBER_PANEL, surfaceWithAlpha } from '@/lib/tokens/surfaces';
+import { ISLAND_GLASS } from '@/lib/tokens/glass';
 import { Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { QueryClientContext } from '@tanstack/react-query';
@@ -126,10 +127,10 @@ type ThemeTokens = {
 };
 
 const DARK_TOKENS: ThemeTokens = {
-  fill: surfaceWithAlpha(MEMBER_PANEL, 0.86),
+  fill: ISLAND_GLASS.background,
   hairline: '1px solid rgba(255,255,255,0.10)',
   // Specular top-rim highlight + drop shadow (kept in both no-blur and blur paths).
-  shadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 30px rgba(0,0,0,0.45)',
+  shadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 30px rgba(0,0,0,0.35)',
   ink: '#FFFFFF',
   dim: 'rgba(255,255,255,0.62)',
   lozenge: 'rgba(255,255,255,0.10)',
@@ -362,7 +363,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
   };
 
   // Labelled navigation: glyph, 3px gap, then the column-header label.
-  const PILL_MAX_EXPANDED = 'min(396px, 100vw - 22px)';
+  const PILL_MAX_EXPANDED = 'min(456px, 100vw - 24px)';
   const PILL_MAX_CONDENSED = 'min(324px, 100vw - 36px)';
   const iconSize = 23;
 
@@ -389,21 +390,39 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
       <style>{`
         .glass-nav-pill { }
         @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-          .glass-nav-pill {
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-          }
           .glass-nav-pill[data-theme='dark'] {
-             background: ${surfaceWithAlpha(MEMBER_PANEL, 0.62)} !important;
+            background: ${ISLAND_GLASS.background} !important;
+            backdrop-filter: blur(22px) saturate(150%);
+            -webkit-backdrop-filter: blur(22px) saturate(150%);
           }
           .glass-nav-pill[data-theme='light'] {
             background: rgba(250,251,253,0.66) !important;
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
           }
         }
       `}</style>
 
 
       <AnimatePresence>
+        {/* Brief 154: Clubhouse-only floor fade is independent of pill folding
+            and measurement, so it never changes NAV_CLEARANCE or intercepts taps. */}
+        {showNavigation && theme === 'dark' && (location.pathname === '/' || location.pathname === '/clubhouse') && (
+          <motion.div
+            key="nav-fade"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+            aria-hidden="true"
+            data-chrome="nav-fade"
+            style={{
+              position: 'fixed', left: 0, right: 0, bottom: 0, height: 128,
+              zIndex: Z.bottomNav - 1, pointerEvents: 'none',
+              background: 'linear-gradient(180deg, rgba(10,10,12,0) 0%, rgba(10,10,12,0.55) 45%, rgba(10,10,12,0.88) 100%)',
+            }}
+          />
+        )}
         {showNavigation && (
           <motion.div
             key="floating-nav"
@@ -513,7 +532,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                             padding: '0 3px',
                             boxSizing: 'border-box',
                             height: 46,
-                            borderRadius: 16,
+                            borderRadius: 14,
                             display: 'flex',
                             flexDirection: 'column',
                             alignItems: 'center',
@@ -556,7 +575,7 @@ const GlobalBottomNavigation: React.FC<GlobalBottomNavigationProps> = ({ chromeS
                           color: iconColor,
                           padding: '0 3px',
                           height: 46,
-                          borderRadius: 16,
+                          borderRadius: 14,
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',

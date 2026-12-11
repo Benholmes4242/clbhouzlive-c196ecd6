@@ -27,16 +27,16 @@ describe('NAV_SQ1 local squircle radii', () => {
       mount();
       const pill = document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]');
       if (!pill) throw new Error('Missing navigation pill');
-      expect(pill.style.maxWidth).toContain('396px'); expect(getComputedStyle(pill).borderRadius).toBe('20px');
+      expect(pill.style.maxWidth).toContain('456px'); expect(getComputedStyle(pill).borderRadius).toBe('20px');
       scroller.scrollTop = 150;
       await act(async () => { fireEvent.scroll(scroller); await new Promise(r => requestAnimationFrame(() => r(null))); });
       expect(pill.style.maxWidth).toContain('324px'); expect(getComputedStyle(pill).borderRadius).toBe('20px');
     } finally { off(); scroller.remove(); }
   });
-  it('selected tab tile computed radius is16px', () => {
+  it('selected tab tile computed radius is14px', () => {
     mount();
     const home = screen.getByRole('button', { name: 'Home' });
-    expect(home).toHaveAttribute('aria-current', 'page'); expect(getComputedStyle(home).borderRadius).toBe('16px');
+    expect(home).toHaveAttribute('aria-current', 'page'); expect(getComputedStyle(home).borderRadius).toBe('14px');
     expect(home.style.height).toBe('46px');
   });
   it('shared radius tokens remain unchanged', () => {

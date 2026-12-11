@@ -83,9 +83,9 @@ describe('Locked rounds navigation', () => {
     const unregister = scrollStore.registerNavScroller(scroller);
     const view = mount(); scroller.scrollTop = 100; fireEvent.scroll(scroller); act(() => vi.advanceTimersByTime(20));
     expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('324px');
-    lock(); expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('396px');
+    lock(); expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('456px');
     scroller.scrollTop = 200; fireEvent.scroll(scroller); act(() => vi.advanceTimersByTime(20));
-    expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('396px');
+    expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('456px');
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     scroller.scrollTop = 300; fireEvent.scroll(scroller); act(() => vi.advanceTimersByTime(20));
     expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('324px');

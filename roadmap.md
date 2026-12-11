@@ -1,6 +1,8 @@
 # Brief 154 — Clubhouse chrome
-- [ ] Implement next: Brief 153 verification passed 13,342 / 1,108 and all four shard JSONs are committed; final report/correction being committed in this continuation.
-- [ ] Implement the signed-off islands/nav changes, run related tests and sequential committed shards, and report against Brief 153’s final totals.
+- [x] Start from committed Brief 153 verification: 13,342 / 1,108; apply the seven signed-off chrome changes while preserving folds, routes and clearance.
+- [x] Add 31 Brief 154 cases and disclose navSq1/roundsGateNav edits; new tests 31/31 passed.
+- [ ] Finish related tests and sequential committed shards: STOP at tourOverviewBand.test.tsx:53, related 1,251/1,252; awaiting narrow fade-assertion ruling.
+- [x] Write stop/report against 13,342 / 1,108 (projected +31/+1); fresh signed-in access refused, mock sections 1–3 unavailable; no publishing.
 
 # Brief 153 — Glances, account, profile connect and visit ordering
 - [x] Apply the signed-off changes while preserving routes, glass, reads and follow actions.

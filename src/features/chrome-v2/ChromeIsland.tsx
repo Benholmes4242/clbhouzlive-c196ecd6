@@ -21,9 +21,9 @@
  *   - Search cell: SearchOverlayV2, same import + local state pattern.
  *
  * HEADER_B1: route registry owns opt-in soft fade/glass; both islands consume
- * useIslandsCondensed; divider stays owned by HcpCell to preserve visibility.
- * Full-bleed soft fades follow the same condensed signal and glass timing;
- * padded routes stay visible. Registry bleed owns this, never route lists.
+ * useIslandsCondensed for folds and useIslandsSolid for material; divider
+ * stays owned by HcpCell to preserve visibility. Brief 154 adds the scrolled
+ * signal only to Clubhouse's soft fade; other bleed rules remain condensed.
  * Home-nation glass rules: every glass surface publishes BOTH
  * backdropFilter and WebkitBackdropFilter. Squircles use 34% radius.
  */
@@ -44,7 +44,8 @@ import { useHandicapHistory } from '@/lib/whs/hooks';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
 import { ProLabel } from '@/features/pro-verification/ProLabel';
 import '@/features/pro-verification/pro-status-controls.css';
-import { useIslandsCondensed } from './useIslandsCondensed';
+import { useIslandsCondensed, useIslandsSolid } from './useIslandsCondensed';
+import { useChromeScrolled } from '@/hooks/useScrollDirection';
 import { IslandBackCapsule } from './IslandBackCapsule';
 import { IndexGlance } from './IndexGlance';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
@@ -181,6 +182,7 @@ const LeftCapsule: React.FC<{
   const navigate = useNavigate();
   const location = useLocation();
   const condensed = useIslandsCondensed();
+  const solid = useIslandsSolid();
   const tone = spec.tone;
 
   // Slot wins over back-override AND the registry rule.
@@ -202,7 +204,7 @@ const LeftCapsule: React.FC<{
         data-island-left
         style={{
           ...glassStyle(tone, spec.condense === true),
-          ...(spec.condense ? { background: condensed ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition)' } : {}),
+          ...(spec.condense ? { background: solid ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition)' } : {}),
           padding: flush ? 0 : grow ? '0 8px 0 10px' : '0 14px 0 13px',
           ...(grow ? { flex: '1 1 auto', minWidth: 0 } : null),
           ...(location.pathname === '/tourhub' ? { minWidth: 0, overflow: 'hidden' } : {}),
@@ -287,7 +289,7 @@ const LeftCapsule: React.FC<{
       aria-label="Go to home"
       style={{
         ...glassStyle(tone, spec.condense === true),
-        ...(spec.condense ? { background: condensed ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition), var(--island-fold-transition)' } : {}),
+        ...(spec.condense ? { background: solid ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition), var(--island-fold-transition)' } : {}),
         padding: showWordmarkNow ? '0 15px 0 11px' : '0 7px',
         gap: showWordmarkNow ? 9 : 0,
         cursor: 'pointer',
@@ -397,7 +399,7 @@ export const HcpCell: React.FC<{ tone: ChromeTone; dividerColor: string; fold?: 
             <svg aria-hidden width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M12 5v14 M5 12h14" /></svg>
             Connect
           </span>
-          <span style={{ marginTop: 4, fontSize: 8.5, fontWeight: 700, letterSpacing: '0.12em', color: 'rgba(248,250,252,0.42)' }}>HANDICAP</span>
+          <span style={{ marginTop: 4, fontSize: 9, fontWeight: 700, letterSpacing: '0.13em', color: 'rgba(248,250,252,0.42)' }}>HANDICAP</span>
         </button>
         {glanceOpen && <ConnectGlance onClose={() => setGlanceOpen(false)} anchorRef={indexButtonRef} userId={user.id} />}
       </>;
@@ -407,7 +409,7 @@ export const HcpCell: React.FC<{ tone: ChromeTone; dividerColor: string; fold?: 
       return <Button variant="ghost" className="h-auto rounded-none p-0" onClick={() => navigate('/manage/handicap')} aria-label="Manage your handicap"
         style={{ background: 'none', border: 'none', padding: 0, display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1, gap: 0 }}>
         <span style={{ fontWeight: 700, fontSize: 16, color: A.MUTE, fontVariantNumeric: 'tabular-nums' }}>—</span>
-        <span style={{ fontWeight: 700, fontSize: 8.5, letterSpacing: '0.12em', color: tone === 'light' ? 'rgba(15,23,42,0.42)' : 'rgba(248,250,252,0.42)', marginTop: 3 }}>INDEX</span>
+        <span style={{ fontWeight: 700, fontSize: 9, letterSpacing: '0.13em', color: tone === 'light' ? 'rgba(15,23,42,0.42)' : 'rgba(248,250,252,0.42)', marginTop: 3 }}>INDEX</span>
       </Button>;
     }
 
@@ -465,8 +467,8 @@ export const HcpCell: React.FC<{ tone: ChromeTone; dividerColor: string; fold?: 
           <span
             style={{
               fontWeight: 700,
-              fontSize: 8.5,
-              letterSpacing: '0.12em',
+              fontSize: 9,
+              letterSpacing: '0.13em',
               color: tone === 'light' ? 'rgba(15,23,42,0.42)' : 'rgba(248,250,252,0.42)',
               marginTop: 3,
             }}
@@ -599,6 +601,7 @@ const GuestRightCapsule: React.FC<{ tone: ChromeTone; fold?: boolean; compact?: 
   const navigate = useNavigate();
   const location = useLocation();
   const scrollCondensed = useIslandsCondensed();
+  const solid = useIslandsSolid();
   const condensed = compact || scrollCondensed;
   const folded = fold && condensed;
   const surface = surfaceForPath(location.pathname);
@@ -615,7 +618,7 @@ const GuestRightCapsule: React.FC<{ tone: ChromeTone; fold?: boolean; compact?: 
         ...(fold ? {
           ...ISLAND_GLASS,
           borderRadius: 16,
-          background: condensed ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)',
+          background: condensed || solid ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)',
           padding: condensed ? '0 6px' : '0 6px 0 16px',
           gap: condensed ? 0 : 12,
           transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition), var(--island-fold-transition)',
@@ -717,6 +720,8 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
   );
   // HEADER_B1 shares the bottom nav's direction signal, without a listener.
   const condensed = useIslandsCondensed();
+  const solid = useIslandsSolid();
+  const scrolled = useChromeScrolled();
 
   // FIX_OVERFLOW_1: only the right island opts into the existing fold at
   // narrow widths. Its media subscription never changes left/scroll state.
@@ -798,7 +803,9 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
       {spec.scrim === 'soft' && (
         <div aria-hidden data-chrome="island-scrim-soft" style={{
           zIndex: Z.header - 1,
-          opacity: spec.bleed ? (condensed ? 1 : 0) : 1,
+          opacity: location.pathname === '/' || location.pathname === '/clubhouse'
+            ? (condensed || scrolled ? 1 : 0)
+            : spec.bleed ? (condensed ? 1 : 0) : 1,
           ...(spec.bleed ? {
             transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition)',
             transitionProperty: REDUCED_MOTION ? undefined : 'opacity',
@@ -838,7 +845,7 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
           style={{
             ...glassStyle(tone, rightFold),
             ...(location.pathname === '/tourhub' ? { flexShrink: 0 } : {}),
-            ...(rightFold ? { background: rightCondensed ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition)' } : {}),
+            ...(rightFold ? { background: rightCondensed || solid ? ISLAND_GLASS.background : 'rgba(14,14,16,0.55)', transition: REDUCED_MOTION ? 'none' : 'var(--island-glass-transition)' } : {}),
             padding: '0 5px 0 12px',
             gap: 10,
             position: 'relative',
@@ -862,6 +869,8 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
+                height: 46,
+                alignSelf: 'stretch',
                 ...(rightFold ? { width: 19, flexShrink: 0, maxWidth: rightCondensed ? 0 : 19, opacity: rightCondensed ? 0 : 1, overflow: 'hidden', marginRight: rightCondensed ? -10 : 0, pointerEvents: rightCondensed ? 'none' : 'auto', transition: REDUCED_MOTION ? 'none' : 'var(--island-fold-transition)' } : {}),
               }}
             >
