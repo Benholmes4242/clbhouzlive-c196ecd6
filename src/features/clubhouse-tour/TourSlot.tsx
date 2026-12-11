@@ -13,8 +13,6 @@ import { writeStoredTour } from '@/features/tourhub/hooks/useTourSelection';
 import { useBatchCourseImages } from '@/features/tourhub/hooks/useBatchCourseImages';
 import { COURSE_GRADIENT } from '@/features/tourhub/components/overview-v3/HybridHero.constants';
 import { roundsFromSchedule } from '@/features/tourhub/components/overview-v3/HybridHero.utils';
-import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
-import { resolvePlayerAvatarCandidates } from '@/features/tourhub/_shared/resolvePlayerAvatar';
 import { scheduleTag, formatPurseShort } from '@/features/tourhub/schedule-v2/scheduleRules';
 import { getContextLabel } from '@/features/tourhub/utils/tournamentClassification';
 import { stripEventSponsorClause } from '@/features/tourhub/_shared/eventName';
@@ -79,10 +77,6 @@ export function TourSlotView({ selection, board, roundState = null, image, lastY
         </div>
       </div>
       {lead && <div className="tour-slot-lead" data-tour-slot-lead data-tour-slot-lead-kind={lead.kind}>
-        {lead.avatars.length > 0 && <div className="tour-slot-avatars">{lead.avatars.map(row => <SquircleAvatar key={row.id}
-          className={`tour-slot-avatar${lead.kind === 'joint' ? ' tour-slot-joint-avatar' : ''}`} size={lead.kind === 'joint' ? 40 : 46} hairlineRing
-          srcCandidates={resolvePlayerAvatarCandidates({ name: slotPlayerName(row), photoUrl: row.player?.photo_url, tourSlug: tour })}
-          alt={slotPlayerName(row)} userId={row.player?.id ?? row.id} />)}</div>}
         <div className="tour-slot-lead-middle">
           <div className="tour-slot-lead-heading">{lead.heading}</div>
           <div className="tour-slot-lead-name">{lead.name}</div>

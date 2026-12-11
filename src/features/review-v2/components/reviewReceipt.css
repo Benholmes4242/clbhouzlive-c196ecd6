@@ -4,7 +4,7 @@
    never scrolls under the status bar. Footer and review-another rows match the
    review flow's canon. */
 .review-receipt{--receipt-canvas:#0A0A0C;--receipt-ink:#F8FAFC;--receipt-mute:rgba(248,250,252,.62);--receipt-dim:rgba(248,250,252,.42);--receipt-rule:rgba(255,255,255,.07);--receipt-track:rgba(255,255,255,.1);--rcs-ink:var(--receipt-ink);--rcs-mute:var(--receipt-mute);--rcs-dim:var(--receipt-dim);--rcs-rule:var(--receipt-rule);min-height:100dvh;background:var(--receipt-canvas);color:var(--receipt-ink);letter-spacing:0;position:relative}
-.receipt-content{padding-bottom:var(--receipt-footer-height,130px)}
+.receipt-content{padding-bottom:calc(var(--receipt-footer-height,130px) + 24px)}
 .receipt-status{padding:22px 20px 0}
 .receipt-status-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1;color:#F8FAFC}
 .receipt-status-kicker i{width:7px;height:7px;border-radius:50%;background:#F8FAFC;flex:none}

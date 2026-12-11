@@ -14,9 +14,15 @@ import { generateStreamHlsUrl } from '@/config/cloudflareStream';
 import { persistedPoster } from '@/features/review-v2/lib/persistedPoster';
 import { readHolePhotoExif, type HolePhotoExif } from './holePhotoExif';
 import { holePhotoVerdict } from './holePhotoVerdict';
+import type { CoursePlace } from './places';
+import { fetchOwnMediaSources } from './holePhotoData';
+import { submitLibraryPlacePhoto, submitLibraryPlaceVideo } from './libraryPlaceMedia';
+import { submitCoursePlaceMedia } from '@/components/course-media-tab/hooks/useCoursePlaceMedia';
 
 export interface ComposerHoleJob {
   courseId: string;
+  places?: Readonly<Record<string, CoursePlace>>;
+  personal?: boolean;
   assignments: Readonly<Record<string, number>>;
   knownHoles: readonly number[];
   proofScoreId: string | null;
@@ -40,6 +46,26 @@ export async function composerPhotoVerdict(exif: HolePhotoExif, userId: string, 
  */
 export async function writeComposerHolePhoto(job: ComposerHoleJob | undefined, userId: string, item: { id: string; type: 'image' | 'video'; file?: File; streamId?: string | null; durationSeconds?: number | null; width?: number | null; height?: number | null; posterUrl?: string | null }, url: string): Promise<void> {
   const hole = job?.assignments[item.id];
+  // Brief 160: personal place enrichment reuses the existing owned-source
+  // writers. Read-before-write prevents repeat review callbacks duplicating it.
+  const place = job?.places?.[item.id];
+  if (job && hole == null && place && job.personal !== false && url) {
+    try {
+      if (item.type === 'video' && !item.streamId) return;
+      const base = supabase.from('course_place_media').select('id').eq('course_id', job.courseId).eq('user_id', userId);
+      const read = item.type === 'video' && item.streamId ? base.or(`media_url.eq.${url},stream_id.eq.${item.streamId}`) : base.eq('media_url', url);
+      const { data: existing, error } = await read.limit(1);
+      if (error || existing?.length) return;
+      if (!item.file) {
+        const sources = await fetchOwnMediaSources(job.courseId, userId);
+        const source = sources.find(s => s.url === url || (item.streamId && s.streamId === item.streamId));
+        if (source) await submitCoursePlaceMedia(job.courseId, userId, source, place);
+      } else if (item.type === 'video') {
+        if (item.streamId) await submitLibraryPlaceVideo(item.file, item.streamId, job.courseId, userId, place);
+      } else await submitLibraryPlacePhoto(item.file, url, job.courseId, userId, place);
+    } catch { /* Optional tag only: review publication and media remain untouched. */ }
+    return;
+  }
   if (!job || hole == null || !job.knownHoles.includes(hole) || !url) return;
   const video = item.type === 'video';
   if (video && !item.streamId) return;

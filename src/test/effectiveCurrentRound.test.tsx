@@ -118,7 +118,7 @@ describe('RSM shape names round 3 and DELAYED everywhere', () => {
   });
   it('feed tour lead names round 3 for the yet-to-start leader', () => {
     const lead = slotLead({ tournament: slotEvent, tour: 'pga', state: 'live' }, [rsm[0], rsm[2]], t as never, now);
-    expect(lead?.detail).toBe(t('slot.yetToStart', { round: 3 }));
+    expect(lead?.detail).toBe(`${t('slot.yetToStart', { round: 3 })} · ${t('slot.leadsByLine', { gap: 1 })}`);
   });
 });
 

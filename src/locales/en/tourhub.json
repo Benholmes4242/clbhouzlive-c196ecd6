@@ -113,6 +113,8 @@
     }
   },
   "slot": {
+    "leader": "LEADER",
+    "leadsByLine": "Leads by {{gap}}",
     "chasing": "CHASING",
     "jointLeaders": "JOINT LEADERS",
     "jointWinners": "JOINT WINNERS",

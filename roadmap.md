@@ -1,3 +1,10 @@
+# Brief 160 — Seven fixes
+- [x] Apply §1 and §2b–§6 scoped fixes; add 28 new cases and exact §8 edits.
+- [ ] §2a focus/resize alignment waits for Ben's real-scroll-owner ruling (window.scrollBy conflicts with #root).
+- [ ] Two existing fixture type errors wait for fixture-only authorisation: composerHoleTags:33, reviewWizard130:191; no assertions changed.
+- [ ] Run checks and s1–s4 in the foreground after rulings; commit each JSON before the next, reconcile against 13,490 / 1,114.
+- [x] Record stop evidence, every changed file and old/new §8 edits in .lovable/reports/brief160/.
+
 # Brief 154 — Clubhouse chrome
 - [x] Start from committed Brief 153 verification: 13,342 / 1,108; apply the seven signed-off chrome changes while preserving folds, routes and clearance.
 - [x] Add 31 Brief 154 cases and disclose navSq1/roundsGateNav edits; new tests 31/31 passed.

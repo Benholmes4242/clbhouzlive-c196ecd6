@@ -26,6 +26,7 @@ interface Props {
   /** Step 1 only: the hole chip drawn on a tile (null for none). */
   renderChip?: (item: MediaItem) => React.ReactNode;
   emptyAside?: React.ReactNode;
+  onOpen?: (index: number) => void;
 }
 
 export function MediaTray({
@@ -39,6 +40,7 @@ export function MediaTray({
   appearance = 'default',
   renderChip,
   emptyAside,
+  onOpen,
 }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useTranslation('courses');
@@ -85,8 +87,10 @@ export function MediaTray({
             <div className="rw-media-empty">{addTile}{emptyAside ? <div className="rw-media-empty-hint">{emptyAside}</div> : null}</div>
           ) : (
             <div className="rw-strip" data-review-strip>
-              {items.map((it) => (
-                <div key={it.id} className="rw-tile" data-tile-status={it.analysing ? 'analysing' : it.status}>
+              {items.map((it, index) => (
+                <div key={it.id} className="rw-tile" data-tile-status={it.analysing ? 'analysing' : it.status}
+                  role="button" tabIndex={0} aria-label={`View ${it.type === 'video' ? 'video' : 'photo'} ${items.slice(0, index + 1).filter(item => item.type === it.type).length}`}
+                  onClick={() => onOpen?.(index)} onKeyDown={e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(index); } }}>
                   <ReviewMediaPreview {...it} />
                   {it.type === 'video' && it.durationSeconds != null && <span className="rw-duration">{Math.floor(it.durationSeconds / 60)}:{String(Math.floor(it.durationSeconds % 60)).padStart(2, '0')}</span>}
                   {it.type === 'video' && <span className="rw-play" aria-hidden><Play size={12} fill="currentColor" strokeWidth={0} /></span>}
@@ -96,10 +100,10 @@ export function MediaTray({
                       <span className="rw-tile-percent">{Math.round(it.progress)}%</span>
                     </div>
                     : it.status === 'pending' ? <div className="rw-tile-overlay"><span className="rw-tile-word">Waiting</span></div>
-                    : it.status === 'failed' ? <button type="button" onClick={() => onRetry?.(it.id)} aria-label="Retry upload" className="rw-tile-overlay" data-failed="true"><span className="rw-tile-word">Retry</span></button>
+                    : it.status === 'failed' ? <button type="button" onClick={e => { e.stopPropagation(); onRetry?.(it.id); }} aria-label="Retry upload" className="rw-tile-overlay" data-failed="true"><span className="rw-tile-word">Retry</span></button>
                     : null}
-                  {renderChip ? renderChip(it) : null}
-                  <button type="button" className="rw-remove" onClick={() => onRemove(it.id)} aria-label="Remove"><X strokeWidth={2.6} /></button>
+                  {renderChip ? <span onClick={e => e.stopPropagation()}>{renderChip(it)}</span> : null}
+                  <button type="button" className="rw-remove" onClick={e => { e.stopPropagation(); onRemove(it.id); }} aria-label="Remove"><X strokeWidth={2.6} /></button>
                 </div>
               ))}
               {addTile}

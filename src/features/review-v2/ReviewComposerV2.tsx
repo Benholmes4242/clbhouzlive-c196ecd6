@@ -62,7 +62,12 @@ import { VoiceDictateButton } from './components/VoiceDictateButton';
 import { OverallScrubber } from './components/OverallScrubber';
 import { CategoryGrid, type CategoryCopy } from './components/CategoryGrid';
 import { MediaTray } from './components/MediaTray';
-import { ReviewHoleTags } from './components/ReviewHoleTags';
+import { createPortal } from 'react-dom';
+import { ShotTagSheet } from '@/features/post-v2/components/golf/GolfPostSections';
+import { shotTagLabel, type ShotTag } from '@/features/post-v2/lib/golfPostRules';
+import { ReviewMediaPreview } from './components/ReviewMediaPreview';
+import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
+import { generateStreamHlsUrl } from '@/config/cloudflareStream';
 import { ReviewStepOneHero, useHeroFold } from './components/ReviewStepOneHero';
 import { useReviewHeaderFacts } from './hooks/useReviewHeaderFacts';
 import { useTextClearedTracking } from './hooks/useTextClearedTracking';
@@ -480,6 +485,10 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
   const [voiceActive, setVoiceActive] = useState(false);
   /** The tray chip's request to open the tagging sheet on one shot. */
   const [tagShotId, setTagShotId] = useState<string | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [withActive, setWithActive] = useState(false);
+  const tagShot = media.items.find(item => item.id === tagShotId);
+  const shotTag = (id: string): ShotTag | null => holeTags.assignments[id] != null ? { hole: holeTags.assignments[id] } : holeTags.places[id] ? { place: holeTags.places[id] } : null;
   const headerFacts = useReviewHeaderFacts(course.id);
 
   const step = composer.step;
@@ -652,7 +661,8 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
     };
     try {
       const mediaExpected = media.pendingMediaCount();
-      const holeJob = holeTags.capture();
+      const capturedHoleJob = holeTags.capture();
+      const holeJob = capturedHoleJob ? { ...capturedHoleJob, personal } : undefined;
       const holeValues = Object.values(holeJob?.assignments ?? {});
       const submitFacts = { taggedNames: playedWith.tagged.map(person => person.name), holeShots: holeValues.length, holes: holeValues };
 
@@ -922,7 +932,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
       ref={composerRootRef}
       className="pw128 rw130"
       data-review-step={step}
-      style={{ paddingBottom: footerH }}
+      style={{ paddingBottom: step === FIRST_STEP ? footerH + 24 : footerH }}
     >
       {/* THE ISLANDS (Brief 130): the post wizard's markup and material, no
           Preview. Left: × when nothing is behind, else back; it grows the
@@ -1064,6 +1074,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
               placeholder={t('review.wizard.stepOne.playedWithPlaceholder')}
               offerWhere={t('review.wizard.stepOne.playedWithOffer')}
               inputLabel="Who did you play with?"
+              onActiveChange={setWithActive}
             />
           )}
 
@@ -1079,6 +1090,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
                 pending and the pending set re-uploads. */}
             <MediaTray
               appearance="step1"
+              onOpen={setViewerIndex}
               items={media.items}
               onPick={media.addFiles}
               onRemove={media.removeItem}
@@ -1088,31 +1100,32 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
               emptyAside={holeTags.holes.length > 0 ? (
                 <span data-hole-guide-hint>{t('review.wizard.stepOne.holeGuideHint2')}</span>
               ) : null}
-              renderChip={holeTags.holes.length > 0 ? (it) => {
-                const hole = holeTags.assignments[it.id];
-                const tagged = hole != null;
+              renderChip={holeTags.ready ? (it) => {
+                const tag = shotTag(it.id);
+                const label = shotTagLabel(tag);
+                const tagged = tag != null;
                 return (
                   <button
                     type="button"
                     className="rw-hole-chip"
                     data-hole-chip={tagged ? 'tagged' : 'untagged'}
-                    aria-label={tagged ? `Tagged to the ${ordinal(hole)}` : 'Tag hole'}
+                    aria-label={tag && 'hole' in tag ? `Tagged to the ${label}` : tag ? `Tagged: ${label}` : 'Tag this shot'}
                     onClick={(e) => { e.stopPropagation(); setTagShotId(it.id); }}
                   >
-                    {tagged ? ordinal(hole) : '+ Hole'}
+                    {tagged ? label : '+ Tag'}
                   </button>
                 );
               } : undefined}
             />
           </section>
 
-          <ReviewHoleTags
-            {...holeTags}
-            hideShotList
-            courseName={shortName}
-            focusShotId={tagShotId}
-            onFocusClosed={() => setTagShotId(null)}
-          />
+          <ShotTagSheet open={tagShotId != null} item={null}
+            thumb={tagShot ? <ReviewMediaPreview {...tagShot} alt="" /> : undefined}
+            courses={[{ id: course.id, name: course.name, country: course.country, sub_country: course.sub_country, thumbnail: course.thumbnail_image }]}
+            courseIndex={0} onCourseIndex={() => {}} holes={holeTags.holes} pars={holeTags.pars}
+            roundCourseId={null} roundShape={null} tag={tagShotId ? shotTag(tagShotId) : null}
+            onChoose={tag => { if (tagShotId) { if (!tag) holeTags.unassign(tagShotId); else if ('hole' in tag) holeTags.assign(tagShotId, tag.hole); else holeTags.assignPlace(tagShotId, tag.place); } setTagShotId(null); }}
+            onClose={() => setTagShotId(null)} />
         </>
       )}
 
@@ -1139,7 +1152,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
       )}
 
       <div className={step === LAST_STEP ? "review-score-theme" : undefined}>
-      <SubmitBar
+      {!withActive && <SubmitBar
         appearance={step === FIRST_STEP ? 'step1' : 'score'}
         quiet={step === LAST_STEP ? action.quiet : undefined}
         label={buttonLabel}
@@ -1150,8 +1163,11 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
         share={step === LAST_STEP ? <ShareToggle appearance="score" value={composer.state.shareToFeed} onChange={composer.setShareToFeed}
           title={t('review.wizard.step3.shareTitle')}
           sub={t(`review.wizard.step3.${scoreShareKey(media.count, hasWords)}`, { count: media.count })} /> : undefined}
-      />
+      />}
       </div>
+
+      {viewerIndex != null && createPortal(<MediaPreviewViewer items={media.items.map((item, i) => ({ id: item.id, type: item.type, previewUrl: item.previewUrl, thumbnailUrl: item.posterUrl ?? undefined, order: i,
+        ...(item.type === 'video' && item.streamId && !item.previewUrl.startsWith('blob:') ? { hlsUrl: generateStreamHlsUrl(item.streamId) } : {}) }))} initialIndex={viewerIndex} onClose={() => setViewerIndex(null)} />, document.body)}
 
       <KeyboardDonePill {...keyboard} />
 

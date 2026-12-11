@@ -26,15 +26,15 @@ const final = (board: BoardEntry[]) => slotLead(selection('result'), board, tran
 
 describe('Feed Tour lead rules', () => {
   it.each([1, 2])('one leader uses a digit margin of %i', gap => {
-    expect(live([leader, { ...runner, score: -15 + gap }])?.heading).toBe(`LEADS BY ${gap}`);
+    expect(live([leader, { ...runner, score: -15 + gap }])).toMatchObject({ heading: 'LEADER', detail: `Thru 14 · Leads by ${gap}` });
   });
-  it('one leader with no next row is leading', () => { expect(live([leader])?.heading).toBe('LEADING'); });
-  it('one leader with no gap is leading', () => { expect(live([leader, { ...runner, score: null }])?.heading).toBe('LEADING'); });
+  it('one leader with no next row is leading', () => { expect(live([leader])?.heading).toBe('LEADER'); });
+  it('one leader with no gap is leading', () => { expect(live([leader, { ...runner, score: null }])?.heading).toBe('LEADER'); });
   it('one leader retains the full name and shared score', () => { expect(live([leader, runner])).toMatchObject({ kind: 'leader', name: 'Ludvig Åberg', figure: '−15', score: -15 }); });
-  it('today reads the current round and capitalises Thru 14', () => { expect(live([leader, runner])?.detail).toBe('−4 today · Thru 14'); });
-  it('today has Finished at 18', () => { expect(live([{ ...leader, thru: 18 }, runner])?.detail).toBe('−4 today · Finished'); });
-  it.each([0, null, 19])('today omits an unsupported thru value %s', thru => { expect(live([{ ...leader, thru }, runner])?.detail).toBe('−4 today'); });
-  it('unstarted current round never falls back to a prior score', () => { expect(live([{ ...leader, round_3: null, today: null, thru: 0 }, runner])?.detail).toBe('Yet to start round 3'); });
+  it('today reads the current round and capitalises Thru 14', () => { expect(live([leader, runner])?.detail).toBe('Thru 14 · Leads by 1'); });
+  it('today has Finished at 18', () => { expect(live([{ ...leader, thru: 18 }, runner])?.detail).toBe('66 today · Leads by 1'); });
+  it.each([0, null, 19])('today omits an unsupported thru value %s', thru => { expect(live([{ ...leader, thru }, runner])?.detail).toBe('−4 today · Leads by 1'); });
+  it('unstarted current round never falls back to a prior score', () => { expect(live([{ ...leader, round_3: null, today: null, thru: 0 }, runner])?.detail).toBe('Yet to start round 3 · Leads by 1'); });
   it('two joint leaders use surnames and a shot clear', () => { expect(live([leader, { ...runner, position: 1, score: -15 }, row(3, 'Si Woo Kim', -14)])).toMatchObject({ kind: 'joint', heading: 'JOINT LEADERS', name: 'Åberg & Straka', detail: 'A shot clear' }); });
   it('two joint leaders spell two shots clear', () => { expect(live([leader, { ...runner, position: 1, score: -15 }, row(3, 'Si Woo Kim', -13)])?.detail).toBe('Two shots clear'); });
   it('three joint leaders use countInWords and players', () => { expect(live([leader, { ...runner, position: 1, score: -15 }, row(1, 'Si Woo Kim', -15)])).toMatchObject({ name: 'Three players', detail: null }); });

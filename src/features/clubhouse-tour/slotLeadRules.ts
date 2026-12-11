@@ -63,13 +63,14 @@ export function slotLead(selection: SlotSelection, board: BoardEntry[], t: Trans
     const lastScore = [first.round_1, first.round_2, first.round_3, first.round_4].filter(score => score != null).at(-1);
     if (lastScore != null) detail = t('slot.finalRoundScore', { score: fmtScore(lastScore) });
   } else {
-    heading = gap != null && gap > 0 ? t('slot.leadsBy', { gap }) : t('slot.leading');
+    heading = t('slot.leader');
     const today = heroRoundScore(first, round, round);
-    detail = today == null ? t('slot.yetToStart', { round }) : t('slot.scoreToday', { score: fmtScore(today) });
-    if (today != null && first.thru != null) {
-      if (first.thru >= 1 && first.thru <= 17) detail += ` · ${t('slot.thru', { thru: first.thru })}`;
-      else if (first.thru === 18) detail += ` · ${t('slot.finished')}`;
-    }
+    const parts = [today == null ? t('slot.yetToStart', { round })
+      : first.thru === 18 && event.venue_par != null ? `${event.venue_par + today} today`
+      : first.thru != null && first.thru >= 1 && first.thru <= 17 ? t('slot.thru', { thru: first.thru })
+      : t('slot.scoreToday', { score: fmtScore(today) })];
+    if (gap != null && gap > 0) parts.push(t('slot.leadsByLine', { gap }));
+    detail = parts.join(' · ');
   }
   return { kind: joint ? 'joint' : state === 'result' ? 'winner' : 'leader', avatars: leaders.slice(0, 3), heading,
     name: joint ? leaders.length === 2 ? leaders.map(row => surnameOf(slotPlayerName(row))).join(' & ') : t('slot.jointPlayers', { count: countInWords(leaders.length, t) }) : slotPlayerName(first),

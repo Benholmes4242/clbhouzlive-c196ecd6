@@ -2,7 +2,7 @@
  * post-page-signed-off.html). Presentation only: StageComposer owns state and
  * every write; rules live in lib/golfPostRules.ts.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pencil, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { triggerHaptic } from '@/lib/ui/haptics';
@@ -212,24 +212,24 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
 }
 
 /* ---- WHAT'S IN THIS SHOT? ---------------------------------------------- */
-export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, holes, pars = new Map(), roundCourseId, roundShape, tag, onChoose, onClose, onEditPhoto }: {
+export function ShotTagSheet({ open, item, courses, courseIndex, onCourseIndex, holes, pars = new Map(), roundCourseId, roundShape, tag, onChoose, onClose, onEditPhoto, thumb }: {
   open: boolean; item: StageMediaItem | null; courses: StageCourse[]; courseIndex: number; onCourseIndex: (i: number) => void;
   holes: readonly number[]; pars?: ReadonlyMap<number, number>; roundCourseId?: string | null; roundShape?: HoleShape | null;
-  tag: ShotTag | null; onChoose: (t: ShotTag | null) => void; onClose: () => void; onEditPhoto: () => void;
+  tag: ShotTag | null; onChoose: (t: ShotTag | null) => void; onClose: () => void; onEditPhoto?: () => void; thumb?: ReactNode;
 }) {
   const course = courses[courseIndex] ?? courses[0];
   const sameCourse = !!roundCourseId && roundCourseId === course?.id;
-  return <BottomSheet open={open && !!item} onClose={onClose} surfaceClassName="pw128-sheet">
+  return <BottomSheet open={open && (!!item || thumb != null)} onClose={onClose} surfaceClassName="pw128-sheet">
     <div data-testid="shot-tag-sheet" style={{ padding: '0 16px 30px' }}>
       {courses.length > 1 && <div role="tablist" aria-label="Course" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 14, willChange: 'transform' }}>{courses.map((c, i) => <button key={c.id} role="tab" aria-selected={i === courseIndex} type="button" onClick={() => onCourseIndex(i)} style={chipStyle(i === courseIndex)}>{c.name}</button>)}</div>}
-      <div className="pw-shot-header"><span className="pw-shot-thumb">{item && <SlideThumb item={item} glyph={0}/>}</span><div className="pw-shot-header-main"><h3>What's in this shot?</h3><p>{course?.name}</p></div><button type="button" className="pw-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
+      <div className="pw-shot-header"><span className="pw-shot-thumb">{thumb != null ? thumb : item && <SlideThumb item={item} glyph={0}/>}</span><div className="pw-shot-header-main"><h3>What's in this shot?</h3><p>{course?.name}</p></div><button type="button" className="pw-close" aria-label="Close" onClick={onClose}><X size={14}/></button></div>
       {holes.length > 0 && <section className="pw-shot-group"><div className="pw-shot-group-head"><span className="pw-kicker">A hole on the course</span>{sameCourse && <small>Your round attached</small>}</div><div className="pw-shot-holes">{holes.map(n => {
         const selected = !!tag && isHoleTag(tag) && tag.hole === n;
         const scored = sameCourse ? roundShape?.holes.find(h => h.holeNo === n) : null;
         return <button key={n} type="button" className="pw-shot-hole" aria-label={`Hole ${n}`} aria-pressed={selected} onClick={() => onChoose({ hole: n })}><b>{n}</b>{pars.get(n) != null && <small>Par {pars.get(n)}</small>}{scored && <HoleMarks holes={[{ strokes: scored.strokes, par: scored.par }]} surface={selected ? 'var(--pw-ink)' : 'var(--pw-cell)'}/>}</button>;
       })}</div></section>}
       <section className="pw-shot-group"><div className="pw-shot-group-head"><span className="pw-kicker">Somewhere else</span></div><div className="pw-shot-places">{COURSE_PLACES.map(p => <button key={p.id} type="button" className="pw-shot-place" aria-pressed={!!tag && !isHoleTag(tag) && tag.place === p.id} onClick={() => onChoose({ place: p.id })}>{PLACE_LABELS[p.id]}</button>)}</div></section>
-      <div className="pw-shot-foot"><button type="button" className="pw-pill pw-pill-outline" onClick={() => { onClose(); onEditPhoto(); }}>Edit photo</button>{tag && <button type="button" className="pw-pill pw-pill-outline" onClick={() => onChoose(null)}>Clear tag</button>}</div>
+      <div className="pw-shot-foot">{onEditPhoto && <button type="button" className="pw-pill pw-pill-outline" onClick={() => { onClose(); onEditPhoto(); }}>Edit photo</button>}{tag && <button type="button" className="pw-pill pw-pill-outline" onClick={() => onChoose(null)}>Clear tag</button>}</div>
     </div>
   </BottomSheet>;
 }

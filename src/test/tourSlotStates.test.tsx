@@ -107,13 +107,13 @@ describe('Tour slot all states', () => {
   it('(f) result sentence handles over par', () => {
     expect(resultSentence([row(1, 'A Winner', 2), row(2, 'B Runner', 4)] )).toEqual({ headline: 'Winner wins by two at 2 over par.', chase: 'Runner is second on 4 over.' });
   });
-  it('(g) single leader has one avatar and a joint lead has overlapping avatars', () => {
+  it('(g) leader and joint lead show no avatars', () => {
     const view = mount('live');
     expect(view.container.querySelector('[data-tour-slot-lead-kind="leader"]')).not.toBeNull();
-    expect(view.container.querySelectorAll('.tour-slot-avatar')).toHaveLength(1);
+    expect(view.container.querySelectorAll('.tour-slot-avatar')).toHaveLength(0);
     view.unmount();
     const joint = mount('live', 4, [board[0], { ...board[1], position: 1, score: -15 }, board[2]]);
     expect(joint.container.querySelector('[data-tour-slot-lead-kind="joint"]')).not.toBeNull();
-    expect(joint.container.querySelectorAll('.tour-slot-joint-avatar')).toHaveLength(2);
+    expect(joint.container.querySelectorAll('.tour-slot-joint-avatar')).toHaveLength(0);
   });
 });
