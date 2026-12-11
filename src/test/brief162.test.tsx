@@ -17,15 +17,19 @@ const h = vi.hoisted(() => ({
   addCourse: vi.fn(),
   removeCourse: vi.fn(),
   reorderTopTen: vi.fn(),
+  removeCourseAsync: vi.fn(),
+  reorderTopTenAsync: vi.fn(),
+  toastError: vi.fn(),
   request: vi.fn(),
   del: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useUserCourseActivity', () => ({ useUserCourseActivity: () => ({ data: h.activity }) }));
-vi.mock('@/hooks/useUserTopTenCourses', () => ({ useUserTopTenCourses: () => ({ topTen: h.topTen, isLoading: h.isLoading, addCourse: h.addCourse, removeCourse: h.removeCourse, reorderTopTen: h.reorderTopTen, isRemoving: false }) }));
+vi.mock('@/hooks/useUserTopTenCourses', () => ({ useUserTopTenCourses: () => ({ topTen: h.topTen, isLoading: h.isLoading, addCourse: h.addCourse, removeCourse: h.removeCourse, reorderTopTen: h.reorderTopTen, removeCourseAsync: h.removeCourseAsync, reorderTopTenAsync: h.reorderTopTenAsync, isRemoving: false }) }));
 vi.mock('@/lib/courses/listRank', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/courses/listRank')>(), useCourseListRanks: () => ({ data: new Map() }) }));
 vi.mock('@/components/courses/requestCourseSheetStore', () => ({ openRequestCourseSheet: h.request }));
+vi.mock('@/lib/toast', () => ({ toast: { error: h.toastError, success: vi.fn() } }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 vi.mock('@/integrations/supabase/client', () => {
   const chain: Record<string, unknown> = {};
@@ -54,7 +58,9 @@ const colour = (v: string) => { const el = document.createElement('span'); el.st
 beforeEach(() => {
   h.topTen = [course(1), course(2, { rating: null }), course(3)];
   h.isLoading = false; h.activity = []; h.rows = [];
-  for (const f of [h.addCourse, h.removeCourse, h.reorderTopTen, h.request, h.del]) f.mockReset();
+  for (const f of [h.addCourse, h.removeCourse, h.reorderTopTen, h.request, h.del, h.toastError]) f.mockReset();
+  h.removeCourseAsync.mockReset().mockResolvedValue(undefined);
+  h.reorderTopTenAsync.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -111,9 +117,8 @@ describe('Brief 162 top ten sheet', () => {
     expect(rows()[1].nextElementSibling).toBe(screen.getByTestId('top-ten-band'));
   });
 
-  it('5 remove defers behind Undo, then commits remove and a compacted pinned reorder; close commits at once', () => {
+  it('5 remove defers behind Undo, then commits remove and a compacted pinned reorder; close commits at once', async () => {
     vi.useFakeTimers();
-    h.removeCourse.mockImplementation((_id: string, o: { onSuccess?: () => void }) => o?.onSuccess?.());
     mount();
     fireEvent.click(within(rows()[0]).getByTestId('top-ten-row-open'));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
@@ -124,24 +129,25 @@ describe('Brief 162 top ten sheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(rows()).toHaveLength(3);
     act(() => { vi.advanceTimersByTime(6000); });
-    expect(h.removeCourse).not.toHaveBeenCalled();
+    expect(h.removeCourseAsync).not.toHaveBeenCalled();
 
     fireEvent.click(within(rows()[0]).getByTestId('top-ten-row-open'));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    act(() => { vi.advanceTimersByTime(5000); });
-    expect(h.removeCourse).toHaveBeenCalledTimes(1);
-    expect(h.removeCourse.mock.calls[0][0]).toBe('c1');
-    expect(h.reorderTopTen.mock.calls[0][0]).toEqual([
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(h.removeCourseAsync).toHaveBeenCalledTimes(1);
+    expect(h.removeCourseAsync.mock.calls[0][0]).toBe('c1');
+    expect(h.removeCourseAsync.mock.invocationCallOrder[0]).toBeLessThan(h.reorderTopTenAsync.mock.invocationCallOrder[0]);
+    expect(h.reorderTopTenAsync.mock.calls[0][0]).toEqual([
       { course_id: 'c2', position: 1, is_pinned: true },
       { course_id: 'c3', position: 2, is_pinned: true },
     ]);
 
-    cleanup(); h.removeCourse.mockClear();
+    cleanup(); h.removeCourseAsync.mockClear();
     mount();
     fireEvent.click(within(rows()[2]).getByTestId('top-ten-row-open'));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(h.removeCourse).toHaveBeenCalledTimes(1);
+    expect(h.removeCourseAsync).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -219,5 +225,57 @@ describe('Brief 162 top ten sheet', () => {
     expect(getComputedStyle(within(swap[0]).getByTestId('top-ten-radio')).backgroundColor).toBe(colour(A.INK));
     fireEvent.click(screen.getByRole('button', { name: 'Show all ten' }));
     expect(screen.getAllByTestId('top-ten-swap-row')).toHaveLength(10);
+  });
+});
+
+describe('Brief 162b removal and swap survive closing', () => {
+  const compacted = [{ course_id: 'c2', position: 1, is_pinned: true }, { course_id: 'c3', position: 2, is_pinned: true }];
+  const removeFirst = () => {
+    fireEvent.click(within(rows()[0]).getByTestId('top-ten-row-open'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  };
+  it('a Close at once then unmount: remove then compacted reorder', async () => {
+    const view = mount();
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    view.unmount();
+    await waitFor(() => expect(h.reorderTopTenAsync).toHaveBeenCalledWith(compacted));
+    expect(h.removeCourseAsync).toHaveBeenCalledWith('c1');
+    expect(h.removeCourseAsync.mock.invocationCallOrder[0]).toBeLessThan(h.reorderTopTenAsync.mock.invocationCallOrder[0]);
+  });
+  it('b unmount without Close: the same sequence', async () => {
+    const view = mount();
+    removeFirst();
+    view.unmount();
+    await waitFor(() => expect(h.reorderTopTenAsync).toHaveBeenCalledWith(compacted));
+    expect(h.removeCourseAsync).toHaveBeenCalledWith('c1');
+  });
+  it('c remove rejects after unmount: no reorder, standard toast', async () => {
+    let reject!: (e: Error) => void;
+    h.removeCourseAsync.mockImplementation(() => new Promise((_r, j) => { reject = j; }));
+    const view = mount();
+    removeFirst();
+    view.unmount();
+    reject(new Error('server text'));
+    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith("Couldn't save your top 10. Try again."));
+    expect(h.reorderTopTenAsync).not.toHaveBeenCalled();
+  });
+  it('d full-ten swap closed before the remove resolves still lands the incoming course', async () => {
+    let resolve!: () => void;
+    h.removeCourseAsync.mockImplementation(() => new Promise<void>((r) => { resolve = r; }));
+    h.topTen = Array.from({ length: 10 }, (_, i) => course(i + 1));
+    h.activity = [{ course_id: 'p1', has_rating: false, rating_value: null }];
+    h.rows = [{ id: 'p1', name: 'Played One', country: 'Wales' }];
+    const view = mount('add');
+    fireEvent.click(await screen.findByTestId('top-ten-pick'));
+    fireEvent.click(screen.getAllByTestId('top-ten-swap-row')[0]);
+    fireEvent.click(screen.getByTestId('top-ten-replace'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    view.unmount();
+    resolve();
+    await waitFor(() => expect(h.reorderTopTenAsync).toHaveBeenCalled());
+    expect(h.removeCourseAsync).toHaveBeenCalledWith('c8');
+    expect(h.reorderTopTenAsync.mock.calls[0][0]).toContainEqual({ course_id: 'p1', position: 8, is_pinned: true });
+    expect(h.reorderTopTenAsync.mock.calls[0][0]).toHaveLength(10);
   });
 });

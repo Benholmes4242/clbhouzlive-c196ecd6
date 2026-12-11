@@ -158,6 +158,7 @@
       "removed": "{{name}} removed",
       "undo": "Undo",
       "saveError": "Couldn't save that. Try again.",
+      "saveErrorClosed": "Couldn't save your top 10. Try again.",
       "reorder": "Reorder {{name}}",
       "addCourse": "Add {{name}}",
       "emptyLede": "Ten courses.\nIn order. Your call.",

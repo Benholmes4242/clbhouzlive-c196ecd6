@@ -26,6 +26,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Search, X, ArrowLeft, Plus, Check, AlertCircle } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { toast } from '@/lib/toast';
 import {
   DndContext,
   closestCenter,
@@ -196,7 +197,7 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
   const d = useNarrow() ? NARROW : WIDE;
 
   const { data: userActivity = [] } = useUserCourseActivity(userId);
-  const { addCourse, removeCourse, reorderTopTen, topTen: rawTopTen, isLoading } = useUserTopTenCourses(userId);
+  const { addCourse, removeCourseAsync, reorderTopTen, reorderTopTenAsync, topTen: rawTopTen, isLoading } = useUserTopTenCourses(userId);
   const topTen = useMemo(() => [...rawTopTen].sort((a, b) => a.position - b.position), [rawTopTen]);
 
   const [addAt, setAddAt] = useState<number | null>(null);
@@ -209,7 +210,6 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
   const [swapFor, setSwapFor] = useState<PickCourse | null>(null);
   const [swapChoice, setSwapChoice] = useState<string | null>(null);
   const [swapAll, setSwapAll] = useState(false);
-  const [pendingAdd, setPendingAdd] = useState<{ id: string; removed: string; position: number } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [hiddenId, setHiddenId] = useState<string | null>(null);
   const [toastState, setToastState] = useState<{ kind: 'removed'; name: string } | { kind: 'error' } | null>(null);
@@ -236,14 +236,21 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
     pending.current = null;
     clearTimeout(p.timer);
     const remaining = topTenRef.current.filter((c) => c.course_id !== p.id);
-    removeCourse(p.id, {
-      onSuccess: () => {
-        reorderTopTen(remaining.map((c, i) => ({ course_id: c.course_id, position: i + 1, is_pinned: true })), { onError: fail });
-      },
-      onError: fail,
-    });
+    const compacted = remaining.map((c, i) => ({ course_id: c.course_id, position: i + 1, is_pinned: true }));
+    // Brief 162b: mutateAsync in one detached sequence, so closing or unmounting cannot drop the compaction.
+    void (async () => {
+      try { await removeCourseAsync(p.id); await reorderTopTenAsync(compacted); } catch { onFailure(); }
+    })();
     setHiddenId(null);
     setToastState((s) => (s?.kind === 'removed' ? null : s));
+  };
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const failRef = useRef(fail);
+  failRef.current = fail;
+  const onFailure = () => {
+    if (mounted.current) failRef.current();
+    else toast.error(t('topTen.sheet.saveErrorClosed', { defaultValue: "Couldn't save your top 10. Try again." }));
   };
   const commitRef = useRef(commitPending);
   commitRef.current = commitPending;
@@ -281,18 +288,6 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
     setAddAt(emptyPositions[0] ?? 10);
     setDidInit(true);
   }, [didInit, initialTab, rawTopTen.length, emptyPositions]);
-
-  // Swap, step two: once the removed course has left the list, add the new one.
-  useEffect(() => {
-    if (!pendingAdd) return;
-    if (topTen.some((c) => c.course_id === pendingAdd.removed)) return;
-    const { id, position } = pendingAdd;
-    setPendingAdd(null);
-    addCourse(id, {
-      onSuccess: () => analyticsEvents.track('profile_top10_slot_filled', { course_id: id, position }),
-      onError: fail,
-    });
-  }, [pendingAdd, topTen, addCourse]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // DnD sensors — preserved verbatim
   const sensors = useSensors(
@@ -421,10 +416,18 @@ export const AddCourseModal: React.FC<AddCourseModalProps> = ({ userId, onClose,
     const out = topTen.find((x) => x.course_id === swapChoice);
     if (!out) return;
     const incoming = swapFor;
-    removeCourse(out.course_id, {
-      onSuccess: () => setPendingAdd({ id: incoming.id, removed: out.course_id, position: out.position }),
-      onError: fail,
-    });
+    // Brief 162b: remove then land the incoming course at the vacated position in one detached
+    // sequence; reorder writes the pinned ten and clears its exclusion, as addCourse would.
+    const next = topTen.map((x) => (x.course_id === out.course_id
+      ? { course_id: incoming.id, position: out.position, is_pinned: true }
+      : { course_id: x.course_id, position: x.position, is_pinned: true }));
+    void (async () => {
+      try {
+        await removeCourseAsync(out.course_id);
+        await reorderTopTenAsync(next);
+        analyticsEvents.track('profile_top10_slot_filled', { course_id: incoming.id, position: out.position });
+      } catch { onFailure(); }
+    })();
     closeAdd();
   };
 
