@@ -19,3 +19,9 @@ src/test/reviewWizard130.test.tsx(191,61): error TS2739: Type '{ holes: number[]
 - Preserve all assertions, test names and case counts in both files.
 
 No SQL, migrations, feed_config, round_pool_cap, get_suggested_feed_v3, dependency changes, deployment or publishing.
+
+## Subsequent preview typecheck correction
+The two fixture-only missing-field corrections were required to clear the preview errors. All assertions, names and case counts remain unchanged. Platform typecheck: build OK, 2026-12-11T19:02:57Z. This note retains the original stop evidence above; section 2a still awaits its scrolling ruling, and no Vitest run or shard has started.
+
+## Both rulings applied
+Ben authorised the real scroll owner for §2a and the exact two fixture corrections. Both are applied; the platform typecheck passes and the focused 29-case run passes. The STOP above is historical; related tests and shards are next.

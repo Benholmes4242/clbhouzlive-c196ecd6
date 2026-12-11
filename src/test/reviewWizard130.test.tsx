@@ -188,7 +188,7 @@ describe('the hole sheet', () => {
     expect(css).toMatch(/\.hole-photo-batch-thumb\.is-current::after\{content:''|is-current::after\{[^}]*border-color:#F8FAFC/);
   });
   it('names the chosen hole on the button', () => {
-    render(<QueryClientProvider client={new QueryClient()}><ReviewHoleTags holes={[1, 2, 15]} shots={[shot('a'), shot('b')]} assignments={{}} assign={vi.fn()} unassign={vi.fn()} metadata={{}} capture={() => undefined} hideShotList focusShotId="a" courseName="Bearwood Lakes" /></QueryClientProvider>);
+    render(<QueryClientProvider client={new QueryClient()}><ReviewHoleTags holes={[1, 2, 15]} pars={new Map<number, number>()} ready places={{}} assignPlace={vi.fn()} shots={[shot('a'), shot('b')]} assignments={{}} assign={vi.fn()} unassign={vi.fn()} metadata={{}} capture={() => undefined} hideShotList focusShotId="a" courseName="Bearwood Lakes" /></QueryClientProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Hole 15' }));
     expect(document.querySelector('.hole-photo-batch-confirm')?.textContent).toContain('15th');
     expect(document.querySelector('.rw130-holes')).not.toBeNull();

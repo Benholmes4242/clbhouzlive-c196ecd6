@@ -7,6 +7,7 @@ import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import { MAX_PLAYED_WITH, type WithCandidate } from '../../lib/golfPostRules';
 import { sameDayLead, taggedOrder } from '../../lib/wizardPresentation';
+import { getScrollAncestor } from '@/lib/getScrollParent';
 
 export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfId, mentioned = [], onActiveChange, kicker = 'Tagged', lead: leadOverride, placeholder = 'Tag someone else', offerWhere = 'is in your caption', inputLabel = 'Tag someone else' }: {
   suggestions: WithCandidate[]; tagged: WithCandidate[]; onToggle: (p: WithCandidate) => void;
@@ -48,6 +49,15 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
   // measured island edge. Fixed fallback leaves a same-height flow placeholder.
   useEffect(() => {
     if (!focused) return;
+    const align = () => {
+      const field = fieldRef.current;
+      if (!field) return;
+      const top = (document.querySelector('[data-island-back]')?.getBoundingClientRect().bottom ?? 98) + 8;
+      const scroller = getScrollAncestor(field);
+      if (scroller && getComputedStyle(field).position !== 'fixed') {
+        scroller.scrollTop = Math.max(0, scroller.scrollTop + field.getBoundingClientRect().top - top);
+      }
+    };
     const measure = () => {
       const field = fieldRef.current;
       if (!field) return;
@@ -62,12 +72,13 @@ export function PostTaggedSection({ suggestions, tagged, onToggle, search, selfI
       setPin({ top, fixed, left: rect.left, width: rect.width, height: rect.height || 46,
         maxHeight: Math.max(120, (window.visualViewport?.height ?? window.innerHeight) - (fixed ? top + (rect.height || 46) : rect.bottom) - 12) });
     };
-    measure();
+    const realign = () => { align(); measure(); };
+    realign();
     const frame = requestAnimationFrame(measure);
     const viewport = window.visualViewport;
-    viewport?.addEventListener('resize', measure);
+    viewport?.addEventListener('resize', realign);
     viewport?.addEventListener('scroll', measure);
-    return () => { cancelAnimationFrame(frame); viewport?.removeEventListener('resize', measure); viewport?.removeEventListener('scroll', measure); };
+    return () => { cancelAnimationFrame(frame); viewport?.removeEventListener('resize', realign); viewport?.removeEventListener('scroll', measure); };
   }, [focused]);
   useEffect(() => {
     if (!focused || !query.trim() || limited) { setResults([]); setLoading(false); return; }

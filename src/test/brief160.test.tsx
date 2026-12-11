@@ -86,7 +86,7 @@ beforeEach(() => {
   f.from.mockImplementation((table: string) => { const q: Record<string, unknown> = {}; for (const key of ['select', 'eq', 'neq', 'not', 'in', 'or', 'order', 'limit', 'maybeSingle', 'single', 'insert', 'update']) q[key] = () => q;
     q.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: table === 'course_place_media' ? f.existing : [], error: null, count: 0 }).then(resolve); return q; });
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('feed lead', () => {
   it('renders no lead avatars even with a populated avatar payload', () => {
@@ -99,6 +99,22 @@ describe('feed lead', () => {
   it('leader without a gap keeps Thru without an invented margin', () => { expect(slotLead({ tournament: event, tour: 'pga', state: 'live' }, [{ ...leader, thru: 12 }], t)?.detail).toBe('Thru 12'); });
 });
 describe('played-with focus', () => {
+  it('aligns the field through the actual scroll owner on focus and viewport resize', () => {
+    const viewport = Object.assign(new EventTarget(), { height: 600 });
+    vi.stubGlobal('visualViewport', viewport);
+    const view = render(<div id="root"><PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" /></div>);
+    const root = node(view.container, '#root');
+    const field = node(view.container, '.pw-field');
+    vi.spyOn(field, 'getBoundingClientRect').mockImplementation(() => ({ x: 0, y: 300 - root.scrollTop, top: 300 - root.scrollTop, left: 16, right: 374, bottom: 346 - root.scrollTop, width: 358, height: 46, toJSON: () => ({}) }));
+    fireEvent.focus(node(view.container, 'input'));
+    expect(root.scrollTop).toBe(194); expect(field.style.top).toBe('106px');
+    root.scrollTop = 100;
+    act(() => { viewport.dispatchEvent(new Event('resize')); });
+    expect(root.scrollTop).toBe(194);
+    fireEvent.blur(node(view.container, 'input')); root.scrollTop = 100;
+    act(() => { viewport.dispatchEvent(new Event('resize')); });
+    expect(root.scrollTop).toBe(100);
+  });
   it('pins the field and contains the results scroller only while focused', () => {
     const view = render(<PostTaggedSection suggestions={[{ id: 'p', name: 'Person', avatarUrl: null, username: null, sameRound: false, lastInteraction: '' }]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" />);
     const input = node(view.container, 'input'); fireEvent.focus(input);

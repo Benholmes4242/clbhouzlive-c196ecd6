@@ -1,7 +1,7 @@
 # Brief 160 — Seven fixes
-- [x] Apply §1 and §2b–§6 scoped fixes; add 28 new cases and exact §8 edits.
-- [ ] §2a focus/resize alignment waits for Ben's real-scroll-owner ruling (window.scrollBy conflicts with #root).
-- [ ] Two existing fixture type errors wait for fixture-only authorisation: composerHoleTags:33, reviewWizard130:191; no assertions changed.
+- [x] Apply §1–§6 scoped fixes; add 29 new cases and exact §8 edits.
+- [x] Ben ruled: §2a uses the existing real-scroll-owner helper; align on focus and viewport resize, never window.scrollBy.
+- [x] Clear preview type errors by adding the four missing fields to composerHoleTags:33 and reviewWizard130:191 only; assertions/names/counts unchanged, build OK.
 - [ ] Run checks and s1–s4 in the foreground after rulings; commit each JSON before the next, reconcile against 13,490 / 1,114.
 - [x] Record stop evidence, every changed file and old/new §8 edits in .lovable/reports/brief160/.
 
