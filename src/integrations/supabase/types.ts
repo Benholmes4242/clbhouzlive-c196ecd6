@@ -3834,6 +3834,7 @@ export type Database = {
           actor_id: string
           actor_type: string
           archived_at: string | null
+          cleared_at: string | null
           conversation_id: string
           id: string
           joined_at: string
@@ -3848,6 +3849,7 @@ export type Database = {
           actor_id: string
           actor_type: string
           archived_at?: string | null
+          cleared_at?: string | null
           conversation_id: string
           id?: string
           joined_at?: string
@@ -3861,6 +3863,7 @@ export type Database = {
           actor_id?: string
           actor_type?: string
           archived_at?: string | null
+          cleared_at?: string | null
           conversation_id?: string
           id?: string
           joined_at?: string
@@ -27276,6 +27279,7 @@ export type Database = {
           value: number
         }[]
       }
+      get_message_badge_count: { Args: { p_user_id: string }; Returns: number }
       get_my_coach: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_coach_requests: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_course_best: {
@@ -30556,6 +30560,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      msg_direct_blocked: {
+        Args: {
+          p_actor_id: string
+          p_actor_type: string
+          p_conversation_id: string
+        }
+        Returns: boolean
+      }
       msg_dm_key: {
         Args: { a_id: string; a_type: string; b_id: string; b_type: string }
         Returns: string
@@ -30568,6 +30580,11 @@ export type Database = {
           p_message_id: string
         }
         Returns: undefined
+      }
+      msg_event_list: { Args: { p_names: string[] }; Returns: string }
+      msg_event_name: {
+        Args: { p_actor_id: string; p_actor_type: string }
+        Returns: string
       }
       msg_is_admin: {
         Args: {
@@ -30592,6 +30609,16 @@ export type Database = {
           p_as_actor_type: string
           p_conversation_id: string
           p_up_to_message_id: string
+        }
+        Returns: undefined
+      }
+      msg_post_system: {
+        Args: {
+          p_actor_id: string
+          p_actor_type: string
+          p_body: string
+          p_conversation_id: string
+          p_metadata: Json
         }
         Returns: undefined
       }
