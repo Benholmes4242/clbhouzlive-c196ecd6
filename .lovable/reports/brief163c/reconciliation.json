@@ -1,0 +1,46 @@
+{
+  "before": {
+    "tests": 13554,
+    "files": 1118
+  },
+  "after": {
+    "tests": 13561,
+    "files": 1119
+  },
+  "deltas": [
+    {
+      "file": "src/test/brief163c.test.tsx",
+      "before": 0,
+      "after": 7
+    }
+  ],
+  "shards": [
+    {
+      "shard": 1,
+      "tests": 3249,
+      "files": 280
+    },
+    {
+      "shard": 2,
+      "tests": 3311,
+      "files": 280
+    },
+    {
+      "shard": 3,
+      "tests": 3427,
+      "files": 280
+    },
+    {
+      "shard": 4,
+      "tests": 3574,
+      "files": 279
+    }
+  ],
+  "shard_commits": [
+    "5ae740df89",
+    "61e17ac0b0",
+    "598e396566",
+    "249f310327"
+  ],
+  "missing_files": []
+}

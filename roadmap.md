@@ -2,8 +2,9 @@
 - [x] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.
 - [x] Apply Ben’s approved new-test source-slice lookup correction; preserve its assertion and seven cases.
 - [x] Ben authorised all nine unsupported exact-option removals; assertions, string names and seven cases preserved.
-- [ ] Focused tests, browser checks and sequential separately committed shards, reconcile against 13,554 / 1,118.
-- [ ] Deploy both functions and verify fabricated-token redirect and JSON refusal; report and commit.
+- [x] Focused 12/12, desktop/320px browser checks and all four separately committed shards pass; reconciled 13,554 / 1,118 → 13,561 / 1,119, solely brief163c +7/+1.
+- [x] Deploy both functions and verify fabricated-token 302 redirect and invalid-token 200 JSON refusal; report recorded.
+- [ ] Ben publishes the app page to the primary domain and checks real email, successful opt-out and mail-app one-click on device; no publishing by the agent.
 
 # Brief 163b — Opt-out links are inert on plain open
 - [x] Add confirmation-only GET, query-token POST, escaped pure HTML, and mail one-click header; no existing tests edited.

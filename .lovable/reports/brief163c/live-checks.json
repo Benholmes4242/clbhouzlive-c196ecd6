@@ -1,0 +1,24 @@
+{
+  "get_valid_fabricated_uuid": {
+    "status": 302,
+    "location": "https://clbhouz.co.uk/stop-invites?t=123e4567-e89b-42d3-a456-426614174000",
+    "cache_control": "no-store",
+    "cors": "*",
+    "body_bytes": 0
+  },
+  "get_missing_token": {
+    "status": 302,
+    "location": "https://clbhouz.co.uk/stop-invites"
+  },
+  "post_invalid_token": {
+    "status": 200,
+    "accept": "application/json",
+    "content_type": "application/json",
+    "cache_control": "no-store",
+    "body": {
+      "ok": false
+    }
+  },
+  "no_real_unsubscribe": true,
+  "tool_note": "Initial curl_edge_functions call put query in path and returned NOT_FOUND; corrected call used query_params and verified 200 JSON refusal."
+}
