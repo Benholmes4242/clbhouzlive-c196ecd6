@@ -29,10 +29,12 @@ export const HeroConnectExample: React.FC<{ t: TFunction<'profile'>; onConnect?:
   <div data-testid="hero-connect-panel" className="ov48-glass pf98-glass pf98-connect">
     <b className="pf98-connect-title">{t('hero.connectTitle', 'Connect your handicap')}</b>
     <p className="pf98-connect-copy">{t('hero.connectBody', 'Your index, your form and every round you play, synced from England Golf and the other unions.')}</p>
-    <Button type="button" className="pf98-connect-button" onClick={onConnect}>
-      {t('hero.connectAction', 'Connect')}
-    </Button>
-    <Button type="button" variant="ghost" className="pf98-connect-hide" aria-label="Hide this" onClick={() => void decline()}>Hide</Button>
+    <div className="pf98-connect-actions">
+      <Button type="button" variant="ghost" className="pf98-connect-hide" aria-label="Hide this" onClick={() => void decline()}>Hide</Button>
+      <Button type="button" className="pf98-connect-button" onClick={onConnect}>
+        {t('hero.connectAction', 'Connect')}
+      </Button>
+    </div>
   </div>
   );
 };

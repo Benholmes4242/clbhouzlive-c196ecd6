@@ -62,7 +62,7 @@ describe('avatar account wiring', () => {
     expect(screen.queryByRole('dialog')).toBeNull(); expect(mocks.invite).not.toHaveBeenCalled(); act(() => vi.advanceTimersByTime(250)); expect(mocks.invite).toHaveBeenCalledWith('profile_sheet');
   });
   it('second sign-out tap calls the existing logout and closes', () => {
-    setup(); fireEvent.click(screen.getByRole('button', { name: 'Open profile menu' })); fireEvent.click(screen.getByRole('button', { name: 'SIGN OUT' })); expect(mocks.logout).not.toHaveBeenCalled();
+    setup(); fireEvent.click(screen.getByRole('button', { name: 'Open profile menu' })); fireEvent.click(screen.getByRole('button', { name: 'Sign out' })); expect(mocks.logout).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Tap again to confirm' })); expect(mocks.logout).toHaveBeenCalledOnce(); expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('Escape closes and returns focus to the avatar', () => {

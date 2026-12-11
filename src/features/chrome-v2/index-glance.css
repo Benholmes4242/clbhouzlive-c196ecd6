@@ -4,17 +4,23 @@
 .index-glance-shell {
   --glance-ink: #F8FAFC; --glance-dim: rgba(248,250,252,0.42);
   --glance-amber: #F7931E; --glance-rule: rgba(255,255,255,0.08);
-  --glance-ghost: rgba(248,250,252,0.32); --glance-slot: rgba(248,250,252,0.28);
+  --glance-ghost: rgba(248,250,252,0.32); --glance-slot: rgba(248,250,252,0.22);
+  --glance-soft: rgba(248,250,252,0.62); --glance-counts: #34D77F;
   --glance-grid: rgba(255,255,255,0.06);
   position: fixed; width: 300px; padding: 16px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; outline: none;
 }
-.connect-glance-kicker { color: var(--glance-amber); font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-.connect-glance-headline { margin-top: 8px; color: var(--glance-ink); font-size: 19px; font-weight: 700; line-height: 1.25; }
-.connect-glance-chart { display: block; margin-top: 14px; }
+.connect-glance-kicker { color: var(--glance-ink); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.connect-glance-headline { margin-top: 8px; color: var(--glance-ink); font-size: 21px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; white-space: nowrap; }
+.connect-glance-body { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--glance-soft); }
+.connect-glance-chart { display: block; margin-top: 16px; width: 100%; height: 60px; }
 .connect-glance-grid { stroke: var(--glance-grid); }
 .connect-glance-path { stroke: var(--glance-ghost); }
-.connect-glance-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--glance-dim); }
-.connect-glance-stats { display: flex; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--glance-rule); }
-.connect-glance-slot { height: 14px; border-radius: 4px; border: 1px dashed var(--glance-slot); }
-.connect-glance-stat-label { margin-top: 6px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--glance-dim); }
+.connect-glance-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--glance-dim); }
+.connect-glance-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--glance-rule); }
+.connect-glance-stats > div { display: flex; flex-direction: column; gap: 5px; }
+.connect-glance-slot { width: 30px; height: 19px; border-radius: 6px; border: 1.5px dashed var(--glance-slot); }
+.connect-glance-stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--glance-dim); white-space: nowrap; }
+.index-glance-last-round { display: flex; gap: 8px; margin-top: 14px; font-size: 12.5px; line-height: 1.4; color: var(--glance-soft); }
+.index-glance-round-dot { width: 9px; height: 9px; flex-shrink: 0; margin-top: 4px; border-radius: 50%; background: var(--glance-ink); }
+.index-glance-round-dot-counts { background: var(--glance-counts); }

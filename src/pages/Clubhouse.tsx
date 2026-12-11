@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import { beginRailVisit } from '@/features/find-people/railOrder';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -123,6 +124,8 @@ import { tourSlotPlacement } from '@/features/clubhouse-tour/tourSlotRules';
 const FEED_TAB = 'foryou';
 
 const ClubhouseContent = () => {
+  // Brief 153: initialise before any rail child mounts; retain through re-renders.
+  useState(() => { beginRailVisit(); return true; });
   const { isRehydrating } = useRehydrationSafe();
   // GUEST BROWSING §4: the top of the fourth post locks the Clubhouse for
   // guests (no-op for members and while the switch is off).

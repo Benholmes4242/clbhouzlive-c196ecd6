@@ -62,8 +62,8 @@ export function glanceMoveText(move: HcpMoveDetail, now: Date = new Date()): str
 /** BRIEF_ONE_INDEX_CHART: the headline reads the 90-day window's net, the same net that tones the chart. */
 export function glanceNinetyDayText(net: number, span = '90 days'): { text: string; color: string } {
   const d = indexDirection(net);
-  if (d === 'flat') return { text: `Level · ${span}`, color: 'rgba(248,250,252,0.62)' };
-  return { text: `${d === 'down' ? '▼' : '▲'} ${Math.abs(net).toFixed(1)} · ${span}`, color: indexToneOf(net) };
+  if (d === 'flat') return { text: `Level in ${span}`, color: 'rgba(248,250,252,0.62)' };
+  return { text: `${d === 'down' ? '▼' : '▲'} ${Math.abs(net).toFixed(1)} in ${span}`, color: indexToneOf(net) };
 }
 
 /** adjusted_gross − course_par, written +1, E or −2. Null when either side is missing. */
@@ -108,13 +108,21 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
   const vsPar = formatVsPar(lastRound?.adjusted_gross, lastRound?.course_par);
 
   const stats: { value: string; label: string }[] = [];
-  if (lowIndex != null) stats.push({ value: lowIndex, label: 'Low index' });
+  if (lowIndex != null) stats.push({ value: lowIndex, label: 'Year low' });
   if (lastRoundGross != null) stats.push({ value: String(lastRoundGross), label: 'Last round' });
   if (vsPar != null) stats.push({ value: vsPar, label: 'vs par' });
 
   const windowMove = chartPoints.length >= 2 ? glanceNinetyDayText(win90.net, windowSpanLabel(win90)) : null;
   const moveText = windowMove?.text ?? glanceMoveText(move);
   const moveColor = windowMove?.color ?? (move.direction === 'improving' ? MOVE_IMPROVING : MOVE_DRIFTING);
+
+  const lastRoundDate = lastRound?.play_date ? new Date(`${lastRound.play_date.slice(0, 10)}T12:00:00`) : null;
+  const lastRoundLabel = lastRoundDate && Number.isFinite(lastRoundDate.getTime())
+    ? lastRoundDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(lastRoundDate.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}) })
+    : null;
+  const lastRoundLine = lastRoundLabel && lastRound?.is_counter != null
+    ? `Your ${chartPoints.length < 2 && lastRound.is_counter ? 'first' : 'last'} round on ${lastRoundLabel} ${lastRound.is_counter ? 'counts' : "doesn't count"} towards your index.`
+    : null;
 
   const openHandicap = () => {
     onClose();
@@ -125,9 +133,9 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
     <GlanceShell onClose={onClose} anchorRef={anchorRef} label="Your handicap index" cardStyle={{ fontFamily: 'inherit' }}>
         <div data-eyebrow="index-glance-1"
           style={{
-            fontSize: 9.5,
+            fontSize: 11,
             fontWeight: 700,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.16em',
             textTransform: 'uppercase',
             color: INK,
           }}
@@ -136,18 +144,18 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 6 }}>
-          <div style={{ fontSize: 34, fontWeight: 700, color: INK, lineHeight: 1, ...NUM }}>
+          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: '-0.03em', color: INK, lineHeight: 1, ...NUM }}>
             {currentIndex.toFixed(1)}
           </div>
           {moveText && (
-            <div data-glance-move style={{ fontSize: 12.5, fontWeight: 700, color: moveColor, ...NUM }}>
+            <div data-glance-move style={{ fontSize: 13, fontWeight: 700, color: moveColor, ...NUM }}>
               {moveText}
             </div>
           )}
         </div>
 
         {chartPoints.length >= 2 && (
-          <div data-testid="index-glance-chart" style={{ marginTop: 14 }}>
+          <div data-testid="index-glance-chart" style={{ marginTop: 16 }}>
             <IndexWindowChart points={chartPoints} windowDays={90} spanLabel={windowSpanLabel(win90)} rounds={rounds} height={60} />
           </div>
         )}
@@ -155,23 +163,25 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
         {stats.length > 0 && (
           <div
             style={{
-              display: 'flex',
-              gap: 16,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
               marginTop: 16,
+              paddingTop: 14,
+              borderTop: '1px solid var(--glance-rule)',
             }}
             data-glance-stats
           >
             {stats.map((s) => (
-              <div key={s.label}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: INK, ...NUM }}>{s.value}</div>
+              <div key={s.label} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ fontSize: 19, fontWeight: 700, color: INK, lineHeight: 1, ...NUM }}>{s.value}</div>
                 <div
                   style={{
-                    fontSize: 8.5,
+                    fontSize: 10,
                     fontWeight: 700,
-                    letterSpacing: '0.14em',
+                    letterSpacing: '0.13em',
                     textTransform: 'uppercase',
                     color: DIM,
-                    marginTop: 4,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {s.label}
@@ -181,12 +191,17 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
           </div>
         )}
 
+        {lastRoundLine && <div data-glance-last-round className="index-glance-last-round">
+          <span aria-hidden className={`index-glance-round-dot${lastRound?.is_counter ? ' index-glance-round-dot-counts' : ''}`} />
+          <span>{lastRoundLine}</span>
+        </div>}
+
         <button
           type="button"
           onClick={openHandicap}
           style={{
-            marginTop: 14,
-            height: 42,
+            marginTop: 16,
+            height: 44,
             width: '100%',
             borderRadius: 12,
             background: 'rgba(255,255,255,0.07)',
@@ -195,7 +210,7 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 6,
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: 600,
             color: INK,
             fontFamily: 'inherit',

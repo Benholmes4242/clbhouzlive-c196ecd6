@@ -93,7 +93,7 @@ export default function AccountGlance(props: AccountGlanceProps) {
       <div className="account-rows">{rows.map(row => <Button key={row.label} variant="ghost" className="account-button account-row" onClick={row.action}><span className="account-row-label">{row.label}</span><ChevronRight className="account-chevron" size={16} strokeWidth={2} /></Button>)}
         {isAdmin && <Button variant="ghost" className="account-button account-row" onClick={() => onNavigate('/admin/command-center')}><span className="account-row-label">Command centre</span><span className="account-admin">ADMIN</span></Button>}
       </div>
-      <div className="account-signout"><Button variant="ghost" className="account-button account-signout-button" onClick={signOut}>{confirming ? 'Tap again to confirm' : 'SIGN OUT'}</Button></div>
+      <div className="account-signout"><Button variant="ghost" className="account-button account-signout-button" onClick={signOut}>{confirming ? 'Tap again to confirm' : 'Sign out'}</Button></div>
     </div>
   </GlanceShell>;
 }

@@ -1,3 +1,9 @@
+# Brief 153 — Glances, account, profile connect and visit ordering
+- [x] Apply the signed-off changes while preserving routes, glass, reads and follow actions.
+- [x] Add 19 cases and disclose the three authorised existing test-file edits; focused run 17/19 passes.
+- [ ] Run related tests, then four foreground shards: blocked by two first-round failures; see Brief 153 stop report.
+- [x] Write stop/report with projected 13,339 / 1,108 (+19/+1); signed-in screenshot access refused.
+
 # Nine-hole audit follow-up and approved non-venue queue filter
 - [x] Finish questions 1–3 and the reviewed-or-0.70 surface analysis from Ben's supplied functions and views, including the stats-batch wrapper; no definition source committed.
 - [ ] Identify and report the unsafe mapping write before changing it; current admin linking already records method, confidence, reviewer and review time.

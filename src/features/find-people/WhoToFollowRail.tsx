@@ -26,6 +26,7 @@
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { followedThisSession } from '@/lib/followCache';
+import { lastRailLead, mulberry32, orderForVisit, railVisitSeed, writeRailLead } from './railOrder';
 import { ProOrVerifiedMark } from '@/features/pro-verification/ProOrVerifiedMark';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -116,6 +117,7 @@ interface RailHeadSpec {
 }
 
 export function WhoToFollowRail({ slot }: { slot: 1 | 2 }) {
+  const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
   const peopleQ = usePeopleSuggestions();
   const bizQ = useBusinessSuggestions();
@@ -132,9 +134,23 @@ export function WhoToFollowRail({ slot }: { slot: 1 | 2 }) {
   }, [proQ.data, creatorQ.data]);
 
   const ordered = useMemo(
-    () => railCards((peopleQ.data ?? []).filter((p) => !excluded.has(p.user_id)), bizQ.data ?? []),
-    [peopleQ.data, bizQ.data, excluded],
+    () => {
+      const people = (peopleQ.data ?? []).filter((p) => !excluded.has(p.user_id));
+      const businesses = bizQ.data ?? [];
+      if (seed == null) return railCards(people, businesses);
+      const lead = lastRailLead('who');
+      const orderedPeople = orderForVisit(people, p => `p:${p.user_id}`, seed, lead);
+      const clubs = businesses.filter(b => b.reason_type === 'your_club');
+      const rest = orderForVisit(businesses.filter(b => b.reason_type !== 'your_club'), b => `b:${b.business_id}`, seed + 1, lead);
+      const cards = railCards(orderedPeople, rest);
+      if (clubs[0]) cards.splice(Math.min(cards.length, Math.floor(mulberry32(seed + 2)() * 4)), 0, { kind: 'business', business: clubs[0] });
+      return cards;
+    },
+    [seed, peopleQ.data, bizQ.data, excluded],
   );
+  useEffect(() => {
+    if (seed != null && slot === 1 && ordered.length >= 3) writeRailLead('who', railSlotCards(ordered, 1, HIDDEN).slice(0, 3).map(railCardId));
+  }, [seed, slot, ordered]);
   /** The slot's cards before session hides — tells a never-render from an
    *  everything-dismissed collapse. */
   const all = useMemo(() => railSlotCards(ordered, slot, EMPTY), [ordered, slot]);
@@ -153,11 +169,18 @@ export function WhoToFollowRail({ slot }: { slot: 1 | 2 }) {
 
 /** Pros to follow / Creators to follow — the same rail frame and card. */
 export function KindRail({ kind }: { kind: FollowKind }) {
+  const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
   const q = usePeopleToFollowByKind(kind);
   /** Qualifies once per data load against this session's hides (3+ cards);
    *  later hides collapse cards in place and close the rail at zero. */
-  const rows = useMemo(() => kindRailVisible(q.data ?? [], HIDDEN), [q.data]);
+  const rows = useMemo(() => {
+    const visible = kindRailVisible(q.data ?? [], HIDDEN);
+    return seed == null ? visible : orderForVisit(visible, r => `p:${r.user_id}`, seed, lastRailLead(kind === 'pro' ? 'pros' : 'creators'));
+  }, [q.data, seed, kind]);
+  useEffect(() => {
+    if (seed != null && rows.length >= 3) writeRailLead(kind === 'pro' ? 'pros' : 'creators', rows.slice(0, 3).map(r => `p:${r.user_id}`));
+  }, [seed, rows, kind]);
   const all = useMemo<RailCard[]>(
     () => rows.map((r) => ({ kind: 'person', person: kindRowToPerson(kind, r) })),
     [rows, kind],

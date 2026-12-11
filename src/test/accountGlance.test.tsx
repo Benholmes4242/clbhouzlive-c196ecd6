@@ -87,13 +87,13 @@ describe('signed-off account tile behavior', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Invite friends' })); expect(props.onInviteFriends).toHaveBeenCalledOnce();
   });
   it('sign out requires two taps', () => {
-    const { props } = setup(); fireEvent.click(screen.getByRole('button', { name: 'SIGN OUT' })); expect(props.onNavigate).not.toHaveBeenCalled();
+    const { props } = setup(); fireEvent.click(screen.getByRole('button', { name: 'Sign out' })); expect(props.onNavigate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Tap again to confirm' })); expect(props.onNavigate).toHaveBeenCalledWith('/logout');
   });
   it('sign out reverts at four seconds', () => {
-    vi.useFakeTimers(); setup(); fireEvent.click(screen.getByRole('button', { name: 'SIGN OUT' }));
+    vi.useFakeTimers(); setup(); fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     act(() => vi.advanceTimersByTime(3999)); expect(screen.getByRole('button', { name: 'Tap again to confirm' })).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(1)); expect(screen.getByRole('button', { name: 'SIGN OUT' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1)); expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
   it('contains no handicap cards, row or preview structures', () => {
     setup(); const dialog = screen.getByRole('dialog');

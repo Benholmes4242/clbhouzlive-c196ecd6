@@ -196,7 +196,7 @@ describe('IndexGlance', () => {
     mockLastRound = { adjusted_gross: 73, course_par: 72 };
     openGlance();
     const dialog = screen.getByRole('dialog', { name: 'Your handicap index' });
-    expect(dialog.textContent).toContain('▲ 0.2 · 90 days');
+    expect(dialog.textContent).toContain('▲ 0.2 in 90 days');
     expect(dialog.textContent).not.toContain('rounds ago');
     expect(dialog.querySelector('[data-testid="index-glance-chart"] [data-index-window-chart="90"]')).not.toBeNull();
     expect(dialog.textContent).toContain('90 days ago');
@@ -204,7 +204,7 @@ describe('IndexGlance', () => {
     expect(dots).toHaveLength(5);
     expect([...dots].filter((d) => d.getAttribute('data-counts') === 'true').map((d) => d.getAttribute('data-form-round-dot'))).toEqual(['r2']);
     const stats = dialog.querySelector<HTMLElement>('[data-glance-stats]');
-    expect(stats?.style.borderTop).toBe('');
+    expect(stats?.style.borderTop).toBe('1px solid var(--glance-rule)');
     expect(stats?.style.marginTop).toBe('16px');
     expect(dialog.textContent).toContain('12.2'); // Low index
     expect(dialog.textContent).toContain('73'); // Last round
@@ -216,7 +216,7 @@ describe('IndexGlance', () => {
     mockHistory = [{ observed_at: iso(20), handicap_index: 12.9 }, { observed_at: iso(3), handicap_index: 12.4 }];
     openGlance();
     const dialog = screen.getByRole('dialog', { name: 'Your handicap index' });
-    expect(dialog.textContent).toContain('▼ 0.5 · 20 days');
+    expect(dialog.textContent).toContain('▼ 0.5 in 20 days');
     expect(dialog.textContent).toContain('20 days ago');
     expect(dialog.textContent).not.toContain('90 days');
   });
@@ -228,9 +228,9 @@ describe('IndexGlance', () => {
   });
 
   it.each([
-    [13.4, '▼ 1.0 · 90 days', INDEX_DELTA.dark.improved],
-    [11.4, '▲ 1.0 · 90 days', INDEX_DELTA.dark.drifted],
-    [12.43, 'Level · 90 days', 'rgba(248,250,252,0.62)'],
+    [13.4, '▼ 1.0 in 90 days', INDEX_DELTA.dark.improved],
+    [11.4, '▲ 1.0 in 90 days', INDEX_DELTA.dark.drifted],
+    [12.43, 'Level in 90 days', 'rgba(248,250,252,0.62)'],
   ])('reads the 90-day net from a start of %s', (start, text, color) => {
     mockHistory = [{ observed_at: iso(120), handicap_index: start }, { observed_at: iso(3), handicap_index: 12.4 }];
     openGlance();
@@ -279,9 +279,9 @@ describe('IndexGlance', () => {
 // ---------------------------------------------------------------------------
 describe('glanceMoveText', () => {
   it('the 90-day headline treats a 0.1 move as a move and zero as level', () => {
-    expect(glanceNinetyDayText(-0.1).text).toBe('▼ 0.1 · 90 days');
-    expect(glanceNinetyDayText(0.1).text).toBe('▲ 0.1 · 90 days');
-    expect(glanceNinetyDayText(0)).toEqual({ text: 'Level · 90 days', color: 'rgba(248,250,252,0.62)' });
+    expect(glanceNinetyDayText(-0.1).text).toBe('▼ 0.1 in 90 days');
+    expect(glanceNinetyDayText(0.1).text).toBe('▲ 0.1 in 90 days');
+    expect(glanceNinetyDayText(0)).toEqual({ text: 'Level in 90 days', color: 'rgba(248,250,252,0.62)' });
   });
   it('writes "this month" for a move in the current calendar month', () => {
     const now = new Date(2026, 9, 28);
