@@ -88,6 +88,7 @@ import { HomeClubPickerHost } from '@/features/home-club/HomeClubPickerHost';
 
 import { FriendSheetProvider } from '@/components/friend-sheet/FriendSheetProvider';
 import { InviteSheetProvider } from '@/components/invite/InviteSheetProvider';
+import { useInviteClaim } from '@/components/invite/useInviteClaim';
 import { useUploadGuard } from '@/hooks/useUploadGuard';
 import { FLAGS } from '@/config/flags';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
@@ -1000,6 +1001,7 @@ const AchievementToastWrapper: React.FC = () => {
 
 // AppInner - All hooks that need React Query context
 const AppInner: React.FC = () => {
+  useInviteClaim();
   // Global focus re-auth hook
   useReauthOnFocus();
   // iOS silent-switch tap-to-unmute hint.

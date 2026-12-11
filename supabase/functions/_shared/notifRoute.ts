@@ -345,6 +345,7 @@ export function routeForNotif(input: NotifRouteInput): string {
 
   // course claims
   // BRIEF_CLUB_REQUEST_ANOTHER_COURSE — above the entity_type 'course' fallback.
+  if (type === 'invite_joined') return data.route || (input.actor_user_id ? `/profile/${input.actor_user_id}` : FALLBACK);
   if (type === 'club_course_added' || type === 'course_request_approved') {
     const cid = data.course_id || entity_id;
     if (cid) return `/courses/${cid}`;

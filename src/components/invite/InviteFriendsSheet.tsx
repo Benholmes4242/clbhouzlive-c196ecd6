@@ -1,285 +1,149 @@
-/**
- * InviteFriendsSheet
- *
- * IF1 connected header, figures and rows live in ConnectedInviteState.
- * Unconnected presentation and BottomSheet lifecycle remain unchanged.
- *
- *   - CONNECTED: the member's England Golf friends who are not yet on
- *     clbhouz, grouped by invite state (not-yet-invited first), searchable.
- *   - UNCONNECTED: a generic invite link to share.
- *
- * No amber in the connected sheet; unconnected styling is frozen for IF2.
+/** Brief 163: all members share this RPC-only sheet. Provider/callers are unchanged.
+ * Sheet-local toast and viewport measurement never alter global overlays or startup.
  */
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/lib/toast';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, Check, Link2, Loader2, Mail, MessageCircle, X } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
+import { useGuestActionGate } from '@/features/guest/useGuestActionGate';
+import { useIsGuest } from '@/features/guest/useIsGuest';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { useWhsConnection } from '@/lib/whs/hooks';
-import { ConnectedInviteState } from './ConnectedInviteState';
 import { shareInvite } from '@/lib/whs/share';
-import {
-  A,
-  CAPTION,
-  SANS,
-  Action,
-} from '@/features/courses/components/holes/analytical/tokens';
-import {
-  LABEL as LABEL_METRICS,
-  KICKER as KICKER_METRICS,
-  TITLE as TITLE_METRICS,
-  SECTION_EYEBROW,
-  SECTION_TITLE,
-  SECTION_TITLE_GAP,
-} from '@/lib/tokens/type';
-
-/** Canonical metrics; the sheet keeps its own ink. */
-/* Local floor overrides: LABEL to 11, KICKER to 11. Shared metrics untouched. */
-const LABEL: React.CSSProperties = { ...LABEL_METRICS, color: A.DIM };
-const KICKER: React.CSSProperties = { ...KICKER_METRICS, color: A.INK };
-const TITLE: React.CSSProperties = { ...TITLE_METRICS, color: A.INK };
-
-const DOT = '\u00B7';
-
-interface Props {
-  open: boolean;
-  onClose: () => void;
-  source: string;
-}
-
-interface GenericInviteResp {
-  ok: boolean;
-  share_url?: string;
-  share_message?: string;
-  code?: string;
-}
-
-async function createGenericInvite(source: string): Promise<GenericInviteResp | null> {
-  try {
-    const { data, error } = await (supabase.rpc as unknown as (
-      name: string,
-      params: { p_source: string },
-    ) => Promise<{ data: unknown; error: { message: string } | null }>)('create_generic_invite', {
-      p_source: source,
-    });
-    if (error) {
-      console.error('[InviteFriendsSheet] create_generic_invite error', error);
-      return null;
-    }
-    return (data as GenericInviteResp) ?? null;
-  } catch (e) {
-    console.error('[InviteFriendsSheet] create_generic_invite threw', e);
-    return null;
-  }
-}
-
+import { buildInviteContact, validInviteContact, invitePreview, inviteErrorKey, inviteErrorValues, inviteRelative, openInviteMessages, type InviteChannel, type MemberInviteResult, type MemberInvites, type MemberInviteRow } from './memberInviteRules';
+import './memberInvites.css';
+interface Props { open: boolean; onClose: () => void; source: string }
+const EMPTY: MemberInvites = { invited: 0, joined: 0, rows: [] };
 export function InviteFriendsSheet({ open, onClose, source }: Props) {
   const { t } = useTranslation('common');
   const { user } = useSupabaseSession();
-  const userId = user?.id;
-  const { data: whs, isLoading: whsLoading } = useWhsConnection(userId);
-  const connected = !!whs;
-
-  return (
-    <BottomSheet
-      open={open}
-      onClose={onClose}
-      ariaLabelledBy="invite-friends-title"
-      // Stacks OVER the profile sheet, which sits at 9998/9999.
-      zIndexBase={10000}
-      maxHeight="85dvh"
-      style={{
-        height: 'auto',
-        maxHeight: '85dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
-    >
-      {whsLoading ? (
-        <div style={{ fontFamily: SANS, padding: '4px 20px 24px' }}>
-          <InviteHeader />
-          <div style={{ ...CAPTION, padding: '24px 0', textAlign: 'center' }}>
-            {t('invite.loading')}
-          </div>
-        </div>
-      ) : connected && userId ? (
-        <ConnectedInviteState source={source}  ownerUserId={userId} createGeneric={createGenericInvite} />
-      ) : (
-        <UnconnectedState source={source} />
-      )}
-    </BottomSheet>
-  );
-}
-
-/** Kicker + title. Shared by both states so they stay siblings. */
-function InviteHeader({ sub }: { sub?: string | null }) {
-  const { t } = useTranslation('common');
-  return (
-    <>
-      <div style={{ ...SECTION_EYEBROW, color: A.INK }}>{t('invite.kicker')}</div>
-      <h2
-        id="invite-friends-title"
-        style={{
-          margin: `${SECTION_TITLE_GAP}px 0 0`,
-          ...SECTION_TITLE,
-          color: A.INK,
-        }}
-      >
-        {t('invite.title')}
-      </h2>
-      {sub ? <div style={{ ...LABEL, marginTop: 5 }}>{sub}</div> : null}
-    </>
-  );
-}
-
-/* ---------------- State B: no WHS ---------------- */
-
-function UnconnectedState({ source }: { source: string }) {
-  const { t } = useTranslation('common');
-  const [link, setLink] = useState<{ url: string; message: string } | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
+  const guest = useIsGuest(); const gate = useGuestActionGate(); const navigate = useNavigate();
+  const [channel, setChannel] = useState<InviteChannel>('sms');
+  const [name, setName] = useState(''); const [contacts, setContacts] = useState({ sms: '', email: '' });
+  const [blurred, setBlurred] = useState(false); const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<MemberInviteResult | null>(null);
+  const [list, setList] = useState<MemberInvites>(EMPTY); const [loading, setLoading] = useState(true);
+  const [inviter, setInviter] = useState(''); const [toast, setToast] = useState('');
+  const [keyboard, setKeyboard] = useState(0); const [focused, setFocused] = useState(false);
+  const viewRef = useRef(false); const activeRef = useRef(false); const sendLock = useRef(false);
+  const say = (key: string, values?: Record<string, unknown>) => t(`invite.${key}`, values);
+  const contact = contacts[channel]; const valid = validInviteContact(channel, contact);
+  const empty = !name && !contacts.sms && !contacts.email;
+  const refresh = useCallback(async () => {
     setLoading(true);
-    createGenericInvite(source).then((res) => {
-      if (cancelled) return;
-      if (res?.ok && res.share_url) {
-        setLink({ url: res.share_url, message: res.share_message ?? res.share_url });
-      }
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [source]);
-
-  const viewedRef = useRef(false);
-  useEffect(() => {
-    if (loading || viewedRef.current) return;
-    viewedRef.current = true;
-    analyticsEvents.track('invite_sheet_viewed', {
-      source,
-      connected: false,
-      friends: 0,
-      invited: 0,
-    });
-  }, [loading, source]);
-
-  const onCopy = useCallback(async () => {
-    // Re-create + copy so send is logged each time.
-    const res = await createGenericInvite(source);
-    const url = res?.share_url ?? link?.url;
-    if (!url) {
-      toast.error(t('invite.toast.createFailed'));
-      return;
-    }
     try {
-      await navigator.clipboard.writeText(url);
-      analyticsEvents.track('invite_sent', { source, kind: 'generic', is_reshare: false });
-      toast.success(t('invite.toast.linkCopied'));
-    } catch {
-      toast.error(t('invite.toast.copyFailed'));
-    }
-  }, [source, link, t]);
-
-  const onShare = useCallback(async () => {
-    const res = await createGenericInvite(source);
-    const url = res?.share_url ?? link?.url;
-    const message = res?.share_message ?? link?.message ?? url ?? '';
-    if (!url) {
-      toast.error(t('invite.toast.createFailed'));
-      return;
-    }
-    analyticsEvents.track('invite_sent', { source, kind: 'generic', is_reshare: false });
-    await shareInvite({ share_url: url, share_message: message, invitee_name: 'a friend' });
-  }, [source, link, t]);
-
-  return (
-    <div style={{ fontFamily: SANS, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-      <div style={{ padding: '4px 20px 12px', flexShrink: 0 }}>
-        <div style={KICKER}>{t('invite.kicker')}</div>
-        <h2
-          id="invite-friends-title"
-          style={{
-            margin: '4px 0 0',
-            ...TITLE,
-          }}
-        >
-          {t('invite.unconnected.title')}
-        </h2>
-        <div style={{ ...CAPTION, marginTop: 6 }}>{t('invite.unconnected.body')}</div>
-      </div>
-
-      <div
-        style={{
-          flex: 1,
-          minHeight: 0,
-          overflowY: 'auto',
-          WebkitOverflowScrolling: 'touch',
-          overscrollBehavior: 'contain',
-          padding: '0 20px 16px',
-        }}
-      >
-        {loading ? (
-          <div style={{ ...CAPTION, padding: '8px 0 14px' }}>
-            {t('invite.unconnected.preparing')}
-          </div>
-        ) : link?.url ? (
-          // Absent values render nothing: with no link there is no row at all.
-          <div style={{ padding: '4px 0 14px' }}>
-            <div
-              style={{
-                fontFamily: SANS,
-                fontVariantNumeric: 'tabular-nums lining-nums',
-                fontSize: 13,
-                color: A.MUTE,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {link.url}
-            </div>
-            <Action
-              label={t('invite.unconnected.copy')}
-              onClick={onCopy}
-              align="left"
-              style={{ marginTop: 4 }}
-            />
-          </div>
-        ) : null}
-
-        <button
-          type="button"
-          onClick={onShare}
-          disabled={loading || !link}
-          style={{
-            width: '100%',
-            height: 44,
-            background: A.INK,
-            color: A.CANVAS,
-            border: 'none',
-            borderRadius: 12,
-            /* CAPS BUTTON: two points down, caps at 0.10em, height unchanged. */
-            fontSize: 12,
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.10em',
-            fontFamily: SANS,
-            cursor: loading ? 'default' : 'pointer',
-            opacity: loading || !link ? 0.5 : 1,
-          }}
-        >
-          {t('invite.unconnected.share')}
-        </button>
-      </div>
+      const { data, error } = await supabase.rpc('get_my_member_invites');
+      if (activeRef.current && !error && data && typeof data === 'object') setList(data as unknown as MemberInvites);
+    } catch { /* The form is independent from the list read. */ }
+    finally { if (activeRef.current) setLoading(false); }
+  }, []);
+  useEffect(() => {
+    activeRef.current = open && !guest && !!user;
+    if (!open) { viewRef.current = false; return; }
+    if (guest) { gate('other'); onClose(); return; }
+    if (!user) return;
+    setChannel('sms'); setName(''); setContacts({ sms: '', email: '' }); setResult(null); setBlurred(false); setToast(''); setList(EMPTY);
+    if (!viewRef.current) { viewRef.current = true; analyticsEvents.track('invite_sheet_viewed', { source }); }
+    void refresh();
+    void supabase.from('user_profiles').select('first_name, display_name').eq('id', user.id).maybeSingle().then(({ data }) => {
+      if (activeRef.current) setInviter(data?.first_name?.trim() || data?.display_name?.trim().split(/\s+/)[0] || '');
+    });
+    return () => { activeRef.current = false; };
+  }, [open, guest, user?.id, source, refresh, gate, onClose]);
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport; if (!vv) return;
+    const update = () => { const covered = window.innerHeight - vv.height - vv.offsetTop; setKeyboard(covered > 40 ? Math.max(0, covered) : 0); };
+    update(); vv.addEventListener('resize', update); vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
+  }, [open]);
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(''), 4000); return () => clearTimeout(id); }, [toast]);
+  useEffect(() => {
+    if (!focused || !keyboard) return;
+    const timer = requestAnimationFrame(() => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active?.closest('.mi-sheet')) return;
+      const button = active.closest('.mi-sheet')?.querySelector('[data-invite-send]');
+      button?.scrollIntoView?.({ block: 'nearest' });
+      active.scrollIntoView?.({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(timer);
+  }, [focused, keyboard, valid]);
+  const failure = result ? inviteErrorKey(result) : null;
+  const errorText = (r: MemberInviteResult, first = name) => say(`errors.${inviteErrorKey(r)}`, inviteErrorValues(r, first));
+  const richError = (r: MemberInviteResult) => {
+    const values = inviteErrorValues(r, name); const text = errorText(r);
+    const highlights = [values.name, values.joinedName, values.weekday, '20 invites'].filter(v => v && v !== 'them' && v !== 'They');
+    const re = new RegExp(`(${highlights.map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+    return text.split(re).map((part, i) => highlights.includes(part) ? <b key={i}>{part}</b> : part);
+  };
+  const changed = () => { setResult(null); setBlurred(false); };
+  const deliver = async (reminder?: MemberInviteRow) => {
+    if (sendLock.current || gate('other') || !user) return;
+    sendLock.current = true; setBusy(true); setResult(null);
+    try {
+      const targetChannel = reminder?.channel ?? channel;
+      const response = targetChannel === 'email'
+        ? await supabase.functions.invoke('send-member-invite', { body: reminder ? { invite_id: reminder.id } : { email: contact, first_name: name.trim() } })
+        : reminder ? await supabase.rpc('remind_member_invite', { p_invite_id: reminder.id })
+        : await supabase.rpc('create_member_invite', { p_channel: 'sms', p_contact: buildInviteContact('sms', contact), p_first_name: name.trim() });
+      const r = response.error ? { ok: false, error: 'send_failed' } : response.data as unknown as MemberInviteResult;
+      if (!r?.ok) {
+        const refusal = r ?? { ok: false, error: 'send_failed' };
+        if (reminder) setToast(errorText(refusal, reminder.first_name ?? '')); else setResult(refusal);
+        return;
+      }
+      if (targetChannel === 'sms') openInviteMessages(r.contact!, r.message!);
+      else setToast(r.first_name ? say('emailedTo', { name: r.first_name }) : say('emailed'));
+      analyticsEvents.track('invite_sent', { source, channel: targetChannel, is_reminder: !!r.is_reminder });
+      if (!reminder) { setName(''); setContacts({ sms: '', email: '' }); setBlurred(false); }
+      void refresh();
+    } catch { const r = { ok: false, error: 'send_failed' }; if (reminder) setToast(errorText(r)); else setResult(r); }
+    finally { sendLock.current = false; setBusy(false); }
+  };
+  const share = async () => {
+    if (sendLock.current || gate('other') || !user) return;
+    sendLock.current = true;
+    try {
+      const { data, error } = await supabase.rpc('create_generic_invite', { p_source: source });
+      const r = data as unknown as { ok: boolean; share_url: string; share_message?: string };
+      if (error || !r?.ok || !r.share_url) { setToast(say('errors.sendFailed')); return; }
+      const shared = await shareInvite({ share_url: r.share_url, share_message: r.share_message ?? r.share_url, invitee_name: 'a friend' });
+      if (shared) analyticsEvents.track('invite_sent', { source, channel: 'link', is_reminder: false });
+    } catch { setToast(say('errors.sendFailed')); } finally { sendLock.current = false; }
+  };
+  const Icon = channel === 'sms' ? MessageCircle : Mail;
+  const group = (joined: boolean) => {
+    const rows = list.rows.filter(r => !!r.joined_at === joined);
+    if (!rows.length) return null;
+    return <section data-invite-group={joined ? 'joined' : 'invited'}><div className="mi-group"><span>{say(joined ? 'joined' : 'invited')}</span><span>{rows.length}</span></div>{rows.map((r, i) => {
+      const display = r.joined_user?.display_name ?? r.first_name ?? r.contact_hint ?? '';
+      const method = r.kind === 'link' || r.joined_via === 'link' ? say('yourLink') : say(r.channel === 'email' ? 'email' : 'text');
+      return <div className={`mi-row ${i === 0 ? 'first' : ''}`} key={r.id} data-invite-row={r.id} onClick={joined && r.joined_user ? () => { onClose(); navigate(`/profile/${r.joined_user!.id}`); } : undefined} role={joined && r.joined_user ? 'button' : undefined} tabIndex={joined && r.joined_user ? 0 : undefined} onKeyDown={e => { if (joined && r.joined_user && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClose(); navigate(`/profile/${r.joined_user.id}`); } }}>
+        <div className="mi-avatar">{r.joined_user?.avatar_url ? <img src={r.joined_user.avatar_url} alt="" /> : display.split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase()}<span aria-hidden="true" className="mi-avatar-ring" /></div>
+        <div className="mi-person"><b>{display}</b><span>{joined ? `${say('joined')} ${inviteRelative(r.joined_at)} · ${method}` : `${method} · ${say(r.last_reminded_at ? 'reminded' : 'sentLower')} ${inviteRelative(r.last_reminded_at ?? r.sent_at)}`}</span></div>
+        {joined ? <span className="mi-joined"><Check size={13} />{say('joined')}</span> : r.next_remind_at && new Date(r.next_remind_at).getTime() > Date.now() ? <span className="mi-sent">{say('sent')}</span> : <button type="button" className="mi-pill" disabled={busy} onClick={() => void deliver(r)}>{say('remind')}</button>}
+      </div>;
+    })}</section>;
+  };
+  return <BottomSheet open={open && !guest} onClose={onClose} zIndexBase={10000} topRadius={24} maxHeight="85dvh" ariaLabelledBy="invite-friends-title" dismissDisabled={busy} style={{ bottom: keyboard, height: focused && keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : 'auto', maxHeight: keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : '85dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#0A0A0C', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+    <div className="mi-sheet"><header className="mi-head"><div><h2 id="invite-friends-title">{say('title')}</h2>{empty && <p>{say('body')}</p>}</div><button type="button" className="mi-close" disabled={busy} onClick={onClose} aria-label="Close"><X size={14} strokeWidth={2.6} /></button></header>
+      <div className="mi-scroll" onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false); }}>
+        {empty && (loading || list.invited + list.joined > 0) && <div className="mi-stats">{(['invited', 'joined'] as const).map(k => <div key={k} data-invite-figure={k}><b data-loading={loading}>{loading ? '–' : list[k]}</b><span>{say(k)}</span></div>)}</div>}
+        <div className="mi-segments">{(['sms', 'email'] as const).map(c => { const C = c === 'sms' ? MessageCircle : Mail; return <button type="button" key={c} aria-pressed={channel === c} disabled={busy} onClick={() => { setChannel(c); changed(); }}><C size={16} />{say(c === 'sms' ? 'text' : 'email')}</button>; })}</div>
+        <label className="mi-label" htmlFor="mi-name">{say('firstName')}</label><div className="mi-field"><input id="mi-name" value={name} maxLength={40} autoCapitalize="words" placeholder={say('firstNamePlaceholder')} readOnly={busy} onChange={e => { setName(e.target.value); changed(); }} /></div>
+        <label className="mi-label" htmlFor="mi-contact">{say(channel === 'sms' ? 'mobile' : 'email')}</label><div className={`mi-field ${blurred && contact && !valid ? 'bad' : ''}`}>{channel === 'sms' && <span className="mi-prefix">+44</span>}<input id="mi-contact" value={contact} inputMode={channel === 'sms' ? 'tel' : 'email'} autoComplete={channel === 'sms' ? 'tel' : 'email'} autoCapitalize="none" placeholder={say(channel === 'sms' ? 'mobilePlaceholder' : 'emailPlaceholder')} readOnly={busy} onChange={e => { setContacts(old => ({ ...old, [channel]: e.target.value })); changed(); }} onBlur={() => setBlurred(true)} aria-invalid={!!(blurred && contact && !valid)} /></div>
+        {blurred && contact && !valid && <div className="mi-field-error" role="alert"><AlertCircle size={16} />{say(channel === 'sms' ? 'invalidMobile' : 'invalidEmail')}</div>}
+        {valid && !result && <div className="mi-preview"><small>{say(channel === 'sms' ? 'theyGet' : 'emailPreview')}</small><p>{invitePreview(name, inviter)}</p></div>}
+        {result && <div className={`mi-info ${failure === 'sendFailed' ? 'failure' : ''}`} role="alert">{failure === 'sendFailed' && <AlertCircle size={16} />}<span>{richError(result)}</span></div>}
+        <button type="button" className="mi-send" data-invite-send disabled={busy || !valid || !!(failure && failure !== 'sendFailed')} onClick={() => void deliver()}>{busy && channel === 'email' ? <Loader2 size={18} className="animate-spin" /> : <Icon size={16} />}{busy && channel === 'email' ? say('sending') : failure === 'sendFailed' ? say('tryAgain') : say(channel === 'sms' ? 'openMessages' : 'sendInvite')}</button>
+        {empty && <><div className="mi-share"><Link2 size={16} /><div><b>{say('shareTitle')}</b><small>{say('shareBody')}</small></div><button type="button" className="mi-pill" onClick={() => void share()}>{say('share')}</button></div>
+          {loading ? <div data-invite-loading>{Array.from({ length: 4 }, (_, i) => <div className="mi-row mi-skeleton" key={i}><div className="mi-avatar" /><div className="mi-person"><i /><i /></div><i /></div>)}</div> : list.invited + list.joined === 0 ? <p className="mi-empty">{say('empty')}</p> : <>{group(true)}{group(false)}</>}
+        </>}
+      </div>{toast && <div className="mi-toast" role="status">{toast}</div>}
     </div>
-  );
+  </BottomSheet>;
 }
-
 export default InviteFriendsSheet;

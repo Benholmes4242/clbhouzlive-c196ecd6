@@ -38,6 +38,7 @@ export default function InviteLandingPage() {
     <PublicLanding
       href={href}
       inviteRef={inviteCode}
+      inviteLink={inviteCode ? `https://clbhouz.co.uk/i/${inviteCode}` : undefined}
       eyebrow="you've been invited"
       eyebrowNote="A friend invited you to clbhouz. Discover courses, follow the tours, and compare rounds."
     />

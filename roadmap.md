@@ -1,3 +1,8 @@
+# Brief 163 — Invite friends by text or email
+- [ ] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
+- [ ] Add email/opt-out functions, Activity routes and silent saved-link claiming.
+- [ ] STOP: brief163.test.tsx:53:440 receipt assertion expected a .mi-toast node, got null under the required empty translation mock (32/33). No retry, related run, shards or deployment. Pending the toast-assertion ruling and the deleted SentInvitesSheet eyebrow-fixture ruling.
+
 # Brief 161 — Request a course and live-course notifications
 - [ ] Rebuild the signed-off request sheet and its sent, duplicate, failure, keyboard and locked-sending states; preserve guest/draft/home-club behavior.
 - [ ] Record plain-request followers in request-course; pass resolved course ids through both admin plain-request paths.

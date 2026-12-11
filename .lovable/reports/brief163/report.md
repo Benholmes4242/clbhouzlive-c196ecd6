@@ -1,3 +1,60 @@
+# Brief 163 — Invite friends by text or email
+
+Status: **STOPPED**, see stop.md. Baseline **13,558 / 1,117**; focused **32/33**. Proposed inventory after the current changes is **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). This is arithmetic, not a verified full-suite total.
+
+## Work present, not fully verified
+Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
+
+## Clipboard
+There is no implemented clipboard.get API in this build's Median bridge types or callers. Section 5b uses localStorage only, once per member within thirty days, marks the attempt regardless of claim result, and removes saved attribution. Browser clipboard is written only on a download tap, never read on startup. No native clipboard prompt or real claim was checked.
+
+## Locales
+No locale keys were removed. Old keys remain, including invite.toast.createFailed used by RecentlyPlayedFeed. Added/updated invite.* contains the signed-off sheet/error copy. No hypothetical count was inserted in copy; daily-limit 20 is the explicit server rule.
+
+## Tests and deployments
+No existing test was edited. Only the §9-authorised file was deleted. No related run or shard started. No function deployment requested after the STOP. Pending deployments: send-member-invite, invite-optout, and process-push-queue (it consumes notifRoute.ts).
+
+## Changed/deleted inventory
+```text
+M	roadmap.md
+M	src/App.tsx
+D	src/components/invite/ConnectedInviteState.tsx
+M	src/components/invite/InviteFriendsSheet.tsx
+D	src/components/invite/inviteConnected.css
+D	src/components/invite/inviteSheetRules.ts
+D	src/components/invite/useInvitableFriends.ts
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/InviteCard.tsx
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/InviteProgressPanel.tsx
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/InviteToClbhouzV2.tsx
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/SentInvitesSheet.tsx
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/invitePresentation.tsx
+D	src/components/profile/handicap/whs/sections/invite-to-clbhouz/inviteTiers.ts
+M	src/features/activity-v2/components/ledgerKinds.tsx
+M	src/features/activity-v2/utils/activityLinks.ts
+M	src/lib/whs/share.ts
+M	src/locales/en/common.json
+M	src/pages/AppDownloadGate.tsx
+M	src/pages/public/InviteLandingPage.tsx
+M	src/pages/public/JoinLandingPage.tsx
+D	src/test/if1InviteSheet.test.tsx
+M	supabase/functions/_shared/notifRoute.ts
+.lovable/reports/brief163/deleted-test.json
+.lovable/reports/brief163/focused.json
+.lovable/reports/brief163/stop.md
+src/components/invite/inviteClaim.ts
+src/components/invite/memberInviteRules.ts
+src/components/invite/memberInvites.css
+src/components/invite/useInviteClaim.ts
+src/test/brief163.test.tsx
+supabase/functions/invite-optout/index.ts
+supabase/functions/send-member-invite/index.ts
+supabase/functions/send-member-invite/inviteEmail.ts
+```
+
+## Deleted test disclosure
+`src/test/if1InviteSheet.test.tsx`: **36 → 0** cases, deleted as expressly authorised by §9 because all cases encode the retired England Golf sheet. Their original assertions are quoted verbatim below; no remaining assertion was rewritten.
+
+```tsx
 import React from 'react';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { describe,it,expect,vi,beforeEach,afterEach } from 'vitest';
@@ -70,4 +127,4 @@ describe('IF1 actions and reminder gate',()=>{
  it('thrown create failures do not stop successful bulk invites',async()=>{h.friends=[friend(1),friend(2)];h.create.mockRejectedValueOnce(new Error('failed'));mount();fireEvent.click(screen.getByRole('button',{name:'Invite all 2'}));await waitFor(()=>expect(h.bulk).toHaveBeenCalledTimes(1));expect(h.error).toHaveBeenCalledWith("Couldn't create 1 invite.");});
  it('all failures produce no share call',async()=>{h.friends=[friend(1),friend(2)];h.create.mockResolvedValue({ok:false});mount();fireEvent.click(screen.getByRole('button',{name:'Invite all 2'}));await waitFor(()=>expect(h.error).toHaveBeenCalledWith("Couldn't create 2 invites."));expect(h.bulk).not.toHaveBeenCalled();});
  it('search filters invited and pending and hides empty groups',async()=>{h.friends=[friend(1,'Club Person',{friend_home_club:'Sundridge Park GC'}),friend(2,'Playing Person'),friend(3,'Invited Person')];h.sent=[sent(3,2)];const {container}=mount();fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Invited'}});await waitFor(()=>expect(container.querySelector('[data-invite-group="club"]')).toBeNull());expect(container.querySelector('[data-invite-group="playing"]')).toBeNull();expect(container.querySelector('[data-invite-group="invited"]')).not.toBeNull();expect(screen.getByRole('button',{name:'Invite all 2'})).toBeInTheDocument();});
-});
+});```

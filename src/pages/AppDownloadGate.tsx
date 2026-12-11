@@ -7,6 +7,7 @@
  * The homepage no longer mirrors BootHold's identity band.
  */
 import React from 'react';
+import { copyInviteForDownload } from '@/components/invite/inviteClaim';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { resolveGateState } from './gate/gateRoutes';
@@ -33,17 +34,18 @@ function useStoreLinks() {
 }
 type Placement = 'hero' | 'final' | 'nav' | 'how' | 'lookup';
 const trackStoreTap = (store: 'app_store' | 'play_store', placement: Placement) => { void analyticsEvents.track('store_link_tapped',{surface:'download_gate',store,placement}); };
-function StoreBadges({ appStore,play,placement }: { appStore:string; play:string; placement:'hero'|'final' }) {
+function StoreBadges({ appStore,play,placement,inviteLink }: { appStore:string; play:string; placement:'hero'|'final'; inviteLink?:string }) {
   const { t } = useTranslation('common');
-  return <div className="badges" data-store-badges="" id={placement === 'hero' ? 'get' : undefined} style={{display:'flex',flexWrap:'wrap',justifyContent:placement === 'hero' ? 'center' : 'flex-start',gap:10}}>{(['app_store','play_store'] as const).map(store => { const apple=store === 'app_store'; const label=t(apple ? 'gate.appStore' : 'gate.googlePlay',{defaultValue:apple ? 'Download clbhouz on the App Store' : 'Get clbhouz on Google Play'}); return <a key={store} href={apple ? appStore : play} aria-label={label} onClick={() => trackStoreTap(store,placement)}><img src={apple ? '/brand/apple-app-store-badge.svg' : '/brand/google-play-badge.svg'} alt={label} style={{display:'block',height:52,width:'auto'}} draggable={false}/></a>; })}</div>;
+  return <div className="badges" data-store-badges="" id={placement === 'hero' ? 'get' : undefined} style={{display:'flex',flexWrap:'wrap',justifyContent:placement === 'hero' ? 'center' : 'flex-start',gap:10}}>{(['app_store','play_store'] as const).map(store => { const apple=store === 'app_store'; const label=t(apple ? 'gate.appStore' : 'gate.googlePlay',{defaultValue:apple ? 'Download clbhouz on the App Store' : 'Get clbhouz on Google Play'}); return <a key={store} href={apple ? appStore : play} aria-label={label} onClick={() => { copyInviteForDownload(inviteLink); trackStoreTap(store,placement); }}><img src={apple ? '/brand/apple-app-store-badge.svg' : '/brand/google-play-badge.svg'} alt={label} style={{display:'block',height:52,width:'auto'}} draggable={false}/></a>; })}</div>;
 }
 const AppDownloadGate: React.FC = () => {
   const location=useLocation(); const { t,i18n }=useTranslation('common'); const locale=i18n?.language || 'en';
   const state=React.useMemo(() => resolveGateState(location.pathname),[location.pathname]); const {data:ctx}=useGateContext(state);
   const links=useStoreLinks(); const figures=useWebHomeFigures();
   React.useEffect(() => { if (state.kind === 'invite' && state.code) safeLocalStorage.set('clbhouz_invite_ref',state.code); },[state]);
+  const inviteLink=state.kind === 'invite' ? `https://clbhouz.co.uk/i/${state.code}` : undefined;
   /** One shared Get the app action: store on phones/tablets, badges elsewhere. */
-  const getApp=(placement:Placement) => (e:React.MouseEvent) => { e.preventDefault(); const os=detectPlatform();
+  const getApp=(placement:Placement) => (e:React.MouseEvent) => { e.preventDefault(); copyInviteForDownload(inviteLink); const os=detectPlatform();
     if (os === 'other') { scrollToSection('download'); return; }
     const store=os === 'ios' ? 'app_store' : 'play_store'; trackStoreTap(store,placement); window.location.assign(os === 'ios' ? links.appStore : links.play); };
   React.useEffect(() => { const id=decodeURIComponent(window.location.hash.slice(1)); if (!id) return; const raf=requestAnimationFrame(() => { scrollToSection(id,{instant:true}); }); return () => cancelAnimationFrame(raf); },[]);
@@ -57,9 +59,9 @@ const AppDownloadGate: React.FC = () => {
   const usable=!figures.isError && !!figures.data && Number(figures.data.courses_total) > 0; const count=usable && figures.data ? fmt(Number(figures.data.courses_total),locale) : null;
   const brand=<Brand mark={MARK} word={wordmark.url}/>;
   return <div className="web-home"><HomeNav brand={brand} onGetApp={getApp('nav')}/>
-    <HomeHero head={head} headSoft={headSoft} lede={lede} badges={<StoreBadges {...links} placement="hero"/>} fine={say('fine','No handicap needed.')}/>
+    <HomeHero head={head} headSoft={headSoft} lede={lede} badges={<StoreBadges {...links} inviteLink={inviteLink} placement="hero"/>} fine={say('fine','No handicap needed.')}/>
     <RecentBelt/><CourseLookup count={count} onGetApp={getApp('lookup')}/><ProofSection figures={usable && figures.data ? figures.data : null}/><WhySection/>
-    <BusinessSection/><HowSection onGetApp={getApp('how')}/><FaqSection/><FinalSection badges={<StoreBadges {...links} placement="final"/>}/>
+    <BusinessSection/><HowSection onGetApp={getApp('how')}/><FaqSection/><FinalSection badges={<StoreBadges {...links} inviteLink={inviteLink} placement="final"/>}/>
     <HomeFooter brand={brand} terms={t('gate.terms',{defaultValue:'Terms'})} privacy={t('gate.privacy',{defaultValue:'Privacy'})}/></div>;
 };
 export default AppDownloadGate;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { copyInviteForDownload } from '@/components/invite/inviteClaim';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -45,7 +46,7 @@ export default function JoinLandingPage() {
     fetchDownloadUrl().then(setHref);
   }, [ref]);
 
-  return <PublicLanding href={href} inviteRef={ref ?? undefined} />;
+  return <PublicLanding href={href} inviteRef={ref ?? undefined} inviteLink={ref ? `https://clbhouz.co.uk/join?ref=${encodeURIComponent(ref)}` : undefined} />;
 }
 
 const REASONS: Array<[string, string]> = [
@@ -54,10 +55,11 @@ const REASONS: Array<[string, string]> = [
   ['23,000 courses, measured from real rounds', 'How each one plays, hole by hole, and what the golfers who played it made of it.'],
 ];
 
-function GetApp({ href, style }: { href: string; style?: React.CSSProperties }) {
+function GetApp({ href, style, inviteLink }: { href: string; style?: React.CSSProperties; inviteLink?: string }) {
   return (
     <a
       href={href}
+      onClick={() => copyInviteForDownload(inviteLink)}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -83,11 +85,13 @@ export function PublicLanding({
   eyebrow,
   eyebrowNote,
   inviteRef,
+  inviteLink,
 }: {
   href: string;
   eyebrow?: string;
   eyebrowNote?: string;
   inviteRef?: string;
+  inviteLink?: string;
 }) {
   const [name, setName] = useState<string | null>(null);
 
@@ -170,7 +174,7 @@ export function PublicLanding({
           Connect your official handicap once. Your rounds arrive on their own, measured against the course you played them on.
         </p>
 
-        <GetApp href={href} style={{ marginTop: 26 }} />
+        <GetApp href={href} inviteLink={inviteLink} style={{ marginTop: 26 }} />
         <div style={{ marginTop: 10, fontSize: 12, color: inkWithAlpha(INK, 0.42) }}>Free on the App Store</div>
 
         <div style={{ position: 'relative', marginTop: 36, width: 300, height: 440 }}>
@@ -247,7 +251,7 @@ export function PublicLanding({
           ))}
         </div>
 
-        <GetApp href={href} style={{ marginTop: 28 }} />
+        <GetApp href={href} inviteLink={inviteLink} style={{ marginTop: 28 }} />
 
         <div style={{ marginTop: 44, fontSize: 15, fontWeight: 600 }}>
           stay in play<span style={{ color: AMBER }}>.</span>

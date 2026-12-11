@@ -4,7 +4,7 @@ export async function shareInvite(invite: {
   share_url: string;
   share_message: string;
   invitee_name: string;
-}): Promise<void> {
+}): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.share) {
     try {
       await navigator.share({
@@ -13,17 +13,19 @@ export async function shareInvite(invite: {
         url: invite.share_url,
       });
       toast.success(`Shared invite to ${firstName(invite.invitee_name)}`);
-      return;
+      return true;
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
+      if ((err as Error).name === 'AbortError') return false;
       // fall through to clipboard
     }
   }
   try {
     await navigator.clipboard.writeText(invite.share_message);
     toast.success('Invite copied — paste it anywhere');
+    return true;
   } catch {
     toast.error("Couldn't share invite");
+    return false;
   }
 }
 
