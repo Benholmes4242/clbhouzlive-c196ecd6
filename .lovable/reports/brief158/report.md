@@ -55,3 +55,13 @@ Related run: 7,053 / 7,054 across 510 files — **one unexpected failure, see st
 - Toast copy in the new actions hook is the English text from §8 rather than a `t()` call (hooks have no `t`); the same keys exist in the locale file.
 - The message drawn above the menu overlay is a DOM clone of the pressed bubble at its rect.
 - Not checked visually: signed-in Messages screens could not be opened in the sandbox (no sign-in).
+
+## Committed shard JSONs (follow-up rerun, 11 Dec 2026)
+
+Earlier committed s1–s4.json were the 16:37 run (s4 3,544/3,545). Rerun foreground, `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json`, each JSON committed before the next shard:
+
+- s1: 3,251 / 3,251 (279 files)
+- s2: 3,307 / 3,307 (279 files)
+- s3: 3,370 / 3,370 (279 files)
+- s4: 3,545 / 3,545 (276 files)
+- Total: 13,473 / 13,473 across 1,113 files. Matches the earlier passing rerun; no code or test changes.
