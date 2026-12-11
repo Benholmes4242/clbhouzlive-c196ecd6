@@ -295,7 +295,7 @@ export function RequestCourseSheet({ open, onOpenChange, prefillName, homeClub =
         </>
       )}
 
-      <div data-request-course-footer style={{ flex: 'none', padding: `${success ? 20 : 16}px 16px ${keyboardInset ? 12 : 'calc(env(safe-area-inset-bottom, 0px) + 12px)'}` }}>
+      <div data-request-course-footer style={{ flex: 'none', paddingTop: success ? 20 : 16, paddingRight: 16, paddingLeft: 16, paddingBottom: keyboardInset ? 12 : 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
         {failed && !success && (
           <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 12, color: FAILURE, fontSize: 13, lineHeight: 1.4 }}>
             <AlertCircle size={16} strokeWidth={2.4} style={{ flex: 'none', marginTop: 1 }} aria-hidden="true" />
