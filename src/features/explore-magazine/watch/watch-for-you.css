@@ -11,20 +11,22 @@
 .watch-fy-frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .watch-fy-frame-badge{position:absolute;inset:0;z-index:2;pointer-events:none}
 .watch-fy-tile-title{margin-top:7px;font-size:12.5px;font-weight:600;line-height:1.3;min-height:calc(12.5px * 1.3 * 2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.watch-fy-tile-who{margin-top:3px;font-size:11.5px;color:rgba(248,250,252,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-fy-tile-who{margin-top:3px;font-size:11.5px;color:rgba(248,250,252,.5);display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
 .watch-fy-dim{color:rgba(248,250,252,.4)}
 .watch-fy-sublabel{padding:16px 16px 10px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1;color:rgba(248,250,252,.55)}
-.watch-fy-coach{flex:none;width:236px;border-radius:18px;background:linear-gradient(180deg,#1E1E24 0%,#17171C 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:14px;cursor:pointer;color:#F8FAFC}
+.watch-fy-coach{flex:none;width:300px;border-radius:18px;background:linear-gradient(180deg,#1E1E24 0%,#17171C 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:14px;cursor:pointer;color:#F8FAFC}
 .watch-fy-coach-row{display:flex;gap:11px;align-items:center}
 .watch-fy-coach-avatar{width:46px;height:46px;border-radius:14px;overflow:hidden;flex:none;background:#26262C;display:grid;place-items:center}
 .watch-fy-coach-avatar>img{width:100%;height:100%;object-fit:cover}.watch-fy-coach-avatar>svg{width:60%;height:60%}
 .watch-fy-coach-text{min-width:0;flex:1}
 .watch-fy-coach-name{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watch-fy-coach-line{margin-top:2px;font-size:11.5px;color:rgba(248,250,252,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.watch-fy-coach-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1)}
+.watch-fy-coach-foot{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1)}
 .watch-fy-coach-foot b{display:block;font-size:16px;font-weight:700;line-height:1.2}
-.watch-fy-coach-foot i{display:block;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.watch-fy-follow{cursor:pointer;font:inherit;height:auto;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;line-height:1.2;color:#F8FAFC;background:transparent}
+.watch-fy-coach-foot b{font-variant-numeric:tabular-nums}
+.watch-fy-coach-foot i{display:block;margin-top:2px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,250,252,.5)}
+.watch-fy-coach-foot>.watch-fy-follow{margin-left:auto;flex:none}
+.watch-fy-follow{cursor:pointer;font:inherit;height:auto;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;line-height:1.2;color:#F8FAFC;background:transparent}
 .watch-fy-follow[aria-pressed=true]{color:rgba(248,250,252,.62);border-color:rgba(255,255,255,.14)}
 .watch-fy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start;padding:0 16px 2px}
 .watch-fy-end{margin:26px 16px 6px}
@@ -48,3 +50,20 @@
 .watch-fy-biz-logo{border-radius:12px;position:relative}
 .watch-fy-biz-name{display:flex;align-items:center;gap:4px;min-width:0}.watch-fy-biz-name>.watch-fy-coach-name{min-width:0}
 .watch-fy-biz-tick{display:inline-block;vertical-align:top;margin-left:2px}
+
+/* Brief 155 §2 — the playing featured card keeps its words: own layers above the video. */
+.watch-fy-ten .clb-ten-card{isolation:isolate}
+.watch-fy-ten .clb-ten-fade,.watch-fy-ten .clb-ten-rank,.watch-fy-ten .clb-ten-bottom,.watch-fy-ten .watch-fy-duration{transform:translateZ(0)}
+/* Brief 155 §3/§4 — chip heading count and the empty / error block. */
+.watch-fy-count{margin-top:6px;font-size:12.5px;line-height:1.3;color:rgba(248,250,252,.55);font-variant-numeric:tabular-nums}
+.watch-fy-empty{padding:40px 32px;text-align:center}
+.watch-fy-empty-title{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.25;color:#F8FAFC;overflow-wrap:anywhere}
+.watch-fy-empty-line{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:rgba(248,250,252,.62)}
+.watch-fy-empty-action{margin-top:18px;cursor:pointer;font:inherit;height:auto;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;line-height:1.2;color:#F8FAFC;background:transparent}
+/* Brief 155 §6 — a lone coach / club card runs full width. */
+.watch-fy-rail[data-single="true"]>.watch-fy-coach{width:100%}
+/* Brief 155 §7 — names shorten; the tick / PRO mark and meta stay on the line. */
+.watch-fy-tile-who .pro-inline-name.pro-inline-name,[data-watch-sub="creator"] .pro-inline-name.pro-inline-name{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.watch-fy-tile-who .pro-inline-text.pro-inline-text,[data-watch-sub="creator"] .pro-inline-text.pro-inline-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.watch-fy-tile-who .pro-inline-name>:not(.pro-inline-text),[data-watch-sub="creator"] .pro-inline-name>:not(.pro-inline-text){flex:none}
+.watch-fy-tile-who>:not(.pro-inline-name),[data-watch-sub="creator"]>:not(.pro-inline-name){flex:none}

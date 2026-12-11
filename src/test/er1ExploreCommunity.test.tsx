@@ -61,7 +61,7 @@ describe('ER1 Explore', () => {
   });
   it('shows six loading squares', () => { f.fetched = false; const { container } = mount('community'); expect(container.querySelectorAll('[data-watch-grid-shell="community"] > div')).toHaveLength(6); });
   it('retries community errors', () => { f.error = true; mount('community'); fireEvent.click(screen.getByRole('button', { name: 'Try again' })); expect(f.retry).toHaveBeenCalledOnce(); });
-  it('shows the existing empty state', () => { mount('community'); expect(screen.getByText('Nothing here yet. Try another filter.')).toBeTruthy(); });
+  it('shows the existing empty state', () => { const { container } = mount('community'); expect(container.querySelector('[data-watch-empty-title]')?.textContent).toBe('No moments yet'); });
   it.each(['all', 'quick', 'long'])('excludes own personal videos before rendering %s', (filter) => {
     f.rows = [row('own-short', 60, 'me'), row('own-long', 500, 'me'), row('other-short', 60), row('other-long', 500)];
     const { container } = mount(filter);
@@ -72,10 +72,10 @@ describe('ER1 Explore', () => {
     f.rows = [row('fallback-own', 60, 'me', { post_user_id: null, actor_id: 'me' }), row('business', 60, 'me', { actor_type: 'business', business_name: 'business' })];
     const { container } = mount('quick'); expect(container.textContent).not.toContain('fallback-own'); expect(container.textContent).toContain('business');
   });
-  it('counts only the displayed Shorts', () => { f.rows = [row('own', 60, 'me'), row('other', 60)]; const { container } = mount('quick'); expect(container.querySelector('[data-watch-count]')?.textContent).toBe('1 clips'); });
+  it('counts only the displayed Shorts', () => { f.rows = [row('own', 60, 'me'), row('other', 60)]; const { container } = mount('quick'); expect(container.querySelector('[data-fy-count]')?.textContent).toBe('1 video'); });
   it('Showing n excludes own Shorts while more pages remain', () => {
     f.more = true;
-    f.rows = [row('own', 60, 'me'), row('a', 60), row('b', 60)]; const { container } = mount('quick'); expect(container.querySelector('[data-watch-count]')?.textContent).toBe('Showing 2');
+    f.rows = [row('own', 60, 'me'), row('a', 60), row('b', 60)]; const { container } = mount('quick'); expect(container.querySelector('[data-fy-count]')?.textContent).toBe('Showing 2');
   });
   it.each(['all', 'quick', 'long', 'community'])('search preserves own videos from %s', (filter) => {
     f.rows = [row('own-short', 60, 'me'), row('own-long', 500, 'me')]; const { container } = mount(filter);
@@ -106,7 +106,7 @@ describe('ER1 Explore', () => {
   it('CM1 video length uses the Shorts duration badge and has no play circle', () => {
     f.moments = [{ ...moment('video', 'other', '2026-11-02', true), durationSeconds: 24 }];
     const { container } = mount('community');
-    expect(container.querySelector('[data-watch-badge="duration"]')?.textContent).toBe('0:24');
+    expect(container.querySelector('[data-watch-duration]')?.textContent).toBe('0:24');
     expect(container.querySelector('[data-community-play]')).toBeNull();
   });
 });

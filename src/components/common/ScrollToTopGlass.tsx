@@ -65,14 +65,14 @@ const ScrollToTopGlass = () => {
     <div 
       className={`
         fixed
-        bottom-24
-        right-4
         z-[39]
         transition-all
         duration-200
         ease-out
         ${visible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'}
       `}
+      /* Brief 155 §8: 12px in, 12px above the nav (32px when the nav is hidden). */
+      style={{ right: 12, bottom: 'calc(var(--nav-pill-h, 60px) + 32px)' }}
     >
       <button
         type="button"
@@ -80,9 +80,6 @@ const ScrollToTopGlass = () => {
         aria-label="Back to top"
         className="
           pointer-events-auto
-          h-10
-          w-10
-          rounded-full
           flex
           items-center
           justify-center
@@ -93,14 +90,17 @@ const ScrollToTopGlass = () => {
         "
         style={{ 
           WebkitTapHighlightColor: 'transparent',
-          background: 'rgba(0, 0, 0, 0.28)',
-          backdropFilter: 'blur(22px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
+          width: 46,
+          height: 46,
+          borderRadius: 16,
+          background: 'rgba(14, 14, 16, 0.84)',
+          backdropFilter: 'blur(22px) saturate(150%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+          border: '1px solid rgba(255, 255, 255, 0.10)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
         }}
       >
-        <ChevronUp className="h-4 w-4 text-white" />
+        <ChevronUp size={18} className="text-white" />
       </button>
     </div>,
     document.body

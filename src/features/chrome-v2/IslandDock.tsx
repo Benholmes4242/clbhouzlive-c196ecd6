@@ -12,12 +12,17 @@ import './island-dock.css';
 import { measureIslandBoundary } from './islandBoundary';
 
 /** `suppressed` forces shown = false (another bar is docked); the observer is untouched. */
-export function IslandDock({ anchorRef, children, suppressed = false }: { anchorRef: RefObject<HTMLElement>; children: (shown: boolean) => ReactNode; suppressed?: boolean }) {
+export function IslandDock({ anchorRef, children, suppressed = false, onShownChange }: { anchorRef: RefObject<HTMLElement>; children: (shown: boolean) => ReactNode; suppressed?: boolean; onShownChange?: (shown: boolean) => void }) {
   const condensed = useIslandsCondensed();
   const [past, setPast] = useState(false);
   const [focused, setFocused] = useState(false);
   const releaseRef = useRef<(() => void) | null>(null);
   const shown = !suppressed && (focused || (past && !condensed));
+
+  /* Brief 155: callers that paint behind the dock (DockBlur) follow its visibility. */
+  const shownChangeRef = useRef(onShownChange);
+  shownChangeRef.current = onShownChange;
+  useEffect(() => { shownChangeRef.current?.(shown); }, [shown]);
 
   const observerRef = useRef<IntersectionObserver | null>(null);
   const observedRef = useRef<HTMLElement | null>(null);

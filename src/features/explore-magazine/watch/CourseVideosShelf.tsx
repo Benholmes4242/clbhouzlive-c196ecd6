@@ -16,12 +16,11 @@ import { useCourseVideos } from './useWatchMiddle';
 import { showsCourseShelf, whoLine } from './watchMiddle';
 import { openVideoList } from './openVideoList';
 import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
-import { GlassDurationBadge } from '@/components/media/GlassDurationBadge';
+import { WatchDurationBadge } from './WatchDurationBadge';
 /* WS5: the Shorts tile size (QH_W × QH_H in WatchFeed.tsx) and its badge props.
    Literals, not imports: WatchFeed imports this file, so importing back would be circular. */
 const TILE_W = 156; // = QH_W
 const TILE_H = 248; // = QH_H
-const SHELF_BADGE = { placement: 'top-right', top: 6, right: 6 } as const; // = WatchFeed SHELF_BADGE
 
 let viewedThisSession = false;
 /** Test hook: reset the once-per-session flag. */
@@ -115,7 +114,7 @@ export function CourseVideosShelf({ userId, onDepart }: { userId: string | null 
                 : <video src={`${row.media_url}#t=0.1`} muted playsInline preload="metadata" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : null}
             <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.82))' }} />
-            <span data-course-badge style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}><GlassDurationBadge seconds={row.duration_seconds ?? null} {...SHELF_BADGE} /></span>
+            <span data-course-badge style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}><WatchDurationBadge seconds={row.duration_seconds ?? null} /></span>
             <span style={{ position: 'absolute', left: 10, right: 10, bottom: 10, zIndex: 1 }}>
               <span data-course-name style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 12.5, fontWeight: 700, lineHeight: 1.25, textShadow: '0 1px 4px rgba(0,0,0,0.7)' }}>
                 <MapPin size={11} style={{ display: 'inline', verticalAlign: '-1px', marginRight: 4 }} aria-hidden />

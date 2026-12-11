@@ -6,12 +6,16 @@ import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RailChips, type RailChipOption } from '@/components/ui/RailChips';
 import { IslandDock } from '@/features/chrome-v2/IslandDock';
+import { DockBlur } from '@/features/tourhub/_shared/DockBlur';
+import { Z } from '@/config/zIndex';
 
 export function ExploreTopControls({ query, onQuery, options, value, onChange, ariaLabel, placeholder }: {
   query: string; onQuery: (value: string) => void; options: RailChipOption[];
   value: string; onChange: (value: string) => void; ariaLabel: string; placeholder: string; sticky?: boolean;
 }) {
   const [opened, setOpened] = useState(() => !!query);
+  /* Brief 155 §1: the frosted band follows the dock; it is a sibling because the dock is transformed. */
+  const [docked, setDocked] = useState(false);
   const searchOpen = opened || !!query;
   const rowRef = useRef<HTMLDivElement>(null);
   const dockRowRef = useRef<HTMLDivElement>(null);
@@ -49,5 +53,5 @@ export function ExploreTopControls({ query, onQuery, options, value, onChange, a
       </>}
     </div>
   );
-  return <>{renderRow(false)}<IslandDock anchorRef={rowRef}>{(shown) => renderRow(true, shown)}</IslandDock></>;
+  return <>{renderRow(false)}<DockBlur visible={docked} rowHeight={34} zIndex={Z.header - 2} /><IslandDock anchorRef={rowRef} onShownChange={setDocked}>{(shown) => renderRow(true, shown)}</IslandDock></>;
 }

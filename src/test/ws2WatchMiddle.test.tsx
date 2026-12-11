@@ -252,11 +252,11 @@ describe('WS5 one badge, one tile width', () => {
     f.clips.data = { pages: [[hub('clip1', 60)]] };
     const shelf = wrap(<WatchFeed userId="me" onDepart={() => {}} />);
     const b = badgeIn(shelf.container.querySelector('[data-watch-card="quick"]')!, '1:00');
-    expect([b.style.top, b.style.right, b.style.bottom]).toEqual(['6px', '6px', '']);
+    expect([b.style.top, b.style.right, b.style.bottom]).toEqual(['7px', '7px', '']);
     shelf.unmount();
     const grid = wrap(<WatchFeed userId="me" initialFilter="quick" onDepart={() => {}} />);
     const tile = grid.container.querySelector('[data-watch-card="quick"]')!;
-    expect(tile.querySelector('[data-watch-badge="duration"]')).not.toBeNull();
+    expect(tile.querySelector('[data-watch-duration]')).not.toBeNull();
   });
   it('a GlassDurationBadge caller without the new prop still sits bottom-right', () => {
     const { container } = render(<GlassDurationBadge seconds={75} />);
@@ -269,7 +269,7 @@ describe('WS5 one badge, one tile width', () => {
     expect([tile.style.width, tile.style.height, tile.style.borderRadius]).toEqual(['156px', '248px', '12px']);
     expect(tile.querySelector('[data-duration]')).toBeNull();
     const b = badgeIn(tile, '0:26');
-    expect([b.style.top, b.style.right, b.style.bottom]).toEqual(['6px', '6px', '']);
+    expect([b.style.top, b.style.right, b.style.bottom]).toEqual(['7px', '7px', '']);
   });
 });
 

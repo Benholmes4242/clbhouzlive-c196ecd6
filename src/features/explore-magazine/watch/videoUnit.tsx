@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { r } from '@/lib/radius';
 
-import { GlassDurationBadge } from '@/components/media/GlassDurationBadge';
+import { WatchDurationBadge } from './WatchDurationBadge';
 import { autoplayBlocked } from '@/components/explore-tab-new/courseled/reviewVideoAutoplay';
 import { registerRailVideo } from '@/components/explore-tab-new/courseled/mediaRailAutoplay';
 import { attachTileHls } from '@/components/explore-tab-new/courseled/tileHlsPlayer';
@@ -42,7 +42,16 @@ const INSET = 16;
 export function videoTitle(row: HubRpcRow, fallback: string, detailsTitle?: string | null): string {
   if (detailsTitle?.trim() || row.video_details_title?.trim()) return (detailsTitle || row.video_details_title || '').trim();
   const stripped = row.post_content ? stripMentionMarkup(String(row.post_content)).trim() : '';
-  return stripped || row.course_name || fallback;
+  return stripped || row.course_name || datedTitle(row.post_created_at) || fallback;
+}
+
+/** Brief 155 §7 — an untitled, courseless video names its posted date: "Video from 2 Dec" (year when not this year). */
+export function datedTitle(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime()) || d.getTime() <= 0) return null;
+  const opts: Intl.DateTimeFormatOptions = d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
+  return `Video from ${d.toLocaleDateString('en-GB', opts)}`;
 }
 
 export function creatorName(row: HubRpcRow): string {
@@ -291,7 +300,7 @@ export function VideoCard({
         {autoplay ? <AutoplayLayer hlsUrl={hlsFor(row)} poster={poster} /> : null}
         {/* The duration chip stays ABOVE the playing frame. */}
         <span style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
-          <GlassDurationBadge seconds={row.duration_seconds ?? null} />
+          <WatchDurationBadge seconds={row.duration_seconds ?? null} />
         </span>
         {!rail && progress != null ? <WatchProgressBar fraction={progress} /> : null}
       </div>

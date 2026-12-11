@@ -24,7 +24,7 @@ import { businessInitials } from '@/features/find-people/findPeopleRules';
 import { ActiveAvatarDoor, ActiveRing } from '@/features/find-people/ActiveRing';
 import { useRecentActivity, type RecentActivity } from '@/features/find-people/useRecentActivity';
 import { ShelfHeading } from './CourseVideosShelf';
-import { GlassDurationBadge } from '@/components/media/GlassDurationBadge';
+import { WatchDurationBadge } from './WatchDurationBadge';
 import { Button } from '@/components/ui/button';
 import './spotlight.css';
 import { useCreatorVideos, useWatchSpotlights } from './useWatchBottom';
@@ -196,7 +196,7 @@ function SpotlightCard({ row, activity, visitKey, position, onDepart }: { row: S
                 >
                   {v.poster_url ? <img src={v.poster_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
                   <span style={{ position: 'absolute', inset: 0 }}>
-                    <GlassDurationBadge seconds={v.duration_seconds} placement="top-right" top={6} right={6} />
+                    <WatchDurationBadge seconds={v.duration_seconds} />
                   </span>
                 </button>
               );

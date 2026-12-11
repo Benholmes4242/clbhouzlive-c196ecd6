@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlayerSilhouette } from '@/components/ui/PlayerSilhouette';
-import { GlassDurationBadge } from '@/components/media/GlassDurationBadge';
+import { WatchDurationBadge } from './WatchDurationBadge';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import type { HubRpcRow } from '@/features/watch-v2/utils/toFeedPost';
 import { useActiveActor } from '@/context/ActiveActorContext';
@@ -16,22 +16,32 @@ import { postAuthor } from '@/lib/postAuthor';
 import { toast } from '@/lib/toast';
 import { AutoplayLayer, PosterFallback, creatorName, hlsFor, posterFor, videoTitle } from './videoUnit';
 import { shortAge } from './watchMiddle';
-import { videoCountLabel, type CoachWithVideos } from './forYouRules';
+import { cardLatest, cardLikes, videoCountLabel, type CoachWithVideos } from './forYouRules';
 import { BusinessTick } from './forYouBusiness';
 import './watch-for-you.css';
 
 export const FY_BADGE = { placement: 'top-right', top: 6, right: 6 } as const;
 
-export function ForYouHeading({ eyebrow, title, seeAll = 'See all', onSeeAll }: { eyebrow: string; title: string; seeAll?: string; onSeeAll?: () => void }) {
+export function ForYouHeading({ eyebrow, title, seeAll = 'See all', onSeeAll, count }: { eyebrow: string; title: string; seeAll?: string; onSeeAll?: () => void; count?: ReactNode }) {
   return <div className="watch-fy-head" data-fy-head>
     <div className="watch-fy-eyebrow" data-fy-eyebrow>{eyebrow}</div>
     <div className="watch-fy-head-row"><h2 className="watch-fy-title" data-fy-title>{title}</h2>
       {onSeeAll ? <button type="button" className="watch-fy-see" data-fy-see-all onClick={onSeeAll}>{seeAll}</button> : null}</div>
+    {count != null && count !== '' ? <div className="watch-fy-count" data-fy-count>{count}</div> : null}
   </div>;
 }
 
-export function FyRail({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="watch-fy-rail" data-watch-rail={label}>{children}</div>;
+export function FyRail({ label, children, single = false }: { label: string; children: ReactNode; single?: boolean }) {
+  return <div className="watch-fy-rail" data-watch-rail={label} {...(single ? { 'data-single': 'true' } : null)}>{children}</div>;
+}
+
+/** Brief 155 §4 — a chip view's empty, no-results or failed-read block; the action is an outline button. */
+export function WatchEmpty({ title, line, action }: { title: string; line: string; action?: { label: string; onPress: () => void } }) {
+  return <div className="watch-fy-empty" data-watch-empty>
+    <p className="watch-fy-empty-title" data-watch-empty-title>{title}</p>
+    <p className="watch-fy-empty-line" data-watch-empty-line>{line}</p>
+    {action ? <button type="button" className="watch-fy-empty-action" data-watch-empty-action onClick={action.onPress}>{action.label}</button> : null}
+  </div>;
 }
 
 function Frame({ row, width, height, autoplay }: { row: HubRpcRow; width: number | string; height: number | null; autoplay: boolean }) {
@@ -40,7 +50,7 @@ function Frame({ row, width, height, autoplay }: { row: HubRpcRow; width: number
   return <span className="watch-fy-frame" data-watch-frame style={{ width, ...(height == null ? { aspectRatio: '126 / 224' } : { height }) }}>
     {poster && !failed ? <img src={poster} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <PosterFallback initial={getInitialsFromName(creatorName(row)) || '?'} size={20} />}
     {autoplay ? <AutoplayLayer hlsUrl={hlsFor(row)} poster={poster} /> : null}
-    <span className="watch-fy-frame-badge"><GlassDurationBadge seconds={row.duration_seconds ?? null} {...FY_BADGE} /></span>
+    <span className="watch-fy-frame-badge"><WatchDurationBadge seconds={row.duration_seconds ?? null} /></span>
   </span>;
 }
 
@@ -105,15 +115,17 @@ export function CoachCard({ item }: { item: CoachWithVideos }) {
     </div>
     <div className="watch-fy-coach-foot">
       <div><b data-coach-count>{videoCountLabel(videos.length)}</b><i>Videos</i></div>
+      <div><b data-coach-likes>{cardLikes(videos)}</b><i>Likes</i></div>
+      <div><b data-coach-latest>{cardLatest(videos)}</b><i>Latest</i></div>
       <FollowPill userId={coach.user_id} />
     </div>
   </div>;
 }
 
-export function CoachCards({ coaches }: { coaches: CoachWithVideos[] }) {
+export function CoachCards({ coaches, label = 'The coaches' }: { coaches: CoachWithVideos[]; label?: string | null }) {
   return <>
-    <div className="watch-fy-sublabel">The coaches</div>
-    <FyRail label="coaches">{coaches.map(c => <CoachCard key={c.coach.user_id} item={c} />)}</FyRail>
+    {label ? <div className="watch-fy-sublabel">{label}</div> : null}
+    <FyRail label="coaches" single={coaches.length === 1}>{coaches.map(c => <CoachCard key={c.coach.user_id} item={c} />)}</FyRail>
   </>;
 }
 
@@ -126,7 +138,7 @@ export function CoachingSkeleton() {
     <ForYouHeading eyebrow="Coaching" title="From the PGA pros" />
     <div className="watch-fy-rail" style={{ overflow: 'hidden' }}><Box w={156} h={248} r={12} /><Box w={156} h={248} r={12} /></div>
     <div className="watch-fy-sublabel">The coaches</div>
-    <div className="watch-fy-rail" style={{ overflow: 'hidden' }}><Box w={236} h={136} r={18} /><Box w={236} h={136} r={18} /></div>
+    <div className="watch-fy-rail" style={{ overflow: 'hidden' }}><Box w={300} h={136} r={18} /><Box w={300} h={136} r={18} /></div>
   </div>;
 }
 

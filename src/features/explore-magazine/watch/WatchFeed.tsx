@@ -8,14 +8,13 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { GlassDurationBadge } from '@/components/media/GlassDurationBadge';
 import { MomentTile } from '@/components/explore-tab-new/courseled/MomentTile';
 import { useMomentsOfTheWeek, type Moment } from '@/components/explore-tab-new/courseled/hooks/useMomentsOfTheWeek';
 import { momentViewerPosts } from '../momentViewerPosts';
 import { RailChips } from '@/components/ui/RailChips';
 import { ExploreTopControls } from './ExploreTopControls';
 import { PAGE_CANVAS } from '@/lib/tokens/surfaces';
-import { SolidDurationBadge } from './SolidDurationBadge';
+import { WatchDurationBadge } from './WatchDurationBadge';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { useUserAnalyticsCourses } from '@/hooks/gam/useUserAnalyticsCourses';
 
@@ -44,7 +43,7 @@ import { useWatchCoaching } from './useWatchCoaching';
 import { useWatchBusinesses } from './useWatchBusinesses';
 import { forYouCuts } from './forYouRules';
 import { BusinessCards, BusinessesSkeleton } from './forYouBusiness';
-import { CoachCards, CoachingSkeleton, ForYouHeading, FyRail, FyTile, FyWide, LongFormSkeleton } from './forYouParts';
+import { CoachCards, CoachingSkeleton, ForYouHeading, FyRail, FyTile, FyWide, LongFormSkeleton, WatchEmpty } from './forYouParts';
 import {
   AutoplayLayer,
   PosterFallback,
@@ -130,6 +129,12 @@ const clamp2: React.CSSProperties = {
 };
 
 const oneLine: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+/* Brief 155 §7: creator lines are flex rows; the name shortens, the tick / PRO mark stays. */
+const creatorLine: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' };
+/* Brief 155 §3: chip-view counts ("Showing {n}" while a read can page, else the total). */
+const videosTotal = (n: number) => (n === 1 ? '1 video' : `${n} videos`);
+const pagedCount = (n: number, more: boolean) => (more ? `Showing ${n}` : videosTotal(n));
+const FAILED = { title: 'This did not load', line: 'Check your connection and try again.' } as const;
 
 function Section({ title, kicker, onSeeAll, seeAll }: { title: string; kicker?: string; onSeeAll?: () => void; seeAll?: string }) {
   return (
@@ -189,7 +194,8 @@ function Poster({ row, height, posterH, radius, autoplay, progress, aspect = '9 
       )}
       {autoplay ? <AutoplayLayer hlsUrl={hlsFor(row)} poster={poster} /> : null}
       <span style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
-        {badge === 'solid' ? <SolidDurationBadge seconds={row.duration_seconds} /> : <GlassDurationBadge seconds={row.duration_seconds ?? null} {...(badgeTopRight ? SHELF_BADGE : null)} />}
+        {/* Brief 155 §5: one badge on every Explore poster; badge/badgeTopRight are retained call-site hints. */}
+        <WatchDurationBadge seconds={row.duration_seconds ?? null} />
       </span>
       {children}
       {progress != null ? <WatchProgressBar fraction={progress} /> : null}
@@ -433,7 +439,7 @@ export function WatchFeed({
     return <button key={`qh:${row.post_id}`} type="button" data-watch-card="quick" data-watch-short={row.post_id} onClick={() => open('clip', quickPosts, quickRows, index)} style={{ ...cardButton, width: QH_W, minWidth: 0 }}>
       <Poster row={row} height={QH_H} posterH={480} radius={12} autoplay progress={barFor(row)} badgeTopRight />
       <span style={{ ...clamp2, marginTop: 7, fontSize: 12, fontWeight: 600, lineHeight: 1.3, minHeight: 'calc(12px * 1.3 * 2)' }}>{videoTitle(row, t('amateur.watch.untitled', 'Untitled video'))}</span>
-      {who ? <span data-watch-sub="creator" style={{ ...oneLine, marginTop: 3, fontSize: 11, color: A.DIM }}><InlineProMemberName businessId={postAuthor(row).kind === 'business' ? postAuthor(row).id : null} userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{who}</InlineProMemberName></span> : null}
+      {who ? <span data-watch-sub="creator" style={{ ...creatorLine, marginTop: 3, fontSize: 11, color: A.DIM }}><InlineProMemberName businessId={postAuthor(row).kind === 'business' ? postAuthor(row).id : null} userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{who}</InlineProMemberName></span> : null}
       {onYourCourse(row) && row.course_name ? <span style={{ ...oneLine, marginTop: 3, fontSize: 11, color: A.AMBER }}>{row.course_name}</span> : null}
     </button>;
   });
@@ -450,31 +456,34 @@ export function WatchFeed({
     />
   );
 
-  /* BE.1 — the count always renders and is always true: while either read can still page,
-     it says how many are on screen; once both are exhausted the loaded length is the total.
-     No order word: clips read `trending`, videos read `latest`, and the rows are merged. */
+  /* BE.1 — the count is always true: while either read can still page it says how many are
+     on screen; once both are exhausted the loaded length is the total. Brief 155 §3: the Shorts
+     chip opens with the canonical heading, like every other chip. */
   const quickMorePending = clips.hasNextPage || videos.hasNextPage;
   const quickHeading = (
-    <>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, padding: '16px 16px 2px' }}>
-        <h2 style={{ margin: 0, ...SECTION_TITLE, color: A.INK }}>
-          {t('amateur.watch.rail.quick')}
-        </h2>
-        <span style={{ ...SECTION_EYEBROW, color: A.DIM }}>
-          {t('amateur.watch.rail.quickKicker')}
-        </span>
-      </div>
-      {quickRows.length > 0 ? (
-        <div data-watch-count style={{ padding: '2px 16px 12px', fontSize: 11.5, color: COUNT_INK, fontVariantNumeric: 'tabular-nums' }}>
-          {quickMorePending
-            ? t('amateur.watch.quickShowing', 'Showing {{count}}', { count: quickRows.length })
-            : t('amateur.watch.quickCount', '{{count}} clips', { count: quickRows.length })}
-        </div>
-      ) : (
-        <div style={{ height: 12 }} />
-      )}
-    </>
+    <ForYouHeading eyebrow="Shorts" title="Under three minutes"
+      count={quickRows.length > 0 ? pagedCount(quickRows.length, !!quickMorePending) : undefined} />
   );
+
+  /* Brief 155 §3/§4 — Shorts, Long form and Search chip views: one heading, then rows, or an
+     empty / no-results / failed block. For you keeps ShelfRetry and its own empty line. */
+  const chipRows = searching ? quickRows.length + longRows.length : filter === 'quick' ? quickRows.length : longRows.length;
+  const chipHead = searching
+    ? <ForYouHeading eyebrow="Search" title={`Results for \u201c${search}\u201d`}
+        count={chipRows > 0 ? pagedCount(chipRows, !!(clips.hasNextPage || videos.hasNextPage)) : undefined} />
+    : filter === 'quick' ? quickHeading
+    : filter === 'long' ? <ForYouHeading eyebrow={t('amateur.watch.rail.longForm', 'Long form')} title={t('amateur.watch.rail.longFormSub', 'Three minutes and over')}
+        count={longRows.length > 0 ? pagedCount(longRows.length, !!videos.hasNextPage) : undefined} />
+    : null;
+  const chipFailed = chipRows === 0 && (searching ? (videos.isError || clips.isError) : filter === 'quick' ? clips.isError : videos.isError);
+  const chipError = chipFailed ? <WatchEmpty {...FAILED} action={{ label: 'Try again', onPress: () => {
+    if (searching || filter === 'quick') void clips.refetch();
+    if (searching || filter !== 'quick') void videos.refetch();
+  } }} /> : null;
+  const chipEmpty = !settled || chipRows > 0 || chipFailed ? null
+    : searching ? <WatchEmpty title={`No videos match \u201c${search}\u201d`} line={'Try a creator\u2019s name, a course or a word from the title.'} action={{ label: 'Clear search', onPress: () => setQuery('') }} />
+    : filter === 'quick' ? <WatchEmpty title="No shorts yet" line="Videos under three minutes will show here." />
+    : <WatchEmpty title="No long form yet" line="Videos of three minutes and over will show here." />;
 
   /* BRIEF 42 — FOR YOU. Order 1–10 then the end button; one appearance per video across
      Featured, Coaching, Long form, Following and Clubs and brands (earlier wins; Continue exempt). */
@@ -501,17 +510,21 @@ export function WatchFeed({
       <CoachCards coaches={coaching.data!.coaches} />
     </div>
   ) : null;
-  const coachingChip = coaching.isError ? <p style={{ padding: '30px 24px', textAlign: 'center', color: A.MUTE }}>{t('amateur.watch.emptyFilter', 'Nothing here yet. Try another filter.')}</p>
+  /* Brief 155 §3/§4: the Coaching chip opens like every chip; its error/empty blocks replace the old line. */
+  const coachCount = coaching.data?.coaches.length ?? 0;
+  const coachingHead = <ForYouHeading eyebrow="Coaching" title="From the PGA pros"
+    count={coachingReady ? `${coachCount === 1 ? '1 coach' : `${coachCount} coaches`} \u00b7 ${videosTotal(coachingRows.length)}` : undefined} />;
+  const coachingChip = coaching.isError ? <div data-fy-chip="coaching">{coachingHead}<WatchEmpty {...FAILED} action={{ label: 'Try again', onPress: () => void coaching.refetch() }} /></div>
     : !coaching.isFetched ? <><CoachingSkeleton /><GridShell inset={INSET} radius={12} /></>
     : coachingReady ? <div data-fy-chip="coaching">
-      <div style={{ height: 10 }} />
-      <CoachCards coaches={coaching.data!.coaches} />
+      {coachingHead}
+      <CoachCards coaches={coaching.data!.coaches} label={null} />
       {coachingRows.length > 0 ? <>
-        <div style={{ height: 16 }} />
+        <div className="watch-fy-sublabel">Their videos</div>
         <div className="watch-fy-grid" data-watch-grid="coaching">{coachingRows.map((row, i) => <FyTile key={row.post_id} row={row} width="100%" height={null} autoplay={false} kind="coaching" onOpen={() => open('clip', coachingAll, coachingRows, i)} />)}</div>
       </> : null}
     </div>
-    : <p style={{ padding: '30px 24px', textAlign: 'center', color: A.MUTE }}>{t('amateur.watch.emptyFilter', 'Nothing here yet. Try another filter.')}</p>;
+    : <div data-fy-chip="coaching">{coachingHead}<WatchEmpty title="No coaching yet" line="Videos from verified PGA coaches will show here." /></div>;
   const longFormSection = videos.isError && cuts.longForm.length === 0 ? null : cuts.longForm.length > 0 ? (
     <div data-fy-section="long">
       <ForYouHeading eyebrow={t('amateur.watch.rail.longForm', 'Long form')} title={t('amateur.watch.rail.longFormSub', 'Three minutes and over')} onSeeAll={() => selectChip('long', 'videos')} />
@@ -519,7 +532,7 @@ export function WatchFeed({
     </div>
   ) : loading ? <LongFormSkeleton /> : null;
   const shortsSection = quickRows.length > 0 ? <div data-fy-section="shorts">{quickSection}<QuickLayout grid={false}>{shortTiles(topQuickRows)}</QuickLayout></div>
-    : clips.isError ? <ShelfRetry heading={t('amateur.watch.rail.quick')} label={t('amateur.stream.failed', 'This did not load.')} action={t('amateur.stream.retry', 'Try again')} onRetry={() => void clips.refetch()} />
+    : clips.isError ? <ShelfRetry heading={t('amateur.watch.rail.shorts', 'Shorts')} label={t('amateur.stream.failed', 'This did not load.')} action={t('amateur.stream.retry', 'Try again')} onRetry={() => void clips.refetch()} />
     : loading ? <>{quickSection}<ShelfShell tileW={QH_W} tileH={QH_H} heading={false} /></> : null;
   const forYou = <div data-fy-page>
     <WatchFeaturedRailSlot userId={userId} onDepart={onDepart} featured={featured} />
@@ -573,20 +586,23 @@ export function WatchFeed({
       />
 
       {communityView ? <>
-        <p className="explore-community-sub">Photos and clips from members</p>
-        {community.isError ? <ShelfRetry heading={chipLabel('community')} label={t('amateur.stream.failed', 'This did not load.')} action={t('amateur.stream.retry', 'Try again')} onRetry={() => void community.refetch()} />
+        <ForYouHeading eyebrow="Community" title="Moments from members"
+          count={community.isFetched && !community.isError && communityItems.length > 0
+            ? (communityItems.length === 1 ? 'Showing 1 photo or clip' : `Showing ${communityItems.length} photos and clips`) : undefined} />
+        {community.isError ? <WatchEmpty {...FAILED} action={{ label: 'Try again', onPress: () => void community.refetch() }} />
           : !community.isFetched ? <div data-watch-grid-shell="community" className="explore-community-grid" aria-hidden>{Array.from({ length: 6 }, (_, i) => <div key={i} className="explore-community-square clb-shimmer-dark" />)}</div>
           : communityItems.length ? <div data-watch-grid="community" className="explore-community-grid">
             {communityItems.map((moment) => <div key={moment.key} data-community-item={moment.key} className="explore-community-item">
               <div className="explore-community-frame">
                 <MomentTile moment={moment} radius={12} initialsSize={14} labelSize={11} labelInset={8} labelled={false} autoplay={false} onPress={() => openMoment(moment, communityItems)} />
-                {moment.mediaType === 'video' ? <SolidDurationBadge seconds={moment.durationSeconds} /> : null}
+                {moment.mediaType === 'video' ? <WatchDurationBadge seconds={moment.durationSeconds} /> : null}
               </div>
               <span className="explore-community-name"><InlineProMemberName businessId={moment.post?.actorType === 'business' ? moment.post.actorId : null} userId={moment.post?.actorType === 'personal' ? moment.post.userId : undefined}>{moment.post?.displayName || moment.post?.username}</InlineProMemberName></span>
               <span className="explore-community-course">{moment.courseName}</span>
             </div>)}
-          </div> : <p style={{ padding: '30px 24px', textAlign: 'center', color: A.MUTE }}>{t('amateur.watch.emptyFilter', 'Nothing here yet. Try another filter.')}</p>}
-      </> : coachingView ? coachingChip : onAll ? forYou : <>
+          </div> : <WatchEmpty title="No moments yet" line="Photos and clips from members will show here." />}
+      </> : coachingView ? coachingChip : onAll ? forYou : chipError ? <>{chipHead}{chipError}</> : <>
+          {chipHead}
           {/* K.2 — CONTINUE WATCHING: All only, only when something is part-watched. */}
           {continueRows.length > 0 ? (
             <>
@@ -606,16 +622,8 @@ export function WatchFeed({
           ) : null}
 
           {/* K.3 — QUICK HITS. The rail carries the GLASS duration badge, as every Poster always has. The grid carries the SOLID badge instead: at 3-column width a translucent badge over a bright poster is unreadable, and solid 62% black is legible whatever is behind it. An earlier version of this comment claimed the rail had no badge; it never matched the code. */}
-          {clips.isError && quickRows.length === 0 && showsQuickHits(contentFilter) ? (
-            <ShelfRetry
-              heading={t('amateur.watch.rail.quick')}
-              label={t('amateur.stream.failed', 'This did not load.')}
-              action={t('amateur.stream.retry', 'Try again')}
-              onRetry={() => void clips.refetch()}
-            />
-          ) : quickRows.length > 0 && quickGrid ? (
+          {quickRows.length > 0 && quickGrid ? (
             <>
-              {quickHeading}
               <div data-watch-grid="quick" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, alignItems: 'start', padding: '0 14px' }}>
                 {quickRows.map((row, index) => {
                   const who = creatorName(row);
@@ -626,7 +634,7 @@ export function WatchFeed({
                       <span style={{ ...clamp2, marginTop: 7, fontSize: 12.5, fontWeight: 600, lineHeight: 1.32, minHeight: 'calc(12.5px * 1.32 * 2)' }}>
                         {videoTitle(row, t('amateur.watch.untitled', 'Untitled video'))}
                       </span>
-                      {who ? <span data-watch-sub="creator" style={{ ...oneLine, marginTop: 3, fontSize: 11.5, color: A.DIM }}><InlineProMemberName businessId={postAuthor(row).kind === 'business' ? postAuthor(row).id : null} userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{who}</InlineProMemberName></span> : null}
+                      {who ? <span data-watch-sub="creator" style={{ ...creatorLine, marginTop: 3, fontSize: 11.5, color: A.DIM }}><InlineProMemberName businessId={postAuthor(row).kind === 'business' ? postAuthor(row).id : null} userId={postAuthor(row).kind === 'personal' ? postAuthor(row).id : undefined}>{who}</InlineProMemberName></span> : null}
                       {onYourCourse(row) && row.course_name ? (
                         <span style={{ ...oneLine, marginTop: 3, fontSize: 11.5, color: A.AMBER }}>{row.course_name}</span>
                       ) : null}
@@ -647,28 +655,19 @@ export function WatchFeed({
                will once loaded — the skeleton then holds the tiles' place and nothing shifts.
                A settled chip with no rows renders no heading (falls to null below). */
             <>
-              {quickGrid ? quickHeading : quickSection}
+              {quickGrid ? null : quickSection}
               {quickGrid ? <GridShell inset={INSET} radius={12} /> : <ShelfShell tileW={QH_W} tileH={QH_H} heading={false} />}
             </>
           ) : null}
 
           {/* K.4 — THE LONG-FORM COLUMN, with the community rail once after the third card. */}
-          {videos.isError && showsLongForm(contentFilter) ? (
-            <div style={{ paddingTop: 18 }}>
-              <ShelfRetry
-                heading={t('amateur.watch.rail.videos', 'Videos')}
-                label={t('amateur.stream.failed', 'This did not load.')}
-                action={t('amateur.stream.retry', 'Try again')}
-                onRetry={() => void videos.refetch()}
-              />
-            </div>
-          ) : null}
           {longRows.length > 0 ? (
             <>
               {/* WS3 §4 — today's Watch column, renamed Long form, in Shorts' heading pattern. */}
               {/* WS3.1 — See all (mock wins): selects the Long form chip in place and scrolls
                   to the top of the feed; none once the chip is active, like Shorts. */}
-              <ShelfHeading
+              {/* Brief 155 §3: on the Long form chip the chip heading above names the section. */}
+              {filter === 'long' && !searching ? null : <ShelfHeading
                 eyebrow={t('amateur.watch.rail.longForm', 'Long form')}
                 title={t('amateur.watch.rail.longFormSub', 'Three minutes and over')}
                 seeAll={filter === 'long' ? undefined : t('amateur.watch.seeAll', 'See all')}
@@ -677,7 +676,7 @@ export function WatchFeed({
                   setFilter('long');
                   scrollPageToTop();
                 }}
-              />
+              />}
               {longRows.map((row, index) => {
                 const p = saved?.get(row.post_id);
                 const part = isPartWatched(row, p);
@@ -718,11 +717,7 @@ export function WatchFeed({
             </>
           ) : null}
 
-          {nothing ? (
-            <p style={{ margin: 0, padding: '30px 24px', textAlign: 'center', fontSize: 13.5, lineHeight: 1.5, color: A.MUTE }}>
-              {t('amateur.watch.emptyFilter', 'Nothing here yet. Try another filter.')}
-            </p>
-          ) : null}
+          {chipEmpty}
         </>}
 
       <div ref={sentinelRef} aria-hidden style={{ height: 1 }} />

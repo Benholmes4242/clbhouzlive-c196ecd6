@@ -4,6 +4,7 @@ import type { HubRpcRow } from '@/features/watch-v2/utils/toFeedPost';
 import type { ProKind } from '@/features/pro-verification/proRules';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import { isQuickHit } from './watchRules';
+import { shortAge } from './watchMiddle';
 
 export const FEATURED_SHOWN = 5;
 export const COACH_LIMIT = 12;
@@ -72,6 +73,20 @@ export const orderBusinesses = (list: BusinessWithVideos[]) => list.filter(b => 
   .map(b => ({ b, latest: Math.max(...b.videos.map(rowTime)) })).sort((x, y) => y.latest - x.latest).map(x => x.b);
 
 export const videoCountLabel = (n: number) => (n >= COACH_VIDEO_LIMIT ? `${COACH_VIDEO_LIMIT}+` : String(n));
+
+/** Brief 155 §6 — Likes over the videos already loaded for a card (missing counts as 0);
+ * "+" once the loaded set reaches the per-card cap, because more exist unread. */
+export function cardLikes(videos: Pick<HubRpcRow, 'like_count'>[]): string {
+  const sum = videos.reduce((n, v) => n + (Number.isFinite(Number(v.like_count)) ? Number(v.like_count) : 0), 0);
+  return videos.length >= COACH_VIDEO_LIMIT ? `${sum}+` : String(sum);
+}
+
+/** Brief 155 §6 — Latest: shortAge of the preferred time, else the newest loaded video; "—" when none. */
+export function cardLatest(videos: Pick<HubRpcRow, 'post_created_at'>[], preferred?: string | null, now?: Date): string {
+  const newest = videos.reduce<number>((t, v) => Math.max(t, time(v.post_created_at)), 0);
+  const iso = preferred || (newest > 0 ? new Date(newest).toISOString() : null);
+  return shortAge(iso, now) ?? '\u2014';
+}
 
 const take = (rows: HubRpcRow[], used: Set<string>, max: number) => {
   const out: HubRpcRow[] = [];

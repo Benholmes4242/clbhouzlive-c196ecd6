@@ -385,7 +385,7 @@ describe('WS6 swipeable creator cards', () => {
     wrap(<CreatorSpotlight userId="me" visitKey="v" />);
     const tile = q('[data-spotlight-video="v1"]') as HTMLElement;
     expect(tile.style.height).toBe('150px');
-    const badge = Array.from(tile.querySelectorAll('span')).find(el => el.style.top === '6px' && el.style.right === '6px');
+    const badge = Array.from(tile.querySelectorAll('span')).find(el => el.style.top === '7px' && el.style.right === '7px');
     expect(badge).toBeTruthy(); expect(tile.querySelector('[data-duration]')).toBeNull();
   });
   it('line uses the newest loaded video and stays count-only before videos load', () => {
@@ -394,7 +394,7 @@ describe('WS6 swipeable creator cards', () => {
     expect(q('[data-spotlight-line]')?.textContent).toBe('1 video');
     f.creatorVideos = { data: [vid('v1', { created_at: new Date().toISOString() })] };
     view.rerender(<MemoryRouter><I18nextProvider i18n={i18n}><QueryClientProvider client={new QueryClient()}><CreatorSpotlight userId="me" visitKey="v" /></QueryClientProvider></I18nextProvider></MemoryRouter>);
-    expect(q('[data-spotlight-line]')?.textContent).toBe('1 video · today');
+    expect(q('[data-spotlight-line]')?.textContent).toBe('1 video · latest today');
   });
   it.each([[0, 'today'], [1, 'yesterday'], [2, '2 days ago'], [6, '6 days ago'], [7, '1 week ago'], [14, '2 weeks ago'], [55, '7 weeks ago'], [56, 'in September']])('relative band at %i days is %s', (days, expected) => {
     const now = new Date('2026-11-03T12:00:00Z');

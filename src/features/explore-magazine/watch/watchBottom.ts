@@ -28,7 +28,8 @@ export function spotlightRelative(createdAt: string | null | undefined, now = ne
 
 export function spotlightLine(row: Pick<SpotlightRow, 'videos'>, createdAt?: string | null, now?: Date): string {
   const relative = spotlightRelative(createdAt, now);
-  return [videosLabel(Number(row.videos ?? 0)), relative].filter(Boolean).join(' \u00b7 ');
+  /* Brief 155 §7: "{n} videos · latest {relative}". */
+  return [videosLabel(Number(row.videos ?? 0)), relative ? `latest ${relative}` : null].filter(Boolean).join(' \u00b7 ');
 }
 
 /** Personal profile route or /business/{slug}. */
