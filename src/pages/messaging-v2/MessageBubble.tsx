@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import type { ThreadMessage, MessageReaction, MessageAttachment } from '@/types/messaging';
@@ -274,7 +275,7 @@ export const MessageBubble: React.FC<Props> = ({
           />
         ))}
         {voices.map((att, i) => (
-          <VoiceNote key={att.path ?? att.localUrl ?? i} attachment={att} isOutgoing={isOutgoing} />
+          <VoiceNote key={att.path ?? att.localUrl ?? i} attachment={att} isOutgoing={isOutgoing} iconColor={INK_ON_LIGHT} />
         ))}
         {hasBody || message.type === 'text' ? (
           <span style={{ whiteSpace: 'pre-wrap', color: MSG.INK }}>{message.body ?? ''}</span>

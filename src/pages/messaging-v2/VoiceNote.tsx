@@ -9,6 +9,8 @@ import { MSG } from '@/features/messaging-dark/tokens';
 interface Props {
   attachment: MessageAttachment;
   isOutgoing: boolean;
+  /** Play/Pause glyph colour on the inverted INK disc. */
+  iconColor?: string;
 }
 
 const BAR_COUNT = 24;
@@ -20,7 +22,7 @@ function formatTime(sec: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
+export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing, iconColor = MSG.BLACK }) => {
   const { t } = useTranslation('messaging');
   const hasLocal = !!attachment.localUrl;
   const { url: signedUrl, error } = useSignedUrl(
@@ -122,7 +124,7 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
           justifyContent: 'center',
           background: MSG.INK,
           border: 'none',
-          color: MSG.BLACK,
+          color: iconColor,
           cursor: src ? 'pointer' : 'default',
           padding: 0,
         }}

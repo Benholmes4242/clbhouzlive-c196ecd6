@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useTranslation } from 'react-i18next';
 import { Plus, ArrowUp, X, Play, Check, Pencil } from 'lucide-react';
 import { MSG } from '@/features/messaging-dark/tokens';
+import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 import type { ThreadMessage } from '@/types/messaging';
 import { useSendMessage } from '@/hooks/messaging/useSendMessage';
 import { useKeyboardHeight } from '@/hooks/messaging/useKeyboardHeight';
@@ -473,7 +474,7 @@ export const Composer: React.FC<Props> = ({
             justifyContent: 'center',
             background: canSend ? INK : MSG.RAISED,
             border: 'none',
-            color: canSend ? MSG.BLACK : HINT,
+            color: canSend ? INK_ON_LIGHT : HINT,
             flexShrink: 0,
             alignSelf: 'flex-end',
           }}
