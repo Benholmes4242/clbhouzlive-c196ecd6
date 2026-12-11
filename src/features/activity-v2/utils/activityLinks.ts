@@ -419,7 +419,7 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
   }
 
   // BRIEF_CLUB_REQUEST_ANOTHER_COURSE — above the entity_type 'course' fallback.
-  if (type === 'club_course_added') {
+  if (type === 'club_course_added' || type === 'course_request_approved') {
     const cid = data.course_id || entity_id;
     if (cid) return `/courses/${cid}`;
   }

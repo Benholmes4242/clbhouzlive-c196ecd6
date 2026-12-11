@@ -1,3 +1,9 @@
+# Brief 161 — Request a course and live-course notifications
+- [ ] Rebuild the signed-off request sheet and its sent, duplicate, failure, keyboard and locked-sending states; preserve guest/draft/home-club behavior.
+- [ ] Record plain-request followers in request-course; pass resolved course ids through both admin plain-request paths.
+- [ ] Add the green system Activity row and matching Activity/push course routes; deploy affected functions after tests pass.
+- [ ] Add brief161.test.tsx, run related checks and four sequential committed shards, reconcile against 13,519 / 1,115 and write the report.
+
 # Brief 160 — Seven fixes
 - [x] Apply §1–§6 scoped fixes; add 29 new cases and exact §8 edits.
 - [x] Ben ruled: §2a uses the existing real-scroll-owner helper; align on focus and viewport resize, never window.scrollBy.

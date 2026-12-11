@@ -117,11 +117,12 @@ export function useCourseRequests() {
 
   const resolveCourseRequest = useMutation({
     mutationFn: async ({
-      id, status, adminNotes,
+      id, status, adminNotes, courseId,
     }: {
       id: string;
       status: CourseRequestStatus;
       adminNotes?: string | null;
+      courseId?: string | null;
     }) => {
       const { data: userData } = await supabase.auth.getUser();
       const resolvedBy = userData.user?.id ?? null;
@@ -133,6 +134,7 @@ export function useCourseRequests() {
           admin_notes: adminNotes ?? null,
           resolved_by: isResolving ? resolvedBy : null,
           resolved_at: isResolving ? new Date().toISOString() : null,
+          resolved_course_id: status === 'added' || status === 'duplicate' ? courseId ?? null : null,
         })
         .eq('id', id);
       if (error) throw error;

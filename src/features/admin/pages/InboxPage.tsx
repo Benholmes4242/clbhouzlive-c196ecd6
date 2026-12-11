@@ -864,12 +864,12 @@ function CourseRequestInboxSheet({ row, onClose }: { row: CourseRequestRow | nul
  * Inbox: 'added' when a course is created for it, 'duplicate' when the admin
  * uses an existing catalogue course instead, 'rejected' on Dismiss.
  */
-function PlainRequestResolver({ row, onDone }: { row: CourseRequestRow; onDone: () => void }) {
+export function PlainRequestResolver({ row, onDone }: { row: CourseRequestRow; onDone: () => void }) {
   const { resolveCourseRequest } = useCourseRequests();
   const [createOpen, setCreateOpen] = useState(false);
   const busy = resolveCourseRequest.isPending;
-  const resolve = async (status: 'added' | 'rejected' | 'duplicate') => {
-    await resolveCourseRequest.mutateAsync({ id: row.id, status });
+  const resolve = async (status: 'added' | 'rejected' | 'duplicate', courseId?: string | null) => {
+    await resolveCourseRequest.mutateAsync({ id: row.id, status, courseId });
     onDone();
   };
   return (
@@ -886,13 +886,13 @@ function PlainRequestResolver({ row, onDone }: { row: CourseRequestRow; onDone: 
         prefillName={row.courseName}
         prefillSubCountry={row.location ?? undefined}
         uploadPhoto={uploadCoursePhoto}
-        onOpenExisting={() => {
+        onOpenExisting={(id) => {
           setCreateOpen(false);
-          void resolve('duplicate').catch(() => {});
+          void resolve('duplicate', id).catch(() => {});
         }}
-        onCreated={async () => {
+        onCreated={async (created) => {
           try {
-            await resolve('added');
+            await resolve('added', created.id);
             return true;
           } catch {
             return false;

@@ -438,7 +438,7 @@ function SupportActions({ item, row, onResolved }: RowActionProps<SupportTicketR
 
 // ---------- course requests ----------
 
-function RequestActions({ item, row, onOpen, onResolved }: RowActionProps<CourseRequestRow>) {
+export function RequestActions({ item, row, onOpen, onResolved }: RowActionProps<CourseRequestRow>) {
   const { resolveCourseRequest } = useCourseRequests();
   const [createOpen, setCreateOpen] = useState(false);
   const busy = resolveCourseRequest.isPending;
@@ -447,8 +447,8 @@ function RequestActions({ item, row, onOpen, onResolved }: RowActionProps<Course
   // Home-club and club-course requests keep their picker flow in the sheet.
   if (!plain) return <button type="button" onClick={onOpen} style={{ ...btnOutline(), flex: 1 }}>OPEN</button>;
 
-  const resolve = async (status: 'added' | 'rejected' | 'duplicate') => {
-    await resolveCourseRequest.mutateAsync({ id: row.id, status });
+  const resolve = async (status: 'added' | 'rejected' | 'duplicate', courseId?: string | null) => {
+    await resolveCourseRequest.mutateAsync({ id: row.id, status, courseId });
     onResolved(item.id);
   };
 
@@ -462,9 +462,9 @@ function RequestActions({ item, row, onOpen, onResolved }: RowActionProps<Course
         prefillName={row.courseName}
         prefillSubCountry={row.location ?? undefined}
         uploadPhoto={uploadCoursePhoto}
-        onOpenExisting={() => { setCreateOpen(false); void resolve('duplicate').catch(() => {}); }}
-        onCreated={async () => {
-          try { await resolve('added'); return true; } catch { return false; }
+        onOpenExisting={(id) => { setCreateOpen(false); void resolve('duplicate', id).catch(() => {}); }}
+        onCreated={async (created) => {
+          try { await resolve('added', created.id); return true; } catch { return false; }
         }}
       />
     </>

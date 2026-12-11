@@ -152,12 +152,22 @@ serve(async (req) => {
     } else {
       const { data: dupes, error: dedupeErr } = await supabaseAdmin
         .from("course_requests")
-        .select("id")
+        .select("id, requested_by")
         .eq("status", "pending")
         .ilike("course_name", course_name)
         .limit(1);
       if (dedupeErr) console.error("[request-course] dedupe read failed", dedupeErr);
       if (dupes && dupes.length > 0) {
+        const match = dupes[0];
+        if (match.requested_by !== user.id) {
+          const { error: followErr } = await supabaseAdmin
+            .from("course_request_followers")
+            .upsert(
+              { request_id: match.id, user_id: user.id },
+              { onConflict: "request_id,user_id", ignoreDuplicates: true },
+            );
+          if (followErr) console.error("[request-course] follower upsert failed", followErr);
+        }
         return json(
           { ok: true, duplicate: true, message: "That course has already been requested — we're on it." },
           200,

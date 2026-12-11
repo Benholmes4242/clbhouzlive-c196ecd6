@@ -345,7 +345,7 @@ export function resolveKind(row: {
       bold: 'course_name',
     };
   }
-  if (t === 'club_course_added') {
+  if (t === 'club_course_added' || t === 'course_request_approved') {
     return {
       left: 'tile',
       right: 'none',

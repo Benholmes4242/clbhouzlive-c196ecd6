@@ -58,6 +58,8 @@ interface BottomSheetProps {
   maxHeight?: string;
   /** Optional analytical-sheet corner radius. Defaults to the existing 20px. */
   topRadius?: number;
+  /** Blocks backdrop, Escape, history and drag dismissal while an in-flight write must settle. */
+  dismissDisabled?: boolean;
   /** Optional grabber treatment. Defaults preserve every existing consumer. */
   grabberColor?: string;
   grabberRadius?: number;
@@ -145,6 +147,7 @@ export function BottomSheet({
   ariaLabelledBy,
   maxHeight = '85dvh',
   topRadius = 20,
+  dismissDisabled = false,
   grabberColor = 'rgba(255,255,255,0.18)',
   grabberRadius = 2,
   grabberPadding = '10px 0 4px',
@@ -162,6 +165,9 @@ export function BottomSheet({
   const dragStartY = useRef<number | null>(null);
   const currentTranslateY = useRef(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const requestClose = useCallback(() => {
+    if (!dismissDisabled) onClose();
+  }, [dismissDisabled, onClose]);
 
   /* ------------------------------------------------- detents (opt-in only) */
   const detented = !!detents;
@@ -327,6 +333,7 @@ export function BottomSheet({
   };
 
   const onDetentTouchStart = useCallback((e: React.TouchEvent) => {
+    if (dismissDisabled) return;
     const t = e.touches[0];
     // At FULL the body scrolls, so only the grabber and the fixed summary
     // (data-sheet-drag) may start a drag. At MID nothing scrolls, so anywhere
@@ -335,9 +342,10 @@ export function BottomSheet({
       y: t.clientY, x: t.clientX, axis: 'none',
       base: offsetRef.current, t: Date.now(), lastY: t.clientY, lastX: t.clientX, lastT: Date.now(),
     };
-  }, []);
+  }, [dismissDisabled]);
 
   const onDetentTouchMove = useCallback((e: React.TouchEvent) => {
+    if (dismissDisabled) return;
     const g = gesture.current;
     if (!g) return;
     const t = e.touches[0];
@@ -358,9 +366,10 @@ export function BottomSheet({
     if (g.axis === 'h') { g.lastX = t.clientX; g.lastT = Date.now(); onHorizontalDrag?.onMove(dx); return; }
     g.lastY = t.clientY; g.lastT = Date.now();
     moveOffset(Math.max(0, g.base + dy));
-  }, [detent, moveOffset, onHorizontalDrag]);
+  }, [dismissDisabled, detent, moveOffset, onHorizontalDrag]);
 
   const onDetentTouchEnd = useCallback(() => {
+    if (dismissDisabled) return;
     const g = gesture.current;
     gesture.current = null;
     setDragging(false);
@@ -378,21 +387,21 @@ export function BottomSheet({
     const flick = Math.abs(dy) / dt > 0.6;
     if (detent === 'mid') {
       if (dy < -50 || (flick && dy < 0)) return settle('full');
-      if (dy > 90 || (flick && dy > 0)) return onClose();
+      if (dy > 90 || (flick && dy > 0)) return requestClose();
       return settle('mid');
     }
-    if (dy > 160 || (flick && dy > 90)) return onClose();
+    if (dy > 160 || (flick && dy > 90)) return requestClose();
     if (dy > 70) return settle('mid');
     return settle('full');
-  }, [detent, onClose, onHorizontalDrag, settle]);
+  }, [dismissDisabled, detent, requestClose, onHorizontalDrag, settle]);
 
 
   /* BRIEF_SHEET_BACK_BEHAVIOUR §2 — automatic registration with the stack, for
      every open sheet without exception (see the removed opt-out above).
      Read through a ref so a caller passing a fresh arrow function on every
      render cannot re-push the entry. */
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const closeRef = useRef(requestClose);
+  closeRef.current = requestClose;
   useEffect(() => {
     if (!open) return;
     const entry = pushSheetEntry(() => closeRef.current());
@@ -453,21 +462,22 @@ export function BottomSheet({
     if (!open) return;
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        requestClose();
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [open, onClose]);
+  }, [open, requestClose]);
 
   // Swipe down to close handlers
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (dismissDisabled) return;
     dragStartY.current = e.touches[0].clientY;
     currentTranslateY.current = 0;
-  }, []);
+  }, [dismissDisabled]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (dragStartY.current === null || !sheetRef.current) return;
+    if (dismissDisabled || dragStartY.current === null || !sheetRef.current) return;
     
     const deltaY = e.touches[0].clientY - dragStartY.current;
     // Only allow dragging down
@@ -475,14 +485,20 @@ export function BottomSheet({
       currentTranslateY.current = deltaY;
       sheetRef.current.style.transform = `translateY(${deltaY}px)`;
     }
-  }, []);
+  }, [dismissDisabled]);
 
   const handleTouchEnd = useCallback(() => {
     if (!sheetRef.current) return;
+    if (dismissDisabled) {
+      sheetRef.current.style.transform = 'translateY(0)';
+      dragStartY.current = null;
+      currentTranslateY.current = 0;
+      return;
+    }
     
     // If dragged more than 100px, close the sheet
     if (currentTranslateY.current > 100) {
-      onClose();
+      requestClose();
     } else {
       // Snap back to original position
       sheetRef.current.style.transform = 'translateY(0)';
@@ -490,7 +506,7 @@ export function BottomSheet({
     
     dragStartY.current = null;
     currentTranslateY.current = 0;
-  }, [onClose]);
+  }, [dismissDisabled, requestClose]);
 
   if (!open) return null;
 
@@ -523,7 +539,7 @@ export function BottomSheet({
             ? { opacity: isAnimating ? 0.35 + 0.65 * revealed : 0, transition: dragging ? 'none' : undefined }
             : null),
         }}
-        onClick={onClose}
+        onClick={requestClose}
         aria-hidden="true"
       />
       {/* Sheet with slide-up animation */}
