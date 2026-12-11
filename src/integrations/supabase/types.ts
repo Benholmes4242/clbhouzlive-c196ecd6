@@ -3837,6 +3837,7 @@ export type Database = {
           conversation_id: string
           id: string
           joined_at: string
+          last_read_at: string | null
           last_read_message_id: string | null
           left_at: string | null
           muted_until: string | null
@@ -3850,6 +3851,7 @@ export type Database = {
           conversation_id: string
           id?: string
           joined_at?: string
+          last_read_at?: string | null
           last_read_message_id?: string | null
           left_at?: string | null
           muted_until?: string | null
@@ -3862,6 +3864,7 @@ export type Database = {
           conversation_id?: string
           id?: string
           joined_at?: string
+          last_read_at?: string | null
           last_read_message_id?: string | null
           left_at?: string | null
           muted_until?: string | null
@@ -26986,6 +26989,15 @@ export type Database = {
           unread_count: number
         }[]
       }
+      get_inbox_last_senders: {
+        Args: { p_actor_id: string; p_actor_type: string }
+        Returns: {
+          conversation_id: string
+          sender_actor_id: string
+          sender_actor_type: string
+          sender_name: string
+        }[]
+      }
       get_inviter_first_name: { Args: { p_ref: string }; Returns: string }
       get_latest_course_media: {
         Args: { p_before_at?: string; p_before_id?: string; p_limit?: number }
@@ -28845,6 +28857,17 @@ export type Database = {
           sender_username: string
           sender_verified: boolean
           type: string
+        }[]
+      }
+      get_thread_reads: {
+        Args: { p_conversation_id: string }
+        Returns: {
+          actor_id: string
+          actor_type: string
+          last_read_at: string
+          last_read_message_at: string
+          last_read_message_id: string
+          name: string
         }[]
       }
       get_top_ten_block: { Args: { p_owner: string }; Returns: Json }
