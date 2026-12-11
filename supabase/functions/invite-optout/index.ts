@@ -11,7 +11,7 @@ Deno.serve(async req => {
   const headers = { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };
   const parsed = z.string().uuid().safeParse(new URL(req.url).searchParams.get('t'));
   if (req.method === 'GET') {
-    return new Response(optoutPage(parsed.success ? 'confirm' : 'expired', parsed.success ? parsed.data : undefined), { status: 200, headers });
+    return new Response(null, { status: 302, headers: { ...corsHeaders, 'Cache-Control': 'no-store', Location: `https://clbhouz.co.uk/stop-invites${parsed.success ? `?t=${encodeURIComponent(parsed.data)}` : ''}` } });
   }
   if (req.method === 'POST') {
     let ok = false;
@@ -21,6 +21,9 @@ Deno.serve(async req => {
         const { data, error } = await admin.rpc('invite_optout', { p_token: parsed.data });
         ok = !error && data === true;
       } catch { /* Same expired page for every refusal. */ }
+    }
+    if (req.headers.get('Accept')?.includes('application/json')) {
+      return new Response(JSON.stringify({ ok }), { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
     }
     return new Response(optoutPage(ok ? 'done' : 'expired'), { status: 200, headers });
   }

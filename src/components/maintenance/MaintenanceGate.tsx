@@ -52,7 +52,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
 
   // Sign-in and public deletion instructions must stay reachable. Existing
   // privacy/terms maintenance behaviour is deliberately unchanged.
-  if (isAuthRoute(pathname) || pathname === '/delete-account') return <>{children}</>;
+  if (isAuthRoute(pathname) || pathname === '/delete-account' || pathname === '/stop-invites') return <>{children}</>;
 
   return <WalledBranch message={message}>{children}</WalledBranch>;
 }

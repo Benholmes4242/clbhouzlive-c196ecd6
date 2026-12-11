@@ -5,7 +5,7 @@ import { useProfileData } from '@/hooks/useProfileData';
 import { isGuestUser } from '@/features/guest/useIsGuest';
 
 export function onboardingExempt(path: string): boolean {
-  return path === '/welcome' || path.startsWith('/welcome/') || path === '/auth' || path.startsWith('/auth/') || path.startsWith('/legal') || ['/privacy', '/terms', '/delete-account'].includes(path);
+  return path === '/welcome' || path.startsWith('/welcome/') || path === '/auth' || path.startsWith('/auth/') || path.startsWith('/legal') || ['/privacy', '/terms', '/delete-account', '/stop-invites'].includes(path);
 }
 export function OnboardingGuard({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();

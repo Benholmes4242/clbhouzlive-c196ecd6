@@ -22,7 +22,7 @@ export function isGuestAllowedPath(pathname: string): boolean {
   // Auth only: anonymous guests must never enter onboarding.
   if (pathname === '/auth' || pathname.startsWith('/auth/')) return true;
   // Public legal / gate pages.
-  if (pathname === '/delete-account' || pathname.startsWith('/legal')) return true;
+  if (pathname === '/delete-account' || pathname === '/stop-invites' || pathname.startsWith('/legal')) return true;
   if (pathname === '/privacy' || pathname === '/terms') return true;
   if (pathname.startsWith('/gate') || pathname === '/join' || pathname === '/get-app') return true;
   return false;

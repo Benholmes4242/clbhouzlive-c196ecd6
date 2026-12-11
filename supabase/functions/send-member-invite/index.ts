@@ -32,7 +32,8 @@ Deno.serve(async req => {
     const { data: isMember, error: memberError } = await admin.rpc('invite_email_is_member', { p_email: record.contact });
     if (memberError) throw new Error('member check failed');
     const optout = `${Deno.env.get('SUPABASE_URL')}/functions/v1/invite-optout?t=${encodeURIComponent(record.optout_token)}`;
-    const email = inviteEmail(record, isMember === true, optout);
+    const pageUrl = `https://clbhouz.co.uk/stop-invites?t=${encodeURIComponent(record.optout_token)}`;
+    const email = inviteEmail(record, isMember === true, optout, pageUrl);
     const key = Deno.env.get('RESEND_API_KEY');
     if (!key) throw new Error('email unavailable');
     const response = await fetch('https://api.resend.com/emails', {

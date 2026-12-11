@@ -323,7 +323,7 @@ const RootGate: React.FC = () => {
 const AppShellOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const envStatus = useEnvStatus();
   const { pathname } = useLocation();
-  if (pathname === '/delete-account' || !isAppShellVisible(envStatus)) return null;
+  if (pathname === '/delete-account' || pathname === '/stop-invites' || !isAppShellVisible(envStatus)) return null;
   return <>{children}</>;
 };
 
@@ -540,6 +540,7 @@ const InviteLandingPage = lazy(() => import("./pages/public/InviteLandingPage"))
 const GetAppPage = lazy(() => import("./pages/public/GetAppPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/legal/PrivacyPolicyPage"));
 const DeleteAccountPage = lazy(() => import("./pages/legal/DeleteAccountPage"));
+const StopInvitesPage = lazy(() => import("./pages/public/StopInvitesPage"));
 const HandoffPage = lazy(() => import("./pages/gate/HandoffPage"));
 const TermsPage = lazy(() => import("./pages/legal/TermsPage"));
 const LegalDocumentPage = lazy(() => import("./pages/legal/LegalDocumentPage"));
@@ -899,6 +900,7 @@ function AppRoutes() {
         <Route path="/go/:target" element={<Suspense fallback={null}><HandoffPage /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={<GenericPageSkeleton />}><PrivacyPolicyPage /></Suspense>} />
         <Route path="/delete-account" element={<Suspense fallback={<GenericPageSkeleton />}><DeleteAccountPage /></Suspense>} />
+        <Route path="/stop-invites" element={<Suspense fallback={null}><StopInvitesPage /></Suspense>} />
         <Route path="/terms" element={<Suspense fallback={<GenericPageSkeleton />}><TermsPage /></Suspense>} />
         <Route path="/legal/:slug" element={<Suspense fallback={<GenericPageSkeleton />}><LegalDocumentPage /></Suspense>} />
 

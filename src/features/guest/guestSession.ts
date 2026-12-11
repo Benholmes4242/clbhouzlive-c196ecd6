@@ -75,7 +75,7 @@ export function __resetGuestSignIn() { inflight = null; }
 /** Paths that never mint a guest and never hold: sign-in and public pages. */
 export function isGuestHoldExemptPath(pathname: string): boolean {
   return pathname === '/auth' || pathname.startsWith('/auth/')
-    || pathname === '/delete-account' || pathname.startsWith('/legal')
+    || pathname === '/delete-account' || pathname === '/stop-invites' || pathname.startsWith('/legal')
     || pathname === '/privacy' || pathname === '/terms';
 }
 

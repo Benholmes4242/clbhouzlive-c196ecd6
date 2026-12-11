@@ -47,7 +47,7 @@ describe('Brief 163b', () => {
     expect(getStart).toBeGreaterThan(-1);
     expect(postStart).toBeGreaterThan(getStart);
     const getBranch = source.slice(getStart, postStart);
-    expect(getBranch).toContain('return new Response(optoutPage(');
+    expect(getBranch).toContain('status: 302');
     expect(getBranch).not.toMatch(/\.rpc\s*\(/);
     expect(source.slice(0, postStart)).not.toContain(rpc);
     expect(source.slice(postStart, source.indexOf("return new Response(optoutPage('expired'), { status: 405"))).toContain(rpc);

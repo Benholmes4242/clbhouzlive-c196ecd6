@@ -1,9 +1,14 @@
+# Brief 163c — App-served opt-out confirmation
+- [ ] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.
+- [ ] Focused tests, browser checks and sequential separately committed shards, reconcile against 13,554 / 1,118.
+- [ ] Deploy both functions and verify fabricated-token redirect and JSON refusal; report and commit.
+
 # Brief 163b — Opt-out links are inert on plain open
 - [x] Add confirmation-only GET, query-token POST, escaped pure HTML, and mail one-click header; no existing tests edited.
 - [x] Ben ruled: retain OPTIONS 200 with CORS; all other unsupported methods return the 405 expired page.
 - [x] Focused 5/5 and all shards pass, each JSON committed separately before the next; 13,549 / 1,117 → 13,554 / 1,118, solely brief163b +5/+1.
 - [x] Deploy invite-optout and send-member-invite; record both successful deployments, safe GET/invalid POST/PUT/OPTIONS checks.
-- [ ] STOP: live GET is text/plain with sandbox CSP; Chromium shows literal HTML and no usable Stop invites button. Await Ben’s approval for an app-served confirmation page; no workaround or test changes.
+- [x] Ben authorised Brief 163c to replace the unusable function confirmation with an app-served public page.
 
 # Brief 163 — Invite friends by text or email
 - [x] Replace the sheet, remove the authorised legacy files and test, preserve the provider.

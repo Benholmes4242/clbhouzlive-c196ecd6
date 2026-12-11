@@ -34,7 +34,7 @@ const EXEMPT_PREFIXES = ['/post/', '/tour/news', '/discover/news', '/privacy', '
 
 export function isGateExemptPath(pathname: string): boolean {
   // The public deletion instructions are an exact route, not an app entrypoint.
-  return pathname === '/delete-account' || EXEMPT_PREFIXES.some((p) => pathname === p || pathname.startsWith(p));
+  return pathname === '/delete-account' || pathname === '/stop-invites' || EXEMPT_PREFIXES.some((p) => pathname === p || pathname.startsWith(p));
 }
 
 export function resolveGateState(pathname: string): GateState {
