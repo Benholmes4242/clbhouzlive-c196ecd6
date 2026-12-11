@@ -21,3 +21,10 @@ The never-navigates assertion is unchanged.
 - 2a padding asserted via data-pad-bottom (jsdom drops calc(env())).
 - 6e: no foreground push handler in the repo; OneSignal default applies (unverified).
 - No visual check (no sign-in); push function not redeployed.
+
+## Deployment (process-push-queue)
+Deployed process-push-queue from commit 457e91739b sources (index.ts, oneSignalBody.ts, outgoingCopy.ts). Submitted source SHA-256: b9aa15af119b502abf4a9a8e7b16943d1977a37717bb243a391d8d186d2da741.
+Deployed source confirms:
+- oneSignalBody.ts:21–23 — when data.type === 'message' and data.conversation_id is a non-empty string, thread_id and android_group are set to it.
+- index.ts:120–124 — get_message_badge_count is read after get_unread_notification_count and added to the badge; if either read fails the badge number is omitted (ios_badgeType 'SetTo' kept).
+Not verified with a real push to a device: the function was not invoked, so the queue was not drained.
