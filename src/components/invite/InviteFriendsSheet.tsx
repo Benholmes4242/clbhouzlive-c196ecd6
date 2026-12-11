@@ -25,7 +25,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
   const [blurred, setBlurred] = useState(false); const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<MemberInviteResult | null>(null);
   const [list, setList] = useState<MemberInvites>(EMPTY); const [loading, setLoading] = useState(true);
-  const [inviter, setInviter] = useState(''); const [toast, setToast] = useState('');
+  const [inviter, setInviter] = useState(''); const [toast, setToast] = useState<string | null>(null);
   const [keyboard, setKeyboard] = useState(0); const [focused, setFocused] = useState(false);
   const viewRef = useRef(false); const activeRef = useRef(false); const sendLock = useRef(false);
   const say = (key: string, values?: Record<string, unknown>) => t(`invite.${key}`, values);
@@ -41,10 +41,10 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
   }, []);
   useEffect(() => {
     activeRef.current = open && !guest && !!user;
-    if (!open) { viewRef.current = false; return; }
+    if (!open) { viewRef.current = false; setToast(null); return; }
     if (guest) { gate('other'); onClose(); return; }
     if (!user) return;
-    setChannel('sms'); setName(''); setContacts({ sms: '', email: '' }); setResult(null); setBlurred(false); setToast(''); setList(EMPTY);
+    setChannel('sms'); setName(''); setContacts({ sms: '', email: '' }); setResult(null); setBlurred(false); setToast(null); setList(EMPTY);
     if (!viewRef.current) { viewRef.current = true; analyticsEvents.track('invite_sheet_viewed', { source }); }
     void refresh();
     void supabase.from('user_profiles').select('first_name, display_name').eq('id', user.id).maybeSingle().then(({ data }) => {
@@ -59,7 +59,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
     update(); vv.addEventListener('resize', update); vv.addEventListener('scroll', update);
     return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
   }, [open]);
-  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(''), 4000); return () => clearTimeout(id); }, [toast]);
+  useEffect(() => { if (toast === null) return; const id = setTimeout(() => setToast(null), 4000); return () => clearTimeout(id); }, [toast]);
   useEffect(() => {
     if (!focused || !keyboard) return;
     const timer = requestAnimationFrame(() => {
@@ -142,7 +142,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
         {empty && <><div className="mi-share"><Link2 size={16} /><div><b>{say('shareTitle')}</b><small>{say('shareBody')}</small></div><button type="button" className="mi-pill" onClick={() => void share()}>{say('share')}</button></div>
           {loading ? <div data-invite-loading>{Array.from({ length: 4 }, (_, i) => <div className="mi-row mi-skeleton" key={i}><div className="mi-avatar" /><div className="mi-person"><i /><i /></div><i /></div>)}</div> : list.invited + list.joined === 0 ? <p className="mi-empty">{say('empty')}</p> : <>{group(true)}{group(false)}</>}
         </>}
-      </div>{toast && <div className="mi-toast" role="status">{toast}</div>}
+      </div>{toast !== null && <div className="mi-toast" role="status">{toast}</div>}
     </div>
   </BottomSheet>;
 }

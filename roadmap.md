@@ -1,7 +1,9 @@
 # Brief 163 — Invite friends by text or email
 - [ ] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
 - [ ] Add email/opt-out functions, Activity routes and silent saved-link claiming.
-- [ ] STOP: brief163.test.tsx:53:440 receipt assertion expected a .mi-toast node, got null under the required empty translation mock (32/33). No retry, related run, shards or deployment. Pending the toast-assertion ruling and the deleted SentInvitesSheet eyebrow-fixture ruling.
+- [x] Apply the exact null-toast and fixture rulings; brief163.test.tsx unchanged, focused 33/33.
+- [ ] Run related tests, then sequential s1–s4 with each JSON committed before the next.
+- [ ] Deploy send-member-invite, invite-optout and process-push-queue; finish report with reconciled 13,555 / 1,117 and unchecked device/delivery states.
 
 # Brief 161 — Request a course and live-course notifications
 - [ ] Rebuild the signed-off request sheet and its sent, duplicate, failure, keyboard and locked-sending states; preserve guest/draft/home-club behavior.

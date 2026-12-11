@@ -40,10 +40,6 @@
     "eyebrow": "review-bottom-sheet-1"
   },
   {
-    "file": "src/components/profile/handicap/whs/sections/invite-to-clbhouz/SentInvitesSheet.tsx",
-    "key": "invites.kicker"
-  },
-  {
     "file": "src/features/business/clubAnalytics/sections.tsx",
     "eyebrow": "sections-1"
   },

@@ -1,4 +1,4 @@
-# Brief 163 — STOP
+# Brief 163 — historical STOP (resolved by Ben’s rulings)
 
 Baseline: 13,558 tests / 1,117 files. No full-suite result is claimed.
 
@@ -19,3 +19,6 @@ The mandated full react-i18next mock returns `defaultValue` or `''`. The sheet s
 
 ## Paused work
 Related tests, all four shards and all three deployments are paused. Latest build entry (2026-12-11T22:06:11Z): build OK. No screen or physical-device behavior was checked.
+
+## Resolution
+Ben rejected any change to brief163.test.tsx. Applied the exact null-state sheet fix and authorised fixture/count edit. Focused rerun: 33/33. The historical failure above is retained; current verification continues in report.md.

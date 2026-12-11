@@ -1,6 +1,6 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **STOPPED**, see stop.md. Baseline **13,558 / 1,117**; focused **32/33**. Proposed inventory after the current changes is **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). This is arithmetic, not a verified full-suite total.
+Status: **CHECKING after Ben’s stop rulings**. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
 
 ## Work present, not fully verified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
@@ -11,8 +11,19 @@ There is no implemented clipboard.get API in this build's Median bridge types or
 ## Locales
 No locale keys were removed. Old keys remain, including invite.toast.createFailed used by RecentlyPlayedFeed. Added/updated invite.* contains the signed-off sheet/error copy. No hypothetical count was inserted in copy; daily-limit 20 is the explicit server rule.
 
+## Exact stop rulings applied
+- `InviteFriendsSheet.tsx`: toast state `string | null`, initially null; receipt renders whenever `toast !== null`; four-second timer returns only for null and clears to null; close/open reset clears to null. Every existing `setToast(text)` call is unchanged.
+- `brief163.test.tsx` is unchanged, including `expect(document.querySelector('.mi-toast')).not.toBeNull()`.
+- `src/test/fixtures/brief18EyebrowSites.json`: removed only the deleted SentInvitesSheet `invites.kicker` entry.
+- `src/test/brief18EyebrowInk.test.tsx`: `expect(sites).toHaveLength(93)` → `expect(sites).toHaveLength(92)`; added exactly `Brief 163: SentInvitesSheet deleted (§2)`. Case count remains one; the removed site no longer exists under §2.
+
 ## Tests and deployments
-No existing test was edited. Only the §9-authorised file was deleted. No related run or shard started. No function deployment requested after the STOP. Pending deployments: send-member-invite, invite-optout, and process-push-queue (it consumes notifRoute.ts).
+Focused command: `bunx vitest run src/test/brief163.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-focused.json`: **33/33**, one file, evidence copied to focused.json.
+The first related command was refused before running any tests: `CACError: Unknown option --related` at the Vitest CLI parser. Corrected to `bunx vitest related --run`; no test was retried or edited for that runner refusal.
+Related run, sequential shards and deployments remain pending. Deployments: send-member-invite, invite-optout, and process-push-queue (it imports notifRoute.ts).
+
+## Screen verification
+This turn’s `lovable auth-session --json --self` refused with `failed_precondition`: the user-managed Supabase backend cannot mint a Lovable preview session. The signed-in sheet, real email delivery, real text handoff, reminders, claims and real push delivery are unverified. No credentials requested; no account created.
 
 ## Changed/deleted inventory
 ```text
