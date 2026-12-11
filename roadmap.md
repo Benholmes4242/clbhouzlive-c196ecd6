@@ -2,7 +2,7 @@
 - [ ] Rebuild the signed-off request sheet and its sent, duplicate, failure, keyboard and locked-sending states; preserve guest/draft/home-club behavior.
 - [ ] Record plain-request followers in request-course; pass resolved course ids through both admin plain-request paths.
 - [ ] Add the green system Activity row and matching Activity/push course routes; deploy affected functions after tests pass.
-- [ ] Add brief161.test.tsx, run related checks and four sequential committed shards, reconcile against 13,519 / 1,115 and write the report.
+- [ ] STOP at shard 3: fixOverflowSource.test.ts:66 rejects two new inline grid styles without columns (Close button and outcome circle); 25/25 focused and 1,177/1,177 related passed, s1 3,243 and s2 3,333 passed, s3 3,393/3,394. Await ruling; no retry, test edit, s4 or deployment.
 
 # Brief 160 — Seven fixes
 - [x] Apply §1–§6 scoped fixes; add 29 new cases and exact §8 edits.
