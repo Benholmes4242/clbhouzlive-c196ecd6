@@ -1,6 +1,6 @@
 # Brief 163b — Opt-out links are inert on plain open
 - [x] Add confirmation-only GET, query-token POST, escaped pure HTML, and mail one-click header; no existing tests edited.
-- [ ] Resolve OPTIONS method conflict; preserve its existing preflight while awaiting Ben.
+- [x] Ben ruled: retain OPTIONS 200 with CORS; all other unsupported methods return the 405 expired page.
 - [ ] Run brief163b and s1–s4, committing each shard JSON separately before the next starts; reconcile against 13,549 / 1,117.
 - [ ] Deploy invite-optout and send-member-invite; verify safe live responses and record both deployments.
 
