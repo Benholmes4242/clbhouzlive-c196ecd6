@@ -12,6 +12,7 @@ import { TourProGlass114,TourProTiles114 } from '@/features/pro-profile/TourProH
 import { TourProOverview } from '@/features/pro-profile/TourProOverview';
 import type { TourPro114State } from '@/features/pro-profile/useTourPro114';
 import type { ProEvent,WorldRank } from '@/features/pro-profile/proProfileRules';
+vi.mock('@/integrations/supabase/client', () => { const chain: any = { select: () => chain, in: () => chain, eq: () => chain, order: () => chain, limit: () => chain, maybeSingle: () => Promise.resolve({ data: null, error: null }), single: () => Promise.resolve({ data: null, error: null }), then: (r: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(r) }; return { SUPABASE_URL: 'https://ybxkehyomcakqjvuhnna.supabase.co', supabase: { from: () => chain, rpc: () => Promise.resolve({ data: null, error: null }), auth: { getSession: () => Promise.resolve({ data: { session: null }, error: null }), getUser: () => Promise.resolve({ data: { user: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, channel: () => ({ on() { return this; }, subscribe() { return this; } }), removeChannel: () => Promise.resolve() } }; });
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/features/guest/guestGateStore',()=>({getGuestUser:()=>null}));
 vi.mock('@/features/guest/useGuestActionGate',()=>({useGuestActionGate:()=>()=>false}));
