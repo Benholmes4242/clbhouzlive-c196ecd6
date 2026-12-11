@@ -150,18 +150,18 @@ describe('AC2 crown and legend rows', () => {
   }
   it('shortens and bolds the course name in a crown sentence without changing the copy', () => {
     const { container } = render(<MemoryRouter><LedgerRow row={crownRow('crown_taken', 'Matt Grice took your crown at Sundridge Park Golf Club (West)')} onMarkRead={vi.fn()} onLongPress={vi.fn()} /></MemoryRouter>);
-    const body = container.querySelector('[style*="line-height: 1.35"]');
+    const body = container.querySelector('[style*="line-height: 1.4"]');
     expect(body).toHaveTextContent('Matt Grice took your crown at Sundridge Park · West');
-    expect(body?.querySelector('span[style*="font-weight: 700"]')).toHaveTextContent('Sundridge Park · West');
+    expect(body?.querySelector('span[style*="font-weight: 600"]')).toHaveTextContent('Sundridge Park · West');
   });
   it('shortens an appended legend course name too', () => {
     const { container } = render(<MemoryRouter><LedgerRow row={crownRow('legend_earned', 'You became a legend')} onMarkRead={vi.fn()} onLongPress={vi.fn()} /></MemoryRouter>);
-    expect(container.querySelector('span[style*="font-weight: 700"]')).toHaveTextContent('Sundridge Park · West');
+    expect(container.querySelector('span[style*="font-weight: 600"]')).toHaveTextContent('Sundridge Park · West');
   });
   it('leaves non-crown course names full length', () => {
     const review: ActivityFeedRowV2 = { ...round('rev'), notif_type: 'friend_course_review', message: 'Actor rev reviewed a course', data: { course_name: 'Sundridge Park Golf Club (West)' } };
     const { container } = render(<MemoryRouter><LedgerRow row={review} onMarkRead={vi.fn()} onLongPress={vi.fn()} /></MemoryRouter>);
-    const bolds = [...container.querySelectorAll('span[style*="font-weight: 700"]')];
+    const bolds = [...container.querySelectorAll('span[style*="font-weight: 600"]')];
     expect(bolds.at(-1)).toHaveTextContent('Sundridge Park Golf Club (West)');
   });
 });

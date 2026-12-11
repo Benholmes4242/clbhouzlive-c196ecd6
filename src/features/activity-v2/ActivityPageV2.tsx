@@ -32,8 +32,13 @@ import { SuggestedGolfersBlock } from '@/features/social-suggestions/SuggestedGo
 import { NobodySawThatRound } from '@/features/social-suggestions/NobodySawThatRound';
 import { PAGE_CANVAS, surfaceWithAlpha } from '@/lib/tokens/surfaces';
 import { activityRoundId, useActivityRoundPages } from './hooks/useActivityRoundSummaries';
-import { foldKey, openOrder, segmentRows, type FoldSegment } from './activityFoldRules';
+import { burstKey, burstOpenOrder, burstSegments, foldKey, openOrder, rowCourseId, segmentRows, type FoldSegment } from './activityFoldRules';
 import { ActivityFoldedRoundsRow } from './components/ActivityFoldedRoundsRow';
+import { ActivityBurstRow } from './components/ActivityBurstRow';
+import { useCourseThumbnails } from '@/features/search-v2/hooks/useCourseThumbnails';
+import { DockBlur } from '@/features/tourhub/_shared/DockBlur';
+import { Z } from '@/config/zIndex';
+import { GAME_NOTIF_TYPES as GAME_TYPES_LIST } from './components/ledgerKinds';
 import { PageTitle } from '@/features/chrome-v2/PageTitle';
 import { IslandDock } from '@/features/chrome-v2/IslandDock';
 import { IslandBackCapsule } from '@/features/chrome-v2/IslandBackCapsule';
@@ -272,6 +277,18 @@ export const ActivityPageV2: React.FC = () => {
   }, [allRows]);
 
   const featured = useMemo(() => pickFeaturedRow(firstPage), [firstPage]);
+  /* Brief 157 §3/§4: ONE thumbnail read per page for every course on screen
+     (review rows, bursts and game rows that name a course). */
+  const courseIds = useMemo(() => {
+    const game = new Set<string>(GAME_TYPES_LIST);
+    return allRows.map((r) => {
+      if (r.notif_type === 'friend_course_review' || r.notif_type === 'course_review' || r.notif_type === 'course_review_received') return rowCourseId(r);
+      if (game.has(r.notif_type)) { const c = (r.data as Record<string, unknown> | null)?.course_id; return typeof c === 'string' ? c : null; }
+      return null;
+    });
+  }, [allRows]);
+  const courseThumbs = useCourseThumbnails(courseIds);
+  const [docked, setDocked] = useState(false);
   const buckets = useMemo(
     () => bucketise(allRows, visitUnreadIds.current),
     [allRows],
@@ -472,6 +489,8 @@ export const ActivityPageV2: React.FC = () => {
   // AC2 §1: folding applies on the All and Friends chips only; the New
   // section/chip, Mentions and Records never fold.
   const foldEnabled = chip === 'all' || chip === 'friends';
+  // Brief 157 §2: bursts fold on All, New and Friends (never Mentions/Records).
+  const burstEnabled = chip === 'all' || chip === 'new' || chip === 'friends';
 
   const renderBucket = (
     label: string,
@@ -479,7 +498,7 @@ export const ActivityPageV2: React.FC = () => {
     tone: 'new' | 'date' = 'date',
   ) => {
     if (rows.length === 0) return null;
-    const segments = segmentRows(rows, foldEnabled && tone !== 'new');
+    const segments = burstSegments(segmentRows(rows, foldEnabled && tone !== 'new'), burstEnabled);
     const openFold = segments.find(
       (s): s is Extract<FoldSegment, { kind: 'fold' }> =>
         s.kind === 'fold' && openFolds.has(foldKey(label, s.rows)),
@@ -501,15 +520,31 @@ export const ActivityPageV2: React.FC = () => {
           {segments.map((seg) => {
             if (seg.kind === 'row') {
               return (
-                <LedgerRow key={seg.row.notif_id} row={seg.row} roundSummary={roundSummaries.get(activityRoundId(seg.row) ?? '')} onMarkRead={markRead} onLongPress={openSheet} />
+                <LedgerRow key={seg.row.notif_id} row={seg.row} roundSummary={roundSummaries.get(activityRoundId(seg.row) ?? '')} onMarkRead={markRead} onLongPress={openSheet} courseThumbs={courseThumbs} />
               );
+            }
+            if (seg.kind === 'burst') {
+              const bKey = burstKey(label, seg.burst, seg.rows);
+              if (openFolds.has(bKey)) {
+                return (
+                  <React.Fragment key={bKey}>
+                    {burstOpenOrder(seg.burst, seg.rows).map((r) => (
+                      <LedgerRow key={r.notif_id} row={r} onMarkRead={markRead} onLongPress={openSheet} courseThumbs={courseThumbs} />
+                    ))}
+                    <button type="button" className="activity-fold-less" onClick={() => toggleFold(bKey, false)}>
+                      Show less
+                    </button>
+                  </React.Fragment>
+                );
+              }
+              return <ActivityBurstRow key={bKey} burst={seg.burst} rows={seg.rows} courseThumbs={courseThumbs} onOpen={() => toggleFold(bKey, true)} />;
             }
             const key = foldKey(label, seg.rows);
             if (openFolds.has(key)) {
               return (
                 <React.Fragment key={key}>
                   {openOrder(seg.rows, roundSummaries).map((r) => (
-                    <LedgerRow key={r.notif_id} row={r} roundSummary={roundSummaries.get(activityRoundId(r) ?? '')} onMarkRead={markRead} onLongPress={openSheet} />
+                    <LedgerRow key={r.notif_id} row={r} roundSummary={roundSummaries.get(activityRoundId(r) ?? '')} onMarkRead={markRead} onLongPress={openSheet} courseThumbs={courseThumbs} />
                   ))}
                   <button type="button" className="activity-fold-less" onClick={() => toggleFold(key, false)}>
                     Show less
@@ -544,7 +579,8 @@ export const ActivityPageV2: React.FC = () => {
     >
       <PageTitle ref={titleRef} title="Activity" trailingAction={markAllRead} />
       <div ref={chipsAnchor}>{chips()}</div>
-      <IslandDock anchorRef={chipsAnchor}>{() => chips(true)}</IslandDock>
+      <DockBlur visible={docked} rowHeight={34} zIndex={Z.header - 2} />
+      <IslandDock anchorRef={chipsAnchor} onShownChange={setDocked}>{() => chips(true)}</IslandDock>
       <div style={{ background: PAGE, fontFamily: SF_STACK, minHeight: '100%' }}>
         {featured && <FeaturedMomentCard row={featured} />}
         <FriendRequestsRail />
@@ -554,47 +590,41 @@ export const ActivityPageV2: React.FC = () => {
         {feed.isLoading && <ActivityRowsSkeleton buckets={2} />}
 
         {isErrored && (
-          <div
-            style={{
-              padding: '60px 24px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 12,
-              color: INK_60,
-              fontSize: 13,
-            }}
-          >
-            <div style={{ fontSize: 14, fontWeight: 700, color: INK }}>
-              Couldn't load your activity
+          <div data-activity-state="error" style={{ padding: '56px 32px', textAlign: 'center' }}>
+            <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
+              Couldn’t load your activity
+            </div>
+            <div style={{ marginTop: 6, fontSize: 13.5, lineHeight: 1.45, color: 'rgba(248,250,252,0.62)' }}>
+              Check your connection and try again.
             </div>
             <button
               type="button"
               onClick={() => feed.refetch()}
+              className="active:opacity-70"
               style={{
-                background: INK,
-                color: PAGE,
-                border: 'none',
-                borderRadius: 999,
-                padding: '8px 16px',
-                fontSize: 13,
+                marginTop: 18,
+                background: 'transparent',
+                color: INK,
+                border: '1px solid rgba(255,255,255,0.25)',
+                borderRadius: 12,
+                padding: '10px 18px',
+                fontSize: 14,
                 fontWeight: 700,
                 cursor: 'pointer',
                 fontFamily: SF_STACK,
               }}
             >
-              Retry
+              Try again
             </button>
           </div>
         )}
 
         {isEmpty && (
-          <div style={{ padding: '60px 24px', textAlign: 'center', color: INK_60 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: INK, marginBottom: 6 }}>
+          <div data-activity-state="empty" style={{ padding: '56px 32px', textAlign: 'center' }}>
+            <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
               {EMPTY_COPY[chip].title}
             </div>
-            {/* Empty-state copy is prose: body 14. */}
-            <div style={{ fontSize: 14, fontWeight: 500, color: INK_60, lineHeight: 1.4 }}>
+            <div style={{ marginTop: 6, fontSize: 13.5, lineHeight: 1.45, color: 'rgba(248,250,252,0.62)' }}>
               {EMPTY_COPY[chip].sub}
             </div>
           </div>

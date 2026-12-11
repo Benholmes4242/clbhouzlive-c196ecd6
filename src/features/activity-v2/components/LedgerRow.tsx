@@ -1,6 +1,6 @@
 /**
  * LedgerRow — universal Activity V2 row.
- * Flex, gap 11, padding '9px 18px'. Left visual (40px squircle) ->
+ * Flex, gap 12, padding '12px 16px' (Brief 157 §1: the round row's grammar). Left visual (40px squircle) ->
  * body column -> optional right element -> unread dot.
  */
 
@@ -24,7 +24,8 @@ import { useSharePromptFor, type SharePromptCandidate } from '../hooks/useShareP
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 import { getActivityLink } from '../utils/activityLinks';
 import { getActorRouteByType } from '@/types/actor';
-import { resolveKind, composeCommentBody, ACT, type KindSpec } from './ledgerKinds';
+import { resolveKind, composeCommentBody, ACT, GAME_NOTIF_TYPES, type KindSpec } from './ledgerKinds';
+const GAME_TYPES = new Set<string>(GAME_NOTIF_TYPES);
 import { activityRoundId, type ActivityRoundSummary } from '../hooks/useActivityRoundSummaries';
 import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
@@ -33,6 +34,8 @@ import { CoachActivityResponse } from '@/features/coach/CoachActivityResponse';
 import { CoachDeclinedMeta, CoachDeclinedNameAgain, coachActivityMeta141 } from '@/features/coach/coachSuggest141';
 import { CoachActivityBody } from '@/features/coach/CoachActivityBody';
 import { coachActivityMeta113 } from '@/features/coach/coaching108Rules';
+import { streakLabel } from '@/lib/gam/visuals';
+import { reviewScore, rowCourseId } from '../activityFoldRules';
 import { ProfileInviteActivity, ProfileInviteBody, ProfileInviteLogo } from '@/features/business/profilePeople/ProfileInviteActivity';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
@@ -48,6 +51,19 @@ interface Props {
   roundSummary?: ActivityRoundSummary;
   onMarkRead: (id: string) => void;
   onLongPress: (row: ActivityFeedRowV2) => void;
+  /** Brief 157 §3/§4: the page's one useCourseThumbnails read. */
+  courseThumbs?: Map<string, string | null> | null;
+}
+
+/** Brief 157 §3: review kinds that show score + course photo. */
+export const REVIEW_SCORE_TYPES = new Set(['friend_course_review', 'course_review', 'course_review_received']);
+const STREAK_TYPES = new Set(['streak_broken', 'streak_at_risk', 'streak_freeze_applied']);
+
+/** Brief 157 §4: "{key} streak" → streakLabel[key] in lower case, at display time. */
+export function revoiceStreak(body: string, key: unknown): string {
+  if (typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(streakLabel, key)) return body;
+  const label = (streakLabel as Record<string, string>)[key].toLowerCase();
+  return body.split(`${key} streak`).join(label);
 }
 
 
@@ -57,7 +73,7 @@ function renderBody(text: string, actorName: string | null | undefined, actorId?
   const rest = text.slice(actorName.length);
   return (
     <>
-      <ProMemberName businessId={businessId} userId={actorId}><span style={{ fontWeight: 700 }}>{actorName}</span></ProMemberName>
+      <ProMemberName businessId={businessId} userId={actorId}><span style={{ fontWeight: 600 }}>{actorName}</span></ProMemberName>
       {rest}
     </>
   );
@@ -269,7 +285,7 @@ const SharePromptAction: React.FC<{ candidate: SharePromptCandidate }> = ({ cand
 
 // ---------------------------------------------------------------------
 
-export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLongPress }) => {
+export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLongPress, courseThumbs }) => {
 
   const { t } = useTranslation('common');
   const navigate = useNavigate();
@@ -289,8 +305,18 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
      the sentence is re-voiced here at display time. The SQL copy is Ben's to
      change; until then this keeps old and new rows speaking one language. */
   const likedRound = /^(.+) liked your round$/.exec(rawBody);
-  const body = likedRound ? t('reactions.celebratedYourRound', { names: likedRound[1] }) : rawBody;
   const data = (row.data && typeof row.data === 'object' ? row.data : {}) as Record<string, string | undefined>;
+  const isReview = REVIEW_SCORE_TYPES.has(row.notif_type);
+  const isStreak = STREAK_TYPES.has(row.notif_type);
+  const voiced = likedRound ? t('reactions.celebratedYourRound', { names: likedRound[1] }) : rawBody;
+  const streakVoiced = isStreak ? revoiceStreak(voiced, data.streak_type) : voiced;
+  // §3: the review sentence drops its trailing full stop.
+  const body = isReview ? streakVoiced.replace(/\.\s*$/, '') : streakVoiced;
+  const score = isReview ? reviewScore(row) : null;
+  const isGame = GAME_TYPES.has(row.notif_type);
+  const courseId = isReview ? rowCourseId(row) : isGame && typeof data.course_id === 'string' && data.course_id ? data.course_id : null;
+  // §3/§4: the page's thumbnail read first, then the feed's own course image.
+  const coursePhoto = isReview || courseId ? (courseId ? courseThumbs?.get(courseId) : null) || row.target_course_image || null : null;
   const coachRequest = row.notif_type === 'coach_request';
   const coachInvite = row.notif_type === 'coach_invite';
   const coachDates = row.notif_type === 'coach_dates';
@@ -413,6 +439,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   let rightEl: React.ReactNode = null;
   if (isRound) {
     rightEl = roundSummary ? <ActivityRoundTile summary={roundSummary} /> : null;
+  } else if (coursePhoto) {
+    rightEl = <div data-activity-course-photo style={{ width: 44, height: 44, borderRadius: 10, backgroundImage: `url(${coursePhoto})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: ACT.NEUTRAL, border: `1px solid ${ACT.HAIR}`, flexShrink: 0 }} />;
+  } else if (isReview) {
+    rightEl = null;
   } else if (spec.right === 'thumb') {
     const src = row.target_poster_url || row.target_course_image || null;
     if (src) {
@@ -464,14 +494,14 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
     bodyNode = (
       <>
         {bodyNode}{' '}
-        <span style={{ fontWeight: 700, color: ACT.GOLD }}>{data.badge_title}</span>.
+        <span style={{ fontWeight: 600, color: ACT.GOLD }}>{data.badge_title}</span>.
       </>
     );
   } else if (spec.bold === 'achievement_name' && data.achievement_name) {
     bodyNode = (
       <>
         {bodyNode}{' '}
-        <span style={{ fontWeight: 700, color: ACT.GOLD }}>{data.achievement_name}</span>
+        <span style={{ fontWeight: 600, color: ACT.GOLD }}>{data.achievement_name}</span>
       </>
     );
   } else if (spec.bold === 'course_name' && data.course_name) {
@@ -484,14 +514,24 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       bodyNode = (
         <>
           {renderBody(body.slice(0, at), row.actor_display_name, proActorId, businessActorId)}
-          <span style={{ fontWeight: 700 }}>{shortCourseName(fullName)}</span>
+          <span style={{ fontWeight: 600 }}>{shortCourseName(fullName)}</span>
+          {body.slice(at + fullName.length)}
+        </>
+      );
+    } else if (isReview && body.includes(fullName)) {
+      // §3: the course is bold in place.
+      const at = body.indexOf(fullName);
+      bodyNode = (
+        <>
+          {renderBody(body.slice(0, at), row.actor_display_name, proActorId, businessActorId)}
+          <span style={{ fontWeight: 600 }}>{fullName}</span>
           {body.slice(at + fullName.length)}
         </>
       );
     } else if (!body.includes(fullName)) {
       bodyNode = (
         <>
-          {bodyNode} <span style={{ fontWeight: 700 }}>{isCrownLegend ? shortCourseName(fullName) : fullName}</span>
+          {bodyNode} <span style={{ fontWeight: 600 }}>{isCrownLegend ? shortCourseName(fullName) : fullName}</span>
         </>
       );
     }
@@ -510,8 +550,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       style={{
         display: 'flex',
         alignItems: 'flex-start',
-        gap: 11,
-        padding: '9px 18px',
+        gap: 12,
+        padding: '12px 16px',
         // AC1: neutral unread ground and a left-edge white pseudo-element.
         position: 'relative',
         opacity: 1,
@@ -526,19 +566,21 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       <div style={{ flex: 1, minWidth: 0 }}>
         {isRound ? <ActivityRoundContent actor={row.actor_display_name ?? row.actor_username ?? 'Someone'} wrapActor={wrapActor} summary={roundSummary} time={relativeTime(row.created_at)} /> : <>
         <div
+          data-activity-sentence
           style={{
             // BODY. The action sentence is prose, so it reads at the body tier (14),
             // not the READ floor (11). A floor is a minimum, never a target.
-            fontSize: 14,
-            fontWeight: 500,
+            fontSize: 14.5,
+            fontWeight: 400,
             color: ACT.INK,
-            lineHeight: 1.35,
+            lineHeight: 1.4,
             wordBreak: 'break-word',
           }}
         >
           {bodyNode}
         </div>
-        {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} style={isTour || isCoach ? undefined : { fontSize: 11, fontWeight: 500, color: ACT.INK_45, marginTop: 2 }}>
+        {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} data-activity-time style={isTour || isCoach ? undefined : { fontSize: 12.5, fontWeight: 400, lineHeight: 1.4, color: ACT.INK_45, marginTop: 3 }}>
+          {isReview && score != null && <>Rated <span data-activity-rating style={{ fontWeight: 700, color: ACT.INK }}>{score.toFixed(1)}</span> · </>}
           {coachDeclined && <CoachDeclinedMeta row={row} viewerId={user?.id} />}{coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
         </div>}
         {(coachRequest || coachInvite || coachDates) && <CoachActivityResponse key={row.notif_id} status={data.status} linkId={data.link_id} viewerId={user?.id} coachId={data.coach_user_id ?? data.business_id} start={data.start} name={row.actor_kind === 'business' ? row.actor_display_name ?? undefined : coachFirst} coachTarget={{ id: data.coach_user_id ?? data.business_id ?? '', kind: data.business_id ? 'business' : 'pro', name: row.actor_display_name ?? '', slug: row.actor_username }} errorSide={coachRequest || (coachDates && data.proposed_by !== 'coach') ? 'coach' : 'confirm'} dates={coachDates} periods={coachMeta != null} quiet={coachDates && data.proposed_by === 'coach' && data.status === 'confirmed'} golferName={row.actor_display_name ?? undefined} golferId={row.actor_user_id ?? undefined} end={data.end} suggested={coachInvite && String(data.suggested) === 'true'} answers={coachRequest && coachMeta != null} />}{coachDeclined && <CoachDeclinedNameAgain row={row} viewerId={user?.id} />}

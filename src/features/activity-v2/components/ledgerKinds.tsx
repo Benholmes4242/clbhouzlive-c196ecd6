@@ -192,7 +192,8 @@ export function resolveKind(row: {
   ) {
     return {
       left: 'actor',
-      right: row.target_review_rating != null ? 'rating' : 'thumb',
+      // Brief 157 §3: score moves to the time line; the course photo is the right element.
+      right: 'thumb',
       bold: 'course_name',
     };
   }
@@ -518,7 +519,7 @@ export function composeCommentBody(row: {
   // rendered by the default bold-prefix path — untouched.
   if (isComment && actor && msg.startsWith(actor)) return null;
   const verb = isReply ? ' replied: ' : ' commented: ';
-  const name = <span style={{ fontWeight: 700 }}>{actor || 'Someone'}</span>;
+  const name = <span style={{ fontWeight: 600 }}>{actor || 'Someone'}</span>;
   return (
     <>
       {wrapActor ? wrapActor(name) : name}

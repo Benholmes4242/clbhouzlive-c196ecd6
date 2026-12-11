@@ -35,14 +35,14 @@ export function ActivityRowsSkeleton({ buckets = 2 }: { buckets?: number }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  padding: '9px 18px',
+                  padding: '12px 16px',
                   borderBottom: `0.5px solid ${HAIR}`,
                 }}
               >
                 <Skeleton className="h-10 w-10 flex-shrink-0" style={{ borderRadius: '36%' }} />
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="w-3/4" style={{ height: 13 }} />
+                  <Skeleton className="w-1/2" style={{ height: 10 }} />
                 </div>
                 <Skeleton className="h-6 w-12 rounded-full" />
               </div>
