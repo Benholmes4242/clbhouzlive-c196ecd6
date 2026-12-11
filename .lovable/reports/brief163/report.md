@@ -1,6 +1,6 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **STOP 3 — count reconciliation after passing tests**, historical stops retained in stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
+Status: **Tests passed; corrected count approved by Ben; deployments pending.** Historical stops are retained below and in stop.md. Baseline **13,558 / 1,117**; verified final **13,549 / 1,117**: remove `if1InviteSheet.test.tsx` (**42 expanded cases** / one file), add `brief163.test.tsx` (33 cases / one file). The earlier 36 counted source `it(` lines rather than expanded cases and was wrong. Brief 162b s2.json confirms 42. No tests changed for this ruling.
 
 ## Work present, not fully verified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
@@ -65,7 +65,7 @@ supabase/functions/send-member-invite/inviteEmail.ts
 ```
 
 ## Deleted test disclosure
-`src/test/if1InviteSheet.test.tsx`: **36 → 0** cases, deleted as expressly authorised by §9 because all cases encode the retired England Golf sheet. Their original assertions are quoted verbatim below; no remaining assertion was rewritten.
+`src/test/if1InviteSheet.test.tsx`: **42 → 0** expanded cases, deleted as expressly authorised by §9 because all cases encode the retired England Golf sheet. Their original assertions are quoted verbatim below; no remaining assertion was rewritten.
 
 ```tsx
 import React from 'react';
@@ -145,7 +145,7 @@ describe('IF1 actions and reminder gate',()=>{
 ## Deployment configuration
 Added explicit `verify_jwt = false` for send-member-invite and invite-optout. The sender still requires a caller verified by resolveCaller before any record write; opt-out is public only for an opaque validated token, as §3b requires. process-push-queue already has this setting. No security check was removed from a handler.
 
-## STOP 2 — related run (current)
+## STOP 2 — related run (historical, resolved)
 Result: **7,952 / 7,953 tests across 545 files**, one failure. Full-suite baseline remains **13,558 / 1,117**; expected final inventory **13,555 / 1,117** is not yet verified.
 Command: `bunx vitest related --run $(git diff --name-only f9fbc8ff46 -- src supabase | grep -v 'src/test/' | grep -v 'src/integrations/supabase/types.ts' | while read f; do test ! -f "$f" || printf '%s ' "$f"; done) src/test/brief163.test.tsx src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-related.json`
 Evidence: `related.json`.
@@ -161,7 +161,7 @@ No retry, test edit, shard or deployment followed this failure. No full-suite re
 Ben authorised removing only `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` and changing `expect(sites).toHaveLength(92)` to `expect(sites).toHaveLength(91)` with `Brief 163: inviteConnected.css deleted (§2)`. No other entry or assertion changed; brief163.test.tsx is unchanged. Related tests and all shards will now run on final code.
 
 
-## STOP 3 — final inventory reconciliation (current)
+## STOP 3 — final inventory reconciliation (historical, resolved by Ben)
 Focused: 33/33; related: 7,953/7,953 across 545 files. All four shards pass: s1 3,257; s2 3,307; s3 3,423; s4 3,562. Actual final total: **13,549 / 1,117**, not the expected 13,555 / 1,117.
 
 Baseline JSON records 13,558 / 1,117, including **42** expanded cases in `src/test/if1InviteSheet.test.tsx`, not the previously reported 36. Named deltas only: `src/test/if1InviteSheet.test.tsx` 42 → 0 (authorised deletion); `src/test/brief163.test.tsx` 0 → 33 (unchanged). Every other file count is unchanged. The previous 36-case disclosure was incorrect; the quoted original source above remains the assertion evidence.
@@ -171,3 +171,6 @@ Command: `python3 /tmp/brief163-reconcile.py`. File: `/tmp/brief163-reconcile.py
 AssertionError: [{'file': 'src/test/brief163.test.tsx', 'before': 0, 'after': 33}, {'file': 'src/test/if1InviteSheet.test.tsx', 'before': 42, 'after': 0}]
 ```
 No failing test, test edit, rerun or deployment followed this reconciliation error. All three deployments remain held pending Ben’s ruling on the corrected total. The background log records each shard JSON committed before the next shard started (66a96fe2ad, 803e707c79, 712b1de776, c006648809); those background repository writes were not retained in the foreground snapshot. Completed JSON evidence has therefore been restored from the finished job’s /tmp output; this is not a new test run.
+
+## Count ruling and committed shard evidence
+Ben approved **13,549 / 1,117** and directed correction of the legacy count to **42**; no test changes. Reconciliation: **13,558 − 42 + 33 = 13,549**, files **1,117 − 1 + 1 = 1,117**. Every other file count is unchanged. `s1.json` through `s4.json` are tracked in the repository; `shard-commit-verification.json` records their Git blob IDs and SHA-256 hashes. They were already included in foreground commit `f28f68e3ea`, and are explicitly staged again before deployment. Final related evidence is `related-final.json`: **7,953/7,953 across 545 files**. No rerun or test changes were requested or made.

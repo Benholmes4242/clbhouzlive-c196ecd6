@@ -1,0 +1,52 @@
+{
+  "verifiedTotal": {
+    "tests": 13549,
+    "files": 1117
+  },
+  "shards": [
+    {
+      "file": ".lovable/reports/brief163/s1.json",
+      "tests": 3257,
+      "passed": 3257,
+      "files": 280,
+      "sha256": "517a7ea6d34e065c432846c48c6bb8fd50ac448abaf1a762e33992bbcacbd2fe",
+      "trackedBlob": "01f0cc8239e334aab6c13aa176d5021b1dd45675"
+    },
+    {
+      "file": ".lovable/reports/brief163/s2.json",
+      "tests": 3307,
+      "passed": 3307,
+      "files": 280,
+      "sha256": "09242932bb2707d850d53d9f5a57ba77bed8255f52830c16adc624ccc97c82b3",
+      "trackedBlob": "6c83d853fa5cb6d4c363571a9322465f536589ec"
+    },
+    {
+      "file": ".lovable/reports/brief163/s3.json",
+      "tests": 3423,
+      "passed": 3423,
+      "files": 280,
+      "sha256": "76de45d51ae2823d1d2c85af33e2c5fa662a3e598da3a49f9494b4a9ead0f4c9",
+      "trackedBlob": "36ea04d6cdaeb605c09d201749882673c82c4afa"
+    },
+    {
+      "file": ".lovable/reports/brief163/s4.json",
+      "tests": 3562,
+      "passed": 3562,
+      "files": 277,
+      "sha256": "e1d15b386dcc6f56160603be93dbb6b36ce01f4bfbb8ade16045a42245015072",
+      "trackedBlob": "3527ca9e4b19084194ddc8c5c6bd7fc03f16d5ee"
+    }
+  ],
+  "delta": [
+    {
+      "file": "src/test/brief163.test.tsx",
+      "before": 0,
+      "after": 33
+    },
+    {
+      "file": "src/test/if1InviteSheet.test.tsx",
+      "before": 42,
+      "after": 0
+    }
+  ]
+}
