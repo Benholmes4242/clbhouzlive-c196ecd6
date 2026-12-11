@@ -166,7 +166,7 @@ export function RequestCourseSheet({ open, onOpenChange, prefillName, homeClub =
       onClick={close}
       style={{
         width: 32, height: 32, borderRadius: '50%', flex: 'none', marginLeft: 'auto',
-        display: 'grid', placeItems: 'center', padding: 0, border: 0,
+        display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', padding: 0, border: 0,
         background: 'rgba(255,255,255,0.08)', color: INK,
       }}
     >
@@ -212,7 +212,7 @@ export function RequestCourseSheet({ open, onOpenChange, prefillName, homeClub =
       {success ? (
         <div data-request-course-outcome={outcome} style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-            <div style={{ width: 56, height: 56, borderRadius: '50%', display: 'grid', placeItems: 'center', background: duplicate ? 'rgba(255,255,255,0.08)' : 'rgba(61,220,151,0.14)' }}>
+            <div style={{ width: 56, height: 56, borderRadius: '50%', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', background: duplicate ? 'rgba(255,255,255,0.08)' : 'rgba(61,220,151,0.14)' }}>
               {duplicate
                 ? <Clock3 size={24} color={INK} strokeWidth={2.2} aria-hidden="true" />
                 : <Check size={26} color="#3DDC97" strokeWidth={2.6} aria-hidden="true" />}
