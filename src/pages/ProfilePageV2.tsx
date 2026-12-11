@@ -11,6 +11,9 @@ import { useAmateurSummary } from '@/features/amateur-ranking/useAmateurRanking'
 import { rankingTabVisible } from '@/features/amateur-ranking/rankingTabRules';
 import { ProfileRankingTab } from '@/features/amateur-ranking/ProfileRankingTab';
 import { TourProOverview } from '@/features/pro-profile/TourProOverview';
+import { useTenBlock } from '@/components/topTen/useTenBlocks';
+import { tourOverviewGate156 } from '@/features/pro-profile/tourProTopTen156';
+import { useTopTenVisibility } from '@/components/profile/hooks/useTopTenVisibility';
 import { useTourPro114 } from '@/features/pro-profile/useTourPro114';
 import { TourProGlass114, TourProTiles114 } from '@/features/pro-profile/TourProHeroContent';
 import { useProEvents } from '@/features/pro-profile/useProProfile';
@@ -473,6 +476,14 @@ const ProfilePageV2Content: React.FC = () => {
   const amateurSummary = useAmateurSummary(profileUserId, isPersonal && proMember == null);
   const showRankingTab = rankingTabVisible(isPersonal, proMember, amateurSummary.data);
   const tourPro114 = useTourPro114(proMember, isSelf);
+  // Brief 156: a visible Top 10 also opens a tour pro's Overview. Same read and
+  // gate as the rail (visitors need three courses, as the rail requires to render).
+  const tourTopTen = useTenBlock(isTourPro ? profileUserId ?? '' : '');
+  const tourTopTenVis = useTopTenVisibility(isTourPro ? profileUserId ?? undefined : undefined, user?.id, profile?.top_ten_visibility);
+  const { visible: tourOverviewVisible, loading: tourTopTenLoading } = tourOverviewGate156({
+    isTourPro, isSelf, resultsVisible: tourPro114.overviewVisible, canView: tourTopTenVis.canView,
+    visibilityLoading: tourTopTenVis.isLoading, blockPending: tourTopTen.isPending, count: tourTopTen.data?.count ?? null,
+  });
   const proViewedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isTourPro || !proMember || isSelf || proViewedRef.current === proMember.user_id) return;
@@ -481,8 +492,8 @@ const ProfilePageV2Content: React.FC = () => {
   }, [isTourPro, proMember, isSelf]);
   const tabs = useMemo(() => profileTabs({
     isTourPro, isCreator, showRounds: showRoundsTab, showHandicap: showHandicapTab,
-    showRanking: showRankingTab, showTour: showTourTab, showOverview: !isTourPro || tourPro114.overviewVisible,
-  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab, tourPro114.overviewVisible]);
+    showRanking: showRankingTab, showTour: showTourTab, showOverview: !isTourPro || tourOverviewVisible,
+  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab, tourOverviewVisible]);
 
   useEffect(() => {
     if (!profile?.id || profilePros.isLoading) return;
@@ -490,10 +501,11 @@ const ProfilePageV2Content: React.FC = () => {
     // wait for it when the gate actually runs.
     if (isPersonal && proMember == null && amateurSummary.isPending) return;
     if (isTourPro && !isSelf && !proResultsGate.settled) return;
-    if ((activeSection === 'overview' && isTourPro && !tourPro114.overviewVisible) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
-      setSearchParams({ tab: isTourPro && !tourPro114.overviewVisible ? 'activity' : 'overview' }, { replace: true });
+    if (tourTopTenLoading) return;
+    if ((activeSection === 'overview' && isTourPro && !tourOverviewVisible) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
+      setSearchParams({ tab: isTourPro && !tourOverviewVisible ? 'activity' : 'overview' }, { replace: true });
     }
-  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, tourPro114.overviewVisible, setSearchParams]);
+  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, tourOverviewVisible, tourTopTenLoading, setSearchParams]);
 
   useEffect(() => {
     if (searchParams.get('tab') !== 'videos' || creatorPending || !profile?.id || isCreator) return;
@@ -918,7 +930,16 @@ const ProfilePageV2Content: React.FC = () => {
     if (chosenCreatorTab === null) return <CreatorContentSkeleton />;
     switch (urlTab === 'videos' ? 'videos' : activeSection) {
       case 'overview':
-        if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }} />;
+        if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }} topTen={{
+          onManage: isSelf ? () => { setTopTenTab('manage'); setShowTopTenModal(true); } : undefined,
+          onAddCourse: isSelf ? () => { setTopTenTab('add'); setShowTopTenModal(true); } : undefined,
+          initialCourseId: deepLinkTopTen.current?.courseId ?? null,
+          initialCommentId: deepLinkTopTen.current?.commentId ?? null,
+          initialParentCommentId: deepLinkTopTen.current?.parentId ?? null,
+          topTenVisibility: profile?.top_ten_visibility ?? null,
+          ownerName: profile ? handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName : displayName,
+          shareIdentity: isSelf && profile ? { displayName, avatarUrl: profile.profile_photo_url ?? null, handicapIndex: resolvedHcp.value ?? null, rounds: shellRoundsCount ?? null, rated: reviewsCountFetched && !reviewsCountError ? reviewsCount : null } : undefined,
+        }} />;
         return profile?.id ? <ProfileOverviewTab
           userId={profile.id}
           viewerUserId={user.id}

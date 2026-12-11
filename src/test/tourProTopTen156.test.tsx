@@ -1,0 +1,34 @@
+/** Brief 156: tour pros' Top 10 on Overview and the Overview gate. */
+import React from 'react';
+import { afterEach,describe,expect,it,vi } from 'vitest';
+import { cleanup,render } from '@testing-library/react';
+import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { readFileSync } from 'node:fs';
+const rail=vi.hoisted(()=>({props:[] as Record<string,unknown>[]}));
+vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+vi.mock('@/integrations/supabase/client',()=>{const q:Record<string,unknown>={};['select','eq','in','order','limit','maybeSingle','single'].forEach(k=>{q[k]=()=>q;});q.then=(r:(v:unknown)=>void)=>r({data:null,error:null});return {supabase:{from:()=>q,rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){}}};});
+vi.mock('@/components/profile/hero/ProfileTopTenRail',()=>({ProfileTopTenRail:(p:Record<string,unknown>)=>{rail.props.push(p);return <section data-testid="top-ten"/>;}}));
+vi.mock('@/features/guest/guestGateStore',()=>({getGuestUser:()=>null}));
+vi.mock('@/features/guest/useGuestActionGate',()=>({useGuestActionGate:()=>()=>false}));
+vi.mock('@/features/pro-profile/useProCollections',()=>({useProBag:()=>({data:[{id:'b',slot:'driver',brand:'Titleist',model:'GT2',detail:null,business_id:null}],isSuccess:true,isError:false}),useProPartners:()=>({data:[],isSuccess:true,isError:false}),useProCareer:()=>({data:[],isSuccess:true,isError:false}),useProBusinesses:()=>({data:[],isSuccess:true,isError:false}),useProBusinessSearch:()=>({data:[],isSuccess:true,isError:false}),useCollectionWrite:()=>async()=>true}));
+vi.mock('@/features/pro-profile/useProAsk',()=>({askKey:(id:string)=>['pro-profile','ask',id],useProAnswers:()=>({data:{enabled:false,answers:[],my_waiting:[],total:0,waiting:0},isSuccess:true,isError:false}),useProAskWrite:()=>async()=>true,useProInbox:()=>({data:[],isSuccess:true,isError:false}),useMyAskerLabel:()=>({data:{club:null,public:false},isSuccess:true,isError:false})}));
+vi.mock('@/features/tourhub/leaderboard/ScorecardSheet',()=>({ScorecardSheet:()=>null}));
+import { TourProOverview } from '@/features/pro-profile/TourProOverview';
+import { tourOverviewGate156 } from '@/features/pro-profile/tourProTopTen156';
+import type { TourPro114State } from '@/features/pro-profile/useTourPro114';
+import type { ProEvent } from '@/features/pro-profile/proProfileRules';
+const event=(id:string):ProEvent=>({id,user_id:'pro',source:'owgr',event_name:'Le Vaudreuil Golf Challenge',start_date:'2026-05-01',end_date:'2026-05-04',country:'France',venue:null,tour_name:'Tour',finish:'T3',to_par:null,total_strokes:280,scheduled_rounds:4,tee_time:null,tee_hole:null,owgr_event_id:id,owgr_year:2026,owgr_week:18,owgr_points:1.42,owgr_rank_before:796,owgr_rank_after:672,created_at:'',updated_at:'',rounds:[]} as ProEvent);
+const state=(rows:ProEvent[]):TourPro114State=>({id:'pro',gate:{visible:true,settled:true},rows,allRows:rows,ownEvents:rows,comparisonRows:rows,rankData:null,year:2026,currentYear:2026,playerId:'',linked:false,resultsPending:false,resultsReady:true,overviewVisible:true,events:{isSuccess:true,isError:false,data:rows},live:{isSuccess:true,isError:false,data:null},stats:{isSuccess:false,isError:false,data:null}} as unknown as TourPro114State);
+const pro={user_id:'pro',pro_kind:'tour_pro',pro_tour:null,pro_tour_code:null,pro_player_id:null,pro_club:null} as never;
+const mount=(node:React.ReactNode)=>render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>);
+const gate=(p:Partial<Parameters<typeof tourOverviewGate156>[0]>)=>tourOverviewGate156({isTourPro:true,isSelf:false,resultsVisible:false,canView:true,visibilityLoading:false,blockPending:false,count:5,...p});
+afterEach(()=>{cleanup();rail.props.length=0;});
+describe('Brief 156 tour pro Top 10',()=>{
+ it('(a) own profile renders the rail with manage/add wired',()=>{const onManage=vi.fn(),onAddCourse=vi.fn();const v=mount(<TourProOverview state={state([event('a')])} pro={pro} name="Max Ranson" owner onSeeAllResults={()=>{}} topTen={{onManage,onAddCourse,ownerName:'Max'}}/>);expect(v.getByTestId('top-ten')).toBeTruthy();expect(rail.props[0]).toMatchObject({userId:'pro',isOwnProfile:true,onManage,onAddCourse,ownerName:'Max'});});
+ it('(b) visitor rail sits after results and before the bag',()=>{const v=mount(<TourProOverview state={state([event('a'),event('b'),event('c')])} pro={pro} name="Mason Essam" owner={false} onSeeAllResults={()=>{}} topTen={{topTenVisibility:'public'}}/>);const ten=v.getByTestId('top-ten');const results=v.container.querySelector('[data-cp86-section="pro-form"]') as Element;expect(results).toBeTruthy();expect(results.compareDocumentPosition(ten)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();const bag=v.container.querySelector('[data-pro-bag]') as Element;expect(bag).toBeTruthy();expect(ten.compareDocumentPosition(bag)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();expect(rail.props[0]).toMatchObject({isOwnProfile:false});});
+ it('(c) no results but a public Top 10 keeps Overview for a visitor',()=>expect(gate({}).visible).toBe(true));
+ it('(d) private or not-a-friend Top 10 with no results has no Overview',()=>{expect(gate({canView:false}).visible).toBe(false);expect(gate({count:null}).visible).toBe(false);expect(gate({count:2}).visible).toBe(false);});
+ it('(e) loading Top 10 or visibility read holds the redirect',()=>{expect(gate({blockPending:true}).loading).toBe(true);expect(gate({visibilityLoading:true}).loading).toBe(true);expect(gate({}).loading).toBe(false);const src=readFileSync('src/pages/ProfilePageV2.tsx','utf8');expect(src).toMatch(/if \(tourTopTenLoading\) return;/);});
+ it('(f) golfers and teaching pros are unchanged',()=>{expect(tourOverviewGate156({isTourPro:false,isSelf:false,resultsVisible:false,canView:true,visibilityLoading:true,blockPending:true,count:5}).loading).toBe(false);const src=readFileSync('src/pages/ProfilePageV2.tsx','utf8');expect(src.match(/<ProfileTopTenRail/g)).toBeNull();expect(readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx','utf8').match(/<ProfileTopTenRail/g)).toHaveLength(1);expect(src).toMatch(/showOverview: !isTourPro \|\| tourOverviewVisible/);});
+});

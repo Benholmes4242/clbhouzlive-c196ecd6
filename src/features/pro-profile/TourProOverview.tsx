@@ -11,8 +11,11 @@ import { chipLabel,finishTone,monthLabel,scoreLabel,sortedEvents,type ProEvent }
 import { biggestWeeks114,comparison114,formBuckets114,ranking114,seasonRows114 } from './tourPro114Rules';
 import type { TourPro114State } from './useTourPro114';
 import type { ProMember } from '@/features/pro-verification/proMembersCache';
+import { ProfileTopTenRail, type TopTenShareIdentity } from '@/components/profile/hero/ProfileTopTenRail';
 import './tour-pro114.css';
-export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults}:{state:TourPro114State;pro:ProMember;name:string;owner:boolean;viewerId?:string;onSeeAllResults:()=>void}){
+/** Brief 156: the rail sits after results, before bag/partners/Ask — the golfer position. */
+export type TourProTopTen={onManage?:()=>void;onAddCourse?:()=>void;initialCourseId?:string|null;initialCommentId?:string|null;initialParentCommentId?:string|null;topTenVisibility?:string|null;ownerName?:string|null;shareIdentity?:TopTenShareIdentity};
+export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults,topTen}:{state:TourPro114State;pro:ProMember;name:string;owner:boolean;viewerId?:string;onSeeAllResults:()=>void;topTen?:TourProTopTen}){
  const first=name.trim().split(/\s+/)[0]||name;
  const [detail,setDetail]=useState<ProEvent|null>(null);
  const season=seasonRows114(state.rows,state.year),cuts=season.filter(e=>!['MC','WD','DQ'].includes(e.finish?.toUpperCase()??'')).length;
@@ -28,5 +31,5 @@ export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults}:
  {weeks.top.length>0&&<Section86 testId="pro-biggest-weeks"><Head86 kicker="BIGGEST WEEKS" title={profileTitles.proBiggest114(owner,state.linked)}/><div className="tp114-card tp114-list">{weeks.top.map(e=><button type="button" key={e.id} className="tp114-week-row" onClick={()=>setDetail(e)}><span className={`pro-profile-finish pro-finish-${finishTone(e.finish)}`}>{chipLabel(e.finish)}</span><span className="tp114-week-main"><b>{e.event_name}</b><small>{[monthLabel(e.end_date??e.start_date),e.country].filter(Boolean).join(' · ')}</small>{!state.linked&&<span className="tp114-pbar"><i style={{width:`${weeks.width(e)}%`}}/></span>}</span><span className="tp114-week-score"><b>{state.linked?scoreLabel(e.to_par):(e.owgr_points??0).toFixed(2)}</b>{!state.linked&&<small>pts</small>}</span><span className="tp114-chevron" aria-hidden>›</span></button>)}<button type="button" className="tp114-all" onClick={onSeeAllResults}>{profileTitles.proSeeAll114(state.allRows.filter(e=>e.finish!=null).length)} ›</button></div>{weeks.showPercent&&<p className="tp114-foot tp114-foot-out">{profileTitles.proPointsFoot114(owner,weeks.percent,weeks.total)}</p>}</Section86>}
  </>}
  </>;
- return <div className="pro-profile tp114"><ProOwnerSections userId={pro.user_id} owner={owner} first={first} events={state.ownEvents} eventsReady={state.events.isSuccess&&!state.events.isError} showCareer={state.gate.visible} viewerId={viewerId}>{resultContent}</ProOwnerSections>{detail&&<ResultDetail event={detail} close={()=>setDetail(null)}/>}</div>;
+ return <div className="pro-profile tp114"><ProOwnerSections userId={pro.user_id} owner={owner} first={first} events={state.ownEvents} eventsReady={state.events.isSuccess&&!state.events.isError} showCareer={state.gate.visible} viewerId={viewerId}>{resultContent}<ProfileTopTenRail userId={pro.user_id} isOwnProfile={owner} {...topTen}/></ProOwnerSections>{detail&&<ResultDetail event={detail} close={()=>setDetail(null)}/>}</div>;
 }
