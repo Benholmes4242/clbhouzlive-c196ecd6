@@ -113,6 +113,7 @@ async function pick(view: ReturnType<typeof wizard>) {
   fireEvent.focus(screen.getByRole('textbox', { name: 'Who did you play with?' }));
   await waitFor(() => expect(view.container.querySelector('.pw-tagged-result')).not.toBeNull());
   fireEvent.click(required(view.container, '.pw-tagged-result'));
+  fireEvent.click(screen.getByTestId('tagged-done'));
 }
 function pressSave(view: ReturnType<typeof wizard>) {
   fireEvent.click(required(view.container, '[data-review-primary]'));
