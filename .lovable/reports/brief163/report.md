@@ -1,8 +1,8 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **Tests passed; corrected count approved by Ben; deployments pending.** Historical stops are retained below and in stop.md. Baseline **13,558 / 1,117**; verified final **13,549 / 1,117**: remove `if1InviteSheet.test.tsx` (**42 expanded cases** / one file), add `brief163.test.tsx` (33 cases / one file). The earlier 36 counted source `it(` lines rather than expanded cases and was wrong. Brief 162b s2.json confirms 42. No tests changed for this ruling.
+Status: **Tests passed; corrected count approved by Ben; all three functions deployed successfully.** Historical stops are retained below and in stop.md. Baseline **13,558 / 1,117**; verified final **13,549 / 1,117**: remove `if1InviteSheet.test.tsx` (**42 expanded cases** / one file), add `brief163.test.tsx` (33 cases / one file). The earlier 36 counted source `it(` lines rather than expanded cases and was wrong. Brief 162b s2.json confirms 42. No tests changed for this ruling.
 
-## Work present, not fully verified
+## Work present; delivery/device checks remain unverified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
 
 ## Clipboard
@@ -20,7 +20,7 @@ No locale keys were removed. Old keys remain, including invite.toast.createFaile
 ## Tests and deployments
 Focused command: `bunx vitest run src/test/brief163.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-focused.json`: **33/33**, one file, evidence copied to focused.json.
 The first related command was refused before running any tests: `CACError: Unknown option --related` at the Vitest CLI parser. Corrected to `bunx vitest related --run`; no test was retried or edited for that runner refusal.
-Related run: **7,952/7,953 across 545 files**, failed at the remaining retired inviteConnected.css eyebrow fixture. Sequential shards and deployments are stopped; no retry or additional test edit. Deployments: send-member-invite, invite-optout, and process-push-queue (it imports notifRoute.ts).
+Historical related run: **7,952/7,953 across 545 files**, stopped at the remaining retired inviteConnected.css eyebrow fixture. After Ben’s exact fixture ruling, final related run passed **7,953/7,953 across 545 files** (`related-final.json`). Final shards passed **3,257 + 3,307 + 3,423 + 3,562 = 13,549 / 1,117**. All three functions are now deployed, as recorded below.
 
 ## Screen verification
 Both public `/i/BRIEF163CHECK` and `/join?ref=BRIEF163CHECK` were exercised in Chromium at 1280×1800: saved attribution and download-tap clipboard writes passed with intercepted store navigation and mocked public inviter-name reads. No real invite was created.
@@ -146,7 +146,7 @@ describe('IF1 actions and reminder gate',()=>{
 Added explicit `verify_jwt = false` for send-member-invite and invite-optout. The sender still requires a caller verified by resolveCaller before any record write; opt-out is public only for an opaque validated token, as §3b requires. process-push-queue already has this setting. No security check was removed from a handler.
 
 ## STOP 2 — related run (historical, resolved)
-Result: **7,952 / 7,953 tests across 545 files**, one failure. Full-suite baseline remains **13,558 / 1,117**; expected final inventory **13,555 / 1,117** is not yet verified.
+Result: **7,952 / 7,953 tests across 545 files**, one failure. At this historical stop the baseline was **13,558 / 1,117** and the incorrectly projected total was 13,555; the final corrected total is **13,549 / 1,117**.
 Command: `bunx vitest related --run $(git diff --name-only f9fbc8ff46 -- src supabase | grep -v 'src/test/' | grep -v 'src/integrations/supabase/types.ts' | while read f; do test ! -f "$f" || printf '%s ' "$f"; done) src/test/brief163.test.tsx src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-related.json`
 Evidence: `related.json`.
 File: `src/test/brief18EyebrowInk.test.tsx:188:21`.
@@ -158,7 +158,7 @@ The fixture still contains `{ "file": "src/components/invite/inviteConnected.css
 No retry, test edit, shard or deployment followed this failure. No full-suite result is claimed. The only proposed additional edit is removal of this one retired stylesheet fixture and count 92 → 91 with a Brief 163 comment; it requires Ben’s ruling.
 
 ## Second fixture ruling
-Ben authorised removing only `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` and changing `expect(sites).toHaveLength(92)` to `expect(sites).toHaveLength(91)` with `Brief 163: inviteConnected.css deleted (§2)`. No other entry or assertion changed; brief163.test.tsx is unchanged. Related tests and all shards will now run on final code.
+Ben authorised removing only `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` and changing `expect(sites).toHaveLength(92)` to `expect(sites).toHaveLength(91)` with `Brief 163: inviteConnected.css deleted (§2)`. No other entry or assertion changed; brief163.test.tsx is unchanged. Related tests and all four shards subsequently passed on final code.
 
 
 ## STOP 3 — final inventory reconciliation (historical, resolved by Ben)
@@ -170,7 +170,22 @@ Command: `python3 /tmp/brief163-reconcile.py`. File: `/tmp/brief163-reconcile.py
 ```text
 AssertionError: [{'file': 'src/test/brief163.test.tsx', 'before': 0, 'after': 33}, {'file': 'src/test/if1InviteSheet.test.tsx', 'before': 42, 'after': 0}]
 ```
-No failing test, test edit, rerun or deployment followed this reconciliation error. All three deployments remain held pending Ben’s ruling on the corrected total. The background log records each shard JSON committed before the next shard started (66a96fe2ad, 803e707c79, 712b1de776, c006648809); those background repository writes were not retained in the foreground snapshot. Completed JSON evidence has therefore been restored from the finished job’s /tmp output; this is not a new test run.
+No failing test, test edit, rerun or deployment followed this reconciliation error. Deployments were held at that historical stop; Ben has now approved the corrected total and all three deployments succeeded. The background log records each shard JSON committed before the next shard started (66a96fe2ad, 803e707c79, 712b1de776, c006648809); those background repository writes were not retained in the foreground snapshot. Completed JSON evidence has therefore been restored from the finished job’s /tmp output; this is not a new test run.
 
 ## Count ruling and committed shard evidence
 Ben approved **13,549 / 1,117** and directed correction of the legacy count to **42**; no test changes. Reconciliation: **13,558 − 42 + 33 = 13,549**, files **1,117 − 1 + 1 = 1,117**. Every other file count is unchanged. `s1.json` through `s4.json` are tracked in the repository; `shard-commit-verification.json` records their Git blob IDs and SHA-256 hashes. They were already included in foreground commit `f28f68e3ea`, and are explicitly staged again before deployment. Final related evidence is `related-final.json`: **7,953/7,953 across 545 files**. No rerun or test changes were requested or made.
+
+## Final deployment record — 11 December 2026 UTC
+Prerequisite commit **d73120171d** confirms that `s1.json`, `s2.json`, `s3.json` and `s4.json` are present in the committed Git tree, before the deployment call. The existing shard bytes were already tracked in **f28f68e3ea**; no test results were recreated or changed.
+
+`supabase--deploy_edge_functions` returned: **Successfully deployed edge functions: send-member-invite, invite-optout, process-push-queue**.
+
+| Function | Deployment result | Submitted source SHA-256 |
+| --- | --- | --- |
+| send-member-invite | Successfully deployed | e947a5a61171243327d4c76582f38f7471c91b0e43991a2602726a0976b8bc38 |
+| invite-optout | Successfully deployed | ba3e3f43793d8a177ab4578dbc62b6b7733dbaaa981360d9f4271264202c44ea |
+| process-push-queue | Successfully deployed | 6cb0b107ae6011d3839b6a167308ae3d1d4e6d82529d7fe362f03a2aac2c2903 |
+
+These are deployment confirmations and submitted source hashes, not live invocation or delivery verification. No real invite, email, opt-out, text handoff, reminder, claim or push was exercised this turn. Signed-in/device checks remain unavailable here as described above. No SQL, migrations, app publishing, or test changes occurred in this finishing turn. Download-tap clipboard writes remain unchanged; localStorage-only attribution remains accepted.
+
+Final inventory: **13,558 / 1,117 before → 13,549 / 1,117 after**. Sole deltas: `if1InviteSheet.test.tsx` **42 → 0**, explicitly authorised legacy deletion; `brief163.test.tsx` **0 → 33**, new cases unchanged by this ruling. No other test-file count changes.

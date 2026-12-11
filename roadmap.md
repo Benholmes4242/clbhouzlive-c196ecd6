@@ -1,12 +1,12 @@
 # Brief 163 — Invite friends by text or email
-- [ ] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
-- [ ] Add email/opt-out functions, Activity routes and silent saved-link claiming.
+- [x] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
+- [x] Add email/opt-out functions, Activity routes and silent saved-link claiming.
 - [x] Apply the exact null-toast and fixture rulings; brief163.test.tsx unchanged, focused 33/33.
-- [x] Resolve STOP 2 with Ben’s exact inviteConnected.css fixture removal and count/comment 92 → 91; brief163.test.tsx unchanged.
-- [x] Related 7,953/7,953 and s1–s4 pass; completed JSON evidence saved.
-- [ ] STOP 3: reconcile expected 13,555 with actual 13,549 / 1,117; legacy IF1 had 42 expanded cases, not 36. Await Ben’s ruling; no tests changed.
-- [ ] Deploy send-member-invite, invite-optout and process-push-queue; finish report with reconciled 13,555 / 1,117 and unchecked device/delivery states.
-
+- [x] Resolve STOP 2 with Ben’s exact inviteConnected.css fixture removal and count/comment 92 → 91.
+- [x] Related 7,953/7,953 and s1–s4 pass; all four JSON files verified in committed Git tree before deployment (d73120171d).
+- [x] Ben approved final 13,549 / 1,117: baseline 13,558 minus 42 expanded IF1 cases plus 33 new cases; report corrected, no test changes.
+- [x] Deploy send-member-invite, invite-optout and process-push-queue; record all three successful deployments and source hashes in report.md.
+- [ ] Ben checks signed-in sheet, real email/text delivery, opt-out, reminders, claims and push on device; this environment cannot mint a signed-in session.
 # Brief 161 — Request a course and live-course notifications
 - [ ] Rebuild the signed-off request sheet and its sent, duplicate, failure, keyboard and locked-sending states; preserve guest/draft/home-club behavior.
 - [ ] Record plain-request followers in request-course; pass resolved course ids through both admin plain-request paths.
