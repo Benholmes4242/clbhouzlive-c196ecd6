@@ -13,3 +13,11 @@ New src/test/brief163c.test.tsx has seven cases: inert confirmation, deliberate 
 Baseline: Brief 163b 13,554 tests / 1,118 files. Expected after: 13,561 / 1,119, solely brief163c +7/+1.
 
 No SQL, migrations, feed_config, round_pool_cap or get_suggested_feed_v3 changes. No publishing. Real email, real unsubscribe and mail-app one-click completion remain unverified.
+
+## Focused stop and corrections
+Initial focused run: 11/12, brief163b 5/5 and brief163c 6/7. The public-access source assertion sliced to an earlier marker and received an empty string. Ben authorised searching for the ending marker after AppShellOnly; the asserted text and seven-case count are unchanged.
+The preview reported TS2769 at new-test lines 27, 35, 36, 42, 49, 66, 68, 73, 74 because Testing Library ByRoleOptions does not support `exact`. Removed those nine unsupported options only; string names already match exactly, assertions and case counts unchanged. Latest preview entry after that correction: build OK.
+
+Ben also authorised the nine unsupported exact-option removals. Corrected focused command: `bunx vitest run src/test/brief163c.test.tsx src/test/brief163b.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163c-focused-corrected.json`; **12/12**, brief163c 7/7 and brief163b 5/5. focused.json records the passing run; focused-stop.json preserves the initial failure.
+
+Chromium at 1280×1800 and 320×854 verified public confirmation without navigation/session, no opt-out request on load, exact deliberate POST headers/body and Done, 320px containment, red network-failure retry, refusal expiry and invalid/missing-token no-request states. Requests were intercepted, not real unsubscribes. The 503 console entry is the deliberately injected failure. Screenshots: browser-desktop.png and browser-mobile-failure.png. Latest build entry: build OK.

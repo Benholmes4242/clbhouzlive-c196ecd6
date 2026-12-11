@@ -1,5 +1,7 @@
 # Brief 163c — App-served opt-out confirmation
-- [ ] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.
+- [x] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.
+- [x] Apply Ben’s approved new-test source-slice lookup correction; preserve its assertion and seven cases.
+- [x] Ben authorised all nine unsupported exact-option removals; assertions, string names and seven cases preserved.
 - [ ] Focused tests, browser checks and sequential separately committed shards, reconcile against 13,554 / 1,118.
 - [ ] Deploy both functions and verify fabricated-token redirect and JSON refusal; report and commit.
 

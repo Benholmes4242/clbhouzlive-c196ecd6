@@ -24,7 +24,7 @@ describe('Brief 163c', () => {
   it('confirm with a valid token makes no request on load', () => {
     open();
     expect(screen.getByRole('heading', { name: 'Stop invites from clbhouz members?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Stop invites', exact: true })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Stop invites' })).toBeEnabled();
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -32,21 +32,21 @@ describe('Brief 163c', () => {
     let finish!: (value: unknown) => void;
     request.mockReturnValue(new Promise(resolve => { finish = resolve; }));
     open();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop invites', exact: true }));
-    expect(screen.getByRole('button', { name: 'Stopping', exact: true })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Stop invites' }));
+    expect(screen.getByRole('button', { name: 'Stopping' })).toBeDisabled();
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(`https://example.test/functions/v1/invite-optout?t=${encodeURIComponent(token)}`, {
       method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click',
     });
     finish({ status: 200, json: async () => ({ ok: true }) });
-    expect(await screen.findByRole('heading', { name: 'Done', exact: true })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Done' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('ok false expires and missing or invalid tokens never fetch', async () => {
     request.mockResolvedValue({ status: 200, json: async () => ({ ok: false }) });
     open();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop invites', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop invites' }));
     expect(await screen.findByRole('heading', { name: 'That link has expired' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup(); request.mockClear();
@@ -63,15 +63,15 @@ describe('Brief 163c', () => {
     for (const response of [() => Promise.reject(new Error('private server text')), () => Promise.resolve({ status: 503 })]) {
       request.mockImplementation(response);
       const view = open();
-      fireEvent.click(screen.getByRole('button', { name: 'Stop invites', exact: true }));
+      fireEvent.click(screen.getByRole('button', { name: 'Stop invites' }));
       expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't do that. Check your connection and try again.");
-      expect(screen.getByRole('button', { name: 'Try again', exact: true })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
       expect(view.container.querySelector('.stop-invites-failure svg')).toHaveAttribute('width', '16');
       expect(view.container.querySelector('style')?.textContent).toContain('color:#F0616D');
       expect(screen.queryByText('private server text')).not.toBeInTheDocument();
       request.mockResolvedValue({ status: 200, json: async () => ({ ok: true }) });
-      fireEvent.click(screen.getByRole('button', { name: 'Try again', exact: true }));
-      await waitFor(() => expect(screen.getByRole('heading', { name: 'Done', exact: true })).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Done' })).toBeInTheDocument());
       cleanup();
     }
   });
@@ -85,7 +85,7 @@ describe('Brief 163c', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     const app = source('src/App.tsx');
     expect(app).toContain('<Route path="/stop-invites"');
-    expect(app.slice(app.indexOf('const AppShellOnly:'), app.indexOf('// Brief 93'))).toContain("pathname === '/stop-invites'");
+    expect(app.slice(app.indexOf('const AppShellOnly:'), app.indexOf('// Brief 93', app.indexOf('const AppShellOnly:')))).toContain("pathname === '/stop-invites'");
     for (const path of ['src/components/maintenance/MaintenanceGate.tsx', 'src/features/onboarding/OnboardingGuard.tsx', 'src/features/guest/guestRoutes.tsx', 'src/features/guest/guestSession.ts']) {
       expect(source(path)).toContain("'/stop-invites'");
     }
