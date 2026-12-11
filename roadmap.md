@@ -2,8 +2,8 @@
 - [x] Apply §1–§6 scoped fixes; add 29 new cases and exact §8 edits.
 - [x] Ben ruled: §2a uses the existing real-scroll-owner helper; align on focus and viewport resize, never window.scrollBy.
 - [x] Clear preview type errors by adding the four missing fields to composerHoleTags:33 and reviewWizard130:191 only; assertions/names/counts unchanged, build OK.
-- [ ] STOP 2: related 7,363/7,367, four reviewPlayedWith failures because pick() never taps Done before seeking the hidden footer. Await the one-line helper ruling; no retry/shards.
-- [ ] After that ruling, finish related tests and s1–s4, committing each JSON before the next; reconcile against 13,490 / 1,114.
+- [x] Resolve STOP 2 with Ben’s one-line Done-helper ruling only; reviewPlayedWith retains 23 cases and every assertion. Related passes 7,367/7,367 across 535 files.
+- [x] All four sequential foreground shards pass; each JSON committed before the next. Verified 13,519 / 1,115 against 13,490 / 1,114; sole delta brief160.test.tsx +29/+1, no existing file count changes.
 - [x] Record stop evidence, every changed file and old/new §8 edits in .lovable/reports/brief160/.
 
 # Brief 154 — Clubhouse chrome

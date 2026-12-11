@@ -1,10 +1,10 @@
-# Brief 160 — Seven fixes (STOP 2: related tests)
+# Brief 160 — Seven fixes (verified)
 
 ## Baseline and test inventory
 Before: **13,490 tests / 1,114 files**, verified Brief 159 baseline.
-After: **not verified**. New src/test/brief160.test.tsx contains 29 cases (25 ordinary cases and four expanded upload-status cases). Expected inventory is **13,519 / 1,115**, solely +29/+1 from that file. No test deleted; one existing case renamed exactly as §8 directs (tourSlotStates test (g)). All existing case counts are unchanged.
+After: **13,519 / 13,519 tests across 1,115 files**, verified by four sequential foreground shards. New src/test/brief160.test.tsx contains 29 cases (25 ordinary cases and four expanded upload-status cases), solely +29/+1 from that file. No test deleted; one existing case renamed exactly as §8 directs (tourSlotStates test (g)). All existing case counts are unchanged.
 
-Focused run: bunx vitest run src/test/brief160.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/focused.json: **29/29**. No s1–s4 JSON exists yet. The initial completed-edit typecheck failed on the two existing fixtures below; the fixture-only correction now passes the platform typecheck (19:02:57Z). All source edits passed git diff --check. Screens have not been checked visually. The initial STOP is retained below; both rulings are applied. Verification stopped again at the related run: 7,363/7,367 across 535 files, four failures in reviewPlayedWith.test.tsx. No retry or shards.
+Focused run: bunx vitest run src/test/brief160.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/focused.json: **29/29**. All four passing s1–s4 JSONs are committed. The initial completed-edit typecheck failed on the two existing fixtures below; the fixture-only correction now passes the platform typecheck (19:02:57Z). All source edits passed git diff --check. Screens have not been checked visually. The initial STOP is retained below; both rulings are applied. The historical related STOP 2 was 7,363/7,367 across 535 files. After Ben’s exact helper ruling, the related run passes 7,367/7,367 across the same 535 files; all four shards pass.
 
 ## Scope applied
 - §1: feed lead avatars removed from rendering; SlotLead.avatars retained. Lead padding changed, avatar/avatars rules removed. Live single leader now uses LEADER, gross today at 18 with venue par, Thru alone at 1–17, and the positive lead clause. Joint/result/preview wording unchanged; legacy locale keys retained.
@@ -122,7 +122,14 @@ index 6976de4e6f..1b461518b3 100644
 - .lovable/reports/brief160/report.md
 
 ## Per-shard counts
-s1: not run. s2: not run. s3: not run. s4: not run. No full-suite passing total is claimed.
+Command for each shard: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/sN.json` (foreground).
+
+s1: **3,251/3,251**, 279 files — `8d656eefe3`.
+s2: **3,307/3,307**, 279 files — `f8c8e73f0b`.
+s3: **3,388/3,388**, 279 files — `580a311c1c`.
+s4: **3,573/3,573**, 278 files — `a815675883`.
+
+Each JSON was inspected and committed before starting the next shard. Total: **13,519/13,519 across 1,115 files**. Filename/assertion-count reconciliation against Brief 159’s four JSONs confirms only `src/test/brief160.test.tsx` (+29/+1); no missing, duplicate or unexpected files and no existing file count changes.
 
 ## Frozen areas
 No SQL, migration, database work, feed_config, round_pool_cap, get_suggested_feed_v3, buttonBaseClassGuard KNOWN-list edit, dependency changes, deployment or publishing. No generated files edited.
@@ -156,7 +163,7 @@ index 8cb3a1febd..9e2d5d9320 100644
      expect(document.querySelector('.hole-photo-batch-confirm')?.textContent).toContain('15th');
 ```
 
-## STOP 2 — related tests
+## Historical STOP 2 — related tests (resolved)
 
 Command: `bunx vitest related <all changed Brief 160 app/CSS files> --run --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/related.json`.
 
@@ -216,7 +223,23 @@ Error: Missing [data-review-primary]
 reviewPlayedWith.test.tsx:112–115 `pick()` focuses the Played with search and clicks a result but never clicks Done or blurs. Its `pressSave()` then expects `[data-review-primary]` at :118. Under §2d the SubmitBar is correctly absent while this field is active, so all four cases stop at the helper before their write assertions. The same helper is used in all four failing cases.
 
 ## Proposed scoped ruling
-Add one `fireEvent.click(screen.getByTestId('tagged-done'));` after result selection in `pick()`, line 115. No assertion/name/case-count changes; no SubmitBar or application change. Await Ben's authorisation before making it.
+Add one `fireEvent.click(screen.getByTestId('tagged-done'));` after result selection in `pick()`, line 115. No assertion/name/case-count changes; no SubmitBar or application change. Ben authorised this exact helper line; it is now applied.
 
 ## Verification
 New Brief 160 cases: 29/29 passing (focused.json). Latest platform check: build OK (2026-12-11T19:12:07Z). Full-suite baseline remains 13,490 / 1,114; expected inventory 13,519 / 1,115 is not verified. s1–s4 not run.
+
+
+## STOP 2 ruling and final verification
+Ben authorised only one line in `reviewPlayedWith.test.tsx`’s `pick()` helper. It now taps the real Done control after selecting a result, before the caller seeks the footer. No application changes, assertion edits, renames, additions or deletions in that file: **23 cases before / 23 after**.
+
+Old/new text:
+```diff
+   fireEvent.click(required(view.container, '.pw-tagged-result'));
++  fireEvent.click(screen.getByTestId('tagged-done'));
+ }
+```
+Related command: `bunx vitest related <all changed Brief 160 app/CSS files since 884b8a60c7> --run --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/related.json`. Passing result: **7,367/7,367 across 535 files**; ruling and JSON committed as `62366c804d`.
+
+Final platform check: **build OK**, 2026-12-11T19:32:00Z. No unexpected failure in the resumed related run or shards. Both historical STOPs remain documented above and in stop.md/stop2.md. No screens visually verified, deployment or publishing performed.
+
+Additional changed files for this verification: `src/test/reviewPlayedWith.test.tsx`, `.lovable/reports/brief160/s1.json`, `s2.json`, `s3.json`, `s4.json`; related.json, this report and roadmap.md updated. All original §8 assertion changes and the two fixture-only corrections are disclosed above. No test deleted; the sole rename remains tourSlotStates test (g), with its old/new assertion text quoted above.
