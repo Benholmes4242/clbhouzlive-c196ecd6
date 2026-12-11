@@ -2,7 +2,8 @@
 - [ ] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
 - [ ] Add email/opt-out functions, Activity routes and silent saved-link claiming.
 - [x] Apply the exact null-toast and fixture rulings; brief163.test.tsx unchanged, focused 33/33.
-- [ ] STOP 2: related 7,952/7,953 across 545 files; brief18EyebrowInk.test.tsx:188:21 reads deleted inviteConnected.css through its remaining fixture. No retry/shard/deploy; await ruling on only that fixture entry and count 92 → 91.
+- [x] Resolve STOP 2 with Ben’s exact inviteConnected.css fixture removal and count/comment 92 → 91; brief163.test.tsx unchanged.
+- [ ] Rerun related tests and sequential s1–s4, committing each JSON before the next; stop on any failure.
 - [ ] Deploy send-member-invite, invite-optout and process-push-queue; finish report with reconciled 13,555 / 1,117 and unchecked device/delivery states.
 
 # Brief 161 — Request a course and live-course notifications

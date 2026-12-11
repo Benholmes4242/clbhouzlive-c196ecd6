@@ -248,10 +248,6 @@
     "eyebrow": "post-golf-tags-1"
   },
   {
-    "file": "src/components/invite/inviteConnected.css",
-    "selector": ".if1-group-title > span:first-child"
-  },
-  {
     "file": "src/components/profile/courses/AddCourseModal.tsx",
     "eyebrow": "add-course-modal-1"
   },

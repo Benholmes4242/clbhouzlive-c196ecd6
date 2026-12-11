@@ -168,7 +168,8 @@ function locate(site: Site): ts.PropertyAssignment[] {
 it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
   // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider. Brief 162: the Top 10 sheet's Courses kicker was removed.
   // Brief 163: SentInvitesSheet deleted (§2)
-  expect(sites).toHaveLength(92);
+  // Brief 163: inviteConnected.css deleted (§2)
+  expect(sites).toHaveLength(91);
   const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
   expect(panel).toContain('className="ct118-divider" data-ct118-divider');
   expect(panel).toContain('Fewer than 2 ratings');

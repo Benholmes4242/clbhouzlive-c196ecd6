@@ -1,6 +1,6 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **STOPPED at related run**, see stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
+Status: **CHECKING after the second fixture ruling**, historical stops retained in stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
 
 ## Work present, not fully verified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
@@ -156,3 +156,6 @@ Tool words: `Error: ENOENT: no such file or directory, open '/dev-server/src/com
 The fixture still contains `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` at lines 250–253. Brief 163 §2 expressly deleted this stylesheet. The prior ruling authorised only the SentInvitesSheet fixture entry, so this second entry and the expected count remain unchanged at 92.
 `brief163.test.tsx` passes unchanged 33/33 in this related run. The four protected provider files also pass unchanged: activeRing 28, brief20OverlayRendered 2, kindRails 15, wf1FindPeople 27.
 No retry, test edit, shard or deployment followed this failure. No full-suite result is claimed. The only proposed additional edit is removal of this one retired stylesheet fixture and count 92 → 91 with a Brief 163 comment; it requires Ben’s ruling.
+
+## Second fixture ruling
+Ben authorised removing only `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` and changing `expect(sites).toHaveLength(92)` to `expect(sites).toHaveLength(91)` with `Brief 163: inviteConnected.css deleted (§2)`. No other entry or assertion changed; brief163.test.tsx is unchanged. Related tests and all shards will now run on final code.
