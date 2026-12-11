@@ -1,6 +1,6 @@
 # Brief 163 — Invite friends by text or email
 
-Status: **CHECKING after Ben’s stop rulings**. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
+Status: **STOPPED at related run**, see stop.md. Baseline **13,558 / 1,117**; focused now **33/33**. Expected final inventory **13,555 / 1,117**: remove `if1InviteSheet.test.tsx` (36 cases / one file), add `brief163.test.tsx` (33 cases / one file). Full-suite verification is pending.
 
 ## Work present, not fully verified
 Text/email sheet, member-RPC reads and sends, local receipt/refusal presentation, reminders, cancelled-share analytics handling, matching invite_joined Activity/push routes, download-tap clipboard writes, silent first-session saved-link claiming, and send-member-invite/invite-optout source are present. The provider and callers are unchanged. Generated database types already include the required objects; no generated file edit, SQL or migration was needed or made. Resend's secret is configured. Secrets were inspected by name only.
@@ -20,7 +20,7 @@ No locale keys were removed. Old keys remain, including invite.toast.createFaile
 ## Tests and deployments
 Focused command: `bunx vitest run src/test/brief163.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-focused.json`: **33/33**, one file, evidence copied to focused.json.
 The first related command was refused before running any tests: `CACError: Unknown option --related` at the Vitest CLI parser. Corrected to `bunx vitest related --run`; no test was retried or edited for that runner refusal.
-Related run, sequential shards and deployments remain pending. Deployments: send-member-invite, invite-optout, and process-push-queue (it imports notifRoute.ts).
+Related run: **7,952/7,953 across 545 files**, failed at the remaining retired inviteConnected.css eyebrow fixture. Sequential shards and deployments are stopped; no retry or additional test edit. Deployments: send-member-invite, invite-optout, and process-push-queue (it imports notifRoute.ts).
 
 ## Screen verification
 Both public `/i/BRIEF163CHECK` and `/join?ref=BRIEF163CHECK` were exercised in Chromium at 1280×1800: saved attribution and download-tap clipboard writes passed with intercepted store navigation and mocked public inviter-name reads. No real invite was created.
@@ -144,3 +144,15 @@ describe('IF1 actions and reminder gate',()=>{
 
 ## Deployment configuration
 Added explicit `verify_jwt = false` for send-member-invite and invite-optout. The sender still requires a caller verified by resolveCaller before any record write; opt-out is public only for an opaque validated token, as §3b requires. process-push-queue already has this setting. No security check was removed from a handler.
+
+## STOP 2 — related run (current)
+Result: **7,952 / 7,953 tests across 545 files**, one failure. Full-suite baseline remains **13,558 / 1,117**; expected final inventory **13,555 / 1,117** is not yet verified.
+Command: `bunx vitest related --run $(git diff --name-only f9fbc8ff46 -- src supabase | grep -v 'src/test/' | grep -v 'src/integrations/supabase/types.ts' | while read f; do test ! -f "$f" || printf '%s ' "$f"; done) src/test/brief163.test.tsx src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-related.json`
+Evidence: `related.json`.
+File: `src/test/brief18EyebrowInk.test.tsx:188:21`.
+Case: `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`.
+Failing operation: `readFileSync(resolve(root, site.file), 'utf8')`.
+Tool words: `Error: ENOENT: no such file or directory, open '/dev-server/src/components/invite/inviteConnected.css'`.
+The fixture still contains `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` at lines 250–253. Brief 163 §2 expressly deleted this stylesheet. The prior ruling authorised only the SentInvitesSheet fixture entry, so this second entry and the expected count remain unchanged at 92.
+`brief163.test.tsx` passes unchanged 33/33 in this related run. The four protected provider files also pass unchanged: activeRing 28, brief20OverlayRendered 2, kindRails 15, wf1FindPeople 27.
+No retry, test edit, shard or deployment followed this failure. No full-suite result is claimed. The only proposed additional edit is removal of this one retired stylesheet fixture and count 92 → 91 with a Brief 163 comment; it requires Ben’s ruling.

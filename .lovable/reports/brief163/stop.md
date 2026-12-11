@@ -22,3 +22,15 @@ Related tests, all four shards and all three deployments are paused. Latest buil
 
 ## Resolution
 Ben rejected any change to brief163.test.tsx. Applied the exact null-state sheet fix and authorised fixture/count edit. Focused rerun: 33/33. The historical failure above is retained; current verification continues in report.md.
+
+## STOP 2 — related run (current)
+Result: **7,952 / 7,953 tests across 545 files**, one failure. Full-suite baseline remains **13,558 / 1,117**; expected final inventory **13,555 / 1,117** is not yet verified.
+Command: `bunx vitest related --run $(git diff --name-only f9fbc8ff46 -- src supabase | grep -v 'src/test/' | grep -v 'src/integrations/supabase/types.ts' | while read f; do test ! -f "$f" || printf '%s ' "$f"; done) src/test/brief163.test.tsx src/test/brief18EyebrowInk.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief163-related.json`
+Evidence: `related.json`.
+File: `src/test/brief18EyebrowInk.test.tsx:188:21`.
+Case: `every Part 1 eyebrow declaration computes to rgb(248, 250, 252)`.
+Failing operation: `readFileSync(resolve(root, site.file), 'utf8')`.
+Tool words: `Error: ENOENT: no such file or directory, open '/dev-server/src/components/invite/inviteConnected.css'`.
+The fixture still contains `{ "file": "src/components/invite/inviteConnected.css", "selector": ".if1-group-title > span:first-child" }` at lines 250–253. Brief 163 §2 expressly deleted this stylesheet. The prior ruling authorised only the SentInvitesSheet fixture entry, so this second entry and the expected count remain unchanged at 92.
+`brief163.test.tsx` passes unchanged 33/33 in this related run. The four protected provider files also pass unchanged: activeRing 28, brief20OverlayRendered 2, kindRails 15, wf1FindPeople 27.
+No retry, test edit, shard or deployment followed this failure. No full-suite result is claimed. The only proposed additional edit is removal of this one retired stylesheet fixture and count 92 → 91 with a Brief 163 comment; it requires Ben’s ruling.
