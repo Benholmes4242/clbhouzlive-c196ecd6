@@ -5181,6 +5181,75 @@ export type Database = {
           },
         ]
       }
+      course_request_followers: {
+        Row: {
+          created_at: string
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_request_followers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "course_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_request_followers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       course_requests: {
         Row: {
           admin_notes: string | null
@@ -5197,6 +5266,7 @@ export type Database = {
           requested_by: string
           resolved_at: string | null
           resolved_by: string | null
+          resolved_course_id: string | null
           status: string
         }
         ComputedFields: never
@@ -5215,6 +5285,7 @@ export type Database = {
           requested_by: string
           resolved_at?: string | null
           resolved_by?: string | null
+          resolved_course_id?: string | null
           status?: string
         }
         Update: {
@@ -5232,6 +5303,7 @@ export type Database = {
           requested_by?: string
           resolved_at?: string | null
           resolved_by?: string | null
+          resolved_course_id?: string | null
           status?: string
         }
         Relationships: [
@@ -5311,6 +5383,27 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "course_requests_resolved_course_id_fkey"
+            columns: ["resolved_course_id"]
+            isOneToOne: false
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "course_requests_resolved_course_id_fkey"
+            columns: ["resolved_course_id"]
+            isOneToOne: false
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_requests_resolved_course_id_fkey"
+            columns: ["resolved_course_id"]
+            isOneToOne: false
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
           },
         ]
       }
