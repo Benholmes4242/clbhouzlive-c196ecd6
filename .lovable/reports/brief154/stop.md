@@ -1,4 +1,7 @@
-# Brief 154 — STOP on related tests
+# Brief 154 — Historical related-test STOP
+
+## Authorised resumption
+Ben authorised only the proposed fade-identity/opacity assertion correction, preserving all eight cases, legacy-layer checks and every other assertion. Applied in `537c786b13`, with no app change. Fresh related run passed **1,252/1,252 across 96 files**; evidence `related-ruling.json`, committed in `fb78326c01`. The original failure below is historical, not a current blocker. Sequential shards resumed; report.md tracks their outcomes.
 
 ## Result
 Completed all seven requested source changes. Related run: **1,251/1,252 tests passed across 96 files**, one unexpected existing-test failure. New `clubhouseChrome154.test.tsx`: **31/31 passed**. Stopped at the failure; no retry, no further test/source correction and no shard started.

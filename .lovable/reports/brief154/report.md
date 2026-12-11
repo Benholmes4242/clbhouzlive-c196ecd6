@@ -1,7 +1,7 @@
-# Brief 154 — Implemented; verification STOP
+# Brief 154 — Implemented; authorised verification resumed
 
 ## Status and baseline
-Baseline: **13,342 tests / 1,108 files** (Brief 153 final verified report). All seven chrome changes are implemented; related verification stopped at the exact existing-test failure recorded in stop.md. No retry or shard run. Projected inventory: **13,373 / 1,109**, solely the new 31-case file. Not a passing full-suite after-total.
+Baseline: **13,342 tests / 1,108 files** (Brief 153 final verified report). All seven chrome changes are implemented. After Ben authorised only the fade assertion correction, related verification passed **1,252/1,252 across 96 files**. Shard 1 is running; later shards await its checked and committed result. Projected inventory: **13,373 / 1,109**, solely the new 31-case file. Not yet a passing full-suite after-total.
 
 ## Changes per file
 - `src/features/chrome-v2/useIslandsCondensed.ts`: export `useIslandsSolid`, gated by route `condense === true` and existing nav condensed/scrolled signals; false without LocationContext. No new listener. Existing condensed hook unchanged; local header documents material-versus-fold ownership.
@@ -24,17 +24,18 @@ No test deleted. One authorised case rename; no count delta.
 ### src/test/roundsGateNav.test.tsx — 6 → 6 cases
 - `overrides scroll condensation while locked and permits it again after leaving`: the two occurrences of `expect(document.querySelector<HTMLElement>('[data-chrome="bottom-nav"]')?.style.maxWidth).toContain('396px')` → identical assertions with `'456px'`; Brief 154 §6 changes expanded nav width, including while held expanded by the rounds gate. Both folded 324px checks and lease/navigation checks unchanged.
 
-`tourOverviewBand.test.tsx` remains unchanged despite its failure; narrow correction proposed in stop.md, not applied. Every other existing test remains unchanged.
+### src/test/tourOverviewBand.test.tsx — 8 → 8 cases
+- In `all three opted routes have one persistent soft fade and no legacy band`, Ben authorised replacing only `expect(layer('island-scrim-soft')?.outerHTML).toBe(before)` with `expect(layer('island-scrim-soft')).toBe(fade)` and `expect(layer('island-scrim-soft')?.style.opacity).toBe(path === '/tourhub' ? '0' : '1')`. The obsolete `const before = fade?.outerHTML` capture was removed. The same element must persist, while scrolled Clubhouse uses opacity 1 and Tour uses 0. All eight cases, single-fade count, legacy-layer checks and every other assertion remain unchanged. App code unchanged in this continuation.
 
 ## Verification
-Exact related command and full tool error are in stop.md. Result: **1,252 tests / 96 files, 1,251 passed, 1 failed**; saved `related.json`. New file 31/31; navSq1 3/3; roundsGateNav 6/6; tourOverviewBand 7/8.
+Historical related command and full tool error are in stop.md and `related.json`. After the authorised correction, the same command with `--outputFile=/tmp/brief154-related-ruling.json` passed **1,252/1,252 tests across 96 files**; evidence: `related-ruling.json`, commit `fb78326c01`. Assertion-only commit: `537c786b13`. New file 31/31; navSq1 3/3; roundsGateNav 6/6; tourOverviewBand 8/8.
 
 | Shard | Tests | Files | Status |
 |---|---|---|---|
-| s1 | Not run | Not run | Related-test STOP |
-| s2 | Not run | Not run | Related-test STOP |
-| s3 | Not run | Not run | Related-test STOP |
-| s4 | Not run | Not run | Related-test STOP |
+| s1 | Pending | Pending | Running |
+| s2 | Pending | Pending | Awaiting checked, committed s1 |
+| s3 | Pending | Pending | Awaiting checked, committed s2 |
+| s4 | Pending | Pending | Awaiting checked, committed s3 |
 
 Suite accounting: **13,342 / 1,108 → projected 13,373 / 1,109** (+31/+1, solely `clubhouseChrome154.test.tsx`); all existing case counts unchanged, one explicitly disclosed case rename. No executed full-suite after-total exists.
 
