@@ -1,3 +1,9 @@
+# Brief 163b — Opt-out links are inert on plain open
+- [x] Add confirmation-only GET, query-token POST, escaped pure HTML, and mail one-click header; no existing tests edited.
+- [ ] Resolve OPTIONS method conflict; preserve its existing preflight while awaiting Ben.
+- [ ] Run brief163b and s1–s4, committing each shard JSON separately before the next starts; reconcile against 13,549 / 1,117.
+- [ ] Deploy invite-optout and send-member-invite; verify safe live responses and record both deployments.
+
 # Brief 163 — Invite friends by text or email
 - [x] Replace the sheet, remove the authorised legacy files and test, preserve the provider.
 - [x] Add email/opt-out functions, Activity routes and silent saved-link claiming.
