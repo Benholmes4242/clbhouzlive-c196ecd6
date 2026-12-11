@@ -12,6 +12,7 @@
  *   - the scrolled flag at the 24px threshold;
  */
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
@@ -204,7 +205,10 @@ describe('IndexGlance', () => {
     expect(dots).toHaveLength(5);
     expect([...dots].filter((d) => d.getAttribute('data-counts') === 'true').map((d) => d.getAttribute('data-form-round-dot'))).toEqual(['r2']);
     const stats = dialog.querySelector<HTMLElement>('[data-glance-stats]');
-    expect(stats?.style.borderTop).toBe('1px solid var(--glance-rule)');
+    expect(stats?.style.display).toBe('grid');
+    expect(stats?.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))');
+    expect(stats?.style.paddingTop).toBe('14px');
+    expect(readFileSync('src/features/chrome-v2/IndexGlance.tsx', 'utf8')).toContain("borderTop: '1px solid var(--glance-rule)'");
     expect(stats?.style.marginTop).toBe('16px');
     expect(dialog.textContent).toContain('12.2'); // Low index
     expect(dialog.textContent).toContain('73'); // Last round

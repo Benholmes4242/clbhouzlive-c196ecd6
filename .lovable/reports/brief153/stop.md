@@ -1,3 +1,9 @@
+# Brief 153 — Historical stop, resolved
+
+Ben authorised the single border-assertion correction. Focused 22/22, related 7,199/7,199 and all four sequential committed shards 13,342/13,342 across 1,108 files now pass. See report.md for the exact correction and count reconciliation. The evidence below is retained as historical only.
+
+---
+
 # Brief 153 — Ruling applied; related-test STOP
 
 ## Uploaded Part 1 — fresh verification, stopped again

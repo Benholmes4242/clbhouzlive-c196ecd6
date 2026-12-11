@@ -1,3 +1,47 @@
+# Brief 153 — Final verification passed
+
+## Final result after the single-assertion ruling
+Focused: **22/22 across 1 file**. Related: **7,199/7,199 across 511 files**. Four foreground shards: **13,342/13,342 across 1,108 files**, zero failures. Each shard JSON was committed before the next shard ran. The previously recorded stops below are historical, not current blockers.
+
+## Authorised correction in this continuation
+Only `src/test/islandsNav.test.tsx`, case `shows the 90-day headline, the shared chart, five dots and stats without a rule`, changed:
+
+Old assertion:
+```ts
+expect(stats?.style.borderTop).toBe('1px solid var(--glance-rule)');
+```
+New assertions:
+```ts
+expect(stats?.style.display).toBe('grid');
+expect(stats?.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))');
+expect(stats?.style.paddingTop).toBe('14px');
+expect(readFileSync('src/features/chrome-v2/IndexGlance.tsx', 'utf8')).toContain("borderTop: '1px solid var(--glance-rule)'");
+```
+Reason: Ben authorised replacing only the jsdom CSS-variable shorthand assertion with grid/inset checks and a source hairline check; `readFileSync` is the sole added import. The component, every other assertion and all case names/counts remain unchanged. No test was deleted, renamed or added in this continuation. The two original first-round assertions, IndexWindowChart and indexWindow remain unchanged.
+
+## Commands and evidence
+- `bunx vitest run src/test/glanceAccountRail153.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-final-focused.json` — `final-focused.json`, 22 passed.
+- `bunx vitest related --run src/features/chrome-v2/IndexGlance.tsx src/features/chrome-v2/ConnectGlance.tsx src/features/chrome-v2/index-glance.css src/features/chrome-v2/AccountGlance.tsx src/features/chrome-v2/account-glance.css src/components/profile/hero/HeroConnectExample.tsx src/components/profile/overview/profile98.css src/features/find-people/WhoToFollowRail.tsx src/features/find-people/railOrder.ts src/pages/Clubhouse.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-final-related.json` — `final-related.json`, 7,199 passed.
+- For each N=1,2,3,4, sequential foreground command: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-sN.json`; copied and committed as `sN.json` before running N+1.
+
+| Shard | Passed / total tests | Files | Evidence commit |
+|---|---:|---:|---|
+| s1 | 3,214 / 3,214 | 277 | `254632a311` |
+| s2 | 3,254 / 3,254 | 277 | `7ba9e4060c` |
+| s3 | 3,335 / 3,335 | 277 | `d6d650b6ac` |
+| s4 | 3,539 / 3,539 | 277 | `b6ea153bbc` |
+| Total | **13,342 / 13,342** | **1,108** | All sequentially committed |
+
+## Full-suite reconciliation
+Before: **13,320 tests / 1,107 files** (Brief 152). Verified after: **13,342 tests / 1,108 files**. Compared every filename and assertion count in Brief 152's s1–s4 to Brief 153's s1–s4: sole addition `src/test/glanceAccountRail153.test.tsx`, **22 cases / 1 file** (19 initial cases plus the three already-disclosed ruling regressions). No removed files, duplicate files, or changed counts in any existing file. This matches the last projected 13,342 / 1,108 exactly; the current assertion correction contributes zero count delta.
+
+## Scope and verification limits
+No application source changed during this continuation. Prior per-file implementation and authorised test-edit disclosures are retained below. Signed-in visual checks and real-user readback remain unavailable under the previously recorded user-managed Supabase session refusal; no screenshot verification is claimed. No SQL, migrations, feed_config, get_suggested_feed_v3, server deployment, publishing or guard-list changes. Brief 154 is not started in this continuation; its prerequisite report and all four results are now ready to be committed together with this correction.
+
+---
+
+## Historical stops and implementation disclosure
+
 # Brief 153 — Ruling applied; related-test STOP
 
 ## Uploaded Part 1 — fresh verification, stopped again
