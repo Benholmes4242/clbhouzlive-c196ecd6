@@ -8972,6 +8972,132 @@ export type Database = {
         }
         Relationships: []
       }
+      invite_email_optouts: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      invite_link_joins: {
+        Row: {
+          code: string
+          inviter_user_id: string
+          joined_at: string
+          joined_user_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          inviter_user_id: string
+          joined_at?: string
+          joined_user_id: string
+          source: string
+        }
+        Update: {
+          code?: string
+          inviter_user_id?: string
+          joined_at?: string
+          joined_user_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: true
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       invite_requests: {
         Row: {
           club: string | null
@@ -9267,6 +9393,179 @@ export type Database = {
           parent_id?: string
         }
         Relationships: []
+      }
+      member_invite_sends: {
+        Row: {
+          contact_normalised: string
+          id: string
+          invite_id: string
+          inviter_user_id: string
+          kind: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_normalised: string
+          id?: string
+          invite_id: string
+          inviter_user_id: string
+          kind: string
+          sent_at?: string
+        }
+        Update: {
+          contact_normalised?: string
+          id?: string
+          invite_id?: string
+          inviter_user_id?: string
+          kind?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_invite_sends_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "member_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_invites: {
+        Row: {
+          channel: string
+          contact_normalised: string
+          created_at: string
+          id: string
+          invite_code: string
+          invitee_first_name: string | null
+          inviter_user_id: string
+          joined_at: string | null
+          joined_user_id: string | null
+          joined_via: string | null
+          last_reminded_at: string | null
+          optout_token: string
+          reminder_count: number
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          contact_normalised: string
+          created_at?: string
+          id?: string
+          invite_code: string
+          invitee_first_name?: string | null
+          inviter_user_id: string
+          joined_at?: string | null
+          joined_user_id?: string | null
+          joined_via?: string | null
+          last_reminded_at?: string | null
+          optout_token?: string
+          reminder_count?: number
+          sent_at?: string
+        }
+        Update: {
+          channel?: string
+          contact_normalised?: string
+          created_at?: string
+          id?: string
+          invite_code?: string
+          invitee_first_name?: string | null
+          inviter_user_id?: string
+          joined_at?: string | null
+          joined_user_id?: string | null
+          joined_via?: string | null
+          last_reminded_at?: string | null
+          optout_token?: string
+          reminder_count?: number
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_invites_inviter_user_id_fkey"
+            columns: ["inviter_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_invites_joined_user_id_fkey"
+            columns: ["joined_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       mentions: {
         Row: {
@@ -24307,6 +24606,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      claim_invite_code: { Args: { p_code: string }; Returns: Json }
       claim_push_queue_batch: {
         Args: { p_limit?: number }
         Returns: {
@@ -24581,6 +24881,10 @@ export type Database = {
         Returns: string
       }
       create_generic_invite: { Args: { p_source?: string }; Returns: Json }
+      create_member_invite: {
+        Args: { p_channel: string; p_contact: string; p_first_name?: string }
+        Returns: Json
+      }
       create_post_v2: {
         Args: {
           p_actor_id: string
@@ -27461,6 +27765,7 @@ export type Database = {
           username: string
         }[]
       }
+      get_my_member_invites: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_nemesis_holes: {
         Args: { p_limit?: number; p_user_id: string }
         Returns: {
@@ -30474,6 +30779,7 @@ export type Database = {
         }
         Returns: Json
       }
+      invite_email_is_member: { Args: { p_email: string }; Returns: boolean }
       invite_golfer_from_discover: {
         Args: { p_user_id: string }
         Returns: Json
@@ -30482,6 +30788,7 @@ export type Database = {
         Args: { _invite_reason?: string; _note?: string; _user_id: string }
         Returns: string
       }
+      invite_optout: { Args: { p_token: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_business_owner:
         | { Args: { _business_id: string }; Returns: boolean }
@@ -30590,6 +30897,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      match_member_invites_for: {
+        Args: { p_email: string; p_user: string }
+        Returns: undefined
+      }
       match_tour_rankings_players: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -30605,6 +30916,27 @@ export type Database = {
           thumbnail_image: string
         }[]
       }
+      member_invite_record: {
+        Args: {
+          p_channel: string
+          p_contact: string
+          p_first_name: string
+          p_invite_id?: string
+          p_uid: string
+        }
+        Returns: Json
+      }
+      member_invite_record_for: {
+        Args: {
+          p_channel: string
+          p_contact: string
+          p_first_name: string
+          p_invite_id?: string
+          p_uid: string
+        }
+        Returns: Json
+      }
+      member_invite_sender_name: { Args: { p_user: string }; Returns: string }
       msg_add_members: {
         Args: {
           p_as_actor_id: string
@@ -30874,6 +31206,14 @@ export type Database = {
           username: string
         }[]
       }
+      new_member_invite_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      normalise_invite_contact: {
+        Args: { p_channel: string; p_contact: string }
+        Returns: string
+      }
       normalise_page_path: { Args: { p_path: string }; Returns: string }
       normalise_tee_marker: {
         Args: { p_raw: string }
@@ -30888,6 +31228,10 @@ export type Database = {
       normalize_course_name: { Args: { name: string }; Returns: string }
       normalize_key: { Args: { p_text: string }; Returns: string }
       notifications_minute_bucket: { Args: { ts: string }; Returns: string }
+      notify_invite_joined: {
+        Args: { p_fallback_name?: string; p_inviter: string; p_joined: string }
+        Returns: undefined
+      }
       notify_mention: { Args: { p_mention_id: string }; Returns: undefined }
       notify_moderators: {
         Args: { _data: Json; _message: string; _title: string }
@@ -31227,6 +31571,7 @@ export type Database = {
         Returns: boolean
       }
       remap_page_path_map: { Args: Record<PropertyKey, never>; Returns: Json }
+      remind_member_invite: { Args: { p_invite_id: string }; Returns: Json }
       remove_business_member: {
         Args: { p_business_id: string; p_member_user_id: string }
         Returns: Json
@@ -31376,6 +31721,10 @@ export type Database = {
       rls_round_viewer_user_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      rollback_member_invite_send: {
+        Args: { p_send_id: string }
+        Returns: undefined
       }
       rotate_championship_seasons: {
         Args: Record<PropertyKey, never>
