@@ -1,10 +1,10 @@
-# Brief 160 — Seven fixes (verification resumed)
+# Brief 160 — Seven fixes (STOP 2: related tests)
 
 ## Baseline and test inventory
 Before: **13,490 tests / 1,114 files**, verified Brief 159 baseline.
 After: **not verified**. New src/test/brief160.test.tsx contains 29 cases (25 ordinary cases and four expanded upload-status cases). Expected inventory is **13,519 / 1,115**, solely +29/+1 from that file. No test deleted; one existing case renamed exactly as §8 directs (tourSlotStates test (g)). All existing case counts are unchanged.
 
-Focused run: bunx vitest run src/test/brief160.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/focused.json: **29/29**. No s1–s4 JSON exists yet. The initial completed-edit typecheck failed on the two existing fixtures below; the fixture-only correction now passes the platform typecheck (19:02:57Z). All source edits passed git diff --check. Screens have not been checked visually. The initial STOP is retained below; both rulings are now applied and verification has resumed.
+Focused run: bunx vitest run src/test/brief160.test.tsx --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/focused.json: **29/29**. No s1–s4 JSON exists yet. The initial completed-edit typecheck failed on the two existing fixtures below; the fixture-only correction now passes the platform typecheck (19:02:57Z). All source edits passed git diff --check. Screens have not been checked visually. The initial STOP is retained below; both rulings are applied. Verification stopped again at the related run: 7,363/7,367 across 535 files, four failures in reviewPlayedWith.test.tsx. No retry or shards.
 
 ## Scope applied
 - §1: feed lead avatars removed from rendering; SlotLead.avatars retained. Lead padding changed, avatar/avatars rules removed. Live single leader now uses LEADER, gross today at 18 with venue par, Thru alone at 1–17, and the positive lead clause. Joint/result/preview wording unchanged; legacy locale keys retained.
@@ -95,6 +95,9 @@ index 6976de4e6f..1b461518b3 100644
 ```
 
 ## Every changed file
+- .lovable/reports/brief160/focused.json
+- .lovable/reports/brief160/related.json
+- .lovable/reports/brief160/stop2.md
 - src/test/composerHoleTags.test.tsx
 - src/test/reviewWizard130.test.tsx
 - roadmap.md
@@ -152,3 +155,68 @@ index 8cb3a1febd..9e2d5d9320 100644
      fireEvent.click(screen.getByRole('button', { name: 'Hole 15' }));
      expect(document.querySelector('.hole-photo-batch-confirm')?.textContent).toContain('15th');
 ```
+
+## STOP 2 — related tests
+
+Command: `bunx vitest related <all changed Brief 160 app/CSS files> --run --maxWorkers=2 --reporter=json --outputFile=.lovable/reports/brief160/related.json`.
+
+Result: **7,363 / 7,367 tests across 535 files**, with four unexpected failures. No retry, no edit to reviewPlayedWith.test.tsx, no shard run.
+
+## review Played with (b) create waits for the returned review id before writing selected ids
+
+File: `src/test/reviewPlayedWith.test.tsx`
+
+```text
+Error: Missing [data-review-primary]
+    at required (/dev-server/src/test/reviewPlayedWith.test.tsx:98:146)
+    at pressSave (/dev-server/src/test/reviewPlayedWith.test.tsx:118:19)
+    at /dev-server/src/test/reviewPlayedWith.test.tsx:138:46
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at processTimers (node:internal/timers:615:9)
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+```
+
+## review Played with (b) edit preloads tags then syncs removal and addition after save
+
+File: `src/test/reviewPlayedWith.test.tsx`
+
+```text
+Error: Missing [data-review-primary]
+    at required (/dev-server/src/test/reviewPlayedWith.test.tsx:98:146)
+    at pressSave (/dev-server/src/test/reviewPlayedWith.test.tsx:118:19)
+    at /dev-server/src/test/reviewPlayedWith.test.tsx:147:23
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+```
+
+## review Played with (c) review tag error reports review_create for eight seconds and still shows saved review
+
+File: `src/test/reviewPlayedWith.test.tsx`
+
+```text
+Error: Missing [data-review-primary]
+    at required (/dev-server/src/test/reviewPlayedWith.test.tsx:98:146)
+    at pressSave (/dev-server/src/test/reviewPlayedWith.test.tsx:118:19)
+    at /dev-server/src/test/reviewPlayedWith.test.tsx:153:69
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+```
+
+## review Played with staged wizard waits for the published review id and preserves mention markup
+
+File: `src/test/reviewPlayedWith.test.tsx`
+
+```text
+Error: Missing [data-review-primary]
+    at required (/dev-server/src/test/reviewPlayedWith.test.tsx:98:146)
+    at pressSave (/dev-server/src/test/reviewPlayedWith.test.tsx:118:19)
+    at /dev-server/src/test/reviewPlayedWith.test.tsx:219:108
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+```
+
+## Confirmed fixture assumption
+reviewPlayedWith.test.tsx:112–115 `pick()` focuses the Played with search and clicks a result but never clicks Done or blurs. Its `pressSave()` then expects `[data-review-primary]` at :118. Under §2d the SubmitBar is correctly absent while this field is active, so all four cases stop at the helper before their write assertions. The same helper is used in all four failing cases.
+
+## Proposed scoped ruling
+Add one `fireEvent.click(screen.getByTestId('tagged-done'));` after result selection in `pick()`, line 115. No assertion/name/case-count changes; no SubmitBar or application change. Await Ben's authorisation before making it.
+
+## Verification
+New Brief 160 cases: 29/29 passing (focused.json). Latest platform check: build OK (2026-12-11T19:12:07Z). Full-suite baseline remains 13,490 / 1,114; expected inventory 13,519 / 1,115 is not verified. s1–s4 not run.

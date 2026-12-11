@@ -2,7 +2,8 @@
 - [x] Apply §1–§6 scoped fixes; add 29 new cases and exact §8 edits.
 - [x] Ben ruled: §2a uses the existing real-scroll-owner helper; align on focus and viewport resize, never window.scrollBy.
 - [x] Clear preview type errors by adding the four missing fields to composerHoleTags:33 and reviewWizard130:191 only; assertions/names/counts unchanged, build OK.
-- [ ] Run checks and s1–s4 in the foreground after rulings; commit each JSON before the next, reconcile against 13,490 / 1,114.
+- [ ] STOP 2: related 7,363/7,367, four reviewPlayedWith failures because pick() never taps Done before seeking the hidden footer. Await the one-line helper ruling; no retry/shards.
+- [ ] After that ruling, finish related tests and s1–s4, committing each JSON before the next; reconcile against 13,490 / 1,114.
 - [x] Record stop evidence, every changed file and old/new §8 edits in .lovable/reports/brief160/.
 
 # Brief 154 — Clubhouse chrome
