@@ -46,6 +46,8 @@ interface Props {
   /** Your last non-deleted sent message: its meta line reads Sent / Seen. */
   showTicks: boolean;
   onRetry?: (clientId: string) => void;
+  /** Brief 159 §1g — remove a failed pending message (one tap). */
+  onRemove?: (clientId: string) => void;
   /** MS3 §4 — card data for a round_share message; absent renders the body. */
   roundShareCard?: RoundShareCard;
   /** §11 the finished Seen line; absent falls back to "Sent hh:mm". */
@@ -93,7 +95,7 @@ const PreviewClone: React.FC<{ node: HTMLElement }> = ({ node }) => {
 };
 
 export const MessageBubble: React.FC<Props> = ({
-  message, isOutgoing, isFirstOfRun, isLastOfRun, showTicks, onRetry, roundShareCard,
+  message, isOutgoing, isFirstOfRun, isLastOfRun, showTicks, onRetry, onRemove, roundShareCard,
   seenLine, isGroup, selfActor, album, onToggleReaction, onReply, onEdit, onDelete, onQuoteTap,
 }) => {
   const { t } = useTranslation('messaging');
@@ -137,12 +139,17 @@ export const MessageBubble: React.FC<Props> = ({
     setMenu(null);
     if (item === 'copy') {
       const body = target.body ?? '';
-      void navigator.clipboard?.writeText(body).then(
-        () => toast.success(t('toast.copied', { defaultValue: 'Copied' })),
-        () => undefined,
-      );
+      // Brief 159 §7b — a missing or failing clipboard says so.
+      const failed = () => toast.error(t('toast.copyFailed', { defaultValue: "Couldn't copy" }));
+      try {
+        const p = navigator.clipboard?.writeText?.(body);
+        if (!p) { failed(); return; }
+        void p.then(() => toast.success(t('toast.copied', { defaultValue: 'Copied' })), failed);
+      } catch { failed(); }
       return;
     }
+    if (item === 'retry') { if (target.client_id) onRetry?.(target.client_id); return; }
+    if (item === 'remove') { if (target.client_id) onRemove?.(target.client_id); return; }
     if (item === 'report') { setShowReport(true); return; }
     if (item === 'reply') onReply?.(target);
     if (item === 'edit') onEdit?.(target);
@@ -448,7 +455,17 @@ export const MessageBubble: React.FC<Props> = ({
       ) : null}
 
       {meta ? (
-        meta.kind === 'failed' ? (
+        meta.kind === 'refused' ? (
+          <div
+            data-meta-line
+            data-refused
+            className="inline-flex items-center"
+            style={{ marginTop: 5, marginRight: 4, gap: 4, color: MSG.DANGER, fontSize: 11.5, fontWeight: 600 }}
+          >
+            <AlertCircle size={13} />
+            {meta.text}
+          </div>
+        ) : meta.kind === 'failed' ? (
           <button
             type="button"
             data-meta-line
@@ -490,6 +507,7 @@ export const MessageBubble: React.FC<Props> = ({
           onClose={() => setMenu(null)}
           onReact={(emoji) => { const target = menu.target; setMenu(null); onToggleReaction?.(target, emoji); }}
           onAction={handleAction}
+          showReactions={menu.target.status !== 'failed' && menu.target.status !== 'sending' && !String(menu.target.id).startsWith('optimistic-')}
         />
       ) : null}
       {viewer

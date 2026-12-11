@@ -73,8 +73,13 @@ export function useStartConversation(): UseStartConversationReturn {
             ? { state: { draft, focusComposer: options?.focusComposer, returnTo: options?.returnTo, returnState: options?.returnState } }
             : undefined,
         );
-      } catch {
-        toast.error('Could not start conversation');
+      } catch (e) {
+        // Brief 159 §2e — a block refuses the start outright.
+        toast.error(
+          (e as { message?: string } | null)?.message === 'blocked'
+            ? "You can't message this person"
+            : 'Could not start conversation',
+        );
       } finally {
         setIsStarting(false);
       }

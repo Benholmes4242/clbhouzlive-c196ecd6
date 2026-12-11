@@ -16,7 +16,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, PencilLine, Plus, Search, X } from 'lucide-react';
+import { Archive, ChevronLeft, PencilLine, Plus, Search, X } from 'lucide-react';
 import { useConversations } from '@/hooks/messaging/useConversations';
 import { ConversationRow } from './ConversationRow';
 import NewConversationSheet from './NewConversationSheet';
@@ -63,6 +63,27 @@ const StateBlock: React.FC<{ title: string; body: string; children?: React.React
   </div>
 );
 
+/** Brief 159 §3b — the row that ends the list when any thread is archived. */
+export const ArchivedRow: React.FC<{ count: number; unread: boolean; onOpen: () => void; label: string }> = ({ count, unread, onOpen, label }) => (
+  <button
+    type="button"
+    data-testid="inbox-archived-row"
+    onClick={onOpen}
+    className="active:opacity-60"
+    style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 13, width: '100%', padding: '11px 16px', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
+  >
+    <span aria-hidden style={{ position: 'absolute', top: 0, left: 81, right: 0, borderTop: `0.5px solid ${MSG.RULE}` }} />
+    <span style={{ width: 52, height: 52, borderRadius: '34%', background: MSG.RAISED, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+      <Archive size={22} color={MSG.INK_2} />
+    </span>
+    <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, color: MSG.INK }}>{label}</span>
+    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flex: 'none' }}>
+      {unread ? <span data-testid="inbox-archived-dot" style={{ width: 8, height: 8, borderRadius: 4, background: MSG.INK }} /> : null}
+      <span data-testid="inbox-archived-count" style={{ fontSize: 12.5, color: MSG.INK_3, fontVariantNumeric: 'tabular-nums' }}>{count}</span>
+    </span>
+  </button>
+);
+
 const InboxV2Page: React.FC = () => {
   const { t } = useTranslation(['messaging', 'common']);
   const navigate = useNavigate();
@@ -98,13 +119,22 @@ const InboxV2Page: React.FC = () => {
 
   // §2.1 A thread with no messages has no preview because nothing was ever
   // said in it. It is not a blank row to fill — it is a row to leave out.
-  const speakable = useMemo(
+  // Brief 159 §3 — archived threads leave All / Unread / Played with, the
+  // Unread value and search; ?view=archived lists only them.
+  const archivedView = searchParams.get('view') === 'archived';
+  const speakableAll = useMemo(
     () => conversations.filter(isSpeakableThread),
     [conversations],
   );
+  const archivedList = useMemo(() => speakableAll.filter((c) => !!c.is_archived), [speakableAll]);
+  const speakable = useMemo(
+    () => (archivedView ? archivedList : speakableAll.filter((c) => !c.is_archived)),
+    [archivedView, archivedList, speakableAll],
+  );
+  const archivedUnread = archivedList.some((c) => (c.unread_count ?? 0) > 0);
 
-  const hasList = hasActor && !isLoading && !error && speakable.length > 0;
-  const isEmptyInbox = hasActor && !isLoading && !error && speakable.length === 0 && !query.trim();
+  const hasList = hasActor && !isLoading && !error && speakable.length > 0 && !archivedView;
+  const isEmptyInbox = hasActor && !isLoading && !error && speakable.length === 0 && archivedList.length === 0 && !query.trim() && !archivedView;
 
   const searched = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -170,7 +200,13 @@ const InboxV2Page: React.FC = () => {
             <div className="flex items-center justify-between" style={{ height: 44, padding: '0 6px' }}>
               <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => {
+                  if (archivedView) { navigate('/messages'); return; }
+                  // Brief 159 §7a — opened from a push: no history to go back to.
+                  const idx = (window.history.state as { idx?: number } | null)?.idx;
+                  if (typeof idx === 'number' ? idx > 0 : window.history.length > 1) navigate(-1);
+                  else navigate('/');
+                }}
                 aria-label={t('messaging:a11y.back')}
                 className="active:opacity-60"
                 style={{ width: 40, height: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: MSG.INK }}
@@ -188,7 +224,7 @@ const InboxV2Page: React.FC = () => {
               </button>
             </div>
             <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, color: MSG.INK, margin: 0, padding: '2px 16px 0' }}>
-              {t('messaging:title.inbox')}
+              {archivedView ? t('messaging:archived.title', { defaultValue: 'Archived' }) : t('messaging:title.inbox')}
             </h1>
           </div>
 
@@ -342,6 +378,12 @@ const InboxV2Page: React.FC = () => {
                 {t('common:action.tryAgain', { defaultValue: 'Try again' })}
               </button>
             </StateBlock>
+          ) : archivedView && visible.length === 0 ? (
+            <StateBlock
+              testId="inbox-archived-empty"
+              title={t('messaging:archived.emptyTitle', { defaultValue: 'No archived conversations' })}
+              body={t('messaging:archived.emptyBody', { defaultValue: 'Conversations you archive move here.' })}
+            />
           ) : visible.length === 0 && searching ? (
             <StateBlock
               testId="inbox-no-match"
@@ -372,7 +414,7 @@ const InboxV2Page: React.FC = () => {
                 {t('messaging:search.noResults')}
               </p>
             </div>
-          ) : visible.length === 0 ? (
+          ) : visible.length === 0 && archivedList.length === 0 ? (
             /* ADDENDUM — THE EMPTY STATE IS THE COMPOSE LIST, INLINE. */
             <InboxEmptyState onCompose={() => setComposeOpen(true)} />
           ) : (
@@ -450,6 +492,9 @@ const InboxV2Page: React.FC = () => {
                   sender={sendersLoading ? null : senders[c.conversation_id] ?? null}
                 />
               ))}
+              {!archivedView && !isFiltering && archivedList.length > 0 ? (
+                <ArchivedRow count={archivedList.length} unread={archivedUnread} onOpen={() => navigate('/messages?view=archived')} label={t('messaging:archived.row', { defaultValue: 'Archived' })} />
+              ) : null}
             </div>
           )}
         </div>

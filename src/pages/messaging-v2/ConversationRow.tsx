@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
+import { showArchivedToast } from '@/hooks/messaging/archiveUndo';
 import {
   BellOff,
   Bell,
@@ -277,12 +278,25 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground, query, 
       if (error) throw error;
       invalidateInbox();
       setMenuOpen(false);
+      if (!archived) {
+        showArchivedToast({
+          conversationId: conversation.conversation_id,
+          actorType: actor.actorType,
+          actorId: actor.actorId,
+          labels: {
+            archived: t('messaging:toast.archived', { defaultValue: 'Conversation archived' }),
+            undo: t('messaging:toast.undo', { defaultValue: 'Undo' }),
+          },
+          onUndone: invalidateInbox,
+        });
+      }
     } catch (e) {
       console.error(e);
       toast.error('Could not update archive');
     } finally {
       setBusy(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actor, conversation.conversation_id, archived, invalidateInbox]);
 
   const handleLeaveOrDelete = useCallback(async () => {

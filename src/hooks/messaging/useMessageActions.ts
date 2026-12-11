@@ -8,6 +8,8 @@ import type { InfiniteData } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
+import { refusalKeyOf } from './threadCache';
+import { refusalText } from '@/pages/messaging-v2/threadRules';
 import type { MessagingActor } from './useMessagingActor';
 import type { ThreadMessage, MessageReaction, ActorType } from '@/types/messaging';
 
@@ -47,7 +49,13 @@ export function useMessageActions(conversationId: string, actor: MessagingActor 
   const editMessage = useCallback(async (messageId: string, body: string) => {
     if (!actor) return false;
     const { error } = await supabase.rpc('msg_edit', { p_message_id: messageId, p_body: body, p_as_actor_type: actor.actorType, p_as_actor_id: actor.actorId });
-    if (error) { toast.error("Couldn't save your edit"); return false; }
+    if (error) {
+      // Brief 159 §1i — refusals say why; anything else keeps the plain line.
+      const key = refusalKeyOf(error.message);
+      const tt = (_k: string, o?: Record<string, unknown>) => String(o?.defaultValue ?? '');
+      toast.error(key ? refusalText(key, tt) : "Couldn't save your edit");
+      return false;
+    }
     qc.invalidateQueries({ queryKey: key });
     qc.invalidateQueries({ queryKey: ['messaging', 'inbox'] });
     return true;

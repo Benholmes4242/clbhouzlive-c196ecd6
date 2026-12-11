@@ -42,6 +42,17 @@ export function isSpeakableThread(c: InboxConversation): boolean {
 }
 
 /**
+ * Brief 159 §4a — the Messages count: conversations (not messages) with
+ * unread, not muted, not archived and with a preview, matching
+ * get_actor_dm_unread_counts and the app icon badge.
+ */
+export function unreadConversationCount(list: InboxConversation[] | null | undefined): number {
+  return (list ?? []).filter(
+    (c) => (c.unread_count ?? 0) > 0 && !c.is_muted && !c.is_archived && isSpeakableThread(c),
+  ).length;
+}
+
+/**
  * The line a row exists to show. `translate` is i18next's `t` scoped to the
  * messaging namespace.
  */

@@ -25,6 +25,8 @@ import { useWhsConnection } from '@/lib/whs/hooks';
 import { businessCategoryWord } from '@/lib/business/businessHero';
 import { useEditProfileRoute } from '@/hooks/useEditProfileRoute';
 import { getActorRoute } from '@/types/actor';
+import { unreadConversationCount } from '@/pages/messaging-v2/messagePreview';
+import { MSG } from '@/features/messaging-dark/tokens';
 
 interface PostingAsMenuProps {
   isOpen: boolean;
@@ -44,12 +46,9 @@ export function PostingAsMenu({ isOpen, onClose, useLightTheme = false, anchorRe
   const { countFor: actorUnreadFor } = useActorUnreadCounts();
   const { conversations } = useConversations();
 
-  // Unread messages: sourced from the inbox itself (get_inbox) so the badge
-  // matches what the Messages page renders. Sum of per-conversation unread.
-  const unreadMessageCount = (conversations ?? []).reduce(
-    (sum, c) => sum + (c.unread_count ?? 0),
-    0,
-  );
+  // Brief 159 §4a — conversations with unread (not muted, not archived, with
+  // a preview), matching the avatar badge and the app icon badge.
+  const unreadMessageCount = unreadConversationCount(conversations);
 
   const [uploadCenterOpen, setUploadCenterOpen] = useState(false);
   const [analyticsSheetOpen, setAnalyticsSheetOpen] = useState(false);
@@ -482,7 +481,7 @@ export function PostingAsMenu({ isOpen, onClose, useLightTheme = false, anchorRe
             onClick={() => handleNavigate('/messages')}
             useLightTheme={useLightTheme}
             trailing={unreadMessageCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center" style={{ background: MSG.INK, color: MSG.BLACK }}>
                 {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
               </span>
             )}

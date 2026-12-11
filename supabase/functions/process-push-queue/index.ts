@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { routeForNotif } from '../_shared/notifRoute.ts';
 import { outgoingPushCopy } from './outgoingCopy.ts';
+import { buildOneSignalBody } from './oneSignalBody.ts';
 
 
 import { corsFor } from '../_shared/cors.ts';
@@ -15,32 +16,13 @@ async function sendPush(
   idempotencyKey: string,
   badgeCount: number | null
 ): Promise<{ success: boolean; error?: string }> {
-  // iOS badge: always SetTo (never Increase) so it mirrors the app's
-  // Alerts unread count. If we couldn't compute the count, omit the
-  // number but still send SetTo to avoid runaway lifetime increments.
-  const badgeFields: Record<string, unknown> = { ios_badgeType: 'SetTo' };
-  if (typeof badgeCount === 'number' && badgeCount >= 0) {
-    badgeFields.ios_badgeCount = badgeCount;
-  }
-
   const response = await fetch('https://onesignal.com/api/v1/notifications', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Key ${apiKey}`,
     },
-    body: JSON.stringify({
-      app_id: appId,
-      include_aliases: { external_id: [externalId] },
-      target_channel: 'push',
-      headings: { en: title },
-      contents: { en: body || '' },
-      data: data || {},
-      external_id: idempotencyKey,
-      ...badgeFields,
-      priority: 10,
-      ttl: 86400,
-    }),
+    body: JSON.stringify(buildOneSignalBody({ appId, externalId, title, body, data, idempotencyKey, badgeCount })),
   });
 
   const result = await response.json();
@@ -130,7 +112,15 @@ serve(async (req) => {
           'get_unread_notification_count',
           { p_user_id: uid, p_actor_type: 'personal', p_actor_id: uid },
         );
-        unreadByUser.set(uid, cntErr ? null : (typeof cnt === 'number' ? cnt : null));
+        const notifCount = cntErr ? null : (typeof cnt === 'number' ? cnt : null);
+        // Brief 159 §6b — the icon badge also counts unread message
+        // conversations; if either read fails, the number is omitted.
+        let msgCount: number | null = null;
+        if (notifCount != null) {
+          const { data: m, error: mErr } = await supabase.rpc('get_message_badge_count', { p_user_id: uid });
+          msgCount = mErr ? null : (typeof m === 'number' ? m : null);
+        }
+        unreadByUser.set(uid, notifCount != null && msgCount != null ? notifCount + msgCount : null);
       } catch {
         unreadByUser.set(uid, null);
       }

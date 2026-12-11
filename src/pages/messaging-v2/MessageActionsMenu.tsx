@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Reply, Copy, Pencil, Trash2, Flag, Plus, type LucideIcon } from 'lucide-react';
+import { Reply, Copy, Pencil, Trash2, Flag, Plus, RotateCw, X, type LucideIcon } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MSG } from '@/features/messaging-dark/tokens';
 import { QUICK_REACTIONS, EMOJI_GRID, type MenuItem } from './threadRules';
@@ -26,6 +26,8 @@ interface Props {
   onClose: () => void;
   onReact: (emoji: string) => void;
   onAction: (item: MenuItem) => void;
+  /** Brief 159 §1g — no reaction bar on a sending or failed message. Default true. */
+  showReactions?: boolean;
 }
 
 const BAR_H = 52;
@@ -34,10 +36,10 @@ const GAP = 10;
 const MENU_W = 230;
 
 const ICONS: Record<MenuItem, LucideIcon> = {
-  reply: Reply, copy: Copy, edit: Pencil, delete: Trash2, report: Flag,
+  reply: Reply, copy: Copy, edit: Pencil, delete: Trash2, report: Flag, retry: RotateCw, remove: X,
 };
 
-export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, myEmoji, preview, onClose, onReact, onAction }) => {
+export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, myEmoji, preview, onClose, onReact, onAction, showReactions = true }) => {
   const { t } = useTranslation('messaging');
   const [armed, setArmed] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
@@ -50,12 +52,12 @@ export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, m
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
   const menuH = items.length * ROW_H;
-  const barAbove = rect.top - GAP - BAR_H >= 8;
+  const barAbove = !showReactions || rect.top - GAP - BAR_H >= 8;
   const menuBelow = rect.top + rect.height + GAP + menuH <= vh - 8;
   const barTop = barAbove ? rect.top - GAP - BAR_H : rect.top + rect.height + GAP;
   let menuTop = menuBelow ? rect.top + rect.height + GAP : rect.top - GAP - menuH;
   if (!barAbove && menuBelow) menuTop = barTop + BAR_H + GAP;
-  if (barAbove && !menuBelow) menuTop = Math.max(8, barTop - GAP - menuH);
+  if (barAbove && !menuBelow) menuTop = Math.max(8, (showReactions ? barTop : rect.top) - GAP - menuH);
   const side: React.CSSProperties = isOutgoing ? { right: Math.max(12, vw - (rect.left + rect.width)) } : { left: Math.max(12, rect.left) };
 
   const labels: Record<MenuItem, string> = {
@@ -64,6 +66,8 @@ export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, m
     edit: t('menu.edit', { defaultValue: 'Edit' }),
     delete: armed ? t('menu.tapToDelete', { defaultValue: 'Tap again to delete' }) : t('menu.delete', { defaultValue: 'Delete' }),
     report: t('menu.report', { defaultValue: 'Report' }),
+    retry: t('menu.retry', { defaultValue: 'Retry' }),
+    remove: t('menu.remove', { defaultValue: 'Remove' }),
   };
 
   const overlay = (
@@ -76,7 +80,7 @@ export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, m
       <div style={{ position: 'absolute', top: rect.top, left: rect.left, width: rect.width, height: rect.height, pointerEvents: 'none' }}>
         {preview}
       </div>
-      <div
+      {showReactions ? <div
         role="toolbar"
         aria-label={t('menu.reactions', { defaultValue: 'Reactions' })}
         style={{ position: 'absolute', top: barTop, ...side, display: 'flex', gap: 2, padding: 6, borderRadius: 28, background: MSG.RAISED, border: `1px solid ${MSG.EDGE}` }}
@@ -103,14 +107,14 @@ export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, m
         >
           <Plus size={20} />
         </button>
-      </div>
+      </div> : null}
       <div
         role="menu"
         style={{ position: 'absolute', top: menuTop, ...side, width: MENU_W, background: MSG.RAISED, border: `1px solid ${MSG.EDGE}`, borderRadius: 16, overflow: 'hidden' }}
       >
         {items.map((item, i) => {
           const Icon = ICONS[item];
-          const danger = item === 'delete';
+          const danger = item === 'delete' || item === 'remove';
           return (
             <button
               key={item}

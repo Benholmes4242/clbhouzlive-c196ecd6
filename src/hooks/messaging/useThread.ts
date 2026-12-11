@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessagingActor } from './useMessagingActor';
@@ -8,6 +8,10 @@ import {
   resolveOptimistic as cacheResolveOptimistic,
   markFailed as cacheMarkFailed,
   removeOptimistic as cacheRemoveOptimistic,
+  subscribePending,
+  getPendingMessages,
+  prunePending,
+  removePending,
 } from './threadCache';
 import { registerMessagingChannel } from './messagingResumeRegistry';
 import type { ThreadMessage, MessageReaction, InboxConversation } from '@/types/messaging';
@@ -52,14 +56,32 @@ export function useThread(conversationId: string | null) {
   });
 
   // Pages are newest-first per page; flatten then reverse for oldest->newest.
+  // Brief 159 §1b — pending sends live in the module store, never in the
+  // query cache, and are appended after the server messages in send order.
   // Dedupe by client_id so an optimistic bubble and its server twin never coexist.
-  const messages = useMemo<ThreadMessage[]>(() => {
+  const pending = useSyncExternalStore(
+    subscribePending,
+    () => getPendingMessages(conversationId),
+    () => getPendingMessages(conversationId),
+  );
+  const serverMessages = useMemo<ThreadMessage[]>(() => {
     const pages = query.data?.pages ?? [];
     const flat: ThreadMessage[] = [];
     for (const p of pages) flat.push(...p);
-    const chronological = flat.slice().reverse();
-    return dedupeByClientId(chronological);
+    return flat.slice().reverse();
   }, [query.data]);
+  // Drop a pending entry once a fetched page contains its server id.
+  useEffect(() => {
+    if (!conversationId || pending.length === 0) return;
+    prunePending(conversationId, new Set(serverMessages.map((m) => m.id)));
+  }, [conversationId, serverMessages, pending]);
+  const messages = useMemo<ThreadMessage[]>(
+    () => {
+      const ids = new Set(serverMessages.map((m) => m.id));
+      return dedupeByClientId([...serverMessages, ...pending.filter((m) => !ids.has(m.id))]);
+    },
+    [serverMessages, pending],
+  );
 
   // Realtime channel
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -147,7 +169,14 @@ export function useThread(conversationId: string | null) {
   }, [conversationId, queryClient]);
 
   // Mark read on newest message
-  const newestId = messages.length ? messages[messages.length - 1].id : null;
+  // Brief 159 §1h — the newest message with a real (server) id.
+  const newestId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const id = messages[i].id;
+      if (typeof id === 'string' && !id.startsWith('optimistic-')) return id;
+    }
+    return null;
+  }, [messages]);
   useEffect(() => {
     if (!conversationId || !actor || !newestId) return;
     const actorType = actor.actorType;
@@ -222,6 +251,7 @@ export function useThread(conversationId: string | null) {
     (clientId: string) => {
       if (!conversationId) return;
       cacheRemoveOptimistic(queryClient, conversationId, clientId);
+      removePending(conversationId, clientId);
     },
     [conversationId, queryClient],
   );

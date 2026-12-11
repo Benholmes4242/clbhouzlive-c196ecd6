@@ -151,11 +151,14 @@ export function metaLine(opts: {
   /** §11 finished Seen line; absent falls back to "Sent hh:mm". */
   seenLine?: string | null;
   t: T;
-}): { kind: 'failed' | 'text'; text: string } | null {
+}): { kind: 'failed' | 'refused' | 'text'; text: string } | null {
   const { message: m, isOutgoing, isLastOfRun, isLastSent, seenLine, t } = opts;
   if (m.deleted_at != null || m.type === 'system') {
     if (!isLastOfRun || m.type === 'system') return null;
     return { kind: 'text', text: hhmm(m.created_at) };
+  }
+  if (isOutgoing && m.status === 'failed' && m.refusal) {
+    return { kind: 'refused', text: `${t('bubble.notSentPrefix', { defaultValue: 'Not sent' })} · ${refusalText(m.refusal, t)}` };
   }
   if (isOutgoing && m.status === 'failed') return { kind: 'failed', text: t('bubble.notSent', { defaultValue: 'Not sent · Tap to retry' }) };
   if (isOutgoing && m.status === 'sending') return { kind: 'text', text: t('bubble.sending', { defaultValue: 'Sending…' }) };
@@ -221,12 +224,37 @@ export function seenLine(opts: {
   });
 }
 
-export type MenuItem = 'reply' | 'copy' | 'edit' | 'delete' | 'report';
+export type MenuItem = 'reply' | 'copy' | 'edit' | 'delete' | 'report' | 'retry' | 'remove';
+
+/** Brief 159 §1f — the reason line for a refused send. */
+export function refusalText(key: NonNullable<ThreadMessage['refusal']>, t: T): string {
+  switch (key) {
+    case 'blocked': return t('refusal.blocked', { defaultValue: "You can't message this person" });
+    case 'standards': return t('refusal.standards', { defaultValue: 'This breaks our community standards' });
+    case 'clubChecking': return t('refusal.clubChecking', { defaultValue: 'This club is still being checked' });
+    case 'notMember': return t('refusal.notMember', { defaultValue: "You're no longer in this conversation" });
+  }
+}
+
+/** Brief 159 §1g — an optimistic (not yet stored) message. */
+export function isOptimisticMessage(m: Pick<ThreadMessage, 'id' | 'status'>): boolean {
+  return (typeof m.id === 'string' && m.id.startsWith('optimistic-')) || m.status === 'sending' || m.status === 'failed';
+}
 
 /** §5 the message menu; empty for deleted and system messages. */
 export function menuItems(m: ThreadMessage, isOutgoing: boolean): MenuItem[] {
   if (m.deleted_at != null || m.type === 'system') return [];
   const hasBody = !!m.body?.trim();
+  // Brief 159 §1g — sending: no menu; failed: Copy / Retry / Remove only.
+  if (m.status === 'sending') return [];
+  if (m.status === 'failed') {
+    const items: MenuItem[] = [];
+    if (hasBody) items.push('copy');
+    if (!m.refusal) items.push('retry');
+    items.push('remove');
+    return items;
+  }
+  if (typeof m.id === 'string' && m.id.startsWith('optimistic-')) return hasBody ? ['copy'] : [];
   if (isOutgoing) {
     const items: MenuItem[] = ['reply'];
     if (hasBody) items.push('copy');

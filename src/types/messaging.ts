@@ -117,6 +117,8 @@ export interface ThreadMessage {
   reactions: MessageReaction[];
   /** Client-only: set by the send hook to render sending/failed states. */
   status?: 'sending' | 'sent' | 'failed';
+  /** Client-only (Brief 159 §1f): the refusal key when the server refused the send. */
+  refusal?: 'blocked' | 'standards' | 'clubChecking' | 'notMember' | null;
   /** Idempotency key. Server rows include this; optimistic rows set it too. */
   client_id?: string | null;
 }

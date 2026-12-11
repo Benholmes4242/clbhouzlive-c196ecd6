@@ -1,18 +1,28 @@
-import { useCallback, useRef } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+/**
+ * Send, send-media and retry. Brief 159 §1: every instance shares the
+ * module-level send store in threadCache.ts (payloads, pending rows, one
+ * promise chain per conversation), so retry works from any instance and
+ * optimistic rows survive thread refetches. Signature unchanged.
+ */
+import { useCallback, useEffect, useRef } from 'react';
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useMessagingActor } from './useMessagingActor';
 import {
-  insertOptimistic,
-  resolveOptimistic,
-  markFailed,
-  markSending,
+  addPending,
+  updatePending,
+  getPendingEntry,
+  getPendingMessages,
+  enqueueSend,
+  refusalKeyOf,
+  type PendingMediaPayload,
 } from './threadCache';
 import type {
   ThreadMessage,
   MessageType,
   MessageAttachment,
+  ReplyPreview,
 } from '@/types/messaging';
 import { uploadMessageMedia } from './uploadMessageMedia';
 
@@ -23,17 +33,6 @@ export interface SendPayload {
   replyToId?: string | null;
   metadata?: Json | null;
 }
-
-interface MediaPayload {
-  kind: 'image' | 'voice';
-  file: File | Blob;
-  body?: string | null;
-  localUrl: string;
-}
-
-type StoredPayload =
-  | { kind: 'text'; payload: SendPayload }
-  | { kind: 'media'; media: MediaPayload };
 
 /** Shape of the row returned by msg_send (matches generated types). */
 interface ServerMessageRow {
@@ -60,131 +59,171 @@ function makeClientId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+/** §1e — the quote for an optimistic reply, built from the replied message. */
+export function buildReplyPreview(m: ThreadMessage): ReplyPreview {
+  return {
+    id: m.id,
+    body: (m.body ?? '').slice(0, 120),
+    type: m.type,
+    deleted: false,
+    sender_actor_type: m.sender_actor_type,
+    sender_actor_id: m.sender_actor_id,
+    sender_name: m.sender_name,
+  };
+}
+
 export function useSendMessage(conversationId: string) {
   const actor = useMessagingActor();
   const queryClient = useQueryClient();
 
-  // Remember per-clientId payloads so retry can re-send with the same data.
-  const payloadsRef = useRef<Map<string, StoredPayload>>(new Map());
+  // §1d — the optimistic sender_user_id is the signed-in user, never the actor.
+  const userIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    try {
+      const p = supabase.auth?.getSession?.();
+      if (p && typeof (p as Promise<unknown>).then === 'function') {
+        (p as Promise<{ data?: { session?: { user?: { id?: string } } | null } }>)
+          .then((r) => { if (alive) userIdRef.current = r?.data?.session?.user?.id ?? null; })
+          .catch(() => undefined);
+      }
+    } catch { /* no auth in this environment */ }
+    return () => { alive = false; };
+  }, []);
+  const selfUserId = () =>
+    userIdRef.current ?? (actor?.actorType === 'personal' ? actor.actorId : '');
 
-  const applyServerRow = useCallback(
-    (clientId: string, row: ServerMessageRow) => {
-      resolveOptimistic(queryClient, conversationId, clientId, {
-        id: row.id,
-        conversation_id: row.conversation_id,
-        sender_actor_type: row.sender_actor_type as ThreadMessage['sender_actor_type'],
-        sender_actor_id: row.sender_actor_id,
-        sender_user_id: row.sender_user_id,
-        type: row.type as MessageType,
-        body: row.body,
-        attachments: row.attachments,
-        reply_to_id: row.reply_to_id,
-        metadata: row.metadata,
-        client_id: row.client_id,
-        edited_at: row.edited_at,
-        deleted_at: row.deleted_at,
-        created_at: row.created_at,
+  const findMessage = useCallback(
+    (id: string): ThreadMessage | null => {
+      const data = queryClient.getQueryData<InfiniteData<ThreadMessage[], string | null>>(
+        ['messaging', 'thread', conversationId],
+      );
+      for (const p of data?.pages ?? []) {
+        const hit = p.find((m) => m.id === id);
+        if (hit) return hit;
+      }
+      return getPendingMessages(conversationId).find((m) => m.id === id) ?? null;
+    },
+    [conversationId, queryClient],
+  );
+
+  const settle = useCallback(
+    (clientId: string, data: unknown, error: { message?: string } | null) => {
+      if (error || !data) {
+        const refusal = refusalKeyOf(error?.message);
+        updatePending(conversationId, clientId, { status: 'failed', refusal });
+        return false;
+      }
+      const row = data as ServerMessageRow;
+      updatePending(conversationId, clientId, {
         status: 'sent',
+        serverId: row.id,
+        refusal: null,
+        message: {
+          id: row.id,
+          sender_user_id: row.sender_user_id,
+          body: row.body,
+          attachments: row.attachments,
+          metadata: row.metadata,
+          edited_at: row.edited_at,
+          deleted_at: row.deleted_at,
+          created_at: row.created_at,
+        },
       });
+      queryClient.invalidateQueries({ queryKey: ['messaging', 'thread', conversationId] });
+      return true;
     },
     [conversationId, queryClient],
   );
 
   const doSendText = useCallback(
-    async (clientId: string, payload: SendPayload) => {
-      if (!actor || !conversationId) return;
-      const { data, error } = await supabase.rpc('msg_send', {
-        p_conversation_id: conversationId,
-        p_as_actor_type: actor.actorType,
-        p_as_actor_id: actor.actorId,
-        p_body: payload.body ?? undefined,
-        p_type: payload.type ?? 'text',
-        p_attachments: payload.attachments ?? undefined,
-        p_reply_to_id: payload.replyToId ?? undefined,
-        p_metadata: payload.metadata ?? undefined,
-        p_client_id: clientId,
-      });
-      if (error || !data) {
-        markFailed(queryClient, conversationId, clientId);
-        return;
-      }
-      applyServerRow(clientId, data as unknown as ServerMessageRow);
-    },
-    [actor, conversationId, queryClient, applyServerRow],
-  );
-
-  const doSendMedia = useCallback(
-    async (clientId: string, media: MediaPayload) => {
-      if (!actor || !conversationId) return;
-      try {
-        const att = await uploadMessageMedia({
-          conversationId,
-          file: media.file,
-          kind: media.kind,
-        });
+    (clientId: string, payload: SendPayload) =>
+      enqueueSend(conversationId, async () => {
+        if (!actor || !conversationId) return;
         const { data, error } = await supabase.rpc('msg_send', {
           p_conversation_id: conversationId,
           p_as_actor_type: actor.actorType,
           p_as_actor_id: actor.actorId,
-          p_body: media.body ?? undefined,
-          p_type: media.kind,
-          p_attachments: [att] as unknown as Json,
+          p_body: payload.body ?? undefined,
+          p_type: payload.type ?? 'text',
+          p_attachments: payload.attachments ?? undefined,
+          p_reply_to_id: payload.replyToId ?? undefined,
+          p_metadata: payload.metadata ?? undefined,
           p_client_id: clientId,
         });
-        if (error || !data) {
-          markFailed(queryClient, conversationId, clientId);
-          return;
-        }
-        applyServerRow(clientId, data as unknown as ServerMessageRow);
-        // Revoke only after the server row has replaced the optimistic preview.
-        try {
-          URL.revokeObjectURL(media.localUrl);
-        } catch {
-          // ignore
-        }
-      } catch {
-        markFailed(queryClient, conversationId, clientId);
-        // On failure, keep the object URL so the failed bubble still renders.
-      }
-    },
-    [actor, conversationId, queryClient, applyServerRow],
+        settle(clientId, data, error);
+      }),
+    [actor, conversationId, settle],
   );
+
+  const doSendMedia = useCallback(
+    (clientId: string, media: PendingMediaPayload) =>
+      enqueueSend(conversationId, async () => {
+        if (!actor || !conversationId) return;
+        try {
+          const att = await uploadMessageMedia({ conversationId, file: media.file, kind: media.kind });
+          const { data, error } = await supabase.rpc('msg_send', {
+            p_conversation_id: conversationId,
+            p_as_actor_type: actor.actorType,
+            p_as_actor_id: actor.actorId,
+            p_body: media.body ?? undefined,
+            p_type: media.kind,
+            p_attachments: [att] as unknown as Json,
+            p_client_id: clientId,
+          });
+          // The local preview stays until the fetched row replaces the entry.
+          settle(clientId, data, error);
+        } catch {
+          updatePending(conversationId, clientId, { status: 'failed', refusal: null });
+        }
+      }),
+    [actor, conversationId, settle],
+  );
+
+  const baseOptimistic = (clientId: string): ThreadMessage => ({
+    id: `optimistic-${clientId}`,
+    conversation_id: conversationId,
+    client_id: clientId,
+    sender_actor_type: actor!.actorType,
+    sender_actor_id: actor!.actorId,
+    sender_user_id: selfUserId(),
+    sender_name: null,
+    sender_avatar_url: null,
+    sender_username: null,
+    sender_verified: null,
+    type: 'text',
+    body: null,
+    attachments: null,
+    metadata: null,
+    reply_to_id: null,
+    reply_preview: null,
+    edited_at: null,
+    deleted_at: null,
+    created_at: new Date().toISOString(),
+    reactions: [],
+    status: 'sending',
+  });
 
   const send = useCallback(
     async (payload: SendPayload) => {
       if (!actor || !conversationId) throw new Error('No active actor or conversation');
       const clientId = makeClientId();
-      payloadsRef.current.set(clientId, { kind: 'text', payload });
-
+      const replied = payload.replyToId ? findMessage(payload.replyToId) : null;
       const optimistic: ThreadMessage = {
-        id: `optimistic-${clientId}`,
-        conversation_id: conversationId,
-        client_id: clientId,
-        sender_actor_type: actor.actorType,
-        sender_actor_id: actor.actorId,
-        sender_user_id: actor.actorId,
-        sender_name: null,
-        sender_avatar_url: null,
-        sender_username: null,
-        sender_verified: null,
+        ...baseOptimistic(clientId),
         type: payload.type ?? 'text',
         body: payload.body ?? null,
         attachments: payload.attachments ?? null,
         metadata: payload.metadata ?? null,
         reply_to_id: payload.replyToId ?? null,
-        reply_preview: null,
-        edited_at: null,
-        deleted_at: null,
-        created_at: new Date().toISOString(),
-        reactions: [],
-        status: 'sending',
+        reply_preview: replied ? buildReplyPreview(replied) : null,
       };
-
-      insertOptimistic(queryClient, conversationId, optimistic);
+      addPending(conversationId, { clientId, message: optimistic, payload: { kind: 'text', payload } });
       await doSendText(clientId, payload);
       return clientId;
     },
-    [actor, conversationId, queryClient, doSendText],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [actor, conversationId, doSendText, findMessage],
   );
 
   const sendMedia = useCallback(
@@ -192,66 +231,34 @@ export function useSendMessage(conversationId: string) {
       if (!actor || !conversationId) throw new Error('No active actor or conversation');
       const clientId = makeClientId();
       const localUrl = URL.createObjectURL(params.file);
-      const media: MediaPayload = {
-        kind: params.kind,
-        file: params.file,
-        body: params.body ?? null,
-        localUrl,
-      };
-      payloadsRef.current.set(clientId, { kind: 'media', media });
-
+      const media: PendingMediaPayload = { kind: params.kind, file: params.file, body: params.body ?? null, localUrl };
       const optimisticAttachment: MessageAttachment = {
-        path: '',
-        kind: params.kind,
-        localUrl,
-        uploadStatus: 'uploading',
-        w: null,
-        h: null,
+        path: '', kind: params.kind, localUrl, uploadStatus: 'uploading', w: null, h: null,
       };
-
       const optimistic: ThreadMessage = {
-        id: `optimistic-${clientId}`,
-        conversation_id: conversationId,
-        client_id: clientId,
-        sender_actor_type: actor.actorType,
-        sender_actor_id: actor.actorId,
-        sender_user_id: actor.actorId,
-        sender_name: null,
-        sender_avatar_url: null,
-        sender_username: null,
-        sender_verified: null,
+        ...baseOptimistic(clientId),
         type: params.kind,
         body: params.body ?? null,
         attachments: [optimisticAttachment] as unknown as Json,
-        metadata: null,
-        reply_to_id: null,
-        reply_preview: null,
-        edited_at: null,
-        deleted_at: null,
-        created_at: new Date().toISOString(),
-        reactions: [],
-        status: 'sending',
       };
-
-      insertOptimistic(queryClient, conversationId, optimistic);
+      addPending(conversationId, { clientId, message: optimistic, payload: { kind: 'media', media } });
       await doSendMedia(clientId, media);
       return clientId;
     },
-    [actor, conversationId, queryClient, doSendMedia],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [actor, conversationId, doSendMedia],
   );
 
   const retry = useCallback(
     async (clientId: string) => {
-      const stored = payloadsRef.current.get(clientId);
-      if (!stored || !conversationId) return;
-      markSending(queryClient, conversationId, clientId);
-      if (stored.kind === 'media') {
-        await doSendMedia(clientId, stored.media);
-      } else {
-        await doSendText(clientId, stored.payload);
-      }
+      if (!conversationId) return;
+      const entry = getPendingEntry(conversationId, clientId);
+      if (!entry || entry.status !== 'failed' || entry.refusal) return;
+      updatePending(conversationId, clientId, { status: 'sending', refusal: null });
+      if (entry.payload.kind === 'media') await doSendMedia(clientId, entry.payload.media);
+      else await doSendText(clientId, entry.payload.payload as SendPayload);
     },
-    [conversationId, queryClient, doSendText, doSendMedia],
+    [conversationId, doSendText, doSendMedia],
   );
 
   return { send, sendMedia, retry };

@@ -32,6 +32,8 @@ const normaliseSentence = (text: string): string => text.trim().toLowerCase().re
 
 export function outgoingPushCopy(title: string, body: string, type: string | null, data: { parent_comment_id?: unknown } = {}): PushCopy {
   if (title.length <= PUSH_TITLE_MAX) return { title, body };
+  // Brief 159 §6c — a message keeps the sender or group name, cut to fit.
+  if (type === 'message') return { title: `${title.slice(0, PUSH_TITLE_MAX - 1)}…`, body };
   const normalisedTitle = normaliseSentence(title);
   const bodyRepeatsTitle = normalisedTitle.length > 0 && normaliseSentence(body).startsWith(normalisedTitle);
   const opening = /[.!?]$/.test(title) ? title : `${title}.`;

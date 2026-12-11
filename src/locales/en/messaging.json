@@ -50,7 +50,8 @@
     "seenByTwo": "Seen by {{a}} and {{b}}",
     "seenByMore_one": "Seen by {{a}}, {{b}} and {{count}} other",
     "seenByMore_other": "Seen by {{a}}, {{b}} and {{count}} others",
-    "seenByAll": "Seen by everyone"
+    "seenByAll": "Seen by everyone",
+    "notSentPrefix": "Not sent"
   },
   "composer": {
     "placeholder": "Message",
@@ -180,14 +181,19 @@
     "delete": "Delete",
     "report": "Report",
     "reactions": "Reactions",
-    "moreReactions": "More reactions"
+    "moreReactions": "More reactions",
+    "retry": "Retry",
+    "remove": "Remove"
   },
   "toast": {
     "copied": "Copied",
     "deleteFailed": "Couldn't delete that message",
     "editFailed": "Couldn't save your edit",
     "reactFailed": "Couldn't update your reaction",
-    "markReadFailed": "Couldn't mark as read"
+    "markReadFailed": "Couldn't mark as read",
+    "archived": "Conversation archived",
+    "undo": "Undo",
+    "copyFailed": "Couldn't copy"
   },
   "typing": {
     "one": "{{name}} is typing…",
@@ -210,5 +216,21 @@
     "viewProfile": "View profile",
     "mute": "Mute notifications"
   },
-  "unread": "{{count}} unread"
+  "unread": "{{count}} unread",
+  "refusal": {
+    "blocked": "You can't message this person",
+    "standards": "This breaks our community standards",
+    "clubChecking": "This club is still being checked",
+    "notMember": "You're no longer in this conversation"
+  },
+  "thread": {
+    "notMemberTitle": "You're no longer in this conversation",
+    "backToMessages": "Back to messages"
+  },
+  "archived": {
+    "title": "Archived",
+    "row": "Archived",
+    "emptyTitle": "No archived conversations",
+    "emptyBody": "Conversations you archive move here."
+  }
 }

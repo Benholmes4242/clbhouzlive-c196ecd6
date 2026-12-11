@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
+import { showArchivedToast } from '@/hooks/messaging/archiveUndo';
 import {
   Bell,
   BellOff,
@@ -269,7 +270,7 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
   const handleToggleArchive = useCallback(async () => {
     if (!actor || !detail) return;
     const next = !archived;
-    await runRpc(async () => {
+    const ok = await runRpc(async () => {
       const { error } = await supabase.rpc('msg_set_archive', {
         p_conversation_id: conversationId,
         p_as_actor_type: actor.actorType,
@@ -277,7 +278,21 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
         p_archived: next,
       });
       if (error) throw error;
+      return true;
     }, 'Could not update archive');
+    if (ok && next) {
+      showArchivedToast({
+        conversationId,
+        actorType: actor.actorType,
+        actorId: actor.actorId,
+        labels: {
+          archived: t('messaging:toast.archived', { defaultValue: 'Conversation archived' }),
+          undo: t('messaging:toast.undo', { defaultValue: 'Undo' }),
+        },
+        onUndone: invalidateAll,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actor, detail, conversationId, runRpc, archived]);
 
   const handleLeave = useCallback(async () => {
@@ -346,16 +361,8 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
   const { ground } = useSharedGroundOne(user?.id, open ? rivalUserId : null);
   const hasSharedGolf = !!rivalUserId && ground.count > 0 && ground.rounds.length > 0;
 
-  const h2h = useMemo(() => {
-    let mine = 0;
-    let theirs = 0;
-    for (const r of ground.rounds) {
-      if (r.user_gross == null || r.rival_gross == null) continue;
-      if (r.user_gross < r.rival_gross) mine += 1;
-      else if (r.rival_gross < r.user_gross) theirs += 1;
-    }
-    return { mine, theirs };
-  }, [ground.rounds]);
+  // Brief 159 §5 — the same deduplicated record HeadToHeadCard prints.
+  const h2h = ground.record ? { mine: ground.record.gross.w, theirs: ground.record.gross.l } : null;
 
   // §3a — THEIR HANDICAP INDEX. Read from the circle leaderboard the handicap
   // surfaces already fill; a member outside the circle simply has no line.
@@ -504,15 +511,17 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                     <span style={LABEL}>{t('messaging:details.roundsTogether', { defaultValue: 'Rounds together' })}</span>
                     <span style={FIGURE}>{ground.count}</span>
                   </div>
+                  {h2h ? <>
                   <div style={{ width: '0.5px', background: 'rgba(255,255,255,0.12)' }} />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
                     <span style={LABEL}>{t('messaging:details.headToHead', { defaultValue: 'Head to head' })}</span>
                     <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                       <span data-testid="details-h2h-you" style={{ ...FIGURE, color: AMBER }}>{h2h.mine}</span>
                       <span style={{ ...FIGURE, color: HINT }}>–</span>
-                      <span style={FIGURE}>{h2h.theirs}</span>
+                      <span data-testid="details-h2h-them" style={FIGURE}>{h2h.theirs}</span>
                     </span>
                   </div>
+                  </> : null}
                 </div>
                 <ActionRow
                   icon={<GitCompareArrows size={20} color={SUB} />}

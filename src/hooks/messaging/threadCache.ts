@@ -130,3 +130,151 @@ export function dedupeByClientId(list: ThreadMessage[]): ThreadMessage[] {
 
   return order.map((k) => byKey.get(k)!).filter(Boolean);
 }
+
+// ───────────────────────────────────────────────────────────────────────────
+// Brief 159 §1 — the per-conversation SEND STORE.
+//
+// Optimistic messages never live in the React Query thread cache (any
+// refetch replaced the pages and wiped them). They live here, at module
+// level, so every useSendMessage instance (Composer, ThreadV2Page, share
+// sheets) shares one set of payloads (retry from any instance works) and one
+// promise chain per conversation (sends reach msg_send in order).
+// useThread appends a conversation's pending entries after the server
+// messages and drops an entry once a fetched page contains its server id.
+// ───────────────────────────────────────────────────────────────────────────
+
+export interface PendingTextPayload {
+  body?: string | null;
+  type?: ThreadMessage['type'];
+  attachments?: ThreadMessage['attachments'];
+  replyToId?: string | null;
+  metadata?: ThreadMessage['metadata'];
+}
+export interface PendingMediaPayload {
+  kind: 'image' | 'voice';
+  file: File | Blob;
+  body?: string | null;
+  localUrl: string;
+}
+export type PendingPayload =
+  | { kind: 'text'; payload: PendingTextPayload }
+  | { kind: 'media'; media: PendingMediaPayload };
+
+export interface PendingEntry {
+  clientId: string;
+  message: ThreadMessage;
+  payload: PendingPayload;
+  status: 'sending' | 'sent' | 'failed';
+  /** msg_send's returned id, once known. */
+  serverId: string | null;
+  /** §1f refusal key, when the server refused the message outright. */
+  refusal: RefusalKey | null;
+  seq: number;
+}
+
+export type RefusalKey = 'blocked' | 'standards' | 'clubChecking' | 'notMember';
+
+/** §1f — the exact server messages that are refusals (no retry). */
+export function refusalKeyOf(errorMessage: string | null | undefined): RefusalKey | null {
+  switch ((errorMessage ?? '').trim()) {
+    case 'blocked': return 'blocked';
+    case 'This content violates our community standards.': return 'standards';
+    case 'This club is still being checked. It opens once the claim is approved.': return 'clubChecking';
+    case 'not a member of this conversation': return 'notMember';
+    default: return null;
+  }
+}
+
+const pendingStore = new Map<string, Map<string, PendingEntry>>();
+const snapshots = new Map<string, ThreadMessage[]>();
+const chains = new Map<string, Promise<unknown>>();
+const listeners = new Set<() => void>();
+let seqCounter = 0;
+const EMPTY: ThreadMessage[] = [];
+
+function emit(conversationId: string) {
+  snapshots.delete(conversationId);
+  listeners.forEach((l) => l());
+}
+
+export function subscribePending(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+/** Stable (per change) list of a conversation's pending messages, in send order. */
+export function getPendingMessages(conversationId: string | null): ThreadMessage[] {
+  if (!conversationId) return EMPTY;
+  const cached = snapshots.get(conversationId);
+  if (cached) return cached;
+  const map = pendingStore.get(conversationId);
+  if (!map || map.size === 0) { snapshots.set(conversationId, EMPTY); return EMPTY; }
+  const list = [...map.values()]
+    .sort((a, b) => a.seq - b.seq)
+    .map((e) => ({ ...e.message, status: e.status, refusal: e.refusal } as ThreadMessage));
+  snapshots.set(conversationId, list);
+  return list;
+}
+
+export function getPendingEntry(conversationId: string, clientId: string): PendingEntry | undefined {
+  return pendingStore.get(conversationId)?.get(clientId);
+}
+
+export function addPending(
+  conversationId: string,
+  entry: Omit<PendingEntry, 'seq' | 'status' | 'serverId' | 'refusal'>,
+): void {
+  let map = pendingStore.get(conversationId);
+  if (!map) { map = new Map(); pendingStore.set(conversationId, map); }
+  map.set(entry.clientId, { ...entry, status: 'sending', serverId: null, refusal: null, seq: ++seqCounter });
+  emit(conversationId);
+}
+
+export function updatePending(
+  conversationId: string,
+  clientId: string,
+  patch: Partial<Pick<PendingEntry, 'status' | 'serverId' | 'refusal'>> & { message?: Partial<ThreadMessage> },
+): void {
+  const e = pendingStore.get(conversationId)?.get(clientId);
+  if (!e) return;
+  const { message, ...rest } = patch;
+  pendingStore.get(conversationId)!.set(clientId, {
+    ...e,
+    ...rest,
+    message: message ? ({ ...e.message, ...message } as ThreadMessage) : e.message,
+  });
+  emit(conversationId);
+}
+
+export function removePending(conversationId: string, clientId: string): void {
+  const map = pendingStore.get(conversationId);
+  if (!map?.delete(clientId)) return;
+  emit(conversationId);
+}
+
+/** Drop entries whose server id now appears in fetched pages. */
+export function prunePending(conversationId: string, fetchedIds: Set<string>): void {
+  const map = pendingStore.get(conversationId);
+  if (!map) return;
+  let changed = false;
+  for (const [k, e] of map) {
+    if (e.serverId && fetchedIds.has(e.serverId)) { map.delete(k); changed = true; }
+  }
+  if (changed) emit(conversationId);
+}
+
+/** §1c — run `task` after every earlier send in this conversation has finished. */
+export function enqueueSend<T>(conversationId: string, task: () => Promise<T>): Promise<T> {
+  const prev = chains.get(conversationId) ?? Promise.resolve();
+  const next = prev.then(task, task);
+  chains.set(conversationId, next.catch(() => undefined));
+  return next;
+}
+
+/** Test helper: forget every pending entry and chain. */
+export function __resetPendingStore(): void {
+  pendingStore.clear();
+  snapshots.clear();
+  chains.clear();
+  listeners.forEach((l) => l());
+}

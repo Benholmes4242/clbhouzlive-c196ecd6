@@ -224,10 +224,15 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
       navigate(`/messages/${id}`);
     } catch (e) {
       console.error(e);
-      toast.error('Could not start conversation');
+      // Brief 159 §2e — a block refuses the start outright.
+      toast.error(
+        (e as { message?: string } | null)?.message === 'blocked'
+          ? t('messaging:refusal.blocked', { defaultValue: "You can't message this person" })
+          : 'Could not start conversation',
+      );
       setBusy(false);
     }
-  }, [actor, selected, busy, navigate, handleClose]);
+  }, [actor, selected, busy, navigate, handleClose, t]);
 
   /** The sheet's one group-creation path — footer selection and MS2 four-ball. */
   const runCreateGroup = useCallback(

@@ -9,6 +9,7 @@ import { useConversations } from '@/hooks/messaging/useConversations';
 import { useConversationDetail } from '@/hooks/messaging/useConversationDetail';
 import { useMessagingActor } from '@/hooks/messaging/useMessagingActor';
 import { useSendMessage } from '@/hooks/messaging/useSendMessage';
+import { removePending } from '@/hooks/messaging/threadCache';
 import { useKeyboardHeight } from '@/hooks/messaging/useKeyboardHeight';
 import { MessageBubble } from './MessageBubble';
 import { Composer, type ComposerMode } from './Composer';
@@ -180,10 +181,14 @@ const ThreadV2Page: React.FC = () => {
     refetch,
   } = useThread(conversationId || null);
   const { retry } = useSendMessage(conversationId);
+  // Brief 159 §2d — a thread you are no longer in.
+  const notMember = !!error && (error as { message?: string }).message === 'not a member of this conversation';
   // MS3 §4 — one get_round_share_cards call per loaded page, keyed on sorted ids.
   const roundShareCards = useRoundShareCards(messages);
   const keyboardHeight = useKeyboardHeight();
-  const [composerHeight, setComposerHeight] = useState(56);
+  // Brief 159 §2a — the composer sits in the page flow, so only the keyboard
+  // overlays the list; its height is tracked but never padded twice.
+  const [, setComposerHeight] = useState(56);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -197,6 +202,13 @@ const ThreadV2Page: React.FC = () => {
     },
     [retry],
   );
+  const handleRemove = useCallback(
+    (clientId: string) => { if (conversationId) removePending(conversationId, clientId); },
+    [conversationId],
+  );
+  // Brief 159 §2b — pinned while within 80px of the bottom.
+  const pinnedRef = useRef(true);
+  const contentRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToBottom = useCallback(() => {
     const el = scrollerRef.current;
@@ -217,11 +229,31 @@ const ThreadV2Page: React.FC = () => {
       return;
     }
     if (lastId !== lastMessageIdRef.current) {
+      const last = messages[messages.length - 1];
+      // Brief 159 §2c — your own send scrolls down as soon as it appears.
+      const mine = last.sender_actor_type === actor?.actorType && last.sender_actor_id === actor?.actorId;
       const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 200;
-      if (nearBottom) el.scrollTop = el.scrollHeight;
+      if (nearBottom || mine) { el.scrollTop = el.scrollHeight; pinnedRef.current = true; }
       lastMessageIdRef.current = lastId;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
+
+  // Brief 159 §2b — keep the list pinned to the bottom while its content grows
+  // (images and cards loading), until the member scrolls up.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    const content = contentRef.current;
+    if (!el) return;
+    const onScroll = () => { pinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 80; };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (content && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => { if (pinnedRef.current) el.scrollTop = el.scrollHeight; });
+      ro.observe(content);
+    }
+    return () => { el.removeEventListener('scroll', onScroll); ro?.disconnect(); };
+  }, [isLoading, error]);
 
   // Load older on scroll near top; preserve scroll offset.
   const prevHeightRef = useRef<number>(0);
@@ -528,12 +560,13 @@ const ThreadV2Page: React.FC = () => {
 
         <div
           ref={scrollerRef}
+          data-pad-bottom={keyboardHeight + 12}
           className="overflow-y-auto"
           style={{
             position: 'relative',
             height: '100%',
             padding: '8px 12px 12px 12px',
-            paddingBottom: `calc(${composerHeight + keyboardHeight + 12}px + env(safe-area-inset-bottom, 0px))`,
+            paddingBottom: `calc(${keyboardHeight + 12}px + env(safe-area-inset-bottom, 0px))`,
             WebkitOverflowScrolling: 'touch',
           }}
         >
@@ -544,6 +577,24 @@ const ThreadV2Page: React.FC = () => {
             <SkeletonBubble side="left" w={65} />
             <SkeletonBubble side="right" w={35} />
             <SkeletonBubble side="left" w={45} />
+          </div>
+        ) : notMember ? (
+          <div
+            className="flex flex-col items-center justify-center text-center"
+            data-testid="thread-not-member"
+            style={{ padding: '80px 24px', gap: 0 }}
+          >
+            <p style={{ color: INK, fontSize: 17, fontWeight: 700, margin: 0 }}>
+              {t('messaging:thread.notMemberTitle', { defaultValue: "You're no longer in this conversation" })}
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/messages')}
+              className="active:opacity-60"
+              style={{ marginTop: 18, color: INK, fontSize: 14, fontWeight: 700, padding: '10px 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent' }}
+            >
+              {t('messaging:thread.backToMessages', { defaultValue: 'Back to messages' })}
+            </button>
           </div>
         ) : error ? (
           <div
@@ -626,7 +677,7 @@ const ThreadV2Page: React.FC = () => {
 
           })()
         ) : (
-          <>
+          <div ref={contentRef}>
             {isFetchingOlder ? (
               <div
                 className="flex justify-center"
@@ -657,6 +708,7 @@ const ThreadV2Page: React.FC = () => {
                     showTicks={f.isOutgoing && holdsLastSent}
                     seenLine={holdsLastSent ? seen : null}
                     onRetry={handleRetry}
+                    onRemove={handleRemove}
                     roundShareCard={roundShareCards[m.id]}
                     isGroup={isGroup}
                     selfActor={selfActor}
@@ -686,7 +738,7 @@ const ThreadV2Page: React.FC = () => {
               </div>
             ) : null}
             <div ref={bottomAnchorRef} />
-          </>
+          </div>
         )}
         </div>
         {awayFromBottom ? (
@@ -709,7 +761,7 @@ const ThreadV2Page: React.FC = () => {
       </div>
 
 
-      <Composer
+      {notMember ? null : <Composer
         conversationId={conversationId}
         initialText={seededDraftRef.current}
         focusOnOpen={entryRef.current?.focusComposer}
@@ -719,7 +771,7 @@ const ThreadV2Page: React.FC = () => {
         onCancelMode={() => setMode(null)}
         onEditSubmit={editMessage}
         onTyping={notifyTyping}
-      />
+      />}
 
       <ConversationSettingsSheet
         open={settingsOpen}
