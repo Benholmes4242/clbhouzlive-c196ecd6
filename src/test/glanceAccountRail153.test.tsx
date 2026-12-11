@@ -11,7 +11,7 @@ import profileEnglish from '@/locales/en/profile.json';
 import type { PersonSuggestion, BusinessSuggestion } from '@/features/find-people/findPeopleRules';
 
 const f = vi.hoisted(() => ({
-  history: [] as { observed_at: string; handicap_index: number }[],
+  history: [] as { observed_at: string; handicap_index: number | null }[],
   last: null as null | { play_date: string; is_counter: boolean | null; adjusted_gross: number; course_par: number },
   people: [] as PersonSuggestion[], businesses: [] as BusinessSuggestion[], decline: vi.fn(),
 }));
@@ -103,6 +103,33 @@ describe('Brief 153 connected glance', () => {
   it('adds the year only for a prior-year round', () => {
     if (f.last) f.last.play_date = '2025-12-03';
     expect(index().querySelector('[data-glance-last-round]')?.textContent).toBe('Your last round on 3 Dec 2025 counts towards your index.');
+  });
+  it('keeps a flat 90-day chart for two full-history observations older than 90 days', () => {
+    f.history = [{ observed_at: '2026-01-01', handicap_index: 1.3 }, { observed_at: '2026-02-01', handicap_index: 1.9 }];
+    const dialog = index();
+    expect(screen.queryByTestId('index-glance-chart')).not.toBeNull();
+    expect(dialog.querySelector('[data-glance-move]')?.textContent).toBe('Level in 90 days');
+    expect(dialog.querySelector('[data-glance-last-round]')?.textContent).toBe('Your last round on 3 Dec counts towards your index.');
+  });
+  it('does not count invalid times, null indices or non-finite indices as observations', () => {
+    f.history = [
+      { observed_at: '2026-12-09', handicap_index: 1.9 },
+      { observed_at: 'not-a-date', handicap_index: 1.3 },
+      { observed_at: '2026-12-08', handicap_index: null },
+      { observed_at: '2026-12-07', handicap_index: Number.NaN },
+      { observed_at: '2026-12-06', handicap_index: Number.POSITIVE_INFINITY },
+    ];
+    const dialog = index();
+    expect(screen.queryByTestId('index-glance-chart')).toBeNull();
+    expect(dialog.querySelector('[data-glance-move]')).toBeNull();
+    expect(dialog.querySelector('[data-glance-last-round]')?.textContent).toBe('Your first round on 3 Dec counts towards your index.');
+  });
+  it('falls back to the existing last-move text when the chart is hidden', () => {
+    f.history = f.history.slice(1);
+    const ref = React.createRef<HTMLButtonElement>();
+    wrap(<><button ref={ref}>Index</button><IndexGlance anchorRef={ref} onClose={() => {}} connectionId="c" currentIndex={1.9} move={{ direction: 'improving', size: 0.6, movedAt: new Date('2026-12-03').getTime() }} /></>);
+    expect(screen.queryByTestId('index-glance-chart')).toBeNull();
+    expect(screen.getByRole('dialog').querySelector('[data-glance-move]')?.textContent).toBe('▾ 0.6 this month');
   });
 });
 

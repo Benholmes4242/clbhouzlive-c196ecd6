@@ -90,6 +90,13 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
   // BRIEF_ONE_INDEX_CHART: the shared 90-day window and the shared last five.
   const win90 = useMemo(() => indexWindow(history, 90), [history]);
   const chartPoints = useMemo(() => win90.pts.map((p) => ({ value: p.v, observed_at: new Date(p.ts).toISOString() })), [win90]);
+  // Brief 153 ruling: full-history observations, never synthetic window edges,
+  // own chart eligibility; older histories retain their flat 90-day window.
+  const realObservations = useMemo(() => (history ?? []).filter(p =>
+    Number.isFinite(new Date(p.observed_at).getTime()) &&
+    Number.isFinite(p.handicap_index == null ? NaN : Number(p.handicap_index)),
+  ).length, [history]);
+  const showChart = realObservations >= 2 && chartPoints.length >= 2;
   const rounds = useLastFiveChartRounds(userId);
 
   // Low index: the lowest handicap_index over the last 365 days.
@@ -112,7 +119,7 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
   if (lastRoundGross != null) stats.push({ value: String(lastRoundGross), label: 'Last round' });
   if (vsPar != null) stats.push({ value: vsPar, label: 'vs par' });
 
-  const windowMove = chartPoints.length >= 2 ? glanceNinetyDayText(win90.net, windowSpanLabel(win90)) : null;
+  const windowMove = showChart ? glanceNinetyDayText(win90.net, windowSpanLabel(win90)) : null;
   const moveText = windowMove?.text ?? glanceMoveText(move);
   const moveColor = windowMove?.color ?? (move.direction === 'improving' ? MOVE_IMPROVING : MOVE_DRIFTING);
 
@@ -121,7 +128,7 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
     ? lastRoundDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(lastRoundDate.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}) })
     : null;
   const lastRoundLine = lastRoundLabel && lastRound?.is_counter != null
-    ? `Your ${chartPoints.length < 2 && lastRound.is_counter ? 'first' : 'last'} round on ${lastRoundLabel} ${lastRound.is_counter ? 'counts' : "doesn't count"} towards your index.`
+    ? `Your ${!showChart && lastRound.is_counter ? 'first' : 'last'} round on ${lastRoundLabel} ${lastRound.is_counter ? 'counts' : "doesn't count"} towards your index.`
     : null;
 
   const openHandicap = () => {
@@ -154,7 +161,7 @@ export const IndexGlance: React.FC<IndexGlanceProps> = ({
           )}
         </div>
 
-        {chartPoints.length >= 2 && (
+        {showChart && (
           <div data-testid="index-glance-chart" style={{ marginTop: 16 }}>
             <IndexWindowChart points={chartPoints} windowDays={90} spanLabel={windowSpanLabel(win90)} rounds={rounds} height={60} />
           </div>

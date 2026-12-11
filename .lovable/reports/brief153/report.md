@@ -1,3 +1,59 @@
+# Brief 153 — Ruling applied; related-test STOP
+
+## Current result
+The authorised IndexGlance-only source fix is applied. Both original failing first-round assertions are unchanged and now pass. Focused run: **22 / 22**, 0 failures. Related run: **7,198 / 7,199**, 1 failure across 511 files. Stopped at that failure; no rerun, no shard started and no existing assertion changed in this turn.
+
+## New stop — exact error
+`src/test/islandsNav.test.tsx:207:36` — `IndexGlance > shows the 90-day headline, the shared chart, five dots and stats without a rule`:
+
+```text
+AssertionError: expected '' to be '1px solid var(--glance-rule)' // Object.is equality
+    at /dev-server/src/test/islandsNav.test.tsx:207:36
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runSuite (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+```
+
+The earlier authorised hairline assertion expects `stats?.style.borderTop` to equal `'1px solid var(--glance-rule)'`. This jsdom run reads it as `''`. The source supplies that declaration; jsdom does not retain this CSS-variable shorthand in the inline style. This is a test-environment representation failure, not evidence that the browser has no hairline. No browser verification of the signed-in glance is available. Recommend a ruling to replace this one assertion with a structure check for the grid plus 14px top inset and verify the hairline declaration in source/CSS (do not change the component to satisfy jsdom). No replacement applied.
+
+## Applied ruling
+- `src/features/chrome-v2/IndexGlance.tsx`: memoised `realObservations` counts entries in the already-loaded **all** history with finite observed_at time and finite, non-null handicap_index, matching indexWindow's numeric conversion and validity rules. `showChart = realObservations >= 2 && chartPoints.length >= 2` owns all three paths: IndexWindowChart rendering, the window move (otherwise existing glanceMoveText fallback), and first/last counting-round wording. A local ownership comment documents full-history and synthetic-edge exclusion. No other source file changed in this turn.
+- `IndexWindowChart` and `src/lib/whs/indexWindow.ts` unchanged. The original first-round assertions at the prior lines 95 and 97 unchanged.
+- System font and 16px GlanceShell padding preserved, now explicitly accepted by the ruling.
+
+## Tests added, not rewritten
+`src/test/glanceAccountRail153.test.tsx` grows **19 → 22** cases with these three new regression cases:
+1. `keeps a flat 90-day chart for two full-history observations older than 90 days`: two January/February observations still show the chart and `Level in 90 days`, with last-round wording.
+2. `does not count invalid times, null indices or non-finite indices as observations`: one valid observation plus invalid date, null, NaN and Infinity entries stays chartless and uses first-round wording; synthetic edges do not qualify it.
+3. `falls back to the existing last-move text when the chart is hidden`: one real observation with an improving 0.6 move retains the existing last-move fallback.
+The fixture history type is widened `handicap_index: number` → `number | null` solely to represent the null validity case. No existing case, assertion or mock was removed or renamed; the two first-round assertions remain byte-identical. No live database request through this file's fully mocked Supabase reads.
+
+## Commands and results
+- Focused: `bunx vitest run src/test/glanceAccountRail153.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-focused-ruling.json` — **22 tests / 1 file, 22 passed, 0 failed**. JSON retained as `focused-ruling.json`.
+- Related: `bunx vitest related --run src/features/chrome-v2/IndexGlance.tsx src/features/chrome-v2/ConnectGlance.tsx src/features/chrome-v2/index-glance.css src/features/chrome-v2/AccountGlance.tsx src/features/chrome-v2/account-glance.css src/components/profile/hero/HeroConnectExample.tsx src/components/profile/overview/profile98.css src/features/find-people/WhoToFollowRail.tsx src/features/find-people/railOrder.ts src/pages/Clubhouse.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-related.json` — **7,199 tests / 511 files, 7,198 passed, 1 failed**. JSON retained as `related.json`.
+
+| Shard | Tests | Files | Status |
+|---|---|---|---|
+| s1 | Not run | Not run | Blocked by related-test stop |
+| s2 | Not run | Not run | Blocked by related-test stop |
+| s3 | Not run | Not run | Blocked by related-test stop |
+| s4 | Not run | Not run | Blocked by related-test stop |
+
+## Full-suite accounting
+Before: **13,320 / 1,107** (Brief 152). Projected after: **13,342 / 1,108**, solely **+22 tests / +1 file** from `glanceAccountRail153.test.tsx`: original 19 plus the three ruling regressions named above. Relative to the previous stop's projection 13,339 / 1,108, this is +3 / +0. **Not an executed or passing full-suite total**: shards are blocked. The three previously authorised existing-test edits are disclosed unchanged in the historical section below; all existing case counts remain unchanged.
+
+Preview build log latest checked: **build OK, 2026-12-11T06:09:06Z**. No manual build/typecheck. Signed-in screenshots frames 1/4/5/8 remain unavailable following the previously recorded user-managed Supabase session refusal; no real-user end-to-end verification, guest creation, publishing, SQL or server changes.
+
+---
+
+## Historical first stop (superseded by the current result above)
+
 # Brief 153 — STOP
 
 ## Status
