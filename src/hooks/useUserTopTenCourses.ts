@@ -16,6 +16,8 @@ export interface TopTenCourse {
   usa_rank?: number | null;
   is_pinned: boolean;
   rating?: number | null;
+  /** get_top_ten_block's golfers_score — the figure the profile rail shows. */
+  golfers_score?: number | null;
 }
 
 /**
@@ -48,6 +50,7 @@ export function useUserTopTenCourses(userId: string | undefined) {
         thumbnail_image: course.thumbnail_image,
         is_pinned: course.is_pinned,
         rating: course.member_score,
+        golfers_score: course.golfers_score,
       }));
       if (courses.length === 0) return courses;
 
