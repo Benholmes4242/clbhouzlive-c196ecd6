@@ -10,7 +10,8 @@
     "newMessage": "New message",
     "reportMessage": "Report message",
     "send": "Send",
-    "sent": "Sent"
+    "sent": "Sent",
+    "jumpToLatest": "Jump to latest"
   },
   "action": {
     "addPeople": "Add people",
@@ -36,12 +37,27 @@
   "bubble": {
     "report": "Report",
     "deleted": "Message deleted",
-    "edited": "(edited)",
+    "edited": "Edited",
     "failedTapRetry": "Failed — tap to retry",
-    "unknownSender": "Deleted member"
+    "unknownSender": "Deleted member",
+    "deletedMine": "You deleted this message",
+    "sending": "Sending…",
+    "notSent": "Not sent · Tap to retry",
+    "sentAt": "Sent {{time}}",
+    "seenAt": "Seen {{time}}",
+    "seen": "Seen",
+    "seenByOne": "Seen by {{a}}",
+    "seenByTwo": "Seen by {{a}} and {{b}}",
+    "seenByMore_one": "Seen by {{a}}, {{b}} and {{count}} other",
+    "seenByMore_other": "Seen by {{a}}, {{b}} and {{count}} others",
+    "seenByAll": "Seen by everyone"
   },
   "composer": {
-    "placeholder": "Message"
+    "placeholder": "Message",
+    "replyingTo": "Replying to {{name}}",
+    "replyingToSelf": "Replying to yourself",
+    "editing": "Editing message",
+    "cancel": "Cancel"
   },
   "empty": {
     "inboxBody": "Message golfers, clubs, or businesses - it all lands here.",
@@ -63,11 +79,12 @@
     "bareUnresolvedBody": "Search for a golfer, club or business to start a conversation."
   },
   "error": {
-    "couldntLoadInbox": "Couldn't load messages",
+    "couldntLoadInbox": "Couldn't load your messages",
     "couldntLoadThread": "Couldn't load this conversation",
     "imageFailed": "Failed",
     "imageUnavailable": "Image unavailable",
-    "voiceUnavailable": "Voice unavailable"
+    "voiceUnavailable": "Voice unavailable",
+    "checkConnection": "Check your connection and try again."
   },
   "group": {
     "namePlaceholder": "Group name (optional)"
@@ -82,7 +99,11 @@
     "prompt": "Search for someone to message.",
     "searching": "Searching…",
     "threads": "Search conversations",
-    "noResultsHint": "Try a full name or a username."
+    "noResultsHint": "Try a full name or a username.",
+    "noMatchTitle": "No conversations match",
+    "noMatchBody": "Search looks at names, group names and the last message.",
+    "newTo": "New message to “{{query}}”",
+    "clear": "Clear search"
   },
   "sheet": {
     "detailsTitle": "Details"
@@ -95,7 +116,9 @@
     "video": "Video",
     "voice": "Voice message",
     "attachment": "Attachment",
-    "empty": "No messages yet"
+    "empty": "No messages yet",
+    "you": "You: ",
+    "deleted": "Message deleted"
   },
   "context": {
     "business": "Business",
@@ -126,7 +149,9 @@
   "filter": {
     "all": "All",
     "unread": "Unread",
-    "playedWith": "Played with"
+    "playedWith": "Played with",
+    "unreadNone": "You're all caught up",
+    "unreadNoneBody": "Unread conversations show here."
   },
   "rail": {
     "start": "Start"
@@ -143,5 +168,47 @@
     "lastFive": "Your last five together:",
     "lastK": "Your last {{count}} together:",
     "newestFirst": "newest first"
-  }
+  },
+  "menu": {
+    "markRead": "Mark as read",
+    "deleteNote": "This removes the conversation from your messages.",
+    "tapToDelete": "Tap again to delete",
+    "tapToLeave": "Tap again to leave",
+    "reply": "Reply",
+    "copy": "Copy",
+    "edit": "Edit",
+    "delete": "Delete",
+    "report": "Report",
+    "reactions": "Reactions",
+    "moreReactions": "More reactions"
+  },
+  "toast": {
+    "copied": "Copied",
+    "deleteFailed": "Couldn't delete that message",
+    "editFailed": "Couldn't save your edit",
+    "reactFailed": "Couldn't update your reaction",
+    "markReadFailed": "Couldn't mark as read"
+  },
+  "typing": {
+    "one": "{{name}} is typing…",
+    "two": "{{a}} and {{b}} are typing…",
+    "many": "Several people are typing…"
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "share": {
+    "photo": "Photo",
+    "scorecard": "Scorecard"
+  },
+  "details": {
+    "block": "Block {{name}}",
+    "roundsTogether": "Rounds together",
+    "headToHead": "Head to head",
+    "compare": "Compare",
+    "viewProfile": "View profile",
+    "mute": "Mute notifications"
+  },
+  "unread": "{{count}} unread"
 }

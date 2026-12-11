@@ -6,8 +6,8 @@
  * NEVER replace the dash with "Hidden"/"Private"/a lock/0 — that would leak
  * the distinction the RPC exists to hide.
  *
- * Renders nothing when no member has an index. No amber: "You" identifies the
- * viewer (amber in Messages is reserved for the member's own shared-round score).
+ * Renders nothing when no member has an index. Brief 158 §3: your own index
+ * chip is AMBER (amber means you); everyone else's is INK.
  *
  * BRIEF_PLAYING_OFF_NO_POP_IN — while the RPC is in flight the rail is reserved
  * with one em-dash tile per personal member (same geometry as resolved), so the
@@ -21,7 +21,6 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { fmtHcp } from '@/lib/whs/format';
 import { MSG, MT } from '@/features/messaging-dark/tokens';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import type { ConversationMember } from '@/types/messaging';
 import { MemberRailTile } from './MemberRailTile';
 
@@ -78,7 +77,7 @@ export const PlayingOffRail: React.FC<Props> = ({ members, viewerActorType, view
   const bubbleBase: React.CSSProperties = {
     display: 'inline-block',
     borderRadius: 10,
-    padding: '4px 8px',
+    padding: '3px 8px',
     fontSize: 12,
     letterSpacing: '-0.01em',
     fontVariantNumeric: 'tabular-nums',
@@ -91,11 +90,11 @@ export const PlayingOffRail: React.FC<Props> = ({ members, viewerActorType, view
     const value = m.actor_type === 'personal' ? ordered.idx[m.actor_id] : undefined;
     const bubble =
       value != null ? (
-        <span style={{ ...bubbleBase, background: 'rgba(255,255,255,0.09)', color: MSG.INK, fontWeight: 700 }}>
+        <span style={{ ...bubbleBase, background: MSG.RAISED, color: isYou ? MSG.AMBER : MSG.INK, fontWeight: 700 }}>
           {fmtHcp(value)}
         </span>
       ) : (
-        <span style={{ ...bubbleBase, background: 'rgba(255,255,255,0.05)', color: MSG.INK_3, fontWeight: 600 }}>
+        <span style={{ ...bubbleBase, background: MSG.RAISED, color: MSG.INK_3, fontWeight: 600 }}>
           {'\u2014'}
         </span>
       );
@@ -103,8 +102,10 @@ export const PlayingOffRail: React.FC<Props> = ({ members, viewerActorType, view
     return (
       <MemberRailTile
         key={`${m.actor_type}-${m.actor_id}`}
-        width={66}
+        width={62}
         nameGap={6}
+        avatarSize={46}
+        labelStyle={{ fontSize: 11.5, fontWeight: 600, color: MSG.INK_2 }}
         hairlineRing
         avatarUrl={m.avatar_url}
         userId={m.actor_type === 'personal' ? m.actor_id : null}
@@ -122,10 +123,10 @@ export const PlayingOffRail: React.FC<Props> = ({ members, viewerActorType, view
 
   return (
     <div>
-      <div style={{ ...MT.EYEBROW, color: A.INK, padding: '10px 14px 8px' }}>
+      <div style={{ ...MT.EYEBROW, letterSpacing: '0.14em', color: MSG.INK, padding: '6px 16px 8px' }}>
         {t('playingOff.eyebrow', { defaultValue: 'Playing off' })}
       </div>
-      <div className="msg-rail" style={{ gap: 12, padding: '0 14px 14px' }}>
+      <div className="msg-rail" style={{ gap: 12, padding: '0 16px 14px' }}>
         {isLoading ? placeholder.map(tile) : (
           <>
             {ordered.withIdx.map(tile)}

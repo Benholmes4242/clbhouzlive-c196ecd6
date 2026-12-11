@@ -4,6 +4,7 @@ import { Play, Pause, AlertCircle } from 'lucide-react';
 import { useSignedUrl } from '@/hooks/messaging/useSignedUrl';
 import type { MessageAttachment } from '@/types/messaging';
 import { FIGURE } from '@/lib/tokens/type';
+import { MSG } from '@/features/messaging-dark/tokens';
 
 interface Props {
   attachment: MessageAttachment;
@@ -69,9 +70,10 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
     }
   };
 
-  const fg = isOutgoing ? '#F5F6F7' : '#1F2428';
-  const trackDim = isOutgoing ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.15)';
-  const timeColor = isOutgoing ? 'rgba(245,246,247,0.7)' : '#8A9099';
+  // Brief 158 §4 — the bubble's own ink on both sides (theirs was dark ink on a dark bubble).
+  const fg = MSG.INK;
+  const trackDim = 'rgba(255,255,255,0.32)';
+  const timeColor = isOutgoing ? '#F1DFC9' : MSG.INK_2;
 
   const progress = duration > 0 ? current / duration : 0;
   const activeIdx = Math.floor(progress * BAR_COUNT);
@@ -99,7 +101,9 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
         display: 'flex',
         alignItems: 'center',
         gap: 10,
-        width: 200,
+        width: 230,
+        maxWidth: '100%',
+        padding: '9px 12px',
       }}
     >
       {src ? <audio ref={audioRef} src={src} preload="metadata" /> : null}
@@ -110,15 +114,15 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
         disabled={!src}
         style={{
           flexShrink: 0,
-          width: 30,
-          height: 30,
-          borderRadius: 15,
+          width: 34,
+          height: 34,
+          borderRadius: 17,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'transparent',
-          border: `1px solid ${trackDim}`,
-          color: fg,
+          background: MSG.INK,
+          border: 'none',
+          color: MSG.BLACK,
           cursor: src ? 'pointer' : 'default',
           padding: 0,
         }}
@@ -135,7 +139,7 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
             display: 'flex',
             alignItems: 'center',
             gap: 2,
-            height: 20,
+            height: 24,
           }}
         >
           {bars.map((h, i) => (
@@ -153,8 +157,8 @@ export const VoiceNote: React.FC<Props> = ({ attachment, isOutgoing }) => {
         <div
           style={{
             ...FIGURE,
-            // READ 11: a duration readout, not a waveform tick.
-            fontSize: 11,
+            fontSize: 12,
+            fontVariantNumeric: 'tabular-nums',
             color: timeColor,
           }}
         >

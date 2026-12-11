@@ -1,23 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import { MSG } from '@/features/messaging-dark/tokens';
 import { useSignedUrl } from '@/hooks/messaging/useSignedUrl';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { MessageAttachment } from '@/types/messaging';
-import { CHIP_GLASS_CLASS } from '@/styles/photoScrim';
 
 interface Props {
   attachment: MessageAttachment;
   isOutgoing: boolean;
   /** Fires when the user taps the image. Parent opens the shared viewer. */
   onOpen?: (resolvedUrl: string) => void;
+  /** Brief 158 — the bubble radius rule (CSS border-radius). */
+  radius?: string;
+  /** Brief 158 album cell: a fixed box with the photo cropped to cover. */
+  cell?: { w: number; h: number };
+  /** Brief 158 — tapping a failed photo retries. */
+  onRetry?: () => void;
 }
 
 const MAX_W = 240;
 const MAX_H = 320;
-const RADIUS = 14;
+const RADIUS = '20px';
 
-export const MessageImage: React.FC<Props> = ({ attachment, onOpen }) => {
+export const MessageImage: React.FC<Props> = ({ attachment, onOpen, radius = RADIUS, cell, onRetry }) => {
   const { t } = useTranslation('messaging');
   const hasLocal = !!attachment.localUrl;
   const { url: signedUrl, loading, error } = useSignedUrl(
@@ -44,15 +50,14 @@ export const MessageImage: React.FC<Props> = ({ attachment, onOpen }) => {
     <div
       style={{
         position: 'relative',
-        width: '100%',
-        maxWidth: MAX_W,
+        width: cell ? cell.w : '100%',
+        height: cell ? cell.h : undefined,
+        maxWidth: cell ? undefined : MAX_W,
         maxHeight: MAX_H,
-        borderRadius: RADIUS,
+        borderRadius: radius,
         overflow: 'hidden',
-        // Transparent — no dark frame around loaded media.
-        background: 'transparent',
-        // Reserve space with a neutral shimmer only while loading.
-        aspectRatio: showPlaceholder ? placeholderAspect : undefined,
+        background: isError ? MSG.RAISED : 'transparent',
+        aspectRatio: !cell && (showPlaceholder || isError) ? placeholderAspect : undefined,
         cursor: src && !isError ? 'pointer' : 'default',
       }}
       onClick={() => {
@@ -67,13 +72,11 @@ export const MessageImage: React.FC<Props> = ({ attachment, onOpen }) => {
             justifyContent: 'center',
             width: '100%',
             height: '100%',
-            color: '#8A9099',
+            color: MSG.INK_3,
             fontSize: 12,
-            gap: 6,
           }}
         >
-          <AlertCircle size={14} />
-          {t('error.imageUnavailable')}
+          {t('error.imageUnavailable', { defaultValue: 'Image unavailable' })}
         </div>
       ) : src ? (
         <img
@@ -85,11 +88,10 @@ export const MessageImage: React.FC<Props> = ({ attachment, onOpen }) => {
           style={{
             display: 'block',
             width: '100%',
-            height: 'auto',
+            height: cell ? '100%' : 'auto',
             maxHeight: MAX_H,
-            objectFit: 'contain',
-            borderRadius: RADIUS,
-            opacity: uploading ? 0.55 : 1,
+            objectFit: cell ? 'cover' : 'contain',
+            borderRadius: radius,
           }}
         />
       ) : loading ? (
@@ -105,38 +107,30 @@ export const MessageImage: React.FC<Props> = ({ attachment, onOpen }) => {
 
       {uploading ? (
         <div
-          className={CHIP_GLASS_CLASS}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: RADIUS,
-          }}
+          data-testid="message-image-uploading"
+          style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10,10,12,0.45)', borderRadius: radius }}
         >
-          <Loader2 size={22} className="animate-spin" style={{ color: '#FFFFFF' }} />
+          <span
+            className="msg-spin"
+            style={{ width: 32, height: 32, borderRadius: '50%', border: '3px solid rgba(248,250,252,0.28)', borderTopColor: MSG.INK, boxSizing: 'border-box' }}
+          />
         </div>
       ) : null}
 
       {failed ? (
         <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(220,38,38,0.35)',
-            color: '#FFFFFF',
-            fontSize: 12,
-            fontWeight: 500,
-            gap: 6,
-            borderRadius: RADIUS,
-          }}
+          data-testid="message-image-failed"
+          style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10,10,12,0.45)', borderRadius: radius }}
         >
-          <AlertCircle size={14} />
-          {t('error.imageFailed')}
+          <button
+            type="button"
+            aria-label={t('action.retrySend', { defaultValue: 'Retry send' })}
+            className="active:opacity-60"
+            onClick={(e) => { e.stopPropagation(); onRetry?.(); }}
+            style={{ width: 44, height: 44, borderRadius: 22, border: 'none', background: MSG.DANGER, color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+          >
+            <RotateCcw size={20} />
+          </button>
         </div>
       ) : null}
     </div>

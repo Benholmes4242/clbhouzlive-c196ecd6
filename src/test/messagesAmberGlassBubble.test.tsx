@@ -1,4 +1,4 @@
-/** MESSAGES AMBER GLASS — own text bubbles are amber glass with white text. */
+/** MESSAGES AMBER GLASS — rewritten to Brief 158 §10.1 values (same five it() blocks). */
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,6 @@ vi.mock('@/components/profile/handicap/whs/sections/round-detail/RoundDetailShee
 vi.mock('@/components/moderation/ReportSheet', () => ({ ReportSheet: () => null }));
 
 import { MessageBubble } from '@/pages/messaging-v2/MessageBubble';
-import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 
 afterEach(cleanup);
 const base = { id: 'm1', conversation_id: 'c1', sender_actor_type: 'personal', sender_actor_id: 'me', sender_user_id: 'me', sender_name: 'Me', sender_avatar_url: null, sender_username: 'me', sender_verified: null, type: 'text', body: 'Hello there', attachments: null, metadata: null, reply_to_id: null, reply_preview: null, edited_at: null, deleted_at: null, created_at: '2026-10-29T06:44:00Z', reactions: [], status: 'sent' };
@@ -25,42 +24,40 @@ const ns = (v: string | null | undefined) => (v ?? '').replace(/\s+/g, '').repla
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
 
 describe('own bubble amber glass', () => {
-  it('(a) outgoing text bubble: amber gradient, inset amber edge, #F4F6F8 text', () => {
+  it('(a) outgoing bubble: msg-glass-mine, #F8FAFC text, exact .msg-glass-mine rule', () => {
     const b = bubbleOf(mount());
-    // jsdom's CSS parser rejects gradient backgrounds, so the rendered style
-    // cannot carry it; the fill is asserted on the bubble's OUT_BG source.
-    const src = readFileSync('src/pages/messaging-v2/MessageBubble.tsx', 'utf8');
-    expect(src).toMatch(/background: isDeleted \|\| hugMedia \? 'transparent' : bg,/);
-    expect(ns(src.match(/const OUT_BG = '([^']+)'/)?.[1])).toBe(ns('linear-gradient(155deg, rgba(247,147,30,0.30) 0%, rgba(247,147,30,0.16) 100%)'));
-    expect(ns(b.style.boxShadow)).toBe(ns('inset 0 0 0 1px rgba(247,147,30,0.48)'));
-    expect(b.style.color).toBe(rgb('#F4F6F8'));
+    expect(b.className).toContain('msg-glass-mine');
+    expect(b.style.color).toBe(rgb('#F8FAFC'));
+    const css = readFileSync('src/features/messaging-dark/messages-dark.css', 'utf8');
+    expect(css).toContain('.msg-glass-mine { background: linear-gradient(165deg, rgba(255,184,96,0.62) 0%, rgba(247,147,30,0.40) 45%, rgba(247,147,30,0.30) 100%); box-shadow: inset 0 1px 0 rgba(255,232,195,0.75), inset 0 0 0 1px rgba(255,190,110,0.55), 0 8px 22px -10px rgba(247,147,30,0.55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); color: #F8FAFC; }');
   });
-  it('(b) incoming bubble keeps ec-glass and its fill, with no amber', () => {
+  it('(b) incoming bubble: msg-glass-theirs, not ec-glass, no amber', () => {
     const b = bubbleOf(mount({ sender_user_id: 't', sender_actor_id: 't' }, false));
-    expect(b.className).toContain('ec-glass');
-    expect(b.style.background).toBe('rgba(255, 255, 255, 0.1)');
+    expect(b.className).toContain('msg-glass-theirs');
+    expect(b.className).not.toContain('ec-glass');
     expect(b.outerHTML).not.toMatch(/247, ?147, ?30/);
   });
-  it('(c) outgoing reply quote: amber rule, #FFD9A8 name, #E6CDAA snippet', () => {
-    const c = mount({ reply_preview: { id: 'r', sender_name: 'Thomas', body: 'See you on the 1st', type: 'text' } });
-    const quote = [...c.querySelectorAll<HTMLElement>('div')].find(d => d.style.borderLeft.startsWith('2px solid'))!;
-    expect(ns(quote.style.borderLeft)).toBe(ns('2px solid rgba(247,147,30,0.70)'));
+  it('(c) outgoing reply quote: 3px #FFB25E rule and name at 600, #F1DFC9 snippet', () => {
+    const c = mount({ reply_preview: { id: 'r', sender_name: 'Thomas', body: 'See you on the 1st', type: 'text', sender_actor_type: 'personal', sender_actor_id: 't' } });
+    const quote = c.querySelector<HTMLElement>('[data-reply-quote]')!;
+    expect(quote.style.borderLeftWidth).toBe('3px');
+    expect(rgb(quote.style.borderLeftColor.startsWith('#') ? quote.style.borderLeftColor : '#000000') === rgb('#FFB25E') || quote.style.borderLeftColor === rgb('#FFB25E')).toBe(true);
     const [name, snippet] = [...quote.querySelectorAll<HTMLElement>('span')];
-    expect(name.style.color).toBe(rgb('#FFD9A8'));
+    expect(name.style.color).toBe(rgb('#FFB25E'));
     expect(name.style.fontWeight).toBe('600');
-    expect(snippet.style.color).toBe(rgb('#E6CDAA'));
+    expect(snippet.style.color).toBe(rgb('#F1DFC9'));
   });
-  it('(d) outgoing action row has the amber 0.35 top rule', () => {
+  it('(d) outgoing action row: rgba(255,255,255,0.08) top edge and #F8FAFC', () => {
     const c = mount({ metadata: { action: { label: 'Connect your handicap', route: '/settings' } } });
     const btn = c.querySelector<HTMLElement>('button.w-full')!;
-    expect(ns(btn.style.borderTopColor)).toBe(ns('rgba(247,147,30,0.35)'));
-    expect(btn.style.color).toBe(rgb('#F4F6F8'));
+    expect(ns(btn.style.borderTopColor)).toBe(ns('rgba(255,255,255,0.08)'));
+    expect(btn.style.color).toBe(rgb('#F8FAFC'));
   });
-  it('(e) reaction chip under an outgoing bubble stays white with INK_ON_LIGHT', () => {
-    const c = mount({ reactions: [{ emoji: '👍', actor_id: 'x', actor_type: 'personal', user_id: 'x' }] });
-    const chip = [...c.querySelectorAll<HTMLElement>('span')].find(s => s.style.borderRadius === '11px')!;
-    expect(chip.style.background).toBe('rgb(255, 255, 255)');
-    const probe = document.createElement('span'); probe.style.color = INK_ON_LIGHT;
-    expect(chip.style.color).toBe(probe.style.color);
+  it('(e) reaction chip is #26262D with its count INK_2', () => {
+    const c = mount({ reactions: [{ emoji: '👍', actor_id: 'x', actor_type: 'personal', user_id: 'x' }, { emoji: '👍', actor_id: 'y', actor_type: 'personal', user_id: 'y' }] });
+    const chip = c.querySelector<HTMLElement>('[data-reaction-chip="👍"]')!;
+    expect(chip.style.background).toBe(rgb('#26262D'));
+    const count = [...chip.querySelectorAll<HTMLElement>('span')].find(sp => sp.textContent === '2')!;
+    expect(count.style.color).toBe(rgb('#A9B4C0'));
   });
 });

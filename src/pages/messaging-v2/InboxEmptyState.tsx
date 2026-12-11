@@ -56,10 +56,10 @@ const StarterSkeleton: React.FC = () => (
           borderBottom: `0.5px solid ${MSG.RULE}`,
         }}
       >
-        <div style={{ width: 44, height: 44, borderRadius: '34%', background: 'rgba(255,255,255,0.07)' }} />
+        <div style={{ width: 44, height: 44, borderRadius: '34%', background: '#1C1C21' }} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>
-          <div style={{ height: 10, width: '40%', borderRadius: 3, background: 'rgba(255,255,255,0.09)' }} />
-          <div style={{ height: 9, width: '62%', borderRadius: 3, background: 'rgba(255,255,255,0.06)' }} />
+          <div style={{ height: 13, width: '40%', borderRadius: 6, background: '#1C1C21' }} />
+          <div style={{ height: 11, width: '62%', borderRadius: 5, background: '#1C1C21' }} />
         </div>
       </div>
     ))}
@@ -116,12 +116,13 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
           width: '100%',
           border: 'none',
           borderRadius: 14,
-          background: '#FFFFFF',
+          height: 50,
+          background: MSG.INK,
           color: MSG.BLACK,
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: 700,
           letterSpacing: '-0.011em',
-          padding: '15px 18px',
+          padding: '0 18px',
         }}
       >
         {isPopulated
@@ -135,7 +136,7 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
     return (
       <div className="flex h-full flex-col" style={{ background: MSG.BLACK }}>
         <div style={{ padding: '10px 16px 16px' }}>
-          <div style={{ height: 14, width: 140, borderRadius: 3, background: 'rgba(255,255,255,0.09)' }} />
+          <div style={{ height: 14, width: 140, borderRadius: 6, background: '#1C1C21' }} />
         </div>
         <StarterSkeleton />
         <div style={{ flex: 1 }} />
@@ -234,7 +235,9 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
-                      ...MT.NAME,
+                      fontSize: 16,
+                      fontWeight: 600,
+                      lineHeight: '20px',
                       color: MSG.INK,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -246,8 +249,9 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
                   {context ? (
                     <div
                       style={{
-                        ...MT.CONTEXT,
-                        marginTop: 3,
+                        fontSize: 13,
+                        color: MSG.INK_3,
+                        marginTop: 2,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -264,12 +268,12 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
                   className="active:opacity-60"
                   style={{
                     flexShrink: 0,
-                    background: 'transparent',
-                    border: `0.5px solid rgba(255,255,255,0.16)`,
+                    background: MSG.RAISED,
+                    border: 'none',
                     borderRadius: 999,
-                    padding: '7px 14px',
+                    padding: '8px 14px',
                     color: MSG.INK,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 700,
                     letterSpacing: '-0.006em',
                   }}

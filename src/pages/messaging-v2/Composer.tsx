@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, ArrowUp, X, Play } from 'lucide-react';
+import { Plus, ArrowUp, X, Play, Check, Pencil } from 'lucide-react';
+import { MSG } from '@/features/messaging-dark/tokens';
+import type { ThreadMessage } from '@/types/messaging';
 import { useSendMessage } from '@/hooks/messaging/useSendMessage';
 import { useKeyboardHeight } from '@/hooks/messaging/useKeyboardHeight';
 import { pickMediaFiles, validateMediaFiles } from '@/utils/media/pickMediaFiles';
-import { INK_ON_LIGHT } from '@/lib/tokens/surfaces';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useWhsConnection, useAllScores } from '@/lib/whs/hooks';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
@@ -14,22 +15,31 @@ import type { CourseSearchResult } from '@/hooks/gam/useCourseSearch';
 
 
 /**
- * BRIEF_MESSAGES_DARK §3 / §6 — the composer on the Clubhouse canvas. Flat fill
- * base, no chat chrome, and THE SEND KEY IS WHITE: it is chrome, not the member,
- * so the amber it used to carry is withdrawn.
+ * Brief 158 §6 — the composer. BLACK bar with a RULE top edge, a RAISED plus
+ * and field, and a send key that is INK with a BLACK arrow when there is
+ * something to send, RAISED with an INK_3 arrow when empty (no opacity).
+ * Reply mode quotes the message above the field and sends replyToId; edit
+ * mode loads the body, shows Check and saves through onEditSubmit.
  */
-const INK = '#F5F7F8';
-const SUB = '#A8AFB4';
-const HINT = '#7C8489';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
-const COMPOSER_BG = '#0B0C0E';
-const COMPOSER_INPUT_BG = 'rgba(255,255,255,0.08)';
-const SEND_BG = '#F4F6F8';
-const SEND_FG = INK_ON_LIGHT;
+const INK = MSG.INK;
+const SUB = MSG.INK_2;
+const HINT = MSG.INK_3;
+const HAIRLINE = MSG.RULE;
+const COMPOSER_BG = MSG.BLACK;
+const COMPOSER_INPUT_BG = MSG.RAISED;
+
+export interface ComposerMode {
+  kind: 'reply' | 'edit';
+  message: ThreadMessage;
+  /** Reply: the quoted sender's first name. */
+  name?: string;
+  /** Reply: the quoted message is yours. */
+  isSelf?: boolean;
+}
 
 const LINE_HEIGHT = 20;
 const MAX_LINES = 5;
-const MIN_HEIGHT = 36;
+const MIN_HEIGHT = 38;
 const MAX_HEIGHT = MIN_HEIGHT + LINE_HEIGHT * (MAX_LINES - 1);
 
 interface Props {
@@ -44,6 +54,13 @@ interface Props {
   focusOnOpen?: boolean;
   onHeightChange?: (heightPx: number) => void;
   onAfterSend?: () => void;
+  /** §6 reply / edit mode, owned by the thread. */
+  mode?: ComposerMode | null;
+  onCancelMode?: () => void;
+  /** §6 edit save: msg_edit. Resolves true when saved. */
+  onEditSubmit?: (messageId: string, body: string) => Promise<boolean> | boolean;
+  /** §4 typing: fired while the field has text (the hook throttles). */
+  onTyping?: () => void;
 }
 
 type PendingKind = 'image' | 'video';
@@ -65,6 +82,10 @@ export const Composer: React.FC<Props> = ({
   focusOnOpen = false,
   onHeightChange,
   onAfterSend,
+  mode = null,
+  onCancelMode,
+  onEditSubmit,
+  onTyping,
 }) => {
   const { t } = useTranslation('messaging');
 
@@ -92,6 +113,22 @@ export const Composer: React.FC<Props> = ({
   // Track URLs we've minted so we can revoke on unmount even after state clears.
   const mintedUrlsRef = useRef<Set<string>>(new Set());
 
+  // §6 edit mode loads the original body; leaving it restores an empty field.
+  const editId = mode?.kind === 'edit' ? mode.message.id : null;
+  const prevEditRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (editId) { setText(mode?.message.body ?? ''); textareaRef.current?.focus(); }
+    else if (prevEditRef.current) setText('');
+    prevEditRef.current = editId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId]);
+  useEffect(() => {
+    if (mode?.kind === 'reply') textareaRef.current?.focus();
+  }, [mode?.kind, mode?.message.id]);
+  useEffect(() => {
+    if (text.trim() && !editId) onTyping?.();
+  }, [text, editId, onTyping]);
+
   const hasPending = pending.length > 0;
   const hasText = text.trim().length > 0;
   const canSend = (hasText || hasPending) && !disabled;
@@ -112,7 +149,7 @@ export const Composer: React.FC<Props> = ({
     const el = containerRef.current;
     if (!el) return;
     onHeightChange(el.getBoundingClientRect().height);
-  }, [onHeightChange, text, keyboardHeight, pending.length]);
+  }, [onHeightChange, text, keyboardHeight, pending.length, mode]);
 
   // Revoke any outstanding object URLs on unmount.
   useEffect(() => {
@@ -154,6 +191,15 @@ export const Composer: React.FC<Props> = ({
   const handleSend = useCallback(() => {
     if (!canSend) return;
     const body = text.trim();
+    if (mode?.kind === 'edit') {
+      if (!body) return;
+      const id = mode.message.id;
+      void Promise.resolve(onEditSubmit?.(id, body)).then((ok) => {
+        if (ok !== false) { setText(''); onCancelMode?.(); }
+      });
+      return;
+    }
+    const replyToId = mode?.kind === 'reply' ? mode.message.id : null;
     const attachments = pending;
     // Clear immediately so the composer is ready — optimism handles bubbles.
     setText('');
@@ -172,14 +218,15 @@ export const Composer: React.FC<Props> = ({
       }
       if (body) {
         try {
-          void send({ body });
+          void send(replyToId ? { body, replyToId } : { body });
         } catch (e) {
           console.warn('[composer] send text failed', e);
         }
       }
       onAfterSend?.();
     })();
-  }, [canSend, text, pending, sendMedia, send, revoke, onAfterSend]);
+    if (replyToId) onCancelMode?.();
+  }, [canSend, text, pending, sendMedia, send, revoke, onAfterSend, mode, onEditSubmit, onCancelMode]);
 
   const handleAttach = useCallback(async () => {
     if (disabled || picking) return;
@@ -332,6 +379,35 @@ export const Composer: React.FC<Props> = ({
         </div>
       ) : null}
 
+      {mode ? (
+        <div data-testid="composer-mode" data-mode={mode.kind} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '2px 2px 10px' }}>
+          {mode.kind === 'edit' ? (
+            <Pencil size={20} color={SUB} style={{ flexShrink: 0 }} />
+          ) : (
+            <span aria-hidden style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, background: mode.isSelf ? MSG.AMBER : SUB, flexShrink: 0 }} />
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: SUB }}>
+              {mode.kind === 'edit'
+                ? t('composer.editing', { defaultValue: 'Editing message' })
+                : mode.isSelf
+                  ? t('composer.replyingToSelf', { defaultValue: 'Replying to yourself' })
+                  : t('composer.replyingTo', { name: mode.name ?? '', defaultValue: `Replying to ${mode.name ?? ''}` })}
+            </div>
+            <div className="truncate" style={{ fontSize: 13.5, color: INK }}>{mode.message.body ?? ''}</div>
+          </div>
+          <button
+            type="button"
+            aria-label={t('composer.cancel', { defaultValue: 'Cancel' })}
+            className="active:opacity-60"
+            onClick={() => onCancelMode?.()}
+            style={{ width: 28, height: 28, borderRadius: 14, border: 'none', background: MSG.RAISED, color: SUB, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ) : null}
+
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
         <button
           type="button"
@@ -340,37 +416,39 @@ export const Composer: React.FC<Props> = ({
           disabled={disabled || picking}
           className="active:opacity-60"
           style={{
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             borderRadius: 999,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'transparent',
+            background: MSG.RAISED,
             border: 'none',
-            color: SUB,
+            color: INK,
             flexShrink: 0,
           }}
         >
-          <Plus size={22} />
+          <Plus size={20} />
         </button>
 
         <textarea
           ref={textareaRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t('composer.placeholder')}
+          placeholder={t('composer.placeholder', { defaultValue: 'Message' })}
           rows={1}
           disabled={disabled}
+          className="msg-composer-field"
           style={{
             flex: 1,
             minHeight: MIN_HEIGHT,
             maxHeight: MAX_HEIGHT,
             background: COMPOSER_INPUT_BG,
-            borderRadius: 18,
-            padding: '8px 14px',
+            borderRadius: 20,
+            padding: '9px 14px',
             color: INK,
-            fontSize: 14,
+            caretColor: INK,
+            fontSize: 15.5,
             lineHeight: `${LINE_HEIGHT}px`,
             border: 'none',
             outline: 'none',
@@ -385,24 +463,22 @@ export const Composer: React.FC<Props> = ({
           onClick={handleSend}
           disabled={!canSend}
           className={canSend ? 'active:opacity-80' : ''}
+          data-send-ready={canSend ? 'true' : 'false'}
           style={{
-            width: 34,
-            height: 34,
+            width: 38,
+            height: 38,
             borderRadius: 999,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: SEND_BG,
+            background: canSend ? INK : MSG.RAISED,
             border: 'none',
-            color: SEND_FG,
-            opacity: canSend ? 1 : 0.4,
-            pointerEvents: canSend ? 'auto' : 'none',
+            color: canSend ? MSG.BLACK : HINT,
             flexShrink: 0,
             alignSelf: 'flex-end',
-            marginBottom: 1,
           }}
         >
-          <ArrowUp size={18} />
+          {mode?.kind === 'edit' ? <Check size={18} /> : <ArrowUp size={18} />}
         </button>
       </div>
 

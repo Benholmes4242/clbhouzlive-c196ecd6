@@ -15,13 +15,14 @@
  *   preview, it is a row that should not be in the list. `isSpeakableThread`
  *   below is what keeps them out.
  *
- *   WHAT IS GENUINELY MISSING: `get_inbox` returns no sender for the last
- *   message, so the list cannot prefix "You: " or "Dave: " on a group thread.
- *   That needs one extra column from the RPC; until then rows show the preview
- *   without a speaker, which is honest rather than wrong.
+ *   Brief 158 §12: the sender now comes from get_inbox_last_senders; the
+ *   prefix ("You: ", "Andrew: ") is threadRules.senderPrefix, passed here as
+ *   the optional `sender` argument. The row renders the prefix apart from the
+ *   preview text so search marks only the text.
  */
 
 import type { InboxConversation } from '@/types/messaging';
+import { senderPrefix, type LastSender } from './threadRules';
 
 /** Server-written labels, mapped through i18n so they are not English-only. */
 const SERVER_LABELS: Record<string, string> = {
@@ -29,6 +30,7 @@ const SERVER_LABELS: Record<string, string> = {
   Video: 'preview.video',
   'Voice message': 'preview.voice',
   Attachment: 'preview.attachment',
+  'Message deleted': 'preview.deleted',
 };
 
 /**
@@ -46,10 +48,13 @@ export function isSpeakableThread(c: InboxConversation): boolean {
 export function resolvePreview(
   c: InboxConversation,
   translate: (key: string, opts?: Record<string, unknown>) => string,
+  sender?: { sender: LastSender | null | undefined; selfActorType: string | null; selfActorId: string | null },
 ): string {
   const raw = (c.last_message_preview ?? '').trim();
   if (!raw) return translate('preview.empty', { defaultValue: 'No messages yet' });
   const key = SERVER_LABELS[raw];
-  if (key) return translate(key, { defaultValue: raw });
-  return raw;
+  const text = key ? translate(key, { defaultValue: raw }) : raw;
+  if (!sender) return text;
+  const prefix = senderPrefix({ sender: sender.sender, preview: raw, isGroup: c.type === 'group', selfActorType: sender.selfActorType, selfActorId: sender.selfActorId, t: translate });
+  return prefix + text;
 }

@@ -1,4 +1,3 @@
-import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { compareRouteFor } from '@/components/friend-sheet/useMemberTapResolver';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE THREAD DETAILS SHEET.
@@ -57,7 +56,9 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DiscardDraftDialog } from '@/components/ui/DiscardDraftDialog';
 import { useDraftDismissGuard } from '@/components/ui/useDraftDismissGuard';
 
-import { SheetHeader } from '@/components/ui/SheetHeader';
+import { MsgSheetHeader } from './MsgSheetHeader';
+import { GroupAvatar, otherFaces } from './GroupAvatar';
+import { Switch } from '@/components/ui/switch';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
@@ -73,23 +74,18 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useFriendLeaderboard } from '@/lib/whs/hooks';
 import { useBlockActions } from '@/hooks/useBlockActions';
 import { supabase } from '@/integrations/supabase/client';
-import { EC } from '@/features/echo-chat/tokens';
 import { MSG, MT, FIGS } from '@/features/messaging-dark/tokens';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import type { Json } from '@/integrations/supabase/types';
 import type { ConversationMember, MemberRole } from '@/types/messaging';
-import { FIELD_PAINT_RAISED_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
 
-/** §5 — the sheet is a step lighter than the canvas. No new tokens declared. */
-const SHEET = EC.PANEL;
-/* Brief 137: raised surfaces on the sheet canon. */
-const RAISED = SHEET_CARD;
+/** Brief 158 §7 — grouped cards are RAISED on the sheet canon. */
+const RAISED = MSG.RAISED;
 const INK = MSG.INK;
 const SUB = MSG.INK_2;
 const HINT = MSG.INK_3;
 const AMBER = MSG.AMBER;
 const DANGER = MSG.DANGER;
-const HAIRLINE = SHEET_EDGE;
+const HAIRLINE = MSG.RULE;
 
 interface Props {
   open: boolean;
@@ -426,52 +422,27 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
         onDiscard={discard}
         zIndex={1600}
       />
-      <SheetHeader title={t('messaging:sheet.detailsTitle')} onClose={requestClose} dark />
+      <MsgSheetHeader title={t('messaging:sheet.detailsTitle', { defaultValue: 'Details' })} onClose={requestClose} />
 
-
-      <div style={{ /* canon: sheet surface */ paddingBottom: 28 }}>
+      <div style={{ paddingBottom: 28 }}>
         {isLoading || !detail ? (
-          <div style={{ padding: '20px 16px' }}>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 10,
-                marginBottom: 24,
-              }}
-            >
-              <div style={{ width: 72, height: 72, borderRadius: '34%', background: RAISED }} />
-              <div style={{ width: 140, height: 13, borderRadius: 3, background: RAISED }} />
-              <div style={{ width: 92, height: 10, borderRadius: 3, background: RAISED }} />
+          <div style={{ padding: '4px 16px 20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginBottom: 24 }}>
+              <div style={{ width: 84, height: 84, borderRadius: '34%', background: '#1C1C21' }} />
+              <div style={{ width: 140, height: 13, borderRadius: 6, background: '#1C1C21' }} />
+              <div style={{ width: 92, height: 11, borderRadius: 5, background: '#1C1C21' }} />
             </div>
-            {[0, 1, 2].map((i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 0' }}>
-                <div style={{ width: 22, height: 22, borderRadius: 7, background: RAISED }} />
-                <div style={{ flex: 1, height: 11, borderRadius: 3, background: RAISED }} />
-              </div>
-            ))}
+            <div style={{ height: 156, borderRadius: 16, background: '#1C1C21' }} />
           </div>
         ) : (
           <>
-            {/* §3a WHO */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 10,
-                padding: '12px 16px 20px',
-                borderBottom: `0.5px solid ${HAIRLINE}`,
-              }}
-            >
-              <SquircleAvatar
-                src={headerAvatar}
-                userId={headerId}
-                alt={headerTitle}
-                size={72}
-                hairlineRing
-              />
+            {/* WHO */}
+            <div data-testid="details-identity" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '0 16px 18px' }}>
+              {isGroup ? (
+                <GroupAvatar size={84} avatarUrl={headerAvatar} id={headerId} name={headerTitle} faces={otherFaces(members, actor?.actorType ?? null, actor?.actorId ?? null)} />
+              ) : (
+                <SquircleAvatar src={headerAvatar} userId={headerId} alt={headerTitle} size={84} hairlineRing />
+              )}
               {isGroup && isAdmin && titleEdit != null ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', maxWidth: 320 }}>
                   <input
@@ -482,35 +453,22 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                       if (e.key === 'Enter') void handleSaveTitle();
                       if (e.key === 'Escape') setTitleEdit(null);
                     }}
-                    className={`${FIELD_PAINT_RAISED_CLASS} ${FIELD_PLACEHOLDER_CLASS}`}
-                    style={{
-                      flex: 1,
-                      padding: '9px 12px',
-                      fontSize: 15,
-                      color: INK,
-                      outline: 'none',
-                    }}
+                    className="msg-composer-field"
+                    style={{ flex: 1, height: 44, borderRadius: 13, background: RAISED, border: 'none', padding: '0 14px', fontSize: 15.5, color: INK, caretColor: INK, outline: 'none' }}
                   />
                   <button
                     type="button"
                     onClick={handleSaveTitle}
                     disabled={busy}
-                    style={{
-                      background: '#FFFFFF',
-                      color: MSG.BLACK,
-                      border: 'none',
-                      borderRadius: 10,
-                      padding: '9px 14px',
-                      fontSize: 14,
-                      fontWeight: 600,
-                    }}
+                    className="active:opacity-60"
+                    style={{ background: INK, color: MSG.BLACK, border: 'none', borderRadius: 999, height: 38, padding: '0 18px', fontSize: 14.5, fontWeight: 700 }}
                   >
                     {t('common:action.save')}
                   </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <AccountName actorType={dmOther?.actor_type} actorId={isGroup ? null : dmOther?.actor_id} verified={!isGroup && dmOther?.verified}><span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
+                  <AccountName actorType={dmOther?.actor_type} actorId={isGroup ? null : dmOther?.actor_id} verified={!isGroup && dmOther?.verified}><span style={{ fontSize: 21, fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>
                     {headerTitle}
                   </span></AccountName>
                   {isGroup && isAdmin ? (
@@ -518,265 +476,78 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                       type="button"
                       onClick={() => setTitleEdit(detail.title ?? '')}
                       aria-label={t('messaging:a11y.editTitle')}
+                      className="active:opacity-60"
                       style={{ background: 'transparent', border: 'none', color: HINT, padding: 4 }}
                     >
-                      <Pencil size={15} />
+                      <Pencil size={16} />
                     </button>
                   ) : null}
                 </div>
               )}
-
-              {isGroup ? (
-                <span style={{ ...MT.CONTEXT, color: SUB }}>
-                  {members.length} {members.length === 1 ? 'member' : 'members'}
-                </span>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...FIGS }}>
-                  {dmOther?.username ? (
-                    <span style={{ ...MT.CONTEXT, color: SUB }}>@{dmOther.username}</span>
-                  ) : null}
-                  {isBusinessThread ? (
-                    <span style={{ ...MT.CONTEXT, color: SUB }}>
-                      {t('messaging:context.business', { defaultValue: 'Business' })}
-                    </span>
-                  ) : rivalIndex != null ? (
-                    <>
-                      {dmOther?.username ? <Dot /> : null}
-                      <span style={{ ...MT.CONTEXT, color: SUB }}>
-                        Index {rivalIndex.toFixed(1)}
-                      </span>
-                    </>
-                  ) : null}
-                </div>
-              )}
+              <span data-testid="details-sub" style={{ fontSize: 13.5, color: HINT, ...FIGS }}>
+                {isGroup
+                  ? t('messaging:context.members', { count: members.length, defaultValue: `${members.length} members` })
+                  : [
+                      dmOther?.username ? `@${dmOther.username}` : null,
+                      isBusinessThread
+                        ? t('messaging:context.business', { defaultValue: 'Business' })
+                        : rivalIndex != null ? `Index ${rivalIndex.toFixed(1)}` : null,
+                    ].filter(Boolean).join(' · ')}
+              </span>
             </div>
 
-            {/* §3b THE SUMMARY CARD — one card, then a door. Absent with no shared golf. */}
+            {/* THE SUMMARY CARD — absent with no shared golf. */}
             {hasSharedGolf ? (
-              <div style={{ padding: '14px 16px 4px' }}>
-                <div
-                  style={{
-                    background: RAISED,
-                    borderRadius: 14,
-                    padding: '13px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 16,
-                  }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    <span style={MT.MICRO}>Together</span>
-                    <span style={{ ...MT.SCORE, color: INK }}>{ground.count}</span>
+              <SheetCard>
+                <div style={{ display: 'flex', alignItems: 'stretch', gap: 16, padding: '14px 16px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+                    <span style={LABEL}>{t('messaging:details.roundsTogether', { defaultValue: 'Rounds together' })}</span>
+                    <span style={FIGURE}>{ground.count}</span>
                   </div>
-                  <div style={{ width: '0.5px', alignSelf: 'stretch', background: HAIRLINE }} />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    <span style={MT.MICRO}>Head to head</span>
-                    <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                      {/* §5 THE ONE AMBER: the member's own figure. */}
-                      <span style={{ ...MT.SCORE, color: AMBER }}>{h2h.mine}</span>
-                      <span style={{ ...MT.SCORE, color: HINT, fontSize: 13 }}>–</span>
-                      <span style={{ ...MT.SCORE, color: INK }}>{h2h.theirs}</span>
+                  <div style={{ width: '0.5px', background: 'rgba(255,255,255,0.12)' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+                    <span style={LABEL}>{t('messaging:details.headToHead', { defaultValue: 'Head to head' })}</span>
+                    <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                      <span data-testid="details-h2h-you" style={{ ...FIGURE, color: AMBER }}>{h2h.mine}</span>
+                      <span style={{ ...FIGURE, color: HINT }}>–</span>
+                      <span style={FIGURE}>{h2h.theirs}</span>
                     </span>
                   </div>
                 </div>
-              </div>
-            ) : null}
-
-            {/* Members (groups only) */}
-            {isGroup ? (
-              <div style={{ borderBottom: `0.5px solid ${HAIRLINE}` }}>
-                <div style={{ ...MT.EYEBROW, color: A.INK, padding: '16px 16px 10px' }}>
-                  {t('messaging:list.members')}
-                </div>
-
-                {isAdmin ? (
-                  <button
-                    type="button"
-                    onClick={() => setAddOpen(true)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                      padding: '11px 16px',
-                      width: '100%',
-                      background: 'transparent',
-                      border: 'none',
-                      color: INK,
-                      textAlign: 'left',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: '34%',
-                        background: RAISED,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Plus size={19} color={INK} />
-                    </div>
-                    <span style={{ fontSize: 15, fontWeight: 600 }}>
-                      {t('messaging:action.addPeople')}
-                    </span>
-                  </button>
-                ) : null}
-
-                {members.map((m) => {
-                  const key = `${m.actor_type}:${m.actor_id}`;
-                  const isSelf =
-                    actor && m.actor_type === actor.actorType && m.actor_id === actor.actorId;
-                  const isTargetOwner = m.role === 'owner';
-                  const canActOnRow = !!isAdmin && !isSelf && !isTargetOwner;
-                  const canPromoteDemote = isOwner && !isSelf && !isTargetOwner;
-                  const canRemove = canActOnRow;
-                  const showMenu = canRemove || canPromoteDemote;
-                  return (
-                    <div
-                      key={key}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 12,
-                        padding: '11px 16px',
-                        position: 'relative',
-                      }}
-                    >
-                      <SquircleAvatar
-                        src={m.avatar_url}
-                        userId={m.actor_id}
-                        alt={m.name ?? 'Member'}
-                        size={40}
-                        hairlineRing
-                      />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <AccountName actorType={m.actor_type} actorId={m.actor_id} verified={m.verified}><span
-                            style={{
-                              ...MT.NAME,
-                              color: INK,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {m.name ?? m.username ?? 'Member'}
-                            {isSelf ? ' (You)' : ''}
-                          </span></AccountName>
-                        </div>
-                        {roleLabel(m.role) ? (
-                          <div style={{ ...MT.CONTEXT, color: HINT }}>{roleLabel(m.role)}</div>
-                        ) : null}
-                      </div>
-                      {showMenu ? (
-                        <button
-                          type="button"
-                          onClick={() => setRowMenu(rowMenu === key ? null : key)}
-                          aria-label={t('messaging:a11y.memberActions')}
-                          style={{ background: 'transparent', border: 'none', color: HINT, padding: 6 }}
-                        >
-                          <MoreHorizontal size={18} />
-                        </button>
-                      ) : null}
-                      {rowMenu === key && showMenu ? (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: 44,
-                            right: 12,
-                            background: RAISED,
-                            border: `1px solid ${HAIRLINE}`,
-                            borderRadius: 12,
-                            minWidth: 180,
-                            padding: 6,
-                            zIndex: 20,
-                          }}
-                        >
-                          {canPromoteDemote ? (
-                            <button
-                              type="button"
-                              onClick={() => handleSetRole(m, m.role === 'admin' ? 'member' : 'admin')}
-                              disabled={busy}
-                              style={menuItemStyle(INK)}
-                            >
-                              {m.role === 'admin' ? 'Remove admin' : 'Make admin'}
-                            </button>
-                          ) : null}
-                          {canRemove ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (confirmRemove !== key) {
-                                  setConfirmRemove(key);
-                                  setTimeout(
-                                    () => setConfirmRemove((cur) => (cur === key ? null : cur)),
-                                    3000,
-                                  );
-                                  return;
-                                }
-                                void handleRemove(m);
-                              }}
-                              disabled={busy}
-                              style={menuItemStyle(DANGER)}
-                            >
-                              {confirmRemove === key ? 'Remove?' : t('messaging:action.removeFromGroup')}
-                            </button>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-
-            {/* §3c THE ACTIONS */}
-            <div style={{ padding: '8px 0 0' }}>
-              {!isGroup && dmOther ? (
                 <ActionRow
-                  icon={<User size={19} color={INK} />}
-                  label="View profile"
-                  onClick={goProfile}
-                  chevron
-                />
-              ) : null}
-
-              {/* §3.1 no shared golf -> the Compare row is ABSENT, not disabled. */}
-              {hasSharedGolf ? (
-                <ActionRow
-                  icon={<GitCompareArrows size={19} color={INK} />}
-                  label="Compare"
-                  sub="Head to head, hole by hole"
+                  icon={<GitCompareArrows size={20} color={SUB} />}
+                  label={t('messaging:details.compare', { defaultValue: 'Compare' })}
                   onClick={goCompare}
                   chevron
+                  topEdge
                 />
-              ) : null}
+              </SheetCard>
+            ) : null}
 
+            <SheetCard>
+              {!isGroup && dmOther ? (
+                <ActionRow icon={<User size={20} color={SUB} />} label={t('messaging:details.viewProfile', { defaultValue: 'View profile' })} onClick={goProfile} chevron />
+              ) : null}
               <ActionRow
-                icon={muted ? <BellOff size={19} color={INK} /> : <Bell size={19} color={INK} />}
-                label={muted ? 'Unmute' : 'Mute notifications'}
+                icon={<BellOff size={20} color={SUB} />}
+                label={t('messaging:details.mute', { defaultValue: 'Mute notifications' })}
                 onClick={handleToggleMute}
                 disabled={busy}
+                trailing={<Switch checked={muted} onCheckedChange={() => handleToggleMute()} disabled={busy} aria-label={t('messaging:details.mute', { defaultValue: 'Mute notifications' })} onClick={(e) => e.stopPropagation()} />}
               />
               <ActionRow
-                icon={
-                  archived ? (
-                    <ArchiveRestore size={19} color={INK} />
-                  ) : (
-                    <Archive size={19} color={INK} />
-                  )
-                }
+                icon={archived ? <ArchiveRestore size={20} color={SUB} /> : <Archive size={20} color={SUB} />}
                 label={archived ? 'Unarchive conversation' : 'Archive conversation'}
                 onClick={handleToggleArchive}
                 disabled={busy}
               />
+            </SheetCard>
 
+            <SheetCard>
               {!isGroup && dmOther?.actor_type === 'personal' ? (
                 <ActionRow
-                  icon={<Ban size={19} color={DANGER} />}
-                  label={confirmBlock ? 'Tap again to confirm' : 'Block'}
+                  icon={<Ban size={20} color={DANGER} />}
+                  label={confirmBlock ? 'Tap again to confirm' : t('messaging:details.block', { name: (dmOther.name ?? '').trim().split(/\s+/)[0], defaultValue: `Block ${(dmOther.name ?? '').trim().split(/\s+/)[0]}` })}
                   onClick={() => {
                     if (!confirmBlock) {
                       setConfirmBlock(true);
@@ -787,13 +558,13 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                   }}
                   disabled={busy}
                   danger
+                  armed={confirmBlock}
                 />
               ) : null}
-
               {isGroup ? (
                 <>
                   <ActionRow
-                    icon={<LogOut size={19} color={DANGER} />}
+                    icon={<LogOut size={20} color={DANGER} />}
                     label={confirmLeave ? 'Tap again to confirm' : 'Leave group'}
                     onClick={() => {
                       if (!confirmLeave) {
@@ -805,10 +576,11 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                     }}
                     disabled={busy}
                     danger
+                    armed={confirmLeave}
                   />
-                  {isAdmin ? (
+                  {isOwner ? (
                     <ActionRow
-                      icon={<Trash2 size={19} color={DANGER} />}
+                      icon={<Trash2 size={20} color={DANGER} />}
                       label={confirmDelete ? 'Tap again to confirm' : 'Delete group'}
                       onClick={() => {
                         if (!confirmDelete) {
@@ -820,13 +592,13 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                       }}
                       disabled={busy}
                       danger
+                      armed={confirmDelete}
                     />
                   ) : null}
                 </>
               ) : (
-                /* §4 DESTRUCTIVE STAYS RED — a recorded decision, not an accident. */
                 <ActionRow
-                  icon={<Trash2 size={19} color={DANGER} />}
+                  icon={<Trash2 size={20} color={DANGER} />}
                   label={confirmLeave ? 'Tap again to confirm' : 'Delete conversation'}
                   onClick={() => {
                     if (!confirmLeave) {
@@ -838,9 +610,96 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
                   }}
                   disabled={busy}
                   danger
+                  armed={confirmLeave}
                 />
               )}
-            </div>
+            </SheetCard>
+
+            {/* Members (groups only) */}
+            {isGroup ? (
+              <>
+                <div style={{ ...MT.EYEBROW, letterSpacing: '0.14em', color: INK, padding: '2px 16px 6px' }}>
+                  {t('messaging:list.members')}
+                </div>
+                <div className="msg-member-card" style={{ background: RAISED, borderRadius: 16, margin: '0 16px 14px' }}>
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      onClick={() => setAddOpen(true)}
+                      className="msg-member-row active:opacity-60"
+                      style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, height: 56, padding: '0 16px', width: '100%', background: 'transparent', border: 'none', color: INK, textAlign: 'left' }}
+                    >
+                      <span style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Plus size={20} color={INK} />
+                      </span>
+                      <span style={{ fontSize: 16, fontWeight: 500 }}>{t('messaging:action.addPeople')}</span>
+                    </button>
+                  ) : null}
+                  {members.map((m) => {
+                    const key = `${m.actor_type}:${m.actor_id}`;
+                    const isSelf = actor && m.actor_type === actor.actorType && m.actor_id === actor.actorId;
+                    const isTargetOwner = m.role === 'owner';
+                    const canActOnRow = !!isAdmin && !isSelf && !isTargetOwner;
+                    const canPromoteDemote = isOwner && !isSelf && !isTargetOwner;
+                    const canRemove = canActOnRow;
+                    const showMenu = canRemove || canPromoteDemote;
+                    return (
+                      <div key={key} className="msg-member-row" style={{ display: 'flex', alignItems: 'center', gap: 12, height: 56, padding: '0 16px', position: 'relative' }}>
+                        <SquircleAvatar src={m.avatar_url} userId={m.actor_id} alt={m.name ?? 'Member'} size={36} hairlineRing />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                            <AccountName actorType={m.actor_type} actorId={m.actor_id} verified={m.verified}><span
+                              style={{ fontSize: 16, fontWeight: 500, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                            >
+                              {m.name ?? m.username ?? 'Member'}
+                              {isSelf ? ' (You)' : ''}
+                            </span></AccountName>
+                          </div>
+                          {roleLabel(m.role) ? <div style={{ fontSize: 13, color: HINT }}>{roleLabel(m.role)}</div> : null}
+                        </div>
+                        {showMenu ? (
+                          <button
+                            type="button"
+                            onClick={() => setRowMenu(rowMenu === key ? null : key)}
+                            aria-label={t('messaging:a11y.memberActions')}
+                            className="active:opacity-60"
+                            style={{ background: 'transparent', border: 'none', color: HINT, padding: 6 }}
+                          >
+                            <MoreHorizontal size={18} />
+                          </button>
+                        ) : null}
+                        {rowMenu === key && showMenu ? (
+                          <div style={{ position: 'absolute', top: 44, right: 12, background: RAISED, border: `1px solid ${MSG.EDGE}`, borderRadius: 12, minWidth: 180, padding: 6, zIndex: 20 }}>
+                            {canPromoteDemote ? (
+                              <button type="button" onClick={() => handleSetRole(m, m.role === 'admin' ? 'member' : 'admin')} disabled={busy} style={menuItemStyle(INK)}>
+                                {m.role === 'admin' ? 'Remove admin' : 'Make admin'}
+                              </button>
+                            ) : null}
+                            {canRemove ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirmRemove !== key) {
+                                    setConfirmRemove(key);
+                                    setTimeout(() => setConfirmRemove((cur) => (cur === key ? null : cur)), 3000);
+                                    return;
+                                  }
+                                  void handleRemove(m);
+                                }}
+                                disabled={busy}
+                                style={menuItemStyle(DANGER)}
+                              >
+                                {confirmRemove === key ? 'Remove?' : t('messaging:action.removeFromGroup')}
+                              </button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : null}
           </>
         )}
       </div>
@@ -855,8 +714,12 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
   );
 };
 
-const Dot: React.FC = () => (
-  <span aria-hidden style={{ width: 2.5, height: 2.5, borderRadius: 999, background: HINT }} />
+const LABEL: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: MSG.INK_3 };
+const FIGURE: React.CSSProperties = { fontSize: 22, fontWeight: 700, letterSpacing: '-0.03em', color: MSG.INK, fontVariantNumeric: 'tabular-nums' };
+
+/** Brief 158 §7 — a grouped card: RAISED, radius 16, rows 52 with separators from x=50. */
+const SheetCard: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="msg-sheet-card" style={{ background: RAISED, borderRadius: 16, margin: '0 16px 14px', overflow: 'hidden' }}>{children}</div>
 );
 
 function menuItemStyle(color: string): React.CSSProperties {
@@ -882,52 +745,43 @@ interface ActionRowProps {
   disabled?: boolean;
   danger?: boolean;
   chevron?: boolean;
+  armed?: boolean;
+  trailing?: React.ReactNode;
+  /** The Compare row inside the summary card carries a RULE top edge. */
+  topEdge?: boolean;
 }
-const ActionRow: React.FC<ActionRowProps> = ({
-  icon,
-  label,
-  sub,
-  onClick,
-  disabled,
-  danger,
-  chevron,
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="active:opacity-70"
+const ActionRow: React.FC<ActionRowProps> = ({ icon, label, sub, onClick, disabled, danger, chevron, armed, trailing, topEdge }) => (
+  <div
+    role="button"
+    tabIndex={disabled ? -1 : 0}
+    aria-disabled={disabled || undefined}
+    onClick={() => { if (!disabled) onClick(); }}
+    onKeyDown={(e) => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick(); } }}
+    className="msg-sheet-row active:opacity-60"
     style={{
+      position: 'relative',
       display: 'flex',
       alignItems: 'center',
-      gap: 12,
-      padding: '12px 16px',
+      gap: 14,
+      minHeight: 52,
+      padding: '0 16px',
       width: '100%',
-      background: 'transparent',
-      border: 'none',
-      borderTop: `0.5px solid ${HAIRLINE}`,
+      background: armed ? MSG.DANGER_ROW : 'transparent',
+      borderTop: topEdge ? `0.5px solid ${MSG.RULE}` : undefined,
       color: danger ? DANGER : INK,
       textAlign: 'left',
+      cursor: disabled ? 'default' : 'pointer',
+      opacity: disabled && !trailing ? 0.5 : 1,
     }}
   >
-    <div
-      style={{
-        width: 26,
-        height: 26,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      {icon}
-    </div>
+    <span style={{ width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</span>
     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.011em' }}>{label}</span>
-      {sub ? <span style={{ ...MT.CONTEXT, color: HINT }}>{sub}</span> : null}
+      <span style={{ fontSize: 16, fontWeight: 500 }}>{label}</span>
+      {sub ? <span style={{ fontSize: 13, color: HINT }}>{sub}</span> : null}
     </span>
-    {chevron ? <ChevronRight size={17} color={HINT} /> : null}
-  </button>
+    {trailing ?? null}
+    {chevron ? <ChevronRight size={16} color={HINT} /> : null}
+  </div>
 );
 
 // ============ helpers ============
@@ -1016,7 +870,7 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
       onClose={handleClose}
       zIndexBase={1600}
     >
-      <SheetHeader title={t('messaging:action.addPeople')} onClose={handleClose} dark />
+      <MsgSheetHeader title={t('messaging:action.addPeople')} onClose={handleClose} />
       <div style={{ /* canon: sheet surface */ paddingBottom: 16 }}>
         {selected.length > 0 ? (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '10px 16px 4px' }}>
@@ -1051,11 +905,14 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('messaging:search.peopleAnd')}
-            className={`msg-input ${FIELD_PAINT_RAISED_CLASS} ${FIELD_PLACEHOLDER_CLASS}`}
+            className="msg-input msg-composer-field"
             style={{
               width: '100%',
-              padding: '11px 14px',
-              fontSize: 15,
+              height: 44,
+              borderRadius: 13,
+              background: RAISED,
+              padding: '0 14px',
+              fontSize: 15.5,
               color: INK,
               outline: 'none',
             }}
@@ -1098,11 +955,11 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
                 </div>
                 <div
                   style={{
-                    width: 22,
-                    height: 22,
+                    width: 24,
+                    height: 24,
                     borderRadius: 999,
-                    border: `1.5px solid ${sel ? '#FFFFFF' : HAIRLINE}`,
-                    background: sel ? '#FFFFFF' : 'transparent',
+                    border: sel ? 'none' : '1.5px solid #3A3A42',
+                    background: sel ? INK : 'transparent',
                     color: MSG.BLACK,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1129,7 +986,7 @@ const AddPeopleSheet: React.FC<AddPeopleSheetProps> = ({
             disabled={selected.length === 0}
             style={{
               width: '100%',
-              background: selected.length === 0 ? RAISED : '#FFFFFF',
+              background: selected.length === 0 ? '#26262D' : INK,
               color: selected.length === 0 ? HINT : MSG.BLACK,
               border: 'none',
               borderRadius: 14,

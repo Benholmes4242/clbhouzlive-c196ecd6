@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
@@ -86,31 +86,39 @@ describe('Brief 52 message action contract', () => {
 });
 
 describe('Brief 52 report lifecycle', () => {
-  it('incoming last-of-run reports its own message from the time line', () => {
+  // Brief 158 §10.2 — Report moved from the meta line into the message menu.
+  const longPress = (container: HTMLElement) => {
+    vi.useFakeTimers();
+    const target = container.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+    if (!target) { vi.useRealTimers(); return false; }
+    act(() => { fireEvent.pointerDown(target); vi.advanceTimersByTime(480); });
+    vi.useRealTimers();
+    return true;
+  };
+  it('an incoming message menu (long-press) has Report, which opens its own ReportSheet', () => {
     const { container } = mount();
-    const report = screen.getByRole('button', { name: en.a11y.reportMessage });
-    const meta = report.parentElement;
-    expect(meta?.querySelector('span')?.textContent).toBe('08:50');
-    expect(meta?.querySelector('[aria-hidden="true"]')?.textContent).toBe('·');
-    expect(container.querySelector('.lucide-flag')).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(longPress(container)).toBe(true);
+    const report = screen.getByRole('menuitem', { name: en.menu.report });
     fireEvent.click(report);
     expect(reportSpy).toHaveBeenLastCalledWith(expect.objectContaining({ open: true, reportType: 'message', reportedUserId: 'club-owner', reportedConversationId: 'club-thread', reportedMessageId: 'last-message' }));
   });
-  it('incoming non-last bubbles keep the sheet but have no Report trigger', () => {
-    mount(null, false, false);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(reportSpy).toHaveBeenCalledWith(expect.objectContaining({ open: false, reportedMessageId: base.id }));
+  it('the meta line has no Report button and no separator dot', () => {
+    const { container } = mount();
+    const meta = container.querySelector<HTMLElement>('[data-meta-line]');
+    expect(meta?.textContent).toBe('08:50');
+    expect(meta?.textContent).not.toContain('·');
+    expect(screen.queryByRole('button', { name: en.a11y.reportMessage })).toBeNull();
   });
-  it('outgoing last-of-run has ticks and no Report or report sheet', () => {
+  it('outgoing: no Report in its menu, no ReportSheet, and the meta line reads Sent 08:50', () => {
     const { container } = mount(null, true);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(container.querySelectorAll('.lucide-check')).toHaveLength(2);
     expect(reportSpy).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-meta-line]')?.textContent).toBe('Sent 08:50');
+    expect(longPress(container)).toBe(true);
+    expect(screen.queryByRole('menuitem', { name: en.menu.report })).toBeNull();
   });
-  it('deleted incoming last-of-run has no Report or report sheet', () => {
-    mount(null, false, true, true);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  it('a deleted incoming message has no menu and no ReportSheet', () => {
+    const { container } = mount(null, false, true, true);
+    expect(container.querySelector('[aria-haspopup="menu"]')).toBeNull();
     expect(reportSpy).not.toHaveBeenCalled();
   });
 });

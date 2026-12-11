@@ -1,12 +1,11 @@
 /**
- * BRIEF_MESSAGES_ECHO_PALETTE §2 — THE LIST.
- *
- * 68px, avatar 46, so twelve threads fit on a phone. Every row carries a
- * preview (§2.1), unread is a WHITE count plus a brighter ink tier (§2.2), and
- * the context line says where and when the two of you last played (§2.3).
- *
- * §2.4 NO "..." BUTTON. Mute / archive / delete now live behind a long press on
- * the row itself — the same sheet, one fewer piece of furniture on every row.
+ * Brief 158 §2/§12 — one inbox row. 52 avatar, names always INK, unread is a
+ * bold INK preview, an INK time and an INK count pill at the end of line 2
+ * (muted: #26262D with INK_2). A separator from x=81. The sender prefix
+ * ("You: ", "Andrew: ") takes the preview's colour and weight; search marks
+ * the first match in the name and the preview text (never the prefix) in
+ * AMBER. A long press opens the row sheet (Mark as read, Mute, Archive, and
+ * the destructive row in its own card with a two-tap confirmation).
  */
 
 import React, { useCallback, useRef, useState } from 'react';
@@ -22,28 +21,31 @@ import {
   ArchiveRestore,
   LogOut,
   Trash2,
+  CheckCheck,
 } from 'lucide-react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { SheetHeader } from '@/components/ui/SheetHeader';
 import { useMessagingActor } from '@/hooks/messaging/useMessagingActor';
 import { supabase } from '@/integrations/supabase/client';
 import type { InboxConversation, InboxParticipant } from '@/types/messaging';
 import { formatWeekdayShort, formatMonthShort, formatRelative } from '@/i18n/format';
-import { EC } from '@/features/echo-chat/tokens';
-import { MSG, MT } from '@/features/messaging-dark/tokens';
+import { MSG } from '@/features/messaging-dark/tokens';
+import { GroupAvatar, otherFaces } from './GroupAvatar';
+import { countPillColors, senderPrefix, splitFirstMatch, type LastSender } from './threadRules';
 import { resolvePreview } from './messagePreview';
 import type { SharedGround } from '@/hooks/messaging/useSharedGround';
 
 const SHEET_INK = MSG.INK;
 const SHEET_DANGER = MSG.DANGER;
-/* ADDENDUM §1.1 — the row menu is a dark sheet too: EC.PANEL over #05070A. */
-const SHEET_SURFACE = EC.PANEL;
 
 interface Props {
   conversation: InboxConversation;
   /** Shared golf with the other member. Absent for groups and businesses. */
   ground?: SharedGround;
+  /** Brief 158 §2 — the inbox search; the first match in name and preview is amber. */
+  query?: string;
+  /** Brief 158 §12 — the last message's sender; absent (or loading) means no prefix. */
+  sender?: LastSender | null;
 }
 
 interface Identity {
@@ -165,7 +167,13 @@ export function inboxRecordLine(
   return { count, record };
 }
 
-export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
+const Marked: React.FC<{ text: string; query?: string }> = ({ text, query }) => {
+  const m = query ? splitFirstMatch(text, query) : null;
+  if (!m) return <>{text}</>;
+  return <>{m.before}<mark data-search-match style={{ background: 'transparent', color: MSG.AMBER }}>{m.match}</mark>{m.after}</>;
+};
+
+export const ConversationRow: React.FC<Props> = ({ conversation, ground, query, sender }) => {
   const { t } = useTranslation('messaging');
   const navigate = useNavigate();
   const actor = useMessagingActor();
@@ -180,10 +188,6 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
   const time = formatStamp(conversation.last_message_at);
   const preview = resolvePreview(conversation, t as never);
 
-  // §2.2 UNREAD IS A BRIGHTER INK TIER. Three solid values, no alpha tricks.
-  const nameColor = unread ? MSG.INK : MSG.INK_2;
-  const previewColor = unread ? MSG.INK_2 : MSG.INK_3;
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -191,6 +195,7 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
   const isGroup = conversation.type === 'group';
   const muted = !!conversation.is_muted;
   const archived = !!conversation.is_archived;
+  const prefix = senderPrefix({ sender, preview, isGroup, selfActorType: actor?.actorType ?? null, selfActorId: actor?.actorId ?? null, t: t as never });
   const context = resolveContext(
     identity,
     isGroup,
@@ -198,6 +203,7 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
     conversation.participants.length,
     t as never,
   );
+  const faces = otherFaces(conversation.participants, actor?.actorType ?? null, actor?.actorId ?? null);
 
   const invalidateInbox = useCallback(() => {
     if (!actor) return;
@@ -205,8 +211,38 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
       queryKey: ['messaging', 'inbox', actor.actorType, actor.actorId],
     });
     qc.invalidateQueries({ queryKey: ['messaging', 'inbox'] });
+    qc.invalidateQueries({ queryKey: ['messaging', 'inbox-senders', actor.actorType, actor.actorId] });
   }, [qc, actor]);
 
+  const handleMarkRead = useCallback(async () => {
+    if (!actor) return;
+    try {
+      setBusy(true);
+      const { data, error } = await supabase.rpc('get_thread', {
+        p_conversation_id: conversation.conversation_id,
+        p_before: null as unknown as string,
+        p_limit: 1,
+      });
+      if (error) throw error;
+      const newestId = ((data ?? []) as unknown as { id: string }[])[0]?.id;
+      if (!newestId) throw new Error('no message');
+      const { error: e2 } = await supabase.rpc('msg_mark_read', {
+        p_conversation_id: conversation.conversation_id,
+        p_as_actor_type: actor.actorType,
+        p_as_actor_id: actor.actorId,
+        p_up_to_message_id: newestId,
+      });
+      if (e2) throw e2;
+      invalidateInbox();
+      qc.invalidateQueries({ queryKey: ['actor-unread-counts'], refetchType: 'all' });
+      setMenuOpen(false);
+    } catch (e) {
+      console.error(e);
+      toast.error(t('toast.markReadFailed', { defaultValue: "Couldn't mark as read" }));
+    } finally {
+      setBusy(false);
+    }
+  }, [actor, conversation.conversation_id, invalidateInbox, qc, t]);
   const handleToggleMute = useCallback(async () => {
     if (!actor) return;
     try {
@@ -293,12 +329,32 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
     navigate(`/messages/${conversation.conversation_id}`);
   };
 
+
+  const pill = countPillColors(muted);
+  const sheetLine = unread
+    ? t('unread', { count: conversation.unread_count, defaultValue: `${conversation.unread_count} unread` })
+    : (ground && ground.count > 0 && !isGroup && !identity.isBusiness
+        ? (() => { const l = inboxRecordLine(ground, identity.name.trim().split(/\s+/)[0] || identity.name, t as never); return l.record ? `${l.count} · ${l.record}` : l.count; })()
+        : context ?? '');
+  const avatar = (size: number) => (isGroup
+    ? <GroupAvatar size={size} avatarUrl={identity.avatarUrl} id={identity.userId} name={identity.name} faces={faces} />
+    : <SquircleAvatar src={identity.avatarUrl} userId={identity.userId} alt={identity.name} size={size} hairlineRing />);
+  const armDanger = () => {
+    if (!confirmLeave) {
+      setConfirmLeave(true);
+      setTimeout(() => setConfirmLeave(false), 3000);
+      return;
+    }
+    void handleLeaveOrDelete();
+  };
+
   return (
     <>
       <div
         role="button"
         tabIndex={0}
-        className="msg-row"
+        className="msg-row msg-inbox-row"
+        data-unread={unread ? 'true' : 'false'}
         onClick={handleRowActivate}
         onPointerDown={startPress}
         onPointerUp={endPress}
@@ -311,33 +367,51 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
             handleRowActivate();
           }
         }}
+        style={{ position: 'relative', height: 'auto', minHeight: 0, padding: '11px 16px', gap: 13, alignItems: 'center' }}
       >
-        <SquircleAvatar
-          src={identity.avatarUrl}
-          userId={identity.userId}
-          alt={identity.name}
-          size={46}
-          hairlineRing
-        />
+        {avatar(52)}
 
-        <div className="flex-1 min-w-0 flex flex-col justify-center" style={{ gap: 2 }}>
-          <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col justify-center">
+          <div className="flex items-center min-w-0" style={{ gap: 6 }}>
             <AccountName actorType={identity.isBusiness ? 'business' : 'personal'} actorId={isGroup ? null : identity.userId} verified={identity.verified}><span
               className="truncate"
-              style={{ ...MT.NAME, color: nameColor, minWidth: 0 }}
+              data-row-name
+              style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.011em', lineHeight: '20px', color: MSG.INK, minWidth: 0 }}
             >
-              {identity.name}
+              <Marked text={identity.name} query={query} />
             </span></AccountName>
-            {muted ? <BellOff size={11} style={{ color: MSG.INK_3, flexShrink: 0 }} /> : null}
+            {muted ? <BellOff size={13} style={{ color: MSG.INK_3, flexShrink: 0 }} /> : null}
+            <span
+              data-row-time
+              style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 12.5, fontVariantNumeric: 'tabular-nums', color: unread ? MSG.INK : MSG.INK_3, fontWeight: unread ? 600 : 400 }}
+            >
+              {time}
+            </span>
           </div>
 
-          <span className="truncate" style={{ ...MT.PREVIEW, color: previewColor, minWidth: 0 }}>
-            {preview}
-          </span>
+          <div className="flex items-center min-w-0" style={{ marginTop: 2, gap: 8 }}>
+            <span
+              className="truncate"
+              data-row-preview
+              style={{ flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 1.35, color: unread ? MSG.INK : MSG.INK_2, fontWeight: unread ? 600 : 400 }}
+            >
+              {prefix}<Marked text={preview} query={query} />
+            </span>
+            {unread ? (
+              <span
+                data-row-count
+                className="inline-flex items-center justify-center"
+                style={{
+                  minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, flexShrink: 0,
+                  fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: '20px',
+                  background: pill.background, color: pill.color,
+                }}
+              >
+                {conversation.unread_count > 99 ? '99+' : conversation.unread_count}
+              </span>
+            ) : null}
+          </div>
 
-          {/* MS1 §5 — shared rounds: "{count} rounds together · you lead 6–3"
-              with the record in ink/600; count alone until the record loads;
-              today's context line when there are no shared rounds. */}
           {ground && ground.count > 0 && !isGroup && !identity.isBusiness ? (
             (() => {
               const line = inboxRecordLine(
@@ -346,12 +420,12 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
                 t as never,
               );
               return (
-                <span className="truncate" style={{ ...MT.CONTEXT, minWidth: 0 }}>
+                <span className="truncate" data-row-context style={{ marginTop: 3, fontSize: 12.5, color: MSG.INK_3, minWidth: 0, fontVariantNumeric: 'tabular-nums' }}>
                   {line.count}
                   {line.record ? (
                     <>
                       {' · '}
-                      <em style={{ fontStyle: 'normal', color: MSG.INK, fontWeight: 600 }}>
+                      <em style={{ fontStyle: 'normal', color: MSG.INK_2, fontWeight: 600 }}>
                         {line.record}
                       </em>
                     </>
@@ -360,33 +434,8 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
               );
             })()
           ) : context ? (
-            <span className="truncate" style={{ ...MT.CONTEXT, minWidth: 0 }}>
+            <span className="truncate" data-row-context style={{ marginTop: 3, fontSize: 12.5, color: MSG.INK_3, minWidth: 0 }}>
               {context}
-            </span>
-          ) : null}
-        </div>
-
-        <div
-          className="flex flex-col items-end justify-center"
-          style={{ flexShrink: 0, gap: 5, minWidth: 34 }}
-        >
-          <span style={MT.TIME}>{time}</span>
-          {unread ? (
-            <span
-              className="inline-flex items-center justify-center rounded-full"
-              style={{
-                ...MT.BADGE,
-                /* §2.2 WHITE, NOT AMBER. Amber is the viewing member, and an
-                   unread count is not the viewing member. */
-                background: MSG.INK,
-                color: MSG.BLACK,
-                minWidth: 18,
-                height: 18,
-                padding: '0 5px',
-                lineHeight: '18px',
-              }}
-            >
-              {conversation.unread_count > 99 ? '99+' : conversation.unread_count}
             </span>
           ) : null}
         </div>
@@ -400,62 +449,61 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground }) => {
         }}
         zIndexBase={1500}
       >
-        <SheetHeader title={identity.name} onClose={() => setMenuOpen(false)} dark />
-        <div style={{ paddingBottom: 32 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px 14px' }}>
+          {avatar(40)}
+          <div style={{ minWidth: 0 }}>
+            <div className="truncate" style={{ fontSize: 16, fontWeight: 600, color: MSG.INK }}>{identity.name}</div>
+            {sheetLine ? <div className="truncate" style={{ fontSize: 13, color: MSG.INK_3, marginTop: 1 }}>{sheetLine}</div> : null}
+          </div>
+        </div>
+        <SheetCard>
+          {unread ? (
+            <ActionRow
+              icon={<CheckCheck size={20} color={MSG.INK_2} />}
+              label={t('menu.markRead', { defaultValue: 'Mark as read' })}
+              onClick={() => void handleMarkRead()}
+              disabled={busy}
+            />
+          ) : null}
           <ActionRow
-            icon={muted ? <BellOff size={20} color={SHEET_INK} /> : <Bell size={20} color={SHEET_INK} />}
+            icon={muted ? <Bell size={20} color={MSG.INK_2} /> : <BellOff size={20} color={MSG.INK_2} />}
             label={muted ? 'Unmute' : 'Mute notifications'}
             onClick={() => void handleToggleMute()}
             disabled={busy}
           />
           <ActionRow
-            icon={
-              archived ? (
-                <ArchiveRestore size={20} color={SHEET_INK} />
-              ) : (
-                <Archive size={20} color={SHEET_INK} />
-              )
-            }
+            icon={archived ? <ArchiveRestore size={20} color={MSG.INK_2} /> : <Archive size={20} color={MSG.INK_2} />}
             label={archived ? 'Unarchive' : 'Archive'}
             onClick={() => void handleToggleArchive()}
             disabled={busy}
           />
-          {isGroup ? (
-            <ActionRow
-              icon={<LogOut size={20} color={SHEET_DANGER} />}
-              label={confirmLeave ? 'Tap again to confirm' : 'Leave group'}
-              onClick={() => {
-                if (!confirmLeave) {
-                  setConfirmLeave(true);
-                  setTimeout(() => setConfirmLeave(false), 3000);
-                  return;
-                }
-                void handleLeaveOrDelete();
-              }}
-              disabled={busy}
-              danger
-            />
-          ) : (
-            <ActionRow
-              icon={<Trash2 size={20} color={SHEET_DANGER} />}
-              label={confirmLeave ? 'Tap again to confirm' : 'Delete conversation'}
-              onClick={() => {
-                if (!confirmLeave) {
-                  setConfirmLeave(true);
-                  setTimeout(() => setConfirmLeave(false), 3000);
-                  return;
-                }
-                void handleLeaveOrDelete();
-              }}
-              disabled={busy}
-              danger
-            />
-          )}
-        </div>
+        </SheetCard>
+        <SheetCard>
+          <ActionRow
+            icon={isGroup ? <LogOut size={20} color={SHEET_DANGER} /> : <Trash2 size={20} color={SHEET_DANGER} />}
+            label={confirmLeave
+              ? (isGroup ? t('menu.tapToLeave', { defaultValue: 'Tap again to leave' }) : t('menu.tapToDelete', { defaultValue: 'Tap again to delete' }))
+              : (isGroup ? 'Leave group' : 'Delete conversation')}
+            onClick={armDanger}
+            disabled={busy}
+            danger
+            armed={confirmLeave}
+          />
+        </SheetCard>
+        <p style={{ margin: '-6px 16px 0', paddingBottom: 32, fontSize: 13, color: MSG.INK_3 }}>
+          {t('menu.deleteNote', { defaultValue: 'This removes the conversation from your messages.' })}
+        </p>
       </BottomSheet>
     </>
   );
 };
+
+/** Brief 158 §2/§7 — a grouped card on the sheet: RAISED, radius 16, separators from x=50. */
+export const SheetCard: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="msg-sheet-card" style={{ background: MSG.RAISED, borderRadius: 16, margin: '0 16px 14px', overflow: 'hidden' }}>
+    {children}
+  </div>
+);
 
 interface ActionRowProps {
   icon: React.ReactNode;
@@ -463,39 +511,35 @@ interface ActionRowProps {
   onClick: () => void;
   disabled?: boolean;
   danger?: boolean;
+  armed?: boolean;
 }
 
-const ActionRow: React.FC<ActionRowProps> = ({ icon, label, onClick, disabled, danger }) => (
+const ActionRow: React.FC<ActionRowProps> = ({ icon, label, onClick, disabled, danger, armed }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
+    className="msg-sheet-row active:opacity-60"
     style={{
       display: 'flex',
       alignItems: 'center',
-      gap: 12,
-      padding: '12px 16px',
+      gap: 14,
+      height: 52,
+      padding: '0 16px',
       width: '100%',
-      background: 'transparent',
+      background: armed ? MSG.DANGER_ROW : 'transparent',
       border: 'none',
       color: danger ? SHEET_DANGER : SHEET_INK,
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: 500,
       textAlign: 'left',
       opacity: disabled ? 0.5 : 1,
+      position: 'relative',
     }}
   >
-    <div
-      style={{
-        width: 28,
-        height: 28,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <span style={{ width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       {icon}
-    </div>
+    </span>
     {label}
   </button>
 );

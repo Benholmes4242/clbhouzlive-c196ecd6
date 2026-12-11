@@ -4,8 +4,7 @@
  * Sits above the shared round cards, only when there are shared rounds.
  * Brief 58 §4: gross is the record between two golfers; points are gone. One
  * left-aligned column: the gross figure, one sentence, then the last five as 22px tiles (W filled ink, L and H outlined),
- * newest first. NO AMBER (§9): the member's record is ink like everything
- * else on this surface.
+ * newest first. Brief 158 §3: your wins (gross.w) are AMBER; theirs INK.
  *
  * The record comes from headToHead() on the DEDUPED rounds, so it can disagree
  * with the server count until MS2 — the brief accepts that.
@@ -19,13 +18,14 @@ import { useTranslation } from 'react-i18next';
 import { MSG } from '@/features/messaging-dark/tokens';
 import type { HeadToHeadRecord } from '@/hooks/messaging/useSharedGround';
 
-const CARD_BG = '#17171B';
-const CARD_EDGE = 'rgba(255,255,255,0.08)';
-const DIM = 'rgba(248,250,252,0.42)';
-const MUTE = 'rgba(248,250,252,0.62)';
+// Brief 158 §3 — card tokens; amber is your wins figure only.
+const CARD_BG = MSG.CARD;
+const CARD_EDGE = MSG.EDGE;
+const DIM = MSG.INK_3;
+const MUTE = MSG.INK_2;
 
 const LABEL: React.CSSProperties = {
-  fontSize: 9.5,
+  fontSize: 11,
   fontWeight: 700,
   letterSpacing: '0.12em',
   textTransform: 'uppercase',
@@ -67,19 +67,19 @@ export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen
       <div
         data-testid="h2h-gross"
         style={{
-          fontSize: 26,
+          fontSize: 28,
           fontWeight: 700,
           letterSpacing: '-0.03em',
           fontVariantNumeric: 'tabular-nums',
           color: MSG.INK,
         }}
       >
-        {gross.w}
+        <span data-testid="h2h-you" style={{ color: MSG.AMBER }}>{gross.w}</span>
         <span style={{ color: DIM, fontWeight: 600, margin: '0 4px' }}>–</span>
         {gross.l}
       </div>
 
-      <p style={{ fontSize: 13.5, color: MUTE, margin: '6px 0 0', lineHeight: 1.45 }}>
+      <p style={{ fontSize: 13.5, color: MUTE, margin: '4px 0 0', lineHeight: 1.45 }}>
         {lead}
         {gross.h > 0 ? (
           <>
@@ -106,7 +106,7 @@ export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              border: r === 'W' ? 'none' : '1px solid rgba(255,255,255,0.14)',
+              border: r === 'W' ? 'none' : '1px solid #33333B',
               background: r === 'W' ? MSG.INK : 'transparent',
               color: r === 'W' ? MSG.BLACK : MUTE,
             }}
@@ -122,7 +122,7 @@ export const HeadToHeadCard: React.FC<Props> = ({ record, rivalFirstName, onOpen
   );
 
   const style: React.CSSProperties = {
-    margin: '14px 16px 0',
+    margin: '4px 16px 10px',
     background: CARD_BG,
     border: `1px solid ${CARD_EDGE}`,
     borderRadius: 18,

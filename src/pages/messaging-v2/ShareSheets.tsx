@@ -1,9 +1,10 @@
 /**
  * MS3 §1–§3 — the composer's + sheet and its two pickers.
  *
- * §1 + SHEET: BizcSheet, no header, three rows — 40px #1E1E23 tile (radius 12,
- *   lucide icon 18 ink), title 15px/600, line 13px mute. "Share a round" is
- *   hidden when the member has no WHS connection or no rounds.
+ * §1 + SHEET (Brief 158 §6): BizcSheet, no header, rows 64 high on one RAISED
+ *   group (icon 20 INK_2, title 16/500, line 13 INK_3, separators from x=50).
+ *   "Photo" (only images can be picked). "Share a round" is hidden when the
+ *   member has no WHS connection or no rounds.
  * §2 ROUND PICKER: the member's rounds from the existing useAllScores, newest
  *   first, 30 at a time with load more. Row: 48px tile (gross 17px/700, to-par
  *   10.5px mute, E for 0), shortCourseName 15px/600, "{d MMM}" 12.5px mute
@@ -23,10 +24,12 @@ import { toParParts } from '@/features/courses/components/holes/analytical/token
 import { useCourseSearch, type CourseSearchResult } from '@/hooks/gam/useCourseSearch';
 import type { WhsScore } from '@/lib/whs/types';
 
-const INK = '#F5F7F8';
-const MUTE = 'rgba(248,250,252,0.62)';
-const TILE = '#1E1E23';
-const RULE = 'rgba(255,255,255,0.08)';
+import { MSG } from '@/features/messaging-dark/tokens';
+
+const INK = MSG.INK;
+const MUTE = MSG.INK_3;
+const TILE = MSG.RAISED;
+const RULE = MSG.RULE;
 
 /** "{d MMM}", with the year when the round is not from this year. */
 export function shareRoundDate(iso: string): string {
@@ -61,37 +64,24 @@ const ActionRow: React.FC<{
     type="button"
     data-testid={testId}
     onClick={onTap}
-    className="active:opacity-70"
+    className="msg-sheet-row active:opacity-60"
     style={{
+      position: 'relative',
       display: 'flex',
       alignItems: 'center',
       gap: 14,
       width: '100%',
-      padding: '14px 0',
+      height: 64,
+      padding: '0 16px',
       border: 'none',
-      borderTop: `0.5px solid ${RULE}`,
       background: 'transparent',
       textAlign: 'left',
       cursor: 'pointer',
     }}
   >
-    <span
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        background: TILE,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: INK,
-        flex: 'none',
-      }}
-    >
-      {icon}
-    </span>
+    <span style={{ width: 20, display: 'inline-flex', color: MSG.INK_2, flex: 'none' }}>{icon}</span>
     <span style={{ flex: 1, minWidth: 0 }}>
-      <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: INK }}>{title}</span>
+      <span style={{ display: 'block', fontSize: 16, fontWeight: 500, color: INK }}>{title}</span>
       <span style={{ display: 'block', fontSize: 13, color: MUTE, marginTop: 2 }}>{line}</span>
     </span>
   </button>
@@ -109,18 +99,18 @@ export const ShareActionSheet: React.FC<{
   if (!open) return null;
   return (
     <BizcSheet title={t('share.addTitle', { defaultValue: 'Add' })} hideHeader hideAction testId="ms3-share-actions" onDone={onClose}>
-      <div>
+      <div className="msg-sheet-card" style={{ background: MSG.RAISED, borderRadius: 16, overflow: 'hidden' }}>
         <ActionRow
           testId="share-photo"
-          icon={<Image size={18} />}
-          title={t('share.photo', { defaultValue: 'Photo or video' })}
+          icon={<Image size={20} />}
+          title={t('share.photo', { defaultValue: 'Photo' })}
           line={t('share.photoLine', { defaultValue: 'From your library or camera' })}
           onTap={onPickMedia}
         />
         {canShareRound ? (
           <ActionRow
             testId="share-round"
-            icon={<Flag size={18} />}
+            icon={<Flag size={20} />}
             title={t('share.round', { defaultValue: 'Share a round' })}
             line={t('share.roundLine', { defaultValue: 'Any of your rounds, as a scorecard' })}
             onTap={onShareRound}
@@ -128,7 +118,7 @@ export const ShareActionSheet: React.FC<{
         ) : null}
         <ActionRow
           testId="share-course"
-          icon={<MapPin size={18} />}
+          icon={<MapPin size={20} />}
           title={t('share.course', { defaultValue: 'Share a course' })}
           line={t('share.courseLine', { defaultValue: 'Its page, with how it plays' })}
           onTap={onShareCourse}
@@ -281,7 +271,7 @@ export const ShareCourseSheet: React.FC<{
           padding: '0 14px',
           fontSize: 15,
           color: INK,
-          caretColor: '#FFFFFF',
+          caretColor: MSG.INK,
           outline: 'none',
           marginBottom: 4,
         }}

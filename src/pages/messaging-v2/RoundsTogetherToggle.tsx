@@ -7,7 +7,9 @@ import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const MUTE = 'rgba(248,250,252,0.62)';
+import { MSG } from '@/features/messaging-dark/tokens';
+
+const MUTE = MSG.INK_2;
 
 export const RoundsTogetherToggle: React.FC<{ count: number; open: boolean; onToggle: () => void; controlsId?: string }> = ({ count, open, onToggle, controlsId }) => {
   const { t } = useTranslation('messaging');
@@ -22,7 +24,7 @@ export const RoundsTogetherToggle: React.FC<{ count: number; open: boolean; onTo
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
         width: '100%', marginTop: 12, paddingTop: 10, paddingBottom: 0, paddingLeft: 0, paddingRight: 0,
-        background: 'transparent', border: 'none', borderTop: '0.5px solid rgba(255,255,255,0.08)',
+        background: 'transparent', border: 'none', borderTop: `0.5px solid ${MSG.RULE}`,
         color: MUTE, fontSize: 12.5, fontWeight: 600, textAlign: 'left',
       }}
     >

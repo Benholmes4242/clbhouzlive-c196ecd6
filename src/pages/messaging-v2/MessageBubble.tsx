@@ -1,9 +1,20 @@
-import React, { useState } from 'react';
+/**
+ * Brief 158 §4/§5 — one message (or one album) in a thread.
+ *
+ * Yours: `.msg-glass-mine` (lit amber glass). Theirs: `.msg-glass-theirs`
+ * (smoked). Radius 20 with 6 on the run side. The meta line under a run comes
+ * from threadRules.metaLine; the Seen line arrives finished as `seenLine` from
+ * ThreadV2Page (this component calls no read hook and falls back to
+ * "Sent hh:mm"). A 480ms long-press opens MessageActionsMenu; the wrapper is
+ * aria-haspopup="menu" with tabIndex 0 and never role="button" (Brief 52
+ * counts the bubble's buttons). Press feedback is opacity only.
+ */
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
-import { Check, AlertCircle, Clock, ChevronRight } from 'lucide-react';
+import { AlertCircle, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { ReportSheet } from "@/components/moderation/ReportSheet";
+import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import type { ThreadMessage, MessageReaction, MessageAttachment } from '@/types/messaging';
 import { Button } from '@/components/ui/button';
@@ -12,303 +23,265 @@ import { MessageImage } from './MessageImage';
 import { VoiceNote } from './VoiceNote';
 import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
 import { getSignedUrl } from '@/hooks/messaging/useSignedUrl';
-import { FIGS } from '@/lib/tokens/type';
 import type { OrderedMediaItem } from '@/components/shared/media/types';
-import { IMMERSIVE_FEED_CANVAS, INK_ON_LIGHT, surfaceWithAlpha } from '@/lib/tokens/surfaces';
 import { MSG } from '@/features/messaging-dark/tokens';
 import { RoundShareCardView, CourseShareCardView } from './ShareCards';
 import type { RoundShareCard } from '@/hooks/messaging/useRoundShareCards';
+import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
+import { toast } from '@/lib/toast';
+import { MessageActionsMenu, type MenuRect } from './MessageActionsMenu';
+import { albumLayout, attachmentsOf, menuItems, metaLine, type MenuItem } from './threadRules';
 
-/**
- * MESSAGES AMBER GLASS (signed-off message-bubbles-amber-glass mock). The
- * member's own text bubble is AMBER GLASS WITH WHITE TEXT: an amber gradient
- * with an inset amber edge (box-shadow, so size is unchanged; no blur).
- * Amber otherwise appears only on the member's own score on a shared-round
- * card. Theirs are glass over the dark canvas. Reaction chips stay white.
- * §2.4 no faded colour: three solid ink values, no alpha on text.
- */
-const INK = '#F5F7F8';
-const SUB = '#A8AFB4';
-const HINT = '#7C8489';
-const HAIRLINE = 'rgba(255,255,255,0.10)';
-
-// Incoming: flat fill base (blur is an enhancement, applied via .ec-glass).
-const IN_BG = 'rgba(255,255,255,0.10)';
-const OUT_BG = 'linear-gradient(155deg, rgba(247,147,30,0.30) 0%, rgba(247,147,30,0.16) 100%)';
-const OUT_EDGE = 'inset 0 0 0 1px rgba(247,147,30,0.48)';
-const OUT_FG = MSG.INK;
-const OUT_SOFT = '#E6CDAA';
-
+const FIGS: React.CSSProperties = { fontVariantNumeric: 'tabular-nums' };
+const R_LG = 20;
+const R_SM = 6;
+export const LONG_PRESS_MS = 480;
 
 interface Props {
   message: ThreadMessage;
   isOutgoing: boolean;
   isFirstOfRun: boolean;
   isLastOfRun: boolean;
+  /** Your last non-deleted sent message: its meta line reads Sent / Seen. */
   showTicks: boolean;
   onRetry?: (clientId: string) => void;
   /** MS3 §4 — card data for a round_share message; absent renders the body. */
   roundShareCard?: RoundShareCard;
+  /** §11 the finished Seen line; absent falls back to "Sent hh:mm". */
+  seenLine?: string | null;
+  /** Group thread: the sender name sits above each run of theirs. */
+  isGroup?: boolean;
+  /** The acting actor, for the amber ring on reactions you gave. */
+  selfActor?: { actorType: string; actorId: string } | null;
+  /** §4 album: consecutive image-only messages drawn as one (message is album[0]). */
+  album?: ThreadMessage[];
+  onToggleReaction?: (message: ThreadMessage, emoji: string) => void;
+  onReply?: (message: ThreadMessage) => void;
+  onEdit?: (message: ThreadMessage) => void;
+  onDelete?: (message: ThreadMessage) => void;
+  /** Tapping a quote scrolls its original into view when loaded. */
+  onQuoteTap?: (messageId: string) => void;
 }
 
-function formatTime(iso: string): string {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+function groupReactions(rs: MessageReaction[], self: Props['selfActor']): { emoji: string; count: number; mine: boolean }[] {
+  const map = new Map<string, { count: number; mine: boolean }>();
+  for (const r of rs) {
+    const cur = map.get(r.emoji) ?? { count: 0, mine: false };
+    cur.count += 1;
+    if (self && r.actor_type === self.actorType && r.actor_id === self.actorId) cur.mine = true;
+    map.set(r.emoji, cur);
+  }
+  return Array.from(map.entries()).map(([emoji, v]) => ({ emoji, ...v }));
 }
 
-function groupReactions(rs: MessageReaction[]): { emoji: string; count: number }[] {
-  const map = new Map<string, number>();
-  for (const r of rs) map.set(r.emoji, (map.get(r.emoji) ?? 0) + 1);
-  return Array.from(map.entries()).map(([emoji, count]) => ({ emoji, count }));
-}
-
-/** Double-check (read ticks) rendered in monochrome grey. */
-const DoubleCheck: React.FC<{ color: string }> = ({ color }) => {
-  const { t } = useTranslation('messaging');
-  return (
-    <span
-      style={{ position: "relative", 
-        display: 'inline-flex',
-        alignItems: 'center',
-        color,
-        lineHeight: 0,
-      }}
-      aria-label={t('a11y.sent')}
-    >
-      <Check size={12} strokeWidth={2.5} />
-      <Check size={12} strokeWidth={2.5} style={{ position: "relative",  marginLeft: -6 }} />
-    </span>
-  );
+/** The pressed element, cloned into the menu overlay at the same size. */
+const PreviewClone: React.FC<{ node: HTMLElement }> = ({ node }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    const clone = node.cloneNode(true) as HTMLElement;
+    clone.style.maxWidth = 'none';
+    clone.style.width = '100%';
+    clone.style.height = '100%';
+    clone.style.margin = '0';
+    host.appendChild(clone);
+    return () => { host.removeChild(clone); };
+  }, [node]);
+  return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
 };
 
 export const MessageBubble: React.FC<Props> = ({
-  message,
-  isOutgoing,
-  isFirstOfRun,
-  isLastOfRun,
-  showTicks,
-  onRetry,
-  roundShareCard,
+  message, isOutgoing, isFirstOfRun, isLastOfRun, showTicks, onRetry, roundShareCard,
+  seenLine, isGroup, selfActor, album, onToggleReaction, onReply, onEdit, onDelete, onQuoteTap,
 }) => {
   const { t } = useTranslation('messaging');
   const navigate = useNavigate();
   const isDeleted = message.deleted_at != null;
-  const isSending = message.status === 'sending';
-  const isFailed = message.status === 'failed';
+  const isSystem = message.type === 'system';
+  const [showReport, setShowReport] = useState(false);
+  const [viewer, setViewer] = useState<{ items: OrderedMediaItem[]; index: number } | null>(null);
+  const [menu, setMenu] = useState<{ target: ThreadMessage; rect: MenuRect; node: HTMLElement } | null>(null);
+  const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const pressRef = useRef<number | null>(null);
+  const firedRef = useRef(false);
 
-  const bg = isOutgoing ? OUT_BG : IN_BG;
-  const fg = isOutgoing ? OUT_FG : INK;
-
-  const R_LG = 18;
-  const R_SM = 6;
-  // Flatten inner-adjacent corners for stacked runs.
   const topInner = isFirstOfRun ? R_LG : R_SM;
   const bottomInner = isLastOfRun ? R_LG : R_SM;
   const borderRadius = isOutgoing
     ? `${R_LG}px ${topInner}px ${bottomInner}px ${R_LG}px`
     : `${topInner}px ${R_LG}px ${R_LG}px ${bottomInner}px`;
 
-  const reactions = groupReactions(message.reactions ?? []);
+  // ── long-press → menu ─────────────────────────────────────────────────
+  const openMenu = (target: ThreadMessage, el: HTMLElement | null) => {
+    if (!el || menuItems(target, isOutgoing).length === 0) return;
+    const r = el.getBoundingClientRect();
+    setMenu({ target, node: el, rect: { top: r.top, left: r.left, width: r.width, height: r.height } });
+  };
+  const pressHandlers = (target: ThreadMessage, getEl: () => HTMLElement | null) => ({
+    onPointerDown: () => {
+      firedRef.current = false;
+      if (pressRef.current) window.clearTimeout(pressRef.current);
+      pressRef.current = window.setTimeout(() => { firedRef.current = true; openMenu(target, getEl()); }, LONG_PRESS_MS);
+    },
+    onPointerUp: () => { if (pressRef.current) window.clearTimeout(pressRef.current); pressRef.current = null; },
+    onPointerCancel: () => { if (pressRef.current) window.clearTimeout(pressRef.current); pressRef.current = null; },
+    onPointerLeave: () => { if (pressRef.current) window.clearTimeout(pressRef.current); pressRef.current = null; },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClickCapture: (e: React.MouseEvent) => { if (firedRef.current) { e.stopPropagation(); e.preventDefault(); firedRef.current = false; } },
+  });
 
+  const handleAction = (item: MenuItem) => {
+    const target = menu?.target ?? message;
+    setMenu(null);
+    if (item === 'copy') {
+      const body = target.body ?? '';
+      void navigator.clipboard?.writeText(body).then(
+        () => toast.success(t('toast.copied', { defaultValue: 'Copied' })),
+        () => undefined,
+      );
+      return;
+    }
+    if (item === 'report') { setShowReport(true); return; }
+    if (item === 'reply') onReply?.(target);
+    if (item === 'edit') onEdit?.(target);
+    if (item === 'delete') onDelete?.(target);
+  };
+
+  // ── system line ───────────────────────────────────────────────────────
+  if (isSystem) {
+    return (
+      <div data-msg-id={message.id} data-system-message style={{ textAlign: 'center', fontSize: 12.5, color: MSG.INK_3, lineHeight: 1.4, margin: '8px 24px 2px' }}>
+        {message.body ?? ''}
+      </div>
+    );
+  }
+
+  const albumMsgs = album && album.length > 0 ? album : null;
+  const allReactions = albumMsgs ? albumMsgs.flatMap((m) => m.reactions ?? []) : (message.reactions ?? []);
+  const reactions = groupReactions(allReactions, selfActor ?? null);
   const actions = messageActions(message.metadata, isDeleted);
 
-  const atts: MessageAttachment[] = Array.isArray(message.attachments)
-    ? (message.attachments as unknown as MessageAttachment[])
-    : [];
-  const images = atts.filter((a) => a && a.kind === 'image');
-  const voices = atts.filter((a) => a && a.kind === 'voice');
-  const hasMedia = images.length > 0 || voices.length > 0;
+  const atts: MessageAttachment[] = attachmentsOf(message);
+  const images = atts.filter((a) => a.kind === 'image');
+  const voices = atts.filter((a) => a.kind === 'voice');
   const hasBody = !!message.body?.trim();
-  const hugMedia = hasMedia && !hasBody && !message.reply_preview;
-
   const reply = message.reply_preview;
-  const replyRule = isOutgoing ? 'rgba(247,147,30,0.70)' : 'rgba(255,255,255,0.28)';
-  const replyName = isOutgoing ? '#FFD9A8' : SUB;
-  const replySnippet = isOutgoing ? OUT_SOFT : HINT;
+  const imageOnly = images.length > 0 && voices.length === 0 && !hasBody && !reply;
+  const voiceOnly = voices.length > 0 && images.length === 0 && !hasBody && !reply;
 
-
-  const [showReport, setShowReport] = useState(false);
-  const [viewer, setViewer] = useState<{ items: OrderedMediaItem[]; index: number } | null>(null);
-
-  const openViewer = async (tappedIndex: number, fallbackUrl: string) => {
-    // Resolve signed URLs (or reuse localUrl) for every image in this message.
+  const openViewer = async (list: MessageAttachment[], tappedIndex: number, fallbackUrl: string) => {
     const resolved = await Promise.all(
-      images.map(async (att, i): Promise<OrderedMediaItem | null> => {
+      list.map(async (att, i): Promise<OrderedMediaItem | null> => {
         let url: string | null = att.localUrl ?? null;
         if (!url && att.path) url = await getSignedUrl(att.path);
         if (!url && i === tappedIndex) url = fallbackUrl;
         if (!url) return null;
-        return {
-          id: att.path ?? att.localUrl ?? `img-${i}`,
-          type: 'image',
-          previewUrl: url,
-          order: i,
-        };
+        return { id: att.path ?? att.localUrl ?? `img-${i}`, type: 'image', previewUrl: url, order: i };
       }),
     );
     const items = resolved.filter((x): x is OrderedMediaItem => x !== null);
     if (items.length === 0) return;
-    const adjustedIndex = Math.max(
-      0,
-      items.findIndex((it) => it.order === tappedIndex),
-    );
-    setViewer({ items, index: adjustedIndex === -1 ? 0 : adjustedIndex });
+    const idx = items.findIndex((it) => it.order === tappedIndex);
+    setViewer({ items, index: idx < 0 ? 0 : idx });
   };
 
-  const bubbleBody = (
-    <div
-      className={!isOutgoing && !isDeleted && !hugMedia ? 'ec-glass' : undefined}
+  // ── quote ─────────────────────────────────────────────────────────────
+  const quotesYou = !!reply && !!selfActor && reply.sender_actor_type === selfActor.actorType && reply.sender_actor_id === selfActor.actorId;
+  const quote = reply ? (
+    <button
+      type="button"
+      data-reply-quote
+      onClick={(e) => { e.stopPropagation(); onQuoteTap?.(reply.id); }}
+      className="active:opacity-60"
       style={{
-        position: 'relative',
-        maxWidth: '78%',
-          /* §4.3 A ONE-WORD MESSAGE IS A BUBBLE, NOT A DISC. The floor plus the
-             fixed radius means "Hi" comes out as a short rounded rectangle. */
-          minWidth: isDeleted || hugMedia ? 0 : 58,
-          background: isDeleted || hugMedia ? 'transparent' : bg,
-          boxShadow: isOutgoing && !isDeleted && !hugMedia ? OUT_EDGE : undefined,
-          color: fg,
-          borderRadius,
-          padding: isDeleted ? '0' : hugMedia ? '0' : '8px 12px',
-
-          border: isDeleted
-            ? `0.5px dashed ${HAIRLINE}`
-            : !isOutgoing && !hugMedia
-              ? `0.5px solid ${HAIRLINE}`
-              : 'none',
-          opacity: isSending ? 0.7 : 1,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: hugMedia ? 0 : 4,
-          wordBreak: 'break-word',
-        }}
+        display: 'block', width: 'auto', textAlign: 'left', border: 'none', cursor: 'pointer',
+        padding: '7px 10px', borderRadius: 12, margin: '-1px -4px 6px', minWidth: 0,
+        background: isOutgoing ? 'rgba(10,10,12,0.28)' : 'rgba(255,255,255,0.07)',
+        borderLeft: `3px solid ${isOutgoing ? MSG.AMBER_SOFT : quotesYou ? MSG.AMBER : MSG.INK_2}`,
+      }}
+    >
+      <span
+        className="truncate"
+        style={{ display: 'block', fontSize: 12.5, fontWeight: 600, lineHeight: 1.3, color: isOutgoing ? MSG.AMBER_SOFT : quotesYou ? MSG.AMBER : MSG.INK_2 }}
       >
-        {isDeleted ? (
-          <span
-            style={{ position: "relative", 
-              padding: '8px 12px',
-              fontSize: 14,
-              lineHeight: 1.4,
-              fontStyle: 'italic',
-              color: SUB,
-            }}
-          >
-            {t('bubble.deleted')}
-          </span>
-        ) : (
-          <>
-            {reply ? (
-              <div
-                style={{ position: "relative", 
-                  borderLeft: `2px solid ${replyRule}`,
-                  paddingLeft: 8,
-                  marginBottom: 2,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 2,
-                  minWidth: 0,
-                }}
-              >
-                <span
-                  style={{ position: "relative", 
-                    fontSize: 12,
-                    fontWeight: isOutgoing ? 600 : 500,
-                    color: replyName,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {reply.sender_name ?? t('bubble.unknownSender')}
+        {quotesYou && !isOutgoing ? t('shared.you', { defaultValue: 'You' }) : reply.sender_name ?? t('bubble.unknownSender', { defaultValue: 'Deleted member' })}
+      </span>
+      <span
+        className="truncate"
+        style={{ display: 'block', fontSize: 13, lineHeight: 1.3, color: isOutgoing ? '#F1DFC9' : MSG.INK_2, maxWidth: '100%' }}
+      >
+        {reply.deleted ? t('bubble.deleted', { defaultValue: 'Message deleted' }) : reply.body?.trim() || `[${reply.type}]`}
+      </span>
+    </button>
+  ) : null;
+
+  // ── the bubble ────────────────────────────────────────────────────────
+  const glassClass = isDeleted || imageOnly ? undefined : isOutgoing ? 'msg-glass-mine' : 'msg-glass-theirs';
+  let inner: React.ReactNode;
+  if (isDeleted) {
+    inner = isOutgoing ? t('bubble.deletedMine', { defaultValue: 'You deleted this message' }) : t('bubble.deleted', { defaultValue: 'Message deleted' });
+  } else if (albumMsgs) {
+    const cells = albumMsgs.flatMap((m) => attachmentsOf(m).filter((a) => a.kind === 'image').map((att) => ({ m, att })));
+    const layout = albumLayout(cells.length);
+    inner = (
+      <div
+        data-testid="message-album"
+        data-album-count={cells.length}
+        style={{ display: 'grid', gridTemplateColumns: '119px 119px', gridAutoRows: cells.length === 2 ? '160px' : '119px', gap: 2, width: 240, borderRadius, overflow: 'hidden' }}
+      >
+        {layout.map((cell, i) => {
+          const { m, att } = cells[i];
+          let cellEl: HTMLDivElement | null = null;
+          return (
+            <div
+              key={att.path ?? att.localUrl ?? i}
+              ref={(el) => { cellEl = el; }}
+              data-album-cell={i}
+              style={{ position: 'relative', gridRow: `${cell.row} / span ${cell.rowSpan}`, gridColumn: cell.col, width: cell.w, height: cell.h }}
+              {...pressHandlers(m, () => cellEl)}
+            >
+              <MessageImage
+                attachment={att}
+                isOutgoing={isOutgoing}
+                radius="0"
+                cell={{ w: cell.w, h: cell.h }}
+                onOpen={(url) => void openViewer(cells.map((c) => c.att), i, url)}
+                onRetry={() => { if (onRetry && m.client_id) onRetry(m.client_id); }}
+              />
+              {cell.more ? (
+                <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10,10,12,0.55)', color: MSG.INK, fontSize: 22, fontWeight: 700, pointerEvents: 'none' }}>
+                  +{cell.more}
                 </span>
-                <span
-                  className="truncate"
-                  style={{ position: "relative", 
-                    fontSize: 12,
-                    color: replySnippet,
-                    lineHeight: 1.3,
-                    maxWidth: '100%',
-                  }}
-                >
-                  {reply.deleted
-                    ? t('bubble.deleted')
-                    : reply.body?.trim() || `[${reply.type}]`}
-                </span>
-              </div>
-            ) : null}
-
-            {images.length > 0 ? (
-              <div
-                style={{ position: "relative", 
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 4,
-                  borderRadius: hugMedia ? 12 : 0,
-                  overflow: 'hidden',
-                }}
-              >
-                {images.map((att, i) => (
-                  <MessageImage
-                    key={att.path ?? att.localUrl ?? i}
-                    attachment={att}
-                    isOutgoing={isOutgoing}
-                    onOpen={(url) => openViewer(i, url)}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            {voices.length > 0 ? (
-              <div
-                style={{ position: "relative", 
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 4,
-                  padding: hugMedia ? '6px 8px' : 0,
-                }}
-              >
-                {voices.map((att, i) => (
-                  <VoiceNote
-                    key={att.path ?? att.localUrl ?? i}
-                    attachment={att}
-                    isOutgoing={isOutgoing}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            {hasBody ||
-            message.type === 'text' ||
-            message.type === 'system' ? (
-              <span
-                style={{ position: "relative", 
-                  fontSize: 14,
-                  lineHeight: 1.4,
-                  whiteSpace: 'pre-wrap',
-                  color: fg,
-                  padding: hugMedia ? '4px 8px 6px' : 0,
-                }}
-              >
-                {message.type === 'text' || message.type === 'system'
-                  ? message.body ?? ''
-                  : message.body ?? ''}
-                {message.edited_at ? (
-                  <span
-                    style={{ position: "relative", 
-                      color: isOutgoing ? OUT_SOFT : HINT,
-                      fontSize: 11,
-                      marginLeft: 6,
-                    }}
-                  >
-                    {t('bubble.edited')}
-                  </span>
-                ) : null}
-              </span>
-            ) : null}
-
-            {actions.length > 0 ? (
-              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column' }}>
-              {actions.map((action, index) => (
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    );
+  } else {
+    inner = (
+      <>
+        {quote}
+        {images.map((att, i) => (
+          <MessageImage
+            key={att.path ?? att.localUrl ?? i}
+            attachment={att}
+            isOutgoing={isOutgoing}
+            radius={imageOnly ? borderRadius : '12px'}
+            onOpen={(url) => void openViewer(images, i, url)}
+            onRetry={() => { if (onRetry && message.client_id) onRetry(message.client_id); }}
+          />
+        ))}
+        {voices.map((att, i) => (
+          <VoiceNote key={att.path ?? att.localUrl ?? i} attachment={att} isOutgoing={isOutgoing} />
+        ))}
+        {hasBody || message.type === 'text' ? (
+          <span style={{ whiteSpace: 'pre-wrap', color: MSG.INK }}>{message.body ?? ''}</span>
+        ) : null}
+        {actions.length > 0 ? (
+          <div style={{ margin: '8px -14px -9px', display: 'flex', flexDirection: 'column' }}>
+            {actions.map((action, index) => (
               <Button
                 key={`${index}:${action.route}`}
                 type="button"
@@ -317,186 +290,183 @@ export const MessageBubble: React.FC<Props> = ({
                 className="w-full h-auto rounded-none active:opacity-60 [&_svg]:size-[14px]"
                 style={{
                   position: 'relative',
-                  minHeight: 40,
-                  padding: index === actions.length - 1 ? '10px 0 4px' : '10px 0',
-                  borderTop: `0.5px solid ${isOutgoing ? 'rgba(247,147,30,0.35)' : HAIRLINE}`,
+                  padding: '11px 14px',
                   background: 'transparent',
                   border: 'none',
                   borderTopWidth: '0.5px',
                   borderTopStyle: 'solid',
-                  borderTopColor: isOutgoing ? 'rgba(247,147,30,0.35)' : HAIRLINE,
+                  borderTopColor: MSG.RULE,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 8,
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: fg,
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: MSG.INK,
                   cursor: 'pointer',
                   textAlign: 'left',
                 }}
               >
                 <span>{action.label}</span>
-                <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+                <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" color={MSG.INK_3} />
               </Button>
-              ))}
-              </div>
-            ) : null}
-          </>
+            ))}
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
-        )}
-      </div>
+  const bubbleBody = (
+    <div
+      ref={bubbleRef}
+      className={glassClass}
+      data-bubble={isOutgoing ? 'mine' : 'theirs'}
+      style={{
+        position: 'relative',
+        maxWidth: '78%',
+        minWidth: isDeleted || imageOnly || albumMsgs ? 0 : 44,
+        color: MSG.INK,
+        borderRadius,
+        padding: isDeleted ? '9px 14px' : imageOnly || albumMsgs || voiceOnly ? 0 : '9px 14px',
+        background: isDeleted || imageOnly || albumMsgs ? 'transparent' : undefined,
+        border: isDeleted ? '1px dashed #3A3A42' : undefined,
+        fontSize: isDeleted ? 14 : 15,
+        fontWeight: 400,
+        lineHeight: 1.4,
+        letterSpacing: '-0.008em',
+        ...(isDeleted ? { color: MSG.INK_3 } : null),
+        display: 'flex',
+        flexDirection: 'column',
+        gap: imageOnly ? 4 : 0,
+        wordBreak: 'break-word',
+        overflow: imageOnly ? 'hidden' : undefined,
+      }}
+    >
+      {inner}
+    </div>
   );
 
-  /* MS3 §4–§5 — share types draw a card when its data is there, else the body
-     in a normal bubble (read failed, round deleted, not the sender's, missing
-     course). */
   const courseShareId =
     message.type === 'course_share' && !isDeleted
       ? ((message.metadata as { course_id?: unknown } | null)?.course_id as string | undefined)
       : undefined;
   const shareContent =
     message.type === 'round_share' && !isDeleted && roundShareCard ? (
-      <RoundShareCardView
-        card={roundShareCard}
-        isOutgoing={isOutgoing}
-        senderUserId={message.sender_user_id ?? null}
-      />
+      <div ref={bubbleRef} style={{ display: 'contents' }}>
+        <RoundShareCardView card={roundShareCard} isOutgoing={isOutgoing} senderUserId={message.sender_user_id ?? null} radius={borderRadius} />
+      </div>
     ) : courseShareId ? (
-      <CourseShareCardView courseId={courseShareId} isOutgoing={isOutgoing} fallback={bubbleBody} />
+      <CourseShareCardView courseId={courseShareId} isOutgoing={isOutgoing} fallback={bubbleBody} radius={borderRadius} />
     ) : (
       bubbleBody
     );
 
+  const hasMenu = menuItems(message, isOutgoing).length > 0;
+  const meta = isLastOfRun || message.edited_at || message.status === 'failed' || message.status === 'sending'
+    ? metaLine({ message, isOutgoing, isLastOfRun, isLastSent: showTicks, seenLine, t: t as never })
+    : null;
+
+  const wrapperProps = hasMenu && !albumMsgs
+    ? {
+        'aria-haspopup': 'menu' as const,
+        tabIndex: 0,
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); openMenu(message, bubbleRef.current); } },
+        ...pressHandlers(message, () => bubbleRef.current),
+        style: { WebkitUserSelect: 'none' as const, userSelect: 'none' as const, WebkitTouchCallout: 'none' as const, maxWidth: '100%', display: 'flex', flexDirection: 'column' as const, alignItems: isOutgoing ? 'flex-end' as const : 'flex-start' as const, width: '100%', outline: 'none' },
+      }
+    : { style: { maxWidth: '100%', display: 'flex', flexDirection: 'column' as const, alignItems: isOutgoing ? 'flex-end' as const : 'flex-start' as const, width: '100%' } };
+
   return (
     <div
+      data-msg-id={message.id}
       className="w-full flex flex-col"
-      style={{ position: "relative",
+      style={{
+        position: 'relative',
         alignItems: isOutgoing ? 'flex-end' : 'flex-start',
         marginTop: isFirstOfRun ? 10 : 3,
-        /* MS1 §7 — the incoming row carries 16px left padding so the sender
-           avatar sits fully inside the screen (it was clipped to a sliver). */
         paddingLeft: isOutgoing ? 0 : 16,
       }}
     >
-      {/* MS1 §7 — incoming bubbles sit beside the sender's 28px avatar (shown
-          on the last bubble of a run; the slot is reserved either way so the
-          bubbles of one sender stay aligned, in group threads too). */}
+      {isGroup && !isOutgoing && isFirstOfRun ? (
+        <div data-group-sender style={{ fontSize: 12, fontWeight: 600, color: MSG.INK_2, margin: '0 0 4px 36px' }}>
+          <InlineProMemberName userId={message.sender_actor_type === 'personal' ? message.sender_user_id : null}>
+            {message.sender_name ?? ''}
+          </InlineProMemberName>
+        </div>
+      ) : null}
       {!isOutgoing ? (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', maxWidth: '100%' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', maxWidth: '100%', width: '100%' }}>
           <div data-testid="incoming-avatar-slot" style={{ width: 28, height: 28, flex: 'none' }}>
             {isLastOfRun ? (
-              <SquircleAvatar
-                src={message.sender_avatar_url}
-                userId={message.sender_user_id ?? undefined}
-                alt={message.sender_name ?? ''}
-                size={28}
-                hairlineRing
-              />
+              <SquircleAvatar src={message.sender_avatar_url} userId={message.sender_user_id ?? undefined} alt={message.sender_name ?? ''} size={28} hairlineRing />
             ) : null}
           </div>
-          {shareContent}
+          <div {...wrapperProps} style={{ ...wrapperProps.style, flex: 1, minWidth: 0 }}>{shareContent}</div>
         </div>
       ) : (
-        shareContent
+        <div {...wrapperProps}>{shareContent}</div>
       )}
 
       {reactions.length > 0 && !isDeleted ? (
         <div
-          className="flex flex-wrap gap-1"
-          style={{ position: "relative", 
-            marginTop: 4,
+          data-testid="reaction-row"
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 4,
+            marginTop: -8,
             justifyContent: isOutgoing ? 'flex-end' : 'flex-start',
+            paddingRight: isOutgoing ? 10 : 0,
+            paddingLeft: isOutgoing ? 0 : 46,
           }}
         >
           {reactions.map((r) => (
-            <span
+            <button
               key={r.emoji}
-              className="inline-flex items-center"
-              style={{ position: "relative", 
-                // MICRO_BRIEF_MESSAGES_LEFTOVERS §1, option (a): the chip is an
-                // ACCENT. The white fill stays — emoji are full-colour glyphs and
-                // white is the one ground they read on. What was wrong is the
-                // RELATIONSHIP: a black-alpha hairline is invisible on the
-                // incoming bubble's dark ground, and INK (near-white) was set as
-                // the chip's text colour ON a white fill. The chip now takes the
-                // bubble's context: an edge only where there is something to
-                // separate it from, and dark ink because its ground is white.
-                background: '#FFFFFF',
-                border: isOutgoing ? `0.5px solid ${surfaceWithAlpha(IMMERSIVE_FEED_CANVAS, 0.12)}` : 'none',
-                borderRadius: 11,
-                padding: '1px 7px',
-                fontSize: 12,
-                lineHeight: '18px',
-                color: INK_ON_LIGHT,
-                gap: 3,
+              type="button"
+              data-reaction-chip={r.emoji}
+              aria-pressed={r.mine}
+              className="active:opacity-60"
+              onClick={() => onToggleReaction?.(message, r.emoji)}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 3,
+                height: 24, padding: '0 8px', borderRadius: 12, border: 'none',
+                background: '#26262D',
+                boxShadow: r.mine ? `0 0 0 2px ${MSG.BLACK}, inset 0 0 0 1.5px ${MSG.AMBER}` : `0 0 0 2px ${MSG.BLACK}`,
+                fontSize: 13, lineHeight: '24px', cursor: 'pointer',
               }}
             >
               <span>{r.emoji}</span>
-              {r.count > 1 ? <span style={{ position: "relative",  ...FIGS, color: 'rgba(5,7,10,0.55)' }}>{r.count}</span> : null}
-            </span>
+              {r.count > 1 ? <span style={{ ...FIGS, fontSize: 11.5, fontWeight: 700, color: MSG.INK_2 }}>{r.count}</span> : null}
+            </button>
           ))}
         </div>
       ) : null}
 
-      {isLastOfRun ? (
-        <div
-          className="flex items-center gap-1.5"
-          style={{ position: "relative", 
-            marginTop: 8,
-            /* MS1 §7 — under the bubble, past the 28px avatar slot + 8px gap. */
-            paddingLeft: isOutgoing ? 0 : 36,
-            paddingRight: isOutgoing ? 4 : 0,
-          }}
-        >
-          {isFailed ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (onRetry && message.client_id) onRetry(message.client_id);
-              }}
-              className="inline-flex items-center gap-1 active:opacity-60"
-              style={{ position: "relative", 
-                color: '#DC2626',
-                // READ 11: the failed-send prompt is language.
-                fontSize: 11,
-                fontWeight: 500,
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
-              aria-label={t('action.retrySend')}
-            >
-              <AlertCircle size={11} />
-              {t('bubble.failedTapRetry')}
-            </button>
-          ) : isSending ? (
-            <Clock size={11} style={{ position: "relative",  color: HINT }} />
-          ) : null}
-          {/* READ 11: the bubble timestamp. Outside the bubble body, so no reflow. */}
-          <span style={{ position: "relative",  ...FIGS, color: HINT, fontSize: 11, lineHeight: 1 }}>
-            {formatTime(message.created_at)}
-          </span>
-          {!isOutgoing && !isDeleted ? (
-            <>
-              <span aria-hidden="true" style={{ color: HINT, fontSize: 11, lineHeight: 1 }}>·</span>
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-auto rounded-none"
-                aria-label={t('a11y.reportMessage')}
-                onClick={() => setShowReport(true)}
-                style={{ color: HINT, fontSize: 11, lineHeight: 1, fontWeight: 500, background: 'transparent', border: 'none', textDecoration: 'none', padding: '8px 4px', margin: '-8px -4px' }}
-              >
-                {t('bubble.report')}
-              </Button>
-            </>
-          ) : null}
-          {showTicks && !isFailed && !isSending ? (
-            <DoubleCheck color={HINT} />
-          ) : null}
-        </div>
+      {meta ? (
+        meta.kind === 'failed' ? (
+          <button
+            type="button"
+            data-meta-line
+            onClick={() => { if (onRetry && message.client_id) onRetry(message.client_id); }}
+            className="inline-flex items-center active:opacity-60"
+            aria-label={t('action.retrySend', { defaultValue: 'Retry send' })}
+            style={{ marginTop: 5, marginRight: 4, gap: 4, color: MSG.DANGER, fontSize: 11.5, fontWeight: 600, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}
+          >
+            <AlertCircle size={13} />
+            {meta.text}
+          </button>
+        ) : (
+          <div
+            data-meta-line
+            style={{ ...FIGS, marginTop: 5, marginLeft: isOutgoing ? 0 : 36, marginRight: isOutgoing ? 4 : 0, fontSize: 11.5, color: MSG.INK_3, lineHeight: 1.3 }}
+          >
+            {meta.text}
+          </div>
+        )
       ) : null}
 
       {!isOutgoing && !isDeleted && (
@@ -509,13 +479,21 @@ export const MessageBubble: React.FC<Props> = ({
           reportedMessageId={message.id}
         />
       )}
+      {menu ? (
+        <MessageActionsMenu
+          rect={menu.rect}
+          isOutgoing={isOutgoing}
+          items={menuItems(menu.target, isOutgoing)}
+          myEmoji={selfActor ? (menu.target.reactions ?? []).filter((r) => r.actor_type === selfActor.actorType && r.actor_id === selfActor.actorId).map((r) => r.emoji) : []}
+          preview={<PreviewClone node={menu.node} />}
+          onClose={() => setMenu(null)}
+          onReact={(emoji) => { const target = menu.target; setMenu(null); onToggleReaction?.(target, emoji); }}
+          onAction={handleAction}
+        />
+      ) : null}
       {viewer
         ? createPortal(
-            <MediaPreviewViewer
-              items={viewer.items}
-              initialIndex={viewer.index}
-              onClose={() => setViewer(null)}
-            />,
+            <MediaPreviewViewer items={viewer.items} initialIndex={viewer.index} onClose={() => setViewer(null)} />,
             document.body,
           )
         : null}

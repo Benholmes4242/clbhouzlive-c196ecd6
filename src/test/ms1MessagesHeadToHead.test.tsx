@@ -263,8 +263,8 @@ describe('SharedGroundStrip', () => {
     expect(scores[0].textContent).toContain('80');
     expect(scores[1].textContent).toContain('84');
     // Winner ink, loser dimmed to rgba(248,250,252,0.42).
-    expect((scores[0] as HTMLElement).style.color).not.toBe('rgba(248, 250, 252, 0.42)');
-    expect((scores[1] as HTMLElement).style.color).toBe('rgba(248, 250, 252, 0.42)');
+    expect((scores[0] as HTMLElement).style.color).not.toBe('rgb(122, 133, 145)');
+    expect((scores[1] as HTMLElement).style.color).toBe('rgb(122, 133, 145)');
     expect(card.textContent).toContain('You won');
     expect(container.innerHTML).not.toContain(EC.AMBER);
   });
@@ -280,8 +280,8 @@ describe('SharedGroundStrip', () => {
     );
     const card = screen.getByTestId('shared-round-card');
     const scores = card.querySelectorAll('[style*="font-size: 18px"]');
-    expect((scores[0] as HTMLElement).style.color).not.toBe('rgba(248, 250, 252, 0.42)');
-    expect((scores[1] as HTMLElement).style.color).not.toBe('rgba(248, 250, 252, 0.42)');
+    expect((scores[0] as HTMLElement).style.color).not.toBe('rgb(122, 133, 145)');
+    expect((scores[1] as HTMLElement).style.color).not.toBe('rgb(122, 133, 145)');
     expect(card.textContent).toContain('halved');
   });
 

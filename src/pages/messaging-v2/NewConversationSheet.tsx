@@ -1,4 +1,3 @@
-import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE, SHEET_FIELD } from '@/lib/tokens/surfaces';
 import { AccountName } from '@/features/pro-verification/AccountName';
 /**
  * ADDENDUM TO BRIEF_MESSAGES_DARK — THE COMPOSE SHEET.
@@ -27,7 +26,7 @@ import { AccountName } from '@/features/pro-verification/AccountName';
  * search query and its ranking/debounce, the token module, the typeface.
  */
 
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/lib/toast';
@@ -35,9 +34,9 @@ import { X, Check } from 'lucide-react';
 /* RAISED field set: the sheet paints RAISED #181F28, a ground LIGHTER than the
    canvas, where 6% stops reading as a well. Explicit import by design — the
    canon never computes this from context. See lib/tokens/field.ts. */
-import { FIELD_PAINT_RAISED_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { SheetHeader } from '@/components/ui/SheetHeader';
+import { MsgSheetHeader } from './MsgSheetHeader';
+import { splitFirstMatch } from './threadRules';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
@@ -54,15 +53,10 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { canActorMessage } from '@/hooks/messaging/canActorMessage';
 import { supabase } from '@/integrations/supabase/client';
 import { MSG, MT } from '@/features/messaging-dark/tokens';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { EC } from '@/features/echo-chat/tokens';
 import type { Json } from '@/integrations/supabase/types';
 
-/** §2 the sheet's own surface — one step lighter than the canvas behind it. */
-const SHEET = EC.PANEL;
-/** The lifted tone: a selected row, the search field, the disabled action. */
-/* Brief 137: raised surfaces on the sheet canon. */
-const RAISED = SHEET_CARD;
+/** Brief 158 §7 — RAISED: a selected row, the fields, the four-ball card. */
+const RAISED = MSG.RAISED;
 
 /** How many played-with rows may fetch their course/date. */
 const CONTEXT_CAP = 8;
@@ -101,10 +95,10 @@ const RowSkeleton: React.FC = () => (
           borderBottom: `0.5px solid ${MSG.RULE}`,
         }}
       >
-        <div style={{ width: 42, height: 42, borderRadius: '34%', background: 'rgba(255,255,255,0.07)' }} />
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>
-          <div style={{ height: 10, width: '40%', borderRadius: 3, background: 'rgba(255,255,255,0.09)' }} />
-          <div style={{ height: 9, width: '58%', borderRadius: 3, background: 'rgba(255,255,255,0.06)' }} />
+        <div style={{ width: 44, height: 44, borderRadius: '34%', background: '#1C1C21' }} />
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ height: 13, width: '40%', borderRadius: 6, background: '#1C1C21' }} />
+          <div style={{ height: 11, width: '58%', borderRadius: 5, background: '#1C1C21' }} />
         </div>
       </div>
     ))}
@@ -114,13 +108,18 @@ const RowSkeleton: React.FC = () => (
 interface NewConversationSheetProps {
   open: boolean;
   onClose: () => void;
+  /** Brief 158 §2 — prefill the search (inbox "New message to …"). */
+  initialQuery?: string;
 }
 
-const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClose }) => {
+const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClose, initialQuery }) => {
   const { t } = useTranslation('messaging');
   const navigate = useNavigate();
   const actor = useMessagingActor();
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    if (open && initialQuery) setQuery(initialQuery);
+  }, [open, initialQuery]);
   const debounced = useDebouncedValue(query, 250);
   const [selected, setSelected] = useState<Candidate[]>([]);
   const [title, setTitle] = useState('');
@@ -339,11 +338,10 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
           alignItems: 'center',
           gap: 12,
           width: '100%',
-          padding: '11px 16px',
+          padding: '10px 16px',
           // §3.2 the whole row lifts when selected.
           background: selectedRow ? RAISED : 'transparent',
           border: 'none',
-          borderBottom: `0.5px solid ${MSG.RULE}`,
           textAlign: 'left',
           opacity: disabled ? 0.45 : 1,
           cursor: disabled ? 'not-allowed' : 'pointer',
@@ -353,28 +351,34 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
           src={c.avatar_url ?? undefined}
           userId={opts.userId}
           alt={c.name}
-          size={42}
+          size={44}
           hairlineRing
         />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
+            data-compose-name
             style={{
-              ...MT.NAME,
-              fontWeight: 700,
+              fontSize: 16,
+              lineHeight: '20px',
+              fontWeight: 600,
               color: MSG.INK,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
             }}
           >
-            <AccountName actorType={c.actor_type} actorId={c.actor_id} verified={c.verified}>{c.name}</AccountName>
+            <AccountName actorType={c.actor_type} actorId={c.actor_id} verified={c.verified}>{(() => {
+              const m = splitFirstMatch(c.name, debounced);
+              return m ? <>{m.before}<mark data-search-match style={{ background: 'transparent', color: MSG.AMBER }}>{m.match}</mark>{m.after}</> : c.name;
+            })()}</AccountName>
           </div>
           {/* §3.1 no context, no line. */}
           {context && (
             <div
               style={{
-                ...MT.CONTEXT,
-                marginTop: 3,
+                fontSize: 13,
+                color: MSG.INK_3,
+                marginTop: 2,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -388,11 +392,11 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
           aria-hidden
           style={{
             flexShrink: 0,
-            width: 22,
-            height: 22,
+            width: 24,
+            height: 24,
             borderRadius: 999,
-            border: `1.5px solid ${selectedRow ? '#FFFFFF' : MSG.EDGE}`,
-            background: selectedRow ? '#FFFFFF' : 'transparent',
+            border: selectedRow ? 'none' : '1.5px solid #3A3A42',
+            background: selectedRow ? MSG.INK : 'transparent',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -411,12 +415,12 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
       onClose={handleClose}
       zIndexBase={1400}
     >
-      <SheetHeader title={t('action.newMessage')} onClose={handleClose} dark />
+      <MsgSheetHeader title={t('action.newMessage', { defaultValue: 'New message' })} onClose={handleClose} />
 
       <div style={{ /* canon: sheet surface */ paddingBottom: 4 }}>
         {/* Selected chips */}
         {selected.length > 0 && (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '12px 16px 0' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 16px 10px' }}>
             {selected.map((s) => (
               <button
                 key={`${s.actor_type}:${s.actor_id}`}
@@ -426,39 +430,41 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  padding: '4px 8px 4px 4px',
-                  background: RAISED,
-                  border: `0.5px solid rgba(255,255,255,.08)`,
+                  padding: '4px 10px 4px 4px',
+                  background: '#26262D',
+                  border: 'none',
                   borderRadius: 999,
                   color: MSG.INK,
-                  fontSize: 13,
+                  fontSize: 13.5,
                   fontWeight: 600,
                 }}
               >
-                <SquircleAvatar src={s.avatar_url ?? undefined} alt={s.name} size={20} hairlineRing />
-                <AccountName actorType={s.actor_type} actorId={s.actor_id} verified={s.verified}>{s.name}</AccountName>
-                <X size={14} color={MSG.INK_3} />
+                <SquircleAvatar src={s.avatar_url ?? undefined} alt={s.name} size={22} hairlineRing />
+                <AccountName actorType={s.actor_type} actorId={s.actor_id} verified={s.verified}>{s.name.trim().split(/\s+/)[0] || s.name}</AccountName>
+                <X size={13} color={MSG.INK_3} />
               </button>
             ))}
           </div>
         )}
 
         {/* Search field */}
-        <div style={{ padding: '12px 16px' }}>
+        <div style={{ padding: '0 16px' }}>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.people')}
-            /* FIELD CANON (lib/tokens/field.ts). Was RAISED (#181F28, an opaque
-               panel) with a 0.5px EDGE hairline. Height is padding-derived
-               (~46px); stands alone. */
-            className={`${FIELD_PAINT_RAISED_CLASS} ${FIELD_PLACEHOLDER_CLASS}`}
+            className="msg-composer-field"
             style={{
               width: '100%',
-              padding: '12px 14px',
+              height: 44,
+              borderRadius: 13,
+              background: RAISED,
+              border: 'none',
+              padding: '0 14px',
               color: MSG.INK,
-              fontSize: 15,
+              caretColor: MSG.INK,
+              fontSize: 15.5,
               outline: 'none',
             }}
           />
@@ -468,7 +474,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
         {showFourball && fourballLine && (
           <div
             data-testid="fourball-card"
-            style={{ margin: '14px 16px 0', background: SHEET_CARD, border: `1px solid ${SHEET_CARD_EDGE}`, borderRadius: 16, padding: 14 }}
+            style={{ margin: '14px 16px 0', background: RAISED, borderRadius: 18, padding: 14 }}
           >
             <div style={{ display: 'flex' }}>
               {fourballMembers.map((m: FourballMember, i: number) => (
@@ -476,7 +482,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                   key={m.user_id}
                   style={{
                     marginLeft: i === 0 ? 0 : -8,
-                    boxShadow: `0 0 0 1.5px ${SHEET_CARD}`,
+                    boxShadow: `0 0 0 2px ${RAISED}`,
                     borderRadius: '34%',
                     lineHeight: 0,
                   }}
@@ -485,13 +491,13 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                     src={m.profile_photo_url ?? undefined}
                     userId={m.user_id}
                     alt={m.display_name}
-                    size={34}
+                    size={36}
                     hairlineRing
                   />
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: MSG.INK, marginTop: 10 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, color: MSG.INK, marginTop: 10 }}>
               {fourballMembers.length === 3
                 ? t('compose.lastFourball', { defaultValue: 'Your last four-ball' })
                 : t('compose.lastThreeball', { defaultValue: 'Your last three-ball' })}
@@ -504,14 +510,14 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               className="active:opacity-80"
               style={{
                 marginTop: 12,
-                height: 36,
+                height: 38,
                 padding: '0 18px',
                 borderRadius: 999,
                 border: 'none',
-                background: '#FFFFFF',
+                background: MSG.INK,
                 color: MSG.BLACK,
-                fontSize: 14,
-                fontWeight: 600,
+                fontSize: 14.5,
+                fontWeight: 700,
                 opacity: busy ? 0.6 : 1,
               }}
             >
@@ -522,20 +528,23 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
 
         {/* Group title (only when 2+ selected) */}
         {selected.length >= 2 && (
-          <div style={{ padding: '0 16px 12px' }}>
+          <div style={{ padding: '10px 16px 0' }}>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t('group.namePlaceholder')}
-              /* FIELD CANON (lib/tokens/field.ts) — group-title field, same
-                 construction as the people search above it. */
-              className={`${FIELD_PAINT_RAISED_CLASS} ${FIELD_PLACEHOLDER_CLASS}`}
+              className="msg-composer-field"
               style={{
                 width: '100%',
-                padding: '12px 14px',
+                height: 44,
+                borderRadius: 13,
+                background: RAISED,
+                border: 'none',
+                padding: '0 14px',
                 color: MSG.INK,
-                fontSize: 15,
+                caretColor: MSG.INK,
+                fontSize: 15.5,
                 outline: 'none',
               }}
             />
@@ -548,7 +557,6 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             maxHeight: '50dvh',
             overflowY: 'auto',
             WebkitOverflowScrolling: 'touch',
-            borderTop: `0.5px solid ${MSG.RULE}`,
           }}
         >
           {debounced.trim().length === 0 ? (
@@ -561,7 +569,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               </div>
             ) : (
               <>
-                <div style={{ ...MT.EYEBROW, color: A.INK, padding: '12px 16px 6px' }}>
+                <div style={{ ...MT.EYEBROW, letterSpacing: '0.14em', color: MSG.INK, padding: '18px 16px 6px' }}>
                   {t('compose.playedWith', { defaultValue: 'Played with' })}
                 </div>
                 {playedWith.members.map((m) =>
@@ -619,11 +627,11 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            padding: '12px 16px 4px',
+            padding: '10px 16px 0',
             borderTop: `0.5px solid ${MSG.RULE}`,
           }}
         >
-          <div style={{ ...MT.CONTEXT, flex: 1, minWidth: 0 }}>{footerLabel}</div>
+          <div style={{ fontSize: 12.5, color: MSG.INK_3, flex: 1, minWidth: 0 }}>{footerLabel}</div>
           <button
             type="button"
             disabled={!actionEnabled}
@@ -631,12 +639,13 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             className="active:opacity-80"
             style={{
               flexShrink: 0,
-              background: actionEnabled ? '#FFFFFF' : RAISED,
+              background: actionEnabled ? MSG.INK : '#26262D',
               color: actionEnabled ? MSG.BLACK : MSG.INK_3,
-              border: actionEnabled ? 'none' : `0.5px solid rgba(255,255,255,.08)`,
-              fontSize: 14,
+              border: 'none',
+              fontSize: 14.5,
               fontWeight: 700,
-              padding: '11px 18px',
+              height: 38,
+              padding: '0 18px',
               borderRadius: 999,
             }}
           >

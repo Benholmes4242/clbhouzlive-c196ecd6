@@ -31,9 +31,10 @@ import { shortCourseName } from '@/lib/courses/shortCourseName';
 import { MSG } from '@/features/messaging-dark/tokens';
 import type { SharedGround } from '@/hooks/messaging/useSharedGround';
 
-const CARD_BG = '#17171B';
-const CARD_EDGE = 'rgba(255,255,255,0.08)';
-const DIM = 'rgba(248,250,252,0.42)';
+// Brief 158 §3 — card tokens; DIM is INK_3 everywhere in the strip.
+const CARD_BG = MSG.CARD;
+const CARD_EDGE = MSG.EDGE;
+const DIM = MSG.INK_3;
 
 interface Props {
   ground: SharedGround;

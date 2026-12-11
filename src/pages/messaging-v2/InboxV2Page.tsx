@@ -32,27 +32,34 @@ import { MemberRailTile } from './MemberRailTile';
 import { formatDayMonthShortGB } from '@/i18n/format';
 import { safeLocalStorage } from '@/utils/safeLocalStorage';
 import { isSpeakableThread } from './messagePreview';
+import { unreadChipValue } from './threadRules';
+import { useInboxLastSenders } from '@/hooks/messaging/useInboxLastSenders';
 import { MSG, MT } from '@/features/messaging-dark/tokens';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 import '@/features/messaging-dark/messages-dark.css';
 
 type InboxFilter = 'all' | 'unread' | 'played';
 const RAIL_CAP = 8;
 
 const SkeletonRow: React.FC = () => (
-  <div className="msg-row msg-row-sep" style={{ pointerEvents: 'none' }}>
-    <div
-      style={{
-        width: 46,
-        height: 46,
-        borderRadius: '34%',
-        background: 'rgba(255,255,255,0.07)',
-      }}
-    />
-    <div className="flex-1 flex flex-col" style={{ gap: 7 }}>
-      <div style={{ height: 10, width: '38%', borderRadius: 3, background: 'rgba(255,255,255,0.09)' }} />
-      <div style={{ height: 9, width: '66%', borderRadius: 3, background: 'rgba(255,255,255,0.06)' }} />
+  <div className="msg-row msg-inbox-row" data-testid="inbox-skeleton-row" style={{ pointerEvents: 'none', position: 'relative', height: 'auto', padding: '11px 16px', gap: 13 }}>
+    <div style={{ width: 52, height: 52, borderRadius: '34%', background: '#1C1C21', flex: 'none' }} />
+    <div className="flex-1 flex flex-col" style={{ gap: 8 }}>
+      <div style={{ height: 13, width: '38%', borderRadius: 6, background: '#1C1C21' }} />
+      <div style={{ height: 11, width: '66%', borderRadius: 5, background: '#1C1C21' }} />
     </div>
+  </div>
+);
+
+const OUTLINE_BTN: React.CSSProperties = {
+  marginTop: 18, color: MSG.INK, fontSize: 14, fontWeight: 700, padding: '10px 18px',
+  borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent',
+};
+
+const StateBlock: React.FC<{ title: string; body: string; children?: React.ReactNode; testId?: string }> = ({ title, body, children, testId }) => (
+  <div data-testid={testId} className="flex flex-col items-center justify-center text-center" style={{ padding: '72px 32px' }}>
+    <p style={{ color: MSG.INK, fontSize: 17, fontWeight: 700, margin: 0 }}>{title}</p>
+    <p style={{ color: MSG.INK_2, fontSize: 14, margin: '6px 0 0', lineHeight: 1.45 }}>{body}</p>
+    {children}
   </div>
 );
 
@@ -60,6 +67,7 @@ const InboxV2Page: React.FC = () => {
   const { t } = useTranslation(['messaging', 'common']);
   const navigate = useNavigate();
   const [composeOpen, setComposeOpen] = useState(false);
+  const [composeQuery, setComposeQuery] = useState<string | undefined>(undefined);
   const [query, setQuery] = useState('');
   /* The type chip lives in ?type= so page_view paths tell chips apart
      (usePageTracking treats a change in `type` as a screen change). */
@@ -71,6 +79,7 @@ const InboxV2Page: React.FC = () => {
   }, [setSearchParams]);
   const { conversations, isLoading, error, refetch, hasActor } = useConversations();
   const actor = useMessagingActor();
+  const { byConversation: senders, isLoading: sendersLoading } = useInboxLastSenders(actor);
   const { user } = useSupabaseSession();
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const { start } = useStartConversation();
@@ -144,7 +153,9 @@ const InboxV2Page: React.FC = () => {
     }
     return true;
   });
-  const isFiltering = !!query.trim() || filter !== 'all';
+  const searching = !!query.trim();
+  const isFiltering = searching || filter !== 'all';
+  const unreadValue = unreadChipValue(speakable);
 
   return (
     <div className="messages-root" style={{ background: MSG.BLACK, color: MSG.INK }}>
@@ -155,80 +166,48 @@ const InboxV2Page: React.FC = () => {
           style={{ position: 'relative', background: MSG.BLACK }}
         >
 
-          <div
-            style={{
-              position: 'relative',
-              paddingTop: 'max(env(safe-area-inset-top, 0px), 47px)',
-              paddingBottom: 14,
-              paddingLeft: 14,
-              paddingRight: 14,
-            }}
-          >
-            <div className="flex items-center justify-between" style={{ minHeight: 36 }}>
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate(-1)}
-                  aria-label={t('messaging:a11y.back')}
-                  className="active:opacity-60"
-                  style={{
-                    width: 32,
-                    height: 32,
-                    marginLeft: -6,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'transparent',
-                    border: 'none',
-                    color: MSG.INK,
-                  }}
-                >
-                  <ChevronLeft size={22} />
-                </button>
-                <h1 style={{ ...MT.TITLE, margin: 0 }}>{t('messaging:title.inbox')}</h1>
-              </div>
-
-              <div className="flex items-center" style={{ gap: 2 }}>
-                <button
-                  type="button"
-                  aria-label={t('messaging:a11y.newMessage')}
-                  onClick={() => setComposeOpen(true)}
-                  className="active:opacity-60"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    marginRight: -4,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'transparent',
-                    border: 'none',
-                    color: MSG.INK,
-                  }}
-                >
-                  <PencilLine size={19} />
-                </button>
-              </div>
+          <div style={{ position: 'relative', paddingTop: 'max(env(safe-area-inset-top, 0px), 47px)' }}>
+            <div className="flex items-center justify-between" style={{ height: 44, padding: '0 6px' }}>
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                aria-label={t('messaging:a11y.back')}
+                className="active:opacity-60"
+                style={{ width: 40, height: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: MSG.INK }}
+              >
+                <ChevronLeft size={24} strokeWidth={2.3} />
+              </button>
+              <button
+                type="button"
+                aria-label={t('messaging:a11y.newMessage')}
+                onClick={() => { setComposeQuery(undefined); setComposeOpen(true); }}
+                className="active:opacity-60"
+                style={{ width: 40, height: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: MSG.INK }}
+              >
+                <PencilLine size={20} />
+              </button>
             </div>
-
+            <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.1, color: MSG.INK, margin: 0, padding: '2px 16px 0' }}>
+              {t('messaging:title.inbox')}
+            </h1>
           </div>
 
           {hasList ? (
             <>
               <div
                 style={{
-                  margin: '0 14px 11px',
-                  height: 38,
-                  borderRadius: 12,
-                  background: 'rgba(255,255,255,0.06)',
-                  border: `1px solid ${MSG.EDGE}`,
+                  margin: '12px 16px 0',
+                  height: 40,
+                  borderRadius: 13,
+                  background: MSG.RAISED,
+                  border: 'none',
                   padding: '0 12px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
                 }}
               >
-                <Search size={15} color={MSG.INK_3} />
+                <Search size={17} color={MSG.INK_3} />
                 <input
                   className="msg-input"
                   value={query}
@@ -239,36 +218,47 @@ const InboxV2Page: React.FC = () => {
                   aria-label={t('messaging:search.threads', {
                     defaultValue: 'Search conversations',
                   })}
-                  style={{ fontSize: 14, fontWeight: 500 }}
+                  style={{ fontSize: 15.5, fontWeight: 400, color: MSG.INK }}
                 />
+                {query ? (
+                  <button
+                    type="button"
+                    aria-label={t('messaging:search.clear', { defaultValue: 'Clear search' })}
+                    onClick={() => setQuery('')}
+                    className="active:opacity-60"
+                    style={{ width: 20, height: 20, borderRadius: 10, background: '#3A3A42', border: 'none', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: MSG.RAISED }}
+                  >
+                    <X size={12} strokeWidth={3} />
+                  </button>
+                ) : null}
               </div>
 
-              {starterKind === 'played' ? (
+              {starterKind === 'played' && !searching ? (
                 <div
                   className="no-scrollbar"
                   style={{
                     display: 'flex',
-                    gap: 13,
                     overflowX: 'auto',
                     WebkitOverflowScrolling: 'touch',
-                    padding: '2px 14px 14px',
-                    alignItems: 'flex-end',
+                    padding: '16px 16px 2px',
+                    gap: 12,
+                    alignItems: 'flex-start',
                   }}
                 >
                   <button
                     type="button"
-                    onClick={() => setComposeOpen(true)}
+                    onClick={() => { setComposeQuery(undefined); setComposeOpen(true); }}
                     aria-label={t('messaging:a11y.newMessage')}
                     className="active:opacity-60"
-                    style={{ width: 62, flex: 'none', background: 'transparent', border: 'none', padding: 0, textAlign: 'center' }}
+                    style={{ width: 64, flex: 'none', background: 'transparent', border: 'none', padding: 0, textAlign: 'center' }}
                   >
                     <div
                       style={{
-                        width: 56,
-                        height: 56,
+                        width: 58,
+                        height: 58,
                         margin: '0 auto',
-                        borderRadius: 17,
-                        border: '1px dashed rgba(255,255,255,0.28)',
+                        borderRadius: '34%',
+                        border: '1.5px dashed #3A3A42',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -277,7 +267,7 @@ const InboxV2Page: React.FC = () => {
                     >
                       <Plus size={20} />
                     </div>
-                    <div style={{ marginTop: 5, fontSize: 11, color: MSG.INK_2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ marginTop: 6, fontSize: 12, fontWeight: 600, color: MSG.INK_2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {t('messaging:rail.start', { defaultValue: 'Start' })}
                     </div>
                   </button>
@@ -295,24 +285,28 @@ const InboxV2Page: React.FC = () => {
                         label={m.name.split(' ')[0]}
                         subLabel={date ? formatDayMonthShortGB(date) : null}
                         hairlineRing
+                        width={64}
+                        avatarSize={58}
+                        nameGap={6}
+                        labelStyle={{ fontSize: 12, fontWeight: 600, color: MSG.INK }}
                       />
                     );
                   })}
                 </div>
               ) : null}
 
-              <div style={{ padding: '0 14px 11px' }}>
+              {!searching ? <div style={{ padding: '16px 16px 6px' }}>
                 <RailChips
                   ariaLabel={t('messaging:title.inbox')}
                   value={filter}
                   onChange={(v) => setFilter(v as InboxFilter)}
                   options={[
                     { id: 'all', label: t('messaging:filter.all', { defaultValue: 'All' }) },
-                    { id: 'unread', label: t('messaging:filter.unread', { defaultValue: 'Unread' }) },
+                    { id: 'unread', label: t('messaging:filter.unread', { defaultValue: 'Unread' }), value: unreadValue },
                     { id: 'played', label: t('messaging:filter.playedWith', { defaultValue: 'Played with' }) },
                   ]}
                 />
-              </div>
+              </div> : null}
             </>
           ) : null}
         </header>
@@ -339,28 +333,36 @@ const InboxV2Page: React.FC = () => {
               ))}
             </>
           ) : error ? (
-            <div
-              className="flex flex-col items-center justify-center text-center"
-              style={{ padding: '80px 24px', gap: 14 }}
+            <StateBlock
+              testId="inbox-error"
+              title={t('messaging:error.couldntLoadInbox', { defaultValue: "Couldn't load your messages" })}
+              body={t('messaging:error.checkConnection', { defaultValue: 'Check your connection and try again.' })}
             >
-              <p style={{ color: MSG.INK, fontSize: 16, fontWeight: 600, margin: 0 }}>
-                {t('messaging:error.couldntLoadInbox')}
-              </p>
+              <button type="button" onClick={() => refetch()} className="active:opacity-60" style={OUTLINE_BTN}>
+                {t('common:action.tryAgain', { defaultValue: 'Try again' })}
+              </button>
+            </StateBlock>
+          ) : visible.length === 0 && searching ? (
+            <StateBlock
+              testId="inbox-no-match"
+              title={t('messaging:search.noMatchTitle', { defaultValue: 'No conversations match' })}
+              body={t('messaging:search.noMatchBody', { defaultValue: 'Search looks at names, group names and the last message.' })}
+            >
               <button
                 type="button"
-                onClick={() => refetch()}
-                className="ec-glass--pill"
-                style={{
-                  color: MSG.INK,
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                  padding: '9px 20px',
-                  borderRadius: 999,
-                }}
+                onClick={() => { setComposeQuery(query.trim()); setComposeOpen(true); }}
+                className="active:opacity-60"
+                style={OUTLINE_BTN}
               >
-                {t('common:action.tryAgain')}
+                {t('messaging:search.newTo', { query: query.trim(), defaultValue: `New message to \u201c${query.trim()}\u201d` })}
               </button>
-            </div>
+            </StateBlock>
+          ) : visible.length === 0 && filter === 'unread' ? (
+            <StateBlock
+              testId="inbox-unread-none"
+              title={t('messaging:filter.unreadNone', { defaultValue: "You're all caught up" })}
+              body={t('messaging:filter.unreadNoneBody', { defaultValue: 'Unread conversations show here.' })}
+            />
           ) : visible.length === 0 && isFiltering ? (
             <div
               className="flex flex-col items-center justify-center text-center"
@@ -388,7 +390,7 @@ const InboxV2Page: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ ...MT.EYEBROW, color: A.INK, margin: 0 }}>
+                      <p style={{ ...MT.EYEBROW, color: MSG.INK, margin: 0 }}>
                         {t('messaging:banner.businessTitle')}
                       </p>
                       <p style={{ margin: '5px 0 0', fontSize: 13, color: MSG.INK_2, lineHeight: 1.45 }}>
@@ -444,13 +446,15 @@ const InboxV2Page: React.FC = () => {
                   key={c.conversation_id}
                   conversation={c}
                   ground={groundOf(c)}
+                  query={query}
+                  sender={sendersLoading ? null : senders[c.conversation_id] ?? null}
                 />
               ))}
             </div>
           )}
         </div>
 
-        <NewConversationSheet open={composeOpen} onClose={() => setComposeOpen(false)} />
+        <NewConversationSheet open={composeOpen} initialQuery={composeQuery} onClose={() => setComposeOpen(false)} />
       </div>
     </div>
   );

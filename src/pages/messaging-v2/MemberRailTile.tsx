@@ -21,10 +21,16 @@ interface Props {
   nameGap?: number;
   hairlineRing?: boolean;
   onClick?: () => void;
+  /** Brief 158 — avatar size (default 56 so other callers are unchanged). */
+  avatarSize?: number;
+  /** Brief 158 — the first-name line's type (default 11 INK_2). */
+  labelStyle?: React.CSSProperties;
+  /** Brief 158 — the date line's top margin (default 1). */
+  subLabelStyle?: React.CSSProperties;
 }
 
 export const MemberRailTile: React.FC<Props> = ({
-  avatarUrl, userId, name, label, subLabel, bubble, width = 62, nameGap = 5, hairlineRing, onClick,
+  avatarUrl, userId, name, label, subLabel, bubble, width = 62, nameGap = 5, hairlineRing, onClick, avatarSize = 56, labelStyle, subLabelStyle,
 }) => (
   <button
     type="button"
@@ -33,14 +39,14 @@ export const MemberRailTile: React.FC<Props> = ({
     style={{ width, flex: 'none', background: 'transparent', border: 'none', padding: 0, textAlign: 'center' }}
   >
     {bubble ?? null}
-    <div style={{ width: 56, height: 56, margin: '0 auto' }}>
-      <SquircleAvatar src={avatarUrl} alt={name} userId={userId ?? undefined} size={56} hairlineRing={hairlineRing} />
+    <div style={{ width: avatarSize, height: avatarSize, margin: '0 auto' }}>
+      <SquircleAvatar src={avatarUrl} alt={name} userId={userId ?? undefined} size={avatarSize} hairlineRing={hairlineRing} />
     </div>
-    <div style={{ marginTop: nameGap, fontSize: 11, color: MSG.INK_2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+    <div style={{ marginTop: nameGap, fontSize: 11, color: MSG.INK_2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...labelStyle }}>
       <InlineProMemberName userId={userId}>{label}</InlineProMemberName>
     </div>
     {subLabel ? (
-      <div style={{ marginTop: 1, fontSize: 11, color: MSG.INK_3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <div style={{ marginTop: 1, fontSize: 11, color: MSG.INK_3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...subLabelStyle }}>
         {subLabel}
       </div>
     ) : null}

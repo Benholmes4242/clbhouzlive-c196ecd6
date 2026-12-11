@@ -1,44 +1,44 @@
 /**
- * BRIEF_MESSAGES_ECHO_PALETTE §1 / §6 — Messages runs on Echo's palette.
+ * Brief 158 §1 — Messages' eleven named colours. Every hand-written colour in
+ * src/pages/messaging-v2 reads from MSG.
  *
- * WHAT IS TAKEN: the near-black surface, the three SOLID ink tiers, the glass
- * (imported from echo-chat.css — ONE definition, §3.1), and amber meaning
- * THE VIEWING MEMBER.
+ * AMBER MEANS YOU, AND ONLY: your bubble glass, your head-to-head figure, your
+ * score on a round you shared, your Playing off index, the ring on a reaction
+ * you gave, the quote rule when you are quoted, and search matches.
  *
- * WHAT IS NOT TAKEN: the waveform. That is Echo's mark and it does not appear
- * on this surface.
- *
- * NO FADED COLOUR (§3.3): every tone below is its own solid value. Nothing here
- * is another token at an alpha. Weight never reaches 800.
- *
- * MICRO_BRIEF_MESSAGES_TYPE_SCALE — THE FLOOR MOVED. Size never drops below 11:
- * every role in MT carries language (eyebrows, names, previews, context lines,
- * timestamps, unread counts, the small score captions), so NONE of them takes
- * the AXIS exception of 10 — messaging declares no coordinate type. The old
- * "never below 8.5px" is retired. A floor is a minimum, never a target: TITLE
- * (22), NAME (15), PREVIEW (13), BUBBLE (14.5) and SCORE (19) hold.
+ * GLASS IS ALLOWED HERE (Brief 158 supersedes the old no-glass header): the
+ * two bubble glasses are `.msg-glass-mine` / `.msg-glass-theirs` in
+ * messages-dark.css. Size never drops below 11; weight never reaches 800.
  */
 
 import type React from 'react';
-import { EC } from '@/features/echo-chat/tokens';
+import { AMBER_ON_MEDIA } from '@/lib/tokens/surfaces';
 
 export const MSG = {
-  /** The surface. Same near-black as the caddie stage. */
-  BLACK: EC.BLACK,
-  /** Ink tier 1 — unread names, unread previews, bubble body. */
-  INK: EC.INK,
-  /** Ink tier 2 — read names, secondary lines. Solid, not white at an alpha. */
-  INK_2: EC.INK_2,
-  /** Ink tier 3 — context lines, timestamps, basis. Solid. */
-  INK_3: EC.INK_3,
-  /** THE VIEWING MEMBER. Covers own bubbles (amber glass, white text) and own scores. Never chrome, never unread. */
-  AMBER: EC.AMBER,
-  /** Hairline on glass and between rows. A border, not a semantic tone. */
-  EDGE: EC.LINE,
-  /** Row separator on the near-black surface. */
-  RULE: 'rgba(255,255,255,0.07)',
-  /** Failure. The only other colour on the surface. */
+  /** The surface. */
+  BLACK: '#0A0A0C',
+  /** Names, message text, figures. */
+  INK: '#F8FAFC',
+  /** Previews, sender names in groups, record lines. */
+  INK_2: '#A9B4C0',
+  /** Times, dates, Seen, placeholders, labels. */
+  INK_3: '#7A8591',
+  /** Search, composer field, chips, sheet groups, menus. */
+  RAISED: '#1E1E23',
+  /** Round, course and head-to-head cards. */
+  CARD: '#16161A',
+  /** The 1px edge on cards. */
+  EDGE: '#26262D',
+  /** Row separator. */
+  RULE: 'rgba(255,255,255,0.08)',
+  /** YOU — see the header for the complete list of uses. */
+  AMBER: '#F7931E',
+  /** Amber on your own glass (quote rule/name in your bubble). */
+  AMBER_SOFT: AMBER_ON_MEDIA,
+  /** Not sent, failed photo, Block, Delete, Leave. */
   DANGER: '#F0616D',
+  /** A destructive row armed for its second tap. */
+  DANGER_ROW: '#2B1B1F',
 } as const;
 
 const FIGS: React.CSSProperties = { fontVariantNumeric: 'tabular-nums lining-nums' };

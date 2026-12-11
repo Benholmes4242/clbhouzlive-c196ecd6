@@ -76,6 +76,10 @@ export function useThread(conversationId: string | null) {
         queryClient.invalidateQueries({
           queryKey: ['messaging', 'thread', conversationId],
         });
+        // Brief 158 §11 — the Seen line reads move with the thread.
+        queryClient.invalidateQueries({
+          queryKey: ['messaging', 'reads', conversationId],
+        });
       }, 200);
     };
 
@@ -102,6 +106,16 @@ export function useThread(conversationId: string | null) {
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'message_reactions' },
+          scheduleInvalidate,
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'conversation_members',
+            filter: `conversation_id=eq.${conversationId}`,
+          },
           scheduleInvalidate,
         )
         .subscribe();

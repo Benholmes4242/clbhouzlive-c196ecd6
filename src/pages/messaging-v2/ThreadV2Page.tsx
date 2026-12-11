@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccountName } from '@/features/pro-verification/AccountName';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, MoreVertical } from 'lucide-react';
+import { ChevronLeft, MoreVertical, ChevronDown } from 'lucide-react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useThread } from '@/hooks/messaging/useThread';
 import { useConversations } from '@/hooks/messaging/useConversations';
@@ -11,9 +11,13 @@ import { useMessagingActor } from '@/hooks/messaging/useMessagingActor';
 import { useSendMessage } from '@/hooks/messaging/useSendMessage';
 import { useKeyboardHeight } from '@/hooks/messaging/useKeyboardHeight';
 import { MessageBubble } from './MessageBubble';
-import { Composer } from './Composer';
+import { Composer, type ComposerMode } from './Composer';
+import { computeRuns, dayLabel, groupAlbums, seenLine as buildSeenLine, typingLine } from './threadRules';
+import { useThreadReads } from '@/hooks/messaging/useThreadReads';
+import { useMessageActions } from '@/hooks/messaging/useMessageActions';
+import { useTypingPresence } from '@/hooks/messaging/useTypingPresence';
+import { GroupAvatar, otherFaces } from './GroupAvatar';
 import { ConversationSettingsSheet } from './ConversationSettingsSheet';
-import { FIGS } from '@/lib/tokens/type';
 import type {
   ConversationDetail,
   ConversationMember,
@@ -30,16 +34,15 @@ import { HeadToHeadCard } from './HeadToHeadCard';
 import { PlayingOffRail } from './PlayingOffRail';
 import { compareRouteFor } from '@/components/friend-sheet/useMemberTapResolver';
 import { formatDayMonthShortGB } from '@/i18n/format';
-import { MSG, MT } from '@/features/messaging-dark/tokens';
+import { MSG } from '@/features/messaging-dark/tokens';
 import '@/features/messaging-dark/messages-dark.css';
 
 
 
 /**
- * BRIEF_MESSAGES_ECHO_PALETTE §1 / §4 — the thread on Echo's palette.
- * Near-black surface, course photograph behind the header, scrim for
- * legibility, glass chrome, and no amber at all on this screen (§6): the
- * member's own bubble is white, the send key is white, the retry pill is ink.
+ * Brief 158 §3/§4/§11 — the thread. Owns the reads query (the Seen line is
+ * built here and handed to MessageBubble finished), the reply/edit composer
+ * mode, typing presence, albums, day lines and jump-to-latest.
  */
 const CANVAS = MSG.BLACK;
 const INK = MSG.INK;
@@ -132,61 +135,12 @@ function resolveHeaderIdentity(
 }
 
 
-interface RunFlags {
-  isFirstOfRun: boolean;
-  isLastOfRun: boolean;
-  isOutgoing: boolean;
-}
-
-const RUN_GAP_MS = 5 * 60 * 1000;
-
-function computeRuns(
-  messages: ThreadMessage[],
-  selfActorType: string | null,
-  selfActorId: string | null,
-): { flags: RunFlags[]; lastOutgoingIndex: number } {
-  const flags: RunFlags[] = [];
-  let lastOutgoingIndex = -1;
-  for (let i = 0; i < messages.length; i++) {
-    const m = messages[i];
-    const isOutgoing =
-      m.sender_actor_type === selfActorType && m.sender_actor_id === selfActorId;
-    const prev = i > 0 ? messages[i - 1] : null;
-    const next = i < messages.length - 1 ? messages[i + 1] : null;
-    const t = new Date(m.created_at).getTime();
-    const sameAsPrev =
-      !!prev &&
-      prev.sender_actor_type === m.sender_actor_type &&
-      prev.sender_actor_id === m.sender_actor_id &&
-      Math.abs(t - new Date(prev.created_at).getTime()) < RUN_GAP_MS;
-    const sameAsNext =
-      !!next &&
-      next.sender_actor_type === m.sender_actor_type &&
-      next.sender_actor_id === m.sender_actor_id &&
-      Math.abs(new Date(next.created_at).getTime() - t) < RUN_GAP_MS;
-    flags.push({
-      isFirstOfRun: !sameAsPrev,
-      isLastOfRun: !sameAsNext,
-      isOutgoing,
-    });
-    if (isOutgoing && m.deleted_at == null) lastOutgoingIndex = i;
-  }
-  return { flags, lastOutgoingIndex };
-}
-
 const SkeletonBubble: React.FC<{ side: 'left' | 'right'; w: number }> = ({ side, w }) => (
   <div
     className="w-full flex"
-    style={{ justifyContent: side === 'right' ? 'flex-end' : 'flex-start', marginTop: 10 }}
+    style={{ justifyContent: side === 'right' ? 'flex-end' : 'flex-start', marginTop: 10, paddingLeft: side === 'left' ? 36 : 0 }}
   >
-    <div
-      style={{
-        width: `${w}%`,
-        height: 34,
-        borderRadius: 16,
-        background: 'rgba(255,255,255,0.07)',
-      }}
-    />
+    <div style={{ width: `${w}%`, height: 36, borderRadius: 18, background: '#1C1C21' }} />
   </div>
 );
 
@@ -345,6 +299,81 @@ const ThreadV2Page: React.FC = () => {
   useEffect(() => { setRoundsOpen(false); }, [conversationId]);
   const roundsShown = Math.min(ground.rounds.length, 12);
 
+  // ── Brief 158 ───────────────────────────────────────────────────────────
+  const isGroup = (detail?.type ?? conv?.type) === 'group';
+  const selfActor = actor ? { actorType: actor.actorType, actorId: actor.actorId } : null;
+  const reads = useThreadReads(conversationId || null);
+  const { toggleReaction, editMessage, deleteMessage } = useMessageActions(conversationId, actor, user?.id ?? null);
+  const [mode, setMode] = useState<ComposerMode | null>(null);
+  useEffect(() => { setMode(null); }, [conversationId]);
+  const selfMember = ((detail?.members ?? []) as ConversationMember[]).find((m) => m.actor_type === actor?.actorType && m.actor_id === actor?.actorId);
+  const { typers, notifyTyping, clearActor } = useTypingPresence(conversationId || null, actor, { name: selfMember?.name ?? '', avatar_url: selfMember?.avatar_url ?? null });
+  const typingText = typingLine(typers.map((x) => x.name), t as never);
+  const albums = useMemo(() => groupAlbums(messages), [messages]);
+  const lastSent = lastOutgoingIndex >= 0 ? messages[lastOutgoingIndex] : null;
+  const seen = useMemo(() => {
+    if (!lastSent || reads.isError || !reads.data) return null;
+    return buildSeenLine({ message: lastSent, reads: reads.data, selfActorType: actor?.actorType ?? null, selfActorId: actor?.actorId ?? null, isGroup, t: t as never });
+  }, [lastSent, reads.data, reads.isError, actor, isGroup, t]);
+
+  // A message from a typer arrives: their typing ends at once.
+  const newest = messages.length ? messages[messages.length - 1] : null;
+  useEffect(() => {
+    if (newest) clearActor(newest.sender_actor_type, newest.sender_actor_id);
+  }, [newest, clearActor]);
+
+  // §3 rule under the header once the list scrolls; §4 jump to latest.
+  const [scrolled, setScrolled] = useState(false);
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
+  const [newWhileAway, setNewWhileAway] = useState(0);
+  const awayRef = useRef(false);
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      setScrolled(el.scrollTop > 0);
+      const away = el.scrollHeight - el.scrollTop - el.clientHeight > 200;
+      awayRef.current = away;
+      setAwayFromBottom(away);
+      if (!away) setNewWhileAway(0);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+  const seenNewestRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!newest) return;
+    if (seenNewestRef.current && newest.id !== seenNewestRef.current && awayRef.current) {
+      const mine = newest.sender_actor_type === actor?.actorType && newest.sender_actor_id === actor?.actorId;
+      if (!mine) setNewWhileAway((n) => n + 1);
+    }
+    seenNewestRef.current = newest.id;
+  }, [newest, actor]);
+  const jumpToLatest = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    setNewWhileAway(0);
+  };
+
+  const onQuoteTap = useCallback((id: string) => {
+    const el = scrollerRef.current?.querySelector(`[data-msg-id="${CSS.escape(id)}"]`);
+    if (el) (el as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, []);
+  const firstNameOf = (name: string | null | undefined) => (name ?? '').trim().split(/\s+/)[0] || (name ?? '');
+  const onReply = useCallback((m: ThreadMessage) => {
+    const isSelf = m.sender_actor_type === actor?.actorType && m.sender_actor_id === actor?.actorId;
+    setMode({ kind: 'reply', message: m, isSelf, name: firstNameOf(m.sender_name) });
+  }, [actor]);
+  const onEdit = useCallback((m: ThreadMessage) => setMode({ kind: 'edit', message: m }), []);
+  const onDelete = useCallback((m: ThreadMessage) => { void deleteMessage(m.id); }, [deleteMessage]);
+  const onToggleReaction = useCallback((m: ThreadMessage, emoji: string) => { void toggleReaction(m, emoji); }, [toggleReaction]);
+  const groupFaces = otherFaces(
+    ((detail?.members ?? conv?.participants ?? []) as Array<{ actor_type: string; actor_id: string; name: string | null; avatar_url: string | null }>),
+    actor?.actorType ?? null,
+    actor?.actorId ?? null,
+  );
+
 
   return (
     <div
@@ -363,6 +392,7 @@ const ThreadV2Page: React.FC = () => {
           overflow: 'hidden',
           background: CANVAS,
           flexShrink: 0,
+          borderBottom: `0.5px solid ${scrolled ? HAIRLINE : 'transparent'}`,
         }}
       >
 
@@ -371,11 +401,11 @@ const ThreadV2Page: React.FC = () => {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 4,
-              paddingTop: 'max(env(safe-area-inset-top, 0px), 47px)',
-              paddingBottom: 4,
-              paddingLeft: 6,
-              paddingRight: 6,
+              gap: 8,
+              paddingTop: 'calc(max(env(safe-area-inset-top, 0px), 47px) + 2px)',
+              paddingBottom: 8,
+              paddingLeft: 4,
+              paddingRight: 4,
             }}
           >
             <button
@@ -402,14 +432,23 @@ const ThreadV2Page: React.FC = () => {
             >
               <ChevronLeft size={24} />
             </button>
-            <div className="flex items-center gap-2.5 flex-1 min-w-0">
-              <SquircleAvatar
-                src={header.avatarUrl}
-                userId={header.userId}
-                alt={header.name}
-                size={38}
-                hairlineRing
-              />
+            <div
+              className="flex items-center gap-2.5 flex-1 min-w-0 active:opacity-60"
+              data-testid="thread-identity"
+              onClick={() => setSettingsOpen(true)}
+              style={{ cursor: 'pointer' }}
+            >
+              {isGroup ? (
+                <GroupAvatar size={36} avatarUrl={header.avatarUrl} id={header.userId} name={header.name} faces={groupFaces} />
+              ) : (
+                <SquircleAvatar
+                  src={header.avatarUrl}
+                  userId={header.userId}
+                  alt={header.name}
+                  size={36}
+                  hairlineRing
+                />
+              )}
               <div className="flex flex-col min-w-0" style={{ gap: 1 }}>
                 <div className="flex items-center gap-1.5 min-w-0">
                   {/* MS1 §2 — the thread name is 17px/600. */}
@@ -420,9 +459,9 @@ const ThreadV2Page: React.FC = () => {
                     {header.name}
                   </span></AccountName>
                 </div>
-                {/* MS1 §2 — "{count} rounds together · last {d MMM}". */}
-                <span style={{ ...MT.CONTEXT, fontSize: 12.5, fontWeight: 500, letterSpacing: 0 }}>
-                  {ground.count > 0
+                {/* MS1 §2 — "{count} rounds together · last {d MMM}"; Brief 158 §3: only when non-empty. */}
+                {(() => {
+                  const sub = ground.count > 0
                     ? ground.lastPlayDate
                       ? t('messaging:header.roundsTogetherLast', {
                           count: ground.count,
@@ -433,8 +472,11 @@ const ThreadV2Page: React.FC = () => {
                           count: ground.count,
                           defaultValue: `${ground.count} rounds together`,
                         })
-                    : header.secondary}
-                </span>
+                    : header.secondary;
+                  return sub ? (
+                    <span data-testid="thread-sub" style={{ fontSize: 12.5, fontWeight: 400, color: HINT, lineHeight: '16px', fontVariantNumeric: 'tabular-nums' }}>{sub}</span>
+                  ) : null;
+                })()}
               </div>
             </div>
             <button
@@ -506,26 +548,22 @@ const ThreadV2Page: React.FC = () => {
         ) : error ? (
           <div
             className="flex flex-col items-center justify-center text-center"
-            style={{ padding: '80px 24px', gap: 12 }}
+            data-testid="thread-error"
+            style={{ padding: '80px 24px', gap: 0 }}
           >
-            <p style={{ color: INK, fontSize: 16, fontWeight: 500, margin: 0 }}>
-              {t('messaging:error.couldntLoadThread')}
+            <p style={{ color: INK, fontSize: 17, fontWeight: 700, margin: 0 }}>
+              {t('messaging:error.couldntLoadThread', { defaultValue: "Couldn't load this conversation" })}
+            </p>
+            <p style={{ color: SUB, fontSize: 14, margin: '6px 0 0', lineHeight: 1.45 }}>
+              {t('messaging:error.checkConnection', { defaultValue: 'Check your connection and try again.' })}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
-              className="rounded-full ec-glass--pill"
-              style={{
-                /* §6 AMBER IS THE VIEWING MEMBER — not a retry button. */
-                color: INK,
-                fontSize: 14,
-                fontWeight: 600,
-
-                padding: '8px 20px',
-                border: 'none',
-              }}
+              className="active:opacity-60"
+              style={{ marginTop: 18, color: INK, fontSize: 14, fontWeight: 700, padding: '10px 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent' }}
             >
-              {t('common:action.retry')}
+              {t('common:action.tryAgain', { defaultValue: 'Try again' })}
             </button>
           </div>
         ) : messages.length === 0 ? (
@@ -597,25 +635,77 @@ const ThreadV2Page: React.FC = () => {
                 {t('common:state.loading')}
               </div>
             ) : null}
-            {messages.map((m, i) => {
+            {albums.map((group) => {
+              const i = group[0];
+              const m = messages[i];
               const f = flags[i];
+              const lastF = flags[group[group.length - 1]];
+              const isAlbum = group.length > 1;
+              const holdsLastSent = group.includes(lastOutgoingIndex);
               return (
-                <MessageBubble
-                  key={m.id}
-                  message={m}
-                  isOutgoing={f.isOutgoing}
-                  isFirstOfRun={f.isFirstOfRun}
-                  isLastOfRun={f.isLastOfRun}
-                  showTicks={f.isOutgoing && i === lastOutgoingIndex}
-                  onRetry={handleRetry}
-                  roundShareCard={roundShareCards[m.id]}
-                />
+                <React.Fragment key={m.id}>
+                  {f.startsDay ? (
+                    <div data-day-line style={{ textAlign: 'center', fontSize: 12, fontWeight: 600, color: HINT, margin: '18px 0 6px' }}>
+                      {dayLabel(new Date(m.created_at), new Date(), t as never)}
+                    </div>
+                  ) : null}
+                  <MessageBubble
+                    message={m}
+                    isOutgoing={f.isOutgoing}
+                    isFirstOfRun={f.isFirstOfRun}
+                    isLastOfRun={lastF.isLastOfRun}
+                    showTicks={f.isOutgoing && holdsLastSent}
+                    seenLine={holdsLastSent ? seen : null}
+                    onRetry={handleRetry}
+                    roundShareCard={roundShareCards[m.id]}
+                    isGroup={isGroup}
+                    selfActor={selfActor}
+                    album={isAlbum ? group.map((k) => messages[k]) : undefined}
+                    onToggleReaction={onToggleReaction}
+                    onReply={onReply}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    onQuoteTap={onQuoteTap}
+                  />
+                </React.Fragment>
               );
             })}
+            {typers.length > 0 ? (
+              <div data-testid="typing-indicator" style={{ marginTop: 10, paddingLeft: 16 }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                  <SquircleAvatar src={typers[0].avatar_url} userId={typers[0].actor_type === 'personal' ? typers[0].actor_id : undefined} alt={typers[0].name} size={28} hairlineRing />
+                  <div className="msg-glass-theirs" style={{ borderRadius: 20, padding: '13px 14px', display: 'flex', gap: 4 }}>
+                    <span className="msg-typing-dot" />
+                    <span className="msg-typing-dot" />
+                    <span className="msg-typing-dot" />
+                  </div>
+                </div>
+                {isGroup && typingText ? (
+                  <div style={{ fontSize: 11.5, color: HINT, margin: '5px 0 0 36px' }}>{typingText}</div>
+                ) : null}
+              </div>
+            ) : null}
             <div ref={bottomAnchorRef} />
           </>
         )}
         </div>
+        {awayFromBottom ? (
+          <button
+            type="button"
+            data-testid="jump-to-latest"
+            aria-label={t('messaging:a11y.jumpToLatest', { defaultValue: 'Jump to latest' })}
+            onClick={jumpToLatest}
+            className="active:opacity-60"
+            style={{ position: 'absolute', right: 14, bottom: 14 + keyboardHeight, width: 42, height: 42, borderRadius: 21, background: MSG.RAISED, border: `1px solid ${MSG.EDGE}`, color: INK, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, zIndex: 2 }}
+          >
+            <ChevronDown size={20} />
+            {newWhileAway > 0 ? (
+              <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, borderRadius: 10, padding: '0 5px', background: INK, color: MSG.BLACK, fontSize: 11.5, fontWeight: 700, lineHeight: '20px', boxShadow: `0 0 0 2px ${MSG.BLACK}`, fontVariantNumeric: 'tabular-nums' }}>
+                {newWhileAway}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
       </div>
 
 
@@ -625,6 +715,10 @@ const ThreadV2Page: React.FC = () => {
         focusOnOpen={entryRef.current?.focusComposer}
         onHeightChange={setComposerHeight}
         onAfterSend={scrollToBottom}
+        mode={mode}
+        onCancelMode={() => setMode(null)}
+        onEditSubmit={editMessage}
+        onTyping={notifyTyping}
       />
 
       <ConversationSettingsSheet

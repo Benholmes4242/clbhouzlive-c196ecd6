@@ -50,6 +50,8 @@ export function useConversations() {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: key });
+        // Brief 158 §12 — the sender prefix moves with the inbox.
+        queryClient.invalidateQueries({ queryKey: ['messaging', 'inbox-senders', actorType, actorId] });
       }, 300);
     };
 
