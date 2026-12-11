@@ -1,6 +1,34 @@
 # Brief 153 — Ruling applied; related-test STOP
 
-## Current result
+## Uploaded Part 1 — fresh verification, stopped again
+
+The uploaded Part 1 repeats the already-applied full-history gate ruling; no source or test edit was required or authorised for the separate hairline failure. The requested focused run passed **22/22 across 1 file**. The fresh related run again stopped at **7,198/7,199 across 511 files**. No retry after this failure; s1–s4 were not started. **Part 2 / Brief 154 has not started**, as explicitly required until Brief 153’s report and all four shard JSONs are committed.
+
+Commands (foreground, sequential):
+- `bunx vitest run src/test/glanceAccountRail153.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-upload-focused.json`
+- `bunx vitest related --run src/features/chrome-v2/IndexGlance.tsx src/features/chrome-v2/ConnectGlance.tsx src/features/chrome-v2/index-glance.css src/features/chrome-v2/AccountGlance.tsx src/features/chrome-v2/account-glance.css src/components/profile/hero/HeroConnectExample.tsx src/components/profile/overview/profile98.css src/features/find-people/WhoToFollowRail.tsx src/features/find-people/railOrder.ts src/pages/Clubhouse.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/brief153-upload-related.json`
+
+Evidence: `upload-focused.json`, `upload-related.json`. Exact failure, `src/test/islandsNav.test.tsx:207:36`:
+
+```text
+AssertionError: expected '' to be '1px solid var(--glance-rule)' // Object.is equality
+    at /dev-server/src/test/islandsNav.test.tsx:207:36
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runSuite (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+```
+
+No test was deleted, renamed, rewritten or added in this continuation. Suite before remains **13,320 tests / 1,107 files**; projected after remains **13,342 / 1,108**, solely the previously disclosed 22 cases in `glanceAccountRail153.test.tsx` (+22/+1). No executed full-suite after-total exists while shards are blocked. Original first-round assertions, IndexWindowChart and indexWindow remain unchanged. Awaiting a ruling for the single CSS-variable border assertion; no component change made to satisfy jsdom.
+
+---
+
+## Previous verification result
 The authorised IndexGlance-only source fix is applied. Both original failing first-round assertions are unchanged and now pass. Focused run: **22 / 22**, 0 failures. Related run: **7,198 / 7,199**, 1 failure across 511 files. Stopped at that failure; no rerun, no shard started and no existing assertion changed in this turn.
 
 ## New stop — exact error

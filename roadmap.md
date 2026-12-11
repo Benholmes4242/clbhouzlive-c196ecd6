@@ -1,7 +1,11 @@
+# Brief 154 — Clubhouse chrome
+- [ ] Start only after Brief 153 report and all four shard JSONs are committed; blocked by islandsNav.test.tsx:207.
+- [ ] Implement the signed-off islands/nav changes, run related tests and sequential committed shards, and report against Brief 153’s final totals.
+
 # Brief 153 — Glances, account, profile connect and visit ordering
 - [x] Apply the signed-off changes while preserving routes, glass, reads and follow actions.
 - [x] Apply the full-history observation gate and add three ruling regressions; focused run 22/22, original assertions unchanged.
-- [ ] Run four sequential foreground shards: related 7,198/7,199 stopped on islandsNav.test.tsx:207 CSS-variable hairline assertion; awaiting ruling.
+- [ ] Run four sequential foreground shards: related 7,198/7,199 stopped on islandsNav.test.tsx:207 CSS-variable hairline assertion; fresh uploaded Part 1 run repeats the same failure; awaiting a hairline-assertion ruling.
 - [x] Update stop/report with projected 13,342 / 1,108 (+22/+1); signed-in screenshots remain unavailable.
 
 # Nine-hole audit follow-up and approved non-venue queue filter
