@@ -23,6 +23,8 @@ The first related command was refused before running any tests: `CACError: Unkno
 Related run, sequential shards and deployments remain pending. Deployments: send-member-invite, invite-optout, and process-push-queue (it imports notifRoute.ts).
 
 ## Screen verification
+Both public `/i/BRIEF163CHECK` and `/join?ref=BRIEF163CHECK` were exercised in Chromium at 1280×1800: saved attribution and download-tap clipboard writes passed with intercepted store navigation and mocked public inviter-name reads. No real invite was created.
+
 This turn’s `lovable auth-session --json --self` refused with `failed_precondition`: the user-managed Supabase backend cannot mint a Lovable preview session. The signed-in sheet, real email delivery, real text handoff, reminders, claims and real push delivery are unverified. No credentials requested; no account created.
 
 ## Changed/deleted inventory
@@ -139,3 +141,6 @@ describe('IF1 actions and reminder gate',()=>{
  it('all failures produce no share call',async()=>{h.friends=[friend(1),friend(2)];h.create.mockResolvedValue({ok:false});mount();fireEvent.click(screen.getByRole('button',{name:'Invite all 2'}));await waitFor(()=>expect(h.error).toHaveBeenCalledWith("Couldn't create 2 invites."));expect(h.bulk).not.toHaveBeenCalled();});
  it('search filters invited and pending and hides empty groups',async()=>{h.friends=[friend(1,'Club Person',{friend_home_club:'Sundridge Park GC'}),friend(2,'Playing Person'),friend(3,'Invited Person')];h.sent=[sent(3,2)];const {container}=mount();fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Invited'}});await waitFor(()=>expect(container.querySelector('[data-invite-group="club"]')).toBeNull());expect(container.querySelector('[data-invite-group="playing"]')).toBeNull();expect(container.querySelector('[data-invite-group="invited"]')).not.toBeNull();expect(screen.getByRole('button',{name:'Invite all 2'})).toBeInTheDocument();});
 });```
+
+## Deployment configuration
+Added explicit `verify_jwt = false` for send-member-invite and invite-optout. The sender still requires a caller verified by resolveCaller before any record write; opt-out is public only for an opaque validated token, as §3b requires. process-push-queue already has this setting. No security check was removed from a handler.

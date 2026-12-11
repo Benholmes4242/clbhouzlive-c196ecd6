@@ -290,3 +290,10 @@ verify_jwt = false
 
 [functions.whs-sync-prune]
 verify_jwt = false
+
+# Member sends validate caller JWTs in resolveCaller; opt-out validates its opaque token.
+[functions.send-member-invite]
+verify_jwt = false
+
+[functions.invite-optout]
+verify_jwt = false
