@@ -44,13 +44,13 @@ describe('Tour overview band', () => {
       const view = mount(path);
       const fade = layer('island-scrim-soft');
       expect(document.querySelectorAll('[data-chrome="island-scrim-soft"]')).toHaveLength(1);
-      const before = fade?.outerHTML;
       expect(layer('island-scrim-band')).toBeNull();
       expect(layer('island-scrim-hero')).toBeNull();
       expect(layer('island-scrim')).toBeNull();
       scroll.scrolled = true;
       view.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[path]}><ChromeIsland /></MemoryRouter></QueryClientProvider>);
-      expect(layer('island-scrim-soft')?.outerHTML).toBe(before);
+      expect(layer('island-scrim-soft')).toBe(fade);
+      expect(layer('island-scrim-soft')?.style.opacity).toBe(path === '/tourhub' ? '0' : '1');
       cleanup(); scroll.scrolled = false;
     }
   });
