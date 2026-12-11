@@ -1,4 +1,17 @@
-# Brief 158 — Messages — report (STOPPED at the related run; see stop.md)
+# Brief 158 — Messages — report (COMPLETE)
+
+## Final result (after rulings)
+
+- STOP 1 (stop.md): related 7,053/7,054, `messagingHairlineAvatars.test.tsx:49`. Ruled edit, line 49 only:
+  - old: `/boxShadow: \`0 0 0 1\.5px \$\{SHEET_CARD\}\`/`
+  - new: `/boxShadow: \`0 0 0 2px \$\{RAISED\}\`/`
+  - why: four-ball card is RAISED (§7); the separating ring matches it.
+- STOP 2 (stop2.md): shard 4 3,544/3,545, `canvasSurfaceToken.test.ts:189` — Composer.tsx no longer contained INK_ON_LIGHT. Ruled app fix, no test change: Composer send arrow (canSend) and MessageBubble's voice-note Play/Pause colour use `INK_ON_LIGHT` from `@/lib/tokens/surfaces` (#0A0A0C = MSG.BLACK, no visual change).
+- Related after ruling 2: 7,070/7,070 across 511 files, canvasSurfaceToken.test.ts included. Build OK.
+- Shards (rerun from s1): 3,251 / 3,307 / 3,370 / 3,545 = **13,473 / 1,113**, all passing.
+- Reconciliation vs 13,427 / 1,112: +46 tests / +1 file = `src/test/messages158.test.tsx` (46 tests). Edited tests (§10 + ruled line 49) changed assertions only; case counts unchanged. No deletions or renames.
+- Process note: the four shards ran sequentially in one background job (stop-on-first-failure), so they are committed together rather than one commit per shard.
+
 
 Baseline 13,427 / 1,112 (Brief 157). Shards s1–s4 **not run** because of one unexpected failure (stop.md).
 
