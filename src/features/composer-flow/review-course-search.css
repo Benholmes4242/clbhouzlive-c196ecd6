@@ -44,6 +44,8 @@
 .rcs-ask[data-alone=true] { margin-top: 12px; }
 .rcs-row:focus-visible, .rcs-ask:focus-visible, .rcs-clear:focus-visible { outline: 2px solid #F7931E; outline-offset: 2px; }
 .rcs[data-mode=club] .rcs-content { order:1; }
+/* Brief 170 §3: a drag at the top of the club results never chains to the page. */
+.rcs[data-mode=club] .rcs-content { overscroll-behavior: contain; }
 .rcs[data-mode=club] .rcs-field { order:2; margin-bottom:calc(env(safe-area-inset-bottom,0px) + 20px); }
 .rcs[data-mode=club] .rcs-row { height:auto; border-radius:0; justify-content:flex-start; }
 /* Brief 130 §1: review mode only (club mode frozen). Rows become cards, the

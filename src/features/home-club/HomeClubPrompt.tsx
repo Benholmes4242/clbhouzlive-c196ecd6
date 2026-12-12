@@ -90,7 +90,7 @@ export function HomeClubPrompt({ userId }: { userId: string | undefined }) {
           </p>
           <button
             type="button"
-            onClick={() => openHomeClubPicker()}
+            onClick={() => openHomeClubPicker({ keyboardSearch: true, appearance: 'editProfile' })}
             className="mt-2.5 h-10 px-3.5 rounded-[11px] text-[13.5px] font-semibold text-white"
             style={{ background: A.AMBER }}
           >

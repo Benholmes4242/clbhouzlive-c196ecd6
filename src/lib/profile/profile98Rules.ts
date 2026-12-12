@@ -15,6 +15,7 @@ const pronounFor = (gender: string | null | undefined): Pronoun =>
   gender === 'male' ? 'his' : gender === 'female' ? 'her' : 'their';
 const capitalPronoun = (pronoun: Pronoun) => pronoun[0].toUpperCase() + pronoun.slice(1);
 
+/** Brief 170 §2: the hero never invites a home club; owner and visitor read the same line. */
 export function heroKicker(input: {
   homeClubName?: string | null;
   location?: string | null;
@@ -26,13 +27,11 @@ export function heroKicker(input: {
   const club = clean(input.homeClubName);
   if (input.proKind === 'tour_pro') {
     const line = [clean(input.proTour), club].filter(Boolean).join(' · ');
-    return line || (input.isSelf ? '+ Add your home club' : null);
+    return line || null;
   }
   if (input.proKind === 'teaching_pro') {
-    if (input.isSelf && !clean(input.proClub) && !club) return '+ Add your home club';
     return ['Teaching pro', clean(input.proClub) || club].filter(Boolean).join(' · ');
   }
-  if (input.isSelf && !club) return '+ Add your home club';
   return [club, clean(input.location)].filter(Boolean).join(' · ') || null;
 }
 

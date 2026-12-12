@@ -312,8 +312,10 @@ export function RoundTilePlot({ shape, received, scoreId }: {
   if (values.length < 2) return null;
   return (
     <div ref={rootRef} data-feed-round-plot="true" style={{ position: 'relative', marginTop: 10 }}>
+      {/* Brief 170 §6: the feat mark has its own row above the plot, so a
+          round ending at its highest to-par never draws through the word. */}
       {feat ? (
-        <span data-feed-round-feat="true" style={{ position: 'absolute', top: -2, right: 6, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 9, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: SC_FILL_GOLD }}>
+        <span data-feed-round-feat="true" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 5, height: 12, marginBottom: 4, paddingRight: 6, fontSize: 9, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: SC_FILL_GOLD }}>
           <span aria-hidden style={{ width: 6, height: 6, borderRadius: '50%', background: SC_FILL_GOLD }} />{feat.word}
         </span>
       ) : null}

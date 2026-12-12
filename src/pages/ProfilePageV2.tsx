@@ -454,9 +454,10 @@ const ProfilePageV2Content: React.FC = () => {
     profile?.id,
     isPersonal && !isSelf,
   );
-  // ROUNDS is handicap rounds; a verified tour pro has no handicap, so the
-  // tab never shows on his profile, own view included.
-  const showRoundsTab = isPersonal && !isTourPro && (isSelf || (visibleRoundCount ?? 0) > 0);
+  // ROUNDS is handicap rounds; no verified pro (tour or teaching) has a
+  // handicap, so the tab never shows on a pro's profile, own view included.
+  // A pending request keeps it until verified, as Handicap does (Brief 170 §4).
+  const showRoundsTab = isPersonal && !proMember && (isSelf || (visibleRoundCount ?? 0) > 0);
   // An unlinked tour pro's Tour tab exists only when he has recorded results;
   // this read is gated so ordinary members never pay for it.
   const unlinkedTourPro = isTourPro && !proMember?.pro_player_id;
@@ -977,7 +978,7 @@ const ProfilePageV2Content: React.FC = () => {
             rated: reviewsCountFetched && !reviewsCountError ? reviewsCount : null,
           } : undefined}
           onEditClubs={() => navigate(editRoute)}
-          onSetHomeClub={() => openHomeClubPicker()}
+          onSetHomeClub={() => openHomeClubPicker({ keyboardSearch: true, appearance: 'editProfile' })}
         /> : null;
       case 'videos':
         return isCreator && creator.data && profile?.id ? <ProfileVideosTab key={profile.id} userId={profile.id} viewerId={user?.id} summary={creator.data} /> : null;

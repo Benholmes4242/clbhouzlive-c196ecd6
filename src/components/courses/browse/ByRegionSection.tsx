@@ -214,7 +214,7 @@ export function ByRegionSection() {
           Set your home club and your own region leads this list.{' '}
           <button
             type="button"
-            onClick={() => openHomeClubPicker()}
+            onClick={() => openHomeClubPicker({ keyboardSearch: true, appearance: 'editProfile' })}
             style={{ background: 'none', border: 'none', padding: 0, color: A.INK, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
           >
             Set home club

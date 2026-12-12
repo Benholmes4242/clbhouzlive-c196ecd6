@@ -22,6 +22,7 @@
  * The keyboard lifts the tile from visualViewport and hides the nav.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { keyboardInset } from '@/lib/keyboardInset';
 import { createPortal } from 'react-dom';
 import { Camera, ChevronLeft, Image as ImageIcon, Images, Search, Star, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -69,12 +70,7 @@ interface Props {
   namedRowId?: string | null;
 }
 
-/** Height the on-screen keyboard covers, from visualViewport; 0 when it is down. */
-export function keyboardInset(innerHeight: number, vv: { height: number; offsetTop: number } | null | undefined): number {
-  if (!vv) return 0;
-  const covered = innerHeight - (vv.height + vv.offsetTop);
-  return covered > 40 ? covered : 0;
-}
+export { keyboardInset };
 
 /** Drag distance to the scrim/blur factor: 1 at rest, half at 200px. */
 export const dragFade = (dy: number) => Math.max(0, 1 - Math.max(0, dy) / (2 * PICKER_HALF_FADE_PX));

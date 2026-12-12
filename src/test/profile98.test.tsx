@@ -84,7 +84,7 @@ describe('Brief 98 pure rules', () => {
     expect(heroKicker({ homeClubName: 'Sundridge Park' })).toBe('Sundridge Park');
     expect(heroKicker({ location: 'Kent' })).toBe('Kent');
     expect(heroKicker({})).toBeNull();
-    expect(heroKicker({ location: 'Kent', isSelf: true })).toBe('+ Add your home club');
+    expect(heroKicker({ location: 'Kent', isSelf: true })).toBe('Kent');
   });
 
   it('2 glassLines uses own up/down/flat wording, the real span and plus formatting', () => {

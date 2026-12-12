@@ -1,0 +1,39 @@
+diff --git a/src/test/coach108.test.tsx b/src/test/coach108.test.tsx
+index f6a7f9b661..cdb5711826 100644
+--- a/src/test/coach108.test.tsx
++++ b/src/test/coach108.test.tsx
+@@ -64,7 +64,7 @@ const mine: MyCoach = { ...request, started_at: '2026-03-03', start_index: 8.4,
+ const section = (own = false, name = 'Thomas Muchmore', gender = 'male') => mount(<CoachingSection target={{ coachUserId: 'thomas' }} name={name} gender={gender} viewerId="viewer" isSelf={own} />);
+ describe('Brief 108 pure voice and count rules', () => {
+   it.each([{ proClub: 'Ashford', homeClubName: 'Other', expected: 'Teaching pro · Ashford' }, { homeClubName: 'Ashford', expected: 'Teaching pro · Ashford' }, { expected: 'Teaching pro' }])('teaching kicker $expected', ({ expected, ...fields }) => expect(heroKicker({ proKind: 'teaching_pro', ...fields })).toBe(expected));
+-  it('own bare pro retains the home-club invitation', () => expect(heroKicker({ proKind: 'teaching_pro', isSelf: true })).toBe('+ Add your home club'));
++  it('own bare teaching pro reads Teaching pro', () => expect(heroKicker({ proKind: 'teaching_pro', isSelf: true })).toBe('Teaching pro'));
+   it.each([{ gender: 'male', he: 'he', him: 'him', his: 'his' }, { gender: 'female', he: 'she', him: 'her', his: 'her' }, { gender: 'other', he: 'they', him: 'them', his: 'their' }])('pronouns $gender', ({ gender, ...pronouns }) => expect(coachVoice('Thomas Muchmore', gender)).toMatchObject({ first: 'Thomas', ...pronouns }));
+   it('missing name and business voice never invent a member name', () => { expect(coachVoice('  ').first).toBe('this coach'); expect(coachVoice('JK Golf Coaching', 'male', true)).toMatchObject({ first: 'JK Golf Coaching', he: 'they', his: 'their' }); });
+   it.each([{ n: 1, avg: -.6, expected: "1 of Thomas's 14 golfers is down 0.6" }, { n: 2, avg: .6, expected: "2 of Thomas's 14 golfers are up 0.6 on average" }, { n: 1, avg: .04, expected: "1 of Thomas's 14 golfers is level" }, { n: 2, avg: -.04, expected: "2 of Thomas's 14 golfers are level on average" }])('measured headline $expected', ({ n, avg, expected }) => expect(coachingTitle({ ...results, n, avg_change: avg }, 'Thomas')).toBe(expected));
+diff --git a/src/test/profile98.test.tsx b/src/test/profile98.test.tsx
+index 333e3ff671..8fab705a90 100644
+--- a/src/test/profile98.test.tsx
++++ b/src/test/profile98.test.tsx
+@@ -84,7 +84,7 @@ describe('Brief 98 pure rules', () => {
+     expect(heroKicker({ homeClubName: 'Sundridge Park' })).toBe('Sundridge Park');
+     expect(heroKicker({ location: 'Kent' })).toBe('Kent');
+     expect(heroKicker({})).toBeNull();
+-    expect(heroKicker({ location: 'Kent', isSelf: true })).toBe('+ Add your home club');
++    expect(heroKicker({ location: 'Kent', isSelf: true })).toBe('Kent');
+   });
+ 
+   it('2 glassLines uses own up/down/flat wording, the real span and plus formatting', () => {
+diff --git a/src/test/tourPro114.test.tsx b/src/test/tourPro114.test.tsx
+index 9850de0807..9f14adb468 100644
+--- a/src/test/tourPro114.test.tsx
++++ b/src/test/tourPro114.test.tsx
+@@ -37,7 +37,7 @@ describe('Tour pro 114 hero rules',()=>{
+  it('best tile is ordinal and cuts percentage rounds',()=>expect(seasonTiles114([event('a',{finish:'2'}),event('b',{finish:'MC'}),event('c',{finish:'T3'})],2026)).toEqual([{id:'events',value:'3',label:'EVENTS',caption:'2026'},{id:'cuts',value:'2',label:'CUTS MADE',caption:'67%'},{id:'best',value:'2nd',label:'BEST',caption:'Le Vaudreuil'}]));
+  it('tied best remains T3',()=>expect(seasonTiles114([event()],2026)[2].value).toBe('T3'));
+  it('tour kicker joins tour and home club, never location',()=>expect(heroKicker({proKind:'tour_pro',proTour:'Hotelplanner Tour',homeClubName:'Sundridge Park',location:'Kent'})).toBe('Hotelplanner Tour · Sundridge Park'));
+- it('empty kicker retains owner prompt and omits visitor',()=>{expect(heroKicker({proKind:'tour_pro',isSelf:true})).toBe('+ Add your home club');expect(heroKicker({proKind:'tour_pro'})).toBeNull();});
++ it('empty kicker is empty for owner and visitor',()=>{expect(heroKicker({proKind:'tour_pro',isSelf:true})).toBeNull();expect(heroKicker({proKind:'tour_pro'})).toBeNull();});
+  it('glass tap invokes Overview handoff',()=>{const open=vi.fn();mount(<TourProGlass114 state={state()} owner={false} onOpen={open}/>);fireEvent.click(screen.getByRole('button'));expect(open).toHaveBeenCalledOnce();});
+  it('all three tile taps invoke Tour handoff',()=>{const open=vi.fn();mount(<TourProTiles114 state={state([event()])} onOpen={open}/>);const buttons=screen.getAllByRole('button');expect(buttons).toHaveLength(3);buttons.forEach(b=>fireEvent.click(b));expect(open).toHaveBeenCalledTimes(3);});
+  it('hidden results have no rank glass or season tile controls',()=>{const s=state([event()]);s.gate.visible=false;const v=mount(<><TourProGlass114 state={s} owner={false} onOpen={()=>{}}/><TourProTiles114 state={s} onOpen={()=>{}}/></>);expect(v.container.childElementCount).toBe(0);});

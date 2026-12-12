@@ -166,7 +166,6 @@ export const ProfileHero: React.FC<Props> = ({
   ].filter(Boolean) as Array<{ key: string; node: React.ReactNode }>;
   const socialLine = socialParts.length ? <div className="pf98-social">{socialParts.map((part, index) => <React.Fragment key={part.key}>{index > 0 && <span className="pf98-social-sep">·</span>}{part.node}</React.Fragment>)}</div> : null;
   const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf, proKind: proMember?.pro_kind, proClub: proMember?.pro_club, proTour: proMember?.pro_tour });
-  const addingHomeClub = isSelf && !homeClub?.name && !(proMember?.pro_kind === 'teaching_pro' && proMember.pro_club?.trim());
 
   const rows = roundsQ.isSuccess ? roundsQ.data ?? [] : [];
   const tiles = heroTiles({
@@ -203,8 +202,7 @@ export const ProfileHero: React.FC<Props> = ({
     <div className="pf98">
       <ProfileCoverBand coverUrl={cover} onAvatarTap={onAvatarTap} displayName={displayName} nameRef={nameRef}
         isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
-        subline={kicker} onAddHomeClub={addingHomeClub ? onEdit : undefined}
-        addHomeClubLabel={t('hero.addHomeClubPrompt', '+ Add your home club')}
+        subline={kicker}
         socialLine={socialLine} glass={proGlass ?? glass}
         avatar={<SquircleAvatar size={56} src={avatarUrl ?? undefined} alt={displayName} userId={userId} hideRing className="w-full h-full" />} />
 

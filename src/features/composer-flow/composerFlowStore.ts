@@ -69,6 +69,12 @@ interface ComposerFlowState {
    * raised, so a second call with no handoff left does nothing at all.
    */
   requestReopen: () => void;
+  /**
+   * Brief 170 §5: a plain "open step 1" from a page with no handoff (the
+   * profile's "+ New post"). Raises the same flag with no handoff condition;
+   * requestReopen above keeps its one-shot rule untouched.
+   */
+  requestPicker: () => void;
   /** GlobalBottomNavigation spends the flag once it has opened step 1. */
   consumeReopen: () => void;
   /**
@@ -92,6 +98,7 @@ export const useComposerFlowStore = create<ComposerFlowState>((set) => ({
   clearHandoff: () => set({ handoff: null }),
   requestReopen: () =>
     set((s) => (s.handoff ? { handoff: null, reopenRequested: true } : s)),
+  requestPicker: () => set({ reopenRequested: true }),
   consumeReopen: () => set({ reopenRequested: false }),
   morphCourseId: null,
   setMorphCourseId: (morphCourseId) => set({ morphCourseId }),

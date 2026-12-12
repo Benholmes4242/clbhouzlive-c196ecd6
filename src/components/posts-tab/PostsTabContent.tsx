@@ -600,7 +600,7 @@ const PostsTabContent: React.FC<PostsTabContentProps> = ({
           <div className="pp99-card">
             <b>Your first post</b>
             <p>A photo, a video or a course review. It shows here and in your friends' Clubhouse.</p>
-            <button type="button" className="pp99-btn" data-pp99-new-post onClick={() => { if (gateGuestActionNow('post')) return; useComposerFlowStore.getState().requestReopen(); }}>+ New post</button>
+            <button type="button" className="pp99-btn" data-pp99-new-post onClick={() => { if (gateGuestActionNow('post')) return; useComposerFlowStore.getState().requestPicker(); }}>+ New post</button>
           </div>
         </div>
       ) : (

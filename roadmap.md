@@ -249,3 +249,8 @@
 - [x] §1–§7 source changes. Ben's rulings: badges stay retired (no badge_earned, sub "Levels, streaks, crowns and rate-a-course prompts", removeBadges1 untouched); st1SettingsAccountHelp Verification case updated to /legal/business-verification.
 - [x] brief168.test.tsx (38), four shards committed one by one; 13,646 / 1,124 → 13,684 / 1,125, sole delta brief168.test.tsx. Report in .lovable/reports/brief168/.
 - [ ] Ben checks support requests, the version line and privacy saves on a real device against the live backend.
+
+## Brief 170 — Six fixes from Ben's walk-through
+- [x] §1–§6 source changes; brief170.test.tsx (28 cases); the three §7 test edits applied.
+- [ ] HELD for Ben's ruling: ep52SheetsCropperCoach.test.tsx line 53 ("KeyboardSearchSheet passes no bottomOffset in any mode") asserts the file has no bottomOffset and still contains autoFocus={club}; §3 requires the opposite and §7 does not list it. Full suite not run until ruled.
+- [ ] After the ruling: shards s1–s4 (one commit each), reconciliation against brief169 (13,717 / 1,126), report.md.
