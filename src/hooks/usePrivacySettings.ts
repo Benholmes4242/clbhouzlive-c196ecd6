@@ -49,41 +49,49 @@ export function usePrivacySettings(
   };
 
   const togglePublic = async (value: boolean) => {
-    if (!userId) return;
+    if (!userId) return false;
     setIsUpdatingPrivacy(true);
     const prev = isPublic;
     setIsPublic(value);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ is_public: value })
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       invalidate();
-    } catch {
+      return true;
+    } catch (e) {
+      console.error('[privacy] save failed', e);
       setIsPublic(prev);
       toast.error('Could not update privacy setting.');
+      return false;
     } finally {
       setIsUpdatingPrivacy(false);
     }
   };
 
   const setHandicapVisibilityLevel = async (value: VisibilityLevel) => {
-    if (!userId) return;
+    if (!userId) return false;
     const next = coerceLevel(value);
     setIsUpdatingHandicapVisibility(true);
     const prev = handicapVisibility;
     setHandicapVisibility(next);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ handicap_visibility: next } as any)
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       invalidate();
       invalidateHandicapPrivacyCaches(queryClient);
       return true;
-    } catch {
+    } catch (e) {
+      console.error('[privacy] save failed', e);
       setHandicapVisibility(prev);
       toast.error('Could not update handicap visibility.');
       return false;
@@ -93,62 +101,77 @@ export function usePrivacySettings(
   };
 
   const setLeaderboardVisibilityLevel = async (value: VisibilityLevel) => {
-    if (!userId) return;
+    if (!userId) return false;
     const next = coerceLevel(value);
     setIsUpdatingLeaderboardVisibility(true);
     const prev = leaderboardVisibility;
     setLeaderboardVisibility(next);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ leaderboard_visibility: next } as any)
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       invalidate();
-    } catch {
+      return true;
+    } catch (e) {
+      console.error('[privacy] save failed', e);
       setLeaderboardVisibility(prev);
       toast.error('Could not update leaderboard visibility.');
+      return false;
     } finally {
       setIsUpdatingLeaderboardVisibility(false);
     }
   };
 
   const setTop100VisibilityLevel = async (value: VisibilityLevel) => {
-    if (!userId) return;
+    if (!userId) return false;
     const next = coerceLevel(value);
     setIsUpdatingTop100Visibility(true);
     const prev = top100Visibility;
     setTop100Visibility(next);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ top100_visibility: next } as any)
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       invalidate();
-    } catch {
+      return true;
+    } catch (e) {
+      console.error('[privacy] save failed', e);
       setTop100Visibility(prev);
       toast.error('Could not update course visibility.');
+      return false;
     } finally {
       setIsUpdatingTop100Visibility(false);
     }
   };
 
   const toggleAutoPostRounds = async (value: boolean) => {
-    if (!userId) return;
+    if (!userId) return false;
     setIsUpdatingAutoPostRounds(true);
     const prev = autoPostRounds;
     setAutoPostRounds(value);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ auto_post_rounds: value })
-        .eq('id', userId);
+        .eq('id', userId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       invalidate();
-    } catch {
+      return true;
+    } catch (e) {
+      console.error('[privacy] save failed', e);
       setAutoPostRounds(prev);
       toast.error('Could not update round posting setting.');
+      return false;
     } finally {
       setIsUpdatingAutoPostRounds(false);
     }

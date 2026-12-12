@@ -15,6 +15,9 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
   { key: 'mentions',     label: 'Mentions and tags',
     sub: 'When someone mentions or tags you',
     types: ['mention', 'mention_post', 'comment_mention', 'tag'] },
+  { key: 'posts',        label: 'New posts',
+    sub: 'When golfers you follow post',
+    types: ['new_post'] },
   { key: 'followers',    label: 'New followers',
     sub: 'When someone starts following you',
     types: ['follow'] },
@@ -30,15 +33,33 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
   { key: 'courses',      label: 'Course activity',
     sub: 'Friend reviews and responses to your reviews',
     types: ['friend_course_review', 'course_review', 'course_review_received', 'review_response', 'review_response_posted', 'friend_review'] },
+  { key: 'topten',       label: 'Top 10s',
+    sub: 'When golfers you follow change their Top 10',
+    types: ['top_ten_update'] },
+  { key: 'coaching',     label: 'Coaching',
+    sub: 'Coach requests, invites and confirmations',
+    types: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates'] },
   { key: 'gamification', label: 'Streaks and achievements',
-    sub: 'Streaks, crowns, rivals and rate-a-course prompts',
-    types: ['legend_earned', 'legend_lost', 'rival_played', 'streak_at_risk', 'streak_broken', 'streak_freeze_applied', 'crown_taken', 'crown_lost', 'rate_course_prompt'] },
+    sub: 'Levels, streaks, crowns and rate-a-course prompts',
+    types: ['legend_earned', 'legend_lost', 'rival_played', 'streak_at_risk', 'streak_broken', 'streak_freeze_applied', 'crown_taken', 'crown_lost', 'rate_course_prompt',
+      'level_up', 'level_near', 'status_at_risk', 'status_reclaimed', 'rate_played_course'] },
   { key: 'rounds',       label: 'Your rounds and handicap',
     sub: 'When your synced rounds or handicap arrive',
     types: ['rounds_released', 'handicap_country_live', 'handicap_authority_live'] },
+  { key: 'uploads',      label: 'Your uploads',
+    sub: "When a video is ready or couldn't be processed",
+    types: ['video_ready', 'course_video_failed'] },
   { key: 'tour',         label: 'Tour roundups',
     sub: 'Sunday final rounds and Thursday picks',
     types: ['tour_roundup', 'tour_preview'] },
-
+  { key: 'news',         label: 'clbhouz news',
+    sub: 'App updates and getting-started tips',
+    types: ['app_update', 'onboarding_nudge'] },
 ];
+
+/* Brief 168: these stay switch-free on purpose (account, verification and
+   safety): moderation, golfer_verification_approved, golfer_verified,
+   pro_verification_requested, every business_* type, course_claim_*,
+   course_request_approved. Badges are retired (Ben, Brief 168 ruling), so
+   badge_earned sits in no category either. */
 

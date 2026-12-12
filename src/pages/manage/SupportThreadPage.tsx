@@ -61,8 +61,8 @@ export default function SupportThreadPage() {
       await postReply(id, trimmed);
       setBody('');
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Could not send your reply. Please try again.';
-      toast.error(msg);
+      console.error('[support] reply failed', e);
+      toast.error("Couldn't send your reply. Try again.");
     } finally {
       setSending(false);
     }

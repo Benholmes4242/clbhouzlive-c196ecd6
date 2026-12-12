@@ -47,9 +47,9 @@ describe('ST1 Settings', () => {
     expect(row.querySelector('.ep-row-value')?.classList.contains('ph')).toBe(placeholder);
     fireEvent.click(row); expect(screen.getByTestId('location')).toHaveTextContent('/businesses/manage');
   });
-  it('keeps the existing verification enquiry destination', () => {
+  it('opens the verification explainer (Brief 168)', () => {
     mount(); expect(accountRow('Verification')).toHaveTextContent('How it works'); fireEvent.click(accountRow('Verification'));
-    expect(screen.getByTestId('location').textContent).toBe('/manage/contact?category=account&subject=Verification%20enquiry');
+    expect(screen.getByTestId('location').textContent).toBe('/legal/business-verification');
   });
   it.each([['Help centre', '/manage/help'], ['Contact us', '/manage/contact'], ['Legal', '/manage/legal']])('keeps the %s destination', (label, path) => {
     mount(); fireEvent.click(helpRow(label)); expect(screen.getByTestId('location').textContent).toBe(path);

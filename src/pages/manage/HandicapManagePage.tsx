@@ -78,7 +78,8 @@ export default function HandicapManagePage() {
     try {
       const res = await callDisconnectWhs();
       if (!res.ok) {
-        toast.error(res.error ?? 'Disconnect failed.');
+        console.error('[handicap] disconnect failed', res.error);
+        toast.error("Couldn't disconnect. Try again.");
         return;
       }
       setFlowFinished(false);
@@ -95,7 +96,8 @@ export default function HandicapManagePage() {
     try {
       const res = await callDeleteWhsData();
       if (!res.ok) {
-        toast.error(res.error ?? 'Delete failed.');
+        console.error('[handicap] delete failed', res.error);
+        toast.error("Couldn't delete your handicap data. Try again.");
         return;
       }
       setFlowFinished(false);

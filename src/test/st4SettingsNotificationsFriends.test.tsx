@@ -41,11 +41,11 @@ describe('ST4 Push', () => {
 });
 
 describe('ST4 Types', () => {
-  it('shows All 11 on with nothing muted and opens Notifications', async () => { mount(); await waitFor(() => expect(alert().textContent).toBe('All 11 on')); fireEvent.click(screen.getByRole('button', { name: /^Types/ })); expect(screen.getByTestId('location').textContent).toBe('/manage/notifications'); });
-  it('counts a category off when one of its types is muted', async () => { h.muted = [CATEGORIES[0].types[0], CATEGORIES[1].types[1]]; mount(); await waitFor(() => expect(alert().textContent).toBe('9 of 11 on')); });
+  it('shows All 11 on with nothing muted and opens Notifications', async () => { mount(); await waitFor(() => expect(alert().textContent).toBe('All 16 on')); fireEvent.click(screen.getByRole('button', { name: /^Types/ })); expect(screen.getByTestId('location').textContent).toBe('/manage/notifications'); });
+  it('counts a category off when one of its types is muted', async () => { h.muted = [CATEGORIES[0].types[0], CATEGORIES[1].types[1]]; mount(); await waitFor(() => expect(alert().textContent).toBe('14 of 16 on')); });
   it('shows All off when every category is muted', async () => { h.muted = CATEGORIES.map(c => c.types[0]); mount(); await waitFor(() => expect(alert().textContent).toBe('All off')); });
   it('shows nothing on preference read error', async () => { h.prefError = new Error('refused'); mount(); await waitFor(() => expect(qc.getQueryState(['settings-alert-summary', 'me'])?.status).toBe('error')); expect(alert().textContent).toBe(''); });
-  it('NotificationsPage renders all 11 shared categories', () => { render(<QueryClientProvider client={qc}><MemoryRouter><NotificationsPage /></MemoryRouter></QueryClientProvider>); expect(CATEGORIES).toHaveLength(11); for (const c of CATEGORIES) expect(screen.getByText(c.label)).toBeInTheDocument(); });
+  it('NotificationsPage renders all 16 shared categories', () => { render(<QueryClientProvider client={qc}><MemoryRouter><NotificationsPage /></MemoryRouter></QueryClientProvider>); expect(CATEGORIES).toHaveLength(16); for (const c of CATEGORIES) expect(screen.getByText(c.label)).toBeInTheDocument(); });
 });
 
 describe('ST4 Friends', () => {

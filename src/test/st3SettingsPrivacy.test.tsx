@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: () => Promis
     update: (payload: unknown) => { h.update(payload); return chain; },
     then: (resolve: (value: unknown) => unknown) => {
       if (table === 'user_blocks') return (h.holdCount ? new Promise(() => {}) : Promise.resolve({ count: h.count, error: h.error ? new Error('count refused') : null })).then(resolve);
-      return (h.holdSave ? new Promise(r => { h.release = () => r({ error: null }); }) : Promise.resolve({ error: null })).then(resolve);
+      return (h.holdSave ? new Promise(r => { h.release = () => r({ data: [{ id: 'me' }], error: null }); }) : Promise.resolve({ data: [{ id: 'me' }], error: null })).then(resolve);
     },
   }; return chain;
 } } }));

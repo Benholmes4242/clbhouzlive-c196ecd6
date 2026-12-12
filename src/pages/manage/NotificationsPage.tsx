@@ -231,6 +231,9 @@ export default function NotificationsPage() {
           <p className="text-[12px] px-1 mt-2" style={{ color: A.MUTE }}>
             Turning a type off stops both push alerts and in-app notifications for it.
           </p>
+          <p data-always-on style={{ fontSize: 13, color: A.MUTE, marginTop: 10, padding: '0 4px' }}>
+            Account, verification and safety messages always come through.
+          </p>
         </div>
 
         {/* MUTED ACCOUNTS — people and businesses in one list, each with the way

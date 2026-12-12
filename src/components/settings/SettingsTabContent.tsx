@@ -46,7 +46,6 @@ import DeleteAccountConfirmSheet from '@/components/manage/overlays/DeleteAccoun
 import { useLogout } from '@/hooks/useLogout';
 
 
-const APP_VERSION = '1.0.0';
 
 
 /**
@@ -78,7 +77,10 @@ type SettingsProfileRow = {
 } | null | undefined;
 
 interface WindowWithMedian extends Window {
-  median?: { onesignal?: { logout?: () => void } };
+  median?: {
+    onesignal?: { logout?: () => void };
+    deviceInfo?: () => Promise<{ appVersion?: unknown } | null | undefined>;
+  };
 }
 
 export function SettingsTabContent() {
@@ -92,15 +94,23 @@ export function SettingsTabContent() {
   const proStatus = useMyProStatus(user?.id);
   const { openInviteSheet } = useInviteSheet();
 
+  // Brief 168: the version comes from the app itself or is not shown.
+  const [appVersion, setAppVersion] = useState<string | null>(null);
   useEffect(() => {
-    if (user?.id && user?.email) {
-      supabase
-        .rpc('sync_user_email', { user_id_param: user.id, current_email: user.email })
-        .then(({ error }) => {
-          if (error) console.warn('[settings] sync_user_email skipped:', error.message);
-        });
-    }
-  }, [user?.id, user?.email]);
+    let live = true;
+    (async () => {
+      try {
+        const median = (window as WindowWithMedian).median;
+        if (typeof median?.deviceInfo !== 'function') return;
+        const info = await median.deviceInfo();
+        const v = info?.appVersion;
+        if (live && typeof v === 'string' && v.trim()) setAppVersion(v.trim());
+      } catch {
+        /* no version */
+      }
+    })();
+    return () => { live = false; };
+  }, []);
 
   const privacy = usePrivacySettings(
     user?.id,
@@ -131,11 +141,13 @@ export function SettingsTabContent() {
     const nextHidden = !nextChecked; // toggle shows chip when ON
     setChipUpdating(true);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('user_profiles')
         .update({ hide_handicap_chip: nextHidden })
-        .eq('id', user.id);
+        .eq('id', user.id)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('no rows updated');
       queryClient.invalidateQueries({ queryKey: ['user-profile', user.id] });
       queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
     } catch (e) {
@@ -199,7 +211,7 @@ export function SettingsTabContent() {
         <div className="ep-rows" data-testid="settings-account">
           {row('Email', '/manage/email', user?.email ? maskEmail(user.email) : undefined)}
           {row('Businesses', '/businesses/manage', count ? `${count} ${count === 1 ? 'profile' : 'profiles'}` : 'Set one up', !count)}
-          {row('Verification', '/manage/contact?category=account&subject=Verification%20enquiry', 'How it works')}
+          {row('Verification', '/legal/business-verification', 'How it works')}
         </div>
 
         <SettingsYourData userId={user?.id} email={user?.email} connected={!!whsConnection && !!connectionFetched && !connectionError} />
@@ -224,7 +236,7 @@ export function SettingsTabContent() {
           <Button variant="ghost" className="ep-row" onClick={() => setSignOutOpen(true)}><span className="ep-row-value">Sign out</span></Button>
           <Button variant="ghost" className="ep-row" onClick={deleteAccount.initiateDelete}><span className="ep-row-value ep-settings-delete">Delete account</span></Button>
         </div>
-        <div className="ep-settings-version">{`clbhouz \u00B7 v${APP_VERSION}`}</div>
+        <div className="ep-settings-version">{appVersion ? `clbhouz \u00B7 v${appVersion}` : 'clbhouz'}</div>
       </div>
 
       {/* Sign out confirm */}

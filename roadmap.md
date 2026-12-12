@@ -244,3 +244,7 @@
 - Admin Course Matching: shared-course view (raised priority — show every mapping on a course with EG names; approve groups as one unit)
 
 - Brief 167b: done — Profile type in one card, no chevron on pro Handicap row, ink Start here label; 13,646 / 1,124, report in .lovable/reports/brief167b/.
+
+## Brief 168 — Settings fixes (no design changes)
+- [x] §1–§7 source changes. Ben's rulings: badges stay retired (no badge_earned, sub "Levels, streaks, crowns and rate-a-course prompts", removeBadges1 untouched); st1SettingsAccountHelp Verification case updated to /legal/business-verification.
+- [ ] Write src/test/brief168.test.tsx, run related tests, then four shards (each JSON committed alone) and reconcile against 167b (13,646 / 1,124).

@@ -55,8 +55,17 @@ export default function EmailPage() {
       setResendCooldown(30);
       return true;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not send code. Try again.';
-      toast.error(msg);
+      console.error('[email] send code failed', err);
+      // Server text is never shown.
+      const e = err as { message?: string; code?: string; status?: number } | null;
+      const text = String(e?.message ?? '').toLowerCase();
+      if (e?.code === 'email_exists' || text.includes('already been registered') || text.includes('email_exists')) {
+        toast.error('That email is already used by another account.');
+      } else if (e?.status === 429 || e?.code === 'over_email_send_rate_limit') {
+        toast.error('Too many attempts. Wait a minute and try again.');
+      } else {
+        toast.error("Couldn't send the code. Try again.");
+      }
       return false;
     } finally {
       setSubmitting(false);
@@ -93,17 +102,13 @@ export default function EmailPage() {
       if (error) throw error;
       setStep('success');
     } catch (err) {
-      const e = err as { message?: string; status?: number } | undefined;
-      const rawMessage = e?.message ?? '';
-      const msg = rawMessage.toLowerCase();
+      console.error('[email] verify code failed', err);
+      const e = err as { message?: string; code?: string; status?: number } | undefined;
+      const msg = String(e?.message ?? '').toLowerCase();
       const status = e?.status;
-      if (msg.includes('expired')) {
-        setOtpError('That code is no longer valid. If you requested more than one, use the newest email.');
-      } else if (status === 401 || status === 403 || msg.includes('invalid') || msg.includes('token')) {
-        setOtpError('That code is not right. Check the email and try again.');
-      } else {
-        setOtpError(rawMessage || 'Could not verify code.');
-      }
+      const badCode = e?.code === 'otp_expired' || msg.includes('expired') || status === 401 || status === 403
+        || msg.includes('invalid') || msg.includes('token');
+      setOtpError(badCode ? "That code didn't work. Check it and try again." : "Couldn't check the code. Try again.");
       setCode('');
     } finally {
       setSubmitting(false);

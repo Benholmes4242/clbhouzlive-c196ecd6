@@ -79,8 +79,8 @@ export function useDeleteAccount(userId: string | undefined) {
       window.location.href = '/auth';
     } catch (err) {
       console.error('[deleteAccount] Error:', err);
-      toast.error('Could not delete account.', {
-        description: err instanceof Error ? err.message : String(err),
+      toast.error("We couldn't finish deleting your account.", {
+        description: "Email support@clbhouz.co.uk and we'll complete it.",
       });
       setIsDeleting(false);
     }

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 const h = vi.hoisted(() => ({ save: vi.fn(async (_field: unknown, _patch: unknown) => true), update: vi.fn(), stored: 'public', error: false }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => {
-  const chain = { update: (payload: Record<string, unknown>) => { h.update(payload); if (!h.error && payload.handicap_visibility) h.stored = String(payload.handicap_visibility); return chain; }, eq: () => chain, select: () => chain, single: async () => ({ data: { id: 'me' }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ error: h.error ? new Error('refused') : null }) }; return chain;
+  const chain = { update: (payload: Record<string, unknown>) => { h.update(payload); if (!h.error && payload.handicap_visibility) h.stored = String(payload.handicap_visibility); return chain; }, eq: () => chain, select: () => chain, single: async () => ({ data: { id: 'me' }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ data: [{ id: 'me' }], error: h.error ? new Error('refused') : null }) }; return chain;
 } } }));
 vi.mock('@/utils/r2OnlyUpload', () => ({ uploadToR2Only: vi.fn() }));
 vi.mock('@/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

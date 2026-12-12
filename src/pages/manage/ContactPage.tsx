@@ -14,7 +14,6 @@ const CATEGORIES = [
   { value: 'bug', label: 'Bug' },
   { value: 'account', label: 'Account' },
   { value: 'handicap', label: 'Handicap / WHS' },
-  { value: 'billing', label: 'Billing' },
   { value: 'report', label: 'Report a problem' },
   { value: 'other', label: 'Other' },
 ] as const;
@@ -50,35 +49,29 @@ export default function ContactPage() {
     if (!canSubmit || !user?.id) return;
     setSubmitting(true);
     try {
-      const { data: ticket, error: ticketErr } = await supabase
-        .from('support_tickets')
-        .insert({
-          user_id: user.id,
-          category,
-          subject: subject.trim(),
-        })
-        .select('id')
-        .single();
-      if (ticketErr || !ticket) throw ticketErr ?? new Error('Failed to create ticket');
-
-      const { error: msgErr } = await supabase.from('support_messages').insert({
-        ticket_id: ticket.id,
-        sender_id: user.id,
-        sender_role: 'user',
-        body: message.trim(),
+      // Brief 168: one call saves the ticket and its first message together.
+      const { data: ticketId, error: ticketErr } = await supabase.rpc('create_support_ticket', {
+        p_category: category,
+        p_subject: subject.trim(),
+        p_body: message.trim(),
       });
-      if (msgErr) throw msgErr;
+      if (ticketErr || !ticketId) throw ticketErr ?? new Error('Failed to create ticket');
 
       // Fire-and-forget notify email
       supabase.functions.invoke('support-ticket-notify', {
-        body: { ticketId: ticket.id },
+        body: { ticketId },
       }).catch((e) => console.warn('support-ticket-notify failed', e));
 
-      setSubmittedId(ticket.id);
+      setSubmittedId(ticketId);
     } catch (e) {
       console.error('support submit failed', e);
-      const msg = e instanceof Error ? e.message : 'Could not send your request. Please try again.';
-      toast.error(msg);
+      // Server text is never shown.
+      const raw = String((e as { message?: unknown } | null)?.message ?? '');
+      toast.error(
+        raw.includes('too_many_requests')
+          ? "You've sent a few requests in the last hour. Try again a little later."
+          : "Couldn't send your request. Try again.",
+      );
     } finally {
       setSubmitting(false);
     }
