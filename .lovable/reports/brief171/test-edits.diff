@@ -170,3 +170,20 @@ index 8b109e7064..5ccfcf5d7f 100644
    });
  });
  
+
+# Ruling 12 Dec 2026 (fourth): wizardFixes134.test.tsx — sheet opened, not 2/2
+diff --git a/src/test/wizardFixes134.test.tsx b/src/test/wizardFixes134.test.tsx
+index 5ccfcf5d7f..9c9365a428 100644
+--- a/src/test/wizardFixes134.test.tsx
++++ b/src/test/wizardFixes134.test.tsx
+@@ -107,8 +107,9 @@ describe('Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero
+     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+     const { container } = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
+     expect(container.querySelector('.pw-hero')).toBeNull();
++    expect(screen.queryByRole('dialog')).toBeNull();
+     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Photo 2' })); });
+-    expect(screen.getByRole('dialog')).toHaveTextContent('2/2');
++    expect(screen.getByRole('dialog')).toBeInTheDocument();
+   });
+ });
+ 

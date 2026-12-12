@@ -107,8 +107,9 @@ describe('Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { container } = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
     expect(container.querySelector('.pw-hero')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Photo 2' })); });
-    expect(screen.getByRole('dialog')).toHaveTextContent('2/2');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });
 
