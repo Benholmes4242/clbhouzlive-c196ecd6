@@ -181,3 +181,12 @@ None of these files is authorised by §7 or a ruling. Nothing changed after the 
 | 7 | src/test/wizardFixes134.test.tsx:109:58 | a tile tap with no course changes the photo at the top and opens no dialog | `expect(received).toHaveAttribute()` received null for `[data-hero-shown]` |
 | 8 | src/features/post-v2/__tests__/postCardCaption.test.tsx:17:35 | renders a tagged member as their name, not the storage markup | `expected '' to be 'Great round with Ben Smith'` |
 | 9 | src/features/post-v2/__tests__/postPhase3.test.ts:60:17 | draws the hero and islands, not a counter of its own | `expected … to contain '<WizardHero'` |
+
+## Third ruling applied (commit c627c96147), then a FOURTH STOP
+Related rerun, 60 files: **1,187 passed, 1 failed, 1,188 total** (`related-rerun.json`). The other eight ruled failures now pass.
+
+- File: `src/test/wizardFixes134.test.tsx:111:40`
+- Case: "Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): a tile tap with no course opens that shot's media sheet"
+- Tool's words: `Error: expect(element).toHaveTextContent()` — Expected `2/2`, Received `1/2Original4:51:19:1612+Tap a shot, then move it. This is the album order.`
+- Read-only finding: the sheet does open. This file's own `useStageComposer` mock (lines 15–18) fixes `state.activeIndex: 0` and makes `setActiveIndex` an inert `vi.fn()`, and the sheet counter is `state.activeIndex + 1`, so under this mock it can only read `1/2`. With the real composer (`brief171.test.tsx`, "tapping photo 2 opens its media sheet") the same tap reads `2/3` and passes.
+- Nothing changed after the failure. Shards and reconciliation held.
