@@ -104,3 +104,4 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
+- Edit profile's look (Brief 167) lives only in `edit-profile-167.css` as `ep7-` rules scoped to `[data-ep-profile]` or `data-ep167` sheets (BizcSheet `appearance="ep167"`, club search `appearance="editProfile"`), so Settings, the business editor and other sheets never inherit it; EditProfile.tsx owns the one save-status pill/bar and each privacy choice is written from its own Your golf sheet.

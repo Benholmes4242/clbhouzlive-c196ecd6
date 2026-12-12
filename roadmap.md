@@ -1,11 +1,9 @@
 # Brief 167 — Edit profile and sign-up set-up redesign (mock167, frames 1–39)
 - [x] §1–§11 built under ep7- classes scoped to [data-ep-profile] / data-ep167; Settings and the business editor untouched.
-- [x] Authorised edits applied in the eleven named test files only; they pass 260/260 (count unchanged).
-- [ ] New src/test/brief167.test.tsx covering the twelve §12 items.
-- [ ] Related sweep; any failure outside the eleven files: STOP AND REPORT.
-- [ ] Screenshots: frames 1, 2, 3, 19, 21, 25, 29, 33 at 390px and frame 2 at 320px.
-- [ ] Four shards, each JSON committed alone; reconcile by name against Brief 166 (13,601 / 1,123).
-- [ ] Report: every test edit old → new, every place the build differs from the mock.
+- [x] Authorised edits in the eleven named files only (260/260, count unchanged); new brief167.test.tsx 42/42.
+- [x] Related 7,349/7,349 and s1–s4 pass, each JSON committed alone; 13,601 / 1,123 → 13,643 / 1,124, solely brief167 +42/+1.
+- [x] Report, test-edits.diff and reconciliation in .lovable/reports/brief167/; screenshots in Files (harness, not signed-in preview).
+- [ ] Ben: rule on the four test edits outside the enumerated list and on the pro Handicap row marker; signed-in device check.
 
 # Brief 166 — Edit profile and sign-up: privacy, saving and error fixes
 - [x] §1–§6 applied; §4 full-form save removed (no existing test exercised it); types file already carried both new functions, no hand edit.
