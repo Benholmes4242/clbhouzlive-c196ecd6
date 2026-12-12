@@ -11,7 +11,7 @@ import { MEDIA_PREVIEW_Z } from '@/lib/zLayers';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Star, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { usePinchZoomPointer } from '@/hooks/usePinchZoomPointer';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
 import { setStatusBarStyleColor } from '@/hooks/useMedianStatusBar';
@@ -20,6 +20,8 @@ import { useSessionAudio } from '@/audio/sessionAudioStore';
 import { attachTileHls } from '@/components/explore-tab-new/courseled/tileHlsPlayer';
 import { VERDICT_KICKER_INK } from '@/components/courses/course-detail/about/AboutSection';
 import type { OrderedMediaItem } from './types';
+import { CHIP_GLASS } from '@/lib/tokens/glass';
+import { formatClock, fractionFromX } from '@/components/fullscreen-feed/scrubberMath';
 
 interface MediaPreviewViewerProps {
   items: OrderedMediaItem[];
@@ -44,6 +46,82 @@ const EDGE_BOUNCE_CAP = 80;
 const EDGE_BOUNCE_FACTOR = 0.35;
 const EDGE_BOUNCE_MS = 250;
 
+function PreviewVideoScrubber({ videoRef, currentTime, duration, onSeek }: {
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  currentTime: number;
+  duration: number;
+  onSeek: (seconds: number) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const draggingRef = useRef(false);
+  const seek = (clientX: number) => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect || !(duration > 0)) return;
+    onSeek(fractionFromX(clientX, rect.left, rect.width) * duration);
+  };
+  const stop = (event: React.SyntheticEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  const progress = duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
+  return (
+    <div
+      data-preview-scrubber
+      role="slider"
+      aria-label="Video position"
+      aria-valuemin={0}
+      aria-valuemax={Math.floor(duration)}
+      aria-valuenow={Math.min(Math.floor(currentTime), Math.floor(duration))}
+      aria-valuetext={`${formatClock(currentTime)} of ${formatClock(duration)}`}
+      tabIndex={0}
+      onPointerDown={event => {
+        stop(event);
+        draggingRef.current = true;
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* noop */ }
+        seek(event.clientX);
+      }}
+      onPointerMove={event => {
+        if (!draggingRef.current) return;
+        stop(event);
+        seek(event.clientX);
+      }}
+      onPointerUp={event => {
+        if (!draggingRef.current) return;
+        stop(event);
+        seek(event.clientX);
+        draggingRef.current = false;
+        try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* noop */ }
+      }}
+      onPointerCancel={event => {
+        draggingRef.current = false;
+        event.stopPropagation();
+      }}
+      onClick={event => event.stopPropagation()}
+      onKeyDown={event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        stop(event);
+        const video = videoRef.current;
+        if (!video || !(duration > 0)) return;
+        onSeek(Math.max(0, Math.min(duration, video.currentTime + (event.key === 'ArrowRight' ? 5 : -5))));
+      }}
+      style={{
+        position: 'absolute', left: 16, right: 16,
+        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
+        zIndex: 12, height: 32, display: 'flex', alignItems: 'center', gap: 10,
+        pointerEvents: 'auto', touchAction: 'none',
+      }}
+    >
+      <div ref={trackRef} data-preview-scrubber-track style={{ position: 'relative', flex: 1, minWidth: 0, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.22)' }}>
+        <div style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 2, background: 'rgba(255,255,255,0.95)' }} />
+        <div aria-hidden style={{ position: 'absolute', top: '50%', left: `${progress * 100}%`, width: 11, height: 11, margin: '-5.5px 0 0 -5.5px', borderRadius: '50%', background: '#FFFFFF', boxShadow: '0 1px 6px rgba(0,0,0,0.5)' }} />
+      </div>
+      <span data-preview-scrubber-time style={{ flex: 'none', fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.85)', fontVariantNumeric: 'tabular-nums lining-nums', lineHeight: 1 }}>
+        {formatClock(currentTime)} / {formatClock(duration)}
+      </span>
+    </div>
+  );
+}
+
 export function MediaPreviewViewer({
   items,
   initialIndex,
@@ -61,6 +139,9 @@ export function MediaPreviewViewer({
   const item = items[currentIndex];
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [showPill, setShowPill] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [edgeOffset, setEdgeOffset] = useState(0);
   const edgeOffsetRef = useRef(0);
   edgeOffsetRef.current = edgeOffset;
@@ -127,6 +208,9 @@ export function MediaPreviewViewer({
   useEffect(() => {
     if (!item || item.type !== 'video') return;
     setShowPill(false);
+    setPaused(true);
+    setCurrentTime(0);
+    setDuration(0);
     const el = videoRef.current;
     if (!el) return;
     const attachment = item.hlsUrl ? attachTileHls(el, item.hlsUrl, () => {}) : null;
@@ -290,18 +374,36 @@ export function MediaPreviewViewer({
 
         {item.type === 'video' ? (
           // NOTE: play() is driven imperatively via useEffect so an unmuted
-          // rejection is catchable (no autoPlay attribute). The native
-          // <controls> volume acts on the element only and does not write
-          // the session store — acceptable for the local scrub UX; the
-          // MuteButton overlay is the canonical session writer.
+          // rejection is catchable (no autoPlay attribute). Local controls keep
+          // iOS chrome out of the safe areas; MuteButton owns session sound.
           <video
             key={item.id}
             ref={videoRef}
             src={item.hlsUrl ? undefined : item.previewUrl}
             poster={item.thumbnailUrl}
-            controls
+            disablePictureInPicture
+            controlsList="nodownload nofullscreen noremoteplayback"
             playsInline
             className="w-full h-full object-contain"
+            onClick={event => {
+              event.stopPropagation();
+              event.preventDefault();
+              const video = videoRef.current;
+              if (!video) return;
+              if (video.paused) {
+                Promise.resolve(video.play()).catch(() => setPaused(true));
+              } else {
+                video.pause();
+              }
+            }}
+            onPlay={event => setPaused(event.currentTarget.paused)}
+            onPause={event => setPaused(event.currentTarget.paused)}
+            onLoadedMetadata={event => {
+              setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0);
+              setCurrentTime(event.currentTarget.currentTime);
+            }}
+            onDurationChange={event => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+            onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)}
           />
         ) : (
           <div ref={zoomRef} style={zoomStyle}>
@@ -312,6 +414,16 @@ export function MediaPreviewViewer({
               className="w-full h-full object-contain"
               draggable={false}
             />
+          </div>
+        )}
+
+        {item.type === 'video' && paused && (
+          <div aria-hidden data-preview-play style={{
+            position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+            width: 64, height: 64, borderRadius: '50%', ...CHIP_GLASS,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 4,
+          }}>
+            <Play size={26} color="#FFFFFF" fill="#FFFFFF" />
           </div>
         )}
 
@@ -376,7 +488,7 @@ export function MediaPreviewViewer({
             position: 'absolute',
             left: 20,
             right: 20,
-            bottom: 'calc(40px + env(safe-area-inset-bottom, 0px))',
+            bottom: item.type === 'video' ? 'calc(env(safe-area-inset-bottom, 0px) + 64px)' : 'calc(40px + env(safe-area-inset-bottom, 0px))',
             zIndex: 11,
             pointerEvents: 'none',
           }}
@@ -399,7 +511,7 @@ export function MediaPreviewViewer({
           style={{
             position: 'absolute',
             left: '50%',
-            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 64px)',
             transform: 'translateX(-50%)',
             zIndex: 12,
           }}
@@ -411,6 +523,20 @@ export function MediaPreviewViewer({
             }}
           />
         </div>
+      )}
+
+      {item.type === 'video' && (
+        <PreviewVideoScrubber
+          videoRef={videoRef}
+          currentTime={currentTime}
+          duration={duration}
+          onSeek={seconds => {
+            const video = videoRef.current;
+            if (!video) return;
+            video.currentTime = seconds;
+            setCurrentTime(seconds);
+          }}
+        />
       )}
     </motion.div>,
     document.body,

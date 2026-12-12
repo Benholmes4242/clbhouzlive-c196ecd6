@@ -4,7 +4,7 @@
  * batched from the host feed (usePostGolfTags); nothing here reads per card,
  * except Remove me's own delete.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -244,22 +244,25 @@ export function PlayedWithByline({ people, onOpen, tail, style }: { people: Read
 /** A slide's place tag on media, on the shared chip glass. A HOLE tag never
  *  renders here: holes have ONE chip, HoleChip (FEED MEDIA CHROME §1). */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function SlideTagChip({ tag, lifted: _lifted }: { tag: SlideTag | null | undefined; lifted?: boolean }) {
+export function SlideTagChip({ tag, lifted: _lifted, compact = false, style }: { tag: SlideTag | null | undefined; lifted?: boolean; compact?: boolean; style?: CSSProperties }) {
   if (tag?.hole != null) return null;
   const label = slideChip(tag);
   if (!label) return null;
   return (
     <span
       data-testid="slide-tag-chip"
+      data-compact={compact ? 'true' : undefined}
       style={{
         // FOLLOW-UP RULINGS §2(5): the hole chip's place and geometry (left/top 12,
         // 28px, 0 10px, radius 9). A shot carries a hole or a place, never both;
         // the place chip never expands. `lifted` is kept for callers and unused.
-        position: 'absolute', left: 12, top: 12, zIndex: 4, height: 28, padding: '0 10px', borderRadius: 9, boxSizing: 'border-box',
-        ...CHIP_GLASS, fontSize: 12, fontWeight: 700, color: '#F8FAFC', whiteSpace: 'nowrap',
-        display: 'flex', alignItems: 'center', gap: 6, pointerEvents: 'none',
+        position: 'absolute', left: compact ? 6 : 12, top: compact ? 6 : 12, zIndex: 4,
+        height: compact ? 20 : 28, padding: compact ? '0 7px' : '0 10px', borderRadius: compact ? 7 : 9, boxSizing: 'border-box',
+        ...CHIP_GLASS, fontSize: compact ? 9.5 : 12, fontWeight: 700, letterSpacing: compact ? '0.08em' : undefined,
+        color: '#F8FAFC', whiteSpace: 'nowrap', maxWidth: compact ? 'calc(100% - 12px)' : undefined, overflow: compact ? 'hidden' : undefined,
+        display: 'flex', alignItems: 'center', gap: compact ? 4 : 6, pointerEvents: 'none', ...style,
       }}
-    >{label}</span>
+    ><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span></span>
   );
 }
 

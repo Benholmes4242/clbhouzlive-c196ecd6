@@ -23,6 +23,7 @@ import './media-v2.css';
 import { useCourseMedia, type CourseMediaFilter } from './hooks/useCourseMedia';
 import './media-v3.css';
 import { CourseMediaCanonGrid } from './CourseMediaCanonGrid';
+import { buildCourseShotTags } from '@/lib/courseMedia/shotTags';
 import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 
 import { A } from '@/features/courses/components/holes/analytical/tokens';
@@ -199,6 +200,12 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
   const ownHoleTags = user ? (tagging.tags.data ?? []).filter(row => row.user_id === user.id && row.status !== 'rejected').map(row => row.hole_no) : [];
   const addShot = useAddShotFlow({ courseId, memberId: user?.id, knownHoles, ownHoleTags });
   const hasTags = (tagging.tags.data ?? []).some(row => row.status === 'approved') || (places.tags.data ?? []).some(row => row.status === 'approved');
+  // Public approved tags belong to the shot, not the viewer. Place rows are
+  // inserted first so an approved hole tag wins when both exist for one shot.
+  const shotTags = useMemo(
+    () => buildCourseShotTags(tagging.tags.data ?? [], places.tags.data ?? [], walkHoles?.holes ?? []),
+    [places.tags.data, tagging.tags.data, walkHoles],
+  );
   // Brief 62 addendum §B: Everything = gallery shot set; tag-only extras add to the server counts.
   const everything = useMemo(() => everythingPosts(posts, tagging.tags.data ?? [], places.tags.data ?? [], courseId, courseName ?? '', user?.id, activeFilter === 'photos' || activeFilter === 'videos' ? activeFilter : 'all'), [posts, tagging.tags.data, places.tags.data, courseId, courseName, user?.id, activeFilter]);
   const shownCounts = useMemo(() => {
@@ -316,6 +323,7 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
         refetch={refetch}
         courseName={courseName}
         courseId={courseId}
+        shotTags={shotTags}
         tagging={tagsReady && user ? { memberId: user.id, holeCount: knownHoles?.length ?? 1, taggedUrls: combinedTaggedUrls, taggedHoles: new Map((tagging.tags.data ?? []).filter(row => row.status === 'approved' && row.user_id === user.id).map(row => [row.media_url, row.hole_no])), onTag: startTag } : undefined}
       /></div>}
       <CourseMediaNotLive rows={tagging.tags.data ?? []} memberId={user.id} courseId={courseId} onRetag={knownHoles && knownHoles.length > 0 ? row => { tagging.retag.reset(); setRetagPhoto(row); } : undefined} />

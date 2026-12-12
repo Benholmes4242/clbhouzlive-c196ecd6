@@ -201,7 +201,7 @@ function ComparisonLeadText({ delta }: { delta: number }) {
   return (
     <b data-compare-dir={level ? 'level' : delta > 0 ? 'above' : 'below'} style={{ fontWeight: 600, color }}>
       {!level && (
-        <svg aria-hidden="true" width={10} height={10} viewBox="0 0 24 24" style={{ marginRight: 4, verticalAlign: '-1px' }}>
+        <svg aria-hidden="true" width={10} height={10} viewBox="0 0 24 24" style={{ display: 'inline-block', marginRight: 4, verticalAlign: '-1px' }}>
           <path d={delta > 0 ? 'M12 5l8 13H4z' : 'M12 19L4 6h16z'} fill={color} stroke={color} strokeWidth={2} strokeLinejoin="round" />
         </svg>
       )}
@@ -610,9 +610,8 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
 
               {(ownClause || courseClause) && (
                 <p data-review-calibration="true" style={{ margin: 0, marginTop: 14, fontSize: 12.5, lineHeight: 1.45, color: MUTE, fontVariantNumeric: 'tabular-nums lining-nums' }}>
-                  {ownClause}
-                  {ownClause && courseClause ? ' \u00b7 ' : null}
-                  {courseClause}
+                  {ownClause ? <span data-review-clause style={{ display: 'block' }}>{ownClause}</span> : null}
+                  {courseClause ? <span data-review-clause style={{ display: 'block' }}>{courseClause}</span> : null}
                 </p>
               )}
             </div>

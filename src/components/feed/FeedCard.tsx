@@ -593,7 +593,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
      review card, so likes, comments, sharing, the owner menu and the
      fullscreen viewer keep one path. `fill` = the review card's frame owns
      the size and the media fills it with cover. */
-  const shotHoleChip = (index: number, expandable = true) => {
+  const shotHoleChip = (index: number, expandable = true, compact = false) => {
     const item = items[index];
     const local = item ? slideTags?.get(holeMediaKey(item)) : null;
     const holeNo = golfContext ? mediaHoleNo(golfContext, item, index) : local?.hole ?? null;
@@ -604,7 +604,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
     // carousels expand on tap, small grid tiles keep the static chip.
     return expandable
       ? <FeedHoleChip holeNo={holeNo} hole={detail} courseId={chipCourseId} resetKey={visibleSlide} onOpenChange={setHoleCardOpen} />
-      : <HoleChip holeNo={holeNo} hole={detail} style={{ position: 'absolute', left: 12, top: 12, zIndex: 4, pointerEvents: 'none' }}/>;
+      : <HoleChip holeNo={holeNo} hole={detail} compact={compact} style={{ position: 'absolute', left: compact ? 6 : 12, top: compact ? 6 : 12, zIndex: 4, pointerEvents: 'none' }}/>;
   };
   /* EVERYONE TAGGED (FEED MEDIA CHROME §5): played-with rows (personal
      actors only) plus every @mentioned user/business in the caption or review
@@ -624,9 +624,9 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   /* The grid's bottom-left tile: the lead tile in upright grids, the first
      small tile in wide ones. */
   const gridBottomLeft = photoGrid ? (photoGrid.shape === 'upright' ? 0 : 1) : -1;
-  const shotPlaceChip = (index: number, lifted = false) => {
+  const shotPlaceChip = (index: number, lifted = false, compact = false) => {
     const item = items[index]; const tag = item ? slideTags?.get(holeMediaKey(item)) : null;
-    return tag?.place ? <SlideTagChip tag={tag} lifted={lifted}/> : null;
+    return tag?.place ? <SlideTagChip tag={tag} lifted={lifted} compact={compact}/> : null;
   };
   const renderMedia = (fill: boolean) => (
     <>
@@ -638,7 +638,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         {!(photoGrid && !fill) && items.length > 0 && <div aria-hidden data-feed-media-scrim style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 120, zIndex: 3, pointerEvents: 'none', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.45))' }} />}
         {!(photoGrid && !fill) && <>{shotPlaceChip(isMulti ? visibleSlide : 0, !!withPeople)}{shotHoleChip(isMulti ? visibleSlide : 0)}</>}
         {withPeople && <PlayedWithMediaOverlay people={withPeople} onOpenProfile={openWithProfile} resetKey={visibleSlide} offset={items[isMulti && !(photoGrid && !fill) ? visibleSlide : 0]?.type === 'video' && !(photoGrid && !fill) ? 'media-video' : 'media'} />}
-        {photoGrid && !fill ? <FeedPhotoGrid items={items} layout={photoGrid} postId={post.id} alt={post.caption || post.displayName} feedIndex={feedIndex} isActive={isActive} primaryImgRef={isFirstCard ? primaryImgRef : undefined} onDouble={handleMediaDoubleTap} onOpen={(index, el, posterUrl) => onOpenMedia(post, index, { el, posterUrl })} perTileOverlay={index => <>{shotPlaceChip(index, !!withPeople && index === gridBottomLeft)}{shotHoleChip(index, false)}</>} /> : isMulti ? (
+        {photoGrid && !fill ? <FeedPhotoGrid items={items} layout={photoGrid} postId={post.id} alt={post.caption || post.displayName} feedIndex={feedIndex} isActive={isActive} primaryImgRef={isFirstCard ? primaryImgRef : undefined} onDouble={handleMediaDoubleTap} onOpen={(index, el, posterUrl) => onOpenMedia(post, index, { el, posterUrl })} perTileOverlay={index => <>{shotPlaceChip(index, !!withPeople && index === gridBottomLeft, index !== 0)}{shotHoleChip(index, false, index !== 0)}</>} /> : isMulti ? (
           <MediaCarousel
             items={items}
             isCardActive={isActive}

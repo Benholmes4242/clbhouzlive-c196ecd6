@@ -64,7 +64,7 @@ describe('comparison sentence', () => {
     const cal = q('[data-review-calibration]');
     expect(cal.length).toBe(1);
     expect(cal[0].tagName).toBe('P');
-    expect(cal[0].textContent).toBe("0.7 above mikem84's usual 7.6 \u00b7 0.4 below the course's 8.7 from 3 ratings");
+    expect([...cal[0].querySelectorAll('[data-review-clause]')].map(n => n.textContent)).toEqual(["0.7 above mikem84's usual 7.6", "0.4 below the course's 8.7 from 3 ratings"]);
   });
 
   it('course clause drops below three ratings', () => {
@@ -74,7 +74,7 @@ describe('comparison sentence', () => {
 
   it('level with when the difference rounds to nothing', () => {
     sheet({ count: 3, reviewerAvg: 8.32, avg: 8.28 });
-    expect(q('[data-review-calibration]')[0].textContent).toBe("Level with mikem84's usual 8.3 \u00b7 Level with the course's 8.3 from 3 ratings");
+    expect([...q('[data-review-calibration]')[0].querySelectorAll('[data-review-clause]')].map(n => n.textContent)).toEqual(["Level with mikem84's usual 8.3", "Level with the course's 8.3 from 3 ratings"]);
   });
 
   it('does not render when neither figure exists', () => {

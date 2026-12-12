@@ -132,7 +132,10 @@ export const FeaturedRoundCard: React.FC<{
             <span data-featured-date-line style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', columnGap: 8, flex: '1 1 auto', minWidth: 0 }}>
               <span style={{ display: 'contents', color: A.MUTE }}>
                 <span style={{ gridColumn: 1, gridRow: 1, display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                  <span data-featured-name style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 15, fontWeight: 700, lineHeight: 1.25, color: mine ? A.AMBER : A.INK, minWidth: 0 }}>
+                  <span data-featured-name role={onWhoTap ? 'button' : undefined} tabIndex={onWhoTap ? 0 : undefined}
+                    onClick={event => { if (onWhoTap) { event.stopPropagation(); event.preventDefault(); onWhoTap(); } }}
+                    onKeyDown={event => { if (onWhoTap && (event.key === 'Enter' || event.key === ' ')) { event.stopPropagation(); event.preventDefault(); onWhoTap(); } }}
+                    style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 15, fontWeight: 700, lineHeight: 1.25, color: mine ? A.AMBER : A.INK, minWidth: 0, cursor: onWhoTap ? 'pointer' : 'default' }}>
                     <InlineProMemberName userId={r.user_id}>{mine ? t('courseDetail.records.you') : r.display_name}</InlineProMemberName>
                   </span>
                   {isCompetition === true ? <CompetitionMark data-featured-competition="true" style={{ marginLeft: 9 }} /> : null}

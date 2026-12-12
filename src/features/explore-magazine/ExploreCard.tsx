@@ -478,6 +478,11 @@ function WhoLine({
     event.stopPropagation();
     event.preventDefault();
   };
+  const whoTap = (event: React.SyntheticEvent) => {
+    if (!onWhoTap) return;
+    stop(event);
+    onWhoTap();
+  };
   /* The glyph comes from reactionGlyph(), never hardcoded: a review handed an
      engagement object must show the thumb, not the clap. */
   const reactionKind: ReactionKind = engagement?.kind ?? 'celebrate';
@@ -547,16 +552,9 @@ function WhoLine({
     <span
       role={onWhoTap ? 'button' : undefined}
       tabIndex={onWhoTap ? 0 : undefined}
-      onClick={(event) => {
-        if (!onWhoTap) return;
-        event.stopPropagation();
-        onWhoTap();
-      }}
+      onClick={whoTap}
       onKeyDown={(event) => {
-        if (!onWhoTap || (event.key !== 'Enter' && event.key !== ' ')) return;
-        event.preventDefault();
-        event.stopPropagation();
-        onWhoTap();
+        if (event.key === 'Enter' || event.key === ' ') whoTap(event);
       }}
       style={{ display: 'inline-flex', flexShrink: 0, cursor: onWhoTap ? 'pointer' : 'default' }}
     >
@@ -660,9 +658,13 @@ function WhoLine({
         {avatar}
         <span
           data-review-member-name="true"
+          role={onWhoTap ? 'button' : undefined}
+          tabIndex={onWhoTap ? 0 : undefined}
+          onClick={whoTap}
+          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') whoTap(event); }}
           style={{
             flex: '0 1 auto', maxWidth: '28%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            fontFamily: SANS, fontSize: 12, fontWeight: 600, color: nameColor, textShadow: HERO_TEXT_SHADOW,
+            fontFamily: SANS, fontSize: 12, fontWeight: 600, color: nameColor, textShadow: HERO_TEXT_SHADOW, cursor: onWhoTap ? 'pointer' : 'default',
           }}
         >
           <InlineProMemberName userId={item.kind === 'round' || item.kind === 'review' ? who?.user_id : undefined}>{name}</InlineProMemberName>
@@ -720,11 +722,17 @@ function WhoLine({
       >
         {who ? (
           <span
+            data-who-name="true"
+            role={onWhoTap ? 'button' : undefined}
+            tabIndex={onWhoTap ? 0 : undefined}
+            onClick={whoTap}
+            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') whoTap(event); }}
             style={{
               fontFamily: SANS,
               fontSize: size === 'pair' ? 11 : 12,
               fontWeight: 600,
               color: nameColor,
+              cursor: onWhoTap ? 'pointer' : 'default',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -884,7 +892,7 @@ function RoundAuthorRow({ item, onWhoTap, isFollowed, onFollow, isCompetition, p
       ) : null}
       <span style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minWidth: 0 }}>
         <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-          <span data-round-author-name="true" style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, lineHeight: 1.25, color: isViewer ? A.AMBER : '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}><InlineProMemberName userId={item.kind === 'round' || item.kind === 'review' ? who?.user_id : undefined}>{name}</InlineProMemberName></span>
+          <span data-round-author-name="true" role={onWhoTap ? 'button' : undefined} tabIndex={onWhoTap ? 0 : undefined} onClick={whoTap} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') whoTap(event); }} style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, lineHeight: 1.25, color: isViewer ? A.AMBER : '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, cursor: onWhoTap ? 'pointer' : 'default' }}><InlineProMemberName userId={item.kind === 'round' || item.kind === 'review' ? who?.user_id : undefined}>{name}</InlineProMemberName></span>
           {/* The shared CompetitionMark, 9px after the member's name; the name
               truncates before the mark does. */}
           {isCompetition === true ? <CompetitionMark style={{ marginLeft: 9 }} /> : null}
@@ -1294,6 +1302,12 @@ export function ExploreCard({
   /* §3.2 THE TOP LINE — identity, which the instrument layout would otherwise
      lose. It REPLACES the who-line at the foot: a review does not carry its
      identity twice. It sits in the 48px lane at top 12, inset 14. */
+  const reviewWhoTap = (event: React.SyntheticEvent) => {
+    if (!onWhoTap) return;
+    event.stopPropagation();
+    event.preventDefault();
+    onWhoTap();
+  };
   const reviewTopLine = leadReview ? (
     <span
       data-review-top-line="true"
@@ -1306,16 +1320,9 @@ export function ExploreCard({
         <span
           role={onWhoTap ? 'button' : undefined}
           tabIndex={onWhoTap ? 0 : undefined}
-          onClick={(event) => {
-            if (!onWhoTap) return;
-            event.stopPropagation();
-            onWhoTap();
-          }}
+          onClick={reviewWhoTap}
           onKeyDown={(event) => {
-            if (!onWhoTap || (event.key !== 'Enter' && event.key !== ' ')) return;
-            event.preventDefault();
-            event.stopPropagation();
-            onWhoTap();
+            if (event.key === 'Enter' || event.key === ' ') reviewWhoTap(event);
           }}
           style={{ display: 'inline-flex', flexShrink: 0, cursor: onWhoTap ? 'pointer' : 'default' }}
         >
@@ -1324,10 +1331,14 @@ export function ExploreCard({
       ) : null}
       <span
         data-review-member-name="true"
+        role={onWhoTap ? 'button' : undefined}
+        tabIndex={onWhoTap ? 0 : undefined}
+        onClick={reviewWhoTap}
+        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') reviewWhoTap(event); }}
         style={{
           flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           fontFamily: SANS, fontSize: 13, fontWeight: 700,
-          color: item.who?.is_viewer ? A.AMBER : '#FFFFFF', textShadow: HERO_TEXT_SHADOW,
+          color: item.who?.is_viewer ? A.AMBER : '#FFFFFF', textShadow: HERO_TEXT_SHADOW, cursor: onWhoTap ? 'pointer' : 'default',
         }}
       >
         <InlineProMemberName userId={item.who?.user_id}>{reviewName}</InlineProMemberName>

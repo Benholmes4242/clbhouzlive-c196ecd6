@@ -32,7 +32,10 @@ import '@/components/courses/course-detail/you/you89.css';
 import './media-v2.css';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { spellPhotoCount } from '@/lib/courseMedia/holePhotoData';
+import { spellPhotoCount, holeMediaKey } from '@/lib/courseMedia/holePhotoData';
+import { HoleChip } from '@/components/feed/PostGolfContext';
+import { SlideTagChip } from '@/components/feed/PostGolfTags';
+import type { CourseShotTag } from '@/lib/courseMedia/shotTags';
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -52,6 +55,18 @@ interface CourseMediaCanonGridProps {
   /** State A alone previews four square tiles, retaining canonical viewer taps. */
   noHolePreviewCount?: number;
   tagging?: { memberId: string; holeCount: number; taggedUrls: ReadonlySet<string>; taggedHoles?: ReadonlyMap<string, number>; onTag: (post: FeedPost) => void };
+  /** Approved public hole/place chips, independent of viewer-owned tagging controls. */
+  shotTags?: ReadonlyMap<string, CourseShotTag>;
+}
+
+function ShotTagOverlay({ post, shotTags }: { post: FeedPost; shotTags?: ReadonlyMap<string, CourseShotTag> }) {
+  const item = post.mediaItems[0];
+  const tag = item ? shotTags?.get(holeMediaKey(item)) : undefined;
+  if (!tag) return null;
+  const style = { position: 'absolute', left: 8, top: 8, zIndex: 10, pointerEvents: 'none' } as const;
+  return 'holeNo' in tag
+    ? <HoleChip compact holeNo={tag.holeNo} hole={tag.hole} style={style} />
+    : <SlideTagChip compact tag={{ place: tag.place }} style={style} />;
 }
 
 // Same FeedPost → FeedCardRow projection ExploreGrid uses (Brief U3R).
@@ -115,6 +130,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
   courseName,
   courseId,
   tagging,
+  shotTags,
   noHolePreviewCount,
 }, ref) => {
   const { t } = useTranslation(['courses', 'common']);
@@ -241,6 +257,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
     return <div ref={setGridRef}>
       <div className="media-empty-mosaic">{cardRows.slice(0, 4).map((item, i) => <div key={posts[i]?.mediaItems[0]?.id ?? `${item.post_id}-${i}`} className="media-empty-mosaic-tile">
         {isOwnPreparingTile(posts[i]) ? <PreparingVideoTile /> : <FeedCard row={item} feedPost={posts[i]} posts={posts} flatIndex={i} isAutoplayActive={activeIndices.has(i)} openedFrom="course-media" hideCourseAttribution hideFormatBadge bareTile onOpenMedia={onOpenGallery} hideLikeCount />}
+        <ShotTagOverlay post={posts[i]} shotTags={shotTags} />
       </div>)}</div>
       <Button variant="ghost" className="media-empty-see-all" onClick={() => { setShowAll(true); if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}>See all {spellPhotoCount(noHolePreviewCount)}</Button>
     </div>;
@@ -279,6 +296,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
                 onOpenMedia={onOpenGallery}
                 hideLikeCount
               />}
+              <ShotTagOverlay post={posts[i]} shotTags={shotTags} />
               {tagging && !isOwnPreparingTile(posts[i]) && <HolePhotoTagButton post={posts[i]} {...tagging} />}
               </div>
             );
@@ -302,6 +320,7 @@ export const CourseMediaCanonGrid = forwardRef<HTMLDivElement, CourseMediaCanonG
                 onOpenMedia={onOpenGallery}
                 hideLikeCount
               />}
+              <ShotTagOverlay post={posts[i]} shotTags={shotTags} />
               {tagging && !isOwnPreparingTile(posts[i]) && <HolePhotoTagButton post={posts[i]} {...tagging} />}
               </div>
             );

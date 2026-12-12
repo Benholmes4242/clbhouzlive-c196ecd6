@@ -37,8 +37,8 @@
   --fs-author-ink: #FFFFFF;
   --fs-author-meta: rgba(255,255,255,.65);
   --fs-author-review-border: rgba(255,255,255,.3);
-  --fs-viewer-top-shade: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.28) 55%, rgba(0,0,0,0));
-  --fs-viewer-bottom-shade: linear-gradient(0deg, rgba(6,6,8,.92) 0%, rgba(6,6,8,.78) 30%, rgba(6,6,8,.35) 62%, rgba(6,6,8,0) 100%);
+  --fs-viewer-top-shade: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.14) 55%, rgba(0,0,0,0));
+  --fs-viewer-bottom-shade: linear-gradient(0deg, rgba(6,6,8,.82) 0%, rgba(6,6,8,.55) 22%, rgba(6,6,8,.16) 42%, rgba(6,6,8,0) 58%);
 }
 /* Brief 79A: only PlayedCard consumes this photo-body palette and geometry. */
 :root {

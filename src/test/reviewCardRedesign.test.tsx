@@ -66,7 +66,7 @@ describe('review card redesign', () => {
     const cal = document.body.querySelectorAll('[data-review-calibration]');
     expect(cal.length).toBe(1);
     expect(cal[0].tagName).toBe('P');
-    expect(cal[0].textContent).toBe("1.1 above James's usual 8.1 \u00b7 0.4 above the course's 8.8 from 23 ratings");
+    expect([...cal[0].querySelectorAll('[data-review-clause]')].map(n => n.textContent)).toEqual(["1.1 above James's usual 8.1", "0.4 above the course's 8.8 from 23 ratings"]);
   });
 
   it('(c) footer renders like, comment, share in order with no reserve or comment preview', () => {

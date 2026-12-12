@@ -46,35 +46,38 @@ export function holeChipText(holeNo: number, hole: TeeHole | null | undefined): 
   return { lead: ordinal(holeNo).toUpperCase(), rest: parts.length ? `· ${parts.join(' · ')}` : '' };
 }
 
-export function HoleChip({ holeNo, hole, style, onClick, expanded }: { holeNo: number; hole?: TeeHole | null; style?: React.CSSProperties; onClick?: (e: React.MouseEvent) => void; expanded?: boolean }) {
-  const { lead, rest } = holeChipText(holeNo, hole);
+export function HoleChip({ holeNo, hole, style, onClick, expanded, compact = false }: { holeNo: number; hole?: TeeHole | null; style?: React.CSSProperties; onClick?: (e: React.MouseEvent) => void; expanded?: boolean; compact?: boolean }) {
+  const { lead, rest: defaultRest } = holeChipText(holeNo, hole);
+  const rest = compact ? (hole?.par != null && hole.par > 0 ? ` · PAR ${hole.par}` : '') : defaultRest;
   const Tag = onClick ? 'button' : 'span';
   return (
     <Tag
       data-testid="post-hole-chip"
+      data-compact={compact ? 'true' : undefined}
       {...(onClick ? { type: 'button' as const, onClick, 'aria-expanded': !!expanded, 'aria-label': `${lead} ${rest}`.trim() } : {})}
       style={{
-        height: 28,
-        padding: '0 10px',
-        borderRadius: 9,
+        height: compact ? 20 : 28,
+        padding: compact ? '0 7px' : '0 10px',
+        borderRadius: compact ? 7 : 9,
         ...CHIP_GLASS,
         boxSizing: 'border-box',
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 6,
-        fontSize: 10.5,
+        gap: compact ? 4 : 6,
+        fontSize: compact ? 8.5 : 10.5,
         fontWeight: 700,
-        letterSpacing: '0.1em',
+        letterSpacing: compact ? '0.08em' : '0.1em',
         whiteSpace: 'nowrap',
         color: INK,
         fontFamily: 'inherit',
         margin: 0,
+        ...(compact ? { maxWidth: 'calc(100% - 12px)', overflow: 'hidden' } : null),
         ...(onClick ? { cursor: 'pointer' } : null),
         ...style,
       }}
     >
-      {lead}
-      {rest ? <i style={{ fontStyle: 'normal', color: MUTE, fontWeight: 700 }}>{rest}</i> : null}
+      <span style={{ flex: 'none' }}>{lead}</span>
+      {rest ? <i style={{ fontStyle: 'normal', color: MUTE, fontWeight: 700, ...(compact ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } : null) }}>{rest}</i> : null}
     </Tag>
   );
 }
