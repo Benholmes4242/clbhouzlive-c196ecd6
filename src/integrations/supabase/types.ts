@@ -27831,6 +27831,10 @@ export type Database = {
           via_tick: boolean
         }[]
       }
+      get_my_previous_username: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_my_profile_listings: {
         Args: Record<PropertyKey, never>
         Returns: Json
