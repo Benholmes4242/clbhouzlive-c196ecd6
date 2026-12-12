@@ -61,7 +61,7 @@ export function WagrLinkSheet({ userId, open, onClose }: { userId: string; open:
     vv.addEventListener('scroll', update);
     return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
   }, [open]);
-  return <Sheet open={open} onOpenChange={value => { if (!value && !saving) onClose(); }}><SheetContent side="bottom" hideCloseButton className="wagr-settings wagr-sheet s9-wagr" data-ep167="" data-testid="wagr-link-sheet" data-lift={lift} style={{ bottom: lift, maxHeight: room != null ? Math.max(0, room - 12) : undefined, overflowY: 'auto' }}>
+  return <Sheet open={open} onOpenChange={value => { if (!value && !saving) onClose(); }}><SheetContent side="bottom" hideCloseButton className="wagr-settings wagr-sheet s9-wagr" data-ep167="" data-testid="wagr-link-sheet" data-lift={lift} style={{ bottom: lift, paddingBottom: lift > 0 ? 14 : undefined, maxHeight: room != null ? Math.max(0, room - 12) : undefined, overflowY: 'auto' }}>
     <div className="s9-grab" aria-hidden="true" />
     <div className="s9-wagr-eb">World Amateur Golf Ranking</div>
     <div className="s9-wagr-head"><SheetTitle className="wagr-heading canon-sheet-title">Link your WAGR profile</SheetTitle></div>
