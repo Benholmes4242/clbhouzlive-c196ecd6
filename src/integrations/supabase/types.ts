@@ -9628,6 +9628,28 @@ export type Database = {
           },
         ]
       }
+      message_media_trash: {
+        Row: {
+          attempts: number
+          last_error: string | null
+          path: string
+          queued_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          last_error?: string | null
+          path: string
+          queued_at?: string
+        }
+        Update: {
+          attempts?: number
+          last_error?: string | null
+          path?: string
+          queued_at?: string
+        }
+        Relationships: []
+      }
       message_reactions: {
         Row: {
           actor_id: string
@@ -27389,6 +27411,17 @@ export type Database = {
           unread_count: number
         }[]
       }
+      get_inbox_last_lines: {
+        Args: { p_actor_id: string; p_actor_type: string }
+        Returns: {
+          conversation_id: string
+          is_system: boolean
+          sender_actor_id: string
+          sender_actor_type: string
+          sender_name: string
+          you_line: string
+        }[]
+      }
       get_inbox_last_senders: {
         Args: { p_actor_id: string; p_actor_type: string }
         Returns: {
@@ -30937,6 +30970,18 @@ export type Database = {
         Returns: Json
       }
       member_invite_sender_name: { Args: { p_user: string }; Returns: string }
+      message_media_paths: { Args: { p_attachments: Json }; Returns: string[] }
+      message_media_sweep_batch: {
+        Args: { p_limit?: number }
+        Returns: {
+          path: string
+          reason: string
+        }[]
+      }
+      message_media_sweep_done: {
+        Args: { p_error?: string; p_failed?: string[]; p_removed: string[] }
+        Returns: undefined
+      }
       msg_add_members: {
         Args: {
           p_as_actor_id: string
