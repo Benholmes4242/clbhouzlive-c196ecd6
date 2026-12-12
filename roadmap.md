@@ -3,7 +3,7 @@
 - [x] New brief166.test.tsx (19 expanded cases) and only the two §8 authorised edits; focused 5 files 160/160.
 - [x] Related 808/808 and s1–s4 pass, each JSON committed alone; 13,582 / 1,122 → 13,601 / 1,123, solely brief166 +19/+1.
 - [x] Final report in .lovable/reports/brief166/report.md.
-- [ ] Ben rules on the typed rpc mock arguments in ep3EditProfileGolf.test.tsx (question open).
+- [x] Ben ruled: the typed rpc mock arguments in ep3EditProfileGolf.test.tsx stay.
 
 # Brief 165 and 165b — resume under Ben’s rulings
 - [x] Apply only the two NewConversationSheet English fallback labels; brief165.test.tsx unchanged.

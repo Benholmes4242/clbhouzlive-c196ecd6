@@ -29,8 +29,8 @@ Implementation commit: `8bad4d33a5`. Each shard JSON was committed alone before 
 ## §4
 The full-form path was **removed**. No existing test exercised it: every `useProfileSave` test passes `profileFields`, and every app caller passes `photoField`, `profileFields` or `welcomeFields`. `updatePayload` is reduced to `{ updated_at }`; `isOnboarding` stays in the opts type and is no longer read; `useProfileSave.ts` contains no `.from('user_home_clubs')` and no `has_completed_onboarding`.
 
-## Deviation awaiting Ben's ruling
-The authorised line `rpc: vi.fn(async () => ({ data: { ok: true, count: 1 }, error: null }))` failed the type check: `src/test/ep3EditProfileGolf.test.tsx(25,102): error TS2554: Expected 0 arguments, but got 2.` It currently reads `vi.fn(async (_n: string, _a: unknown) => …)`. Assertions, behaviour and counts are identical. A question card is open; if Ben prefers the brief's exact text, that one line is restored.
+## Deviation — ruled by Ben: keep typed arguments
+The authorised line `rpc: vi.fn(async () => ({ data: { ok: true, count: 1 }, error: null }))` failed the type check: `src/test/ep3EditProfileGolf.test.tsx(25,102): error TS2554: Expected 0 arguments, but got 2.` It currently reads `vi.fn(async (_n: string, _a: unknown) => …)`. Assertions, behaviour and counts are identical. Ben ruled on 12 Dec 2026 that the typed arguments stay.
 
 ## Notes
 - A social link with no path segment (e.g. `https://instagram.com`) yields an empty handle; the brief's examples do not cover this case.
