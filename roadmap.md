@@ -242,3 +242,5 @@
 
 - Mapping fixes: batch 2 with Ben (2.4b Stoke Constable/Addington Colt after 2.6 and ruling); legends recompute for Etchinghill, Farleigh Purple, Burhill New, West Malling via item 7
 - Admin Course Matching: shared-course view (raised priority — show every mapping on a course with EG names; approve groups as one unit)
+
+- Brief 167b: done — Profile type in one card, no chevron on pro Handicap row, ink Start here label; 13,646 / 1,124, report in .lovable/reports/brief167b/.
