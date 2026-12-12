@@ -166,3 +166,18 @@ Rerun of `src/test/brief171.test.tsx`: **36 passed, 1 failed, 37 total** (`focus
 - Read-only finding: the build has the rule (`src/styles/post-wizard128.css:122` `.pw-wizard-head h1{font-size:28px;…}`), but `vitest.config.ts` does not apply imported stylesheets, so `import '@/styles/post-wizard128.css'` in the test has no effect and jsdom reports its default h1 size, `2em`. Existing tests that measure computed styles (e.g. `brief31TopTen.test.tsx:55`) inject the stylesheet text into a `<style>` element themselves.
 - The rest of that case (the `2/3` media sheet expectation) has not been reached, so it is unverified.
 - Nothing was changed after the failure. Related files, shards and the reconciliation against brief170 are held.
+
+## Second ruling applied (stylesheet for the mounted composer describe only)
+`brief171.test.tsx` rerun: **37/37** (`focused-37.json`), commit `cc62d5645e`. Recorded in `test-edits.diff`.
+
+## THIRD STOP: related run, 60 files — 1,179 passed, 9 failed, 1,188 total (`related.json`, list in `related-files.txt`)
+None of these files is authorised by §7 or a ruling. Nothing changed after the run; shards and reconciliation held.
+
+| # | File:line | Case | Tool's words |
+|---|---|---|---|
+| 1 | src/test/coachLevels123.test.tsx:163:86 | CSS token-only colours | `expected '/* Brief 123: results by starting han…' not to match /#[0-9a-f]{3,8}\b|rgba?\(/i` |
+| 2 | src/test/pf3aVideoComposerMounted.test.tsx:67:28 | switches long-video header and publish button to post mode and restores title and details after photo removal | `Unable to find an accessible element with the role "button" and name "Edit first slide"` (the strip now offers "Edit video 1") |
+| 3–6 | src/test/postWizard128.test.tsx:200:346, 203:337, 207:306, 210:445 | edit save / scheduled outcome / uploading progress / failed outcome | `expected 'none' to be 'uppercase'` (footer action text-transform) |
+| 7 | src/test/wizardFixes134.test.tsx:109:58 | a tile tap with no course changes the photo at the top and opens no dialog | `expect(received).toHaveAttribute()` received null for `[data-hero-shown]` |
+| 8 | src/features/post-v2/__tests__/postCardCaption.test.tsx:17:35 | renders a tagged member as their name, not the storage markup | `expected '' to be 'Great round with Ben Smith'` |
+| 9 | src/features/post-v2/__tests__/postPhase3.test.ts:60:17 | draws the hero and islands, not a counter of its own | `expected … to contain '<WizardHero'` |
