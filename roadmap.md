@@ -257,5 +257,6 @@
 - [ ] Ben checks signed-in screens and a real iOS keyboard; preview sign-in unavailable for the user-managed backend. Pro-owner ?tab=rounds fallback discrepancy reported, unchanged as instructed.
 
 ## Brief 171 — Six signed-off designs
-- [ ] Start only after Brief 170’s green full run is reported; read the six signed-off mocks, apply scoped changes and only §7 authorised test edits.
-- [ ] Add Brief 171 checks, run related tests and sequential separately committed shards, reconcile against Brief 170 and report.
+- [x] Started after Brief 170 was green and reported; six scoped designs applied and only the five §7 lines edited in the existing brief23PostStrip test.
+- [ ] STOP: new brief171 file 33/37, four failures (tag fixture, drag-boundary fixture, two mounted-composer cases with incomplete actor mock) plus nine unsupported exact options and an invalid/incomplete upload snapshot type. Evidence and exact proposed new-test-only corrections in .lovable/reports/brief171/report.md; no rerun or correction after failure. Await Ben’s ruling.
+- [ ] After ruling: new/related checks, four sequential separately committed shards and reconciliation against Brief 170 (13,745 / 1,127); visual checks and final report.

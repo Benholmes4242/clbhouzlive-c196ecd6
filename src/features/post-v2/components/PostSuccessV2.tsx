@@ -2,7 +2,7 @@
  * own progress and confirmed hole publication. Local Files get independent
  * object URLs (layout effect, cleanup); remote edit URLs are never revoked.
  * Shared ImmersiveSuccessShell stays frozen for review callers. */
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SubmitResult } from '../hooks/usePostSubmit';
@@ -12,9 +12,6 @@ import { formatScheduleTime } from '../lib/formatSchedule';
 import { datedSchedule, scheduleDayKey, countdown } from '../lib/postFlowRules';
 import { useClubhouseShare } from '@/components/clubhouse/hooks/useClubhouseShare';
 import { buildDraftFeedPost } from './golf/PostPreview';
-import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
-import { getInitialsFromName } from '@/lib/avatarFallback';
-import { MentionText } from '@/components/mentions/MentionText';
 import { WizardPoster } from './WizardChrome';
 import { setStatusBarStyleColor } from '@/hooks/useMedianStatusBar';
 import { applyRouteChrome } from '@/lib/routeChrome';
@@ -29,28 +26,35 @@ function useOwnedPreviews(list: SubmitResult['mediaPreviews']) {
       const url = m.file ? URL.createObjectURL(m.file) : m.url;
       if (!url) return [];
       if (m.file) owned.push(url);
-      return [{ id: m.id, type: m.type, previewUrl: url, frame: 'original' as const, posterUrl: m.posterUrl, posterTimestamp: m.posterTimestamp, streamId: m.streamId }];
+      return [{ id: m.id, type: m.type, previewUrl: url, frame: 'original' as const, posterUrl: m.posterUrl, posterTimestamp: m.posterTimestamp, streamId: m.streamId, naturalWidth: m.naturalWidth, naturalHeight: m.naturalHeight }];
     }));
     return () => { owned.forEach(url => { try { URL.revokeObjectURL(url); } catch { /* independent URL cleanup */ } }); };
   }, [list]);
   return media;
 }
-/** Kept export for callers/tests; the post confirmation is now a hero, not a mosaic. */
+/** Brief 171: bright shape-owned photo card; no overlays except the shot count.
+ * Independent preview URL ownership and legacy direct export stay intact. */
 export function PostCard({ result, completedFiles, resolved, mediaHeight }: { result: SubmitResult; completedFiles: number; resolved?: boolean; mediaHeight?: number }) {
   const media = useOwnedPreviews(result.mediaPreviews);
-  return <div className="pw-outcome-hero" data-testid="outcome-hero" style={mediaHeight ? { height: mediaHeight } : undefined}>
+  const first = result.mediaPreviews?.[0];
+  const aspect = first?.naturalWidth > 0 && first?.naturalHeight > 0 ? first.naturalWidth / first.naturalHeight : .8;
+  const cap = mediaHeight ?? (resolved ? 300 : 360);
+  return <div className="pw-outcome-hero" data-testid="outcome-hero" style={{ width: `min(100%, ${cap * aspect}px)`, aspectRatio: Number(aspect.toFixed(4)), maxHeight: cap }}>
     {media[0] && <div className="pw-hero-photo"><WizardPoster item={media[0]}/></div>}
-    <div className="pw-outcome-shade"/>
-    {!resolved && <div className="pw-outcome-pending"/>}
-    <div className="pw-outcome-copy"><div className="pw-outcome-author">
-      <SquircleAvatar src={result.actorAvatarUrl} alt={result.actorName ?? ''} fallback={getInitialsFromName(result.actorName ?? '')} userId={result.actorId} size={32} surface="canvas" hairlineRing/>
-      <span>{result.actorName}</span>{(result.mediaPreviews?.length ?? 0)>1 && <b className="pw-outcome-count">1 / {result.mediaPreviews?.length}</b>}
-    </div>{result.caption && <div className="pw-outcome-caption"><MentionText text={result.caption} disableNavigation/></div>}</div>
+    {(result.mediaPreviews?.length ?? 0) > 1 && <b className="pw-outcome-count">1 / {result.mediaPreviews?.length}</b>}
   </div>;
 }
 export default function PostSuccessV2({ result, onDone, onViewPost, onOpenScheduled }: Props) {
   const { t } = useTranslation('composer');
   const { handleShare } = useClubhouseShare(undefined);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const [footerHeight, setFooterHeight] = useState(136);
+  useLayoutEffect(() => {
+    const el = footerRef.current; if (!el) return;
+    const read = () => setFooterHeight(el.getBoundingClientRect().height);
+    read(); const observer = new ResizeObserver(read); observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const jobId = result.jobId ?? null;
   const [snapshot, setSnapshot] = useState<UploadJobSnapshot | null>(() => jobId ? getJobSnapshot(jobId) : null);
   useEffect(() => { if (jobId) return subscribeToJob(jobId, s => setSnapshot({ ...s, savedHoleTags: s.savedHoleTags ? [...s.savedHoleTags] : undefined })); }, [jobId]);
@@ -80,16 +84,20 @@ export default function PostSuccessV2({ result, onDone, onViewPost, onOpenSchedu
     const post = buildDraftFeedPost({ caption: result.caption ?? '', media: [], course: null, actor: { id: result.actorId ?? '', type: 'personal', name: result.actorName ?? '', avatarUrl: result.actorAvatarUrl ?? null, username: null }, userId: '' });
     handleShare({ ...post, id: result.postId });
   };
-  return createPortal(<div className="pw128-outcome pw128-root" role="dialog" aria-modal="true" onClick={failed ? undefined : onDone} style={{ zIndex: 12500, overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom,0px) + 24px)', willChange: 'transform' }}>
+  return createPortal(<div className="pw128-outcome pw128-root" role="dialog" aria-modal="true" onClick={failed ? undefined : onDone} style={{ zIndex: 12500 }}>
+    <div className="pw-outcome-content" style={{ paddingBottom: footerHeight + 24 }}>
     <PostCard result={result} completedFiles={snapshot?.completedFiles ?? 0} resolved={!uploading && !failed}/>
     <div className="pw-outcome-status"><div className="pw-outcome-kicker"><i className="pw-outcome-dot" data-tone={failed ? 'failed' : scheduled || uploading ? 'neutral' : 'live'}/>{uploading ? 'Posting' : failed ? 'Upload failed' : scheduled ? 'Scheduled' : 'Live in the Clubhouse'}</div>
       {!uploading && <h2 className="pw-outcome-title">{failed ? 'Your post didn’t go up' : scheduled ? target ? `Goes live at ${formatScheduleTime(target)}` : 'Scheduled' : result.isEdit ? 'Saved' : 'Posted'}</h2>}
       {uploading ? <><div className="pw-outcome-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><div style={{ width: `${pct}%` }}/></div><div className="pw-outcome-stage"><span>{stageText}</span><span>{Math.round(pct)}%</span></div><p className="pw-outcome-body">{t('postFlow.background')}</p></> : failed ? <p className="pw-outcome-body">{uploadFailureCopy(item?.type)}</p> : scheduled && remaining ? <p className="pw-outcome-body">{day} · in {remaining.hours} hr {remaining.minutes} min</p> : result.isEdit ? <p className="pw-outcome-body">Your changes are on the post.</p> : null}
     </div>
-    {facts.length > 0 && <><div className="pw-kicker pw-outcome-facts-head">{scheduled ? 'When it goes live' : 'What your post did'}</div><div className="pw-card pw-outcome-facts">{facts.map(f => <div className="pw-outcome-fact" key={f.label} data-outcome-fact={f.label}><span>{f.label}</span><div><b>{f.value}</b>{f.sub && <small>{f.sub}</small>}</div></div>)}</div></>}
-    <div className="pw-outcome-buttons" data-single={uploading || failed} onClick={e => e.stopPropagation()}>
-      {uploading ? <button type="button" className="pw-pill pw-pill-outline" onClick={onDone}>Keep using the app</button> : failed ? <button type="button" className="pw-pill" onClick={onDone}>Done</button> : scheduled ? <><button type="button" className="pw-pill pw-pill-outline" onClick={onOpenScheduled}>View scheduled</button><button type="button" className="pw-pill" onClick={onDone}>Done</button></> : <><button type="button" className="pw-pill pw-pill-outline" onClick={result.isEdit ? onDone : share}>{result.isEdit ? 'Done' : 'Share link'}</button><button type="button" className="pw-pill" onClick={onViewPost}>View post</button></>}
+    {facts.length > 0 && <div className="pw-card pw-outcome-facts">{facts.map(f => <div className="pw-outcome-fact" key={f.label} data-outcome-fact={f.label}><span>{f.label}</span><div><b>{f.value}</b>{f.sub && <small>{f.sub}</small>}</div></div>)}</div>}
     </div>
+    <div ref={footerRef} className="pw-outcome-footer" onClick={e => e.stopPropagation()}>
     {!uploading && !failed && <div className="pw-outcome-hint">TAP ANYWHERE ELSE TO CLOSE</div>}
+    <div className="pw-outcome-buttons" data-single={uploading || failed}>
+      {uploading ? <button type="button" className="pw-pill" onClick={onDone}>Keep using the app</button> : failed ? <button type="button" className="pw-pill" onClick={onDone}>Done</button> : scheduled ? <><button type="button" className="pw-pill pw-pill-outline" onClick={onOpenScheduled}>View scheduled</button><button type="button" className="pw-pill" onClick={onDone}>Done</button></> : <><button type="button" className="pw-pill pw-pill-outline" onClick={result.isEdit ? onDone : share}>{result.isEdit ? 'Done' : 'Share link'}</button><button type="button" className="pw-pill" onClick={onViewPost}>View post</button></>}
+    </div>
+    </div>
   </div>, document.body);
 }

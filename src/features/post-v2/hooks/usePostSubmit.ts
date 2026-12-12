@@ -108,7 +108,7 @@ export interface SubmitResult {
   isEdit?: boolean;
   holeTags?: { courseId: string; courseName: string; hole: number }[];
   bestHour?: number | null;
-  mediaPreviews?: { id: string; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null; url?: string; posterUrl?: string | null; streamId?: string | null }[];
+  mediaPreviews?: { id: string; naturalWidth?: number; naturalHeight?: number; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null; url?: string; posterUrl?: string | null; streamId?: string | null }[];
 }
 
 export function usePostSubmit() {
@@ -290,7 +290,7 @@ export function usePostSubmit() {
         actorName: input.authorName,
         actorAvatarUrl: input.authorAvatarUrl,
         actorId: input.actorId,
-        mediaPreviews: input.media.map((m) => ({ id: m.id, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
+        mediaPreviews: input.media.map((m) => ({ id: m.id, naturalWidth: m.naturalWidth, naturalHeight: m.naturalHeight, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
       };
     } catch (e) {
       // Roll back the optimistic pending card - the post was never born.

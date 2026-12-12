@@ -2,7 +2,7 @@
  * Coach UI additions use these shared panel/row/identity primitives and dedicated server reads, so entrypoints cannot independently restyle or reconstruct eligibility. */
 import type { ReactNode } from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { formatHcp } from '@/lib/formatHcp';
@@ -14,20 +14,20 @@ import { shortMonth } from './coachPeriodRules';
 export function CoachPanel({ children, onClose, label, tall = false, busy = false }: { children: ReactNode; onClose: () => void; label: string; tall?: boolean; busy?: boolean }) {
   return <BottomSheet open onClose={() => { if (!busy) onClose(); }} surface="panel" topRadius={24} grabberPadding="10px 0 14px" scrollBody className={`coach109-sheet coach122-panel${tall ? ' coach122-tall' : ''}`} ariaLabelledBy={label}><div className="coach109-sheet-body coach122-body">{children}</div></BottomSheet>;
 }
-export function CoachSearchField({ value, onChange, placeholder, label, testId }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; testId?: string }) {
-  return <div className="coach122-search" data-filled={!!value.trim()}><Search size={16} aria-hidden /><input data-coach-search={testId} aria-label={label} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} /></div>;
+export function CoachSearchField({ value, onChange, placeholder, label, testId, clear = false }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; testId?: string; clear?: boolean }) {
+  return <div className="coach122-search" data-filled={!!value.trim()}><Search size={clear ? 17 : 16} aria-hidden /><input data-coach-search={testId} aria-label={label} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} />{clear && !!value && <button type="button" className="coach171-clear" aria-label="Clear search" onClick={() => onChange('')}><X size={14}/></button>}</div>;
 }
-export function CoachIdentity({ name, photo, size = 38 }: { name: string; photo?: string | null; size?: 34 | 38 | 44 }) {
+export function CoachIdentity({ name, photo, size = 38 }: { name: string; photo?: string | null; size?: 34 | 38 | 40 | 44 }) {
   return <span className={`coach122-avatar coach122-avatar-${size}`}>{photo ? <img src={photo} alt="" /> : getInitialsFromName(name)}</span>;
 }
-export function CoachGroup({ title, count, children, marker }: { title: string; count: number; children: ReactNode; marker: string }) {
+export function CoachGroup({ title, count, children, marker, card = false }: { title: string; count: number; children: ReactNode; marker: string; card?: boolean }) {
   if (!count) return null;
-  return <div data-coach-group={marker}><div className="coach122-group"><span>{title}</span><span>{count}</span></div>{children}</div>;
+  return <div data-coach-group={marker}><div className="coach122-group"><span>{title}</span><span>{count}</span></div>{card ? <div className="coach171-group-card" data-coach-group-card={marker}>{children}</div> : children}</div>;
 }
-export function CoachPickerRow({ name, photo, sub, action, onClick, disabled, marker, proId, statusText }: { name: string; photo?: string | null; sub: ReactNode; action: 'add' | 'back' | 'withdraw' | 'again' | 'chevron' | 'golfer' | 'invited' | 'asked' | 'current'; onClick?: () => void; disabled?: boolean; marker: string; proId?: string; statusText?: string }) {
+export function CoachPickerRow({ name, photo, sub, action, onClick, disabled, marker, proId, statusText, size }: { name: string; photo?: string | null; sub: ReactNode; action: 'add' | 'back' | 'withdraw' | 'again' | 'chevron' | 'golfer' | 'invited' | 'asked' | 'current'; onClick?: () => void; disabled?: boolean; marker: string; proId?: string; statusText?: string; size?: 40 }) {
   const status = ['golfer', 'invited', 'asked', 'current'].includes(action);
   const label = action === 'add' ? c122('add') : action === 'back' ? c122('addBack') : action === 'withdraw' ? c122('withdraw') : action === 'again' ? c122('nameAgain') : action === 'golfer' ? c122('yourGolfer') : action === 'invited' ? c122('inviteSent') : action === 'asked' ? c122('askedYou') : action === 'current' ? c122('yourCoach') : '›';
-  return <button type="button" className="coach122-row" data-coach-picker-row={marker} data-coach-status={action} disabled={disabled || status} onClick={onClick}><CoachIdentity name={name} photo={photo} /><span className="coach122-row-text"><b>{proId ? <InlineProMemberName userId={proId}>{name}</InlineProMemberName> : name}</b><small>{sub}</small></span><span className={status || statusText ? 'coach122-status' : action === 'withdraw' ? 'coach122-withdraw' : action === 'chevron' ? 'coach122-chevron' : 'coach122-add'}>{statusText ?? label}</span></button>;
+  return <button type="button" className="coach122-row" data-coach-picker-row={marker} data-coach-status={action} disabled={disabled || status} onClick={onClick}><CoachIdentity name={name} photo={photo} size={size}/><span className="coach122-row-text"><b>{proId ? <InlineProMemberName userId={proId}>{name}</InlineProMemberName> : name}</b><small>{sub}</small></span><span className={status || statusText ? 'coach122-status' : action === 'withdraw' ? 'coach122-withdraw' : action === 'chevron' ? 'coach122-chevron' : 'coach122-add'}>{statusText ?? label}</span></button>;
 }
 export function GolferIndex({ value }: { value?: number | null }) { return typeof value === 'number' && Number.isFinite(value) ? <><strong>{formatHcp(value)}</strong> {c122('official')}</> : <>{c122('noHandicap')}</>; }
 export function golferPickerSub(g: CoachPickerGolfer) {

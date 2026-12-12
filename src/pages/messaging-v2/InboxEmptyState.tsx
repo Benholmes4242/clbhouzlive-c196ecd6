@@ -7,6 +7,9 @@ import { ProMemberName } from '@/features/pro-verification/ProLabel';
  * the empty state IS THE COMPOSE LIST, INLINE: real golfers, where and when
  * you last played them, one tap from not being empty.
  *
+ * Brief 171 (Ben, 12 Dec 2026) supersedes §3 (no glyph) and §5
+ * (sparse) for the bare state only; loading/populated/footer stay unchanged.
+ *
  * §3 NO ILLUSTRATION AND NO GLYPH. Two lines of type, then people.
  * §3.1 THE FOOTER ACTION IS WHITE ON DARK — the brightest thing on the screen,
  *      because it is the only other thing to do. Never a dark pill.
@@ -19,6 +22,8 @@ import { ProMemberName } from '@/features/pro-verification/ProLabel';
  */
 
 import React, { useMemo } from 'react';
+import { ChevronRight, Flag, Search, UserPlus } from 'lucide-react';
+import { useInviteSheet } from '@/hooks/useInviteSheet';
 import { useTranslation } from 'react-i18next';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -73,6 +78,7 @@ interface Props {
 
 const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
   const { t } = useTranslation('messaging');
+  const { openInviteSheet } = useInviteSheet();
   const { user } = useSupabaseSession();
   const { start, isStarting } = useStartConversation();
   const { kind, members } = useInboxStarters(user?.id, !!user?.id, CAP);
@@ -90,14 +96,7 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
 
   // §5 A failed read is a loading problem, not an empty one: 'unresolved'
   // shows the bare copy but never the "you have nobody" claim being true.
-  const bareBody =
-    kind === 'unresolved'
-      ? t('empty.bareUnresolvedBody', {
-          defaultValue: 'Search for a golfer, club or business to start a conversation.',
-        })
-      : t('empty.bareBody', {
-          defaultValue: 'Follow a few golfers and your conversations will start here.',
-        });
+  const bareBody = 'Golfers, clubs and businesses on clbhouz are all one message away.';
 
   const footer = (
     <div
@@ -149,8 +148,8 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
     return (
       <div className="flex h-full flex-col" style={{ background: MSG.BLACK }}>
         <div
-          className="flex flex-1 flex-col justify-center"
-          style={{ padding: '0 22px', gap: 10 }}
+          className="flex flex-1 flex-col"
+          style={{ padding: '26px 16px 0', overflowY: 'auto', minHeight: 0, willChange: 'transform' }}
         >
           <h2
             style={{
@@ -163,9 +162,14 @@ const InboxEmptyState: React.FC<Props> = ({ onCompose }) => {
           >
             {t('empty.bareTitle', { defaultValue: 'No conversations yet' })}
           </h2>
-          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.45, color: MSG.INK_3, maxWidth: 280 }}>
+          <p style={{ margin: '8px 0 0', fontSize: 14.5, lineHeight: 1.45, color: 'rgba(248,250,252,.62)', maxWidth: 300 }}>
             {bareBody}
           </p>
+          <div data-testid="inbox-empty-actions" style={{ marginTop: 22, background: '#16161A', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: '0 14px' }}>
+            {[{ Icon: Search, title: 'Find a golfer', sub: 'Search golfers on clbhouz', action: onCompose }, { Icon: Flag, title: 'Message a club or business', sub: 'Tee times, lessons, membership', action: onCompose }, { Icon: UserPlus, title: 'Invite your playing partners', sub: 'Once they join, you can message them here', action: () => openInviteSheet('messages_empty') }].map(({ Icon, title, sub, action }, i) => <button type="button" key={title} onClick={action} className="active:opacity-70" style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 64, padding: '12px 0', border: 0, borderTop: i ? '1px solid rgba(255,255,255,.08)' : 'none', background: 'transparent', textAlign: 'left', color: '#F8FAFC' }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 12, background: 'rgba(255,255,255,.07)', flex: 'none' }}><Icon size={17} strokeWidth={2}/></span><span style={{ flex: 1, minWidth: 0 }}><b style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{title}</b><small style={{ display: 'block', fontSize: 12.5, lineHeight: 1.4, color: 'rgba(248,250,252,.55)', marginTop: 2 }}>{sub}</small></span><ChevronRight size={16} style={{ color: 'rgba(248,250,252,.38)', flex: 'none' }}/>
+            </button>)}
+          </div>
         </div>
         {footer}
       </div>

@@ -9,6 +9,31 @@ import { fallbackPoster, PlayGlyph, StillShimmer } from './SlideThumb';
 import type { StageMediaItem } from '../hooks/useStageComposer';
 import { wizardMediaTitle } from '../lib/wizardPresentation';
 
+/** Brief 171: the plain title retains the hero's fold observer; the exported
+ * legacy hero remains available to direct callers without changing its look. */
+export function WizardHead({ name, media, onFold }: { name: string; media: StageMediaItem[]; onFold: (past: boolean) => void }) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const title = titleRef.current;
+    if (!title || typeof IntersectionObserver === 'undefined') return;
+    const root = title.closest('.pw-scroll');
+    const sat = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[0];
+      if (entry) onFold(!entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? sat + 64));
+    }, { root, rootMargin: `-${sat + 64}px 0px 0px 0px`, threshold: 0 });
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, [onFold, media.length]);
+  return <div className="pw-wizard-head" data-testid="composer-hero"><span className="pw-kicker">{name}</span><h1 ref={titleRef}>{wizardMediaTitle(media)}</h1></div>;
+}
+export function WizardDropArea({ library, camera, onFiles }: { library: RefObject<HTMLInputElement>; camera: RefObject<HTMLInputElement>; onFiles: (e: ChangeEvent<HTMLInputElement>) => void }) {
+  return <div className="pw-drop" data-testid="composer-drop"><span className="pw-drop-icon"><Images size={17}/></span><b>Photos or a video</b><span>Up to 10 photos and videos.</span><div className="pw-drop-actions">
+    <div className="pw-input-owner"><button type="button" className="pw-pill" onClick={e => { if (e.target !== library.current) library.current?.click(); }}><Images size={17}/>Library<input ref={library} type="file" accept="image/*,video/*" multiple className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={onFiles}/></button></div>
+    <div className="pw-input-owner"><button type="button" className="pw-pill pw-pill-outline" onClick={e => { if (e.target !== camera.current) camera.current?.click(); }}><Camera size={17}/>Camera<input ref={camera} type="file" accept="image/*,video/*" capture="environment" className="pw-anchored-input" tabIndex={-1} aria-hidden="true" onChange={onFiles}/></button></div>
+  </div></div>;
+}
+
 export function WizardPoster({ item }: { item: StageMediaItem }) {
   const time = item.posterTimestamp;
   const key = time != null ? `${item.id}:cover:${time}` : item.id;

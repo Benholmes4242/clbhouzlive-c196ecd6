@@ -45,7 +45,7 @@ import { useTranslation } from 'react-i18next';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { notifyComposerCompleted, useComposerFlowStore } from '@/features/composer-flow/composerFlowStore';
 import { postLeadingControl } from '@/features/composer-flow/handoffRules';
-import { WizardHero, WizardIslands } from './components/WizardChrome';
+import { WizardHead, WizardDropArea, WizardIslands } from './components/WizardChrome';
 import { PostTaggedSection } from './components/golf/PostTaggedSection';
 import { ComposerSharing } from './components/golf/ComposerSharing';
 import { wizardPageName } from './lib/wizardPresentation';
@@ -1185,12 +1185,10 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     </div>
   );
 
-  // Brief 134 §4: a tile tap only shows the shot in the hero; the + Tag chip
-  // alone opens "What's in this shot?".
-  // Ben's ruling (Option B): this holds with or without a course; only the
-  // pencil opens the editor.
+  // Brief 171: shot tiles replace the photo hero and open the same media sheet.
   const openShot = (i: number) => {
     setHeroShotId(state.media[i]?.id ?? null);
+    setActiveIndex(i); setOpenMediaIndex(i);
   };
   const openTag = (i: number) => {
     setActiveIndex(i);
@@ -1241,9 +1239,10 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     <div className="pw128 pw128-root" style={{ zIndex: POST_COMPOSER_Z }}>
       <WizardIslands name={wizardPageName(isEditMode, videoComposer, longVideo)} folded={heroFolded} leading={leadingControl} onLeading={handleLeading} canPreview={canSubmit} onPreview={() => setPreviewOpen(true)} showPreview={!previewOpen} />
       <input ref={stageAddInputRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleStageAddFiles} />
-      <div ref={keyboardScrollRef} data-testid="golf-page" className="pw-scroll">
-        <WizardHero name={wizardPageName(isEditMode, videoComposer, longVideo)} media={state.media} onOpen={() => { const i = Math.max(0, state.media.findIndex(m => m.id === heroShotId)); setActiveIndex(i); setOpenMediaIndex(i); }} onFold={setHeroFolded} shownId={heroShotId} library={emptyLibraryInputRef} camera={emptyCameraInputRef} onFiles={handleStageAddFiles}/>
-        {!emptyStage && !videoComposer && <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onTag={openTag} shownId={state.media.some(m => m.id === heroShotId) ? heroShotId : state.media[0]?.id ?? null} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} edit={isEditMode} onVisibility={isPersonalActor ? () => setVisibility('anyone') : undefined} />}
+      <div ref={keyboardScrollRef} data-testid="golf-page" className="pw-scroll pw171-scroll">
+        <WizardHead name={wizardPageName(isEditMode, videoComposer, longVideo)} media={state.media} onFold={setHeroFolded}/>
+        {emptyStage ? <WizardDropArea library={emptyLibraryInputRef} camera={emptyCameraInputRef} onFiles={handleStageAddFiles}/> : <GolfShotStrip media={state.media} tags={shotTags} courseName={state.courses[0]?.name ?? null} onTap={openShot} onTag={openTag} shownId={state.media.some(m => m.id === heroShotId) ? heroShotId : state.media[0]?.id ?? null} onEdit={(i) => { setActiveIndex(i); setOpenMediaIndex(i); }} onReorder={videoComposer ? undefined : reorder} onAdd={handleStageAdd} visibility={visibility} personal={isPersonalActor} edit={isEditMode} videoOnly={videoComposer} onVisibility={isPersonalActor ? () => setVisibility('anyone') : undefined} />}
+
         {videoComposer ? <VideoTitleDescription details={videoData} description={state.caption} duration={videoItem ? videoDuration(videoItem) : undefined} long={longVideo} currentUserId={profile?.id ?? null} onChange={setVideoData} onDetails={() => setVideoDetailsOpen(true)} /> : <div className="pw-caption">
           <CaptionField wizard value={state.caption} onChange={handleSetCaption} currentUserId={profile?.id ?? null} variant="dark" minHeight={60} placeholder="What’s on your mind" autoFocus={!isEditMode} inputRef={el => { captionElRef.current = el; }}/>
           <div className="pw-caption-hint">@mention friends and businesses</div>

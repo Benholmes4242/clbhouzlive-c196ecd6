@@ -270,58 +270,12 @@ export default function SocialListPage({
 
       {showInviteCard && isOwnProfile && (
         <div style={{ padding: '0 16px 12px' }}>
-          <button
-            type="button"
-            onClick={() => openInviteSheet('social_list')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              background: A.PANEL,
-              border: `1px solid ${A.BORDER}`,
-              borderRadius: 12,
-              padding: '12px 14px',
-              cursor: 'pointer',
-              textAlign: 'left',
-              fontFamily: FONT,
-            }}
-          >
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 10,
-                background: 'rgba(247,147,30,0.16)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <UserPlus size={16} color={A.AMBER} strokeWidth={2.2} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 500, color: A.INK }}>
-                Invite friends to clbhouz
-              </div>
-              <div style={{ fontSize: 11.5, fontWeight: 500, color: A.BODY, marginTop: 2 }}>
-                Bring your regular fourball along
-              </div>
-            </div>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 500,
-                color: A.AMBER,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                flexShrink: 0,
-              }}
-            >
-              {'INVITE \u2192'}
-            </span>
-          </button>
+          <div data-testid="social-invite-card" style={{ background: '#16161A', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: 14, color: '#F8FAFC' }}>
+            {rows.filter(r => !!r.avatar_url).length >= 3 && <div data-testid="social-invite-photos" style={{ display: 'flex', marginBottom: 12 }}>{rows.filter(r => !!r.avatar_url).slice(0, 3).map((r, i) => <img key={`${r.actor_id}-${i}`} src={r.avatar_url!} alt="" style={{ width: 30, height: 30, borderRadius: 10, border: '2px solid #16161A', marginLeft: i ? -6 : 0, objectFit: 'cover' }}/>)}</div>}
+            <b style={{ display: 'block', fontSize: 16, fontWeight: 700, letterSpacing: '-.02em' }}>Invite friends to clbhouz</b>
+            <p style={{ fontSize: 13, lineHeight: 1.45, color: 'rgba(248,250,252,.62)', margin: '4px 0 0' }}>Bring your regular fourball along. Their rounds sit next to yours.</p>
+            <button type="button" onClick={() => openInviteSheet('social_list')} className="active:opacity-70" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, height: 40, padding: '0 16px', borderRadius: 999, fontSize: 14, fontWeight: 600, marginTop: 12, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.12)', color: '#F8FAFC' }}><UserPlus size={17}/>Invite friends</button>
+          </div>
         </div>
       )}
 

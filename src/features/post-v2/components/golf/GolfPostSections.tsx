@@ -3,7 +3,7 @@
  * every write; rules live in lib/golfPostRules.ts.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pencil, Search, X } from 'lucide-react';
+import { Check, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { triggerHaptic } from '@/lib/ui/haptics';
 import { Button } from '@/components/ui/button';
@@ -13,8 +13,8 @@ import { HoleMarks } from '@/features/tourhub/leaderboard/BoardRound';
 import '@/features/tourhub/leaderboard/leaderboard.css';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import { wizardShotHint } from '../../lib/wizardPresentation';
+import { wizardTileSize, wizardDragSlot, wizardDragDistance } from '../../lib/wizardTileRules';
 import { chapterTime, videoDuration } from '../../lib/videoDetails';
-import { PlayGlyph } from '../SlideThumb';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import BottomSheet from '../BottomSheet';
@@ -35,7 +35,6 @@ import { GP, chipStyle, labelAction, sectionLabel } from './golfPageTokens';
  * keeps no order of its own: drop calls onReorder(from, to) once and the
  * composer's state.media stays the single order source. Brief 56: lift uses
  * shadow and outline only, never scale, including with reduced motion. */
-const TILE_STEP = 100; // 92px tile + 8px gap
 const HOLD_MS = 300;
 const SLOP_PX = 8;
 const EDGE_PX = 40;
@@ -44,14 +43,16 @@ type Lift = { index: number; id: string; pointerId: number; startX: number; star
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const capture = (el: Element, id: number) => { try { (el as HTMLElement).setPointerCapture?.(id); } catch { /* jsdom / stale pointer */ } };
 
-export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility, edit = false }: {
+export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, onAdd, onEdit, onReorder, visibility = 'anyone', personal = true, onVisibility, edit = false, videoOnly = false }: {
   media: StageMediaItem[]; tags: Record<string, ShotTag>; courseName: string | null;
-  /** Brief 134 §4: a tile tap shows the shot in the hero; only the chip opens tagging. */
+  /** Brief 171: a tile opens its media sheet; only the chip opens tagging. */
   onTap: (i: number) => void; onTag?: (i: number) => void; shownId?: string | null; onAdd: () => void; onEdit?: (i: number) => void; onReorder?: (from: number, to: number) => void;
-  visibility?: PostVisibility; personal?: boolean; onVisibility?: () => void; edit?: boolean;
+  visibility?: PostVisibility; personal?: boolean; onVisibility?: () => void; edit?: boolean; videoOnly?: boolean;
 }) {
   const { t } = useTranslation('composer');
-  const holes = media.filter((m) => isHoleTag(tags[m.id])).length;
+  const sizes = media.map(m => wizardTileSize(m, media.length));
+  const widths = sizes.map(s => s.width);
+  const height = media.length === 1 ? 360 : 300;
   const line = wizardShotHint({ media, tags, courseName, visibility, personal, edit });
   const stripRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef<Lift | null>(null);
@@ -63,7 +64,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
   const reduce = reducedMotion();
 
   const dxOf = (l: Lift) => l.clientX - l.startX + ((stripRef.current?.scrollLeft ?? 0) - l.startScroll);
-  const slotOf = (l: Lift) => Math.max(0, Math.min(media.length - 1, l.index + Math.round(dxOf(l) / TILE_STEP)));
+  const slotOf = (l: Lift) => wizardDragSlot(widths, l.index, dxOf(l));
   const stopEdge = () => { if (edgeRef.current !== null) cancelAnimationFrame(edgeRef.current); edgeRef.current = null; };
   const clearHold = () => { if (timerRef.current) clearTimeout(timerRef.current); timerRef.current = null; };
   const end = () => { clearHold(); stopEdge(); liftRef.current = null; setLift(null); };
@@ -132,7 +133,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
       suppressClick.current = true;
       l.clientX = e.clientX;
       const to = slotOf(l);
-      const residual = dxOf(l) - (to - l.index) * TILE_STEP;
+      const residual = dxOf(l) - wizardDragDistance(widths, l.index, to);
       end();
       if (to !== l.index) onReorder?.(l.index, to);
       if (!reduce) setSettle({ id: l.id, x: residual, animate: false });
@@ -150,14 +151,14 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
   const liftSlot = lift?.lifted ? slotOf(lift) : null;
   const shiftFor = (j: number) => {
     if (!lift?.lifted || liftSlot === null || j === lift.index) return 0;
-    if (lift.index < j && j <= liftSlot) return -TILE_STEP;
-    if (liftSlot <= j && j < lift.index) return TILE_STEP;
+    if (lift.index < j && j <= liftSlot) return -(widths[lift.index] + 10);
+    if (liftSlot <= j && j < lift.index) return widths[lift.index] + 10;
     return 0;
   };
 
   return (
     <>
-      <div ref={stripRef} data-testid="golf-strip" style={{ display: 'flex', gap: 8, padding: '14px 16px 0', overflowX: 'auto', scrollbarWidth: 'none' }}>
+      <div ref={stripRef} className="pw171-strip" data-testid="golf-strip" style={{ display: 'flex', gap: 10, padding: '18px 16px 0', overflowX: 'auto', scrollbarWidth: 'none', willChange: 'transform', touchAction: 'pan-x' }}>
         {media.map((m, i) => {
           const tag = tags[m.id];
           const kind = m.type === 'video' ? 'video' : 'photo';
@@ -167,46 +168,39 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
           const transform = `translateX(${x}px)`;
           const transition = reduce || isLifted || (settling && !settling.animate) ? 'none' : SLIDE;
           return (
-            <div key={m.id} role="button" tabIndex={0} aria-label={`${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined} data-shown={shownId === m.id || undefined}
+            <div key={m.id} className="pw171-tile" role="button" tabIndex={0} aria-label={`${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}`} data-testid="strip-tile" data-media-id={m.id} data-lifted={isLifted || undefined} data-shown={shownId === m.id || undefined}
               onClick={() => tap(() => onTap(i))}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(i); } }}
               onPointerDown={onPointerDown(i, m.id)} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
               onContextMenu={(e) => e.preventDefault()}
               style={{
-                position: 'relative', flex: 'none', width: 92, height: 116, borderRadius: 14, overflow: 'hidden', border: 0, padding: 0, cursor: 'pointer', background: GP.panel,
+                position: 'relative', flex: 'none', width: sizes[i].width, height, borderRadius: 18, overflow: 'hidden', border: 0, padding: 0, cursor: 'pointer', background: '#1B1B20',
                 transform, transition, zIndex: isLifted ? 3 : settling ? 2 : undefined,
                 boxShadow: isLifted ? 'var(--composer-drag-shadow)' : undefined,
                 outline: isLifted ? '1px solid var(--composer-drag-outline)' : undefined, outlineOffset: 0,
                 touchAction: 'pan-x', WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none',
               } as React.CSSProperties}>
               <SlideThumb item={m} glyph={0} />
-              {m.type === 'video' && <><span className="pw-strip-duration">{chapterTime(videoDuration(m) ?? 0)}</span><span className="pw-strip-play"><PlayGlyph size={30}/></span></>}
-              {courseName && (
-                <button type="button" data-testid="shot-chip" data-tagged={!!tag || undefined}
-                  onClick={(e) => { e.stopPropagation(); tap(() => (onTag ?? onTap)(i)); }} style={{ padding: 0, cursor: 'pointer', zIndex: 1, fontFamily: 'inherit',
-                  position: 'absolute', left: 6, right: 6, bottom: 6, height: 26, borderRadius: 8, fontSize: 11, fontWeight: 700,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, whiteSpace: 'nowrap',
-                  background: 'var(--pw-glass)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-                  border: `1px ${tag ? 'solid' : 'dashed'} var(${tag ? '--pw-tag-selected' : '--pw-tag-edge'})`, color: tag ? 'var(--pw-ink)' : 'var(--pw-photo-mute)',
-                }}>{tag ? shotTagLabel(tag) : '+ Tag'}</button>
+              {m.type === 'video' ? <><span className="pw-strip-duration">{chapterTime(videoDuration(m) ?? 0)}</span><span className="pw-strip-play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></> : <span className="pw-strip-number" data-testid="strip-number">{i + 1}</span>}
+              {!videoOnly && courseName && (
+                <button type="button" className="pw171-shot-chip" data-testid="shot-chip" data-tagged={!!tag || undefined}
+                  onClick={(e) => { e.stopPropagation(); tap(() => (onTag ?? onTap)(i)); }} style={{ position: 'absolute', left: 8, bottom: 8 }}>
+                  {tag ? <><Check size={11} strokeWidth={3.2}/>{shotTagLabel(tag)}</> : <><Plus size={14}/>Tag</>}
+                </button>
               )}
-              <button type="button" data-testid="strip-edit" aria-label={`Edit ${kind} ${i + 1}`}
+              <button type="button" className="pw171-strip-edit" data-testid="strip-edit" aria-label={`Edit ${kind} ${i + 1}`}
                 onClick={(e) => { e.stopPropagation(); tap(() => (onEdit ?? onTap)(i)); }}
-                style={{
-                  position: 'absolute', right: 6, top: 6, width: 26, height: 26, borderRadius: '50%', padding: 0, cursor: 'pointer',
-                  display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', background: 'var(--pw-duration)',
-                  backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid var(--pw-chip-edge)', zIndex: 1,
-                } as React.CSSProperties}>
+                style={{ position: 'absolute', right: 8, top: 8 }}>
                 <Pencil size={13} color={GP.ink} strokeWidth={2.4} aria-hidden />
               </button>
             </div>
           );
         })}
-        <button type="button" aria-label="Add" onClick={onAdd} style={{ flex: 'none', width: 92, height: 116, borderRadius: 14, border: `1.5px dashed ${GP.line2}`, background: 'transparent', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', color: GP.mute, fontSize: 26, cursor: 'pointer' }}>+</button>
+        {!videoOnly && <button type="button" className="pw171-strip-add" aria-label="Add" onClick={onAdd} style={{ width: media.length === 1 ? 110 : 120, height }}><Plus size={22}/><span>Add</span></button>}
       </div>
-      <p data-testid="hole-line" className="pw-strip-hint">
+      {!videoOnly && <p data-testid="hole-line" className="pw-strip-hint">
         {line.action ? <>Hole pages only show posts everyone can see. <button type="button" className="pw-make-everyone" onClick={onVisibility}>Make it Everyone</button>{line.text}</> : <>{line.count && <b>{line.count}</b>}{line.text}</>}
-      </p>
+      </p>}
     </>
   );
 }

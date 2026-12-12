@@ -1,0 +1,31 @@
+=== build 2026-12-12T22:06:09Z ===
+--- typecheck ---
+src/test/brief171.test.tsx(90,202): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(96,192): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(101,610): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(102,217): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(102,305): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(105,94): error TS2352: Conversion of type '{ phase: "uploading"; overallProgress: number; completedFiles: number; }' to type 'UploadJobSnapshot' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+Type '{ phase: "uploading"; overallProgress: number; completedFiles: number; }' is missing the following properties from type 'UploadJobSnapshot': jobId, postId, totalFiles, failedFiles, and 3 more.
+src/test/brief171.test.tsx(116,707): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(120,293): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(127,342): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.
+src/test/brief171.test.tsx(129,409): error TS2769: No overload matches this call.
+The last overload gave the following error.
+Object literal may only specify known properties, and 'exact' does not exist in type 'ByRoleOptions'.

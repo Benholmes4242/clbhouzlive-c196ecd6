@@ -1,0 +1,28 @@
+diff --git a/src/test/brief23PostStrip.test.tsx b/src/test/brief23PostStrip.test.tsx
+index fd100ac43c..0dccf78fdb 100644
+--- a/src/test/brief23PostStrip.test.tsx
++++ b/src/test/brief23PostStrip.test.tsx
+@@ -53,9 +53,9 @@ describe('Brief 23 edit badge', () => {
+   });
+   it('shot chip spans the bottom and the badge sits at the top right', () => {
+     render(<Harness initial={three} onReorder={vi.fn()} courseName="Kingsbarns" />);
+-    expect(screen.getAllByTestId('shot-chip')[0].style.right).toBe('6px');
+-    expect(screen.getAllByTestId('strip-edit')[0].style.right).toBe('6px');
+-    expect(screen.getAllByTestId('strip-edit')[0].style.top).toBe('6px');
++    expect(screen.getAllByTestId('shot-chip')[0].style.left).toBe('8px');
++    expect(screen.getAllByTestId('strip-edit')[0].style.right).toBe('8px');
++    expect(screen.getAllByTestId('strip-edit')[0].style.top).toBe('8px');
+   });
+ });
+ 
+@@ -66,8 +66,8 @@ describe('Brief 23 hold and drag', () => {
+     const tile = screen.getAllByTestId('strip-tile')[0];
+     down(tile, 50); act(() => { vi.advanceTimersByTime(300); });
+     expect(tile.getAttribute('data-lifted')).toBe('true');
+-    fireEvent.pointerMove(tile, { pointerId: 1, clientX: 250, clientY: 50 });
+-    fireEvent.pointerUp(tile, { pointerId: 1, clientX: 250, clientY: 50 });
++    fireEvent.pointerMove(tile, { pointerId: 1, clientX: 450, clientY: 50 });
++    fireEvent.pointerUp(tile, { pointerId: 1, clientX: 450, clientY: 50 });
+     expect(spy).toHaveBeenCalledTimes(1); expect(spy).toHaveBeenCalledWith(0, 2);
+     expect(order()).toEqual(['b', 'c', 'a']);
+   });
