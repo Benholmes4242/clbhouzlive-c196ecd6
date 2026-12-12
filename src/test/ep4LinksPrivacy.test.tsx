@@ -37,6 +37,7 @@ vi.mock('@/components/settings/ui', () => ({
 }));
 
 import { EditProfileLinksPrivacy } from '@/features/edit-profile/EditProfileLinksPrivacy';
+import { EditProfileGolf } from '@/features/edit-profile/EditProfileGolf';
 import { useProfileSave } from '@/hooks/useProfileSave';
 import { useProfileData } from '@/hooks/useProfileData';
 import { SettingsTabContent } from '@/components/settings/SettingsTabContent';
@@ -46,8 +47,11 @@ import { personalWebsiteValid } from '@/lib/profile/websiteValidation';
 const form: ProfileFormData = { displayName: 'Ben', username: 'ben', firstName: 'Ben', lastName: '', bio: '', city: '', country: '', gender: '', profilePhotoUrl: null, headerPhotoUrl: null, profilePhotoBlob: null, headerPhotoBlob: null, homeClubName: '', primaryClubId: null, additionalClubs: [], handicapIndex: '', homeClubVisibility: 'public', additionalClubsVisibility: 'public', topTenVisibility: 'public', isPublic: true, isCreator: false, websites: [], instagramHandle: '', twitterHandle: '', tiktokHandle: '', youtubeHandle: '' };
 let qc: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>;
-const mount = (patch: Partial<ProfileFormData> = {}) => render(<EditProfileLinksPrivacy userId="me" form={{ ...form, ...patch }} handicapVisibility="public" onSave={h.save} />, { wrapper });
-const open = (group: 'links' | 'visibility', key: string) => {
+const mount = (patch: Partial<ProfileFormData> = {}) => render(<EditProfileLinksPrivacy userId="me" form={{ ...form, ...patch }} onSave={h.save} />, { wrapper });
+const golfForm: ProfileFormData = { ...form, homeClubName: 'Park', primaryClubId: 'park', additionalClubs: [{ id: 'a', clubId: 'a', name: 'Shortlands' }] };
+const mountGolf = () => render(<EditProfileGolf userId="me" form={golfForm} connection={null} egHandicapIndex={null} manualHandicapIndex={null} handicapVisibility="public" onSave={h.save} />, { wrapper });
+const ROW = { homeClubVisibility: 'homeClub', additionalClubsVisibility: 'additionalClubs', topTenVisibility: 'topTen' } as const;
+const open = (group: 'links' | 'golf', key: string) => {
   const row = screen.getByTestId(`ep-${group}`).querySelector(`[data-row="${key}"]`);
   if (!row) throw new Error(`Missing ${key}`);
   fireEvent.click(row);
@@ -106,9 +110,9 @@ describe('EP4 Socials', () => {
 });
 describe('EP4 four-level choices', () => {
   it.each([['public', 'Everyone'], ['followers', 'Followers & Friends'], ['friends', 'Friends only'], ['private', 'Only me']])('maps %s to %s', (value, label) => { expect(profileVisibilityLabel(value)).toBe(label); });
-  it.each(['homeClubVisibility', 'additionalClubsVisibility', 'topTenVisibility'] as const)('%s saves only its own value and closes', async key => {
-    mount(); open('visibility', key); const radios = within(screen.getByRole('dialog')).getAllByRole('radio'); expect(radios).toHaveLength(4);
-    fireEvent.click(radios[1]); await waitFor(() => expect(h.save).toHaveBeenCalledWith(key, { [key]: 'followers' })); expect(screen.queryByRole('dialog')).toBeNull();
+  it.each(['homeClubVisibility', 'additionalClubsVisibility', 'topTenVisibility'] as const)('%s saves only its own value from its own sheet', async key => {
+    mountGolf(); open('golf', ROW[key]); const radios = within(screen.getByRole('dialog')).getAllByRole('radio'); expect(radios).toHaveLength(4);
+    fireEvent.click(radios[1]); await waitFor(() => expect(h.save).toHaveBeenCalledWith(key, { [key]: 'followers' })); expect(h.save).toHaveBeenCalledTimes(1); expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });
 describe('EP4 existing partial writer isolation', () => {
@@ -129,21 +133,21 @@ describe('EP4 existing partial writer isolation', () => {
   });
 });
 describe('EP4 handicap shares unchanged Settings source', () => {
-  it.each([['public', 'Everyone'], ['friends', 'Friends'], ['private', 'Only me']])('maps handicap %s to %s', (value, label) => { expect(handicapVisibilityLabel(value)).toBe(label); });
+  it.each([['public', 'Everyone'], ['friends', 'Friends only'], ['private', 'Only me']])('maps handicap %s to %s', (value, label) => { expect(handicapVisibilityLabel(value)).toBe(label); });
   it('uses three choices and the existing privacy writer, never partial save', async () => {
-    mount(); open('visibility', 'handicap'); const radios = within(screen.getByRole('dialog')).getAllByRole('radio'); expect(radios).toHaveLength(3);
+    mountGolf(); open('golf', 'handicap'); const radios = within(screen.getByRole('dialog')).getAllByRole('radio'); expect(radios).toHaveLength(3);
     fireEvent.click(radios[1]); await waitFor(() => expect(h.update).toHaveBeenCalledWith({ handicap_visibility: 'friends' }));
-    expect(h.save).not.toHaveBeenCalled(); expect(screen.queryByRole('dialog')).toBeNull();
+    expect(h.save).not.toHaveBeenCalled(); expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
   it('Profile handicap changes read back in Settings summary through profile refresh', async () => {
     function Both() {
       const { profile } = useProfileData();
-      return <><EditProfileLinksPrivacy userId="me" form={form} handicapVisibility={profile?.handicap_visibility === 'friends' || profile?.handicap_visibility === 'private' ? profile.handicap_visibility : 'public'} onSave={h.save} /><SettingsTabContent /></>;
+      return <><EditProfileGolf userId="me" form={golfForm} connection={null} egHandicapIndex={null} manualHandicapIndex={null} handicapVisibility={profile?.handicap_visibility === 'friends' || profile?.handicap_visibility === 'private' ? profile.handicap_visibility : 'public'} onSave={h.save} /><SettingsTabContent /></>;
     }
     render(<Both />, { wrapper }); await screen.findByTestId('stranger-summary');
-    open('visibility', 'handicap'); fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('radio')[1]);
+    open('golf', 'handicap'); fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('radio')[1]);
     await waitFor(() => expect(screen.getByTestId('stranger-summary')).toHaveTextContent('Only friends see your handicap.'));
-    open('visibility', 'handicap'); fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('radio')[2]);
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getAllByRole('radio')[2]).not.toBeDisabled()); fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('radio')[2]);
     await waitFor(() => expect(screen.getByTestId('stranger-summary')).toHaveTextContent('Only you see your handicap.'));
     expect(h.update.mock.calls).toEqual([[{ handicap_visibility: 'friends' }], [{ handicap_visibility: 'private' }]]);
   });

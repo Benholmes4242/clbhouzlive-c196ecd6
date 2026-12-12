@@ -24,19 +24,14 @@ export function EditProfilePro({ userId }: { userId: string }) {
       : 'Tour player or PGA professional. A PRO label, no handicap needed.';
 
   return <>
-    <div className="ep-rows" data-testid="ep-pro">
-      <button type="button" className="ep-row" onClick={() => setSheetOpen(true)}>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Golf professional</span>
-          <span style={{ display: 'block', marginTop: 3, fontSize: 12.5, color: 'var(--ep-mute)', lineHeight: 1.4 }}>{sub}</span>
+    <div className="ep-rows ep7-rows" data-testid="ep-pro">
+      <button type="button" className="ep-row ep7-row" onClick={() => setSheetOpen(true)}>
+        <span className="ep7-tw">
+          <span className="ep7-tw-b">Golf professional</span>
+          <span className="ep7-tw-s">{sub}</span>
         </span>
-        <span className="ep-pro-pill" data-state={pill} style={{
-          flex: 'none', height: 24, padding: '0 9px', borderRadius: 999,
-          fontSize: 11.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center',
-          border: `1px solid ${pro.verified ? 'rgba(52,211,153,0.5)' : 'var(--ep-hair)'}`,
-          color: pro.verified ? '#34D399' : 'var(--ep-mute)', whiteSpace: 'nowrap',
-        }}>{pill}</span>
-        <ChevronRight size={18} className="ep-row-chev" />
+        <span className="ep-pro-pill ep7-pill" data-state={pill} data-ok={pro.verified}>{pill}</span>
+        <ChevronRight size={16} className="ep-row-chev ep7-cv" />
       </button>
     </div>
     {sheetOpen && (pro.verified ? <ProStatusSheet userId={userId} open={sheetOpen} onClose={() => setSheetOpen(false)} /> : <ProDetailsSheet userId={userId} open={sheetOpen} onClose={() => setSheetOpen(false)} />)}

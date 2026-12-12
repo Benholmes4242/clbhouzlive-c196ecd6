@@ -26,7 +26,7 @@ const SOC_GLYPH: Record<string, string> = { instagram: 'IG', tiktok: 'TT', twitt
 
 /** The shared BC3 bottom sheet: Done, a scrim tap and a swipe down all close
  * it and keep the edits (the draft is already updated live). */
-export function BizcSheet({ title, sub, onDone, children, testId, hideHeader = false, actionLabel = 'Done', onAction, actionDisabled = false, hideAction = false }: { title: string; sub?: string; onDone: () => void; children: ReactNode; testId: string; hideHeader?: boolean; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean; hideAction?: boolean }) {
+export function BizcSheet({ title, sub, onDone, children, testId, hideHeader = false, actionLabel = 'Done', onAction, actionDisabled = false, hideAction = false, appearance }: { title: string; sub?: string; onDone: () => void; children: ReactNode; testId: string; hideHeader?: boolean; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean; hideAction?: boolean; /** Brief 167: Edit profile's sheet look. Only Edit profile passes it. */ appearance?: 'ep167' }) {
   const touchY = useRef<number | null>(null);
   // Portalled to body so no ancestor transform can become its containing block.
   // .bizc-sheet-root (display: contents) carries the shell custom properties
@@ -37,6 +37,7 @@ export function BizcSheet({ title, sub, onDone, children, testId, hideHeader = f
       <div
         className="bizc-sheet"
         data-sheet-canon=""
+        data-ep167={appearance === 'ep167' ? '' : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -52,7 +53,7 @@ export function BizcSheet({ title, sub, onDone, children, testId, hideHeader = f
           {!hideAction && <button type="button" className="bizc-sheet-done" disabled={actionDisabled} onClick={onAction ?? onDone}>{actionLabel}</button>}
         </div>}
         {sub && <p className="bizc-sheet-sub">{sub}</p>}
-        {children}
+        {appearance === 'ep167' ? <div className="ep7-sbody">{children}</div> : children}
       </div>
     </div>,
     document.body,

@@ -82,9 +82,11 @@ export function usePrivacySettings(
       if (error) throw error;
       invalidate();
       invalidateHandicapPrivacyCaches(queryClient);
+      return true;
     } catch {
       setHandicapVisibility(prev);
       toast.error('Could not update handicap visibility.');
+      return false;
     } finally {
       setIsUpdatingHandicapVisibility(false);
     }

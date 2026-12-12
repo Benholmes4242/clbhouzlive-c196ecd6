@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { PERSONAL_COVER_ASPECT, PERSONAL_COVER_ASPECT_CSS } from '@/lib/tokens/coverAspect';
+import { PERSONAL_COVER_ASPECT } from '@/lib/tokens/coverAspect';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 const h = vi.hoisted(() => ({
@@ -62,11 +62,13 @@ describe('EP1 frame', () => {
 });
 
 describe('EP1 card', () => {
-  it('shows name, username and city, and the cover at the personal aspect', () => {
+  it('shows name, username and city, and the cover as the 150px band', () => {
     mount();
     expect(screen.getByTestId('ep-name').textContent).toBe('Benjamin Holmes');
     expect(screen.getByTestId('ep-line').textContent).toBe('@benjaminholmes · London');
-    expect(screen.getByTestId('ep-cover').style.aspectRatio).toBe(PERSONAL_COVER_ASPECT_CSS);
+    expect(screen.getByTestId('ep-cover').getAttribute('style')).toBeNull();
+    expect(screen.getByTestId('ep-cover')).toHaveClass('ep7-cov');
+    expect(readFileSync('src/features/edit-profile/edit-profile-167.css', 'utf8')).toMatch(/\.ep7-cov\{[^}]*height:150px/);
   });
   it('username alone without a city', () => { h.profile = { ...base, city: '' }; mount(); expect(screen.getByTestId('ep-line').textContent).toBe('@benjaminholmes'); });
   it('index tag only with an index', () => {
@@ -92,7 +94,7 @@ describe('EP1 photos', () => {
     expect(formArg.headerPhotoBlob).toBeInstanceOf(File); expect(formArg.profilePhotoBlob).toBeNull();
     expect(screen.getByTestId('ep-saved')).toHaveAttribute('data-state', 'saving');
     resolve(true);
-    await waitFor(() => expect(screen.getByTestId('ep-saved')).toHaveAttribute('data-state', 'idle'));
+    await waitFor(() => expect(screen.getByTestId('ep-saved')).toHaveAttribute('data-state', 'saved'));
   });
   it('empty avatar opens the squircle frame and saves only the profile photo', async () => {
     mount(); const dialog = await cropAndUse('avatar');
@@ -100,14 +102,14 @@ describe('EP1 photos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use photo' }));
     await waitFor(() => expect(h.save).toHaveBeenCalledWith(expect.objectContaining({ profilePhotoBlob: expect.any(File), headerPhotoBlob: null }), { photoField: 'profile' }));
   });
-  it('a failed save shows the retry line and retrying saves again', async () => {
+  it('a failed save shows the retry bar and Try again saves again', async () => {
     h.save.mockResolvedValueOnce(false);
     mount(); await cropAndUse('avatar'); fireEvent.click(screen.getByRole('button', { name: 'Use photo' }));
     const line = await waitFor(() => { const el = screen.getByTestId('ep-saved'); expect(el).toHaveAttribute('data-state', 'error'); return el; });
-    expect(line.tagName).toBe('BUTTON');
-    fireEvent.click(line);
+    expect(line).toHaveTextContent("Couldn't save your photo.");
+    fireEvent.click(within(line).getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.getByTestId('ep-saved')).toHaveAttribute('data-state', 'idle'));
+    await waitFor(() => expect(screen.getByTestId('ep-saved')).toHaveAttribute('data-state', 'saved'));
   });
   it('a filled cover opens change-or-remove and remove saves the cleared header', async () => {
     h.profile = { ...base, header_photo_url: 'https://x/c.jpg' }; mount();

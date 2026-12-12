@@ -44,7 +44,7 @@ describe('CR1 creator persistence', () => {
   });
   it('Skip never writes the toggled creator choice', async () => {
     render(<Welcome />, { wrapper }); fireEvent.click(await screen.findByRole('switch', { name: 'Content creator profile' }));
-    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Skip the rest' })).toBeNull();
     expect(h.update).not.toHaveBeenCalled();
     expect(h.update.mock.calls.every(([v]) => !Object.prototype.hasOwnProperty.call(v, 'is_creator'))).toBe(true);
   });

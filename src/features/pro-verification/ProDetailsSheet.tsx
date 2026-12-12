@@ -72,7 +72,7 @@ export function ProDetailsSheet({ userId, open, onClose }: {
         <div className="pds-grab" aria-hidden="true" />
         <div className="pds-head">
           <div className="pds-kicker">GOLF PROFESSIONAL</div>
-          <h2 id="pds-title">Tell us about your golf</h2>
+          <h2 id="pds-title">Get your PRO label</h2>
           <p>We check every request by hand, usually within a day. Until then your profile shows as a standard member.</p>
         </div>
         <div className="pds-body">

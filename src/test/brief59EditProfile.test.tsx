@@ -90,7 +90,7 @@ describe('Brief 59 §2 Other clubs one sheet at a time', () => {
   it('closing the search returns to the list', () => {
     wrap(<Golf initial={[{ id: 'a', clubId: 'a', name: 'Shortlands' }]} />); row('additionalClubs');
     fireEvent.click(screen.getByRole('button', { name: 'Add a club' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.getByTestId('ep-sheet-additionalClubs')).toBeInTheDocument();
   });
   it('the Home club row still opens a sheet titled Home club', () => {

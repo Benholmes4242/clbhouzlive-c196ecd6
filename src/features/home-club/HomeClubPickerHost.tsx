@@ -8,8 +8,8 @@ import { useHomeClubPickerState, closeHomeClubPicker } from './homeClubPickerSto
  * onboarding form) unmounting.
  */
 export function HomeClubPickerHost() {
-  const { open, onSelected, keyboardSearch, pendingName, title, mode } = useHomeClubPickerState();
-  if (keyboardSearch) return <KeyboardClubSearchSheet open={open} onClose={closeHomeClubPicker} onSelected={onSelected} pendingName={pendingName} title={title} mode={mode} />;
+  const { open, onSelected, keyboardSearch, pendingName, title, mode, appearance } = useHomeClubPickerState();
+  if (keyboardSearch) return <KeyboardClubSearchSheet open={open} onClose={closeHomeClubPicker} onSelected={onSelected} pendingName={pendingName} title={title} mode={mode} appearance={appearance} />;
   return (
     <HomeClubPickerSheet
       open={open}

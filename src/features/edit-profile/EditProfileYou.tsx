@@ -6,8 +6,8 @@
  * 30-day rule; the live check mirrors setup's query. */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronRight } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertCircle, Check, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
 import { LocationSection } from '@/components/profile/edit-v2/LocationSection';
@@ -54,13 +54,13 @@ export const EditProfileYou = forwardRef<YouActions, Props>(function EditProfile
 
   return (
     <>
-      <div className="ep-group">{t('editProfile.you', { defaultValue: 'You' })}</div>
-      <div className="ep-rows" data-testid="ep-you">
+      <div className="ep-group ep7-eb">{t('editProfile.you', { defaultValue: 'You' })}</div>
+      <div className="ep-rows ep7-rows" data-testid="ep-you">
         {rows.map(r => (
-          <button key={r.key} type="button" className="ep-row" data-row={r.key} onClick={() => setSheet(r.key)}>
-            <span className="ep-row-label">{r.label}</span>
-            <span className={`ep-row-value${r.two ? ' two' : ''}${r.value ? '' : ' ph'}`} data-testid={`ep-row-${r.key}`}>{r.value || r.prompt}</span>
-            <ChevronRight size={18} className="ep-row-chev" aria-hidden="true" />
+          <button key={r.key} type="button" className={`ep-row ep7-row${r.two ? ' ep7-big' : ''}`} data-row={r.key} onClick={() => setSheet(r.key)}>
+            <span className="ep-row-label ep7-l">{r.label}</span>
+            <span className="ep7-v"><span className={`ep-row-value ep7-t${r.two ? ' two' : ''}${r.value ? '' : ' ph'}`} data-testid={`ep-row-${r.key}`}>{r.value || r.prompt}</span></span>
+            <ChevronRight size={16} className="ep-row-chev ep7-cv" aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -69,14 +69,15 @@ export const EditProfileYou = forwardRef<YouActions, Props>(function EditProfile
       {sheet === 'bio' && <BioSheet bio={p.bio} onClose={close} onSave={bio => save('bio', { bio })} />}
       {sheet === 'location' && <LocationSheet city={p.city} country={p.country} onClose={close} onSave={(country, city) => save('location', { country, city })} />}
       {sheet === 'gender' && (
-        <BizcSheet testId="ep-sheet-gender" title={t('editProfile.gender', { defaultValue: 'Gender' })} onDone={close}>
-          <div className="ep-opts" role="radiogroup">
+        <BizcSheet appearance="ep167" testId="ep-sheet-gender" title={t('editProfile.gender', { defaultValue: 'Gender' })} onDone={close}>
+          <div className="ep7-tile" role="radiogroup" data-testid="ep7-gender-options">
             {GENDER_OPTIONS.map(o => (
-              <button key={o.value} type="button" role="radio" aria-checked={p.gender === o.value} className="ep-opt" onClick={() => void save('gender', { gender: o.value })}>
-                <span>{o.label}</span><i className="ep-radio" aria-hidden="true" />
+              <button key={o.value} type="button" role="radio" aria-checked={p.gender === o.value} className="ep7-o" onClick={() => void save('gender', { gender: o.value })}>
+                <span className="ep7-o-lb">{o.label}</span><i className="ep7-rad" aria-hidden="true" />
               </button>
             ))}
           </div>
+          <p className="ep7-note">Used to compare your golf with the right benchmarks, such as men’s or women’s tour averages.</p>
         </BizcSheet>
       )}
     </>
@@ -92,21 +93,23 @@ function NameSheet({ displayName, firstName, lastName, onClose, onSave }: { disp
   const shown = shownName(first, last, different, display);
   const valid = !!first.trim() && (!different || (!!display.trim() && display.length <= DISPLAY_NAME_MAX));
   return (
-    <BizcSheet testId="ep-sheet-name" title={t('editProfile.name', { defaultValue: 'Name' })} actionLabel={t('editProfile.save', { defaultValue: 'Save' })} actionDisabled={!valid} onDone={onClose}
+    <BizcSheet appearance="ep167" testId="ep-sheet-name" title={t('editProfile.name', { defaultValue: 'Name' })} actionLabel={t('editProfile.save', { defaultValue: 'Save' })} actionDisabled={!valid} onDone={onClose}
       onAction={() => { if (valid) void onSave({ firstName: first.trim(), lastName: last.trim(), displayName: different ? display.trim() : fullName(first, last) }); }}>
-      <div className="ep-two">
-        <label className="bizc-field"><span className="bizc-field-label">{t('editProfile.first', { defaultValue: 'First' })}</span><input className="bizc-field-input" aria-label="First" value={first} autoCapitalize="words" onChange={e => setFirst(e.target.value)} /></label>
-        <label className="bizc-field"><span className="bizc-field-label">{t('editProfile.last', { defaultValue: 'Last' })}</span><input className="bizc-field-input" aria-label="Last" value={last} autoCapitalize="words" onChange={e => setLast(e.target.value)} /></label>
+      <div className="ep7-tile ep7-two">
+        <label className="ep7-fld"><span className="ep7-lab">{t('editProfile.first', { defaultValue: 'First' })}</span><span className="ep7-in"><input aria-label="First" value={first} autoCapitalize="words" onChange={e => setFirst(e.target.value)} /></span></label>
+        <label className="ep7-fld"><span className="ep7-lab">{t('editProfile.last', { defaultValue: 'Last' })}</span><span className="ep7-in"><input aria-label="Last" value={last} autoCapitalize="words" onChange={e => setLast(e.target.value)} /></span></label>
       </div>
-      <p className="ep-shown" data-testid="ep-shown">{t('editProfile.golfersSee', { defaultValue: 'Golfers see' })} <b>{shown}</b></p>
-      <div className="ep-toggle">
-        <div><b>{t('editProfile.differentName', { defaultValue: 'Use a different name' })}</b><span>{t('editProfile.differentNameSub', { defaultValue: 'For a nickname or your full name' })}</span></div>
-        <button type="button" role="switch" aria-checked={different} aria-label="Use a different name" className="bizc-switch" onClick={() => { const next = !different; setDifferent(next); if (next && !display.trim()) setDisplay(fullName(first, last)); }}><i aria-hidden="true" /></button>
+      <p className="ep7-note" data-testid="ep-shown">{t('editProfile.golfersSee', { defaultValue: 'Golfers see' })} <b>{shown}</b></p>
+      <div className="ep7-tile" style={{ marginTop: 14 }}>
+        <div className="ep7-toggle">
+          <span className="ep7-toggle-tw"><b>{t('editProfile.differentName', { defaultValue: 'Use a different name' })}</b><small>{t('editProfile.differentNameNote', { defaultValue: 'A nickname, or your name in full.' })}</small></span>
+          <button type="button" role="switch" aria-checked={different} aria-label="Use a different name" className="bizc-switch" onClick={() => { const next = !different; setDifferent(next); if (next && !display.trim()) setDisplay(fullName(first, last)); }}><i aria-hidden="true" /></button>
+        </div>
       </div>
       {different && (
-        <label className="bizc-field">
-          <span className="bizc-field-label">{t('editProfile.displayName', { defaultValue: 'Display name' })}<span className="ep-count" data-testid="ep-display-count">{display.length}/{DISPLAY_NAME_MAX}</span></span>
-          <input className="bizc-field-input" aria-label="Display name" value={display} maxLength={DISPLAY_NAME_MAX} onChange={e => setDisplay(e.target.value)} />
+        <label className="ep7-tile ep7-fld">
+          <span className="ep7-lab">{t('editProfile.displayName', { defaultValue: 'Display name' })}<span className="ep7-count" data-testid="ep-display-count">{display.length}/{DISPLAY_NAME_MAX}</span></span>
+          <span className="ep7-in"><input aria-label="Display name" value={display} maxLength={DISPLAY_NAME_MAX} onChange={e => setDisplay(e.target.value)} /></span>
         </label>
       )}
     </BizcSheet>
@@ -167,21 +170,28 @@ function UsernameSheet({ userId, username, usernameChangedAt, onClose, onUsernam
   const sub = soon
     ? t('editProfile.usernameTooSoon', { defaultValue: `You changed it on ${soon.changed}. You can change it again on ${soon.next}.`, changed: soon.changed, next: soon.next })
     : t('editProfile.usernameSub', { defaultValue: 'Your profile link changes with it. You can change it once every 30 days.' });
+  // Brief 167 §6: inside the 30 days the old link still resolves; say so when the server names it.
+  const previous = useQuery({ queryKey: ['my-previous-username', userId], enabled: !!soon, retry: false, staleTime: 60_000, queryFn: async () => {
+    const { data, error } = await supabase.rpc('get_my_previous_username');
+    if (error) throw error;
+    return typeof data === 'string' && data ? data : null;
+  } });
   return (
-    <BizcSheet testId="ep-sheet-username" title={t('editProfile.username', { defaultValue: 'Username' })} sub={sub} onDone={onClose}
-      hideAction={!!soon} actionLabel={t('editProfile.save', { defaultValue: 'Save' })} actionDisabled={busy || status !== 'available'} onAction={() => void submit()}>
-      <label className="bizc-field ep-username" data-soon={!!soon}>
-        <span className="bizc-field-label">{t('editProfile.username', { defaultValue: 'Username' })}</span>
-        <span className="ep-loc-value">
-          <span className="ep-at">@</span>
-          <input className="bizc-field-input ep-loc-input" aria-label="Username" value={value} readOnly={!!soon} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" maxLength={USERNAME_RULE_MAX}
+    <BizcSheet appearance="ep167" testId="ep-sheet-username" title={t('editProfile.username', { defaultValue: 'Username' })} sub={sub} onDone={onClose}
+      actionLabel={soon ? t('editProfile.done', { defaultValue: 'Done' }) : t('editProfile.save', { defaultValue: 'Save' })} actionDisabled={!soon && (busy || status !== 'available')} onAction={soon ? onClose : () => void submit()}>
+      <label className="ep7-tile ep7-fld ep-username" data-soon={!!soon}>
+        <span className="ep7-lab">{t('editProfile.username', { defaultValue: 'Username' })}</span>
+        <span className="ep7-in">
+          <span className="ep7-at">@</span>
+          <input aria-label="Username" value={value} readOnly={!!soon} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" maxLength={USERNAME_RULE_MAX}
             onChange={e => setValue(e.target.value.toLowerCase())} />
-          {status === 'available' && <span className="ep-available" data-testid="ep-available"><Check size={12} />{t('welcome.available', { defaultValue: 'Available' })}</span>}
         </span>
       </label>
-      {status === 'taken' && <p className="ep-err" role="alert" data-testid="ep-username-error" data-reason="taken">{t('welcome.taken', { defaultValue: 'That username is taken - please choose another.' })}</p>}
-      {status === 'invalid' && <p className="ep-err" role="alert" data-testid="ep-username-error" data-reason="invalid">{t('welcome.invalidUsername', { defaultValue: 'Username must be 3-20 lowercase letters, numbers, _ or .' })}</p>}
-      {status === 'error' && <p className="ep-err" role="alert" data-testid="ep-username-error" data-reason="error">{t('editProfile.saveError', { defaultValue: "Couldn't save. Try again." })}</p>}
+      {status === 'available' && <p className="ep7-note" data-kind="ok" data-testid="ep-available"><Check size={13} aria-hidden="true" />Available</p>}
+      {status === 'taken' && <p className="ep7-note" data-kind="bad" role="alert" data-testid="ep-username-error" data-reason="taken"><AlertCircle size={15} aria-hidden="true" /><span>That one's taken. Try another.</span></p>}
+      {status === 'invalid' && <p className="ep7-note" data-kind="bad" role="alert" data-testid="ep-username-error" data-reason="invalid"><AlertCircle size={15} aria-hidden="true" /><span>3 to 20 lowercase letters, numbers, _ or .</span></p>}
+      {status === 'error' && <p className="ep7-note" data-kind="bad" role="alert" data-testid="ep-username-error" data-reason="error"><AlertCircle size={15} aria-hidden="true" /><span>{t('editProfile.saveError', { defaultValue: "Couldn't save. Try again." })}</span></p>}
+      {soon && previous.data && <p className="ep7-note" data-testid="ep-previous-link">Your old link, clbhouz.co.uk/profile/{previous.data}, keeps working for 90 days.</p>}
     </BizcSheet>
   );
 }
@@ -190,9 +200,9 @@ function BioSheet({ bio, onClose, onSave }: { bio: string; onClose: () => void; 
   const { t } = useTranslation();
   const [value, setValue] = useState(bio);
   return (
-    <BizcSheet testId="ep-sheet-bio" title={t('editProfile.bio', { defaultValue: 'Bio' })} onDone={onClose} onAction={() => void onSave(value)}>
-      <textarea className="ep-bigta" aria-label="Bio" value={value} maxLength={BIO_MAX} onChange={e => setValue(e.target.value.slice(0, BIO_MAX))} />
-      <div className="ep-bio-count" data-testid="ep-bio-count">{value.length} / {BIO_MAX}</div>
+    <BizcSheet appearance="ep167" testId="ep-sheet-bio" title={t('editProfile.bio', { defaultValue: 'Bio' })} onDone={onClose} onAction={() => void onSave(value)}>
+      <label className="ep7-tile ep7-fld ep7-bio"><textarea className="ep7-ta" aria-label="Bio" value={value} maxLength={BIO_MAX} onChange={e => setValue(e.target.value.slice(0, BIO_MAX))} /></label>
+      <p className="ep7-note" data-align="right" data-testid="ep-bio-count">{value.length} / {BIO_MAX}</p>
     </BizcSheet>
   );
 }
@@ -202,8 +212,9 @@ function LocationSheet({ city, country, onClose, onSave }: { city: string; count
   const [c, setC] = useState(country);
   const [town, setTown] = useState(city);
   return (
-    <BizcSheet testId="ep-sheet-location" title={t('editProfile.location', { defaultValue: 'Location' })} onDone={onClose} onAction={() => void onSave(c, town)}>
+    <BizcSheet appearance="ep167" testId="ep-sheet-location" title={t('editProfile.location', { defaultValue: 'Location' })} onDone={onClose} onAction={() => void onSave(c, town)}>
       <LocationSection appearance="card" country={c} city={town} onCountryChange={setC} onCityChange={setTown} />
+      {(town.trim() || c.trim()) && <p className="ep7-note" data-testid="ep-location-note">Shown on your profile as “{town.trim() || c.trim()}”.</p>}
     </BizcSheet>
   );
 }

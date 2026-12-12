@@ -142,13 +142,13 @@ describe('EP2 Username', () => {
     await waitFor(() => expect(saveBtn()).toBeNull());
     expect(screen.getByRole('textbox', { name: 'Username' })).toHaveAttribute('readonly');
   });
-  it('too-soon state shows both en-GB dates, no action and a read-only field', () => {
+  it('too-soon state shows both en-GB dates, Done as the action and a read-only field', () => {
     const at = new Date(Date.now() - 2 * 86_400_000);
     const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
     h.profile = { ...base, username_changed_at: at.toISOString() }; mount(); open('username');
     const sheet = screen.getByTestId('ep-sheet-username');
     expect(sheet.querySelector('.bizc-sheet-sub')?.textContent).toBe(`You changed it on ${fmt(at)}. You can change it again on ${fmt(new Date(at.getTime() + 30 * 86_400_000))}.`);
-    expect(sheet.querySelector('.bizc-sheet-done')).toBeNull();
+    expect(sheet.querySelector('.bizc-sheet-done')?.textContent).toBe('Done');
     expect(screen.getByRole('textbox', { name: 'Username' })).toHaveAttribute('readonly');
     expect(sheet.querySelector('.ep-username')).toHaveAttribute('data-soon', 'true');
   });

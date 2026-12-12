@@ -19,6 +19,8 @@ type State = {
   mode?: 'home' | 'additional';
   /** Brief 59: runs once after the picker closes (picked or dismissed). */
   onClose?: () => void;
+  /** Brief 167: Edit profile's look for the keyboard search; every other caller omits it. */
+  appearance?: 'editProfile';
 };
 
 let state: State = { open: false };
@@ -28,8 +30,8 @@ function emit() {
   for (const l of listeners) l();
 }
 
-export function openHomeClubPicker(opts?: { onSelected?: (club: { id: string; name: string }) => void; keyboardSearch?: boolean; pendingName?: string | null; title?: string; mode?: 'home' | 'additional'; onClose?: () => void }) {
-  state = { open: true, onSelected: opts?.onSelected, keyboardSearch: opts?.keyboardSearch, pendingName: opts?.pendingName, title: opts?.title, mode: opts?.mode, onClose: opts?.onClose };
+export function openHomeClubPicker(opts?: { onSelected?: (club: { id: string; name: string }) => void; keyboardSearch?: boolean; pendingName?: string | null; title?: string; mode?: 'home' | 'additional'; onClose?: () => void; appearance?: 'editProfile' }) {
+  state = { open: true, onSelected: opts?.onSelected, keyboardSearch: opts?.keyboardSearch, pendingName: opts?.pendingName, title: opts?.title, mode: opts?.mode, onClose: opts?.onClose, appearance: opts?.appearance };
   emit();
 }
 

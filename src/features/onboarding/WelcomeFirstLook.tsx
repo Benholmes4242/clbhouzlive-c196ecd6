@@ -43,7 +43,7 @@ export function WelcomeFirstLook({ userId, first, fullName, username, photoUrl, 
     <h1>{t('welcome.inTitle', { first, defaultValue: `You're in, ${first}.` })}</h1>
     <p className="welcome-sub">{t('welcome.finalSub', { defaultValue: 'This is how golfers will see you.' })}</p>
     <div className="welcome-final-card" data-welcome-profile-card>
-      <div className="welcome-final-prof"><SquircleAvatar size={64} src={photoUrl} alt={fullName} hideRing /><div className="welcome-final-id"><b>{fullName}</b><span>@{username}</span>{course && <span className="welcome-final-course" data-welcome-home-course>{course.name}</span>}</div></div>
+      <div className="welcome-final-prof"><SquircleAvatar size={64} src={photoUrl} alt={fullName} hideRing /><div className="welcome-final-id"><b>{fullName}</b><span>@{username}</span>{course?.club_id && <span className="welcome-final-course" data-welcome-home-course>{course.name}</span>}</div></div>
       <div className="welcome-final-facts"><div data-welcome-fact="following"><b>{following != null ? formatNumber(following) : '—'}</b><i>{t('welcome.factFollowing', { defaultValue: 'Following' })}</i></div><div data-welcome-fact="handicap"><b>{index}</b><i>{t('welcome.factHandicap', { defaultValue: 'Handicap' })}</i></div></div>
       {connectionId && !counts.isError && <p className="welcome-final-line" data-welcome-rounds>{counts.data ? t('welcome.roundsBrought', { count: counts.data.rounds, defaultValue: `${formatNumber(counts.data.rounds)} rounds brought in from your handicap account.` }) : t('welcome.importing', { defaultValue: 'Your rounds are coming in now.' })}</p>}
     </div>

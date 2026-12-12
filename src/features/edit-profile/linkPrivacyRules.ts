@@ -13,7 +13,7 @@ export const PROFILE_VISIBILITY_OPTIONS: { value: VisibilityValue; label: string
   { value: 'friends', label: 'Friends only' }, { value: 'private', label: 'Only me' },
 ];
 export const HANDICAP_VISIBILITY_OPTIONS = [
-  { value: 'public', label: 'Everyone' }, { value: 'friends', label: 'Friends' }, { value: 'private', label: 'Only me' },
+  { value: 'public', label: 'Everyone' }, { value: 'friends', label: 'Friends only' }, { value: 'private', label: 'Only me' },
 ] as const;
 export const websiteDisplay = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/+$/, '');
 export const socialsDisplay = (form: Pick<ProfileFormData, typeof PERSONAL_SOCIALS[number]['key']>) => PERSONAL_SOCIALS.filter(s => form[s.key].trim()).map(s => s.label).join(', ');
@@ -29,4 +29,12 @@ export function socialHandle(raw: string): string {
     s = parts.length > 1 ? parts[parts.length - 1] : '';
   }
   return s.replace(/^@+/, '').trim();
+}
+/** Brief 167 §8: what the Websites error offers. The validation rule is
+ * unchanged (a web address starts with http:// or https://), so the suggestion
+ * always carries the scheme; a bare word borrows the mock's .co.uk. */
+export function websiteSuggestion(raw: string): string {
+  const host = raw.trim().replace(/^[a-z]+:\/*/i, '').replace(/\s+/g, '').replace(/^\/+/, '');
+  if (!host) return 'https://yourclub.co.uk';
+  return `https://${/\.[a-z]{2,}/i.test(host) ? host : `${host}.co.uk`}`;
 }
