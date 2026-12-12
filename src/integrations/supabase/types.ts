@@ -24920,6 +24920,10 @@ export type Database = {
         Returns: Json
       }
       create_round_posts: { Args: Record<PropertyKey, never>; Returns: number }
+      create_support_ticket: {
+        Args: { p_body: string; p_category: string; p_subject: string }
+        Returns: string
+      }
       current_auth_uid: { Args: Record<PropertyKey, never>; Returns: string }
       decide_business_access_request: {
         Args: { p_decision: string; p_request_id: string; p_role?: string }
