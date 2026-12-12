@@ -190,3 +190,27 @@ Related rerun, 60 files: **1,187 passed, 1 failed, 1,188 total** (`related-rerun
 - Tool's words: `Error: expect(element).toHaveTextContent()` — Expected `2/2`, Received `1/2Original4:51:19:1612+Tap a shot, then move it. This is the album order.`
 - Read-only finding: the sheet does open. This file's own `useStageComposer` mock (lines 15–18) fixes `state.activeIndex: 0` and makes `setActiveIndex` an inert `vi.fn()`, and the sheet counter is `state.activeIndex + 1`, so under this mock it can only read `1/2`. With the real composer (`brief171.test.tsx`, "tapping photo 2 opens its media sheet") the same tap reads `2/3` and passes.
 - Nothing changed after the failure. Shards and reconciliation held.
+
+## Fourth ruling applied — complete
+- `wizardFixes134.test.tsx` ruled case: `expect(screen.queryByRole('dialog')).toBeNull()` before the tap, `expect(screen.getByRole('dialog')).toBeInTheDocument()` after (commit `23cbfc37bc`, in `test-edits.diff`).
+- Related, 60 files: **1,188/1,188** (`related-pass.json`, commit `4972884bba`). Build check: build OK.
+
+### Full suite — `bunx vitest run --shard=n/4 --maxWorkers=2 --reporter=json`
+| Shard | Tests | Files | Commit |
+|---|---|---|---|
+| 1 | 3,261/3,261 | 282 | 1756f21e80 |
+| 2 | 3,323/3,323 | 282 | 11d8e8d648 |
+| 3 | 3,549/3,549 | 282 | b1667feec9 |
+| 4 | 3,649/3,649 | 282 | 04586b7431 |
+
+### Reconciliation by name against brief170 (`reconciliation.json`)
+**13,745 / 1,127 → 13,782 / 1,128** (+37 tests, +1 file).
+- Sole count delta: `src/test/brief171.test.tsx` 0 → 37.
+- Renamed one-out/one-in, counts unchanged, no test deleted:
+  - `postCardCaption.test.tsx`: "renders a tagged member as their name, not the storage markup" → "shows no caption or storage markup on the photo card (Brief 171)". Old: `expect(container.textContent).toBe('Great round with Ben Smith')`; new: not to contain `'@['` nor `'Great round'`. Why: the signed-off photo card carries no caption.
+  - `postPhase3.test.ts`: "draws the hero and islands…" → "draws the head and islands…". `toContain('<WizardHero')` → `toContain('<WizardHead')`. Why: §1 replaces the photo hero.
+  - `wizardFixes134.test.tsx`: "Ben ruling (Brief 134 Option B): … changes the photo at the top and opens no dialog" → "Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): … opens that shot's media sheet". Old: `[data-hero-shown]` a → b and dialog count unchanged; new: `.pw-hero` null, no dialog before the tap, dialog present after. Why: a tile tap now opens the media sheet.
+- Rewritten without rename (same names): `brief23PostStrip.test.tsx` (§7, five lines), `pf3aVideoComposerMounted.test.tsx` line 67 ('Edit first slide' → 'Edit video 1'), `postWizard128.test.tsx` four cases (five `.toBe('uppercase')` → `.toBe('none')`). All in `test-edits.diff`.
+
+### Not verified
+No browser frames were captured for the six designs; live signed-in screens and a real phone were not checked.

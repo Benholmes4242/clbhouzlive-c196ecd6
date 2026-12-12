@@ -260,3 +260,5 @@
 - [x] Started after Brief 170 was green and reported; six scoped designs applied and only the five §7 lines edited in the existing brief23PostStrip test.
 - [ ] STOP: new brief171 file 33/37, four failures (tag fixture, drag-boundary fixture, two mounted-composer cases with incomplete actor mock) and originally nine unsupported exact options plus an invalid/incomplete upload snapshot type. Required preview typing fix removed only those options and supplied the typed snapshot, keeping all assertions and 37 cases; failed assertions/mocks remain untouched. Evidence and exact proposed new-test-only corrections in .lovable/reports/brief171/report.md; no rerun or correction after failure. Await Ben’s ruling.
 - [ ] After ruling: new/related checks, four sequential separately committed shards and reconciliation against Brief 170 (13,745 / 1,127); visual checks and final report.
+
+- Brief 171: complete at 13,782 / 1,128 (reconciled against brief170). Open: no browser frames captured for the six designs.
