@@ -262,3 +262,4 @@
 - [ ] After ruling: new/related checks, four sequential separately committed shards and reconciliation against Brief 170 (13,745 / 1,127); visual checks and final report.
 
 - Brief 171: complete at 13,782 / 1,128 (reconciled against brief170). Open: no browser frames captured for the six designs.
+- Brief 172: complete at 13,793 / 1,129 (reconciled against brief171).
