@@ -247,4 +247,5 @@
 
 ## Brief 168 — Settings fixes (no design changes)
 - [x] §1–§7 source changes. Ben's rulings: badges stay retired (no badge_earned, sub "Levels, streaks, crowns and rate-a-course prompts", removeBadges1 untouched); st1SettingsAccountHelp Verification case updated to /legal/business-verification.
-- [ ] Write src/test/brief168.test.tsx, run related tests, then four shards (each JSON committed alone) and reconcile against 167b (13,646 / 1,124).
+- [x] brief168.test.tsx (38), four shards committed one by one; 13,646 / 1,124 → 13,684 / 1,125, sole delta brief168.test.tsx. Report in .lovable/reports/brief168/.
+- [ ] Ben checks support requests, the version line and privacy saves on a real device against the live backend.

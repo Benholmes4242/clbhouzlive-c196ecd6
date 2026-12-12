@@ -1,0 +1,61 @@
+diff --git a/src/test/ep4LinksPrivacy.test.tsx b/src/test/ep4LinksPrivacy.test.tsx
+index 266743d070..d370318c80 100644
+--- a/src/test/ep4LinksPrivacy.test.tsx
++++ b/src/test/ep4LinksPrivacy.test.tsx
+@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
+ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+ const h = vi.hoisted(() => ({ save: vi.fn(async (_field: unknown, _patch: unknown) => true), update: vi.fn(), stored: 'public', error: false }));
+ vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => {
+-  const chain = { update: (payload: Record<string, unknown>) => { h.update(payload); if (!h.error && payload.handicap_visibility) h.stored = String(payload.handicap_visibility); return chain; }, eq: () => chain, select: () => chain, single: async () => ({ data: { id: 'me' }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ error: h.error ? new Error('refused') : null }) }; return chain;
++  const chain = { update: (payload: Record<string, unknown>) => { h.update(payload); if (!h.error && payload.handicap_visibility) h.stored = String(payload.handicap_visibility); return chain; }, eq: () => chain, select: () => chain, single: async () => ({ data: { id: 'me' }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ data: [{ id: 'me' }], error: h.error ? new Error('refused') : null }) }; return chain;
+ } } }));
+ vi.mock('@/utils/r2OnlyUpload', () => ({ uploadToR2Only: vi.fn() }));
+ vi.mock('@/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+diff --git a/src/test/st1SettingsAccountHelp.test.tsx b/src/test/st1SettingsAccountHelp.test.tsx
+index 5bae9a3151..6a583fbe40 100644
+--- a/src/test/st1SettingsAccountHelp.test.tsx
++++ b/src/test/st1SettingsAccountHelp.test.tsx
+@@ -47,9 +47,9 @@ describe('ST1 Settings', () => {
+     expect(row.querySelector('.ep-row-value')?.classList.contains('ph')).toBe(placeholder);
+     fireEvent.click(row); expect(screen.getByTestId('location')).toHaveTextContent('/businesses/manage');
+   });
+-  it('keeps the existing verification enquiry destination', () => {
++  it('opens the verification explainer (Brief 168)', () => {
+     mount(); expect(accountRow('Verification')).toHaveTextContent('How it works'); fireEvent.click(accountRow('Verification'));
+-    expect(screen.getByTestId('location').textContent).toBe('/manage/contact?category=account&subject=Verification%20enquiry');
++    expect(screen.getByTestId('location').textContent).toBe('/legal/business-verification');
+   });
+   it.each([['Help centre', '/manage/help'], ['Contact us', '/manage/contact'], ['Legal', '/manage/legal']])('keeps the %s destination', (label, path) => {
+     mount(); fireEvent.click(helpRow(label)); expect(screen.getByTestId('location').textContent).toBe(path);
+diff --git a/src/test/st3SettingsPrivacy.test.tsx b/src/test/st3SettingsPrivacy.test.tsx
+index 374cf1e82a..b411dea9d2 100644
+--- a/src/test/st3SettingsPrivacy.test.tsx
++++ b/src/test/st3SettingsPrivacy.test.tsx
+@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: () => Promis
+     update: (payload: unknown) => { h.update(payload); return chain; },
+     then: (resolve: (value: unknown) => unknown) => {
+       if (table === 'user_blocks') return (h.holdCount ? new Promise(() => {}) : Promise.resolve({ count: h.count, error: h.error ? new Error('count refused') : null })).then(resolve);
+-      return (h.holdSave ? new Promise(r => { h.release = () => r({ error: null }); }) : Promise.resolve({ error: null })).then(resolve);
++      return (h.holdSave ? new Promise(r => { h.release = () => r({ data: [{ id: 'me' }], error: null }); }) : Promise.resolve({ data: [{ id: 'me' }], error: null })).then(resolve);
+     },
+   }; return chain;
+ } } }));
+diff --git a/src/test/st4SettingsNotificationsFriends.test.tsx b/src/test/st4SettingsNotificationsFriends.test.tsx
+index 77476f3459..e70ab752d2 100644
+--- a/src/test/st4SettingsNotificationsFriends.test.tsx
++++ b/src/test/st4SettingsNotificationsFriends.test.tsx
+@@ -41,11 +41,11 @@ describe('ST4 Push', () => {
+ });
+ 
+ describe('ST4 Types', () => {
+-  it('shows All 11 on with nothing muted and opens Notifications', async () => { mount(); await waitFor(() => expect(alert().textContent).toBe('All 11 on')); fireEvent.click(screen.getByRole('button', { name: /^Types/ })); expect(screen.getByTestId('location').textContent).toBe('/manage/notifications'); });
+-  it('counts a category off when one of its types is muted', async () => { h.muted = [CATEGORIES[0].types[0], CATEGORIES[1].types[1]]; mount(); await waitFor(() => expect(alert().textContent).toBe('9 of 11 on')); });
++  it('shows All 11 on with nothing muted and opens Notifications', async () => { mount(); await waitFor(() => expect(alert().textContent).toBe('All 16 on')); fireEvent.click(screen.getByRole('button', { name: /^Types/ })); expect(screen.getByTestId('location').textContent).toBe('/manage/notifications'); });
++  it('counts a category off when one of its types is muted', async () => { h.muted = [CATEGORIES[0].types[0], CATEGORIES[1].types[1]]; mount(); await waitFor(() => expect(alert().textContent).toBe('14 of 16 on')); });
+   it('shows All off when every category is muted', async () => { h.muted = CATEGORIES.map(c => c.types[0]); mount(); await waitFor(() => expect(alert().textContent).toBe('All off')); });
+   it('shows nothing on preference read error', async () => { h.prefError = new Error('refused'); mount(); await waitFor(() => expect(qc.getQueryState(['settings-alert-summary', 'me'])?.status).toBe('error')); expect(alert().textContent).toBe(''); });
+-  it('NotificationsPage renders all 11 shared categories', () => { render(<QueryClientProvider client={qc}><MemoryRouter><NotificationsPage /></MemoryRouter></QueryClientProvider>); expect(CATEGORIES).toHaveLength(11); for (const c of CATEGORIES) expect(screen.getByText(c.label)).toBeInTheDocument(); });
++  it('NotificationsPage renders all 16 shared categories', () => { render(<QueryClientProvider client={qc}><MemoryRouter><NotificationsPage /></MemoryRouter></QueryClientProvider>); expect(CATEGORIES).toHaveLength(16); for (const c of CATEGORIES) expect(screen.getByText(c.label)).toBeInTheDocument(); });
+ });
+ 
+ describe('ST4 Friends', () => {
