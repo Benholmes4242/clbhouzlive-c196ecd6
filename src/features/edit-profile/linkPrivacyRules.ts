@@ -19,3 +19,14 @@ export const websiteDisplay = (url: string) => url.replace(/^https?:\/\//, '').r
 export const socialsDisplay = (form: Pick<ProfileFormData, typeof PERSONAL_SOCIALS[number]['key']>) => PERSONAL_SOCIALS.filter(s => form[s.key].trim()).map(s => s.label).join(', ');
 export const profileVisibilityLabel = (value: string) => PROFILE_VISIBILITY_OPTIONS.find(o => o.value === value)?.label ?? 'Everyone';
 export const handicapVisibilityLabel = (value: string) => HANDICAP_VISIBILITY_OPTIONS.find(o => o.value === value)?.label ?? 'Everyone';
+/** Brief 166: a pasted profile link is stored as its handle, never as the link.
+ * A link keeps only its last path segment (query and hash dropped); every
+ * leading '@' is stripped. A link with no path segment has no handle. */
+export function socialHandle(raw: string): string {
+  let s = raw.trim();
+  if (/^(https?:\/\/|www\.)/i.test(s) || /^[^\s/]+\.[^\s/]+\//.test(s)) {
+    const parts = s.replace(/[?#].*$/, '').replace(/^https?:\/\//i, '').split('/').filter(Boolean);
+    s = parts.length > 1 ? parts[parts.length - 1] : '';
+  }
+  return s.replace(/^@+/, '').trim();
+}

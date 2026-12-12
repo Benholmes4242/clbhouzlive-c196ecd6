@@ -38,7 +38,8 @@ export function useSetHomeClub() {
       qc.invalidateQueries({ queryKey: ['home-club-status', userId] });
     },
     onError: (e: unknown) => {
-      toast.error(e instanceof Error ? e.message : 'Could not save your home club');
+      console.error('[useSetHomeClub]', e);
+      toast.error("Couldn't save your home club. Try again.");
     },
   });
 }

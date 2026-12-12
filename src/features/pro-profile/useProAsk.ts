@@ -55,7 +55,8 @@ export function useMyAskerLabel(viewerId: string | undefined, enabled: boolean) 
         .maybeSingle();
       if (error) throw error;
       const club = typeof data?.home_club === 'string' && data.home_club ? data.home_club : null;
-      return { club, public: !!club && data?.home_club_visibility !== 'private' };
+      // Brief 166: only an Everyone club is public; followers/friends are not.
+      return { club, public: !!club && data?.home_club_visibility === 'public' };
     },
   });
 }

@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   home: { state: 'none', pendingName: null } as { state: string; pendingName: string | null },
   top: [] as { course_id: string }[], coach: null as Record<string, unknown> | null,
   update: vi.fn(), insert: vi.fn(), del: vi.fn(), from: vi.fn(),
+  rpc: vi.fn(async (_n: string, _a: unknown) => ({ data: { ok: true, count: 1 }, error: null })),
 }));
 vi.mock('@/features/home-club/homeClubPickerStore', () => ({ openHomeClubPicker: h.picker }));
 vi.mock('@/features/home-club/useHomeClubStatus', () => ({ useHomeClubStatus: () => h.home }));
@@ -21,7 +22,7 @@ vi.mock('@/features/coach/hooks', () => ({ useMyCoach: () => ({ data: h.coach, i
 vi.mock('@/components/profile/courses/AddCourseModal', () => ({ AddCourseModal: ({ onClose, userId, initialTab }: { onClose: () => void; userId: string; initialTab: string }) => <div data-testid="top-editor" data-user={userId} data-tab={initialTab}><button onClick={() => { h.top = [{ course_id: 'a' }, { course_id: 'b' }]; onClose(); }}>Finish editor</button></div> }));
 vi.mock('@/utils/r2OnlyUpload', () => ({ uploadToR2Only: vi.fn() }));
 vi.mock('@/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: (n: string, a: unknown) => h.rpc(n, a), from: (table: string) => {
   h.from(table);
   const chain = { select: () => chain, eq: () => chain, not: () => chain, order: () => chain, limit: () => chain, maybeSingle: async () => ({ data: { region: 'Bromley', sub_country: 'Kent' }, error: null }), single: async () => ({ data: { id: 'me' }, error: null }), update: (p: unknown) => { h.update(p); return chain; }, insert: (p: unknown) => { h.insert(p); return chain; }, delete: () => { h.del(table); return chain; }, then: (r: (v: unknown) => unknown) => r({ data: [], error: null }) };
   return chain;
@@ -63,7 +64,7 @@ describe('EP3 isolated real save payloads', () => {
   it.each([['14.2', 14.2], ['', null], ['+1.8', -1.8]] as const)('manual %s saves only manual index', async (value, stored) => { const { result } = renderHook(() => useProfileSave('me'), { wrapper }); await result.current.save({ ...form, handicapIndex: value }, { profileFields: 'handicap' }); expect(h.update).toHaveBeenCalledWith({ manual_handicap_index: stored, updated_at: expect.any(String) }); expect(h.del).not.toHaveBeenCalled(); });
   it('connected manual save is refused', async () => { const { result } = renderHook(() => useProfileSave('me'), { wrapper }); expect(await result.current.save(form, { profileFields: 'handicap', hasWhsConnection: true })).toBe(false); expect(h.update).not.toHaveBeenCalled(); });
   it('home save contains both fields and no visibility', async () => { const { result } = renderHook(() => useProfileSave('me'), { wrapper }); await result.current.save({ ...form, homeClubName: 'Park', primaryClubId: 'park' }, { profileFields: 'homeClub' }); expect(h.update).toHaveBeenCalledWith({ home_club: 'Park', primary_club_id: 'park', updated_at: expect.any(String) }); expect(h.del).not.toHaveBeenCalled(); });
-  it('other clubs save memberships only, without profile/visibility writes', async () => { const { result } = renderHook(() => useProfileSave('me'), { wrapper }); await result.current.save({ ...form, additionalClubs: [{ id: 'a', clubId: 'park', name: 'Park' }] }, { profileFields: 'additionalClubs' }); expect(h.del).toHaveBeenCalledWith('user_home_clubs'); expect(h.insert).toHaveBeenCalledWith([{ user_profile_id: 'me', club_id: 'park' }]); expect(h.update).not.toHaveBeenCalled(); });
+  it('other clubs save memberships only, without profile/visibility writes', async () => { const { result } = renderHook(() => useProfileSave('me'), { wrapper }); await result.current.save({ ...form, additionalClubs: [{ id: 'a', clubId: 'park', name: 'Park' }] }, { profileFields: 'additionalClubs' }); expect(h.rpc).toHaveBeenCalledWith('set_my_other_clubs', { p_club_ids: ['park'] }); expect(h.del).not.toHaveBeenCalled(); expect(h.insert).not.toHaveBeenCalled(); expect(h.update).not.toHaveBeenCalled(); });
 });
 
 describe('EP3 existing limits and sync time', () => {

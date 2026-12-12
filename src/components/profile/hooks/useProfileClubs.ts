@@ -37,6 +37,8 @@ interface ClubsRpcResult {
   primary_club: { id: string; name: string } | null;
   additional_count: number;
   additional_preview: Array<{ id: string; name: string }> | null;
+  primary_visible?: boolean;
+  additional_visible?: boolean;
 }
 
 // Type guard to validate RPC response shape
@@ -104,7 +106,7 @@ function resolveCanonicalHomeClubFromRow(
  * 
  * PERFORMANCE: 2 network calls total:
  *   1. Single user_profiles query with golf_clubs join
- *   2. RPC for secondary clubs (viewer-aware)
+ *   2. RPC for home club visibility and secondary clubs (viewer is auth.uid())
  */
 export const useProfileClubs = (
   profileId: string | undefined,
@@ -133,14 +135,11 @@ export const useProfileClubs = (
 
       const isOwner = viewerUserId === profileId;
       const visibility = profile?.home_club_visibility ?? 'public';
-      const canSeeHomeClub = isOwner || visibility === 'public';
 
-      // Resolve home club from already-fetched row (pure function, no extra queries)
-      const homeClub = resolveCanonicalHomeClubFromRow(profile as ProfileClubRow | null, canSeeHomeClub);
-
-      // CALL 2: RPC for secondary clubs (viewer-aware)
+      // CALL 2: RPC for the server's visibility ruling and secondary clubs.
       let secondaryClubs: Club[] = [];
-      
+
+      // p_viewer_id is ignored by the server since Brief 166.
       const { data: rpcResult, error: rpcError } = await supabase.rpc('get_home_clubs_for_user', {
         p_user_profile_id: profileId,
         p_viewer_id: viewerUserId ?? profileId, // Owner viewing self should always see their clubs
@@ -149,6 +148,14 @@ export const useProfileClubs = (
       if (rpcError) {
         console.error('[useProfileClubs] RPC error:', rpcError);
       }
+
+      // The server decides who sees the home club. The profile-row fallback
+      // only covers a response without the field; an RPC error fails closed.
+      const primaryVisible = isClubsRpcResult(rpcResult) ? rpcResult.primary_visible : undefined;
+      const canSeeHomeClub = isOwner || (!rpcError && (typeof primaryVisible === 'boolean' ? primaryVisible : visibility === 'public'));
+
+      // Resolve home club from already-fetched row (pure function, no extra queries)
+      const homeClub = resolveCanonicalHomeClubFromRow(profile as ProfileClubRow | null, canSeeHomeClub);
 
       // Parse RPC response with type validation
       if (isClubsRpcResult(rpcResult)) {

@@ -116,7 +116,7 @@ function WelcomeFlow({ user, profile }: { user: NonNullable<ReturnType<typeof us
   const proOn = proLocalOn || pro.pending || pro.verified;
   const withdrawPro = async () => {
     const { error } = await supabase.rpc('withdraw_pro_verification');
-    if (error) { toast.error(error.message); return; }
+    if (error) { console.error('[Welcome] withdrawPro', error); toast.error("Couldn't withdraw your request. Try again."); return; }
     invalidatePro(user.id);
   };
   const togglePro = () => {
