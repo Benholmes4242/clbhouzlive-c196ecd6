@@ -31439,6 +31439,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      profile_part_visible: {
+        Args: { p_owner: string; p_part: string }
+        Returns: boolean
+      }
       propose_coach_dates: {
         Args: { p_end?: string; p_link_id: string; p_start: string }
         Returns: Json
@@ -31979,6 +31983,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_other_clubs: { Args: { p_club_ids: string[] }; Returns: Json }
       set_pro_ask_enabled: { Args: { p_on: boolean }; Returns: boolean }
       set_pro_event_par: {
         Args: { p_event_id: string; p_par: number }
@@ -32963,6 +32968,10 @@ export type Database = {
         Returns: {
           course_id: string
         }[]
+      }
+      username_held_by_other: {
+        Args: { p_uid: string; p_username: string }
+        Returns: boolean
       }
       vault_create_secret: {
         Args: {
