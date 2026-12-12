@@ -19,15 +19,14 @@ export function EditProfileType({ isCreator, onSave }: { isCreator: boolean; onS
     catch { setChecked(previous); }
     finally { saving.current = false; setBusy(false); }
   };
-  return <>
-    <div className="ep-group ep7-eb">Profile type</div>
-    {/* Brief 59 §1: mirrors EditProfilePro's row; only the switch toggles. 12px card gap. */}
-    <div className="ep-rows ep7-rows" data-testid="ep-profile-type" style={{ marginBottom: 12 }}><div className="ep-row ep7-row" data-inert="true">
+  // Brief 167b §1: a row only. EditProfile owns the "Profile type" label and the one card shared with EditProfilePro.
+  return (
+    <div className="ep-row ep7-row" data-inert="true" data-testid="ep-profile-type">
       <span className="ep7-tw">
         <span className="ep7-tw-b">Creator profile</span>
         <span className="ep7-tw-s" data-testid="ep-creator-sub">{checked ? CREATOR_ON_LINE : CREATOR_OFF_LINE}</span>
       </span>
       <span style={{ flex: 'none', display: 'inline-flex', alignItems: 'center' }}><CreatorSwitch checked={checked} disabled={busy} onCheckedChange={on => void toggle(on)} /></span>
-    </div></div>
-  </>;
+    </div>
+  );
 }

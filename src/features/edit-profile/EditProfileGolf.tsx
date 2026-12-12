@@ -106,7 +106,7 @@ export const EditProfileGolf = forwardRef<GolfActions, Props>(function EditProfi
     <div className="ep-group ep7-eb">Your golf</div>
     <div className="ep-rows ep7-rows" data-testid="ep-golf">
       {p.isPro
-        ? <div className="ep-row ep7-row" data-row="handicap-pro" data-inert="true"><span className="ep-row-label ep7-l">Handicap</span><span className="ep7-v"><span className="ep-row-value ep7-t" data-testid="ep-golf-handicap-pro">Not needed · PRO</span></span><ChevronRight size={16} className="ep-row-chev ep7-cv" aria-hidden="true" /></div>
+        ? <div className="ep-row ep7-row" data-row="handicap-pro" data-inert="true"><span className="ep-row-label ep7-l">Handicap</span><span className="ep7-v"><span className="ep-row-value ep7-t" data-testid="ep-golf-handicap-pro">Not needed · PRO</span></span></div>
         : row('handicap', 'Handicap', resolved.value != null ? `${formatHcp(resolved.value)} · ${resolved.source === 'whs' ? body : 'Your own'}` : 'Connect or add your own', resolved.value == null, () => setSheet('handicap'), <PrivacyLine value={privacy.handicapVisibility} label={handicapVisibilityLabel(privacy.handicapVisibility)} testId="ep-privacy-handicap" />)}
       {row('homeClub', 'Home club', pending ? `${pending} · pending` : p.form.homeClubName || 'Add your home club', !hasHome, () => hasHome ? setSheet('homeClub') : pick(false), line('homeClubVisibility'))}
       {row('additionalClubs', 'Other clubs', clubs.length ? `${clubs[0]?.name}${clubs.length > 1 ? ` +${clubs.length - 1}` : ''}` : 'Add a club', !clubs.length, () => clubs.length ? setSheet('additionalClubs') : pick(true), line('additionalClubsVisibility'))}

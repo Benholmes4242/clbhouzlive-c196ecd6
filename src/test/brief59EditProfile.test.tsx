@@ -45,9 +45,13 @@ describe('Brief 59 §1 Creator profile tile', () => {
     await waitFor(() => expect(screen.getByTestId('ep-creator-sub').textContent).toBe(CREATOR_ON_LINE));
   });
   it('neither line mentions a label', () => { expect(CREATOR_OFF_LINE.toLowerCase()).not.toContain('label'); expect(CREATOR_ON_LINE.toLowerCase()).not.toContain('label'); });
-  it('the gap to the Golf professional card is 12px', () => {
-    wrap(<EditProfileType isCreator={false} onSave={async () => true} />);
-    expect(getComputedStyle(screen.getByTestId('ep-profile-type')).marginBottom).toBe('12px');
+  it('Creator and Golf professional share one card', async () => {
+    vi.doMock('@/features/pro-verification/useMyProStatus', () => ({ useMyProStatus: () => ({ verified: false, pending: false, declined: false, kind: null, tour: null, club: null, reviewReason: null }), useInvalidateMyProStatus: () => vi.fn() }));
+    const { EditProfilePro } = await import('@/features/edit-profile/EditProfilePro');
+    wrap(<div className="ep-rows ep7-rows"><EditProfileType isCreator={false} onSave={async () => true} /><EditProfilePro userId="me" /></div>);
+    const creator = screen.getByTestId('ep-profile-type'); const pro = screen.getByTestId('ep-pro'); const card = creator.closest('.ep-rows');
+    expect(card).not.toBeNull(); expect(pro.closest('.ep-rows')).toBe(card);
+    expect(creator.compareDocumentPosition(pro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

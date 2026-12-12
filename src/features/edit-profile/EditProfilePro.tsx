@@ -24,16 +24,15 @@ export function EditProfilePro({ userId }: { userId: string }) {
       : 'Tour player or PGA professional. A PRO label, no handicap needed.';
 
   return <>
-    <div className="ep-rows ep7-rows" data-testid="ep-pro">
-      <button type="button" className="ep-row ep7-row" onClick={() => setSheetOpen(true)}>
-        <span className="ep7-tw">
-          <span className="ep7-tw-b">Golf professional</span>
-          <span className="ep7-tw-s">{sub}</span>
-        </span>
-        <span className="ep-pro-pill ep7-pill" data-state={pill} data-ok={pro.verified}>{pill}</span>
-        <ChevronRight size={16} className="ep-row-chev ep7-cv" />
-      </button>
-    </div>
+    {/* Brief 167b §1: a row only; EditProfile owns the card shared with the Creator row. */}
+    <button type="button" className="ep-row ep7-row" data-testid="ep-pro" onClick={() => setSheetOpen(true)}>
+      <span className="ep7-tw">
+        <span className="ep7-tw-b">Golf professional</span>
+        <span className="ep7-tw-s">{sub}</span>
+      </span>
+      <span className="ep-pro-pill ep7-pill" data-state={pill} data-ok={pro.verified}>{pill}</span>
+      <ChevronRight size={16} className="ep-row-chev ep7-cv" />
+    </button>
     {sheetOpen && (pro.verified ? <ProStatusSheet userId={userId} open={sheetOpen} onClose={() => setSheetOpen(false)} /> : <ProDetailsSheet userId={userId} open={sheetOpen} onClose={() => setSheetOpen(false)} />)}
   </>;
 }

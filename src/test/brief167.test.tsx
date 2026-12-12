@@ -303,3 +303,25 @@ describe('Brief 167 (12) Welcome', () => {
     welcome(5, { id: 'e', name: 'Sundridge Park (East)', club_id: 'park' }); await screen.findByText('This is how golfers will see you.'); expect(document.querySelector('[data-welcome-home-course]')?.textContent).toBe('Sundridge Park (East)');
   });
 });
+
+describe('Brief 167b', () => {
+  it('on the Edit profile page, both Profile type rows share one card, Creator first', () => {
+    page(); const creator = screen.getByTestId('ep-profile-type'); const pro = screen.getByTestId('ep-pro'); const card = creator.closest('.ep7-rows');
+    expect(card).not.toBeNull(); expect(pro.closest('.ep7-rows')).toBe(card);
+    expect(Array.from(card!.children).filter(c => c.classList.contains('ep7-row'))).toEqual([creator, pro]);
+    expect(creator.style.marginBottom).toBe('');
+  });
+  it('the pro Handicap row has no chevron and opens nothing', () => {
+    h.own = { settled: true, noHandicap: true, pro: true }; page();
+    const row = document.querySelector('[data-row="handicap-pro"]') as HTMLElement;
+    expect(row.textContent).toBe('HandicapNot needed · PRO'); expect(row.querySelector('svg')).toBeNull(); expect(row.tagName).toBe('DIV');
+    expect(document.querySelector('[data-row="homeClub"] svg.ep7-cv')).not.toBeNull();
+    fireEvent.click(row); expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('the step 5 Start here label computes to rgb(248, 250, 252)', async () => {
+    const style = document.createElement('style'); style.setAttribute('data-ep167-test', ''); style.textContent = readFileSync('src/styles/welcome.css', 'utf8'); document.head.appendChild(style);
+    welcome(5); await screen.findByText('This is how golfers will see you.');
+    const label = document.querySelector('.welcome-final-sec') as HTMLElement;
+    expect(label.textContent).toBe('Start here'); expect(getComputedStyle(label).color).toBe('rgb(248, 250, 252)');
+  });
+});

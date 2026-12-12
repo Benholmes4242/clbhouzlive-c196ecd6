@@ -200,8 +200,14 @@ export default function EditProfile() {
       onSave={saveYou}
       onUsernameChanged={(u, at) => setUsernameNow({ username: u, at })}
     />}
-    {profile && <EditProfileType isCreator={creatorNow ?? profile.is_creator ?? false} onSave={saveCreator} />}
-    {profile && <EditProfilePro userId={user?.id ?? ''} />}
+    {/* Brief 167b §1: one card for both Profile type rows; the two components render rows only. */}
+    {profile && <>
+      <div className="ep-group ep7-eb">Profile type</div>
+      <div className="ep-rows ep7-rows" data-testid="ep-profile-type-card">
+        <EditProfileType isCreator={creatorNow ?? profile.is_creator ?? false} onSave={saveCreator} />
+        <EditProfilePro userId={user?.id ?? ''} />
+      </div>
+    </>}
     {profile && ownHandicap.settled && <EditProfileGolf isPro={ownHandicap.noHandicap} ref={golfActions} userId={user?.id ?? ''} form={{ ...form, ...golfNow }} egHandicapIndex={profile.eg_handicap_index ?? null} manualHandicapIndex={golfNow.handicapIndex !== undefined ? parseHcpFormString(golfNow.handicapIndex) : profile.manual_handicap_index ?? null} connection={whs} handicapVisibility={profile.handicap_visibility === 'friends' || profile.handicap_visibility === 'private' ? profile.handicap_visibility : 'public'} onSave={saveGolf} onTrack={track} />}
     {profile && <EditProfileLinksPrivacy userId={user?.id ?? ''} form={{ ...form, ...linksPrivacyNow }} onSave={saveLinksPrivacy} onOpenSettings={() => onTab('settings')} />}
   </>, status);
