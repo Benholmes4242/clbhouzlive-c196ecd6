@@ -147,3 +147,22 @@ No browser frames were captured for Brief 171. Signed-in preview checks remain u
 ## Required preview typing correction after the stop
 
 The platform required clearing the preview’s typecheck errors before finishing. Removed only the nine unsupported `exact:true` role-option properties and replaced only the invalid/incomplete snapshot fixture in the already-passing uploading case with the complete typed fixture listed above (`satisfies UploadJobSnapshot`). Case names, assertions and all 37 cases are unchanged. No failed assertion, actor mock or source code was corrected; no test rerun. The original failed-run and build-error evidence remains intact. The outstanding ruling now concerns corrections 1–3, not the two completed typing fixes.
+
+## Ruling of 12 Dec 2026 applied, then a second STOP
+
+Applied exactly:
+1. `GolfPostSections.tsx` tag pill only: a hole tag reads `Hole ${tag.hole}`; place tags keep `shotTagLabel(tag)`. `shotTagLabel` itself is unchanged.
+2. `brief171.test.tsx` line 97: `{dx:432,to:1},{dx:433,to:2}` → `{dx:427,to:1},{dx:428,to:2}`.
+3. `brief171.test.tsx` ActiveActorContext mock: `activeActor: actor`, mocked `setActiveActor`, `availableActors: [actor]`, `listedActors: [actor]`, `isLoading: false`. No component change.
+(2) and (3) are recorded in `test-edits.diff`.
+
+Rerun of `src/test/brief171.test.tsx`: **36 passed, 1 failed, 37 total** (`focused-rerun.json`, `focused-rerun.log`).
+
+### STOP: a failure the ruling does not cover
+- File: `src/test/brief171.test.tsx:101:539`
+- Case: "Brief 171 mounted composer plain head replaces photo hero and tapping photo 2 opens its media sheet"
+- Tool's words: `AssertionError: expected '2em' to be '28px' // Object.is equality`
+- This assertion was never reached before: the case used to crash earlier on the incomplete actor mock.
+- Read-only finding: the build has the rule (`src/styles/post-wizard128.css:122` `.pw-wizard-head h1{font-size:28px;…}`), but `vitest.config.ts` does not apply imported stylesheets, so `import '@/styles/post-wizard128.css'` in the test has no effect and jsdom reports its default h1 size, `2em`. Existing tests that measure computed styles (e.g. `brief31TopTen.test.tsx:55`) inject the stylesheet text into a `<style>` element themselves.
+- The rest of that case (the `2/3` media sheet expectation) has not been reached, so it is unverified.
+- Nothing was changed after the failure. Related files, shards and the reconciliation against brief170 are held.

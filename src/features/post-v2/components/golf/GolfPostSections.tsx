@@ -185,7 +185,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
               {!videoOnly && courseName && (
                 <button type="button" className="pw171-shot-chip" data-testid="shot-chip" data-tagged={!!tag || undefined}
                   onClick={(e) => { e.stopPropagation(); tap(() => (onTag ?? onTap)(i)); }} style={{ position: 'absolute', left: 8, bottom: 8 }}>
-                  {tag ? <><Check size={11} strokeWidth={3.2}/>{shotTagLabel(tag)}</> : <><Plus size={14}/>Tag</>}
+                  {tag ? <><Check size={11} strokeWidth={3.2}/>{isHoleTag(tag) ? `Hole ${tag.hole}` : shotTagLabel(tag)}</> : <><Plus size={14}/>Tag</>}
                 </button>
               )}
               <button type="button" className="pw171-strip-edit" data-testid="strip-edit" aria-label={`Edit ${kind} ${i + 1}`}

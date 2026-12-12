@@ -26,3 +26,27 @@ index fd100ac43c..0dccf78fdb 100644
      expect(spy).toHaveBeenCalledTimes(1); expect(spy).toHaveBeenCalledWith(0, 2);
      expect(order()).toEqual(['b', 'c', 'a']);
    });
+
+# Ruling 12 Dec 2026: brief171.test.tsx — (2) drag boundary inputs, (3) complete ActiveActorContext mock
+diff --git a/src/test/brief171.test.tsx b/src/test/brief171.test.tsx
+index fc61933cfc..028bcf405b 100644
+--- a/src/test/brief171.test.tsx
++++ b/src/test/brief171.test.tsx
+@@ -50,7 +50,7 @@ vi.mock('@/hooks/useInviteSheet', () => ({ useInviteSheet: () => ({ openInviteSh
+ vi.mock('@/hooks/messaging/useStartConversation', () => ({ useStartConversation: () => ({ start: vi.fn(), isStarting: false }) }));
+ vi.mock('@/hooks/messaging/useInboxStarters', () => ({ useInboxStarters: () => ({ kind: h.kind, members: [] }) }));
+ vi.mock('@/hooks/messaging/useSharedGround', () => ({ useSharedGroundBatch: () => ({ byUserId: {} }) }));
+-vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: null }) }));
++vi.mock('@/context/ActiveActorContext', () => { const setActiveActor = vi.fn(); return { useActiveActor: () => ({ activeActor: actor, setActiveActor, availableActors: [actor], listedActors: [actor], isLoading: false }) }; });
+ vi.mock('@/hooks/useToggleFollow', () => ({ useToggleFollow: () => ({ mutate: vi.fn() }) }));
+ vi.mock('@/hooks/useFriendActions', () => ({ useFriendActions: () => ({}) }));
+ vi.mock('@/features/social-lists-v2/hooks/useSocialListV2', () => ({ useSocialListV2: () => ({ data: { pages: [{ rows: h.rows }] }, isLoading: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }), useSocialListCounts: () => ({ data: { followers: h.rows.length, following: h.rows.length } }) }));
+@@ -94,7 +94,7 @@ describe('Brief 171 shape-owned tiles', () => {
+   it('tagged pill carries its hole label', () => { strip([media('a')],{courseName:'Park',tags:{a:{hole:7}}}); expect(screen.getByTestId('shot-chip')).toHaveAttribute('data-tagged','true'); expect(screen.getByTestId('shot-chip')).toHaveTextContent('Hole 7'); });
+   it('tag and pencil never spend a tile tap', () => { const tap=vi.fn(),tag=vi.fn(),edit=vi.fn();strip(three(),{courseName:'Park',onTap:tap,onTag:tag,onEdit:edit});fireEvent.click(screen.getAllByTestId('shot-chip')[1]);fireEvent.click(screen.getByRole('button',{name:'Edit photo 3'}));expect(tag).toHaveBeenCalledWith(1);expect(edit).toHaveBeenCalledWith(2);expect(tap).not.toHaveBeenCalled(); });
+   it('single-video composer has no Add, Tag or hint', () => { strip([media('v',{type:'video',duration:42})],{videoOnly:true,courseName:'Park'});expect(screen.queryByRole('button',{name:'Add'})).toBeNull();expect(screen.queryByTestId('shot-chip')).toBeNull();expect(screen.queryByTestId('hole-line')).toBeNull(); });
+-  it.each([{dx:270,to:1},{dx:520,to:2},{dx:154,to:0},{dx:155,to:1},{dx:432,to:1},{dx:433,to:2}])('mixed widths drag $dx reaches slot $to',({dx,to})=>expect(wizardDragSlot([225,300,225],0,dx)).toBe(to));
++  it.each([{dx:270,to:1},{dx:520,to:2},{dx:154,to:0},{dx:155,to:1},{dx:427,to:1},{dx:428,to:2}])('mixed widths drag $dx reaches slot $to',({dx,to})=>expect(wizardDragSlot([225,300,225],0,dx)).toBe(to));
+   it('leftward mixed-width thresholds and residual use passed steps',()=>{expect(wizardDragSlot([225,300,225],2,-155)).toBe(1);expect(wizardDragSlot([225,300,225],2,-428)).toBe(0);expect(wizardDragDistance([225,300,225],0,2)).toBe(545);expect(wizardDragDistance([225,300,225],2,0)).toBe(-545);expect(wizardDragDistance([225,300,225],1,1)).toBe(0);});
+ });
+ describe('Brief 171 mounted composer',()=>{
