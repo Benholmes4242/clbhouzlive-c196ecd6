@@ -15,3 +15,15 @@
 - Ben’s latest ruling supersedes the pending manual-run instruction above: do not call message-media-sweep again. MESSAGE_MEDIA_SWEEP_LIVE remains 1; Ben specifies the first live run through the nightly 03:17 UTC cron with x-internal-secret from vault. The 401 entry above is preserved verbatim. No secret change, manual sweep, cron change or deployment was performed on this continuation.
 
 - Unchanged test SHA-256: brief165 `3926a67f025f5fee1b98b793902eb11107c918753ac1097e7a576636cd0e0426`; brief165b `6b8dc788b179aab35243c82042aa1b1d17824df1a643d28af1033647ce5ded30`.
+
+## Full suite — 12 Dec 2026
+Command per shard: `bunx vitest run --exclude src/test/brief165b.test.tsx --shard=n/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief165-sN.json`. Each JSON committed alone before the next shard started.
+
+| Shard | Passed | Files | Commit |
+|---|---|---|---|
+| s1 | 3,258/3,258 | — | `47b8cbe3cc` |
+| s2 | 3,320/3,320 | — | `aa23e88cca` |
+| s3 | 3,428/3,428 | — | `42f3aa1863` |
+| s4 | 3,573/3,573 | 278 | `8ea9c1c5d3` |
+
+Reconciled by name against the Brief 164 shard JSONs (`reconciliation.json`): before **13,570 / 1,120**, after **13,579 / 1,121**. Sole delta: `src/test/brief165.test.tsx` 0 → 9. No test deleted, renamed or rewritten.
