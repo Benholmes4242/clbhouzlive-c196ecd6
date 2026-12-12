@@ -253,4 +253,9 @@
 ## Brief 170 — Six fixes from Ben's walk-through
 - [x] §1–§6 source changes; brief170.test.tsx (28 cases); the three §7 test edits applied.
 - [x] Ben authorised the exact EP5.2 case rename and three replacement assertions; describe and file read unchanged, count unchanged. Recorded in test-edits.diff.
-- [ ] After the ruling: shards s1–s4 (one commit each), reconciliation against brief169 (13,717 / 1,126), report.md.
+- [x] After the ruling: s1–s4 green, each JSON committed before the next; 13,717 / 1,126 → 13,745 / 1,127, sole count delta brief170 +28/+1; report, exact test edits and every-file/case reconciliation recorded.
+- [ ] Ben checks signed-in screens and a real iOS keyboard; preview sign-in unavailable for the user-managed backend. Pro-owner ?tab=rounds fallback discrepancy reported, unchanged as instructed.
+
+## Brief 171 — Six signed-off designs
+- [ ] Start only after Brief 170’s green full run is reported; read the six signed-off mocks, apply scoped changes and only §7 authorised test edits.
+- [ ] Add Brief 171 checks, run related tests and sequential separately committed shards, reconcile against Brief 170 and report.
