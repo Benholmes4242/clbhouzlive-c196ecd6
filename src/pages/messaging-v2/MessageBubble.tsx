@@ -31,7 +31,7 @@ import type { RoundShareCard } from '@/hooks/messaging/useRoundShareCards';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { toast } from '@/lib/toast';
 import { MessageActionsMenu, type MenuRect } from './MessageActionsMenu';
-import { albumLayout, attachmentsOf, menuItems, metaLine, type MenuItem } from './threadRules';
+import { albumLayout, attachmentsOf, menuItems, metaLine, youLine, type MenuItem } from './threadRules';
 
 const FIGS: React.CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 const R_LG = 20;
@@ -160,7 +160,7 @@ export const MessageBubble: React.FC<Props> = ({
   if (isSystem) {
     return (
       <div data-msg-id={message.id} data-system-message style={{ textAlign: 'center', fontSize: 12.5, color: MSG.INK_3, lineHeight: 1.4, margin: '8px 24px 2px' }}>
-        {message.body ?? ''}
+        {youLine(message.body ?? '', message, selfActor)}
       </div>
     );
   }

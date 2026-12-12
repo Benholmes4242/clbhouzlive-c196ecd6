@@ -313,6 +313,28 @@ export interface LastSender {
   sender_actor_type: string;
   sender_actor_id: string;
   sender_name: string | null;
+  /** Brief 165 §1c — the last line is a group event line (no prefix). */
+  is_system?: boolean;
+  /** Brief 165 §1c — the viewer's own group line, already worded with You. */
+  you_line?: string | null;
+}
+
+/**
+ * Brief 165 §1a — the viewer's own group event lines read "You …". The event
+ * name is the whole trimmed sender_name for a business, or its first word for
+ * a person; a body that does not start with it (a renamed sender) stays as is.
+ */
+export function youLine(
+  body: string,
+  sender: { sender_actor_type: string; sender_actor_id?: string | null; sender_name: string | null },
+  self: { actorType: string; actorId: string } | null | undefined,
+): string {
+  if (!self) return body;
+  if (sender.sender_actor_type !== self.actorType || sender.sender_actor_id !== self.actorId) return body;
+  const trimmed = (sender.sender_name ?? '').trim();
+  const name = sender.sender_actor_type === 'business' ? trimmed : trimmed.split(/\s+/)[0] ?? '';
+  if (!name || !body.startsWith(`${name} `)) return body;
+  return `You ${body.slice(name.length + 1)}`;
 }
 
 /** §12 the inbox prefix ("You: ", "Andrew: " or none). */
@@ -326,6 +348,7 @@ export function senderPrefix(opts: {
 }): string {
   const { sender, preview, isGroup, selfActorType, selfActorId, t } = opts;
   if (!sender) return '';
+  if (sender.is_system) return '';
   if (preview.trim() === 'Message deleted' || preview === t('preview.deleted', { defaultValue: 'Message deleted' })) return '';
   if (sender.sender_actor_type === selfActorType && sender.sender_actor_id === selfActorId) {
     return t('preview.you', { defaultValue: 'You: ' });

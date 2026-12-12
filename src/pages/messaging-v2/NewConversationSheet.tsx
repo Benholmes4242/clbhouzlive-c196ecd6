@@ -26,11 +26,12 @@ import { AccountName } from '@/features/pro-verification/AccountName';
  * search query and its ranking/debounce, the token module, the typeface.
  */
 
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/lib/toast';
-import { X, Check } from 'lucide-react';
+import { X, Check, Camera } from 'lucide-react';
+import { uploadGroupPhoto } from './groupPhotoUpload';
 /* RAISED field set: the sheet paints RAISED #181F28, a ground LIGHTER than the
    canvas, where 6% stops reading as a well. Explicit import by design — the
    canon never computes this from context. See lib/tokens/field.ts. */
@@ -124,6 +125,11 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
   const [selected, setSelected] = useState<Candidate[]>([]);
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
+  /* Brief 165 §2f — the optional group photo, uploaded on Start before the
+     group exists; an upload failure keeps the sheet and everything in it. */
+  const [groupPhoto, setGroupPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [startingWithPhoto, setStartingWithPhoto] = useState(false);
+  const groupPhotoInput = useRef<HTMLInputElement | null>(null);
 
   const { user } = useSupabaseSession();
   const playedWith = usePlayedWith(user?.id, open);
@@ -200,6 +206,11 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
     setSelected([]);
     setTitle('');
     setBusy(false);
+    setStartingWithPhoto(false);
+    setGroupPhoto((cur) => {
+      if (cur?.url) URL.revokeObjectURL?.(cur.url);
+      return null;
+    });
   }, []);
 
   const handleClose = useCallback(() => {
@@ -239,6 +250,19 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
     async (members: Candidate[]) => {
       if (!actor || members.length < 2 || busy) return;
       setBusy(true);
+      let avatarUrl: string | undefined;
+      if (groupPhoto) {
+        setStartingWithPhoto(true);
+        try {
+          avatarUrl = await uploadGroupPhoto(groupPhoto.file);
+        } catch (e) {
+          console.error(e);
+          toast.error(t('groupPhoto.failed', { defaultValue: "Couldn't change the photo. Check your connection and try again." }));
+          setStartingWithPhoto(false);
+          setBusy(false);
+          return;
+        }
+      }
       try {
         const finalTitle =
           title.trim() ||
@@ -254,7 +278,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             actor_type: s.actor_type,
             actor_id: s.actor_id,
           })) as unknown as Json,
-          p_avatar_url: undefined,
+          p_avatar_url: avatarUrl,
         });
         if (error) throw error;
         const id = data as unknown as string;
@@ -263,10 +287,11 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
       } catch (e) {
         console.error(e);
         toast.error('Could not create group');
+        setStartingWithPhoto(false);
         setBusy(false);
       }
     },
-    [actor, title, busy, navigate, handleClose],
+    [actor, title, busy, navigate, handleClose, groupPhoto, t],
   );
 
   const createGroup = useCallback(() => {
@@ -533,7 +558,39 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
 
         {/* Group title (only when 2+ selected) */}
         {selected.length >= 2 && (
-          <div style={{ padding: '10px 16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px 0' }}>
+            <button
+              type="button"
+              data-group-photo-tile
+              aria-label={groupPhoto
+                ? t('groupPhoto.change', { defaultValue: 'Change group photo' })
+                : t('groupPhoto.add', { defaultValue: 'Add a group photo' })}
+              onClick={() => groupPhotoInput.current?.click()}
+              disabled={busy}
+              className="active:opacity-60"
+              style={{ position: 'relative', width: 44, height: 44, flex: 'none', borderRadius: 13, background: RAISED, border: 'none', padding: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', color: MSG.INK_2, cursor: 'pointer' }}
+            >
+              {groupPhoto
+                ? <img src={groupPhoto.url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                : <Camera size={18} strokeWidth={2} aria-hidden />}
+            </button>
+            <input
+              ref={groupPhotoInput}
+              type="file"
+              accept="image/*"
+              data-group-photo-input
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                e.target.value = '';
+                if (!file) return;
+                const url = typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(file) : '';
+                setGroupPhoto((cur) => {
+                  if (cur?.url) URL.revokeObjectURL?.(cur.url);
+                  return { file, url };
+                });
+              }}
+            />
             <input
               type="text"
               value={title}
@@ -541,6 +598,8 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               placeholder={t('group.namePlaceholder')}
               className="msg-composer-field"
               style={{
+                flex: 1,
+                minWidth: 0,
                 width: '100%',
                 height: 44,
                 borderRadius: 13,
@@ -644,8 +703,8 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             className="active:opacity-80"
             style={{
               flexShrink: 0,
-              background: actionEnabled ? MSG.INK : '#26262D',
-              color: actionEnabled ? MSG.BLACK : MSG.INK_3,
+              background: actionEnabled || startingWithPhoto ? MSG.INK : '#26262D',
+              color: actionEnabled || startingWithPhoto ? MSG.BLACK : MSG.INK_3,
               border: 'none',
               fontSize: 14.5,
               fontWeight: 700,
@@ -654,7 +713,12 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
               borderRadius: 999,
             }}
           >
-            {selected.length >= 2 ? t('action.createGroup') : t('action.message')}
+            {startingWithPhoto ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span data-group-photo-spinner aria-hidden className="animate-spin" style={{ width: 18, height: 18, borderRadius: '50%', border: '2.4px solid rgba(10,10,12,0.25)', borderTopColor: MSG.BLACK, boxSizing: 'border-box', display: 'inline-block' }} />
+                {t('groupPhoto.starting', { defaultValue: 'Starting' })}
+              </span>
+            ) : selected.length >= 2 ? t('action.createGroup') : t('action.message')}
           </button>
         </div>
       </div>

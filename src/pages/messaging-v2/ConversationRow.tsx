@@ -409,7 +409,8 @@ export const ConversationRow: React.FC<Props> = ({ conversation, ground, query, 
               data-row-preview
               style={{ flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 1.35, color: unread ? MSG.INK : MSG.INK_2, fontWeight: unread ? 600 : 400 }}
             >
-              {prefix}<Marked text={preview} query={query} />
+              {/* Brief 165 §1c — the viewer's own group line reads with You. */}
+              {prefix}<Marked text={sender?.you_line ? sender.you_line : preview} query={query} />
             </span>
             {unread ? (
               <span

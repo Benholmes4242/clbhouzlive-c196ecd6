@@ -297,3 +297,6 @@ verify_jwt = false
 
 [functions.invite-optout]
 verify_jwt = false
+
+[functions.message-media-sweep]
+verify_jwt = false

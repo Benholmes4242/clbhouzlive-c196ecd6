@@ -232,5 +232,15 @@
     "row": "Archived",
     "emptyTitle": "No archived conversations",
     "emptyBody": "Conversations you archive move here."
+  },
+  "groupPhoto": {
+    "change": "Change group photo",
+    "add": "Add a group photo",
+    "title": "Group photo",
+    "sub": "Everyone in the group sees it.",
+    "choose": "Choose a photo",
+    "remove": "Remove photo",
+    "starting": "Starting",
+    "failed": "Couldn't change the photo. Check your connection and try again."
   }
 }

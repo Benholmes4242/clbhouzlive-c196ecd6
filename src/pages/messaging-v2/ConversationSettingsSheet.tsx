@@ -29,7 +29,7 @@ import { compareRouteFor } from '@/components/friend-sheet/useMemberTapResolver'
  * Compare navigate to, the compare sheet itself, and the token module.
  */
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AccountName } from '@/features/pro-verification/AccountName';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -52,7 +52,10 @@ import {
   User,
   Ban,
   GitCompareArrows,
+  Camera,
+  Image as ImageIcon,
 } from 'lucide-react';
+import { uploadGroupPhoto } from './groupPhotoUpload';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DiscardDraftDialog } from '@/components/ui/DiscardDraftDialog';
 import { useDraftDismissGuard } from '@/components/ui/useDraftDismissGuard';
@@ -182,12 +185,84 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
         p_as_actor_type: actor.actorType,
         p_as_actor_id: actor.actorId,
         p_title: trimmed,
-        p_avatar_url: detail.avatar_url,
+        // Brief 165 §2e — null keeps the photo; never re-send it with a rename.
+        p_avatar_url: null,
       });
       if (error) throw error;
     }, 'Could not update group');
     setTitleEdit(null);
   }, [actor, detail, titleEdit, runRpc, conversationId]);
+
+  /* Brief 165 §2b–§2d — the group photo. Admins only; the menu stacks above
+     Details. A chosen file shows at once under a wash with a spinner, then
+     compress → R2 → msg_update_group; any failure reverts the avatar and shows
+     the fixed toast, never server text. '' removes the photo. */
+  const [photoMenu, setPhotoMenu] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement | null>(null);
+
+  const invalidatePhoto = useCallback(async () => {
+    const tasks: Promise<unknown>[] = [
+      refetch(),
+      qc.invalidateQueries({ queryKey: ['messaging', 'detail', conversationId] }),
+      qc.invalidateQueries({ queryKey: ['messaging', 'inbox'] }),
+      qc.invalidateQueries({ queryKey: ['messaging', 'inbox-senders'] }),
+      qc.invalidateQueries({ queryKey: ['messaging', 'thread', conversationId] }),
+    ];
+    await Promise.allSettled(tasks);
+  }, [refetch, qc, conversationId]);
+
+  const photoFailed = useCallback(() => {
+    toast.error(t('messaging:groupPhoto.failed', { defaultValue: "Couldn't change the photo. Check your connection and try again." }));
+  }, [t]);
+
+  const setGroupPhoto = useCallback(async (avatarUrl: string) => {
+    if (!actor) throw new Error('no-actor');
+    const { error } = await supabase.rpc('msg_update_group', {
+      p_conversation_id: conversationId,
+      p_as_actor_type: actor.actorType,
+      p_as_actor_id: actor.actorId,
+      p_title: null,
+      p_avatar_url: avatarUrl,
+    });
+    if (error) throw error;
+  }, [actor, conversationId]);
+
+  const handleChoosePhoto = useCallback(() => {
+    // Open the picker inside the tap itself (iPhone requires the gesture).
+    photoInput.current?.click();
+    setPhotoMenu(false);
+  }, []);
+
+  const handlePhotoFile = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = '';
+    if (!file || photoPreview) return;
+    const local = typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(file) : '';
+    setPhotoPreview(local || 'pending');
+    try {
+      const url = await uploadGroupPhoto(file);
+      await setGroupPhoto(url);
+      await invalidatePhoto();
+    } catch (err) {
+      console.error(err);
+      photoFailed();
+    } finally {
+      setPhotoPreview(null);
+      if (local) URL.revokeObjectURL?.(local);
+    }
+  }, [photoPreview, setGroupPhoto, invalidatePhoto, photoFailed]);
+
+  const handleRemovePhoto = useCallback(async () => {
+    setPhotoMenu(false);
+    try {
+      await setGroupPhoto('');
+      await invalidatePhoto();
+    } catch (err) {
+      console.error(err);
+      photoFailed();
+    }
+  }, [setGroupPhoto, invalidatePhoto, photoFailed]);
 
   const handleSetRole = useCallback(
     async (target: ConversationMember, role: 'admin' | 'member') => {
@@ -445,7 +520,34 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
           <>
             {/* WHO */}
             <div data-testid="details-identity" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '0 16px 18px' }}>
-              {isGroup ? (
+              {isGroup && isAdmin ? (
+                <button
+                  type="button"
+                  data-group-photo-button
+                  aria-label={t('messaging:groupPhoto.change', { defaultValue: 'Change group photo' })}
+                  onClick={() => { if (!photoPreview) setPhotoMenu(true); }}
+                  className="active:opacity-60"
+                  style={{ position: 'relative', width: 84, height: 84, flex: 'none', padding: 0, border: 'none', background: 'transparent', borderRadius: '34%', cursor: 'pointer' }}
+                >
+                  {photoPreview ? (
+                    <span data-group-photo-uploading style={{ position: 'absolute', inset: 0, borderRadius: '34%', overflow: 'hidden', background: '#1C1C21', display: 'block' }}>
+                      {photoPreview !== 'pending' ? (
+                        <img src={photoPreview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                      ) : null}
+                      <span data-group-photo-wash style={{ position: 'absolute', inset: 0, background: 'rgba(10,10,12,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span data-group-photo-spinner aria-hidden className="animate-spin" style={{ width: 22, height: 22, borderRadius: '50%', border: '2.4px solid rgba(248,250,252,0.28)', borderTopColor: INK, boxSizing: 'border-box', display: 'inline-block' }} />
+                      </span>
+                    </span>
+                  ) : (
+                    <>
+                      <GroupAvatar size={84} avatarUrl={headerAvatar} id={headerId} name={headerTitle} faces={otherFaces(members, actor?.actorType ?? null, actor?.actorId ?? null)} />
+                      <span data-group-photo-badge aria-hidden style={{ position: 'absolute', right: -3, bottom: -3, width: 28, height: 28, borderRadius: '50%', background: MSG.RAISED, boxShadow: `0 0 0 2px ${MSG.BLACK}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: MSG.INK }}>
+                        <Camera size={14} strokeWidth={2.2} />
+                      </span>
+                    </>
+                  )}
+                </button>
+              ) : isGroup ? (
                 <GroupAvatar size={84} avatarUrl={headerAvatar} id={headerId} name={headerTitle} faces={otherFaces(members, actor?.actorType ?? null, actor?.actorId ?? null)} />
               ) : (
                 <SquircleAvatar src={headerAvatar} userId={headerId} alt={headerTitle} size={84} hairlineRing />
@@ -719,9 +821,54 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
         existingKeys={new Set(members.map((m) => `${m.actor_type}:${m.actor_id}`))}
         onConfirm={(picks) => void handleAddMembers(picks)}
       />
+
+      {isGroup && isAdmin ? (
+        <>
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            data-group-photo-input
+            onChange={(e) => void handlePhotoFile(e)}
+            style={{ display: 'none' }}
+          />
+          <BottomSheet open={photoMenu} onClose={() => setPhotoMenu(false)} zIndexBase={1700}>
+            <div data-group-photo-menu style={{ padding: '8px 16px 16px' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, color: MSG.INK }}>
+                {t('messaging:groupPhoto.title', { defaultValue: 'Group photo' })}
+              </div>
+              <div style={{ fontSize: 13, color: MSG.INK_3, marginTop: 2 }}>
+                {t('messaging:groupPhoto.sub', { defaultValue: 'Everyone in the group sees it.' })}
+              </div>
+            </div>
+            <div style={{ background: MSG.RAISED, borderRadius: 16, margin: '0 16px 14px', overflow: 'hidden' }}>
+              <button type="button" onClick={handleChoosePhoto} className="active:opacity-60" style={photoRowStyle(MSG.INK)}>
+                <ImageIcon size={20} color={MSG.INK_2} aria-hidden style={{ flex: 'none' }} />
+                <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>{t('messaging:groupPhoto.choose', { defaultValue: 'Choose a photo' })}</span>
+              </button>
+            </div>
+            {detail?.avatar_url ? (
+              <div style={{ background: MSG.RAISED, borderRadius: 16, margin: '0 16px 14px', overflow: 'hidden' }}>
+                <button type="button" onClick={() => void handleRemovePhoto()} className="active:opacity-60" style={photoRowStyle(MSG.DANGER)}>
+                  <Trash2 size={20} color={MSG.DANGER} aria-hidden style={{ flex: 'none' }} />
+                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>{t('messaging:groupPhoto.remove', { defaultValue: 'Remove photo' })}</span>
+                </button>
+              </div>
+            ) : null}
+          </BottomSheet>
+        </>
+      ) : null}
     </BottomSheet>
   );
 };
+
+/** Brief 165 §2b — one photo-menu row (min-height 52, padding 0 16px, gap 14). */
+function photoRowStyle(color: string): React.CSSProperties {
+  return {
+    display: 'flex', alignItems: 'center', gap: 14, minHeight: 52, padding: '0 16px', width: '100%',
+    background: 'transparent', border: 'none', color, fontSize: 16, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
+  };
+}
 
 const LABEL: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: MSG.INK_3 };
 const FIGURE: React.CSSProperties = { fontSize: 22, fontWeight: 700, letterSpacing: '-0.03em', color: MSG.INK, fontVariantNumeric: 'tabular-nums' };
