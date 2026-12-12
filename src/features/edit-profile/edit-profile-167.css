@@ -48,7 +48,7 @@
 .ep7-cmp-p{font-size:13px;color:rgba(248,250,252,.62);margin-top:3px}
 .ep7-segs{display:grid;gap:4px;margin-top:12px}
 .ep7-segs i{height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
-.ep7-segs i[data-done=true]{background:#F8FAFC}
+.ep7-segs i[data-on=true]{background:#F8FAFC}
 .ep7-nx{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#F8FAFC;font-size:14.5px;font-weight:600;font-family:inherit;text-align:left;cursor:pointer}
 .ep7-nx:active{opacity:.7}
 .ep7-nx[data-first=true]{margin-top:10px}
@@ -204,3 +204,5 @@
 .ep7-sbody .ep7-soc input::placeholder{color:rgba(248,250,252,.32);font-weight:500}
 .ep7-soc .ep7-at{margin-right:-11px;font-size:15px;font-weight:500}
 .ep7-chips .pro-label{flex:none}
+.bizc-sheet[data-ep167] button.bizc-field.ep-loc-field{margin-top:0}
+.bizc-sheet[data-ep167] label.bizc-field.ep-loc-field{margin-top:10px}
