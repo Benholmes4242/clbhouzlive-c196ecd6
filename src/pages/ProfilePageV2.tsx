@@ -523,6 +523,17 @@ const ProfilePageV2Content: React.FC = () => {
       setSearchParams({ tab: 'overview' }, { replace: true });
     }
   }, [activeSection, profile?.id, isSelf, visibleRoundCount, setSearchParams]);
+  // Brief 172 §2: a verified pro has no Rounds tab, so their own ?tab=rounds
+  // lands on the default tab instead of a blank page. Members and pending
+  // pros (no proMember) keep their own Rounds tab.
+  useEffect(() => {
+    if (activeSection !== 'rounds' || !profile?.id || !isSelf || profilePros.isLoading || !proMember) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('tab');
+    setSearchParams(next, { replace: true });
+    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSection, profile?.id, isSelf, profilePros.isLoading, proMember]);
 
   // FIX_PROFILE_COMPARE_1 §1/§2: on SOMEONE ELSE's profile compare opens in
   // place over their profile (one CompareMount, no navigation, no history).

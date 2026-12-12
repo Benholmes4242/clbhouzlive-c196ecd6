@@ -64,7 +64,7 @@ function WelcomeFlow({ user, profile }: { user: NonNullable<ReturnType<typeof us
   const [syncing, setSyncing] = useState(false);
   // Brief 170 §1: Back only changes the shown step. It never saves, never
   // tracks a completed step and never lowers progress.completed.
-  const goBack = () => { if (connectOpen) closeConnect(); else if (step > 1) setStep((step - 1) as WelcomeStep); };
+  const goBack = () => { if (connectOpen) closeConnect(); else if (step === 4 && progress.skippedGolfers) setStep(2); else if (step > 1) setStep((step - 1) as WelcomeStep); };
   const connectBody = connectCountryId ? getCountryById(connectCountryId)?.body ?? null : null;
   const pickPhoto = (file: File | undefined) => { if (!file) return; const reader = new FileReader(); reader.onload = () => setCropSrc(reader.result as string); reader.readAsDataURL(file); };
   const usePhoto = (file: File) => { setField('profilePhotoBlob', file); const url = URL.createObjectURL(file); setField('profilePhotoUrl', url); setPhotoPreview(url); setCropSrc(null); };
@@ -96,8 +96,8 @@ function WelcomeFlow({ user, profile }: { user: NonNullable<ReturnType<typeof us
   const candidate = usernameEdited ? username : availability.data?.candidate ?? base;
   const suggestion = usernameEdited && availability.isSuccess && !availability.data.available ? (availability.data as { suggestion?: string }).suggestion ?? null : null;
   const persist = useCallback((next: WelcomeProgress) => { writeWelcomeProgress(user.id, next); setProgress(next); }, [user.id]);
-  const complete = useCallback((current: WelcomeStep, choice: string) => { analyticsEvents.track('onboarding_step_completed', { step: current, choice }); const next = { ...progress, completed: Math.max(progress.completed, current) }; persist(next); setStep(Math.min(5, current + 1) as WelcomeStep); }, [progress, persist]);
-  const noSuggestions = useCallback(() => complete(3, 'no_suggestions'), [complete]);
+  const complete = useCallback((current: WelcomeStep, choice: string, skippedGolfers = false) => { analyticsEvents.track('onboarding_step_completed', { step: current, choice }); const next: WelcomeProgress = { ...progress, completed: Math.max(progress.completed, current) }; if (current === 3) { if (skippedGolfers) next.skippedGolfers = true; else delete next.skippedGolfers; } persist(next); setStep(Math.min(5, current + 1) as WelcomeStep); }, [progress, persist]);
+  const noSuggestions = useCallback(() => complete(3, 'no_suggestions', true), [complete]);
   const follow = useCallback((n: number) => { setProgress(prev => { const next = { ...prev, follows: Math.max(0, prev.follows + n) }; writeWelcomeProgress(user.id, next); return next; }); }, [user.id]);
   useEffect(() => { analyticsEvents.track('onboarding_step_viewed', { step }); }, [step]);
   useEffect(() => { if (step === 4 && connection.isSuccess && connection.data) complete(4, 'already_connected'); }, [step, connection.isSuccess, connection.data, complete]);
