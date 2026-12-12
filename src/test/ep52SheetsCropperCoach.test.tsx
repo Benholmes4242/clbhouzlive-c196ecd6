@@ -50,10 +50,11 @@ describe('EP5.2 cropper stylesheet', () => {
 });
 
 describe('EP5.2 club search position', () => {
-  it('KeyboardSearchSheet passes no bottomOffset in any mode', () => {
+  it('KeyboardSearchSheet lifts club mode on the keyboard and never autofocuses', () => {
     const file = src('src/features/composer-flow/KeyboardSearchSheet.tsx');
-    expect(file).not.toContain('bottomOffset');
-    expect(file).toContain('autoFocus={club}');
+    expect(file).toContain('bottomOffset={club && lift ? lift : undefined}');
+    expect(file).not.toContain('autoFocus={');
+    expect(file).toContain('focus({ preventScroll: true })');
   });
 });
 

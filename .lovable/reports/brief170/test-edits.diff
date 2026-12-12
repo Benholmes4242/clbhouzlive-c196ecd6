@@ -37,3 +37,22 @@ index 9850de0807..9f14adb468 100644
   it('glass tap invokes Overview handoff',()=>{const open=vi.fn();mount(<TourProGlass114 state={state()} owner={false} onOpen={open}/>);fireEvent.click(screen.getByRole('button'));expect(open).toHaveBeenCalledOnce();});
   it('all three tile taps invoke Tour handoff',()=>{const open=vi.fn();mount(<TourProTiles114 state={state([event()])} onOpen={open}/>);const buttons=screen.getAllByRole('button');expect(buttons).toHaveLength(3);buttons.forEach(b=>fireEvent.click(b));expect(open).toHaveBeenCalledTimes(3);});
   it('hidden results have no rank glass or season tile controls',()=>{const s=state([event()]);s.gate.visible=false;const v=mount(<><TourProGlass114 state={s} owner={false} onOpen={()=>{}}/><TourProTiles114 state={s} onOpen={()=>{}}/></>);expect(v.container.childElementCount).toBe(0);});
+diff --git a/src/test/ep52SheetsCropperCoach.test.tsx b/src/test/ep52SheetsCropperCoach.test.tsx
+index ef8553c201..cabd232939 100644
+--- a/src/test/ep52SheetsCropperCoach.test.tsx
++++ b/src/test/ep52SheetsCropperCoach.test.tsx
+@@ -50,10 +50,11 @@ describe('EP5.2 cropper stylesheet', () => {
+ });
+ 
+ describe('EP5.2 club search position', () => {
+-  it('KeyboardSearchSheet passes no bottomOffset in any mode', () => {
++  it('KeyboardSearchSheet lifts club mode on the keyboard and never autofocuses', () => {
+     const file = src('src/features/composer-flow/KeyboardSearchSheet.tsx');
+-    expect(file).not.toContain('bottomOffset');
+-    expect(file).toContain('autoFocus={club}');
++    expect(file).toContain('bottomOffset={club && lift ? lift : undefined}');
++    expect(file).not.toContain('autoFocus={');
++    expect(file).toContain('focus({ preventScroll: true })');
+   });
+ });
+ 

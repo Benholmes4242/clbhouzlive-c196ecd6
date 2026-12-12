@@ -252,5 +252,5 @@
 
 ## Brief 170 — Six fixes from Ben's walk-through
 - [x] §1–§6 source changes; brief170.test.tsx (28 cases); the three §7 test edits applied.
-- [ ] HELD for Ben's ruling: ep52SheetsCropperCoach.test.tsx line 53 ("KeyboardSearchSheet passes no bottomOffset in any mode") asserts the file has no bottomOffset and still contains autoFocus={club}; §3 requires the opposite and §7 does not list it. Full suite not run until ruled.
+- [x] Ben authorised the exact EP5.2 case rename and three replacement assertions; describe and file read unchanged, count unchanged. Recorded in test-edits.diff.
 - [ ] After the ruling: shards s1–s4 (one commit each), reconciliation against brief169 (13,717 / 1,126), report.md.
