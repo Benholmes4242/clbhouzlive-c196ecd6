@@ -143,3 +143,7 @@ Object literal may only specify known properties, and 'exact' does not exist in 
 ## Not verified
 
 No browser frames were captured for Brief 171. Signed-in preview checks remain unavailable for this user-managed backend (Brief 170’s auth-session refusal). The six visual changes are not claimed complete while tests/typecheck are stopped.
+
+## Required preview typing correction after the stop
+
+The platform required clearing the preview’s typecheck errors before finishing. Removed only the nine unsupported `exact:true` role-option properties and replaced only the invalid/incomplete snapshot fixture in the already-passing uploading case with the complete typed fixture listed above (`satisfies UploadJobSnapshot`). Case names, assertions and all 37 cases are unchanged. No failed assertion, actor mock or source code was corrected; no test rerun. The original failed-run and build-error evidence remains intact. The outstanding ruling now concerns corrections 1–3, not the two completed typing fixes.
