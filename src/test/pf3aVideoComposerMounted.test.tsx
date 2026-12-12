@@ -64,7 +64,7 @@ describe('PF3A mounted composer media transitions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ADD GEAR' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to composer' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit first slide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit video 1' }));
     const editor = screen.getByRole('dialog', { name: '' });
     const add = within(editor).getAllByRole('button', { name: '' }).find(button => button.style.marginLeft === 'auto');
     if (!add) throw new Error('Editor Add button missing');

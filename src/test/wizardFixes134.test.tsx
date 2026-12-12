@@ -101,16 +101,14 @@ describe('Brief 134 §4 tapping a shot shows it', () => {
   });
 });
 
-describe('Ben ruling (Brief 134 Option B): a tile tap with no course', () => {
-  it('changes the photo at the top and opens no dialog', async () => {
+describe('Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): a tile tap with no course', () => {
+  it('opens that shot\'s media sheet', async () => {
     h.media = [{ id: 'a', type: 'image', previewUrl: '/a.jpg', frame: 'original' }, { id: 'b', type: 'image', previewUrl: '/b.jpg', frame: 'original' }];
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { container } = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
-    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'a');
-    const dialogs = document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length;
+    expect(container.querySelector('.pw-hero')).toBeNull();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Photo 2' })); });
-    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'b');
-    expect(document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length).toBe(dialogs);
+    expect(screen.getByRole('dialog')).toHaveTextContent('2/2');
   });
 });
 

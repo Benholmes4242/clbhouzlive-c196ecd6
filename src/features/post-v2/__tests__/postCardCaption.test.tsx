@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { PostCard } from '../components/PostSuccessV2';
 
 describe('PostSuccessV2 PostCard caption', () => {
-  it('renders a tagged member as their name, not the storage markup', () => {
+  it('shows no caption or storage markup on the photo card (Brief 171)', () => {
     const { container } = render(
       <MemoryRouter>
         <PostCard
@@ -14,6 +14,7 @@ describe('PostSuccessV2 PostCard caption', () => {
         />
       </MemoryRouter>,
     );
-    expect(container.textContent).toBe('Great round with Ben Smith');
+    expect(container.textContent).not.toContain('@[');
+    expect(container.textContent).not.toContain('Great round');
   });
 });

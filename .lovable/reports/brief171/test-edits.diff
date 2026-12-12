@@ -66,3 +66,107 @@ index 028bcf405b..34f87d864a 100644
    it('plain head replaces photo hero and tapping photo 2 opens its media sheet',async()=>{h.media=three();const view=wrap(<StageComposer onClose={()=>{}}/>);await waitFor(()=>expect(screen.getAllByTestId('strip-tile')).toHaveLength(3));expect(view.container.querySelector('.pw-hero')).toBeNull();const head=screen.getByTestId('composer-hero');expect(head.querySelector('.pw-kicker')).toHaveTextContent('New post');expect(head.querySelector('h1')).toHaveTextContent('3 photos');expect(getComputedStyle(head.querySelector('h1')!).fontSize).toBe('28px');fireEvent.click(screen.getByRole('button',{name:'Photo 2'}));expect(screen.getByRole('dialog')).toHaveTextContent('2/3');});
    it('empty composer holds Library, Camera and both anchored inputs',()=>{wrap(<StageComposer onClose={()=>{}}/>);const drop=screen.getByTestId('composer-drop');expect(within(drop).getByRole('button',{name:'Library'})).toBeInTheDocument();expect(within(drop).getByRole('button',{name:'Camera'})).toBeInTheDocument();expect(drop.querySelectorAll('input[type=file]')).toHaveLength(2);expect(drop.querySelector('input[capture]')).toHaveAttribute('capture','environment');});
  });
+
+# Ruling 12 Dec 2026 (third): related-run files (2)-(9)
+diff --git a/src/features/post-v2/__tests__/postCardCaption.test.tsx b/src/features/post-v2/__tests__/postCardCaption.test.tsx
+index 36e45e5bd0..f2ed48e678 100644
+--- a/src/features/post-v2/__tests__/postCardCaption.test.tsx
++++ b/src/features/post-v2/__tests__/postCardCaption.test.tsx
+@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
+ import { PostCard } from '../components/PostSuccessV2';
+ 
+ describe('PostSuccessV2 PostCard caption', () => {
+-  it('renders a tagged member as their name, not the storage markup', () => {
++  it('shows no caption or storage markup on the photo card (Brief 171)', () => {
+     const { container } = render(
+       <MemoryRouter>
+         <PostCard
+@@ -14,6 +14,7 @@ describe('PostSuccessV2 PostCard caption', () => {
+         />
+       </MemoryRouter>,
+     );
+-    expect(container.textContent).toBe('Great round with Ben Smith');
++    expect(container.textContent).not.toContain('@[');
++    expect(container.textContent).not.toContain('Great round');
+   });
+ });
+diff --git a/src/features/post-v2/__tests__/postPhase3.test.ts b/src/features/post-v2/__tests__/postPhase3.test.ts
+index 74cc7a82f2..c5ea60b23e 100644
+--- a/src/features/post-v2/__tests__/postPhase3.test.ts
++++ b/src/features/post-v2/__tests__/postPhase3.test.ts
+@@ -55,9 +55,9 @@ describe('the media sheet cannot unmount the rail or the caption', () => {
+     expect(SRC).not.toMatch(/>2 \/ 2</);
+   });
+ 
+-  it('draws the hero and islands, not a counter of its own', () => {
++  it('draws the head and islands, not a counter of its own', () => {
+     expect(SRC).toContain('<WizardIslands');
+-    expect(SRC).toContain('<WizardHero');
++    expect(SRC).toContain('<WizardHead');
+     expect(SRC).not.toContain('<ComposerStepHeader');
+   });
+ });
+diff --git a/src/test/pf3aVideoComposerMounted.test.tsx b/src/test/pf3aVideoComposerMounted.test.tsx
+index f402ba8740..db5cac40f0 100644
+--- a/src/test/pf3aVideoComposerMounted.test.tsx
++++ b/src/test/pf3aVideoComposerMounted.test.tsx
+@@ -64,7 +64,7 @@ describe('PF3A mounted composer media transitions', () => {
+     fireEvent.click(screen.getByRole('button', { name: 'ADD GEAR' }));
+     fireEvent.click(screen.getByRole('button', { name: 'Back to composer' }));
+ 
+-    fireEvent.click(screen.getByRole('button', { name: 'Edit first slide' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Edit video 1' }));
+     const editor = screen.getByRole('dialog', { name: '' });
+     const add = within(editor).getAllByRole('button', { name: '' }).find(button => button.style.marginLeft === 'auto');
+     if (!add) throw new Error('Editor Add button missing');
+diff --git a/src/test/postWizard128.test.tsx b/src/test/postWizard128.test.tsx
+index 3345ac60ad..5e50904aab 100644
+--- a/src/test/postWizard128.test.tsx
++++ b/src/test/postWizard128.test.tsx
+@@ -197,16 +197,16 @@ describe('Brief 128 draft and outcome facts', () => {
+   it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Tagged at','Notified','Who can see it']));
+   it('edit facts omit posting notifications and creation-only course/round rows', () => expect(outcomeFacts({...result,isEdit:true}).map(f=>f.label)).toEqual(['Tagged','Hole pages','Who can see it']));
+   it('edit save keeps remote media and View post callback', () => {
+-    const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-hero] img')).toHaveAttribute('src','/saved.jpg');const button=screen.getByRole('button',{name:'View post'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(view).toHaveBeenCalledTimes(1);
++    const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-hero] img')).toHaveAttribute('src','/saved.jpg');const button=screen.getByRole('button',{name:'View post'});expect(getComputedStyle(button).textTransform).toBe('none');fireEvent.click(button);expect(view).toHaveBeenCalledTimes(1);
+   });
+   it('scheduled outcome keeps both scheduled/done callbacks', () => {
+-    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'View scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('uppercase');expect(getComputedStyle(finish).textTransform).toBe('uppercase');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
++    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'View scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('none');expect(getComputedStyle(finish).textTransform).toBe('none');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
+   });
+   it('uploading progress reads the controller and Keep using retains the handover', () => {
+     h.snapshot={phase:'running',stage:'uploading',overallProgress:86,bytesUploaded:11000000,bytesTotal:15000000,completedFiles:0,currentItemId:'one'} as UploadJobSnapshot;
+-    const done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','86');const button=screen.getByRole('button',{name:'Keep using the app'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
++    const done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','86');const button=screen.getByRole('button',{name:'Keep using the app'});expect(getComputedStyle(button).textTransform).toBe('none');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
+   });
+   it('failed outcome neither closes on backdrop nor renders a tap-close hint', () => {
+-    h.snapshot={phase:'failed',completedFiles:0} as UploadJobSnapshot;const done=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(baseElement.querySelector('.pw-outcome-hint')).toBeNull();fireEvent.click(screen.getByRole('dialog'));expect(done).not.toHaveBeenCalled();const button=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(button).textTransform).toBe('uppercase');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
++    h.snapshot={phase:'failed',completedFiles:0} as UploadJobSnapshot;const done=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(baseElement.querySelector('.pw-outcome-hint')).toBeNull();fireEvent.click(screen.getByRole('dialog'));expect(done).not.toHaveBeenCalled();const button=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(button).textTransform).toBe('none');fireEvent.click(button);expect(done).toHaveBeenCalledTimes(1);
+   });
+ });
+\ No newline at end of file
+diff --git a/src/test/wizardFixes134.test.tsx b/src/test/wizardFixes134.test.tsx
+index 8b109e7064..5ccfcf5d7f 100644
+--- a/src/test/wizardFixes134.test.tsx
++++ b/src/test/wizardFixes134.test.tsx
+@@ -101,16 +101,14 @@ describe('Brief 134 §4 tapping a shot shows it', () => {
+   });
+ });
+ 
+-describe('Ben ruling (Brief 134 Option B): a tile tap with no course', () => {
+-  it('changes the photo at the top and opens no dialog', async () => {
++describe('Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): a tile tap with no course', () => {
++  it('opens that shot\'s media sheet', async () => {
+     h.media = [{ id: 'a', type: 'image', previewUrl: '/a.jpg', frame: 'original' }, { id: 'b', type: 'image', previewUrl: '/b.jpg', frame: 'original' }];
+     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+     const { container } = render(<MemoryRouter><QueryClientProvider client={client}><StageComposer onClose={() => {}} /></QueryClientProvider></MemoryRouter>);
+-    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'a');
+-    const dialogs = document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length;
++    expect(container.querySelector('.pw-hero')).toBeNull();
+     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Photo 2' })); });
+-    expect(container.querySelector('[data-hero-shown]')).toHaveAttribute('data-hero-shown', 'b');
+-    expect(document.querySelectorAll('[role="dialog"], [data-testid="sheet"]').length).toBe(dialogs);
++    expect(screen.getByRole('dialog')).toHaveTextContent('2/2');
+   });
+ });
+ 

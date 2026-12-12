@@ -55,9 +55,9 @@ describe('the media sheet cannot unmount the rail or the caption', () => {
     expect(SRC).not.toMatch(/>2 \/ 2</);
   });
 
-  it('draws the hero and islands, not a counter of its own', () => {
+  it('draws the head and islands, not a counter of its own', () => {
     expect(SRC).toContain('<WizardIslands');
-    expect(SRC).toContain('<WizardHero');
+    expect(SRC).toContain('<WizardHead');
     expect(SRC).not.toContain('<ComposerStepHeader');
   });
 });
