@@ -98,6 +98,9 @@ describe('Brief 171 shape-owned tiles', () => {
   it('leftward mixed-width thresholds and residual use passed steps',()=>{expect(wizardDragSlot([225,300,225],2,-155)).toBe(1);expect(wizardDragSlot([225,300,225],2,-428)).toBe(0);expect(wizardDragDistance([225,300,225],0,2)).toBe(545);expect(wizardDragDistance([225,300,225],2,0)).toBe(-545);expect(wizardDragDistance([225,300,225],1,1)).toBe(0);});
 });
 describe('Brief 171 mounted composer',()=>{
+  let wizardSheet: HTMLStyleElement;
+  beforeEach(()=>{wizardSheet=document.createElement('style');wizardSheet.textContent=readFileSync('src/styles/post-wizard128.css','utf8');document.head.appendChild(wizardSheet);});
+  afterEach(()=>{wizardSheet.remove();});
   it('plain head replaces photo hero and tapping photo 2 opens its media sheet',async()=>{h.media=three();const view=wrap(<StageComposer onClose={()=>{}}/>);await waitFor(()=>expect(screen.getAllByTestId('strip-tile')).toHaveLength(3));expect(view.container.querySelector('.pw-hero')).toBeNull();const head=screen.getByTestId('composer-hero');expect(head.querySelector('.pw-kicker')).toHaveTextContent('New post');expect(head.querySelector('h1')).toHaveTextContent('3 photos');expect(getComputedStyle(head.querySelector('h1')!).fontSize).toBe('28px');fireEvent.click(screen.getByRole('button',{name:'Photo 2'}));expect(screen.getByRole('dialog')).toHaveTextContent('2/3');});
   it('empty composer holds Library, Camera and both anchored inputs',()=>{wrap(<StageComposer onClose={()=>{}}/>);const drop=screen.getByTestId('composer-drop');expect(within(drop).getByRole('button',{name:'Library'})).toBeInTheDocument();expect(within(drop).getByRole('button',{name:'Camera'})).toBeInTheDocument();expect(drop.querySelectorAll('input[type=file]')).toHaveLength(2);expect(drop.querySelector('input[capture]')).toHaveAttribute('capture','environment');});
 });
