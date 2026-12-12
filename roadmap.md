@@ -1,3 +1,9 @@
+# Brief 165 and 165b — resume under Ben’s rulings
+- [x] Apply only the two NewConversationSheet English fallback labels; brief165.test.tsx unchanged.
+- [ ] Run Brief 165 focused and related tests, then sequential separately committed shards excluding Brief 165b; reconcile against Brief 164.
+- [ ] After Brief 165 reconciliation, run Brief 165b sequential separately committed shards and reconcile against Brief 165.
+- [x] Do not call message-media-sweep again; first live run belongs to Ben’s nightly 03:17 UTC cron. Keep the existing 401 entry and live secret unchanged.
+
 # Brief 164 — Viewer, feed names, grid tags and media controls
 - [x] Apply §1–§6 scoped changes and audit §2d/§6d without changing frozen siblings.
 - [x] Add nine brief164 cases and only the three authorised existing-test line changes.

@@ -718,7 +718,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
                 <span data-group-photo-spinner aria-hidden className="animate-spin" style={{ width: 18, height: 18, borderRadius: '50%', border: '2.4px solid rgba(10,10,12,0.25)', borderTopColor: MSG.BLACK, boxSizing: 'border-box', display: 'inline-block' }} />
                 {t('groupPhoto.starting', { defaultValue: 'Starting' })}
               </span>
-            ) : selected.length >= 2 ? t('action.createGroup') : t('action.message')}
+            ) : selected.length >= 2 ? t('action.createGroup', { defaultValue: 'Create group' }) : t('action.message', { defaultValue: 'Message' })}
           </button>
         </div>
       </div>
