@@ -43,6 +43,8 @@ export function VideoTitleDescription({ details, description, duration, long, cu
       const text = e.clipboardData.getData('text/plain');
       if (!/[\r\n]/.test(text)) return;
       e.preventDefault();
+      // Brief 165b: keep the native paste from reaching react-mentions' document listener, which would insert it again.
+      e.stopPropagation();
       const input = titleRef.current;
       if (!input) return;
       updateTitle(markup.slice(0, titleOffset(markup, input.selectionStart)) + text.replace(/[\r\n]+/g, '') + markup.slice(titleOffset(markup, input.selectionEnd, true)));
