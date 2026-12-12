@@ -1,8 +1,9 @@
 # Brief 164 — Viewer, feed names, grid tags and media controls
-- [ ] Apply §1–§6 scoped changes and audit §2d/§6d without changing frozen siblings.
-- [ ] Add nine brief164 cases and only the three authorised existing-test line changes.
-- [ ] Run focused and related tests, then four sequential shards; commit each JSON separately before the next.
-- [ ] Reconcile 13,561 / 1,119 by filename and write the complete report; no deployments.
+- [x] Apply §1–§6 scoped changes and audit §2d/§6d without changing frozen siblings.
+- [x] Add nine brief164 cases and only the three authorised existing-test line changes.
+- [x] Ben authorised only the jsdom property-to-attribute assertion correction; nine cases retained and focused/direct files pass 35/35.
+- [ ] Run the 109-file related set, then four sequential shards; commit each JSON separately before the next.
+- [ ] Check §1 legibility at 390×844 and reconcile 13,561 / 1,119 by filename; write the complete report, with no deployments.
 
 # Brief 163c — App-served opt-out confirmation
 - [x] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.

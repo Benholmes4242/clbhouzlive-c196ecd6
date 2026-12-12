@@ -240,7 +240,7 @@ describe('Brief 164', () => {
     const view = mount(<MediaPreviewViewer items={[{ id: 'video', type: 'video', previewUrl: '/video.mp4', order: 0 }]} initialIndex={0} onClose={vi.fn()} />);
     const video = view.container.ownerDocument.querySelector('video')!;
     expect(video.hasAttribute('controls')).toBe(false);
-    expect(video.disablePictureInPicture).toBe(true);
+    expect(video.hasAttribute('disablepictureinpicture')).toBe(true);
     expect(document.querySelector('[data-preview-scrubber]')).not.toBeNull();
     fireEvent.click(video);
     expect(pause).toHaveBeenCalled();
