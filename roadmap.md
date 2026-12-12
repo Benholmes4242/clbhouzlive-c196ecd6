@@ -3,7 +3,7 @@
 - [x] Add nine brief164 cases and only the three authorised existing-test line changes.
 - [x] Ben authorised only the jsdom property-to-attribute assertion correction; nine cases retained and focused/direct files pass 35/35.
 - [ ] Run the 109-file related set, then four sequential shards; commit each JSON separately before the next.
-- [ ] Check §1 legibility at 390×844 and reconcile 13,561 / 1,119 by filename; write the complete report, with no deployments.
+- [x] §1 legibility checked at 390×844; author name and meta lines got the text-shadow; 13,561/1,119 → 13,570/1,120 reconciled; report written.
 
 # Brief 163c — App-served opt-out confirmation
 - [x] Add exact public page, safe deliberate POST, redirects and separate email links; only §5 existing-test edit.

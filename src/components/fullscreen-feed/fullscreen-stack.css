@@ -1,4 +1,5 @@
-/* FULL-SCREEN VIEWER bottom stack (signed-off fullscreenViewer_390). */
+/* FULL-SCREEN VIEWER bottom stack (signed-off fullscreenViewer_390).
+   Brief 164 §1: both author lines carry the legibility text-shadow; the shade itself is not darkened. */
 .fs-stack { box-sizing: border-box; padding: 0 20px; display: flex; flex-direction: column; min-width: 0; }
 .fs-stack-dots { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 10px; height: 6px; }
 .fs-stack-dots > * { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
@@ -7,9 +8,9 @@
 .fs-stack-member { margin-top: 14px; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 38px; }
 .fs-stack-member .fs-avatar { display: inline-flex; flex: none; pointer-events: auto; }
 .fs-author-lines { flex: 1; min-width: 0; }
-.fs-author-name { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; }
+.fs-author-name { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
 .fs-author-name > :not(.fs-name) { flex: none; }
-.fs-author-meta { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 16px; margin-top: 2px; color: var(--fs-author-meta); }
+.fs-author-meta { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 16px; margin-top: 2px; color: var(--fs-author-meta); text-shadow: 0 1px 8px rgba(0,0,0,.45); }
 .fs-stack-member .fs-name { flex: 0 1 auto; max-width: 100%; height: auto; font-size: 15px; font-weight: 700; color: var(--fs-author-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; background: none; border: 0; border-radius: 0; padding: 0; font-family: inherit; line-height: 18px; cursor: pointer; pointer-events: auto; text-align: left; justify-content: flex-start; letter-spacing: 0; }
 .fs-author-name .pro-inline-name { gap: 6px; }
 .fs-author-name .pro-inline-name .member-verified-tick { margin-left: 0; }
