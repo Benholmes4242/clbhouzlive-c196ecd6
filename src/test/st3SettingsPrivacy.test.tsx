@@ -58,7 +58,7 @@ describe('ST3 Settings Privacy controls', () => {
     h.profile.is_public = false; h.profile.leaderboard_visibility = 'private'; h.profile.top100_visibility = 'friends';
     mount(); const card = screen.getByTestId('settings-privacy');
     expect([...card.querySelectorAll('.ep-row-label')].map(n => n.textContent)).toEqual(['Profile', 'Leaderboards', 'Courses', 'New rounds', 'Blocked']);
-    expect([...card.querySelectorAll('.ep-row-value')].map(n => n.textContent)).toEqual(['Friends', 'Only me', 'Friends', 'Tell my followers', '']);
+    expect([...card.querySelectorAll('.ep-row-value')].map(n => n.textContent)).toEqual(['Friends only', 'Only me', 'Friends only', 'Tell my followers', '']);
     expect(within(card).getAllByRole('switch')).toHaveLength(1);
     expect(within(card).queryByRole('radio')).toBeNull();
     expect(within(card).queryByText('Public Profile')).toBeNull();
@@ -90,7 +90,7 @@ describe('ST3 Settings Privacy controls', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull()); expect(h.update).toHaveBeenCalledWith(payload);
     expect(screen.getByTestId('stranger-summary')).toHaveTextContent(summary);
   });
-  it('EP5.2 fix: the checked option carries aria-checked=true and its .ep-radio, inside .bizc-sheet-root on body', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); const dialog = screen.getByRole('dialog'); expect(dialog.closest('.bizc-sheet-root')?.parentElement).toBe(document.body); const checked = within(dialog).getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true'); expect(checked).toHaveLength(1); expect(checked[0].querySelector('.ep-radio')).not.toBeNull(); });
+  it('EP5.2 fix: the checked option carries aria-checked=true and its .ep7-rad, inside .bizc-sheet-root on body', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); const dialog = screen.getByRole('dialog'); expect(dialog.closest('.bizc-sheet-root')?.parentElement).toBe(document.body); const checked = within(dialog).getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true'); expect(checked).toHaveLength(1); expect(checked[0].querySelector('.ep7-rad')).not.toBeNull(); });
   it('Done closes without writing', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' })); expect(screen.queryByRole('dialog')).toBeNull(); expect(h.update).not.toHaveBeenCalled(); });
   it('refreshed Profile handicap visibility updates the Settings summary', async () => {
     const view = mount(); h.profile = { ...h.profile, handicap_visibility: 'friends' }; view.rerender(<Wrapper><div className="ep-shell"><SettingsTabContent /></div></Wrapper>);

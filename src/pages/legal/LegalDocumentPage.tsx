@@ -4,10 +4,8 @@ import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { useLegalDocument } from '@/hooks/useLegalDocuments';
 import LegalBodyRenderer from '@/components/legal/LegalBodyRenderer';
 import { formatDayMonthLongYearGB } from '@/i18n/format';
-import { Skeleton } from '@/components/ui/skeleton';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
-
-const INK_55 = A.MUTE;
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
 function formatEffective(iso: string | null): string | null {
   if (!iso) return null;
@@ -35,51 +33,34 @@ const LegalDocumentPage: React.FC<Props> = ({ slug: slugProp }) => {
 
   return (
     <ManagePageShell title={title}>
-      <div className="px-4 pt-4 pb-16">
-        <div
-          className="rounded-2xl p-5"
-          style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-        >
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-legal-doc" style={{ paddingBottom: 64 }}>
+        <div className="s9-doc">
           {isLoading && (
-            <div className="space-y-2">
-              <Skeleton className="h-3 w-1/3 rounded" />
-              <Skeleton className="h-3 w-full rounded" />
-              <Skeleton className="h-3 w-11/12 rounded" />
+            <div aria-busy="true">
+              <div className="ep7-sk" style={{ height: 12, width: '33%' }} />
+              <div className="ep7-sk" style={{ height: 12, marginTop: 10 }} />
+              <div className="ep7-sk" style={{ height: 12, width: '92%', marginTop: 10 }} />
             </div>
           )}
 
           {/* eslint-disable-next-line settled/no-not-loading-empty-check -- isLoading is derived as !isFetched || fetching above. */}
           {!isLoading && (isError || !data) && (
             <div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: A.INK, marginBottom: 6 }}>
-                Document not available
-              </div>
-              <div style={{ color: INK_55, fontSize: 14, marginBottom: 14 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Document not available</div>
+              <div style={{ color: 'rgba(248,250,252,.62)', fontSize: 14, marginBottom: 14 }}>
                 The document you are looking for is not published or does not exist.
               </div>
-              <Link
-                to="/manage/legal"
-                style={{
-                  fontSize: 13, fontWeight: 600, color: A.INK,
-                  textDecoration: 'underline',
-                }}
-              >
-                Back to Legal &amp; policies
+              <Link to="/manage/legal" style={{ fontSize: 13, fontWeight: 600, color: '#F8FAFC', textDecoration: 'underline' }}>
+                Back to Legal
               </Link>
             </div>
           )}
 
           {!isLoading && data && (
             <>
-              {effective && (
-                <div style={{ color: INK_55, fontSize: 12, marginBottom: 16 }}>
-                  Last updated: {effective}
-                </div>
-              )}
+              {effective && <div className="s9-doc-upd">Last updated {effective}</div>}
               <LegalBodyRenderer body={data.body} />
-              <div style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${A.BORDER}`, color: INK_55, fontSize: 12 }}>
-                Operated by CLBHOUZ LTD. Contact: support@clbhouz.co.uk
-              </div>
+              <div className="s9-doc-foot">Operated by CLBHOUZ LTD. Contact: support@clbhouz.co.uk</div>
             </>
           )}
         </div>

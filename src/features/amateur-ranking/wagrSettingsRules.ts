@@ -19,7 +19,7 @@ export const tourResultsVisible = (pro: { unknown: boolean; verified: boolean; k
 export type WagrLookup = { name: string; country: string | null; rank: number | null; isPro: boolean; slug: string; playerId: number };
 export const WAGR_UNAVAILABLE = "We couldn't reach WAGR just now. Try again in a minute.";
 export function wagrError(code?: string): string {
-  return ({ not_a_wagr_link: "That doesn't look like a WAGR profile link.", already_linked: "You've already linked a WAGR profile.", claimed_by_another: "Another member has already linked that profile. If it's yours, contact us.", caller_is_pro: "Pros can't link a WAGR profile.", wagr_profile_is_pro: 'That WAGR profile is marked as a professional.' } as Record<string, string>)[code ?? ''] ?? WAGR_UNAVAILABLE;
+  return ({ not_a_wagr_link: "That isn't a WAGR profile link. Open your own profile on wagr.com and copy its address.", already_linked: "You've already linked a WAGR profile.", claimed_by_another: "Another member has already linked that profile. If it's yours, contact us.", caller_is_pro: "Pros can't link a WAGR profile.", wagr_profile_is_pro: 'That WAGR profile is marked as a professional.' } as Record<string, string>)[code ?? ''] ?? WAGR_UNAVAILABLE;
 }
 export async function invokeWagrError(error: unknown, data?: { code?: string; error?: string } | null): Promise<string> {
   let code = data?.code ?? data?.error;

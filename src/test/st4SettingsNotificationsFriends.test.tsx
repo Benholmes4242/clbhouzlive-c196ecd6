@@ -52,7 +52,7 @@ describe('ST4 Friends', () => {
   it('renders the circle card and pill opens the settings invitation', () => {
     const { container } = mount(); const card = container.querySelector('.st4-friends');
     expect(card?.querySelector('b')?.textContent).toBe("Golf's better with your circle."); expect(card?.querySelector('p')?.textContent).toBe('Bring your playing partners and their rounds sit next to yours.');
-    fireEvent.click(screen.getByRole('button', { name: 'Share your link' })); expect(h.invite).toHaveBeenCalledWith('settings');
+    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' })); expect(h.invite).toHaveBeenCalledWith('settings');
   });
-  it('removes Invite friends and Notification Preferences rows', () => { mount(); expect(screen.queryByText('Invite friends')).toBeNull(); expect(screen.queryByText('Notification Preferences')).toBeNull(); });
+  it('has no Share your link or Notification Preferences rows; Invite friends is the card button only', () => { const { container } = mount(); expect(screen.queryByText('Share your link')).toBeNull(); expect(screen.getAllByText('Invite friends')).toHaveLength(1); expect(container.querySelector('.ep-rows')?.textContent).not.toContain('Invite friends'); expect(screen.queryByText('Notification Preferences')).toBeNull(); });
 });

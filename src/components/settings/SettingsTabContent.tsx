@@ -26,24 +26,17 @@ import { useDeleteAccount } from '@/hooks/useDeleteAccount';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
-import {
-  SettingsSkeleton,
-} from './ui';
 import type { VisibilityLevel } from '@/hooks/usePrivacySettings';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
 import { Button } from '@/components/ui/button';
 import { useMyRequestsList } from '@/hooks/useMyRequests';
 import DeleteAccountConfirmSheet from '@/components/manage/overlays/DeleteAccountConfirmSheet';
 import { useLogout } from '@/hooks/useLogout';
+// Brief 169: the base rules load first so the scoped Settings rules follow them.
+import '@/features/business-create/business-create.css';
+import '@/features/edit-profile/edit-profile.css';
+import '@/features/edit-profile/edit-profile-167.css';
+import './settings-169.css';
 
 
 
@@ -58,6 +51,8 @@ import { useLogout } from '@/hooks/useLogout';
  * with stale data. Shared settings/ui remains unchanged for other consumers.
  * Handicap-card mounting waits only for full pro status, never chip/trend
  * settlement; SettingsHandicapCard owns connectionReady and figure readiness.
+ * Brief 169: the body carries data-ep-settings, which scopes settings-169.css;
+ * sign out and the business warning are BizcSheets with Brief 167's sheet look.
  */
 type SettingsProfileRow = {
   id?: string;
@@ -175,7 +170,15 @@ export function SettingsTabContent() {
   };
 
 
-  if (sessionLoading || loading || !profile) return <SettingsSkeleton />;
+  // Brief 169 §1: static blocks in the tab's own shapes, no spinner.
+  if (sessionLoading || loading || !profile) return (
+    <div className="ep-settings s9" data-ep-settings="" data-testid="settings-loading" aria-busy="true">
+      <div className="ep7-sk" style={{ width: '30%', height: 11, margin: '12px 2px 10px' }} />
+      <div className="ep7-sk" style={{ height: 232, borderRadius: 18 }} />
+      <div className="ep7-sk" style={{ width: '22%', height: 11, margin: '26px 2px 10px' }} />
+      <div className="ep7-sk" style={{ height: 300, borderRadius: 18 }} />
+    </div>
+  );
 
 
   const requestRows = !requests.isLoading && !requests.isError && !requests.error ? requests.data : undefined;
@@ -184,14 +187,14 @@ export function SettingsTabContent() {
     <Button variant="ghost" className="ep-row" onClick={() => navigate(path)}>
       <span className="ep-row-label">{label}</span>
       <span className={`ep-row-value${placeholder ? ' ph' : ''}`}>{value}</span>
-      <ChevronRight size={18} className="ep-row-chev" aria-hidden="true" />
+      <ChevronRight size={16} strokeWidth={2.4} className="ep-row-chev" aria-hidden="true" />
     </Button>
   );
 
   return (
     <>
-      <div className="ep-settings">
-        <div className="ep-group">Your handicap</div>
+      <div className="ep-settings s9" data-ep-settings="">
+        <div className="ep-group ep7-eb">Your handicap</div>
         {!proStatus.unknown && <SettingsHandicapCard pro={proStatus.verified && proStatus.kind ? {kind:proStatus.kind} : proStatus.pending ? {kind:proStatus.kind ?? 'tour_pro',pending:true} : null} userId={user?.id} connection={whsConnection} connectionReady={!!connectionFetched && !connectionError}
           profileError={!!profileError} egHandicapIndex={profile.eg_handicap_index} manualHandicapIndex={profile.manual_handicap_index}
           checked={!hideHandicapChip} updating={chipUpdating} onToggle={handleToggleHandicapChip} onManage={() => navigate('/manage/handicap')} />}
@@ -199,15 +202,15 @@ export function SettingsTabContent() {
         {user?.id && tourResultsVisible(proStatus) && <SettingsTourResultsCard userId={user.id} />}
 
         {/* Privacy */}
-        <div className="ep-group">Privacy</div>
+        <div className="ep-group ep7-eb">Privacy</div>
         <SettingsPrivacyCard noHandicap={proStatus.verified || proStatus.pending} userId={user?.id} privacy={privacy} onToggleRounds={handleToggleAutoPostRounds} onBlocked={() => navigate('/manage/blocked')} />
         <SettingsProfileListingsCard />
 
         {/* Notifications */}
-        <div className="ep-group">Notifications</div>
+        <div className="ep-group ep7-eb">Notifications</div>
         <SettingsNotificationsCard userId={user?.id} onAlerts={() => navigate('/manage/notifications')} />
 
-        <div className="ep-group">Account</div>
+        <div className="ep-group ep7-eb">Account</div>
         <div className="ep-rows" data-testid="settings-account">
           {row('Email', '/manage/email', user?.email ? maskEmail(user.email) : undefined)}
           {row('Businesses', '/businesses/manage', count ? `${count} ${count === 1 ? 'profile' : 'profiles'}` : 'Set one up', !count)}
@@ -217,14 +220,14 @@ export function SettingsTabContent() {
         <SettingsYourData userId={user?.id} email={user?.email} connected={!!whsConnection && !!connectionFetched && !connectionError} />
 
         {/* Friends */}
-        <div className="ep-group">Friends</div>
+        <div className="ep-group ep7-eb">Friends</div>
         <div className="st4-friends">
           <b>Golf's better with your circle.</b>
           <p>Bring your playing partners and their rounds sit next to yours.</p>
-          <Button variant="ghost" className="st4-invite" onClick={() => openInviteSheet('settings')}>Share your link</Button>
+          <Button variant="ghost" className="st4-invite s9-glass" onClick={() => openInviteSheet('settings')}>Invite friends</Button>
         </div>
 
-        <div className="ep-group">Help</div>
+        <div className="ep-group ep7-eb">Help</div>
         <div className="ep-rows" data-testid="settings-help">
           {row('Help centre', '/manage/help')}
           {row('Contact us', '/manage/contact')}
@@ -239,45 +242,21 @@ export function SettingsTabContent() {
         <div className="ep-settings-version">{appVersion ? `clbhouz \u00B7 v${appVersion}` : 'clbhouz'}</div>
       </div>
 
-      {/* Sign out confirm */}
-      <AlertDialog open={signOutOpen} onOpenChange={(o) => { if (!signingOut) setSignOutOpen(o); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sign out?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You will need to sign in again with your email to get back in.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={signingOut}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); handleConfirmSignOut(); }}
-              disabled={signingOut}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {signingOut ? 'Signing out...' : 'Sign out'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Brief 169 §5: sign out is a sheet. Behaviour unchanged. */}
+      {signOutOpen && <BizcSheet title="Sign out?" sub="You'll need your email, Apple or Google to get back in." testId="s9-signout-sheet" appearance="ep167" hideAction onDone={() => { if (!signingOut) setSignOutOpen(false); }}>
+        <button type="button" className="ep7-wbtn" disabled={signingOut} onClick={() => void handleConfirmSignOut()}>{signingOut ? 'Signing out\u2026' : 'Sign out'}</button>
+        <button type="button" className="ep7-cancel" disabled={signingOut} onClick={() => setSignOutOpen(false)}>Cancel</button>
+      </BizcSheet>}
 
-      {/* Business warning dialog (kept as AlertDialog: informational, not destructive confirm) */}
-
-      <AlertDialog open={deleteAccount.showBusinessWarning} onOpenChange={deleteAccount.setShowBusinessWarning}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Transfer Business Ownership First</AlertDialogTitle>
-            <AlertDialogDescription>
-              You own the following business {deleteAccount.ownedBusinessNames.length === 1 ? 'account' : 'accounts'}:{' '}
-              <strong>{deleteAccount.ownedBusinessNames.join(', ')}</strong>.
-              Please transfer ownership before deleting your account.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => deleteAccount.setShowBusinessWarning(false)}>Got it</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Brief 169 §6: the business warning is a sheet that leads to managing them. */}
+      {deleteAccount.showBusinessWarning && <BizcSheet title="Transfer your businesses first" testId="s9-business-warning-sheet" appearance="ep167" hideAction onDone={() => deleteAccount.setShowBusinessWarning(false)}>
+        <div className="ep7-tile" data-testid="s9-owned-businesses">
+          {deleteAccount.ownedBusinessNames.map((name, i) => <div className="s9-name" key={`${i}:${name}`}>{name}</div>)}
+        </div>
+        <p className="ep7-note">You own these business profiles. Hand each one to another team member, then you can delete your account.</p>
+        <button type="button" className="ep7-wbtn s9-btn" onClick={() => { deleteAccount.setShowBusinessWarning(false); navigate('/businesses/manage'); }}>Manage businesses</button>
+        <button type="button" className="ep7-cancel" onClick={() => deleteAccount.setShowBusinessWarning(false)}>Not now</button>
+      </BizcSheet>}
 
       {/* Delete-account confirm (Direction A overlay) */}
       <DeleteAccountConfirmSheet

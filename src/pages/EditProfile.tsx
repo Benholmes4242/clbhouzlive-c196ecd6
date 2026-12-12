@@ -133,7 +133,7 @@ export default function EditProfile() {
           <button key={t} type="button" role="tab" className="ep-tab" aria-selected={tab === t} onClick={() => onTab(t)}>{t === 'profile' ? 'Profile' : 'Settings'}</button>
         ))}
       </div>
-      {tab === 'settings' ? <main className="ep-body"><SettingsTabContent /></main> : <>{status}<main className="ep-body" data-ep-profile="">{body}</main></>}
+      {tab === 'settings' ? <main className="ep-body" data-ep-settings=""><SettingsTabContent /></main> : <>{status}<main className="ep-body" data-ep-profile="">{body}</main></>}
     </div>
   );
   // §10: static blocks in the page's own shapes while the profile first loads.

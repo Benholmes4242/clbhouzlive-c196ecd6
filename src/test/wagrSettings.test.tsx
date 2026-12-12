@@ -86,7 +86,7 @@ it('WAGR sheet successful request invalidates owner claim and closes', async () 
   expect(h.invoke).toHaveBeenLastCalledWith('wagr-link', { body: { action: 'request', input: 'wagr.com/playerprofile/lewy-hayward-41967' } }); expect(invalidate).toHaveBeenCalledWith({ queryKey: ['wagr-link', 'member'] }); expect(close).toHaveBeenCalled();
 });
 for (const [code, message] of [
-  ['not_a_wagr_link', "That doesn't look like a WAGR profile link."],
+  ['not_a_wagr_link', "That isn't a WAGR profile link. Open your own profile on wagr.com and copy its address."],
   ['wagr_profile_is_pro', 'That WAGR profile is marked as a professional.'],
   ['unknown', "We couldn't reach WAGR just now. Try again in a minute."],
 ] as const) it(`WAGR sheet lookup error ${code}`, async () => {

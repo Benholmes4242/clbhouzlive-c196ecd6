@@ -63,9 +63,9 @@ describe('ST1 Settings', () => {
   it('shows None open when all requests are resolved or closed', () => { requests('resolved', 'closed'); mount(); expect(helpRow('Your requests')).toHaveTextContent('None open'); });
   it('hides Your requests while loading even with cached rows', () => { requests('open'); h.loading = true; mount(); expect(screen.queryByRole('button', { name: /^Your requests/ })).toBeNull(); });
   it('hides Your requests on error even with cached rows', () => { requests('open'); h.error = new Error('refused'); mount(); expect(screen.queryByRole('button', { name: /^Your requests/ })).toBeNull(); });
-  it('opens the existing sign-out confirmation without signing out automatically', () => {
+  it('opens the sign-out sheet without signing out automatically (Brief 169)', () => {
     mount(); fireEvent.click(screen.getByRole('button', { name: /^Sign out$/ }));
-    expect(screen.getByRole('alertdialog')).toBeInTheDocument(); expect(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' })).toBeInTheDocument(); expect(h.logout).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).toBeNull(); expect(screen.getByRole('dialog', { name: 'Sign out?' })).toBeInTheDocument(); expect(within(screen.getByRole('dialog', { name: 'Sign out?' })).getByRole('button', { name: 'Cancel' })).toBeInTheDocument(); expect(h.logout).not.toHaveBeenCalled();
   });
   it('delegates Delete account to the existing initiateDelete', () => { mount(); fireEvent.click(screen.getByRole('button', { name: /^Delete account$/ })); expect(h.initiateDelete).toHaveBeenCalledTimes(1); });
   it('has no leading icons in Account or Help, only a trailing chevron', () => {

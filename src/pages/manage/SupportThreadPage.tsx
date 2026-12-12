@@ -20,7 +20,7 @@ import { PAGE_CANVAS, surfaceWithAlpha } from '@/lib/tokens/surfaces';
 const CATEGORY_LABELS: Record<string, string> = {
   bug: 'Bug',
   account: 'Account',
-  handicap: 'Handicap / WHS',
+  handicap: 'Handicap',
   billing: 'Billing',
   report: 'Report',
   other: 'Other',

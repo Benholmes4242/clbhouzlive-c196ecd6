@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
+import { AlertCircle } from 'lucide-react';
 import { ProLabel } from '@/features/pro-verification/ProLabel';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeWagrError, wagrError, type WagrLookup } from './wagrSettingsRules';
 import { invalidateAmateurMembers } from './amateurMembersCache';
 import './wagr-settings.css';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 export function WagrLinkSheet({ userId, open, onClose }: { userId: string; open: boolean; onClose: () => void }) {
   const cache = useQueryClient();
   const [input, setInput] = useState('');
@@ -45,14 +47,32 @@ export function WagrLinkSheet({ userId, open, onClose }: { userId: string; open:
       onClose();
     } catch { setError(wagrError()); } finally { setSaving(false); }
   };
-  return <Sheet open={open} onOpenChange={value => { if (!value && !saving) onClose(); }}><SheetContent side="bottom" hideCloseButton className="wagr-settings wagr-sheet">
-    <div className="wagr-grab" />
-    <div className="wagr-kicker canon-sheet-eyebrow">WORLD AMATEUR GOLF RANKING</div>
-    <SheetTitle className="wagr-heading canon-sheet-title">Link your WAGR profile</SheetTitle>
-    <SheetDescription className="st2-line">Open your profile on wagr.com, copy the address and paste it here.</SheetDescription>
-    <label className="wagr-field"><span>Your WAGR profile</span><input value={input} onChange={event => { setFound(null); setError(''); setInput(event.target.value); }} autoCorrect="off" autoCapitalize="none" inputMode="url" disabled={saving} /></label>
-    {error ? <p className="st2-line" role="alert">{error}</p> : found && <div className="wagr-found"><ProLabel size="large" kind="am" /><span><b>{found.profile.name}</b><small>{found.profile.country}{found.profile.country ? ' · ' : ''}{found.profile.rank == null ? 'not currently ranked' : `world amateur rank ${found.profile.rank}`}</small></span></div>}
-    <p className="st2-line wagr-small">We check it's really you before anything shows on your profile. You'll get a notification when it's done.</p>
-    <Button variant="ghost" className="st2-connect wagr-send" disabled={!ready || saving} onClick={send}>Send for checking</Button>
+  // Brief 169 §3: the sheet sits above the keyboard. The lift is the part of
+  // the layout viewport the visual viewport no longer shows, floored at 0.
+  const [lift, setLift] = useState(0);
+  const [room, setRoom] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) { setLift(0); setRoom(null); return; }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => { setLift(Math.max(0, window.innerHeight - vv.height - vv.offsetTop)); setRoom(vv.height); };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
+  }, [open]);
+  return <Sheet open={open} onOpenChange={value => { if (!value && !saving) onClose(); }}><SheetContent side="bottom" hideCloseButton className="wagr-settings wagr-sheet s9-wagr" data-ep167="" data-testid="wagr-link-sheet" data-lift={lift} style={{ bottom: lift, maxHeight: room != null ? Math.max(0, room - 12) : undefined, overflowY: 'auto' }}>
+    <div className="s9-grab" aria-hidden="true" />
+    <div className="s9-wagr-eb">World Amateur Golf Ranking</div>
+    <div className="s9-wagr-head"><SheetTitle className="wagr-heading canon-sheet-title">Link your WAGR profile</SheetTitle></div>
+    <SheetDescription className="s9-wagr-sub">Open your profile on wagr.com, copy the address and paste it here.</SheetDescription>
+    <div className="ep7-sbody">
+      <label className="ep7-tile ep7-fld"><span className="ep7-lab">Your WAGR profile</span><span className="ep7-in"><input value={input} onChange={event => { setFound(null); setError(''); setInput(event.target.value); }} placeholder="wagr.com/player/your-name-12345" autoCorrect="off" autoCapitalize="none" spellCheck={false} inputMode="url" disabled={saving} /></span></label>
+      {error ? <p className="ep7-note" data-kind="bad" role="alert"><AlertCircle size={15} aria-hidden="true" /><span>{error}</span></p> : <>
+        {found && <div className="ep7-tile s9-found" data-testid="wagr-found"><ProLabel size="large" kind="am" /><span className="s9-found-lb"><b>{found.profile.name}</b><small>{found.profile.country}{found.profile.country ? ' · ' : ''}{found.profile.rank == null ? 'not currently ranked' : `world amateur rank ${found.profile.rank.toLocaleString('en-GB')}`}</small></span></div>}
+        <p className="ep7-note">We check it's really you before anything shows on your profile. You'll get a notification when it's done.</p>
+      </>}
+      <button type="button" className="ep7-wbtn s9-btn" disabled={!ready || saving} onClick={send}>Send for checking</button>
+    </div>
   </SheetContent></Sheet>;
 }

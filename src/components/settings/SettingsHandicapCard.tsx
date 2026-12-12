@@ -1,4 +1,5 @@
-/** ST2 owns only Settings' handicap card. Figures use canonical index resolution
+/** Brief 169: the look comes from settings-169.css under [data-ep-settings]; wording, readiness and unknown-figure rules are unchanged.
+ * ST2 owns only Settings' handicap card. Figures use canonical index resolution
  * and the two connection-scoped member readers; no failed/unrun read can print
  * a confident figure. The parent retains chip mutation and navigation ownership. */
 import { ChevronRight } from 'lucide-react';
@@ -48,7 +49,7 @@ export function SettingsHandicapCard(p: Props) {
         <span className="st2-identity"><span className="st2-name">{bodyNameForProvider(p.connection?.provider)}</span>
           <span className="st2-status">{p.connection?.last_synced_at ? `Connected · synced ${formatRelativeAgoLong(p.connection.last_synced_at)}` : 'Connected'}</span>
         </span>
-        <span className="st2-manage">Manage<ChevronRight size={18} aria-hidden="true" /></span>
+        <span className="st2-manage">Manage<ChevronRight size={16} strokeWidth={2.4} aria-hidden="true" /></span>
       </Button>
       <div className="st2-figures">{figure('Index', indexKnown ? formatHcp(index) : null)}{figure('Rounds', total)}{figure('First round', year)}</div>
       <p className="st2-line">Every round arrives on its own, scored hole by hole against the course it was played on.</p>

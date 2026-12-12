@@ -13,6 +13,8 @@ import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 
 import { CATEGORIES } from '@/lib/notifications/notificationCategories';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
 // Keep the Settings hit area; the shared Switch owns all paint.
 const SETTINGS_SWITCH_CLASS = cn(
@@ -171,130 +173,54 @@ export default function NotificationsPage() {
     }
   };
 
+  // Brief 169 §7: the mock's line is the phone's push state; the unavailable
+  // sentence and the off prompt keep their existing wording.
   const pushSubline = isPushUnavailable
     ? 'Push needs the latest clbhouz app. Update from the App Store, then come back here.'
-    : 'Allow clbhouz to send push alerts';
+    : isPushEnabled ? 'On this phone' : 'Allow clbhouz to send push alerts';
   const pushSwitchChecked = isPushUnavailable ? false : isPushEnabled;
   const pushSwitchDisabled = isPushUnavailable || isPushLoading;
 
   return (
     <ManagePageShell title="Notifications">
-      <div className="px-4 pt-4 space-y-6">
-        {/* Push (global) */}
-        <div
-          className="rounded-2xl px-4 py-3 flex items-center justify-between"
-          style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-        >
-          <div className="min-w-0 pr-3">
-            <p className="text-[15px] font-medium text-foreground">Push notifications</p>
-            <p className="text-[13px]" style={{ color: A.MUTE }}>{pushSubline}</p>
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-notifications">
+        <div className="ep-rows">
+          <div className="s9-sw">
+            <span className="s9-tw"><b>Push notifications</b><small>{pushSubline}</small></span>
+            <Switch checked={pushSwitchChecked} disabled={pushSwitchDisabled} onCheckedChange={handleTogglePush} className={SETTINGS_SWITCH_CLASS} aria-label="Push notifications" />
           </div>
-          <Switch
-            checked={pushSwitchChecked}
-            disabled={pushSwitchDisabled}
-            onCheckedChange={handleTogglePush}
-            className={SETTINGS_SWITCH_CLASS}
-          />
         </div>
 
-        {/* Categories */}
-        <div>
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[1.5px] px-1 mb-2"
-            style={{ color: A.MUTE }}
-          >
-            What you get notified about
-          </p>
-          <div
-            className="rounded-2xl overflow-hidden"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            {CATEGORIES.map((c, idx) => (
-              <div
-                key={c.key}
-                className="flex items-center justify-between px-4 py-3 min-h-[52px]"
-                style={{ borderTop: idx === 0 ? 'none' : `0.5px solid ${A.BORDER}` }}
-              >
-                <div className="min-w-0 pr-3">
-                  <p className="text-[15px] text-foreground">{c.label}</p>
-                  <p className="text-[13px]" style={{ color: A.MUTE }}>{c.sub}</p>
-                </div>
-                <Switch
-                  checked={categoryStates[c.key]}
-                  disabled={isSaving}
-                  onCheckedChange={(val) => updatePref(c.key, val)}
-                  className={SETTINGS_SWITCH_CLASS}
-                />
-              </div>
-            ))}
-          </div>
-          <p className="text-[12px] px-1 mt-2" style={{ color: A.MUTE }}>
-            Turning a type off stops both push alerts and in-app notifications for it.
-          </p>
-          <p data-always-on style={{ fontSize: 13, color: A.MUTE, marginTop: 10, padding: '0 4px' }}>
-            Account, verification and safety messages always come through.
-          </p>
+        <div className="ep-group ep7-eb">What you get notified about</div>
+        <div className="ep-rows" data-testid="s9-categories">
+          {CATEGORIES.map((c) => (
+            <div key={c.key} className="s9-sw">
+              <span className="s9-tw"><b>{c.label}</b><small>{c.sub}</small></span>
+              <Switch checked={categoryStates[c.key]} disabled={isSaving} onCheckedChange={(val) => updatePref(c.key, val)} className={SETTINGS_SWITCH_CLASS} aria-label={c.label} />
+            </div>
+          ))}
         </div>
+        <p data-always-on style={{ fontSize: 13, color: A.MUTE, marginTop: 10, padding: '0 4px' }}>
+          Account, verification and safety messages always come through.
+        </p>
 
-        {/* MUTED ACCOUNTS — people and businesses in one list, each with the way
-            back out. The old surface rendered a bare count, so a mute could be
-            made but never lifted. */}
+        {/* Muted people and businesses in one list, each with the way back out. */}
         {mutedRows.length > 0 && (
-          <div>
-            <p
-              className="text-[11px] font-semibold uppercase tracking-[1.5px] px-1 mb-2"
-              style={{ color: A.MUTE }}
-            >
-              Muted accounts
-            </p>
-            <div
-              className="rounded-2xl overflow-hidden"
-              style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-            >
-              {mutedRows.map((r, idx) => {
+          <>
+            <div className="ep-group ep7-eb">Muted</div>
+            <div className="ep-rows" data-testid="s9-muted">
+              {mutedRows.map((r) => {
                 const meta = mutedMeta[r.id];
                 return (
-                  <div
-                    key={`${r.kind}:${r.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 min-h-[56px]"
-                    style={{ borderTop: idx === 0 ? 'none' : `0.5px solid ${A.BORDER}` }}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <SquircleAvatar
-                        size={34}
-                        src={meta?.photo ?? null}
-                        alt={meta?.name || 'Muted account'}
-                        userId={r.id}
-                        hairlineRing
-                      />
-                      <div className="min-w-0">
-                        <p className="text-[15px] text-foreground truncate">
-                          {meta?.name || 'Unavailable account'}
-                        </p>
-                        <p className="text-[12px]" style={{ color: A.MUTE }}>
-                          {r.kind === 'business' ? 'Business' : 'Member'}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleUnmute(r.id, r.kind)}
-                      disabled={unmuting === r.id}
-                      className="text-[13px] font-semibold rounded-full px-3 py-1.5 shrink-0"
-                      style={{
-                        background: 'rgba(255,255,255,0.06)',
-                        border: `1px solid ${A.BORDER}`,
-                        color: '#F8FAFC',
-                        opacity: unmuting === r.id ? 0.5 : 1,
-                      }}
-                    >
-                      Unmute
-                    </button>
+                  <div key={`${r.kind}:${r.id}`} className="s9-person">
+                    <SquircleAvatar size={40} src={meta?.photo ?? null} alt={meta?.name || 'Muted account'} userId={r.id} hairlineRing />
+                    <span className="s9-person-lb"><b>{meta?.name || 'Unavailable account'}</b><small>Muted</small></span>
+                    <button type="button" className="s9-ub" onClick={() => handleUnmute(r.id, r.kind)} disabled={unmuting === r.id}>Unmute</button>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </>
         )}
       </div>
     </ManagePageShell>

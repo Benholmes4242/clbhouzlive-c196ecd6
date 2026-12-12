@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useLegalDocuments } from '@/hooks/useLegalDocuments';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
 
 export default function LegalPage() {
@@ -11,44 +11,30 @@ export default function LegalPage() {
   const docs = data ?? [];
 
   return (
-    <ManagePageShell title="Legal & policies">
-      <div className="px-4 pt-4 pb-0">
+    <ManagePageShell title="Legal">
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-legal">
+        {isLoading && (
+          <div aria-busy="true">
+            <div className="ep7-sk" style={{ height: 52, borderRadius: 16 }} />
+            <div className="ep7-sk" style={{ height: 52, borderRadius: 16, marginTop: 8 }} />
+          </div>
+        )}
 
-        <div
-          className="rounded-2xl overflow-hidden"
-          style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-        >
-          {isLoading && (
-            <div className="p-4 space-y-3">
-              <Skeleton variant="dark" className="h-12 w-full rounded-lg" />
-              <Skeleton variant="dark" className="h-12 w-full rounded-lg" />
-            </div>
-          )}
+        {/* eslint-disable-next-line settled/no-not-loading-empty-check -- useLegalDocuments is ungated, so it is never disabled. */}
+        {!isLoading && docs.length === 0 && (
+          <div className="s9-card"><p style={{ margin: 0 }}>No legal documents are currently published.</p></div>
+        )}
 
-
-          {/* eslint-disable-next-line settled/no-not-loading-empty-check -- useLegalDocuments is ungated, so it is never disabled. */}
-          {!isLoading && docs.length === 0 && (
-            <div className="p-4 text-[14px]" style={{ color: A.MUTE }}>
-              No legal documents are currently published.
-            </div>
-          )}
-
-          {!isLoading && docs.map((doc, i) => (
-            <Link
-              key={doc.slug}
-              to={`/legal/${doc.slug}`}
-              className="flex items-center justify-between px-4 py-3"
-              style={{
-                                color: 'inherit',
-              }}
-            >
-              <span className="text-[15px] font-medium text-foreground">
-                {doc.title}
-              </span>
-              <ChevronRight size={18} style={{ color: A.MUTE, flexShrink: 0 }} />
-            </Link>
-          ))}
-        </div>
+        {!isLoading && docs.length > 0 && (
+          <div className="ep7-tile">
+            {docs.map((doc) => (
+              <Link key={doc.slug} to={`/legal/${doc.slug}`} className="s9-doc-row">
+                <span>{doc.title}</span>
+                <ChevronRight size={16} strokeWidth={2.4} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </ManagePageShell>
   );

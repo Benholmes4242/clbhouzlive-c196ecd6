@@ -30,4 +30,4 @@ export function strangerSummary(p: StrangerPrivacy): PrivacySegment[] {
   return segments;
 }
 
-export const visibilityLabel = (value: VisibilityLevel) => value === 'public' ? 'Everyone' : value === 'friends' ? 'Friends' : 'Only me';
+export const visibilityLabel = (value: VisibilityLevel) => value === 'public' ? 'Everyone' : value === 'friends' ? 'Friends only' : 'Only me';

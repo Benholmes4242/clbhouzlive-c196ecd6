@@ -1,19 +1,27 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { UserX } from 'lucide-react';
+import { Ban } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
+import { formatDayMonthShortGB } from '@/i18n/format';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
+
+function blockedDate(iso: string): string {
+  try { return formatDayMonthShortGB(iso); } catch { return ''; }
+}
 
 
 type BlockedUserRow = {
   blocked_id: string;
+  /** Brief 169 §11: when the block was made, for the row's second line. */
+  created_at: string | null;
   user_profiles: {
     id: string;
     username: string | null;
@@ -36,7 +44,7 @@ export default function BlockedPage() {
       // not user_profiles, so no PostgREST embed exists here. See MICRO_BRIEF §0.
       const { data: blocks, error: blocksError } = await supabase
         .from('user_blocks')
-        .select('blocked_id')
+        .select('blocked_id, created_at')
         .eq('blocker_id', userId);
       if (blocksError) {
         console.error('[BlockedPage] user_blocks read failed', {
@@ -49,6 +57,7 @@ export default function BlockedPage() {
       }
 
       const ids = (blocks ?? []).map(b => b.blocked_id).filter(Boolean) as string[];
+      const when = new Map((blocks ?? []).map(b => [b.blocked_id, b.created_at ?? null]));
       if (ids.length === 0) return [];
 
       // user_profiles.id IS the auth.users id (user_profiles_id_fkey -> auth.users),
@@ -76,6 +85,7 @@ export default function BlockedPage() {
         const p = byId.get(id);
         return {
           blocked_id: id,
+          created_at: when.get(id) ?? null,
           user_profiles: p
             ? {
                 id: p.id,
@@ -113,16 +123,16 @@ export default function BlockedPage() {
 
 
   return (
-    <ManagePageShell title="Blocked users">
-      <div className="px-4 pt-4">
+    <ManagePageShell title="Blocked">
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-blocked">
         {isLoading ? (
-          <div className="rounded-2xl p-2" style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}>
+          <div className="ep7-tile" aria-busy="true">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center gap-3 p-3">
-                <Skeleton variant="dark" className="w-10 h-10 rounded-full" />
-                <div className="flex-1 space-y-1.5">
-                  <Skeleton variant="dark" className="h-3.5 w-32" />
-                  <Skeleton variant="dark" className="h-3 w-20" />
+              <div key={i} className="s9-person">
+                <div className="ep7-sk" style={{ width: 40, height: 40, borderRadius: 12, flex: 'none' }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="ep7-sk" style={{ height: 14, width: 128 }} />
+                  <div className="ep7-sk" style={{ height: 12, width: 80, marginTop: 6 }} />
                 </div>
               </div>
             ))}
@@ -134,44 +144,25 @@ export default function BlockedPage() {
             <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
           </div>
         ) : blocked.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <UserX size={36} className="mb-3" style={{ color: A.MUTE }} />
-            <p className="text-[15px] font-medium text-foreground">No blocked users</p>
-            <p className="text-[13px] mt-1" style={{ color: A.MUTE }}>Users you block will appear here.</p>
+          <div className="s9-empty" data-testid="s9-blocked-empty">
+            <div className="s9-empty-ic"><Ban size={15} strokeWidth={2} aria-hidden="true" /></div>
+            <b>No one blocked</b>
+            <span>Golfers you block will show here.</span>
           </div>
         ) : (
-          <div className="rounded-2xl overflow-hidden" style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}>
-            {blocked.map((item, idx) => {
+          <div className="ep7-tile">
+            {blocked.map((item) => {
               const p = item.user_profiles;
+              const date = item.created_at ? blockedDate(item.created_at) : '';
+              const second = [p?.username ? `@${p.username}` : '', date ? `blocked ${date}` : ''].filter(Boolean).join(' \u00B7 ');
               return (
-                <div
-                  key={item.blocked_id}
-                  className="flex items-center gap-3 px-4 py-3"
-                  style={{
-                    borderTop: idx === 0 ? 'none' : `0.5px solid ${A.BORDER}`,
-                  }}
-                >
-                  <SquircleAvatar
-                    src={p?.avatar_url}
-                    alt={p?.full_name || p?.username || ''}
-                    userId={item.blocked_id}
-                    size={40}
-                    hairlineRing
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-medium text-foreground" style={{ lineHeight: 1.3 }}><InlineProMemberName userId={item.blocked_id}>{p?.full_name ?? 'Unknown'}</InlineProMemberName></p>
-                    {p?.username && (
-                      <p className="text-[13px]" style={{ color: A.MUTE, lineHeight: 1.35 }}>@{p.username}</p>
-                    )}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-h-[36px] shrink-0"
-                    onClick={() => handleUnblock(item.blocked_id)}
-                  >
-                    Unblock
-                  </Button>
+                <div key={item.blocked_id} className="s9-person">
+                  <SquircleAvatar src={p?.avatar_url} alt={p?.full_name || p?.username || ''} userId={item.blocked_id} size={40} hairlineRing />
+                  <span className="s9-person-lb">
+                    <b><InlineProMemberName userId={item.blocked_id}>{p?.full_name ?? 'Unknown'}</InlineProMemberName></b>
+                    {second && <small>{second}</small>}
+                  </span>
+                  <button type="button" className="s9-ub" onClick={() => handleUnblock(item.blocked_id)}>Unblock</button>
                 </div>
               );
             })}

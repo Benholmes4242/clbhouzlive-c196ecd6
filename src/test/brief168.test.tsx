@@ -145,11 +145,11 @@ describe('Brief 168 (3) support requests', () => {
   const send = async () => {
     fireEvent.change(screen.getByPlaceholderText('Short summary'), { target: { value: '  Cannot sync  ' } });
     fireEvent.change(screen.getByPlaceholderText(/What happened/), { target: { value: '  It spins forever.  ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   };
   it('calls create_support_ticket once with trimmed values and never inserts', async () => {
-    mount(); fireEvent.click(screen.getByRole('button', { name: 'Handicap / WHS' })); await send();
-    await screen.findByText('Request received');
+    mount(); fireEvent.click(screen.getByRole('button', { name: 'Handicap' })); await send();
+    await screen.findByText('Request sent');
     expect(h.rpc).toHaveBeenCalledTimes(1);
     expect(h.rpc).toHaveBeenCalledWith('create_support_ticket', { p_category: 'handicap', p_subject: 'Cannot sync', p_body: 'It spins forever.' });
     expect(h.from).not.toHaveBeenCalledWith('support_tickets'); expect(h.from).not.toHaveBeenCalledWith('support_messages');
@@ -176,7 +176,7 @@ describe('Brief 168 (4) error text', () => {
   const sendCode = async () => {
     render(<Wrapper><EmailPage /></Wrapper>);
     fireEvent.change(screen.getByPlaceholderText('your@email.com'), { target: { value: 'new@clbhouz.co.uk' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send verification code' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send a code' }));
     await waitFor(() => expect(h.toastError).toHaveBeenCalledTimes(1));
   };
   it.each([

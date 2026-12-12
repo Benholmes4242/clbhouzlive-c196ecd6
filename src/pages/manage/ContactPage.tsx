@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { scrollPageToTop } from '@/lib/getScrollParent';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { FIELD_PAINT_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/field';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
 
 const CATEGORIES = [
   { value: 'bug', label: 'Bug' },
   { value: 'account', label: 'Account' },
-  { value: 'handicap', label: 'Handicap / WHS' },
+  { value: 'handicap', label: 'Handicap' },
   { value: 'report', label: 'Report a problem' },
   { value: 'other', label: 'Other' },
 ] as const;
@@ -79,42 +79,14 @@ export default function ContactPage() {
 
   if (submittedId) {
     return (
-      <ManagePageShell title="Contact support">
-        <div className="px-4 pt-6">
-          <div
-            className="rounded-2xl p-6 text-center"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            <div className="flex justify-center mb-3">
-              <CheckCircle2 size={40} style={{ color: A.GREEN }} />
-            </div>
-            <h3 className="text-[17px] font-semibold mb-1" style={{ color: A.INK }}>
-              Request received
-            </h3>
-            <p className="text-[14px] leading-relaxed mb-4" style={{ color: A.MUTE }}>
-              Thanks - we've received your request and will reply soon. You can view it in
-              My requests.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/manage/requests')}
-              className="w-full min-h-[44px] rounded-xl text-[15px] font-semibold"
-              style={{ background: A.INK, color: A.CANVAS }}
-            >
-              Go to my requests
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmittedId(null);
-                setSubject('');
-                setMessage('');
-              }}
-              className="w-full min-h-[44px] mt-2 text-[14px] font-medium"
-              style={{ color: A.MUTE }}
-            >
-              Send another request
-            </button>
+      <ManagePageShell title="Contact us">
+        <div className="s9 s9-page" data-ep-settings="" data-testid="s9-contact-sent">
+          <div className="ep7-tile s9-sent">
+            <div className="s9-tick"><Check size={13} strokeWidth={3} aria-hidden="true" /></div>
+            <b>Request sent</b>
+            <p>We'll reply in Your requests and let you know when we do.</p>
+            <button type="button" className="ep7-wbtn" onClick={() => navigate('/manage/requests')}>Go to Your requests</button>
+            <button type="button" className="ep7-cancel" onClick={() => { setSubmittedId(null); setSubject(''); setMessage(''); }}>Send another</button>
           </div>
         </div>
       </ManagePageShell>
@@ -122,101 +94,28 @@ export default function ContactPage() {
   }
 
   return (
-    <ManagePageShell title="Contact support">
-      <div className="px-4 pt-4 space-y-4 pb-0">
-        <div
-          className="rounded-2xl p-4"
-          style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-        >
-          <p className="text-[13.5px] leading-relaxed" style={{ color: A.MUTE }}>
-            Tell us what's going on and we'll get back to you. Include as much detail as
-            possible so we can help fast. We aim to respond to all requests within 24 hours.
-          </p>
+    <ManagePageShell title="Contact us">
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-contact">
+        <p className="s9-intro">Tell us what's going on and we'll reply in Your requests. Include as much detail as you can.</p>
+
+        <div className="ep-group ep7-eb">What it's about</div>
+        <div className="s9-cats" role="group" aria-label="What it's about">
+          {CATEGORIES.map((c) => (
+            <button key={c.value} type="button" className="s9-cat" aria-pressed={c.value === category} onClick={() => setCategory(c.value)}>{c.label}</button>
+          ))}
         </div>
 
-        {/* Category */}
-        <div>
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[1.5px] mb-2 block px-1"
-            style={{ color: A.MUTE }}
-          >
-            Category
-          </label>
-          <div
-            className="rounded-2xl p-2 grid grid-cols-2 gap-2"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            {CATEGORIES.map((c) => {
-              const active = c.value === category;
-              return (
-                <button
-                  key={c.value}
-                  type="button"
-                  onClick={() => setCategory(c.value)}
-                  className="min-h-[40px] rounded-lg text-[13.5px] font-medium transition-colors"
-                  style={{
-                    background: active ? A.INK : 'transparent',
-                    color: active ? A.CANVAS : A.INK,
-                  }}
-                >
-                  {c.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <label className="ep7-tile ep7-fld" style={{ marginTop: 14 }}>
+          <span className="ep7-lab">Subject</span>
+          <span className="ep7-in"><input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={140} placeholder="Short summary" /></span>
+        </label>
+        <label className="ep7-tile ep7-fld">
+          <span className="ep7-lab">Message</span>
+          <textarea className="s9-area" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="What happened? Include steps, device and anything else that helps us see it." />
+        </label>
 
-        {/* Subject */}
-        <div>
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[1.5px] mb-2 block px-1"
-            style={{ color: A.MUTE }}
-          >
-            Subject
-          </label>
-          <input
-            type="text"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            maxLength={140}
-            placeholder="Short summary"
-            /* FIELD CANON (lib/tokens/field.ts): 6% well, radius 14, height 44
-               (was 48 on an A.PANEL slab). Stands alone, no exception. */
-            className={`${FIELD_PAINT_CLASS} ${FIELD_PLACEHOLDER_CLASS} w-full h-11 px-4 text-[15px] outline-none`}
-            style={{ color: A.INK }}
-          />
-        </div>
-
-        {/* Message */}
-        <div>
-          <label
-            className="text-[11px] font-semibold uppercase tracking-[1.5px] mb-2 block px-1"
-            style={{ color: A.MUTE }}
-          >
-            Message
-          </label>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="What happened? Include steps, device, and anything else that helps us reproduce it."
-            rows={7}
-            /* FIELD CANON (lib/tokens/field.ts). Textarea: minHeight governs. */
-            className={`${FIELD_PAINT_CLASS} ${FIELD_PLACEHOLDER_CLASS} w-full p-4 text-[15px] outline-none resize-none leading-relaxed`}
-            style={{ color: A.INK, minHeight: 160 }}
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canSubmit}
-          className="w-full min-h-[48px] rounded-2xl text-[15px] font-semibold"
-          style={{
-            background: canSubmit ? A.INK : 'rgba(255,255,255,0.14)',
-            color: canSubmit ? A.CANVAS : A.DIM,
-          }}
-        >
-          {submitting ? 'Sending...' : 'Send request'}
+        <button type="button" className="ep7-wbtn s9-btn" onClick={handleSubmit} disabled={!canSubmit}>
+          {submitting ? 'Sending\u2026' : 'Send'}
         </button>
       </div>
     </ManagePageShell>

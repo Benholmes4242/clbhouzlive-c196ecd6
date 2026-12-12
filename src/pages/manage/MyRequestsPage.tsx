@@ -1,35 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { formatRelativeAgoLong } from '@/i18n/format';
-import { LifeBuoy, ChevronRight, Trash2 } from 'lucide-react';
+import { formatDayMonthShortGB } from '@/i18n/format';
+import { LifeBuoy, Trash2 } from 'lucide-react';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useMyRequestsList, useHideMyRequest, type MyRequestStatus } from '@/hooks/useMyRequests';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
 
 const CATEGORY_LABELS: Record<string, string> = {
   bug: 'Bug',
   account: 'Account',
-  handicap: 'Handicap / WHS',
+  handicap: 'Handicap',
   billing: 'Billing',
   report: 'Report',
   other: 'Other',
 };
 
-/* Status reads as text, not a tinted capsule. Open and In progress are
-   deliberately the SAME weight - they are identical today and nothing in the
-   data distinguishes them. */
-function statusStyle(s: MyRequestStatus): { label: string; fg: string } {
-  if (s === 'open') return { label: 'Open', fg: A.INK };
-  if (s === 'in_progress') return { label: 'In progress', fg: A.INK };
-  if (s === 'resolved') return { label: 'Resolved', fg: A.DIM };
-  return { label: 'Closed', fg: A.DIM };
+/* Brief 169 §11: status is a pill; Open carries the brighter rim and Resolved
+   or Closed dims its text (settings-169.css keys off data-status). */
+function statusLabel(s: MyRequestStatus): string {
+  if (s === 'open') return 'Open';
+  if (s === 'in_progress') return 'In progress';
+  if (s === 'resolved') return 'Resolved';
+  return 'Closed';
 }
 
-function relTime(iso: string): string {
-  try { return formatRelativeAgoLong(iso); } catch { return ''; }
+function shortDate(iso: string): string {
+  try { return formatDayMonthShortGB(iso); } catch { return ''; }
 }
 
 export default function MyRequestsPage() {
@@ -62,75 +61,46 @@ export default function MyRequestsPage() {
   };
 
   return (
-    <ManagePageShell title="My requests">
-      <div className="px-4 pt-4 pb-0 space-y-3">
+    <ManagePageShell title="Your requests">
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-requests">
         {isLoading && (
-          <div className="space-y-2">
+          <div aria-busy="true">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} variant="dark" className="h-[72px] w-full rounded-xl" />
+              <div key={i} className="ep7-sk" style={{ height: 64, borderRadius: 16, marginTop: i ? 8 : 0 }} />
             ))}
           </div>
         )}
 
-
         {!isLoading && isError && (
-          <div
-            className="rounded-2xl p-6 text-center"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            <p className="text-[15px] font-medium" style={{ color: A.INK }}>Couldn't load your requests</p>
-            <p className="text-[13px] mt-1 mb-3" style={{ color: A.MUTE }}>Check your connection and try again.</p>
-            <button
-              onClick={() => refetch()}
-              className="text-[13px] font-semibold"
-              style={{ color: A.INK }}
-            >
-              Retry
-            </button>
+          <div className="s9-card">
+            <b>Couldn't load your requests</b>
+            <p>Check your connection and try again.</p>
+            <button type="button" className="s9-link" onClick={() => refetch()}>Retry</button>
           </div>
         )}
 
-
         {!isLoading && !isError && tickets.length === 0 && (
-          <div
-            className="rounded-2xl p-6 text-center"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            <div className="flex justify-center mb-3">
-              <LifeBuoy size={32} style={{ color: A.INK }} />
-            </div>
-            <h3 className="text-[16px] font-semibold mb-1" style={{ color: A.INK }}>
-              No requests yet
-            </h3>
-            <p className="text-[13.5px] leading-relaxed mb-4" style={{ color: A.MUTE }}>
-              Need help? Contact support and we'll get back to you.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/manage/contact')}
-              className="w-full min-h-[44px] rounded-xl text-[15px] font-semibold"
-              style={{ background: A.INK, color: A.CANVAS }}
-            >
-              Contact support
-            </button>
+          <div className="s9-empty">
+            <div className="s9-empty-ic"><LifeBuoy size={15} strokeWidth={2} aria-hidden="true" /></div>
+            <b>No requests yet</b>
+            <span>Need help? Contact us and we'll reply here.</span>
+            <button type="button" className="ep7-gbtn" onClick={() => navigate('/manage/contact')}>Contact us</button>
           </div>
         )}
 
         {!isLoading && tickets.length > 0 && (
-          <div
-            className="rounded-2xl overflow-hidden"
-            style={{ background: A.PANEL, border: `1px solid ${A.BORDER}` }}
-          >
-            {tickets.map((t, i) => {
-              const status = statusStyle(t.status);
+          <div className="ep7-tile">
+            {tickets.map((t) => {
               const cat = CATEGORY_LABELS[t.category] ?? t.category;
               const unread = t.last_sender === 'admin';
               const confirming = confirmId === t.id;
+              const date = shortDate(t.created_at);
               return (
                 <div
                   key={t.id}
                   role="button"
                   tabIndex={0}
+                  className="s9-req"
                   onClick={() => navigate(`/support/thread/${t.id}`)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -138,67 +108,19 @@ export default function MyRequestsPage() {
                       navigate(`/support/thread/${t.id}`);
                     }
                   }}
-                  className="w-full text-left flex items-start gap-3 px-4 py-3 cursor-pointer"
-                  style={{ borderTop: i === 0 ? 'none' : `0.5px solid ${A.HAIRLINE}` }}
                 >
-                  <div className="mt-1.5 shrink-0" style={{ width: 8, height: 8 }}>
-                    {unread && (
-                      <span
-                        style={{
-                          display: 'block', width: 8, height: 8, borderRadius: '50%',
-                          background: A.INK,
-                        }}
-                      />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span
-                        className="text-[11px] uppercase tracking-[0.12em]"
-                        style={{ fontWeight: 700, color: A.DIM }}
-                      >
-                        {cat}
-                      </span>
-                      <span
-                        className="text-[11px] uppercase tracking-[0.12em]"
-                        style={{ fontWeight: 700, color: status.fg }}
-                      >
-                        {status.label}
-                      </span>
-                    </div>
-                    <div
-                      className="text-[15px] font-semibold"
-                      style={{ color: A.INK, lineHeight: 1.3 }}
-                    >
-                      {t.subject}
-                    </div>
-                    {t.snippet && (
-                      <div
-                        className="text-[13px] mt-0.5 line-clamp-1"
-                        style={{ color: A.MUTE }}
-                      >
-                        {t.snippet}
-                      </div>
-                    )}
-                    <div className="text-[12px] mt-1" style={{ color: A.MUTE }}>
-                      Updated {relTime(t.last_message_at)}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0 mt-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => handleRemoveClick(e, t.id)}
-                      aria-label={confirming ? 'Confirm remove request' : 'Remove request'}
-                      className="min-h-[32px] px-2 rounded-md text-[11px] font-semibold inline-flex items-center gap-1"
-                      style={{
-                        color: confirming ? A.RED : A.MUTE,
-                        background: 'transparent',
-                      }}
-                    >
-                      {confirming ? 'Remove?' : <Trash2 size={16} />}
-                    </button>
-                    <ChevronRight size={16} style={{ color: A.MUTE }} />
-                  </div>
+                  {unread && <span className="s9-dot" aria-label="New reply" />}
+                  <span className="s9-req-lb"><b>{t.subject}</b><small>{cat}{date ? ` \u00B7 ${date}` : ''}</small></span>
+                  <span className="s9-st" data-status={t.status}>{statusLabel(t.status)}</span>
+                  <button
+                    type="button"
+                    className="s9-rm"
+                    data-confirm={confirming}
+                    onClick={(e) => handleRemoveClick(e, t.id)}
+                    aria-label={confirming ? 'Confirm remove request' : 'Remove request'}
+                  >
+                    {confirming ? 'Remove?' : <Trash2 size={15} aria-hidden="true" />}
+                  </button>
                 </div>
               );
             })}

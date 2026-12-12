@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { OTPInputContext } from 'input-otp';
 import { toast } from '@/lib/toast';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Check } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
+import '@/features/edit-profile/edit-profile-167.css';
+import '@/components/settings/settings-169.css';
 
-const HAIRLINE = `1px solid ${A.BORDER}`;
-const DANGER = '#FF5A5A';
+// Brief 169 §8: the existing InputOTP slots, restyled, not replaced. The
+// library's own context says which box is active; the shared slot is unchanged.
+function CodeSlot({ index }: { index: number }) {
+  const active = useContext(OTPInputContext)?.slots[index]?.isActive === true;
+  return <InputOTPSlot index={index} data-active={active} className="!rounded-[12px] !text-[22px] !font-bold" style={{ background: '#16161A', borderColor: active ? 'rgba(248,250,252,.5)' : 'rgba(255,255,255,.08)' }} />;
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -115,28 +118,20 @@ export default function EmailPage() {
     }
   };
 
+  const target = newEmail.trim().toLowerCase();
   return (
     <ManagePageShell title="Email">
-      <div className="px-4 pt-4 space-y-4 pb-0">
+      <div className="s9 s9-page" data-ep-settings="" data-testid="s9-email">
         {step === 'email' && (
           <>
-            {/* Current email */}
-            <div className="rounded-2xl p-4" style={{ background: A.PANEL, border: HAIRLINE }}>
-              <p className="text-[11px] font-semibold uppercase tracking-[1.5px]" style={{ color: A.MUTE }}>
-                Current email
-              </p>
-              <p className="text-[15px] font-medium mt-1.5" style={{ color: A.INK }}>
-                {user?.email ? maskEmail(user.email) : '\u2014'}
-              </p>
+            <div className="ep7-tile ep7-fld" data-testid="s9-current-email">
+              <span className="ep7-lab">Current email</span>
+              <span className="ep7-in">{user?.email ? maskEmail(user.email) : '\u2014'}</span>
             </div>
-
-            {/* New email */}
-            <div className="rounded-2xl p-4 space-y-4" style={{ background: A.PANEL, border: HAIRLINE }}>
-              <div className="space-y-1.5">
-                <Label className="text-[11px] font-semibold uppercase tracking-[1.5px]" style={{ color: A.MUTE }}>
-                  New email
-                </Label>
-                <Input
+            <label className="ep7-tile ep7-fld">
+              <span className="ep7-lab">New email</span>
+              <span className="ep7-in">
+                <input
                   type="email"
                   inputMode="email"
                   placeholder="your@email.com"
@@ -145,46 +140,24 @@ export default function EmailPage() {
                   autoCapitalize="none"
                   autoComplete="email"
                   spellCheck={false}
-                  /* No inline style: the Input primitive owns the canonical
-                     rest paint (6% fill / 10% border), the focus step
-                     (10% / 28%) and the transition. An inline background or
-                     border here beats the focus-visible classes and the field
-                     would rest at its own focus state — see lib/tokens/field.ts.
-                     h-11 = the canon's 44px standalone height. */
-                  className="h-11"
-
                 />
-              </div>
-              <Button
-                className="w-full min-h-[44px] font-semibold"
-                disabled={!emailValid || submitting}
-                onClick={handleSendInitial}
-                style={{ background: A.INK, color: A.CANVAS }}
-              >
-                {submitting ? 'Sending\u2026' : 'Send verification code'}
-              </Button>
-            </div>
-
-            <p className="text-[12px] leading-relaxed px-1" style={{ color: A.MUTE }}>
-              We will send a 6-digit code to your new address. Your account email only changes once you enter that code. No password needed.
-            </p>
+              </span>
+            </label>
+            <button type="button" className="ep7-wbtn s9-btn" disabled={!emailValid || submitting} onClick={handleSendInitial}>
+              {submitting ? 'Sending\u2026' : 'Send a code'}
+            </button>
+            <p className="ep7-note">We'll send a six-digit code to your new address. Your email only changes once you enter it.</p>
           </>
         )}
 
         {step === 'code' && (
-          <div className="rounded-2xl p-6 space-y-4" style={{ background: A.PANEL, border: HAIRLINE }}>
-            <div className="flex flex-col items-center text-center gap-3">
-              <div>
-                <p className="text-[17px] font-semibold" style={{ color: A.INK }}>
-                  Enter verification code
-                </p>
-                <p className="text-[13px] mt-1" style={{ color: A.MUTE }}>
-                  We sent a 6-digit code to {newEmail}
-                </p>
-              </div>
+          <>
+            <div className="ep7-tile ep7-fld" data-testid="s9-new-email">
+              <span className="ep7-lab">New email</span>
+              <span className="ep7-in" style={{ overflowWrap: 'anywhere' }}>{target}</span>
             </div>
-
-            <div className="w-full">
+            <div className="ep7-seb">Enter the code</div>
+            <div className="s9-otp">
               <InputOTP
                 value={code}
                 onChange={(v) => { setCode(v); if (otpError) setOtpError(null); }}
@@ -192,70 +165,32 @@ export default function EmailPage() {
                 onComplete={handleVerify}
                 disabled={submitting}
               >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
+                <InputOTPGroup className="s9-otp-group">
+                  {[0, 1, 2, 3, 4, 5].map((n) => <CodeSlot key={n} index={n} />)}
                 </InputOTPGroup>
               </InputOTP>
             </div>
-
+            <p className="ep7-note" data-testid="s9-resend" style={{ overflowWrap: 'anywhere' }}>
+              Sent to {target}.{' '}
+              {resendCooldown > 0
+                ? `Send another in ${resendCooldown}s.`
+                : <button type="button" className="s9-link" onClick={handleResend} disabled={submitting}>Send another</button>}
+            </p>
             {otpError && (
-              <p className="text-[13px] text-center leading-relaxed" style={{ color: DANGER }}>
-                {otpError}
-              </p>
+              <p className="ep7-note" data-kind="bad" role="alert"><AlertCircle size={15} aria-hidden="true" /><span>{otpError}</span></p>
             )}
-
-            <div className="flex flex-col items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={resendCooldown > 0 || submitting}
-                className="text-[13px] font-medium"
-                style={{
-                  color: resendCooldown > 0 ? A.DIM : A.INK,
-                  
-                  cursor: resendCooldown > 0 ? 'default' : 'pointer',
-                }}
-              >
-                {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setStep('email'); setCode(''); setOtpError(null); }}
-                disabled={submitting}
-                className="text-[13px]"
-                style={{ color: A.MUTE, cursor: 'pointer' }}
-              >
-                Use a different email
-              </button>
-            </div>
-          </div>
+            <button type="button" className="ep7-cancel" disabled={submitting} onClick={() => { setStep('email'); setCode(''); setOtpError(null); }}>
+              Use a different email
+            </button>
+          </>
         )}
 
         {step === 'success' && (
-          <div className="rounded-2xl p-6 space-y-4" style={{ background: A.PANEL, border: HAIRLINE }}>
-            <div className="flex flex-col items-center text-center gap-3">
-              <Check size={15} style={{ color: A.GREEN }} strokeWidth={2.5} />
-              <div>
-                <p className="text-[17px] font-semibold" style={{ color: A.INK }}>
-                  Email updated
-                </p>
-                <p className="text-[13px] mt-1 leading-relaxed" style={{ color: A.MUTE }}>
-                  Your account email is now {newEmail}. Use it next time you sign in.
-                </p>
-              </div>
-            </div>
-            <Button
-              className="w-full min-h-[44px] font-semibold"
-              onClick={() => navigate(-1)}
-              style={{ background: A.INK, color: A.CANVAS }}
-            >
-              Done
-            </Button>
+          <div className="ep7-tile s9-sent">
+            <div className="s9-tick"><Check size={13} strokeWidth={3} aria-hidden="true" /></div>
+            <b>Email updated</b>
+            <p>Your account email is now {target}. Use it next time you sign in.</p>
+            <button type="button" className="ep7-wbtn" onClick={() => navigate(-1)}>Done</button>
           </div>
         )}
       </div>

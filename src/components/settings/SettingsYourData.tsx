@@ -2,7 +2,7 @@
  * the caller-scoped summary. Sending never accepts a destination address. */
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Button } from '@/components/ui/button';
 import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
@@ -59,16 +59,16 @@ export function SettingsYourData({ userId, email, connected }: { userId?: string
     : `Sent to ${masked}, usually within a few minutes.`;
   const facts = !summary.isFetching && !summary.isError ? summary.data : undefined;
   return <>
-    <div className="ep-group">Your data</div>
+    <div className="ep-group ep7-eb">Your data</div>
     <div className="ep-rows" data-testid="settings-your-data"><Button variant="ghost" className="ep-row" onClick={() => { setState('idle'); setOpen(true); }}>
-      <span className="ep-row-label">Rounds</span><span className="ep-row-value">Download all {total.total}</span><ChevronRight size={18} className="ep-row-chev" aria-hidden />
+      <span className="ep-row-label">Rounds</span><span className="ep-row-value">Download all {total.total}</span><ChevronRight size={16} strokeWidth={2.4} className="ep-row-chev" aria-hidden />
     </Button></div>
-    {open && <BizcSheet title="Your rounds" sub="Every round you've logged on clbhouz, hole by hole, in one spreadsheet you can open in Excel or Numbers." testId="st5-your-data-sheet" hideAction onDone={() => setOpen(false)}>
-      <div className="st5-facts">{(['rounds', 'holes', 'courses'] as const).map(key => <div className="st5-fact" key={key}><span className="st5-fact-label">{key[0].toUpperCase() + key.slice(1)}</span><span className="st5-fact-value tabular-nums" data-unknown={!facts} data-testid={`st5-${key}`}>{facts?.[key].toLocaleString('en-GB') ?? '–'}</span></div>)}
-        <div className="st5-fact"><span className="st5-fact-label">Each round</span><span className="st5-fact-value">Date, course, rating and slope, gross, net, points, every hole</span></div>
+    {open && <BizcSheet title="Your rounds" sub="Every round you've logged on clbhouz, hole by hole, in one spreadsheet you can open in Excel or Numbers." testId="st5-your-data-sheet" appearance="ep167" onDone={() => setOpen(false)}>
+      <div className="ep7-tile" data-testid="st5-facts">{(['rounds', 'holes', 'courses'] as const).map(key => <div className="s9-fact" key={key}><span className="s9-fact-l">{key[0].toUpperCase() + key.slice(1)}</span><span className="s9-fact-v" data-unknown={!facts} data-testid={`st5-${key}`}>{facts?.[key].toLocaleString('en-GB') ?? '–'}</span></div>)}
+        <div className="s9-fact"><span className="s9-fact-l">Each round</span><span className="s9-fact-v">Date, course, rating and slope, gross, net, points, every hole</span></div>
       </div>
-      <Button variant="ghost" className="st5-email" data-state={state} disabled={!email || ['sending', 'sent', 'recent', 'empty'].includes(state)} onClick={() => void send()}>{state === 'sending' ? 'Sending…' : state === 'sent' || state === 'recent' ? 'Sent' : 'Email it to me'}</Button>
-      <p className="st5-message" data-state={state} role="status">{message}</p>
+      <button type="button" className="ep7-wbtn s9-btn" data-state={state} disabled={!email || ['sending', 'sent', 'recent', 'empty'].includes(state)} onClick={() => void send()}>{state === 'sending' ? 'Sending…' : state === 'sent' || state === 'recent' ? <><Check size={13} strokeWidth={3} color="#34D399" aria-hidden="true" />Sent</> : 'Email it to me'}</button>
+      <p className="ep7-note s9-centre" data-state={state} role="status">{message}</p>
     </BizcSheet>}
   </>;
 }
