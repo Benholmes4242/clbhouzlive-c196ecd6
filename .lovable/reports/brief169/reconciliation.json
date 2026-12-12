@@ -1,0 +1,186 @@
+{
+ "baseline": {
+  "brief": 168,
+  "tests": 13684,
+  "files": 1125
+ },
+ "now": {
+  "brief": 169,
+  "tests": 13717,
+  "files": 1126
+ },
+ "file_deltas": {
+  "src/test/brief169.test.tsx": [
+   0,
+   33
+  ]
+ },
+ "removed": [
+  [
+   "src/test/st1SettingsAccountHelp.test.tsx",
+   "ST1 Settings opens the existing sign-out confirmation without signing out automatically"
+  ],
+  [
+   "src/test/st3SettingsPrivacy.test.tsx",
+   "ST3 Settings Privacy controls EP5.2 fix: the checked option carries aria-checked=true and its .ep-radio, inside .bizc-sheet-root on body"
+  ],
+  [
+   "src/test/st4SettingsNotificationsFriends.test.tsx",
+   "ST4 Friends removes Invite friends and Notification Preferences rows"
+  ],
+  [
+   "src/test/st5SettingsYourData.test.tsx",
+   "ST5 Settings Your data reads the three facts only when opened, with no header action"
+  ]
+ ],
+ "added": [
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (1) Settings body and section labels every section label computes to ink rgb(248, 250, 252)"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (1) Settings body and section labels the Settings body carries data-ep-settings"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (1) Settings body and section labels the loading state is four static blocks, no spinner"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (1) Settings body and section labels the rules are scoped, row labels are 100px and no existing editor rule is redefined"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (10) Blocked a blocked golfer has the blocked date and Unblock"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (10) Blocked the empty state reads No one blocked"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (11) sheet look a business-editor BizcSheet does not"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (11) sheet look every BizcSheet in the Settings sources passes appearance=\"ep167\""
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (11) sheet look every BizcSheet opened from Settings carries data-ep167"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (12) Email a disabled primary button fades to 40%, never a grey fill"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (12) Email the button reads Send a code and waits for a valid address"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (2) Friends only the Courses sheet offers Friends only among 3 choices"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (2) Friends only the Leaderboards sheet offers Friends only among 3 choices"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (2) Friends only the Profile sheet offers Friends only among 2 choices"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (2) Friends only visibilityLabel says Friends only"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (3) handicap card connected: the three figure labels"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (3) handicap card not connected: a white Connect your handicap, never amber"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (3) handicap card the WAGR card button is glass, not white"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (4) Friends Invite friends opens the invite sheet from settings"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (5) sign out Cancel closes without signing out"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (5) sign out opens a BizcSheet with data-ep167, no AlertDialog, and Sign out calls logout"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (5) sign out the source no longer imports AlertDialog"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (6) business warning Manage businesses goes to /businesses/manage and closes the sheet"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (6) business warning Not now only closes"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (6) business warning is a BizcSheet titled Transfer your businesses first that lists the owned names"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (7) WAGR sheet Send is disabled until a profile is found, then shows the found tile"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (7) WAGR sheet a link that is not a WAGR profile shows the red note and keeps Send disabled"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (7) WAGR sheet lifts by the visualViewport difference on resize and removes its listeners on close"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (8) Contact Handicap reads the same on Your requests and the thread"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (8) Contact offers exactly the five topics and the button reads Send"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (8) Contact the sent state shows Request sent and Go to Your requests"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (9) Help centre keeps only one article open at a time"
+  ],
+  [
+   "src/test/brief169.test.tsx",
+   "Brief 169 (9) Help centre shows Can't find it? with a link to /manage/contact"
+  ],
+  [
+   "src/test/st1SettingsAccountHelp.test.tsx",
+   "ST1 Settings opens the sign-out sheet without signing out automatically (Brief 169)"
+  ],
+  [
+   "src/test/st3SettingsPrivacy.test.tsx",
+   "ST3 Settings Privacy controls EP5.2 fix: the checked option carries aria-checked=true and its .ep7-rad, inside .bizc-sheet-root on body"
+  ],
+  [
+   "src/test/st4SettingsNotificationsFriends.test.tsx",
+   "ST4 Friends has no Share your link or Notification Preferences rows; Invite friends is the card button only"
+  ],
+  [
+   "src/test/st5SettingsYourData.test.tsx",
+   "ST5 Settings Your data reads the three facts only when opened; Done in the header closes the sheet (Brief 169)"
+  ]
+ ]
+}

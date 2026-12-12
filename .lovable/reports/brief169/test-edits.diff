@@ -1,0 +1,107 @@
+diff --git a/src/test/brief168.test.tsx b/src/test/brief168.test.tsx
+index b73a49f2d0..c3bf29b838 100644
+--- a/src/test/brief168.test.tsx
++++ b/src/test/brief168.test.tsx
+@@ -145,11 +145,11 @@ describe('Brief 168 (3) support requests', () => {
+   const send = async () => {
+     fireEvent.change(screen.getByPlaceholderText('Short summary'), { target: { value: '  Cannot sync  ' } });
+     fireEvent.change(screen.getByPlaceholderText(/What happened/), { target: { value: '  It spins forever.  ' } });
+-    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+   };
+   it('calls create_support_ticket once with trimmed values and never inserts', async () => {
+-    mount(); fireEvent.click(screen.getByRole('button', { name: 'Handicap / WHS' })); await send();
+-    await screen.findByText('Request received');
++    mount(); fireEvent.click(screen.getByRole('button', { name: 'Handicap' })); await send();
++    await screen.findByText('Request sent');
+     expect(h.rpc).toHaveBeenCalledTimes(1);
+     expect(h.rpc).toHaveBeenCalledWith('create_support_ticket', { p_category: 'handicap', p_subject: 'Cannot sync', p_body: 'It spins forever.' });
+     expect(h.from).not.toHaveBeenCalledWith('support_tickets'); expect(h.from).not.toHaveBeenCalledWith('support_messages');
+@@ -176,7 +176,7 @@ describe('Brief 168 (4) error text', () => {
+   const sendCode = async () => {
+     render(<Wrapper><EmailPage /></Wrapper>);
+     fireEvent.change(screen.getByPlaceholderText('your@email.com'), { target: { value: 'new@clbhouz.co.uk' } });
+-    fireEvent.click(screen.getByRole('button', { name: 'Send verification code' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Send a code' }));
+     await waitFor(() => expect(h.toastError).toHaveBeenCalledTimes(1));
+   };
+   it.each([
+diff --git a/src/test/st1SettingsAccountHelp.test.tsx b/src/test/st1SettingsAccountHelp.test.tsx
+index 6a583fbe40..d249d5964b 100644
+--- a/src/test/st1SettingsAccountHelp.test.tsx
++++ b/src/test/st1SettingsAccountHelp.test.tsx
+@@ -63,9 +63,9 @@ describe('ST1 Settings', () => {
+   it('shows None open when all requests are resolved or closed', () => { requests('resolved', 'closed'); mount(); expect(helpRow('Your requests')).toHaveTextContent('None open'); });
+   it('hides Your requests while loading even with cached rows', () => { requests('open'); h.loading = true; mount(); expect(screen.queryByRole('button', { name: /^Your requests/ })).toBeNull(); });
+   it('hides Your requests on error even with cached rows', () => { requests('open'); h.error = new Error('refused'); mount(); expect(screen.queryByRole('button', { name: /^Your requests/ })).toBeNull(); });
+-  it('opens the existing sign-out confirmation without signing out automatically', () => {
++  it('opens the sign-out sheet without signing out automatically (Brief 169)', () => {
+     mount(); fireEvent.click(screen.getByRole('button', { name: /^Sign out$/ }));
+-    expect(screen.getByRole('alertdialog')).toBeInTheDocument(); expect(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' })).toBeInTheDocument(); expect(h.logout).not.toHaveBeenCalled();
++    expect(screen.queryByRole('alertdialog')).toBeNull(); expect(screen.getByRole('dialog', { name: 'Sign out?' })).toBeInTheDocument(); expect(within(screen.getByRole('dialog', { name: 'Sign out?' })).getByRole('button', { name: 'Cancel' })).toBeInTheDocument(); expect(h.logout).not.toHaveBeenCalled();
+   });
+   it('delegates Delete account to the existing initiateDelete', () => { mount(); fireEvent.click(screen.getByRole('button', { name: /^Delete account$/ })); expect(h.initiateDelete).toHaveBeenCalledTimes(1); });
+   it('has no leading icons in Account or Help, only a trailing chevron', () => {
+diff --git a/src/test/st3SettingsPrivacy.test.tsx b/src/test/st3SettingsPrivacy.test.tsx
+index b411dea9d2..0e06967c42 100644
+--- a/src/test/st3SettingsPrivacy.test.tsx
++++ b/src/test/st3SettingsPrivacy.test.tsx
+@@ -58,7 +58,7 @@ describe('ST3 Settings Privacy controls', () => {
+     h.profile.is_public = false; h.profile.leaderboard_visibility = 'private'; h.profile.top100_visibility = 'friends';
+     mount(); const card = screen.getByTestId('settings-privacy');
+     expect([...card.querySelectorAll('.ep-row-label')].map(n => n.textContent)).toEqual(['Profile', 'Leaderboards', 'Courses', 'New rounds', 'Blocked']);
+-    expect([...card.querySelectorAll('.ep-row-value')].map(n => n.textContent)).toEqual(['Friends', 'Only me', 'Friends', 'Tell my followers', '']);
++    expect([...card.querySelectorAll('.ep-row-value')].map(n => n.textContent)).toEqual(['Friends only', 'Only me', 'Friends only', 'Tell my followers', '']);
+     expect(within(card).getAllByRole('switch')).toHaveLength(1);
+     expect(within(card).queryByRole('radio')).toBeNull();
+     expect(within(card).queryByText('Public Profile')).toBeNull();
+@@ -90,7 +90,7 @@ describe('ST3 Settings Privacy controls', () => {
+     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull()); expect(h.update).toHaveBeenCalledWith(payload);
+     expect(screen.getByTestId('stranger-summary')).toHaveTextContent(summary);
+   });
+-  it('EP5.2 fix: the checked option carries aria-checked=true and its .ep-radio, inside .bizc-sheet-root on body', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); const dialog = screen.getByRole('dialog'); expect(dialog.closest('.bizc-sheet-root')?.parentElement).toBe(document.body); const checked = within(dialog).getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true'); expect(checked).toHaveLength(1); expect(checked[0].querySelector('.ep-radio')).not.toBeNull(); });
++  it('EP5.2 fix: the checked option carries aria-checked=true and its .ep7-rad, inside .bizc-sheet-root on body', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); const dialog = screen.getByRole('dialog'); expect(dialog.closest('.bizc-sheet-root')?.parentElement).toBe(document.body); const checked = within(dialog).getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true'); expect(checked).toHaveLength(1); expect(checked[0].querySelector('.ep7-rad')).not.toBeNull(); });
+   it('Done closes without writing', () => { mount(); fireEvent.click(screen.getByRole('button', { name: 'Profile Everyone' })); fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' })); expect(screen.queryByRole('dialog')).toBeNull(); expect(h.update).not.toHaveBeenCalled(); });
+   it('refreshed Profile handicap visibility updates the Settings summary', async () => {
+     const view = mount(); h.profile = { ...h.profile, handicap_visibility: 'friends' }; view.rerender(<Wrapper><div className="ep-shell"><SettingsTabContent /></div></Wrapper>);
+diff --git a/src/test/st4SettingsNotificationsFriends.test.tsx b/src/test/st4SettingsNotificationsFriends.test.tsx
+index e70ab752d2..f982446e26 100644
+--- a/src/test/st4SettingsNotificationsFriends.test.tsx
++++ b/src/test/st4SettingsNotificationsFriends.test.tsx
+@@ -52,7 +52,7 @@ describe('ST4 Friends', () => {
+   it('renders the circle card and pill opens the settings invitation', () => {
+     const { container } = mount(); const card = container.querySelector('.st4-friends');
+     expect(card?.querySelector('b')?.textContent).toBe("Golf's better with your circle."); expect(card?.querySelector('p')?.textContent).toBe('Bring your playing partners and their rounds sit next to yours.');
+-    fireEvent.click(screen.getByRole('button', { name: 'Share your link' })); expect(h.invite).toHaveBeenCalledWith('settings');
++    fireEvent.click(screen.getByRole('button', { name: 'Invite friends' })); expect(h.invite).toHaveBeenCalledWith('settings');
+   });
+-  it('removes Invite friends and Notification Preferences rows', () => { mount(); expect(screen.queryByText('Invite friends')).toBeNull(); expect(screen.queryByText('Notification Preferences')).toBeNull(); });
++  it('has no Share your link or Notification Preferences rows; Invite friends is the card button only', () => { const { container } = mount(); expect(screen.queryByText('Share your link')).toBeNull(); expect(screen.getAllByText('Invite friends')).toHaveLength(1); expect(container.querySelector('.ep-rows')?.textContent).not.toContain('Invite friends'); expect(screen.queryByText('Notification Preferences')).toBeNull(); });
+ });
+\ No newline at end of file
+diff --git a/src/test/st5SettingsYourData.test.tsx b/src/test/st5SettingsYourData.test.tsx
+index f1b7ab13b8..89ec107508 100644
+--- a/src/test/st5SettingsYourData.test.tsx
++++ b/src/test/st5SettingsYourData.test.tsx
+@@ -20,7 +20,7 @@ describe('ST5 Settings Your data', () => {
+   it.each(['loading', 'error'] as const)('hides the whole group with a stale %s total', state => { h.state = state; const { container } = mount(); expect(container.textContent).toBe(''); });
+   it('hides the whole group for an unknown total', () => { h.total = null; const { container } = mount(); expect(container.textContent).toBe(''); });
+   it('uses the live 252 total and does not read the summary before opening', () => { mount(); expect(screen.getByRole('button', { name: 'Rounds Download all 252' })).toBeEnabled(); expect(h.rpc).not.toHaveBeenCalled(); });
+-  it('reads the three facts only when opened, with no header action', async () => { mount(); open(); expect(screen.getByRole('dialog', { name: 'Your rounds' })).toBeInTheDocument(); await waitFor(() => expect(screen.getByTestId('st5-holes')).toHaveTextContent('4,512')); expect(screen.getByTestId('st5-rounds')).toHaveTextContent('252'); expect(screen.getByTestId('st5-courses')).toHaveTextContent('61'); expect(h.rpc).toHaveBeenCalledWith('my_rounds_export_summary'); expect(screen.getByTestId('st5-your-data-sheet').querySelector('.bizc-sheet-done')).toBeNull(); });
++  it('reads the three facts only when opened; Done in the header closes the sheet (Brief 169)', async () => { mount(); open(); expect(screen.getByRole('dialog', { name: 'Your rounds' })).toBeInTheDocument(); await waitFor(() => expect(screen.getByTestId('st5-holes')).toHaveTextContent('4,512')); expect(screen.getByTestId('st5-rounds')).toHaveTextContent('252'); expect(screen.getByTestId('st5-courses')).toHaveTextContent('61'); expect(h.rpc).toHaveBeenCalledWith('my_rounds_export_summary'); fireEvent.click(screen.getByTestId('st5-your-data-sheet').querySelector('.bizc-sheet-done') as HTMLElement); expect(screen.queryByRole('dialog')).toBeNull(); });
+   it('shows dashes while the summary is loading', () => { h.rpc.mockReturnValue(new Promise(() => {})); mount(); open(); for (const key of ['rounds', 'holes', 'courses']) expect(screen.getByTestId(`st5-${key}`)).toHaveTextContent('–'); });
+   it('shows dashes on summary error including stale cached facts', async () => { qc.setQueryData(['settings', 'rounds-export-summary', 'me'], { rounds: 252, holes: 4512, courses: 61 }); h.rpc.mockResolvedValue({ data: null, error: new Error('refused') }); mount(); open(); await waitFor(() => expect(qc.getQueryState(['settings', 'rounds-export-summary', 'me'])?.status).toBe('error')); for (const key of ['rounds', 'holes', 'courses']) expect(screen.getByTestId(`st5-${key}`)).toHaveTextContent('–'); });
+   it('treats an invalid summary as unknown facts', async () => { h.rpc.mockResolvedValue({ data: {}, error: null }); mount(); open(); await waitFor(() => expect(qc.getQueryState(['settings', 'rounds-export-summary', 'me'])?.status).toBe('error')); expect(screen.getByTestId('st5-rounds')).toHaveTextContent('–'); });
+diff --git a/src/test/wagrSettings.test.tsx b/src/test/wagrSettings.test.tsx
+index c0618e842d..56b77a938f 100644
+--- a/src/test/wagrSettings.test.tsx
++++ b/src/test/wagrSettings.test.tsx
+@@ -86,7 +86,7 @@ it('WAGR sheet successful request invalidates owner claim and closes', async ()
+   expect(h.invoke).toHaveBeenLastCalledWith('wagr-link', { body: { action: 'request', input: 'wagr.com/playerprofile/lewy-hayward-41967' } }); expect(invalidate).toHaveBeenCalledWith({ queryKey: ['wagr-link', 'member'] }); expect(close).toHaveBeenCalled();
+ });
+ for (const [code, message] of [
+-  ['not_a_wagr_link', "That doesn't look like a WAGR profile link."],
++  ['not_a_wagr_link', "That isn't a WAGR profile link. Open your own profile on wagr.com and copy its address."],
+   ['wagr_profile_is_pro', 'That WAGR profile is marked as a professional.'],
+   ['unknown', "We couldn't reach WAGR just now. Try again in a minute."],
+ ] as const) it(`WAGR sheet lookup error ${code}`, async () => {
