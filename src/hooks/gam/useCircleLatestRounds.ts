@@ -491,7 +491,8 @@ export function useCircleLatestRounds(
         .in('id', surfacedUserIds);
       if (profilesError) throw profilesError;
       // Brief 173: each member's club comes from get_profile_private, merged by id.
-      const visibleProfiles = await withProfilePrivate(safeProfiles, ['primary_club_id']);
+      // Brief 174: a failed lookup leaves the club not available; the rounds still show.
+      const visibleProfiles = await withProfilePrivate(safeProfiles, ['primary_club_id'], { lenient: true });
       // Unconnected public members come from public_profiles (see readMemberFaces).
       const profiles = await fillMissingFaces(visibleProfiles, surfacedUserIds, ['primary_club_id']);
       const profileById = new Map<

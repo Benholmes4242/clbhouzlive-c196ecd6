@@ -131,6 +131,8 @@ export const useUserProfile = (userId: string | undefined | null) => {
           const [merged] = await withProfilePrivate(
             [data as unknown as { id: string }],
             ['home_club', 'primary_club_id', 'eg_handicap_index', 'manual_handicap_index', 'gender'],
+            // Brief 174: a failed private lookup leaves these not available; the profile still loads.
+            { lenient: true },
           );
           return merged as unknown as UserProfile;
         }

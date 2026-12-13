@@ -69,11 +69,16 @@ export async function readMyProfileFor(userId: string | null | undefined): Promi
 }
 
 /** Privacy-ruled home club, handicap and gender for other members (and yourself), by id. */
-export async function readProfilePrivate(ids: readonly (string | null | undefined)[]): Promise<Map<string, ProfilePrivate>> {
+export async function readProfilePrivate(
+  ids: readonly (string | null | undefined)[],
+  options: { arrayOnly?: boolean } = {},
+): Promise<Map<string, ProfilePrivate>> {
   const out = new Map<string, ProfilePrivate>();
   for (const chunk of batches(uniqueIds(ids), PROFILE_PRIVATE_BATCH)) {
     const { data, error } = await (supabase as unknown as RpcClient).rpc('get_profile_private', { p_ids: chunk });
     if (error) throw error;
+    // `arrayOnly` (the lenient lists): an answer that is not an array is no answer.
+    if (options.arrayOnly && !Array.isArray(data)) continue;
     for (const row of rows<ProfilePrivate>(data)) out.set(String(row.id), row);
   }
   return out;
@@ -82,8 +87,9 @@ export async function readProfilePrivate(ids: readonly (string | null | undefine
 /**
  * Safe-column rows plus the named locked fields, merged by id. A member the
  * function leaves out, or a value their choice hides, reads null. `lenient`
- * keeps the rows (fields null) when the private read fails, for lists that
- * never surfaced a read error before.
+ * (Ben's Brief 173 ruling, Brief 174): the private lookup is a detail, so when
+ * it errors or answers no array the rows still return with the fields null,
+ * exactly as a hidden value reads. The caller's own main read still fails.
  */
 export async function withProfilePrivate<T extends { id: string }, K extends Exclude<keyof ProfilePrivate, 'id'>>(
   safeRows: readonly T[] | null | undefined,
@@ -94,7 +100,7 @@ export async function withProfilePrivate<T extends { id: string }, K extends Exc
   let priv = new Map<string, ProfilePrivate>();
   if (list.length > 0) {
     try {
-      priv = await readProfilePrivate(list.map((r) => r.id));
+      priv = await readProfilePrivate(list.map((r) => r.id), { arrayOnly: !!options.lenient });
     } catch (error) {
       if (!options.lenient) throw error;
     }
