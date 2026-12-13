@@ -304,7 +304,7 @@
 ## Brief 181 — Reviews tab: comment on any review; comment notifications open the comments there
 - [x] §1–§3 built (context, one batched count read, one comments sheet, comment button on every card, review+comment link lands by the highlight path); the two §6 test edits applied; brief181.test.tsx 11/11 (9 fail without the change).
 - [x] Ben ruled: the 18px gap applies only after a like; the own card's comment button is flush left (§2's CSS rule kept, own card overrides it inline). brief181.test.tsx gains one case (12).
-- [ ] Related run, then s1–s4 (each JSON committed before the next), reconciliation against Brief 180 (13,961 / 1,137), report.
+- [x] Related 179/179; s1–s4 green, each committed before the next; 13,961 / 1,137 → 13,973 / 1,138, sole count delta brief181.test.tsx +12/+1, one authorised rename each in reviews91 and brief180. Open: nothing checked signed in or on a phone.
 
 ## Brief 182 — Own handicap: a "Plus handicap" switch (queued behind Brief 181's last shard)
 - [ ] §1–§3 in EditProfileGolf.tsx (HandicapSheet, not-connected branch) and edit-profile-167.css; the one §5 edit in brief179.test.tsx; brief182.test.tsx.

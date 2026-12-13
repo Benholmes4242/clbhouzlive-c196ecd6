@@ -1,0 +1,60 @@
+{
+ "baseline": {
+  "brief": "brief180",
+  "tests": 13961,
+  "files": 1137
+ },
+ "after": {
+  "brief": "brief181",
+  "tests": 13973,
+  "files": 1138
+ },
+ "delta_tests": 12,
+ "delta_files": 1,
+ "failed": [],
+ "files_changed": [
+  {
+   "file": "src/test/brief180.test.tsx",
+   "before": 24,
+   "after": 24,
+   "added": [
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 4. a link with a comment opens the tab's comments on that comment and clears both params"
+   ],
+   "removed": [
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 4. a link with a comment opens the sheet on that comment and clears both params"
+   ]
+  },
+  {
+   "file": "src/test/brief181.test.tsx",
+   "before": 0,
+   "after": 12,
+   "added": [
+    "Brief 181 Reviews tab comments 1. a card outside the tab provider renders no comment button",
+    "Brief 181 Reviews tab comments 1. another person's card shows like, comment and More in that order; the own card shows only the comment button",
+    "Brief 181 Reviews tab comments 1. the 18px gap follows a like; alone on the own card the comment button is flush left",
+    "Brief 181 Reviews tab comments 2. a count of 3 shows \"3\" beside the comment glyph; 0 shows the glyph alone",
+    "Brief 181 Reviews tab comments 3. tapping the comment button opens the comments sheet on that review with no comment id",
+    "Brief 181 Reviews tab comments 3. the own card opens the comments sheet on the own review",
+    "Brief 181 Reviews tab comments 4. the engagement hook is called for the whole list, once, with every rendered review id",
+    "Brief 181 Reviews tab comments 5. a link with review and comment opens the tab's comments on that comment, never the review sheet",
+    "Brief 181 Reviews tab comments 6. a link with a review alone still opens the review sheet with neither field",
+    "Brief 181 Reviews tab comments 7. an unknown review with a comment opens neither sheet",
+    "Brief 181 Reviews tab comments 8. closing the comments sheet refetches that review's engagement",
+    "Brief 181 Reviews tab comments 9. CSS guard: .rv91-comment { margin-left:18px; } exists"
+   ],
+   "removed": []
+  },
+  {
+   "file": "src/test/reviews91.test.tsx",
+   "before": 13,
+   "after": 13,
+   "added": [
+    "Brief 91 Reviews tab own card is amber-bordered with a comment-only footer; others carry like, comment and More"
+   ],
+   "removed": [
+    "Brief 91 Reviews tab own card is amber-bordered without a footer; others carry like and More"
+   ]
+  }
+ ],
+ "files_identical_by_name": 1135
+}
