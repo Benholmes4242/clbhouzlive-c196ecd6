@@ -10,6 +10,7 @@ import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog
 import { useBusinessTeam, type BusinessRole } from '@/hooks/useBusinessTeam';
 import { deriveVerificationState, useBusinessVerificationRequest } from '@/hooks/useBusinessVerificationRequest';
 import { NotificationsSection } from './NotificationsSection';
+import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
 
 const VERIFICATION_COPY = {
   none: ['Not verified yet', 'Verified businesses carry the badge next to their name and unlock Insights.', 'Start verification'],
@@ -42,7 +43,7 @@ export function BusinessEditSettings({ business, role, userId }: {
     <div className="ep-rows"><Button type="button" variant="ghost" className="ep-row" onClick={() => navigate(`/business/${business.id}/team`)}>
       <span className="ep-row-label">Managers</span><span className="ep-row-value">{count == null ? '' : `${count} ${count === 1 ? 'person' : 'people'}`}</span><ChevronRight className="ep-row-chev" size={18} />
     </Button></div>
-    {role === 'owner' ? <>
+    {role === 'owner' && !isProtectedBusiness(business.id) ? <>
       <div className="ep-rows ep-settings-end"><Button type="button" variant="ghost" className="ep-row" onClick={() => setDeleteOpen(true)}><span className="ep-row-value be1-delete">Delete business</span></Button></div>
       <DeleteBusinessDialog open={deleteOpen} onOpenChange={setDeleteOpen} businessId={business.id} businessName={business.name} userId={userId} />
     </> : null}

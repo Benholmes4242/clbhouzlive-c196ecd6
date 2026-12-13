@@ -25,6 +25,7 @@ import { useBusinessReviews } from '@/hooks/useBusinessReviews';
 import { getCityCountry } from '@/lib/locationDisplay';
 import type { BusinessMembership } from '@/hooks/useMyBusinesses';
 import { BIZ } from './businessTokens';
+import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
 import { courseCountSuffix } from '@/features/business/claimClub';
 import { mayHaveClubAnalytics, CLUB_ANALYTICS_CATEGORY } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { ClaimYourCourseSheet } from './ClaimYourCourseSheet';
@@ -111,7 +112,7 @@ export function BusinessCommandCard({
   // fetch and render), bail out cleanly. Placed after hooks so the render order stays stable.
   if (!business) return null;
 
-  const canDelete = role === 'owner';
+  const canDelete = role === 'owner' && !isProtectedBusiness(business.id);
   const canManage = role === 'owner' || role === 'admin';
   // Gate on the claim VALUE, never truthiness: a rejected claim must still allow a retry.
   const claimInFlight =

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { useNavigate } from 'react-router-dom';
 import { scheduleRadixBodyLockSanitize } from '@/lib/radixLockSanitizer';
+import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
 
 /**
  * Soft delete a business profile (owner only)
@@ -24,6 +25,8 @@ export function useDeleteBusiness() {
 
   return useMutation({
     mutationFn: async ({ businessId, userId }: { businessId: string; userId: string }) => {
+      // Backstop only: no screen offers deletion for the protected account.
+      if (isProtectedBusiness(businessId)) throw new Error("This business can't be deleted");
       const { error } = await supabase.rpc('soft_delete_business', {
         _business_id: businessId,
       });

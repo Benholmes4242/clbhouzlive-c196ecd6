@@ -19,6 +19,7 @@ import { RequestAccessModal } from '@/components/business/RequestAccessModal';
 import { AppLog } from '@/lib/logger';
 import { formatNumber } from '@/i18n/format';
 import { getCountryCodeFromClub } from '@/utils/countryCodeMapping';
+import { COUNTRIES } from '@/constants/countries';
 import { CLAIM_PROOF_NOTE_MAX, clubCardFacts, clubPlaceLine, normalizeClubKey, searchResultPlace } from './step2Rules';
 import { Field } from './step2Bits';
 import type { BusinessCreateDraft } from './createRules';
@@ -78,15 +79,18 @@ export function Step2Club({ draft, setDraft, userId, onContinue }: Props) {
           setClaimPending(false);
         }
         if (!data) {
-          const locationLabel = [club.region, club.sub_country].filter(Boolean).join(', ');
+          // Brief 183: golf-club data has no town, and its country column is a
+          // region group. The country is the ISO name for the resolved code.
+          const countryCode = getCountryCodeFromClub(club) || '';
+          const country = countryCode ? COUNTRIES.find(c => c.code === countryCode)?.name ?? '' : '';
           setDraft(d => ({
             ...d,
             address: {
-              label: locationLabel,
-              city: club.sub_country || club.region || '',
+              label: [club.region, country].filter(Boolean).join(', '),
+              city: '',
               region: club.region || undefined,
-              country: club.sub_country || club.country || '',
-              countryCode: getCountryCodeFromClub(club) || '',
+              country,
+              countryCode,
               lat: club.latitude ?? undefined,
               lng: club.longitude ?? undefined,
               precision: 'city',

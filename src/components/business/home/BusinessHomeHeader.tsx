@@ -30,6 +30,7 @@ import { useBusinessCourseClaim } from '@/hooks/useBusinessCourseClaim';
 import { CLUB_ANALYTICS_CATEGORY } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { shareBusinessProfile, businessProfileShareUrl } from '@/lib/business/shareBusinessProfile';
+import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
 import { ClaimYourCourseSheet } from '@/components/business/ClaimYourCourseSheet';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -273,7 +274,7 @@ export function BusinessHomeHeader({
           <div className="min-w-0 flex-1">
             <div className="flex items-center" style={{ gap: 7, fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', color: H.ink, lineHeight: 1.2 }}>
               <span className="truncate">{business.name}</span>
-              {business.is_verified && <span data-verified-badge="" className="inline-flex shrink-0 self-start"><VerifiedBadge size="sm" /></span>}
+              {business.is_verified && <span data-verified-badge="" className="inline-flex shrink-0 self-center"><VerifiedBadge size="sm" /></span>}
             </div>
             {listing !== 'live'
               ? <div data-subline="" style={{ marginTop: 3, fontSize: 13, color: H.mute, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><ListingStatusLine status={listing} />{loc && <span className="truncate">· {loc}</span>}</div>
@@ -296,7 +297,7 @@ export function BusinessHomeHeader({
                 >
                   <Share style={{ width: 16, height: 16 }} strokeWidth={1.9} />Share profile
                 </DropdownMenuItem>}
-                {role === 'owner' && (
+                {role === 'owner' && !isProtectedBusiness(business.id) && (
                   <DropdownMenuItem
                     data-menu-item="delete"
                     className="cursor-pointer rounded-none"
