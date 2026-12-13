@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "brief": "brief185b",
+    "tests": 14044,
+    "files": 1142
+  },
+  "after": {
+    "tests": 14069,
+    "files": 1143
+  },
+  "delta_tests": 25,
+  "delta_files": 1,
+  "failed": 0,
+  "files_changed": {
+    "src/test/brief186.test.tsx": {
+      "before": 0,
+      "after": 25,
+      "added": [
+        "Brief 186 \u00a71 Team activity page a settled analyst is sent to the team page by replace, with no feed read",
+        "Brief 186 \u00a71 Team activity page a settled editor is sent to the team page by replace, with no feed read",
+        "Brief 186 \u00a71 Team activity page empty: one muted 13px line when nothing is showable",
+        "Brief 186 \u00a71 Team activity page error: the Team list error block, a white Retry that reads again, no orange",
+        "Brief 186 \u00a71 Team activity page hides the bottom nav",
+        "Brief 186 \u00a71 Team activity page loading while membership is still settling, with no feed read and no redirect",
+        "Brief 186 \u00a71 Team activity page loading: the same card with five rows, each a 34px tile block and one bar",
+        "Brief 186 \u00a71 Team activity page reads the team feed once for this business and never the old log table",
+        "Brief 186 \u00a71 Team activity page ready: one card, no kicker, every line with no cap and no footer",
+        "Brief 186 \u00a71 Team activity page shell: title \"Team activity\", the business name beneath, the Team page wrapper",
+        "Brief 186 \u00a71 Team activity page the lines read as the card reads them: \"You\" for the viewer, the sentence, the time",
+        "Brief 186 \u00a71 Team activity page the old activity-log hook is gone",
+        "Brief 186 \u00a71.4 TeamActivityCard is unchanged renders exactly the markup it rendered before the line was extracted",
+        "Brief 186 \u00a71.4 TeamActivityCard is unchanged still caps at eight lines and its footer still opens the activity route",
+        "Brief 186 \u00a72 invite page follower heading reads \"Your followers\" for Hartwell Heath, with no business name in it",
+        "Brief 186 \u00a72 invite page follower heading reads \"Your followers\" for clbhouz, with no business name in it",
+        "Brief 186 \u00a72 invite page follower heading the key carries no business interpolation",
+        "Brief 186 \u00a73 invite row line follows the key when its value changes; the locked line is untouched",
+        "Brief 186 \u00a73 invite row line reads \"Admin, editor, analyst or profile only\" from business.team.inviteRow.sub",
+        "Brief 186 \u00a74 your own activity line the compact short-name variant of your own never-posted line uses the self wording too",
+        "Brief 186 \u00a74 your own activity line the counts line is unchanged for you and for others",
+        "Brief 186 \u00a74 your own activity line your own last-active line reads \"You \u00b7 last active 2 weeks ago\"; others keep \"Last active\u2026\"",
+        "Brief 186 \u00a74 your own activity line your own never-posted line reads \"You \u00b7 haven't posted as Hartwell Heath yet\"; others keep \"Hasn't posted\u2026\"",
+        "Brief 186 \u00a75 Remove and Leave read as actions .team-list-item--quiet is the danger red, declared once",
+        "Brief 186 \u00a75 Remove and Leave read as actions Remove from team and Leave keep the class"
+      ],
+      "removed": []
+    }
+  }
+}
