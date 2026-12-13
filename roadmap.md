@@ -1,3 +1,7 @@
+# Brief 177 — Review confirmation buttons match the post confirmation
+- [x] Footer uses pw-outcome-buttons; three authorised test edits in test-edits.diff; brief177.test.tsx 15/15.
+- [x] Related 3,403/3,403; s1–s4 pass, each committed alone; 13,898 / 1,133 → 13,913 / 1,134, solely brief177 +15/+1; report in .lovable/reports/brief177/.
+
 # Brief 176 — Post confirmation shows the wizard's tiles in a carousel
 - [x] OutcomeStrip replaces the photo card; six authorised test edits in test-edits.diff; brief176.test.tsx 19/19.
 - [x] Related 741/741; s1–s4 pass, each committed alone; 13,879 / 1,132 → 13,898 / 1,133, solely brief176 +19/+1; report in .lovable/reports/brief176/.

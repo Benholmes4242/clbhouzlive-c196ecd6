@@ -1,0 +1,41 @@
+{
+ "baseline": {
+  "brief": "brief176",
+  "tests": 13898,
+  "files": 1133
+ },
+ "result": {
+  "brief": "brief177",
+  "tests": 13913,
+  "files": 1134
+ },
+ "delta": {
+  "tests": 15,
+  "files": 1
+ },
+ "changed_files": [
+  {
+   "file": "src/test/brief177.test.tsx",
+   "before": 0,
+   "after": 15,
+   "removed": [],
+   "added": [
+    "1. live and shared: outline Back to course then white View post, each with its own action",
+    "2. live but share off: one Back to Royal Norwich, single, no View post",
+    "3. posting: one Back to Royal Norwich, no View post",
+    "4. failed: one Done that goes back and tracks close",
+    "5. published flips in place from one button to two",
+    "6. no old link, old button or close hint in the footer 0",
+    "6. no old link, old button or close hint in the footer 1",
+    "6. no old link, old button or close hint in the footer 2",
+    "7. footer rule matches the post footer; the old link rule is gone; Brief 160 gap unchanged",
+    "8. de copy: View post and Back to course beside Back to {{course}}",
+    "8. en copy: View post and Back to course beside Back to {{course}}",
+    "8. en-XA copy: View post and Back to course beside Back to {{course}}",
+    "8. es copy: View post and Back to course beside Back to {{course}}",
+    "8. ja copy: View post and Back to course beside Back to {{course}}",
+    "8. ko copy: View post and Back to course beside Back to {{course}}"
+   ]
+  }
+ ]
+}
