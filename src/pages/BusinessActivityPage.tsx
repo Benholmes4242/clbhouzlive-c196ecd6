@@ -62,6 +62,8 @@ export default function BusinessActivityPage() {
             </div>
           )}
           {state === 'empty' && <p className="team-s4-empty" data-team-activity-empty>{t(`${P}.empty`)}</p>}
+          {/* Brief 187 §3: the feed returns the last 90 days only, so the card says so. */}
+          {state === 'ready' && <div className="team-request-kicker" data-team-activity-kicker><span>{t('business.team.sectionFour.pageKicker')}</span><span className="team-list-window">{t('business.team.sectionFour.pageWindow')}</span></div>}
           {state === 'ready' && lines.map((l, i) => (
             <TeamActivityLine key={`${l.kind}-${l.at}-${i}`} line={l} first={i === 0} businessName={businessName} now={now} />
           ))}

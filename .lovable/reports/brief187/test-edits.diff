@@ -1,0 +1,35 @@
+diff --git a/src/test/brief186.test.tsx b/src/test/brief186.test.tsx
+index 45831bf771..ed7fa0929a 100644
+--- a/src/test/brief186.test.tsx
++++ b/src/test/brief186.test.tsx
+@@ -93,7 +93,7 @@ beforeEach(() => {
+ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
+ 
+ describe('Brief 186 §1 Team activity page', () => {
+-  it('ready: one card, no kicker, every line with no cap and no footer', async () => {
++  it('ready: one card, the kicker row, every line with no cap and no footer', async () => {
+     mocks.feed = many(MAX_FEED_LINES + 12);
+     mountPage();
+     await waitFor(() => expect(state()).toBe('ready'));
+@@ -101,9 +101,10 @@ describe('Brief 186 §1 Team activity page', () => {
+     expect(card().className).toBe('team-list team-s4');
+     expect(card().querySelectorAll('[data-feed-line]')).toHaveLength(MAX_FEED_LINES + 12);
+     expect(document.querySelector('[data-feed-see-all]')).toBeNull();
+-    expect(card().querySelector('.team-request-kicker')).toBeNull();
++    expect(card().querySelectorAll('.team-request-kicker')).toHaveLength(1);
+     expect(card().querySelectorAll('.team-s4-act--first')).toHaveLength(1);
+-    expect(card().firstElementChild?.className).toContain('team-s4-act--first');
++    expect(card().firstElementChild?.className).toBe('team-request-kicker');
++    expect(card().children[1]?.className).toContain('team-s4-act--first');
+   });
+   it('reads the team feed once for this business and never the old log table', async () => {
+     mocks.feed = many(2);
+@@ -281,7 +282,7 @@ describe('Brief 186 §4 your own activity line', () => {
+     await waitFor(() => expect(line('olivia')).toBeTruthy());
+     const shown = (id: string) => { const p = row(id).querySelector('[data-team-activity]') as HTMLElement; return p.textContent!.slice(p.querySelector('.team-list-probe')!.textContent!.length); };
+     expect(shown('olivia')).toBe("You · haven't posted as Royal Example yet");
+-    expect(shown('eve')).toBe("Hasn't posted as Royal Example yet");
++    expect(shown('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
+   });
+   it('the counts line is unchanged for you and for others', async () => {
+     mocks.activity = [act('olivia', 6, 0, daysAgo(0)), act('adam', 1, 1, daysAgo(1))];

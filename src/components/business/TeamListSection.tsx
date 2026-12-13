@@ -37,15 +37,18 @@ function Avatar({ m, name, small }: { m: BusinessMember; name: string; small?: b
   </div>;
 }
 
-/** Renders `full` when it fits on one line, else `compact` (TeamSubtitle-style measurement). */
-function FitLine({ full, compact, className, testId }: { full: ReactNode; compact: ReactNode; className: string; testId?: string }) {
+/** Renders `full` when it fits on one line, else `compact` (TeamSubtitle-style measurement).
+ * Brief 187: an optional `suffix` follows either text and its width counts towards the fit;
+ * the probe still holds `full` alone. */
+function FitLine({ full, compact, className, testId, suffix }: { full: ReactNode; compact: ReactNode; className: string; testId?: string; suffix?: ReactNode }) {
   const lineRef = useRef<HTMLParagraphElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
+  const suffixRef = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {
     const line = lineRef.current; const probe = probeRef.current;
     if (!line || !probe) return;
-    const measure = () => setFits(probe.getBoundingClientRect().width <= line.clientWidth || line.clientWidth === 0);
+    const measure = () => setFits(probe.getBoundingClientRect().width + (suffixRef.current?.getBoundingClientRect().width ?? 0) <= line.clientWidth || line.clientWidth === 0);
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(line);
@@ -54,6 +57,7 @@ function FitLine({ full, compact, className, testId }: { full: ReactNode; compac
   return <p ref={lineRef} className={className} data-team-activity={testId}>
     <span ref={probeRef} className="team-list-probe" aria-hidden="true">{full}</span>
     {fits ? full : compact}
+    {suffix ? <span ref={suffixRef}>{suffix}</span> : null}
   </p>;
 }
 
@@ -143,7 +147,9 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
     }
     if (line.kind === 'neverPosted') {
       const short = shortBusinessName(businessName) ?? businessName;
-      return <FitLine className="team-list-activity" testId="never" full={<>{prefix}{t(neverKey, { business: businessName })}</>} compact={<>{prefix}{t(neverKey, { business: short })}</>} />;
+      // Brief 187 §2: a stale never-posted line ends with the same Review access link as the inactive line.
+      const review = line.stale && items.length > 0 ? <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></> : undefined;
+      return <FitLine className="team-list-activity" testId="never" full={<>{prefix}{t(neverKey, { business: businessName })}</>} compact={<>{prefix}{t(neverKey, { business: short })}</>} suffix={review} />;
     }
     if (line.kind === 'inactive') {
       const text = <>{prefix}{t(`${P}.inactive`, { count: line.weeks })}</>;

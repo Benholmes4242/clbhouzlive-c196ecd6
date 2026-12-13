@@ -627,6 +627,8 @@
       "sectionFour": {
         "rolesKicker": "[~~Whát éách rólé cán dó~~]",
         "activityKicker": "[~~Récént téám áctívíty~~]",
+        "pageKicker": "[~~Ţéáɱ áĉţíṽíţý~~]",
+        "pageWindow": "[~~Ļášţ 90 đáýš~~]",
         "abilities": {
           "post": "[~~Póst ás {{business}}~~]",
           "edit": "[~~Édít thé prófílé~~]",

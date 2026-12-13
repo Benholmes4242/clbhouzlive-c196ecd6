@@ -993,6 +993,8 @@
       "sectionFour": {
         "rolesKicker": "What each role can do",
         "activityKicker": "Recent team activity",
+        "pageKicker": "Team activity",
+        "pageWindow": "Last 90 days",
         "abilities": {
           "post": "Post as {{business}}",
           "edit": "Edit the profile",

@@ -62,7 +62,8 @@ export function activityWhen(iso: string, now: Date, locale = 'en-GB'): When {
 
 export type ActivityLine =
   | { kind: 'counts'; posts: number; replies: number; when: When | null }
-  | { kind: 'neverPosted' }
+  /** Brief 187: `stale` = not the owner and joined at least 56 calendar days ago. */
+  | { kind: 'neverPosted'; stale: boolean }
   | { kind: 'inactive'; weeks: number }
   | { kind: 'lastActive'; when: When };
 
@@ -71,7 +72,7 @@ export function activityLine(m: BusinessMember, a: TeamActivity | undefined, now
   if (a.posts_30d > 0 || a.replies_30d > 0) {
     return { kind: 'counts', posts: a.posts_30d, replies: a.replies_30d, when: a.last_active_at ? activityWhen(a.last_active_at, now) : null };
   }
-  if (!a.last_active_at) return { kind: 'neverPosted' };
+  if (!a.last_active_at) return { kind: 'neverPosted', stale: m.role !== 'owner' && !!m.created_at && calendarDays(m.created_at, now) >= 56 };
   const days = calendarDays(a.last_active_at, now);
   if (m.role !== 'owner' && days >= 56) return { kind: 'inactive', weeks: Math.floor(days / 7) };
   return { kind: 'lastActive', when: activityWhen(a.last_active_at, now) };

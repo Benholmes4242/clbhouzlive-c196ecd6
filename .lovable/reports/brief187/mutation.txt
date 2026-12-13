@@ -1,0 +1,293 @@
+
+ RUN  v3.2.4 /dev-server
+
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ❯ src/test/brief187.test.tsx (20 tests | 12 failed) 974ms
+   × Brief 187 §1 the never-posted line carries a stale flag > an editor who joined 100 days ago with no activity is stale 30ms
+     → expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: true }
+   × Brief 187 §1 the never-posted line carries a stale flag > the boundary is 56 calendar days: 56 is stale, 55 is not 2ms
+     → expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: true }
+   × Brief 187 §1 the never-posted line carries a stale flag > an admin who joined 14 days ago is not stale 2ms
+     → expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+   × Brief 187 §1 the never-posted line carries a stale flag > an owner who joined 100 days ago is never stale 1ms
+     → expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+   × Brief 187 §1 the never-posted line carries a stale flag > a missing join date is not stale 2ms
+     → expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+   ✓ Brief 187 §1 the never-posted line carries a stale flag > a member with real activity is unchanged: counts, last active and inactive exactly as before 2ms
+   × Brief 187 §2 Review access on a stale never-posted line > an owner sees "Hasn't posted as Hartwell Heath yet · Review access" and the link opens that member's menu 119ms
+     → expected 'Hasn\'t posted as Hartwell Heath yet' to be 'Hasn\'t posted as Hartwell Heath yet …' // Object.is equality
+   ✓ Brief 187 §2 Review access on a stale never-posted line > the probe still holds the sentence alone, so the fit is measured as before plus the link 75ms
+   ✓ Brief 187 §2 Review access on a stale never-posted line > the same member seen by a viewer with an empty menu has no link 61ms
+   ✓ Brief 187 §2 Review access on a stale never-posted line > an admin who joined 14 days ago has no link 31ms
+   ✓ Brief 187 §2 Review access on a stale never-posted line > an owner who joined 100 days ago keeps Brief 186's self wording and has no link 29ms
+   × Brief 187 §2 Review access on a stale never-posted line > your own stale line keeps the self wording and gains the link when your menu is not empty 37ms
+     → expected 'You · haven\'t posted as Hartwell Hea…' to be 'You · haven\'t posted as Hartwell Hea…' // Object.is equality
+   × Brief 187 §2 Review access on a stale never-posted line > the compact short-name fit still applies, with the link after it 44ms
+     → expected 'Hasn\'t posted as Royal Example yet' to be 'Hasn\'t posted as Royal Example yet ·…' // Object.is equality
+   × Brief 187 §2 Review access on a stale never-posted line > the link's width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over 64ms
+     → expected 'Hasn\'t posted as Royal Example Golf …' to be 'Hasn\'t posted as Royal Example yet ·…' // Object.is equality
+   ✓ Brief 187 §2 Review access on a stale never-posted line > the last-active and inactive lines render exactly as before 64ms
+   × Brief 187 §3 Team activity page kicker > ready: "Team activity" on the left, "Last 90 days" on the right in the window style, above the lines 217ms
+     → expected <div …(2)>…(3)</div> to be null // Object.is equality
+   × Brief 187 §3 Team activity page kicker > the words come from the keys under business.team.sectionFour 67ms
+     → expected undefined to be 'KICKERWINDOW' // Object.is equality
+   ✓ Brief 187 §3 Team activity page kicker > loading, empty and error carry no kicker 81ms
+   ✓ Brief 187 §3 Team activity page kicker > the Recent team activity card keeps its own kicker with no window 27ms
+   × Brief 187 §3 Team activity page kicker > en-XA carries both keys 17ms
+     → .toMatch() expects to receive a string, but got undefined
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §1 the never-posted line carries a stale flag > an editor who joined 100 days ago with no activity is stale
+AssertionError: expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: true }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "neverPosted",[22m
+[32m-   "stale": true,[39m
+[2m  }[22m
+
+ ❯ src/test/brief187.test.tsx:102:94
+    100|   const none = (id: string) => act(id, 0, 0, null);
+    101|   it('an editor who joined 100 days ago with no activity is stale', ()…
+    102|     expect(activityLine(m('eve', 'editor', { created_at: daysAgo(100) …
+       |                                                                                              ^
+    103|   });
+    104|   it('the boundary is 56 calendar days: 56 is stale, 55 is not', () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §1 the never-posted line carries a stale flag > the boundary is 56 calendar days: 56 is stale, 55 is not
+AssertionError: expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: true }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "neverPosted",[22m
+[32m-   "stale": true,[39m
+[2m  }[22m
+
+ ❯ src/test/brief187.test.tsx:105:93
+    103|   });
+    104|   it('the boundary is 56 calendar days: 56 is stale, 55 is not', () =>…
+    105|     expect(activityLine(m('eve', 'editor', { created_at: daysAgo(56) }…
+       |                                                                                             ^
+    106|     expect(activityLine(m('eve', 'editor', { created_at: daysAgo(55) }…
+    107|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §1 the never-posted line carries a stale flag > an admin who joined 14 days ago is not stale
+AssertionError: expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "neverPosted",[22m
+[32m-   "stale": false,[39m
+[2m  }[22m
+
+ ❯ src/test/brief187.test.tsx:109:94
+    107|   });
+    108|   it('an admin who joined 14 days ago is not stale', () => {
+    109|     expect(activityLine(m('adam', 'admin', { created_at: daysAgo(14) }…
+       |                                                                                              ^
+    110|   });
+    111|   it('an owner who joined 100 days ago is never stale', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §1 the never-posted line carries a stale flag > an owner who joined 100 days ago is never stale
+AssertionError: expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "neverPosted",[22m
+[32m-   "stale": false,[39m
+[2m  }[22m
+
+ ❯ src/test/brief187.test.tsx:112:99
+    110|   });
+    111|   it('an owner who joined 100 days ago is never stale', () => {
+    112|     expect(activityLine(m('olivia', 'owner', { created_at: daysAgo(100…
+       |                                                                                                   ^
+    113|   });
+    114|   it('a missing join date is not stale', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §1 the never-posted line carries a stale flag > a missing join date is not stale
+AssertionError: expected { kind: 'neverPosted' } to deeply equal { kind: 'neverPosted', stale: false }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "neverPosted",[22m
+[32m-   "stale": false,[39m
+[2m  }[22m
+
+ ❯ src/test/brief187.test.tsx:115:112
+    113|   });
+    114|   it('a missing join date is not stale', () => {
+    115|     expect(activityLine(m('eve', 'editor', { created_at: undefined as …
+       |                                                                                                                ^
+    116|     expect(activityLine(m('eve', 'editor', { created_at: '' }), none('…
+    117|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §2 Review access on a stale never-posted line > an owner sees "Hasn't posted as Hartwell Heath yet · Review access" and the link opens that member's menu
+AssertionError: expected 'Hasn\'t posted as Hartwell Heath yet' to be 'Hasn\'t posted as Hartwell Heath yet …' // Object.is equality
+
+Expected: [32m"Hasn't posted as Hartwell Heath yet[7m · Review access[27m"[39m
+Received: [31m"Hasn't posted as Hartwell Heath yet"[39m
+
+ ❯ src/test/brief187.test.tsx:133:25
+    131|     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: …
+    132|     await waitFor(() => expect(line('eve')).toBeTruthy());
+    133|     expect(text('eve')).toBe("Hasn't posted as Hartwell Heath yet · Re…
+       |                         ^
+    134|     expect(link('eve')?.tagName).toBe('BUTTON');
+    135|     expect(link('eve')?.className).toBe('team-list-link');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §2 Review access on a stale never-posted line > your own stale line keeps the self wording and gains the link when your menu is not empty
+AssertionError: expected 'You · haven\'t posted as Hartwell Hea…' to be 'You · haven\'t posted as Hartwell Hea…' // Object.is equality
+
+Expected: [32m"You · haven't posted as Hartwell Heath yet[7m · Review access[27m"[39m
+Received: [31m"You · haven't posted as Hartwell Heath yet"[39m
+
+ ❯ src/test/brief187.test.tsx:174:25
+    172|     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: …
+    173|     await waitFor(() => expect(line('eve')).toBeTruthy());
+    174|     expect(text('eve')).toBe("You · haven't posted as Hartwell Heath y…
+       |                         ^
+    175|   });
+    176|   it('the compact short-name fit still applies, with the link after it…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §2 Review access on a stale never-posted line > the compact short-name fit still applies, with the link after it
+AssertionError: expected 'Hasn\'t posted as Royal Example yet' to be 'Hasn\'t posted as Royal Example yet ·…' // Object.is equality
+
+Expected: [32m"Hasn't posted as Royal Example yet[7m · Review access[27m"[39m
+Received: [31m"Hasn't posted as Royal Example yet"[39m
+
+ ❯ src/test/brief187.test.tsx:182:25
+    180|     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: …
+    181|     await waitFor(() => expect(line('eve')).toBeTruthy());
+    182|     expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Rev…
+       |                         ^
+    183|   });
+    184|   it('the link\'s width counts towards the fit: a sentence that fits a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §2 Review access on a stale never-posted line > the link's width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over
+AssertionError: expected 'Hasn\'t posted as Royal Example Golf …' to be 'Hasn\'t posted as Royal Example yet ·…' // Object.is equality
+
+Expected: [32m"Hasn't posted as Royal Example [7myet · Review access[27m"[39m
+Received: [31m"Hasn't posted as Royal Example [7mGolf Club yet[27m"[39m
+
+ ❯ src/test/brief187.test.tsx:190:25
+    188|     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: …
+    189|     await waitFor(() => expect(line('eve')).toBeTruthy());
+    190|     expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Rev…
+       |                         ^
+    191|     expect(text('adam')).toBe("Hasn't posted as Royal Example Golf Clu…
+    192|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §3 Team activity page kicker > ready: "Team activity" on the left, "Last 90 days" on the right in the window style, above the lines
+AssertionError: expected <div …(2)>…(3)</div> to be null // Object.is equality
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+<div
+  class="team-s4-act team-s4-act--first"
+  data-feed-line="team_member_removed"
+>
+  <div
+    class="team-s4-tile"
+  >
+    A
+  </div>
+  <div
+    class="team-s4-tx"
+  >
+    <b
+      data-feed-actor="true"
+    >
+      Adam
+    </b>
+     
+    removed Jay
+  </div>
+  <div
+    class="team-s4-time"
+    data-feed-time="true"
+  >
+    Yesterday
+  </div>
+</div>
+
+ ❯ src/test/brief187.test.tsx:209:38
+    207|     await waitFor(() => expect(state()).toBe('ready'));
+    208|     const kicker = card().querySelector('.team-request-kicker') as HTM…
+    209|     expect(card().firstElementChild).toBe(kicker);
+       |                                      ^
+    210|     expect(kicker.children).toHaveLength(2);
+    211|     expect(kicker.children[0].textContent).toBe('Team activity');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §3 Team activity page kicker > the words come from the keys under business.team.sectionFour
+AssertionError: expected undefined to be 'KICKERWINDOW' // Object.is equality
+
+[32m- Expected:[39m 
+"KICKERWINDOW"
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ src/test/brief187.test.tsx:222:71
+    220|     wrap(<Routes><Route path="/business/:businessId/activity" element=…
+    221|     await waitFor(() => expect(state()).toBe('ready'));
+    222|     expect(card().querySelector('.team-request-kicker')?.textContent).…
+       |                                                                       ^
+    223|   });
+    224|   it('loading, empty and error carry no kicker', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/test/brief187.test.tsx > Brief 187 §3 Team activity page kicker > en-XA carries both keys
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ src/test/brief187.test.tsx:250:27
+    248|   it('en-XA carries both keys', () => {
+    249|     const xa = JSON.parse(readFileSync('src/locales/en-XA/common.json'…
+    250|     expect(xa.pageKicker).toMatch(/^\[~~.+~~\]$/);
+       |                           ^
+    251|     expect(xa.pageWindow).toMatch(/^\[~~.+90.+~~\]$/);
+    252|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 8 passed (20)
+   Start at  21:27:51
+   Duration  5.30s (transform 1.66s, setup 183ms, collect 2.71s, tests 974ms, environment 547ms, prepare 193ms)
+
