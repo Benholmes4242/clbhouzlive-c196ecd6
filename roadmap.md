@@ -293,4 +293,4 @@
 - [x] Related 6,150/6,150; s1–s4 green, each committed before the next; 13,913 / 1,134 → 13,925 / 1,135, sole delta brief178.test.tsx +12/+1. Open: nothing checked signed in or on a phone.
 
 ## Brief 179 — Own handicap: comma as the decimal point
-- [ ] Held until Brief 178's four shards finish: ownHandicapInput in golfRules.ts, HandicapSheet onChange, brief179.test.tsx, then related run, four shards, reconciliation against brief178 and report.
+- [x] Built; brief179.test.tsx 12/12, related 4,550/4,550; s1–s4 green, each committed before the next; 13,925 / 1,135 → 13,937 / 1,136, sole delta brief179.test.tsx +12/+1. Open: not checked on a European-region iPhone.

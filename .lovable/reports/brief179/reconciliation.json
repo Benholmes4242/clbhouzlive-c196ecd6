@@ -1,0 +1,38 @@
+{
+ "baseline": {
+  "brief": "brief178",
+  "tests": 13925,
+  "files": 1135
+ },
+ "result": {
+  "brief": "brief179",
+  "tests": 13937,
+  "files": 1136
+ },
+ "delta": {
+  "tests": 12,
+  "files": 1
+ },
+ "changed_files": [
+  {
+   "file": "src/test/brief179.test.tsx",
+   "before": 0,
+   "after": 12,
+   "removed": [],
+   "added": [
+    "Brief 179 1. ownHandicapInput(\" 6,4 \") is \"6.4\"",
+    "Brief 179 1. ownHandicapInput(\"\") is \"\"",
+    "Brief 179 1. ownHandicapInput(\"+1,2\") is \"+1.2\"",
+    "Brief 179 1. ownHandicapInput(\"1+2\") is \"12\"",
+    "Brief 179 1. ownHandicapInput(\"12,40\") is \"12.40\"",
+    "Brief 179 1. ownHandicapInput(\"6,4\") is \"6.4\"",
+    "Brief 179 1. ownHandicapInput(\"6,4,1\") is \"6.41\"",
+    "Brief 179 1. ownHandicapInput(\"6.4\") is \"6.4\"",
+    "Brief 179 2. typing 6,4 shows 6.4, Save is enabled and the existing handicap save writes manual_handicap_index 6.4",
+    "Brief 179 3. typing 60 still leaves Save disabled",
+    "Brief 179 4. typing +1,2 shows +1.2 and is valid",
+    "Brief 179 5. the connected sheet is unchanged: no own-handicap input and Done does not save"
+   ]
+  }
+ ]
+}
