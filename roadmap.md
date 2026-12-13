@@ -1,7 +1,7 @@
 # Brief 176 — Post confirmation shows the wizard's tiles in a carousel
 - [x] OutcomeStrip replaces the photo card; six authorised test edits in test-edits.diff; brief176.test.tsx 19/19.
 - [x] Related 741/741; s1–s4 pass, each committed alone; 13,879 / 1,132 → 13,898 / 1,133, solely brief176 +19/+1; report in .lovable/reports/brief176/.
-- [ ] Waiting on Ben: weight of the red "!" (built 700; brief and mock say 800) and its label wording (built with §4's).
+- [x] Ben ruled: the red "!" stays at weight 700 and its label keeps §4's wording; both as built.
 
 # Brief 175 — Review wizard tiles match the post wizard; one viewer for both
 - [x] §1 MediaTray step1 tiles and Add take wizardTileSize geometry; §2 post wizard tile tap opens MediaPreviewViewer (floor POST_COMPOSER_Z + 2), pencil keeps the editor.
