@@ -23289,127 +23289,12 @@ export type Database = {
           youtube_handle: string | null
         }
         ComputedFields: never
-        Insert: {
-          actor_type?: string | null
-          background_image_url?: string | null
-          bio?: string | null
-          city?: string | null
-          college_id?: string | null
-          country?: string | null
-          cover_photo_url?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          eg_handicap_index?: never
-          first_name?: string | null
-          header_photo_url?: string | null
-          home_club?: string | null
-          home_club_business_id?: string | null
-          home_club_id?: string | null
-          id?: string | null
-          instagram_handle?: string | null
-          is_business_verified?: boolean | null
-          is_official_club?: boolean | null
-          is_public?: boolean | null
-          is_verified?: boolean | null
-          is_verified_business?: boolean | null
-          is_verified_golfer?: boolean | null
-          last_name?: string | null
-          manual_handicap_index?: never
-          primary_club_id?: string | null
-          profile_photo_url?: string | null
-          profile_type?: string | null
-          profile_video_thumbnail_url?: string | null
-          profile_video_url?: string | null
-          social_links?: Json | null
-          tiktok_handle?: string | null
-          twitter_handle?: string | null
-          user_type?: Database["public"]["Enums"]["user_type"] | null
-          username?: string | null
-          website_url?: string | null
-          websites?: string[] | null
-          youtube_handle?: string | null
-        }
-        Update: {
-          actor_type?: string | null
-          background_image_url?: string | null
-          bio?: string | null
-          city?: string | null
-          college_id?: string | null
-          country?: string | null
-          cover_photo_url?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          eg_handicap_index?: never
-          first_name?: string | null
-          header_photo_url?: string | null
-          home_club?: string | null
-          home_club_business_id?: string | null
-          home_club_id?: string | null
-          id?: string | null
-          instagram_handle?: string | null
-          is_business_verified?: boolean | null
-          is_official_club?: boolean | null
-          is_public?: boolean | null
-          is_verified?: boolean | null
-          is_verified_business?: boolean | null
-          is_verified_golfer?: boolean | null
-          last_name?: string | null
-          manual_handicap_index?: never
-          primary_club_id?: string | null
-          profile_photo_url?: string | null
-          profile_type?: string | null
-          profile_video_thumbnail_url?: string | null
-          profile_video_url?: string | null
-          social_links?: Json | null
-          tiktok_handle?: string | null
-          twitter_handle?: string | null
-          user_type?: Database["public"]["Enums"]["user_type"] | null
-          username?: string | null
-          website_url?: string | null
-          websites?: string[] | null
-          youtube_handle?: string | null
-        }
         Relationships: [
-          {
-            foreignKeyName: "fk_user_profiles_home_club"
-            columns: ["home_club_id"]
-            isOneToOne: false
-            referencedRelation: "course_pooling_watch"
-            referencedColumns: ["golf_course_id"]
-          },
-          {
-            foreignKeyName: "fk_user_profiles_home_club"
-            columns: ["home_club_id"]
-            isOneToOne: false
-            referencedRelation: "golf_courses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "fk_user_profiles_home_club"
-            columns: ["home_club_id"]
-            isOneToOne: false
-            referencedRelation: "stat_browse_base"
-            referencedColumns: ["course_id"]
-          },
           {
             foreignKeyName: "user_profiles_college_id_fkey"
             columns: ["college_id"]
             isOneToOne: false
             referencedRelation: "college_media"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_profiles_home_club_business_id_fkey"
-            columns: ["home_club_business_id"]
-            isOneToOne: false
-            referencedRelation: "business_accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_profiles_primary_club_id_fkey"
-            columns: ["primary_club_id"]
-            isOneToOne: false
-            referencedRelation: "golf_clubs"
             referencedColumns: ["id"]
           },
         ]
@@ -24565,6 +24450,10 @@ export type Database = {
       }
       can_view_handicap: {
         Args: { _target: string; _viewer: string }
+        Returns: boolean
+      }
+      can_view_played_courses: {
+        Args: { p_owner: string; p_viewer?: string }
         Returns: boolean
       }
       can_view_top_ten: {
