@@ -1,7 +1,8 @@
 # Brief 187 — Team page fixes, phase one (part 2): honest activity lines
 - [x] Ben ruled "Yes, update both": the kicker case and the compact never-posted case in brief186.test.tsx updated; diff in .lovable/reports/brief187/test-edits.diff.
 - [x] §1 stale flag, §2 Review access on stale never-posted lines (link width counts towards the fit), §3 kicker "Team activity" / "Last 90 days"; brief187.test.tsx 20/20, 12 fail without the change; focused 191/191 (11 files); typecheck exit 0; commit d4caf7ca0a.
-- [ ] Related run in progress (files in /tmp/b187-files.txt), then s1–s4, each JSON committed alone; reconcile against Brief 186's totals; report in .lovable/reports/brief187/.
+- [x] Related run: 8,110/8,110 across 548 files (scope in /tmp/b187-files.txt).
+- [ ] s1–s4, each JSON committed alone; reconcile against Brief 186's totals; report in .lovable/reports/brief187/.
 
 # Brief 186 — Team page fixes, phase one (part 1)
 - [x] §1 Team activity page on the team feed (shared TeamActivityLine, old log hook deleted); §2 "Your followers"; §3 invite row from its key; §4 self lines; §5 quiet items red.
