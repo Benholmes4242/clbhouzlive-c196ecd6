@@ -1,3 +1,9 @@
+# Brief 186 — Team page fixes, phase one (part 1)
+- [x] §1 Team activity page on the team feed (shared TeamActivityLine, old log hook deleted); §2 "Your followers"; §3 invite row from its key; §4 self lines; §5 quiet items red.
+- [x] Two authorised cb79 edits in test-edits.diff; brief186.test.tsx 25/25, 21 fail without the change; focused 170/170; typecheck exit 0.
+- [ ] Related run, then s1–s4, each JSON committed alone; reconcile against 14,044 / 1,142; report in .lovable/reports/brief186/.
+- [ ] Ben: whether get_business_team_feed caps its events (its definition is not in the project; not read, no SQL run).
+
 # Brief 180 — Comment notifications open the comment itself (reviews and rounds)
 - [x] §1 links (client and push router), §2 review card opens with its comments, §3 round sheet scrolls to the comment; no existing test edited; brief180.test.tsx 24/24.
 - [x] Related 2,759/2,759; s1–s4 pass, each committed alone; 13,937 / 1,136 → 13,961 / 1,137, solely brief180 +24/+1; report in .lovable/reports/brief180/.

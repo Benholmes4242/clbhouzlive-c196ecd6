@@ -35,6 +35,23 @@ export function TeamRoleTable({ businessName, viewerRole }: { businessName: stri
   </>;
 }
 
+/** Brief 186: the one feed line (tile, bold actor, sentence, time), shared by
+ * TeamActivityCard and the Team activity page so the two cannot drift. */
+export function TeamActivityLine({ line: l, first, businessName, now }: { line: FeedLine; first: boolean; businessName: string; now: Date }) {
+  const { t } = useTranslation('common');
+  const time: TimeLabel = feedTime(l.at, now);
+  const timeText = time.key === 'hours' ? t(`${P}.time.hours`, { count: time.count }) : 'text' in time ? time.text : t(`${P}.time.${time.key}`);
+  const role = l.role ? t(`business.team.sectionTwo.roles.${l.role}`) : '';
+  const folded = l.count > 1 ? '_folded' : '';
+  const sentence = t(`${P}.kinds.${l.kind}${folded}`, { business: businessName, person: l.person ?? '', role, count: l.count });
+  const name = l.isViewer ? t(`${P}.you`) : l.actorName;
+  return <div className={`team-s4-act${first ? ' team-s4-act--first' : ''}`} data-feed-line={l.kind}>
+    <div className="team-s4-tile">{l.avatarUrl ? <img src={l.avatarUrl} alt="" /> : teamInitials(l.actorName || '')}</div>
+    <div className="team-s4-tx"><b data-feed-actor>{name}</b> {sentence}</div>
+    <div className="team-s4-time" data-feed-time>{timeText}</div>
+  </div>;
+}
+
 export function TeamActivityCard({ businessId, businessName, canManage, viewerId }: { businessId: string; businessName: string; canManage: boolean; viewerId: string | null | undefined }) {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
@@ -44,22 +61,9 @@ export function TeamActivityCard({ businessId, businessName, canManage, viewerId
   if (!all.length) return null;
   const lines = all.slice(0, MAX_FEED_LINES);
   const now = new Date();
-  const timeText = (l: TimeLabel) => l.key === 'hours' ? t(`${P}.time.hours`, { count: l.count }) : 'text' in l ? l.text : t(`${P}.time.${l.key}`);
-  const sentence = (l: FeedLine) => {
-    const role = l.role ? t(`business.team.sectionTwo.roles.${l.role}`) : '';
-    const folded = l.count > 1 ? '_folded' : '';
-    return t(`${P}.kinds.${l.kind}${folded}`, { business: businessName, person: l.person ?? '', role, count: l.count });
-  };
   return <section className="team-list team-s4" data-team-activity-card>
     <div className="team-request-kicker">{t(`${P}.activityKicker`)}</div>
-    {lines.map((l, i) => {
-      const name = l.isViewer ? t(`${P}.you`) : l.actorName;
-      return <div key={`${l.kind}-${l.at}-${i}`} className={`team-s4-act${i === 0 ? ' team-s4-act--first' : ''}`} data-feed-line={l.kind}>
-        <div className="team-s4-tile">{l.avatarUrl ? <img src={l.avatarUrl} alt="" /> : teamInitials(l.actorName || '')}</div>
-        <div className="team-s4-tx"><b data-feed-actor>{name}</b> {sentence(l)}</div>
-        <div className="team-s4-time" data-feed-time>{timeText(feedTime(l.at, now))}</div>
-      </div>;
-    })}
+    {lines.map((l, i) => <TeamActivityLine key={`${l.kind}-${l.at}-${i}`} line={l} first={i === 0} businessName={businessName} now={now} />)}
     {all.length > MAX_FEED_LINES && <button type="button" className="team-s4-foot" data-feed-see-all onClick={() => navigate(`/business/${businessId}/activity`)}>
       {t(`${P}.seeAll`)}<ChevronRight size={14} />
     </button>}

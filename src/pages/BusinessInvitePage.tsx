@@ -356,7 +356,7 @@ export default function BusinessInvitePage() {
         {showSuggestions && followers.length > 0 && (
           <section>
             <h2 style={{ ...headingStyle, color: INK }}>
-              {t('business.team.sectionFive.followGroup', { business: businessName, defaultValue: `Follow ${businessName}` })}
+              {t('business.team.sectionFive.followGroup', { defaultValue: 'Your followers' })}
             </h2>
             <div style={cardStyle}>
               {followers.map((s, i) => renderPersonRow(

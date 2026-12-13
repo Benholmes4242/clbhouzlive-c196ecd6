@@ -903,6 +903,8 @@
         "activeWhen": "active {{when}}",
         "lastActive": "Last active {{when}}",
         "neverPosted": "Hasn't posted as {{business}} yet",
+        "lastActiveSelf": "last active {{when}}",
+        "neverPostedSelf": "haven't posted as {{business}} yet",
         "inactive_one": "Not active in {{count}} week",
         "inactive_other": "Not active in {{count}} weeks",
         "reviewAccess": "Review access",
@@ -1033,7 +1035,7 @@
         "title": "Invite to team",
         "searchPlaceholder": "Name, @handle or email",
         "homeClubGroup": "Home club: {{club}}",
-        "followGroup": "Follow {{business}}",
+        "followGroup": "Your followers",
         "playsHere": "plays here",
         "onTheTeam": "On the team",
         "invitePending": "Invite pending",
@@ -1052,8 +1054,13 @@
       },
       "inviteRow": {
         "title": "Invite someone",
-        "sub": "Admin, editor or analyst",
+        "sub": "Admin, editor, analyst or profile only",
         "locked": "Unlocks when your claim is approved"
+      },
+      "activityPage": {
+        "title": "Team activity",
+        "loadFailed": "Couldn't load team activity",
+        "empty": "No team activity yet."
       }
     },
     "hero": {

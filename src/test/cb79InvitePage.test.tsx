@@ -100,7 +100,7 @@ describe('CB79 suggestions', () => {
     mount();
     const headings = await screen.findAllByRole('heading');
     const texts = headings.map((h) => h.textContent);
-    expect(texts).toEqual(['Home club: Hartwell Heath', 'Follow Hartwell Heath']);
+    expect(texts).toEqual(['Home club: Hartwell Heath', 'Your followers']);
     expect(screen.getByText('Olivia Brennan')).toBeTruthy();
     expect(screen.getByText('@oliviab · plays here')).toBeTruthy();
     // CB79.1: follower rows carry only the handle; the heading says why.
@@ -126,7 +126,7 @@ describe('CB79 suggestions', () => {
   it('skips a group with nobody in it', async () => {
     mocks.suggestions = SUGGESTIONS.filter((s) => s.reason === 'follower');
     mount();
-    await screen.findByText('Follow Hartwell Heath');
+    await screen.findByText('Your followers');
     expect(screen.queryByText('Home club: Hartwell Heath')).toBeNull();
   });
 

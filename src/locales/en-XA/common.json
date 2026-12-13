@@ -537,6 +537,8 @@
         "activeWhen": "[~~áçţívé {{when}}~~]",
         "lastActive": "[~~Ĺášţ áçţívé {{when}}~~]",
         "neverPosted": "[~~Ĥášñ'ţ póšţéd áš {{business}} ýéţ~~]",
+        "lastActiveSelf": "[~~ļášţ áĉţíṽé {{when}}~~]",
+        "neverPostedSelf": "[~~ĥáṽéñ'ţ ƥőšţéđ áš {{business}} ýéţ~~]",
         "inactive_one": "[~~Ñóţ áçţívé íñ {{count}} wéék~~]",
         "inactive_other": "[~~Ñóţ áçţívé íñ {{count}} wéékš~~]",
         "reviewAccess": "[~~Ŕévíéw áççéšš~~]",
@@ -667,7 +669,7 @@
         "title": "[~~Ínvíté tó téám~~]",
         "searchPlaceholder": "[~~Námé, @hándlé ór émáíl~~]",
         "homeClubGroup": "[~~Hómé clúb: {{club}}~~]",
-        "followGroup": "[~~Fóllów {{business}}~~]",
+        "followGroup": "[~~Ýőúř ƒőļļőŵéřš~~]",
         "playsHere": "[~~pláys héré~~]",
         "onTheTeam": "[~~Ón thé téám~~]",
         "invitePending": "[~~Ínvíté péndíng~~]",
@@ -686,8 +688,13 @@
       },
       "inviteRow": {
         "title": "[~~Íñṽíţé šőɱéőñé~~]",
-        "sub": "[~~Áđɱíñ, éđíţőř őř áñáļýšţ~~]",
+        "sub": "[~~Áđɱíñ, éđíţőř, áñáļýšţ őř ƥřőƒíļé őñļý~~]",
         "locked": "[~~Úñļőĉķš ŵĥéñ ýőúř ĉļáíɱ íš áƥƥřőṽéđ~~]"
+      },
+      "activityPage": {
+        "title": "[~~Ţéáɱ áĉţíṽíţý~~]",
+        "loadFailed": "[~~Ĉőúļđñ'ţ ļőáđ ţéáɱ áĉţíṽíţý~~]",
+        "empty": "[~~Ñő ţéáɱ áĉţíṽíţý ýéţ.~~]"
       }
     },
     "hero": {

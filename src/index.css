@@ -803,6 +803,8 @@
 .team-s4-tx { flex: 1; min-width: 0; }
 .team-s4-tx b { color: var(--team-ink); font-weight: 600; }
 .team-s4-time { margin-left: auto; flex: none; font-size: 11.5px; color: var(--team-dim); padding-left: 10px; white-space: nowrap; }
+/* Brief 186: the Team activity page's one empty line. */
+.team-s4-empty { margin: 0; padding: 10px 0; font-size: 13px; line-height: 1.4; color: var(--team-muted); }
 .team-s4-foot { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 0 8px; border: 0; border-top: 1px solid var(--team-hairline); background: none; font-size: 13px; font-weight: 600; color: var(--team-muted); }
 .team-s4-foot svg { color: rgba(248,250,252,0.28); }
 /* CB76: section two, the team list and its sheets. No amber, no red. */
@@ -844,7 +846,7 @@
 .team-list-sheet-head span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--team-muted); }
 .team-list-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; border: 0; border-top: 1px solid var(--team-hairline); background: none; text-align: left; font-size: 15px; font-weight: 600; color: var(--team-ink); }
 .team-list-item:disabled { opacity: 1; }
-.team-list-item--quiet { color: var(--team-muted); }
+.team-list-item--quiet { color: #FF6B6B; }
 .team-list-item-label { display: block; padding: 8px 0; }
 .team-list-item-sub { display: block; font-size: 12px; font-weight: 500; color: var(--team-dim); margin-top: 2px; }
 .team-list-item-value { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 500; color: var(--team-muted); }

@@ -1,110 +1,72 @@
-import { useParams } from 'react-router-dom';
-import { CheckCircle2, Users, FileText, Settings, Clock } from 'lucide-react';
+import { useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useBusinessActivityLog, getActivityDescription, BusinessActivityLogEntry } from '@/hooks/useBusinessActivityLog';
-import { isToday, isYesterday, startOfDay } from 'date-fns';
-import { formatMonthLongDayYear, formatTimeHm } from '@/i18n/format';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
+import { TeamSubtitle } from '@/components/business/TeamSummary';
+import { TeamActivityLine } from '@/components/business/TeamRolesActivity';
+import { feedLines } from '@/components/business/teamFeed';
+import { useBusinessMembership } from '@/hooks/useBusinessMembership';
+import { useBusinessProfile } from '@/hooks/useBusinessProfile';
+import { useBusinessTeamFeed } from '@/hooks/useBusinessTeamFeed';
+import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
+import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 
-const iconMap = {
-  verification: CheckCircle2,
-  team: Users,
-  profile: FileText,
-  settings: Settings,
-};
+/** Brief 186 §1: "See all activity". The same read and the same line as the
+ * Recent team activity card (useBusinessTeamFeed + feedLines + TeamActivityLine),
+ * every line, no cap. Owners and admins only: the feed refuses everyone else,
+ * so anyone else is sent back to the Team page once membership has settled. */
 
-function groupByDate(entries: BusinessActivityLogEntry[]) {
-  const groups: Record<string, BusinessActivityLogEntry[]> = {};
-
-  entries.forEach((entry) => {
-    const date = startOfDay(new Date(entry.created_at)).toISOString();
-    if (!groups[date]) groups[date] = [];
-    groups[date].push(entry);
-  });
-
-  return Object.entries(groups).sort(([a], [b]) => new Date(b).getTime() - new Date(a).getTime());
-}
-
-function formatDateHeader(dateStr: string) {
-  const date = new Date(dateStr);
-  if (isToday(date)) return 'Today';
-  if (isYesterday(date)) return 'Yesterday';
-  return formatMonthLongDayYear(date);
-}
+const P = 'business.team.activityPage';
 
 export default function BusinessActivityPage() {
   const { businessId } = useParams<{ businessId: string }>();
-  const { data: activities, isLoading, isError, refetch } = useBusinessActivityLog(businessId);
+  const navigate = useNavigate();
+  const { t } = useTranslation('common');
+
+  useHideBottomNav();
+
+  const membership = useBusinessMembership(businessId);
+  const { data: business } = useBusinessProfile(businessId);
+  const { user } = useSupabaseSession();
+  const canManage = !!membership.data?.canManage;
+  const settled = !membership.isPending;
+  const feed = useBusinessTeamFeed(businessId, canManage);
+
+  useEffect(() => {
+    if (businessId && settled && !canManage) navigate(`/business/${businessId}/team`, { replace: true });
+  }, [businessId, settled, canManage, navigate]);
 
   if (!businessId) return null;
 
-  const groupedActivities = activities ? groupByDate(activities) : [];
+  const businessName = business?.name || '';
+  const lines = feed.isSuccess ? feedLines(feed.data, user?.id) : [];
+  const state = !settled || !canManage || feed.isPending ? 'loading' : feed.isError ? 'error' : lines.length ? 'ready' : 'empty';
+  const now = new Date();
 
   return (
-    <ManagePageShell title="Activity">
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        {isLoading ? (
-          <div className="space-y-3">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-16 rounded-sq-md" />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="text-center py-12">
-            <p className="font-medium text-sm">Couldn't load activity</p>
-            <p className="text-sm text-muted-foreground mt-1">Check your connection and try again.</p>
-            <Button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-4 rounded-full text-white font-bold"
-              style={{ background: '#F7931E', border: 'none' }}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : groupedActivities.length === 0 ? (
-          <div className="text-center py-12">
-            <Clock className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
-            <p className="text-muted-foreground">No activity yet</p>
-            <p className="text-sm text-muted-foreground/70">Actions will appear here</p>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            {groupedActivities.map(([date, entries]) => (
-              <section key={date}>
-                <h2 className="text-sm font-medium text-muted-foreground mb-3">
-                  {formatDateHeader(date)}
-                </h2>
-                <div className="space-y-1">
-                  {entries.map((entry) => {
-                    const { title, description, icon } = getActivityDescription(entry);
-                    const Icon = iconMap[icon];
-
-                    return (
-                      <div
-                        key={entry.id}
-                        className="flex items-start gap-3 p-3 rounded-sq-md hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="h-9 w-9 rounded-sq-sm bg-muted flex items-center justify-center shrink-0">
-                          <Icon className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm">{title}</p>
-                          <p className="text-sm text-muted-foreground truncate">{description}</p>
-                        </div>
-                        <span className="text-xs text-muted-foreground shrink-0">
-                          {formatTimeHm(entry.created_at)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
+    <ManagePageShell title={t(`${P}.title`)} subtitle={business?.name ? <TeamSubtitle name={business.name} /> : undefined}>
+      <main className="px-4 pb-0 max-w-lg mx-auto">
+        <section className="team-list team-s4" data-team-activity-page={state}>
+          {state === 'loading' && [0, 1, 2, 3, 4].map(i => (
+            <div key={i} className={`team-s4-act${i === 0 ? ' team-s4-act--first' : ''}`} data-team-activity-skeleton>
+              <div className="team-s4-tile" style={{ width: 34, height: 34, borderRadius: 11, background: 'var(--team-hairline)' }} />
+              <div className="team-s4-tx" style={{ alignSelf: 'center' }}><div className="team-summary-skeleton-bar" /></div>
+            </div>
+          ))}
+          {state === 'error' && (
+            <div className="team-list-error">
+              <p className="team-list-error-title">{t(`${P}.loadFailed`)}</p>
+              <p className="team-list-error-line">{t('business.team.sectionTwo.loadFailedLine')}</p>
+              <Button variant="ghost" className="team-request-pill team-request-pill--approve team-list-retry" onClick={() => { void feed.refetch(); }}>{t('business.team.sectionTwo.retry')}</Button>
+            </div>
+          )}
+          {state === 'empty' && <p className="team-s4-empty" data-team-activity-empty>{t(`${P}.empty`)}</p>}
+          {state === 'ready' && lines.map((l, i) => (
+            <TeamActivityLine key={`${l.kind}-${l.at}-${i}`} line={l} first={i === 0} businessName={businessName} now={now} />
+          ))}
+        </section>
+      </main>
     </ManagePageShell>
   );
 }

@@ -128,7 +128,10 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
   const whenText = (w: When) => w.key === 'weekday' ? w.day : w.key === 'weeksAgo' ? t(`${P}.when.weeksAgo`, { count: w.count }) : t(`${P}.when.${w.key}`);
 
   const renderLine3 = (m: BusinessMember, line: ActivityLine, items: MenuItem[]) => {
-    const prefix = isSelf(m) ? t(`${P}.youPrefix`) : '';
+    const self = isSelf(m);
+    const prefix = self ? t(`${P}.youPrefix`) : '';
+    // Brief 186 §4: after "You · " the last-active and never-posted lines read in the second person.
+    const neverKey = self ? `${P}.neverPostedSelf` : `${P}.neverPosted`;
     if (line.kind === 'counts') {
       const parts: ReactNode[] = [];
       if (line.posts > 0) parts.push(<span key="p"><b>{line.posts}</b> {t(`${P}.posts`, { count: line.posts })}</span>);
@@ -140,13 +143,13 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
     }
     if (line.kind === 'neverPosted') {
       const short = shortBusinessName(businessName) ?? businessName;
-      return <FitLine className="team-list-activity" testId="never" full={<>{prefix}{t(`${P}.neverPosted`, { business: businessName })}</>} compact={<>{prefix}{t(`${P}.neverPosted`, { business: short })}</>} />;
+      return <FitLine className="team-list-activity" testId="never" full={<>{prefix}{t(neverKey, { business: businessName })}</>} compact={<>{prefix}{t(neverKey, { business: short })}</>} />;
     }
     if (line.kind === 'inactive') {
       const text = <>{prefix}{t(`${P}.inactive`, { count: line.weeks })}</>;
       return <p className="team-list-activity" data-team-activity="inactive">{text}{items.length > 0 && <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></>}</p>;
     }
-    return <p className="team-list-activity" data-team-activity="last">{prefix}{t(`${P}.lastActive`, { when: whenText(line.when) })}</p>;
+    return <p className="team-list-activity" data-team-activity="last">{prefix}{t(self ? `${P}.lastActiveSelf` : `${P}.lastActive`, { when: whenText(line.when) })}</p>;
   };
 
   const s = sheet?.member;
@@ -291,7 +294,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
         <span className="team-list-invite-tile" aria-hidden="true"><Plus size={18} strokeWidth={1.9} /></span>
         <div className="team-list-person">
           <div className="team-list-invite-title">{t('business.team.inviteRow.title', { defaultValue: 'Invite someone' })}</div>
-          <p className="team-list-invite-sub">{inviteLocked ? t('business.team.inviteRow.locked', { defaultValue: 'Unlocks when your claim is approved' }) : 'Admin, editor, analyst or profile only'}</p>
+          <p className="team-list-invite-sub">{inviteLocked ? t('business.team.inviteRow.locked', { defaultValue: 'Unlocks when your claim is approved' }) : t('business.team.inviteRow.sub', { defaultValue: 'Admin, editor, analyst or profile only' })}</p>
         </div>
         {inviteLocked ? <Lock className="team-list-invite-end" size={16} aria-hidden="true" /> : <ChevronRight className="team-list-invite-end" size={18} aria-hidden="true" />}
       </div>
