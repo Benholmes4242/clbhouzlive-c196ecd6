@@ -1,0 +1,38 @@
+{
+ "baseline": {
+  "brief": "brief182",
+  "tests": 13984,
+  "files": 1139
+ },
+ "after": {
+  "tests": 13998,
+  "files": 1140
+ },
+ "delta_tests": 14,
+ "delta_files": 1,
+ "failed": 0,
+ "files_changed": {
+  "src/test/brief183.test.tsx": {
+   "before": 0,
+   "after": 14,
+   "added": [
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion Edit profile settings as admin has no Delete business row (unchanged)",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion Edit profile settings for another business as owner keeps the Delete business row",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion Edit profile settings for the clbhouz id as owner has no Delete business row",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion header menu as admin has no Delete, for either business",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion header menu for any other business as owner: Share and Delete",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion header menu for the clbhouz id as owner: Share present, Delete absent",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion the protected id is the clbhouz account and nothing else",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion useDeleteBusiness rejects the clbhouz id without calling the rpc",
+    "Brief 183 \u00a71 the clbhouz account is never offered for deletion useDeleteBusiness still calls soft_delete_business for any other id",
+    "Brief 183 \u00a72 verified tick sits on the name line the badge wrapper has self-center and not self-start",
+    "Brief 183 \u00a73 Golf Club location fields an English club: no city, the county as region, United Kingdom, GB",
+    "Brief 183 \u00a73 Golf Club location fields an Irish club: Ireland and \"Leinster, Ireland\"",
+    "Brief 183 \u00a73 Golf Club location fields no resolvable code with a continental group: never \"Continental Europe\"",
+    "Brief 183 \u00a73 Golf Club location fields no resolvable code: country is empty, never the region group"
+   ],
+   "removed": []
+  }
+ },
+ "files_identical_by_name": 1139
+}

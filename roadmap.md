@@ -312,4 +312,4 @@
 
 ## Brief 183 — Your businesses page fixes (phase one)
 - [x] §1 clbhouz account never offered for deletion (header menu, command card, edit settings, useDeleteBusiness backstop); §2 tick self-center; §3 Golf Club location fields; brief183.test.tsx 14/14 (8 fail without the change). No existing test edited.
-- [ ] Related run, s1–s4 (each committed before the next), reconciliation against brief182 (13,984 / 1,139), report.
+- [x] Related 746/746; s1–s4 green, each committed before the next; 13,984 / 1,139 → 13,998 / 1,140, sole delta brief183.test.tsx +14/+1. Open: nothing checked signed in or on a phone; existing wrong rows are Ben's server repair.
