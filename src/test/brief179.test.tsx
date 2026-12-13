@@ -62,9 +62,9 @@ describe('Brief 179', () => {
     fireEvent.click(done()); expect(h.save).not.toHaveBeenCalled();
     typeHcp('6,0'); expect(box().value).toBe('6.0'); expect(done()).toBeEnabled();
   });
-  it('4. typing +1,2 shows +1.2 and is valid', async () => {
+  it('4. typing +1,2 turns the plus switch on, shows 1.2 and saves +1.2', async () => {
     mount(); open('handicap'); typeHcp('+1,2');
-    expect(box().value).toBe('+1.2'); expect(validOwnHandicap(box().value)).toBe(true); expect(done()).toBeEnabled();
+    expect(box().value).toBe('1.2'); expect(screen.getByRole('switch', { name: 'Plus handicap' })).toHaveAttribute('aria-checked', 'true'); expect(done()).toBeEnabled();
     fireEvent.click(done()); await waitFor(() => expect(h.save).toHaveBeenCalledWith('handicap', { handicapIndex: '+1.2' }));
   });
   it('5. the connected sheet is unchanged: no own-handicap input and Done does not save', () => {

@@ -135,9 +135,12 @@ export const EditProfileGolf = forwardRef<GolfActions, Props>(function EditProfi
 });
 
 function HandicapSheet(p: { connected: boolean; value: number | null; own: string; body: string; syncedAt: string | null; busy: boolean; visibility: VisibilityLevel; visibilityBusy: boolean; onVisibility: (value: VisibilityLevel) => void; onClose: () => void; onNavigate: (path: string) => void; onSave: (value: string) => Promise<void> }) {
-  const [value, setValue] = useState(p.own);
+  /* Brief 182 — the number keypad has no "+" key, so the sign is a switch. */
+  const [plus, setPlus] = useState(p.own.startsWith('+'));
+  const [digits, setDigits] = useState(p.own.replace(/^\+/, ''));
+  const saved = (plus && digits ? '+' : '') + digits;
   const who = <WhoCanSee options={HANDICAP_VISIBILITY_OPTIONS} value={p.visibility} disabled={p.visibilityBusy} onChoose={p.onVisibility} />;
-  return <BizcSheet appearance="ep167" title="Handicap" testId="ep-sheet-handicap" onDone={p.onClose} actionDisabled={p.busy || (!p.connected && !validOwnHandicap(value))} onAction={p.connected || value === p.own ? p.onClose : () => void p.onSave(value)}>
+  return <BizcSheet appearance="ep167" title="Handicap" testId="ep-sheet-handicap" onDone={p.onClose} actionDisabled={p.busy || (!p.connected && !validOwnHandicap(saved))} onAction={p.connected || saved === p.own ? p.onClose : () => void p.onSave(saved)}>
     {p.connected ? <>
       <div className="ep7-tile ep7-index"><b className="ep7-big1">{p.value == null ? '—' : formatHcp(p.value)}</b><span>{p.body}{syncLabel(p.syncedAt) && ` · ${syncLabel(p.syncedAt)}`}</span></div>
       <div className="ep7-tile">{[['View full stats', '/handicap'], ['Manage connection', '/manage/handicap']].map(([label, path]) => <button key={path} type="button" className="ep7-lrow" onClick={() => p.onNavigate(path)}><span className="ep7-lrow-lb">{label}</span><ChevronRight size={16} aria-hidden="true" /></button>)}</div>
@@ -145,7 +148,10 @@ function HandicapSheet(p: { connected: boolean; value: number | null; own: strin
     </> : <>
       <p className="ep7-lead">Connect your official handicap and every round comes in, hole by hole.</p>
       <button type="button" className="ep7-wbtn" onClick={() => p.onNavigate('/manage/handicap')}>Connect your handicap</button>
-      <label className="ep7-tile ep7-fld" style={{ marginTop: 12 }}><span className="ep7-lab">Or enter your own</span><span className="ep7-in"><input aria-label="Your own handicap" inputMode="decimal" value={value} placeholder="e.g. 12.4 or +1.2" onChange={e => setValue(ownHandicapInput(e.target.value))} /></span></label>
+      <div className="ep7-tile ep7-fld" style={{ marginTop: 12 }}>
+        <label style={{ display: 'block' }}><span className="ep7-lab">Or enter your own</span><span className="ep7-in">{plus && <span className="ep7-plus-sign" aria-hidden="true">+</span>}<input aria-label="Your own handicap" inputMode="decimal" value={digits} placeholder={plus ? 'e.g. 1.2' : 'e.g. 12.4'} onChange={e => { const raw = ownHandicapInput(e.target.value); if (raw.startsWith('+')) { setPlus(true); setDigits(raw.slice(1)); } else setDigits(raw); }} /></span></label>
+        <div className="ep7-plus"><span><b>Plus handicap</b><small>Better than scratch</small></span><button type="button" role="switch" aria-checked={plus} aria-label="Plus handicap" className="bizc-switch" disabled={p.busy} onClick={() => setPlus(v => !v)}><i aria-hidden="true" /></button></div>
+      </div>
       <p className="ep7-note">You can connect your official handicap from here any time.</p>
       {who}
     </>}

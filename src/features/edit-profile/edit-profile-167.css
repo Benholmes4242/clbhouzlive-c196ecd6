@@ -114,6 +114,10 @@
 .ep7-in input,.ep7-soc input{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:0;padding:0;color:#F8FAFC;font-size:16px;font-weight:600;font-family:inherit;caret-color:#F8FAFC}
 .ep7-in input::placeholder{color:rgba(248,250,252,.3);font-weight:500}
 .ep7-in input[readonly]{color:rgba(248,250,252,.62)}
+.ep7-plus{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px -14px -11px;padding:11px 14px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.ep7-plus b{display:block;font-size:14px;font-weight:600;color:#F8FAFC}
+.ep7-plus small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:rgba(248,250,252,.5)}
+.ep7-plus-sign{font-size:16px;font-weight:600;color:#F8FAFC;margin-right:-5px}
 .ep7-at{color:rgba(248,250,252,.42)}
 .ep7-clear{display:flex;margin-left:auto;padding:0;border:0;background:none;color:rgba(248,250,252,.42);cursor:pointer;flex:none}
 .ep7-ta{display:block;width:100%;min-height:128px;margin:0;padding:0;background:transparent;border:0;outline:0;resize:none;color:#F8FAFC;font-size:15.5px;font-weight:500;line-height:1.5;font-family:inherit;caret-color:#F8FAFC}
