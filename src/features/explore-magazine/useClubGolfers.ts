@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { readClubGolfers } from '@/lib/profiles/profileReads';
 
 import { isClubRecordCategory, type ClubRecordCategory } from './clubGolferRecords';
 
@@ -49,14 +50,10 @@ export function useClubGolfers(viewerId: string | undefined, clubId: string | nu
     enabled: on,
     staleTime: 10 * 60_000,
     queryFn: async () => {
-      const { data: people, error: peopleError } = await supabase
-        .from('user_profiles')
-        .select('id, display_name, username, profile_photo_url, created_at')
-        .eq('primary_club_id', clubId as string)
-        .is('deleted_at', null)
-        .neq('id', viewerId as string)
-        .limit(40);
-      if (peopleError) throw peopleError;
+      /* Brief 173: get_club_golfers returns the active members whose home club
+         is this club, newest first, without the viewer and without anyone
+         whose home club choice hides it from the viewer. */
+      const people = await readClubGolfers(clubId as string, 40);
       const ids = (people ?? []).map((row) => row.id as string);
       if (ids.length === 0) return [];
 

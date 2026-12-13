@@ -17,8 +17,10 @@
  *     can_view_handicap allows, gender and the pending club name only for
  *     yourself or an admin. A hidden value is null, exactly like "no value".
  *   - adminReadProfiles    → admin_get_user_profiles(p_ids): full rows, admins only.
+ *   - readClubGolfers      → get_club_golfers(p_club_id, p_limit): the members at
+ *     a club, the one read that used to filter on primary_club_id.
  *
- * The three functions are typed here because the generated types file does not
+ * The four functions are typed here because the generated types file does not
  * carry them and is never edited by hand.
  */
 import { supabase } from '@/integrations/supabase/client';
@@ -114,4 +116,20 @@ export async function adminReadProfiles(ids: readonly (string | null | undefined
     out.push(...rows<ProfileRow>(data));
   }
   return out;
+}
+
+export interface ClubGolferRow {
+  id: string;
+  display_name: string | null;
+  username: string | null;
+  profile_photo_url: string | null;
+  created_at: string | null;
+}
+
+/** Active members whose home club is this club, newest first: never the viewer,
+ * never a member whose home club choice hides it from the viewer. */
+export async function readClubGolfers(clubId: string, limit = 40): Promise<ClubGolferRow[]> {
+  const { data, error } = await (supabase as unknown as RpcClient).rpc('get_club_golfers', { p_club_id: clubId, p_limit: limit });
+  if (error) throw error;
+  return rows<ClubGolferRow>(data);
 }

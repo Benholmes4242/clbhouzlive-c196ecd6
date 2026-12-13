@@ -1,3 +1,9 @@
+# Brief 173 — Profile lockdown phase 2
+- [x] Inventory and move every locked user_profiles read onto get_my_profile / get_profile_private / admin_get_user_profiles; guard + tests in brief173.test.tsx.
+- [x] Ben's ruling: useClubGolfers reads get_club_golfers(p_club_id, p_limit 40); guard stays strict, one new case.
+- [ ] STOP: 26 existing tests in 8 files mocked from('user_profiles') for moved reads; waits on Ben's ruling. No test edited.
+- [ ] After the ruling: related files, shards s1–s4 (each committed alone), reconciliation against brief172 (13,793 / 1,129), report.
+
 # Brief 167 — Edit profile and sign-up set-up redesign (mock167, frames 1–39)
 - [x] §1–§11 built under ep7- classes scoped to [data-ep-profile] / data-ep167; Settings and the business editor untouched.
 - [x] Authorised edits in the eleven named files only (260/260, count unchanged); new brief167.test.tsx 42/42.

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { supabase } from '@/integrations/supabase/client';
-import { adminReadProfiles } from '@/lib/profiles/profileReads';
+import { adminReadProfiles, type ProfileRow } from '@/lib/profiles/profileReads';
 import { parseAdminOpError } from '@/features/admin/lib/parseAdminOpError';
 
 export type AppealStatus = 'pending' | 'upheld' | 'overturned';
@@ -51,9 +51,9 @@ export async function fetchAppeals(status: AppealStatus | 'all'): Promise<Appeal
     .select('id, display_name, username, profile_photo_url, is_suspended, suspended_until')
     .in('id', ids);
   // Brief 173: the suspension reason is admin-only; read it through admin_get_user_profiles.
-  const full = await adminReadProfiles(ids).catch(() => []);
-  const reasonById = new Map(full.map((p) => [p.id, p.suspension_reason ?? null]));
-  const map = new Map((profiles ?? []).map((p: any) => [p.id, { ...p, suspension_reason: reasonById.get(p.id) ?? null }]));
+  const full = await adminReadProfiles(ids).catch((): ProfileRow[] => []);
+  const reasonById = new Map<string, string | null>(full.map((p): [string, string | null] => [p.id, p.suspension_reason ?? null]));
+  const map = new Map<string, unknown>((profiles ?? []).map((p: any): [string, unknown] => [p.id, { ...p, suspension_reason: reasonById.get(p.id) ?? null }]));
 
   return rows.map((r) => ({
     ...r,

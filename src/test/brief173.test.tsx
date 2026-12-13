@@ -251,7 +251,7 @@ describe('Brief 173 useUserProfile', () => {
     expect(h.rpc).toHaveBeenCalledWith('get_my_profile', undefined);
     expect(h.rpc).not.toHaveBeenCalledWith('get_profile_private', expect.anything());
     expect(profileOps()).toEqual([]);
-    for (const [field, value] of Object.entries(OWN)) expect((result.current.data as Record<string, unknown>)[field]).toEqual(value);
+    for (const [field, value] of Object.entries(OWN)) expect((result.current.data as unknown as Record<string, unknown>)[field]).toEqual(value);
     expect(Object.keys(result.current.data ?? {}).sort()).toEqual(Object.keys(OWN).sort());
   });
   it('reads another member without star or a locked column, and takes home club and handicap from get_profile_private', async () => {
@@ -452,6 +452,15 @@ describe('Brief 173 other-member reads move to get_profile_private', () => {
     priv();
     expect(selects()).toEqual(['eg_app_connected']);
     expect(context).toMatchObject({ handicap: 14, gender: null });
+  });
+  it('useClubGolfers calls get_club_golfers with the club id and no longer reads user_profiles', async () => {
+    h.rpcs.get_club_golfers = () => ({ data: [{ id: 'them', display_name: 'Jo', username: 'jo', profile_photo_url: null, created_at: '2020-01-01T00:00:00Z' }] });
+    const { useClubGolfers } = await import('@/features/explore-magazine/useClubGolfers');
+    renderHook(() => useClubGolfers('me', 'club-1', true), { wrapper });
+    await waitFor(() => expect(h.ops.some((op) => op.table === 'golf_courses')).toBe(true));
+    expect(h.rpc).toHaveBeenCalledWith('get_club_golfers', { p_club_id: 'club-1', p_limit: 40 });
+    expect(profileOps()).toEqual([]);
+    expect(h.ops.find((op) => op.table === 'golf_courses')?.calls).toContainEqual(['eq', ['club_id', 'club-1']]);
   });
   it('asks get_profile_private for at most 500 ids per call', async () => {
     const { readProfilePrivate, PROFILE_PRIVATE_BATCH } = await import('@/lib/profiles/profileReads');
