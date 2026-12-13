@@ -151,6 +151,10 @@ export interface ReviewBottomSheetProps {
   commentCount?: number;
   /** Accepted for caller compatibility; the redesigned card shows no comment preview. */
   commentPreview?: FeedCommentPreviewData | null;
+  /** Brief 180 — open with the comments already up (comment notification). */
+  initialCommentsOpen?: boolean;
+  /** Brief 180 — the comment the comments sheet scrolls to and highlights. */
+  initialCommentId?: string | null;
 }
 
 
@@ -237,8 +241,15 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
   onToggleReaction,
   reactionHidden = false,
   commentCount = 0,
+  initialCommentsOpen,
+  initialCommentId,
 }) => {
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(!!initialCommentsOpen);
+  /* Brief 180 — each open for a new payload starts from what that payload
+     asked for; raiseKey is the store's open nonce, reviewId covers direct hosts. */
+  useEffect(() => {
+    if (isOpen) setCommentsOpen(!!initialCommentsOpen);
+  }, [isOpen, raiseKey, reviewId, initialCommentsOpen]);
   // 79C: observe actual content, not the sticky fade, so late media sizing
   // updates overflow without the fade itself becoming a measurement input.
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -891,6 +902,7 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
               onClose={() => setCommentsOpen(false)}
               targetType="review"
               targetId={reviewId}
+              initialCommentId={initialCommentId}
             />
           )}
         </>

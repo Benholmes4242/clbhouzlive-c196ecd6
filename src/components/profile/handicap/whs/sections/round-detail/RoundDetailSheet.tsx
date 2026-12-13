@@ -131,6 +131,8 @@ interface Props {
    * (?openComments=1 on /round/:whsScoreId). Absent keeps today's behaviour.
    */
   initialCommentsOpen?: boolean;
+  /** Brief 180 — the comment the comments sheet scrolls to and highlights. */
+  initialCommentId?: string | null;
   /** Called instead of onClose()+navigate() when the card is leaving for
    *  another page. A route-mounted host must supply it, because its onClose
    *  is a history pop and cannot be followed by a push. */
@@ -142,6 +144,7 @@ export const RoundDetailSheet: React.FC<Props> = ({
   seed = null, onHorizontalDrag = null, onStatsSeen,
   pageShift = null, pagePreview = null, paging = null,
   initialCommentsOpen = false,
+  initialCommentId,
   onLeave,
 }) => {
   const navigate = useNavigate();
@@ -565,6 +568,7 @@ export const RoundDetailSheet: React.FC<Props> = ({
         onClose={() => setCommentsOpen(false)}
         targetType="round"
         targetId={scoreId}
+        initialCommentId={initialCommentId}
       />
     )}
     </>

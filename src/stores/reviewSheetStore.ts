@@ -32,6 +32,10 @@ export interface ReviewSheetPayload {
   breakdown?: ReviewSheetBreakdown | null;
   /** Optional reviewer aggregate stats — surfaced in the author card. */
   reviewerStats?: ReviewSheetReviewerStats | null;
+  /** Brief 180 — a comment notification opens the card with its comments up. */
+  openComments?: boolean;
+  /** Brief 180 — the comment the comments sheet scrolls to and highlights. */
+  initialCommentId?: string | null;
 }
 
 interface ReviewSheetState {

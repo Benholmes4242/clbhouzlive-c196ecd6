@@ -155,6 +155,8 @@ export const ReviewBottomSheetPortal: React.FC = () => {
       commentPreview={payload.reviewId ? commentPreviews.map.get(payload.reviewId) ?? null : null}
       proseSettled={subjectReady}
       reviewerStats={payload.reviewerStats ?? null}
+      initialCommentsOpen={payload.openComments}
+      initialCommentId={payload.initialCommentId}
     />
   );
 };

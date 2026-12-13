@@ -165,6 +165,8 @@ const RoundPage: React.FC = () => {
    */
   const openCommentsRequested =
     new URLSearchParams(location.search).get('openComments') === '1';
+  /** Brief 180 — ?comment= names the comment the sheet scrolls to. */
+  const initialCommentId = new URLSearchParams(location.search).get('comment');
 
   const ownerQuery = useRoundOwner(whsScoreId);
   const ownerId = ownerQuery.data ?? null;
@@ -223,6 +225,7 @@ const RoundPage: React.FC = () => {
         scoreId={whsScoreId}
         profileUserId={ownerId}
         initialCommentsOpen={openCommentsRequested}
+        initialCommentId={initialCommentId}
       />
     );
     /* The canvas is the PAGE's, not the overlay's: an opaque 100dvh
@@ -238,7 +241,7 @@ const RoundPage: React.FC = () => {
       </div>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending, missingId, signedOut, whsScoreId, ownerId, t, hasHistory, authLoading, asOverlay, synthesised]);
+  }, [pending, missingId, signedOut, whsScoreId, ownerId, t, hasHistory, authLoading, asOverlay, synthesised, openCommentsRequested, initialCommentId]);
 
   /**
    * BRIEF_ROUND_PUSH_OPENS_AS_SHEET — a cold arrival (push into a cold app,

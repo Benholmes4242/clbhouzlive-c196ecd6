@@ -123,6 +123,9 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   const [reportingReview, setReportingReview] = useState<CourseReview | null>(null);
   const [highlightedReviewId, setHighlightedReviewId] = useState<string | null>(externalHighlightReviewId || null);
   const [pendingSheetReviewId, setPendingSheetReviewId] = useState<string | null>(null);
+  /* Brief 180 — the comment a notification named, held with the pending sheet
+     review. A ref: it only rides along with that review's one open call. */
+  const pendingSheetCommentId = useRef<string | null>(null);
   const [pendingHighlightReviewId, setPendingHighlightReviewId] = useState<string | null>(null);
   const highlightOnlyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reviewRoot = useRef<HTMLDivElement>(null);
@@ -154,12 +157,14 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
     if (reviewIdFromUrl) {
       setPendingHighlightReviewId(null);
       setPendingSheetReviewId(reviewIdFromUrl);
+      pendingSheetCommentId.current = searchParams.get('comment') || null;
       // Reset the phase so a second deep link into the same mounted page works.
       deepLinkPhase.current = 'idle';
       setSearchParams((prev) => {
         const p = new URLSearchParams(prev);
         p.delete('review');
         p.delete('reviewId');
+        p.delete('comment');
         return p;
       }, { replace: true });
       // The highlight clock starts when the sheet is DISMISSED (see below), not
@@ -209,6 +214,8 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   useEffect(() => {
     if (!pendingSheetReviewId || isLoading) return;
     const target = reviews.find((r) => r.id === pendingSheetReviewId);
+    const sheetCommentId = pendingSheetCommentId.current;
+    pendingSheetCommentId.current = null;
     setPendingSheetReviewId(null);
     if (!target) {
       // Unknown review id (deleted, or a stale notification). Stay on the tab,
@@ -247,6 +254,7 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
         clubhouse:  target.clubhouse_score ?? null,
         facilities: target.facilities_score ?? null,
       },
+      ...(sheetCommentId ? { openComments: true, initialCommentId: sheetCommentId } : {}),
     });
     // no cleanup — nothing pending
   }, [pendingSheetReviewId, isLoading, reviews, courseId, courseName, openReviewSheet]);

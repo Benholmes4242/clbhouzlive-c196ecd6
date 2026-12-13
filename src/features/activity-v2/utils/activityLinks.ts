@@ -149,7 +149,12 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
       // A comment notification opens the round WITH ITS COMMENTS, exactly as a
       // comment on a normal post opens them (PostDeepLinkPage reads the same
       // ?openComments=1 marker).
-      return COMMENT_TYPES.has(type) ? `${base}?openComments=1` : base;
+      if (!COMMENT_TYPES.has(type)) return base;
+      // Brief 180: the carried comment rides along so the sheet lands on it.
+      const roundCommentId = data.comment_id;
+      return roundCommentId
+        ? `${base}?openComments=1&comment=${encodeURIComponent(roundCommentId)}`
+        : `${base}?openComments=1`;
     }
   }
 
@@ -251,6 +256,9 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     if (targetType === 'review') {
       const cid = data.course_id;
       const rid = data.review_id ?? targetId;
+      // Brief 180: with the comment id the review card opens on that comment.
+      const reviewCommentId = data.comment_id;
+      if (cid && rid && reviewCommentId) return `/courses/${cid}?tab=reviews&review=${rid}&comment=${encodeURIComponent(reviewCommentId)}`;
       if (cid && rid) return `/courses/${cid}?tab=reviews&review=${rid}`;
       if (cid) return `/courses/${cid}?tab=reviews`;
       return '';
