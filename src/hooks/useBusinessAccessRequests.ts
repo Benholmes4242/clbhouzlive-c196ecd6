@@ -4,7 +4,10 @@ import { withProfilePrivate } from '@/lib/profiles/profileReads';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 
 /** CB75: summary and card share this key/read; realtime and CB74 invalidate it.
- * Profile-read failures are query failures, never invented club affiliation. */
+ * The request read and the safe-column profile read fail the query. The club lookup
+ * (get_profile_private) is a detail: when it fails or answers nothing, every request
+ * still returns with its safe fields and the club reads as not available, exactly
+ * like a hidden club, never an invented affiliation. */
 export interface AccessRequest {
   id: string;
   business_id: string;
@@ -39,8 +42,9 @@ export function useBusinessAccessRequests(businessId?: string, enabled = false) 
         .select('id, display_name, username, profile_photo_url, home_club_visibility')
         .in('id', data.map(r => r.requester_user_profile_id));
       if (profileError) throw profileError;
-      // Brief 173: each requester's club comes from get_profile_private, merged by id.
-      const profiles = await withProfilePrivate(safeProfiles, ['primary_club_id']);
+      // Brief 173: each requester's club comes from get_profile_private, merged by id;
+      // a failed lookup leaves the club null rather than losing the requests.
+      const profiles = await withProfilePrivate(safeProfiles, ['primary_club_id'], { lenient: true });
       // Unconnected public requesters: face columns from public_profiles; club fields stay absent.
       const filled = await fillMissingFaces(profiles, data.map(r => r.requester_user_profile_id));
       const byId = new Map(filled.map(p => [p.id, { primary_club_id: null, home_club_visibility: null, ...p }]));

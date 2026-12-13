@@ -445,6 +445,36 @@ describe('Brief 173 other-member reads move to get_profile_private', () => {
     priv();
     cleanSelects();
   });
+  it.each([
+    ['fails', () => ({ data: null, error: { message: 'Connection failed' } })],
+    ['answers no array', () => ({ data: null })],
+  ] as const)('useBusinessAccessRequests still returns every request, club not available, when get_profile_private %s', async (_label, answer) => {
+    h.rpcs.get_profile_private = answer;
+    h.tables.business_access_requests = [
+      { id: 'r1', business_id: 'b1', requester_user_profile_id: 'them', status: 'pending' },
+      { id: 'r2', business_id: 'b1', requester_user_profile_id: 'other', status: 'pending' },
+    ];
+    h.tables.user_profiles = [
+      { id: 'them', display_name: 'Jo', username: 'jo', profile_photo_url: null, home_club_visibility: 'public' },
+      { id: 'other', display_name: 'Sam', username: 'sam', profile_photo_url: null, home_club_visibility: 'friends' },
+    ];
+    const { useBusinessAccessRequests } = await import('@/hooks/useBusinessAccessRequests');
+    const { result } = renderHook(() => useBusinessAccessRequests('b1', true), { wrapper });
+    await waitFor(() => expect(result.current.data).toHaveLength(2));
+    expect(result.current.isError).toBe(false);
+    expect(result.current.data?.map((r) => r.requester)).toEqual([
+      expect.objectContaining({ id: 'them', display_name: 'Jo', username: 'jo', home_club_visibility: 'public', primary_club_id: null }),
+      expect.objectContaining({ id: 'other', display_name: 'Sam', username: 'sam', home_club_visibility: 'friends', primary_club_id: null }),
+    ]);
+    priv(['them', 'other']);
+  });
+  it('useBusinessAccessRequests still fails when the request list read itself fails', async () => {
+    h.tables.business_access_requests = () => ({ data: null, error: { message: 'Connection failed' } });
+    const { useBusinessAccessRequests } = await import('@/hooks/useBusinessAccessRequests');
+    const { result } = renderHook(() => useBusinessAccessRequests('b1', true), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+  });
   it('fetchSingleReviewContext (useSingleReviewContext)', async () => {
     h.tables.user_profiles = [{ eg_app_connected: false }];
     const { fetchSingleReviewContext } = await import('@/hooks/useSingleReviewContext');
