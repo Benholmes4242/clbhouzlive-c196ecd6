@@ -1,0 +1,26 @@
+src/test/brief166.test.tsx:96 | (1) home club follows the server ruling for visitors, always shows for the owner and fails closed | AssertionError: expected null to deeply equal { id: 'club', …(2) }
+src/test/brief166.test.tsx:115 | (2) asker label: friends club is public false | AssertionError: expected { club: null, public: false } to deeply equal { club: 'Park', public: false }
+src/test/brief166.test.tsx:115 | (2) asker label: followers club is public false | AssertionError: expected { club: null, public: false } to deeply equal { club: 'Park', public: false }
+src/test/brief166.test.tsx:115 | (2) asker label: public club is public true | AssertionError: expected { club: null, public: false } to deeply equal { club: 'Park', public: true }
+src/test/connectIntroTryIt.test.tsx:207 | ignores the course verdict and places the circle by the member index | AssertionError: expected undefined to be 'you' // Object.is equality
+src/test/connectIntroTryIt.test.tsx:226 | fires connect_intro_viewed once after the circle settles | AssertionError: expected "spy" to be called with arguments: [ 'connect_intro_viewed', { h0: 13 } ][90m
+src/test/guestStage21.test.tsx:133 | still reads the profile for a member | AssertionError: expected [] to include 'user_profiles'
+src/test/guestStage22.test.tsx:75 | useProfileData reads the profile after the guest converts, same id, no reload | AssertionError: expected null to deeply equal { id: 'u1' }
+src/test/hs2ConnectSeat.test.tsx:35 | renders three nearest people plus You with a live full-state count | AssertionError: expected [ '11.3', '16', 'you', '24' ] to deeply equal [ '11.2', '11.3', 'you', '16' ]
+src/test/hs2ConnectSeat.test.tsx:93 | advances and tracks footer CTA for circle count 27 | AssertionError: expected "spy" to be called with arguments: [ 'connect_intro_cta', …(1) ][90m
+src/test/hs2ConnectSeat.test.tsx:93 | advances and tracks footer CTA for circle count 0 | AssertionError: expected "spy" to be called with arguments: [ 'connect_intro_cta', …(1) ][90m
+src/test/hs2ConnectSeat.test.tsx:155 | Brief 77A: seat line for [2,6,11.2,11.3,16,24] at 13 reads Between 11.3 and 16 | AssertionError: expected undefined to be 'Between 11.3 and 16' // Object.is equality
+src/test/hs2ConnectSeat.test.tsx:155 | Brief 77A: seat line for [16,18,20] at 13 reads Above 16 | AssertionError: expected undefined to be 'Above 16' // Object.is equality
+src/test/hs2ConnectSeat.test.tsx:155 | Brief 77A: seat line for [2,6,9] at 13 reads Below 9 | AssertionError: expected undefined to be 'Below 9' // Object.is equality
+src/test/proAskSection.test.tsx:273 | privacy line names the club when public | Error: Unable to find an element with the text: Mason sees your name. Everyone else sees "a member at Sundridge Park".. This could be because the text is broken up by mul
+src/test/reviewSuggestions.test.tsx:107 | uses primary_club_id, not home_club_id, and skips popular when club supplies a row | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:121 | only reads own composer posts with non-null course and null reference ids | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:130 | a business-actor post never produces a posted suggestion; a personal post does | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:140 | a legacy post with null actor_type counts only when actor_id is the member | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:150 | played courses come from gam_round_stats and outrank posted ones | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:158 | uses outgoing user_follows and the inclusive 90-day created_at boundary | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:171 | popular reads only non-mock ratings within 30 days and excludes the member’s rated courses | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:176 | paginates count reads beyond one server page | TypeError: supabase.rpc is not a function
+src/test/reviewSuggestions.test.tsx:182 | failed exclusions throw rather than offering wrong courses | AssertionError: expected [Function] to throw error including 'course_ratings refused' but got 'supabase.rpc is…'
+src/test/reviewSuggestions.test.tsx:205 | uses one identity-scoped query when open and signed in | AssertionError: expected false to be true // Object.is equality
+src/test/useSingleReviewContext.test.ts:20 | unconnected rater uses the canonical manual resolver result | AssertionError: expected null to be 12 // Object.is equality
