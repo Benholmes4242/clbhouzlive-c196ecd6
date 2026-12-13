@@ -1,7 +1,8 @@
 # Brief 180 — Comment notifications open the comment itself (reviews and rounds)
 - [x] §1 links (client and push router), §2 review card opens with its comments, §3 round sheet scrolls to the comment; no existing test edited; brief180.test.tsx 24/24.
-- [ ] Related run, then s1–s4, each JSON committed alone; reconcile against Brief 179 (13,937 / 1,136); report in .lovable/reports/brief180/.
-- [ ] Deploy process-push-queue (the only function importing notifRoute) once the suite is clean.
+- [x] Related 2,759/2,759; s1–s4 pass, each committed alone; 13,937 / 1,136 → 13,961 / 1,137, solely brief180 +24/+1; report in .lovable/reports/brief180/.
+- [x] process-push-queue deployed (the only function importing notifRoute).
+- [ ] Ben: signed-in device check of a round and a review comment notification, in-app and push.
 
 # Brief 177 — Review confirmation buttons match the post confirmation
 - [x] Footer uses pw-outcome-buttons; three authorised test edits in test-edits.diff; brief177.test.tsx 15/15.

@@ -1,0 +1,50 @@
+{
+ "baseline": {
+  "brief": "brief179",
+  "tests": 13937,
+  "files": 1136
+ },
+ "result": {
+  "brief": "brief180",
+  "tests": 13961,
+  "files": 1137
+ },
+ "delta": {
+  "tests": 24,
+  "files": 1
+ },
+ "changed_files": [
+  {
+   "file": "src/test/brief180.test.tsx",
+   "before": 0,
+   "after": 24,
+   "removed": [],
+   "added": [
+    "Brief 180 \u00a71 \u2014 links 1. comment on a round with a comment id names the comment",
+    "Brief 180 \u00a71 \u2014 links 1. comment on a round without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 1. comment_mention on a round with a comment id names the comment",
+    "Brief 180 \u00a71 \u2014 links 1. comment_mention on a round without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 1. comment_post on a round with a comment id names the comment",
+    "Brief 180 \u00a71 \u2014 links 1. comment_post on a round without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 1. comment_reply on a round with a comment id names the comment",
+    "Brief 180 \u00a71 \u2014 links 1. comment_reply on a round without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 2. comment on a review with course, review and comment ids names the comment",
+    "Brief 180 \u00a71 \u2014 links 2. comment on a review without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 2. comment on a review without a course id is unchanged (inert)",
+    "Brief 180 \u00a71 \u2014 links 2. comment_reply on a review with course, review and comment ids names the comment",
+    "Brief 180 \u00a71 \u2014 links 2. comment_reply on a review without a comment id is unchanged",
+    "Brief 180 \u00a71 \u2014 links 2. comment_reply on a review without a course id is unchanged (inert)",
+    "Brief 180 \u00a71 \u2014 links 3. the push router agrees on every new case",
+    "Brief 180 \u00a71 \u2014 links 7. a like keeps its exact current link",
+    "Brief 180 \u00a71 \u2014 links 7. a mention keeps its exact current link",
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 4. a link with a comment opens the sheet on that comment and clears both params",
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 4. a link without a comment opens the sheet with neither",
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 4. an unknown review with a comment opens nothing (not-found path unchanged)",
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 5. with both props the comments are open on that comment at first render",
+    "Brief 180 \u00a72 \u2014 the review card opens with its comments 5. with neither prop the comments stay closed until the comment button is tapped",
+    "Brief 180 \u00a73 \u2014 the round sheet scrolls to the comment 6. the round page hands the comment to the sheet, and the sheet to the comments",
+    "Brief 180 \u00a73 \u2014 the round sheet scrolls to the comment 6. without a comment the round opens its comments exactly as today"
+   ]
+  }
+ ]
+}
