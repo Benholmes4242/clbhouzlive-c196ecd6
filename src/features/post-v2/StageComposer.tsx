@@ -821,12 +821,12 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         actorId: editable.data.actorId, actorAvatarUrl: authorAvatar, courseName: state.course?.name,
         visibility, taggedNames: isPersonalActor ? withTagged.map(p => p.name) : [],
         mentionNames: extractMentions(state.caption).map(m => m.display.replace(/^@/, '')),
-        holeTags: !isPersonalActor || visibility !== 'anyone' ? [] : Object.values(shotTagMap).flatMap(choice => {
+        holeTags: !isPersonalActor || visibility !== 'anyone' ? [] : Object.entries(shotTagMap).flatMap(([itemId, choice]) => {
           if (!isHoleTag(choice.tag)) return [];
           const course = state.courses.find(c => c.id === choice.courseId);
-          return course ? [{ courseId: course.id, courseName: course.name, hole: choice.tag.hole }] : [];
+          return course ? [{ courseId: course.id, courseName: course.name, hole: choice.tag.hole, itemId }] : [];
         }),
-        mediaPreviews: state.media.map(m => ({ id: m.id, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
+        mediaPreviews: state.media.map(m => ({ id: m.id, naturalWidth: m.naturalWidth, naturalHeight: m.naturalHeight, frame: m.frame, crop: m.crop ?? null, duration: m.type === 'video' ? videoDuration(m) ?? null : null, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
       });
     } catch (e) {
       toast.error(notLiveErrorMessage(e) ?? (e instanceof Error ? e.message : "Couldn't save changes"));

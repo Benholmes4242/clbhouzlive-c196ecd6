@@ -84,6 +84,11 @@ export const POST_COMPOSER_Z  = 12000;
  *  one: above the composer and its media sheet (POST_COMPOSER_Z + 1). */
 export const POST_COMPOSER_VIEWER_Z = POST_COMPOSER_Z + 2;
 
+/** Brief 176: MediaPreviewViewer opened from a post confirmation tile. It sits
+ *  above the confirmation's 12500 overlay (PostSuccessV2), which is itself above
+ *  the composer, so a tapped shot is never painted under the page it came from. */
+export const POST_OUTCOME_VIEWER_Z = 12501;
+
 /** Wizard keyboard accessory, portalled to body; below sheet backdrop 12002. */
 export const KEYBOARD_DONE_Z = POST_COMPOSER_Z + 1;
 

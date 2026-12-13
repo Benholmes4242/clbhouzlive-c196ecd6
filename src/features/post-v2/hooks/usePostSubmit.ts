@@ -16,13 +16,13 @@ import { useActiveActor } from '@/context/ActiveActorContext';
 import { useProfileData } from '@/hooks/useProfileData';
 import { startPostUpload } from '../lib/postUploadController';
 import { extractMentions, stripMentionMarkup } from '@/lib/mentions/format';
-import type { StageMediaItem, StageCourse } from './useStageComposer';
+import type { StageMediaItem, StageCourse, FrameId } from './useStageComposer';
 import type { ShotTagJob } from '../lib/shotTagWrites';
 import { isHoleTag, type PostVisibility } from '../lib/golfPostRules';
 import { writePostWith } from '../lib/postWith';
 import { reportPostWithError } from '../lib/postWithError';
 import {golfPostPatch,type PostShotTag} from '../lib/composerGolfRules';
-import type { VideoDetails } from '../lib/videoDetails';
+import { videoDuration, type VideoDetails } from '../lib/videoDetails';
 import { writeVideoDetails } from '../lib/videoDetailsWrites';
 
 export interface SubmitInput {
@@ -106,9 +106,10 @@ export interface SubmitResult {
   mentionNames?: string[];
   visibility?: PostVisibility;
   isEdit?: boolean;
-  holeTags?: { courseId: string; courseName: string; hole: number }[];
+  /** Brief 176: itemId is the StageMediaItem id the tag belongs to. */
+  holeTags?: { courseId: string; courseName: string; hole: number; itemId?: string }[];
   bestHour?: number | null;
-  mediaPreviews?: { id: string; naturalWidth?: number; naturalHeight?: number; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null; url?: string; posterUrl?: string | null; streamId?: string | null }[];
+  mediaPreviews?: { id: string; naturalWidth?: number; naturalHeight?: number; file?: File; type: 'image' | 'video'; posterTimestamp?: number | null; url?: string; posterUrl?: string | null; streamId?: string | null; frame?: FrameId; crop?: { x: number; y: number; scale: number } | null; duration?: number | null }[];
 }
 
 export function usePostSubmit() {
@@ -222,10 +223,10 @@ export function usePostSubmit() {
       const withResult = input.playedWith?.length ? await writePostWith(postId, userId, input.playedWith) : { saved: [], error: null };
       reportPostWithError(withResult.error, input.playedWith?.length ?? 0, 'create');
       const taggedNames = withResult.saved.flatMap(id => { const p = input.playedWithPeople?.find(p => p.id === id); return p ? [p.name] : []; });
-      const holeTags = input.actorType !== 'personal' || (input.visibility ?? 'anyone') !== 'anyone' ? [] : Object.values(input.shotTags?.items ?? {}).flatMap(choice => {
+      const holeTags = input.actorType !== 'personal' || (input.visibility ?? 'anyone') !== 'anyone' ? [] : Object.entries(input.shotTags?.items ?? {}).flatMap(([itemId, choice]) => {
         if (!('hole' in choice.tag)) return [];
         const course = (input.courses ?? (input.course ? [input.course] : [])).find(c => c.id === choice.courseId);
-        return course ? [{ courseId: course.id, courseName: course.name, hole: choice.tag.hole }] : [];
+        return course ? [{ courseId: course.id, courseName: course.name, hole: choice.tag.hole, itemId }] : [];
       });
 
 
@@ -290,7 +291,7 @@ export function usePostSubmit() {
         actorName: input.authorName,
         actorAvatarUrl: input.authorAvatarUrl,
         actorId: input.actorId,
-        mediaPreviews: input.media.map((m) => ({ id: m.id, naturalWidth: m.naturalWidth, naturalHeight: m.naturalHeight, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId })),
+        mediaPreviews: input.media.map((m) => ({ id: m.id, naturalWidth: m.naturalWidth, naturalHeight: m.naturalHeight, file: m.file, type: m.type, posterTimestamp: m.posterTimestamp, url: m.file ? undefined : m.previewUrl, posterUrl: m.posterUrl, streamId: m.streamId, frame: m.frame, crop: m.crop ?? null, duration: m.type === 'video' ? videoDuration(m) ?? null : null })),
       };
     } catch (e) {
       // Roll back the optimistic pending card - the post was never born.
