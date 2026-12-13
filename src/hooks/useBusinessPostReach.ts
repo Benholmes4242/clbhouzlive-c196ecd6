@@ -6,6 +6,11 @@
  * (ties to the newer post), then period posts that reached nobody — with the
  * team excluded server-side. The client never re-sorts or re-counts.
  * Previous-period data stays on screen while a new period loads.
+ *
+ * Brief 185: `posts` also carries older posts seen in the period and is capped
+ * server-side, so its length is not a post count. `posts_in_period` is the
+ * count of posts published in the period (null from an older function). Only
+ * the Your businesses posts panel reads it; Insights does not.
  */
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,10 +27,17 @@ export interface PostReachRow {
 export interface BusinessPostReach {
   period_days: number;
   posts: PostReachRow[];
+  posts_in_period: number | null;
   last_post: { post_id: string; created_at: string; reached: number } | null;
 }
 
 const num = (v: unknown) => Number(v) || 0;
+/** Present and a finite number, else null (absent, null, blank or non-numeric). */
+const finiteOrNull = (v: unknown): number | null => {
+  if (v == null || v === '' || typeof v === 'boolean') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
 
 export function parsePostReach(raw: any, days: number): BusinessPostReach {
   const p = typeof raw === 'string' ? JSON.parse(raw) : (raw ?? {});
@@ -43,6 +55,7 @@ export function parsePostReach(raw: any, days: number): BusinessPostReach {
         comments: num(r.comments),
       }))
       : [],
+    posts_in_period: finiteOrNull(p.posts_in_period),
     last_post: lp && lp.post_id
       ? { post_id: String(lp.post_id), created_at: String(lp.created_at ?? ''), reached: num(lp.reached) }
       : null,

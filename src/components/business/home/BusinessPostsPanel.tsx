@@ -3,8 +3,11 @@
  * signed-off your_businesses_mock (states 1, 2, 4, 5, 10).
  *
  * Owner, admin and editor only. Figures come from the Insights hooks at 30
- * days (shared cache): posts = the period's post list length, reached and
- * engagements from the engagement read; useBusinessWeek supplies last_post_at
+ * days (shared cache): posts = the read's posts_in_period (Brief 185; the list
+ * also holds older posts seen in the period and is capped, so its length is
+ * not a count), falling back to the list's rows created within period_days
+ * when an older function omits it; reached and engagements from the
+ * engagement read; useBusinessWeek supplies last_post_at
  * and followers_total for the empty copy. Loading until all three settle; any
  * one failing is the panel's error, never zeros. The best post is posts[0]
  * (server order) and only shows once it reached someone; its thumbnail is one
@@ -150,7 +153,10 @@ export function BusinessPostsPanel({ membership }: { membership: BusinessMembers
     );
   }
 
-  const figures = [posts.length, engagement.reached, engagement.likes + engagement.comments];
+  const since = Date.now() - reachQ.data.period_days * 86_400_000;
+  const postCount = reachQ.data.posts_in_period
+    ?? posts.filter((p) => new Date(p.created_at).getTime() >= since).length;
+  const figures = [postCount, engagement.reached, engagement.likes + engagement.comments];
   const preview = best ? stripMentionMarkup(best.preview).trim() : '';
   const bestEngagements = best ? best.likes + best.comments : 0;
 
