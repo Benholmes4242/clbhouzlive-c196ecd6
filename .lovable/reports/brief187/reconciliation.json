@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "brief": "brief186",
+    "tests": 14069,
+    "files": 1143
+  },
+  "after": {
+    "tests": 14089,
+    "files": 1144
+  },
+  "delta_tests": 20,
+  "delta_files": 1,
+  "failed": 0,
+  "files_changed": {
+    "src/test/brief186.test.tsx": {
+      "before": 25,
+      "after": 25,
+      "added": [
+        "Brief 186 \u00a71 Team activity page ready: one card, the kicker row, every line with no cap and no footer"
+      ],
+      "removed": [
+        "Brief 186 \u00a71 Team activity page ready: one card, no kicker, every line with no cap and no footer"
+      ]
+    },
+    "src/test/brief187.test.tsx": {
+      "before": 0,
+      "after": 20,
+      "added": [
+        "Brief 187 \u00a71 the never-posted line carries a stale flag a member with real activity is unchanged: counts, last active and inactive exactly as before",
+        "Brief 187 \u00a71 the never-posted line carries a stale flag a missing join date is not stale",
+        "Brief 187 \u00a71 the never-posted line carries a stale flag an admin who joined 14 days ago is not stale",
+        "Brief 187 \u00a71 the never-posted line carries a stale flag an editor who joined 100 days ago with no activity is stale",
+        "Brief 187 \u00a71 the never-posted line carries a stale flag an owner who joined 100 days ago is never stale",
+        "Brief 187 \u00a71 the never-posted line carries a stale flag the boundary is 56 calendar days: 56 is stale, 55 is not",
+        "Brief 187 \u00a72 Review access on a stale never-posted line an admin who joined 14 days ago has no link",
+        "Brief 187 \u00a72 Review access on a stale never-posted line an owner sees \"Hasn't posted as Hartwell Heath yet \u00b7 Review access\" and the link opens that member's menu",
+        "Brief 187 \u00a72 Review access on a stale never-posted line an owner who joined 100 days ago keeps Brief 186's self wording and has no link",
+        "Brief 187 \u00a72 Review access on a stale never-posted line the compact short-name fit still applies, with the link after it",
+        "Brief 187 \u00a72 Review access on a stale never-posted line the last-active and inactive lines render exactly as before",
+        "Brief 187 \u00a72 Review access on a stale never-posted line the link's width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over",
+        "Brief 187 \u00a72 Review access on a stale never-posted line the probe still holds the sentence alone, so the fit is measured as before plus the link",
+        "Brief 187 \u00a72 Review access on a stale never-posted line the same member seen by a viewer with an empty menu has no link",
+        "Brief 187 \u00a72 Review access on a stale never-posted line your own stale line keeps the self wording and gains the link when your menu is not empty",
+        "Brief 187 \u00a73 Team activity page kicker en-XA carries both keys",
+        "Brief 187 \u00a73 Team activity page kicker loading, empty and error carry no kicker",
+        "Brief 187 \u00a73 Team activity page kicker ready: \"Team activity\" on the left, \"Last 90 days\" on the right in the window style, above the lines",
+        "Brief 187 \u00a73 Team activity page kicker the Recent team activity card keeps its own kicker with no window",
+        "Brief 187 \u00a73 Team activity page kicker the words come from the keys under business.team.sectionFour"
+      ],
+      "removed": []
+    }
+  }
+}
