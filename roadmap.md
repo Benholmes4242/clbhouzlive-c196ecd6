@@ -6,7 +6,8 @@
 # Brief 186 — Team page fixes, phase one (part 1)
 - [x] §1 Team activity page on the team feed (shared TeamActivityLine, old log hook deleted); §2 "Your followers"; §3 invite row from its key; §4 self lines; §5 quiet items red.
 - [x] Two authorised cb79 edits in test-edits.diff; brief186.test.tsx 25/25, 21 fail without the change; focused 170/170; typecheck exit 0.
-- [ ] Related run, then s1–s4, each JSON committed alone; reconcile against 14,044 / 1,142; report in .lovable/reports/brief186/. Runs happen in /tmp/b186, a copy of commit 19845b207a (git archive + node_modules link), so Brief 187's edits cannot leak in; results land in /tmp/b186-*.json and are copied into the report folder.
+- [x] Related run: 8,103/8,103 across 548 files.
+- [ ] s1–s4, each JSON committed alone; reconcile against 14,044 / 1,142; report in .lovable/reports/brief186/. Runs happen in /tmp/b186, a copy of commit 19845b207a (git archive + node_modules link), so Brief 187's edits cannot leak in; results land in /tmp/b186-*.json and are copied into the report folder.
 - [x] Ben (Brief 187 text): get_business_team_feed returns the last 90 days, up to 200 events. Record in the report as stated by Ben, not read.
 
 # Brief 180 — Comment notifications open the comment itself (reviews and rounds)
