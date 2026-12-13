@@ -83,6 +83,15 @@ src/test/reviewSuggestions.test.tsx:205 | uses one identity-scoped query when op
 src/test/useSingleReviewContext.test.ts:20 | unconnected rater uses the canonical manual resolver result | AssertionError: expected null to be 12 // Object.is equality
 ```
 
+## After Ben's rulings
+- `useClubGolfers` → `get_club_golfers({ p_club_id, p_limit: 40 })`; new case; guard strict. `brief173.test.tsx` 55/55.
+- Stand-ins updated in the eight ruled files (`test-edits.diff`); those files 126/126; related 162 files 2,829/2,829 (`related-pass.json`).
+- s1 3,274/3,274 (283 files), s2 3,335/3,335 (283 files), each committed alone.
+- **STOP at s3: 3,594 total, 3,592 passed, 2 failed, 1 file** (`s3-stop.json`). s4 not run.
+  - `src/test/cb74TeamFixes.test.tsx:61:20` — "CB74 authoritative access decisions Approve transport error skips every success invalidation" — `AssertionError: expected null to be truthy` (no `[data-request-action="approve"]` button).
+  - `src/test/cb74TeamFixes.test.tsx:61:20` — "… Decline transport error skips every success invalidation" — same assertion, `[data-request-action="decline"]`.
+  - Read-only cause: line 110 sets `mocks.rpc.mockResolvedValue({ data: null, error: new Error('Connection failed') })` for EVERY rpc. `useBusinessAccessRequests` now merges the requesters' club through `get_profile_private`, strictly, so that error fails the requests list before any button is drawn. The file was not in the related set because it names neither the hook nor user_profiles.
+
 ## Full inventory — every user_profiles read, write and embed after this brief
 
 | File:line | Kind | Columns selected | Filters / order | Status |
