@@ -25879,6 +25879,16 @@ export type Database = {
           years: Json
         }[]
       }
+      get_club_golfers: {
+        Args: { p_club_id: string; p_limit?: number }
+        Returns: {
+          created_at: string
+          display_name: string
+          id: string
+          profile_photo_url: string
+          username: string
+        }[]
+      }
       get_coach_golfers: {
         Args: { p_business_id?: string; p_coach_user_id?: string }
         Returns: Json
