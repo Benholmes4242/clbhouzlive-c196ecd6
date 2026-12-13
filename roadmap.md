@@ -305,3 +305,7 @@
 - [x] §1–§3 built (context, one batched count read, one comments sheet, comment button on every card, review+comment link lands by the highlight path); the two §6 test edits applied; brief181.test.tsx 11/11 (9 fail without the change).
 - [x] Ben ruled: the 18px gap applies only after a like; the own card's comment button is flush left (§2's CSS rule kept, own card overrides it inline). brief181.test.tsx gains one case (12).
 - [ ] Related run, then s1–s4 (each JSON committed before the next), reconciliation against Brief 180 (13,961 / 1,137), report.
+
+## Brief 182 — Own handicap: a "Plus handicap" switch (queued behind Brief 181's last shard)
+- [ ] §1–§3 in EditProfileGolf.tsx (HandicapSheet, not-connected branch) and edit-profile-167.css; the one §5 edit in brief179.test.tsx; brief182.test.tsx.
+- [ ] Focused and related runs, s1–s4 (each JSON committed before the next), reconciliation against Brief 181, report.
