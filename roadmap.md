@@ -318,5 +318,5 @@
 - [x] §1 header (no status rows, "Post as business", two-bar skeleton); §2 Do next verification and claim rows; §3 Reviews panel and reviews page `?reply=`; §4 Your posts panel; §5 Manage card; §6 page loading; §7 English copy (en-XA: this brief's keys only). The three §9 test edits applied; brief184.test.tsx 51/51 (26 fail with the changed files restored).
 - [x] Ben ruled: `shortBusinessName` stays for the team and invite screens (header no longer uses it).
 - [x] Ben ruled: Do next keeps the §2.3 order (team, reviews, then post); the order drawn in mock states 1 and 6 is not followed.
-- [ ] Related run, s1–s4 (each committed before the next), reconciliation against Brief 183 (13,998 / 1,140), report.
+- [x] Related 8,077/8,077; s1–s4 green, each committed before the next; 13,998 / 1,140 → 14,035 / 1,141: brief184.test.tsx +51/+1, cb66BusinessHomeHeader 34 → 20 (authorised). Report in .lovable/reports/brief184/. Open: whether get_business_post_reach caps its list is not confirmable from the repo.
 - [ ] Ben checks the page signed in and on a phone against the mock.
