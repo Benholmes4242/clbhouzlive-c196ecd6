@@ -1,0 +1,32 @@
+{
+ "baseline": {
+  "brief": "brief184",
+  "tests": 14035,
+  "files": 1141
+ },
+ "after": {
+  "tests": 14044,
+  "files": 1142
+ },
+ "delta_tests": 9,
+ "delta_files": 1,
+ "failed": 0,
+ "files_changed": {
+  "src/test/brief185.test.tsx": {
+   "before": 0,
+   "after": 9,
+   "added": [
+    "Brief 185 Your posts panel a count above the capped list length is shown as it is",
+    "Brief 185 Your posts panel an empty list is still the empty state, whatever posts_in_period says",
+    "Brief 185 Your posts panel posts_in_period 0 with a non-empty list renders the figures and the best post, not the empty state",
+    "Brief 185 Your posts panel shows posts_in_period, not the list length, when they differ",
+    "Brief 185 Your posts panel without the field, counts only the rows created within the period",
+    "Brief 185 parsePostReach is null when the field is absent (an older function)",
+    "Brief 185 parsePostReach is null when the field is not a finite number",
+    "Brief 185 parsePostReach leaves the rest of the parse as it was",
+    "Brief 185 parsePostReach reads posts_in_period when present, as a number or a numeric string, zero included"
+   ],
+   "removed": []
+  }
+ }
+}
