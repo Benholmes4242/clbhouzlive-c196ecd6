@@ -528,7 +528,7 @@ describe('Brief 184 §4 Your posts panel', () => {
     }
   });
   it('three figures: posts in the period, reached, likes plus comments', () => {
-    state.reach = q(reach([post(), post({ post_id: 'p2', reached: 0 }), post({ post_id: 'p3', reached: 0 })]));
+    state.reach = q({ ...reach([post(), post({ post_id: 'p2', reached: 0 }), post({ post_id: 'p3', reached: 0 })]), posts_in_period: 3 });
     mount(<BusinessPostsPanel membership={member('owner')} />);
     expect(figs()).toEqual([['posts', '3'], ['reached', '214'], ['engagements', '41']]);
   });
