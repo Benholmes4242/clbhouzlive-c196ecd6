@@ -291,3 +291,6 @@
 - [x] Country button, picker, rules, styles, English copy and brief178.test.tsx built.
 - [x] Ben ruled: §4 align-self:stretch and §5 label with the country name stay as built; new copy goes in the English common.json only; search matches the start of a word (mock), not "name contains".
 - [ ] Related run, four shards (each JSON committed before the next), reconciliation against brief177 and report.
+
+## Brief 179 — Own handicap: comma as the decimal point
+- [ ] Held until Brief 178's four shards finish: ownHandicapInput in golfRules.ts, HandicapSheet onChange, brief179.test.tsx, then related run, four shards, reconciliation against brief178 and report.
