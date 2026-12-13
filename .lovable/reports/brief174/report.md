@@ -36,7 +36,7 @@ Mutation check (leniency removed from profileReads): 8 passed, 4 failed, then re
 | s1 | 3,274 | 3,274 | 0 | 283 | 31ef12e601 |
 | s2 | 3,335 | 3,335 | 0 | 283 | 5a85e4d011 |
 | s3 | 3,597 | 3,597 | 0 | 283 | 64cc2f6a75 |
-| s4 | 3,657 | 3,657 | 0 | 282 | (s4 commit) |
+| s4 | 3,657 | 3,657 | 0 | 282 | 7ee812b93c |
 
 ## Reconciliation against brief173
 **13,851 / 1,130 → 13,863 / 1,131** (+12, +1 file), compared by file and full case name (`reconciliation.json`):
