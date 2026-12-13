@@ -1,12 +1,13 @@
 # Brief 187 — Team page fixes, phase one (part 2): honest activity lines
-- [ ] HELD for Ben's ruling: §2 and §3 break two cases in brief186.test.tsx ("ready: one card, no kicker…" and "the compact short-name variant…") while the brief says edit no existing test.
-- [ ] After the ruling and after Brief 186's shards: §1 stale flag, §2 Review access on stale never-posted lines, §3 kicker "Team activity" / "Last 90 days", brief187.test.tsx, runs and report.
+- [x] Ben ruled "Yes, update both": the kicker case and the compact never-posted case in brief186.test.tsx updated; diff in .lovable/reports/brief187/test-edits.diff.
+- [x] §1 stale flag, §2 Review access on stale never-posted lines (link width counts towards the fit), §3 kicker "Team activity" / "Last 90 days"; brief187.test.tsx 20/20, 12 fail without the change; focused 191/191 (11 files); typecheck exit 0; commit d4caf7ca0a.
+- [ ] After Brief 186's runs finish: related run (files in /tmp/b187-files.txt), then s1–s4, each JSON committed alone; reconcile against Brief 186's totals; report in .lovable/reports/brief187/.
 
 # Brief 186 — Team page fixes, phase one (part 1)
 - [x] §1 Team activity page on the team feed (shared TeamActivityLine, old log hook deleted); §2 "Your followers"; §3 invite row from its key; §4 self lines; §5 quiet items red.
 - [x] Two authorised cb79 edits in test-edits.diff; brief186.test.tsx 25/25, 21 fail without the change; focused 170/170; typecheck exit 0.
-- [ ] Related run, then s1–s4, each JSON committed alone; reconcile against 14,044 / 1,142; report in .lovable/reports/brief186/.
-- [ ] Ben: whether get_business_team_feed caps its events (its definition is not in the project; not read, no SQL run).
+- [ ] Related run, then s1–s4, each JSON committed alone; reconcile against 14,044 / 1,142; report in .lovable/reports/brief186/. Runs happen in /tmp/b186, a copy of commit 19845b207a (git archive + node_modules link), so Brief 187's edits cannot leak in; results land in /tmp/b186-*.json and are copied into the report folder.
+- [x] Ben (Brief 187 text): get_business_team_feed returns the last 90 days, up to 200 events. Record in the report as stated by Ben, not read.
 
 # Brief 180 — Comment notifications open the comment itself (reviews and rounds)
 - [x] §1 links (client and push router), §2 review card opens with its comments, §3 round sheet scrolls to the comment; no existing test edited; brief180.test.tsx 24/24.
