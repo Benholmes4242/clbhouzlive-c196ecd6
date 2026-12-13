@@ -1485,7 +1485,12 @@
         "reply": "Reply",
         "post": "Post",
         "add": "Add",
-        "finish": "Finish"
+        "finish": "Finish",
+        "getVerified": "Get verified",
+        "verify": "Verify",
+        "respond": "Respond",
+        "reapply": "Reapply",
+        "claim": "Claim"
       },
       "team": {
         "title_one": "{{count}} person asked to join your team",
@@ -1533,6 +1538,38 @@
           "contact": "contact details",
           "social": "social links",
           "openingHours": "opening hours"
+        }
+      },
+      "verification": {
+        "none": {
+          "title": "Get verified",
+          "sub": "The badge tells golfers this is the real {{name}}."
+        },
+        "domain": {
+          "title": "Verify your domain",
+          "sub": "The last step before your verification is reviewed."
+        },
+        "needsMoreInfo": {
+          "title": "We need a little more",
+          "sub": "Your verification request is waiting on you."
+        },
+        "rejected": {
+          "title": "Verification not approved",
+          "sub": "You can apply again with new evidence."
+        },
+        "pending": {
+          "title": "Verification pending",
+          "sub": "Our team is reviewing your request."
+        }
+      },
+      "claim": {
+        "pending": {
+          "title": "Your claim on {{course}} is with our team",
+          "sub": "Claiming a course is separate from verification."
+        },
+        "available": {
+          "title": "Claim your course",
+          "sub": "Link {{name}} to its course page to unlock course analytics."
         }
       }
     },
@@ -1601,6 +1638,78 @@
       "indexDisagrees": {
         "title_one": "One hole doesn't play to its stroke index",
         "title_other": "{{words}} holes don't play to their stroke index"
+      }
+    },
+    "header": {
+      "postAsBusiness": "Post as business"
+    },
+    "home": {
+      "reviews": {
+        "kicker": "Reviews",
+        "thisMonth": "{{value}} this month",
+        "outOf": "/ 10",
+        "count_one": "{{value}} review",
+        "count_other": "{{value}} reviews",
+        "acrossCourses": "across your courses",
+        "onCourse": "on your course",
+        "replied": "{{value}}% replied",
+        "waiting_one": "{{value}} waiting for a reply",
+        "waiting_other": "{{value}} waiting for a reply",
+        "nothingWaiting": "Nothing waiting",
+        "golfer": "Golfer",
+        "reply": "Reply",
+        "all": "All reviews",
+        "empty": {
+          "title": "No reviews yet.",
+          "body": "When golfers rate your course, their reviews land here."
+        },
+        "error": {
+          "title": "Reviews didn't load.",
+          "body": "Check your connection and try again.",
+          "retry": "Try again"
+        }
+      },
+      "posts": {
+        "kicker": "Your posts",
+        "window": "Last 30 days",
+        "labels": {
+          "posts": "Posts",
+          "reached": "Reached",
+          "engagements": "Engagements"
+        },
+        "best": "Best post",
+        "noCaption": "Post without a caption",
+        "reached": "{{value}} reached",
+        "engagements_one": "{{value}} engagement",
+        "engagements_other": "{{value}} engagements",
+        "post": "Post as business",
+        "empty": {
+          "never": "Nothing posted yet.",
+          "quiet": "Nothing posted in the last 30 days.",
+          "followersFirst_one": "Your {{value}} follower is the golfer most likely to see your first post.",
+          "followersFirst_other": "Your {{value}} followers are the golfers most likely to see your first post.",
+          "followersNext_one": "Your {{value}} follower is the golfer most likely to see your next post.",
+          "followersNext_other": "Your {{value}} followers are the golfers most likely to see your next post.",
+          "quickestFirst": "Your first post is the quickest way to be seen.",
+          "quickestNew": "A new post is the quickest way to be seen."
+        },
+        "error": {
+          "title": "Your posts didn't load.",
+          "retry": "Try again"
+        }
+      },
+      "manage": {
+        "kicker": "Manage",
+        "edit": "Edit profile",
+        "editSub": "{{done}} of {{total}} done",
+        "course": "Your course",
+        "courses": "Your courses",
+        "team": "Team",
+        "teamJustYou": "Just you",
+        "teamPeople_one": "{{value}} person",
+        "teamPeople_other": "{{value}} people",
+        "teamWaiting_one": "{{value}} waiting to join",
+        "teamWaiting_other": "{{value}} waiting to join"
       }
     }
   },

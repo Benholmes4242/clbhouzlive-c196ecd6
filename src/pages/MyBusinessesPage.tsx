@@ -11,6 +11,7 @@ import {
   BusinessHomeHeader, BusinessHomeHeaderSkeleton, BusinessSwitcher, H,
 } from '@/components/business/home/BusinessHomeHeader';
 import { BusinessHomeSections } from '@/components/business/home/BusinessHomeSections';
+import { BusinessWeekSkeleton } from '@/components/business/home/BusinessWeekCard';
 
 /**
  * CB66 — Business home. One selected business and its header; below it the
@@ -119,7 +120,13 @@ const MyBusinessesPage = () => {
   return (
     <ManagePageShell title={title}>
       <div className="max-w-xl mx-auto w-full">
-        {loading && <BusinessHomeHeaderSkeleton />}
+        {loading && (
+          <>
+            <BusinessHomeHeaderSkeleton />
+            {/* Brief 184 §6: the first panel's shape, without its link. */}
+            <BusinessWeekSkeleton />
+          </>
+        )}
 
         {!loading && memberships.length === 0 && (
           <div className="pt-4 px-4 w-full pb-7">

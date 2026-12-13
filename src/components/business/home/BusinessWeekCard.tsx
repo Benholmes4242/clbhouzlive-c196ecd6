@@ -69,22 +69,34 @@ export function visibleTaps(taps: BusinessWeek['taps'] | undefined): { key: TapK
 
 // ── Styles ───────────────────────────────────────────────────────────────
 
-const cardStyle: CSSProperties = {
+export const cardStyle: CSSProperties = {
   margin: '12px 16px 0', background: W.card, border: `1px solid ${W.line}`, borderRadius: 18, padding: 16,
 };
-const kickerStyle: CSSProperties = {
+export const kickerStyle: CSSProperties = {
   display: 'flex', justifyContent: 'space-between', ...SECTION_EYEBROW, color: W.ink,
 };
 const headStyle: CSSProperties = { marginTop: 8, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.28, color: W.ink };
-const paraStyle: CSSProperties = { marginTop: 4, fontSize: 13, lineHeight: 1.45, color: W.mute };
-const figsStyle: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginTop: 16 };
-const labelStyle: CSSProperties = { fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: W.dim };
-const figStyle: CSSProperties = {
+export const paraStyle: CSSProperties = { marginTop: 4, fontSize: 13, lineHeight: 1.45, color: W.mute };
+export const figsStyle: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginTop: 16 };
+export const labelStyle: CSSProperties = { fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: W.dim };
+export const figStyle: CSSProperties = {
   marginTop: 4, fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1, color: W.ink, fontVariantNumeric: 'tabular-nums',
 };
 const subStyle: CSSProperties = { marginTop: 5, fontSize: 11.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: W.dim };
 const sparkStyle: CSSProperties = { marginTop: 9, display: 'flex', alignItems: 'flex-end', gap: 3, height: 22 };
-const skStyle: CSSProperties = { background: W.sk, borderRadius: 6 };
+export const skStyle: CSSProperties = { background: W.sk, borderRadius: 6 };
+/** Brief 184: the "Full insights ›" row, shared by the Reviews panel's link row. */
+export const linkRowStyle: CSSProperties = {
+  marginTop: 14, display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between',
+  fontSize: 13.5, fontWeight: 600, color: W.ink, background: 'none', border: 'none', padding: 0, textAlign: 'left',
+};
+/** Brief 184: the 30px pill shared by Do next and the home panels. */
+export const pillStyle: CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', height: 30, padding: '0 13px', borderRadius: 15,
+  border: `1px solid ${W.btnHair}`, background: W.btnFill, color: W.ink, fontSize: 12.5, fontWeight: 700,
+};
+/** Brief 184: error/empty panel headline (the mock's 16px variant). */
+export const panelHeadStyle: CSSProperties = { marginTop: 8, fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.28, color: W.ink };
 
 // ── Pieces ───────────────────────────────────────────────────────────────
 
@@ -115,10 +127,7 @@ function InsightsLink({ businessId }: { businessId: string }) {
       type="button"
       data-week-link=""
       onClick={() => navigate(`/business/${businessId}/insights`)}
-      style={{
-        marginTop: 14, display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between',
-        fontSize: 13.5, fontWeight: 600, color: W.ink, background: 'none', border: 'none', padding: 0, textAlign: 'left',
-      }}
+      style={linkRowStyle}
     >
       {t('business.week.fullInsights', { defaultValue: 'Full insights' })}
       <span aria-hidden style={{ color: W.mute }}>›</span>
@@ -229,7 +238,8 @@ function Taps({ taps }: { taps: BusinessWeek['taps'] }) {
 
 // ── States ───────────────────────────────────────────────────────────────
 
-export function BusinessWeekSkeleton({ businessId }: { businessId: string }) {
+/** Brief 184 §6: without a businessId (page loading) there is no "Full insights" link. */
+export function BusinessWeekSkeleton({ businessId }: { businessId?: string }) {
   const labels = Labels();
   return (
     <section data-business-week="loading" aria-busy="true" style={cardStyle}>
@@ -245,7 +255,7 @@ export function BusinessWeekSkeleton({ businessId }: { businessId: string }) {
           </div>
         ))}
       </div>
-      <InsightsLink businessId={businessId} />
+      {businessId && <InsightsLink businessId={businessId} />}
     </section>
   );
 }

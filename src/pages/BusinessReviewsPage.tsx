@@ -1,5 +1,5 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MentionText } from '@/components/mentions/MentionText';
 import { RailChips, APPLIED_FILL } from '@/components/ui/RailChips';
@@ -473,6 +473,21 @@ export default function BusinessReviewsPage() {
   const [replyTarget, setReplyTarget] = useState<{ review: BusinessReview; mode: 'create' | 'edit' } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BusinessReview | null>(null);
   const del = useDeleteReviewReply(businessId);
+
+  // Brief 184 §3.9 — `?reply={id}` (from the business home's Reviews panel)
+  // opens the reply sheet for that review once the list and the membership
+  // have settled: only for a manager, only while the review is unanswered,
+  // and never again after the sheet closes. Anything else ignores it.
+  const replyParam = searchParams.get('reply');
+  const replyConsumed = useRef(false);
+  const listSettled = !isLoading && !!data;
+  useEffect(() => {
+    if (replyConsumed.current || !replyParam || !listSettled || membership === undefined) return;
+    replyConsumed.current = true;
+    if (!canManage) return;
+    const target = reviews.find((r) => r.id === replyParam);
+    if (target && !target.response) setReplyTarget({ review: target, mode: 'create' });
+  }, [replyParam, listSettled, membership, canManage, reviews]);
 
   if (!businessId) return null;
 

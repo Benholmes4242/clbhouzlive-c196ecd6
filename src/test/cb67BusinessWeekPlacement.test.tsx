@@ -46,7 +46,7 @@ describe('CB67 placement', () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { container } = render(<QueryClientProvider client={qc}><MemoryRouter><MyBusinessesPage /></MemoryRouter></QueryClientProvider>);
     const week = container.querySelector('[data-business-week]') as HTMLElement;
-    const body = container.querySelector('[data-business-body]') as HTMLElement;
+    const body = container.querySelector('[data-business-manage]') as HTMLElement;
     expect(week).not.toBeNull();
     expect(body).not.toBeNull();
     // Week precedes the body; the body no longer renders the 3-column metric inset.

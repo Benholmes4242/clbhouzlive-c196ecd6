@@ -1,17 +1,25 @@
 /**
  * CB68 — Business home "Do next": pure trigger logic and profile completeness.
  *
- * Five triggers in fixed priority; the first three that apply are shown.
+ * Brief 184 — eight positions in fixed priority; the first three that apply
+ * are shown: (1) verification needing the owner, (2) team, (3) reviews,
+ * (4) verification pending (info), (5) course claim, (6) post, (7) booking,
+ * (8) profile. Verification and claim are owner/admin only.
  * Each source is passed as `undefined` when it errored (or is not read for
  * this role): that drops ONLY the triggers that depend on it.
  */
 import { displaysOpeningHours } from '@/lib/business/openingHours';
 
 export type DoNextRole = 'owner' | 'admin' | 'editor' | 'analyst';
-export type DoNextKind = 'team' | 'reviews' | 'post' | 'booking' | 'profile';
+export type DoNextKind = 'verification' | 'claim' | 'team' | 'reviews' | 'post' | 'booking' | 'profile';
 export type DoNextAction =
   | { type: 'navigate'; to: string }
-  | { type: 'post'; actorId: string };
+  | { type: 'post'; actorId: string }
+  /** Opens ClaimYourCourseSheet (owned by BusinessDoNextCard). */
+  | { type: 'claim' };
+export type DoNextVerificationState = 'verified' | 'pending' | 'needs_more_info' | 'rejected' | 'none';
+/** data-do-next-state: verification and claim rows only. */
+export type DoNextRowState = 'none' | 'domain' | 'needs_more_info' | 'rejected' | 'pending' | 'claim' | 'claim_pending';
 
 /**
  * CB68.1 — copy lives in `common:business.doNext.*` (en + en-XA). Triggers
@@ -28,8 +36,10 @@ export interface DoNextItem {
   title: DoNextMsg;
   /** Sentences joined by a space; empty = no sub line. */
   sub: DoNextMsg[];
-  action: DoNextMsg;
-  onTap: DoNextAction;
+  /** Absent = an information row: no button. */
+  action?: DoNextMsg;
+  onTap?: DoNextAction;
+  state?: DoNextRowState;
 }
 
 const K = 'business.doNext.';
@@ -130,15 +140,37 @@ export interface DoNextInputs {
   /** CB68.1: count only. review_date is the golfer's played date, not submission, so no wait is claimed. */
   reviews?: { awaiting: number };
   week?: { last_post_at: string | null; followers_total: number; taps: { website: number } };
+  /** Owner/admin only. `domain` = requires_domain_check && !domain_confirmed. */
+  verification?: { state: DoNextVerificationState; domain: boolean };
+  /** Owner/admin only. `applies` = Golf Club with no club link. */
+  claim?: { applies: boolean; inFlight: boolean; courseName: string | null };
   now?: Date;
   /** Locale for weekday/month names in "Waiting since". */
   locale?: string;
 }
 
-export function buildDoNext({ role, business: b, pending, reviews, week, now = new Date(), locale = 'en-GB' }: DoNextInputs): DoNextItem[] {
+export function buildDoNext({ role, business: b, pending, reviews, week, verification, claim, now = new Date(), locale = 'en-GB' }: DoNextInputs): DoNextItem[] {
   if (role === 'analyst') return [];
   const manager = role === 'owner' || role === 'admin';
   const out: DoNextItem[] = [];
+  const toVerify: DoNextAction = { type: 'navigate', to: `/business/${b.id}/verification` };
+  const vRow = (state: DoNextRowState, key: string, action?: string, params?: DoNextMsg['params']): DoNextItem => ({
+    kind: 'verification',
+    state,
+    title: msg(`verification.${key}.title`),
+    sub: [msg(`verification.${key}.sub`, params)],
+    ...(action ? { action: msg(`actions.${action}`), onTap: toVerify } : {}),
+  });
+  const v = manager ? verification : undefined;
+  const vPendingInfo = !!v && v.state === 'pending' && !v.domain;
+
+  // P1 verification that needs the owner
+  if (v && !vPendingInfo) {
+    if (v.state === 'none') out.push(vRow('none', 'none', 'getVerified', { name: b.name }));
+    else if (v.state === 'pending') out.push(vRow('domain', 'domain', 'verify'));
+    else if (v.state === 'needs_more_info') out.push(vRow('needs_more_info', 'needsMoreInfo', 'respond'));
+    else if (v.state === 'rejected') out.push(vRow('rejected', 'rejected', 'reapply'));
+  }
 
   // T1 team requests
   if (manager && pending && pending.count > 0) {
@@ -160,6 +192,26 @@ export function buildDoNext({ role, business: b, pending, reviews, week, now = n
       action: msg('actions.reply'),
       onTap: { type: 'navigate', to: `/business/${b.id}/reviews?filter=unreplied` },
     });
+  }
+
+  // P4 verification pending: information only, no button
+  if (vPendingInfo) out.push(vRow('pending', 'pending'));
+
+  // P5 course claim: available (a rejected claim counts) or in flight
+  if (manager && claim && claim.applies) {
+    out.push(claim.inFlight
+      ? {
+        kind: 'claim', state: 'claim_pending',
+        title: msg('claim.pending.title', { course: claim.courseName || b.name }),
+        sub: [msg('claim.pending.sub')],
+      }
+      : {
+        kind: 'claim', state: 'claim',
+        title: msg('claim.available.title'),
+        sub: [msg('claim.available.sub', { name: b.name })],
+        action: msg('actions.claim'),
+        onTap: { type: 'claim' },
+      });
   }
 
   // T3 no recent post

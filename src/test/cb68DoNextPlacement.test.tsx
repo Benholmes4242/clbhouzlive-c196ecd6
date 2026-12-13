@@ -60,6 +60,8 @@ describe('CB68 placement', () => {
     await waitFor(() => expect(container.querySelector('[data-business-do-next]')).not.toBeNull());
     const doNext = container.querySelector('[data-business-do-next]') as HTMLElement;
     expect(doNext.previousElementSibling?.hasAttribute('data-business-week')).toBe(true);
-    expect(doNext.nextElementSibling?.querySelector('[data-business-body]')).not.toBeNull();
+    const manage = container.querySelector('[data-business-manage]') as HTMLElement;
+    expect(manage).not.toBeNull();
+    expect(doNext.compareDocumentPosition(manage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -1,37 +1,31 @@
 /**
- * CB66 — Business home, section 1: the header (switcher, identity, buttons,
- * status rows). Values are literal from the signed-off biz-header.html.
+ * CB66 — Business home, section 1: the header (switcher, identity, buttons).
+ * Values are literal from the signed-off mocks.
  *
  * Ownership:
- * - Verification state comes from `deriveVerificationState` plus the domain
- *   rule (requires_domain_check && !domain_confirmed); claim rules mirror
- *   BusinessCommandCard's canClaimCourse. Status rows render only after both
- *   per-business reads settle, so rows may appear but never disappear.
- * - Status rows and the ··· menu are owner/admin only; Delete is owner only.
+ * - Brief 184: verification and the course claim are Do next rows (doNext.ts);
+ *   the header reads neither and renders no status row.
+ * - The ··· menu is owner/admin only; Delete is owner only.
  * - Share goes through `shareBusinessProfile` (shared with BusinessProfilePage).
  * - Business colour: memberships carry no colour field, so initials sit on a
  *   deterministic gradient picked from the business id.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ListingStatusLine } from '@/features/business-listing/ListingStatusLine';
 import { listingStatusOf } from '@/features/business-listing/listingStatus';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import { useNavigate } from 'react-router-dom';
-import type { LucideIcon } from 'lucide-react';
-import { MoreHorizontal, Plus, Eye, Share, Trash2, ShieldCheck, Globe, Clock, AlertCircle, Flag } from 'lucide-react';
+import { MoreHorizontal, Plus, Eye, Share, Trash2 } from 'lucide-react';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { getCityCountry } from '@/lib/locationDisplay';
 import type { BusinessMembership } from '@/hooks/useMyBusinesses';
-import { useBusinessVerificationRequest, deriveVerificationState } from '@/hooks/useBusinessVerificationRequest';
-import { useBusinessCourseClaim } from '@/hooks/useBusinessCourseClaim';
-import { CLUB_ANALYTICS_CATEGORY } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { shareBusinessProfile, businessProfileShareUrl } from '@/lib/business/shareBusinessProfile';
 import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
-import { ClaimYourCourseSheet } from '@/components/business/ClaimYourCourseSheet';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /* Literal mock values. */
@@ -67,10 +61,11 @@ export function businessInitials(name: string): string {
   return getInitialsFromName(name);
 }
 /**
- * CB66.1: drop trailing words (and trailing punctuation-only words like "&")
- * while the name is over 14 characters; never cut inside a word, never an
- * ellipsis. Returns null when even the first word alone is over 14, so the
- * button falls back to a bare "Post".
+ * Short business name for the team and invite surfaces (TeamSummary,
+ * TeamListSection, BusinessInvitePage): drop trailing words (and trailing
+ * punctuation-only words like "&") while the name is over 14 characters; never
+ * cut inside a word, never an ellipsis; null when even the first word is over
+ * 14. Brief 184: the header's Post button no longer uses it.
  */
 export function shortBusinessName(name: string): string | null {
   const words = name.trim().split(/\s+/);
@@ -160,95 +155,13 @@ export function BusinessSwitcher({
   );
 }
 
-/* ─────────────────────── status row ─────────────────────── */
-
-function StatusRow({
-  kind, icon: Icon, title, sub, action, onAction,
-}: {
-  kind: string;
-  icon: LucideIcon;
-  title: string; sub: string; action?: string; onAction?: () => void;
-}) {
-  return (
-    <div
-      data-status-row={kind}
-      className="flex items-center"
-      style={{
-        margin: '10px 16px 0', border: `1px solid ${H.line}`, background: H.card,
-        borderRadius: 14, padding: '11px 12px 11px 14px', gap: 12,
-      }}
-    >
-      <span className="flex shrink-0" style={{ color: H.mute }}><Icon style={{ width: 16, height: 16 }} strokeWidth={1.9} /></span>
-      <div className="flex-1 min-w-0">
-        <b className="block" style={{ fontSize: 13.5, fontWeight: 700, color: H.ink }}>{title}</b>
-        <span className="block" style={{ marginTop: 2, fontSize: 12, lineHeight: 1.35, color: H.mute }}>{sub}</span>
-      </div>
-      {action && (
-        <button
-          type="button"
-          data-status-action=""
-          onClick={onAction}
-          className="shrink-0 flex items-center"
-          style={{
-            height: 30, padding: '0 13px', borderRadius: 15, border: `1px solid ${H.btnHair}`,
-            background: H.actFill, color: H.ink, fontSize: 12.5, fontWeight: 700,
-          }}
-        >
-          {action}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function StatusRows({ business, userId }: { business: Biz; userId: string }) {
-  const navigate = useNavigate();
-  const [claimOpen, setClaimOpen] = useState(false);
-  const { data: request, isLoading: vLoading } = useBusinessVerificationRequest(business.id);
-  const { data: claim, isLoading: cLoading } = useBusinessCourseClaim(business.id);
-  if (vLoading || cLoading) return null;
-
-  const state = deriveVerificationState(business.is_verified, request);
-  const domain = !!request?.requires_domain_check && !request?.domain_confirmed;
-  // Today's card and menu send every unverified state to the verification flow.
-  const toVerify = () => navigate(`/business/${business.id}/verification`);
-
-  let verification: React.ReactNode = null;
-  if (state === 'none') {
-    verification = <StatusRow kind="none" icon={ShieldCheck} title="Not verified yet" sub={`The badge tells golfers this is the real ${business.name}.`} action="Get verified" onAction={toVerify} />;
-  } else if (state === 'pending' && domain) {
-    verification = <StatusRow kind="domain" icon={Globe} title="Verify your domain" sub="The last step before your verification is reviewed." action="Verify" onAction={toVerify} />;
-  } else if (state === 'pending') {
-    verification = <StatusRow kind="pending" icon={Clock} title="Verification pending" sub="Our team is reviewing your request." />;
-  } else if (state === 'needs_more_info') {
-    verification = <StatusRow kind="needs_more_info" icon={AlertCircle} title="We need a little more" sub="Your verification request is waiting on you." action="Respond" onAction={toVerify} />;
-  } else if (state === 'rejected') {
-    verification = <StatusRow kind="rejected" icon={ShieldCheck} title="Verification not approved" sub="You can apply again with new evidence." action="Reapply" onAction={toVerify} />;
-  }
-
-  let course: React.ReactNode = null;
-  if (business.category === CLUB_ANALYTICS_CATEGORY && !business.club_id) {
-    const inFlight = claim?.status === 'pending' || claim?.status === 'needs_more_info';
-    course = inFlight
-      ? <StatusRow kind="claim_pending" icon={Clock} title={`Your claim on ${claim?.courseName || business.name} is with our team`} sub="Claiming a course is separate from verification." />
-      : <StatusRow kind="claim" icon={Flag} title="Claim your course" sub={`Link ${business.name} to its course page to unlock course analytics.`} action="Claim" onAction={() => setClaimOpen(true)} />;
-  }
-
-  return (
-    <>
-      {verification}
-      {course}
-      <ClaimYourCourseSheet open={claimOpen} onClose={() => setClaimOpen(false)} businessId={business.id} businessName={business.name} userProfileId={userId} />
-    </>
-  );
-}
-
 /* ─────────────────────── header ─────────────────────── */
 
 export function BusinessHomeHeader({
   membership, userId, onRequestDelete,
 }: { membership: BusinessMembership; userId: string; onRequestDelete: (input: { id: string; name: string }) => void }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const { business, role } = membership;
   const canManage = role === 'owner' || role === 'admin';
@@ -325,22 +238,21 @@ export function BusinessHomeHeader({
               style={{ ...btn, background: H.ink, color: H.onInk, border: 'none' }}
             >
               <Plus className="shrink-0" style={{ width: 16, height: 16 }} strokeWidth={1.9} />
-              <span className="truncate">{(() => { const s = shortBusinessName(business.name); return s ? `Post as ${s}` : 'Post'; })()}</span>
+              <span className="truncate">{t('business.header.postAsBusiness', { defaultValue: 'Post as business' })}</span>
             </button>
           )}
           <button
             type="button"
             data-cta="view"
             onClick={() => navigate(`/business/${slugOrId}`)}
-            className="flex items-center justify-center"
+            className="flex items-center justify-center min-w-0"
             style={{ ...btn, background: 'transparent', border: `1px solid ${H.btnHair}`, color: H.ink }}
           >
             <Eye className="shrink-0" style={{ width: 16, height: 16 }} strokeWidth={1.9} />
-            View profile
+            <span className="truncate">View profile</span>
           </button>
         </div>
       </div>
-      {canManage && <StatusRows key={business.id} business={business} userId={userId} />}
     </div>
   );
 }
@@ -364,7 +276,8 @@ export function BusinessHomeHeaderSkeleton() {
             <Skeleton style={{ ...sk, width: '46%', height: 12, marginTop: 6 }} />
           </div>
         </div>
-        <div className="flex" style={{ marginTop: 14 }}>
+        <div className="flex" style={{ marginTop: 14, gap: 8 }}>
+          <Skeleton style={{ ...sk, flex: 1, height: 44, borderRadius: 14 }} />
           <Skeleton style={{ ...sk, flex: 1, height: 44, borderRadius: 14 }} />
         </div>
       </div>
