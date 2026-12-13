@@ -24490,6 +24490,12 @@ export type Database = {
       }
       base_club_name: { Args: { p_course_name: string }; Returns: string }
       block_user: { Args: { p_blocked_id: string }; Returns: undefined }
+      board_club_member_ids: {
+        Args: { p_club_id: string }
+        Returns: {
+          member_id: string
+        }[]
+      }
       board_pool: {
         Args: {
           p_band?: string
@@ -24549,6 +24555,13 @@ export type Database = {
           p_sf: number
         }
         Returns: boolean
+      }
+      board_viewer: {
+        Args: { p_viewer: string }
+        Returns: {
+          viewer_club: string
+          viewer_index: number
+        }[]
       }
       board_window_from: { Args: { p_window: string }; Returns: string }
       build_tour_sunday_message: {
@@ -33226,6 +33239,15 @@ export type Database = {
         Args: { _host_id: string; _viewer_id: string }
         Returns: boolean
       }
+      visible_current_indexes: {
+        Args: { p_ids: string[] }
+        Returns: {
+          eg_handicap_index: number
+          user_id: string
+        }[]
+      }
+      visible_handicap_index: { Args: { p_owner: string }; Returns: number }
+      visible_home_club: { Args: { p_owner: string }; Returns: string }
       watch_explore_rows: {
         Args: Record<PropertyKey, never>
         Returns: {
