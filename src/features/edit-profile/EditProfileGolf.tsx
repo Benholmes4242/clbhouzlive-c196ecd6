@@ -27,7 +27,7 @@ import { formatHcp, formHcpFromDb } from '@/lib/formatHcp';
 import { bodyNameForProvider } from '@/lib/whs/whsCountries';
 import type { WhsConnection } from '@/lib/whs/types';
 import type { ProfileFormData } from '@/components/profile/profile-wizard/types';
-import { syncLabel, validOwnHandicap } from './golfRules';
+import { ownHandicapInput, syncLabel, validOwnHandicap } from './golfRules';
 import { HANDICAP_VISIBILITY_OPTIONS, PROFILE_VISIBILITY_OPTIONS, handicapVisibilityLabel, profileVisibilityLabel } from './linkPrivacyRules';
 import { PrivacyLine, WhoCanSee } from './privacyUi';
 
@@ -145,7 +145,7 @@ function HandicapSheet(p: { connected: boolean; value: number | null; own: strin
     </> : <>
       <p className="ep7-lead">Connect your official handicap and every round comes in, hole by hole.</p>
       <button type="button" className="ep7-wbtn" onClick={() => p.onNavigate('/manage/handicap')}>Connect your handicap</button>
-      <label className="ep7-tile ep7-fld" style={{ marginTop: 12 }}><span className="ep7-lab">Or enter your own</span><span className="ep7-in"><input aria-label="Your own handicap" inputMode="decimal" value={value} placeholder="e.g. 12.4 or +1.2" onChange={e => setValue(e.target.value.replace(/[^0-9.+]/g, ''))} /></span></label>
+      <label className="ep7-tile ep7-fld" style={{ marginTop: 12 }}><span className="ep7-lab">Or enter your own</span><span className="ep7-in"><input aria-label="Your own handicap" inputMode="decimal" value={value} placeholder="e.g. 12.4 or +1.2" onChange={e => setValue(ownHandicapInput(e.target.value))} /></span></label>
       <p className="ep7-note">You can connect your official handicap from here any time.</p>
       {who}
     </>}
