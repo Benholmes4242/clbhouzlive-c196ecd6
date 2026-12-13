@@ -1,0 +1,134 @@
+{
+ "before": {
+  "tests": 13863,
+  "files": 1131
+ },
+ "after": {
+  "tests": 13879,
+  "files": 1132
+ },
+ "files_added": [
+  "src/test/brief175.test.tsx"
+ ],
+ "files_removed": [],
+ "cases_out": [
+  {
+   "file": "src/test/reviewStepOne.test.tsx",
+   "name": "photo row step 1 tiles are 92\u00d7116 with the add tile after them and chips drawn",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief171.test.tsx",
+   "name": "Brief 171 mounted composer plain head replaces photo hero and tapping photo 2 opens its media sheet",
+   "count": 1
+  },
+  {
+   "file": "src/test/wizardFixes134.test.tsx",
+   "name": "Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): a tile tap with no course opens that shot's media sheet",
+   "count": 1
+  }
+ ],
+ "cases_in": [
+  {
+   "file": "src/test/reviewStepOne.test.tsx",
+   "name": "photo row step 1 tiles follow the post wizard shot geometry with the add tile after them and chips drawn",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief171.test.tsx",
+   "name": "Brief 171 mounted composer plain head replaces photo hero and tapping photo 2 opens the viewer at photo 2",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles one 1600\u00d7900 image is 360 tall and 360 wide",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles three images of unknown size are each 300\u00d7225 with a 120\u00d7300 Add tile",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles a portrait shot is floored at 0.6 of the height",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles tiles and Add carry radius 18, the strip gap 10 and the dashed edge",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles Add keeps its label, marker and picker tap",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles keeps the hole chip, the remove button and the retry overlay on the larger tiles",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles video tiles keep their duration and play marks",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles the empty state is still the 92\u00d7116 Add with the aside",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a71 review wizard tiles the default appearance keeps its 72px tiles",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards tapping photo 2 of 3 opens the viewer at 2 / 3 without the editor, and closing leaves the composer as it was",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards the viewer draws above the composer",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards the pencil on photo 2 still opens the editor at photo 2",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards video composer: the tile opens the viewer and its pencil opens the editor",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards a local video carries no hlsUrl",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards a video with no streamId carries no hlsUrl",
+   "count": 1
+  },
+  {
+   "file": "src/test/brief175.test.tsx",
+   "name": "Brief 175 \u00a72 one viewer for both wizards an uploaded video with a streamId carries its hlsUrl",
+   "count": 1
+  },
+  {
+   "file": "src/test/wizardFixes134.test.tsx",
+   "name": "Ben ruling (Brief 171, replaces Brief 134 Option B now the photo hero is gone): a tile tap with no course opens that shot in the viewer",
+   "count": 1
+  }
+ ],
+ "net_by_file": {
+  "src/test/reviewStepOne.test.tsx": 0,
+  "src/test/brief171.test.tsx": 0,
+  "src/test/brief175.test.tsx": 16,
+  "src/test/wizardFixes134.test.tsx": 0
+ }
+}

@@ -1,7 +1,7 @@
 # Brief 175 — Review wizard tiles match the post wizard; one viewer for both
 - [x] §1 MediaTray step1 tiles and Add take wizardTileSize geometry; §2 post wizard tile tap opens MediaPreviewViewer (floor POST_COMPOSER_Z + 2), pencil keeps the editor.
 - [x] Three authorised test edits recorded in test-edits.diff; brief175.test.tsx 16/16.
-- [ ] Related files, s1–s4 (each committed alone), reconciliation against brief174 (13,863 / 1,131), report.
+- [x] Related 729/729; s1–s4 pass, each committed alone; 13,863 / 1,131 → 13,879 / 1,132, solely brief175 +16/+1; report in .lovable/reports/brief175/.
 
 # Brief 173 — Profile lockdown phase 2
 - [x] Inventory and move every locked user_profiles read onto get_my_profile / get_profile_private / admin_get_user_profiles; guard + tests in brief173.test.tsx.
