@@ -42,7 +42,6 @@ const codes = () => rows().map(r => r.getAttribute('data-country'));
 const find = (value: string) => fireEvent.change(search(), { target: { value } });
 const pick = (iso: string) => fireEvent.click(document.querySelector(`.mi-cc-row[data-country="${iso}"]`)!);
 const created = () => h.rpc.mock.calls.filter(([name]) => name === 'create_member_invite').map(([, args]) => args);
-const LOCALES = ['en', 'en-XA', 'de', 'es', 'ja', 'ko'];
 const CSS_RULES = [
   '.mi-dial{display:flex;align-items:center;gap:6px;align-self:stretch;margin:0 10px 0 -14px;padding:0 10px 0 14px;border:0;border-right:1px solid rgba(255,255,255,.14);border-radius:14px 0 0 14px;background:none;color:#F8FAFC;font-size:15px;font-variant-numeric:tabular-nums}',
   '.mi-dial svg{color:rgba(248,250,252,.62)}',
@@ -72,7 +71,7 @@ describe('Brief 178', () => {
   });
   it('3. picking Saudi Arabia shows +966, returns focus to the number and sends +966501234567', async () => {
     mount(); fireEvent.click(dial()); expect(document.querySelector('#country-code-title')).not.toBeNull();
-    find('sau'); expect(codes()).toContain('SA'); expect(rows().every(r => /sau/i.test(r.querySelector('.mi-cc-name')!.textContent!))).toBe(true); pick('SA');
+    find('sau'); expect(codes()).toEqual(['SA']); pick('SA');
     expect(document.querySelector('.mi-cc-row')).toBeNull(); expect(document.querySelector('#country-code-title')).toBeNull();
     expect(dial()).toHaveTextContent('+966'); expect(dial().querySelector('.mi-dial-flag')).toHaveTextContent('🇸🇦');
     expect(document.activeElement).toBe(field('mi-contact'));
@@ -80,11 +79,13 @@ describe('Brief 178', () => {
     fireEvent.click(send()); await waitFor(() => expect(created()).toHaveLength(1));
     expect(created()[0]).toEqual({ p_channel: 'sms', p_contact: '+966501234567', p_first_name: '' });
   });
-  it('4. search finds Saudi Arabia by dial code and by two-letter code; no match shows the none line', () => {
+  it('4. search finds Saudi Arabia by word start, dial code and two-letter code; no match shows the none line', () => {
     mount(); fireEvent.click(dial());
     find('966'); expect(codes()).toEqual(['SA']);
     find('+966'); expect(codes()).toEqual(['SA']);
     find('sa'); expect(codes()).toContain('SA');
+    find('sau'); expect(codes()).toEqual(['SA']); find('bissau'); expect(codes()).toEqual(['GW']); find('arabia'); expect(codes()).toEqual(['SA']); find('audi'); expect(rows()).toHaveLength(0);
+    find('united'); expect(codes()).toEqual(['GB', 'AE', 'US']);
     find('SAUDI'); expect(codes()).toEqual(['SA']);
     find('zzz'); expect(rows()).toHaveLength(0); expect(document.querySelector('.mi-cc-none')).not.toBeNull();
     find(''); expect(rows()).toHaveLength(COUNTRIES.length); expect(document.querySelector('.mi-cc-none')).toBeNull();
@@ -156,8 +157,8 @@ describe('Brief 178', () => {
     CSS_RULES.forEach(rule => expect(css.split('\n')).toContain(rule));
     expect(source('src/components/invite/InviteFriendsSheet.tsx')).not.toContain('mi-prefix');
   });
-  it.each(LOCALES)('12. %s common.json carries the four country keys', locale => {
-    const invite = JSON.parse(source(`src/locales/${locale}/common.json`)).invite;
+  it('12. the English common.json carries the four country keys', () => {
+    const invite = JSON.parse(source('src/locales/en/common.json')).invite;
     expect(invite.countryCode).toBe('Country code'); expect(invite.countrySearch).toBe('Search countries or codes');
     expect(invite.countryNone).toBe('No country matches that.'); expect(invite.countryButton).toBe('Country code, {{country}} {{code}}. Change');
   });

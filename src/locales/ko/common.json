@@ -1,10 +1,4 @@
 {
-  "invite": {
-    "countryCode": "Country code",
-    "countrySearch": "Search countries or codes",
-    "countryNone": "No country matches that.",
-    "countryButton": "Country code, {{country}} {{code}}. Change"
-  },
   "coach": {
     "inviteKicker": "Coached here?",
     "inviteTitle": "Name {{name}} as your coach.",

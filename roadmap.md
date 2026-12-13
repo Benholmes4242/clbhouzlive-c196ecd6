@@ -286,3 +286,8 @@
 
 - Brief 173: complete at 13,851 / 1,130 (reconciled against brief172). Open: Ben checks signed-in screens against the live backend once the columns are locked; six other reads that fail whole on a get_profile_private error are listed in the report, unchanged.
 - Brief 174: complete at 13,863 / 1,131 (reconciled against brief173). Ben ruled the circle rounds handicap stays on its own reads.
+
+## Brief 178 — Invite friends: country code
+- [x] Country button, picker, rules, styles, English copy and brief178.test.tsx built.
+- [x] Ben ruled: §4 align-self:stretch and §5 label with the country name stay as built; new copy goes in the English common.json only; search matches the start of a word (mock), not "name contains".
+- [ ] Related run, four shards (each JSON committed before the next), reconciliation against brief177 and report.

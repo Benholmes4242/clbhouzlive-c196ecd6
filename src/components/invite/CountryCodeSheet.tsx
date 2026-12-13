@@ -10,12 +10,16 @@ import { COUNTRIES, type Country } from '@/constants/countries';
 import { isoFlag } from './memberInviteRules';
 import './memberInvites.css';
 interface Props { open: boolean; selectedIso: string; onPick: (iso: string) => void; onClose: () => void }
-/** Name contains the query, the two-letter code equals it, or the dial code's digits start with its digits. */
+/** A word in the name starts with the query (Ben's ruling: "sau" is Saudi Arabia, not Guinea-Bissau),
+ * the two-letter code equals it, or the dial code's digits start with its digits. */
 export function countryMatches(country: Country, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   const digits = q.replace(/[+\s]/g, '');
-  return country.name.toLowerCase().includes(q) || country.code.toLowerCase() === q
+  const name = country.name.toLowerCase();
+  let at = name.indexOf(q); let wordStart = false;
+  while (at !== -1 && !wordStart) { wordStart = at === 0 || !/[a-z]/.test(name[at - 1]); at = name.indexOf(q, at + 1); }
+  return wordStart || country.code.toLowerCase() === q
     || (/^\d+$/.test(digits) && country.dialCode.slice(1).startsWith(digits));
 }
 /** The selected country first, then every other country A to Z by name. */
