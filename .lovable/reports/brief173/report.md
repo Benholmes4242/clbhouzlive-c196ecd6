@@ -1,6 +1,6 @@
 # Brief 173 — Profile lockdown, phase 2
 
-Status: **STOPPED** on existing tests (see "Stops"). Build is complete; no existing test was edited; shards not run.
+Status: **COMPLETE** — 13,793 / 1,129 → 13,851 / 1,130 (see "Final").
 
 ## Functions
 - `get_my_profile`, `get_profile_private`, `admin_get_user_profiles`, and by Ben's ruling `get_club_golfers`.
@@ -274,3 +274,47 @@ src/test/useSingleReviewContext.test.ts:20 | unconnected rater uses the canonica
 | supabase/functions/verify-bulk/index.ts:232 | update | — | eq("id", request.user_id) | safe columns (edge function), unchanged |
 | supabase/functions/wagr-link/index.ts:36 | read | 'pro_verified_at' | eq('id', userId) | safe columns (edge function), unchanged |
 
+
+
+## Final (after Ben's ruling on the shard 3 stop)
+
+Ruling: change the build, no test edit. `useBusinessAccessRequests` only: the `get_profile_private` lookup is a detail
+(`withProfilePrivate(..., { lenient: true })`). If it errors or answers no rows, every request still returns with its safe
+fields and `primary_club_id: null`, exactly as a hidden club reads. The request list's own read and the safe-column
+profile read still fail the query as before. `cb74TeamFixes.test.tsx` was not edited: 22/22.
+
+Three cases added to `brief173.test.tsx` (55 → 58):
+- `useBusinessAccessRequests still returns every request, club not available, when get_profile_private fails`
+- `useBusinessAccessRequests still returns every request, club not available, when get_profile_private answers no array`
+- `useBusinessAccessRequests still fails when the request list read itself fails`
+
+### Other §2 reads where a failed get_profile_private call hides the whole result (listed, NOT changed)
+| Read | Effect of a failed call |
+|---|---|
+| `src/hooks/useUserProfile.tsx:131` (another member's profile) | the whole profile query errors; the `public_profiles` fallback is not reached |
+| `src/hooks/gam/useCircleLatestRounds.ts:494` | the whole circle latest-rounds query errors |
+| `src/hooks/useSingleReviewContext.ts:18` | the rater's profile part (including the safe `eg_app_connected` flag) reads as absent; rounds and rating history still return |
+| `src/components/profile/handicap/whs/sections/friends-leaderboard-v2/useCircleClubs.ts:41` | the clbhouz club map is lost; rows fall back to the friend's own recorded club, the leaderboard itself still shows |
+| `src/features/coach/hooks.ts:75` (`useCoachActorGender`) | the query is only this one value; it errors, nothing else is hidden |
+| `supabase/functions/join-request/index.ts:148` | a failed lookup reads as no host club, so a club-only game answers "You must share the same home club" (refuses, never admits) |
+
+Already tolerant (club simply absent): `useProfileClubs.ts:127`, `MentionsComposerInput.tsx:85`, `golfPostReads.ts:92/130`.
+
+### Runs
+Command: `bunx vitest run <files|--shard=n/4> --maxWorkers=2 --reporter=json`.
+| Run | Total | Passed | Failed | Files | Commit |
+|---|---|---|---|---|---|
+| brief173 + cb74TeamFixes | 80 | 80 | 0 | 2 | 356a33f77e |
+| related (162 + cb74TeamFixes) | 2,854 | 2,854 | 0 | 163 | b82e7701a5 |
+| s1 (before the ruling's build change) | 3,274 | 3,274 | 0 | 283 | 031ae8a504 |
+| s2 (before the ruling's build change) | 3,335 | 3,335 | 0 | 283 | befa8f1ddb |
+| s3 (rerun) | 3,597 | 3,597 | 0 | 283 | 98f1dd7705 |
+| s4 | 3,645 | 3,645 | 0 | 281 | ecf32b0f1c |
+
+### Reconciliation against brief172
+**13,793 / 1,129 → 13,851 / 1,130** (+58, +1 file). Compared case by case by file and full name (`reconciliation.json`):
+sole delta `src/test/brief173.test.tsx` 0 → 58; no file removed, no case removed or renamed.
+Existing tests edited: stand-ins only in the eight ruled files plus the two authorised `guestStage21` lines (`test-edits.diff`).
+
+Not checked: nothing was exercised signed in against the live backend; s1 and s2 were not rerun after the one-hook change
+(the ruling asked for s3 rerun and s4), though both files touching that hook pass in the related run and s3.

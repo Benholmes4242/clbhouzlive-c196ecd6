@@ -270,3 +270,5 @@
 
 - Brief 171: complete at 13,782 / 1,128 (reconciled against brief170). Open: no browser frames captured for the six designs.
 - Brief 172: complete at 13,793 / 1,129 (reconciled against brief171).
+
+- Brief 173: complete at 13,851 / 1,130 (reconciled against brief172). Open: Ben checks signed-in screens against the live backend once the columns are locked; six other reads that fail whole on a get_profile_private error are listed in the report, unchanged.
