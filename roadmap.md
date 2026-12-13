@@ -308,4 +308,4 @@
 
 ## Brief 182 — Own handicap: a "Plus handicap" switch
 - [x] §1–§3 built; the one §5 edit applied in brief179.test.tsx; brief182.test.tsx 11/11.
-- [ ] Focused and related runs, s1–s4 (each JSON committed before the next), reconciliation against Brief 181, report.
+- [x] Related 459/459; s1–s4 green, each committed before the next; 13,973 / 1,138 → 13,984 / 1,139, sole count delta brief182.test.tsx +11/+1, one authorised rename in brief179. Open: not checked signed in or on an iPhone.

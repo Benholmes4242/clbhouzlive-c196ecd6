@@ -1,0 +1,48 @@
+{
+ "baseline": {
+  "brief": "brief181",
+  "tests": 13973,
+  "files": 1138
+ },
+ "after": {
+  "brief": "brief182",
+  "tests": 13984,
+  "files": 1139
+ },
+ "delta_tests": 11,
+ "delta_files": 1,
+ "failed": [],
+ "files_changed": [
+  {
+   "file": "src/test/brief179.test.tsx",
+   "before": 12,
+   "after": 12,
+   "added": [
+    "Brief 179 4. typing +1,2 turns the plus switch on, shows 1.2 and saves +1.2"
+   ],
+   "removed": [
+    "Brief 179 4. typing +1,2 shows +1.2 and is valid"
+   ]
+  },
+  {
+   "file": "src/test/brief182.test.tsx",
+   "before": 0,
+   "after": 11,
+   "added": [
+    "Brief 182 1. a member with no saved handicap sees the switch off, the placeholder \"e.g. 12.4\" and no + sign",
+    "Brief 182 1. the markup is the mock\u2019s: a div tile, the field in its own label, the switch row outside it",
+    "Brief 182 2. typing 6.4 with the switch off saves 6.4",
+    "Brief 182 3. switch on then 1,2: + sign, placeholder \"e.g. 1.2\" when empty, value 1.2, saves +1.2",
+    "Brief 182 3. switch on with nothing typed saves nothing new (empty stays empty)",
+    "Brief 182 4. a saved -1.2 opens with the switch on and 1.2 in the box; Done closes without saving until something changes",
+    "Brief 182 5. turning the switch off on a saved plus handicap and saving writes 1.2",
+    "Brief 182 6. with the switch on, 10.1 is invalid and 10 is valid; off, 54 is valid and 54.1 is not",
+    "Brief 182 7. typing \"+\" turns the switch on; the box never holds a \"+\"",
+    "Brief 182 8. the connected sheet still has no own-handicap tile or switch",
+    "Brief 182 9. CSS guard: the four rules exist with those values"
+   ],
+   "removed": []
+  }
+ ],
+ "files_identical_by_name": 1137
+}
