@@ -1,9 +1,13 @@
+# Brief 175 — Review wizard tiles match the post wizard; one viewer for both
+- [x] §1 MediaTray step1 tiles and Add take wizardTileSize geometry; §2 post wizard tile tap opens MediaPreviewViewer (floor POST_COMPOSER_Z + 2), pencil keeps the editor.
+- [x] Three authorised test edits recorded in test-edits.diff; brief175.test.tsx 16/16.
+- [ ] Related files, s1–s4 (each committed alone), reconciliation against brief174 (13,863 / 1,131), report.
+
 # Brief 173 — Profile lockdown phase 2
 - [x] Inventory and move every locked user_profiles read onto get_my_profile / get_profile_private / admin_get_user_profiles; guard + tests in brief173.test.tsx.
 - [x] Ben's ruling: useClubGolfers reads get_club_golfers(p_club_id, p_limit 40); guard stays strict, one new case.
 - [x] Ben approved stand-in updates in the eight files (+ guestStage21 rpcCalls); related 2,829/2,829; s1 and s2 pass.
-- [ ] STOP at s3: cb74TeamFixes.test.tsx:61 ×2 (its rpc stand-in fails every rpc, including get_profile_private); waits on Ben's ruling.
-- [ ] After the ruling: rerun s3, then s4 (each committed alone), reconciliation against brief172 (13,793 / 1,129), report.
+- [x] Ben ruled (build change in useBusinessAccessRequests only); s3, s4 pass; reconciled 13,793 / 1,129 → 13,851 / 1,130.
 
 # Brief 167 — Edit profile and sign-up set-up redesign (mock167, frames 1–39)
 - [x] §1–§11 built under ep7- classes scoped to [data-ep-profile] / data-ep167; Settings and the business editor untouched.

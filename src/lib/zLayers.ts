@@ -79,6 +79,11 @@ export const MEDIA_PREVIEW_Z  = 9999;  // MediaPreviewViewer (portals to body)
  */
 export const POST_COMPOSER_Z  = 12000;
 
+/** Brief 175: MediaPreviewViewer opened from a post wizard shot tile. Its usual
+ *  floor (MEDIA_PREVIEW_Z) is below the composer, so the composer passes this
+ *  one: above the composer and its media sheet (POST_COMPOSER_Z + 1). */
+export const POST_COMPOSER_VIEWER_Z = POST_COMPOSER_Z + 2;
+
 /** Wizard keyboard accessory, portalled to body; below sheet backdrop 12002. */
 export const KEYBOARD_DONE_Z = POST_COMPOSER_Z + 1;
 

@@ -35,7 +35,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { setStatusBarStyleColor } from '@/hooks/useMedianStatusBar';
 import { applyRouteChrome } from '@/lib/routeChrome';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
-import { POST_COMPOSER_Z } from '@/lib/zLayers';
+import { POST_COMPOSER_Z, POST_COMPOSER_VIEWER_Z } from '@/lib/zLayers';
+import { createPortal } from 'react-dom';
+import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
 import { inkWithAlpha } from '@/lib/tokens/surfaces';
 import { SURFACE } from '@/lib/tokens/surface';
 import { POST_CHANGE_REFUSED } from '@/lib/canManagePost';
@@ -206,6 +208,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   const [tagIndex, setTagIndex] = useState<number | null>(null);
   /** Brief 134 §4: starts on shot 1 each time the composer mounts; a removed shot falls back to it. */
   const [heroShotId, setHeroShotId] = useState<string | null>(null);
+  /** Brief 175 §2: a shot tile opens the shared read-only viewer; the pencil keeps the editor. */
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [tagCourseIdx, setTagCourseIdx] = useState(0);
   const [courseReason, setCourseReason] = useState<string | null>(null);
   const [whereChanging, setWhereChanging] = useState(false);
@@ -1185,11 +1189,16 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     </div>
   );
 
-  // Brief 171: shot tiles replace the photo hero and open the same media sheet.
+  // Brief 175 §2: a shot tile opens the same viewer the review wizard opens;
+  // the pencil (onEdit) still opens the media sheet.
   const openShot = (i: number) => {
     setHeroShotId(state.media[i]?.id ?? null);
-    setActiveIndex(i); setOpenMediaIndex(i);
+    setViewerIndex(i);
   };
+  const shotViewer = viewerIndex === null || !state.media.length ? null : createPortal(
+    <MediaPreviewViewer items={state.media.map((item, i) => ({ id: item.id, type: item.type, previewUrl: item.previewUrl, thumbnailUrl: item.posterUrl ?? undefined, order: i,
+      ...(item.type === 'video' && item.streamId && !item.previewUrl.startsWith('blob:') ? { hlsUrl: generateStreamHlsUrl(item.streamId) } : {}) }))}
+      initialIndex={Math.min(viewerIndex, state.media.length - 1)} onClose={() => setViewerIndex(null)} floorZ={POST_COMPOSER_VIEWER_Z} />, document.body);
   const openTag = (i: number) => {
     setActiveIndex(i);
     if (state.courses.length > 0) { setTagCourseIdx(0); setTagIndex(i); }
@@ -1285,6 +1294,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         />
       )}
       {mediaSheet}
+      {shotViewer}
       {sheets}
       {videoComposer && videoDetailsOpen && <VideoDetailsPage details={videoData} description={state.caption} long={longVideo} userId={profile?.id ?? null} onChange={setVideoData} onDescription={handleSetCaption} onBack={() => setVideoDetailsOpen(false)} />}
       {roundVideo && videoItem && markHolesOpen && <MarkHolesPage item={videoItem} round={roundVideo} marks={videoData.holeMarks ?? {}} onChange={holeMarks => setVideoData({ holeMarks, marksRoundId: roundVideo.scoreId })} onBack={() => setMarkHolesOpen(false)} />}

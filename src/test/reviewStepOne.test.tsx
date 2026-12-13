@@ -94,14 +94,16 @@ const item = (id: string): MediaItem => ({ id, type: 'image', previewUrl: `https
 describe('photo row', () => {
   // Brief 130 ruling: sizes follow the mock (92×116) and are CSS-owned by the scoped wizard sheet.
   const wizardCss = readFileSync('src/styles/review-wizard130.css', 'utf8');
-  it('step 1 tiles are 92×116 with the add tile after them and chips drawn', () => {
+  it('step 1 tiles follow the post wizard shot geometry with the add tile after them and chips drawn', () => {
     const { container } = render(<MediaTray appearance="step1" items={[item('a')]} onPick={vi.fn()} onRemove={vi.fn()} renderChip={() => <span data-chip-probe />} />);
     const add = container.querySelector('[data-step1-add]') as HTMLElement;
     expect(add.getAttribute('data-step1-add')).toBe('more');
     expect(add.className).toBe('rw-add');
     expect(container.querySelector('.rw-tile')).not.toBeNull();
-    expect(wizardCss).toMatch(/\.rw-tile\{[^}]*width:92px;height:116px/);
-    expect(wizardCss).toMatch(/\.rw-add\{[^}]*width:92px;height:116px/);
+    expect((container.querySelector('.rw-tile') as HTMLElement).style.height).toBe('360px');
+    expect((container.querySelector('.rw-tile') as HTMLElement).style.width).toBe('270px');
+    expect(add.style.width).toBe('110px');
+    expect(add.style.height).toBe('360px');
     expect(add.parentElement!.lastElementChild).toBe(add);
     expect(container.querySelectorAll('[data-chip-probe]')).toHaveLength(1);
   });

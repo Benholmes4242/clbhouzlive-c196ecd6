@@ -39,6 +39,10 @@ interface MediaPreviewViewerProps {
    * and springs back on release without changing the index. Default false;
    * callers that omit it behave exactly as before. */
   edgeBounce?: boolean;
+  /** Brief 175 §2 — the layer floor for a caller that itself sits above
+   * MEDIA_PREVIEW_Z (the post composer). Default MEDIA_PREVIEW_Z; callers
+   * that omit it are layered exactly as before. */
+  floorZ?: number;
 }
 
 /** Edge-bounce travel cap and spring-back timing (BRIEF §8). */
@@ -130,10 +134,11 @@ export function MediaPreviewViewer({
   coverIndex = 0,
   onIndexChange,
   edgeBounce = false,
+  floorZ = MEDIA_PREVIEW_Z,
 }: MediaPreviewViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   // BRIEF 20 D1 — claims while mounted (it mounts only when open); floor MEDIA_PREVIEW_Z.
-  const previewZ = useClaimedLayer(true, MEDIA_PREVIEW_Z);
+  const previewZ = useClaimedLayer(true, floorZ);
   const { ref: zoomRef, imgRef, style: zoomStyle, scale, reset: resetZoom } = usePinchZoomPointer();
   const isZoomed = scale > 1;
   const item = items[currentIndex];

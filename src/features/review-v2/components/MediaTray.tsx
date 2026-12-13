@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ReviewMediaPreview } from './ReviewMediaPreview';
 import { mediaUploadSummary, mediaCountKey } from '../lib/mediaUploadSummary';
 import type { MediaItem } from '../types';
+import { wizardTileSize } from '@/features/post-v2/lib/wizardTileRules';
 
 interface Props {
   items: MediaItem[];
@@ -70,14 +71,18 @@ export function MediaTray({
   ) : null;
 
   if (step1) {
-    // Brief 130 §2.4: the post wizard's strip — 92×116 tiles, add tile last,
-    // one percentage on the batch line and never a done-of-total beside it.
+    // Brief 130 §2.4: add tile last, one percentage on the batch line and never
+    // a done-of-total beside it. Brief 175 §1: with items, tiles and the Add
+    // tile take the post wizard's own geometry (wizardTileSize); the empty
+    // state keeps the CSS-owned 92×116 Add.
     const fresh = items.filter(i => !i.isExisting && i.status !== 'existing');
     const kindKey = mediaCountKey(fresh.length ? fresh : items).replace('summary', '');
     const uploadingKey = kindKey === 'Mixed' ? 'uploadingMixed' : kindKey.startsWith('Video') ? 'uploadingVideos' : 'uploadingPhotos';
     const addTile = canAdd ? (
-      <button type="button" className="rw-add" onClick={() => inputRef.current?.click()} aria-label="Add photo or video" data-step1-add={empty ? 'empty' : 'more'}>
-        <b aria-hidden>+</b><span>{t('review.wizard.stepOne.addTile')}</span>
+      <button type="button" className="rw-add" onClick={() => inputRef.current?.click()} aria-label="Add photo or video" data-step1-add={empty ? 'empty' : 'more'}
+        style={empty ? undefined : { width: items.length === 1 ? 110 : 120, height: items.length === 1 ? 360 : 300, borderRadius: 18, border: dashed, gap: 6, color: 'rgba(248,250,252,.72)' }}>
+        {empty ? <b aria-hidden>+</b> : <Plus size={22} aria-hidden />}
+        <span style={empty ? undefined : { fontSize: 13, fontWeight: 600, letterSpacing: 0, textTransform: 'none', color: 'rgba(248,250,252,.72)' }}>{t('review.wizard.stepOne.addTile')}</span>
       </button>
     ) : null;
     return (
@@ -86,9 +91,9 @@ export function MediaTray({
           {empty ? (
             <div className="rw-media-empty">{addTile}{emptyAside ? <div className="rw-media-empty-hint">{emptyAside}</div> : null}</div>
           ) : (
-            <div className="rw-strip" data-review-strip>
+            <div className="rw-strip" data-review-strip style={{ gap: 10 }}>
               {items.map((it, index) => (
-                <div key={it.id} className="rw-tile" data-tile-status={it.analysing ? 'analysing' : it.status}
+                <div key={it.id} className="rw-tile" style={{ ...wizardTileSize({ naturalWidth: it.width ?? undefined, naturalHeight: it.height ?? undefined }, items.length), borderRadius: 18 }} data-tile-status={it.analysing ? 'analysing' : it.status}
                   role="button" tabIndex={0} aria-label={`View ${it.type === 'video' ? 'video' : 'photo'} ${items.slice(0, index + 1).filter(item => item.type === it.type).length}`}
                   onClick={() => onOpen?.(index)} onKeyDown={e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(index); } }}>
                   <ReviewMediaPreview {...it} />
