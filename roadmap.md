@@ -1,3 +1,7 @@
+# Brief 187 — Team page fixes, phase one (part 2): honest activity lines
+- [ ] HELD for Ben's ruling: §2 and §3 break two cases in brief186.test.tsx ("ready: one card, no kicker…" and "the compact short-name variant…") while the brief says edit no existing test.
+- [ ] After the ruling and after Brief 186's shards: §1 stale flag, §2 Review access on stale never-posted lines, §3 kicker "Team activity" / "Last 90 days", brief187.test.tsx, runs and report.
+
 # Brief 186 — Team page fixes, phase one (part 1)
 - [x] §1 Team activity page on the team feed (shared TeamActivityLine, old log hook deleted); §2 "Your followers"; §3 invite row from its key; §4 self lines; §5 quiet items red.
 - [x] Two authorised cb79 edits in test-edits.diff; brief186.test.tsx 25/25, 21 fail without the change; focused 170/170; typecheck exit 0.
