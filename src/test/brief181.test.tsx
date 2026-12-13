@@ -129,6 +129,13 @@ describe('Brief 181 Reviews tab comments', () => {
     expect(own[0].hasAttribute('data-review-comment')).toBe(true);
     expect((own[0] as HTMLButtonElement).disabled).toBe(false);
   });
+  it('1. the 18px gap follows a like; alone on the own card the comment button is flush left', () => {
+    three();
+    tab();
+    expect(commentButton('viewer').style.marginLeft).toBe('0px');
+    expect(commentButton('mark').style.marginLeft).toBe('');
+    expect(commentButton('thomas').style.marginLeft).toBe('');
+  });
   it('1. a card outside the tab provider renders no comment button', () => {
     const { container } = card(row('sam', 9), { onToggleHelpful: vi.fn(), onOverflow: vi.fn() });
     expect(container.querySelector('.rv91-ft button[aria-pressed]')).not.toBeNull();

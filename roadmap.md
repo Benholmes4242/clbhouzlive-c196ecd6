@@ -303,5 +303,5 @@
 
 ## Brief 181 — Reviews tab: comment on any review; comment notifications open the comments there
 - [x] §1–§3 built (context, one batched count read, one comments sheet, comment button on every card, review+comment link lands by the highlight path); the two §6 test edits applied; brief181.test.tsx 11/11 (9 fail without the change).
-- [ ] Open question to Ben: own card's comment button is indented 18px by §2's rule; built as §2 says.
+- [x] Ben ruled: the 18px gap applies only after a like; the own card's comment button is flush left (§2's CSS rule kept, own card overrides it inline). brief181.test.tsx gains one case (12).
 - [ ] Related run, then s1–s4 (each JSON committed before the next), reconciliation against Brief 180 (13,961 / 1,137), report.

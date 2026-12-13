@@ -228,6 +228,8 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
               type="button"
               className="rv91-like rv91-comment"
               data-review-comment
+              /* Ben's ruling: the 18px gap follows a like; alone (own card) it is flush left. */
+              style={showLike ? undefined : { marginLeft: 0 }}
               onClick={() => comments.open(review.id)}
               aria-label={tCommon('courses:scorecard.commentReview', 'Comment on this review')}
             >
