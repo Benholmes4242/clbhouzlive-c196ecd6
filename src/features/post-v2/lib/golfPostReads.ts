@@ -14,6 +14,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 import { searchMentionMembers } from '@/components/mentions/MentionsComposerInput';
+import { withProfilePrivate } from '@/lib/profiles/profileReads';
 import { readHolePhotoExif } from '@/lib/courseMedia/holePhotoExif';
 import type { StageCourse } from '../hooks/useStageComposer';
 import { MAX_RECENT_COURSES, rankPlayedWith, roundCourseForDay, type WithCandidate } from './golfPostRules';
@@ -86,7 +87,9 @@ export async function fetchPlayedWithSuggestions(userId: string, round: { course
   })), userId);
   const ids = ranked.map((r) => r.id);
   if (!ids.length) return [];
-  const { data: visible } = await supabase.from('user_profiles').select('id, display_name, first_name, username, profile_photo_url, home_club').in('id', ids);
+  // Brief 173: home clubs are privacy-ruled by get_profile_private and merged by id.
+  const { data: safe } = await supabase.from('user_profiles').select('id, display_name, first_name, username, profile_photo_url').in('id', ids);
+  const visible = await withProfilePrivate(safe, ['home_club'], { lenient: true });
   // Unconnected public members come from public_profiles (see readMemberFaces).
   const profiles = await fillMissingFaces(visible as Array<{ id: string; display_name: string | null; first_name?: string | null; username: string | null; profile_photo_url: string | null; home_club?: string | null }> | null, ids, ['first_name', 'home_club']);
   const byId = new Map(profiles.map((p) => [p.id, p]));
@@ -123,7 +126,8 @@ export async function searchMembers(q: string, selfId: string | null): Promise<W
  * profile read (and public-face fill) the suggestions use. No new RPC. */
 export async function readWithCandidates(ids: readonly string[]): Promise<WithCandidate[]> {
   if (!ids.length) return [];
-  const { data: visible } = await supabase.from('user_profiles').select('id, display_name, first_name, username, profile_photo_url, home_club').in('id', ids as string[]);
+  const { data: safe } = await supabase.from('user_profiles').select('id, display_name, first_name, username, profile_photo_url').in('id', ids as string[]);
+  const visible = await withProfilePrivate(safe, ['home_club'], { lenient: true });
   const profiles = await fillMissingFaces(visible as Array<{ id: string; display_name: string | null; first_name?: string | null; username: string | null; profile_photo_url: string | null; home_club?: string | null }> | null, [...ids], ['first_name', 'home_club']);
   const byId = new Map(profiles.map((p) => [p.id, p]));
   return ids.flatMap((id) => { const p = byId.get(id); return p ? [{ id, name: p.display_name || p.first_name || p.username || 'Golfer', avatarUrl: p.profile_photo_url ?? null, sameRound: false, lastInteraction: '', username: p.username, homeClub: p.home_club ?? null }] : []; });

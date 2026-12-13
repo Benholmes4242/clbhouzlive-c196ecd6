@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PROFILE_FULL } from '@/lib/supabase/selects';
+import { readMyProfile, withProfilePrivate } from '@/lib/profiles/profileReads';
 import { ProfileType } from '@/types/profile';
 
 // Unified profile interface - all fields that might be needed
@@ -87,21 +88,53 @@ export const useUserProfile = (userId: string | undefined | null) => {
     queryFn: async (): Promise<UserProfile | null> => {
       if (!userId) return null;
 
-      // Primary read: base table. This succeeds for the current user (owner
-      // policy) and for relationships still permitted by base-table policies
-      // (e.g. game participants, admins), returning the FULL profile row.
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('*') // Full profile needed for this hook
-        .eq('id', userId)
-        .maybeSingle();
+      // Brief 173. Your own row: the full row through get_my_profile.
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user?.id === userId) {
+        let own: UserProfile | null = null;
+        try {
+          own = (await readMyProfile()) as UserProfile | null;
+        } catch (error) {
+          console.error('[useUserProfile] Error fetching profile:', error);
+          throw error;
+        }
+        if (own && own.id === userId) return own;
+      } else {
+        // Another member: every UserProfile field that is a readable column
+        // (never home_club, primary_club_id, eg_handicap_index,
+        // manual_handicap_index, gender or verified_business_notes), read from
+        // the base table (rows its policies still permit), then home club,
+        // handicap and gender through get_profile_private, merged by id. A value
+        // the member's choice hides reads null, like a member with no value.
+        const { data, error } = await supabase
+          .from('user_profiles')
+          .select(`
+            id, username, display_name, profile_photo_url, header_photo_url, show_handicap, instagram_handle,
+            twitter_handle, tiktok_handle, youtube_handle, bio, user_type, profile_type, is_public,
+            is_creator, is_official_club, has_completed_onboarding, mini_card_crop_x, mini_card_crop_y,
+            mini_card_crop_width, mini_card_crop_height, desktop_crop_x, desktop_crop_y, desktop_crop_width,
+            desktop_crop_height, profile_video_url, profile_video_thumbnail_url, has_profile_video,
+            background_image_url, cover_photo_url, eg_app_connected, updated_at, location, business_name,
+            business_category, business_website, business_location, business_contact_email, business_contact_phone,
+            business_bio, is_business_verified, is_verified_business, is_verified_golfer, verified_business_at,
+            websites, last_notifications_seen_at, hide_handicap_chip, handicap_visibility, top_ten_visibility
+          `)
+          .eq('id', userId)
+          .maybeSingle();
 
-      if (error) {
-        console.error('[useUserProfile] Error fetching profile:', error);
-        throw error;
+        if (error) {
+          console.error('[useUserProfile] Error fetching profile:', error);
+          throw error;
+        }
+
+        if (data) {
+          const [merged] = await withProfilePrivate(
+            [data as unknown as { id: string }],
+            ['home_club', 'primary_club_id', 'eg_handicap_index', 'manual_handicap_index', 'gender'],
+          );
+          return merged as unknown as UserProfile;
+        }
       }
-
-      if (data) return data as UserProfile;
 
       // Fallback: base table returned no row. Since RLS locks the base table to
       // anon / unrelated users, a stranger or logged-out viewer gets null above.

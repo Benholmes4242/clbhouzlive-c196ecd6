@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 
 export type HomeClubState = 'set' | 'pending' | 'none';
 
@@ -31,11 +32,8 @@ export function useHomeClubStatus(userId: string | undefined) {
       if (!userId) return EMPTY;
 
       const [{ data: profile }, { data: requests }] = await Promise.all([
-        supabase
-          .from('user_profiles')
-          .select('primary_club_id, home_club, home_club_pending_name')
-          .eq('id', userId)
-          .maybeSingle(),
+        // Brief 173: own home club state through get_my_profile.
+        readMyProfileFor(userId).then((row) => ({ data: row }), () => ({ data: null })),
         supabase
           .from('course_requests')
           .select('id, status')

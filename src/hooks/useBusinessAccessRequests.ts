@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { withProfilePrivate } from '@/lib/profiles/profileReads';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 
 /** CB75: summary and card share this key/read; realtime and CB74 invalidate it.
@@ -34,10 +35,12 @@ export function useBusinessAccessRequests(businessId?: string, enabled = false) 
         .order('created_at', { ascending: false });
       if (error) throw error;
       if (!data?.length) return [];
-      const { data: profiles, error: profileError } = await supabase.from('user_profiles')
-        .select('id, display_name, username, profile_photo_url, primary_club_id, home_club_visibility')
+      const { data: safeProfiles, error: profileError } = await supabase.from('user_profiles')
+        .select('id, display_name, username, profile_photo_url, home_club_visibility')
         .in('id', data.map(r => r.requester_user_profile_id));
       if (profileError) throw profileError;
+      // Brief 173: each requester's club comes from get_profile_private, merged by id.
+      const profiles = await withProfilePrivate(safeProfiles, ['primary_club_id']);
       // Unconnected public requesters: face columns from public_profiles; club fields stay absent.
       const filled = await fillMissingFaces(profiles, data.map(r => r.requester_user_profile_id));
       const byId = new Map(filled.map(p => [p.id, { primary_club_id: null, home_club_visibility: null, ...p }]));

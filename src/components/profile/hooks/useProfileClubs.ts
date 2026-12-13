@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { readProfilePrivate } from '@/lib/profiles/profileReads';
 
 // ============================================================================
 // TYPES
@@ -118,20 +119,33 @@ export const useProfileClubs = (
       if (!profileId) return { homeClub: null, secondaryClubs: [], isPrivate: false };
 
       // CALL 1: Single query - profile fields + joined club name
-      const { data: profile, error: profileError } = await supabase
-        .from('user_profiles')
-        .select(`
-          primary_club_id,
-          home_club,
-          home_club_visibility,
-          primary_club:golf_clubs!primary_club_id(id, name)
-        `)
-        .eq('id', profileId)
-        .maybeSingle();
+      // Brief 173: the visibility choice is a safe column; the club columns
+      // come from get_profile_private (null where the member's choice hides
+      // them) and the club name is read from golf_clubs by id.
+      const [{ data: safe, error: profileError }, locked] = await Promise.all([
+        supabase.from('user_profiles').select('home_club_visibility').eq('id', profileId).maybeSingle(),
+        readProfilePrivate([profileId]).then((map) => map.get(profileId) ?? null).catch((error) => {
+          console.error('[useProfileClubs] Private profile read error:', error);
+          return null;
+        }),
+      ]);
 
       if (profileError) {
         console.error('[useProfileClubs] Profile query error:', profileError);
       }
+
+      const primaryClubId = locked?.primary_club_id ?? null;
+      let primaryClub: { id: string; name: string } | null = null;
+      if (primaryClubId) {
+        const { data: club } = await supabase.from('golf_clubs').select('id, name').eq('id', primaryClubId).maybeSingle();
+        primaryClub = club ? { id: club.id, name: club.name } : null;
+      }
+      const profile: ProfileClubRow | null = safe || locked ? {
+        primary_club_id: primaryClubId,
+        home_club: locked?.home_club ?? null,
+        home_club_visibility: safe?.home_club_visibility ?? locked?.home_club_visibility ?? null,
+        primary_club: primaryClub,
+      } : null;
 
       const isOwner = viewerUserId === profileId;
       const visibility = profile?.home_club_visibility ?? 'public';
@@ -155,7 +169,7 @@ export const useProfileClubs = (
       const canSeeHomeClub = isOwner || (!rpcError && (typeof primaryVisible === 'boolean' ? primaryVisible : visibility === 'public'));
 
       // Resolve home club from already-fetched row (pure function, no extra queries)
-      const homeClub = resolveCanonicalHomeClubFromRow(profile as ProfileClubRow | null, canSeeHomeClub);
+      const homeClub = resolveCanonicalHomeClubFromRow(profile, canSeeHomeClub);
 
       // Parse RPC response with type validation
       if (isClubsRpcResult(rpcResult)) {

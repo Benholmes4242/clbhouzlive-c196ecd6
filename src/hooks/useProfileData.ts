@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { isGuestUser } from '@/features/guest/useIsGuest';
 
@@ -24,20 +25,15 @@ export const useProfileData = () => {
       // Guests (anonymous sessions) have no profile by design — never read it.
       if (user.is_anonymous) return null;
 
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('*') // Full profile needed - many components depend on various fields
-        .eq('id', user.id)
-        // maybeSingle: the row can legitimately be missing (e.g. the moment
-        // after a guest converts, before the server trigger creates it).
-        .maybeSingle();
-
-      if (error) {
+      // Brief 173: the own full row comes through get_my_profile. It can
+      // legitimately be missing (e.g. the moment after a guest converts,
+      // before the server trigger creates it), which reads null.
+      try {
+        return await readMyProfileFor(user.id);
+      } catch (error) {
         console.error('Error fetching profile:', error);
         throw error;
       }
-
-      return data;
     },
     // eslint-disable-next-line settled/no-not-loading-empty-check -- this is a query enabled: clause, not a decision about absent data.
     enabled: !sessionLoading && !!user?.id,

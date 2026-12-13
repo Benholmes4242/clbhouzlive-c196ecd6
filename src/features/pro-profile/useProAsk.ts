@@ -4,6 +4,7 @@
  * exists at all. */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { toast } from 'sonner';
 import {
   parseProAnswers,
@@ -48,12 +49,8 @@ export function useMyAskerLabel(viewerId: string | undefined, enabled: boolean) 
     queryKey: ['pro-profile', 'asker-label', viewerId],
     enabled: enabled && !!viewerId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('home_club, home_club_visibility')
-        .eq('id', viewerId!)
-        .maybeSingle();
-      if (error) throw error;
+      // Brief 173: the asker's own home club comes through get_my_profile.
+      const data = await readMyProfileFor(viewerId);
       const club = typeof data?.home_club === 'string' && data.home_club ? data.home_club : null;
       // Brief 166: only an Everyone club is public; followers/friends are not.
       return { club, public: !!club && data?.home_club_visibility === 'public' };

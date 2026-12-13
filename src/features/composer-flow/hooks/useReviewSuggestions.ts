@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 import { useProfileData } from '@/hooks/useProfileData';
 
@@ -114,7 +115,7 @@ async function readIds<T>(ids: string[], make: (chunk: string[]) => any): Promis
 export async function loadReviewSuggestions(userId: string, t: TFunction<'composerFlow'>, now = new Date()): Promise<ReviewSuggestion[]> {
   const from = (days: number) => new Date(now.getTime() - days * 86400000).toISOString();
   const [profile, reviewed, rawPosts, played, follows] = await Promise.all([
-    supabase.from('user_profiles').select('primary_club_id').eq('id', userId).maybeSingle(),
+    readMyProfileFor(userId), // Brief 173: own home club through get_my_profile.
     readAll<{ course_id: string }>(() => supabase.from('course_ratings').select('course_id').eq('user_id', userId).order('id')),
     readAll<SuggestionPost>(() => supabase.from('posts').select('course_id, created_at, actor_type, actor_id').eq('user_id', userId)
       .not('course_id', 'is', null).is('whs_score_id', null).is('source_review_id', null)
@@ -125,8 +126,7 @@ export async function loadReviewSuggestions(userId: string, t: TFunction<'compos
   ]);
   // Only the member's own personal posts count; business-actor posts never do.
   const posts = rawPosts.filter(p => p.actor_type === 'personal' || (p.actor_type == null && p.actor_id === userId));
-  if (profile.error) throw profile.error;
-  const clubId = profile.data?.primary_club_id;
+  const clubId = profile?.primary_club_id;
   const followingIds = [...new Set(follows.map(f => f.following_id))];
   const [club, followed] = await Promise.all([
     clubId ? readAll<SuggestionCourse>(() => supabase.from('golf_courses')

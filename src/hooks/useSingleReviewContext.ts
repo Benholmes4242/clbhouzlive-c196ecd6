@@ -5,12 +5,28 @@
  * The course-reviews-full prefix preserves existing review invalidation. */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { readProfilePrivate } from '@/lib/profiles/profileReads';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { raterHistory, type RaterContext } from '@/lib/reviews/singleReview';
 
 export async function fetchSingleReviewContext(userId: string, courseId: string): Promise<RaterContext> {
-  const profileRead = supabase.from('user_profiles')
-    .select('eg_handicap_index, manual_handicap_index, eg_app_connected, gender').eq('id', userId).maybeSingle();
+  // Brief 173: the connection flag is a safe column; handicap and gender are
+  // privacy-ruled by get_profile_private and merged by id.
+  const profileRead = async () => {
+    const [safe, priv] = await Promise.all([
+      supabase.from('user_profiles').select('eg_app_connected').eq('id', userId).maybeSingle(),
+      readProfilePrivate([userId]),
+    ]);
+    if (safe.error) throw safe.error;
+    if (!safe.data) return null;
+    const locked = priv.get(userId);
+    return {
+      eg_app_connected: safe.data.eg_app_connected,
+      eg_handicap_index: locked?.eg_handicap_index ?? null,
+      manual_handicap_index: locked?.manual_handicap_index ?? null,
+      gender: locked?.gender ?? null,
+    };
+  };
   const roundsRead = supabase.from('gam_round_stats').select('whs_score_id', { count: 'exact', head: true })
     .eq('user_id', userId).eq('course_id', courseId);
   const historyRead = async () => {
@@ -25,8 +41,8 @@ export async function fetchSingleReviewContext(userId: string, courseId: string)
       if (page.length < 500) return raterHistory(rows);
     }
   };
-  const [profileResult, roundsResult, historyResult] = await Promise.allSettled([profileRead, roundsRead, historyRead()]);
-  const profile = profileResult.status === 'fulfilled' && !profileResult.value.error ? profileResult.value.data : null;
+  const [profileResult, roundsResult, historyResult] = await Promise.allSettled([profileRead(), roundsRead, historyRead()]);
+  const profile = profileResult.status === 'fulfilled' ? profileResult.value : null;
   const rounds = roundsResult.status === 'fulfilled' && !roundsResult.value.error ? roundsResult.value.count : null;
   const history = historyResult.status === 'fulfilled' ? historyResult.value : null;
   return {

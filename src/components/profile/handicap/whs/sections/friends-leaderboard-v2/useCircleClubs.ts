@@ -16,7 +16,7 @@
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { readProfilePrivate } from '@/lib/profiles/profileReads';
 import type { FriendLeaderboardEntry } from '@/lib/whs/types';
 
 export type ClubResolver = (entry: FriendLeaderboardEntry) => string | null;
@@ -36,15 +36,11 @@ export function useCircleClubs(entries: FriendLeaderboardEntry[]): ClubResolver 
     enabled: key.length > 0,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('id, home_club')
-        .in('id', key);
-      if (error) throw error;
+      // Brief 173: still ONE read, now through get_profile_private, so each
+      // member's home club choice is ruled by the server.
+      const priv = await readProfilePrivate(key);
       const map = new Map<string, string | null>();
-      for (const row of (data as { id: string; home_club: string | null }[]) ?? []) {
-        map.set(row.id, row.home_club ?? null);
-      }
+      for (const [id, row] of priv) map.set(id, row.home_club ?? null);
       return map;
     },
   });

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { useCircleLatestRounds } from '@/hooks/gam/useCircleLatestRounds';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { useWhsConnection } from '@/lib/whs/hooks';
@@ -96,13 +97,10 @@ export function useViewerHandicapIndex(userId: string | undefined) {
     enabled: !!userId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('eg_handicap_index, manual_handicap_index')
-        .eq('id', userId as string)
-        .maybeSingle();
-      if (error || !data) return null;
-      return data;
+      // Brief 173: the viewer's own handicap comes through get_my_profile.
+      const row = await readMyProfileFor(userId).catch(() => null);
+      if (!row) return null;
+      return { eg_handicap_index: row.eg_handicap_index, manual_handicap_index: row.manual_handicap_index };
     },
   });
   const row = query.data ?? null;
@@ -131,13 +129,9 @@ export function useViewerHomeClubId(userId: string | undefined) {
     enabled: !!userId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('primary_club_id')
-        .eq('id', userId as string)
-        .maybeSingle();
-      if (error || !data) return null;
-      return data.primary_club_id ?? null;
+      // Brief 173: the viewer's own home club comes through get_my_profile.
+      const row = await readMyProfileFor(userId).catch(() => null);
+      return row?.primary_club_id ?? null;
     },
   });
   return { clubId: query.data ?? null, ready: !userId || !query.isPending };

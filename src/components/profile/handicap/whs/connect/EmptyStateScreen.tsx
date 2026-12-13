@@ -9,6 +9,7 @@ import { getInitialsFromName } from '@/lib/avatarFallback';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { analyticsEvents } from '@/utils/analyticsEvents';
@@ -50,19 +51,15 @@ export function chooseCirclePeople(people: CirclePerson[], h: number, count = 4)
     .sort((a, b) => a.index - b.index);
 }
 
-function useOwnIntroProfile(userId: string | undefined, enabled: boolean) {
+export function useOwnIntroProfile(userId: string | undefined, enabled: boolean) {
   return useQuery({
     queryKey: ['connect-intro-profile', userId ?? ''],
     enabled: !!userId && enabled,
     staleTime: 60_000,
     queryFn: async (): Promise<{ eg_handicap_index: number | null; manual_handicap_index: number | null } | null> => {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('eg_handicap_index, manual_handicap_index')
-        .eq('id', userId as string)
-        .maybeSingle();
-      if (error) throw error;
-      return data as { eg_handicap_index: number | null; manual_handicap_index: number | null } | null;
+      // Brief 173: the member's own handicap comes through get_my_profile.
+      const row = await readMyProfileFor(userId);
+      return row ? { eg_handicap_index: row.eg_handicap_index, manual_handicap_index: row.manual_handicap_index } : null;
     },
   });
 }

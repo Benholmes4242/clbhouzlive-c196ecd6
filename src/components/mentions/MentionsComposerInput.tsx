@@ -44,6 +44,7 @@ import { MentionsInput, Mention, type SuggestionDataItem } from 'react-mentions'
 import { Building2, AtSign } from 'lucide-react';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { supabase } from '@/integrations/supabase/client';
+import { withProfilePrivate } from '@/lib/profiles/profileReads';
 import { Z } from '@/config/zIndex';
 import { extractMentions } from '@/lib/mentions/format';
 import { FIELD_PLACEHOLDER } from '@/lib/tokens/field';
@@ -74,13 +75,16 @@ interface RichSuggestion extends SuggestionDataItem {
 /** The member half of @mention search. Shared with the post page's
  * "Find someone" (members only, no businesses) so both search one way. */
 export function searchMentionMembers(like: string, limit = 6, withHomeClub = false) {
-  const query = withHomeClub
-    ? supabase.from('user_profiles').select('id, display_name, username, profile_photo_url, is_verified, home_club')
-    : supabase.from('user_profiles').select('id, display_name, username, profile_photo_url, is_verified');
-  return query
+  const query = supabase.from('user_profiles').select('id, display_name, username, profile_photo_url, is_verified')
     .or(`display_name.ilike.${like},username.ilike.${like},first_name.ilike.${like}`)
     .eq('is_suspended', false)
     .limit(limit);
+  if (!withHomeClub) return query;
+  // Brief 173: the home club is privacy-ruled by get_profile_private and merged by id.
+  return query.then(async ({ data, error }) => ({
+    data: data ? await withProfilePrivate(data, ['home_club'], { lenient: true }) : null,
+    error,
+  }));
 }
 
 /** Business half of mention search; creator thanks uses the same query with

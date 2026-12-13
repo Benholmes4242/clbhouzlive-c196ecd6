@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { readMyProfileFor } from '@/lib/profiles/profileReads';
 
 /** Geography shared by Scores now and the Phase C county/world surfaces.
  *  'circle' is the MERGED COURSES VIEW'S OWN scope (BRIEF_COURSES_MERGED §5):
@@ -40,12 +41,8 @@ export function useViewerScoreScope(viewerId: string | undefined) {
     enabled: !!viewerId,
     staleTime: 30 * 60_000,
     queryFn: async () => {
-      const { data: profile, error: profileError } = await supabase
-        .from('user_profiles')
-        .select('primary_club_id, country')
-        .eq('id', viewerId as string)
-        .maybeSingle();
-      if (profileError) throw profileError;
+      // Brief 173: the viewer's own club and country come through get_my_profile.
+      const profile = await readMyProfileFor(viewerId);
 
       const primaryClubId = profile?.primary_club_id ?? null;
       const [clubResult, playedResult] = await Promise.all([

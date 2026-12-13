@@ -139,16 +139,14 @@ Deno.serve(async (req) => {
 
     // 6) Club-only: share home_club
     if (game.visibility === 'club') {
-      const { data: requesterProfile } = await supabaseClient
-        .from('user_profiles')
-        .select('home_club')
-        .eq('id', user.id)
-        .single();
-      const { data: hostProfile } = await supabaseClient
-        .from('user_profiles')
-        .select('home_club')
-        .eq('id', game.host_user_id)
-        .single();
+      // Brief 173: this function runs with the caller's token, so the locked
+      // home club comes through the read functions: the caller's own row from
+      // get_my_profile, the host's from get_profile_private (null when the
+      // host's home club choice hides it from the caller).
+      const { data: ownRows } = await supabaseClient.rpc('get_my_profile');
+      const requesterProfile = (Array.isArray(ownRows) ? ownRows[0] : ownRows) ?? null;
+      const { data: hostRows } = await supabaseClient.rpc('get_profile_private', { p_ids: [game.host_user_id] });
+      const hostProfile = (Array.isArray(hostRows) ? hostRows[0] : hostRows) ?? null;
 
       if (!requesterProfile?.home_club || !hostProfile?.home_club || requesterProfile.home_club !== hostProfile.home_club) {
         return new Response(

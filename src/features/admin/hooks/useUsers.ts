@@ -13,6 +13,7 @@
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { adminReadProfiles } from '@/lib/profiles/profileReads';
 import { toast } from '@/lib/toast';
 import type { Database } from '@/integrations/supabase/types';
 import { EG_AUTH_FAILED_STATUSES as EG_AUTH_FAILED_STATUSES_SHARED } from '../lib/memberPredicates';
@@ -92,7 +93,8 @@ async function fetchEgIssueUserIds(): Promise<string[]> {
 async function fetchUserDetail(userId: string): Promise<AdminUserDetail> {
   // Split into two batches to avoid TS "excessively deep" inference on the
   // supabase query builder union.
-  const profileP = supabase.from('user_profiles').select('*').eq('id', userId).single();
+  // Brief 173: the admin's full row comes through admin_get_user_profiles.
+  const profileP = adminReadProfiles([userId]);
   const roleP = supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle();
   const whsP = supabase.from('whs_connections')
     .select('last_sync_status, last_synced_at')
@@ -108,8 +110,8 @@ async function fetchUserDetail(userId: string): Promise<AdminUserDetail> {
   const reportsP = countHead('reports').eq('reported_user_id', userId);
   const [profile, role, posts, reviews, followers, following, top100, reports, whs] =
     await Promise.all([profileP, roleP, postsP, reviewsP, followersP, followingP, top100P, reportsP, whsP]);
-  if (profile.error) throw profile.error;
-  const p = profile.data;
+  const p = profile[0];
+  if (!p) throw new Error('Member not found');
   return {
     id: p.id,
     display_name: p.display_name,

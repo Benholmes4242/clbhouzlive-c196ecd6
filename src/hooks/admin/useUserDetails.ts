@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { adminReadProfiles } from '@/lib/profiles/profileReads';
 import { NOT_ROUND_POST_FILTER } from '@/lib/posts/isRoundPost';
 import { useQuery } from '@tanstack/react-query';
 import { parseAdminOpError } from '@/features/admin/lib/parseAdminOpError';
@@ -54,16 +55,11 @@ export function useUserDetails(userId: string | null) {
       if (!userId) return null;
 
       // Fetch user profile
-      const { data: profile, error: profileError } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (profileError) {
+      // Brief 173: admin screens read full rows through admin_get_user_profiles.
+      const profile = await adminReadProfiles([userId]).then((rows) => rows[0] ?? null, (profileError) => {
         console.error('Error fetching user profile:', profileError);
         throw profileError;
-      }
+      });
 
       if (!profile) return null;
 

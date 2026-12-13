@@ -2,6 +2,7 @@
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { readProfilePrivate } from '@/lib/profiles/profileReads';
 import { trackError } from '@/lib/errorTracking';
 import { coachErrorCode } from './coachPeriodRules';
 import { useWhsConnection, useHandicapTrend } from '@/lib/whs/hooks';
@@ -70,9 +71,8 @@ export async function setCoachOptions(show: boolean | null, share: boolean | nul
 /** Activity's feed payload omits gender: read only the named coach's profile field, session-scoped. */
 export function useCoachActorGender(id?: string, viewer?: string) {
   return useQuery({ queryKey: ['coach-actor-gender', id ?? null, viewer ?? null], enabled: !!id && !!viewer, retry: false, staleTime: 60_000, queryFn: async () => {
-    const { data, error } = await supabase.from('user_profiles').select('gender').eq('id', id ?? '').maybeSingle();
-    if (error) throw error;
-    return data?.gender ?? null;
+    // Brief 173: gender is ruled by get_profile_private (yourself or an admin only).
+    return (await readProfilePrivate([id])).get(id ?? '')?.gender ?? null;
   } });
 }
 export function useCoachHandicap(viewer?: string) {

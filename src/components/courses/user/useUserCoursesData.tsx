@@ -72,7 +72,7 @@ export const useUserCoursesData = (username?: string) => {
       
       let { data, error } = await supabase
         .from('user_profiles')
-        .select('*')
+        .select('id, display_name, username')
         .eq('username', username)
         .eq('is_public', true)
         .maybeSingle();
@@ -80,7 +80,7 @@ export const useUserCoursesData = (username?: string) => {
       if (!data && !error) {
         const { data: idData, error: idError } = await supabase
           .from('user_profiles')
-          .select('*')
+          .select('id, display_name, username')
           .eq('id', username)
           .eq('is_public', true)
           .maybeSingle();
