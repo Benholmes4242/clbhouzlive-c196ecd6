@@ -24147,6 +24147,157 @@ export type Database = {
           stream_id: string
         }[]
       }
+      admin_get_user_profiles: {
+        Args: { p_ids: string[] }
+        Returns: {
+          actor_type: string | null
+          additional_clubs_visibility: string
+          auto_post_rounds: boolean
+          background_image_url: string | null
+          bag_visible: boolean | null
+          bio: string | null
+          business_bio: string | null
+          business_category: string | null
+          business_contact_email: string | null
+          business_contact_phone: string | null
+          business_location: string | null
+          business_name: string | null
+          business_type: Database["public"]["Enums"]["business_type"] | null
+          business_website: string | null
+          champions_visibility: string
+          city: string
+          coach_levels_public: boolean
+          coach_results_public: boolean
+          college_id: string | null
+          college_normalized: string | null
+          contact_person_name: string | null
+          country: string
+          cover_photo_url: string | null
+          created_at: string | null
+          creator_enabled_at: string | null
+          deleted_at: string | null
+          desktop_crop_height: number | null
+          desktop_crop_width: number | null
+          desktop_crop_x: number | null
+          desktop_crop_y: number | null
+          display_name: string | null
+          eg_app_connected: boolean | null
+          eg_handicap_index: number | null
+          eg_recent_rounds: Json | null
+          eg_visible: boolean | null
+          email_confirmed: boolean
+          featured_post_id: string | null
+          first_name: string | null
+          gam_launch_seen_at: string | null
+          gender: string
+          golfer_verified_at: string | null
+          golfer_verified_by: string | null
+          handicap_sync_interest: boolean | null
+          handicap_sync_interest_at: string | null
+          handicap_visibility: string
+          has_completed_onboarding: boolean | null
+          has_profile_video: boolean | null
+          has_seen_creator_welcome: boolean | null
+          has_seen_watch_longpress_tip: boolean
+          header_photo_url: string | null
+          hide_handicap_chip: boolean
+          home_club: string | null
+          home_club_business_id: string | null
+          home_club_id: string | null
+          home_club_pending_key: string | null
+          home_club_pending_name: string | null
+          home_club_visibility: string
+          id: string
+          instagram_handle: string
+          is_business_verified: boolean | null
+          is_creator: boolean
+          is_official_club: boolean | null
+          is_public: boolean | null
+          is_staff_account: boolean
+          is_suspended: boolean
+          is_system_account: boolean
+          is_test: boolean
+          is_verified: boolean | null
+          is_verified_business: boolean
+          is_verified_golfer: boolean
+          last_name: string | null
+          last_notifications_seen_at: string | null
+          last_rating_at: string | null
+          last_seen_post_id: string | null
+          last_today_view_at: string | null
+          leaderboard_visibility: string
+          location: string | null
+          logo_url: string | null
+          manual_handicap_index: number | null
+          mini_card_crop_height: number | null
+          mini_card_crop_width: number | null
+          mini_card_crop_x: number | null
+          mini_card_crop_y: number | null
+          mobile_crop_height: number | null
+          mobile_crop_width: number | null
+          mobile_crop_x: number | null
+          mobile_crop_y: number | null
+          notification_preferences: Json | null
+          peer_comparison_visible: boolean
+          phone: string | null
+          pinned_achievement_ids: string[] | null
+          pinned_post_ids: string[] | null
+          primary_club_id: string | null
+          pro_ask_enabled: boolean
+          pro_body: string | null
+          pro_club: string | null
+          pro_kind: string | null
+          pro_player_id: string | null
+          pro_tour: string | null
+          pro_tour_code: string | null
+          pro_verified_at: string | null
+          profile_photo_url: string | null
+          profile_type: string | null
+          profile_video_thumbnail_url: string | null
+          profile_video_url: string | null
+          profile_video_visibility: string | null
+          recent_activity_badges: Json | null
+          show_achievements_public: boolean | null
+          show_additional_home_clubs: boolean
+          show_handicap: boolean
+          show_in_exploration_leaderboards: boolean
+          show_in_handicap_leaderboards: boolean
+          show_tour_results: boolean
+          social_links: Json | null
+          suspended_at: string | null
+          suspended_by: string | null
+          suspended_until: string | null
+          suspension_reason: string | null
+          tiktok_handle: string
+          top_ten_comments_privacy: string | null
+          top_ten_visibility: string
+          top100_visibility: string
+          top100_visible: boolean | null
+          tracker_visible: boolean | null
+          twitter_handle: string
+          updated_at: string | null
+          user_type: Database["public"]["Enums"]["user_type"] | null
+          username: string | null
+          username_changed_at: string | null
+          username_is_custom: boolean
+          verification_notes: string | null
+          verification_requested_at: string | null
+          verification_reviewed_at: string | null
+          verification_reviewed_by: string | null
+          verification_status: string | null
+          verified_business_at: string | null
+          verified_business_notes: string | null
+          website_url: string | null
+          websites: string[] | null
+          youtube_handle: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "user_profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_guard: { Args: Record<PropertyKey, never>; Returns: undefined }
       admin_is_bot_ua: { Args: { p_ua: string }; Returns: boolean }
       admin_is_full: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -27738,6 +27889,157 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_my_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actor_type: string | null
+          additional_clubs_visibility: string
+          auto_post_rounds: boolean
+          background_image_url: string | null
+          bag_visible: boolean | null
+          bio: string | null
+          business_bio: string | null
+          business_category: string | null
+          business_contact_email: string | null
+          business_contact_phone: string | null
+          business_location: string | null
+          business_name: string | null
+          business_type: Database["public"]["Enums"]["business_type"] | null
+          business_website: string | null
+          champions_visibility: string
+          city: string
+          coach_levels_public: boolean
+          coach_results_public: boolean
+          college_id: string | null
+          college_normalized: string | null
+          contact_person_name: string | null
+          country: string
+          cover_photo_url: string | null
+          created_at: string | null
+          creator_enabled_at: string | null
+          deleted_at: string | null
+          desktop_crop_height: number | null
+          desktop_crop_width: number | null
+          desktop_crop_x: number | null
+          desktop_crop_y: number | null
+          display_name: string | null
+          eg_app_connected: boolean | null
+          eg_handicap_index: number | null
+          eg_recent_rounds: Json | null
+          eg_visible: boolean | null
+          email_confirmed: boolean
+          featured_post_id: string | null
+          first_name: string | null
+          gam_launch_seen_at: string | null
+          gender: string
+          golfer_verified_at: string | null
+          golfer_verified_by: string | null
+          handicap_sync_interest: boolean | null
+          handicap_sync_interest_at: string | null
+          handicap_visibility: string
+          has_completed_onboarding: boolean | null
+          has_profile_video: boolean | null
+          has_seen_creator_welcome: boolean | null
+          has_seen_watch_longpress_tip: boolean
+          header_photo_url: string | null
+          hide_handicap_chip: boolean
+          home_club: string | null
+          home_club_business_id: string | null
+          home_club_id: string | null
+          home_club_pending_key: string | null
+          home_club_pending_name: string | null
+          home_club_visibility: string
+          id: string
+          instagram_handle: string
+          is_business_verified: boolean | null
+          is_creator: boolean
+          is_official_club: boolean | null
+          is_public: boolean | null
+          is_staff_account: boolean
+          is_suspended: boolean
+          is_system_account: boolean
+          is_test: boolean
+          is_verified: boolean | null
+          is_verified_business: boolean
+          is_verified_golfer: boolean
+          last_name: string | null
+          last_notifications_seen_at: string | null
+          last_rating_at: string | null
+          last_seen_post_id: string | null
+          last_today_view_at: string | null
+          leaderboard_visibility: string
+          location: string | null
+          logo_url: string | null
+          manual_handicap_index: number | null
+          mini_card_crop_height: number | null
+          mini_card_crop_width: number | null
+          mini_card_crop_x: number | null
+          mini_card_crop_y: number | null
+          mobile_crop_height: number | null
+          mobile_crop_width: number | null
+          mobile_crop_x: number | null
+          mobile_crop_y: number | null
+          notification_preferences: Json | null
+          peer_comparison_visible: boolean
+          phone: string | null
+          pinned_achievement_ids: string[] | null
+          pinned_post_ids: string[] | null
+          primary_club_id: string | null
+          pro_ask_enabled: boolean
+          pro_body: string | null
+          pro_club: string | null
+          pro_kind: string | null
+          pro_player_id: string | null
+          pro_tour: string | null
+          pro_tour_code: string | null
+          pro_verified_at: string | null
+          profile_photo_url: string | null
+          profile_type: string | null
+          profile_video_thumbnail_url: string | null
+          profile_video_url: string | null
+          profile_video_visibility: string | null
+          recent_activity_badges: Json | null
+          show_achievements_public: boolean | null
+          show_additional_home_clubs: boolean
+          show_handicap: boolean
+          show_in_exploration_leaderboards: boolean
+          show_in_handicap_leaderboards: boolean
+          show_tour_results: boolean
+          social_links: Json | null
+          suspended_at: string | null
+          suspended_by: string | null
+          suspended_until: string | null
+          suspension_reason: string | null
+          tiktok_handle: string
+          top_ten_comments_privacy: string | null
+          top_ten_visibility: string
+          top100_visibility: string
+          top100_visible: boolean | null
+          tracker_visible: boolean | null
+          twitter_handle: string
+          updated_at: string | null
+          user_type: Database["public"]["Enums"]["user_type"] | null
+          username: string | null
+          username_changed_at: string | null
+          username_is_custom: boolean
+          verification_notes: string | null
+          verification_requested_at: string | null
+          verification_reviewed_at: string | null
+          verification_reviewed_by: string | null
+          verification_status: string | null
+          verified_business_at: string | null
+          verified_business_notes: string | null
+          website_url: string | null
+          websites: string[] | null
+          youtube_handle: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "user_profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_my_profile_listings: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -28338,6 +28640,22 @@ export type Database = {
           source_review_id: string
           stream_id: string
           width: number
+        }[]
+      }
+      get_profile_private: {
+        Args: { p_ids: string[] }
+        Returns: {
+          eg_handicap_index: number
+          gender: string
+          handicap_visibility: string
+          home_club: string
+          home_club_business_id: string
+          home_club_id: string
+          home_club_pending_name: string
+          home_club_visibility: string
+          id: string
+          manual_handicap_index: number
+          primary_club_id: string
         }[]
       }
       get_profile_round_videos: {
