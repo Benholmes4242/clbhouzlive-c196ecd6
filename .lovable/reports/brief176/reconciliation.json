@@ -1,0 +1,63 @@
+{
+ "baseline": {
+  "brief": "brief175",
+  "tests": 13879,
+  "files": 1132
+ },
+ "result": {
+  "brief": "brief176",
+  "tests": 13898,
+  "files": 1133
+ },
+ "delta": {
+  "tests": 19,
+  "files": 1
+ },
+ "changed_files": [
+  {
+   "file": "src/test/brief171.test.tsx",
+   "before": 37,
+   "after": 37,
+   "removed": [
+    "Brief 171 posting screen failed keeps the 360 cap, Done and no close hint",
+    "Brief 171 posting screen multi-shot count is on the bright photo",
+    "Brief 171 posting screen preview dimensions give '0.8' aspect",
+    "Brief 171 posting screen preview dimensions give '1.7778' aspect"
+   ],
+   "added": [
+    "Brief 171 posting screen failed keeps the single 360 tile, Done and no close hint",
+    "Brief 171 posting screen multi-shot shows one numbered 300 tile per shot and no count",
+    "Brief 171 posting screen single shot takes the wizard tile size ('270px' wide)",
+    "Brief 171 posting screen single shot takes the wizard tile size ('360px' wide)"
+   ]
+  },
+  {
+   "file": "src/test/brief176.test.tsx",
+   "before": 0,
+   "after": 19,
+   "removed": [],
+   "added": [
+    "Brief 176 \u00a72 and \u00a76 taps 8. a tile or the strip gap never closes the page; the status area still does",
+    "Brief 176 \u00a72 and \u00a76 taps 9. tile 2 opens the viewer at 2 / 3 above the confirmation; taps inside it never close the page",
+    "Brief 176 \u00a72 and \u00a76 taps Enter and Space open the tile; the strip alone calls onOpen with the index",
+    "Brief 176 \u00a72 the wizard tiles, read-only 1. three shots: 300 tall, 240/300/300 wide, gap 10, numbered, nothing editable",
+    "Brief 176 \u00a72 the wizard tiles, read-only 10. a text-only result has no strip",
+    "Brief 176 \u00a72 the wizard tiles, read-only 2. one landscape shot is a single 360\u00d7360 tile",
+    "Brief 176 \u00a72 the wizard tiles, read-only 3. a video with a duration shows its length and the play mark; without one, its number",
+    "Brief 176 \u00a73 hole chips follow the Hole pages row 11. an edit sizes tiles from its dimensions and puts chips on the tagged shots",
+    "Brief 176 \u00a73 hole chips follow the Hole pages row 4. live with a completed job: chips only on the confirmed shots, and the row reads as today",
+    "Brief 176 \u00a73 hole chips follow the Hole pages row 5. scheduled with holeTags: no chips and no Hole pages row",
+    "Brief 176 \u00a73 hole chips follow the Hole pages row a hole tag without an item id draws no chip but keeps its row",
+    "Brief 176 \u00a74 upload states 6. uploading: done, uploading with the spinner, waiting; no chips and no hint",
+    "Brief 176 \u00a74 upload states 7. failed on b: the mark is on b, the page does not close on tap, Done still does",
+    "Brief 176 \u00a74 upload states publishing (every file up) marks every tile done",
+    "Brief 176 \u00a74 upload states the strip follows the shot going up, and the failed shot once",
+    "Brief 176 \u00a74 upload states uploading without a current item id marks the tile at completedFiles",
+    "Brief 176 \u00a75 to \u00a77 source rules 12. the photo card rules are gone and the strip rules carry the \u00a75 values",
+    "Brief 176 \u00a75 to \u00a77 source rules a local file gets its own object URL, revoked when the page goes; a remote URL never is",
+    "Brief 176 \u00a75 to \u00a77 source rules the photo card is gone from the confirmation and both producers pass the tile facts"
+   ]
+  }
+ ],
+ "unchanged_files": 1131
+}
