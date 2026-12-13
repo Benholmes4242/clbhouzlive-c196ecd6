@@ -116,7 +116,10 @@ export function ReviewReceipt({ ratingId, pending, course, overall, scores, shar
       </div></section>}
       {live && <section className="receipt-next"><h2>{t(key('nextEyebrow'))}</h2><div className="rcs-rows">{suggestions.map(({ row, list }) => <CourseRow key={row.id} row={row} list={list} min={subscoreMinRatings} onPick={(r, l) => { analyticsEvents.track('review_next_course_tapped', { from_course_id: course.id, to_course_id: r.id, list: l }); onNextCourse(r.id); }} />)}</div><button type="button" className="receipt-find" onClick={() => setSearchOpen(true)}><Search size={17} strokeWidth={2.2} />{t(key('findAnother'))}</button></section>}
     </div>
-    <div className="receipt-footer" ref={footerRef}><button type="button" className="rw-btn receipt-back" onClick={() => action(failed ? 'close' : 'back')}>{failed ? t(key('done')) : t(key('back'), { course: short })}</button>{live && shareToFeed && <button type="button" className="receipt-clubhouse" onClick={() => action('clubhouse')}>{t(key('clubhouse'))}</button>}</div>
+    {/* Brief 177: the post confirmation's own buttons (post-wizard128.css owns their look). */}
+    <div className="receipt-footer" ref={footerRef}><div className="pw-outcome-buttons" data-single={!(live && shareToFeed)}>{live && shareToFeed
+      ? <><button type="button" className="pw-pill pw-pill-outline receipt-back" onClick={() => action('back')}>{t(key('backCourse'))}</button><button type="button" className="pw-pill receipt-view" onClick={() => action('clubhouse')}>{t(key('clubhouse'))}</button></>
+      : <button type="button" className="pw-pill receipt-back" onClick={() => action(failed ? 'close' : 'back')}>{failed ? t(key('done')) : t(key('back'), { course: short })}</button>}</div></div>
     <ReviewCourseSearchSheet  open={searchOpen} userId={userId} onClose={() => setSearchOpen(false)} onBeforeRequest={() => setSearchOpen(false)} onPick={id => { setSearchOpen(false); onNextCourse(id); }} />
   </div>;
 }

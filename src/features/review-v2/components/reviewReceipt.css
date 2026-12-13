@@ -47,8 +47,7 @@
 .review-receipt .rcs-rows{margin-top:6px}
 .review-receipt .receipt-find{margin:8px 16px 0;width:calc(100% - 32px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:none;font-size:14px;font-weight:600;color:#F8FAFC;text-align:left}
 .review-receipt .receipt-find svg{color:rgba(248,250,252,.62);flex:none}
-.receipt-footer{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;box-sizing:border-box;background:var(--receipt-canvas);border-top:1px solid rgba(255,255,255,.1);padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 26px);z-index:50}
-.review-receipt .receipt-clubhouse{display:block;margin:12px auto 0;padding:0;border:0;background:none;font-size:13px;font-weight:600;color:var(--receipt-mute)}
+.receipt-footer{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;box-sizing:border-box;background:var(--receipt-canvas);border-top:1px solid rgba(255,255,255,.06);padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 18px);z-index:50}
 .review-receipt button:active{opacity:.7}
 .review-receipt b{font-variant-numeric:tabular-nums;font-feature-settings:"kern" 1,"liga" 1}
 @media(prefers-reduced-motion:reduce){.receipt-progress>div{transition:none}}
