@@ -1,0 +1,39 @@
+{
+ "baseline": {
+  "brief": "brief177",
+  "tests": 13913,
+  "files": 1134
+ },
+ "result": {
+  "brief": "brief178",
+  "tests": 13925,
+  "files": 1135
+ },
+ "delta": {
+  "tests": 12,
+  "files": 1
+ },
+ "changed_files": [
+  {
+   "file": "src/test/brief178.test.tsx",
+   "before": 0,
+   "after": 12,
+   "removed": [],
+   "added": [
+    "Brief 178 1. opens with the GB flag and +44 on the dial button, and no fixed prefix",
+    "Brief 178 10. the picker sits above the invite sheet at zIndexBase 10010",
+    "Brief 178 11. the prefix rule is gone and the §4 rules exist exactly",
+    "Brief 178 12. the English common.json carries the four country keys",
+    "Brief 178 2. a UK number still sends +447700900123",
+    "Brief 178 3. picking Saudi Arabia shows +966, returns focus to the number and sends +966501234567",
+    "Brief 178 4. search finds Saudi Arabia by word start, dial code and two-letter code; no match shows the none line",
+    "Brief 178 5. the selected country is first and alone carries the tick and aria-pressed; the rest run A to Z",
+    "Brief 178 6. a pasted number with its code switches the country and keeps the rest",
+    "Brief 178 7. fewer than 8 digits waits for blur; no match leaves the value as typed",
+    "Brief 178 8. a short Saudi number shows the existing error; the UK rule still rejects a landline",
+    "Brief 178 9. matchDialPrefix, isoFlag and the dial-code build rules"
+   ]
+  }
+ ],
+ "unchanged_files": 1134
+}
