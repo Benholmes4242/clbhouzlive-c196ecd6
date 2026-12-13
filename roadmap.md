@@ -316,6 +316,7 @@
 
 ## Brief 184 — Your businesses page redesign (phase two)
 - [x] §1 header (no status rows, "Post as business", two-bar skeleton); §2 Do next verification and claim rows; §3 Reviews panel and reviews page `?reply=`; §4 Your posts panel; §5 Manage card; §6 page loading; §7 English copy (en-XA: this brief's keys only). The three §9 test edits applied; brief184.test.tsx 51/51 (26 fail with the changed files restored).
-- [ ] Ben's rulings (built with the first option until answered): keep `shortBusinessName` for the team and invite screens vs delete it everywhere; §2.3 order vs the order drawn in mock states 1 and 6.
+- [x] Ben ruled: `shortBusinessName` stays for the team and invite screens (header no longer uses it).
+- [ ] Ben's ruling (built with §2.3 until answered): §2.3 order vs the order drawn in mock states 1 and 6.
 - [ ] Related run, s1–s4 (each committed before the next), reconciliation against Brief 183 (13,998 / 1,140), report.
 - [ ] Ben checks the page signed in and on a phone against the mock.
