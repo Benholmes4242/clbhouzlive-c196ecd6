@@ -393,6 +393,10 @@
     }
   },
   "invite": {
+    "countryCode": "Country code",
+    "countrySearch": "Search countries or codes",
+    "countryNone": "No country matches that.",
+    "countryButton": "Country code, {{country}} {{code}}. Change",
     "kicker": "INVITE FRIENDS",
     "title": "Invite friends",
     "sub": "{{count}} England Golf friends . {{invited}} invited",

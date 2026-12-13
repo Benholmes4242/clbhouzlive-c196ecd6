@@ -1,10 +1,12 @@
 /** Brief 163: all members share this RPC-only sheet. Provider/callers are unchanged.
  * Sheet-local toast and viewport measurement never alter global overlays or startup.
+ * Brief 178: the Mobile field's country code is sheet-local state (GB on every open); a number typed
+ * with + or 00 switches it through matchDialPrefix. The server contract and Open Messages are unchanged.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, Link2, Loader2, Mail, MessageCircle, X } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Link2, Loader2, Mail, MessageCircle, X } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -12,7 +14,9 @@ import { useGuestActionGate } from '@/features/guest/useGuestActionGate';
 import { useIsGuest } from '@/features/guest/useIsGuest';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { shareInvite } from '@/lib/whs/share';
-import { buildInviteContact, validInviteContact, invitePreview, inviteErrorKey, inviteErrorValues, inviteRelative, openInviteMessages, type InviteChannel, type MemberInviteResult, type MemberInvites, type MemberInviteRow } from './memberInviteRules';
+import { COUNTRIES } from '@/constants/countries';
+import { CountryCodeSheet } from './CountryCodeSheet';
+import { buildInviteContact, validInviteContact, isoFlag, matchDialPrefix, invitePreview, inviteErrorKey, inviteErrorValues, inviteRelative, openInviteMessages, type InviteChannel, type MemberInviteResult, type MemberInvites, type MemberInviteRow } from './memberInviteRules';
 import './memberInvites.css';
 interface Props { open: boolean; onClose: () => void; source: string }
 const EMPTY: MemberInvites = { invited: 0, joined: 0, rows: [] };
@@ -29,7 +33,10 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
   const [keyboard, setKeyboard] = useState(0); const [focused, setFocused] = useState(false);
   const viewRef = useRef(false); const activeRef = useRef(false); const sendLock = useRef(false);
   const say = (key: string, values?: Record<string, unknown>) => t(`invite.${key}`, values);
-  const contact = contacts[channel]; const valid = validInviteContact(channel, contact);
+  const [dialIso, setDialIso] = useState('GB'); const [picking, setPicking] = useState(false);
+  const dialCountry = COUNTRIES.find(c => c.code === dialIso) ?? COUNTRIES.find(c => c.code === 'GB')!;
+  const dialCode = dialCountry.dialCode;
+  const contact = contacts[channel]; const valid = validInviteContact(channel, contact, dialCode);
   const empty = !name && !contacts.sms && !contacts.email;
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -41,10 +48,10 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
   }, []);
   useEffect(() => {
     activeRef.current = open && !guest && !!user;
-    if (!open) { viewRef.current = false; setToast(null); return; }
+    if (!open) { viewRef.current = false; setToast(null); setPicking(false); return; }
     if (guest) { gate('other'); onClose(); return; }
     if (!user) return;
-    setChannel('sms'); setName(''); setContacts({ sms: '', email: '' }); setResult(null); setBlurred(false); setToast(null); setList(EMPTY);
+    setChannel('sms'); setDialIso('GB'); setPicking(false); setName(''); setContacts({ sms: '', email: '' }); setResult(null); setBlurred(false); setToast(null); setList(EMPTY);
     if (!viewRef.current) { viewRef.current = true; analyticsEvents.track('invite_sheet_viewed', { source }); }
     void refresh();
     void supabase.from('user_profiles').select('first_name, display_name').eq('id', user.id).maybeSingle().then(({ data }) => {
@@ -80,6 +87,24 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
     return text.split(re).map((part, i) => highlights.includes(part) ? <b key={i}>{part}</b> : part);
   };
   const changed = () => { setResult(null); setBlurred(false); };
+  /** Brief 178: a number carrying its own code moves the code to the button and keeps the rest. */
+  const dialSwitch = (value: string, settled: boolean) => {
+    const text = value.trim();
+    if (channel !== 'sms' || !(text.startsWith('+') || text.startsWith('00'))) return null;
+    if (!settled && value.replace(/\D/g, '').length < 8) return null;
+    return matchDialPrefix(value, dialIso);
+  };
+  const typedContact = (value: string) => {
+    const match = dialSwitch(value, false);
+    if (match) setDialIso(match.iso);
+    setContacts(old => ({ ...old, [channel]: match ? match.rest : value })); changed();
+  };
+  const leftContact = () => {
+    const match = dialSwitch(contact, true);
+    if (match) { setDialIso(match.iso); setContacts(old => ({ ...old, [channel]: match.rest })); setResult(null); }
+    setBlurred(true);
+  };
+  const pickCountry = (iso: string) => { setDialIso(iso); changed(); document.getElementById('mi-contact')?.focus(); };
   const deliver = async (reminder?: MemberInviteRow) => {
     if (sendLock.current || gate('other') || !user) return;
     sendLock.current = true; setBusy(true); setResult(null);
@@ -88,7 +113,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
       const response = targetChannel === 'email'
         ? await supabase.functions.invoke('send-member-invite', { body: reminder ? { invite_id: reminder.id } : { email: contact, first_name: name.trim() } })
         : reminder ? await supabase.rpc('remind_member_invite', { p_invite_id: reminder.id })
-        : await supabase.rpc('create_member_invite', { p_channel: 'sms', p_contact: buildInviteContact('sms', contact), p_first_name: name.trim() });
+        : await supabase.rpc('create_member_invite', { p_channel: 'sms', p_contact: buildInviteContact('sms', contact, dialCode), p_first_name: name.trim() });
       const r = response.error ? { ok: false, error: 'send_failed' } : response.data as unknown as MemberInviteResult;
       if (!r?.ok) {
         const refusal = r ?? { ok: false, error: 'send_failed' };
@@ -128,13 +153,13 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
       </div>;
     })}</section>;
   };
-  return <BottomSheet open={open && !guest} onClose={onClose} zIndexBase={10000} topRadius={24} maxHeight="85dvh" ariaLabelledBy="invite-friends-title" dismissDisabled={busy} style={{ bottom: keyboard, height: focused && keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : 'auto', maxHeight: keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : '85dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#0A0A0C', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+  return <><BottomSheet open={open && !guest} onClose={onClose} zIndexBase={10000} topRadius={24} maxHeight="85dvh" ariaLabelledBy="invite-friends-title" dismissDisabled={busy} style={{ bottom: keyboard, height: focused && keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : 'auto', maxHeight: keyboard ? `calc(100dvh - ${keyboard}px - 60px)` : '85dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#0A0A0C', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
     <div className="mi-sheet"><header className="mi-head"><div><h2 id="invite-friends-title">{say('title')}</h2>{empty && <p>{say('body')}</p>}</div><button type="button" className="mi-close" disabled={busy} onClick={onClose} aria-label="Close"><X size={14} strokeWidth={2.6} /></button></header>
       <div className="mi-scroll" onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false); }}>
         {empty && (loading || list.invited + list.joined > 0) && <div className="mi-stats">{(['invited', 'joined'] as const).map(k => <div key={k} data-invite-figure={k}><b data-loading={loading}>{loading ? '–' : list[k]}</b><span>{say(k)}</span></div>)}</div>}
         <div className="mi-segments">{(['sms', 'email'] as const).map(c => { const C = c === 'sms' ? MessageCircle : Mail; return <button type="button" key={c} aria-pressed={channel === c} disabled={busy} onClick={() => { setChannel(c); changed(); }}><C size={16} />{say(c === 'sms' ? 'text' : 'email')}</button>; })}</div>
         <label className="mi-label" htmlFor="mi-name">{say('firstName')}</label><div className="mi-field"><input id="mi-name" value={name} maxLength={40} autoCapitalize="words" placeholder={say('firstNamePlaceholder')} readOnly={busy} onChange={e => { setName(e.target.value); changed(); }} /></div>
-        <label className="mi-label" htmlFor="mi-contact">{say(channel === 'sms' ? 'mobile' : 'email')}</label><div className={`mi-field ${blurred && contact && !valid ? 'bad' : ''}`}>{channel === 'sms' && <span className="mi-prefix">+44</span>}<input id="mi-contact" value={contact} inputMode={channel === 'sms' ? 'tel' : 'email'} autoComplete={channel === 'sms' ? 'tel' : 'email'} autoCapitalize="none" placeholder={say(channel === 'sms' ? 'mobilePlaceholder' : 'emailPlaceholder')} readOnly={busy} onChange={e => { setContacts(old => ({ ...old, [channel]: e.target.value })); changed(); }} onBlur={() => setBlurred(true)} aria-invalid={!!(blurred && contact && !valid)} /></div>
+        <label className="mi-label" htmlFor="mi-contact">{say(channel === 'sms' ? 'mobile' : 'email')}</label><div className={`mi-field ${blurred && contact && !valid ? 'bad' : ''}`}>{channel === 'sms' && <button type="button" className="mi-dial" data-invite-dial aria-label={say('countryButton', { country: dialCountry.name, code: dialCode })} disabled={busy} onClick={() => setPicking(true)}><span className="mi-dial-flag" aria-hidden="true">{isoFlag(dialIso)}</span><span>{dialCode}</span><ChevronDown size={14} strokeWidth={2.4} aria-hidden /></button>}<input id="mi-contact" value={contact} inputMode={channel === 'sms' ? 'tel' : 'email'} autoComplete={channel === 'sms' ? 'tel' : 'email'} autoCapitalize="none" placeholder={say(channel === 'sms' ? 'mobilePlaceholder' : 'emailPlaceholder')} readOnly={busy} onChange={e => typedContact(e.target.value)} onBlur={leftContact} aria-invalid={!!(blurred && contact && !valid)} /></div>
         {blurred && contact && !valid && <div className="mi-field-error" role="alert"><AlertCircle size={16} />{say(channel === 'sms' ? 'invalidMobile' : 'invalidEmail')}</div>}
         {valid && !result && <div className="mi-preview"><small>{say(channel === 'sms' ? 'theyGet' : 'emailPreview')}</small><p>{invitePreview(name, inviter)}</p></div>}
         {result && <div className={`mi-info ${failure === 'sendFailed' ? 'failure' : ''}`} role="alert">{failure === 'sendFailed' && <AlertCircle size={16} />}<span>{richError(result)}</span></div>}
@@ -144,6 +169,8 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
         </>}
       </div>{toast !== null && <div className="mi-toast" role="status">{toast}</div>}
     </div>
-  </BottomSheet>;
+  </BottomSheet>
+    {open && !guest && picking && <CountryCodeSheet open selectedIso={dialIso} onPick={pickCountry} onClose={() => setPicking(false)} />}
+  </>;
 }
 export default InviteFriendsSheet;

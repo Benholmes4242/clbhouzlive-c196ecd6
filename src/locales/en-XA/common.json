@@ -98,6 +98,10 @@
     }
   },
   "invite": {
+    "countryCode": "Country code",
+    "countrySearch": "Search countries or codes",
+    "countryNone": "No country matches that.",
+    "countryButton": "Country code, {{country}} {{code}}. Change",
     "kicker": "[~~ÍÑṼÍŢÉ ƑŘÍÉÑĐŠ~~]",
     "title": "[~~Ĝőļƒ'š ƀéţţéř ŵíţĥ ýőúř ĉířĉļé~~]",
     "sub": "[~~{{count}} Éñĝļáñđ Ĝőļƒ ƒříéñđš . {{invited}} íñṽíţéđ~~]",
