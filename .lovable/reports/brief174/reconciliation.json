@@ -1,0 +1,29 @@
+{
+ "before": {
+  "tests": 13851,
+  "files": 1130
+ },
+ "after": {
+  "tests": 13863,
+  "files": 1131
+ },
+ "files_added": [
+  "src/test/brief174.test.tsx"
+ ],
+ "files_removed": [],
+ "cases_added": [
+  "src/test/brief174.test.tsx :: Brief 174 useCircleLatestRounds get_profile_private answers a non-array: every round still returns, with the club not available",
+  "src/test/brief174.test.tsx :: Brief 174 useCircleLatestRounds get_profile_private errors: every round still returns, with the club not available",
+  "src/test/brief174.test.tsx :: Brief 174 useCircleLatestRounds its main read errors: still fails",
+  "src/test/brief174.test.tsx :: Brief 174 useCircleLatestRounds merges each member\u2019s club when the lookup answers (control)",
+  "src/test/brief174.test.tsx :: Brief 174 useCircleLatestRounds the safe-column profile read errors: still fails",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member get_profile_private answers a non-array (a string): same result",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member get_profile_private answers a non-array (an object carrying the member): same result",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member get_profile_private answers a non-array (null): same result",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member get_profile_private errors: the profile returns with its safe fields and null home club / handicap; no error state",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member merges the private fields when the lookup answers (control)",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member no base row: the public_profiles fallback still answers, without the lookup",
+  "src/test/brief174.test.tsx :: Brief 174 useUserProfile, another member the main read errors: the hook still reports the error"
+ ],
+ "cases_removed": []
+}
