@@ -39,6 +39,12 @@
  * (SingleReview); otherwise FewReviews, the one rated page for every total
  * from two up. The old 10+ branch is now FewReviews ("ten-plus"). Every review
  * renders as FlatReviewRow with its club reply inside the card.
+ *
+ * Brief 181: the tab owns the cards' comments — one batched review engagement
+ * read, one comments sheet, provided through ReviewCommentsContext. A link
+ * carrying review AND comment lands on the card by the highlight path and
+ * opens that sheet on the comment; it never opens the review sheet. A review
+ * link without a comment still opens the review sheet.
  */
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,6 +79,10 @@ import { SingleReview } from './reviews/SingleReview';
 import { FewReviews } from './reviews/FewReviews';
 import { isSingleReview } from '@/lib/reviews/singleReview';
 import { FlatReviewRow } from './reviews/reviewFlatBits';
+import { ReviewCommentsContext, type ReviewCommentsValue } from './reviews/reviewComments';
+import { useStoryEngagement } from '@/features/stories/useStoryEngagement';
+import { LazyCommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
+import { engagementKeys } from '@/lib/queryKeys';
 import { ResponseDisplay, ReplyForm, VerifyToRespondPrompt } from '../review/ReviewResponseBlock';
 import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { PullToRefreshContainer } from '@/components/ui/pull-to-refresh';
@@ -123,9 +133,11 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   const [reportingReview, setReportingReview] = useState<CourseReview | null>(null);
   const [highlightedReviewId, setHighlightedReviewId] = useState<string | null>(externalHighlightReviewId || null);
   const [pendingSheetReviewId, setPendingSheetReviewId] = useState<string | null>(null);
-  /* Brief 180 — the comment a notification named, held with the pending sheet
-     review. A ref: it only rides along with that review's one open call. */
-  const pendingSheetCommentId = useRef<string | null>(null);
+  /* Brief 181 — the comment a notification named, held with the pending
+     highlight. A ref: it only rides along with that review's one landing. */
+  const pendingCommentId = useRef<string | null>(null);
+  /* Brief 181 — the tab's one comments sheet: which review, and which comment. */
+  const [commentsFor, setCommentsFor] = useState<{ reviewId: string; commentId: string | null } | null>(null);
   const [pendingHighlightReviewId, setPendingHighlightReviewId] = useState<string | null>(null);
   const highlightOnlyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reviewRoot = useRef<HTMLDivElement>(null);
@@ -154,10 +166,25 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
 
     if (highlightOnlyTimeout.current) clearTimeout(highlightOnlyTimeout.current);
     setHighlightedReviewId(reviewIdToHighlight);
+    const commentIdFromUrl = reviewIdFromUrl ? (searchParams.get('comment') || null) : null;
+    if (reviewIdFromUrl && commentIdFromUrl) {
+      // Brief 181: land by the highlight path, then open the tab's comments.
+      setPendingSheetReviewId(null);
+      pendingCommentId.current = commentIdFromUrl;
+      setPendingHighlightReviewId(reviewIdFromUrl);
+      setSearchParams((prev) => {
+        const p = new URLSearchParams(prev);
+        p.delete('review');
+        p.delete('reviewId');
+        p.delete('comment');
+        return p;
+      }, { replace: true });
+      return;
+    }
     if (reviewIdFromUrl) {
+      pendingCommentId.current = null;
       setPendingHighlightReviewId(null);
       setPendingSheetReviewId(reviewIdFromUrl);
-      pendingSheetCommentId.current = searchParams.get('comment') || null;
       // Reset the phase so a second deep link into the same mounted page works.
       deepLinkPhase.current = 'idle';
       setSearchParams((prev) => {
@@ -172,6 +199,7 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
       return;
     }
     if (highlightIdFromUrl) {
+      pendingCommentId.current = null;
       setPendingHighlightReviewId(highlightIdFromUrl);
       setSearchParams((prev) => {
         const p = new URLSearchParams(prev);
@@ -195,6 +223,8 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   useEffect(() => {
     if (!pendingHighlightReviewId || isLoading || !reviewsResolved) return;
     const target = reviews.find((r) => r.id === pendingHighlightReviewId);
+    const commentId = pendingCommentId.current;
+    pendingCommentId.current = null;
     setPendingHighlightReviewId(null);
     if (!target) {
       setHighlightedReviewId(null);
@@ -205,6 +235,7 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
       ?.scrollIntoView({ behavior: 'auto', block: 'center' });
     // Clearing pending state must not cancel this visible three-second clock.
     highlightOnlyTimeout.current = setTimeout(() => setHighlightedReviewId(null), 3000);
+    if (commentId) setCommentsFor({ reviewId: target.id, commentId });
   }, [pendingHighlightReviewId, isLoading, reviewsResolved, reviews]);
 
   useEffect(() => () => {
@@ -214,8 +245,6 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   useEffect(() => {
     if (!pendingSheetReviewId || isLoading) return;
     const target = reviews.find((r) => r.id === pendingSheetReviewId);
-    const sheetCommentId = pendingSheetCommentId.current;
-    pendingSheetCommentId.current = null;
     setPendingSheetReviewId(null);
     if (!target) {
       // Unknown review id (deleted, or a stale notification). Stay on the tab,
@@ -254,7 +283,6 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
         clubhouse:  target.clubhouse_score ?? null,
         facilities: target.facilities_score ?? null,
       },
-      ...(sheetCommentId ? { openComments: true, initialCommentId: sheetCommentId } : {}),
     });
     // no cleanup — nothing pending
   }, [pendingSheetReviewId, isLoading, reviews, courseId, courseName, openReviewSheet]);
@@ -307,6 +335,19 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
     [reviews],
   );
   const reactions = useContentReactions(reactionTargets);
+
+  /* Brief 181 — ONE batched comment-count read for every card on the tab. */
+  const reviewIds = useMemo(() => reviews.map((r) => r.id), [reviews]);
+  const { engagementFor } = useStoryEngagement('review', reviewIds);
+  const reviewComments = useMemo<ReviewCommentsValue>(() => ({
+    countFor: (reviewId) => engagementFor(reviewId).commentCount,
+    open: (reviewId, commentId) => setCommentsFor({ reviewId, commentId: commentId ?? null }),
+  }), [engagementFor]);
+  const closeComments = useCallback(() => {
+    setCommentsFor(null);
+    // The card's count is current the moment the sheet is gone.
+    queryClient.invalidateQueries({ queryKey: engagementKeys.type('review') });
+  }, [queryClient]);
 
   const toggleReviewLike = (reviewId: string, action: 'helpful' | 'clear') => {
     const reviewsKey = { queryKey: ['course-reviews-full', courseId] } as const;
@@ -573,6 +614,7 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
   ) : undefined;
 
   return (
+    <ReviewCommentsContext.Provider value={reviewComments}>
     <PullToRefreshContainer onRefresh={handlePullToRefresh}>
       <div ref={reviewRoot} data-reviews-tab-top style={{ background: A.CANVAS, minHeight: '100%', paddingBottom: 8, fontFamily: SANS }}>
         {/* REVIEWS_STATE_1: total sample, not viewer-excluding count. */}
@@ -619,8 +661,18 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
           reportedUserId={reportingReview?.user_id}
           reportedReviewId={reportingReview?.id}
         />
+        {commentsFor && (
+          <LazyCommentsSheetV2
+            isOpen
+            onClose={closeComments}
+            targetType="review"
+            targetId={commentsFor.reviewId}
+            initialCommentId={commentsFor.commentId}
+          />
+        )}
       </div>
     </PullToRefreshContainer>
+    </ReviewCommentsContext.Provider>
   );
 };
 

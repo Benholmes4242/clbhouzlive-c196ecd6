@@ -191,14 +191,12 @@ describe('Brief 180 §2 — the review card opens with its comments', () => {
     useReviewSheetStore.setState({ open: openSheet, isOpen: false, payload: null });
   });
 
-  it('4. a link with a comment opens the sheet on that comment and clears both params', () => {
+  it("4. a link with a comment opens the tab's comments on that comment and clears both params", () => {
     tab('/courses/C?tab=reviews&review=R&comment=c1');
     act(() => { vi.advanceTimersByTime(20); });
-    expect(openSheet).toHaveBeenCalledOnce();
-    const payload = openSheet.mock.calls[0][0];
-    expect(payload.reviewId).toBe('R');
-    expect(payload.openComments).toBe(true);
-    expect(payload.initialCommentId).toBe('c1');
+    expect(openSheet).not.toHaveBeenCalled();
+    expect(probe()?.dataset.targetId).toBe('R');
+    expect(probe()?.dataset.initialComment).toBe('c1');
     expect(screen.getByTestId('location').textContent).toBe('/courses/C?tab=reviews');
   });
   it('4. a link without a comment opens the sheet with neither', () => {

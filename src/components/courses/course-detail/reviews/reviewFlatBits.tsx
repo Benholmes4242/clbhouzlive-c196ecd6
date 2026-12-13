@@ -27,7 +27,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
 import { useTranslation } from 'react-i18next';
 import { getInitialsFromName } from '@/lib/avatarFallback';
 import React, { useState } from 'react';
-import { ThumbsUp, MoreHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
+import { ThumbsUp, MessageCircle, MoreHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
 import { ReviewScoreRow } from '@/components/shared/ReviewScoreRow';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
@@ -40,6 +40,7 @@ import { reviewPlayedMonth, type RaterContext } from '@/lib/reviews/singleReview
 import { collapseProse, metaParts } from '@/lib/reviews/reviews91Rules';
 import { SC_BOGEY_DARK } from '@/features/courses/components/holes/_constants';
 import { inkWithAlpha } from '@/lib/tokens/surfaces';
+import { useReviewComments } from './reviewComments';
 import './reviews91.css';
 
 const getInitials = (name: string) => getInitialsFromName(name);
@@ -126,6 +127,10 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
   const month = reviewPlayedMonth(playedMonth);
   const name = isMine ? 'You' : displayName;
   const helpfulCount = review.helpful_count ?? 0;
+  /* Brief 181 — present only under the Reviews tab's provider. */
+  const comments = useReviewComments();
+  const commentCount = comments ? comments.countFor(review.id) : 0;
+  const showLike = !isMine && !!onToggleHelpful;
   const hasProse = !!review.review && review.review.trim().length > 0;
   const collapsed = hasProse ? collapseProse(review.review) : null;
   const isLong = collapsed !== null;
@@ -203,20 +208,34 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
 
       {reply ? <div className="rv91-reply">{reply}</div> : null}
 
-      {!isMine && onToggleHelpful && (
+      {(comments || showLike) && (
         <div className="rv91-ft">
-          <button
-            type="button"
-            className="rv91-like"
-            disabled={votingDisabled}
-            onClick={() => !votingDisabled && onToggleHelpful(review.id, isHelpful ? 'clear' : 'helpful')}
-            aria-pressed={!!isHelpful}
-            aria-label={isHelpful ? tCommon('comments.unlike') : tCommon('comments.like')}
-          >
-            <ThumbsUp size={14} strokeWidth={2} fill={isHelpful ? A.INK : 'none'} />
-            {helpfulCount > 0 && <span>{helpfulCount}</span>}
-          </button>
-          {onOverflow && (
+          {showLike && (
+            <button
+              type="button"
+              className="rv91-like"
+              disabled={votingDisabled}
+              onClick={() => !votingDisabled && onToggleHelpful!(review.id, isHelpful ? 'clear' : 'helpful')}
+              aria-pressed={!!isHelpful}
+              aria-label={isHelpful ? tCommon('comments.unlike') : tCommon('comments.like')}
+            >
+              <ThumbsUp size={14} strokeWidth={2} fill={isHelpful ? A.INK : 'none'} />
+              {helpfulCount > 0 && <span>{helpfulCount}</span>}
+            </button>
+          )}
+          {comments && (
+            <button
+              type="button"
+              className="rv91-like rv91-comment"
+              data-review-comment
+              onClick={() => comments.open(review.id)}
+              aria-label={tCommon('courses:scorecard.commentReview', 'Comment on this review')}
+            >
+              <MessageCircle size={14} strokeWidth={2} aria-hidden />
+              {commentCount > 0 && <span>{commentCount}</span>}
+            </button>
+          )}
+          {showLike && onOverflow && (
             <button type="button" className="rv91-ov" onClick={onOverflow} aria-label="More">
               <MoreHorizontal size={16} />
             </button>

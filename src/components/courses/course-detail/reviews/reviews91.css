@@ -43,6 +43,7 @@
 .rv91-like[aria-pressed="true"] { color:var(--ov48-ink); font-weight:700; }
 .rv91-like:disabled { cursor:default; opacity:.5; }
 .rv91-like span { font-variant-numeric:tabular-nums; }
+.rv91-comment { margin-left:18px; }
 .rv91-ov { display:flex; padding:2px; border:0; background:none; cursor:pointer; color:rgba(248,250,252,.5); margin-left:auto; }
 
 /* 4E sort */

@@ -101,17 +101,22 @@ describe('Brief 91 Reviews tab', () => {
     expect(level.container.querySelector('[data-viewer-delta]')?.textContent).toContain('Level');
     expect(level.container.querySelector('[data-delta-figure]')).toBeNull();
   });
-  it('own card is amber-bordered without a footer; others carry like and More', () => {
+  it('own card is amber-bordered with a comment-only footer; others carry like, comment and More', () => {
     fixture.user = { id: 'viewer' }; fixture.rows = [row('mark', 8), row('thomas', 8.2), row('viewer', 9)];
     const { container } = tab();
     const own = container.querySelector('[data-testid="own-review"]') as HTMLElement;
     expect(own.classList.contains('rv91-me')).toBe(true);
-    expect(own.querySelector('.rv91-ft')).toBeNull();
+    const ownFoot = own.querySelector('.rv91-ft') as HTMLElement;
+    expect(ownFoot).not.toBeNull();
+    expect(ownFoot.querySelector('button[data-review-comment]')).not.toBeNull();
+    expect(ownFoot.querySelector('button[aria-pressed]')).toBeNull();
+    expect(ownFoot.querySelector('button[aria-label="More"]')).toBeNull();
     expect((own.querySelector('[data-score-cell="overall"] [data-score-figure]') as HTMLElement).style.color).toBe(rgb(A.AMBER));
     const other = container.querySelector('[data-testid="review-row"]') as HTMLElement;
     const foot = other.querySelector('.rv91-ft') as HTMLElement;
     expect(foot.querySelector('button[aria-pressed]')).not.toBeNull();
     expect(foot.querySelector('button[aria-label="More"]')).not.toBeNull();
+    expect(foot.querySelector('button[data-review-comment]')).not.toBeNull();
   });
   it('prose collapses above sixty words', () => {
     const long = card(row('sam', 9, words(61)));

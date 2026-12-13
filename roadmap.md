@@ -300,3 +300,8 @@
 
 ## Brief 179 — Own handicap: comma as the decimal point
 - [x] Built; brief179.test.tsx 12/12, related 4,550/4,550; s1–s4 green, each committed before the next; 13,925 / 1,135 → 13,937 / 1,136, sole delta brief179.test.tsx +12/+1. Open: not checked on a European-region iPhone.
+
+## Brief 181 — Reviews tab: comment on any review; comment notifications open the comments there
+- [x] §1–§3 built (context, one batched count read, one comments sheet, comment button on every card, review+comment link lands by the highlight path); the two §6 test edits applied; brief181.test.tsx 11/11 (9 fail without the change).
+- [ ] Open question to Ben: own card's comment button is indented 18px by §2's rule; built as §2 says.
+- [ ] Related run, then s1–s4 (each JSON committed before the next), reconciliation against Brief 180 (13,961 / 1,137), report.
