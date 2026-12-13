@@ -44,7 +44,12 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => ({
       select: () => ({ eq: () => ({ maybeSingle: () => { h.profileReads += 1; return Promise.resolve({ data: { id: 'u1' }, error: null }); } }) }),
     }),
-    rpc: (name: string, args: unknown) => { h.rpc(name, args); return Promise.resolve({ data: [], error: null }); },
+    rpc: (name: string, args: unknown) => {
+      h.rpc(name, args);
+      // Brief 173: the own profile read is get_my_profile; counted like the old read.
+      if (name === 'get_my_profile') { h.profileReads += 1; return Promise.resolve({ data: [{ id: 'u1' }], error: null }); }
+      return Promise.resolve({ data: [], error: null });
+    },
   },
 }));
 vi.mock('@/components/explore-tab-new/courseled/hooks/useGalleryCourseMedia', () => ({ useGalleryCourseMedia: () => ({ data: undefined, isError: false }) }));

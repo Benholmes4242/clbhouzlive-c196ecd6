@@ -8,7 +8,15 @@ import en from '../../src/locales/en/composerFlow.json';
 const h = vi.hoisted(() => ({ profile: { id: 'member' } as { id: string } | null, requests: [] as any[], fail: '', tables: {} as Record<string, any[]> }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: h.profile }) }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+  /* Brief 173: the member's own row comes through get_my_profile; it answers
+     the same h.tables.user_profiles row and is recorded with the requests. */
+  rpc: (name: string) => {
+    h.requests.push({ rpc: name, filters: [] });
+    const own = name === 'get_my_profile' ? (h.tables.user_profiles ?? []).filter(r => r.id === 'member').slice(0, 1) : [];
+    return Promise.resolve({ data: own, error: h.fail === 'user_profiles' ? new Error('user_profiles refused') : null });
+  },
+  from: (table: string) => {
   const filters: any[] = [];
   const sort: any[] = [];
   const result = (start: number, end: number, single = false) => {

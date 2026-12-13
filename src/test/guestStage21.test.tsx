@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
   upsert: vi.fn(),
   selectArgs: [] as string[],
   fromCalls: [] as string[],
+  rpcCalls: [] as string[],
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -43,7 +44,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }),
       };
     },
-    rpc: () => Promise.resolve({ data: [], error: null }),
+    rpc: (name: string) => { h.rpcCalls.push(name); return Promise.resolve({ data: [], error: null }); },
   },
 }));
 
@@ -74,6 +75,7 @@ beforeEach(() => {
   h.anonymous = false;
   h.selectArgs = [];
   h.fromCalls = [];
+  h.rpcCalls = [];
   h.getUser.mockResolvedValue({ data: { user: { id: 'u1', is_anonymous: h.anonymous } } });
   h.upsert.mockResolvedValue({ error: null });
 });
@@ -126,11 +128,12 @@ describe('useProfileData guest', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.profile).toBeNull();
     expect(h.fromCalls).not.toContain('user_profiles');
+    expect(h.rpcCalls).not.toContain('get_my_profile');
   });
 
   it('still reads the profile for a member', async () => {
     const { result } = renderHook(() => useProfileData(), { wrapper });
-    await waitFor(() => expect(h.fromCalls).toContain('user_profiles'));
+    await waitFor(() => expect(h.rpcCalls).toContain('get_my_profile'));
     await waitFor(() => expect(result.current.loading).toBe(false));
   });
 });

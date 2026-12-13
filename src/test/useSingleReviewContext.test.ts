@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchSingleReviewContext } from '@/hooks/useSingleReviewContext';
 const fixture = vi.hoisted(() => ({ connected: true, synced: null as number | null, calls: [] as string[], ratingPages: [] as any[][] }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+  // Brief 173: handicap and gender come through get_profile_private, same values.
+  rpc: async (name: string, args: { p_ids: string[] }) => ({ data: name === 'get_profile_private' ? [{ id: args.p_ids[0], eg_handicap_index: fixture.synced, manual_handicap_index: 12, gender: 'male' }] : [], error: null }),
+  from: (table: string) => {
   const query: any = {
     select: () => query, eq: () => query, not: () => query, order: () => query,
     maybeSingle: async () => ({ data: { eg_app_connected: fixture.connected, eg_handicap_index: fixture.synced, manual_handicap_index: 12, gender: 'male' }, error: null }),

@@ -118,6 +118,8 @@ vi.mock('@/integrations/supabase/client', () => ({
     rpc: vi.fn(async (name: string) => {
       if (name === 'get_course_stats_detail') return { data: state.stats, error: null };
       if (name === 'get_connect_circle_preview') return { data: state.circle, error: null };
+      // Brief 173: the own handicap row comes through get_my_profile.
+      if (name === 'get_my_profile') return { data: state.profile ? [{ id: state.session.user?.id, ...state.profile }] : [], error: null };
       return { data: null, error: null };
     }),
     auth: { onAuthStateChange: vi.fn(), getSession: vi.fn() },

@@ -11,7 +11,8 @@ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   from: vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle: () => st.profilePending ? new Promise(() => {}) : Promise.resolve({ data: { eg_handicap_index: null, manual_handicap_index: st.manual }, error: null }) }) }) })),
-  rpc: vi.fn(() => st.pending ? new Promise(() => {}) : Promise.resolve({ data: { connected: st.connected, circle: 30, people: st.indexes.map(index => ({ user_id: String(index), name: `Member ${index}`, avatar_url: null, club: index === 16 ? 'Sundridge Park Golf Club' : null, index })) }, error: st.error ? new Error('circle unavailable') : null })),
+  // Brief 173: the own handicap row comes through get_my_profile, same values.
+  rpc: vi.fn((name?: string) => name === 'get_my_profile' ? (st.profilePending ? new Promise(() => {}) : Promise.resolve({ data: [{ id: 'member', eg_handicap_index: null, manual_handicap_index: st.manual }], error: null })) : st.pending ? new Promise(() => {}) : Promise.resolve({ data: { connected: st.connected, circle: 30, people: st.indexes.map(index => ({ user_id: String(index), name: `Member ${index}`, avatar_url: null, club: index === 16 ? 'Sundridge Park Golf Club' : null, index })) }, error: st.error ? new Error('circle unavailable') : null })),
 } }));
 
 function mount(layout: 'page' | 'embedded' = 'page') {

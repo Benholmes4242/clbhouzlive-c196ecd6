@@ -35,6 +35,8 @@ vi.mock('@/integrations/supabase/client', () => {
   };
   const rpc = (fn: string, args: Record<string, unknown>) => {
     h.rpcCalls.push({ fn, args });
+    // Brief 173: the asker's own row comes through get_my_profile, same h.profile.
+    if (fn === 'get_my_profile') return Promise.resolve({ data: h.profile ? [{ id: 'me', ...h.profile }] : [], error: null });
     if (h.rpcError && fn !== 'get_pro_answers' && fn !== 'get_pro_question_inbox') return Promise.resolve({ data: null, error: h.rpcError });
     if (fn === 'get_pro_answers') return Promise.resolve({ data: h.answers, error: null });
     if (fn === 'get_pro_question_inbox') return Promise.resolve({ data: h.inbox[(args.p_status as 'waiting' | 'answered') ?? 'waiting'], error: null });

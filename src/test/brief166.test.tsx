@@ -24,7 +24,14 @@ vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: h.toastEr
 vi.mock('@/utils/r2OnlyUpload', () => ({ uploadToR2Only: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   auth: { getUser: async () => ({ data: { user: { id: 'me' } }, error: null }) },
-  rpc: (name: string, args: unknown) => h.rpc(name, args),
+  /* Brief 173: the own row and the privacy-ruled club columns come through the
+     read functions; they answer the same h.row the user_profiles read gave. */
+  rpc: (name: string, args: unknown) => {
+    const recorded = h.rpc(name, args);
+    if (name === 'get_my_profile') return Promise.resolve({ data: h.row ? [{ id: 'me', ...h.row }] : [], error: null });
+    if (name === 'get_profile_private') return Promise.resolve({ data: h.row ? [{ id: (args as { p_ids: string[] }).p_ids[0], ...h.row }] : [], error: null });
+    return recorded;
+  },
   from: (table: string) => {
     h.from(table);
     const chain = {
@@ -33,7 +40,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
       update: (p: unknown) => { h.update(p); return chain; },
       insert: (p: unknown) => { h.insert(p); return chain; },
       delete: () => { h.del(table); return chain; },
-      maybeSingle: async () => ({ data: h.row, error: null }),
+      maybeSingle: async () => ({ data: table === 'golf_clubs' ? (h.row?.primary_club ?? null) : h.row, error: null }),
       single: async () => { if (h.singleRejects) throw h.singleRejects; return h.single; },
       then: (resolve: (v: unknown) => unknown) => resolve({ data: null, count: null, error: h.writeError }),
     };

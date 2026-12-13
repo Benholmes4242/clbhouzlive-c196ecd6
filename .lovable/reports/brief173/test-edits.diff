@@ -1,0 +1,167 @@
+diff --git a/src/test/brief166.test.tsx b/src/test/brief166.test.tsx
+index 07268cf627..d4b1b88343 100644
+--- a/src/test/brief166.test.tsx
++++ b/src/test/brief166.test.tsx
+@@ -24,7 +24,14 @@ vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: h.toastEr
+ vi.mock('@/utils/r2OnlyUpload', () => ({ uploadToR2Only: vi.fn() }));
+ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+   auth: { getUser: async () => ({ data: { user: { id: 'me' } }, error: null }) },
+-  rpc: (name: string, args: unknown) => h.rpc(name, args),
++  /* Brief 173: the own row and the privacy-ruled club columns come through the
++     read functions; they answer the same h.row the user_profiles read gave. */
++  rpc: (name: string, args: unknown) => {
++    const recorded = h.rpc(name, args);
++    if (name === 'get_my_profile') return Promise.resolve({ data: h.row ? [{ id: 'me', ...h.row }] : [], error: null });
++    if (name === 'get_profile_private') return Promise.resolve({ data: h.row ? [{ id: (args as { p_ids: string[] }).p_ids[0], ...h.row }] : [], error: null });
++    return recorded;
++  },
+   from: (table: string) => {
+     h.from(table);
+     const chain = {
+@@ -33,7 +40,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+       update: (p: unknown) => { h.update(p); return chain; },
+       insert: (p: unknown) => { h.insert(p); return chain; },
+       delete: () => { h.del(table); return chain; },
+-      maybeSingle: async () => ({ data: h.row, error: null }),
++      maybeSingle: async () => ({ data: table === 'golf_clubs' ? (h.row?.primary_club ?? null) : h.row, error: null }),
+       single: async () => { if (h.singleRejects) throw h.singleRejects; return h.single; },
+       then: (resolve: (v: unknown) => unknown) => resolve({ data: null, count: null, error: h.writeError }),
+     };
+diff --git a/src/test/connectIntroTryIt.test.tsx b/src/test/connectIntroTryIt.test.tsx
+index 00797bbbc7..cf3877d6d1 100644
+--- a/src/test/connectIntroTryIt.test.tsx
++++ b/src/test/connectIntroTryIt.test.tsx
+@@ -118,6 +118,8 @@ vi.mock('@/integrations/supabase/client', () => ({
+     rpc: vi.fn(async (name: string) => {
+       if (name === 'get_course_stats_detail') return { data: state.stats, error: null };
+       if (name === 'get_connect_circle_preview') return { data: state.circle, error: null };
++      // Brief 173: the own handicap row comes through get_my_profile.
++      if (name === 'get_my_profile') return { data: state.profile ? [{ id: state.session.user?.id, ...state.profile }] : [], error: null };
+       return { data: null, error: null };
+     }),
+     auth: { onAuthStateChange: vi.fn(), getSession: vi.fn() },
+diff --git a/src/test/guestStage21.test.tsx b/src/test/guestStage21.test.tsx
+index 6be1f4b668..fb6b95de38 100644
+--- a/src/test/guestStage21.test.tsx
++++ b/src/test/guestStage21.test.tsx
+@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
+   upsert: vi.fn(),
+   selectArgs: [] as string[],
+   fromCalls: [] as string[],
++  rpcCalls: [] as string[],
+ }));
+ 
+ vi.mock('@/integrations/supabase/client', () => ({
+@@ -43,7 +44,7 @@ vi.mock('@/integrations/supabase/client', () => ({
+         select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }),
+       };
+     },
+-    rpc: () => Promise.resolve({ data: [], error: null }),
++    rpc: (name: string) => { h.rpcCalls.push(name); return Promise.resolve({ data: [], error: null }); },
+   },
+ }));
+ 
+@@ -74,6 +75,7 @@ beforeEach(() => {
+   h.anonymous = false;
+   h.selectArgs = [];
+   h.fromCalls = [];
++  h.rpcCalls = [];
+   h.getUser.mockResolvedValue({ data: { user: { id: 'u1', is_anonymous: h.anonymous } } });
+   h.upsert.mockResolvedValue({ error: null });
+ });
+@@ -126,11 +128,12 @@ describe('useProfileData guest', () => {
+     await waitFor(() => expect(result.current.loading).toBe(false));
+     expect(result.current.profile).toBeNull();
+     expect(h.fromCalls).not.toContain('user_profiles');
++    expect(h.rpcCalls).not.toContain('get_my_profile');
+   });
+ 
+   it('still reads the profile for a member', async () => {
+     const { result } = renderHook(() => useProfileData(), { wrapper });
+-    await waitFor(() => expect(h.fromCalls).toContain('user_profiles'));
++    await waitFor(() => expect(h.rpcCalls).toContain('get_my_profile'));
+     await waitFor(() => expect(result.current.loading).toBe(false));
+   });
+ });
+diff --git a/src/test/guestStage22.test.tsx b/src/test/guestStage22.test.tsx
+index 8883b68fc2..df51f30233 100644
+--- a/src/test/guestStage22.test.tsx
++++ b/src/test/guestStage22.test.tsx
+@@ -44,7 +44,12 @@ vi.mock('@/integrations/supabase/client', () => ({
+     from: () => ({
+       select: () => ({ eq: () => ({ maybeSingle: () => { h.profileReads += 1; return Promise.resolve({ data: { id: 'u1' }, error: null }); } }) }),
+     }),
+-    rpc: (name: string, args: unknown) => { h.rpc(name, args); return Promise.resolve({ data: [], error: null }); },
++    rpc: (name: string, args: unknown) => {
++      h.rpc(name, args);
++      // Brief 173: the own profile read is get_my_profile; counted like the old read.
++      if (name === 'get_my_profile') { h.profileReads += 1; return Promise.resolve({ data: [{ id: 'u1' }], error: null }); }
++      return Promise.resolve({ data: [], error: null });
++    },
+   },
+ }));
+ vi.mock('@/components/explore-tab-new/courseled/hooks/useGalleryCourseMedia', () => ({ useGalleryCourseMedia: () => ({ data: undefined, isError: false }) }));
+diff --git a/src/test/hs2ConnectSeat.test.tsx b/src/test/hs2ConnectSeat.test.tsx
+index 24b6fa737d..aa659ac484 100644
+--- a/src/test/hs2ConnectSeat.test.tsx
++++ b/src/test/hs2ConnectSeat.test.tsx
+@@ -11,7 +11,8 @@ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user
+ vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
+ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+   from: vi.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle: () => st.profilePending ? new Promise(() => {}) : Promise.resolve({ data: { eg_handicap_index: null, manual_handicap_index: st.manual }, error: null }) }) }) })),
+-  rpc: vi.fn(() => st.pending ? new Promise(() => {}) : Promise.resolve({ data: { connected: st.connected, circle: 30, people: st.indexes.map(index => ({ user_id: String(index), name: `Member ${index}`, avatar_url: null, club: index === 16 ? 'Sundridge Park Golf Club' : null, index })) }, error: st.error ? new Error('circle unavailable') : null })),
++  // Brief 173: the own handicap row comes through get_my_profile, same values.
++  rpc: vi.fn((name?: string) => name === 'get_my_profile' ? (st.profilePending ? new Promise(() => {}) : Promise.resolve({ data: [{ id: 'member', eg_handicap_index: null, manual_handicap_index: st.manual }], error: null })) : st.pending ? new Promise(() => {}) : Promise.resolve({ data: { connected: st.connected, circle: 30, people: st.indexes.map(index => ({ user_id: String(index), name: `Member ${index}`, avatar_url: null, club: index === 16 ? 'Sundridge Park Golf Club' : null, index })) }, error: st.error ? new Error('circle unavailable') : null })),
+ } }));
+ 
+ function mount(layout: 'page' | 'embedded' = 'page') {
+diff --git a/src/test/proAskSection.test.tsx b/src/test/proAskSection.test.tsx
+index 7d13584a17..5077fe6f48 100644
+--- a/src/test/proAskSection.test.tsx
++++ b/src/test/proAskSection.test.tsx
+@@ -35,6 +35,8 @@ vi.mock('@/integrations/supabase/client', () => {
+   };
+   const rpc = (fn: string, args: Record<string, unknown>) => {
+     h.rpcCalls.push({ fn, args });
++    // Brief 173: the asker's own row comes through get_my_profile, same h.profile.
++    if (fn === 'get_my_profile') return Promise.resolve({ data: h.profile ? [{ id: 'me', ...h.profile }] : [], error: null });
+     if (h.rpcError && fn !== 'get_pro_answers' && fn !== 'get_pro_question_inbox') return Promise.resolve({ data: null, error: h.rpcError });
+     if (fn === 'get_pro_answers') return Promise.resolve({ data: h.answers, error: null });
+     if (fn === 'get_pro_question_inbox') return Promise.resolve({ data: h.inbox[(args.p_status as 'waiting' | 'answered') ?? 'waiting'], error: null });
+diff --git a/src/test/reviewSuggestions.test.tsx b/src/test/reviewSuggestions.test.tsx
+index 8d2b002fb4..94f6cf7fd6 100644
+--- a/src/test/reviewSuggestions.test.tsx
++++ b/src/test/reviewSuggestions.test.tsx
+@@ -8,7 +8,15 @@ import en from '../../src/locales/en/composerFlow.json';
+ const h = vi.hoisted(() => ({ profile: { id: 'member' } as { id: string } | null, requests: [] as any[], fail: '', tables: {} as Record<string, any[]> }));
+ vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: h.profile }) }));
+ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
++vi.mock('@/integrations/supabase/client', () => ({ supabase: {
++  /* Brief 173: the member's own row comes through get_my_profile; it answers
++     the same h.tables.user_profiles row and is recorded with the requests. */
++  rpc: (name: string) => {
++    h.requests.push({ rpc: name, filters: [] });
++    const own = name === 'get_my_profile' ? (h.tables.user_profiles ?? []).filter(r => r.id === 'member').slice(0, 1) : [];
++    return Promise.resolve({ data: own, error: h.fail === 'user_profiles' ? new Error('user_profiles refused') : null });
++  },
++  from: (table: string) => {
+   const filters: any[] = [];
+   const sort: any[] = [];
+   const result = (start: number, end: number, single = false) => {
+diff --git a/src/test/useSingleReviewContext.test.ts b/src/test/useSingleReviewContext.test.ts
+index 5942f7f944..060be2d5b3 100644
+--- a/src/test/useSingleReviewContext.test.ts
++++ b/src/test/useSingleReviewContext.test.ts
+@@ -1,7 +1,10 @@
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import { fetchSingleReviewContext } from '@/hooks/useSingleReviewContext';
+ const fixture = vi.hoisted(() => ({ connected: true, synced: null as number | null, calls: [] as string[], ratingPages: [] as any[][] }));
+-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
++vi.mock('@/integrations/supabase/client', () => ({ supabase: {
++  // Brief 173: handicap and gender come through get_profile_private, same values.
++  rpc: async (name: string, args: { p_ids: string[] }) => ({ data: name === 'get_profile_private' ? [{ id: args.p_ids[0], eg_handicap_index: fixture.synced, manual_handicap_index: 12, gender: 'male' }] : [], error: null }),
++  from: (table: string) => {
+   const query: any = {
+     select: () => query, eq: () => query, not: () => query, order: () => query,
+     maybeSingle: async () => ({ data: { eg_app_connected: fixture.connected, eg_handicap_index: fixture.synced, manual_handicap_index: 12, gender: 'male' }, error: null }),
