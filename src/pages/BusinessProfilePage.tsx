@@ -219,9 +219,13 @@ const BusinessProfilePage: React.FC = () => {
     const allowed = ['search', 'content', 'course_page', 'share', 'direct', 'directory', 'feed'] as const;
     return (allowed as readonly string[]).includes(s ?? '') ? (s as typeof allowed[number]) : 'direct';
   })();
+  // Session-settled visit ownership: one business per mount; source-only changes never duplicate it.
+  const recordedVisitRef = useRef<string | null>(null);
   useEffect(() => {
-    if (business?.id) trackBusinessProfileVisit(business.id, user?.id, visitSource);
-  }, [business?.id, user?.id, visitSource]);
+    if (authLoading || !business?.id || recordedVisitRef.current === business.id) return;
+    recordedVisitRef.current = business.id;
+    trackBusinessProfileVisit(business.id, user?.id ?? null, visitSource);
+  }, [authLoading, business?.id, user?.id, visitSource]);
 
   // business_profile_viewed - once per mount, ref guarded.
   const viewedRef = useRef(false);

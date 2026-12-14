@@ -371,3 +371,8 @@
 - [x] The two §7 authorised edits applied after the run reached them (cb84 'most' → 'biggest', cb99 `[data-total="38"]` → `[data-golfers="17"]`); focused Insights 216/216; no other existing test failed.
 - [x] Related 8,273/8,273 (551 files); four sequential separately committed quarters pass. Reconciled 14,247 / 1,148 → 14,277 / 1,149 solely +30/+1 brief192; report saved.
 - [ ] Ben checks the page signed in and on a phone.
+
+## Brief 193 — Insights page fixes, part two
+- [x] Session identity fallback, session-settled per-business visit guard, own-business content and nearby-course link sources, three English/en-XA lines. No SQL/server/hook query changes.
+- [ ] New brief193 tests, related checks, four sequential separately committed quarters, reconciliation from 14,277 / 1,149 and report.
+- [ ] Ben: signed-in/device and actual event readback checks.

@@ -44,7 +44,7 @@ const NearbySection: React.FC<NearbySectionProps> = ({ lat, lng }) => {
           return (
             <button
               key={biz.id}
-              onClick={() => navigate(route)}
+              onClick={() => navigate(route, { state: { source: 'course_page' } })}
               style={{
                 flex: '0 0 150px',
                 width: 150,

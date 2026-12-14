@@ -15,7 +15,7 @@ export function BusinessCard({ item }: { item: BusinessWithVideos }) {
   const navigate = useNavigate();
   const { business, videos } = item;
   const [failed, setFailed] = useState(false);
-  const openProfile = () => navigate(`/business/${business.business_id}`);
+  const openProfile = () => navigate(`/business/${business.business_id}`, { state: { source: 'content' } });
   const line = businessLine(business);
   return <div className="watch-fy-coach" data-business-card={business.business_id} role="link" tabIndex={0} onClick={openProfile} onKeyDown={e => { if (e.key === 'Enter') openProfile(); }}>
     <div className="watch-fy-coach-row">

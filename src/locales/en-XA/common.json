@@ -997,7 +997,7 @@
         "empty": "[~~No profile visits in the last {{days}} days.~~]",
         "sourcesKicker": "[~~How they found you~~]",
         "sourcesUnit": "[~~Visits~~]",
-        "fine": "[~~\"Somewhere else\" is a visit the app couldn't trace, such as a saved or typed link.~~]",
+        "fine": "[~~\"Šőɱéŵĥéřé éļšé\" íš áñý őţĥéř ŵáý íñ, šúĉĥ áš á ɱéššáĝé, á ñőţíƒíĉáţíőñ, á šúĝĝéšţéđ ƒőļļőŵ őř á šáṽéđ ļíñǩ.~~]",
         "sources": {
           "search": "[~~Search~~]",
           "feed": "[~~The Clubhouse feed~~]",
@@ -1033,7 +1033,7 @@
         "rowOpened": "[~~Őƥéñéđ ýőúř ƥřőƒíļé~~]",
         "rowFollowed": "[~~Ƒőļļőŵéđ~~]",
         "rowTapped": "[~~Ţáƥƥéđ ţĥřőúĝĥ~~]",
-        "subSaw": "[~~ýőúř ƥőšţš áñđ ţĥé ƀúšíñéšš đířéĉţőřý~~]",
+        "subSaw": "[~~ýőúř ƥőšţš, ýőúř ƥřőƒíļé, šéářĉĥ őř ţĥé đířéĉţőřý~~]",
         "subVisits_one": "[~~{{n}} ṽíšíţ~~]",
         "subVisits_other": "[~~{{n}} ṽíšíţš~~]",
         "subFollowed_one": "[~~{{n}} íñ ţőţáļ~~]",
@@ -1187,7 +1187,7 @@
         "allReplied": "[~~<b>You've replied to every review.</b>~~]",
         "reply": "[~~Reply~~]",
         "seeReviews": "[~~See reviews~~]",
-        "fine": "[~~From reviews on clbhouz. A county rank shows once a course has 5 reviews.~~]"
+        "fine": "[~~Ƒřőɱ řéṽíéŵš őñ ĉļƀĥőúž. Á ĉőúñţý řáñǩ šĥőŵš őñĉé á ĉőúřšé ĥáš 5 řéṽíéŵš áñđ áţ ļéášţ 5 ĉőúřšéš íñ íţš ĉőúñţý đő.~~]"
       }
     },
     "week": {

@@ -192,11 +192,11 @@ function LeadCard({ row, onDepart }: { row: WatchLeadRow; onDepart: () => void }
   };
 
   const openCreator = () => {
-    navigate(
-      row.actor_type === 'business'
-        ? `/business/${row.handle || row.actor_id}`
-        : getProfilePathById(row.actor_id, undefined, row.handle),
-    );
+    if (row.actor_type === 'business') {
+      navigate(`/business/${row.handle || row.actor_id}`, { state: { source: 'content' } });
+    } else {
+      navigate(getProfilePathById(row.actor_id, undefined, row.handle));
+    }
   };
 
   const openCourse = () => {

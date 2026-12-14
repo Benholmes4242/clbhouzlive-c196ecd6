@@ -330,7 +330,12 @@ export const LoopCard = React.memo(function LoopCard({
         {/* 2. CREATOR ROW — compact, sits directly below media */}
         <div className="flex items-center gap-2.5 px-4 pt-3 pb-0">
           <button
-            onClick={() => navigate(postAuthorRoute(postAuthor(post)))}
+            onClick={() => {
+              const author = postAuthor(post);
+              const route = postAuthorRoute(author);
+              if (author.kind === 'business') navigate(route, { state: { source: 'content' } });
+              else navigate(route);
+            }}
             className="shrink-0"
             aria-label={`View ${post.displayName}'s profile`}
           >
@@ -343,7 +348,12 @@ export const LoopCard = React.memo(function LoopCard({
             />
           </button>
           <button
-            onClick={() => navigate(postAuthorRoute(postAuthor(post)))}
+            onClick={() => {
+              const author = postAuthor(post);
+              const route = postAuthorRoute(author);
+              if (author.kind === 'business') navigate(route, { state: { source: 'content' } });
+              else navigate(route);
+            }}
             className="flex-1 min-w-0 text-left"
           >
             <div className="flex items-center gap-1 min-w-0">

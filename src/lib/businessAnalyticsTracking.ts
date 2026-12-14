@@ -24,13 +24,23 @@ interface TrackEventParams {
 }
 
 /**
- * Track a business analytics event
+ * Track a business analytics event. Resolve only an omitted identity from the session;
+ * explicit null remains anonymous, and session failures never block the insert.
  */
 export async function trackBusinessAnalyticsEvent(params: TrackEventParams): Promise<void> {
   try {
+    let userId = params.userId;
+    if (userId === undefined) {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        userId = error ? null : data?.session?.user?.id ?? null;
+      } catch {
+        userId = null;
+      }
+    }
     const payload: Database['public']['Tables']['business_analytics_events']['Insert'] = {
       business_id: params.businessId,
-      user_id: params.userId || null,
+      user_id: userId ?? null,
       event_type: params.eventType,
       action_type: params.actionType || null,
       source: params.source || null,

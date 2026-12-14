@@ -107,7 +107,11 @@ function SpotlightCard({ row, activity, visitKey, position, onDepart }: { row: S
 
   const business = row.actor_type === 'business';
   const videos = (vids.data ?? []).slice(0, 3);
-  const openProfile = () => navigate(spotlightPath(row, (id, handle) => getProfilePathById(id, undefined, handle ?? undefined)));
+  const openProfile = () => {
+    const route = spotlightPath(row, (id, handle) => getProfilePathById(id, undefined, handle ?? undefined));
+    if (row.actor_type === 'business') navigate(route, { state: { source: 'content' } });
+    else navigate(route);
+  };
 
   const onFollow = async (e: React.MouseEvent) => {
     e.stopPropagation();

@@ -1363,7 +1363,7 @@
         "empty": "No profile visits in the last {{days}} days.",
         "sourcesKicker": "How they found you",
         "sourcesUnit": "Visits",
-        "fine": "\"Somewhere else\" is a visit the app couldn't trace, such as a saved or typed link.",
+        "fine": "\"Somewhere else\" is any other way in, such as a message, a notification, a suggested follow or a saved link.",
         "sources": {
           "search": "Search",
           "feed": "The Clubhouse feed",
@@ -1399,7 +1399,7 @@
         "rowOpened": "Opened your profile",
         "rowFollowed": "Followed",
         "rowTapped": "Tapped through",
-        "subSaw": "your posts and the business directory",
+        "subSaw": "your posts, your profile, search or the directory",
         "subVisits_one": "{{n}} visit",
         "subVisits_other": "{{n}} visits",
         "subFollowed_one": "{{n}} in total",
@@ -1553,7 +1553,7 @@
         "allReplied": "<b>You've replied to every review.</b>",
         "reply": "Reply",
         "seeReviews": "See reviews",
-        "fine": "From reviews on clbhouz. A county rank shows once a course has 5 reviews."
+        "fine": "From reviews on clbhouz. A county rank shows once a course has 5 reviews and at least 5 courses in its county do."
       }
     },
     "week": {
