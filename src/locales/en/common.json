@@ -779,7 +779,76 @@
     },
     "reviews": {
       "replyTeamMembersOnly": "Only team members can reply to reviews.",
-      "replyOwnersAdminsOnly": "Only owners and admins can reply to reviews."
+      "replyOwnersAdminsOnly": "Only owners and admins can reply to reviews.",
+      "outOf": "out of 10",
+      "count_one": "{{count}} review",
+      "count_other": "{{count}} reviews",
+      "teamNotCounted_one": "{{count}} review by your team isn't counted.",
+      "teamNotCounted_other": "{{count}} reviews by your team aren't counted.",
+      "avg": "avg",
+      "stats": {
+        "waiting": "Waiting",
+        "replyRate": "Reply rate",
+        "last30": "Last 30 days"
+      },
+      "cats": {
+        "design": "Design",
+        "condition": "Condition",
+        "clubhouse": "Clubhouse",
+        "facilities": "Facilities"
+      },
+      "rated": {
+        "kicker": "What golfers rate you on",
+        "all": "Golfers rate your {{highest}} highest ({{x}}) and the {{lowest}} lowest ({{y}}).",
+        "course": "On the {{course}}, golfers rate your {{highest}} highest ({{x}}) and the {{lowest}} lowest ({{y}}).",
+        "one": "From one review so far: {{highest}} highest ({{x}}), {{lowest}} lowest ({{y}}).",
+        "same": "Golfers score every category {{x}}."
+      },
+      "vs": {
+        "kicker": "Course against course",
+        "overall": "Overall",
+        "reviews": "Reviews",
+        "gap": "The biggest gap is {{category}}: the {{course}} scores {{d}} higher.",
+        "same": "The two courses score the same in every category."
+      },
+      "waiting": {
+        "kicker": "Waiting for a reply",
+        "line_one": "{{count}} review is waiting. It was written {{when}}.",
+        "line_other": "{{count}} reviews are waiting. The oldest was written {{when}}.",
+        "none": "Every review has a reply.",
+        "unlock": "Replies unlock when {{business}} is verified.",
+        "getVerified": "Get verified",
+        "reply": "Reply",
+        "courseWritten": "{{course}} · written {{date}}",
+        "written": "Written {{date}}"
+      },
+      "when": {
+        "today": "today",
+        "yesterday": "yesterday",
+        "days_one": "{{count}} day ago",
+        "days_other": "{{count}} days ago",
+        "weeks_one": "{{count}} week ago",
+        "weeks_other": "{{count}} weeks ago",
+        "months_one": "{{count}} month ago",
+        "months_other": "{{count}} months ago",
+        "years_one": "{{count}} year ago",
+        "years_other": "{{count}} years ago"
+      },
+      "card": {
+        "team": "Team",
+        "teamLine": "By your team: not counted in your score, and no reply needed.",
+        "photos_one": "{{count}} photo",
+        "photos_other": "{{count}} photos"
+      },
+      "sheet": {
+        "editTitle": "Edit your reply",
+        "postedAs": "Posted publicly as {{business}}",
+        "deleteTitle": "Delete your reply?",
+        "deleteLine": "{{first}}'s review will show as waiting for a reply again. You can write a new one at any time.",
+        "deleteLineNoName": "This review will show as waiting for a reply again. You can write a new one at any time.",
+        "deleteConfirm": "Delete reply",
+        "cancel": "Cancel"
+      }
     },
     "team": {
       "kicker": "TEAM",

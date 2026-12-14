@@ -912,6 +912,8 @@
 .team-menu-tile .team-list-item-sub { font-weight: 400; color: var(--team-muted); }
 .team-sheet-confirm.team-sheet-confirm--danger { background: #FF6B6B; color: var(--team-inverted-ink); }
 .team-list-field--canon { height: 52px; border-radius: 16px; border-color: var(--team-control-border); padding: 0 16px; }
+/* Brief 191 §6: the reply field's border is the team control border (its SHEET_CARD ground is inline). */
+.review-reply-field { border: 1px solid var(--team-control-border); }
 /* CB77 section three: invites (card/rows reuse .team-list*). */
 .team-invite-row { align-items: flex-start; }
 .team-invite-mail { background: #232329; color: var(--team-muted); }

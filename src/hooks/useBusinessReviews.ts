@@ -39,6 +39,11 @@ export interface BusinessReview {
   reviewer: BusinessReviewReviewer;
   response: BusinessReviewResponse | null;
   has_media: boolean;
+  /** Brief 191: written by a current member of this business's team. Missing reads as false.
+   *  Optional in the type only so hand-built reviews stay valid; the read always sets it. */
+  is_team?: boolean;
+  /** Brief 191: photos attached to the review. Missing reads as 0. */
+  photo_count?: number;
 }
 
 export interface BusinessReviewsSummary {
@@ -48,6 +53,8 @@ export interface BusinessReviewsSummary {
   reply_rate: number;
   this_period: number;
   distribution: Array<{ bucket: number; count: number }>;
+  /** Brief 191: team reviews in scope, left out of every other figure. Missing reads as 0. */
+  team_count?: number;
 }
 
 export interface BusinessReviewCourse {
@@ -78,6 +85,7 @@ const EMPTY_SUMMARY: BusinessReviewsSummary = {
   reply_rate: 0,
   this_period: 0,
   distribution: [1, 2, 3, 4, 5].map((b) => ({ bucket: b, count: 0 })),
+  team_count: 0,
 };
 
 function normalizeSummary(raw: any): BusinessReviewsSummary {
@@ -94,6 +102,7 @@ function normalizeSummary(raw: any): BusinessReviewsSummary {
     reply_rate: Number(raw.reply_rate) || 0,
     this_period: Number(raw.this_period) || 0,
     distribution,
+    team_count: Number(raw.team_count) || 0,
   };
 }
 
@@ -125,6 +134,8 @@ export function useBusinessReviews(
       return {
         reviews: Array.isArray(raw.reviews) ? raw.reviews.map((r: BusinessReview) => ({
           ...r,
+          is_team: r.is_team === true,
+          photo_count: Number(r.photo_count) || 0,
           response: r.response ? { ...r.response, edited_at: r.response.edited_at ?? null } : null,
         })) : [],
         summary: normalizeSummary(raw.summary),
