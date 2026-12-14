@@ -1,5 +1,8 @@
+/** PinDropModal — shared by the business editor and the create flow's Step2Other.
+ * Brief 199: the map is built from a callback-ref container (Radix mounts the
+ * dialog content after the first effect run) and drawn in the dark canon. */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { TITLE } from '@/lib/tokens/type';
+import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,9 +32,14 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
   initialCenter,
   initialZoom = 14,
 }) => {
-  const mapContainer = useRef<HTMLDivElement>(null);
+  // Brief 199 §2: Radix mounts the dialog content in a portal after this
+  // component's first effect run, so the container is held in state via a
+  // callback ref and the map is built once it exists.
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const marker = useRef<mapboxgl.Marker | null>(null);
+  const startRef = useRef({ initialCenter, initialZoom });
+  startRef.current = { initialCenter, initialZoom };
   
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -41,32 +49,36 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
 
   // Initialize map
   useEffect(() => {
-    if (!open || !mapContainer.current || map.current) return;
+    if (!open || !container || map.current) return;
 
     mapboxgl.accessToken = MAPBOX_TOKEN;
     
-    const center = initialCenter || { lat: 51.5074, lng: -0.1278 }; // Default to London
+    const { initialCenter: start, initialZoom: zoom } = startRef.current;
+    const center = start || { lat: 51.5074, lng: -0.1278 }; // Default to London
     
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
+    const built = new mapboxgl.Map({
+      container,
       style: MAP_CONFIG.STYLE_URL,
       center: [center.lng, center.lat],
-      zoom: initialZoom,
+      zoom,
     });
+    map.current = built;
 
-    map.current.on('style.load', () => {
-      if (map.current) applyClbhouzMapStyle(map.current);
+    built.on('style.load', () => {
+      applyClbhouzMapStyle(built);
     });
+    // The dialog animates in, so measure once the map has loaded.
+    built.once('load', () => built.resize());
 
-    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    built.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
     // Create draggable marker
     marker.current = new mapboxgl.Marker({
-      color: 'hsl(38, 92%, 50%)',
+      color: A.INK,
       draggable: true,
     })
       .setLngLat([center.lng, center.lat])
-      .addTo(map.current);
+      .addTo(built);
 
     setPinPosition(center);
 
@@ -80,7 +92,7 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
     });
 
     // Handle map click to move marker
-    map.current.on('click', (e) => {
+    built.on('click', (e) => {
       const { lat, lng } = e.lngLat;
       marker.current?.setLngLat([lng, lat]);
       setPinPosition({ lat, lng });
@@ -91,11 +103,11 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
     reverseGeocode(center.lat, center.lng);
 
     return () => {
-      map.current?.remove();
+      built.remove();
       map.current = null;
       marker.current = null;
     };
-  }, [open, initialCenter, initialZoom]);
+  }, [open, container]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reverse geocode position to get address label
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
@@ -193,41 +205,47 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[85vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-4 py-3 border-b flex-shrink-0">
-          <DialogTitle style={TITLE}>Drop a pin on the map</DialogTitle>
+      <DialogContent className="max-w-2xl h-[85vh] flex flex-col p-0 gap-0 overflow-hidden" style={PANEL} data-testid="pin-drop-modal">
+        <DialogHeader className="px-4 py-3 flex-shrink-0 flex-row items-center justify-between space-y-0 gap-3" style={{ borderBottom: `1px solid ${HAIR}` }}>
+          <DialogTitle style={{ fontSize: 17, fontWeight: 600, color: A.INK, lineHeight: 1.3, margin: 0 }}>Drop a pin on the map</DialogTitle>
+          <button type="button" onClick={() => onOpenChange(false)} style={{ fontSize: 14, fontWeight: 600, color: A.INK, background: 'none', border: 0, padding: 0 }}>
+            Cancel
+          </button>
         </DialogHeader>
 
         {/* Search bar */}
-        <div className="px-4 py-3 border-b flex-shrink-0">
+        <div className="px-4 py-3 flex-shrink-0" style={{ borderBottom: `1px solid ${HAIR}` }}>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: MUTE }} />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 placeholder="Search for a location..."
                 className="pl-9 pr-9 h-10"
+                style={{ background: '#1E1E23', border: `1px solid ${HAIR}`, borderRadius: 12, fontSize: 15, color: A.INK }}
               />
               {searchQuery && (
                 <button
                   type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchQuery('')}
                   className="absolute right-3 top-1/2 -translate-y-1/2"
                 >
-                  <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                  <X className="h-4 w-4" style={{ color: MUTE }} />
                 </button>
               )}
             </div>
-            <Button onClick={handleSearch} disabled={searching || !searchQuery.trim()}>
+            <Button onClick={handleSearch} disabled={searching || !searchQuery.trim()} style={WHITE_PILL}>
               {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
             </Button>
           </div>
           <button
             type="button"
             onClick={handleCenterOnMe}
-            className="text-xs text-[#d97706] hover:underline mt-2 flex items-center gap-1"
+            className="mt-2 flex items-center gap-1"
+            style={{ fontSize: 13, fontWeight: 600, color: MUTE, background: 'none', border: 0, padding: 0 }}
           >
             <Target className="h-3 w-3" />
             Use my current location
@@ -235,22 +253,22 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
         </div>
 
         {/* Map container */}
-        <div ref={mapContainer} className="flex-1 min-h-0" />
+        <div ref={setContainer} className="flex-1 min-h-0" data-testid="pin-drop-map" />
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t flex-shrink-0 bg-background">
+        <div className="px-4 py-3 flex-shrink-0" style={{ borderTop: `1px solid ${HAIR}`, background: PANEL.background }}>
           <div className="flex items-center justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 text-sm">
-                <MapPin className="h-4 w-4 text-[#f59e0b] flex-shrink-0" />
+              <div className="flex items-center gap-2" style={{ fontSize: 13.5, color: MUTE }}>
+                <MapPin className="h-4 w-4 flex-shrink-0" style={{ color: MUTE }} />
                 {isReverseGeocoding ? (
-                  <span className="text-muted-foreground">Finding address...</span>
+                  <span>Finding address...</span>
                 ) : (
                   <span className="truncate">{reverseGeocodeResult || 'Drag the pin to your location'}</span>
                 )}
               </div>
             </div>
-            <Button onClick={handleConfirm} disabled={!pinPosition} className="bg-[#f59e0b] hover:bg-[#e8920f] text-white border-0">
+            <Button onClick={handleConfirm} disabled={!pinPosition} style={WHITE_PILL}>
               Use this location
             </Button>
           </div>
@@ -259,5 +277,11 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
     </Dialog>
   );
 };
+
+// Brief 199 §2: the app's dark canon; no amber (reserved for the viewing member).
+const HAIR = 'rgba(255,255,255,.08)';
+const MUTE = 'rgba(248,250,252,.62)';
+const PANEL = { background: '#0A0A0C', border: `1px solid ${HAIR}`, borderRadius: 24, color: A.INK } as const;
+const WHITE_PILL = { background: A.INK, color: '#0A0A0C', borderRadius: 999, fontWeight: 600, border: 0 } as const;
 
 export default PinDropModal;

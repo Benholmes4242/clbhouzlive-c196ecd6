@@ -1,6 +1,8 @@
 /** BusinessProfileEditor — edit-only /business/:id/edit surface.
  * Immediate field saves, preview and Settings retain their existing behavior;
- * canonical business creation is owned by the separate BusinessCreate flow. */
+ * canonical business creation is owned by the separate BusinessCreate flow.
+ * Brief 199: every field write goes through updateBusiness, which reads the id
+ * back so a write that matched no row fails instead of reporting saved. */
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -108,6 +110,7 @@ export default function BusinessProfileEditor() {
   const [amenities, setAmenities] = useState<string[]>([]);
   const [primaryAction, setPrimaryAction] = useState<PrimaryActionKey | null>(null);
   const [showOpeningHours, setShowOpeningHours] = useState(false);
+  const [hoursStored, setHoursStored] = useState(false);
 
   const [partialStatus, setPartialStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const partialRetry = useRef<(() => Promise<boolean>) | null>(null);
@@ -194,6 +197,7 @@ export default function BusinessProfileEditor() {
 
     setShowOpeningHours(!!business.show_opening_hours);
     setOpeningHours(business.opening_hours ? { ...business.opening_hours } : { ...DEFAULT_OPENING_HOURS });
+    setHoursStored(!!business.opening_hours);
 
     setAmenities(Array.isArray(business.amenities) ? business.amenities : []);
     setPrimaryAction((business.primary_action as PrimaryActionKey | null) || null);
@@ -227,6 +231,13 @@ export default function BusinessProfileEditor() {
     const key = query.queryKey[0];
     return typeof key === 'string' && (key === 'my-businesses' || key === 'business-profile' || key === 'business-directory' || key === 'suggestedBusinesses' || key.startsWith('business-'));
   } });
+  // Brief 199 §11: row-level security that matches no row returns no error, so
+  // every field write reads its id back and treats an empty result as a failure.
+  const updateBusiness = async (payload: Record<string, unknown>) => {
+    const { data, error } = await supabase.from('business_accounts').update(protectBusinessPayload(payload, membership?.role)).eq('id', id ?? '').select('id');
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('No business row was updated');
+  };
   const runPartial = async (operation: () => Promise<void>): Promise<boolean> => {
     if (partialBusy.current || !id || !user?.id || !canEditProfile) return false;
     partialBusy.current = true; setPartialStatus('saving');
@@ -237,8 +248,7 @@ export default function BusinessProfileEditor() {
   };
   const saveIdentity = (key: BusinessIdentityField, value: string | number | null) => runPartial(async () => {
     if (key === 'name' && (isClubLinked || isEditor)) throw new Error('Name is read-only');
-    const { error } = await supabase.from('business_accounts').update(protectBusinessPayload({ [key]: value }, membership?.role)).eq('id', id ?? '');
-    if (error) throw error;
+    await updateBusiness({ [key]: value });
     if (key === 'name') setBusinessName(String(value ?? ''));
     else if (key === 'description') setDescription(String(value ?? ''));
     else setFoundedYear(value == null ? '' : String(value));
@@ -258,8 +268,7 @@ export default function BusinessProfileEditor() {
     const payload = save.kind === 'address' ? addressPayload(save.value)
       : save.kind === 'phone' ? { phone: save.value?.fullNumber || null }
       : { [save.kind]: save.value || null };
-    const { error } = await supabase.from('business_accounts').update(protectBusinessPayload(payload, membership?.role)).eq('id', id ?? '');
-    if (error) throw error;
+    await updateBusiness(payload);
     if (save.kind === 'address') { setAddress(save.value); setCountrySelection(save.value?.country || countrySelection); }
     else if (save.kind === 'phone') setPhone(save.value);
     else if (save.kind === 'email') setEmail(save.value);
@@ -273,13 +282,12 @@ export default function BusinessProfileEditor() {
   const saveProfileLink = (save: ProfileLinkSave) => runPartial(async () => {
     const links = save.kind === 'socials' ? Object.fromEntries(Object.entries(save.value).map(([key, value]) => [key, value || null])) : null;
     const payload = save.kind === 'main' ? { primary_action: save.value }
-      : save.kind === 'hours' ? { show_opening_hours: save.shown, opening_hours: save.value as unknown as Json }
+      : save.kind === 'hours' ? (save.value ? { show_opening_hours: save.shown, opening_hours: save.value as unknown as Json } : { show_opening_hours: save.shown })
       : save.kind === 'facilities' ? { amenities: save.value }
       : { social_links: links && Object.values(links).some(Boolean) ? links : null };
-    const { error } = await supabase.from('business_accounts').update(protectBusinessPayload(payload, membership?.role)).eq('id', id ?? '');
-    if (error) throw error;
+    await updateBusiness(payload);
     if (save.kind === 'main') setPrimaryAction(save.value);
-    else if (save.kind === 'hours') { setOpeningHours(save.value); setShowOpeningHours(save.shown); }
+    else if (save.kind === 'hours') { if (save.value) { setOpeningHours(save.value); setHoursStored(true); } setShowOpeningHours(save.shown); }
     else if (save.kind === 'facilities') setAmenities(save.value);
     else setSocial(save.value);
   });
@@ -340,7 +348,7 @@ export default function BusinessProfileEditor() {
             clubLinked={isClubLinked} editor={isEditor} busy={partialStatus === 'saving'} onSave={saveIdentity} onPhoto={savePhoto} onFocusLegacy={openCompletionSheet} />
           <BusinessEditWhereContact address={address} country={countrySelection} phone={phone?.fullNumber || ''} email={email} website={website} clubLinked={isClubLinked} busy={partialStatus === 'saving'} requested={contactRequest} onSave={saveContact} />
 
-          <BusinessEditProfileLinks action={{ category, primary_action: primaryAction, booking_url: bookingUrl, website, phone: phone?.fullNumber, email, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }} street={address?.addressLine1} town={address?.city || business?.city || business?.location || ''} hours={openingHours} shown={showOpeningHours} amenities={amenities} social={social} busy={partialStatus === 'saving'} requested={profileRequest} onSave={saveProfileLink} />
+          <BusinessEditProfileLinks action={{ category, primary_action: primaryAction, booking_url: bookingUrl, website, phone: phone?.fullNumber, email, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }} street={address?.addressLine1} town={address?.city || business?.city || business?.location || ''} hours={openingHours} shown={showOpeningHours} hoursStored={hoursStored} amenities={amenities} social={social} busy={partialStatus === 'saving'} requested={profileRequest} onSave={saveProfileLink} />
 
           <div className="be4-status"><Button type="button" variant="ghost" className="ep-saved be2-saved" data-state={partialStatus} aria-live="polite" onClick={() => { if (partialStatus === 'error') void partialRetry.current?.(); }}>{partialStatus === 'saving' ? 'Saving…' : partialStatus === 'error' ? "Couldn't save. Try again." : 'All changes saved'}</Button></div>
 

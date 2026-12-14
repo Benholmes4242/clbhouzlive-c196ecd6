@@ -22,3 +22,20 @@ export function savedPhone(value: string, country: string | null): PhoneValue | 
   const found = preferred && value.startsWith(preferred.dialCode) ? preferred : [...COUNTRIES].sort((a, b) => b.dialCode.length - a.dialCode.length).find(c => value.startsWith(c.dialCode));
   return { fullNumber: value, dialCode: found?.dialCode ?? '', localNumber: found ? value.slice(found.dialCode.length).trim() : value };
 }
+/** Brief 199 §9: a pasted profile link keeps only its handle. Strips a scheme,
+ * www., the network's own host prefix, any query, fragment or trailing slash,
+ * and leading @ signs. Pure; applied on change and again on save. */
+const SOCIAL_HOST: Record<'instagram' | 'tiktok' | 'twitter', RegExp> = {
+  instagram: /^instagram\.com\//i,
+  tiktok: /^tiktok\.com\//i,
+  twitter: /^(?:x|twitter)\.com\//i,
+};
+export function socialHandle(field: 'instagram' | 'tiktok' | 'twitter', value: string): string {
+  return value.trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(SOCIAL_HOST[field], '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '')
+    .replace(/^@+/, '');
+}

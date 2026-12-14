@@ -151,6 +151,8 @@ export const PhoneInputWithDialCode: React.FC<Props> = ({
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   ref={searchRef}
+                  /* Brief 199 §4: excluded from the be3 field reset so its 32px icon inset holds. */
+                  data-dial-search=""
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

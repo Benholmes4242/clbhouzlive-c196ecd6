@@ -12,6 +12,7 @@ import { MapPreview } from '@/components/map/MapPreview';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { contactFieldError } from '@/features/business-create/step3Rules';
 import { pinPlace, savedPhone, websiteDisplay } from './businessContactRules';
+import { ensureProtocol } from '@/lib/business/socialLinks';
 import './business-where-contact.css';
 
 export type ContactSheet = 'address' | 'phone' | 'email' | 'website';
@@ -42,11 +43,17 @@ export function BusinessEditWhereContact(props: Props) {
   }
   const save = async () => {
     const operation: ContactSave = sheet === 'address' ? { kind: 'address', value: draftAddress }
-      : sheet === 'phone' ? { kind: 'phone', value: phone } : { kind: sheet === 'email' ? 'email' : 'website', value: text.trim() };
+      : sheet === 'phone' ? { kind: 'phone', value: phone }
+      : sheet === 'email' ? { kind: 'email', value: text.trim() }
+      // Brief 199 §10: a bare domain saves with https://; the row still shows it without.
+      : { kind: 'website', value: text.trim() ? ensureProtocol(text.trim()) : '' };
     if (await props.onSave(operation)) setSheet(null);
   };
   const row = (label: string, value: string, placeholder: string, onClick?: () => void) => {
-    const content = <><span className="ep-row-label">{label}</span><span className={`ep-row-value${value ? '' : ' ph'}`}>{value || placeholder}{label === 'Address' && props.clubLinked && <span className="be3-lock"> · from your club</span>}</span>{onClick && <ChevronRight size={18} aria-hidden />}</>;
+    const valueNode = <span className={`ep-row-value${value ? '' : ' ph'}`}>{value || placeholder}</span>;
+    // Brief 199 §6: the read-only reason sits on its own line under the value.
+    const reason = label === 'Address' && props.clubLinked ? 'From your club' : null;
+    const content = <><span className="ep-row-label">{label}</span>{reason ? <span className="be2-rcol">{valueNode}<span className="be2-reason">{reason}</span></span> : valueNode}{onClick && <ChevronRight size={18} aria-hidden />}</>;
     return onClick ? <Button type="button" variant="ghost" className="ep-row" disabled={props.busy} onClick={onClick}>{content}</Button> : <div className="ep-row">{content}</div>;
   };
   const activeAddress = sheet === 'address' ? draftAddress : props.address;
@@ -71,8 +78,8 @@ export function BusinessEditWhereContact(props: Props) {
           <div className="be3-fld"><span>Street and postcode</span><AddressAutocomplete key={country} value={draftAddress} countryCode={getCountryCode(country)} bare neutral placeholder="Start typing a street or postcode" onChange={setDraftAddress} onUnresolvedChange={setUnresolved} onDropPinClick={() => setPinOpen(true)} /></div>
           {hasPin && activeAddress && <><div className="be3-map"><MapPreview lat={activeAddress.lat ?? 0} lng={activeAddress.lng ?? 0} height={150} markerColor={A.INK} showExpandButton={false} /></div><div className="be3-mapfoot"><span>Pin on {pinPlace(activeAddress)}</span><Button variant="ghost" className="be3-text-button" onClick={() => setPinOpen(true)}>Move pin</Button></div><p className="be3-helper">Golfers get directions to the pin, so drag it onto your door if it's off.</p></>}
         </> : sheet === 'phone' ? <><PhoneInputWithDialCode fieldBoxes value={phone} onChange={setPhone} defaultCountryIso={getCountryCode(props.country)} /><p className="be3-helper">Golfers can tap to call you. Leave it empty to hide it.</p></> : <>
-          <label className="be3-fld"><span>{sheet === 'email' ? 'Email' : 'Website'}</span><input type={sheet === 'email' ? 'email' : 'url'} aria-label={sheet === 'email' ? 'Email' : 'Website'} value={text} onChange={event => setText(event.target.value)} /></label>
-          {error && <p className="be3-error">{error}</p>}{sheet === 'website' && <p className="be3-helper">Shown on your profile.</p>}
+          <label className="be3-fld"><span>{sheet === 'email' ? 'Email' : 'Website'}</span><input type={sheet === 'email' ? 'email' : 'url'} aria-label={sheet === 'email' ? 'Email' : 'Website'} placeholder={sheet === 'email' ? 'hello@yourbusiness.co.uk' : 'yourwebsite.co.uk'} value={text} onChange={event => setText(event.target.value)} /></label>
+          {error && <p className="be3-error">{error}</p>}{sheet === 'website' && <p className="be3-helper">Shown on your profile.</p>}{sheet === 'email' && <p className="be3-helper">Golfers can email you from your profile. Leave it empty to hide it.</p>}
         </>}
       </div>
     </BizcSheet>}

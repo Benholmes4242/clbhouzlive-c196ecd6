@@ -30,7 +30,8 @@
 
 /* BE2 owns only the new top cards/sheets; frozen lower controls retain their
    geometry. Neutralise their opt-in amber accents without changing defaults. */
-.be1-shell{--be2-chip-bg:rgba(11,11,13,.6);--be2-outline:rgba(255,255,255,.18);--be2-missing:rgba(255,255,255,.12);--be2-chip-ground:rgba(255,255,255,.07);--be2-chip-hair:rgba(255,255,255,.14)}
+/* Brief 199 §1: BizcSheet portals to body, so its root carries the same set. */
+.be1-shell,.bizc-sheet-root{--be2-chip-bg:rgba(11,11,13,.6);--be2-outline:rgba(255,255,255,.18);--be2-missing:rgba(255,255,255,.12);--be2-chip-ground:rgba(255,255,255,.07);--be2-chip-hair:rgba(255,255,255,.14)}
 .be2-top-section{padding:12px 16px 0}
 .be2-top{background:var(--ep-card);border:1px solid var(--ep-hair);border-radius:20px;overflow:hidden}
 .be1-shell .be2-cover{position:relative;display:block;width:100%;height:132px;padding:0;border:0;border-radius:0;background:var(--ep-inset);box-shadow:none}
@@ -58,6 +59,10 @@
 .be2-business .be2-readonly{cursor:default}
 .be2-business .two{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
 .be2-business .placeholder,.be2-lock{color:var(--ep-dim)}
+/* Brief 199 §6: a read-only reason sits on its own line under the one-line value. */
+.be2-rcol{flex:1;min-width:0;display:flex;flex-direction:column}
+.be2-rcol>.ep-row-value{flex:none;width:100%}
+.be2-reason{display:block;font-size:12.5px;line-height:1.35;color:rgba(248,250,252,.42);margin-top:2px;font-weight:400;white-space:normal}
 .be2-lock{font-size:13px}
 .be2-sheet-content{--be2-danger:#FF6B60}
 .be2-fld{display:block;background:var(--ep-inset);border:1px solid var(--ep-hair);border-radius:14px;padding:10px 14px;margin-top:10px}
@@ -107,6 +112,8 @@
 .be4-day-controls input{min-width:0;flex:1;width:0;background:var(--ep-card);color:var(--ep-ink);border:1px solid var(--ep-hair);border-radius:8px;padding:8px 4px}
 .be4-day-controls button,.be4-sheet .be4-copy{color:var(--ep-ink);background:none;height:auto;padding:8px 0;box-shadow:none;font-size:13px}
 .be4-helper{font-size:13px;color:var(--ep-dim);line-height:1.45;margin:12px 0 0}
+/* Brief 199 §8a: hours stay editable but read as off while hidden. */
+.be4-sheet [data-off=true]{opacity:.45}
 .be4-facilities{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .be4-sheet .be4-facilities button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--be2-outline);background:none;color:var(--ep-ink);font-size:13.5px;font-weight:600;box-shadow:none}
 .be4-facilities button[aria-pressed=true]{background:var(--ep-ink);color:var(--ep-canvas);border-color:var(--ep-ink)}
