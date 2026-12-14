@@ -110,7 +110,7 @@ describe('§5 photo actions', () => {
     });
     it(`with a ${kind}: titled sheet, no Done, both rows`, () => {
       fx.business[kind === 'logo' ? 'logo_url' : 'cover_image_url'] = '/p.jpg'; mount();
-      fireEvent.click(screen.getByRole('button', { name: kind === 'logo' ? 'Edit logo' : 'Edit cover' }));
+      fireEvent.click(screen.getByRole('button', { name: kind === 'logo' ? 'Edit logo' : 'Change cover' }));
       const sheet = screen.getByTestId('be2-photo-actions');
       expect(sheet.querySelector('.bizc-sheet-title')?.textContent).toBe(kind === 'logo' ? 'Logo' : 'Cover');
       expect(sheet.querySelector('.bizc-sheet-done')).toBeNull();
@@ -220,7 +220,7 @@ describe('§10 placeholders, helper, website and counter', () => {
 });
 
 describe('§12 club-linked address and pin', () => {
-  it('opens Address and Map pin, saves the address fields, and keeps Name read-only', async () => {
+  it('opens Address and Move pin, saves the address fields, and keeps Name read-only', async () => {
     fx.business.club_id = 'c1'; fx.business.address_label = 'Old club address'; fx.business.city = 'Ashford';
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ label: '1 Bromley Road, Bromley BR1 1AA', primary: '1 Bromley Road', secondary: 'Bromley BR1 1AA', place_id: 'addr-1', lat: 51.4, lng: 0.05, precision: 'address', city: 'Bromley', region: 'Kent', country: 'United Kingdom', postcode: 'BR1 1AA' }] }) })));
     mount();
@@ -231,7 +231,7 @@ describe('§12 club-linked address and pin', () => {
     fireEvent.click(await screen.findByRole('button', { name: /1 Bromley Road Bromley BR1 1AA/ })); done();
     await waitFor(() => expect(fx.update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ location: '1 Bromley Road, Bromley BR1 1AA', address_label: '1 Bromley Road, Bromley BR1 1AA', city: 'Bromley', region: 'Kent', postcode: 'BR1 1AA', country: 'United Kingdom', lat: 51.4, lng: 0.05, mapbox_place_id: 'addr-1', location_precision: 'address', location_updated_at: expect.any(String) })));
     await waitFor(() => expect(screen.queryByTestId('be3-contact-sheet')).toBeNull());
-    open('Map pin'); expect(await screen.findByTestId('pin-drop-modal')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Move pin' })); expect(await screen.findByTestId('pin-drop-modal')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByTestId('pin-drop-modal')).toBeNull());
     expect(screen.queryByRole('button', { name: /^Name / })).toBeNull();
