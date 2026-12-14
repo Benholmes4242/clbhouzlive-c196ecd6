@@ -1,7 +1,8 @@
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/brief18EyebrowInk.test.tsx scratch/src/test/brief18EyebrowInk.test.tsx
---- /dev-server/src/test/brief18EyebrowInk.test.tsx	2026-12-14 13:46:27.964908553 +0000
-+++ scratch/src/test/brief18EyebrowInk.test.tsx	2026-12-14 14:21:48.983984407 +0000
-@@ -169,7 +169,7 @@
+diff --git a/src/test/brief18EyebrowInk.test.tsx b/src/test/brief18EyebrowInk.test.tsx
+index 0fe8426766..04a78b8df3 100644
+--- a/src/test/brief18EyebrowInk.test.tsx
++++ b/src/test/brief18EyebrowInk.test.tsx
+@@ -169,7 +169,7 @@ it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
    // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider. Brief 162: the Top 10 sheet's Courses kicker was removed.
    // Brief 163: SentInvitesSheet deleted (§2)
    // Brief 163: inviteConnected.css deleted (§2)
@@ -10,10 +11,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
    const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
    expect(panel).toContain('className="ct118-divider" data-ct118-divider');
    expect(panel).toContain('Fewer than 2 ratings');
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/brief192.test.tsx scratch/src/test/brief192.test.tsx
---- /dev-server/src/test/brief192.test.tsx	2026-12-14 13:46:27.965908553 +0000
-+++ scratch/src/test/brief192.test.tsx	2026-12-14 14:21:48.979984407 +0000
-@@ -81,11 +81,11 @@
+diff --git a/src/test/brief192.test.tsx b/src/test/brief192.test.tsx
+index ad6a832532..8bc6259a01 100644
+--- a/src/test/brief192.test.tsx
++++ b/src/test/brief192.test.tsx
+@@ -81,11 +81,11 @@ describe('Brief 192 §1 headline', () => {
      const c = funnel(mk(0, 0, 0, 1));
      expect(c.querySelector('[data-variant="acted"]')!.getAttribute('data-count')).toBe('1');
    });
@@ -27,7 +29,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
      expect(c.querySelector('[data-variant="none"], [data-variant="opened"], [data-variant="acted"]')).toBeNull();
    });
    it('the Post as button still shows for saw 0 with opened above 0, and never for an analyst', () => {
-@@ -110,16 +110,16 @@
+@@ -110,16 +110,16 @@ describe('Brief 192 §2 visits legend', () => {
  
    it('no posted days: the legend row and the visits item stay, the posts item is absent', () => {
      const c = cards([]);
@@ -48,7 +50,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
      expect(c.querySelector('[data-legend="visits"]')).not.toBeNull();
    });
    it('a post dated outside the chart draws no ring and no posts item', () => {
-@@ -135,56 +135,32 @@
+@@ -135,56 +135,32 @@ describe('Brief 192 §3 and §4 Your golfers', () => {
    const card = async (a: BusinessAudience) => {
      rpc.mockResolvedValue({ data: a, error: null });
      const { container } = withClient(<InsightsAudienceSection businessId="b1" />);
@@ -113,7 +115,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
    });
  });
  
-@@ -200,13 +176,14 @@
+@@ -200,13 +176,14 @@ describe('Brief 192 §5 Your posts fine print', () => {
      return container;
    };
  
@@ -134,7 +136,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
    });
    it('every row inside the period: absent', async () => {
      const c = await card([row('a', 9, 3), row('b', 4, 29)]);
-@@ -216,8 +193,8 @@
+@@ -216,8 +193,8 @@ describe('Brief 192 §5 Your posts fine print', () => {
    });
    it('the period is the picker: 10 days old is older in a 7-day view', async () => {
      const c = await card([row('a', 9, 10)], 7);
@@ -145,7 +147,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
    });
    it('the "none" state never shows it, even with an older row', async () => {
      const c = await card([row('a', 0, 50)]);
-@@ -246,7 +223,7 @@
+@@ -246,7 +223,7 @@ describe('Brief 192 §6 On the course', () => {
    it('the kicker is one label with no rounds count', async () => {
      const c = await card();
      expect(c.querySelector('[data-total]')).toBeNull();
@@ -154,10 +156,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bri
      expect(used('courseCard.rounds')).toBe(false);
      expect(c.querySelector('[data-title="rounds"]')).not.toBeNull();
      expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/businessHeadingCanon.test.tsx scratch/src/test/businessHeadingCanon.test.tsx
---- /dev-server/src/test/businessHeadingCanon.test.tsx	2026-12-14 13:46:27.972908554 +0000
-+++ scratch/src/test/businessHeadingCanon.test.tsx	2026-12-14 14:21:48.979984407 +0000
-@@ -31,11 +31,14 @@
+diff --git a/src/test/businessHeadingCanon.test.tsx b/src/test/businessHeadingCanon.test.tsx
+index 869afc1867..b5a15fc024 100644
+--- a/src/test/businessHeadingCanon.test.tsx
++++ b/src/test/businessHeadingCanon.test.tsx
+@@ -31,11 +31,14 @@ describe('Brief 12 business heading canon', () => {
      expect(rootVar('section-title-gap')).toBe('5px');
    });
  
@@ -176,10 +179,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/bus
    });
  
    it('a team sheet title sits at canon', () => {
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb82InsightsFunnel.test.tsx scratch/src/test/cb82InsightsFunnel.test.tsx
---- /dev-server/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 13:46:27.977908554 +0000
-+++ scratch/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 14:21:48.980984407 +0000
-@@ -60,10 +60,11 @@
+diff --git a/src/test/cb82InsightsFunnel.test.tsx b/src/test/cb82InsightsFunnel.test.tsx
+index 8be38b93a7..00548c354f 100644
+--- a/src/test/cb82InsightsFunnel.test.tsx
++++ b/src/test/cb82InsightsFunnel.test.tsx
+@@ -60,10 +60,11 @@ describe('CB82 headline', () => {
      expect(container.querySelector('[data-variant="saw"]')).toBeNull();
      expect(container.querySelector('[data-top-post]')).toBeNull();
    });
@@ -193,7 +197,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(clipPreview('short')).toBe('short');
      expect(clipPreview('x'.repeat(40))).toBe('x'.repeat(40));
    });
-@@ -80,9 +81,10 @@
+@@ -80,9 +81,10 @@ describe('CB82 rows', () => {
        expect(container.querySelector(`[data-row="${id}"] [data-sub]`)).not.toBeNull();
      }
    });
@@ -206,7 +210,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    });
  });
  
-@@ -190,7 +192,7 @@
+@@ -190,7 +192,7 @@ describe('CB82 page', () => {
      await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
      expect(screen.queryByText('OVERVIEW')).toBeNull();
      await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
@@ -215,10 +219,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      // CB85 replaced CONTENT · Top posts with the YOUR POSTS card.
      await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
      expect(screen.queryByText('CONTENT')).toBeNull();
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb831InsightsPostCount.test.tsx scratch/src/test/cb831InsightsPostCount.test.tsx
---- /dev-server/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 13:46:27.977908554 +0000
-+++ scratch/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 14:21:48.980984407 +0000
-@@ -19,7 +19,7 @@
+diff --git a/src/test/cb831InsightsPostCount.test.tsx b/src/test/cb831InsightsPostCount.test.tsx
+index f1749945bf..2bc27589a3 100644
+--- a/src/test/cb831InsightsPostCount.test.tsx
++++ b/src/test/cb831InsightsPostCount.test.tsx
+@@ -19,7 +19,7 @@ async function sentence(dates: string[], days = 30) {
    const i18n = createInstance();
    await i18n.init({ lng: 'en', resources: { en: { common } }, interpolation: { escapeValue: false } });
    const { container } = render(<I18nextProvider i18n={i18n}><InsightsVisitsCards insights={insights} funnel={funnel} dates={dates} days={days} /></I18nextProvider>);
@@ -227,10 +232,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
  }
  describe('CB83.1 busiest-day post counts', () => {
    it.each([
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb83InsightsLoading.test.tsx scratch/src/test/cb83InsightsLoading.test.tsx
---- /dev-server/src/test/cb83InsightsLoading.test.tsx	2026-12-14 13:46:27.977908554 +0000
-+++ scratch/src/test/cb83InsightsLoading.test.tsx	2026-12-14 14:21:48.980984407 +0000
-@@ -14,12 +14,12 @@
+diff --git a/src/test/cb83InsightsLoading.test.tsx b/src/test/cb83InsightsLoading.test.tsx
+index 77009a57e0..f4b0ecac97 100644
+--- a/src/test/cb83InsightsLoading.test.tsx
++++ b/src/test/cb83InsightsLoading.test.tsx
+@@ -14,12 +14,12 @@ beforeEach(() => {
  });
  afterEach(cleanup);
  describe('CB83 complete snapshots', () => {
@@ -245,10 +251,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    });
    it('period switch keeps the whole previous snapshot until all three reads settle', async () => {
      const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb83InsightsVisits.test.tsx scratch/src/test/cb83InsightsVisits.test.tsx
---- /dev-server/src/test/cb83InsightsVisits.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb83InsightsVisits.test.tsx	2026-12-14 14:21:48.980984407 +0000
-@@ -73,7 +73,7 @@
+diff --git a/src/test/cb83InsightsVisits.test.tsx b/src/test/cb83InsightsVisits.test.tsx
+index a3a60e06c4..6d57daebb1 100644
+--- a/src/test/cb83InsightsVisits.test.tsx
++++ b/src/test/cb83InsightsVisits.test.tsx
+@@ -73,7 +73,7 @@ describe('CB83 sources and funnel authority', () => {
      const view = cards([{ source: 'search', count: 2 }]); expect(view.container.querySelector('[data-source-fine]')).toBeNull(); view.unmount();
      expect(cards([{ source: 'direct', count: 3 }]).container.querySelector('[data-source-fine]')).not.toBeNull();
    });
@@ -257,10 +264,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    it('kicker uses funnel visits and golfers, never legacy headline counts', () => {
      const { container } = cards(); expect(container.querySelector('[data-visit-total]')?.getAttribute('data-visit-total')).toBe('9'); expect(container.querySelector('[data-golfer-total]')?.getAttribute('data-golfer-total')).toBe('3');
    });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb84InsightsAudience.test.tsx scratch/src/test/cb84InsightsAudience.test.tsx
---- /dev-server/src/test/cb84InsightsAudience.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb84InsightsAudience.test.tsx	2026-12-14 14:21:48.981984407 +0000
-@@ -106,22 +106,16 @@
+diff --git a/src/test/cb84InsightsAudience.test.tsx b/src/test/cb84InsightsAudience.test.tsx
+index 373d8500e0..f8116fb8a7 100644
+--- a/src/test/cb84InsightsAudience.test.tsx
++++ b/src/test/cb84InsightsAudience.test.tsx
+@@ -106,22 +106,16 @@ describe('CB84 parseAudience', () => {
  describe('CB84 ready card', () => {
    it('renders the returned bands exactly, in order, with fills against the largest', async () => {
      const { container } = renderCard(audience());
@@ -287,7 +295,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    it('tiles carry with_handicap and the formatted median', async () => {
      const { container } = renderCard(audience({ median: -1.2 }));
      await waitFor(() => expect(container.querySelector('[data-tile="median"]')).not.toBeNull());
-@@ -131,7 +125,7 @@
+@@ -131,7 +125,7 @@ describe('CB84 ready card', () => {
    it('regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere', async () => {
      const { container } = renderCard(audience());
      await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
@@ -296,7 +304,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(rows.map(r => r.getAttribute('data-region'))).toEqual(['Kent', 'Surrey', 'Northern Ireland', 'elsewhere']);
      const last = rows[3];
      expect(last.hasAttribute('data-elsewhere')).toBe(true);
-@@ -141,11 +135,11 @@
+@@ -141,11 +135,11 @@ describe('CB84 ready card', () => {
      const { container } = renderCard(audience({ elsewhere: 0 }));
      await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
      expect(container.querySelector('[data-region="elsewhere"]')).toBeNull();
@@ -310,7 +318,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(container.querySelector('[data-rows="regions"]')).toBeNull();
      expect(container.querySelector('[data-rows="bands"]')).not.toBeNull();
    });
-@@ -155,21 +149,21 @@
+@@ -155,21 +149,21 @@ describe('CB84 not_enough and none', () => {
    it('not_enough renders the inset, the lead variant and the progress fill', async () => {
      const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 6, bands: [], regions: [], elsewhere: null, median: null }));
      await waitFor(() => expect(container.querySelector('[data-state="not_enough"]')).not.toBeNull());
@@ -337,7 +345,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(container.querySelector('section')).toBeNull();
    });
    it('a failed read renders no card', async () => {
-@@ -180,7 +174,7 @@
+@@ -180,7 +174,7 @@ describe('CB84 not_enough and none', () => {
      );
      await waitFor(() => expect(rpc).toHaveBeenCalled());
      await new Promise(r => setTimeout(r, 20));
@@ -346,7 +354,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    });
  });
  
-@@ -189,6 +183,7 @@
+@@ -189,6 +183,7 @@ describe('CB84 page', () => {
      rpc.mockClear();
      rpc.mockImplementation((name: string) => {
        if (name === 'get_business_audience') return Promise.resolve({ data: audience(), error: null });
@@ -354,7 +362,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
        if (name === 'get_business_insights_funnel') {
          return Promise.resolve({
            data: { period_days: 30, saw: { value: 1, prev: 1 }, opened: { value: 1, prev: 1, visits: 1 }, followed: { value: 1, prev: 1, total: 1 }, tapped: { value: 1, prev: 1 }, top_post: null },
-@@ -211,14 +206,15 @@
+@@ -211,14 +206,15 @@ describe('CB84 page', () => {
  
    it('the old "Who\'s viewing you" card is gone; the other cards still render', async () => {
      const { container } = renderPage();
@@ -373,10 +381,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;
      expect(calls()).toBe(1);
      fireEvent.click(getByText('7 days'));
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb85InsightsPosts.test.tsx scratch/src/test/cb85InsightsPosts.test.tsx
---- /dev-server/src/test/cb85InsightsPosts.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb85InsightsPosts.test.tsx	2026-12-14 14:21:48.981984407 +0000
-@@ -74,13 +74,14 @@
+diff --git a/src/test/cb85InsightsPosts.test.tsx b/src/test/cb85InsightsPosts.test.tsx
+index 06cc9c0160..76671c1039 100644
+--- a/src/test/cb85InsightsPosts.test.tsx
++++ b/src/test/cb85InsightsPosts.test.tsx
+@@ -74,13 +74,14 @@ describe('CB85 title', () => {
      expect((await card(container)).dataset.title).toBe('none');
      expect(lastCall('titleNone')?.o?.count).toBe(1);
    });
@@ -394,7 +403,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    });
  });
  
-@@ -132,7 +133,7 @@
+@@ -132,7 +133,7 @@ describe('CB85 rows', () => {
  describe('CB85 fold', () => {
    it('no line at four rows', async () => {
      const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1)]));
@@ -403,7 +412,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
    });
    it('three wordings with singulars', () => {
      expect(foldKind([row('e', 0)])).toBe('all-zero');
-@@ -141,7 +142,7 @@
+@@ -141,7 +142,7 @@ describe('CB85 fold', () => {
    });
    it('singular counts reach the strings', async () => {
      const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1), row('e', 0)]));
@@ -412,7 +421,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(m.dataset.fold).toBe('all-zero');
      expect(lastCall('foldAllZero')?.o?.count).toBe(1);
    });
-@@ -149,7 +150,7 @@
+@@ -149,7 +150,7 @@ describe('CB85 fold', () => {
      const posts = [row('a', 9), row('b', 8), row('c', 7), row('d', 6), row('e', 5), row('f', 0), row('g', 0)];
      const v = renderSection(payload(posts));
      const c = await card(v.container);
@@ -421,7 +430,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(m().dataset.fold).toBe('mixed');
      expect(lastCall('foldMixed')?.o).toMatchObject({ n: '3', z: '2' });
      expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);
-@@ -189,7 +190,7 @@
+@@ -189,7 +190,7 @@ describe('CB85 nothing posted', () => {
  describe('CB85 data', () => {
    it('query key includes the period; previous data kept during a switch', async () => {
      let release: ((v: unknown) => void) | null = null;
@@ -430,19 +439,20 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
        ? new Promise(res => { release = res; })
        : Promise.resolve({ data: payload([row('old', 3)]), error: null }));
      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb86InsightsFollowers.test.tsx scratch/src/test/cb86InsightsFollowers.test.tsx
---- /dev-server/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 14:21:48.982984407 +0000
-@@ -56,7 +56,7 @@
-       expect(last(`titleZero_${days}`)).toBeTruthy();
-     });
-   }
--  it('change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap', async () => {
-+  it('change: +abs under 20, +% from 20, grey fewer, none when equal', async () => {
-     const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];
-     for (const [n, p, dir, text] of cases) {
-       const { container, unmount } = renderCard({ ...base, new: n, prev: p });
-@@ -66,12 +66,13 @@
+diff --git a/src/test/cb86InsightsFollowers.test.tsx b/src/test/cb86InsightsFollowers.test.tsx
+index 591e258372..9a703a9182 100644
+--- a/src/test/cb86InsightsFollowers.test.tsx
++++ b/src/test/cb86InsightsFollowers.test.tsx
+@@ -21,7 +21,7 @@ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} })
+ vi.mock('@/hooks/useBusinessPostDays', () => ({ useBusinessPostDays: () => ({ data: [], isFetched: true, isPlaceholderData: false, isError: false }) }));
+ vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: { getState: () => ({ openPostStudio: vi.fn() }) } }));
+ 
+-import { InsightsFollowersSection, reachPct, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';
++import { InsightsFollowersSection, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';
+ import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
+ 
+ const YEAR = new Date().getFullYear();
+@@ -66,12 +66,14 @@ describe('CB86 title', () => {
        else {
          expect(el!.dataset.change).toBe(dir);
          expect(el!.dataset.changeText).toBe(text);
@@ -453,12 +463,13 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      }
      const css = fs.readFileSync('src/index.css', 'utf8');
 -    expect(css).toMatch(/\.insights-followers-change \{[^}]*white-space: nowrap/);
++    expect(css).toMatch(/\.ins-chg \{[^}]*white-space: nowrap/);
 +    expect(css).toMatch(/\.ins-chg \{[^}]*color: var\(--team-dim\)/);
 +    expect(css).toMatch(/\.ins-chg\[data-up\] \{[^}]*color: var\(--insights-change-up\)/);
    });
  });
  
-@@ -98,29 +99,11 @@
+@@ -98,30 +100,6 @@ describe('CB86 last-follow line', () => {
  });
  
  describe('CB86 inset', () => {
@@ -471,10 +482,9 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
 -    expect(last('saw_30')?.o).toMatchObject({ count: 100 });
 -  });
 -  it('2% minimum, empty at 0, singular count', async () => {
-+  it('reachPct keeps its 2% minimum and is empty at 0', async () => {
-     expect(reachPct(1, 1000)).toBe(2);
-     expect(reachPct(0, 100)).toBe(0);
-     const { container } = renderCard({ ...base, followers: 1, reached: 0 });
+-    expect(reachPct(1, 1000)).toBe(2);
+-    expect(reachPct(0, 100)).toBe(0);
+-    const { container } = renderCard({ ...base, followers: 1, reached: 0 });
 -    const c = await card(container);
 -    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('0%');
 -    expect(last('saw_30')?.o).toMatchObject({ count: 1 });
@@ -486,11 +496,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
 -    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull(); r.unmount();
 -    r = renderCard({ ...base, followers: 0, reached: 0 });
 -    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull();
-+    expect((await card(container)).querySelector('[data-inset]')).toBeNull();
-   });
+-  });
  });
  
-@@ -131,12 +114,13 @@
+ describe('CB86 fine print and none state', () => {
+@@ -131,12 +109,13 @@ describe('CB86 fine print and none state', () => {
      r = renderCard(base);
      expect((await card(r.container)).querySelector('[data-fine]')).toBeNull();
    });
@@ -506,9 +516,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();
    });
  });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb88InsightsEngagement.test.tsx scratch/src/test/cb88InsightsEngagement.test.tsx
---- /dev-server/src/test/cb88InsightsEngagement.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb88InsightsEngagement.test.tsx	1970-01-01 00:00:00.000000000 +0000
+diff --git a/src/test/cb88InsightsEngagement.test.tsx b/src/test/cb88InsightsEngagement.test.tsx
+deleted file mode 100644
+index 2810526f8c..0000000000
+--- a/src/test/cb88InsightsEngagement.test.tsx
++++ /dev/null
 @@ -1,201 +0,0 @@
 -/**
 - * CB88 — Insights section 6 "Engagement". The i18n mock returns defaultValue
@@ -711,10 +723,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
 -    expect(eng.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 -  });
 -});
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb89InsightsReviews.test.tsx scratch/src/test/cb89InsightsReviews.test.tsx
---- /dev-server/src/test/cb89InsightsReviews.test.tsx	2026-12-14 13:46:27.978908554 +0000
-+++ scratch/src/test/cb89InsightsReviews.test.tsx	2026-12-14 14:21:48.982984407 +0000
-@@ -85,13 +85,13 @@
+diff --git a/src/test/cb89InsightsReviews.test.tsx b/src/test/cb89InsightsReviews.test.tsx
+index a22630c9e2..2a6a74dfb1 100644
+--- a/src/test/cb89InsightsReviews.test.tsx
++++ b/src/test/cb89InsightsReviews.test.tsx
+@@ -85,13 +85,13 @@ describe('CB89 courses and rank', () => {
    });
    it('one ranked course → rank lead', async () => {
      const c = await card(renderCard({ ...base, courses: [course('a', 12, 8.4, 3, 41)] }).container);
@@ -730,7 +743,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(called('rankLead')).toBe(false);
    });
    it('two courses → rows in order, rank part only where present, singular review', async () => {
-@@ -114,7 +114,7 @@
+@@ -114,7 +114,7 @@ describe('CB89 courses and rank', () => {
          { ...course('b', 1, 7), name: 'Sundridge Park Golf Club (West Course)' },
        ],
      }).container);
@@ -739,7 +752,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
        .toEqual(['East Course', 'West Course']);
    });
    it('CB89.1 a name with no brackets prints unchanged', async () => {
-@@ -125,7 +125,7 @@
+@@ -125,7 +125,7 @@ describe('CB89 courses and rank', () => {
          { ...course('b', 1, 7), name: 'Royal Lytham & St Annes' },
        ],
      }).container);
@@ -748,7 +761,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
        .toEqual(['Eltham Warren Golf Club', 'Royal Lytham & St Annes']);
    });
  });
-@@ -134,25 +134,26 @@
+@@ -134,25 +134,26 @@ describe('CB89 new-reviews line', () => {
    for (const days of [7, 30, 90]) {
      it(`0 / 1 / many for ${days} days`, async () => {
        const a = renderCard({ ...base, new_count: 0, new_avg: null }, days);
@@ -783,7 +796,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      expect(bar(rows[0]).style.background).toBe(WHITE);
      expect((rows[0].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);
      expect(bar(rows[1]).style.background).toBe(WHITE);
-@@ -230,7 +231,7 @@
+@@ -230,7 +231,7 @@ describe('CB89 data', () => {
  });
  
  describe('CB89 page', () => {
@@ -792,7 +805,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
      rpc.mockImplementation((name: string) => Promise.resolve({
        data: name === 'get_business_review_summary' ? base
          : name === 'get_business_engagement' ? { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true } : {},
-@@ -243,13 +244,13 @@
+@@ -243,13 +244,13 @@ describe('CB89 page', () => {
        </MemoryRouter></QueryClientProvider>,
      );
      await waitFor(() => expect(container.querySelector('[data-card="reviews"]')).not.toBeNull());
@@ -809,10 +822,11 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb8
 +    expect(posts.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
    });
  });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb99InsightsCourse.test.tsx scratch/src/test/cb99InsightsCourse.test.tsx
---- /dev-server/src/test/cb99InsightsCourse.test.tsx	2026-12-14 13:46:27.979908554 +0000
-+++ scratch/src/test/cb99InsightsCourse.test.tsx	2026-12-14 14:21:48.983984407 +0000
-@@ -45,7 +45,7 @@
+diff --git a/src/test/cb99InsightsCourse.test.tsx b/src/test/cb99InsightsCourse.test.tsx
+index 92267ddf0a..f97e4c30dc 100644
+--- a/src/test/cb99InsightsCourse.test.tsx
++++ b/src/test/cb99InsightsCourse.test.tsx
+@@ -45,7 +45,7 @@ describe('CB99 availability and changes', () => {
  describe('CB99 server rows', () => {
    it('split counts and legend preserve server totals', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-split] i')].map(e => [(e as HTMLElement).dataset.segment, (e as HTMLElement).style.flexGrow])).toEqual([['member', '29'], ['visitor', '6'], ['unknown', '3']]); expect([...c.querySelectorAll('[data-rounds]')].map(e => e.textContent)).toEqual(['29', '6', '3']); });
    it('zero segments omitted, first two legend rows retained', async () => { const c = await ready(setup({ ...base, member_rounds: 0, visitor_rounds: 38, unknown_rounds: 0 }).container); expect([...c.querySelectorAll('[data-split] i')].map(e => e.getAttribute('data-segment'))).toEqual(['visitor']); expect([...c.querySelectorAll('[data-legend]')].map(e => e.getAttribute('data-legend'))).toEqual(['member', 'visitor']); });
@@ -821,7 +835,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb9
    it('one course has no course rows', async () => { const c = await ready(setup({ ...base, courses: base.courses.slice(0, 1) }).container); expect(c.querySelector('[data-courses]')).toBeNull(); });
    it('null regions hide the block even with elsewhere', async () => { const c = await ready(setup({ ...base, elsewhere: 11 }).container); expect(c.querySelector('[data-regions]')).toBeNull(); });
    it('server regions retained below five; positive Elsewhere last with shared maximum', async () => { const c = await ready(setup({ ...base, regions: [{ region: 'London', count: 31 }, { region: 'Surrey', count: 2 }], elsewhere: 62 }).container); const rows = [...c.querySelectorAll('[data-region]')]; expect(rows.map(e => e.getAttribute('data-region'))).toEqual(['London', 'Surrey', '']); expect(rows[2].hasAttribute('data-elsewhere')).toBe(true); expect((rows[0].querySelector('i') as HTMLElement).style.width).toBe('50%'); expect((rows[2].querySelector('i') as HTMLElement).style.width).toBe('100%'); });
-@@ -56,7 +56,7 @@
+@@ -56,7 +56,7 @@ describe('CB99 server rows', () => {
  });
  
  describe('CB99 empty and period states', () => {
@@ -830,7 +844,7 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb9
    it('zero rounds without last date omits the line', async () => { const c = await ready(setup({ ...base, rounds: 0 }).container); expect(c.querySelector('[data-last-round]')).toBeNull(); expect(last('lastRound')).toBeUndefined(); });
    it('date helper includes the year for a prior year', async () => { await ready(setup({ ...base, rounds: 0, last_round: '2020-10-12' }).container); expect(last('lastRound')?.o?.date).toBe('12 Oct 2020'); });
    it('query key and arguments include each picker period; old snapshot remains until settled', async () => {
-@@ -75,11 +75,11 @@
+@@ -75,11 +75,11 @@ describe('CB99 empty and period states', () => {
      expect(v.qc.getQueryData(['business-course-activity', 'b1', 30])).toBeTruthy();
    });
    it('a failed period switch hides previous card', async () => { const v = setup(); await ready(v.container); rpc.mockResolvedValue({ data: null, error: { code: '42501' } }); v.switchDays(7); await settled(v.qc, 7); await waitFor(() => expect(v.container.querySelector('[data-card="course"]')).toBeNull()); });
@@ -844,17 +858,18 @@ diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb9
      const cards = [...v.container.querySelectorAll('[data-card]')].map(e => e.getAttribute('data-card'));
      expect(cards.slice(-2)).toEqual(['reviews', 'course']);
    });
-diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/fixtures/brief18EyebrowSites.json scratch/src/test/fixtures/brief18EyebrowSites.json
---- /dev-server/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 13:46:27.992908554 +0000
-+++ scratch/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 14:21:48.983984407 +0000
-@@ -96,10 +96,6 @@
+diff --git a/src/test/fixtures/brief18EyebrowSites.json b/src/test/fixtures/brief18EyebrowSites.json
+index 109b6fdedc..ae952e1785 100644
+--- a/src/test/fixtures/brief18EyebrowSites.json
++++ b/src/test/fixtures/brief18EyebrowSites.json
+@@ -95,10 +95,6 @@
+     "file": "src/index.css",
      "selector": ".insights-visits-kicker > span:first-child"
    },
-   {
+-  {
 -    "file": "src/index.css",
 -    "selector": ".insights-course-kicker"
 -  },
--  {
+   {
      "file": "src/pages/BusinessInvitePage.tsx",
      "key": "business.team.sectionFive.homeClubGroup"
-   },
