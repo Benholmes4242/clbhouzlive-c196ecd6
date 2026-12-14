@@ -374,5 +374,6 @@
 
 ## Brief 193 — Insights page fixes, part two
 - [x] Session identity fallback, session-settled per-business visit guard, own-business content and nearby-course link sources, three English/en-XA lines. No SQL/server/hook query changes.
-- [ ] New brief193 tests, related checks, four sequential separately committed quarters, reconciliation from 14,277 / 1,149 and report.
+- [x] New brief193 tests 24/24; related checks 8,361/8,361 across 558 files; no existing test edits or failures.
+- [ ] Four sequential separately committed quarters, reconciliation from 14,277 / 1,149 and final report (running).
 - [ ] Ben: signed-in/device and actual event readback checks.
