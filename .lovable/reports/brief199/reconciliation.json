@@ -1,0 +1,237 @@
+{
+  "baseline": {
+    "tests": 14442,
+    "files": 1153,
+    "source": "brief198/s1.json\u2026s4.json"
+  },
+  "current": {
+    "tests": 14482,
+    "files": 1154,
+    "failed": 0,
+    "quarters": [
+      {
+        "tests": 3423,
+        "files": 289,
+        "failed": 0
+      },
+      {
+        "tests": 3604,
+        "files": 289,
+        "failed": 0
+      },
+      {
+        "tests": 3653,
+        "files": 289,
+        "failed": 0
+      },
+      {
+        "tests": 3802,
+        "files": 287,
+        "failed": 0
+      }
+    ]
+  },
+  "delta": {
+    "tests": 40,
+    "files": 1,
+    "addedCases": 44,
+    "removedCases": 4,
+    "explanation": "40 new brief199 cases; four existing case renames appear as four removals and four additions; no cases removed"
+  },
+  "added": [
+    {
+      "file": "src/test/be3BusinessWhereContact.test.tsx",
+      "test": "BE3 Where and Contact sheets club-linked Address and Map pin open and Address saves"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 hours and facilities copy to every open day uses the first open day and leaves closed days closed"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 socials and departure Add a cover opens the photo picker"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 socials and departure Add a logo opens the photo picker"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a71 facility chips inside the portalled sheet declares the --be2-* set on .bizc-sheet-root with unchanged values"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a71 facility chips inside the portalled sheet resolves --be2-outline under the sheet root the facilities sheet renders into"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a710 placeholders, helper, website and counter About counter reads ABOUT_LIMIT formatted en-GB"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a710 placeholders, helper, website and counter Email placeholder and helper"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a710 placeholders, helper, website and counter Established placeholder"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a710 placeholders, helper, website and counter Website gains https:// and the row shows it without"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a711 zero-row updates fail Email: no row back shows Couldn't save and keeps the sheet open"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a711 zero-row updates fail Established: no row back shows Couldn't save and keeps the sheet open"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a711 zero-row updates fail Facilities: no row back shows Couldn't save and keeps the sheet open"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a711 zero-row updates fail a returned row still reads All changes saved"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a712 club-linked address and pin opens Address and Map pin, saves the address fields, and keeps Name read-only"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a72 pin modal Cancel closes without confirming"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a72 pin modal builds the map once after the dialog mounts and removes it on close"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a72 pin modal carries no amber in its source or rendered styles"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a73/\u00a74 field padding rules excludes the dial-code search input from the be3 field reset"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a73/\u00a74 field padding rules gives the address input 28px right padding while its clear button shows"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a75 photo actions badge shows Plus without a logo and Pencil with one"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a75 photo actions no cover: opens the picker directly with no sheet"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a75 photo actions no logo: opens the picker directly with no sheet"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a75 photo actions with a cover: titled sheet, no Done, both rows"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a75 photo actions with a logo: titled sheet, no Done, both rows"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a76 read-only reasons club: Name reads From your club on its own line"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a76 read-only reasons editor Name reads Owners and admins only; Category reads Set when created"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet Book reads Coming soon, never a version name"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet Directions from a text location reads To {first part}"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet Directions says To your pin on\u2026 only with a pin"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet Directions without a location keeps Pin your address first"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet None is checked when nothing is chosen"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a77 main button sheet None is last, checked when primary_action is null, and saves null"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a78 hours sheet a changed day on unstored hours writes them"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a78 hours sheet copy label names the first open day and leaves closed days closed"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a78 hours sheet dims the day list and helper while hidden, and undims when shown"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a78 hours sheet untouched seeded defaults are not written"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles instagram: @@clbhouz \u2192 clbhouz"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles instagram: https://www.instagram.com/clbhouz/?hl=en \u2192 clbhouz"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles pasted links save the handle; YouTube and Facebook save as typed"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles tiktok: https://www.tiktok.com/@clbhouz \u2192 clbhouz"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles tiktok: tiktok.com/clbhouz/ \u2192 clbhouz"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles twitter: https://x.com/clbhouz?s=21 \u2192 clbhouz"
+    },
+    {
+      "file": "src/test/brief199.test.tsx",
+      "test": "\u00a79 social handles twitter: twitter.com/clbhouz/#top \u2192 clbhouz"
+    }
+  ],
+  "removed": [
+    {
+      "file": "src/test/be3BusinessWhereContact.test.tsx",
+      "test": "BE3 Where and Contact sheets club-linked Address is read-only and has no Map pin row"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 hours and facilities copy to all preserves the existing first-open-day operation"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 socials and departure Add a cover opens a sheet"
+    },
+    {
+      "file": "src/test/be4BusinessProfileLinks.test.tsx",
+      "test": "BE4 socials and departure Add a logo opens a sheet"
+    }
+  ]
+}
