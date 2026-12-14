@@ -1,0 +1,7 @@
+Mutation check (isolated copy of HEAD 30fdbe507c, the page before the build, with brief189.test.tsx copied in):
+37 cases: 33 fail, 4 pass.
+Still passing without the build (each guards unchanged behaviour):
+- ?reply still opens the reply sheet beside the two groups
+- More is offered from the collapsed text overflowing, and not when it fits
+- a review with no line breaks reads exactly as before
+- Edit and Delete stay with your own reply only

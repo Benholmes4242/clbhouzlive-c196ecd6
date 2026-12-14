@@ -47,14 +47,60 @@ import { FIELD_PAINT_RAISED_CLASS, FIELD_PLACEHOLDER_CLASS } from '@/lib/tokens/
 /* Dark ink on the white Retry button. */
 const ON_INK = '#0B0B0D';
 
-type ChipKey = 'all' | 'unreplied' | 'recent' | 'lowest';
+/* Brief 189 §1 — FILTER AND SORT ARE TWO CHOICES. One row, two groups with a
+   hairline between them; each group always has exactly one chip selected and
+   neither resets the other or the course scope. */
+type FilterKey = Extract<BusinessReviewFilter, 'all' | 'unreplied'>;
+type SortKey = Extract<BusinessReviewSort, 'recent' | 'lowest'>;
 
-const CHIPS: Array<{ key: ChipKey; label: string; filter: BusinessReviewFilter; sort: BusinessReviewSort }> = [
-  { key: 'all', label: 'All', filter: 'all', sort: 'recent' },
-  { key: 'unreplied', label: 'Awaiting reply', filter: 'unreplied', sort: 'recent' },
-  { key: 'recent', label: 'Most recent', filter: 'all', sort: 'recent' },
-  { key: 'lowest', label: 'Lowest rated', filter: 'all', sort: 'lowest' },
+const FILTER_CHIPS: Array<{ key: FilterKey; label: string }> = [
+  { key: 'all', label: 'All' },
+  { key: 'unreplied', label: 'Awaiting reply' },
 ];
+const SORT_CHIPS: Array<{ key: SortKey; label: string }> = [
+  { key: 'recent', label: 'Most recent' },
+  { key: 'lowest', label: 'Lowest rated' },
+];
+
+/** Brief 189 §2 — the collapsed review reads as one paragraph: every run of
+ *  line breaks, with the spaces around it, becomes a single space, so the
+ *  four-line clamp can never end on an empty line. */
+export function collapseReviewText(text: string): string {
+  return text.replace(/\s*[\r\n]\s*/g, ' ').trim();
+}
+
+function ChipGroup<K extends string>({ label, kind, chips, value, onChange }: {
+  label: string;
+  kind: 'filter' | 'sort';
+  chips: Array<{ key: K; label: string }>;
+  value: K;
+  onChange: (key: K) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} data-review-chips={kind} className="flex gap-2 shrink-0">
+      {chips.map((c) => {
+        const isActive = value === c.key;
+        return (
+          <button
+            key={c.key}
+            type="button"
+            aria-pressed={isActive}
+            data-review-chip={c.key}
+            onClick={() => onChange(c.key)}
+            className="shrink-0 px-3 py-1.5 rounded-full text-[12.5px] font-semibold active:opacity-80"
+            style={{
+              background: isActive ? INK : CARD_BG,
+              color: isActive ? A.CANVAS : INK,
+              border: `1px solid ${isActive ? INK : HAIR}`,
+            }}
+          >
+            {c.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /* Rating figures follow the canonical display tone; the wash stays structural. */
 function ratingTone(rating: number): { bg: string; fg: string } {
@@ -293,9 +339,12 @@ export function ReviewCard({
   onEdit,
   onDelete,
   canReply,
+  businessName,
 }: {
   r: BusinessReview;
   currentUserId: string | undefined;
+  /** Brief 189 §4: names a teammate's reply. Absent, the header reads "Replied". */
+  businessName?: string | null;
   /** CB78 Part C: owners/admins only, matching review_responses INSERT. */
   canReply: boolean;
   onReply: (r: BusinessReview) => void;
@@ -304,7 +353,11 @@ export function ReviewCard({
 }) {
   const name = r.reviewer.display_name || r.reviewer.username || 'Golfer';
   const hasReply = !!r.response;
-  const isOwnReply = canReply && hasReply && r.response?.responded_by === currentUserId;
+  /* Brief 189 §4 — "You" only for the viewer's own reply; a teammate's reply
+     is the business's. Edit/Delete keep their own (unchanged) rule. */
+  const repliedByViewer = hasReply && !!currentUserId && r.response?.responded_by === currentUserId;
+  const isOwnReply = canReply && repliedByViewer;
+  const replier = repliedByViewer ? 'You replied' : businessName ? `${businessName} replied` : 'Replied';
 
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -373,7 +426,8 @@ export function ReviewCard({
             className={`mt-2 text-[13.5px] leading-relaxed ${expanded ? '' : 'line-clamp-4'}`}
             style={{ color: A.BODY }}
           >
-            <MentionText text={r.review} />
+            {/* Brief 189 §2: collapsed is one paragraph; expanded is as written. */}
+            <MentionText text={expanded ? r.review : collapseReviewText(r.review)} />
           </p>
           {(clamped || expanded) && (
             <button
@@ -399,8 +453,8 @@ export function ReviewCard({
 
       {hasReply ? (
         <div className="mt-3" style={{ paddingLeft: 11, borderLeft: `2px solid ${A.BORDER}` }}>
-          <div className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: A.DIM }}>
-            You replied · {r.response!.updated_at ? `edited ${relativeTime(r.response!.updated_at)}` : relativeTime(r.response!.created_at)}
+          <div data-reply-header="" className="text-[10px] font-bold uppercase tracking-[0.14em] truncate" style={{ color: A.DIM }}>
+            {replier} · {r.response!.updated_at ? `edited ${relativeTime(r.response!.updated_at)}` : relativeTime(r.response!.created_at)}
           </div>
           <p className="mt-1 text-[13px]" style={{ color: A.BODY, lineHeight: 1.55 }}>
             {r.response!.response_text}
@@ -449,14 +503,15 @@ export default function BusinessReviewsPage() {
 
   // CB68 — `?filter=unreplied` opens on the existing Awaiting reply chip.
   const [searchParams] = useSearchParams();
-  const [chip, setChip] = useState<ChipKey>(() => (searchParams.get('filter') === 'unreplied' ? 'unreplied' : 'all'));
-  const active = CHIPS.find((c) => c.key === chip)!;
-  // Course scope is independent of the filter chip: neither resets the other.
+  // Brief 189 §1: it opens with Most recent; filter and sort never reset each other.
+  const [filter, setFilter] = useState<FilterKey>(() => (searchParams.get('filter') === 'unreplied' ? 'unreplied' : 'all'));
+  const [sort, setSort] = useState<SortKey>('recent');
+  // Course scope is independent of both chip groups: none resets another.
   const [courseId, setCourseId] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useBusinessReviews(businessId, {
-    filter: active.filter,
-    sort: active.sort,
+    filter,
+    sort,
     courseId,
   });
 
@@ -556,7 +611,7 @@ export default function BusinessReviewsPage() {
                       {fmtRating(summary?.avg ?? null)}
                     </div>
                     <div className="mt-1 text-[11px]" style={{ color: INK_45 }}>
-                      out of 10 - {summary?.count ?? 0} review{(summary?.count ?? 0) === 1 ? '' : 's'}
+                      out of 10 · {summary?.count ?? 0} review{(summary?.count ?? 0) === 1 ? '' : 's'}
                     </div>
                   </div>
                   <div className="flex-1">
@@ -582,25 +637,16 @@ export default function BusinessReviewsPage() {
             )}
           </section>
 
-          {/* CHIPS */}
-          <div className="mb-3 flex gap-2 overflow-x-auto no-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
-            {CHIPS.map((c) => {
-              const isActive = chip === c.key;
-              return (
-                <button
-                  key={c.key}
-                  onClick={() => setChip(c.key)}
-                  className="shrink-0 px-3 py-1.5 rounded-full text-[12.5px] font-semibold active:opacity-80"
-                  style={{
-                    background: isActive ? INK : CARD_BG,
-                    color: isActive ? A.CANVAS : INK,
-                    border: `1px solid ${isActive ? INK : HAIR}`,
-                  }}
-                >
-                  {c.label}
-                </button>
-              );
-            })}
+          {/* CHIPS — filter group, hairline, sort group (Brief 189 §1) */}
+          <div className="mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <ChipGroup<FilterKey> label="Filter" kind="filter" chips={FILTER_CHIPS} value={filter} onChange={setFilter} />
+            <span
+              aria-hidden="true"
+              data-review-chip-divider=""
+              className="shrink-0"
+              style={{ width: 1, height: 18, background: HAIR, margin: '0 4px' }}
+            />
+            <ChipGroup<SortKey> label="Sort" kind="sort" chips={SORT_CHIPS} value={sort} onChange={setSort} />
           </div>
 
           {/* LIST */}
@@ -692,6 +738,7 @@ export default function BusinessReviewsPage() {
                   r={r}
                   currentUserId={currentUserId}
                   canReply={canManage}
+                  businessName={businessProfile?.name}
                   onReply={(rv) => setReplyTarget({ review: rv, mode: 'create' })}
                   onEdit={(rv) => setReplyTarget({ review: rv, mode: 'edit' })}
                   onDelete={(rv) => setDeleteTarget(rv)}

@@ -1,3 +1,7 @@
+# Brief 189 — Business Reviews page fixes, phase one (part 1); brief saved in .lovable/reports/brief189/
+- [x] §1 filter and sort chip groups, §2 collapsed text, §3 middle dot, §4 who replied built in BusinessReviewsPage.tsx; brief189.test.tsx 37/37 (33 fail without the change). No existing test edited; focused 205/205 across 11 files.
+- [ ] Related run, then s1–s4 (each JSON committed alone), reconciliation against 14,146 / 1,145, report.
+
 # Brief 188 — Team page redesign (phase two); brief and mock saved in .lovable/reports/brief188/
 - [x] Build §1–§7 and §9 (overview, Needs you, People, Invites waiting, roles row + sheet, day-grouped activity, sheets); §8 invite page is a reading only.
 - [x] Ben ruled: the mock's order (People → Invites waiting → On your profile only); a team of one never shows Who's doing the work (brief).
