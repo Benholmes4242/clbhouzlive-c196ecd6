@@ -1,7 +1,8 @@
 # Brief 190 — Business Reviews page fixes, phase one (part 2); brief saved in .lovable/reports/brief190/
 - [x] Brief 189 finished first; §1 edited_at parsing/header, §2 Last 30 days, §3 en-dash score bands and 40px label column built. New brief190.test.tsx 6/6.
 - [x] Ben approved all four exact corrections on 14 Dec 2026; three null timestamp fixtures and one edited-header check applied. All names and existing counts preserved; earlier pre-approval fixture repair remains disclosed.
-- [ ] Stop and list every existing test break without editing it; after a green gate, run related and s1–s4 (each JSON committed alone), reconcile by test name and report as Brief 189 did.
+- [x] Approved corrections verified: focused 112/112, related 176/176, all four sequential quarters separately committed; 14,183 / 1,146 → 14,189 / 1,147 solely brief190 +6/+1. Full name reconciliation and report saved. Preview tagger syntax repair passes build, typecheck and 43/43 tests.
+- [ ] Ben: signed-in/device verification of real replies and server edit timestamps; unavailable here because the user-managed backend cannot mint a preview session.
 
 # Brief 189 — Business Reviews page fixes, phase one (part 1); brief saved in .lovable/reports/brief189/
 - [x] §1 filter and sort chip groups, §2 collapsed text, §3 middle dot, §4 who replied built in BusinessReviewsPage.tsx; brief189.test.tsx 37/37 (33 fail without the change). No existing test edited; focused 205/205 across 11 files.

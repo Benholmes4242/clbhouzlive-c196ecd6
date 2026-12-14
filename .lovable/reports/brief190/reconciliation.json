@@ -1,0 +1,31 @@
+{
+  "before": {
+    "tests": 14183,
+    "files": 1146,
+    "source": "brief189 s1-s4"
+  },
+  "after": {
+    "tests": 14189,
+    "files": 1147,
+    "source": "brief190 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief190.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief190.test.tsx": {
+      "before": 0,
+      "after": 6,
+      "removed": [],
+      "added": [
+        "Brief 190 \u00a71 edited only when edited edited_at null shows the written time and no edited marker",
+        "Brief 190 \u00a71 edited only when edited edited_at set appends its own time after the written time",
+        "Brief 190 \u00a71 edited only when edited the read parses an absent edited_at as null",
+        "Brief 190 \u00a71 edited only when edited updated_at alone never produces an edited marker",
+        "Brief 190 \u00a72 rolling period label the third stat reads Last 30 days and keeps the server figure",
+        "Brief 190 \u00a73 exact score band labels shows all five labels in server order in a 40px one-line column"
+      ]
+    }
+  }
+}
