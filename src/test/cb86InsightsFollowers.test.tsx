@@ -99,9 +99,6 @@ describe('CB86 last-follow line', () => {
   });
 });
 
-describe('CB86 inset', () => {
-});
-
 describe('CB86 fine print and none state', () => {
   it('fine print only when merge_in_period', async () => {
     let r = renderCard({ ...base, merge_in_period: true });
