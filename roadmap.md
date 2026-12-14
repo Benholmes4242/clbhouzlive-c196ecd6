@@ -433,3 +433,8 @@
 - [x] Items 1–4 built (owner-only Delete on the rejected-listing card via canDeleteBusiness, new_post comment, one label "Delete business", unused card's delete item removed); brief202.test.tsx (27); no existing test changed.
 - [x] Related 1,031/1,031; s1–s4 committed alone; 14,593/14,593 across 1,157 files; report written.
 - [ ] Ben runs the item 5 count and decides; signed-in phone check.
+
+## Brief 203 — rejected-listing card wording by role; report in .lovable/reports/brief203/
+- [x] Short sentence for anyone who cannot delete; owner's sentence unchanged; brief203.test.tsx (12); no existing test changed.
+- [x] Related 903/903; s1–s4 committed alone; 14,605/14,605 across 1,158 files; report written.
+- [ ] Signed-in phone check (Ben).

@@ -1,0 +1,65 @@
+{
+ "baseline": {
+  "tests": 14593,
+  "files": 1157
+ },
+ "final": {
+  "tests": 14605,
+  "files": 1158
+ },
+ "added": [
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 copy files en holds both sentences"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 copy files en-XA holds the new key in its neighbours' form"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role admin sees the short sentence with the note before it, and no button"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role editor sees the short sentence with the note before it, and no button"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role role analyst reads the short sentence"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role role null reads the short sentence"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role role undefined reads the short sentence"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role the app's own account reads the short sentence even for its owner"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role the card alone follows onDelete: sentence and button agree"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role the owner sees the delete sentence after the note, with the button"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role the pending card is unchanged for every role"
+  ],
+  [
+   "src/test/brief203.test.tsx",
+   "Brief 203 \u2014 rejected-listing sentence by role without a note each sentence stands alone"
+  ]
+ ],
+ "gone": [],
+ "files_added": [
+  "src/test/brief203.test.tsx"
+ ],
+ "files_gone": []
+}
