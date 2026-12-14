@@ -16,12 +16,6 @@ import { postDate } from './InsightsPostsSection';
 
 type K = (key: string, o?: Record<string, unknown>) => string;
 
-export const REACH_MIN_PCT = 2;
-export function reachPct(reached: number, followers: number): number {
-  if (followers <= 0 || reached <= 0) return 0;
-  return Math.min(100, Math.max(REACH_MIN_PCT, (reached / followers) * 100));
-}
-
 export type LastFollowKind = 'today' | 'yesterday' | 'date';
 export function lastFollowKind(iso: string, today = utcDay(new Date())): LastFollowKind {
   const day = utcDay(iso);

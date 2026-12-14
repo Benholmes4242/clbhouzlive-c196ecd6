@@ -21,7 +21,7 @@ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} })
 vi.mock('@/hooks/useBusinessPostDays', () => ({ useBusinessPostDays: () => ({ data: [], isFetched: true, isPlaceholderData: false, isError: false }) }));
 vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: { getState: () => ({ openPostStudio: vi.fn() }) } }));
 
-import { InsightsFollowersSection, reachPct, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';
+import { InsightsFollowersSection, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';
 import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
 
 const YEAR = new Date().getFullYear();
@@ -66,12 +66,14 @@ describe('CB86 title', () => {
       else {
         expect(el!.dataset.change).toBe(dir);
         expect(el!.dataset.changeText).toBe(text);
-        expect(el!.style.color).toBe(dir === 'up' ? 'rgb(52, 211, 153)' : 'rgba(248, 250, 252, 0.42)');
+        expect(el!.hasAttribute('data-up')).toBe(dir === 'up');
       }
       unmount();
     }
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/\.insights-followers-change \{[^}]*white-space: nowrap/);
+    expect(css).toMatch(/\.ins-chg \{[^}]*white-space: nowrap/);
+    expect(css).toMatch(/\.ins-chg \{[^}]*color: var\(--team-dim\)/);
+    expect(css).toMatch(/\.ins-chg\[data-up\] \{[^}]*color: var\(--insights-change-up\)/);
   });
 });
 
@@ -98,30 +100,6 @@ describe('CB86 last-follow line', () => {
 });
 
 describe('CB86 inset', () => {
-  it('reached of followers with bar width', async () => {
-    const { container } = renderCard(base);
-    const c = await card(container);
-    expect(c.querySelector('[data-reached]')!.getAttribute('data-reached')).toBe('40');
-    expect(last('of')?.o).toMatchObject({ n: '100' });
-    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('40%');
-    expect(last('saw_30')?.o).toMatchObject({ count: 100 });
-  });
-  it('2% minimum, empty at 0, singular count', async () => {
-    expect(reachPct(1, 1000)).toBe(2);
-    expect(reachPct(0, 100)).toBe(0);
-    const { container } = renderCard({ ...base, followers: 1, reached: 0 });
-    const c = await card(container);
-    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('0%');
-    expect(last('saw_30')?.o).toMatchObject({ count: 1 });
-    const en = JSON.parse(fs.readFileSync('src/locales/en/common.json', 'utf8')).business.insights.followersCard;
-    expect(en.saw_30_one.startsWith('follower saw')).toBe(true);
-  });
-  it('absent when has_posts is false or followers is 0', async () => {
-    let r = renderCard({ ...base, has_posts: false });
-    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull(); r.unmount();
-    r = renderCard({ ...base, followers: 0, reached: 0 });
-    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull();
-  });
 });
 
 describe('CB86 fine print and none state', () => {
@@ -131,12 +109,13 @@ describe('CB86 fine print and none state', () => {
     r = renderCard(base);
     expect((await card(r.container)).querySelector('[data-fine]')).toBeNull();
   });
-  it('total 0 shows only kicker and none title', async () => {
+  it('no followers shows only the kicker, the none title and its line', async () => {
     const { container } = renderCard({ ...base, total: 0, followers: 0, new: 3, prev: 0, last_new_at: '2026-10-01T00:00:00Z', merge_in_period: true });
     const c = await card(container);
     expect(c.dataset.state).toBe('none');
     expect(last('noneTitle')?.o).toMatchObject({ business: 'Pro Shop' });
-    expect(c.children).toHaveLength(2);
+    expect(c.children).toHaveLength(3);
+    expect(c.querySelector('[data-line="none"]')).not.toBeNull();
     expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();
   });
 });

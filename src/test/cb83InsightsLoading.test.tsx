@@ -14,12 +14,12 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe('CB83 complete snapshots', () => {
-  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing both cards', async read => {
+  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing the card', async read => {
     state[read] = { ...state[read], isFetched: false };
     const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);
     expect(view.container.querySelector('[data-card]')).toBeNull();
     state[read] = { ...state[read], isFetched: true }; view.rerender(<InsightsVisitsSection businessId="b1" range="30d" />);
-    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(2));
+    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(1));
   });
   it('period switch keeps the whole previous snapshot until all three reads settle', async () => {
     const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);

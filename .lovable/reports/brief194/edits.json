@@ -282,9 +282,9 @@
  {
   "file": "src/test/cb86InsightsFollowers.test.tsx",
   "old": "  it('change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap', async () => {\n    const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];\n    for (const [n, p, dir, text] of cases) {\n      const { container, unmount } = renderCard({ ...base, new: n, prev: p });\n      const c = await card(container);\n      const el = c.querySelector('[data-change]') as HTMLElement | null;\n      if (!dir) expect(el).toBeNull();\n      else {\n        expect(el!.dataset.change).toBe(dir);\n        expect(el!.dataset.changeText).toBe(text);\n        expect(el!.style.color).toBe(dir === 'up' ? 'rgb(52, 211, 153)' : 'rgba(248, 250, 252, 0.42)');\n      }\n      unmount();\n    }\n    const css = fs.readFileSync('src/index.css', 'utf8');\n    expect(css).toMatch(/\\.insights-followers-change \\{[^}]*white-space: nowrap/);\n  });\n",
-  "new": "  it('change: +abs under 20, +% from 20, grey fewer, none when equal', async () => {\n    const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];\n    for (const [n, p, dir, text] of cases) {\n      const { container, unmount } = renderCard({ ...base, new: n, prev: p });\n      const c = await card(container);\n      const el = c.querySelector('[data-change]') as HTMLElement | null;\n      if (!dir) expect(el).toBeNull();\n      else {\n        expect(el!.dataset.change).toBe(dir);\n        expect(el!.dataset.changeText).toBe(text);\n        expect(el!.hasAttribute('data-up')).toBe(dir === 'up');\n      }\n      unmount();\n    }\n    const css = fs.readFileSync('src/index.css', 'utf8');\n    expect(css).toMatch(/\\.ins-chg \\{[^}]*color: var\\(--team-dim\\)/);\n    expect(css).toMatch(/\\.ins-chg\\[data-up\\] \\{[^}]*color: var\\(--insights-change-up\\)/);\n  });\n",
+  "new": "  it('change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap', async () => {\n    const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];\n    for (const [n, p, dir, text] of cases) {\n      const { container, unmount } = renderCard({ ...base, new: n, prev: p });\n      const c = await card(container);\n      const el = c.querySelector('[data-change]') as HTMLElement | null;\n      if (!dir) expect(el).toBeNull();\n      else {\n        expect(el!.dataset.change).toBe(dir);\n        expect(el!.dataset.changeText).toBe(text);\n        expect(el!.hasAttribute('data-up')).toBe(dir === 'up');\n      }\n      unmount();\n    }\n    const css = fs.readFileSync('src/index.css', 'utf8');\n    expect(css).toMatch(/\\.ins-chg \\{[^}]*white-space: nowrap/);\n    expect(css).toMatch(/\\.ins-chg \\{[^}]*color: var\\(--team-dim\\)/);\n    expect(css).toMatch(/\\.ins-chg\\[data-up\\] \\{[^}]*color: var\\(--insights-change-up\\)/);\n  });\n",
   "group": "A",
-  "why": "§0: one shared change mark; green/grey now come from its style rule (still #34D399 up, 42% grey down), not an inline colour. The mock lets a long mark wrap, so the nowrap check goes.",
+  "why": "§0: one shared change mark; green/grey now come from its style rule (still #34D399 up, 42% grey down), not an inline colour. Ben, 14 Dec: the nowrap check stays, on the shared mark.",
   "test": "CB86 title › change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap"
  },
  {
@@ -298,10 +298,18 @@
  {
   "file": "src/test/cb86InsightsFollowers.test.tsx",
   "old": "  it('2% minimum, empty at 0, singular count', async () => {\n    expect(reachPct(1, 1000)).toBe(2);\n    expect(reachPct(0, 100)).toBe(0);\n    const { container } = renderCard({ ...base, followers: 1, reached: 0 });\n    const c = await card(container);\n    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('0%');\n    expect(last('saw_30')?.o).toMatchObject({ count: 1 });\n    const en = JSON.parse(fs.readFileSync('src/locales/en/common.json', 'utf8')).business.insights.followersCard;\n    expect(en.saw_30_one.startsWith('follower saw')).toBe(true);\n  });\n",
-  "new": "  it('reachPct keeps its 2% minimum and is empty at 0', async () => {\n    expect(reachPct(1, 1000)).toBe(2);\n    expect(reachPct(0, 100)).toBe(0);\n    const { container } = renderCard({ ...base, followers: 1, reached: 0 });\n    expect((await card(container)).querySelector('[data-inset]')).toBeNull();\n  });\n",
-  "group": "B",
-  "why": "§4/§5: the inset no longer exists; the pure reachPct rule stays tested.",
+  "new": "",
+  "group": "D",
+  "why": "§4/§5: the inset no longer exists. Ben, 14 Dec: remove the case rather than rename it; reachPct is used nowhere else in src, so it is deleted with the case.",
   "test": "CB86 inset › 2% minimum, empty at 0, singular count"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "import { InsightsFollowersSection, reachPct, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';\n",
+  "new": "import { InsightsFollowersSection, lastFollowKind } from '@/components/business/insights/InsightsFollowersSection';\n",
+  "group": "D",
+  "why": "Ben, 14 Dec (item 24): reachPct is deleted with its case, so its import goes.",
+  "test": "CB86 (import line)"
  },
  {
   "file": "src/test/cb86InsightsFollowers.test.tsx",

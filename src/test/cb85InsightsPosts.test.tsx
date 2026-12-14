@@ -74,13 +74,14 @@ describe('CB85 title', () => {
     expect((await card(container)).dataset.title).toBe('none');
     expect(lastCall('titleNone')?.o?.count).toBe(1);
   });
-  it('nothing posted uses the period key and drops the right kicker', async () => {
+  it('never posted uses the never title and drops the right kicker', async () => {
     const { container } = renderSection(payload([]), { days: 7 });
     const c = await card(container);
     expect(c.dataset.title).toBe('nothing');
-    expect(lastCall('titleNothing_7')).toBeTruthy();
+    expect(lastCall('titleNever')).toBeTruthy();
+    expect(lastCall('titleNothing_7')).toBeUndefined();
     expect(c.querySelector('[data-kicker-right]')).toBeNull();
-    expect(c.querySelector('.insights-posts-fine')).toBeNull();
+    expect(c.querySelector('[data-fine]')).toBeNull();
   });
 });
 
@@ -132,7 +133,7 @@ describe('CB85 rows', () => {
 describe('CB85 fold', () => {
   it('no line at four rows', async () => {
     const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1)]));
-    expect((await card(container)).querySelector('.insights-posts-more')).toBeNull();
+    expect((await card(container)).querySelector('[data-fold]')).toBeNull();
   });
   it('three wordings with singulars', () => {
     expect(foldKind([row('e', 0)])).toBe('all-zero');
@@ -141,7 +142,7 @@ describe('CB85 fold', () => {
   });
   it('singular counts reach the strings', async () => {
     const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1), row('e', 0)]));
-    const m = (await card(container)).querySelector('.insights-posts-more') as HTMLElement;
+    const m = (await card(container)).querySelector('[data-fold]') as HTMLElement;
     expect(m.dataset.fold).toBe('all-zero');
     expect(lastCall('foldAllZero')?.o?.count).toBe(1);
   });
@@ -149,7 +150,7 @@ describe('CB85 fold', () => {
     const posts = [row('a', 9), row('b', 8), row('c', 7), row('d', 6), row('e', 5), row('f', 0), row('g', 0)];
     const v = renderSection(payload(posts));
     const c = await card(v.container);
-    const m = () => c.querySelector('.insights-posts-more') as HTMLElement;
+    const m = () => c.querySelector('[data-fold]') as HTMLElement;
     expect(m().dataset.fold).toBe('mixed');
     expect(lastCall('foldMixed')?.o).toMatchObject({ n: '3', z: '2' });
     expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);
@@ -189,7 +190,7 @@ describe('CB85 nothing posted', () => {
 describe('CB85 data', () => {
   it('query key includes the period; previous data kept during a switch', async () => {
     let release: ((v: unknown) => void) | null = null;
-    rpc.mockImplementation((_n: string, args: { p_days: number }) => args.p_days === 7
+    rpc.mockImplementation((name: string, args: { p_days: number }) => name !== 'get_business_post_reach' ? Promise.resolve({ data: {}, error: null }) : args.p_days === 7
       ? new Promise(res => { release = res; })
       : Promise.resolve({ data: payload([row('old', 3)]), error: null }));
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

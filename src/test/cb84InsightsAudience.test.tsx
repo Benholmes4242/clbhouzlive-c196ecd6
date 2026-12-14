@@ -106,21 +106,15 @@ describe('CB84 parseAudience', () => {
 describe('CB84 ready card', () => {
   it('renders the returned bands exactly, in order, with fills against the largest', async () => {
     const { container } = renderCard(audience());
-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
-    expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
-    expect(container.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
-    const rows = [...container.querySelectorAll('[data-rows="bands"] .insights-audience-row')];
+    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
+    expect(container.querySelector('[data-block="who"]')!.getAttribute('data-state')).toBe('ready');
+    expect(container.querySelector('[data-title]')).toBeNull();
+    const rows = [...container.querySelectorAll('[data-rows="bands"] .ins-hb')];
     expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);
     expect(rows.map(r => r.getAttribute('data-count'))).toEqual(['13', '8', '5']);
     const fills = rows.map(r => (r.querySelector('i') as HTMLElement).style.width);
     expect(fills[0]).toBe('100%');
     expect(parseFloat(fills[1])).toBeCloseTo((8 / 13) * 100, 1);
-  });
-  it('one band only switches the title to the one-band variant', async () => {
-    const { container } = renderCard(audience({ bands: [{ from: 0, to: 3, count: 26 }] }));
-    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());
-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');
   });
   it('tiles carry with_handicap and the formatted median', async () => {
     const { container } = renderCard(audience({ median: -1.2 }));
@@ -131,7 +125,7 @@ describe('CB84 ready card', () => {
   it('regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere', async () => {
     const { container } = renderCard(audience());
     await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
-    const rows = [...container.querySelectorAll('[data-rows="regions"] .insights-audience-row')];
+    const rows = [...container.querySelectorAll('[data-rows="regions"] .ins-hb')];
     expect(rows.map(r => r.getAttribute('data-region'))).toEqual(['Kent', 'Surrey', 'Northern Ireland', 'elsewhere']);
     const last = rows[3];
     expect(last.hasAttribute('data-elsewhere')).toBe(true);
@@ -141,11 +135,11 @@ describe('CB84 ready card', () => {
     const { container } = renderCard(audience({ elsewhere: 0 }));
     await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
     expect(container.querySelector('[data-region="elsewhere"]')).toBeNull();
-    expect(container.querySelectorAll('[data-rows="regions"] .insights-audience-row')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-rows="regions"] .ins-hb')).toHaveLength(3);
   });
   it('the whole regions block is absent when elsewhere is null', async () => {
     const { container } = renderCard(audience({ elsewhere: null }));
-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
     expect(container.querySelector('[data-rows="regions"]')).toBeNull();
     expect(container.querySelector('[data-rows="bands"]')).not.toBeNull();
   });
@@ -155,21 +149,21 @@ describe('CB84 not_enough and none', () => {
   it('not_enough renders the inset, the lead variant and the progress fill', async () => {
     const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 6, bands: [], regions: [], elsewhere: null, median: null }));
     await waitFor(() => expect(container.querySelector('[data-state="not_enough"]')).not.toBeNull());
-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('not-enough');
-    expect(container.querySelector('.insights-audience-wait')!.getAttribute('data-with-handicap')).toBe('6');
-    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('60%');
+    expect(container.querySelector('[data-title]')).toBeNull();
+    expect(container.querySelector('.ins-wait')!.getAttribute('data-with-handicap')).toBe('6');
+    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('60%');
     expect(container.querySelector('[data-tile="handicap"]')).toBeNull();
   });
   it('not_enough at 0 uses the zero lead and an empty fill', async () => {
     const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));
     await waitFor(() => expect(container.querySelector('[data-state="not_enough"]')).not.toBeNull());
-    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('0%');
+    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('0%');
   });
   it('none renders no card', async () => {
     const { container } = renderCard(audience({ state: 'none', followers_total: 0, with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 20));
-    expect(container.querySelector('[data-card="audience"]')).toBeNull();
+    expect(container.querySelector('[data-block="who"]')).toBeNull();
     expect(container.querySelector('section')).toBeNull();
   });
   it('a failed read renders no card', async () => {
@@ -180,7 +174,7 @@ describe('CB84 not_enough and none', () => {
     );
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     await new Promise(r => setTimeout(r, 20));
-    expect(container.querySelector('[data-card="audience"]')).toBeNull();
+    expect(container.querySelector('[data-block="who"]')).toBeNull();
   });
 });
 
@@ -189,6 +183,7 @@ describe('CB84 page', () => {
     rpc.mockClear();
     rpc.mockImplementation((name: string) => {
       if (name === 'get_business_audience') return Promise.resolve({ data: audience(), error: null });
+      if (name === 'get_business_followers') return Promise.resolve({ data: { total: 94, followers: 94, new: 1, prev: 1 }, error: null });
       if (name === 'get_business_insights_funnel') {
         return Promise.resolve({
           data: { period_days: 30, saw: { value: 1, prev: 1 }, opened: { value: 1, prev: 1, visits: 1 }, followed: { value: 1, prev: 1, total: 1 }, tapped: { value: 1, prev: 1 }, top_post: null },
@@ -211,14 +206,15 @@ describe('CB84 page', () => {
 
   it('the old "Who\'s viewing you" card is gone; the other cards still render', async () => {
     const { container } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
-    expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
+    await waitFor(() => expect(container.querySelector('[data-card="followers"] [data-block="who"]')).not.toBeNull());
+    expect(container.querySelector('[data-block="who"]')!.getAttribute('data-state')).toBe('ready');
+    expect(container.querySelector('[data-card="audience"]')).toBeNull();
     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
   });
 
   it('the card does not refetch when the 7/30/90 picker changes', async () => {
     const { container, getByText } = renderPage();
-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
     const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;
     expect(calls()).toBe(1);
     fireEvent.click(getByText('7 days'));

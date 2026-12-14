@@ -81,11 +81,11 @@ describe('Brief 192 §1 headline', () => {
     const c = funnel(mk(0, 0, 0, 1));
     expect(c.querySelector('[data-variant="acted"]')!.getAttribute('data-count')).toBe('1');
   });
-  it('saw above 0 keeps the saw variant, the opened clause and the top post', () => {
+  it('saw above 0 keeps the saw variant and the opened clause; the top-post clause is gone', () => {
     const c = funnel(mk(40, 7, 11, 1));
     expect(c.querySelector('[data-variant="saw"]')!.getAttribute('data-count')).toBe('40');
     expect(c.querySelector('[data-opened]')!.getAttribute('data-opened')).toBe('7');
-    expect(c.querySelector('[data-top-post]')).not.toBeNull();
+    expect(c.querySelector('[data-top-post]')).toBeNull();
     expect(c.querySelector('[data-variant="none"], [data-variant="opened"], [data-variant="acted"]')).toBeNull();
   });
   it('the Post as button still shows for saw 0 with opened above 0, and never for an analyst', () => {
@@ -110,16 +110,16 @@ describe('Brief 192 §2 visits legend', () => {
 
   it('no posted days: the legend row and the visits item stay, the posts item is absent', () => {
     const c = cards([]);
-    expect(c.querySelector('.insights-visits-legend')).not.toBeNull();
-    expect(c.querySelector('.insights-visits-legend [data-legend="visits"] .insights-visits-square')).not.toBeNull();
+    expect(c.querySelector('.ins-legend')).not.toBeNull();
+    expect(c.querySelector('.ins-legend [data-legend="visits"] .ins-sq')).not.toBeNull();
     expect(c.querySelector('[data-legend="posts"]')).toBeNull();
-    expect(c.querySelector('.insights-visits-ring')).toBeNull();
+    expect(c.querySelector('.ins-rg')).toBeNull();
     expect(used('visits.legendPosts')).toBe(false);
   });
   it('one posted day inside the chart: the posts item is present with its ring', () => {
     const c = cards(['2026-10-13T10:00:00Z']);
     expect(c.querySelector('[data-day="2026-10-13"] [data-posts="1"]')).not.toBeNull();
-    expect(c.querySelector('.insights-visits-legend [data-legend="posts"] .insights-visits-ring')).not.toBeNull();
+    expect(c.querySelector('.ins-legend [data-legend="posts"] .ins-rg')).not.toBeNull();
     expect(c.querySelector('[data-legend="visits"]')).not.toBeNull();
   });
   it('a post dated outside the chart draws no ring and no posts item', () => {
@@ -135,56 +135,32 @@ describe('Brief 192 §3 and §4 Your golfers', () => {
   const card = async (a: BusinessAudience) => {
     rpc.mockResolvedValue({ data: a, error: null });
     const { container } = withClient(<InsightsAudienceSection businessId="b1" />);
-    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
     return container;
   };
   const b = (from: number, to: number, count: number): AudienceBand => ({ from, to, count });
 
-  it('29/26/18/7 of 80 is the biggest group, not most', async () => {
-    const c = await card(audience([b(0, 0, 29), b(1, 1, 26), b(2, 2, 18), b(3, 3, 7)], 80));
-    const title = c.querySelector('[data-title]')!;
-    expect(title.getAttribute('data-title')).toBe('biggest');
-    expect(title.getAttribute('data-band')).toBe('Plus to 5');
-    expect(last('golfers.titleBiggest')?.o).toMatchObject({ band: 'plus to 5' });
-    expect(used('golfers.titleMost')).toBe(false);
-  });
-  it('30/10/5 of 45 is most', async () => {
-    const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));
-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
-    expect(last('golfers.titleMost')?.o).toMatchObject({ band: 'plus to 5' });
-    expect(used('golfers.titleBiggest')).toBe(false);
-  });
-  it('exactly half (13 of 26) is the biggest group', async () => {
-    const c = await card(audience([b(0, 1, 13), b(2, 2, 8), b(3, 3, 5)], 26));
-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
-    expect(c.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
-  });
-  it('one more than half (14 of 27) is most', async () => {
-    const c = await card(audience([b(0, 1, 14), b(2, 2, 8), b(3, 3, 5)], 27));
-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
-  });
   it('the new title copy exists', () => {
     expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');
   });
-  it('one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay', async () => {
+  it('one band: no Their handicaps kicker or rows; tiles, regions and fine print stay', async () => {
     const c = await card(audience([b(0, 3, 10)], 10));
-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');
     expect(c.querySelector('[data-rows="bands"]')).toBeNull();
     expect(used('golfers.handicapsKicker')).toBe(false);
-    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(1);
+    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(1);
     expect(c.querySelectorAll('[data-tile]')).toHaveLength(2);
-    expect(c.querySelectorAll('[data-rows="regions"] .insights-audience-row')).toHaveLength(2);
-    expect(c.querySelector('.insights-audience-fine')).not.toBeNull();
+    expect(c.querySelectorAll('[data-rows="regions"] .ins-hb')).toHaveLength(2);
+    expect(c.querySelector('[data-fine="who"]')).not.toBeNull();
   });
   it('three bands: the kicker and every band row render', async () => {
     const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));
-    expect(c.querySelectorAll('[data-rows="bands"] .insights-audience-row')).toHaveLength(3);
+    expect(c.querySelectorAll('[data-rows="bands"] .ins-hb')).toHaveLength(3);
     expect(used('golfers.handicapsKicker')).toBe(true);
-    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(2);
+    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(2);
   });
   it('two bands still render their rows', async () => {
     const c = await card(audience([b(0, 1, 6), b(2, 3, 5)], 11));
-    expect(c.querySelectorAll('[data-rows="bands"] .insights-audience-row')).toHaveLength(2);
+    expect(c.querySelectorAll('[data-rows="bands"] .ins-hb')).toHaveLength(2);
   });
 });
 
@@ -200,13 +176,14 @@ describe('Brief 192 §5 Your posts fine print', () => {
     return container;
   };
 
-  it('a row older than the period adds the second sentence inside the same paragraph', async () => {
+  it('a row older than the period says so on its own row, not in the fine print', async () => {
     const c = await card([row('a', 9, 3), row('b', 4, 50)]);
-    const fine = c.querySelector('.insights-posts-fine')!;
-    expect(fine.getAttribute('data-fine')).toBe('reached');
-    expect(fine.querySelector('[data-fine-older]')).not.toBeNull();
-    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(1);
-    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 30 });
+    expect(c.querySelector('[data-fine]')!.getAttribute('data-fine')).toBe('reached');
+    expect(c.querySelector('[data-post-row="b"]')!.hasAttribute('data-older')).toBe(true);
+    expect(c.querySelector('[data-post-row="a"]')!.hasAttribute('data-older')).toBe(false);
+    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(0);
+    expect(used('posts.fineOlder')).toBe(false);
+    expect(used('posts.olderPost')).toBe(true);
   });
   it('every row inside the period: absent', async () => {
     const c = await card([row('a', 9, 3), row('b', 4, 29)]);
@@ -216,8 +193,8 @@ describe('Brief 192 §5 Your posts fine print', () => {
   });
   it('the period is the picker: 10 days old is older in a 7-day view', async () => {
     const c = await card([row('a', 9, 10)], 7);
-    expect(c.querySelector('[data-fine-older]')).not.toBeNull();
-    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 7 });
+    expect(c.querySelector('[data-post-row="a"]')!.hasAttribute('data-older')).toBe(true);
+    expect(c.querySelector('[data-fine-older]')).toBeNull();
   });
   it('the "none" state never shows it, even with an older row', async () => {
     const c = await card([row('a', 0, 50)]);
@@ -246,7 +223,7 @@ describe('Brief 192 §6 On the course', () => {
   it('the kicker is one label with no rounds count', async () => {
     const c = await card();
     expect(c.querySelector('[data-total]')).toBeNull();
-    expect(c.querySelector('.insights-course-kicker')!.children).toHaveLength(1);
+    expect(c.querySelector('[data-card="course"] .insights-visits-kicker')!.children).toHaveLength(1);
     expect(used('courseCard.rounds')).toBe(false);
     expect(c.querySelector('[data-title="rounds"]')).not.toBeNull();
     expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });

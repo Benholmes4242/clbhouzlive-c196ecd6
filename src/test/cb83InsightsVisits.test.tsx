@@ -73,7 +73,7 @@ describe('CB83 sources and funnel authority', () => {
     const view = cards([{ source: 'search', count: 2 }]); expect(view.container.querySelector('[data-source-fine]')).toBeNull(); view.unmount();
     expect(cards([{ source: 'direct', count: 3 }]).container.querySelector('[data-source-fine]')).not.toBeNull();
   });
-  it('no sources card when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-card="sources"]')).toBeNull());
+  it('no sources block when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-block="sources"]')).toBeNull());
   it('kicker uses funnel visits and golfers, never legacy headline counts', () => {
     const { container } = cards(); expect(container.querySelector('[data-visit-total]')?.getAttribute('data-visit-total')).toBe('9'); expect(container.querySelector('[data-golfer-total]')?.getAttribute('data-golfer-total')).toBe('3');
   });

@@ -60,10 +60,11 @@ describe('CB82 headline', () => {
     expect(container.querySelector('[data-variant="saw"]')).toBeNull();
     expect(container.querySelector('[data-top-post]')).toBeNull();
   });
-  it('top-post line cuts at 40 characters with …', () => {
+  it('clipPreview cuts at 40 characters with …; the headline no longer prints the top post', () => {
     const long = 'abcdefghij'.repeat(5);
     const { container } = renderFunnel(mk({ top: long }));
-    expect(container.querySelector('[data-top-post]')!.getAttribute('data-top-post')).toBe(`${long.slice(0, 40)}…`);
+    expect(container.querySelector('[data-top-post]')).toBeNull();
+    expect(clipPreview(long)).toBe(`${long.slice(0, 40)}…`);
     expect(clipPreview('short')).toBe('short');
     expect(clipPreview('x'.repeat(40))).toBe('x'.repeat(40));
   });
@@ -80,9 +81,10 @@ describe('CB82 rows', () => {
       expect(container.querySelector(`[data-row="${id}"] [data-sub]`)).not.toBeNull();
     }
   });
-  it('no visits sub-line at 0', () => {
+  it('the opened row keeps its sub-line at 0 visits', () => {
     const { container } = renderFunnel(mk({ visits: 0 }));
-    expect(container.querySelector('[data-row="opened"] [data-sub]')).toBeNull();
+    expect(container.querySelector('[data-row="opened"] [data-sub]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-sub]')).toHaveLength(4);
   });
 });
 
@@ -190,7 +192,7 @@ describe('CB82 page', () => {
     await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
     expect(screen.queryByText('OVERVIEW')).toBeNull();
     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
-    expect(container.querySelector('[data-card="sources"]')).not.toBeNull();
+    expect(container.querySelector('[data-card="visits"] [data-block="sources"]')).not.toBeNull();
     // CB85 replaced CONTENT · Top posts with the YOUR POSTS card.
     await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
     expect(screen.queryByText('CONTENT')).toBeNull();

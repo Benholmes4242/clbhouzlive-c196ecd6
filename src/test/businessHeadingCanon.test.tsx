@@ -31,11 +31,14 @@ describe('Brief 12 business heading canon', () => {
     expect(rootVar('section-title-gap')).toBe('5px');
   });
 
-  it('an Insights panel eyebrow and title sit at canon with the 5px gap', () => {
+  it('an Insights panel eyebrow sits at canon; its title takes the Brief 194 mock values', () => {
     expect(usesVars(rule(index, '.insights-visits-kicker'), 'eyebrow')).toBe(true);
-    const title = rule(index, '.insights-reviews-title');
-    expect(usesVars(title, 'title')).toBe(true);
-    expect(title).toMatch(/margin:\s*var\(--section-title-gap,\s*5px\)\s+0\s+0/);
+    const title = rule(index, '.ins-title');
+    expect(title).toMatch(/margin:\s*10px\s+0\s+0/);
+    expect(title).toMatch(/font-size:\s*20px/);
+    expect(title).toMatch(/font-weight:\s*700/);
+    expect(title).toMatch(/line-height:\s*1\.25/);
+    expect(title).toMatch(/letter-spacing:\s*0\s*(;|$)/);
   });
 
   it('a team sheet title sits at canon', () => {

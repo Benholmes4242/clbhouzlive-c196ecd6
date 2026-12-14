@@ -85,13 +85,13 @@ describe('CB89 courses and rank', () => {
   });
   it('one ranked course → rank lead', async () => {
     const c = await card(renderCard({ ...base, courses: [course('a', 12, 8.4, 3, 41)] }).container);
-    expect(c.querySelector('[data-rank="yes"]')).not.toBeNull();
+    expect(c.querySelector('[data-rank-line]')).not.toBeNull();
     expect(last('rankLead')?.o).toMatchObject({ rank: '3rd', of: '41', county: 'Kent' });
     expect(c.querySelector('[data-courses]')).toBeNull();
   });
   it('one unranked course → no rank part', async () => {
     const c = await card(renderCard(base).container);
-    expect(c.querySelector('[data-rank="no"]')).not.toBeNull();
+    expect(c.querySelector('[data-rank-line]')).toBeNull();
     expect(called('rankLead')).toBe(false);
   });
   it('two courses → rows in order, rank part only where present, singular review', async () => {
@@ -114,7 +114,7 @@ describe('CB89 courses and rank', () => {
         { ...course('b', 1, 7), name: 'Sundridge Park Golf Club (West Course)' },
       ],
     }).container);
-    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))
+    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))
       .toEqual(['East Course', 'West Course']);
   });
   it('CB89.1 a name with no brackets prints unchanged', async () => {
@@ -125,7 +125,7 @@ describe('CB89 courses and rank', () => {
         { ...course('b', 1, 7), name: 'Royal Lytham & St Annes' },
       ],
     }).container);
-    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))
+    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))
       .toEqual(['Eltham Warren Golf Club', 'Royal Lytham & St Annes']);
   });
 });
@@ -134,25 +134,26 @@ describe('CB89 new-reviews line', () => {
   for (const days of [7, 30, 90]) {
     it(`0 / 1 / many for ${days} days`, async () => {
       const a = renderCard({ ...base, new_count: 0, new_avg: null }, days);
-      expect((await card(a.container)).querySelector(`[data-new="newNone_${days}"]`)).not.toBeNull(); a.unmount();
+      expect((await card(a.container)).querySelector('[data-score-row] [data-new="none"]')).not.toBeNull();
+      expect(last('scoreNewNone')?.o).toMatchObject({ days }); a.unmount();
       const b = renderCard({ ...base, new_count: 1, new_avg: 9 }, days);
-      expect((await card(b.container)).querySelector(`[data-new="newOne_${days}"]`)).not.toBeNull();
-      expect(last(`newOne_${days}`)?.o).toMatchObject({ avg: '9.0' }); b.unmount();
+      expect((await card(b.container)).querySelector('[data-score-row] [data-new="one"]')).not.toBeNull();
+      expect(last('scoreNewOne')?.o).toMatchObject({ avg: '9.0', days }); b.unmount();
       const c = renderCard({ ...base, new_count: 4, new_avg: 8.3 }, days);
-      expect((await card(c.container)).querySelector(`[data-new="newMany_${days}"]`)).not.toBeNull();
-      expect(last(`newMany_${days}`)?.o).toMatchObject({ n: '4', avg: '8.3' }); c.unmount();
+      expect((await card(c.container)).querySelector('[data-score-row] [data-new="many"]')).not.toBeNull();
+      expect(last('scoreNewMany')?.o).toMatchObject({ n: '4', avg: '8.3', days }); c.unmount();
     });
   }
 });
 
 describe('CB89 scores', () => {
-  it('shown from a single review; only non-null rows; width avg×10; white at every score', async () => {
+  it('shown from a single review; only non-null rows; width on the 5–10 scale; white at every score', async () => {
     const c = await card(renderCard({ ...base, total: 1, courses: [course('a', 1, 9)], scores: sc(9, null, 7.5, null) }).container);
     const rows = [...c.querySelectorAll('[data-score]')];
     expect(rows.map(r => r.getAttribute('data-score'))).toEqual(['design', 'facilities']);
     const bar = (r: Element) => r.querySelector('[data-bar]') as HTMLElement;
-    expect(bar(rows[0]).style.width).toBe('90%');
-    expect(bar(rows[1]).style.width).toBe('75%');
+    expect(bar(rows[0]).style.width).toBe('80%');
+    expect(bar(rows[1]).style.width).toBe('50%');
     expect(bar(rows[0]).style.background).toBe(WHITE);
     expect((rows[0].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);
     expect(bar(rows[1]).style.background).toBe(WHITE);
@@ -230,7 +231,7 @@ describe('CB89 data', () => {
 });
 
 describe('CB89 page', () => {
-  it('Reviews & reputation gone; sections 1–6 and REVIEWS render, reviews last', async () => {
+  it('Reviews & reputation gone; the remaining sections and REVIEWS render, reviews after posts', async () => {
     rpc.mockImplementation((name: string) => Promise.resolve({
       data: name === 'get_business_review_summary' ? base
         : name === 'get_business_engagement' ? { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true } : {},
@@ -243,13 +244,13 @@ describe('CB89 page', () => {
       </MemoryRouter></QueryClientProvider>,
     );
     await waitFor(() => expect(container.querySelector('[data-card="reviews"]')).not.toBeNull());
-    await waitFor(() => expect(container.querySelector('[data-card="engagement"]')).not.toBeNull());
     await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
     await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
     expect(queryByText('Reviews & reputation')).toBeNull();
     expect(queryByText('Manage reviews')).toBeNull();
-    const eng = container.querySelector('[data-card="engagement"]')!;
-    expect(eng.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('[data-card="engagement"]')).toBeNull();
+    const posts = container.querySelector('[data-card="posts"]')!;
+    expect(posts.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

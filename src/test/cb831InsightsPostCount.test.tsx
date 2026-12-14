@@ -19,7 +19,7 @@ async function sentence(dates: string[], days = 30) {
   const i18n = createInstance();
   await i18n.init({ lng: 'en', resources: { en: { common } }, interpolation: { escapeValue: false } });
   const { container } = render(<I18nextProvider i18n={i18n}><InsightsVisitsCards insights={insights} funnel={funnel} dates={dates} days={days} /></I18nextProvider>);
-  return container.querySelector('.insights-visits-note')?.textContent;
+  return container.querySelector('[data-card="visits"] [data-post-relation]')?.textContent;
 }
 describe('CB83.1 busiest-day post counts', () => {
   it.each([

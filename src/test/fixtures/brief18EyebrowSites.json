@@ -96,10 +96,6 @@
     "selector": ".insights-visits-kicker > span:first-child"
   },
   {
-    "file": "src/index.css",
-    "selector": ".insights-course-kicker"
-  },
-  {
     "file": "src/pages/BusinessInvitePage.tsx",
     "key": "business.team.sectionFive.homeClubGroup"
   },
