@@ -426,4 +426,5 @@
 ## Brief 201 — Edit business, Settings tab audit fixes (phase 1); report in .lovable/reports/brief201/
 - [x] §1–§6 built; brief201.test.tsx (31); no existing test changed.
 - [x] Related 289/289; s1–s4 committed alone; 14,561/14,561 across 1,156 files; report written.
+- [x] Addendum §7 (four switches, stored dm untouched) and §8 (delete wording); 8 approved test corrections; 14,566/14,566 across 1,156 files.
 - [ ] Signed-in phone check (Ben).

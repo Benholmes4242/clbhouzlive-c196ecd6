@@ -1,0 +1,234 @@
+{
+ "from_brief200": {
+  "before": {
+   "tests": 14530,
+   "files": 1155
+  },
+  "after": {
+   "tests": 14566,
+   "files": 1156,
+   "failed": 0
+  },
+  "files_added": [
+   "src/test/brief201.test.tsx"
+  ],
+  "files_removed": [],
+  "added": [
+   [
+    "src/test/be1BusinessEditSettings.test.tsx",
+    "BE1 business editor Settings reads all four notification types from muted_types; a stored dm has no switch"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a71 a toggle keeps the rest of the stored preferences a null stored value writes muted_types alone"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a71 a toggle keeps the rest of the stored preferences keeps a server-owned mute and every other key across two taps"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a71 a toggle keeps the rest of the stored preferences stored { muted_types: [], x: 1 } saves { muted_types: [like], x: 1 }"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a72 a failed read disables every switch and shows the retry line in place of the note"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a72 a failed read switches stay disabled while the read is in flight, with the note not the retry line"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a72 a failed read tapping the line reads again and restores the switches and the note"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a73 a save that changes nothing is a failure a refused update reverts and toasts as before"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a73 a save that changes nothing is a failure a zero-row update reverts the switch and toasts"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a73 a save that changes nothing is a failure after a zero-row revert the next save starts from the held value"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a73 a save that changes nothing is a failure reads id back from the update"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a74 the verified title row has no tick wrapper outside the verified state"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a74 the verified title row is an inline-flex row, centred, gap 6, with the sm tick in a flex wrapper"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an admin in state needs_more_info"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an admin in state none"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an admin in state pending"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an admin in state rejected"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an owner in state needs_more_info"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an owner in state none"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an owner in state pending"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show for an owner in state rejected"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show on Verified for admin"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show on Verified for editor"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take does not show on Verified for owner"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take is 12.5px, 42% ink, 8px below the body"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take shows for an editor in state needs_more_info, directly under the body, without the action"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take shows for an editor in state none, directly under the body, without the action"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take shows for an editor in state pending, directly under the body, without the action"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a75 the editor line under an action they cannot take shows for an editor in state rejected, directly under the body, without the action"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording TOGGLES carries the four Settings descriptions in order"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording the Settings appearance prints them"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording the card appearance prints the same four"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch a stored 'dm' survives turning a type off and on again"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the Settings appearance has four switches in order"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the card appearance has four switches and no Direct messages"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the one source holds the same four and no dm key"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a78 delete wording describes what goes with the business; title and buttons unchanged"
+   ]
+  ],
+  "gone": [
+   [
+    "src/test/be1BusinessEditSettings.test.tsx",
+    "BE1 business editor Settings reads all five notification types from muted_types"
+   ]
+  ]
+ },
+ "from_brief201_before_addendum": {
+  "before": {
+   "tests": 14561,
+   "files": 1156
+  },
+  "after": {
+   "tests": 14566,
+   "files": 1156,
+   "failed": 0
+  },
+  "files_added": [],
+  "files_removed": [],
+  "added": [
+   [
+    "src/test/be1BusinessEditSettings.test.tsx",
+    "BE1 business editor Settings reads all four notification types from muted_types; a stored dm has no switch"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording TOGGLES carries the four Settings descriptions in order"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording the card appearance prints the same four"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch a stored 'dm' survives turning a type off and on again"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the Settings appearance has four switches in order"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the card appearance has four switches and no Direct messages"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a77 no Direct messages switch the one source holds the same four and no dm key"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a78 delete wording describes what goes with the business; title and buttons unchanged"
+   ]
+  ],
+  "gone": [
+   [
+    "src/test/be1BusinessEditSettings.test.tsx",
+    "BE1 business editor Settings reads all five notification types from muted_types"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording TOGGLES carries the five Settings descriptions in order"
+   ],
+   [
+    "src/test/brief201.test.tsx",
+    "\u00a76 one source for the toggle wording the card appearance prints the same five"
+   ]
+  ]
+ }
+}

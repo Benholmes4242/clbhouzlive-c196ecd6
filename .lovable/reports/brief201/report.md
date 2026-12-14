@@ -1,4 +1,4 @@
-# Brief 201 — Edit business, Settings tab: audit fixes (phase 1)
+# Brief 201 — Edit business, Settings tab: audit fixes (phase 1), with the §7–§8 addendum
 
 ## Result
 
@@ -44,3 +44,51 @@ Typecheck 0.
 
 - Signed in on a phone with a real business (real stored preferences, real save, real refusal). Pictures and the failed-read line were checked on a temporary test page at 393×852, since removed.
 - Nothing published.
+
+
+---
+
+# Addendum — §7 Direct messages switch removed, §8 delete wording
+
+The sections above describe Brief 201 before the addendum (five switches; totals 14,561 / 1,156; its quarter JSONs are kept in `before-addendum/`). This section is the final state.
+
+## Implementation
+
+- §7: the `dm` entry is removed from `TOGGLES`, so both appearances show four switches: Likes, Comments, New followers, Mentions. A stored `dm` in `muted_types` is never touched — every write starts from the held list.
+- §8: `DeleteBusinessDialog` description reads "This removes {businessName} from clbhouz, with its posts, followers, likes and team. It can't be undone." Title and buttons unchanged. The dialog is shared, so the wording also changes where it opens from My businesses and the business page.
+
+Commits: build `9e6eb500f0`; stop review `396a178c02`; approved corrections `5263d7cdcc`; quarters `793ba1c926`, `99b7c78688`, `f3fb62e08e`, `16ffcb169d`.
+
+## Existing tests changed (approved in full, 14 Dec 2026 20:33 UTC)
+
+8 replacements in 2 files, 3 renames, no removals; applied diff byte-identical to the proposal (`cmp`). Detail: `approved-edits.md`; diff: `test-edits.diff`.
+
+- be1: "reads all five notification types from muted_types" → "reads all four notification types from muted_types; a stored dm has no switch". Assertion `toHaveLength(5)` → `toHaveLength(4)`; the `['Likes', 'Direct messages']` off-loop → Likes is off and no Direct messages switch exists. Why: §7.
+- brief201: "keeps a server-owned mute and every other key across two taps" — second tap `Direct messages` → `Mentions`; second expected save `muted_types: ['like']` → `['dm', 'like', 'mention']`. Not renamed. Why: the switch is gone and the stored `dm` stays.
+- brief201: "TOGGLES carries the five Settings descriptions in order" → "…the four…"; `DESCRIPTIONS` drops 'New conversations and messages'; keys lose 'dm'.
+- brief201: "the Settings appearance prints them" — passes through the `DESCRIPTIONS` change; no edit of its own.
+- brief201: "the card appearance prints the same five" → "…the same four"; `toHaveLength(5)` → `toHaveLength(4)`.
+
+## Tests and totals (final)
+
+Baseline (Brief 200): **14,530/14,530 across 1,155 files**. Before the addendum: 14,561 / 1,156.
+
+Final: **14,566/14,566 tests across 1,156 files, 0 failing**.
+
+- From Brief 200: **+36 tests, +1 file**, all `src/test/brief201.test.tsx` (36 cases). By name: 37 added, 1 gone = 36 new + the one be1 rename.
+- From before the addendum: **+5 tests, +0 files** — five new brief201 cases (four in §7, one in §8). By name: 8 added, 3 gone = 5 new + 3 renames.
+
+Related (same 11 files): **294/294** (`related.json`).
+
+| Quarter | Tests | Files | Failing |
+|---|---|---|---|
+| s1 | 3,469 | 289 | 0 |
+| s2 | 3,598 | 289 | 0 |
+| s3 | 3,686 | 289 | 0 |
+| s4 | 3,813 | 289 | 0 |
+
+A pre-approval sweep on the untouched tests was cancelled part-way when approval arrived; the quarters above cover the whole suite and found nothing outside the approved list. Preview build OK 20:49:27Z.
+
+## Not checked
+
+- Signed in on a phone with a real business. Nothing published.
