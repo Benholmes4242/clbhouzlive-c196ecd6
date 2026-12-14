@@ -140,9 +140,6 @@ describe('Brief 192 §3 and §4 Your golfers', () => {
   };
   const b = (from: number, to: number, count: number): AudienceBand => ({ from, to, count });
 
-  it('the new title copy exists', () => {
-    expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');
-  });
   it('one band: no Their handicaps kicker or rows; tiles, regions and fine print stay', async () => {
     const c = await card(audience([b(0, 3, 10)], 10));
     expect(c.querySelector('[data-rows="bands"]')).toBeNull();
@@ -205,9 +202,6 @@ describe('Brief 192 §5 Your posts fine print', () => {
     const c = await card([], 30, { post_id: 'z', created_at: new Date(Date.now() - 50 * DAY).toISOString(), reached: 3 });
     expect(c.querySelector('[data-title="nothing"]')).not.toBeNull();
     expect(c.querySelector('[data-fine-older]')).toBeNull();
-  });
-  it('the new fine print copy exists', () => {
-    expect((en as any).business.insights.posts.fineOlder).toBe('Older posts are included when they reached golfers in the last {{days}} days.');
   });
 });
 

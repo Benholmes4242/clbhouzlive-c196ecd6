@@ -12,7 +12,7 @@ index 0fe8426766..04a78b8df3 100644
    expect(panel).toContain('className="ct118-divider" data-ct118-divider');
    expect(panel).toContain('Fewer than 2 ratings');
 diff --git a/src/test/brief192.test.tsx b/src/test/brief192.test.tsx
-index ad6a832532..8bc6259a01 100644
+index ad6a832532..a61a90543e 100644
 --- a/src/test/brief192.test.tsx
 +++ b/src/test/brief192.test.tsx
 @@ -81,11 +81,11 @@ describe('Brief 192 §1 headline', () => {
@@ -50,7 +50,7 @@ index ad6a832532..8bc6259a01 100644
      expect(c.querySelector('[data-legend="visits"]')).not.toBeNull();
    });
    it('a post dated outside the chart draws no ring and no posts item', () => {
-@@ -135,56 +135,32 @@ describe('Brief 192 §3 and §4 Your golfers', () => {
+@@ -135,56 +135,29 @@ describe('Brief 192 §3 and §4 Your golfers', () => {
    const card = async (a: BusinessAudience) => {
      rpc.mockResolvedValue({ data: a, error: null });
      const { container } = withClient(<InsightsAudienceSection businessId="b1" />);
@@ -83,9 +83,9 @@ index ad6a832532..8bc6259a01 100644
 -    const c = await card(audience([b(0, 1, 14), b(2, 2, 8), b(3, 3, 5)], 27));
 -    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
 -  });
-   it('the new title copy exists', () => {
-     expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');
-   });
+-  it('the new title copy exists', () => {
+-    expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');
+-  });
 -  it('one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay', async () => {
 +  it('one band: no Their handicaps kicker or rows; tiles, regions and fine print stay', async () => {
      const c = await card(audience([b(0, 3, 10)], 10));
@@ -115,7 +115,7 @@ index ad6a832532..8bc6259a01 100644
    });
  });
  
-@@ -200,13 +176,14 @@ describe('Brief 192 §5 Your posts fine print', () => {
+@@ -200,13 +173,14 @@ describe('Brief 192 §5 Your posts fine print', () => {
      return container;
    };
  
@@ -136,7 +136,7 @@ index ad6a832532..8bc6259a01 100644
    });
    it('every row inside the period: absent', async () => {
      const c = await card([row('a', 9, 3), row('b', 4, 29)]);
-@@ -216,8 +193,8 @@ describe('Brief 192 §5 Your posts fine print', () => {
+@@ -216,8 +190,8 @@ describe('Brief 192 §5 Your posts fine print', () => {
    });
    it('the period is the picker: 10 days old is older in a 7-day view', async () => {
      const c = await card([row('a', 9, 10)], 7);
@@ -147,7 +147,17 @@ index ad6a832532..8bc6259a01 100644
    });
    it('the "none" state never shows it, even with an older row', async () => {
      const c = await card([row('a', 0, 50)]);
-@@ -246,7 +223,7 @@ describe('Brief 192 §6 On the course', () => {
+@@ -229,9 +203,6 @@ describe('Brief 192 §5 Your posts fine print', () => {
+     expect(c.querySelector('[data-title="nothing"]')).not.toBeNull();
+     expect(c.querySelector('[data-fine-older]')).toBeNull();
+   });
+-  it('the new fine print copy exists', () => {
+-    expect((en as any).business.insights.posts.fineOlder).toBe('Older posts are included when they reached golfers in the last {{days}} days.');
+-  });
+ });
+ 
+ describe('Brief 192 §6 On the course', () => {
+@@ -246,7 +217,7 @@ describe('Brief 192 §6 On the course', () => {
    it('the kicker is one label with no rounds count', async () => {
      const c = await card();
      expect(c.querySelector('[data-total]')).toBeNull();

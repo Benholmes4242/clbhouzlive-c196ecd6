@@ -13,7 +13,7 @@ Ben approved every listed edit and removal (items 1–53) on 14 Dec 2026, 14:26 
    - `src/test/brief192.test.tsx` › "Brief 192 §3 and §4 Your golfers › the new title copy exists" — `expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');`
    - `src/test/brief192.test.tsx` › "Brief 192 §5 older posts › the new fine print copy exists" — `expect((en as any).business.insights.posts.fineOlder).toBe('Older posts are included when they reached golfers in the last {{days}} days.');`
 
-   Proposed, awaiting approval: remove both cases and both keys (the page shows neither line).
+   **Ben ruled (14 Dec, 14:32 UTC): "Remove tests and wording".** Both cases are deleted from `brief192.test.tsx` and both keys from `en` and `en-XA` (42 keys removed in each file in all). The two `used('posts.fineOlder')` checks elsewhere in that file read calls, not wording, and stay.
 
 The numbering below is regenerated after these changes (54 items: the 53 reviewed plus the import line), so the old item 24 now sits in group D as a removal and later numbers shift by one or two.
 
