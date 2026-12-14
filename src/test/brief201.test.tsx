@@ -3,7 +3,7 @@ import React from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -154,5 +154,39 @@ describe('§6 one source for the toggle wording', () => {
   it('the card appearance prints the same five', async () => {
     wrap(<NotificationsSection businessId="b1" />); await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(5));
     for (const text of DESCRIPTIONS) expect(screen.getByText(text)).toBeInTheDocument();
+  });
+});
+
+describe('§7 no Direct messages switch', () => {
+  const FOUR = ['Likes', 'Comments', 'New followers', 'Mentions'];
+  it('the Settings appearance has four switches in order', async () => {
+    settings(); await ready();
+    expect(screen.getAllByRole('switch').map(sw => sw.getAttribute('aria-label'))).toEqual(FOUR);
+    expect(screen.queryByText('Direct messages')).toBeNull(); expect(screen.queryByText('New conversations and messages')).toBeNull();
+  });
+  it('the one source holds the same four and no dm key', () => {
+    expect(NOTIFICATION_TOGGLES.map(t => t.label)).toEqual(FOUR);
+    expect(NOTIFICATION_TOGGLES.map(t => t.key)).not.toContain('dm');
+  });
+  it('the card appearance has four switches and no Direct messages', async () => {
+    wrap(<NotificationsSection businessId="b1" />); await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(4));
+    expect(screen.queryByText('Direct messages')).toBeNull();
+  });
+  it("a stored 'dm' survives turning a type off and on again", async () => {
+    fx.stored = { muted_types: ['dm'], x: 1 }; settings(); const sw = await ready(); fireEvent.click(sw);
+    expect(fx.update).toHaveBeenNthCalledWith(1, { notification_preferences: { muted_types: ['dm', 'like'], x: 1 } });
+    await waitFor(() => expect(sw).toBeEnabled()); fireEvent.click(sw);
+    expect(fx.update).toHaveBeenNthCalledWith(2, { notification_preferences: { muted_types: ['dm'], x: 1 } });
+  });
+});
+
+describe('§8 delete wording', () => {
+  it('describes what goes with the business; title and buttons unchanged', () => {
+    settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete business profile?' });
+    expect(within(dialog).getByText("This removes Sample business from clbhouz, with its posts, followers, likes and team. It can't be undone.")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/permanently/)).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Delete business' })).toBeInTheDocument();
   });
 });

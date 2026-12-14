@@ -7,7 +7,9 @@
  * 'new_post' mute) survive a tap. A failed read disables the switches rather
  * than showing them on; a write that updates no row counts as a failure and
  * reverts to the value held before that tap. TOGGLES is the one source of the
- * row wording for both appearances.
+ * row wording for both appearances. There is no 'dm' switch (no such notification
+ * is ever sent to a business); a stored 'dm' in muted_types is carried through
+ * untouched because every write starts from the held list.
  * Self-contained: persists immediately on toggle (independent of the
  * editor's main "Save" flow) so prefs apply right away.
  *
@@ -30,7 +32,6 @@ const TOGGLES: ToggleDef[] = [
   { key: 'comment', label: 'Comments', help: 'New comments and replies on your posts' },
   { key: 'follow', label: 'New followers', help: 'Someone follows this business' },
   { key: 'mention', label: 'Mentions', help: 'This business is @-mentioned' },
-  { key: 'dm', label: 'Direct messages', help: 'New conversations and messages' },
 ];
 export const NOTIFICATION_TOGGLES: readonly ToggleDef[] = TOGGLES;
 type StoredPreferences = Record<string, unknown>;

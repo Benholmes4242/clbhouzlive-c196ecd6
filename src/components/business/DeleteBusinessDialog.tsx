@@ -51,7 +51,7 @@ export function DeleteBusinessDialog({
         <AlertDialogHeader>
           <AlertDialogTitle style={TITLE}>Delete business profile?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently remove {businessName} from clbhouz. This action can{"'"}t be undone.
+            This removes {businessName} from clbhouz, with its posts, followers, likes and team. It can{"'"}t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
