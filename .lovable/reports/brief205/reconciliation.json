@@ -1,0 +1,46 @@
+{
+ "baseline": {
+  "tests": 14648,
+  "files": 1159
+ },
+ "now": {
+  "tests": 14656,
+  "files": 1160,
+  "failing": 0
+ },
+ "added": [
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Echo tile counts passing out of total from the latest checks"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Echo tile prints 3/4 when one of four engines is failing and keeps the failing tone"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Echo tile prints 4/4 when every engine passes and keeps the healthy tone"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Push tile chooses the figure from the watchdog and never goes below zero"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Push tile prints 57/59 when two of 59 eligible were not queued in the last hour"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Push tile prints OK when healthy with nothing eligible"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Push tile prints a dash when not healthy with nothing eligible"
+  ],
+  [
+   "src/test/brief205.test.tsx",
+   "Brief 205 \u2014 Push tile prints queued out of eligible when healthy too"
+  ]
+ ],
+ "gone": []
+}
