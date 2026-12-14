@@ -1,0 +1,237 @@
+{
+  "before": {
+    "tests": 14301,
+    "files": 1150,
+    "source": "brief193 s1-s4"
+  },
+  "after": {
+    "tests": 14339,
+    "files": 1150,
+    "source": "brief194 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief194.test.tsx"
+  ],
+  "files_removed": [
+    "src/test/cb88InsightsEngagement.test.tsx"
+  ],
+  "changed": {
+    "src/test/brief192.test.tsx": {
+      "before": 30,
+      "after": 24,
+      "removed": [
+        "Brief 192 \u00a71 headline saw above 0 keeps the saw variant, the opened clause and the top post",
+        "Brief 192 \u00a73 and \u00a74 Your golfers 29/26/18/7 of 80 is the biggest group, not most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers 30/10/5 of 45 is most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers exactly half (13 of 26) is the biggest group",
+        "Brief 192 \u00a73 and \u00a74 Your golfers one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay",
+        "Brief 192 \u00a73 and \u00a74 Your golfers one more than half (14 of 27) is most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers the new title copy exists",
+        "Brief 192 \u00a75 Your posts fine print a row older than the period adds the second sentence inside the same paragraph",
+        "Brief 192 \u00a75 Your posts fine print the new fine print copy exists"
+      ],
+      "added": [
+        "Brief 192 \u00a71 headline saw above 0 keeps the saw variant and the opened clause; the top-post clause is gone",
+        "Brief 192 \u00a73 and \u00a74 Your golfers one band: no Their handicaps kicker or rows; tiles, regions and fine print stay",
+        "Brief 192 \u00a75 Your posts fine print a row older than the period says so on its own row, not in the fine print"
+      ]
+    },
+    "src/test/brief194.test.tsx": {
+      "before": 0,
+      "after": 66,
+      "removed": [],
+      "added": [
+        "Brief 194 \u00a70 page order Reviews is club-linked only",
+        "Brief 194 \u00a70 page order draws headline, funnel, visits, posts, followers, reviews, course in that order",
+        "Brief 194 \u00a70 page order no longer draws Engagement, Your golfers or How they found you as cards of their own",
+        "Brief 194 \u00a70 page order the card, title and tile styles hold the mock values with no negative tracking",
+        "Brief 194 \u00a70 page order the page imports none of the three retired cards",
+        "Brief 194 \u00a70.1 period chips the chips hold the mock values and the shared chips are not used or changed",
+        "Brief 194 \u00a70.1 period chips the chips stay in the header while the page is loading",
+        "Brief 194 \u00a70.1 period chips three chips drawn on the page, 30 days selected, switching the period",
+        "Brief 194 \u00a71 headline keeps the opened fallback when saw is 0 but a profile was opened",
+        "Brief 194 \u00a71 headline none: only when saw, opened, followed and tapped are all 0",
+        "Brief 194 \u00a71 headline saw: the count, then the openers dimmed, with no top-post clause",
+        "Brief 194 \u00a71 headline the copy is the mock copy",
+        "Brief 194 \u00a72 From seen to acted each row under Saw you prints its share of everyone who saw you",
+        "Brief 194 \u00a72 From seen to acted every row carries a sub-line, and the zero sub-lines have their own copy",
+        "Brief 194 \u00a72 From seen to acted fills are value \u00f7 saw, and Saw you is full",
+        "Brief 194 \u00a72 From seen to acted saw 0: no shares, every fill empty, and the Post as button under the rows",
+        "Brief 194 \u00a72 From seen to acted the leak inset stays, and shareOf rounds as the mock does",
+        "Brief 194 \u00a73 Profile visits no visits: \"0 visits\" alone, the empty line and no sources block",
+        "Brief 194 \u00a73 Profile visits one card holds the chart and How they found you",
+        "Brief 194 \u00a73 Profile visits seven days prints the figure above each non-zero bar at 78% of the height",
+        "Brief 194 \u00a73 Profile visits split segments follow the counts, tones go by position and Somewhere else is last and faintest",
+        "Brief 194 \u00a73 Profile visits the kicker is weekly at 90 days and daily otherwise",
+        "Brief 194 \u00a73 Profile visits the ring legend shows only when a ring is drawn",
+        "Brief 194 \u00a74 Your posts a failed read drops only its own tiles, and nothing shows until engagement settles",
+        "Brief 194 \u00a74 Your posts a row written before the period says so, and the fine-print sentence is gone",
+        "Brief 194 \u00a74 Your posts never posted: its own title and line, no kicker right part, no list",
+        "Brief 194 \u00a74 Your posts no posts in the period but an earlier post: today's title with the last-post line",
+        "Brief 194 \u00a74 Your posts no tiles when nothing reached, or when the list reached nobody",
+        "Brief 194 \u00a74 Your posts ratioOf keeps its rules: nothing under 20 reached or at 0, half, exact, about",
+        "Brief 194 \u00a74 Your posts rows keep rank, count and a bar relative to the first row, folded at four",
+        "Brief 194 \u00a74 Your posts the ratio rides on the engaged tile, and the change mark is gone",
+        "Brief 194 \u00a74 Your posts the reached fine print carries the likes-and-comments sentence",
+        "Brief 194 \u00a74 Your posts three tiles: reached, engaged and the followers who saw a post",
+        "Brief 194 \u00a74 Your posts two tiles when nobody follows the business",
+        "Brief 194 \u00a75 Your followers Who they are, ready: two tiles, bands and regions with Elsewhere last",
+        "Brief 194 \u00a75 Your followers absent when the audience read fails or says none; the card still draws",
+        "Brief 194 \u00a75 Your followers no followers: title and one line, nothing else",
+        "Brief 194 \u00a75 Your followers not_enough: the wait panel with real progress to 10",
+        "Brief 194 \u00a75 Your followers the bands block needs two or more bands, and Elsewhere is omitted at 0",
+        "Brief 194 \u00a75 Your followers the one total is the followers read's followers, the team left out",
+        "Brief 194 \u00a76 Reviews Reply for a manager with unreplied reviews; See reviews otherwise",
+        "Brief 194 \u00a76 Reviews empty: title and line only",
+        "Brief 194 \u00a76 Reviews score bars run on a 5\u201310 scale and the lowest is marked",
+        "Brief 194 \u00a76 Reviews the rank line shows for one ranked course only",
+        "Brief 194 \u00a76 Reviews the score row: the average beside \"out of 10\" and the new reviews in the period",
+        "Brief 194 \u00a76 Reviews two or more courses list each with its average and rank",
+        "Brief 194 \u00a77 On the course By course needs two or more courses, drawn as bars",
+        "Brief 194 \u00a77 On the course empty: title, the last round, the link and the fine print",
+        "Brief 194 \u00a77 On the course the kicker stands alone, the title carries its change, regions only when returned",
+        "Brief 194 \u00a77 On the course the split: members and visitors always, no-home-club only above 0, with shares",
+        "Brief 194 \u00a78 the one post button Write a post waits for the funnel, so two buttons can never show",
+        "Brief 194 \u00a78 the one post button admin may post",
+        "Brief 194 \u00a78 the one post button an analyst sees neither button, and See reviews in place of Reply",
+        "Brief 194 \u00a78 the one post button editor may post",
+        "Brief 194 \u00a78 the one post button nobody saw you: Post as under the funnel, and none in Your posts",
+        "Brief 194 \u00a78 the one post button owner may post",
+        "Brief 194 \u00a78 the one post button seen, but no posts in the period: Write a post in Your posts",
+        "Brief 194 \u00a78 the one post button seen, with posts: no post button at all",
+        "Brief 194 \u00a79 loading and failed reads a failed course read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads a failed followers read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads a failed funnel read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads a failed insights read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads a failed reach read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads a failed reviews read draws no card for it and leaves the rest",
+        "Brief 194 \u00a79 loading and failed reads first load draws the mock shapes",
+        "Brief 194 \u00a79 loading and failed reads still loading while the membership read has not settled"
+      ]
+    },
+    "src/test/businessHeadingCanon.test.tsx": {
+      "before": 11,
+      "after": 11,
+      "removed": [
+        "Brief 12 business heading canon an Insights panel eyebrow and title sit at canon with the 5px gap"
+      ],
+      "added": [
+        "Brief 12 business heading canon an Insights panel eyebrow sits at canon; its title takes the Brief 194 mock values"
+      ]
+    },
+    "src/test/cb82InsightsFunnel.test.tsx": {
+      "before": 21,
+      "after": 21,
+      "removed": [
+        "CB82 headline top-post line cuts at 40 characters with \u2026",
+        "CB82 rows no visits sub-line at 0"
+      ],
+      "added": [
+        "CB82 headline clipPreview cuts at 40 characters with \u2026; the headline no longer prints the top post",
+        "CB82 rows the opened row keeps its sub-line at 0 visits"
+      ]
+    },
+    "src/test/cb83InsightsLoading.test.tsx": {
+      "before": 6,
+      "after": 6,
+      "removed": [
+        "CB83 complete snapshots waits for the funnel read before drawing both cards",
+        "CB83 complete snapshots waits for the insights read before drawing both cards",
+        "CB83 complete snapshots waits for the posts read before drawing both cards"
+      ],
+      "added": [
+        "CB83 complete snapshots waits for the funnel read before drawing the card",
+        "CB83 complete snapshots waits for the insights read before drawing the card",
+        "CB83 complete snapshots waits for the posts read before drawing the card"
+      ]
+    },
+    "src/test/cb83InsightsVisits.test.tsx": {
+      "before": 35,
+      "after": 35,
+      "removed": [
+        "CB83 sources and funnel authority no sources card when the funnel has no visits"
+      ],
+      "added": [
+        "CB83 sources and funnel authority no sources block when the funnel has no visits"
+      ]
+    },
+    "src/test/cb84InsightsAudience.test.tsx": {
+      "before": 17,
+      "after": 16,
+      "removed": [
+        "CB84 ready card one band only switches the title to the one-band variant"
+      ],
+      "added": []
+    },
+    "src/test/cb85InsightsPosts.test.tsx": {
+      "before": 20,
+      "after": 20,
+      "removed": [
+        "CB85 title nothing posted uses the period key and drops the right kicker"
+      ],
+      "added": [
+        "CB85 title never posted uses the never title and drops the right kicker"
+      ]
+    },
+    "src/test/cb86InsightsFollowers.test.tsx": {
+      "before": 13,
+      "after": 10,
+      "removed": [
+        "CB86 fine print and none state total 0 shows only kicker and none title",
+        "CB86 inset 2% minimum, empty at 0, singular count",
+        "CB86 inset absent when has_posts is false or followers is 0",
+        "CB86 inset reached of followers with bar width"
+      ],
+      "added": [
+        "CB86 fine print and none state no followers shows only the kicker, the none title and its line"
+      ]
+    },
+    "src/test/cb88InsightsEngagement.test.tsx": {
+      "before": 18,
+      "after": 0,
+      "removed": [
+        "CB88 bar, tiles, fine print bar width engaged \u00f7 reached with 2% floor; absent at engaged 0",
+        "CB88 bar, tiles, fine print fine print: both wordings",
+        "CB88 bar, tiles, fine print tiles singular/plural via count; absent when both 0",
+        "CB88 page Engagement rate gone; sections 1\u20135, engagement and REVIEWS render",
+        "CB88 ratio 1 in 2 at exactly half (10 of 20)",
+        "CB88 ratio about 1 in 4 (6 of 21)",
+        "CB88 ratio absent under 20 reached and when engaged is 0",
+        "CB88 ratio exact 1 in 4 (5 of 20)",
+        "CB88 ratio more than half (11 of 20)",
+        "CB88 states and data has_posts false: no card",
+        "CB88 states and data nothing before first read; failed read renders no card",
+        "CB88 states and data query key includes period; previous data kept during switch",
+        "CB88 states and data reached 0: title only, period in key",
+        "CB88 title None of N",
+        "CB88 title change via changeOf: up green, fewer grey, none when equal; nowrap",
+        "CB88 title formatNumber on large values",
+        "CB88 title n of N",
+        "CB88 title reached = 1 forms"
+      ],
+      "added": []
+    },
+    "src/test/cb89InsightsReviews.test.tsx": {
+      "before": 23,
+      "after": 23,
+      "removed": [
+        "CB89 page Reviews & reputation gone; sections 1\u20136 and REVIEWS render, reviews last",
+        "CB89 scores shown from a single review; only non-null rows; width avg\u00d710; white at every score"
+      ],
+      "added": [
+        "CB89 page Reviews & reputation gone; the remaining sections and REVIEWS render, reviews after posts",
+        "CB89 scores shown from a single review; only non-null rows; width on the 5\u201310 scale; white at every score"
+      ]
+    },
+    "src/test/cb99InsightsCourse.test.tsx": {
+      "before": 25,
+      "after": 25,
+      "removed": [
+        "CB99 empty and period states course card follows Reviews; sections one to seven still settle"
+      ],
+      "added": [
+        "CB99 empty and period states course card follows Reviews; the remaining sections still settle"
+      ]
+    }
+  }
+}

@@ -4,8 +4,8 @@
 - [x] Period chips drawn locally to the mock and tested; kicker wrap, link-row inset and wrapping change mark matched to the mock after a side-by-side picture check. brief194.test.tsx 66/66.
 - [x] §12 STOP list written (.lovable/reviews/brief194-stop.md): whole-suite sweep 14,364 / 1,151, 59 failing cases in 12 existing files, none elsewhere; 52 exact corrections plus removal of cb88's file, proven 318/318 in a scratch copy. Nothing applied.
 - [x] Ben approved the §12 list with four changes; applied (bb41a7f3b1). Ben then ruled the two brief192 'copy exists' cases and their two unused wording keys be removed; done.
-- [ ] Related run, four separately committed quarters, reconciliation from 14,301 / 1,150 and the report.
-- [ ] After approval: apply corrections, remove the retired Engagement component with its tests, related run, four separately committed quarters, reconciliation from 14,301 / 1,150, report.
+- [x] Ben ruled: delete the empty 'CB86 inset' group (6b8a35f63b).
+- [x] Related 8,335/8,335 (552 files); four separately committed quarters pass. Reconciled 14,301 / 1,150 → 14,339 / 1,150 (+66 new, −28 approved removals, 15 renames; +brief194, −cb88). Report in .lovable/reports/brief194/.
 - [ ] Ben: signed-in/device verification.
 
 # Brief 191 — Business Reviews page redesign (phase two); report in .lovable/reports/brief191/
