@@ -19,7 +19,7 @@ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} })
 vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: business, isLoading: false, error: null }) }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { role: state.role }, isLoading: false }) }));
 vi.mock('@/hooks/useBusinessImageUpload', () => ({ useBusinessImageUpload: () => ({ uploadLogo: vi.fn(), removeLogo: vi.fn(), uploadCover: vi.fn(), removeCover: vi.fn() }) }));
-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: state.team, isLoading: state.teamLoading, isError: state.teamError }) }));
+vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessInvites: () => ({ data: [] }), useBusinessTeam: () => ({ data: state.team, isLoading: state.teamLoading, isError: state.teamError }) }));
 vi.mock('@/hooks/useBusinessVerificationRequest', async original => ({ ...(await original<typeof import('@/hooks/useBusinessVerificationRequest')>()), useBusinessVerificationRequest: () => ({ data: state.request }) }));
 vi.mock('@/hooks/useDeleteBusiness', () => ({ useDeleteBusiness: () => ({ mutate: deleteBusiness, isPending: false }) }));
 vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), warning: vi.fn() }) }));
@@ -123,8 +123,8 @@ describe('BE1 business editor Settings', () => {
   it('shows no manager value while loading', () => { state.teamLoading = true; settings(); expect(screen.getByRole('button', { name: 'Managers' })).toBeInTheDocument(); });
   it('opens the team page from Managers', () => { settings(); fireEvent.click(screen.getByRole('button', { name: 'Managers 1 person' })); expect(screen.getByTestId('location').textContent).toBe('/business/b1/team'); });
   it('owners open the existing deletion dialog for this business', () => {
-    settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' })); const dialog = screen.getByRole('alertdialog', { name: 'Delete business profile?' });
-    expect(within(dialog).getByText(/Sample business/)).toBeInTheDocument(); expect(within(dialog).getByRole('button', { name: 'Delete business' })).toBeInTheDocument();
+    settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' })); const dialog = screen.getByRole('alertdialog', { name: 'Delete Sample business?' });
+    expect(within(dialog).getByText(/This removes Sample business/)).toBeInTheDocument(); expect(within(dialog).getByRole('button', { name: 'Delete business' })).toBeInTheDocument();
   });
   for (const role of ['admin', 'editor']) it(`hides Delete business for ${role}`, () => { state.role = role; settings(); expect(screen.queryByRole('button', { name: 'Delete business' })).toBeNull(); });
 });

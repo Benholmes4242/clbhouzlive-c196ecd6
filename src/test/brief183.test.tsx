@@ -56,7 +56,7 @@ const db = vi.hoisted(() => {
 });
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: db.rpc, from: () => db.chain() } }));
 vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), warning: vi.fn() }) }));
-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
+vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessInvites: () => ({ data: [] }), useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
 vi.mock('@/components/business/editor/NotificationsSection', () => ({ NotificationsSection: () => null }));
 vi.mock('@/hooks/useClubSearch', () => ({ useClubSearch: () => ({ data: [], loading: false, error: null }) }));
 vi.mock('@/hooks/useNearbyCourseStats', () => ({ useNearbyCourseStats: () => ({ data: undefined, isError: false }) }));

@@ -107,11 +107,11 @@ describe('Brief 202 §3 — one trigger label, one confirm label', () => {
     expect(text).not.toContain('Delete business profile');
   });
   it('the Settings row reads Delete business', () => {
-    expect(src('src/components/business/editor/BusinessEditSettings.tsx')).toContain('<span className="ep-row-value be1-delete">Delete business</span>');
+    expect(src('src/components/business/editor/BusinessEditSettings.tsx')).toContain('<b className="be1-delete">Delete business</b>');
   });
-  it('the dialog keeps its title, description and confirm button', () => {
+  it('the dialog names the business in its title and keeps its description and confirm button', () => {
     const text = src('src/components/business/DeleteBusinessDialog.tsx');
-    expect(text).toContain('<AlertDialogTitle style={TITLE}>Delete business profile?</AlertDialogTitle>');
+    expect(text).toContain('<AlertDialogTitle style={TITLE_STYLE}>Delete {businessName}?</AlertDialogTitle>');
     expect(text).toContain('This removes {businessName} from clbhouz, with its posts, followers, likes and team. It can{"\'"}t be undone.');
     expect(text).toMatch(/>\s*Delete business\s*<\/AlertDialogAction>/);
   });
