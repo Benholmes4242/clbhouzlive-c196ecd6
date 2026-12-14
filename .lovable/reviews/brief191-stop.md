@@ -55,3 +55,7 @@ The new `photo_count` field is optional in the TypeScript type (the read always 
 ## Amendment (14 Dec 2026)
 
 Ben ruled that team reviews count like everyone else's. The Team badge, both team lines, `is_team`, `team_count` and their five new-file tests are removed (brief191 66 → 61). The 22 failing existing tests and every proposed correction above are unchanged: the same 13 files re-run after the amendment fail on the identical 22 names (`.lovable/reports/brief191/focused-after-amendment.json`, 272 tests, 250 passed).
+
+## Resolution — approved and completed
+
+Ben approved all listed corrections on 14 Dec 2026. Applied exactly in `98c77f320c`; focused checks 269/269 across 13 files, related 8,245/8,245 across 552 files, and four sequential separately committed quarters 14,247/14,247 across 1,148 files. Historical failures above are retained; none remains open. The scratch count 274/274 predates the amendment removing five new cases; the final focused count is 269/269.

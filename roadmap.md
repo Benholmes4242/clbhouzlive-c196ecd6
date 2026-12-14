@@ -1,8 +1,9 @@
-# Brief 191 — Business Reviews page redesign (phase two); brief and mock saved in .lovable/reports/brief191/
-- [x] Ben ruled: one waiting review reads the brief's line; the comparison table and both sentences say "East" (mock); the dots keep the mock's 5px float above the axis.
-- [x] §0–§8 built (two reads, canReply needs verification, summary dots, categories, course against course, reply queue, team reviews, canon sheets, English copy; en-XA: this brief's keys only); brief191.test.tsx 66/66.
-- [ ] STOPPED (§11.2): 22 existing tests in 7 files need the corrections listed in .lovable/reviews/brief191-stop.md; none edited. Waiting on Ben's authorisation.
-- [ ] After authorisation: apply, related run, s1–s4 each committed alone, reconcile from 14,189 / 1,147, write report.md with the §10 readings.
+# Brief 191 — Business Reviews page redesign (phase two); report in .lovable/reports/brief191/
+- [x] Three rulings: the brief's single-waiting line; mock's short East/West names; mock's 5px dot float.
+- [x] Redesign and amendment complete: every review counts, no Team badge/lines/exclusions; verified-manager reply gate and shared sheets. New brief191.test.tsx 61/61 (66 before five explicitly removed amendment cases).
+- [x] Ben approved all 22 listed corrections; applied exactly in 98c77f320c. Four existing cases removed, one delegate case added, five expanded test names renamed; full assertion disclosure in approved-edits.md/test-edits.diff.
+- [x] Focused 269/269 (13 files); related 8,245/8,245 (552 files); four sequential separately committed quarters all pass. Reconciled 14,189 / 1,147 → 14,247 / 1,148 (+61 −4 +1). Report and replacement mock saved; final typecheck exits 0.
+- [ ] Ben: signed-in/device verification and actual reply writes/readback; no rendered mock comparison available here.
 
 # Brief 190 — Business Reviews page fixes, phase one (part 2); brief saved in .lovable/reports/brief190/
 - [x] Brief 189 finished first; §1 edited_at parsing/header, §2 Last 30 days, §3 en-dash score bands and 40px label column built. New brief190.test.tsx 6/6.

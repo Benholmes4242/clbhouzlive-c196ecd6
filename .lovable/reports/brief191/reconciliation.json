@@ -1,0 +1,131 @@
+{
+  "before": {
+    "tests": 14189,
+    "files": 1147
+  },
+  "after": {
+    "tests": 14247,
+    "files": 1148
+  },
+  "files_added": [
+    "src/test/brief191.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief189.test.tsx": {
+      "before": 37,
+      "after": 34,
+      "removed": [
+        "Brief 189 \u00a72 collapsed review text collapsed: paragraphs read as one run with no line break, still clamped to four lines",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 9 reviews\"",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 1 review\"",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 0 reviews\" with none"
+      ],
+      "added": [
+        "Brief 189 \u00a72 collapsed review text collapsed: paragraphs read as one run with no line break, still clamped to three lines"
+      ]
+    },
+    "src/test/brief190.test.tsx": {
+      "before": 6,
+      "after": 5,
+      "removed": [
+        "Brief 190 \u00a72 rolling period label the third stat reads Last 30 days and keeps the server figure",
+        "Brief 190 \u00a73 exact score band labels shows all five labels in server order in a 40px one-line column"
+      ],
+      "added": [
+        "Brief 190 \u00a72 rolling period label the third stat keeps the server figure and never reads This month"
+      ]
+    },
+    "src/test/brief191.test.tsx": {
+      "before": 0,
+      "after": 61,
+      "removed": [],
+      "added": [
+        "Brief 191 \u00a70 data the read parses photo_count, and a missing one as 0",
+        "Brief 191 \u00a70 data two reads: the analysis read is all / recent / 100 at the course scope, then the list read",
+        "Brief 191 \u00a70 data the chips move only the list read; the course moves both",
+        "Brief 191 \u00a70 data filtering the list changes no figure above it",
+        "Brief 191 \u00a70 data canReply needs a manager AND a verified business",
+        "Brief 191 \u00a71 summary the average, \"out of 10\" and \"{n} reviews \u00b7 {business}\"",
+        "Brief 191 \u00a71 summary one review is singular",
+        "Brief 191 \u00a71 summary a selected course is named with courseNameWithinClub",
+        "Brief 191 \u00a71 summary every counted review is one dot at (rating \u2212 6) / 4, equal scores stacking 11px apart",
+        "Brief 191 \u00a71 summary below 6 sits at the left edge and 10 at the right; one decimal decides a stack",
+        "Brief 191 \u00a71 summary the average marker is a dashed line at the average with \"avg\"; absent without an average",
+        "Brief 191 \u00a71 summary ticks 6 to 10: first left-aligned, last right-aligned, the rest centred",
+        "Brief 191 \u00a71 summary the stats strip reads Waiting, Reply rate (rounded) and Last 30 days",
+        "Brief 191 \u00a71 summary loading draws the two shape cards and nothing else",
+        "Brief 191 \u00a71 summary an error replaces the whole page body",
+        "Brief 191 \u00a71 summary no reviews at all: the empty state alone",
+        "Brief 191 \u00a71 summary a course with no reviews: the course-empty card under the chips",
+        "Brief 191 \u00a72 what golfers rate you on rows sort by average, strongest first, with the count of reviews that have scores",
+        "Brief 191 \u00a72 what golfers rate you on bars sit on the 6\u201310 scale, clamped",
+        "Brief 191 \u00a72 what golfers rate you on ties keep the order Design, Condition, Clubhouse, Facilities",
+        "Brief 191 \u00a72 what golfers rate you on null scores are ignored: each average is over the reviews that have that score",
+        "Brief 191 \u00a72 what golfers rate you on a selected course opens the sentence with \"On the {course},\"",
+        "Brief 191 \u00a72 what golfers rate you on one counted review says so",
+        "Brief 191 \u00a72 what golfers rate you on every category level reads \"Golfers score every category {x}.\"",
+        "Brief 191 \u00a72 what golfers rate you on is not drawn when no counted review has a category score",
+        "Brief 191 \u00a73 course against course the two courses with the most counted reviews, most first, with every row",
+        "Brief 191 \u00a73 course against course the biggest gap is highlighted and named",
+        "Brief 191 \u00a73 course against course the second course can be the higher one",
+        "Brief 191 \u00a73 course against course level courses read \"The two courses score the same in every category.\" with no highlight",
+        "Brief 191 \u00a73 course against course a course with no score for a category shows an en dash",
+        "Brief 191 \u00a73 course against course is drawn only on All courses",
+        "Brief 191 \u00a73 course against course needs 2+ courses each with a review",
+        "Brief 191 \u00a73 course against course the short course name drops a trailing \"Course\"",
+        "Brief 191 \u00a74 waiting for a reply some waiting: the count, the line and the oldest review with a Reply pill",
+        "Brief 191 \u00a74 waiting for a reply one waiting is singular, and a single-course club names no course",
+        "Brief 191 \u00a74 waiting for a reply the year is added when the review is not from this year",
+        "Brief 191 \u00a74 waiting for a reply long relative time: today, yesterday, days, weeks, months, years",
+        "Brief 191 \u00a74 waiting for a reply none waiting: \"Every review has a reply.\" and no row",
+        "Brief 191 \u00a74 waiting for a reply a manager of an unverified business sees the unlock line and Get verified, no row and no Reply",
+        "Brief 191 \u00a74 waiting for a reply is not drawn for editors and analysts",
+        "Brief 191 \u00a74 waiting for a reply Reply opens the reply sheet for the oldest waiting review",
+        "Brief 191 \u00a75 review cards the card takes the mock's surface: 12px 16px 0, radius 16, padding 14",
+        "Brief 191 \u00a75 review cards Awaiting reply shows under All, never under Awaiting reply, never once replied",
+        "Brief 191 \u00a75 review cards the page hands the filter to every card",
+        "Brief 191 \u00a75 review cards the text clamps to three lines",
+        "Brief 191 \u00a75 review cards photo_count shows \"{n} photos\" / \"1 photo\" with an icon, and nothing at 0",
+        "Brief 191 \u00a75 review cards category scores sit in two columns with their difference from the scope average",
+        "Brief 191 \u00a75 review cards the difference uses a true minus sign and is worked on displayed values",
+        "Brief 191 \u00a75 review cards no difference where the category has no average",
+        "Brief 191 \u00a75 review cards the page compares each card with the \u00a72 averages of the current scope",
+        "Brief 191 \u00a75 review cards Write a reply: only with canReply and no response; styled as the mock",
+        "Brief 191 \u00a75 review cards your own reply keeps Edit and Delete, Delete in #FF6B6B; a teammate's has neither",
+        "Brief 191 \u00a76 sheets write: \"Reply to review\", \"Posted publicly as {business}\", the quote, the field, the counter, Post reply",
+        "Brief 191 \u00a76 sheets edit: the same sheet titled \"Edit your reply\", filled, with Save changes",
+        "Brief 191 \u00a76 sheets delete: the title, the first-name line, a red Delete reply and Cancel; the same delete call",
+        "Brief 191 \u00a76 sheets delete with no name reads \"This review will show\u2026\"; Cancel deletes nothing",
+        "Brief 191 section order per role owners and admins: chips, summary, rated, courses, waiting, filter chips, list",
+        "Brief 191 section order per role editors and analysts: no waiting card, no reply actions, and the who-can-reply line last",
+        "Brief 191 section order per role a single-course club has no course chips and no comparison",
+        "Brief 191 section order per role the old distribution bands are gone",
+        "Brief 191 \u00a78 copy every count has _one and _other forms, and en-XA carries the same keys"
+      ]
+    },
+    "src/test/cb90ReviewsNeutral.test.tsx": {
+      "before": 12,
+      "after": 12,
+      "removed": [
+        "CB90 reviews neutral paint and reply close summary Awaiting stays white with a count of 0; list notices stay neutral",
+        "CB90 reviews neutral paint and reply close summary Awaiting stays white with a count of 3; list notices stay neutral"
+      ],
+      "added": [
+        "CB90 reviews neutral paint and reply close summary Waiting stays white with a count of 0; list notices stay neutral",
+        "CB90 reviews neutral paint and reply close summary Waiting stays white with a count of 3; list notices stay neutral"
+      ]
+    },
+    "src/test/proLabelCoverage.test.ts": {
+      "before": 73,
+      "after": 74,
+      "removed": [
+        "PRO member-name coverage wired: src/pages/BusinessReviewsPage.tsx"
+      ],
+      "added": [
+        "PRO member-name coverage wired: src/components/business/reviews/ReviewCard.tsx",
+        "PRO member-name coverage delegates: src/pages/BusinessReviewsPage.tsx"
+      ]
+    }
+  }
+}

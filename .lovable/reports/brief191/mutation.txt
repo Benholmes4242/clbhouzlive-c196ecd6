@@ -1,0 +1,6 @@
+Brief 191 mutation check (14 Dec 2026, after the amendment and the approved corrections)
+Isolated copy /tmp/b191m of HEAD 98c77f320c with the application files restored to the pre-Brief-191 commit f32371fce3:
+  src/pages/BusinessReviewsPage.tsx, src/hooks/useBusinessReviews.ts, src/locales/en/common.json, src/index.css
+  and src/components/business/reviews/ removed (it did not exist).
+Command: bunx vitest run src/test/brief191.test.tsx --maxWorkers=1
+Result: Test Files 1 failed (1); Tests: no tests — the file cannot load without the new modules, so none of the 61 cases can pass.

@@ -36,6 +36,6 @@ Kept by name, fixture only: the default fixture is the seven reviews without the
 - Typecheck: 0 errors.
 - The 13 Reviews files: 272 tests, 250 passed, 22 failed — the identical 22 names as before the amendment (`focused-after-amendment.json`). No existing test was edited; the stop in `.lovable/reviews/brief191-stop.md` still stands, with the projected total now 14,189 → 14,247.
 
-## Replacement mock
+## Replacement mock — received and retained
 
-The amended `reviews_page_mock.html` did not arrive with the message (no new file in the uploads), so `mock.html` here is still the earlier one, which carries "Team" in two places. Nothing in the amendment depended on it; it will be saved here and compared once re-sent.
+The replacement arrived as `reviews_page_mock-3.html` and is saved as `mock.html`. The superseded file is `mock-original.html`; their exact difference is `mock-amendment.diff`. The replacement removes Team badges/lines and updates the example figures to 8.4 from 9 reviews, East 5 / West 4, and 9 waiting. Benjamin's review has Awaiting reply and Write a reply like any other unanswered review. These figures remain mock examples, not constants in the app. Category scores are partly illustrative, as the mock itself states. No rendered-picture comparison or live-data check is claimed.
