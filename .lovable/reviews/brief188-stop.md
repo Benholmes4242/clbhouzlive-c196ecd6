@@ -3,6 +3,10 @@
 No existing test has been edited. Build commits: f0be2296fa, efe79eea56, 4faa9d0366. New `src/test/brief188.test.tsx`: 60 / 60.
 Focused run (16 Team files): 376 / 398; the 22 failures below are all in existing files. Each is listed with the assertion that fails, the clause that causes it, and the exact edit proposed. Nothing else in the 16 files fails.
 
+The completed related run confirms exactly these same 22 failures: 8,148 / 8,170 passed across 549 files; no additional failures. Command: `bunx vitest related --run $(cat /tmp/b188-files.txt | tr '\n' ' ') --maxWorkers=2 --reporter=json --outputFile=/tmp/b188-related.json`. The raw result is saved in `.lovable/reports/brief188/related-stop.json`; each runner error, including its file and line, is preserved verbatim in `.lovable/reports/brief188/related-errors.md`.
+
+Full-suite baseline remains 14,089 tests / 1,144 files (Brief 187). No new full-suite run has been performed; the proposed net +57 tests would produce 14,146 / 1,145, subject to four-shard verification. Signed-in and phone checks remain unverified.
+
 ## src/test/brief186.test.tsx (6)
 
 1. **"ready: one card, the kicker row, every line with no cap and no footer"**

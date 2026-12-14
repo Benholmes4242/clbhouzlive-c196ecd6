@@ -1,7 +1,8 @@
 # Brief 188 — Team page redesign (phase two); brief and mock saved in .lovable/reports/brief188/
 - [x] Build §1–§7 and §9 (overview, Needs you, People, Invites waiting, roles row + sheet, day-grouped activity, sheets); §8 invite page is a reading only.
 - [x] Ben ruled: the mock's order (People → Invites waiting → On your profile only); a team of one never shows Who's doing the work (brief).
-- [ ] Write brief188.test.tsx; run focused + related; STOP AND REPORT the list of existing tests the brief breaks (no existing test edited) and wait for authorisation.
+- [x] Write brief188.test.tsx (60/60); focused 376/398; related 8,148/8,170 across 549 files confirms the same 22 failures, no additional failures. STOP list and verbatim runner errors saved; no existing test edited.
+- [ ] Ben authorises the 22 proposed existing-test corrections in the stop review (net existing −3); no rerun or shards before the ruling.
 - [ ] After authorised edits: four shards each committed alone, reconciliation against 14,089 / 1,144, report in .lovable/reports/brief188/.
 
 # Brief 187 — Team page fixes, phase one (part 2): honest activity lines
