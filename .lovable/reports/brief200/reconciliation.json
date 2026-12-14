@@ -1,0 +1,259 @@
+{
+ "before": {
+  "tests": 14482,
+  "files": 1154
+ },
+ "after": {
+  "tests": 14530,
+  "files": 1155,
+  "failed": 0
+ },
+ "files_added": [
+  "src/test/brief200.test.tsx"
+ ],
+ "files_removed": [],
+ "added": [
+  [
+   "src/test/be2BusinessPreview.test.tsx",
+   "BE2 immediate editing keeps the card, marked complete, when all eight checks are done"
+  ],
+  [
+   "src/test/be2BusinessPreview.test.tsx",
+   "BE2 immediate editing uses Change cover when a saved cover exists"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets club-linked Address and Move pin open and Address saves"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets pin place uses street before town; a pinned page has Move pin and no Map pin row"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets without coordinates Place your pin opens the existing pin drop"
+  ],
+  [
+   "src/test/brief199.test.tsx",
+   "\u00a712 club-linked address and pin opens Address and Move pin, saves the address fields, and keeps Name read-only"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see badge is a 13px Plus with no logo and a 12px Pencil with one"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see cover chip reads Add cover with none and Change cover with one"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see draws the first letter with no logo and the photo with one"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see leads the page with the group label and drops the small text inside the card"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see prints category and town on the line under the name"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see shows Follow alone with no main button, and the main button before Follow with one"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a71 What golfers see shows the verified tick after the name only when verified"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a710 Drop a pin, full screen Cancel and Escape close without saving; closed renders nothing"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a710 Drop a pin, full screen carries the new placeholder, the location link and both footer lines"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a710 Drop a pin, full screen is a full-screen layer on body, not the old dialog"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a710 Drop a pin, full screen prints the address it will save and confirms it"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a711 loading keeps the real header and tabs and draws the tab\u2019s own shapes, with no spinner"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a712 failed load and not found failed load: a card under the header with Retry"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a712 failed load and not found not found (no row and no error): a card with an outlined Go back"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a712 failed load and not found not found (the not-found sentinel): a card with an outlined Go back"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card a failed read keeps the plain line"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card complete with nobody having opened it: no line at all"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card complete: the card stays with all bars white, the funnel line, See Insights and no chips"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card marks bars in checklist order and counts what is done"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card new business: 8 things left, 0 of 8, no bar done, eight chips"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card one golfer is singular and thousands are grouped"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card one left reads 1 thing left"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card opened 0 keeps the plain line"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card opened and tapped: both figures in bold"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card reads the existing funnel for this business over 30 days"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card still loading keeps the plain line"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card tapped 0 with a main button reads none"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a72 strength card tapped 0 with no main button says why"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a73 Business rows an owner of an unlinked business can open Name; a club-linked Name is locked"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a73 Business rows read-only rows end with a 12px lock and their reason; editable rows with a 16px chevron"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a74 Where with a pin: the map leads the card, Move pin opens Drop a pin, and there is no Map pin row"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a74 Where without a pin: the panel says so and Place your pin opens Drop a pin"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a74 Where zero coordinates are a pin"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile facilities read None yet, or the chosen tags as pills in the order chosen"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile foot line: add a contact first when the business has none"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile foot line: choose a main button once a phone, email or website exists"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile is Hidden when not shown or when no day is open"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile no foot line once there is a main button"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile summarises hours by runs of equal days, single days and closed runs"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a76 On your profile the Hours row prints the summary on up to two lines"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a77 Links draws one square per linked network in the fixed order, then the count"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a77 Links none linked keeps the placeholder"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a78 save line a refused save reads the error with no dot, keeps the sheet open, and a tap retries"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a78 save line reads Saving\u2026 with no dot while a sheet writes, then saved again"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a78 save line sits after the last group and reads All changes saved with its dot"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a78 save line styles the line centred, 13px/600, error in #FF6B60"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a79 sheets Hours keeps Done, and the copy button sits between the week and the helper"
+  ],
+  [
+   "src/test/brief200.test.tsx",
+   "\u00a79 sheets Main button has no Done, six options ending None, and choosing one saves and closes"
+  ]
+ ],
+ "gone": [
+  [
+   "src/test/be2BusinessPreview.test.tsx",
+   "BE2 immediate editing does not render the things-left card when all eight checks are done"
+  ],
+  [
+   "src/test/be2BusinessPreview.test.tsx",
+   "BE2 immediate editing uses Edit cover when a saved cover exists"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets Map pin is Not placed without coordinates and opens the existing pin drop"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets Map pin uses street before town and accepts zero coordinates"
+  ],
+  [
+   "src/test/be3BusinessWhereContact.test.tsx",
+   "BE3 Where and Contact sheets club-linked Address and Map pin open and Address saves"
+  ],
+  [
+   "src/test/brief199.test.tsx",
+   "\u00a712 club-linked address and pin opens Address and Map pin, saves the address fields, and keeps Name read-only"
+  ]
+ ]
+}

@@ -417,7 +417,8 @@
 
 
 ## Brief 200 — Edit business, Profile tab redesign (phase 2); report in .lovable/reports/brief200/
-- [ ] Build to the signed-off mock (16 states); new brief200.test.tsx.
+- [x] Build to the signed-off mock (16 states); new brief200.test.tsx.
 - [x] Rulings: app's verified tick as it is; logo keeps the 1px hairline ring (not the brief's 2px card ring); loading label blocks radius 4 (mock).
-- [ ] Existing tests that fail: STOP, list exact corrections, wait for approval.
-- [ ] Related run, s1–s4 each committed alone, reconcile from 14,482 / 1,154, finish report.
+- [x] 14 approved corrections applied (6 renames, no removals).
+- [x] Related 388/388; s1–s4 committed alone; 14,530/14,530 across 1,155 files; report written.
+- [ ] Signed-in phone check (Ben).
