@@ -425,7 +425,7 @@ describe('Brief 184 §3 Reviews panel', () => {
       ['owner', true, true, false],
     ];
     for (const [role, verified, replied, shown] of cases) {
-      state.reviews = q(reviewsResult({ reviews: [review(replied ? { response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: '', updated_at: null } } : {})] }));
+      state.reviews = q(reviewsResult({ reviews: [review(replied ? { response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: '', updated_at: null, edited_at: null } } : {})] }));
       mount(<BusinessReviewsPanel membership={club(role, { is_verified: verified })} />);
       expect($('[data-reviews-latest]')).not.toBeNull();
       expect(!!$('[data-reviews-reply]')).toBe(shown);
@@ -499,7 +499,7 @@ describe('Brief 184 §3.9 reviews page ?reply=', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     cleanup();
     state.canManage = true;
-    pageData({ response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: daysAgo(1), updated_at: null } });
+    pageData({ response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: daysAgo(1), updated_at: null, edited_at: null } });
     open('/business/b1/reviews?reply=r1');
     expect(screen.queryByRole('dialog')).toBeNull();
     cleanup();

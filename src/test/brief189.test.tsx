@@ -67,7 +67,7 @@ const result = (o: Partial<BusinessReviewsResult> = {}, count = 9): BusinessRevi
   ],
   ...o,
 });
-const reply = (by: string, o: Record<string, unknown> = {}) => ({ id: 'x', response_text: 'Thank you.', responded_by: by, created_at: daysAgo(1), updated_at: null, ...o });
+const reply = (by: string, o: Record<string, unknown> = {}) => ({ id: 'x', response_text: 'Thank you.', responded_by: by, created_at: daysAgo(1), updated_at: null, edited_at: null, ...o });
 
 const open = (entry = '/business/b1/reviews') => render(
   <MemoryRouter initialEntries={[entry]}><Routes><Route path="/business/:id/reviews" element={<BusinessReviewsPage />} /></Routes></MemoryRouter>,

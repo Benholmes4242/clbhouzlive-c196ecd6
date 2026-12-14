@@ -1,0 +1,35 @@
+diff --git a/src/test/brief184.test.tsx b/src/test/brief184.test.tsx
+index f7145e1081..df63c6eb8e 100644
+--- a/src/test/brief184.test.tsx
++++ b/src/test/brief184.test.tsx
+@@ -425,7 +425,7 @@ describe('Brief 184 §3 Reviews panel', () => {
+       ['owner', true, true, false],
+     ];
+     for (const [role, verified, replied, shown] of cases) {
+-      state.reviews = q(reviewsResult({ reviews: [review(replied ? { response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: '', updated_at: null } } : {})] }));
++      state.reviews = q(reviewsResult({ reviews: [review(replied ? { response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: '', updated_at: null, edited_at: null } } : {})] }));
+       mount(<BusinessReviewsPanel membership={club(role, { is_verified: verified })} />);
+       expect($('[data-reviews-latest]')).not.toBeNull();
+       expect(!!$('[data-reviews-reply]')).toBe(shown);
+@@ -499,7 +499,7 @@ describe('Brief 184 §3.9 reviews page ?reply=', () => {
+     expect(screen.queryByRole('dialog')).toBeNull();
+     cleanup();
+     state.canManage = true;
+-    pageData({ response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: daysAgo(1), updated_at: null } });
++    pageData({ response: { id: 'x', response_text: 'Thanks', responded_by: 'u1', created_at: daysAgo(1), updated_at: null, edited_at: null } });
+     open('/business/b1/reviews?reply=r1');
+     expect(screen.queryByRole('dialog')).toBeNull();
+     cleanup();
+diff --git a/src/test/brief189.test.tsx b/src/test/brief189.test.tsx
+index 4d893792e8..2608350ef3 100644
+--- a/src/test/brief189.test.tsx
++++ b/src/test/brief189.test.tsx
+@@ -67,7 +67,7 @@ const result = (o: Partial<BusinessReviewsResult> = {}, count = 9): BusinessRevi
+   ],
+   ...o,
+ });
+-const reply = (by: string, o: Record<string, unknown> = {}) => ({ id: 'x', response_text: 'Thank you.', responded_by: by, created_at: daysAgo(1), updated_at: null, ...o });
++const reply = (by: string, o: Record<string, unknown> = {}) => ({ id: 'x', response_text: 'Thank you.', responded_by: by, created_at: daysAgo(1), updated_at: null, edited_at: null, ...o });
+ 
+ const open = (entry = '/business/b1/reviews') => render(
+   <MemoryRouter initialEntries={[entry]}><Routes><Route path="/business/:id/reviews" element={<BusinessReviewsPage />} /></Routes></MemoryRouter>,
