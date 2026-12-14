@@ -365,3 +365,9 @@
 ## Brief 185 — Your businesses: Posts counts posts published in the period
 - [x] Hook field `posts_in_period`, panel figure with in-period fallback, brief185.test.tsx 9/9 (7 fail without the change). Related 234/234; s1–s4 green, each committed before the next; 14,035 / 1,141 → 14,044 / 1,142, sole delta brief185.test.tsx. Report in .lovable/reports/brief185/.
 - [x] Brief 185b: Ben authorised the one fixture edit (posts_in_period: 3) in brief184.test.tsx "three figures…"; focused 80/80, related 234/234, s1–s4 green; 14,044 / 1,142 unchanged. Report in .lovable/reports/brief185b/.
+
+## Brief 192 — Insights page fixes, part one; report in .lovable/reports/brief192/
+- [x] §1–§6 built (headline variants, posted-day legend, biggest-group title, no single All handicaps row, older-posts fine print, no repeated course figures); English copy + en-XA (this brief's keys only); brief192.test.tsx 30/30 (16 fail without the change).
+- [x] The two §7 authorised edits applied after the run reached them (cb84 'most' → 'biggest', cb99 `[data-total="38"]` → `[data-golfers="17"]`); focused Insights 216/216; no other existing test failed.
+- [ ] Related run, s1–s4 each committed before the next, reconciliation from 14,247 / 1,148, report.
+- [ ] Ben checks the page signed in and on a phone.
