@@ -57,7 +57,7 @@ import BusinessReviewsPage, { ReviewCard } from '@/pages/BusinessReviewsPage';
 import * as reviewsHook from '@/hooks/useBusinessReviews';
 import { ReviewsCoursesCard, ReviewsRatedCard, ReviewsSummaryCard, ReviewsWaitingCard } from '@/components/business/reviews/ReviewsCards';
 import {
-  agoParts, biggestGap, categorySummary, courseColumns, countedReviews, ratingDots, scoreDiff, shortCourse, waitingReviews, writtenDate,
+  agoParts, biggestGap, categorySummary, courseColumns, ratingDots, scoreDiff, shortCourse, waitingReviews, writtenDate,
 } from '@/components/business/reviews/reviewsMath';
 
 const i18n = createInstance();
@@ -76,10 +76,10 @@ const review = (id: string, rating: number, course: 'e' | 'w', scores: Scores = 
   design_score: scores[0], condition_score: scores[1], clubhouse_score: scores[2], facilities_score: scores[3],
   course_id: course, course_name: course === 'e' ? EAST : WEST,
   reviewer: { id: `g-${id}`, display_name: `${id[0].toUpperCase()}${id.slice(1)} Holmes`, username: id, profile_photo_url: null, handicap: null },
-  response: null, has_media: false, is_team: false, photo_count: 0, ...o,
+  response: null, has_media: false, photo_count: 0, ...o,
 });
 const reply = (by = 'u1', o: Record<string, unknown> = {}) => ({ id: 'x', response_text: 'Thank you.', responded_by: by, created_at: daysAgo(2), updated_at: null, edited_at: null, ...o });
-/** Seven counted reviews (East 4, West 3) and two by the team. */
+/** Seven reviews (East 4, West 3). */
 const SEVEN: BusinessReview[] = [
   review('billy', 8.5, 'e', [8.0, 8.5, 8.6, 8.8], { photo_count: 3 }),
   review('danny', 9.4, 'e', [9.2, 9.6, 9.0, 9.2]),
@@ -89,13 +89,9 @@ const SEVEN: BusinessReview[] = [
   review('andrew', 8.0, 'w', [7.8, 8.6, 8.2, 7.9]),
   review('wes', 8.1, 'w', [7.9, 8.7, 9.3, 8.3]),
 ];
-const TEAM: BusinessReview[] = [
-  review('benjamin', 8.5, 'w', [8.4, 8.6, 8.8, 8.2], { is_team: true }),
-  review('olivia', 9.9, 'e', [9.9, 9.9, 9.9, 9.9], { is_team: true }),
-];
-const result = (reviews: BusinessReview[] = [...SEVEN, ...TEAM], s: Partial<BusinessReviewsResult['summary']> = {}): BusinessReviewsResult => ({
+const result = (reviews: BusinessReview[] = SEVEN, s: Partial<BusinessReviewsResult['summary']> = {}): BusinessReviewsResult => ({
   reviews,
-  summary: { count: 7, avg: 8.34, awaiting_reply: 7, reply_rate: 0, this_period: 4, distribution: [], team_count: 2, ...s },
+  summary: { count: 7, avg: 8.34, awaiting_reply: 7, reply_rate: 0, this_period: 4, distribution: [], ...s },
   courses: [{ course_id: 'e', course_name: EAST, count: 4 }, { course_id: 'w', course_name: WEST, count: 3 }],
 });
 
@@ -129,19 +125,14 @@ afterEach(() => { cleanup(); });
 /* ───────── §0 data ───────── */
 
 describe('Brief 191 §0 data', () => {
-  it('the read parses is_team, photo_count and team_count, and missing ones as false, 0 and 0', async () => {
-    const raw = { reviews: [{ ...SEVEN[0], is_team: true, photo_count: 3 }, (() => { const r: Record<string, unknown> = { ...SEVEN[1] }; delete r.is_team; delete r.photo_count; return r; })()], summary: { count: 2, avg: 9, team_count: 1 }, courses: [] };
+  it('the read parses photo_count, and a missing one as 0', async () => {
+    const raw = { reviews: [{ ...SEVEN[0], photo_count: 3 }, (() => { const r: Record<string, unknown> = { ...SEVEN[1] }; delete r.photo_count; return r; })()], summary: { count: 2, avg: 9 }, courses: [] };
     state.rpc.mockResolvedValue({ data: raw, error: null });
     const actual = (reviewsHook as unknown as { __actualUseBusinessReviews: typeof reviewsHook.useBusinessReviews }).__actualUseBusinessReviews;
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { result: hook } = renderHook(() => actual('b1'), { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
     await waitFor(() => expect(hook.current.data).toBeTruthy());
-    expect(hook.current.data!.reviews.map((r) => [r.is_team, r.photo_count])).toEqual([[true, 3], [false, 0]]);
-    expect(hook.current.data!.summary.team_count).toBe(1);
-    state.rpc.mockResolvedValue({ data: { reviews: [], summary: { count: 0 }, courses: [] }, error: null });
-    const { result: none } = renderHook(() => actual('b2'), { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
-    await waitFor(() => expect(none.current.data).toBeTruthy());
-    expect(none.current.data!.summary.team_count).toBe(0);
+    expect(hook.current.data!.reviews.map((r) => r.photo_count)).toEqual([3, 0]);
   });
   it('two reads: the analysis read is all / recent / 100 at the course scope, then the list read', () => {
     open();
@@ -214,16 +205,6 @@ describe('Brief 191 §1 summary', () => {
     fireEvent.click(courseChip('East Course'));
     expect(text('[data-reviews-count-line]')).toBe('7 reviews · East Course');
   });
-  it('the team line shows only when team_count > 0, singular and plural', () => {
-    summary({ team_count: 2 });
-    expect(text('[data-reviews-team-line]')).toBe("2 reviews by your team aren't counted.");
-    cleanup();
-    summary({ team_count: 1 });
-    expect(text('[data-reviews-team-line]')).toBe("1 review by your team isn't counted.");
-    cleanup();
-    summary({ team_count: 0 });
-    expect($('[data-reviews-team-line]')).toBeNull();
-  });
   it('every counted review is one dot at (rating − 6) / 4, equal scores stacking 11px apart', () => {
     summary();
     expect($$('[data-reviews-dot]').map((d) => [d.style.left, d.style.bottom])).toEqual([
@@ -239,10 +220,6 @@ describe('Brief 191 §1 summary', () => {
       .map((d) => [d.id, d.left, d.bottom])).toEqual([
       ['a', '0.0%', 6], ['b', '0.0%', 6], ['e', '50.0%', 6], ['d', '50.0%', 17], ['c', '100.0%', 6],
     ]);
-  });
-  it('team reviews are never dots', () => {
-    open();
-    expect($$('[data-reviews-dot]')).toHaveLength(7);
   });
   it('the average marker is a dashed line at the average with "avg"; absent without an average', () => {
     summary();
@@ -288,7 +265,7 @@ describe('Brief 191 §1 summary', () => {
     for (const sel of ['[data-reviews-summary]', '[data-review-chips]', '[data-review-card]', '[aria-label="Course"]']) expect($(sel)).toBeNull();
   });
   it('no reviews at all: the empty state alone', () => {
-    state.analysis = result([], { count: 0, avg: null, awaiting_reply: 0, team_count: 0 });
+    state.analysis = result([], { count: 0, avg: null, awaiting_reply: 0 });
     (state.analysis as BusinessReviewsResult).courses = [];
     open();
     expect($('[data-reviews-empty="all"]')).not.toBeNull();
@@ -296,7 +273,7 @@ describe('Brief 191 §1 summary', () => {
   });
   it('a course with no reviews: the course-empty card under the chips', () => {
     open();
-    state.analysis = { ...result([], { count: 0, avg: null, awaiting_reply: 0, team_count: 0 }), courses: [{ course_id: 'e', course_name: EAST, count: 7 }, { course_id: 'w', course_name: WEST, count: 0 }] };
+    state.analysis = { ...result([], { count: 0, avg: null, awaiting_reply: 0 }), courses: [{ course_id: 'e', course_name: EAST, count: 7 }, { course_id: 'w', course_name: WEST, count: 0 }] };
     fireEvent.click(courseChip('West Course'));
     expect($('[data-reviews-empty="course"]')!.textContent).toContain('No reviews for the West Course yet');
     expect($('[aria-label="Course"]')).not.toBeNull();
@@ -349,11 +326,6 @@ describe('Brief 191 §2 what golfers rate you on', () => {
   it('is not drawn when no counted review has a category score', () => {
     rated([review('a', 8, 'e'), review('b', 9, 'e')]);
     expect($('[data-reviews-rated]')).toBeNull();
-    cleanup();
-    state.analysis = result([review('a', 8, 'e'), ...TEAM], { count: 1, team_count: 2 });
-    open();
-    expect($('[data-reviews-summary]')).not.toBeNull();
-    expect($('[data-reviews-rated]')).toBeNull();
   });
 });
 
@@ -403,8 +375,8 @@ describe('Brief 191 §3 course against course', () => {
     fireEvent.click(courseChip('East Course'));
     expect($('[data-reviews-vs]')).toBeNull();
   });
-  it('needs 2+ courses each with a counted review; team reviews do not count', () => {
-    state.analysis = result([...SEVEN.filter((r) => r.course_id === 'e'), TEAM[0]]);
+  it('needs 2+ courses each with a review', () => {
+    state.analysis = result(SEVEN.filter((r) => r.course_id === 'e'));
     open();
     expect($('[data-reviews-vs]')).toBeNull();
   });
@@ -453,10 +425,6 @@ describe('Brief 191 §4 waiting for a reply', () => {
     expect(text('[data-waiting-count]')).toBe('0');
     expect(text('[data-waiting-line]')).toBe('Every review has a reply.');
     expect($('[data-waiting-row]')).toBeNull();
-  });
-  it('team reviews never wait', () => {
-    expect(waitingReviews([...SEVEN, ...TEAM])).toHaveLength(7);
-    expect(countedReviews([...SEVEN, ...TEAM])).toHaveLength(7);
   });
   it('a manager of an unverified business sees the unlock line and Get verified, no row and no Reply', () => {
     state.business = { club_id: 'club', name: 'Westerham Golf Club', is_verified: false };
@@ -509,23 +477,6 @@ describe('Brief 191 §5 review cards', () => {
     tapChip('filter', 'unreplied');
     expect($$('[data-review-awaiting]')).toHaveLength(0);
   });
-  it('a team review: Team badge after the name, the line, no label and no reply button', () => {
-    card(TEAM[0], { averages: { design: 8.1 } });
-    const badge = $('[data-review-team-badge]')!;
-    expect(badge.textContent).toBe('Team');
-    expect([badge.style.fontSize, badge.style.fontWeight, badge.style.padding, badge.style.borderRadius]).toEqual(['10.5px', '700', '1px 6px', '6px']);
-    expect(badge.previousElementSibling!.textContent).toBe('Benjamin Holmes');
-    expect(text('[data-review-team-line]')).toBe('By your team: not counted in your score, and no reply needed.');
-    expect($('[data-review-awaiting]')).toBeNull();
-    expect($('[data-write-reply]')).toBeNull();
-    const subs = $('[data-review-subs]')!;
-    expect(subs.compareDocumentPosition($('[data-review-team-line]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-  it('a counted review has no Team badge or line', () => {
-    card(SEVEN[0]);
-    expect($('[data-review-team-badge]')).toBeNull();
-    expect($('[data-review-team-line]')).toBeNull();
-  });
   it('the text clamps to three lines', () => {
     card(SEVEN[0]);
     const p = $('[data-review-card] p')!;
@@ -575,13 +526,13 @@ describe('Brief 191 §5 review cards', () => {
     const billy = $('[data-review-card="billy"]')!;
     expect($$('[data-review-diff]', billy).map((e) => e.textContent)).toEqual(['−0.1', '+0.1', '−0.3', '+0.2']);
   });
-  it('Write a reply: only with canReply, no response and not a team review; styled as the mock', () => {
+  it('Write a reply: only with canReply and no response; styled as the mock', () => {
     card(SEVEN[0]);
     const b = $('[data-write-reply]')!;
     expect(b.textContent).toContain('Write a reply');
     expect([b.style.height, b.style.borderRadius, b.style.background, b.style.fontSize, b.style.fontWeight]).toEqual(['32px', '11px', 'rgba(255, 255, 255, 0.07)', '12px', '700']);
     expect(b.querySelector('svg')!.getAttribute('width')).toBe('13');
-    for (const [r, o] of [[SEVEN[0], { canReply: false }], [{ ...SEVEN[0], response: reply() }, {}], [TEAM[0], {}]] as const) {
+    for (const [r, o] of [[SEVEN[0], { canReply: false }], [{ ...SEVEN[0], response: reply() }, {}]] as const) {
       cleanup();
       card(r as BusinessReview, o);
       expect($('[data-write-reply]')).toBeNull();
@@ -601,7 +552,7 @@ describe('Brief 191 §5 review cards', () => {
 /* ───────── §6 sheets ───────── */
 
 describe('Brief 191 §6 sheets', () => {
-  const replied = () => { state.analysis = result([{ ...SEVEN[0], response: reply() }], { count: 1, awaiting_reply: 0, team_count: 0 }); };
+  const replied = () => { state.analysis = result([{ ...SEVEN[0], response: reply() }], { count: 1, awaiting_reply: 0 }); };
 
   it('write: "Reply to review", "Posted publicly as {business}", the quote, the field, the counter, Post reply', () => {
     open();
@@ -673,7 +624,7 @@ describe('Brief 191 section order per role', () => {
   });
   it('editors and analysts: no waiting card, no reply actions, and the who-can-reply line last', () => {
     state.membership = { canManage: false };
-    state.analysis = result([{ ...SEVEN[0], response: reply() }, ...SEVEN.slice(1), ...TEAM]);
+    state.analysis = result([{ ...SEVEN[0], response: reply() }, ...SEVEN.slice(1)]);
     open();
     expect(present()).toEqual(ORDER.filter((s) => s !== '[data-reviews-waiting]'));
     expect(inOrder(present())).toBe(true);
@@ -682,7 +633,7 @@ describe('Brief 191 section order per role', () => {
     expect(text('[data-reviews-who]')).toBe('Only owners and admins can reply to reviews.');
   });
   it('a single-course club has no course chips and no comparison', () => {
-    const one = result(SEVEN.filter((r) => r.course_id === 'e'), { count: 4, team_count: 0 });
+    const one = result(SEVEN.filter((r) => r.course_id === 'e'), { count: 4 });
     one.courses = [{ course_id: 'e', course_name: EAST, count: 4 }];
     state.analysis = one;
     open();
@@ -699,7 +650,7 @@ describe('Brief 191 §8 copy', () => {
   it('every count has _one and _other forms, and en-XA carries the same keys', () => {
     const keys = (o: unknown, p = ''): string[] => (o && typeof o === 'object' ? Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => keys(v, p ? `${p}.${k}` : k)) : [p]);
     const enKeys = keys((en as { business: { reviews: unknown } }).business.reviews);
-    for (const base of ['count', 'teamNotCounted', 'waiting.line', 'card.photos', 'when.days', 'when.weeks', 'when.months', 'when.years']) {
+    for (const base of ['count', 'waiting.line', 'card.photos', 'when.days', 'when.weeks', 'when.months', 'when.years']) {
       expect(enKeys).toContain(`${base}_one`);
       expect(enKeys).toContain(`${base}_other`);
     }

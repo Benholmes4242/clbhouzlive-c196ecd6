@@ -783,8 +783,6 @@
       "outOf": "out of 10",
       "count_one": "{{count}} review",
       "count_other": "{{count}} reviews",
-      "teamNotCounted_one": "{{count}} review by your team isn't counted.",
-      "teamNotCounted_other": "{{count}} reviews by your team aren't counted.",
       "avg": "avg",
       "stats": {
         "waiting": "Waiting",
@@ -835,8 +833,6 @@
         "years_other": "{{count}} years ago"
       },
       "card": {
-        "team": "Team",
-        "teamLine": "By your team: not counted in your score, and no reply needed.",
         "photos_one": "{{count}} photo",
         "photos_other": "{{count}} photos"
       },

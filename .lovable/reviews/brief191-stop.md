@@ -1,8 +1,8 @@
 # Brief 191 — stopped for authorisation (§11.2)
 
-The redesign is built and its 66 new tests pass. **22 existing tests in 7 files fail**, every one explained by the brief. No existing test has been edited. With the edits below applied to a scratch copy (then restored), the 13 Reviews files ran **274/274**.
+The redesign is built and, after the 14 Dec amendment (team reviews count like everyone else's), its 61 new tests pass. **22 existing tests in 7 files fail**, every one explained by the brief. No existing test has been edited. With the edits below applied to a scratch copy (then restored), the 13 Reviews files ran **274/274**.
 
-Count effect if approved: 4 cases removed, 1 added (a `delegates:` case), 2 renamed in title, 15 keep their names. Net existing −3; with brief191's +66 the suite would move 14,189 → 14,252.
+Count effect if approved: 4 cases removed, 1 added (a `delegates:` case), 2 renamed in title, 15 keep their names. Net existing −3; with brief191's +61 the suite would move 14,189 → 14,247.
 
 The exact diff is `.lovable/reports/brief191/proposed-test-edits.diff`; the script that applies it (each replacement must match exactly once) is `apply-test-edits.py` beside it.
 
@@ -49,4 +49,9 @@ The card moved out of the page into `src/components/business/reviews/ReviewCard.
 
 ## Not needing an edit
 
-The new `is_team`, `photo_count` and `team_count` fields are optional in the TypeScript types (the read always fills them), so no existing fixture needs them and the preview check stays clean.
+The new `photo_count` field is optional in the TypeScript type (the read always fills it), so no existing fixture needs it and the preview check stays clean.
+
+
+## Amendment (14 Dec 2026)
+
+Ben ruled that team reviews count like everyone else's. The Team badge, both team lines, `is_team`, `team_count` and their five new-file tests are removed (brief191 66 → 61). The 22 failing existing tests and every proposed correction above are unchanged: the same 13 files re-run after the amendment fail on the identical 22 names (`.lovable/reports/brief191/focused-after-amendment.json`, 272 tests, 250 passed).

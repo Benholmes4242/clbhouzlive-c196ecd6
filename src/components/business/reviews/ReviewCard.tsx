@@ -1,7 +1,7 @@
 /**
  * Brief 191 §5 — one review on the business Reviews page. The header, the
  * collapsed-text rule (Brief 189) and the reply header (Briefs 189/190) are as
- * they were; this brief adds the Team badge and line, the photo count, the
+ * they were; this brief adds the photo count, the
  * two-column scores with their difference from the scope's average, and the
  * rule that only a verified business's owners and admins see Write a reply.
  */
@@ -64,7 +64,6 @@ export function ReviewCard({
   const { t } = useTranslation();
   const name = r.reviewer.display_name || r.reviewer.username || 'Golfer';
   const hasReply = !!r.response;
-  const isTeam = r.is_team === true;
   const photos = Number(r.photo_count) || 0;
   /* Brief 189 §4 — "You" only for the viewer's own reply; a teammate's reply
      is the business's. Edit/Delete keep their own (unchanged) rule. */
@@ -91,8 +90,8 @@ export function ReviewCard({
   const showMore = !!r.review && (clamped || expanded);
 
   return (
-    <div data-review-card={r.id} data-review-team={isTeam ? '' : undefined} style={REVIEW_CARD}>
-      {!hasReply && !isTeam && filter === 'all' && (
+    <div data-review-card={r.id} style={REVIEW_CARD}>
+      {!hasReply && filter === 'all' && (
         <div
           data-review-awaiting=""
           className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em]"
@@ -114,15 +113,6 @@ export function ReviewCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center min-w-0" style={{ gap: 7 }}>
             <div className="font-semibold text-[14.5px] truncate min-w-0" style={{ color: R.ink }}><InlineProMemberName userId={r.reviewer.id}>{name}</InlineProMemberName></div>
-            {isTeam && (
-              <span
-                data-review-team-badge=""
-                className="shrink-0"
-                style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 6px', borderRadius: 6, border: `1px solid ${R.badge}`, color: R.mute, letterSpacing: 0 }}
-              >
-                {t(`${P}.card.team`)}
-              </span>
-            )}
           </div>
           <div className="mt-0.5 text-[11.5px] truncate tabular-nums" style={{ color: A.DIM }}>{meta}</div>
         </div>
@@ -200,10 +190,6 @@ export function ReviewCard({
         </div>
       )}
 
-      {isTeam && (
-        <p data-review-team-line="" style={{ margin: '10px 0 0', fontSize: 12, color: R.dim }}>{t(`${P}.card.teamLine`)}</p>
-      )}
-
       {hasReply ? (
         <div className="mt-3" style={{ paddingLeft: 11, borderLeft: `2px solid ${R.axis}` }}>
           <div data-reply-header="" className="text-[10px] font-bold uppercase tracking-[0.14em] truncate" style={{ color: A.DIM }}>
@@ -224,7 +210,7 @@ export function ReviewCard({
             </div>
           )}
         </div>
-      ) : canReply && !isTeam ? (
+      ) : canReply ? (
         <>
           <div style={{ height: 1, background: R.edge, margin: '12px -14px' }} />
           <button

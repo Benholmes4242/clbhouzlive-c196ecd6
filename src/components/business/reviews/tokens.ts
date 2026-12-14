@@ -19,7 +19,6 @@ export const R = {
   wash: 'rgba(255,255,255,0.05)',
   fill: 'rgba(255,255,255,0.07)',
   axis: 'rgba(255,255,255,0.14)',
-  badge: 'rgba(255,255,255,0.16)',
   avgLine: 'rgba(248,250,252,0.55)',
   onInk: '#0B0B0D',
   up: '#34D399',

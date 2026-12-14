@@ -1,6 +1,6 @@
 /**
  * Brief 191 §1–§4 — the four cards above the Reviews list. Each is drawn from
- * what the page hands it: the server's summary (team reviews already left out)
+ * what the page hands it: the server's summary
  * and the counted reviews of the analysis read. None reads anything itself, so
  * a chip switch can never mix scopes.
  */
@@ -42,7 +42,7 @@ const TICKS = [6, 7, 8, 9, 10];
 
 export function ReviewsSummaryCard({ summary, counted, scopeName }: {
   summary: BusinessReviewsSummary;
-  /** Analysis-read reviews not written by the team: one dot each. */
+  /** Every analysis-read review: one dot each. */
   counted: BusinessReview[];
   /** The selected course, or the business. */
   scopeName: string | null | undefined;
@@ -68,11 +68,6 @@ export function ReviewsSummaryCard({ summary, counted, scopeName }: {
           </span>
         </div>
       </div>
-      {(summary.team_count ?? 0) > 0 && (
-        <p data-reviews-team-line="" style={{ margin: '8px 0 0', fontSize: 12, color: R.dim }}>
-          {t(`${P}.teamNotCounted`, { count: summary.team_count })}
-        </p>
-      )}
       <div data-reviews-strip="" style={{ position: 'relative', height: 66, marginTop: 14 }}>
         <div data-reviews-axis="" style={{ position: 'absolute', left: 0, right: 0, bottom: 18, height: 1, background: R.axis }} />
         {ratingDots(counted).map((d) => (

@@ -194,7 +194,7 @@ export default function BusinessReviewsPage() {
     );
   }
 
-  const showEmpty = !isLoading && !isError && !!summary && summary.count === 0 && (summary.team_count ?? 0) === 0;
+  const showEmpty = !isLoading && !isError && !!summary && summary.count === 0;
   const showCourseEmpty = showEmpty && !!selectedCourse && reviewedElsewhere.length > 0;
   const showCards = !isLoading && !isError && !showEmpty && !!summary;
   /* §3 — All courses only, and only when 2+ courses each have a counted review. */

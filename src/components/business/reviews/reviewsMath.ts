@@ -1,8 +1,7 @@
 /**
  * Brief 191 — the Reviews page's figures, worked out from the reviews the page
- * already reads. "Counted" reviews are those not written by the business's own
- * team; the server leaves team reviews out of its summary and these rules leave
- * them out of everything drawn from the list. Every comparison is made on the
+ * already reads. "Counted" reviews are every review in the analysis read
+ * (Brief 191 amendment: the club's own team's reviews count like anyone's). Every comparison is made on the
  * value as displayed (one decimal), so a row never contradicts its own figures.
  */
 import type { BusinessReview } from '@/hooks/useBusinessReviews';
@@ -22,7 +21,7 @@ export function catScore(r: BusinessReview, k: CatKey): number | null {
   const v = r[FIELD[k]];
   return v == null || Number.isNaN(Number(v)) ? null : Number(v);
 }
-export const countedReviews = (reviews: BusinessReview[]) => reviews.filter((r) => !r.is_team);
+export const countedReviews = (reviews: BusinessReview[]) => reviews;
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 /** The 6–10 scale shared by the dots, the average marker and the category bars. */
