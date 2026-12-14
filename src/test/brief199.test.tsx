@@ -126,9 +126,10 @@ describe('§5 photo actions', () => {
 
 describe('§6 read-only reasons', () => {
   const reasonOf = (label: string) => { const row = screen.getByText(label, { selector: '.ep-row-label' }).closest('.ep-row') as HTMLElement; return { row, reason: row.querySelector('.be2-reason'), value: row.querySelector('.ep-row-value') }; };
-  it('club: Name and Address read From your club on their own line', () => {
+  it('club: Name reads From your club on its own line', () => {
     fx.business.club_id = 'c1'; fx.business.address_label = 'Bromley, England'; mount();
-    for (const label of ['Name', 'Address']) { const { reason, value } = reasonOf(label); expect(reason?.textContent).toBe('From your club'); expect(value?.contains(reason as Node)).toBe(false); expect(value?.textContent).not.toContain(' · '); }
+    const { reason, value } = reasonOf('Name'); expect(reason?.textContent).toBe('From your club'); expect(value?.contains(reason as Node)).toBe(false); expect(value?.textContent).not.toContain(' · ');
+    expect(reasonOf('Address').reason).toBeNull();
   });
   it('editor Name reads Owners and admins only; Category reads Set when created', () => {
     fx.role = 'editor'; mount();
@@ -215,6 +216,25 @@ describe('§10 placeholders, helper, website and counter', () => {
   it('About counter reads ABOUT_LIMIT formatted en-GB', () => {
     mount(); open('About'); expect(screen.getByText('0 / 2,500')).toBeInTheDocument();
     expect(css('src/components/business/editor/BusinessEditPreview.tsx')).toContain("ABOUT_LIMIT.toLocaleString('en-GB')");
+  });
+});
+
+describe('§12 club-linked address and pin', () => {
+  it('opens Address and Map pin, saves the address fields, and keeps Name read-only', async () => {
+    fx.business.club_id = 'c1'; fx.business.address_label = 'Old club address'; fx.business.city = 'Ashford';
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ label: '1 Bromley Road, Bromley BR1 1AA', primary: '1 Bromley Road', secondary: 'Bromley BR1 1AA', place_id: 'addr-1', lat: 51.4, lng: 0.05, precision: 'address', city: 'Bromley', region: 'Kent', country: 'United Kingdom', postcode: 'BR1 1AA' }] }) })));
+    mount();
+    expect(screen.queryByRole('button', { name: /^Name / })).toBeNull();
+    expect(screen.getByText('Name').closest('.ep-row')?.textContent).toContain('From your club');
+    open('Address'); expect(screen.getByRole('dialog', { name: 'Address' })).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Start typing a street or postcode'), { target: { value: '1 Bromley Road' } });
+    fireEvent.click(await screen.findByRole('button', { name: /1 Bromley Road Bromley BR1 1AA/ })); done();
+    await waitFor(() => expect(fx.update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ location: '1 Bromley Road, Bromley BR1 1AA', address_label: '1 Bromley Road, Bromley BR1 1AA', city: 'Bromley', region: 'Kent', postcode: 'BR1 1AA', country: 'United Kingdom', lat: 51.4, lng: 0.05, mapbox_place_id: 'addr-1', location_precision: 'address', location_updated_at: expect.any(String) })));
+    await waitFor(() => expect(screen.queryByTestId('be3-contact-sheet')).toBeNull());
+    open('Map pin'); expect(await screen.findByTestId('pin-drop-modal')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByTestId('pin-drop-modal')).toBeNull());
+    expect(screen.queryByRole('button', { name: /^Name / })).toBeNull();
   });
 });
 

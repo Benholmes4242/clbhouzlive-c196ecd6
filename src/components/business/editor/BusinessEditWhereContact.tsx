@@ -19,7 +19,7 @@ export type ContactSheet = 'address' | 'phone' | 'email' | 'website';
 export type ContactSave = { kind: 'address'; value: AddressValue | null } | { kind: 'phone'; value: PhoneValue | null } | { kind: 'email' | 'website'; value: string };
 interface Props {
   address: AddressValue | null; country: string | null; phone: string; email: string; website: string;
-  clubLinked: boolean; busy: boolean; requested: { kind: ContactSheet; serial: number } | null;
+  busy: boolean; requested: { kind: ContactSheet; serial: number } | null;
   onSave: (save: ContactSave) => Promise<boolean>;
 }
 export function BusinessEditWhereContact(props: Props) {
@@ -32,7 +32,7 @@ export function BusinessEditWhereContact(props: Props) {
   const [pinOpen, setPinOpen] = useState(false);
   const [requestSerial, setRequestSerial] = useState<number | null>(null);
   const open = (kind: ContactSheet) => {
-    if (props.busy || (kind === 'address' && props.clubLinked)) return;
+    if (props.busy) return;
     setDraftAddress(props.address); setCountry(props.country); setUnresolved(false);
     setPhone(savedPhone(props.phone, props.country)); setText(kind === 'email' ? props.email : props.website);
     setSheet(kind);
@@ -51,9 +51,7 @@ export function BusinessEditWhereContact(props: Props) {
   };
   const row = (label: string, value: string, placeholder: string, onClick?: () => void) => {
     const valueNode = <span className={`ep-row-value${value ? '' : ' ph'}`}>{value || placeholder}</span>;
-    // Brief 199 §6: the read-only reason sits on its own line under the value.
-    const reason = label === 'Address' && props.clubLinked ? 'From your club' : null;
-    const content = <><span className="ep-row-label">{label}</span>{reason ? <span className="be2-rcol">{valueNode}<span className="be2-reason">{reason}</span></span> : valueNode}{onClick && <ChevronRight size={18} aria-hidden />}</>;
+    const content = <><span className="ep-row-label">{label}</span>{valueNode}{onClick && <ChevronRight size={18} aria-hidden />}</>;
     return onClick ? <Button type="button" variant="ghost" className="ep-row" disabled={props.busy} onClick={onClick}>{content}</Button> : <div className="ep-row">{content}</div>;
   };
   const activeAddress = sheet === 'address' ? draftAddress : props.address;
@@ -62,8 +60,8 @@ export function BusinessEditWhereContact(props: Props) {
   return <>
     <section className="be3-groups">
       <h2 className="ep-group">Where</h2><div className="ep-rows">
-        {row('Address', props.address?.label || '', 'Add your address', props.clubLinked ? undefined : () => open('address'))}
-        {!props.clubLinked && row('Map pin', props.address?.lat != null && props.address.lng != null ? `Placed on ${pinPlace(props.address)}` : '', 'Not placed', () => setPinOpen(true))}
+        {row('Address', props.address?.label || '', 'Add your address', () => open('address'))}
+        {row('Map pin', props.address?.lat != null && props.address.lng != null ? `Placed on ${pinPlace(props.address)}` : '', 'Not placed', () => setPinOpen(true))}
       </div>
       <h2 className="ep-group">Contact</h2><div className="ep-rows">
         {row('Phone', props.phone, 'Add a number', () => open('phone'))}

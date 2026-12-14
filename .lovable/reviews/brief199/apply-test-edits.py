@@ -21,17 +21,18 @@ EDITS = [
  ('src/test/be2BusinessPreview.test.tsx',
   "getByText(kind === 'club' ? /from your club/ : /owners and admins/)",
   "getByText(kind === 'club' ? 'From your club' : 'Owners and admins only')"),
+ # 5b §12: club Address is editable, so the old club-note assertion is removed; Name remains covered by B1.
  ('src/test/be2BusinessPreview.test.tsx',
-  "expect(within(screen.getByText('Address').closest('.ep-row') as HTMLElement).getByText(/from your club/)).toBeInTheDocument();",
-  "expect(within(screen.getByText('Address').closest('.ep-row') as HTMLElement).getByText('From your club')).toBeInTheDocument();"),
+  " if (kind === 'club') expect(within(screen.getByText('Address').closest('.ep-row') as HTMLElement).getByText(/from your club/)).toBeInTheDocument();",
+  ""),
  # 6 be2:75 no photo opens the picker directly (§5a)
  ('src/test/be2BusinessPreview.test.tsx',
   "fireEvent.click(screen.getAllByRole('button', { name: kind === 'logo' ? 'Add a logo' : 'Add cover' })[0]); fireEvent.click(screen.getByRole('button', { name: 'Choose a photo' })); ",
   "fireEvent.click(screen.getAllByRole('button', { name: kind === 'logo' ? 'Add a logo' : 'Add cover' })[0]); "),
- # 7 be3:59 the reason moved from .be3-lock to its own .be2-reason line (§6)
+ # 7 §12: club Address and Map pin open; Address saves and neither row carries a club reason. Renamed.
  ('src/test/be3BusinessWhereContact.test.tsx',
-  "expect(row?.querySelector('.be3-lock')).not.toBeNull();",
-  "expect(row?.querySelector('.be2-reason')).not.toBeNull();"),
+  "it('club-linked Address is read-only and has no Map pin row', () => { fixture.business.club_id = 'club'; const v = mount(); expect(screen.queryByRole('button', { name: /^Address / })).toBeNull(); expect(screen.queryByRole('button', { name: /^Map pin / })).toBeNull(); const row = v.container.querySelector('.be3-groups .ep-row'); expect(row?.querySelector('.lucide-chevron-right')).toBeNull(); expect(row?.querySelector('.be3-lock')).not.toBeNull(); });",
+  "it('club-linked Address and Map pin open and Address saves', async () => { fixture.business.club_id = 'club'; mount(); expect(screen.getByText('Address').closest('.ep-row')?.querySelector('.be2-reason')).toBeNull(); open('Address'); expect(screen.getByRole('dialog', { name: 'Address' })).toBeInTheDocument(); done(); await waitFor(() => expect(screen.queryByTestId('be3-contact-sheet')).toBeNull()); open('Map pin'); expect(screen.getByRole('dialog', { name: 'Pin drop' })).toBeInTheDocument(); });"),
  # 8 be4 None is a sixth, always-enabled option (§7b)
  ('src/test/be4BusinessProfileLinks.test.tsx',
   "expect(screen.getAllByRole('radio')).toHaveLength(5); screen.getAllByRole('radio').forEach(option => expect(option).toBeDisabled()); });",

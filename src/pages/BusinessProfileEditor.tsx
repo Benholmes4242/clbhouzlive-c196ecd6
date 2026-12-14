@@ -264,7 +264,6 @@ export default function BusinessProfileEditor() {
   });
   // Edit sheets write only their own fields; no deferred edit baseline.
   const saveContact = (save: ContactSave) => runPartial(async () => {
-    if (save.kind === 'address' && isClubLinked) throw new Error('Address is read-only');
     const payload = save.kind === 'address' ? addressPayload(save.value)
       : save.kind === 'phone' ? { phone: save.value?.fullNumber || null }
       : { [save.kind]: save.value || null };
@@ -346,7 +345,7 @@ export default function BusinessProfileEditor() {
           <BusinessEditPreview name={businessName} category={category} city={business?.city || business?.location || ''} primaryAction={primaryAction} actionData={{ category, primary_action: primaryAction, booking_url: bookingUrl, phone: phone?.fullNumber, email, website, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }}
             completion={{ logo: logo.url, cover: cover.url, description, foundedYear, lat: address?.lat, lng: address?.lng, phone: phone?.fullNumber || '', website, showOpeningHours, openingHours }}
             clubLinked={isClubLinked} editor={isEditor} busy={partialStatus === 'saving'} onSave={saveIdentity} onPhoto={savePhoto} onFocusLegacy={openCompletionSheet} />
-          <BusinessEditWhereContact address={address} country={countrySelection} phone={phone?.fullNumber || ''} email={email} website={website} clubLinked={isClubLinked} busy={partialStatus === 'saving'} requested={contactRequest} onSave={saveContact} />
+          <BusinessEditWhereContact address={address} country={countrySelection} phone={phone?.fullNumber || ''} email={email} website={website} busy={partialStatus === 'saving'} requested={contactRequest} onSave={saveContact} />
 
           <BusinessEditProfileLinks action={{ category, primary_action: primaryAction, booking_url: bookingUrl, website, phone: phone?.fullNumber, email, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }} street={address?.addressLine1} town={address?.city || business?.city || business?.location || ''} hours={openingHours} shown={showOpeningHours} hoursStored={hoursStored} amenities={amenities} social={social} busy={partialStatus === 'saving'} requested={profileRequest} onSave={saveProfileLink} />
 

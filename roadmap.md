@@ -1,3 +1,10 @@
+# Brief 199 — Edit business Profile audit and §12 club address addendum
+- [x] §1–§11 built; 39 new tests passed before §12; typecheck exit 0; preview build OK.
+- [x] §12 built: club-linked Address and Map pin open and save; Name alone stays read-only with From your club; brief199 club-linked case added.
+- [ ] Existing-test STOP: 21 failures in four files; §12 revises two listed corrections. Whole-suite sweep 14,481 / 1,154 with no extra failing files; exact corrections in .lovable/reviews/brief199-stop.md, none applied. Scratch 257/257 (14 files), brief199 40/40, typecheck 0.
+- [ ] Finish whole-suite sweep, obtain approval for every listed correction, run related and four sequential quarters, reconcile 14,442 / 1,153 baseline and write report.
+- [ ] Ben: signed-in phone verification, including a real club address and pin correction.
+
 # Brief 195 — Insights: split shares and flush course link
 - [x] Front-end fixes: largest-remainder split shares and `.ins-linkr` padding `12px 0 0`; brief195.test.tsx 13/13.
 - [x] Ben approved the one-line Brief 194 course-share assertion correction; no other existing test edited.
