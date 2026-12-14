@@ -438,3 +438,10 @@
 - [x] Short sentence for anyone who cannot delete; owner's sentence unchanged; brief203.test.tsx (12); no existing test changed.
 - [x] Related 903/903; s1–s4 committed alone; 14,605/14,605 across 1,158 files; report written.
 - [ ] Signed-in phone check (Ben).
+
+## Brief 204 — Edit business, Settings tab redesign (phase 2); report in .lovable/reports/brief204/
+- [x] Built to the signed-off mock (10 states): verification card detail and pill, 30-day counts, team row with avatars/role mix/invites, Delete group, dark confirm, loading shapes; brief204.test.tsx (43).
+- [x] Rulings: live policy matches (counts stay); counts come from notifications (brief).
+- [ ] Rulings open: team avatars (circles used), decline reason wording (member wording used).
+- [ ] STOP: 59 existing tests fail in 4 files; 12 exact corrections listed in .lovable/reviews/brief204/brief204-stop.md, awaiting approval.
+- [ ] After approval: apply, related run, s1–s4 each committed alone, reconcile against 14,605 / 1,158, finish report.

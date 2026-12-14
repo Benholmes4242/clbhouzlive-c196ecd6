@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { BusinessEditPreview, type BusinessIdentityField, type BusinessPhotoKind } from '@/components/business/editor/BusinessEditPreview';
 import { BusinessEditProfileLinks, type ProfileLinkSave, type ProfileLinkSheet } from '@/components/business/editor/BusinessEditProfileLinks';
 import type { BusinessCompletionKey } from '@/components/business/editor/businessCompletion';
-import { BusinessEditSettings } from '@/components/business/editor/BusinessEditSettings';
+import { BusinessEditSettings, BusinessEditSettingsLoading } from '@/components/business/editor/BusinessEditSettings';
 import { canEditBusinessProfile, protectBusinessPayload } from '@/components/business/editor/editorPermissions';
 import type { Json } from '@/integrations/supabase/types';
 import {
@@ -297,10 +297,10 @@ export default function BusinessProfileEditor() {
 
   /* ── loading / error states (edit) ──────────────── */
   // Brief 200 §11–§12: loading and both failures keep the real header and tabs.
-  const frame = (content: React.ReactNode) => <BusinessEditFrame editing tab={tab} onTab={onTab} onBack={handleClose} settings={null}>
+  const frame = (content: React.ReactNode, settings: React.ReactNode = null) => <BusinessEditFrame editing tab={tab} onTab={onTab} onBack={handleClose} settings={settings}>
     <div className="flex-1 overflow-y-auto" style={{ background: BIZ.pageBg }}>{content}</div>
   </BusinessEditFrame>;
-  if (authLoading || businessLoading || membershipLoading) return frame(<BusinessEditLoading />);
+  if (authLoading || businessLoading || membershipLoading) return frame(<BusinessEditLoading />, <BusinessEditSettingsLoading />);
   if ((businessError || !business)) {
     // Sentinel from useBusinessProfile — keep in sync.
     const isNotFound =

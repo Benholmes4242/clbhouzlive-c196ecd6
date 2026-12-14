@@ -1,0 +1,99 @@
+diff --git a/src/test/be1BusinessEditSettings.test.tsx b/src/test/be1BusinessEditSettings.test.tsx
+index 50998a548a..0379cb5b44 100644
+--- a/src/test/be1BusinessEditSettings.test.tsx
++++ b/src/test/be1BusinessEditSettings.test.tsx
+@@ -19,7 +19,7 @@ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} })
+ vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: business, isLoading: false, error: null }) }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { role: state.role }, isLoading: false }) }));
+ vi.mock('@/hooks/useBusinessImageUpload', () => ({ useBusinessImageUpload: () => ({ uploadLogo: vi.fn(), removeLogo: vi.fn(), uploadCover: vi.fn(), removeCover: vi.fn() }) }));
+-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: state.team, isLoading: state.teamLoading, isError: state.teamError }) }));
++vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessInvites: () => ({ data: [] }), useBusinessTeam: () => ({ data: state.team, isLoading: state.teamLoading, isError: state.teamError }) }));
+ vi.mock('@/hooks/useBusinessVerificationRequest', async original => ({ ...(await original<typeof import('@/hooks/useBusinessVerificationRequest')>()), useBusinessVerificationRequest: () => ({ data: state.request }) }));
+ vi.mock('@/hooks/useDeleteBusiness', () => ({ useDeleteBusiness: () => ({ mutate: deleteBusiness, isPending: false }) }));
+ vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), warning: vi.fn() }) }));
+@@ -123,8 +123,8 @@ describe('BE1 business editor Settings', () => {
+   it('shows no manager value while loading', () => { state.teamLoading = true; settings(); expect(screen.getByRole('button', { name: 'Managers' })).toBeInTheDocument(); });
+   it('opens the team page from Managers', () => { settings(); fireEvent.click(screen.getByRole('button', { name: 'Managers 1 person' })); expect(screen.getByTestId('location').textContent).toBe('/business/b1/team'); });
+   it('owners open the existing deletion dialog for this business', () => {
+-    settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' })); const dialog = screen.getByRole('alertdialog', { name: 'Delete business profile?' });
+-    expect(within(dialog).getByText(/Sample business/)).toBeInTheDocument(); expect(within(dialog).getByRole('button', { name: 'Delete business' })).toBeInTheDocument();
++    settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' })); const dialog = screen.getByRole('alertdialog', { name: 'Delete Sample business?' });
++    expect(within(dialog).getByText(/This removes Sample business/)).toBeInTheDocument(); expect(within(dialog).getByRole('button', { name: 'Delete business' })).toBeInTheDocument();
+   });
+   for (const role of ['admin', 'editor']) it(`hides Delete business for ${role}`, () => { state.role = role; settings(); expect(screen.queryByRole('button', { name: 'Delete business' })).toBeNull(); });
+ });
+diff --git a/src/test/brief183.test.tsx b/src/test/brief183.test.tsx
+index ff5f3d9d81..5caefeb3b4 100644
+--- a/src/test/brief183.test.tsx
++++ b/src/test/brief183.test.tsx
+@@ -56,7 +56,7 @@ const db = vi.hoisted(() => {
+ });
+ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: db.rpc, from: () => db.chain() } }));
+ vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), warning: vi.fn() }) }));
+-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
++vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessInvites: () => ({ data: [] }), useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
+ vi.mock('@/components/business/editor/NotificationsSection', () => ({ NotificationsSection: () => null }));
+ vi.mock('@/hooks/useClubSearch', () => ({ useClubSearch: () => ({ data: [], loading: false, error: null }) }));
+ vi.mock('@/hooks/useNearbyCourseStats', () => ({ useNearbyCourseStats: () => ({ data: undefined, isError: false }) }));
+diff --git a/src/test/brief201.test.tsx b/src/test/brief201.test.tsx
+index 226c7a054a..8b718b595f 100644
+--- a/src/test/brief201.test.tsx
++++ b/src/test/brief201.test.tsx
+@@ -18,7 +18,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({
+   select: () => ({ eq: () => ({ maybeSingle: async () => { fx.reads += 1; return fx.readError ? { data: null, error: new Error('offline') } : { data: { notification_preferences: fx.stored }, error: null }; } }) }),
+   update: (payload: unknown) => { fx.update(payload); return { eq: (_k: string, id: string) => ({ select: async (cols: string) => { fx.selected(cols); return fx.updateError ? { data: null, error: new Error('denied') } : { data: Array.from({ length: fx.rows }, () => ({ id })), error: null }; } }) }; },
+ }) } }));
+-vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
++vi.mock('@/hooks/useBusinessTeam', () => ({ useBusinessInvites: () => ({ data: [] }), useBusinessTeam: () => ({ data: [1], isLoading: false, isError: false }) }));
+ vi.mock('@/hooks/useBusinessVerificationRequest', async original => ({ ...(await original<typeof import('@/hooks/useBusinessVerificationRequest')>()), useBusinessVerificationRequest: () => ({ data: fx.request }) }));
+ vi.mock('@/hooks/useDeleteBusiness', () => ({ useDeleteBusiness: () => ({ mutate: vi.fn(), isPending: false }) }));
+ vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => fx.toastError(m), success: vi.fn(), warning: vi.fn() }) }));
+@@ -63,7 +63,7 @@ describe('§2 a failed read', () => {
+     const line = await screen.findByRole('button', { name: RETRY });
+     expect(line).toHaveClass('be1-retry');
+     expect(v.container.querySelectorAll('.be1-note')).toHaveLength(1);
+-    expect(screen.queryByText('These apply to every manager of this business, in the inbox and on push.')).toBeNull();
++    expect(screen.queryByText('These apply to every manager of this business, in the inbox and on push. Counts are the last 30 days, your team left out.')).toBeNull();
+     for (const sw of screen.getAllByRole('switch')) { expect(sw).toBeDisabled(); fireEvent.click(sw); }
+     expect(fx.update).not.toHaveBeenCalled();
+     expect(rule('.be1-retry')).toContain('color:#FF6B60');
+@@ -75,7 +75,7 @@ describe('§2 a failed read', () => {
+     await waitFor(() => expect(screen.getByRole('switch', { name: 'Likes' })).toBeEnabled());
+     expect(fx.reads).toBe(2); expect(screen.queryByRole('button', { name: RETRY })).toBeNull();
+     expect(screen.getByRole('switch', { name: 'New followers' })).toHaveAttribute('aria-checked', 'false');
+-    expect(screen.getByText('These apply to every manager of this business, in the inbox and on push.')).toBeInTheDocument();
++    expect(screen.getByText('These apply to every manager of this business, in the inbox and on push. Counts are the last 30 days, your team left out.')).toBeInTheDocument();
+   });
+   it('switches stay disabled while the read is in flight, with the note not the retry line', () => {
+     settings(); for (const sw of screen.getAllByRole('switch')) expect(sw).toBeDisabled();
+@@ -181,9 +181,9 @@ describe('§7 no Direct messages switch', () => {
+ });
+ 
+ describe('§8 delete wording', () => {
+-  it('describes what goes with the business; title and buttons unchanged', () => {
++  it('describes what goes with the business; the title names it and the buttons are unchanged', () => {
+     settings(); fireEvent.click(screen.getByRole('button', { name: 'Delete business' }));
+-    const dialog = screen.getByRole('alertdialog', { name: 'Delete business profile?' });
++    const dialog = screen.getByRole('alertdialog', { name: 'Delete Sample business?' });
+     expect(within(dialog).getByText("This removes Sample business from clbhouz, with its posts, followers, likes and team. It can't be undone.")).toBeInTheDocument();
+     expect(within(dialog).queryByText(/permanently/)).toBeNull();
+     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+diff --git a/src/test/brief202.test.tsx b/src/test/brief202.test.tsx
+index 02abe1c61a..fc558bdf23 100644
+--- a/src/test/brief202.test.tsx
++++ b/src/test/brief202.test.tsx
+@@ -107,11 +107,11 @@ describe('Brief 202 §3 — one trigger label, one confirm label', () => {
+     expect(text).not.toContain('Delete business profile');
+   });
+   it('the Settings row reads Delete business', () => {
+-    expect(src('src/components/business/editor/BusinessEditSettings.tsx')).toContain('<span className="ep-row-value be1-delete">Delete business</span>');
++    expect(src('src/components/business/editor/BusinessEditSettings.tsx')).toContain('<b className="be1-delete">Delete business</b>');
+   });
+-  it('the dialog keeps its title, description and confirm button', () => {
++  it('the dialog names the business in its title and keeps its description and confirm button', () => {
+     const text = src('src/components/business/DeleteBusinessDialog.tsx');
+-    expect(text).toContain('<AlertDialogTitle style={TITLE}>Delete business profile?</AlertDialogTitle>');
++    expect(text).toContain('<AlertDialogTitle style={TITLE_STYLE}>Delete {businessName}?</AlertDialogTitle>');
+     expect(text).toContain('This removes {businessName} from clbhouz, with its posts, followers, likes and team. It can{"\'"}t be undone.');
+     expect(text).toMatch(/>\s*Delete business\s*<\/AlertDialogAction>/);
+   });

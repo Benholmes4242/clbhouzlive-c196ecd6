@@ -14,6 +14,13 @@
  * Self-contained: persists immediately on toggle (independent of the
  * editor's main "Save" flow) so prefs apply right away.
  *
+ * Brief 204: in the Settings appearance each row shows how many notifications of
+ * that type the business received in the last 30 days, the team's own actions
+ * left out (teamIds comes from the tab's team read). Head-only exact counts on
+ * notifications; a row shows no count while they load, when teamIds is not
+ * known, or when its read fails, never "None". On a failed settings read every
+ * switch is drawn off and no count shows.
+ *
  * A muted type here suppresses BOTH the business inbox row AND the push
  * fan-out for every manager (enforced in the enqueue trigger).
  */
@@ -25,6 +32,7 @@ import { SectionCard } from '@/components/profile/edit-v2/SectionCard';
 import { BIZ } from '@/components/business/businessTokens';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { Button } from '@/components/ui/button';
+import { countLabel } from './settingsTabRules';
 
 type ToggleDef = { key: string; label: string; help: string };
 
@@ -41,9 +49,23 @@ interface Props {
   businessId: string;
   settingsAppearance?: boolean;
   canManage?: boolean;
+  /** Brief 204: the team's member ids, left out of the 30-day counts. Null or absent = not known yet, so no counts. */
+  teamIds?: string[] | null;
 }
 
-export function NotificationsSection({ businessId, settingsAppearance = false, canManage = true }: Props) {
+const DAYS_30 = 30 * 24 * 60 * 60 * 1000;
+async function readCount(businessId: string, type: string, since: string, teamIds: string[]): Promise<number | null> {
+  try {
+    let query = supabase.from('notifications').select('id', { count: 'exact', head: true })
+      .eq('recipient_actor_type', 'business').eq('recipient_actor_id', businessId).eq('type', type).gte('created_at', since);
+    // A row with no actor stays in; only the team's own actions are left out.
+    if (teamIds.length) query = query.or(`actor_id.is.null,actor_id.not.in.(${teamIds.join(',')})`);
+    const { count, error } = await query;
+    return error || typeof count !== 'number' ? null : count;
+  } catch { return null; }
+}
+
+export function NotificationsSection({ businessId, settingsAppearance = false, canManage = true, teamIds }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [muted, setMutedState] = useState<Set<string>>(new Set());
@@ -77,6 +99,20 @@ export function NotificationsSection({ businessId, settingsAppearance = false, c
     return () => { cancelled = true; };
   }, [businessId, attempt]);
 
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
+  const teamKey = teamIds ? [...teamIds].sort().join(',') : null;
+  useEffect(() => {
+    setCounts({});
+    if (!settingsAppearance || teamKey == null) return;
+    let cancelled = false;
+    const ids = teamKey ? teamKey.split(',') : [];
+    const since = new Date(Date.now() - DAYS_30).toISOString();
+    void Promise.all(TOGGLES.map(async def => [def.key, await readCount(businessId, def.key, since, ids)] as const)).then(entries => {
+      if (!cancelled) setCounts(Object.fromEntries(entries));
+    });
+    return () => { cancelled = true; };
+  }, [businessId, settingsAppearance, teamKey]);
+
   const toggle = async (key: string) => {
     if (!canManage || loading || failed || saving) return;
     const before = mutedRef.current;
@@ -105,12 +141,13 @@ export function NotificationsSection({ businessId, settingsAppearance = false, c
   if (settingsAppearance) return <>
     <h2 className="ep-group">Notifications</h2>
     <div className="ep-rows">
-      {TOGGLES.map(def => <div key={def.key} className="ep-row be1-notification" data-readonly={!canManage}>
+      {TOGGLES.map(def => <div key={def.key} className="ep-row be1-notification" data-readonly={!canManage} data-failed={failed}>
         <span className="ep-row-value">{def.label}<span className="be1-small">{def.help}</span></span>
-        <Button type="button" variant="ghost" role="switch" aria-label={def.label} aria-checked={!muted.has(def.key)} disabled={!canManage || loading || failed || !!saving} className="bizc-switch" onClick={() => void toggle(def.key)}><i /></Button>
+        {!failed && typeof counts[def.key] === 'number' ? <em className="bs-count" data-count={def.key}>{countLabel(counts[def.key] as number)}</em> : null}
+        <Button type="button" variant="ghost" role="switch" aria-label={def.label} aria-checked={!failed && !muted.has(def.key)} disabled={!canManage || loading || failed || !!saving} className="bizc-switch" onClick={() => void toggle(def.key)}><i /></Button>
       </div>)}
     </div>
-    {failed ? <button type="button" className="be1-note be1-retry" data-testid="be1-notifications-retry" onClick={() => setAttempt(n => n + 1)}>Couldn't load these settings. Try again.</button> : <p className="be1-note">{canManage ? 'These apply to every manager of this business, in the inbox and on push.' : 'Only owners and admins can change these. They apply to every manager, in the inbox and on push.'}</p>}
+    {failed ? <button type="button" className="be1-note be1-retry" data-testid="be1-notifications-retry" onClick={() => setAttempt(n => n + 1)}>Couldn't load these settings. Try again.</button> : <p className="be1-note">{canManage ? 'These apply to every manager of this business, in the inbox and on push. Counts are the last 30 days, your team left out.' : 'Only owners and admins can change these. They apply to every manager, in the inbox and on push.'}</p>}
   </>;
 
   return (
