@@ -31,3 +31,6 @@ No deleted or renamed tests proposed. brief184 and brief189 retain their counts 
 
 ## Not checked
 No signed-in preview or phone verification. Ben states the server now returns edited_at; no live database query was run. Server readback and actual reply writes remain unverified.
+
+## Resolution — 14 Dec 2026
+Ben approved all four exact corrections. Correction 4 is now applied; corrections 1–3 remain as previously disclosed. Focused 112/112 across five files and related 176/176 across thirteen files pass. No existing case deleted or renamed; only the listed header assertion rewritten. Full-suite quarters pending.
