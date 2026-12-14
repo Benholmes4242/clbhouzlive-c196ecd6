@@ -1,0 +1,38 @@
+{
+  "before": {
+    "tests": 14339,
+    "files": 1150,
+    "source": "brief194 s1-s4"
+  },
+  "after": {
+    "tests": 14352,
+    "files": 1151,
+    "source": "brief195 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief195.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief195.test.tsx": {
+      "before": 0,
+      "after": 13,
+      "removed": [],
+      "added": [
+        "Brief 195 \u00a71 splitShares (largest remainder) 1, 1, 1 of 3 read 34, 33, 33: a tie goes to the earlier row",
+        "Brief 195 \u00a71 splitShares (largest remainder) 2 and 1 of 3 read 67 and 33",
+        "Brief 195 \u00a71 splitShares (largest remainder) 9 and 15 of 24 read 38 and 62",
+        "Brief 195 \u00a71 splitShares (largest remainder) a single row reads 100",
+        "Brief 195 \u00a71 splitShares (largest remainder) any split of 1 to 6 rows of random counts totals exactly 100",
+        "Brief 195 \u00a71 splitShares (largest remainder) sharePct stays as the single-value rounding",
+        "Brief 195 \u00a71 splitShares (largest remainder) total 0: every row is 0",
+        "Brief 195 \u00a71 the two split bars render the largest-remainder values How they found you: Search 9 and Somewhere else 15 read 38% and 62%",
+        "Brief 195 \u00a71 the two split bars render the largest-remainder values How they found you: three even sources read 34, 33, 33",
+        "Brief 195 \u00a71 the two split bars render the largest-remainder values On the course: 2 member and 1 visitor rounds read 67 and 33",
+        "Brief 195 \u00a71 the two split bars render the largest-remainder values On the course: members, visitors and no home club total 100",
+        "Brief 195 \u00a72 the course link row sits flush .ins-linkr has padding 12px 0 0 and no other padding",
+        "Brief 195 \u00a72 the course link row sits flush the link row is still drawn in the course card"
+      ]
+    }
+  }
+}

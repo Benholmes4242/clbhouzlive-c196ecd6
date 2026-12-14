@@ -1,3 +1,9 @@
+# Brief 195 — Insights: split shares and flush course link
+- [x] Front-end fixes: largest-remainder split shares and `.ins-linkr` padding `12px 0 0`; brief195.test.tsx 13/13.
+- [x] Ben approved the one-line Brief 194 course-share assertion correction; no other existing test edited.
+- [x] Related 266/266 (12 files); four separately committed quarters pass. Reconciled 14,339 / 1,150 → 14,352 / 1,151, solely brief195 +13/+1; report in .lovable/reports/brief195/. Typecheck passes.
+- [ ] Ben: signed-in phone verification of both fixes.
+
 # Brief 194 — Insights page redesign (phase two); brief and mock saved in .lovable/reports/brief194/
 - [x] §0–§10 built against insights_page_mock.html: headline, From seen to acted with shares, one Profile visits card, Your posts with tiles, Your followers with Who they are, Reviews, On the course, one post button, loading shapes. New brief194.test.tsx 63/63.
 - [x] Ben ruled (14 Dec 2026): draw the 7/30/90 period chips on this page to the mock's values; shared RailChips untouched.
