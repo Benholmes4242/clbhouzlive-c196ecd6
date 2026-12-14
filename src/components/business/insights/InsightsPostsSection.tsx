@@ -88,6 +88,10 @@ const Card = ({ d, days, k, canPost, onPost, onOpen }: {
       : kind === 'best' ? k('titleBest', { count: top, n: formatNumber(top) })
         : kind === 'none' ? k('titleNone', { count: posts.length, n: formatNumber(posts.length) })
           : k(`titleNothing_${days}`);
+  // Brief 192 §5 — the list is posts that reached golfers in the period, so
+  // it can hold a post written before the period began; the fine print says so.
+  const periodStart = Date.now() - days * 24 * 60 * 60 * 1000;
+  const hasOlder = kind !== 'none' && posts.some(p => new Date(p.created_at).getTime() < periodStart);
   const hidden = posts.slice(POSTS_FOLD);
   const shown = open ? posts : posts.slice(0, POSTS_FOLD);
   const z = hidden.filter(p => p.reached === 0).length;
@@ -131,6 +135,7 @@ const Card = ({ d, days, k, canPost, onPost, onOpen }: {
           )}
           <p className="insights-posts-fine" data-fine={kind === 'none' ? 'none' : 'reached'}>
             {kind === 'none' ? k('fineNone') : k('fineReached')}
+            {hasOlder && <span data-fine-older>{' '}{k('fineOlder', { days })}</span>}
           </p>
         </>
       )}

@@ -130,6 +130,12 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
     t(`business.insights.funnel.${key}`, { ...o, defaultValue: '' });
   const f = funnel;
   const saw = f.saw.value;
+  // Brief 192 §1 — "nobody has seen you" only when nothing happened at all.
+  // Seen by nobody but opened: lead with the openers; otherwise with the
+  // golfers who followed or tapped through. The Post as rule stays saw === 0.
+  const acted = f.followed.value + f.tapped.value;
+  const head: 'none' | 'opened' | 'acted' | 'saw' =
+    saw > 0 ? 'saw' : f.opened.value > 0 ? 'opened' : acted > 0 ? 'acted' : 'none';
   const leak = leakLineOf(f);
   const preview = f.top_post ? clipPreview(f.top_post.preview) : null;
   const bold = { color: FUNNEL_INK, fontWeight: 700 } as const;
@@ -138,8 +144,12 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
     <div data-section="insights-funnel">
       <div data-headline style={{ padding: '16px 20px 2px' }}>
         <p style={{ margin: 0, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: FUNNEL_INK }}>
-          {saw === 0 ? (
+          {head === 'none' ? (
             <span data-variant="none">{k('headNone', { business: businessName })}</span>
+          ) : head === 'opened' ? (
+            <span data-variant="opened" data-count={f.opened.value}>{k('headOpenedOnly', { count: f.opened.value, n: formatNumber(f.opened.value) })}</span>
+          ) : head === 'acted' ? (
+            <span data-variant="acted" data-count={acted}>{k('headActedOnly', { count: acted, n: formatNumber(acted) })}</span>
           ) : (
             <>
               <span data-variant="saw" data-count={saw}>{k('headSaw', { count: saw, n: formatNumber(saw), business: businessName })}</span>
@@ -150,12 +160,12 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
           )}
         </p>
         <p data-subline style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: FUNNEL_MUTE }}>
-          {saw === 0 ? (
+          {head === 'none' ? (
             <span data-variant="none">{k('subNone')}</span>
           ) : (
             <>
               <span>{k('subPeriod', { days })}</span>
-              {preview !== null && (
+              {head === 'saw' && preview !== null && (
                 <span data-top-post={preview}>{' '}{k('subTopPost', { preview })}</span>
               )}
             </>

@@ -32,7 +32,7 @@ export function InsightsVisitsCards({ insights, funnel, dates, days }: Omit<Snap
     <section className="insights-visits-card" data-card="visits">
       <div className="insights-visits-kicker"><span>{k(days === 90 ? 'weeklyKicker' : 'kicker')}</span><span data-visit-total={funnel.opened.visits} data-golfer-total={funnel.opened.value}>{k('visitCount', { count: funnel.opened.visits, n: formatNumber(funnel.opened.visits) })} · {k('golferCount', { count: funnel.opened.value, n: formatNumber(funnel.opened.value) })}</span></div>
       <VisitsBars buckets={buckets} days={days} />
-      <div className="insights-visits-legend"><span><i className="insights-visits-square" />{k('legendVisits')}</span><span><i className="insights-visits-ring" />{k('legendPosts')}</span></div>
+      <div className="insights-visits-legend"><span data-legend="visits"><i className="insights-visits-square" />{k('legendVisits')}</span>{buckets.some(b => b.posts > 0) && <span data-legend="posts"><i className="insights-visits-ring" />{k('legendPosts')}</span>}</div>
       <p className="insights-visits-note" data-busiest-day={best?.day} data-date-kind={best?.dateKind} data-post-relation={best?.relation ?? 'none'} data-weekly={days === 90} data-empty={!best}>
         {best ? <><b>{k(days === 90 ? 'busiestWeek' : best.relation ? 'busiestDayPosted' : 'busiestDay', { date, count: best.total, n: formatNumber(best.total) })}</b>{best.relation && <> {k(`${best.relation === 'same' ? 'postedSame' : 'postedAfter'}${best.postCount === 2 ? 'Twice' : best.postCount >= 3 ? 'Times' : ''}`, { n: formatNumber(best.postCount) })}</>}</> : k('empty', { days })}
       </p>

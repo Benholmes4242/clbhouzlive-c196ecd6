@@ -37,7 +37,7 @@ export function InsightsCourseSection({ businessId, businessName, days, onNaviga
   const maxRegion = Math.max(0, ...(regions ?? []).map(r => r.count));
   return (
     <section className="insights-course-card" data-card="course" data-state={d.rounds > 0 ? 'ready' : 'empty'}>
-      <div className="insights-course-kicker"><span>{k('kicker')}</span>{d.rounds > 0 && <span data-total={d.rounds}>{k('rounds', { count: d.rounds, n: formatNumber(d.rounds) })}</span>}</div>
+      <div className="insights-course-kicker"><span>{k('kicker')}</span></div>
       <h3 className="insights-course-title" data-title={d.rounds > 0 ? 'rounds' : 'empty'}>
         {d.rounds > 0
           ? k('title', { count: d.rounds, n: formatNumber(d.rounds), words: titleCountWords(d.rounds, (key, o) => t(key, { ...o, ns: 'tourhub' }), formatNumber(d.rounds)), days: period })
@@ -58,7 +58,7 @@ export function InsightsCourseSection({ businessId, businessName, days, onNaviga
             <span>{r.region}</span><span className="insights-course-track"><i style={{ width: `${maxRegion > 0 ? r.count / maxRegion * 100 : 0}%` }} /></span><span className="insights-course-value">{formatNumber(r.count)}</span>
           </div>)}</div>
         </div>}
-        {d.visitors > 0 && <p className="insights-course-note" data-visitors={d.visitors}>{bolded(k('visitorNote', { count: d.visitors, n: formatNumber(d.visitors) }))}{d.repeat_visitors > 0 && <span data-repeat={d.repeat_visitors}>{k('repeat', { n: formatNumber(d.repeat_visitors) })}</span>}</p>}
+        {d.visitors > 0 && !(d.visitors === d.visitor_rounds && d.repeat_visitors === 0) && <p className="insights-course-note" data-visitors={d.visitors}>{bolded(k('visitorNote', { count: d.visitors, n: formatNumber(d.visitors) }))}{d.repeat_visitors > 0 && <span data-repeat={d.repeat_visitors}>{k('repeat', { n: formatNumber(d.repeat_visitors) })}</span>}</p>}
       </> : d.last_round && <p className="insights-course-line" data-last-round={d.last_round}>{bolded(k('lastRound', { date: postDate(d.last_round) }))}</p>}
       <Button variant="ghost" className="insights-course-link" onClick={() => onNavigate(`/business/${businessId}/course`)}><span>{k('link')}</span><span aria-hidden="true">›</span></Button>
       <p className="insights-course-fine" data-fine={d.rounds > 0 ? 'ready' : 'empty'}>{k(d.rounds > 0 ? 'fine' : 'emptyFine')}</p>

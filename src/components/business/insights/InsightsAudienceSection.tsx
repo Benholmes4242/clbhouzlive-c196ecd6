@@ -32,9 +32,11 @@ const Kicker = ({ left, right }: { left: string; right?: string }) => (
 const ReadyCard = ({ a, k }: { a: BusinessAudience; k: (key: string, o?: Record<string, unknown>) => string }) => {
   const best = largestBand(a.bands);
   const oneBand = a.bands.length === 1 || !best;
+  // Brief 192 §3 — "Most" only when the largest band is more than half.
+  const most = !oneBand && best.count * 2 > a.with_handicap;
   const title = oneBand
     ? k('titleOneBand', { count: a.with_handicap, n: formatNumber(a.with_handicap) })
-    : k('titleMost', { band: lowerFirst(bandLabel(best.from, best.to)) });
+    : k(most ? 'titleMost' : 'titleBiggest', { band: lowerFirst(bandLabel(best.from, best.to)) });
   const bandMax = Math.max(1, ...a.bands.map(b => b.count));
   const regionRows: { region: string; count: number; elsewhere: boolean }[] = [
     ...a.regions.map(r => ({ ...r, elsewhere: false })),
@@ -43,7 +45,7 @@ const ReadyCard = ({ a, k }: { a: BusinessAudience; k: (key: string, o?: Record<
   const regionMax = Math.max(1, ...regionRows.map(r => r.count));
   return (
     <>
-      <h3 className="insights-audience-title" data-title={oneBand ? 'one-band' : 'most'} data-band={oneBand || !best ? undefined : bandLabel(best.from, best.to)}>{title}</h3>
+      <h3 className="insights-audience-title" data-title={oneBand ? 'one-band' : most ? 'most' : 'biggest'} data-band={oneBand || !best ? undefined : bandLabel(best.from, best.to)}>{title}</h3>
       <div className="insights-audience-tiles">
         <div className="insights-audience-tile" data-tile="handicap" data-value={a.with_handicap}>
           <div className="n">{formatNumber(a.with_handicap)}</div>
@@ -54,13 +56,18 @@ const ReadyCard = ({ a, k }: { a: BusinessAudience; k: (key: string, o?: Record<
           <div className="l">{k('tileMedian', { n: formatNumber(a.with_handicap) })}</div>
         </div>
       </div>
-      <div className="insights-visits-kicker insights-audience-sub"><span>{k('handicapsKicker')}</span></div>
-      <div className="insights-audience-rows" data-rows="bands">
-        {a.bands.map(b => (
-          <BarRow key={`${b.from}-${b.to}`} label={bandLabel(b.from, b.to)} count={b.count} max={bandMax}
-            dataAttr={{ 'data-band': `${b.from}-${b.to}`, 'data-count': b.count }} />
-        ))}
-      </div>
+      {/* Brief 192 §4 — one band only repeats the title, so the block is absent. */}
+      {a.bands.length !== 1 && (
+        <>
+          <div className="insights-visits-kicker insights-audience-sub"><span>{k('handicapsKicker')}</span></div>
+          <div className="insights-audience-rows" data-rows="bands">
+            {a.bands.map(b => (
+              <BarRow key={`${b.from}-${b.to}`} label={bandLabel(b.from, b.to)} count={b.count} max={bandMax}
+                dataAttr={{ 'data-band': `${b.from}-${b.to}`, 'data-count': b.count }} />
+            ))}
+          </div>
+        </>
+      )}
       {a.elsewhere != null && (
         <>
           <div className="insights-visits-kicker insights-audience-sub"><span>{k('regionsKicker')}</span></div>
