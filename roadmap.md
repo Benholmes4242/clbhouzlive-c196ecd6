@@ -393,3 +393,8 @@
 - [x] New brief193 tests 24/24; related checks 8,361/8,361 across 558 files; no existing test edits or failures.
 - [x] Four sequential separately committed quarters pass; retained snapshots also committed individually. Every file/case reconciles 14,277 / 1,149 → 14,301 / 1,150, solely brief193 +24/+1; no existing test edits, removals or renames. Final report saved; typecheck exits 0.
 - [ ] Ben: signed-in/device and actual event readback checks.
+
+## Briefs 196 and 197 — Your courses fixes (open)
+- [x] 196 built (`d5533f4a5e`), 16 new tests; 197 built, 6 new tests, two authorised cb92 lines edited.
+- [ ] Waiting on Ben: approve the two-line CB94 edit in `.lovable/reports/brief196/stop.md`.
+- [ ] Then: related checks, s1–s4 (each committed alone), reconciliation from 14,352 / 1,151, reports for 196 and 197.

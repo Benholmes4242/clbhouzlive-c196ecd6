@@ -1,0 +1,22 @@
+diff --git a/src/test/cb92HowItPlays.test.tsx b/src/test/cb92HowItPlays.test.tsx
+index ee79a37867..7394f86864 100644
+--- a/src/test/cb92HowItPlays.test.tsx
++++ b/src/test/cb92HowItPlays.test.tsx
+@@ -31,7 +31,7 @@ describe('CB92 How it plays', () => {
+   it('Sundridge East reads its tiles, rows, note and kicker', () => {
+     const d = payload(); expect(d.outcomes_total).toBe(14305);
+     render(<HowItPlaysSection data={d} />);
+-    expect(tiles()).toEqual(['81.7typical 18-hole score', '50%of holes made in par or better', '18hardest hole; your card makes it 5']);
++    expect(tiles()).toEqual(['81.7average 18-hole score', '50%of holes made in par or better', '18hardest hole; your card makes it 5']);
+     expect(rows()).toEqual([['Eagle', '18', '0.1%'], ['Birdie', '962', '7%'], ['Par', '6,210', '43%'], ['Bogey', '5,122', '36%'], ['Double +', '1,993', '14%']]);
+     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No hole in one or albatross here yet.');
+     expect(screen.getByTestId('how-it-plays-total').textContent).toBe('14,305 HOLES');
+@@ -62,7 +62,7 @@ describe('CB92 How it plays', () => {
+   });
+   it('null avg_gross gives a dash', () => {
+     render(<HowItPlaysSection data={payload({ avg_gross: null })} />);
+-    expect(tiles()[0]).toBe('–typical 18-hole score, once a full round is in');
++    expect(tiles()[0]).toBe('–average 18-hole score, once a full round is in');
+   });
+   it('zero note, one form', () => {
+     render(<HowItPlaysSection data={payload({}, { ace: 1, albatross: 0, eagle: 2 })} />);

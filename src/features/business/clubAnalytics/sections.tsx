@@ -426,8 +426,8 @@ export function howItPlaysModel(data: ClubCourseAnalytics) {
       : 'No hole in one, albatross or eagle here yet.';
 
   const avg = data.avg_gross == null
-    ? { figure: '–', label: 'typical 18-hole score, once a full round is in' }
-    : { figure: Number(data.avg_gross).toFixed(1), label: 'typical 18-hole score' };
+    ? { figure: '–', label: 'average 18-hole score, once a full round is in' }
+    : { figure: Number(data.avg_gross).toFixed(1), label: 'average 18-hole score' };
 
   const better = (o.par ?? 0) + (o.birdie ?? 0) + (o.eagle ?? 0) + (o.albatross ?? 0) + (o.ace ?? 0);
   const parOrBetter = { figure: total > 0 ? `${Math.round((better / total) * 100)}%` : '–', label: 'of holes made in par or better' };

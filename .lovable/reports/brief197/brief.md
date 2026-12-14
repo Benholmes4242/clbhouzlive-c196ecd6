@@ -1,0 +1,1 @@
+Brief 197 — Your courses fixes, part two: one label. "typical 18-hole score" → "average 18-hole score" (both forms) in How it plays tiles. Authorised edits: cb92HowItPlays.test.tsx lines 34 and 65 only. New src/test/brief197.test.tsx. Report in .lovable/reports/brief197/.
