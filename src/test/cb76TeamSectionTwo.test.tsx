@@ -64,28 +64,28 @@ describe('CB76 rules', () => {
 });
 
 describe('CB76 rows', () => {
-  it('owner badge has no amber; Hidden only when not public', () => {
+  it('owner badge has no amber and no variant; no Hidden badge', () => {
     mount([m('olivia', 'owner'), m('ed', 'editor', { is_public: false })]);
     const badge = row('olivia').querySelector('[data-role-badge="owner"]') as HTMLElement;
-    expect(badge.className).toContain('team-list-role--owner');
+    expect(badge.className).toBe('team-list-role');
     expect(getComputedStyle(badge).color).not.toMatch(/247,\s*147,\s*30|#F7931E/i);
     expect(row('olivia').querySelector('[data-team-hidden]')).toBeNull();
-    expect(row('ed').querySelector('[data-team-hidden]')).toBeTruthy();
+    expect(row('ed').querySelector('[data-team-hidden]')).toBeNull();
   });
-  it('title beats handle; Add job title link follows the matrix', async () => {
+  it('meta is the handle then the job title; no Add job title link', async () => {
     mocks.viewerRole = 'admin';
     mount([m('olivia', 'owner'), m('adam', 'admin'), m('eve', 'editor', { job_title: 'Head Professional' }), m('ed', 'editor')], 'adam');
-    await waitFor(() => expect(row('ed').querySelector('[data-team-add-title]')).toBeTruthy());
-    expect(row('eve').querySelector('[data-team-meta]')?.textContent).toBe('Head Professional');
+    await waitFor(() => expect(row('ed').querySelector('[data-team-meta]')).toBeTruthy());
+    expect(row('eve').querySelector('[data-team-meta]')?.textContent).toBe('@eve · Head Professional');
     expect(row('olivia').querySelector('[data-team-add-title]')).toBeNull();
     expect(row('olivia').querySelector('[data-team-more]')).toBeNull();
-    expect(row('adam').querySelector('[data-team-add-title]')).toBeTruthy();
+    expect(row('adam').querySelector('[data-team-add-title]')).toBeNull();
   });
-  it('editor viewing others sees no link and no menu, but self does', async () => {
+  it('editor viewing others sees no menu, but self does; no link anywhere', async () => {
     mocks.viewerRole = 'editor';
     mount([m('olivia', 'owner'), m('ed', 'editor'), m('eve', 'editor')], 'ed');
     await waitFor(() => expect(row('ed').querySelector('[data-team-more]')).toBeTruthy());
-    expect(row('ed').querySelector('[data-team-add-title]')).toBeTruthy();
+    expect(row('ed').querySelector('[data-team-add-title]')).toBeNull();
     for (const id of ['olivia', 'eve']) { expect(row(id).querySelector('[data-team-more]')).toBeNull(); expect(row(id).querySelector('[data-team-add-title]')).toBeNull(); }
   });
   it('line 3 renders each case once activity settles, with You prefix and singulars', async () => {

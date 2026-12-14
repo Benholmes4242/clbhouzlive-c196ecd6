@@ -139,12 +139,12 @@ describe('Brief 187 §2 Review access on a stale never-posted line', () => {
     await waitFor(() => expect(document.querySelector('[data-team-menu]')).not.toBeNull());
     expect(document.querySelector('#team-list-sheet-title')?.textContent).toBe('Eve Smith');
   });
-  it('the probe still holds the sentence alone, so the fit is measured as before plus the link', async () => {
+  it('there is no hidden probe: the sentence and the link appear once', async () => {
     mocks.activity = [act('eve', 0, 0, null)];
     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) })]);
     await waitFor(() => expect(line('eve')).toBeTruthy());
-    expect(row('eve').querySelector('.team-list-probe')?.textContent).toBe("Hasn't posted as Hartwell Heath yet");
-    expect(row('eve').querySelector('.team-list-probe [data-team-review-access]')).toBeNull();
+    expect(row('eve').querySelector('.team-list-probe')).toBeNull();
+    expect(text('eve')).toBe("Hasn't posted as Hartwell Heath yet · Review access");
   });
   it('the same member seen by a viewer with an empty menu has no link', async () => {
     mocks.activity = [act('eve', 0, 0, null)];
@@ -173,22 +173,11 @@ describe('Brief 187 §2 Review access on a stale never-posted line', () => {
     await waitFor(() => expect(line('eve')).toBeTruthy());
     expect(text('eve')).toBe("You · haven't posted as Hartwell Heath yet · Review access");
   });
-  it('the compact short-name fit still applies, with the link after it', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 400, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+  it('a long business name is shown in full, with the link after it', async () => {
     mocks.activity = [act('eve', 0, 0, null)];
     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) })], { businessName: 'Royal Example Golf Club' });
     await waitFor(() => expect(line('eve')).toBeTruthy());
-    expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
-  });
-  it('the link\'s width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 100, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
-    mocks.activity = [act('eve', 0, 0, null), act('adam', 0, 0, null)];
-    mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) }), m('adam', 'admin', { created_at: daysAgo(14) })], { businessName: 'Royal Example Golf Club' });
-    await waitFor(() => expect(line('eve')).toBeTruthy());
-    expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
-    expect(text('adam')).toBe("Hasn't posted as Royal Example Golf Club yet");
+    expect(text('eve')).toBe("Hasn't posted as Royal Example Golf Club yet · Review access");
   });
   it('the last-active and inactive lines render exactly as before', async () => {
     mocks.activity = [act('eve', 0, 0, daysAgo(56)), act('adam', 0, 0, daysAgo(14))];
@@ -237,13 +226,13 @@ describe('Brief 187 §3 Team activity page kicker', () => {
     await waitFor(() => expect(state()).toBe('error'));
     expect(card().querySelector('.team-request-kicker')).toBeNull();
   });
-  it('the Recent team activity card keeps its own kicker with no window', async () => {
+  it('the Recent team activity card\'s kicker carries Last 90 days', async () => {
     mocks.feed = many(2);
     wrap(<TeamActivityCard businessId="biz" businessName="Hartwell Heath" canManage viewerId="olivia" />, '/business/biz/team');
     await waitFor(() => expect(document.querySelector('[data-team-activity-card]')).not.toBeNull());
     const k = document.querySelector('[data-team-activity-card] .team-request-kicker') as HTMLElement;
-    expect(k.textContent).toBe('Recent team activity');
-    expect(k.querySelector('.team-list-window')).toBeNull();
+    expect(k.textContent).toBe('Recent team activityLast 90 days');
+    expect(k.querySelector('.team-list-window')?.textContent).toBe('Last 90 days');
   });
   it('en-XA carries both keys', () => {
     const xa = JSON.parse(readFileSync('src/locales/en-XA/common.json', 'utf8')).business.team.sectionFour;

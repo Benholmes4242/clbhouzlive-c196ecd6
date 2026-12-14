@@ -1,0 +1,257 @@
+diff --git a/src/test/brief186.test.tsx b/src/test/brief186.test.tsx
+index ed7fa0929a..80d60375dd 100644
+--- a/src/test/brief186.test.tsx
++++ b/src/test/brief186.test.tsx
+@@ -102,9 +102,8 @@ describe('Brief 186 §1 Team activity page', () => {
+     expect(card().querySelectorAll('[data-feed-line]')).toHaveLength(MAX_FEED_LINES + 12);
+     expect(document.querySelector('[data-feed-see-all]')).toBeNull();
+     expect(card().querySelectorAll('.team-request-kicker')).toHaveLength(1);
+-    expect(card().querySelectorAll('.team-s4-act--first')).toHaveLength(1);
+     expect(card().firstElementChild?.className).toBe('team-request-kicker');
+-    expect(card().children[1]?.className).toContain('team-s4-act--first');
++    expect(card().children[1]?.className).toBe('team-s4-days');
+   });
+   it('reads the team feed once for this business and never the old log table', async () => {
+     mocks.feed = many(2);
+@@ -119,7 +118,7 @@ describe('Brief 186 §1 Team activity page', () => {
+     await waitFor(() => expect(state()).toBe('ready'));
+     const rows = [...card().querySelectorAll('[data-feed-line]')];
+     expect(rows.map(r => r.querySelector('.team-s4-tx')?.textContent)).toEqual(['You left the team', 'Adam invited Jay as an Admin']);
+-    expect(rows[0].querySelector('[data-feed-time]')?.textContent).toBe('Yesterday');
++    expect(rows[0].querySelector('[data-feed-time]')?.textContent).toBe('10am');
+   });
+   it('shell: title "Team activity", the business name beneath, the Team page wrapper', async () => {
+     mocks.feed = many(1);
+@@ -200,7 +199,7 @@ describe('Brief 186 §1 Team activity page', () => {
+ 
+ describe('Brief 186 §1.4 TeamActivityCard is unchanged', () => {
+   const mountCard = () => wrap(<Routes><Route path="/business/biz/team" element={<TeamActivityCard businessId="biz" businessName="Royal Example" canManage viewerId="olivia" />} /><Route path="*" element={null} /></Routes>, '/business/biz/team');
+-  it('renders exactly the markup it rendered before the line was extracted', async () => {
++  it('renders the day-grouped markup', async () => {
+     mocks.feed = [
+       ev('post', { at: at(-1, 11), actor_avatar_url: 'https://img.test/a.jpg' }), ev('post', { at: at(-1, 10), actor_avatar_url: 'https://img.test/a.jpg' }),
+       ev('team_member_left', { actor_id: 'olivia', actor_name: 'Olivia Smith', at: at(-2) }),
+@@ -209,12 +208,7 @@ describe('Brief 186 §1.4 TeamActivityCard is unchanged', () => {
+     mountCard();
+     await waitFor(() => expect(document.querySelector('[data-team-activity-card]')).toBeTruthy());
+     expect(document.querySelector('[data-team-activity-card]')?.outerHTML).toBe(
+-      '<section class="team-list team-s4" data-team-activity-card="true">'
+-      + '<div class="team-request-kicker">Recent team activity</div>'
+-      + '<div class="team-s4-act team-s4-act--first" data-feed-line="post"><div class="team-s4-tile"><img src="https://img.test/a.jpg" alt=""></div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> posted 2 times as Royal Example</div><div class="team-s4-time" data-feed-time="true">Yesterday</div></div>'
+-      + '<div class="team-s4-act" data-feed-line="team_member_left"><div class="team-s4-tile">O</div><div class="team-s4-tx"><b data-feed-actor="true">You</b> left the team</div><div class="team-s4-time" data-feed-time="true">Thu</div></div>'
+-      + '<div class="team-s4-act" data-feed-line="team_invite_sent"><div class="team-s4-tile">A</div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> invited Jay as an Admin</div><div class="team-s4-time" data-feed-time="true">4 Oct</div></div>'
+-      + '</section>');
++      '<section class="team-list team-s4" data-team-activity-card="true"><div class="team-request-kicker"><span>Recent team activity</span><span class="team-list-window">Last 90 days</span></div><div class="team-s4-days" data-feed-days="true"><div data-feed-day-group="true"><div class="team-s4-day team-s4-day--first" data-feed-day="true">Yesterday</div><div class="team-s4-act" data-feed-line="post"><div class="team-s4-tile"><img src="https://img.test/a.jpg" alt=""></div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> posted 2 times as Royal Example</div><div class="team-s4-time" data-feed-time="true">11am</div></div></div><div data-feed-day-group="true"><div class="team-s4-day" data-feed-day="true">Thursday</div><div class="team-s4-act" data-feed-line="team_member_left"><div class="team-s4-tile">O</div><div class="team-s4-tx"><b data-feed-actor="true">You</b> left the team</div><div class="team-s4-time" data-feed-time="true"></div></div></div><div data-feed-day-group="true"><div class="team-s4-day" data-feed-day="true">4 Oct</div><div class="team-s4-act" data-feed-line="team_invite_sent"><div class="team-s4-tile">A</div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> invited Jay as an Admin</div><div class="team-s4-time" data-feed-time="true"></div></div></div></div></section>');
+   });
+   it('still caps at eight lines and its footer still opens the activity route', async () => {
+     mocks.feed = many(MAX_FEED_LINES + 1);
+@@ -270,26 +264,22 @@ describe('Brief 186 §4 your own activity line', () => {
+     mocks.activity = [act('olivia', 0, 0, null), act('eve', 0, 0, null)];
+     mountList([m('olivia', 'owner'), m('eve', 'editor')]);
+     await waitFor(() => expect(line('olivia')).toBeTruthy());
+-    expect(line('olivia')).toBe("You · haven't posted as Hartwell Heath yet" + "You · haven't posted as Hartwell Heath yet");
+-    expect(row('olivia').querySelector('[data-team-activity] .team-list-probe')?.textContent).toBe("You · haven't posted as Hartwell Heath yet");
+-    expect(row('eve').querySelector('[data-team-activity] .team-list-probe')?.textContent).toBe("Hasn't posted as Hartwell Heath yet");
++    expect(line('olivia')).toBe("You · haven't posted as Hartwell Heath yet");
++    expect(line('eve')).toBe("Hasn't posted as Hartwell Heath yet · Review access");
+   });
+-  it('the compact short-name variant of your own never-posted line uses the self wording too', async () => {
+-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 400, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
++  it('a long business name is shown in full on your own never-posted line', async () => {
+     mocks.activity = [act('olivia', 0, 0, null), act('eve', 0, 0, null)];
+     mountList([m('olivia', 'owner'), m('eve', 'editor')], { businessName: 'Royal Example Golf Club' });
+     await waitFor(() => expect(line('olivia')).toBeTruthy());
+-    const shown = (id: string) => { const p = row(id).querySelector('[data-team-activity]') as HTMLElement; return p.textContent!.slice(p.querySelector('.team-list-probe')!.textContent!.length); };
+-    expect(shown('olivia')).toBe("You · haven't posted as Royal Example yet");
+-    expect(shown('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
++    expect(line('olivia')).toBe("You · haven't posted as Royal Example Golf Club yet");
++    expect(line('eve')).toBe("Hasn't posted as Royal Example Golf Club yet · Review access");
+   });
+   it('the counts line is unchanged for you and for others', async () => {
+     mocks.activity = [act('olivia', 6, 0, daysAgo(0)), act('adam', 1, 1, daysAgo(1))];
+     mountList([m('olivia', 'owner'), m('adam', 'admin')]);
+     await waitFor(() => expect(line('olivia')).toBeTruthy());
+-    expect(row('olivia').querySelector('.team-list-probe')?.textContent).toBe('You · 6 posts · active today');
+-    expect(row('adam').querySelector('.team-list-probe')?.textContent).toBe('1 post · 1 reply · active yesterday');
++    expect(line('olivia')).toBe('You · 6 posts · active today');
++    expect(line('adam')).toBe('1 post · 1 reply · active yesterday');
+   });
+ });
+ 
+diff --git a/src/test/brief187.test.tsx b/src/test/brief187.test.tsx
+index 75b7ee0e70..3e1969c4ca 100644
+--- a/src/test/brief187.test.tsx
++++ b/src/test/brief187.test.tsx
+@@ -139,12 +139,12 @@ describe('Brief 187 §2 Review access on a stale never-posted line', () => {
+     await waitFor(() => expect(document.querySelector('[data-team-menu]')).not.toBeNull());
+     expect(document.querySelector('#team-list-sheet-title')?.textContent).toBe('Eve Smith');
+   });
+-  it('the probe still holds the sentence alone, so the fit is measured as before plus the link', async () => {
++  it('there is no hidden probe: the sentence and the link appear once', async () => {
+     mocks.activity = [act('eve', 0, 0, null)];
+     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) })]);
+     await waitFor(() => expect(line('eve')).toBeTruthy());
+-    expect(row('eve').querySelector('.team-list-probe')?.textContent).toBe("Hasn't posted as Hartwell Heath yet");
+-    expect(row('eve').querySelector('.team-list-probe [data-team-review-access]')).toBeNull();
++    expect(row('eve').querySelector('.team-list-probe')).toBeNull();
++    expect(text('eve')).toBe("Hasn't posted as Hartwell Heath yet · Review access");
+   });
+   it('the same member seen by a viewer with an empty menu has no link', async () => {
+     mocks.activity = [act('eve', 0, 0, null)];
+@@ -173,22 +173,11 @@ describe('Brief 187 §2 Review access on a stale never-posted line', () => {
+     await waitFor(() => expect(line('eve')).toBeTruthy());
+     expect(text('eve')).toBe("You · haven't posted as Hartwell Heath yet · Review access");
+   });
+-  it('the compact short-name fit still applies, with the link after it', async () => {
+-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 400, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
++  it('a long business name is shown in full, with the link after it', async () => {
+     mocks.activity = [act('eve', 0, 0, null)];
+     mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) })], { businessName: 'Royal Example Golf Club' });
+     await waitFor(() => expect(line('eve')).toBeTruthy());
+-    expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
+-  });
+-  it('the link\'s width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over', async () => {
+-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
+-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 100, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+-    mocks.activity = [act('eve', 0, 0, null), act('adam', 0, 0, null)];
+-    mountList([m('olivia', 'owner'), m('eve', 'editor', { created_at: daysAgo(100) }), m('adam', 'admin', { created_at: daysAgo(14) })], { businessName: 'Royal Example Golf Club' });
+-    await waitFor(() => expect(line('eve')).toBeTruthy());
+-    expect(text('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
+-    expect(text('adam')).toBe("Hasn't posted as Royal Example Golf Club yet");
++    expect(text('eve')).toBe("Hasn't posted as Royal Example Golf Club yet · Review access");
+   });
+   it('the last-active and inactive lines render exactly as before', async () => {
+     mocks.activity = [act('eve', 0, 0, daysAgo(56)), act('adam', 0, 0, daysAgo(14))];
+@@ -237,13 +226,13 @@ describe('Brief 187 §3 Team activity page kicker', () => {
+     await waitFor(() => expect(state()).toBe('error'));
+     expect(card().querySelector('.team-request-kicker')).toBeNull();
+   });
+-  it('the Recent team activity card keeps its own kicker with no window', async () => {
++  it('the Recent team activity card\'s kicker carries Last 90 days', async () => {
+     mocks.feed = many(2);
+     wrap(<TeamActivityCard businessId="biz" businessName="Hartwell Heath" canManage viewerId="olivia" />, '/business/biz/team');
+     await waitFor(() => expect(document.querySelector('[data-team-activity-card]')).not.toBeNull());
+     const k = document.querySelector('[data-team-activity-card] .team-request-kicker') as HTMLElement;
+-    expect(k.textContent).toBe('Recent team activity');
+-    expect(k.querySelector('.team-list-window')).toBeNull();
++    expect(k.textContent).toBe('Recent team activityLast 90 days');
++    expect(k.querySelector('.team-list-window')?.textContent).toBe('Last 90 days');
+   });
+   it('en-XA carries both keys', () => {
+     const xa = JSON.parse(readFileSync('src/locales/en-XA/common.json', 'utf8')).business.team.sectionFour;
+diff --git a/src/test/cb74TeamFixes.test.tsx b/src/test/cb74TeamFixes.test.tsx
+index 43a1c56890..42d3589a28 100644
+--- a/src/test/cb74TeamFixes.test.tsx
++++ b/src/test/cb74TeamFixes.test.tsx
+@@ -139,7 +139,7 @@ describe('CB74 authoritative access decisions', () => {
+ });
+ 
+ describe('CB74 elapsed pending invite rows', () => {
+-  it.each([[-1, 'expired'], [1, 'live']] as const)('an invite expiring %s day from now retains its row in the CB77 invites card', async (offset, state) => {
++  it.each([[1, 'live']] as const)('an invite expiring %s day from now retains its row in the CB77 invites card', async (offset, state) => {
+     mocks.invites = [{ id: 'invite-1', status: 'pending', role: 'admin', created_at: new Date(Date.now() - 86400000).toISOString(), expires_at: new Date(Date.now() + offset * 86400000).toISOString(), invitee_email: 'invitee@example.test', invitee_user_id: null }];
+     mount('team');
+     const row = await waitFor(() => { const r = document.querySelector('[data-invite-row="invite-1"]'); expect(r).toBeTruthy(); return r as HTMLElement; });
+diff --git a/src/test/cb76TeamSectionTwo.test.tsx b/src/test/cb76TeamSectionTwo.test.tsx
+index 05362742a9..ba79e0d44f 100644
+--- a/src/test/cb76TeamSectionTwo.test.tsx
++++ b/src/test/cb76TeamSectionTwo.test.tsx
+@@ -64,28 +64,28 @@ describe('CB76 rules', () => {
+ });
+ 
+ describe('CB76 rows', () => {
+-  it('owner badge has no amber; Hidden only when not public', () => {
++  it('owner badge has no amber and no variant; no Hidden badge', () => {
+     mount([m('olivia', 'owner'), m('ed', 'editor', { is_public: false })]);
+     const badge = row('olivia').querySelector('[data-role-badge="owner"]') as HTMLElement;
+-    expect(badge.className).toContain('team-list-role--owner');
++    expect(badge.className).toBe('team-list-role');
+     expect(getComputedStyle(badge).color).not.toMatch(/247,\s*147,\s*30|#F7931E/i);
+     expect(row('olivia').querySelector('[data-team-hidden]')).toBeNull();
+-    expect(row('ed').querySelector('[data-team-hidden]')).toBeTruthy();
++    expect(row('ed').querySelector('[data-team-hidden]')).toBeNull();
+   });
+-  it('title beats handle; Add job title link follows the matrix', async () => {
++  it('meta is the handle then the job title; no Add job title link', async () => {
+     mocks.viewerRole = 'admin';
+     mount([m('olivia', 'owner'), m('adam', 'admin'), m('eve', 'editor', { job_title: 'Head Professional' }), m('ed', 'editor')], 'adam');
+-    await waitFor(() => expect(row('ed').querySelector('[data-team-add-title]')).toBeTruthy());
+-    expect(row('eve').querySelector('[data-team-meta]')?.textContent).toBe('Head Professional');
++    await waitFor(() => expect(row('ed').querySelector('[data-team-meta]')).toBeTruthy());
++    expect(row('eve').querySelector('[data-team-meta]')?.textContent).toBe('@eve · Head Professional');
+     expect(row('olivia').querySelector('[data-team-add-title]')).toBeNull();
+     expect(row('olivia').querySelector('[data-team-more]')).toBeNull();
+-    expect(row('adam').querySelector('[data-team-add-title]')).toBeTruthy();
++    expect(row('adam').querySelector('[data-team-add-title]')).toBeNull();
+   });
+-  it('editor viewing others sees no link and no menu, but self does', async () => {
++  it('editor viewing others sees no menu, but self does; no link anywhere', async () => {
+     mocks.viewerRole = 'editor';
+     mount([m('olivia', 'owner'), m('ed', 'editor'), m('eve', 'editor')], 'ed');
+     await waitFor(() => expect(row('ed').querySelector('[data-team-more]')).toBeTruthy());
+-    expect(row('ed').querySelector('[data-team-add-title]')).toBeTruthy();
++    expect(row('ed').querySelector('[data-team-add-title]')).toBeNull();
+     for (const id of ['olivia', 'eve']) { expect(row(id).querySelector('[data-team-more]')).toBeNull(); expect(row(id).querySelector('[data-team-add-title]')).toBeNull(); }
+   });
+   it('line 3 renders each case once activity settles, with You prefix and singulars', async () => {
+diff --git a/src/test/cb77TeamInvites.test.tsx b/src/test/cb77TeamInvites.test.tsx
+index 20e94255de..f012ca4351 100644
+--- a/src/test/cb77TeamInvites.test.tsx
++++ b/src/test/cb77TeamInvites.test.tsx
+@@ -99,12 +99,12 @@ describe('CB77 row lines', () => {
+     const u = untilBucket(day(d, 20), NOW);
+     expect('count' in u ? i18n.t(`business.team.sectionThree.expiry.${u.key}`, { count: u.count }) : i18n.t(`business.team.sectionThree.expiry.${u.key}`)).toBe(text);
+   });
+-  it('live and expired line 3', async () => {
++  it('live line 3; an expired invite has no row', async () => {
+     mocks.invites = [inv('live', { created_at: day(-5), expires_at: day(13) }), inv('dead', { status: 'expired', expires_at: day(-3) })];
+     mount();
+-    await findRow('dead');
++    await findRow('live');
+     expect(row('live').querySelector('[data-invite-when]')?.textContent).toBe('Sent 5 days ago · expires in 13 days');
+-    expect(row('dead').querySelector('[data-invite-when]')?.textContent).toBe('Expired 3 days ago');
++    expect(row('dead')).toBeNull();
+   });
+ });
+ 
+@@ -141,11 +141,6 @@ describe('CB77 resend', () => {
+ describe('CB77 copy invite link', () => {
+   const writeText = vi.fn();
+   beforeEach(() => { writeText.mockReset(); Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true }); });
+-  it('hidden for expired invites', async () => {
+-    mocks.invites = [inv('dead', { status: 'expired', expires_at: day(-3) })];
+-    const dialog = await (mount(), openMenu('dead'));
+-    expect(dialog.querySelector('[data-invite-item="copy"]')).toBeNull();
+-  });
+   it('writes the exact URL with the encoded token', async () => {
+     writeText.mockResolvedValue(undefined);
+     mocks.invites = [inv('ed')];
+diff --git a/src/test/cb78TeamSectionFour.test.tsx b/src/test/cb78TeamSectionFour.test.tsx
+index e6305ad4e4..c2c36db731 100644
+--- a/src/test/cb78TeamSectionFour.test.tsx
++++ b/src/test/cb78TeamSectionFour.test.tsx
+@@ -63,18 +63,20 @@ describe('CB78 role table', () => {
+       'post ✓ ✓ ✓ –', 'edit ✓ ✓ ✓ –', 'insights ✓ ✓ ✓ ✓', 'reply ✓ ✓ – –', 'team ✓ ✓ – –', 'verify ✓ ✓ – –', 'delete ✓ – – –',
+     ]);
+     wrap(<TeamRoleTable businessName="Royal Example" viewerRole="owner" />);
++    fireEvent.click(document.querySelector('[data-team-role-row]') as HTMLElement);
+     expect(document.querySelectorAll('[data-ability]')).toHaveLength(7);
+     expect(document.querySelectorAll('[data-ability="insights"] [data-mark="yes"]')).toHaveLength(4);
+     expect(document.querySelectorAll('[data-ability="delete"] [data-mark="no"]')).toHaveLength(3);
+   });
+   it.each(['owner', 'admin', 'editor', 'analyst'] as BusinessRole[])("highlights the %s viewer's own column", role => {
+     wrap(<TeamRoleTable businessName="Royal Example" viewerRole={role} />);
++    fireEvent.click(document.querySelector('[data-team-role-row]') as HTMLElement);
+     const bright = [...document.querySelectorAll('th.team-s4-you')];
+     expect(bright).toHaveLength(1);
+     expect(bright[0].getAttribute('data-role-col')).toBe(role);
+   });
+-  it('the note shows for editors and analysts only', () => {
+-    for (const [role, shown] of [['owner', false], ['admin', false], ['editor', true], ['analyst', true]] as const) {
++  it('no role note for any role', () => {
++    for (const [role, shown] of [['owner', false], ['admin', false], ['editor', false], ['analyst', false]] as const) {
+       wrap(<TeamRoleTable businessName="Royal Example" viewerRole={role} />);
+       expect(!!document.querySelector('[data-team-role-note]')).toBe(shown);
+       cleanup();

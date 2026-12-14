@@ -99,12 +99,12 @@ describe('CB77 row lines', () => {
     const u = untilBucket(day(d, 20), NOW);
     expect('count' in u ? i18n.t(`business.team.sectionThree.expiry.${u.key}`, { count: u.count }) : i18n.t(`business.team.sectionThree.expiry.${u.key}`)).toBe(text);
   });
-  it('live and expired line 3', async () => {
+  it('live line 3; an expired invite has no row', async () => {
     mocks.invites = [inv('live', { created_at: day(-5), expires_at: day(13) }), inv('dead', { status: 'expired', expires_at: day(-3) })];
     mount();
-    await findRow('dead');
+    await findRow('live');
     expect(row('live').querySelector('[data-invite-when]')?.textContent).toBe('Sent 5 days ago · expires in 13 days');
-    expect(row('dead').querySelector('[data-invite-when]')?.textContent).toBe('Expired 3 days ago');
+    expect(row('dead')).toBeNull();
   });
 });
 
@@ -141,11 +141,6 @@ describe('CB77 resend', () => {
 describe('CB77 copy invite link', () => {
   const writeText = vi.fn();
   beforeEach(() => { writeText.mockReset(); Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true }); });
-  it('hidden for expired invites', async () => {
-    mocks.invites = [inv('dead', { status: 'expired', expires_at: day(-3) })];
-    const dialog = await (mount(), openMenu('dead'));
-    expect(dialog.querySelector('[data-invite-item="copy"]')).toBeNull();
-  });
   it('writes the exact URL with the encoded token', async () => {
     writeText.mockResolvedValue(undefined);
     mocks.invites = [inv('ed')];

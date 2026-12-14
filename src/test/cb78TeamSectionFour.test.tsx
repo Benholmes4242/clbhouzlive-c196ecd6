@@ -63,18 +63,20 @@ describe('CB78 role table', () => {
       'post ✓ ✓ ✓ –', 'edit ✓ ✓ ✓ –', 'insights ✓ ✓ ✓ ✓', 'reply ✓ ✓ – –', 'team ✓ ✓ – –', 'verify ✓ ✓ – –', 'delete ✓ – – –',
     ]);
     wrap(<TeamRoleTable businessName="Royal Example" viewerRole="owner" />);
+    fireEvent.click(document.querySelector('[data-team-role-row]') as HTMLElement);
     expect(document.querySelectorAll('[data-ability]')).toHaveLength(7);
     expect(document.querySelectorAll('[data-ability="insights"] [data-mark="yes"]')).toHaveLength(4);
     expect(document.querySelectorAll('[data-ability="delete"] [data-mark="no"]')).toHaveLength(3);
   });
   it.each(['owner', 'admin', 'editor', 'analyst'] as BusinessRole[])("highlights the %s viewer's own column", role => {
     wrap(<TeamRoleTable businessName="Royal Example" viewerRole={role} />);
+    fireEvent.click(document.querySelector('[data-team-role-row]') as HTMLElement);
     const bright = [...document.querySelectorAll('th.team-s4-you')];
     expect(bright).toHaveLength(1);
     expect(bright[0].getAttribute('data-role-col')).toBe(role);
   });
-  it('the note shows for editors and analysts only', () => {
-    for (const [role, shown] of [['owner', false], ['admin', false], ['editor', true], ['analyst', true]] as const) {
+  it('no role note for any role', () => {
+    for (const [role, shown] of [['owner', false], ['admin', false], ['editor', false], ['analyst', false]] as const) {
       wrap(<TeamRoleTable businessName="Royal Example" viewerRole={role} />);
       expect(!!document.querySelector('[data-team-role-note]')).toBe(shown);
       cleanup();

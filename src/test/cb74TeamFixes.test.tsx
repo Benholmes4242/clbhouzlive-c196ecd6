@@ -139,7 +139,7 @@ describe('CB74 authoritative access decisions', () => {
 });
 
 describe('CB74 elapsed pending invite rows', () => {
-  it.each([[-1, 'expired'], [1, 'live']] as const)('an invite expiring %s day from now retains its row in the CB77 invites card', async (offset, state) => {
+  it.each([[1, 'live']] as const)('an invite expiring %s day from now retains its row in the CB77 invites card', async (offset, state) => {
     mocks.invites = [{ id: 'invite-1', status: 'pending', role: 'admin', created_at: new Date(Date.now() - 86400000).toISOString(), expires_at: new Date(Date.now() + offset * 86400000).toISOString(), invitee_email: 'invitee@example.test', invitee_user_id: null }];
     mount('team');
     const row = await waitFor(() => { const r = document.querySelector('[data-invite-row="invite-1"]'); expect(r).toBeTruthy(); return r as HTMLElement; });

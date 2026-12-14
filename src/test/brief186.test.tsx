@@ -102,9 +102,8 @@ describe('Brief 186 §1 Team activity page', () => {
     expect(card().querySelectorAll('[data-feed-line]')).toHaveLength(MAX_FEED_LINES + 12);
     expect(document.querySelector('[data-feed-see-all]')).toBeNull();
     expect(card().querySelectorAll('.team-request-kicker')).toHaveLength(1);
-    expect(card().querySelectorAll('.team-s4-act--first')).toHaveLength(1);
     expect(card().firstElementChild?.className).toBe('team-request-kicker');
-    expect(card().children[1]?.className).toContain('team-s4-act--first');
+    expect(card().children[1]?.className).toBe('team-s4-days');
   });
   it('reads the team feed once for this business and never the old log table', async () => {
     mocks.feed = many(2);
@@ -119,7 +118,7 @@ describe('Brief 186 §1 Team activity page', () => {
     await waitFor(() => expect(state()).toBe('ready'));
     const rows = [...card().querySelectorAll('[data-feed-line]')];
     expect(rows.map(r => r.querySelector('.team-s4-tx')?.textContent)).toEqual(['You left the team', 'Adam invited Jay as an Admin']);
-    expect(rows[0].querySelector('[data-feed-time]')?.textContent).toBe('Yesterday');
+    expect(rows[0].querySelector('[data-feed-time]')?.textContent).toBe('10am');
   });
   it('shell: title "Team activity", the business name beneath, the Team page wrapper', async () => {
     mocks.feed = many(1);
@@ -200,7 +199,7 @@ describe('Brief 186 §1 Team activity page', () => {
 
 describe('Brief 186 §1.4 TeamActivityCard is unchanged', () => {
   const mountCard = () => wrap(<Routes><Route path="/business/biz/team" element={<TeamActivityCard businessId="biz" businessName="Royal Example" canManage viewerId="olivia" />} /><Route path="*" element={null} /></Routes>, '/business/biz/team');
-  it('renders exactly the markup it rendered before the line was extracted', async () => {
+  it('renders the day-grouped markup', async () => {
     mocks.feed = [
       ev('post', { at: at(-1, 11), actor_avatar_url: 'https://img.test/a.jpg' }), ev('post', { at: at(-1, 10), actor_avatar_url: 'https://img.test/a.jpg' }),
       ev('team_member_left', { actor_id: 'olivia', actor_name: 'Olivia Smith', at: at(-2) }),
@@ -209,12 +208,7 @@ describe('Brief 186 §1.4 TeamActivityCard is unchanged', () => {
     mountCard();
     await waitFor(() => expect(document.querySelector('[data-team-activity-card]')).toBeTruthy());
     expect(document.querySelector('[data-team-activity-card]')?.outerHTML).toBe(
-      '<section class="team-list team-s4" data-team-activity-card="true">'
-      + '<div class="team-request-kicker">Recent team activity</div>'
-      + '<div class="team-s4-act team-s4-act--first" data-feed-line="post"><div class="team-s4-tile"><img src="https://img.test/a.jpg" alt=""></div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> posted 2 times as Royal Example</div><div class="team-s4-time" data-feed-time="true">Yesterday</div></div>'
-      + '<div class="team-s4-act" data-feed-line="team_member_left"><div class="team-s4-tile">O</div><div class="team-s4-tx"><b data-feed-actor="true">You</b> left the team</div><div class="team-s4-time" data-feed-time="true">Thu</div></div>'
-      + '<div class="team-s4-act" data-feed-line="team_invite_sent"><div class="team-s4-tile">A</div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> invited Jay as an Admin</div><div class="team-s4-time" data-feed-time="true">4 Oct</div></div>'
-      + '</section>');
+      '<section class="team-list team-s4" data-team-activity-card="true"><div class="team-request-kicker"><span>Recent team activity</span><span class="team-list-window">Last 90 days</span></div><div class="team-s4-days" data-feed-days="true"><div data-feed-day-group="true"><div class="team-s4-day team-s4-day--first" data-feed-day="true">Yesterday</div><div class="team-s4-act" data-feed-line="post"><div class="team-s4-tile"><img src="https://img.test/a.jpg" alt=""></div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> posted 2 times as Royal Example</div><div class="team-s4-time" data-feed-time="true">11am</div></div></div><div data-feed-day-group="true"><div class="team-s4-day" data-feed-day="true">Thursday</div><div class="team-s4-act" data-feed-line="team_member_left"><div class="team-s4-tile">O</div><div class="team-s4-tx"><b data-feed-actor="true">You</b> left the team</div><div class="team-s4-time" data-feed-time="true"></div></div></div><div data-feed-day-group="true"><div class="team-s4-day" data-feed-day="true">4 Oct</div><div class="team-s4-act" data-feed-line="team_invite_sent"><div class="team-s4-tile">A</div><div class="team-s4-tx"><b data-feed-actor="true">Adam</b> invited Jay as an Admin</div><div class="team-s4-time" data-feed-time="true"></div></div></div></div></section>');
   });
   it('still caps at eight lines and its footer still opens the activity route', async () => {
     mocks.feed = many(MAX_FEED_LINES + 1);
@@ -270,26 +264,22 @@ describe('Brief 186 §4 your own activity line', () => {
     mocks.activity = [act('olivia', 0, 0, null), act('eve', 0, 0, null)];
     mountList([m('olivia', 'owner'), m('eve', 'editor')]);
     await waitFor(() => expect(line('olivia')).toBeTruthy());
-    expect(line('olivia')).toBe("You · haven't posted as Hartwell Heath yet" + "You · haven't posted as Hartwell Heath yet");
-    expect(row('olivia').querySelector('[data-team-activity] .team-list-probe')?.textContent).toBe("You · haven't posted as Hartwell Heath yet");
-    expect(row('eve').querySelector('[data-team-activity] .team-list-probe')?.textContent).toBe("Hasn't posted as Hartwell Heath yet");
+    expect(line('olivia')).toBe("You · haven't posted as Hartwell Heath yet");
+    expect(line('eve')).toBe("Hasn't posted as Hartwell Heath yet · Review access");
   });
-  it('the compact short-name variant of your own never-posted line uses the self wording too', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 400, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+  it('a long business name is shown in full on your own never-posted line', async () => {
     mocks.activity = [act('olivia', 0, 0, null), act('eve', 0, 0, null)];
     mountList([m('olivia', 'owner'), m('eve', 'editor')], { businessName: 'Royal Example Golf Club' });
     await waitFor(() => expect(line('olivia')).toBeTruthy());
-    const shown = (id: string) => { const p = row(id).querySelector('[data-team-activity]') as HTMLElement; return p.textContent!.slice(p.querySelector('.team-list-probe')!.textContent!.length); };
-    expect(shown('olivia')).toBe("You · haven't posted as Royal Example yet");
-    expect(shown('eve')).toBe("Hasn't posted as Royal Example yet · Review access");
+    expect(line('olivia')).toBe("You · haven't posted as Royal Example Golf Club yet");
+    expect(line('eve')).toBe("Hasn't posted as Royal Example Golf Club yet · Review access");
   });
   it('the counts line is unchanged for you and for others', async () => {
     mocks.activity = [act('olivia', 6, 0, daysAgo(0)), act('adam', 1, 1, daysAgo(1))];
     mountList([m('olivia', 'owner'), m('adam', 'admin')]);
     await waitFor(() => expect(line('olivia')).toBeTruthy());
-    expect(row('olivia').querySelector('.team-list-probe')?.textContent).toBe('You · 6 posts · active today');
-    expect(row('adam').querySelector('.team-list-probe')?.textContent).toBe('1 post · 1 reply · active yesterday');
+    expect(line('olivia')).toBe('You · 6 posts · active today');
+    expect(line('adam')).toBe('1 post · 1 reply · active yesterday');
   });
 });
 
