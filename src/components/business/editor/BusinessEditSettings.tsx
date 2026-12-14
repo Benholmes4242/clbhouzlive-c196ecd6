@@ -6,12 +6,16 @@
  * business row; created_at, review_reason and admin_note on the request); the
  * team row draws from useBusinessTeam and useBusinessInvites; the team's ids
  * are handed to NotificationsSection, which owns the 30-day counts. Wording
- * rules live in settingsTabRules.ts. */
+ * rules live in settingsTabRules.ts. Ben's ruling: the managers' faces are the
+ * app's squircles with the 1px hairline ring (not the mock's circles), at the
+ * mock's 28px and -8px overlap; the 2px card-colour edge is the facepile
+ * separation the avatar canon allows, drawn outside the avatar's own bounds. */
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog';
 import { useBusinessInvites, useBusinessTeam, type BusinessMember, type BusinessRole } from '@/hooks/useBusinessTeam';
 import { deriveVerificationState, useBusinessVerificationRequest } from '@/hooks/useBusinessVerificationRequest';
@@ -89,13 +93,10 @@ export function BusinessEditSettings({ business, role, userId }: {
         <span className="ep-row-label">Managers</span>
         <span className="bs-tm">
           {members && members.length > 0 ? <span className="bs-avs" data-testid="bs-avatars" aria-hidden="true">
-            {members.slice(0, AVATAR_CAP).map((member, index) => {
-              const photo = member?.user_profile?.profile_photo_url;
-              return photo
-                ? <img key={member?.id ?? index} src={photo} alt="" data-avatar="photo" />
-                : <i key={member?.id ?? index} data-avatar="initial">{(memberName(member).trim()[0] || '').toUpperCase()}</i>;
-            })}
-            {members.length > AVATAR_CAP ? <i data-avatar="more">+{members.length - AVATAR_CAP}</i> : null}
+            {members.slice(0, AVATAR_CAP).map((member, index) => <span key={member?.id ?? index} className="bs-av" data-avatar="member">
+              <SquircleAvatar size={28} src={member?.user_profile?.profile_photo_url} alt={memberName(member)} userId={member?.user_profile_id} hairlineRing ringWidth={1} />
+            </span>)}
+            {members.length > AVATAR_CAP ? <span className="bs-av bs-av-more" data-avatar="more"><i>+{members.length - AVATAR_CAP}</i><b aria-hidden="true" /></span> : null}
           </span> : null}
           <span className="bs-tm-text"><b className="ep-row-value">{count == null ? '' : peopleLabel(count)}</b>{members ? <small data-testid="bs-role-mix">{roleMix(members.map(member => member?.role))}</small> : null}</span>
         </span>

@@ -168,9 +168,12 @@
 .bs-count{font-style:normal;font-size:12px;font-weight:600;color:rgba(248,250,252,.62);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 .be1-settings .ep-row.bs-team{padding:11px 0}
 .bs-tm{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.bs-avs{display:flex;flex:none}
-.bs-avs>*{width:28px;height:28px;border-radius:50%;border:2px solid #17171B;margin-left:-8px;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#F8FAFC;background:#2A2A30;object-fit:cover}
-.bs-avs>*:first-child{margin-left:0}
+.bs-avs{display:flex;align-items:center;flex:none}
+.bs-av{position:relative;display:flex;flex:none;width:28px;aspect-ratio:1/1.05;line-height:0;margin-left:-8px;border-radius:34%;box-shadow:0 0 0 2px #17171B}
+.bs-av:first-child{margin-left:0}
+.bs-av-more{background:#2A2A30;align-items:center;justify-content:center}
+.bs-av-more i{font-style:normal;font-size:11px;font-weight:700;color:#F8FAFC}
+.bs-av-more b{position:absolute;inset:0;border-radius:34%;border:1px solid rgba(255,255,255,0.22);pointer-events:none}
 .bs-tm-text{display:block;flex:1;min-width:0}
 .bs-tm-text b{display:block;font-size:15px;font-weight:500}
 .bs-tm-text small{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:rgba(248,250,252,.42);white-space:normal;line-height:1.35}

@@ -221,24 +221,25 @@ describe('§2 notification counts', () => {
 });
 
 describe('§3 team', () => {
-  it('draws an initial per manager, the count and the role mix', () => {
+  it("draws one of the app's squircle avatars per manager, the count and the role mix", () => {
     settings();
     const avatars = screen.getByTestId('bs-avatars');
-    expect(Array.from(avatars.children).map(a => a.textContent)).toEqual(['B', 'T']);
+    expect(Array.from(avatars.children).map(a => a.getAttribute('data-avatar'))).toEqual(['member', 'member']);
+    expect(avatars.querySelectorAll('img[src]').length).toBe(0);
     expect(screen.getByText('2 people')).toBeInTheDocument();
     expect(screen.getByTestId('bs-role-mix').textContent).toBe('1 owner · 1 admin');
   });
   it('uses the profile photo when there is one', () => {
     fx.team = [member('u1', 'owner', 'Ben', 'https://example.com/b.jpg')]; settings();
-    const first = screen.getByTestId('bs-avatars').children[0];
-    expect(first.tagName).toBe('IMG'); expect(first).toHaveAttribute('src', 'https://example.com/b.jpg');
+    const photo = screen.getByTestId('bs-avatars').children[0].querySelector('img');
+    expect(photo).not.toBeNull(); expect(photo!.getAttribute('src')).toContain('example.com/b.jpg');
     expect(screen.getByText('1 person')).toBeInTheDocument(); expect(screen.getByTestId('bs-role-mix').textContent).toBe('1 owner');
   });
   it('caps the avatars at 4 and then reads "+n"', () => {
     fx.team = [member('u1', 'owner', 'Ann'), member('u2', 'admin', 'Bob'), member('u3', 'admin', 'Cy'), member('u4', 'editor', 'Di'), member('u5', 'editor', 'Ed'), member('u6', 'editor', 'Flo')]; settings();
     const avatars = Array.from(screen.getByTestId('bs-avatars').children);
-    expect(avatars.map(a => a.textContent)).toEqual(['A', 'B', 'C', 'D', '+2']);
-    expect(avatars[4]).toHaveAttribute('data-avatar', 'more');
+    expect(avatars.map(a => a.getAttribute('data-avatar'))).toEqual(['member', 'member', 'member', 'member', 'more']);
+    expect(avatars[4].textContent).toBe('+2');
     expect(screen.getByText('6 people')).toBeInTheDocument();
     expect(screen.getByTestId('bs-role-mix').textContent).toBe('1 owner · 2 admins · 3 editors');
   });
@@ -269,7 +270,11 @@ describe('§3 team', () => {
     settings(); fireEvent.click(screen.getByText('Managers').closest('button')!);
     expect(screen.getByTestId('location').textContent).toBe('/business/b1/team');
     expect(rule('.be1-settings .ep-row.bs-team')).toContain('padding:11px 0');
-    for (const part of ['width:28px', 'height:28px', 'border-radius:50%', 'border:2px solid #17171B', 'margin-left:-8px', 'font-size:12px', 'font-weight:700']) expect(rule('.bs-avs>*')).toContain(part);
+    // Ben's ruling: the app's squircle with the 1px hairline, at the mock's 28px and -8px overlap.
+    for (const part of ['width:28px', 'margin-left:-8px', 'border-radius:34%', 'box-shadow:0 0 0 2px #17171B']) expect(rule('.bs-av')).toContain(part);
+    expect(rule('.bs-av-more b')).toContain('border:1px solid rgba(255,255,255,0.22)');
+    expect(readFileSync(resolve(process.cwd(), 'src/components/business/editor/BusinessEditSettings.tsx'), 'utf8')).toContain('<SquircleAvatar size={28} src={member?.user_profile?.profile_photo_url} alt={memberName(member)} userId={member?.user_profile_id} hairlineRing ringWidth={1} />');
+    expect(css).not.toMatch(/\.bs-av[^{]*\{[^}]*border-radius:50%/);
   });
   it('shows no avatars, count or mix while the team loads or fails', () => {
     fx.teamLoading = true; const first = settings();
