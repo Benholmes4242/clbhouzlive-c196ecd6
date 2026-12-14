@@ -36,3 +36,17 @@ export function ccLeak(data: CommandCentreV2['loop']) {
   const index = drops.indexOf(Math.max(...drops)) + 1;
   return { steps, index, drop: drops[index - 1] };
 }
+
+/** Brief 205: status tiles say what is wrong. Echo prints passing out of total
+ * from the latest checks; Push prints queued out of eligible for the last hour.
+ * Tones stay with the health chips; these only choose the figure. */
+export function ccEchoFigure(latest: { ok: boolean }[] | null | undefined): string | null {
+  const rows = latest ?? [];
+  if (!rows.length) return null;
+  return `${rows.filter(r => r.ok).length}/${rows.length}`;
+}
+export function ccPushFigure(watchdog: { notifications_60m_push_eligible?: number; missing_60m?: number } | null | undefined, healthy: boolean): string | null {
+  const eligible = watchdog?.notifications_60m_push_eligible ?? 0;
+  if (eligible > 0) return `${Math.max(0, eligible - (watchdog?.missing_60m ?? 0))}/${eligible}`;
+  return healthy ? 'OK' : null;
+}

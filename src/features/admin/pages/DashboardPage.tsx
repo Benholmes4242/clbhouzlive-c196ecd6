@@ -22,7 +22,7 @@ import { useActiveWindows } from '../hooks/useActiveWindows';
 import { useRetention } from '../hooks/useRetention';
 import { computeEchoChip, computePushChip, computeEgChip, computeCronChip, computeErrorsChip, type ChipTone } from '../lib/healthChips';
 import { pipelineTone } from '../components/SystemPanels';
-import { ccDelta, ccHours, ccConnectChange, ccShare, ccCoverage, ccBodyChip, ccLeak } from './cc3Rules';
+import { ccDelta, ccHours, ccConnectChange, ccShare, ccCoverage, ccBodyChip, ccLeak, ccEchoFigure, ccPushFigure } from './cc3Rules';
 import './commandCentreV3.css';
 import { doNowTotal } from '../lib/doNowTotal';
 
@@ -34,7 +34,7 @@ const num = (n: number) => n.toLocaleString();
 /** Status cells print figures only: a chip's words (e.g. Unavailable) read as a
  * dash so the six-cell grid never breaks mid-word; the dot keeps the chip's tone. */
 const isShortFigure = (v: string) => v.length <= 7 && !/\s/.test(v) && /\d/.test(v);
-const ccCellFigure = (v: string | null) => (v && isShortFigure(v) ? v : '—');
+const ccCellFigure = (v: string | null) => (v && (v === 'OK' || isShortFigure(v)) ? v : '—');
 const Go = () => <span className="go" aria-hidden>›</span>;
 function Label({ children }: { children: React.ReactNode }) { return <span className="ml">{children}</span>; }
 function Delta({ now, prev }: { now: number; prev: number }) { const d = ccDelta(now, prev); return <span className={d.tone} data-cc-delta>{d.text}</span>; }
@@ -70,8 +70,8 @@ function StatusLine() {
   const cells: { label: string; tone: ChipTone; value: string | null }[] = [
     { label: 'EG sync', tone: egChip.tone, value: e ? `${e.status_ok_count}/${e.total_connected}` : null },
     { label: 'Cron', tone: cronChip.tone, value: e ? e.cron_hours_ago == null ? '—' : formatDurationShort(Math.round(e.cron_hours_ago) * 3600) : null },
-    { label: 'Echo', tone: echoChip.tone, value: echo.data ? String(echo.data.latest?.length ?? 0) : null },
-    { label: 'Push', tone: pushChip.tone, value: push.isLoading ? null : pushChip.tone === 'ok' ? 'OK' : pushChip.detail },
+    { label: 'Echo', tone: echoChip.tone, value: echo.data ? ccEchoFigure(echo.data.latest) : null },
+    { label: 'Push', tone: pushChip.tone, value: push.isLoading ? null : ccPushFigure(push.data?.watchdog, pushChip.tone === 'ok') },
     { label: 'Queue', tone: ops.isLoading ? 'idle' : pipelineTone(p), value: p ? num(p.unprocessed) : null },
     { label: 'Errors', tone: errorsChip.tone, value: errs ? errs.sessions_24h > 0 ? `${(errs.errors_24h / errs.sessions_24h * 100).toFixed(1)}%` : '—' : null },
   ];
