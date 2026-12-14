@@ -15,9 +15,8 @@ describe('CB97 Your tees', () => {
     expect(screen.getByTestId('tees-title').textContent).toBe('63% of rounds are played off 6,500 yards');
     expect(v.container.textContent).toContain('738 rounds');
     const subs = screen.getAllByTestId('tee-sub').map(e => e.textContent);
-    expect(subs[0]).toBe('22% of play · mean index 2.5');
-    const bars = screen.getAllByTestId('tee-bar').map(e => parseFloat((e as HTMLElement).style.width));
-    expect(bars[1]).toBe(100); expect(bars[0]).toBeCloseTo((164 / 468) * 100, 3);
+    expect(subs[0]).toBe('22% of play · average index 2.5');
+    expect(screen.queryAllByTestId('tee-bar')).toHaveLength(0);
     expect(v.container.textContent).not.toMatch(/single figures|mixed field/i);
   });
   it('one tee', () => {
@@ -27,11 +26,11 @@ describe('CB97 Your tees', () => {
   it('null mean index drops the index part; negative shows plus', () => {
     render(<TeesSection data={D({ tees: [tee(6600, 20, 5, null), tee(6500, 20, 5, -1.2)] })} />);
     const subs = screen.getAllByTestId('tee-sub').map(e => e.textContent);
-    expect(subs[0]).toBe('50% of play'); expect(subs[1]).toBe('50% of play · mean index +1.2');
+    expect(subs[0]).toBe('50% of play'); expect(subs[1]).toBe('50% of play · average index +1.2');
   });
   it('no tees', () => {
     const v = render(<TeesSection data={D({ tees: [] })} />);
-    expect(v.container.textContent).toContain('No yardage has 10 rounds on it yet.');
+    expect(v.container.textContent).toContain('No tee has 10 full rounds yet');
     expect(screen.queryAllByTestId('tee-row')).toHaveLength(0);
   });
 });
@@ -48,7 +47,7 @@ describe('CB97 Records', () => {
     const go = vi.fn();
     render(<RecordBookSection data={D(RB())} onSeeChampions={go} />);
     expect(screen.getAllByTestId('record-meta').map(e => e.textContent)).toEqual([
-      'Set 27 Jun 2026 · 91 rounds since · 4 golfers have held it', 'Set 20 Jul 2021 · has stood 5 years', 'A career total here, not one round']);
+      'Set 27 Jun 2026 · 91 rounds since · held by 4 golfers', 'Set 20 Jul 2021 · has stood 5 years', 'A career total here, not one round']);
     expect(screen.getAllByTestId('record-value').map(e => e.textContent)).toEqual(['65', '47', '136']);
     fireEvent.click(screen.getByRole('button', { name: /See who holds them/ })); expect(go).toHaveBeenCalledTimes(1);
   });
@@ -63,6 +62,6 @@ describe('CB97 Records', () => {
     expect(screen.getByTestId('records')).toBeTruthy();
     expect(screen.queryAllByTestId('record-row')).toHaveLength(0);
     expect(screen.queryByRole('button')).toBeNull();
-    expect(v.container.textContent).toContain('No record has been set on this course by a connected member yet.');
+    expect(v.container.textContent).toContain('No records set here yet');
   });
 });

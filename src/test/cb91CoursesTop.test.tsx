@@ -49,15 +49,15 @@ describe('CB91 Your courses top', () => {
     f.link = 'unclaimed'; const view = mount();
     expect(screen.getByText('Your claim is not yet attached to a course')).toBeInTheDocument();
     expect(screen.getByText('Missing a course?')).toBeInTheDocument();
-    expect(view.container.querySelector('.club-course-lead')).toBeNull();
+    expect(view.queryByTestId('course-hero')).toBeNull();
     expect(view.container.querySelector('.manage-header-subtitle')).toBeNull();
   });
-  it('unchanged chips switch the selected lead and all existing lower sections in order', () => {
+  it('chips switch the selected hero and all lower sections in order', () => {
     const view = mount();
     expect(screen.getByRole('tab', { name: /East Course/ })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: /West Course/ }));
-    expect(view.container.querySelector('.club-course-lead-headline')).toHaveTextContent('Golfers on clbhouz go round the West Course in 79.4.');
-    expect(view.container.querySelector('.club-course-lead-line')).toHaveTextContent('From 863 rounds');
+    expect(view.container.querySelector('[data-testid="course-hero"] h2')).toHaveTextContent('Golfers on clbhouz go round the West Course in 79.4.');
+    expect(view.getByTestId('course-hero-line')).toHaveTextContent('From 863 rounds');
     expect(Array.from(view.container.querySelectorAll('[data-section]')).map(el => el.getAttribute('data-section'))).toEqual(['HowItPlaysSection', 'HoleBySection', 'IndexDisagreesSection', 'TeeSheetSection', 'WhoPlaysSection', 'TeesSection', 'RecordBookSection', 'SampleSection']);
     for (const name of ['HowItPlaysSection', 'HoleBySection', 'IndexDisagreesSection', 'TeeSheetSection', 'WhoPlaysSection', 'TeesSection', 'RecordBookSection', 'SampleSection']) expect(f.sections).toHaveBeenCalledWith(name, 'west');
   });
@@ -65,12 +65,12 @@ describe('CB91 Your courses top', () => {
     f.rows.east.club_courses = []; f.businessName = 'Hartwell Heath Golf Club'; const view = mount();
     expect(screen.getByRole('heading', { name: 'Your course' })).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(view.container.querySelector('.club-course-lead-headline')).toHaveTextContent('Golfers on clbhouz go round Hartwell Heath in 81.7.');
+    expect(view.container.querySelector('[data-testid="course-hero"] h2')).toHaveTextContent('Golfers on clbhouz go round Hartwell Heath in 81.7.');
   });
   it('switching to an unsettled course draws no stale sentence', () => {
     const view = mount(); f.selectedLoading = true;
     fireEvent.click(screen.getByRole('tab', { name: /West Course/ }));
-    expect(view.container.querySelector('.club-course-lead')).toBeNull();
+    expect(view.queryByTestId('course-hero')).toBeNull();
     expect(view.container.querySelector('[data-section]')).toBeNull();
   });
 });

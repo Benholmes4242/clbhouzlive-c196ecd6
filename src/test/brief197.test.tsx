@@ -21,7 +21,7 @@ vi.mock('@/features/business/claimClub', () => ({ fetchGolfClub: async () => ({ 
 vi.mock('@/components/business/RequestAnotherCourseSheet', () => ({ RequestAnotherCourseSheet: () => null }));
 
 import ClubAnalyticsPage from '@/pages/ClubAnalyticsPage';
-import { HowItPlaysSection, howItPlaysModel } from '@/features/business/clubAnalytics/sections';
+import { CourseHero, courseKpis } from '@/features/business/clubAnalytics/courseHero';
 
 function hole(n: number): ClubAnalyticsHole {
   return { hole_no: n, par: 4, stroke_index: ((n + 4) % 18) + 1, measured_rank: n, avg_to_par: (19 - n) / 18, rounds: 1521, yards: 380,
@@ -38,26 +38,27 @@ function payload(over: Partial<ClubCourseAnalytics> = {}): ClubCourseAnalytics {
     handicap_bands: [{ label: 'Plus', rounds: 153, members: 2 }, { label: '28 and above', rounds: 300, members: 2 }],
     handicap_rounds: 453, competition: null, record_book: null, ...over } as unknown as ClubCourseAnalytics;
 }
-const firstTile = () => screen.getAllByTestId('how-it-plays-tile')[0];
+const firstTile = () => screen.getByTestId('course-kpis').firstElementChild as HTMLElement;
+const hero = (over: Partial<ClubCourseAnalytics> = {}) => <CourseHero data={payload(over)} courseCount={1} businessName="Sundridge Park Golf Club" />;
 const mountPage = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ClubAnalyticsPage /></QueryClientProvider></MemoryRouter>);
 afterEach(cleanup);
 
 describe('Brief 197 — 85.3 is an average', () => {
-  it('with a figure the tile reads "average 18-hole score"', () => {
-    render(<HowItPlaysSection data={payload()} />);
+  it('with a figure the hero reads "average 18-hole score"', () => {
+    render(hero());
     expect(firstTile().firstElementChild?.textContent).toBe('85.3');
     expect(firstTile().lastElementChild?.textContent).toBe('average 18-hole score');
-    expect(howItPlaysModel(payload()).tiles[0]).toEqual({ figure: '85.3', label: 'average 18-hole score' });
+    expect(courseKpis(payload())[0]).toEqual({ id: 'average', figure: '85.3', label: 'average 18-hole score' });
   });
-  it('without a figure the tile reads "average 18-hole score, once a full round is in"', () => {
-    render(<HowItPlaysSection data={payload({ avg_gross: null })} />);
+  it('without a figure the hero reads "average 18-hole score, once a full round is in"', () => {
+    render(hero({ avg_gross: null }));
     expect(firstTile().firstElementChild?.textContent).toBe('–');
     expect(firstTile().lastElementChild?.textContent).toBe('average 18-hole score, once a full round is in');
   });
-  it('the other two tiles are unchanged', () => {
-    const tiles = howItPlaysModel(payload()).tiles;
-    expect(tiles[1].label).toBe('of holes made in par or better');
-    expect(tiles[2].label).toMatch(/^hardest hole/);
+  it('the figures beside it in the hero are par or better, rounds and golfers', () => {
+    const kpis = courseKpis(payload());
+    expect(kpis[1].label).toBe('of holes in par or better');
+    expect(kpis.map(kpi => kpi.id)).toEqual(['average', 'par', 'rounds', 'golfers']);
   });
   it.each([['with a figure', {}], ['without a figure', { avg_gross: null }]])('the word "typical" appears nowhere on the page, %s', (_name, over) => {
     d.row = payload(over as Partial<ClubCourseAnalytics>);
@@ -68,7 +69,7 @@ describe('Brief 197 — 85.3 is an average', () => {
     expect(view.container.textContent).not.toMatch(/typical/i);
   });
   it('no "typical" is written in the page or its sections', () => {
-    for (const file of ['src/pages/ClubAnalyticsPage.tsx', 'src/features/business/clubAnalytics/sections.tsx', 'src/features/business/clubAnalytics/courseLead.ts', 'src/features/business/clubAnalytics/whoPlaysLead.ts']) {
+    for (const file of ['src/pages/ClubAnalyticsPage.tsx', 'src/features/business/clubAnalytics/sections.tsx', 'src/features/business/clubAnalytics/courseHero.tsx', 'src/features/business/clubAnalytics/courseLead.ts', 'src/features/business/clubAnalytics/whoPlaysLead.ts']) {
       expect(readFileSync(file, 'utf8')).not.toMatch(/typical/i);
     }
   });

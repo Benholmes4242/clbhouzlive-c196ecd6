@@ -56,24 +56,24 @@ describe('CB93 Hole by hole', () => {
     render(<HoleBySection data={payload({ holes: [{ ...hole(18), avg_to_par: -0.2 }, hole(11)] })} />);
     expect(screen.getByRole('button', { name: 'Hole 18' }).lastElementChild?.textContent).toBe('−0.2');
   });
-  it('opens one inset with known yards, four counts and denominator-based shares', () => {
+  it('opens one inset with its split bar, four shares and their labels', () => {
     render(<HoleBySection data={payload()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
     const inset = screen.getByTestId('hole-inset');
-    expect(inset.firstElementChild?.textContent).toBe('HOLE 18 · 402 YD · 738 ROUNDS');
+    expect(inset.firstElementChild).toBe(screen.getByTestId('hole-split-bar'));
     const rows = within(inset).getAllByTestId('hole-split-row');
     expect(rows).toHaveLength(4);
-    expect(rows.map(row => [row.nextElementSibling?.textContent, row.nextElementSibling?.nextElementSibling?.textContent])).toEqual([
-      ['31', '4%'], ['248', '34%'], ['301', '41%'], ['158', '21%'],
+    expect(rows.map(row => [row.querySelector('b')?.textContent, row.querySelector('span')?.textContent])).toEqual([
+      ['4%', 'Birdie or better'], ['34%', 'Par'], ['41%', 'Bogey'], ['21%', 'Double or worse'],
     ]);
     expect(screen.getByRole('button', { name: 'Hole 18' })).toHaveAttribute('aria-expanded', 'true');
   });
-  it('opening another hole closes the previous one and omits absent yards', () => {
+  it('opening another hole closes the previous one', () => {
     render(<HoleBySection data={payload()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hole 7' }));
     expect(screen.getAllByTestId('hole-inset')).toHaveLength(1);
-    expect(screen.getByTestId('hole-inset').firstElementChild?.textContent).toBe('HOLE 7 · 738 ROUNDS');
+    expect(screen.getByTestId('hole-note').textContent).toMatch(/^Plays (\d+(st|nd|rd|th) )?hardest of the 18; the card makes it \d+\. From 738 full rounds\.$/);
     expect(screen.getByRole('button', { name: 'Hole 18' })).toHaveAttribute('aria-expanded', 'false');
   });
   it('tapping the open hole closes its inset', () => {
@@ -102,22 +102,23 @@ describe('CB93 Hole by hole', () => {
     expect(within(card()).queryAllByText('Birdie +')).toHaveLength(0);
     expect(screen.getByTestId('how-it-plays-bar').children).toHaveLength(4);
   });
-  it('zero full rounds removes controls and rows, using the single-course business label and singular round', () => {
+  it('zero full rounds removes controls and rows and says the table needs full rounds', () => {
     render(<HoleBySection data={payload({ complete_rounds: 0, rounds: 1 })} businessName="  Fenwick Park Golf Club  " courseCount={1} />);
     expect(within(card()).queryAllByRole('button')).toHaveLength(0);
     expect(within(card()).queryAllByRole('tab')).toHaveLength(0);
-    expect(card().querySelector('p')?.textContent).toContain('Fenwick Park has 1 round so far, none with every hole.');
+    expect(within(card()).getByRole('heading').textContent).toBe('No full rounds yet');
+    expect(card().querySelector('p')?.textContent).toBe('The hole table needs rounds with all 18 holes scored. It fills in as they arrive.');
     expect(card().querySelectorAll('p')).toHaveLength(1);
   });
-  it('no hole rows removes controls even when complete_rounds is positive and uses the within-club label', () => {
+  it('no hole rows removes controls even when complete_rounds is positive', () => {
     render(<HoleBySection data={payload({ holes: [], rounds: 12 })} businessName="Sundridge Park Golf Club" courseCount={2} />);
     expect(within(card()).queryAllByRole('button')).toHaveLength(0);
-    expect(card().querySelector('p')?.textContent).toContain('the East Course has 12 rounds so far, none with every hole.');
+    expect(card().querySelector('p')?.textContent).toBe('The hole table needs rounds with all 18 holes scored. It fills in as they arrive.');
   });
   it('zero outcome counts still open a four-row inset with zero shares', () => {
     render(<HoleBySection data={payload({ holes: [{ ...hole(18), birdie_plus: 0, par_count: 0, bogey: 0, double_plus: 0 }] })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
     expect(screen.getByTestId('hole-split-bar').children).toHaveLength(0);
-    expect(screen.getAllByTestId('hole-split-row').map(row => row.nextElementSibling?.nextElementSibling?.textContent)).toEqual(['0%', '0%', '0%', '0%']);
+    expect(screen.getAllByTestId('hole-split-row').map(row => row.querySelector('b')?.textContent)).toEqual(['0%', '0%', '0%', '0%']);
   });
 });

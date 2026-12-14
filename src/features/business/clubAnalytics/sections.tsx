@@ -23,7 +23,6 @@ import { countInWords } from '@/features/tourhub/components/overview-v3/overview
  *     result; nothing here recomputes a threshold.
  */
 import { whoPlaysLead, whoPlaysWithheld } from './whoPlaysLead';
-import { courseKpis } from './courseHero';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { difficultyRampColor, RAMP_TOPAR, toParParts } from '@/features/courses/components/holes/analytical/tokens';
@@ -360,8 +359,6 @@ export function howItPlaysModel(data: ClubCourseAnalytics) {
   const common = COMMON_ORDER.map(key => all.find(r => r.key === key)!).reduce((best, r) => (r.count > best.count ? r : best));
   return {
     total,
-    // The figures that were this card's tiles; the hero draws them now (§3.4, §5).
-    tiles: courseKpis(data).slice(0, 2).map(({ figure, label }) => ({ figure, label })),
     title: total > 0 ? `${common.label} is the most common score here` : null,
     rows: total > 0 ? rows : [],
     note: total > 0 ? note : null,

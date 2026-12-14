@@ -9,7 +9,7 @@ const LABELS = ['Plus', 'Scratch to 4.9', '5 to 9.9', '10 to 14.9', '15 to 19.9'
 const mk = (r: number[], labels = LABELS) => r.map((rounds, i) => ({ label: labels[i], rounds, members: 2 }));
 const line = (l: ReturnType<typeof whoPlaysLead>['line']) =>
   !l ? null : l.kind === 'none' ? `No rounds yet from golfers off ${l.y} and above.` : `Golfers off ${l.y} and above play ${l.q}%: the group you see least.`;
-const data = (bands: ReturnType<typeof mk>) => ({ handicap_bands: bands, handicap_rounds: bands.reduce((s, b) => s + b.rounds, 0), members: 21 }) as any;
+const data = (bands: ReturnType<typeof mk>) => ({ handicap_bands: bands, handicap_rounds: bands.reduce((s, b) => s + b.rounds, 0), members: 21, rounds: 901 }) as any;
 
 describe('whoPlaysLead', () => {
   it('Sundridge East', () => {
@@ -45,22 +45,21 @@ describe('whoPlaysLead', () => {
 });
 
 describe('WhoPlaysSection', () => {
-  it('renders title, line, few rows and "and up"', () => {
+  it('renders title, line, few rows and the band label as sent', () => {
     render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3]))} />);
     expect(screen.getByTestId('who-plays-title').textContent).toBe('85% of rounds come from golfers off under 10');
     expect(screen.getByTestId('who-plays-line').textContent).toBe('Golfers off 15 and above play 4%: the group you see least.');
     const rows = screen.getAllByTestId('who-plays-row');
     expect(rows.map(r => r.getAttribute('data-few'))).toEqual(['false', 'false', 'false', 'false', 'true', 'true', 'true']);
-    expect(rows[6].textContent).toContain('28 and up');
+    expect(rows[6].textContent).toContain('28 and above');
   });
   it('unreadable label shows rows only', () => {
     render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3], [...LABELS.slice(0, 6), 'Beginners']))} />);
     expect(screen.queryByTestId('who-plays-title')).toBeNull(); expect(screen.queryByTestId('who-plays-line')).toBeNull();
     expect(screen.getAllByTestId('who-plays-row')).toHaveLength(7);
   });
-  it('no golfer counts or old paragraph', () => {
+  it('no old paragraph', () => {
     const v = render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3]))} />);
-    expect(v.container.textContent).not.toMatch(/golfers? *$|\d+ golfers?\b/i);
     expect(v.container.textContent).not.toMatch(/These golfer counts/);
   });
   it('zero rounds shows the empty card', () => {

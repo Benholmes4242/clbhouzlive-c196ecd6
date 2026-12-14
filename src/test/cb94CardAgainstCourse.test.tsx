@@ -60,7 +60,7 @@ describe('CB94 Card against course', () => {
   it('eligible real helper agreement renders no flagged rows', () => {
     const holes = Array.from({ length: 18 }, (_, i) => ({ hole_no: i + 1, stroke_index: i + 1, avg_to_par: (18 - i) / 18 }));
     render(<IndexDisagreesSection data={{ holes, complete_rounds: 100 } as unknown as ClubCourseAnalytics} />);
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Every hole plays close to where your card puts it');
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Every hole plays close to its stroke index');
     expect(screen.queryAllByTestId('card-against-row')).toHaveLength(0);
     expect(screen.getByTestId('card-against-course').textContent).toContain(`No hole sits ${rules.SI_PLACES_GATE} or more places`);
   });

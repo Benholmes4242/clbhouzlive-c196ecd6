@@ -30,7 +30,7 @@ describe('CB92 page placement', () => {
     expect('VerdictStrip' in sections).toBe(false);
     expect('ScoringSection' in sections).toBe(false);
     expect(view.container.textContent).not.toMatch(/What gets made here|Mean gross score|Competition rounds/);
-    const lead = view.container.querySelector('.club-course-lead')!;
+    const lead = view.getByTestId('course-hero');
     const card = screen.getByTestId('how-it-plays');
     expect(lead.nextElementSibling).toBe(card);
   });

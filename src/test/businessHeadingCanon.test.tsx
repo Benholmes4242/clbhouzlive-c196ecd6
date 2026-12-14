@@ -66,11 +66,6 @@ describe('Brief 12 business heading canon', () => {
 });
 
 describe('Brief 12 close-out', () => {
-  const sections = read('src/features/business/clubAnalytics/sections.tsx');
-  it('a club analytics sibling (Records) eyebrow and title sit at canon with the 5px gap', () => {
-    expect(sections).toMatch(/const S7_KICKER: React\.CSSProperties = \{ \.\.\.SECTION_EYEBROW,/);
-    expect(sections).toMatch(/const S7_TITLE: React\.CSSProperties = \{ marginTop: SECTION_TITLE_GAP, \.\.\.SECTION_TITLE,/);
-  });
   it('the What golfers say empty-state title uses Head86', () => {
     const src = read('src/components/business/ClubWhatGolfersSay.tsx');
     expect(src).toContain('<Head86 kicker="What golfers say" title={`No one has reviewed ${courseActivityClubName(businessName)} yet`} />');

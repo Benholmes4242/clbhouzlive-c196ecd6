@@ -58,10 +58,10 @@ describe('CB95 computed lines', () => {
 });
 
 describe('CB95 chart selection and coverage separation', () => {
-  it('week and year mark only the shared busiest and quiet choices', () => {
+  it('week and year mark only the shared busiest choice', () => {
     render(<TeeSheetSection data={data()} />);
-    expect(Array.from(screen.getByTestId('week-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['quiet', 'quiet', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary']);
-    expect(Array.from(screen.getByTestId('month-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary', 'ordinary', 'ordinary', 'quiet']);
+    expect(Array.from(screen.getByTestId('week-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary']);
+    expect(Array.from(screen.getByTestId('month-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary', 'ordinary', 'ordinary', 'ordinary']);
   });
   it('zero dated totals omit both charts', () => {
     render(<TeeSheetSection data={data({ weekdays: [], months: [] })} />);
@@ -79,7 +79,7 @@ describe('CB95 chart selection and coverage separation', () => {
     const selected = data({ years: [{ year: 2026, rounds: 7, partial: true }, { year: 2025, rounds: 10 }] });
     render(<SampleSection data={selected} />);
     const coverage = screen.getByTestId('sample-years');
-    expect(coverage.querySelectorAll('[style*="dashed"]')).toHaveLength(1);
+    expect(coverage.querySelectorAll('[data-part]')).toHaveLength(1);
   });
   it('a single coverage year still omits the year bars', () => {
     render(<SampleSection data={data({ years: [{ year: 2026, rounds: 7, partial: true }] })} />);

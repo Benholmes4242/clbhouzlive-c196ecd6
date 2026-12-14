@@ -20,49 +20,26 @@ function payload(over: Partial<ClubCourseAnalytics> = {}, outcomes: Partial<O> =
     competition: null, record_book: null, ...over,
   } as ClubCourseAnalytics;
 }
-const tiles = () => screen.getAllByTestId('how-it-plays-tile').map(t => t.textContent);
-const rows = () => screen.queryAllByTestId('how-it-plays-row').map(r => {
-  const label = r.textContent; const count = r.nextElementSibling!; const share = count.nextElementSibling!;
-  return [label, count.textContent, share.textContent];
-});
+const rows = () => screen.queryAllByTestId('how-it-plays-row').map(r => [r.querySelector('span')!.textContent, r.querySelector('b')!.textContent, r.querySelector('em')!.textContent]);
 afterEach(cleanup);
 
 describe('CB92 How it plays', () => {
-  it('Sundridge East reads its tiles, rows, note and kicker', () => {
+  it('Sundridge East reads its title, rows, note and kicker', () => {
     const d = payload(); expect(d.outcomes_total).toBe(14305);
     render(<HowItPlaysSection data={d} />);
-    expect(tiles()).toEqual(['81.7average 18-hole score', '50%of holes made in par or better', '18hardest hole; your card makes it 5']);
-    expect(rows()).toEqual([['Eagle', '18', '0.1%'], ['Birdie', '962', '7%'], ['Par', '6,210', '43%'], ['Bogey', '5,122', '36%'], ['Double +', '1,993', '14%']]);
+    expect(within(screen.getByTestId('how-it-plays')).getByRole('heading').textContent).toBe('Par is the most common score here');
+    expect(screen.queryAllByTestId('how-it-plays-tile')).toHaveLength(0);
+    expect(rows()).toEqual([['Eagle', '18', '0.1%'], ['Birdie', '962', '7%'], ['Par', '6,210', '43%'], ['Bogey', '5,122', '36%'], ['Double or worse', '1,993', '14%']]);
     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No hole in one or albatross here yet.');
-    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('14,305 HOLES');
+    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('14,305 holes');
   });
   it('an ace of 3 in 38,412 has a <0.1% row and a visible bar segment', () => {
     render(<HowItPlaysSection data={payload({}, { ace: 3, eagle: 41, birdie: 1702, par: 13240, bogey: 14117, double_plus: 9309 })} />);
-    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('38,412 HOLES');
+    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('38,412 holes');
     expect(rows()[0]).toEqual(['Hole in one', '3', '<0.1%']);
     const seg = screen.getByTestId('how-it-plays-bar').querySelector('[data-key="ace"]') as HTMLElement;
     expect(seg).not.toBeNull();
     expect(Number(seg.style.flexGrow)).toBeCloseTo(38412 * 0.006, 3);
-  });
-  it('stroke index 1 reads as your card says', () => {
-    render(<HowItPlaysSection data={payload({ holes: [{ hole_no: 4, stroke_index: 1, measured_rank: 1 }] as never })} />);
-    expect(tiles()[2]).toBe('4hardest hole, as your card says');
-  });
-  it('null stroke index reads plain hardest hole', () => {
-    render(<HowItPlaysSection data={payload({ holes: [{ hole_no: 4, stroke_index: null, measured_rank: 1 }] as never })} />);
-    expect(tiles()[2]).toBe('4hardest hole');
-  });
-  it('no full rounds gives a dash and the once-a-full-round label', () => {
-    render(<HowItPlaysSection data={payload({ complete_rounds: 0 })} />);
-    expect(tiles()[2]).toBe('–hardest hole, once a full round is in');
-  });
-  it('no rank-1 hole gives the same dash', () => {
-    render(<HowItPlaysSection data={payload({ holes: [] })} />);
-    expect(tiles()[2]).toBe('–hardest hole, once a full round is in');
-  });
-  it('null avg_gross gives a dash', () => {
-    render(<HowItPlaysSection data={payload({ avg_gross: null })} />);
-    expect(tiles()[0]).toBe('–average 18-hole score, once a full round is in');
   });
   it('zero note, one form', () => {
     render(<HowItPlaysSection data={payload({}, { ace: 1, albatross: 0, eagle: 2 })} />);
@@ -71,16 +48,17 @@ describe('CB92 How it plays', () => {
   it('zero note, three form', () => {
     render(<HowItPlaysSection data={payload({}, { eagle: 0 })} />);
     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No hole in one, albatross or eagle here yet.');
-    expect(rows().map(r => r[0])).toEqual(['Birdie', 'Par', 'Bogey', 'Double +']);
+    expect(rows().map(r => r[0])).toEqual(['Birdie', 'Par', 'Bogey', 'Double or worse']);
   });
   it('no note when all are above zero', () => {
     render(<HowItPlaysSection data={payload({}, { ace: 1, albatross: 1 })} />);
     expect(screen.queryByTestId('how-it-plays-note')).toBeNull();
-    expect(rows().map(r => r[0])).toEqual(['Hole in one', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double +']);
+    expect(rows().map(r => r[0])).toEqual(['Hole in one', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double or worse']);
   });
-  it('outcomes_total 0 draws tiles only with a dash for tile 2', () => {
+  it('outcomes_total 0 draws the kicker only', () => {
     render(<HowItPlaysSection data={payload({}, { eagle: 0, birdie: 0, par: 0, bogey: 0, double_plus: 0 })} />);
-    expect(tiles()[1]).toBe('–of holes made in par or better');
+    expect(screen.getByTestId('how-it-plays').children).toHaveLength(1);
+    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('0 holes');
     expect(screen.queryByTestId('how-it-plays-bar')).toBeNull();
     expect(rows()).toEqual([]);
     expect(screen.queryByTestId('how-it-plays-note')).toBeNull();

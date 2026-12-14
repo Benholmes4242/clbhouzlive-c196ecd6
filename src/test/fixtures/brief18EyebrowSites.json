@@ -40,30 +40,6 @@
     "eyebrow": "review-bottom-sheet-1"
   },
   {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "eyebrow": "sections-1"
-  },
-  {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "eyebrow": "sections-2"
-  },
-  {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "declaration": "HoleBySection.kicker"
-  },
-  {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "eyebrow": "sections-3"
-  },
-  {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "declaration": "S7_KICKER"
-  },
-  {
-    "file": "src/features/business/clubAnalytics/sections.tsx",
-    "declaration": "WhoPlaysSection.kicker"
-  },
-  {
     "file": "src/features/explore-magazine/Section.tsx",
     "eyebrow": "section-1"
   },

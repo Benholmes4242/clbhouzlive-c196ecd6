@@ -43,8 +43,8 @@ function payload(overrides: Partial<ClubCourseAnalytics> = {}): ClubCourseAnalyt
     handicap_bands: EAST_BANDS.map((rounds, i) => ({ label: BAND_LABELS[i], rounds, members: 2 })) as ClubCourseAnalytics['handicap_bands'],
     handicap_rounds: 1738, competition: null, record_book: null, ...overrides };
 }
-/** The share is the last cell of each three-cell row in a split grid. */
-const shareCells = (rowTestId: string) => screen.getAllByTestId(rowTestId).map(row => row.nextElementSibling?.nextElementSibling?.textContent);
+/** The share is the row's own <em> (How it plays) or <b> (the hole's four cells). */
+const shareCells = (rowTestId: string) => screen.getAllByTestId(rowTestId).map(row => (row.querySelector('em') ?? row.querySelector('b'))?.textContent);
 const whole = (labels: string[]) => labels.reduce((n, l) => n + Number(l.replace('%', '')), 0);
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -130,7 +130,7 @@ describe('Brief 196 §2 — splitShareLabels', () => {
 describe('Brief 196 §2 — the rendered splits', () => {
   it('How it plays renders the East Course labels', () => {
     render(<HowItPlaysSection data={payload()} />);
-    expect(screen.getAllByTestId('how-it-plays-row').map(el => el.textContent)).toEqual(['Eagle', 'Birdie', 'Par', 'Bogey', 'Double +']);
+    expect(screen.getAllByTestId('how-it-plays-row').map(el => el.querySelector('span')?.textContent)).toEqual(['Eagle', 'Birdie', 'Par', 'Bogey', 'Double or worse']);
     expect(shareCells('how-it-plays-row')).toEqual(['<0.1%', '5%', '35%', '39%', '21%']);
   });
   it('How it plays includes albatross and hole in one in the same split when drawn', () => {
@@ -151,7 +151,7 @@ describe('Brief 196 §2 — the rendered splits', () => {
   });
   it('Who plays here renders the East Course labels for every band', () => {
     render(<WhoPlaysSection data={payload()} />);
-    expect(screen.getAllByTestId('who-plays-row').map(row => row.lastElementChild?.textContent)).toEqual(['9%', '17%', '31%', '28%', '12%', '3%', '0.2%']);
+    expect(screen.getAllByTestId('who-plays-row').map(row => row.querySelector('[data-share]')?.textContent)).toEqual(['9%', '17%', '31%', '28%', '12%', '3%', '0.2%']);
   });
 });
 
