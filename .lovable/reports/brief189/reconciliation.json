@@ -1,0 +1,62 @@
+{
+  "before": {
+    "tests": 14146,
+    "files": 1145,
+    "source": "brief188 s1-s4"
+  },
+  "after": {
+    "tests": 14183,
+    "files": 1146,
+    "source": "brief189 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief189.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief189.test.tsx": {
+      "before": 0,
+      "after": 37,
+      "removed": [],
+      "added": [
+        "Brief 189 \u00a71 two chip groups ?filter=unreplied opens on Awaiting reply with Most recent",
+        "Brief 189 \u00a71 two chip groups ?reply still opens the reply sheet beside the two groups",
+        "Brief 189 \u00a71 two chip groups any other ?filter value opens on All",
+        "Brief 189 \u00a71 two chip groups changing the filter keeps the sort and the course; changing the course keeps both",
+        "Brief 189 \u00a71 two chip groups changing the sort keeps the filter and the course",
+        "Brief 189 \u00a71 two chip groups every chip keeps one style; the selected one differs only in its paint",
+        "Brief 189 \u00a71 two chip groups filter all with sort lowest is what the read is given",
+        "Brief 189 \u00a71 two chip groups filter all with sort recent is what the read is given",
+        "Brief 189 \u00a71 two chip groups filter unreplied with sort lowest is what the read is given",
+        "Brief 189 \u00a71 two chip groups filter unreplied with sort recent is what the read is given",
+        "Brief 189 \u00a71 two chip groups one row holds the filter group, a hairline, then the sort group",
+        "Brief 189 \u00a71 two chip groups opens with exactly one chip selected in each group: All and Most recent",
+        "Brief 189 \u00a71 two chip groups tapping the selected chip again leaves it selected",
+        "Brief 189 \u00a71 two chip groups the hairline is 1px by 18px with 4px either side",
+        "Brief 189 \u00a72 collapsed review text \"\\n\\na\\n\\n\" collapses to \"a\"",
+        "Brief 189 \u00a72 collapsed review text \"a \\n \\n b\" collapses to \"a b\"",
+        "Brief 189 \u00a72 collapsed review text \"a\\n\\nb\" collapses to \"a b\"",
+        "Brief 189 \u00a72 collapsed review text \"a\\nb\\n\\n\\nc\" collapses to \"a b c\"",
+        "Brief 189 \u00a72 collapsed review text \"a\\r\\n\\r\\nb\" collapses to \"a b\"",
+        "Brief 189 \u00a72 collapsed review text \"a\\rb\" collapses to \"a b\"",
+        "Brief 189 \u00a72 collapsed review text \"no breaks at all\" collapses to \"no breaks at all\"",
+        "Brief 189 \u00a72 collapsed review text \"one  two\" collapses to \"one  two\"",
+        "Brief 189 \u00a72 collapsed review text More is offered from the collapsed text overflowing, and not when it fits",
+        "Brief 189 \u00a72 collapsed review text More shows the text as written with its line breaks; Less collapses it again",
+        "Brief 189 \u00a72 collapsed review text a review with no line breaks reads exactly as before",
+        "Brief 189 \u00a72 collapsed review text collapsed: paragraphs read as one run with no line break, still clamped to four lines",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 0 reviews\" with none",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 1 review\"",
+        "Brief 189 \u00a73 summary line reads \"out of 10 \u00b7 9 reviews\"",
+        "Brief 189 \u00a74 who replied \"You\" follows who wrote the reply, not the viewer's role",
+        "Brief 189 \u00a74 who replied Edit and Delete stay with your own reply only",
+        "Brief 189 \u00a74 who replied a teammate's reply reads \"{business} replied \u00b7 {when}\" with the full name",
+        "Brief 189 \u00a74 who replied before the name is known a teammate's reply reads \"Replied\", never \"You replied\"",
+        "Brief 189 \u00a74 who replied the header is one line that ends in an ellipsis when it does not fit",
+        "Brief 189 \u00a74 who replied the page gives the card the business name from the business profile",
+        "Brief 189 \u00a74 who replied the when part is the same for both, including \"edited\"",
+        "Brief 189 \u00a74 who replied your own reply reads \"You replied \u00b7 {when}\""
+      ]
+    }
+  }
+}
