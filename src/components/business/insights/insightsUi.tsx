@@ -68,14 +68,17 @@ export const sharePct = (count: number, total: number): number => (total > 0 ? M
  * floor each count ÷ total × 100, then hand the leftover points, one each, to
  * the largest remainders (ties to the earlier row). Always totals exactly 100
  * when total > 0; every row is 0 when total is 0.
+ *
+ * Brief 196 — `points` and `total` are optional and default to 100 and the sum
+ * of the counts, so Insights is unchanged. Your courses passes both when some
+ * rows of a split are labelled apart (under 1%) and the rest share what is left.
  */
-export const splitShares = (counts: number[]): number[] => {
-  const total = counts.reduce((n, c) => n + c, 0);
+export const splitShares = (counts: number[], points = 100, total = counts.reduce((n, c) => n + c, 0)): number[] => {
   if (!(total > 0)) return counts.map(() => 0);
   const shares = counts.map(c => Math.floor((c * 100) / total));
   // Integer remainders (count × 100 mod total) keep ties exact.
   const order = counts.map((c, i) => ({ i, rem: (c * 100) % total })).sort((x, y) => y.rem - x.rem || x.i - y.i);
-  let left = 100 - shares.reduce((n, v) => n + v, 0);
+  let left = points - shares.reduce((n, v) => n + v, 0);
   for (let k = 0; left > 0; k += 1, left -= 1) shares[order[k % order.length].i] += 1;
   return shares;
 };

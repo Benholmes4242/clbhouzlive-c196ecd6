@@ -49,6 +49,7 @@ import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/
 import { SURFACE } from '@/lib/tokens/surface';
 import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { weekRoom } from './courseLead';
+import { splitShares } from '@/components/business/insights/insightsUi';
 import './teeSheet.css';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -160,7 +161,7 @@ export const IndexDisagreesSection: React.FC<{ data: ClubCourseAnalytics }> = ({
             <h4 style={{ margin: '14px 0 0', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: HIP.DIM }}>{rows.length === 1 ? `Plays ${direction} than its card` : `Play ${direction} than their card`}</h4>
             {rows.map((row, i) => <div key={row.holeNo} data-testid="card-against-row" data-hole={row.holeNo} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, padding: '9px 0', borderTop: i === 0 ? undefined : `1px solid ${A.SOFT}` }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: HIP.INK }}>Hole {row.holeNo} plays {ordinal(row.measuredRank)} hardest</div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: HIP.INK }}>Hole {row.holeNo} plays {row.measuredRank === 1 ? 'hardest' : `${ordinal(row.measuredRank)} hardest`}</div>
                 <div style={{ marginTop: 2, fontSize: 11.5, color: HIP.DIM }}>Your card makes it {row.strokeIndex}</div>
               </div>
               <div style={{ alignSelf: 'center', textAlign: 'right' }}>
@@ -326,6 +327,7 @@ export const HoleBySection: React.FC<{ data: ClubCourseAnalytics; businessName?:
           const t = parts ? tFor(h.avg_to_par) : null;
           const open = openHole === h.hole_no;
           const holeTotal = h.birdie_plus + h.par_count + h.bogey + h.double_plus;
+          const holeShares = open ? splitShareLabels(SPLIT_TIERS.map(tier => h[tier.key])) : [];
           return <div key={h.hole_no}>
             <button type="button" aria-label={`Hole ${h.hole_no}`} aria-expanded={open} onClick={() => setOpenHole(open ? null : h.hole_no)} style={{ display: 'grid', gridTemplateColumns: CLUB_HOLE_GRID, gap: 8, alignItems: 'center', width: '100%', padding: '6px 0', border: 'none', borderTop: `1px solid ${A.SOFT}`, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: SANS, ...FIGS }}>
               <span style={{ fontSize: 13.5, fontWeight: 700, color: HIP.INK, textAlign: 'center' }}>{h.hole_no}</span>
@@ -345,10 +347,10 @@ export const HoleBySection: React.FC<{ data: ClubCourseAnalytics; businessName?:
                 })}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 40px', rowGap: 5, columnGap: 10, marginTop: 8, fontSize: 12, alignItems: 'baseline' }}>
-                {SPLIT_TIERS.map(tier => <React.Fragment key={tier.key}>
+                {SPLIT_TIERS.map((tier, ti) => <React.Fragment key={tier.key}>
                   <div data-testid="hole-split-row" style={{ display: 'flex', gap: 8, alignItems: 'center', color: HIP.MUTE }}><i style={{ width: 8, height: 8, borderRadius: 2, background: tier.colour }} />{tier.label}</div>
                   <div style={{ color: HIP.INK, textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmt(h[tier.key])}</div>
-                  <div style={{ color: HIP.DIM, textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums' }}>{howItPlaysShare(h[tier.key], holeTotal)}</div>
+                  <div style={{ color: HIP.DIM, textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums' }}>{holeShares[ti]}</div>
                 </React.Fragment>)}
               </div>
             </div>}
@@ -383,6 +385,24 @@ export function howItPlaysShare(count: number, total: number): string {
   if (pct < 0.1) return '<0.1%';
   if (pct < 1) return `${pct.toFixed(1)}%`;
   return `${Math.round(pct)}%`;
+}
+
+/**
+ * Brief 196 — the labels of ONE split, worked out together so they total 100%.
+ * A row under 1% keeps howItPlaysShare's label exactly ('0%', '<0.1%', or one
+ * decimal). Every other row gets a whole percentage by largest remainder
+ * (splitShares): floor each true share, then hand the leftover points, one
+ * each, to the largest remainders (ties to the earlier row), so together they
+ * total 100 minus the sub-1% rows' true shares rounded to the nearest whole.
+ */
+export function splitShareLabels(counts: number[]): string[] {
+  const total = counts.reduce((n, c) => n + (c > 0 ? c : 0), 0);
+  if (!(total > 0)) return counts.map(() => '0%');
+  const small = counts.map(c => !(c > 0) || c * 100 < total);
+  const smallShare = counts.reduce((n, c, i) => n + (small[i] && c > 0 ? (c / total) * 100 : 0), 0);
+  const whole = splitShares(counts.filter((_, i) => !small[i]), 100 - Math.round(smallShare), total);
+  let k = 0;
+  return counts.map((c, i) => (small[i] ? howItPlaysShare(c, total) : `${whole[k++]}%`));
 }
 
 export function howItPlaysModel(data: ClubCourseAnalytics) {
@@ -428,6 +448,7 @@ export function howItPlaysModel(data: ClubCourseAnalytics) {
 export const HowItPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const m = howItPlaysModel(data);
   const minGrow = m.total * 0.006;
+  const shares = splitShareLabels(m.rows.map(r => r.count));
   return (
     <section data-testid="how-it-plays" style={{ background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS }}>
       <div data-eyebrow="sections-3" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', ...SECTION_EYEBROW, color: HIP.INK }}>
@@ -450,13 +471,13 @@ export const HowItPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ dat
             ))}
           </div>
           <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '1fr auto 40px', rowGap: 7, columnGap: 10, fontSize: 12.5, alignItems: 'baseline' }}>
-            {m.rows.map((r) => (
+            {m.rows.map((r, i) => (
               <React.Fragment key={r.key}>
                 <div data-testid="how-it-plays-row" style={{ color: HIP.MUTE, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <s style={{ width: 8, height: 8, borderRadius: 2, display: 'inline-block', background: r.colour, textDecoration: 'none' }} />{r.label}
                 </div>
                 <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: HIP.INK }}>{fmt(r.count)}</div>
-                <div style={{ textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums', color: HIP.DIM }}>{howItPlaysShare(r.count, m.total)}</div>
+                <div style={{ textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums', color: HIP.DIM }}>{shares[i]}</div>
               </React.Fragment>
             ))}
           </div>
@@ -686,6 +707,7 @@ export const WhoPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data 
   const lead = whoPlaysLead(bands);
   const few = new Set(lead.few);
   const max = bands.reduce((m, b) => Math.max(m, b.rounds), 0);
+  const shares = splitShareLabels(bands.map(b => b.rounds));
   return (
     <section data-testid="who-plays" style={shell}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
@@ -712,7 +734,7 @@ export const WhoPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data 
                 {w > 0 && <i style={{ display: 'block', height: '100%', width: `${w}%`, background: isFew ? HIP.DIM : HIP.INK }} />}
               </span>
               <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right', color: isFew ? HIP.DIM : HIP.INK }}>{fmt(b.rounds)}</span>
-              <span style={{ fontSize: 11.5, textAlign: 'right', color: HIP.DIM, fontVariantNumeric: 'tabular-nums' }}>{howItPlaysShare(b.rounds, T)}</span>
+              <span style={{ fontSize: 11.5, textAlign: 'right', color: HIP.DIM, fontVariantNumeric: 'tabular-nums' }}>{shares[i]}</span>
             </div>
           );
         })}

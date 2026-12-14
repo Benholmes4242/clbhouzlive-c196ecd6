@@ -409,7 +409,7 @@ export default function ClubAnalyticsPage() {
             options={courses.map((c) => ({
               id: c.course_id,
               label: courseNameWithinClub(c.course_name),
-              value: c.rounds,
+              value: c.rounds?.toLocaleString('en-GB'),
             }))}
             value={selected.course_id}
             onChange={setSelectedId}
