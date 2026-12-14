@@ -1,0 +1,418 @@
+[
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('saw above 0 keeps the saw variant, the opened clause and the top post', () => {\n    const c = funnel(mk(40, 7, 11, 1));\n    expect(c.querySelector('[data-variant=\"saw\"]')!.getAttribute('data-count')).toBe('40');\n    expect(c.querySelector('[data-opened]')!.getAttribute('data-opened')).toBe('7');\n    expect(c.querySelector('[data-top-post]')).not.toBeNull();\n    expect(c.querySelector('[data-variant=\"none\"], [data-variant=\"opened\"], [data-variant=\"acted\"]')).toBeNull();\n  });\n",
+  "new": "  it('saw above 0 keeps the saw variant and the opened clause; the top-post clause is gone', () => {\n    const c = funnel(mk(40, 7, 11, 1));\n    expect(c.querySelector('[data-variant=\"saw\"]')!.getAttribute('data-count')).toBe('40');\n    expect(c.querySelector('[data-opened]')!.getAttribute('data-opened')).toBe('7');\n    expect(c.querySelector('[data-top-post]')).toBeNull();\n    expect(c.querySelector('[data-variant=\"none\"], [data-variant=\"opened\"], [data-variant=\"acted\"]')).toBeNull();\n  });\n",
+  "group": "B",
+  "why": "§1: the top-post clause is removed from the headline.",
+  "test": "Brief 192 §1 headline › saw above 0 keeps the saw variant, the opened clause and the top post"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('no posted days: the legend row and the visits item stay, the posts item is absent', () => {\n    const c = cards([]);\n    expect(c.querySelector('.insights-visits-legend')).not.toBeNull();\n    expect(c.querySelector('.insights-visits-legend [data-legend=\"visits\"] .insights-visits-square')).not.toBeNull();\n    expect(c.querySelector('[data-legend=\"posts\"]')).toBeNull();\n    expect(c.querySelector('.insights-visits-ring')).toBeNull();\n    expect(used('visits.legendPosts')).toBe(false);\n  });\n",
+  "new": "  it('no posted days: the legend row and the visits item stay, the posts item is absent', () => {\n    const c = cards([]);\n    expect(c.querySelector('.ins-legend')).not.toBeNull();\n    expect(c.querySelector('.ins-legend [data-legend=\"visits\"] .ins-sq')).not.toBeNull();\n    expect(c.querySelector('[data-legend=\"posts\"]')).toBeNull();\n    expect(c.querySelector('.ins-rg')).toBeNull();\n    expect(used('visits.legendPosts')).toBe(false);\n  });\n",
+  "group": "A",
+  "why": "§0/§3: the legend is restyled to the mock; same elements, new style names.",
+  "test": "Brief 192 §2 visits legend › no posted days: the legend row and the visits item stay, the posts item is absent"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('one posted day inside the chart: the posts item is present with its ring', () => {\n    const c = cards(['2026-10-13T10:00:00Z']);\n    expect(c.querySelector('[data-day=\"2026-10-13\"] [data-posts=\"1\"]')).not.toBeNull();\n    expect(c.querySelector('.insights-visits-legend [data-legend=\"posts\"] .insights-visits-ring')).not.toBeNull();\n    expect(c.querySelector('[data-legend=\"visits\"]')).not.toBeNull();\n  });\n",
+  "new": "  it('one posted day inside the chart: the posts item is present with its ring', () => {\n    const c = cards(['2026-10-13T10:00:00Z']);\n    expect(c.querySelector('[data-day=\"2026-10-13\"] [data-posts=\"1\"]')).not.toBeNull();\n    expect(c.querySelector('.ins-legend [data-legend=\"posts\"] .ins-rg')).not.toBeNull();\n    expect(c.querySelector('[data-legend=\"visits\"]')).not.toBeNull();\n  });\n",
+  "group": "A",
+  "why": "§0/§3: as above.",
+  "test": "Brief 192 §2 visits legend › one posted day inside the chart: the posts item is present with its ring"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());\n",
+  "new": "    await waitFor(() => expect(container.querySelector('[data-block=\"who\"]')).not.toBeNull());\n",
+  "group": "C",
+  "why": "§5: Your golfers is now the Who they are block and has no title; the helper waits for the block.",
+  "test": "Brief 192 §3 and §4 Your golfers › (shared card helper)"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('29/26/18/7 of 80 is the biggest group, not most', async () => {\n    const c = await card(audience([b(0, 0, 29), b(1, 1, 26), b(2, 2, 18), b(3, 3, 7)], 80));\n    const title = c.querySelector('[data-title]')!;\n    expect(title.getAttribute('data-title')).toBe('biggest');\n    expect(title.getAttribute('data-band')).toBe('Plus to 5');\n    expect(last('golfers.titleBiggest')?.o).toMatchObject({ band: 'plus to 5' });\n    expect(used('golfers.titleMost')).toBe(false);\n  });\n  it('30/10/5 of 45 is most', async () => {\n    const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));\n    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');\n    expect(last('golfers.titleMost')?.o).toMatchObject({ band: 'plus to 5' });\n    expect(used('golfers.titleBiggest')).toBe(false);\n  });\n  it('exactly half (13 of 26) is the biggest group', async () => {\n    const c = await card(audience([b(0, 1, 13), b(2, 2, 8), b(3, 3, 5)], 26));\n    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');\n    expect(c.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');\n  });\n  it('one more than half (14 of 27) is most', async () => {\n    const c = await card(audience([b(0, 1, 14), b(2, 2, 8), b(3, 3, 5)], 27));\n    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');\n  });\n",
+  "new": "",
+  "group": "D",
+  "why": "§5: \"The old Most play off… / biggest group title is not shown.\" The title these four cases test no longer exists.",
+  "test": "Brief 192 §3 and §4 Your golfers › 29/26/18/7 of 80 is the biggest group, not most; 30/10/5 of 45 is most; exactly half (13 of 26) is the biggest group; one more than half (14 of 27) is most"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay', async () => {\n    const c = await card(audience([b(0, 3, 10)], 10));\n    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');\n    expect(c.querySelector('[data-rows=\"bands\"]')).toBeNull();\n    expect(used('golfers.handicapsKicker')).toBe(false);\n    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(1);\n    expect(c.querySelectorAll('[data-tile]')).toHaveLength(2);\n    expect(c.querySelectorAll('[data-rows=\"regions\"] .insights-audience-row')).toHaveLength(2);\n    expect(c.querySelector('.insights-audience-fine')).not.toBeNull();\n  });\n",
+  "new": "  it('one band: no Their handicaps kicker or rows; tiles, regions and fine print stay', async () => {\n    const c = await card(audience([b(0, 3, 10)], 10));\n    expect(c.querySelector('[data-rows=\"bands\"]')).toBeNull();\n    expect(used('golfers.handicapsKicker')).toBe(false);\n    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(1);\n    expect(c.querySelectorAll('[data-tile]')).toHaveLength(2);\n    expect(c.querySelectorAll('[data-rows=\"regions\"] .ins-hb')).toHaveLength(2);\n    expect(c.querySelector('[data-fine=\"who\"]')).not.toBeNull();\n  });\n",
+  "group": "C",
+  "why": "§5: no title; sub-headings, rows and fine print take the shared mock styles.",
+  "test": "Brief 192 §3 and §4 Your golfers › one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('three bands: the kicker and every band row render', async () => {\n    const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));\n    expect(c.querySelectorAll('[data-rows=\"bands\"] .insights-audience-row')).toHaveLength(3);\n    expect(used('golfers.handicapsKicker')).toBe(true);\n    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(2);\n  });\n",
+  "new": "  it('three bands: the kicker and every band row render', async () => {\n    const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));\n    expect(c.querySelectorAll('[data-rows=\"bands\"] .ins-hb')).toHaveLength(3);\n    expect(used('golfers.handicapsKicker')).toBe(true);\n    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(2);\n  });\n",
+  "group": "A",
+  "why": "§0/§5: rows and sub-headings take the shared mock styles.",
+  "test": "Brief 192 §3 and §4 Your golfers › three bands: the kicker and every band row render"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('two bands still render their rows', async () => {\n    const c = await card(audience([b(0, 1, 6), b(2, 3, 5)], 11));\n    expect(c.querySelectorAll('[data-rows=\"bands\"] .insights-audience-row')).toHaveLength(2);\n  });\n",
+  "new": "  it('two bands still render their rows', async () => {\n    const c = await card(audience([b(0, 1, 6), b(2, 3, 5)], 11));\n    expect(c.querySelectorAll('[data-rows=\"bands\"] .ins-hb')).toHaveLength(2);\n  });\n",
+  "group": "A",
+  "why": "§0/§5: as above.",
+  "test": "Brief 192 §3 and §4 Your golfers › two bands still render their rows"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('a row older than the period adds the second sentence inside the same paragraph', async () => {\n    const c = await card([row('a', 9, 3), row('b', 4, 50)]);\n    const fine = c.querySelector('.insights-posts-fine')!;\n    expect(fine.getAttribute('data-fine')).toBe('reached');\n    expect(fine.querySelector('[data-fine-older]')).not.toBeNull();\n    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(1);\n    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 30 });\n  });\n",
+  "new": "  it('a row older than the period says so on its own row, not in the fine print', async () => {\n    const c = await card([row('a', 9, 3), row('b', 4, 50)]);\n    expect(c.querySelector('[data-fine]')!.getAttribute('data-fine')).toBe('reached');\n    expect(c.querySelector('[data-post-row=\"b\"]')!.hasAttribute('data-older')).toBe(true);\n    expect(c.querySelector('[data-post-row=\"a\"]')!.hasAttribute('data-older')).toBe(false);\n    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(0);\n    expect(used('posts.fineOlder')).toBe(false);\n    expect(used('posts.olderPost')).toBe(true);\n  });\n",
+  "group": "B",
+  "why": "§4: \"The Brief 192 §5 fine-print sentence (data-fine-older) is removed: the row label replaces it.\"",
+  "test": "Brief 192 §5 Your posts fine print › a row older than the period adds the second sentence inside the same paragraph"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('the period is the picker: 10 days old is older in a 7-day view', async () => {\n    const c = await card([row('a', 9, 10)], 7);\n    expect(c.querySelector('[data-fine-older]')).not.toBeNull();\n    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 7 });\n  });\n",
+  "new": "  it('the period is the picker: 10 days old is older in a 7-day view', async () => {\n    const c = await card([row('a', 9, 10)], 7);\n    expect(c.querySelector('[data-post-row=\"a\"]')!.hasAttribute('data-older')).toBe(true);\n    expect(c.querySelector('[data-fine-older]')).toBeNull();\n  });\n",
+  "group": "B",
+  "why": "§4: as above; the period rule now shows on the row.",
+  "test": "Brief 192 §5 Your posts fine print › the period is the picker: 10 days old is older in a 7-day view"
+ },
+ {
+  "file": "src/test/brief192.test.tsx",
+  "old": "  it('the kicker is one label with no rounds count', async () => {\n    const c = await card();\n    expect(c.querySelector('[data-total]')).toBeNull();\n    expect(c.querySelector('.insights-course-kicker')!.children).toHaveLength(1);\n    expect(used('courseCard.rounds')).toBe(false);\n    expect(c.querySelector('[data-title=\"rounds\"]')).not.toBeNull();\n    expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });\n  });\n",
+  "new": "  it('the kicker is one label with no rounds count', async () => {\n    const c = await card();\n    expect(c.querySelector('[data-total]')).toBeNull();\n    expect(c.querySelector('[data-card=\"course\"] .insights-visits-kicker')!.children).toHaveLength(1);\n    expect(used('courseCard.rounds')).toBe(false);\n    expect(c.querySelector('[data-title=\"rounds\"]')).not.toBeNull();\n    expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });\n  });\n",
+  "group": "A",
+  "why": "§0/§7: the course kicker uses the shared kicker row.",
+  "test": "Brief 192 §6 On the course › the kicker is one label with no rounds count"
+ },
+ {
+  "file": "src/test/businessHeadingCanon.test.tsx",
+  "old": "  it('an Insights panel eyebrow and title sit at canon with the 5px gap', () => {\n    expect(usesVars(rule(index, '.insights-visits-kicker'), 'eyebrow')).toBe(true);\n    const title = rule(index, '.insights-reviews-title');\n    expect(usesVars(title, 'title')).toBe(true);\n    expect(title).toMatch(/margin:\\s*var\\(--section-title-gap,\\s*5px\\)\\s+0\\s+0/);\n  });\n",
+  "new": "  it('an Insights panel eyebrow sits at canon; its title takes the Brief 194 mock values', () => {\n    expect(usesVars(rule(index, '.insights-visits-kicker'), 'eyebrow')).toBe(true);\n    const title = rule(index, '.ins-title');\n    expect(title).toMatch(/margin:\\s*10px\\s+0\\s+0/);\n    expect(title).toMatch(/font-size:\\s*20px/);\n    expect(title).toMatch(/font-weight:\\s*700/);\n    expect(title).toMatch(/line-height:\\s*1\\.25/);\n    expect(title).toMatch(/letter-spacing:\\s*0\\s*(;|$)/);\n  });\n",
+  "group": "B",
+  "why": "§0: \"Card title (h3): margin-top 10, 20px/700, line-height 1.25\" and \"Letter spacing 0 on titles\". This departs from the Brief 12 title canon (21px / -0.035em / 1.05, 5px gap) for Insights card titles only; the eyebrow stays at canon.",
+  "test": "Brief 12 business heading canon › an Insights panel eyebrow and title sit at canon with the 5px gap"
+ },
+ {
+  "file": "src/test/cb82InsightsFunnel.test.tsx",
+  "old": "  it('top-post line cuts at 40 characters with …', () => {\n    const long = 'abcdefghij'.repeat(5);\n    const { container } = renderFunnel(mk({ top: long }));\n    expect(container.querySelector('[data-top-post]')!.getAttribute('data-top-post')).toBe(`${long.slice(0, 40)}…`);\n    expect(clipPreview('short')).toBe('short');\n    expect(clipPreview('x'.repeat(40))).toBe('x'.repeat(40));\n  });\n",
+  "new": "  it('clipPreview cuts at 40 characters with …; the headline no longer prints the top post', () => {\n    const long = 'abcdefghij'.repeat(5);\n    const { container } = renderFunnel(mk({ top: long }));\n    expect(container.querySelector('[data-top-post]')).toBeNull();\n    expect(clipPreview(long)).toBe(`${long.slice(0, 40)}…`);\n    expect(clipPreview('short')).toBe('short');\n    expect(clipPreview('x'.repeat(40))).toBe('x'.repeat(40));\n  });\n",
+  "group": "B",
+  "why": "§1: the top-post clause is removed from the headline; the 40-character rule stays tested on its pure helper.",
+  "test": "CB82 headline › top-post line cuts at 40 characters with …"
+ },
+ {
+  "file": "src/test/cb82InsightsFunnel.test.tsx",
+  "old": "  it('no visits sub-line at 0', () => {\n    const { container } = renderFunnel(mk({ visits: 0 }));\n    expect(container.querySelector('[data-row=\"opened\"] [data-sub]')).toBeNull();\n  });\n",
+  "new": "  it('the opened row keeps its sub-line at 0 visits', () => {\n    const { container } = renderFunnel(mk({ visits: 0 }));\n    expect(container.querySelector('[data-row=\"opened\"] [data-sub]')).not.toBeNull();\n    expect(container.querySelectorAll('[data-sub]')).toHaveLength(4);\n  });\n",
+  "group": "B",
+  "why": "§2: Opened now reads \"no visits\" at 0, so every row keeps a sub-line.",
+  "test": "CB82 rows › no visits sub-line at 0"
+ },
+ {
+  "file": "src/test/cb82InsightsFunnel.test.tsx",
+  "old": "    expect(container.querySelector('[data-card=\"sources\"]')).not.toBeNull();\n",
+  "new": "    expect(container.querySelector('[data-card=\"visits\"] [data-block=\"sources\"]')).not.toBeNull();\n",
+  "group": "C",
+  "why": "§3/§10: How they found you is a block inside the visits card.",
+  "test": "CB82 page › OVERVIEW card is gone and the other cards still render"
+ },
+ {
+  "file": "src/test/cb831InsightsPostCount.test.tsx",
+  "old": "  return container.querySelector('.insights-visits-note')?.textContent;\n",
+  "new": "  return container.querySelector('[data-card=\"visits\"] [data-post-relation]')?.textContent;\n",
+  "group": "A",
+  "why": "§0/§3: the busiest line takes the shared plain-line style; one helper line fixes all seven cases (wording unchanged).",
+  "test": "CB83.1 busiest-day post counts › all 7 cases (shared sentence helper)"
+ },
+ {
+  "file": "src/test/cb83InsightsLoading.test.tsx",
+  "old": "  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing both cards', async read => {\n    state[read] = { ...state[read], isFetched: false };\n    const view = render(<InsightsVisitsSection businessId=\"b1\" range=\"30d\" />);\n    expect(view.container.querySelector('[data-card]')).toBeNull();\n    state[read] = { ...state[read], isFetched: true }; view.rerender(<InsightsVisitsSection businessId=\"b1\" range=\"30d\" />);\n    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(2));\n  });\n",
+  "new": "  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing the card', async read => {\n    state[read] = { ...state[read], isFetched: false };\n    const view = render(<InsightsVisitsSection businessId=\"b1\" range=\"30d\" />);\n    expect(view.container.querySelector('[data-card]')).toBeNull();\n    state[read] = { ...state[read], isFetched: true }; view.rerender(<InsightsVisitsSection businessId=\"b1\" range=\"30d\" />);\n    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(1));\n  });\n",
+  "group": "C",
+  "why": "§3: one card now holds the chart and How they found you.",
+  "test": "CB83 complete snapshots › waits for the insights / funnel / posts read before drawing both cards (3 cases)"
+ },
+ {
+  "file": "src/test/cb83InsightsVisits.test.tsx",
+  "old": "  it('no sources card when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-card=\"sources\"]')).toBeNull());\n",
+  "new": "  it('no sources block when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-block=\"sources\"]')).toBeNull());\n",
+  "group": "E",
+  "why": "Passes today but no longer tests anything: the sources card became a block (§3/§10).",
+  "test": "CB83 … › no sources card when the funnel has no visits"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('renders the returned bands exactly, in order, with fills against the largest', async () => {\n    const { container } = renderCard(audience());\n    await waitFor(() => expect(container.querySelector('[data-card=\"audience\"]')).not.toBeNull());\n    expect(container.querySelector('[data-card=\"audience\"]')!.getAttribute('data-state')).toBe('ready');\n    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');\n    expect(container.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');\n    const rows = [...container.querySelectorAll('[data-rows=\"bands\"] .insights-audience-row')];\n    expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);\n    expect(rows.map(r => r.getAttribute('data-count'))).toEqual(['13', '8', '5']);\n    const fills = rows.map(r => (r.querySelector('i') as HTMLElement).style.width);\n    expect(fills[0]).toBe('100%');\n    expect(parseFloat(fills[1])).toBeCloseTo((8 / 13) * 100, 1);\n  });\n",
+  "new": "  it('renders the returned bands exactly, in order, with fills against the largest', async () => {\n    const { container } = renderCard(audience());\n    await waitFor(() => expect(container.querySelector('[data-block=\"who\"]')).not.toBeNull());\n    expect(container.querySelector('[data-block=\"who\"]')!.getAttribute('data-state')).toBe('ready');\n    expect(container.querySelector('[data-title]')).toBeNull();\n    const rows = [...container.querySelectorAll('[data-rows=\"bands\"] .ins-hb')];\n    expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);\n    expect(rows.map(r => r.getAttribute('data-count'))).toEqual(['13', '8', '5']);\n    const fills = rows.map(r => (r.querySelector('i') as HTMLElement).style.width);\n    expect(fills[0]).toBe('100%');\n    expect(parseFloat(fills[1])).toBeCloseTo((8 / 13) * 100, 1);\n  });\n",
+  "group": "C",
+  "why": "§5/§10: the card is the Who they are block (data-block=\"who\") with no title.",
+  "test": "CB84 ready card › renders the returned bands exactly, in order, with fills against the largest"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('one band only switches the title to the one-band variant', async () => {\n    const { container } = renderCard(audience({ bands: [{ from: 0, to: 3, count: 26 }] }));\n    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());\n    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');\n  });\n",
+  "new": "",
+  "group": "D",
+  "why": "§5: the title no longer exists, so there is no one-band title variant. (One band drawing no bands block stays covered by brief192 and brief194.)",
+  "test": "CB84 ready card › one band only switches the title to the one-band variant"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere', async () => {\n    const { container } = renderCard(audience());\n    await waitFor(() => expect(container.querySelector('[data-rows=\"regions\"]')).not.toBeNull());\n    const rows = [...container.querySelectorAll('[data-rows=\"regions\"] .insights-audience-row')];\n    expect(rows.map(r => r.getAttribute('data-region'))).toEqual(['Kent', 'Surrey', 'Northern Ireland', 'elsewhere']);\n    const last = rows[3];\n    expect(last.hasAttribute('data-elsewhere')).toBe(true);\n    expect((last.querySelector('i') as HTMLElement).style.width).toBe('100%');\n  });\n",
+  "new": "  it('regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere', async () => {\n    const { container } = renderCard(audience());\n    await waitFor(() => expect(container.querySelector('[data-rows=\"regions\"]')).not.toBeNull());\n    const rows = [...container.querySelectorAll('[data-rows=\"regions\"] .ins-hb')];\n    expect(rows.map(r => r.getAttribute('data-region'))).toEqual(['Kent', 'Surrey', 'Northern Ireland', 'elsewhere']);\n    const last = rows[3];\n    expect(last.hasAttribute('data-elsewhere')).toBe(true);\n    expect((last.querySelector('i') as HTMLElement).style.width).toBe('100%');\n  });\n",
+  "group": "A",
+  "why": "§0/§5: rows take the shared bar-row style.",
+  "test": "CB84 ready card › regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('Elsewhere is omitted when 0', async () => {\n    const { container } = renderCard(audience({ elsewhere: 0 }));\n    await waitFor(() => expect(container.querySelector('[data-rows=\"regions\"]')).not.toBeNull());\n    expect(container.querySelector('[data-region=\"elsewhere\"]')).toBeNull();\n    expect(container.querySelectorAll('[data-rows=\"regions\"] .insights-audience-row')).toHaveLength(3);\n  });\n",
+  "new": "  it('Elsewhere is omitted when 0', async () => {\n    const { container } = renderCard(audience({ elsewhere: 0 }));\n    await waitFor(() => expect(container.querySelector('[data-rows=\"regions\"]')).not.toBeNull());\n    expect(container.querySelector('[data-region=\"elsewhere\"]')).toBeNull();\n    expect(container.querySelectorAll('[data-rows=\"regions\"] .ins-hb')).toHaveLength(3);\n  });\n",
+  "group": "A",
+  "why": "§0/§5: as above.",
+  "test": "CB84 ready card › Elsewhere is omitted when 0"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('the whole regions block is absent when elsewhere is null', async () => {\n    const { container } = renderCard(audience({ elsewhere: null }));\n    await waitFor(() => expect(container.querySelector('[data-card=\"audience\"]')).not.toBeNull());\n    expect(container.querySelector('[data-rows=\"regions\"]')).toBeNull();\n    expect(container.querySelector('[data-rows=\"bands\"]')).not.toBeNull();\n  });\n",
+  "new": "  it('the whole regions block is absent when elsewhere is null', async () => {\n    const { container } = renderCard(audience({ elsewhere: null }));\n    await waitFor(() => expect(container.querySelector('[data-block=\"who\"]')).not.toBeNull());\n    expect(container.querySelector('[data-rows=\"regions\"]')).toBeNull();\n    expect(container.querySelector('[data-rows=\"bands\"]')).not.toBeNull();\n  });\n",
+  "group": "C",
+  "why": "§5/§10: block, not card.",
+  "test": "CB84 ready card › the whole regions block is absent when elsewhere is null"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('not_enough renders the inset, the lead variant and the progress fill', async () => {\n    const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 6, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(container.querySelector('[data-state=\"not_enough\"]')).not.toBeNull());\n    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('not-enough');\n    expect(container.querySelector('.insights-audience-wait')!.getAttribute('data-with-handicap')).toBe('6');\n    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('60%');\n    expect(container.querySelector('[data-tile=\"handicap\"]')).toBeNull();\n  });\n",
+  "new": "  it('not_enough renders the inset, the lead variant and the progress fill', async () => {\n    const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 6, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(container.querySelector('[data-state=\"not_enough\"]')).not.toBeNull());\n    expect(container.querySelector('[data-title]')).toBeNull();\n    expect(container.querySelector('.ins-wait')!.getAttribute('data-with-handicap')).toBe('6');\n    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('60%');\n    expect(container.querySelector('[data-tile=\"handicap\"]')).toBeNull();\n  });\n",
+  "group": "C",
+  "why": "§5: not_enough is the wait panel with no title.",
+  "test": "CB84 not_enough and none › not_enough renders the inset, the lead variant and the progress fill"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('not_enough at 0 uses the zero lead and an empty fill', async () => {\n    const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(container.querySelector('[data-state=\"not_enough\"]')).not.toBeNull());\n    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('0%');\n  });\n",
+  "new": "  it('not_enough at 0 uses the zero lead and an empty fill', async () => {\n    const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(container.querySelector('[data-state=\"not_enough\"]')).not.toBeNull());\n    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('0%');\n  });\n",
+  "group": "A",
+  "why": "§0/§5: progress track takes the mock style.",
+  "test": "CB84 not_enough and none › not_enough at 0 uses the zero lead and an empty fill"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('none renders no card', async () => {\n    const { container } = renderCard(audience({ state: 'none', followers_total: 0, with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(rpc).toHaveBeenCalled());\n    await new Promise((r) => setTimeout(r, 20));\n    expect(container.querySelector('[data-card=\"audience\"]')).toBeNull();\n    expect(container.querySelector('section')).toBeNull();\n",
+  "new": "  it('none renders no card', async () => {\n    const { container } = renderCard(audience({ state: 'none', followers_total: 0, with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));\n    await waitFor(() => expect(rpc).toHaveBeenCalled());\n    await new Promise((r) => setTimeout(r, 20));\n    expect(container.querySelector('[data-block=\"who\"]')).toBeNull();\n    expect(container.querySelector('section')).toBeNull();\n",
+  "group": "E",
+  "why": "Passes today but no longer tests anything (§5/§10).",
+  "test": "CB84 not_enough and none › none renders no card"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('a failed read renders no card', async () => {\n    rpc.mockResolvedValue({ data: null, error: { code: '42501' } });\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const { container } = render(\n      <QueryClientProvider client={qc}><InsightsAudienceSection businessId=\"b1\" businessName=\"Pro Shop\" /></QueryClientProvider>,\n    );\n    await waitFor(() => expect(rpc).toHaveBeenCalled());\n    await new Promise(r => setTimeout(r, 20));\n    expect(container.querySelector('[data-card=\"audience\"]')).toBeNull();\n  });\n",
+  "new": "  it('a failed read renders no card', async () => {\n    rpc.mockResolvedValue({ data: null, error: { code: '42501' } });\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const { container } = render(\n      <QueryClientProvider client={qc}><InsightsAudienceSection businessId=\"b1\" businessName=\"Pro Shop\" /></QueryClientProvider>,\n    );\n    await waitFor(() => expect(rpc).toHaveBeenCalled());\n    await new Promise(r => setTimeout(r, 20));\n    expect(container.querySelector('[data-block=\"who\"]')).toBeNull();\n  });\n",
+  "group": "E",
+  "why": "Passes today but no longer tests anything (§5/§10).",
+  "test": "CB84 not_enough and none › a failed read renders no card"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  beforeEach(() => {\n    rpc.mockClear();\n    rpc.mockImplementation((name: string) => {\n      if (name === 'get_business_audience') return Promise.resolve({ data: audience(), error: null });\n      if (name === 'get_business_insights_funnel') {\n        return Promise.resolve({\n          data: { period_days: 30, saw: { value: 1, prev: 1 }, opened: { value: 1, prev: 1, visits: 1 }, followed: { value: 1, prev: 1, total: 1 }, tapped: { value: 1, prev: 1 }, top_post: null },\n          error: null,\n        });\n      }\n      return Promise.resolve({ data: {}, error: null });\n    });\n",
+  "new": "  beforeEach(() => {\n    rpc.mockClear();\n    rpc.mockImplementation((name: string) => {\n      if (name === 'get_business_audience') return Promise.resolve({ data: audience(), error: null });\n      if (name === 'get_business_followers') return Promise.resolve({ data: { total: 94, followers: 94, new: 1, prev: 1 }, error: null });\n      if (name === 'get_business_insights_funnel') {\n        return Promise.resolve({\n          data: { period_days: 30, saw: { value: 1, prev: 1 }, opened: { value: 1, prev: 1, visits: 1 }, followed: { value: 1, prev: 1, total: 1 }, tapped: { value: 1, prev: 1 }, top_post: null },\n          error: null,\n        });\n      }\n      return Promise.resolve({ data: {}, error: null });\n    });\n",
+  "group": "C",
+  "why": "§5: Who they are sits inside Your followers, which draws it only when the business has followers; the page fixture needs a followers read.",
+  "test": "CB84 page › (shared rpc fixture)"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('the old \"Who\\'s viewing you\" card is gone; the other cards still render', async () => {\n    const { container } = renderPage();\n    await waitFor(() => expect(container.querySelector('[data-card=\"audience\"]')).not.toBeNull());\n    expect(container.querySelector('[data-card=\"audience\"]')!.getAttribute('data-state')).toBe('ready');\n    await waitFor(() => expect(container.querySelector('[data-card=\"visits\"]')).not.toBeNull());\n  });\n",
+  "new": "  it('the old \"Who\\'s viewing you\" card is gone; the other cards still render', async () => {\n    const { container } = renderPage();\n    await waitFor(() => expect(container.querySelector('[data-card=\"followers\"] [data-block=\"who\"]')).not.toBeNull());\n    expect(container.querySelector('[data-block=\"who\"]')!.getAttribute('data-state')).toBe('ready');\n    expect(container.querySelector('[data-card=\"audience\"]')).toBeNull();\n    await waitFor(() => expect(container.querySelector('[data-card=\"visits\"]')).not.toBeNull());\n  });\n",
+  "group": "C",
+  "why": "§0/§5: Your golfers is no longer a card of its own.",
+  "test": "CB84 page › the old \"Who's viewing you\" card is gone; the other cards still render"
+ },
+ {
+  "file": "src/test/cb84InsightsAudience.test.tsx",
+  "old": "  it('the card does not refetch when the 7/30/90 picker changes', async () => {\n    const { container, getByText } = renderPage();\n    await waitFor(() => expect(container.querySelector('[data-card=\"audience\"]')).not.toBeNull());\n    const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;\n    expect(calls()).toBe(1);\n    fireEvent.click(getByText('7 days'));\n    fireEvent.click(getByText('90 days'));\n    await new Promise(r => setTimeout(r, 20));\n    expect(calls()).toBe(1);\n  });\n",
+  "new": "  it('the card does not refetch when the 7/30/90 picker changes', async () => {\n    const { container, getByText } = renderPage();\n    await waitFor(() => expect(container.querySelector('[data-block=\"who\"]')).not.toBeNull());\n    const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;\n    expect(calls()).toBe(1);\n    fireEvent.click(getByText('7 days'));\n    fireEvent.click(getByText('90 days'));\n    await new Promise(r => setTimeout(r, 20));\n    expect(calls()).toBe(1);\n  });\n",
+  "group": "C",
+  "why": "§5/§10: block, not card.",
+  "test": "CB84 page › the card does not refetch when the 7/30/90 picker changes"
+ },
+ {
+  "file": "src/test/cb85InsightsPosts.test.tsx",
+  "old": "  it('nothing posted uses the period key and drops the right kicker', async () => {\n    const { container } = renderSection(payload([]), { days: 7 });\n    const c = await card(container);\n    expect(c.dataset.title).toBe('nothing');\n    expect(lastCall('titleNothing_7')).toBeTruthy();\n    expect(c.querySelector('[data-kicker-right]')).toBeNull();\n    expect(c.querySelector('.insights-posts-fine')).toBeNull();\n  });\n",
+  "new": "  it('never posted uses the never title and drops the right kicker', async () => {\n    const { container } = renderSection(payload([]), { days: 7 });\n    const c = await card(container);\n    expect(c.dataset.title).toBe('nothing');\n    expect(lastCall('titleNever')).toBeTruthy();\n    expect(lastCall('titleNothing_7')).toBeUndefined();\n    expect(c.querySelector('[data-kicker-right]')).toBeNull();\n    expect(c.querySelector('[data-fine]')).toBeNull();\n  });\n",
+  "group": "B",
+  "why": "§4: no posts and no last post now reads \"You haven't posted yet\"; the period title is kept for a business that has posted before.",
+  "test": "CB85 title › nothing posted uses the period key and drops the right kicker"
+ },
+ {
+  "file": "src/test/cb85InsightsPosts.test.tsx",
+  "old": "  it('no line at four rows', async () => {\n    const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1)]));\n    expect((await card(container)).querySelector('.insights-posts-more')).toBeNull();\n  });\n",
+  "new": "  it('no line at four rows', async () => {\n    const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1)]));\n    expect((await card(container)).querySelector('[data-fold]')).toBeNull();\n  });\n",
+  "group": "E",
+  "why": "Passes today but no longer tests anything: the fold row took the mock style (§0/§4).",
+  "test": "CB85 fold › no line at four rows"
+ },
+ {
+  "file": "src/test/cb85InsightsPosts.test.tsx",
+  "old": "  it('singular counts reach the strings', async () => {\n    const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1), row('e', 0)]));\n    const m = (await card(container)).querySelector('.insights-posts-more') as HTMLElement;\n    expect(m.dataset.fold).toBe('all-zero');\n    expect(lastCall('foldAllZero')?.o?.count).toBe(1);\n  });\n",
+  "new": "  it('singular counts reach the strings', async () => {\n    const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1), row('e', 0)]));\n    const m = (await card(container)).querySelector('[data-fold]') as HTMLElement;\n    expect(m.dataset.fold).toBe('all-zero');\n    expect(lastCall('foldAllZero')?.o?.count).toBe(1);\n  });\n",
+  "group": "A",
+  "why": "§0/§4: the fold row takes the mock style.",
+  "test": "CB85 fold › singular counts reach the strings"
+ },
+ {
+  "file": "src/test/cb85InsightsPosts.test.tsx",
+  "old": "  it('mixed passes n and z; Show / Show fewer; period change collapses', async () => {\n    const posts = [row('a', 9), row('b', 8), row('c', 7), row('d', 6), row('e', 5), row('f', 0), row('g', 0)];\n    const v = renderSection(payload(posts));\n    const c = await card(v.container);\n    const m = () => c.querySelector('.insights-posts-more') as HTMLElement;\n    expect(m().dataset.fold).toBe('mixed');\n    expect(lastCall('foldMixed')?.o).toMatchObject({ n: '3', z: '2' });\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(7);\n    expect(m().dataset.fold).toBe('open');\n    expect(m().querySelector('span')?.textContent).toBe('');\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    v.rerenderDays(90);\n    await waitFor(() => expect(v.container.querySelectorAll('[data-post-row]')).toHaveLength(4));\n  });\n",
+  "new": "  it('mixed passes n and z; Show / Show fewer; period change collapses', async () => {\n    const posts = [row('a', 9), row('b', 8), row('c', 7), row('d', 6), row('e', 5), row('f', 0), row('g', 0)];\n    const v = renderSection(payload(posts));\n    const c = await card(v.container);\n    const m = () => c.querySelector('[data-fold]') as HTMLElement;\n    expect(m().dataset.fold).toBe('mixed');\n    expect(lastCall('foldMixed')?.o).toMatchObject({ n: '3', z: '2' });\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(7);\n    expect(m().dataset.fold).toBe('open');\n    expect(m().querySelector('span')?.textContent).toBe('');\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);\n    fireEvent.click(c.querySelector('[data-fold-toggle]')!);\n    v.rerenderDays(90);\n    await waitFor(() => expect(v.container.querySelectorAll('[data-post-row]')).toHaveLength(4));\n  });\n",
+  "group": "A",
+  "why": "§0/§4: as above.",
+  "test": "CB85 fold › mixed passes n and z; Show / Show fewer; period change collapses"
+ },
+ {
+  "file": "src/test/cb85InsightsPosts.test.tsx",
+  "old": "  it('query key includes the period; previous data kept during a switch', async () => {\n    let release: ((v: unknown) => void) | null = null;\n    rpc.mockImplementation((_n: string, args: { p_days: number }) => args.p_days === 7\n      ? new Promise(res => { release = res; })\n      : Promise.resolve({ data: payload([row('old', 3)]), error: null }));\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const ui = (d: number) => <QueryClientProvider client={qc}><MemoryRouter><InsightsPostsSection businessId=\"b1\" days={d} canPost onPost={() => {}} onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;\n    const v = render(ui(30));\n    await waitFor(() => expect(v.container.querySelector('[data-post-row=\"old\"]')).not.toBeNull());\n    v.rerender(ui(7));\n    await waitFor(() => expect(rpc).toHaveBeenCalledWith('get_business_post_reach', { p_business_id: 'b1', p_days: 7 }));\n    expect(v.container.querySelector('[data-post-row=\"old\"]')).not.toBeNull();\n    expect(qc.getQueryCache().find({ queryKey: ['business-post-reach', 'b1', 30] })).toBeTruthy();\n    await act(async () => { release!({ data: payload([row('new', 2)]), error: null }); });\n    await waitFor(() => expect(v.container.querySelector('[data-post-row=\"new\"]')).not.toBeNull());\n    expect(qc.getQueryCache().find({ queryKey: ['business-post-reach', 'b1', 7] })).toBeTruthy();\n  });\n",
+  "new": "  it('query key includes the period; previous data kept during a switch', async () => {\n    let release: ((v: unknown) => void) | null = null;\n    rpc.mockImplementation((name: string, args: { p_days: number }) => name !== 'get_business_post_reach' ? Promise.resolve({ data: {}, error: null }) : args.p_days === 7\n      ? new Promise(res => { release = res; })\n      : Promise.resolve({ data: payload([row('old', 3)]), error: null }));\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const ui = (d: number) => <QueryClientProvider client={qc}><MemoryRouter><InsightsPostsSection businessId=\"b1\" days={d} canPost onPost={() => {}} onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;\n    const v = render(ui(30));\n    await waitFor(() => expect(v.container.querySelector('[data-post-row=\"old\"]')).not.toBeNull());\n    v.rerender(ui(7));\n    await waitFor(() => expect(rpc).toHaveBeenCalledWith('get_business_post_reach', { p_business_id: 'b1', p_days: 7 }));\n    expect(v.container.querySelector('[data-post-row=\"old\"]')).not.toBeNull();\n    expect(qc.getQueryCache().find({ queryKey: ['business-post-reach', 'b1', 30] })).toBeTruthy();\n    await act(async () => { release!({ data: payload([row('new', 2)]), error: null }); });\n    await waitFor(() => expect(v.container.querySelector('[data-post-row=\"new\"]')).not.toBeNull());\n    expect(qc.getQueryCache().find({ queryKey: ['business-post-reach', 'b1', 7] })).toBeTruthy();\n  });\n",
+  "group": "C",
+  "why": "§4: the card now also reads engagement and followers for its tiles; the fixture held back every 7-day read and released the wrong one. It now holds back only the post-reach read.",
+  "test": "CB85 data › query key includes the period; previous data kept during a switch"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "  it('change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap', async () => {\n    const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];\n    for (const [n, p, dir, text] of cases) {\n      const { container, unmount } = renderCard({ ...base, new: n, prev: p });\n      const c = await card(container);\n      const el = c.querySelector('[data-change]') as HTMLElement | null;\n      if (!dir) expect(el).toBeNull();\n      else {\n        expect(el!.dataset.change).toBe(dir);\n        expect(el!.dataset.changeText).toBe(text);\n        expect(el!.style.color).toBe(dir === 'up' ? 'rgb(52, 211, 153)' : 'rgba(248, 250, 252, 0.42)');\n      }\n      unmount();\n    }\n    const css = fs.readFileSync('src/index.css', 'utf8');\n    expect(css).toMatch(/\\.insights-followers-change \\{[^}]*white-space: nowrap/);\n  });\n",
+  "new": "  it('change: +abs under 20, +% from 20, grey fewer, none when equal', async () => {\n    const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];\n    for (const [n, p, dir, text] of cases) {\n      const { container, unmount } = renderCard({ ...base, new: n, prev: p });\n      const c = await card(container);\n      const el = c.querySelector('[data-change]') as HTMLElement | null;\n      if (!dir) expect(el).toBeNull();\n      else {\n        expect(el!.dataset.change).toBe(dir);\n        expect(el!.dataset.changeText).toBe(text);\n        expect(el!.hasAttribute('data-up')).toBe(dir === 'up');\n      }\n      unmount();\n    }\n    const css = fs.readFileSync('src/index.css', 'utf8');\n    expect(css).toMatch(/\\.ins-chg \\{[^}]*color: var\\(--team-dim\\)/);\n    expect(css).toMatch(/\\.ins-chg\\[data-up\\] \\{[^}]*color: var\\(--insights-change-up\\)/);\n  });\n",
+  "group": "A",
+  "why": "§0: one shared change mark; green/grey now come from its style rule (still #34D399 up, 42% grey down), not an inline colour. The mock lets a long mark wrap, so the nowrap check goes.",
+  "test": "CB86 title › change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "  it('reached of followers with bar width', async () => {\n    const { container } = renderCard(base);\n    const c = await card(container);\n    expect(c.querySelector('[data-reached]')!.getAttribute('data-reached')).toBe('40');\n    expect(last('of')?.o).toMatchObject({ n: '100' });\n    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('40%');\n    expect(last('saw_30')?.o).toMatchObject({ count: 100 });\n  });\n",
+  "new": "",
+  "group": "D",
+  "why": "§4/§5: the followers-who-saw-a-post inset moved to a tile in Your posts (covered in brief194 §4).",
+  "test": "CB86 inset › reached of followers with bar width"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "  it('2% minimum, empty at 0, singular count', async () => {\n    expect(reachPct(1, 1000)).toBe(2);\n    expect(reachPct(0, 100)).toBe(0);\n    const { container } = renderCard({ ...base, followers: 1, reached: 0 });\n    const c = await card(container);\n    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('0%');\n    expect(last('saw_30')?.o).toMatchObject({ count: 1 });\n    const en = JSON.parse(fs.readFileSync('src/locales/en/common.json', 'utf8')).business.insights.followersCard;\n    expect(en.saw_30_one.startsWith('follower saw')).toBe(true);\n  });\n",
+  "new": "  it('reachPct keeps its 2% minimum and is empty at 0', async () => {\n    expect(reachPct(1, 1000)).toBe(2);\n    expect(reachPct(0, 100)).toBe(0);\n    const { container } = renderCard({ ...base, followers: 1, reached: 0 });\n    expect((await card(container)).querySelector('[data-inset]')).toBeNull();\n  });\n",
+  "group": "B",
+  "why": "§4/§5: the inset no longer exists; the pure reachPct rule stays tested.",
+  "test": "CB86 inset › 2% minimum, empty at 0, singular count"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "  it('absent when has_posts is false or followers is 0', async () => {\n    let r = renderCard({ ...base, has_posts: false });\n    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull(); r.unmount();\n    r = renderCard({ ...base, followers: 0, reached: 0 });\n    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull();\n  });\n",
+  "new": "",
+  "group": "D",
+  "why": "§4/§5: the inset no longer exists, so \"absent when…\" passes without testing anything.",
+  "test": "CB86 inset › absent when has_posts is false or followers is 0"
+ },
+ {
+  "file": "src/test/cb86InsightsFollowers.test.tsx",
+  "old": "  it('total 0 shows only kicker and none title', async () => {\n    const { container } = renderCard({ ...base, total: 0, followers: 0, new: 3, prev: 0, last_new_at: '2026-10-01T00:00:00Z', merge_in_period: true });\n    const c = await card(container);\n    expect(c.dataset.state).toBe('none');\n    expect(last('noneTitle')?.o).toMatchObject({ business: 'Pro Shop' });\n    expect(c.children).toHaveLength(2);\n    expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();\n  });\n",
+  "new": "  it('no followers shows only the kicker, the none title and its line', async () => {\n    const { container } = renderCard({ ...base, total: 0, followers: 0, new: 3, prev: 0, last_new_at: '2026-10-01T00:00:00Z', merge_in_period: true });\n    const c = await card(container);\n    expect(c.dataset.state).toBe('none');\n    expect(last('noneTitle')?.o).toMatchObject({ business: 'Pro Shop' });\n    expect(c.children).toHaveLength(3);\n    expect(c.querySelector('[data-line=\"none\"]')).not.toBeNull();\n    expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();\n  });\n",
+  "group": "B",
+  "why": "§5: the no-followers state adds the second line \"Golfers who follow you see your posts in their Clubhouse feed.\"",
+  "test": "CB86 fine print and none state › total 0 shows only kicker and none title"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('one ranked course → rank lead', async () => {\n    const c = await card(renderCard({ ...base, courses: [course('a', 12, 8.4, 3, 41)] }).container);\n    expect(c.querySelector('[data-rank=\"yes\"]')).not.toBeNull();\n    expect(last('rankLead')?.o).toMatchObject({ rank: '3rd', of: '41', county: 'Kent' });\n    expect(c.querySelector('[data-courses]')).toBeNull();\n  });\n",
+  "new": "  it('one ranked course → rank lead', async () => {\n    const c = await card(renderCard({ ...base, courses: [course('a', 12, 8.4, 3, 41)] }).container);\n    expect(c.querySelector('[data-rank-line]')).not.toBeNull();\n    expect(last('rankLead')?.o).toMatchObject({ rank: '3rd', of: '41', county: 'Kent' });\n    expect(c.querySelector('[data-courses]')).toBeNull();\n  });\n",
+  "group": "C",
+  "why": "§6: the rank is its own line under the score row.",
+  "test": "CB89 courses and rank › one ranked course → rank lead"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('one unranked course → no rank part', async () => {\n    const c = await card(renderCard(base).container);\n    expect(c.querySelector('[data-rank=\"no\"]')).not.toBeNull();\n    expect(called('rankLead')).toBe(false);\n  });\n",
+  "new": "  it('one unranked course → no rank part', async () => {\n    const c = await card(renderCard(base).container);\n    expect(c.querySelector('[data-rank-line]')).toBeNull();\n    expect(called('rankLead')).toBe(false);\n  });\n",
+  "group": "C",
+  "why": "§6: as above; unranked draws no rank line.",
+  "test": "CB89 courses and rank › one unranked course → no rank part"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('CB89.1 a parenthesised course name prints only the course', async () => {\n    const c = await card(renderCard({\n      ...base,\n      courses: [\n        { ...course('a', 11, 9.2, 2, 30), name: 'Sundridge Park Golf Club (East Course)' },\n        { ...course('b', 1, 7), name: 'Sundridge Park Golf Club (West Course)' },\n      ],\n    }).container);\n    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))\n      .toEqual(['East Course', 'West Course']);\n  });\n",
+  "new": "  it('CB89.1 a parenthesised course name prints only the course', async () => {\n    const c = await card(renderCard({\n      ...base,\n      courses: [\n        { ...course('a', 11, 9.2, 2, 30), name: 'Sundridge Park Golf Club (East Course)' },\n        { ...course('b', 1, 7), name: 'Sundridge Park Golf Club (West Course)' },\n      ],\n    }).container);\n    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))\n      .toEqual(['East Course', 'West Course']);\n  });\n",
+  "group": "A",
+  "why": "§0/§6: course rows take the mock style.",
+  "test": "CB89 courses and rank › CB89.1 a parenthesised course name prints only the course"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('CB89.1 a name with no brackets prints unchanged', async () => {\n    const c = await card(renderCard({\n      ...base,\n      courses: [\n        { ...course('a', 11, 9.2, 2, 30), name: 'Eltham Warren Golf Club' },\n        { ...course('b', 1, 7), name: 'Royal Lytham & St Annes' },\n      ],\n    }).container);\n    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))\n      .toEqual(['Eltham Warren Golf Club', 'Royal Lytham & St Annes']);\n  });\n",
+  "new": "  it('CB89.1 a name with no brackets prints unchanged', async () => {\n    const c = await card(renderCard({\n      ...base,\n      courses: [\n        { ...course('a', 11, 9.2, 2, 30), name: 'Eltham Warren Golf Club' },\n        { ...course('b', 1, 7), name: 'Royal Lytham & St Annes' },\n      ],\n    }).container);\n    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))\n      .toEqual(['Eltham Warren Golf Club', 'Royal Lytham & St Annes']);\n  });\n",
+  "group": "A",
+  "why": "§0/§6: as above.",
+  "test": "CB89 courses and rank › CB89.1 a name with no brackets prints unchanged"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  for (const days of [7, 30, 90]) {\n    it(`0 / 1 / many for ${days} days`, async () => {\n      const a = renderCard({ ...base, new_count: 0, new_avg: null }, days);\n      expect((await card(a.container)).querySelector(`[data-new=\"newNone_${days}\"]`)).not.toBeNull(); a.unmount();\n      const b = renderCard({ ...base, new_count: 1, new_avg: 9 }, days);\n      expect((await card(b.container)).querySelector(`[data-new=\"newOne_${days}\"]`)).not.toBeNull();\n      expect(last(`newOne_${days}`)?.o).toMatchObject({ avg: '9.0' }); b.unmount();\n      const c = renderCard({ ...base, new_count: 4, new_avg: 8.3 }, days);\n      expect((await card(c.container)).querySelector(`[data-new=\"newMany_${days}\"]`)).not.toBeNull();\n      expect(last(`newMany_${days}`)?.o).toMatchObject({ n: '4', avg: '8.3' }); c.unmount();\n    });\n  }\n",
+  "new": "  for (const days of [7, 30, 90]) {\n    it(`0 / 1 / many for ${days} days`, async () => {\n      const a = renderCard({ ...base, new_count: 0, new_avg: null }, days);\n      expect((await card(a.container)).querySelector('[data-score-row] [data-new=\"none\"]')).not.toBeNull();\n      expect(last('scoreNewNone')?.o).toMatchObject({ days }); a.unmount();\n      const b = renderCard({ ...base, new_count: 1, new_avg: 9 }, days);\n      expect((await card(b.container)).querySelector('[data-score-row] [data-new=\"one\"]')).not.toBeNull();\n      expect(last('scoreNewOne')?.o).toMatchObject({ avg: '9.0', days }); b.unmount();\n      const c = renderCard({ ...base, new_count: 4, new_avg: 8.3 }, days);\n      expect((await card(c.container)).querySelector('[data-score-row] [data-new=\"many\"]')).not.toBeNull();\n      expect(last('scoreNewMany')?.o).toMatchObject({ n: '4', avg: '8.3', days }); c.unmount();\n    });\n  }\n",
+  "group": "B",
+  "why": "§6: the new-reviews sentence sits beside the average with the mock wording (\"{n} new in the last {days} days, averaging {avg}.\"), one key per case with the period passed in.",
+  "test": "CB89 new-reviews line › 0 / 1 / many for 7, 30 and 90 days (3 cases)"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('shown from a single review; only non-null rows; width avg×10; white at every score', async () => {\n    const c = await card(renderCard({ ...base, total: 1, courses: [course('a', 1, 9)], scores: sc(9, null, 7.5, null) }).container);\n    const rows = [...c.querySelectorAll('[data-score]')];\n    expect(rows.map(r => r.getAttribute('data-score'))).toEqual(['design', 'facilities']);\n    const bar = (r: Element) => r.querySelector('[data-bar]') as HTMLElement;\n    expect(bar(rows[0]).style.width).toBe('90%');\n    expect(bar(rows[1]).style.width).toBe('75%');\n    expect(bar(rows[0]).style.background).toBe(WHITE);\n    expect((rows[0].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);\n    expect(bar(rows[1]).style.background).toBe(WHITE);\n    expect((rows[1].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);\n  });\n",
+  "new": "  it('shown from a single review; only non-null rows; width on the 5–10 scale; white at every score', async () => {\n    const c = await card(renderCard({ ...base, total: 1, courses: [course('a', 1, 9)], scores: sc(9, null, 7.5, null) }).container);\n    const rows = [...c.querySelectorAll('[data-score]')];\n    expect(rows.map(r => r.getAttribute('data-score'))).toEqual(['design', 'facilities']);\n    const bar = (r: Element) => r.querySelector('[data-bar]') as HTMLElement;\n    expect(bar(rows[0]).style.width).toBe('80%');\n    expect(bar(rows[1]).style.width).toBe('50%');\n    expect(bar(rows[0]).style.background).toBe(WHITE);\n    expect((rows[0].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);\n    expect(bar(rows[1]).style.background).toBe(WHITE);\n    expect((rows[1].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);\n  });\n",
+  "group": "B",
+  "why": "§6: \"the fill runs on a 5–10 scale, width (avg − 5) ÷ 5\". 9.0 → 80%, 7.5 → 50%. The white-at-every-score checks are unchanged.",
+  "test": "CB89 scores › shown from a single review; only non-null rows; width avg×10; white at every score"
+ },
+ {
+  "file": "src/test/cb89InsightsReviews.test.tsx",
+  "old": "  it('Reviews & reputation gone; sections 1–6 and REVIEWS render, reviews last', async () => {\n    rpc.mockImplementation((name: string) => Promise.resolve({\n      data: name === 'get_business_review_summary' ? base\n        : name === 'get_business_engagement' ? { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true } : {},\n      error: null,\n    }));\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const { container, queryByText } = render(\n      <QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}>\n        <Routes><Route path=\"/business/:id/insights\" element={<BusinessInsightsPageV2 />} /></Routes>\n      </MemoryRouter></QueryClientProvider>,\n    );\n    await waitFor(() => expect(container.querySelector('[data-card=\"reviews\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-card=\"engagement\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-card=\"posts\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-section=\"insights-funnel\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-card=\"visits\"]')).not.toBeNull());\n    expect(queryByText('Reviews & reputation')).toBeNull();\n    expect(queryByText('Manage reviews')).toBeNull();\n    const eng = container.querySelector('[data-card=\"engagement\"]')!;\n    expect(eng.compareDocumentPosition(container.querySelector('[data-card=\"reviews\"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();\n  });\n",
+  "new": "  it('Reviews & reputation gone; the remaining sections and REVIEWS render, reviews after posts', async () => {\n    rpc.mockImplementation((name: string) => Promise.resolve({\n      data: name === 'get_business_review_summary' ? base\n        : name === 'get_business_engagement' ? { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true } : {},\n      error: null,\n    }));\n    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });\n    const { container, queryByText } = render(\n      <QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}>\n        <Routes><Route path=\"/business/:id/insights\" element={<BusinessInsightsPageV2 />} /></Routes>\n      </MemoryRouter></QueryClientProvider>,\n    );\n    await waitFor(() => expect(container.querySelector('[data-card=\"reviews\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-card=\"posts\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-section=\"insights-funnel\"]')).not.toBeNull());\n    await waitFor(() => expect(container.querySelector('[data-card=\"visits\"]')).not.toBeNull());\n    expect(queryByText('Reviews & reputation')).toBeNull();\n    expect(queryByText('Manage reviews')).toBeNull();\n    expect(container.querySelector('[data-card=\"engagement\"]')).toBeNull();\n    const posts = container.querySelector('[data-card=\"posts\"]')!;\n    expect(posts.compareDocumentPosition(container.querySelector('[data-card=\"reviews\"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();\n  });\n",
+  "group": "C",
+  "why": "§0: the Engagement card is gone; Reviews still follows Your posts.",
+  "test": "CB89 page › Reviews & reputation gone; sections 1–6 and REVIEWS render, reviews last"
+ },
+ {
+  "file": "src/test/cb99InsightsCourse.test.tsx",
+  "old": "  it('multiple courses use shared labels in server order', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-course]')].map(e => e.getAttribute('data-course'))).toEqual(['e', 'w']); expect([...c.querySelectorAll('.insights-course-name')].map(e => e.textContent)).toEqual(['East Course', 'West Course']); });\n",
+  "new": "  it('multiple courses use shared labels in server order', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-course]')].map(e => e.getAttribute('data-course'))).toEqual(['e', 'w']); expect([...c.querySelectorAll('[data-courses] [data-label]')].map(e => e.textContent)).toEqual(['East Course', 'West Course']); });\n",
+  "group": "A",
+  "why": "§7: By course is drawn as bar rows.",
+  "test": "CB99 server rows › multiple courses use shared labels in server order"
+ },
+ {
+  "file": "src/test/cb99InsightsCourse.test.tsx",
+  "old": "  it('zero rounds with last date has short fine print and link', async () => { const c = await ready(setup({ ...base, rounds: 0, last_round: '2026-10-12' }).container); expect(c.querySelector('[data-state=\"empty\"]')).not.toBeNull(); expect(c.querySelector('[data-last-round=\"2026-10-12\"]')).not.toBeNull(); expect(c.querySelector('[data-fine=\"empty\"]')).not.toBeNull(); expect(c.querySelector('[data-total], [data-split], [data-regions], [data-visitors], [data-change]')).toBeNull(); fireEvent.click(c.querySelector('.insights-course-link') as HTMLElement); expect(nav).toHaveBeenCalledWith('/business/b1/course'); });\n",
+  "new": "  it('zero rounds with last date has short fine print and link', async () => { const c = await ready(setup({ ...base, rounds: 0, last_round: '2026-10-12' }).container); expect(c.querySelector('[data-state=\"empty\"]')).not.toBeNull(); expect(c.querySelector('[data-last-round=\"2026-10-12\"]')).not.toBeNull(); expect(c.querySelector('[data-fine=\"empty\"]')).not.toBeNull(); expect(c.querySelector('[data-total], [data-split], [data-regions], [data-visitors], [data-change]')).toBeNull(); fireEvent.click(c.querySelector('[data-course-link]') as HTMLElement); expect(nav).toHaveBeenCalledWith('/business/b1/course'); });\n",
+  "group": "A",
+  "why": "§7: the link row is the mock's full-width row (a plain button, so the shared Button is untouched).",
+  "test": "CB99 empty and period states › zero rounds with last date has short fine print and link"
+ },
+ {
+  "file": "src/test/cb99InsightsCourse.test.tsx",
+  "old": "  it('course card follows Reviews; sections one to seven still settle', async () => {\n    rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'get_business_course_activity' ? base : name === 'get_business_review_summary' ? { linked: true, total: 0, courses: [], scores: [] } : name === 'get_business_engagement' ? { has_posts: true, reached: 0 } : name === 'get_business_audience' ? { followers_total: 94, with_handicap: 26, state: 'ready', median: 13.8, bands: [{ from: 0, to: 1, count: 13 }, { from: 2, to: 2, count: 8 }, { from: 3, to: 3, count: 5 }], regions: [{ region: 'Kent', count: 9 }, { region: 'Surrey', count: 7 }, { region: 'Northern Ireland', count: 5 }], elsewhere: 15 } : {}, error: null }));\n    const qc = client();\n    const v = render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}><Routes><Route path=\"/business/:id/insights\" element={<BusinessInsightsPageV2 />} /></Routes></MemoryRouter></QueryClientProvider>);\n    for (const selector of ['[data-section=\"insights-funnel\"]', ...['visits', 'audience', 'followers', 'posts', 'engagement', 'reviews', 'course'].map(s => `[data-card=\"${s}\"]`)]) await waitFor(() => expect(v.container.querySelector(selector)).not.toBeNull());\n    const cards = [...v.container.querySelectorAll('[data-card]')].map(e => e.getAttribute('data-card'));\n    expect(cards.slice(-2)).toEqual(['reviews', 'course']);\n  });\n",
+  "new": "  it('course card follows Reviews; the remaining sections still settle', async () => {\n    rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'get_business_course_activity' ? base : name === 'get_business_review_summary' ? { linked: true, total: 0, courses: [], scores: [] } : name === 'get_business_engagement' ? { has_posts: true, reached: 0 } : name === 'get_business_audience' ? { followers_total: 94, with_handicap: 26, state: 'ready', median: 13.8, bands: [{ from: 0, to: 1, count: 13 }, { from: 2, to: 2, count: 8 }, { from: 3, to: 3, count: 5 }], regions: [{ region: 'Kent', count: 9 }, { region: 'Surrey', count: 7 }, { region: 'Northern Ireland', count: 5 }], elsewhere: 15 } : {}, error: null }));\n    const qc = client();\n    const v = render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}><Routes><Route path=\"/business/:id/insights\" element={<BusinessInsightsPageV2 />} /></Routes></MemoryRouter></QueryClientProvider>);\n    for (const selector of ['[data-section=\"insights-funnel\"]', ...['visits', 'posts', 'followers', 'reviews', 'course'].map(s => `[data-card=\"${s}\"]`)]) await waitFor(() => expect(v.container.querySelector(selector)).not.toBeNull());\n    const cards = [...v.container.querySelectorAll('[data-card]')].map(e => e.getAttribute('data-card'));\n    expect(cards.slice(-2)).toEqual(['reviews', 'course']);\n  });\n",
+  "group": "C",
+  "why": "§0: Your golfers and Engagement are no longer cards of their own.",
+  "test": "CB99 empty and period states › course card follows Reviews; sections one to seven still settle"
+ },
+ {
+  "file": "src/test/fixtures/brief18EyebrowSites.json",
+  "old": "  {\n    \"file\": \"src/index.css\",\n    \"selector\": \".insights-course-kicker\"\n  },\n",
+  "new": "",
+  "group": "D",
+  "why": "§0/§7: On the course now uses the shared kicker row (already listed twice above it), so its own kicker rule is gone. The site list drops from 91 to 90.",
+  "test": "Brief 18 eyebrow ink › every Part 1 eyebrow declaration computes to rgb(248, 250, 252) (site list)"
+ },
+ {
+  "file": "src/test/brief18EyebrowInk.test.tsx",
+  "old": "  expect(sites).toHaveLength(91);\n",
+  "new": "  expect(sites).toHaveLength(90);\n",
+  "group": "C",
+  "why": "§0/§7: one listed site (the course kicker rule) no longer exists.",
+  "test": "Brief 18 eyebrow ink › (site count)"
+ }
+]

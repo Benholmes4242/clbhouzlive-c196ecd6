@@ -1,0 +1,1012 @@
+diff -ruN /dev-server/src/test/brief18EyebrowInk.test.tsx scratch/src/test/brief18EyebrowInk.test.tsx
+--- /dev-server/src/test/brief18EyebrowInk.test.tsx	2026-12-14 13:46:27.964908553 +0000
++++ scratch/src/test/brief18EyebrowInk.test.tsx	2026-12-14 14:21:48.983984407 +0000
+@@ -169,7 +169,7 @@
+   // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider. Brief 162: the Top 10 sheet's Courses kicker was removed.
+   // Brief 163: SentInvitesSheet deleted (§2)
+   // Brief 163: inviteConnected.css deleted (§2)
+-  expect(sites).toHaveLength(91);
++  expect(sites).toHaveLength(90);
+   const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
+   expect(panel).toContain('className="ct118-divider" data-ct118-divider');
+   expect(panel).toContain('Fewer than 2 ratings');
+diff -ruN /dev-server/src/test/brief192.test.tsx scratch/src/test/brief192.test.tsx
+--- /dev-server/src/test/brief192.test.tsx	2026-12-14 13:46:27.965908553 +0000
++++ scratch/src/test/brief192.test.tsx	2026-12-14 14:21:48.979984407 +0000
+@@ -81,11 +81,11 @@
+     const c = funnel(mk(0, 0, 0, 1));
+     expect(c.querySelector('[data-variant="acted"]')!.getAttribute('data-count')).toBe('1');
+   });
+-  it('saw above 0 keeps the saw variant, the opened clause and the top post', () => {
++  it('saw above 0 keeps the saw variant and the opened clause; the top-post clause is gone', () => {
+     const c = funnel(mk(40, 7, 11, 1));
+     expect(c.querySelector('[data-variant="saw"]')!.getAttribute('data-count')).toBe('40');
+     expect(c.querySelector('[data-opened]')!.getAttribute('data-opened')).toBe('7');
+-    expect(c.querySelector('[data-top-post]')).not.toBeNull();
++    expect(c.querySelector('[data-top-post]')).toBeNull();
+     expect(c.querySelector('[data-variant="none"], [data-variant="opened"], [data-variant="acted"]')).toBeNull();
+   });
+   it('the Post as button still shows for saw 0 with opened above 0, and never for an analyst', () => {
+@@ -110,16 +110,16 @@
+ 
+   it('no posted days: the legend row and the visits item stay, the posts item is absent', () => {
+     const c = cards([]);
+-    expect(c.querySelector('.insights-visits-legend')).not.toBeNull();
+-    expect(c.querySelector('.insights-visits-legend [data-legend="visits"] .insights-visits-square')).not.toBeNull();
++    expect(c.querySelector('.ins-legend')).not.toBeNull();
++    expect(c.querySelector('.ins-legend [data-legend="visits"] .ins-sq')).not.toBeNull();
+     expect(c.querySelector('[data-legend="posts"]')).toBeNull();
+-    expect(c.querySelector('.insights-visits-ring')).toBeNull();
++    expect(c.querySelector('.ins-rg')).toBeNull();
+     expect(used('visits.legendPosts')).toBe(false);
+   });
+   it('one posted day inside the chart: the posts item is present with its ring', () => {
+     const c = cards(['2026-10-13T10:00:00Z']);
+     expect(c.querySelector('[data-day="2026-10-13"] [data-posts="1"]')).not.toBeNull();
+-    expect(c.querySelector('.insights-visits-legend [data-legend="posts"] .insights-visits-ring')).not.toBeNull();
++    expect(c.querySelector('.ins-legend [data-legend="posts"] .ins-rg')).not.toBeNull();
+     expect(c.querySelector('[data-legend="visits"]')).not.toBeNull();
+   });
+   it('a post dated outside the chart draws no ring and no posts item', () => {
+@@ -135,56 +135,32 @@
+   const card = async (a: BusinessAudience) => {
+     rpc.mockResolvedValue({ data: a, error: null });
+     const { container } = withClient(<InsightsAudienceSection businessId="b1" />);
+-    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());
++    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
+     return container;
+   };
+   const b = (from: number, to: number, count: number): AudienceBand => ({ from, to, count });
+ 
+-  it('29/26/18/7 of 80 is the biggest group, not most', async () => {
+-    const c = await card(audience([b(0, 0, 29), b(1, 1, 26), b(2, 2, 18), b(3, 3, 7)], 80));
+-    const title = c.querySelector('[data-title]')!;
+-    expect(title.getAttribute('data-title')).toBe('biggest');
+-    expect(title.getAttribute('data-band')).toBe('Plus to 5');
+-    expect(last('golfers.titleBiggest')?.o).toMatchObject({ band: 'plus to 5' });
+-    expect(used('golfers.titleMost')).toBe(false);
+-  });
+-  it('30/10/5 of 45 is most', async () => {
+-    const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));
+-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
+-    expect(last('golfers.titleMost')?.o).toMatchObject({ band: 'plus to 5' });
+-    expect(used('golfers.titleBiggest')).toBe(false);
+-  });
+-  it('exactly half (13 of 26) is the biggest group', async () => {
+-    const c = await card(audience([b(0, 1, 13), b(2, 2, 8), b(3, 3, 5)], 26));
+-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
+-    expect(c.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
+-  });
+-  it('one more than half (14 of 27) is most', async () => {
+-    const c = await card(audience([b(0, 1, 14), b(2, 2, 8), b(3, 3, 5)], 27));
+-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
+-  });
+   it('the new title copy exists', () => {
+     expect((en as any).business.insights.golfers.titleBiggest).toBe('The biggest group plays off {{band}}');
+   });
+-  it('one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay', async () => {
++  it('one band: no Their handicaps kicker or rows; tiles, regions and fine print stay', async () => {
+     const c = await card(audience([b(0, 3, 10)], 10));
+-    expect(c.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');
+     expect(c.querySelector('[data-rows="bands"]')).toBeNull();
+     expect(used('golfers.handicapsKicker')).toBe(false);
+-    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(1);
++    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(1);
+     expect(c.querySelectorAll('[data-tile]')).toHaveLength(2);
+-    expect(c.querySelectorAll('[data-rows="regions"] .insights-audience-row')).toHaveLength(2);
+-    expect(c.querySelector('.insights-audience-fine')).not.toBeNull();
++    expect(c.querySelectorAll('[data-rows="regions"] .ins-hb')).toHaveLength(2);
++    expect(c.querySelector('[data-fine="who"]')).not.toBeNull();
+   });
+   it('three bands: the kicker and every band row render', async () => {
+     const c = await card(audience([b(0, 0, 30), b(1, 1, 10), b(2, 3, 5)], 45));
+-    expect(c.querySelectorAll('[data-rows="bands"] .insights-audience-row')).toHaveLength(3);
++    expect(c.querySelectorAll('[data-rows="bands"] .ins-hb')).toHaveLength(3);
+     expect(used('golfers.handicapsKicker')).toBe(true);
+-    expect(c.querySelectorAll('.insights-audience-sub')).toHaveLength(2);
++    expect(c.querySelectorAll('[data-sub-head]')).toHaveLength(2);
+   });
+   it('two bands still render their rows', async () => {
+     const c = await card(audience([b(0, 1, 6), b(2, 3, 5)], 11));
+-    expect(c.querySelectorAll('[data-rows="bands"] .insights-audience-row')).toHaveLength(2);
++    expect(c.querySelectorAll('[data-rows="bands"] .ins-hb')).toHaveLength(2);
+   });
+ });
+ 
+@@ -200,13 +176,14 @@
+     return container;
+   };
+ 
+-  it('a row older than the period adds the second sentence inside the same paragraph', async () => {
++  it('a row older than the period says so on its own row, not in the fine print', async () => {
+     const c = await card([row('a', 9, 3), row('b', 4, 50)]);
+-    const fine = c.querySelector('.insights-posts-fine')!;
+-    expect(fine.getAttribute('data-fine')).toBe('reached');
+-    expect(fine.querySelector('[data-fine-older]')).not.toBeNull();
+-    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(1);
+-    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 30 });
++    expect(c.querySelector('[data-fine]')!.getAttribute('data-fine')).toBe('reached');
++    expect(c.querySelector('[data-post-row="b"]')!.hasAttribute('data-older')).toBe(true);
++    expect(c.querySelector('[data-post-row="a"]')!.hasAttribute('data-older')).toBe(false);
++    expect(c.querySelectorAll('[data-fine-older]')).toHaveLength(0);
++    expect(used('posts.fineOlder')).toBe(false);
++    expect(used('posts.olderPost')).toBe(true);
+   });
+   it('every row inside the period: absent', async () => {
+     const c = await card([row('a', 9, 3), row('b', 4, 29)]);
+@@ -216,8 +193,8 @@
+   });
+   it('the period is the picker: 10 days old is older in a 7-day view', async () => {
+     const c = await card([row('a', 9, 10)], 7);
+-    expect(c.querySelector('[data-fine-older]')).not.toBeNull();
+-    expect(last('posts.fineOlder')?.o).toMatchObject({ days: 7 });
++    expect(c.querySelector('[data-post-row="a"]')!.hasAttribute('data-older')).toBe(true);
++    expect(c.querySelector('[data-fine-older]')).toBeNull();
+   });
+   it('the "none" state never shows it, even with an older row', async () => {
+     const c = await card([row('a', 0, 50)]);
+@@ -246,7 +223,7 @@
+   it('the kicker is one label with no rounds count', async () => {
+     const c = await card();
+     expect(c.querySelector('[data-total]')).toBeNull();
+-    expect(c.querySelector('.insights-course-kicker')!.children).toHaveLength(1);
++    expect(c.querySelector('[data-card="course"] .insights-visits-kicker')!.children).toHaveLength(1);
+     expect(used('courseCard.rounds')).toBe(false);
+     expect(c.querySelector('[data-title="rounds"]')).not.toBeNull();
+     expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });
+diff -ruN /dev-server/src/test/brief194.test.tsx scratch/src/test/brief194.test.tsx
+--- /dev-server/src/test/brief194.test.tsx	2026-12-14 14:22:06.591985036 +0000
++++ scratch/src/test/brief194.test.tsx	2026-12-14 14:20:22.834981326 +0000
+@@ -129,7 +129,7 @@
+     expect(rule('.ins-periods')).toMatch(/justify-content: center; gap: 6px; padding: 4px 16px 12px/);
+     expect(rule('.ins-pchip')).toMatch(/height: 32px; padding: 0 14px; border-radius: 16px;.*font-size: 13px; font-weight: 600/);
+     expect(rule('.ins-pchip[aria-selected="true"]')).toMatch(/background: var\(--team-ink\); border-color: var\(--team-ink\); color: #0A0A0C/);
+-    expect(readFileSync('src/pages/BusinessInsightsPageV2.tsx', 'utf8')).not.toMatch(/import \{[^}]*RailChips/);
++    expect(readFileSync('src/pages/BusinessInsightsPageV2.tsx', 'utf8')).not.toMatch(/RailChips/);
+   });
+   it('the chips stay in the header while the page is loading', () => {
+     h.business = { data: undefined, isLoading: true };
+diff -ruN /dev-server/src/test/businessHeadingCanon.test.tsx scratch/src/test/businessHeadingCanon.test.tsx
+--- /dev-server/src/test/businessHeadingCanon.test.tsx	2026-12-14 13:46:27.972908554 +0000
++++ scratch/src/test/businessHeadingCanon.test.tsx	2026-12-14 14:21:48.979984407 +0000
+@@ -31,11 +31,14 @@
+     expect(rootVar('section-title-gap')).toBe('5px');
+   });
+ 
+-  it('an Insights panel eyebrow and title sit at canon with the 5px gap', () => {
++  it('an Insights panel eyebrow sits at canon; its title takes the Brief 194 mock values', () => {
+     expect(usesVars(rule(index, '.insights-visits-kicker'), 'eyebrow')).toBe(true);
+-    const title = rule(index, '.insights-reviews-title');
+-    expect(usesVars(title, 'title')).toBe(true);
+-    expect(title).toMatch(/margin:\s*var\(--section-title-gap,\s*5px\)\s+0\s+0/);
++    const title = rule(index, '.ins-title');
++    expect(title).toMatch(/margin:\s*10px\s+0\s+0/);
++    expect(title).toMatch(/font-size:\s*20px/);
++    expect(title).toMatch(/font-weight:\s*700/);
++    expect(title).toMatch(/line-height:\s*1\.25/);
++    expect(title).toMatch(/letter-spacing:\s*0\s*(;|$)/);
+   });
+ 
+   it('a team sheet title sits at canon', () => {
+diff -ruN /dev-server/src/test/cb82InsightsFunnel.test.tsx scratch/src/test/cb82InsightsFunnel.test.tsx
+--- /dev-server/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 13:46:27.977908554 +0000
++++ scratch/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 14:21:48.980984407 +0000
+@@ -60,10 +60,11 @@
+     expect(container.querySelector('[data-variant="saw"]')).toBeNull();
+     expect(container.querySelector('[data-top-post]')).toBeNull();
+   });
+-  it('top-post line cuts at 40 characters with …', () => {
++  it('clipPreview cuts at 40 characters with …; the headline no longer prints the top post', () => {
+     const long = 'abcdefghij'.repeat(5);
+     const { container } = renderFunnel(mk({ top: long }));
+-    expect(container.querySelector('[data-top-post]')!.getAttribute('data-top-post')).toBe(`${long.slice(0, 40)}…`);
++    expect(container.querySelector('[data-top-post]')).toBeNull();
++    expect(clipPreview(long)).toBe(`${long.slice(0, 40)}…`);
+     expect(clipPreview('short')).toBe('short');
+     expect(clipPreview('x'.repeat(40))).toBe('x'.repeat(40));
+   });
+@@ -80,9 +81,10 @@
+       expect(container.querySelector(`[data-row="${id}"] [data-sub]`)).not.toBeNull();
+     }
+   });
+-  it('no visits sub-line at 0', () => {
++  it('the opened row keeps its sub-line at 0 visits', () => {
+     const { container } = renderFunnel(mk({ visits: 0 }));
+-    expect(container.querySelector('[data-row="opened"] [data-sub]')).toBeNull();
++    expect(container.querySelector('[data-row="opened"] [data-sub]')).not.toBeNull();
++    expect(container.querySelectorAll('[data-sub]')).toHaveLength(4);
+   });
+ });
+ 
+@@ -190,7 +192,7 @@
+     await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
+     expect(screen.queryByText('OVERVIEW')).toBeNull();
+     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
+-    expect(container.querySelector('[data-card="sources"]')).not.toBeNull();
++    expect(container.querySelector('[data-card="visits"] [data-block="sources"]')).not.toBeNull();
+     // CB85 replaced CONTENT · Top posts with the YOUR POSTS card.
+     await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
+     expect(screen.queryByText('CONTENT')).toBeNull();
+diff -ruN /dev-server/src/test/cb831InsightsPostCount.test.tsx scratch/src/test/cb831InsightsPostCount.test.tsx
+--- /dev-server/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 13:46:27.977908554 +0000
++++ scratch/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 14:21:48.980984407 +0000
+@@ -19,7 +19,7 @@
+   const i18n = createInstance();
+   await i18n.init({ lng: 'en', resources: { en: { common } }, interpolation: { escapeValue: false } });
+   const { container } = render(<I18nextProvider i18n={i18n}><InsightsVisitsCards insights={insights} funnel={funnel} dates={dates} days={days} /></I18nextProvider>);
+-  return container.querySelector('.insights-visits-note')?.textContent;
++  return container.querySelector('[data-card="visits"] [data-post-relation]')?.textContent;
+ }
+ describe('CB83.1 busiest-day post counts', () => {
+   it.each([
+diff -ruN /dev-server/src/test/cb83InsightsLoading.test.tsx scratch/src/test/cb83InsightsLoading.test.tsx
+--- /dev-server/src/test/cb83InsightsLoading.test.tsx	2026-12-14 13:46:27.977908554 +0000
++++ scratch/src/test/cb83InsightsLoading.test.tsx	2026-12-14 14:21:48.980984407 +0000
+@@ -14,12 +14,12 @@
+ });
+ afterEach(cleanup);
+ describe('CB83 complete snapshots', () => {
+-  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing both cards', async read => {
++  it.each(['insights', 'funnel', 'posts'] as const)('waits for the %s read before drawing the card', async read => {
+     state[read] = { ...state[read], isFetched: false };
+     const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);
+     expect(view.container.querySelector('[data-card]')).toBeNull();
+     state[read] = { ...state[read], isFetched: true }; view.rerender(<InsightsVisitsSection businessId="b1" range="30d" />);
+-    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(2));
++    await waitFor(() => expect(view.container.querySelectorAll('[data-card]')).toHaveLength(1));
+   });
+   it('period switch keeps the whole previous snapshot until all three reads settle', async () => {
+     const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);
+diff -ruN /dev-server/src/test/cb83InsightsVisits.test.tsx scratch/src/test/cb83InsightsVisits.test.tsx
+--- /dev-server/src/test/cb83InsightsVisits.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb83InsightsVisits.test.tsx	2026-12-14 14:21:48.980984407 +0000
+@@ -73,7 +73,7 @@
+     const view = cards([{ source: 'search', count: 2 }]); expect(view.container.querySelector('[data-source-fine]')).toBeNull(); view.unmount();
+     expect(cards([{ source: 'direct', count: 3 }]).container.querySelector('[data-source-fine]')).not.toBeNull();
+   });
+-  it('no sources card when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-card="sources"]')).toBeNull());
++  it('no sources block when the funnel has no visits', () => expect(cards([{ source: 'search', count: 3 }], 0).container.querySelector('[data-block="sources"]')).toBeNull());
+   it('kicker uses funnel visits and golfers, never legacy headline counts', () => {
+     const { container } = cards(); expect(container.querySelector('[data-visit-total]')?.getAttribute('data-visit-total')).toBe('9'); expect(container.querySelector('[data-golfer-total]')?.getAttribute('data-golfer-total')).toBe('3');
+   });
+diff -ruN /dev-server/src/test/cb84InsightsAudience.test.tsx scratch/src/test/cb84InsightsAudience.test.tsx
+--- /dev-server/src/test/cb84InsightsAudience.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb84InsightsAudience.test.tsx	2026-12-14 14:21:48.981984407 +0000
+@@ -106,22 +106,16 @@
+ describe('CB84 ready card', () => {
+   it('renders the returned bands exactly, in order, with fills against the largest', async () => {
+     const { container } = renderCard(audience());
+-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
+-    expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
+-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
+-    expect(container.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
+-    const rows = [...container.querySelectorAll('[data-rows="bands"] .insights-audience-row')];
++    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
++    expect(container.querySelector('[data-block="who"]')!.getAttribute('data-state')).toBe('ready');
++    expect(container.querySelector('[data-title]')).toBeNull();
++    const rows = [...container.querySelectorAll('[data-rows="bands"] .ins-hb')];
+     expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);
+     expect(rows.map(r => r.getAttribute('data-count'))).toEqual(['13', '8', '5']);
+     const fills = rows.map(r => (r.querySelector('i') as HTMLElement).style.width);
+     expect(fills[0]).toBe('100%');
+     expect(parseFloat(fills[1])).toBeCloseTo((8 / 13) * 100, 1);
+   });
+-  it('one band only switches the title to the one-band variant', async () => {
+-    const { container } = renderCard(audience({ bands: [{ from: 0, to: 3, count: 26 }] }));
+-    await waitFor(() => expect(container.querySelector('[data-title]')).not.toBeNull());
+-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('one-band');
+-  });
+   it('tiles carry with_handicap and the formatted median', async () => {
+     const { container } = renderCard(audience({ median: -1.2 }));
+     await waitFor(() => expect(container.querySelector('[data-tile="median"]')).not.toBeNull());
+@@ -131,7 +125,7 @@
+   it('regions render in order, Elsewhere last and dim, fills against the largest including Elsewhere', async () => {
+     const { container } = renderCard(audience());
+     await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
+-    const rows = [...container.querySelectorAll('[data-rows="regions"] .insights-audience-row')];
++    const rows = [...container.querySelectorAll('[data-rows="regions"] .ins-hb')];
+     expect(rows.map(r => r.getAttribute('data-region'))).toEqual(['Kent', 'Surrey', 'Northern Ireland', 'elsewhere']);
+     const last = rows[3];
+     expect(last.hasAttribute('data-elsewhere')).toBe(true);
+@@ -141,11 +135,11 @@
+     const { container } = renderCard(audience({ elsewhere: 0 }));
+     await waitFor(() => expect(container.querySelector('[data-rows="regions"]')).not.toBeNull());
+     expect(container.querySelector('[data-region="elsewhere"]')).toBeNull();
+-    expect(container.querySelectorAll('[data-rows="regions"] .insights-audience-row')).toHaveLength(3);
++    expect(container.querySelectorAll('[data-rows="regions"] .ins-hb')).toHaveLength(3);
+   });
+   it('the whole regions block is absent when elsewhere is null', async () => {
+     const { container } = renderCard(audience({ elsewhere: null }));
+-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
++    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
+     expect(container.querySelector('[data-rows="regions"]')).toBeNull();
+     expect(container.querySelector('[data-rows="bands"]')).not.toBeNull();
+   });
+@@ -155,21 +149,21 @@
+   it('not_enough renders the inset, the lead variant and the progress fill', async () => {
+     const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 6, bands: [], regions: [], elsewhere: null, median: null }));
+     await waitFor(() => expect(container.querySelector('[data-state="not_enough"]')).not.toBeNull());
+-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('not-enough');
+-    expect(container.querySelector('.insights-audience-wait')!.getAttribute('data-with-handicap')).toBe('6');
+-    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('60%');
++    expect(container.querySelector('[data-title]')).toBeNull();
++    expect(container.querySelector('.ins-wait')!.getAttribute('data-with-handicap')).toBe('6');
++    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('60%');
+     expect(container.querySelector('[data-tile="handicap"]')).toBeNull();
+   });
+   it('not_enough at 0 uses the zero lead and an empty fill', async () => {
+     const { container } = renderCard(audience({ state: 'not_enough', with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));
+     await waitFor(() => expect(container.querySelector('[data-state="not_enough"]')).not.toBeNull());
+-    expect((container.querySelector('.insights-audience-progress i') as HTMLElement).style.width).toBe('0%');
++    expect((container.querySelector('.ins-ptrack i') as HTMLElement).style.width).toBe('0%');
+   });
+   it('none renders no card', async () => {
+     const { container } = renderCard(audience({ state: 'none', followers_total: 0, with_handicap: 0, bands: [], regions: [], elsewhere: null, median: null }));
+     await waitFor(() => expect(rpc).toHaveBeenCalled());
+     await new Promise((r) => setTimeout(r, 20));
+-    expect(container.querySelector('[data-card="audience"]')).toBeNull();
++    expect(container.querySelector('[data-block="who"]')).toBeNull();
+     expect(container.querySelector('section')).toBeNull();
+   });
+   it('a failed read renders no card', async () => {
+@@ -180,7 +174,7 @@
+     );
+     await waitFor(() => expect(rpc).toHaveBeenCalled());
+     await new Promise(r => setTimeout(r, 20));
+-    expect(container.querySelector('[data-card="audience"]')).toBeNull();
++    expect(container.querySelector('[data-block="who"]')).toBeNull();
+   });
+ });
+ 
+@@ -189,6 +183,7 @@
+     rpc.mockClear();
+     rpc.mockImplementation((name: string) => {
+       if (name === 'get_business_audience') return Promise.resolve({ data: audience(), error: null });
++      if (name === 'get_business_followers') return Promise.resolve({ data: { total: 94, followers: 94, new: 1, prev: 1 }, error: null });
+       if (name === 'get_business_insights_funnel') {
+         return Promise.resolve({
+           data: { period_days: 30, saw: { value: 1, prev: 1 }, opened: { value: 1, prev: 1, visits: 1 }, followed: { value: 1, prev: 1, total: 1 }, tapped: { value: 1, prev: 1 }, top_post: null },
+@@ -211,14 +206,15 @@
+ 
+   it('the old "Who\'s viewing you" card is gone; the other cards still render', async () => {
+     const { container } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
+-    expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
++    await waitFor(() => expect(container.querySelector('[data-card="followers"] [data-block="who"]')).not.toBeNull());
++    expect(container.querySelector('[data-block="who"]')!.getAttribute('data-state')).toBe('ready');
++    expect(container.querySelector('[data-card="audience"]')).toBeNull();
+     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
+   });
+ 
+   it('the card does not refetch when the 7/30/90 picker changes', async () => {
+     const { container, getByText } = renderPage();
+-    await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
++    await waitFor(() => expect(container.querySelector('[data-block="who"]')).not.toBeNull());
+     const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;
+     expect(calls()).toBe(1);
+     fireEvent.click(getByText('7 days'));
+diff -ruN /dev-server/src/test/cb85InsightsPosts.test.tsx scratch/src/test/cb85InsightsPosts.test.tsx
+--- /dev-server/src/test/cb85InsightsPosts.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb85InsightsPosts.test.tsx	2026-12-14 14:21:48.981984407 +0000
+@@ -74,13 +74,14 @@
+     expect((await card(container)).dataset.title).toBe('none');
+     expect(lastCall('titleNone')?.o?.count).toBe(1);
+   });
+-  it('nothing posted uses the period key and drops the right kicker', async () => {
++  it('never posted uses the never title and drops the right kicker', async () => {
+     const { container } = renderSection(payload([]), { days: 7 });
+     const c = await card(container);
+     expect(c.dataset.title).toBe('nothing');
+-    expect(lastCall('titleNothing_7')).toBeTruthy();
++    expect(lastCall('titleNever')).toBeTruthy();
++    expect(lastCall('titleNothing_7')).toBeUndefined();
+     expect(c.querySelector('[data-kicker-right]')).toBeNull();
+-    expect(c.querySelector('.insights-posts-fine')).toBeNull();
++    expect(c.querySelector('[data-fine]')).toBeNull();
+   });
+ });
+ 
+@@ -132,7 +133,7 @@
+ describe('CB85 fold', () => {
+   it('no line at four rows', async () => {
+     const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1)]));
+-    expect((await card(container)).querySelector('.insights-posts-more')).toBeNull();
++    expect((await card(container)).querySelector('[data-fold]')).toBeNull();
+   });
+   it('three wordings with singulars', () => {
+     expect(foldKind([row('e', 0)])).toBe('all-zero');
+@@ -141,7 +142,7 @@
+   });
+   it('singular counts reach the strings', async () => {
+     const { container } = renderSection(payload([row('a', 4), row('b', 3), row('c', 2), row('d', 1), row('e', 0)]));
+-    const m = (await card(container)).querySelector('.insights-posts-more') as HTMLElement;
++    const m = (await card(container)).querySelector('[data-fold]') as HTMLElement;
+     expect(m.dataset.fold).toBe('all-zero');
+     expect(lastCall('foldAllZero')?.o?.count).toBe(1);
+   });
+@@ -149,7 +150,7 @@
+     const posts = [row('a', 9), row('b', 8), row('c', 7), row('d', 6), row('e', 5), row('f', 0), row('g', 0)];
+     const v = renderSection(payload(posts));
+     const c = await card(v.container);
+-    const m = () => c.querySelector('.insights-posts-more') as HTMLElement;
++    const m = () => c.querySelector('[data-fold]') as HTMLElement;
+     expect(m().dataset.fold).toBe('mixed');
+     expect(lastCall('foldMixed')?.o).toMatchObject({ n: '3', z: '2' });
+     expect(c.querySelectorAll('[data-post-row]')).toHaveLength(4);
+@@ -189,7 +190,7 @@
+ describe('CB85 data', () => {
+   it('query key includes the period; previous data kept during a switch', async () => {
+     let release: ((v: unknown) => void) | null = null;
+-    rpc.mockImplementation((_n: string, args: { p_days: number }) => args.p_days === 7
++    rpc.mockImplementation((name: string, args: { p_days: number }) => name !== 'get_business_post_reach' ? Promise.resolve({ data: {}, error: null }) : args.p_days === 7
+       ? new Promise(res => { release = res; })
+       : Promise.resolve({ data: payload([row('old', 3)]), error: null }));
+     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+diff -ruN /dev-server/src/test/cb86InsightsFollowers.test.tsx scratch/src/test/cb86InsightsFollowers.test.tsx
+--- /dev-server/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 14:21:48.982984407 +0000
+@@ -56,7 +56,7 @@
+       expect(last(`titleZero_${days}`)).toBeTruthy();
+     });
+   }
+-  it('change: +abs under 20, +% from 20, grey fewer, none when equal, nowrap', async () => {
++  it('change: +abs under 20, +% from 20, grey fewer, none when equal', async () => {
+     const cases: [number, number, string | null, string | null][] = [[7, 5, 'up', '+2'], [73, 50, 'up', '+46%'], [5, 10, 'down', '5 fewer'], [30, 40, 'down', '25% fewer'], [4, 4, null, null], [0, 0, null, null]];
+     for (const [n, p, dir, text] of cases) {
+       const { container, unmount } = renderCard({ ...base, new: n, prev: p });
+@@ -66,12 +66,13 @@
+       else {
+         expect(el!.dataset.change).toBe(dir);
+         expect(el!.dataset.changeText).toBe(text);
+-        expect(el!.style.color).toBe(dir === 'up' ? 'rgb(52, 211, 153)' : 'rgba(248, 250, 252, 0.42)');
++        expect(el!.hasAttribute('data-up')).toBe(dir === 'up');
+       }
+       unmount();
+     }
+     const css = fs.readFileSync('src/index.css', 'utf8');
+-    expect(css).toMatch(/\.insights-followers-change \{[^}]*white-space: nowrap/);
++    expect(css).toMatch(/\.ins-chg \{[^}]*color: var\(--team-dim\)/);
++    expect(css).toMatch(/\.ins-chg\[data-up\] \{[^}]*color: var\(--insights-change-up\)/);
+   });
+ });
+ 
+@@ -98,29 +99,11 @@
+ });
+ 
+ describe('CB86 inset', () => {
+-  it('reached of followers with bar width', async () => {
+-    const { container } = renderCard(base);
+-    const c = await card(container);
+-    expect(c.querySelector('[data-reached]')!.getAttribute('data-reached')).toBe('40');
+-    expect(last('of')?.o).toMatchObject({ n: '100' });
+-    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('40%');
+-    expect(last('saw_30')?.o).toMatchObject({ count: 100 });
+-  });
+-  it('2% minimum, empty at 0, singular count', async () => {
++  it('reachPct keeps its 2% minimum and is empty at 0', async () => {
+     expect(reachPct(1, 1000)).toBe(2);
+     expect(reachPct(0, 100)).toBe(0);
+     const { container } = renderCard({ ...base, followers: 1, reached: 0 });
+-    const c = await card(container);
+-    expect((c.querySelector('[data-bar]') as HTMLElement).style.width).toBe('0%');
+-    expect(last('saw_30')?.o).toMatchObject({ count: 1 });
+-    const en = JSON.parse(fs.readFileSync('src/locales/en/common.json', 'utf8')).business.insights.followersCard;
+-    expect(en.saw_30_one.startsWith('follower saw')).toBe(true);
+-  });
+-  it('absent when has_posts is false or followers is 0', async () => {
+-    let r = renderCard({ ...base, has_posts: false });
+-    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull(); r.unmount();
+-    r = renderCard({ ...base, followers: 0, reached: 0 });
+-    expect((await card(r.container)).querySelector('[data-inset]')).toBeNull();
++    expect((await card(container)).querySelector('[data-inset]')).toBeNull();
+   });
+ });
+ 
+@@ -131,12 +114,13 @@
+     r = renderCard(base);
+     expect((await card(r.container)).querySelector('[data-fine]')).toBeNull();
+   });
+-  it('total 0 shows only kicker and none title', async () => {
++  it('no followers shows only the kicker, the none title and its line', async () => {
+     const { container } = renderCard({ ...base, total: 0, followers: 0, new: 3, prev: 0, last_new_at: '2026-10-01T00:00:00Z', merge_in_period: true });
+     const c = await card(container);
+     expect(c.dataset.state).toBe('none');
+     expect(last('noneTitle')?.o).toMatchObject({ business: 'Pro Shop' });
+-    expect(c.children).toHaveLength(2);
++    expect(c.children).toHaveLength(3);
++    expect(c.querySelector('[data-line="none"]')).not.toBeNull();
+     expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();
+   });
+ });
+diff -ruN /dev-server/src/test/cb88InsightsEngagement.test.tsx scratch/src/test/cb88InsightsEngagement.test.tsx
+--- /dev-server/src/test/cb88InsightsEngagement.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb88InsightsEngagement.test.tsx	1970-01-01 00:00:00.000000000 +0000
+@@ -1,201 +0,0 @@
+-/**
+- * CB88 — Insights section 6 "Engagement". The i18n mock returns defaultValue
+- * or '' so these assert structure (keys, options, data attributes, styles).
+- */
+-import React from 'react';
+-import { describe, it, expect, vi, beforeEach } from 'vitest';
+-import { render, waitFor, act } from '@testing-library/react';
+-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+-import fs from 'fs';
+-
+-const tCalls: { key: string; o?: Record<string, unknown> }[] = [];
+-vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => { tCalls.push({ key: _k, o: o as Record<string, unknown> }); return o?.defaultValue ?? ''; } }) }));
+-
+-const rpc = vi.fn();
+-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
+-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { id: 'b1', name: 'Pro Shop', club_id: 'c1' }, isLoading: false }) }));
+-vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { role: 'owner', canViewInsights: true, canManage: true }, isLoading: false, isFetched: true }) }));
+-vi.mock('@/hooks/useBusinessReviewStats', () => ({ useBusinessReviewStats: () => ({ data: null, isLoading: false, error: null, refetch: vi.fn() }) }));
+-vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
+-vi.mock('@/hooks/useBusinessPostDays', () => ({ useBusinessPostDays: () => ({ data: [], isFetched: true, isPlaceholderData: false, isError: false }) }));
+-vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: { getState: () => ({ openPostStudio: vi.fn() }) } }));
+-
+-import { InsightsEngagementSection } from '@/components/business/insights/InsightsEngagementSection';
+-import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
+-
+-const base = { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true };
+-const KEY = 'business.insights.engagementCard.';
+-const last = (k: string) => [...tCalls].reverse().find(c => c.key === KEY + k);
+-
+-const renderCard = (data: unknown, days = 30, error: unknown = null) => {
+-  rpc.mockResolvedValue({ data, error });
+-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+-  const ui = (d: number) => <QueryClientProvider client={qc}><InsightsEngagementSection businessId="b1" days={d} /></QueryClientProvider>;
+-  const view = render(ui(days));
+-  return { ...view, qc, rerenderDays: (d: number) => view.rerender(ui(d)) };
+-};
+-const card = async (c: HTMLElement) => { await waitFor(() => expect(c.querySelector('[data-card="engagement"]')).not.toBeNull()); return c.querySelector('[data-card="engagement"]') as HTMLElement; };
+-const settle = async () => { await new Promise(r => setTimeout(r, 20)); };
+-
+-beforeEach(() => { rpc.mockReset(); tCalls.length = 0; });
+-
+-describe('CB88 title', () => {
+-  it('n of N', async () => {
+-    const { container } = renderCard({ ...base, engaged: 6, reached: 21 });
+-    const c = await card(container);
+-    expect(c.querySelector('[data-title="title"]')).not.toBeNull();
+-    expect(last('title')?.o).toMatchObject({ x: '6', n: '21' });
+-  });
+-  it('None of N', async () => {
+-    const { container } = renderCard({ ...base, engaged: 0, reached: 9 });
+-    const c = await card(container);
+-    expect(c.querySelector('[data-title="titleNone"]')).not.toBeNull();
+-    expect(last('titleNone')?.o).toMatchObject({ n: '9' });
+-  });
+-  it('reached = 1 forms', async () => {
+-    const a = renderCard({ ...base, engaged: 1, reached: 1 });
+-    expect((await card(a.container)).querySelector('[data-title="titleOne"]')).not.toBeNull();
+-    a.unmount();
+-    const b = renderCard({ ...base, engaged: 0, reached: 1 });
+-    expect((await card(b.container)).querySelector('[data-title="titleOneNone"]')).not.toBeNull();
+-  });
+-  it('formatNumber on large values', async () => {
+-    const { container } = renderCard({ ...base, engaged: 1840, reached: 14200 });
+-    await card(container);
+-    expect(last('title')?.o).toMatchObject({ x: '1,840', n: '14,200' });
+-  });
+-  it('change via changeOf: up green, fewer grey, none when equal; nowrap', async () => {
+-    const cases: [number, number, string | null, string | null][] = [[6, 4, 'up', '+2'], [184, 164, 'up', '+12%'], [2, 7, 'down', '5 fewer'], [5, 5, null, null]];
+-    for (const [e, p, dir, text] of cases) {
+-      const { container, unmount } = renderCard({ ...base, reached: 2000, engaged: e, engaged_prev: p });
+-      const c = await card(container);
+-      const el = c.querySelector('[data-change]') as HTMLElement | null;
+-      if (!dir) expect(el).toBeNull();
+-      else {
+-        expect(el!.dataset.change).toBe(dir);
+-        expect(el!.dataset.changeText).toBe(text);
+-        expect(el!.style.color).toBe(dir === 'up' ? 'rgb(52, 211, 153)' : 'rgba(248, 250, 252, 0.42)');
+-        expect(el!.parentElement!.matches('h3')).toBe(true);
+-      }
+-      unmount();
+-    }
+-    const css = fs.readFileSync('src/index.css', 'utf8');
+-    expect(css).toMatch(/\.insights-engagement-change \{[^}]*white-space: nowrap/);
+-  });
+-});
+-
+-describe('CB88 ratio', () => {
+-  const ratio = async (engaged: number, reached: number) => {
+-    const { container, unmount } = renderCard({ ...base, engaged, reached });
+-    const el = (await card(container)).querySelector('[data-ratio]') as HTMLElement | null;
+-    const out = el ? { kind: el.dataset.ratio, n: el.dataset.ratioN } : null;
+-    unmount();
+-    return out;
+-  };
+-  it('absent under 20 reached and when engaged is 0', async () => {
+-    expect(await ratio(5, 19)).toBeNull();
+-    expect(await ratio(0, 40)).toBeNull();
+-  });
+-  it('more than half (11 of 20)', async () => { expect(await ratio(11, 20)).toEqual({ kind: 'half', n: undefined }); });
+-  it('exact 1 in 4 (5 of 20)', async () => { expect(await ratio(5, 20)).toEqual({ kind: 'exact', n: '4' }); });
+-  it('about 1 in 4 (6 of 21)', async () => { expect(await ratio(6, 21)).toEqual({ kind: 'about', n: '4' }); });
+-  it('1 in 2 at exactly half (10 of 20)', async () => { expect(await ratio(10, 20)).toEqual({ kind: 'exact', n: '2' }); });
+-});
+-
+-describe('CB88 bar, tiles, fine print', () => {
+-  it('bar width engaged ÷ reached with 2% floor; absent at engaged 0', async () => {
+-    const a = renderCard({ ...base, engaged: 6, reached: 24 });
+-    expect(((await card(a.container)).querySelector('[data-bar]') as HTMLElement).style.width).toBe('25%');
+-    a.unmount();
+-    const b = renderCard({ ...base, engaged: 1, reached: 1000 });
+-    expect(((await card(b.container)).querySelector('[data-bar]') as HTMLElement).style.width).toBe('2%');
+-    b.unmount();
+-    const c = renderCard({ ...base, engaged: 0, reached: 9 });
+-    expect((await card(c.container)).querySelector('[data-bar]')).toBeNull();
+-  });
+-  it('tiles singular/plural via count; absent when both 0', async () => {
+-    const a = renderCard({ ...base, likes: 1, comments: 3 });
+-    const c = await card(a.container);
+-    expect(c.querySelector('[data-tiles]')).not.toBeNull();
+-    expect(tCalls.find(x => x.key === KEY + 'likes')?.o).toMatchObject({ count: 1 });
+-    expect(tCalls.find(x => x.key === KEY + 'comments')?.o).toMatchObject({ count: 3 });
+-    a.unmount();
+-    const b = renderCard({ ...base, likes: 0, comments: 0 });
+-    expect((await card(b.container)).querySelector('[data-tiles]')).toBeNull();
+-    const en = JSON.parse(fs.readFileSync('src/locales/en/common.json', 'utf8')).business.insights.engagementCard;
+-    expect([en.likes_one, en.likes_other, en.comments_one, en.comments_other]).toEqual(['like', 'likes', 'comment', 'comments']);
+-  });
+-  it('fine print: both wordings', async () => {
+-    const a = renderCard({ ...base, engaged: 3 });
+-    expect((await card(a.container)).querySelector('[data-fine="engaged"]')).not.toBeNull();
+-    expect(last('fine')).toBeTruthy();
+-    a.unmount();
+-    const b = renderCard({ ...base, engaged: 0 });
+-    expect((await card(b.container)).querySelector('[data-fine="none"]')).not.toBeNull();
+-    expect(last('fineNone')).toBeTruthy();
+-  });
+-});
+-
+-describe('CB88 states and data', () => {
+-  it('reached 0: title only, period in key', async () => {
+-    const { container } = renderCard({ ...base, reached: 0, engaged: 0, likes: 0, comments: 0 }, 7);
+-    const c = await card(container);
+-    expect(c.querySelector('[data-title="empty"]')).not.toBeNull();
+-    expect(last('empty_7')).toBeTruthy();
+-    expect(c.querySelectorAll('[data-change],[data-ratio],[data-bar],[data-tiles],[data-fine]')).toHaveLength(0);
+-  });
+-  it('has_posts false: no card', async () => {
+-    const { container } = renderCard({ ...base, has_posts: false });
+-    await waitFor(() => expect(rpc).toHaveBeenCalled());
+-    await settle();
+-    expect(container.innerHTML).toBe('');
+-  });
+-  it('query key includes period; previous data kept during switch', async () => {
+-    const { container, qc, rerenderDays } = renderCard({ ...base, engaged: 9 });
+-    await waitFor(() => expect(container.querySelector('[data-engaged="9"]')).not.toBeNull());
+-    expect(rpc).toHaveBeenCalledWith('get_business_engagement', { p_business_id: 'b1', p_days: 30 });
+-    let resolve!: (v: unknown) => void;
+-    rpc.mockReturnValue(new Promise(r => { resolve = r; }));
+-    rerenderDays(7);
+-    expect(container.querySelector('[data-engaged="9"]')).not.toBeNull();
+-    await act(async () => { resolve({ data: { ...base, engaged: 2 }, error: null }); });
+-    await waitFor(() => expect(container.querySelector('[data-engaged="2"]')).not.toBeNull());
+-    expect(qc.getQueryData(['business-engagement', 'b1', 30])).toBeTruthy();
+-    expect(qc.getQueryData(['business-engagement', 'b1', 7])).toBeTruthy();
+-  });
+-  it('nothing before first read; failed read renders no card', async () => {
+-    rpc.mockReturnValue(new Promise(() => {}));
+-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+-    const a = render(<QueryClientProvider client={qc}><InsightsEngagementSection businessId="b1" days={30} /></QueryClientProvider>);
+-    expect(a.container.innerHTML).toBe(''); a.unmount();
+-    const { container } = renderCard(null, 30, { code: '42501' });
+-    await waitFor(() => expect(rpc).toHaveBeenCalled());
+-    await settle();
+-    expect(container.querySelector('[data-card="engagement"]')).toBeNull();
+-  });
+-});
+-
+-describe('CB88 page', () => {
+-  it('Engagement rate gone; sections 1–5, engagement and REVIEWS render', async () => {
+-    rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'get_business_engagement' ? base : name === 'get_business_review_summary' ? { linked: true, total: 0, courses: [], scores: [] } : {}, error: null }));
+-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+-    const { container, queryByText, getByText } = render(
+-      <QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}>
+-        <Routes><Route path="/business/:id/insights" element={<BusinessInsightsPageV2 />} /></Routes>
+-      </MemoryRouter></QueryClientProvider>,
+-    );
+-    await waitFor(() => expect(container.querySelector('[data-card="engagement"]')).not.toBeNull());
+-    await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
+-    await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
+-    await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
+-    expect(queryByText('Engagement rate')).toBeNull();
+-    await waitFor(() => expect(container.querySelector('[data-card="reviews"]')).not.toBeNull());
+-    expect(queryByText('Reviews & reputation')).toBeNull();
+-    // Engagement sits after the posts card and before REVIEWS.
+-    const eng = container.querySelector('[data-card="engagement"]')!;
+-    const posts = container.querySelector('[data-card="posts"]')!;
+-    expect(posts.compareDocumentPosition(eng) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+-    expect(eng.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+-  });
+-});
+diff -ruN /dev-server/src/test/cb89InsightsReviews.test.tsx scratch/src/test/cb89InsightsReviews.test.tsx
+--- /dev-server/src/test/cb89InsightsReviews.test.tsx	2026-12-14 13:46:27.978908554 +0000
++++ scratch/src/test/cb89InsightsReviews.test.tsx	2026-12-14 14:21:48.982984407 +0000
+@@ -85,13 +85,13 @@
+   });
+   it('one ranked course → rank lead', async () => {
+     const c = await card(renderCard({ ...base, courses: [course('a', 12, 8.4, 3, 41)] }).container);
+-    expect(c.querySelector('[data-rank="yes"]')).not.toBeNull();
++    expect(c.querySelector('[data-rank-line]')).not.toBeNull();
+     expect(last('rankLead')?.o).toMatchObject({ rank: '3rd', of: '41', county: 'Kent' });
+     expect(c.querySelector('[data-courses]')).toBeNull();
+   });
+   it('one unranked course → no rank part', async () => {
+     const c = await card(renderCard(base).container);
+-    expect(c.querySelector('[data-rank="no"]')).not.toBeNull();
++    expect(c.querySelector('[data-rank-line]')).toBeNull();
+     expect(called('rankLead')).toBe(false);
+   });
+   it('two courses → rows in order, rank part only where present, singular review', async () => {
+@@ -114,7 +114,7 @@
+         { ...course('b', 1, 7), name: 'Sundridge Park Golf Club (West Course)' },
+       ],
+     }).container);
+-    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))
++    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))
+       .toEqual(['East Course', 'West Course']);
+   });
+   it('CB89.1 a name with no brackets prints unchanged', async () => {
+@@ -125,7 +125,7 @@
+         { ...course('b', 1, 7), name: 'Royal Lytham & St Annes' },
+       ],
+     }).container);
+-    expect([...c.querySelectorAll('.insights-reviews-course-name')].map(n => n.textContent))
++    expect([...c.querySelectorAll('[data-course] b')].map(n => n.textContent))
+       .toEqual(['Eltham Warren Golf Club', 'Royal Lytham & St Annes']);
+   });
+ });
+@@ -134,25 +134,26 @@
+   for (const days of [7, 30, 90]) {
+     it(`0 / 1 / many for ${days} days`, async () => {
+       const a = renderCard({ ...base, new_count: 0, new_avg: null }, days);
+-      expect((await card(a.container)).querySelector(`[data-new="newNone_${days}"]`)).not.toBeNull(); a.unmount();
++      expect((await card(a.container)).querySelector('[data-score-row] [data-new="none"]')).not.toBeNull();
++      expect(last('scoreNewNone')?.o).toMatchObject({ days }); a.unmount();
+       const b = renderCard({ ...base, new_count: 1, new_avg: 9 }, days);
+-      expect((await card(b.container)).querySelector(`[data-new="newOne_${days}"]`)).not.toBeNull();
+-      expect(last(`newOne_${days}`)?.o).toMatchObject({ avg: '9.0' }); b.unmount();
++      expect((await card(b.container)).querySelector('[data-score-row] [data-new="one"]')).not.toBeNull();
++      expect(last('scoreNewOne')?.o).toMatchObject({ avg: '9.0', days }); b.unmount();
+       const c = renderCard({ ...base, new_count: 4, new_avg: 8.3 }, days);
+-      expect((await card(c.container)).querySelector(`[data-new="newMany_${days}"]`)).not.toBeNull();
+-      expect(last(`newMany_${days}`)?.o).toMatchObject({ n: '4', avg: '8.3' }); c.unmount();
++      expect((await card(c.container)).querySelector('[data-score-row] [data-new="many"]')).not.toBeNull();
++      expect(last('scoreNewMany')?.o).toMatchObject({ n: '4', avg: '8.3', days }); c.unmount();
+     });
+   }
+ });
+ 
+ describe('CB89 scores', () => {
+-  it('shown from a single review; only non-null rows; width avg×10; white at every score', async () => {
++  it('shown from a single review; only non-null rows; width on the 5–10 scale; white at every score', async () => {
+     const c = await card(renderCard({ ...base, total: 1, courses: [course('a', 1, 9)], scores: sc(9, null, 7.5, null) }).container);
+     const rows = [...c.querySelectorAll('[data-score]')];
+     expect(rows.map(r => r.getAttribute('data-score'))).toEqual(['design', 'facilities']);
+     const bar = (r: Element) => r.querySelector('[data-bar]') as HTMLElement;
+-    expect(bar(rows[0]).style.width).toBe('90%');
+-    expect(bar(rows[1]).style.width).toBe('75%');
++    expect(bar(rows[0]).style.width).toBe('80%');
++    expect(bar(rows[1]).style.width).toBe('50%');
+     expect(bar(rows[0]).style.background).toBe(WHITE);
+     expect((rows[0].querySelector('[data-value]') as HTMLElement).style.color).toBe(WHITE);
+     expect(bar(rows[1]).style.background).toBe(WHITE);
+@@ -230,7 +231,7 @@
+ });
+ 
+ describe('CB89 page', () => {
+-  it('Reviews & reputation gone; sections 1–6 and REVIEWS render, reviews last', async () => {
++  it('Reviews & reputation gone; the remaining sections and REVIEWS render, reviews after posts', async () => {
+     rpc.mockImplementation((name: string) => Promise.resolve({
+       data: name === 'get_business_review_summary' ? base
+         : name === 'get_business_engagement' ? { period_days: 30, reached: 21, engaged: 6, engaged_prev: 6, likes: 9, comments: 0, has_posts: true } : {},
+@@ -243,13 +244,13 @@
+       </MemoryRouter></QueryClientProvider>,
+     );
+     await waitFor(() => expect(container.querySelector('[data-card="reviews"]')).not.toBeNull());
+-    await waitFor(() => expect(container.querySelector('[data-card="engagement"]')).not.toBeNull());
+     await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
+     await waitFor(() => expect(container.querySelector('[data-section="insights-funnel"]')).not.toBeNull());
+     await waitFor(() => expect(container.querySelector('[data-card="visits"]')).not.toBeNull());
+     expect(queryByText('Reviews & reputation')).toBeNull();
+     expect(queryByText('Manage reviews')).toBeNull();
+-    const eng = container.querySelector('[data-card="engagement"]')!;
+-    expect(eng.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(container.querySelector('[data-card="engagement"]')).toBeNull();
++    const posts = container.querySelector('[data-card="posts"]')!;
++    expect(posts.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+   });
+ });
+diff -ruN /dev-server/src/test/cb99InsightsCourse.test.tsx scratch/src/test/cb99InsightsCourse.test.tsx
+--- /dev-server/src/test/cb99InsightsCourse.test.tsx	2026-12-14 13:46:27.979908554 +0000
++++ scratch/src/test/cb99InsightsCourse.test.tsx	2026-12-14 14:21:48.983984407 +0000
+@@ -45,7 +45,7 @@
+ describe('CB99 server rows', () => {
+   it('split counts and legend preserve server totals', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-split] i')].map(e => [(e as HTMLElement).dataset.segment, (e as HTMLElement).style.flexGrow])).toEqual([['member', '29'], ['visitor', '6'], ['unknown', '3']]); expect([...c.querySelectorAll('[data-rounds]')].map(e => e.textContent)).toEqual(['29', '6', '3']); });
+   it('zero segments omitted, first two legend rows retained', async () => { const c = await ready(setup({ ...base, member_rounds: 0, visitor_rounds: 38, unknown_rounds: 0 }).container); expect([...c.querySelectorAll('[data-split] i')].map(e => e.getAttribute('data-segment'))).toEqual(['visitor']); expect([...c.querySelectorAll('[data-legend]')].map(e => e.getAttribute('data-legend'))).toEqual(['member', 'visitor']); });
+-  it('multiple courses use shared labels in server order', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-course]')].map(e => e.getAttribute('data-course'))).toEqual(['e', 'w']); expect([...c.querySelectorAll('.insights-course-name')].map(e => e.textContent)).toEqual(['East Course', 'West Course']); });
++  it('multiple courses use shared labels in server order', async () => { const c = await ready(setup().container); expect([...c.querySelectorAll('[data-course]')].map(e => e.getAttribute('data-course'))).toEqual(['e', 'w']); expect([...c.querySelectorAll('[data-courses] [data-label]')].map(e => e.textContent)).toEqual(['East Course', 'West Course']); });
+   it('one course has no course rows', async () => { const c = await ready(setup({ ...base, courses: base.courses.slice(0, 1) }).container); expect(c.querySelector('[data-courses]')).toBeNull(); });
+   it('null regions hide the block even with elsewhere', async () => { const c = await ready(setup({ ...base, elsewhere: 11 }).container); expect(c.querySelector('[data-regions]')).toBeNull(); });
+   it('server regions retained below five; positive Elsewhere last with shared maximum', async () => { const c = await ready(setup({ ...base, regions: [{ region: 'London', count: 31 }, { region: 'Surrey', count: 2 }], elsewhere: 62 }).container); const rows = [...c.querySelectorAll('[data-region]')]; expect(rows.map(e => e.getAttribute('data-region'))).toEqual(['London', 'Surrey', '']); expect(rows[2].hasAttribute('data-elsewhere')).toBe(true); expect((rows[0].querySelector('i') as HTMLElement).style.width).toBe('50%'); expect((rows[2].querySelector('i') as HTMLElement).style.width).toBe('100%'); });
+@@ -56,7 +56,7 @@
+ });
+ 
+ describe('CB99 empty and period states', () => {
+-  it('zero rounds with last date has short fine print and link', async () => { const c = await ready(setup({ ...base, rounds: 0, last_round: '2026-10-12' }).container); expect(c.querySelector('[data-state="empty"]')).not.toBeNull(); expect(c.querySelector('[data-last-round="2026-10-12"]')).not.toBeNull(); expect(c.querySelector('[data-fine="empty"]')).not.toBeNull(); expect(c.querySelector('[data-total], [data-split], [data-regions], [data-visitors], [data-change]')).toBeNull(); fireEvent.click(c.querySelector('.insights-course-link') as HTMLElement); expect(nav).toHaveBeenCalledWith('/business/b1/course'); });
++  it('zero rounds with last date has short fine print and link', async () => { const c = await ready(setup({ ...base, rounds: 0, last_round: '2026-10-12' }).container); expect(c.querySelector('[data-state="empty"]')).not.toBeNull(); expect(c.querySelector('[data-last-round="2026-10-12"]')).not.toBeNull(); expect(c.querySelector('[data-fine="empty"]')).not.toBeNull(); expect(c.querySelector('[data-total], [data-split], [data-regions], [data-visitors], [data-change]')).toBeNull(); fireEvent.click(c.querySelector('[data-course-link]') as HTMLElement); expect(nav).toHaveBeenCalledWith('/business/b1/course'); });
+   it('zero rounds without last date omits the line', async () => { const c = await ready(setup({ ...base, rounds: 0 }).container); expect(c.querySelector('[data-last-round]')).toBeNull(); expect(last('lastRound')).toBeUndefined(); });
+   it('date helper includes the year for a prior year', async () => { await ready(setup({ ...base, rounds: 0, last_round: '2020-10-12' }).container); expect(last('lastRound')?.o?.date).toBe('12 Oct 2020'); });
+   it('query key and arguments include each picker period; old snapshot remains until settled', async () => {
+@@ -75,11 +75,11 @@
+     expect(v.qc.getQueryData(['business-course-activity', 'b1', 30])).toBeTruthy();
+   });
+   it('a failed period switch hides previous card', async () => { const v = setup(); await ready(v.container); rpc.mockResolvedValue({ data: null, error: { code: '42501' } }); v.switchDays(7); await settled(v.qc, 7); await waitFor(() => expect(v.container.querySelector('[data-card="course"]')).toBeNull()); });
+-  it('course card follows Reviews; sections one to seven still settle', async () => {
++  it('course card follows Reviews; the remaining sections still settle', async () => {
+     rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'get_business_course_activity' ? base : name === 'get_business_review_summary' ? { linked: true, total: 0, courses: [], scores: [] } : name === 'get_business_engagement' ? { has_posts: true, reached: 0 } : name === 'get_business_audience' ? { followers_total: 94, with_handicap: 26, state: 'ready', median: 13.8, bands: [{ from: 0, to: 1, count: 13 }, { from: 2, to: 2, count: 8 }, { from: 3, to: 3, count: 5 }], regions: [{ region: 'Kent', count: 9 }, { region: 'Surrey', count: 7 }, { region: 'Northern Ireland', count: 5 }], elsewhere: 15 } : {}, error: null }));
+     const qc = client();
+     const v = render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={['/business/b1/insights']}><Routes><Route path="/business/:id/insights" element={<BusinessInsightsPageV2 />} /></Routes></MemoryRouter></QueryClientProvider>);
+-    for (const selector of ['[data-section="insights-funnel"]', ...['visits', 'audience', 'followers', 'posts', 'engagement', 'reviews', 'course'].map(s => `[data-card="${s}"]`)]) await waitFor(() => expect(v.container.querySelector(selector)).not.toBeNull());
++    for (const selector of ['[data-section="insights-funnel"]', ...['visits', 'posts', 'followers', 'reviews', 'course'].map(s => `[data-card="${s}"]`)]) await waitFor(() => expect(v.container.querySelector(selector)).not.toBeNull());
+     const cards = [...v.container.querySelectorAll('[data-card]')].map(e => e.getAttribute('data-card'));
+     expect(cards.slice(-2)).toEqual(['reviews', 'course']);
+   });
+diff -ruN /dev-server/src/test/fixtures/brief18EyebrowSites.json scratch/src/test/fixtures/brief18EyebrowSites.json
+--- /dev-server/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 13:46:27.992908554 +0000
++++ scratch/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 14:21:48.983984407 +0000
+@@ -96,10 +96,6 @@
+     "selector": ".insights-visits-kicker > span:first-child"
+   },
+   {
+-    "file": "src/index.css",
+-    "selector": ".insights-course-kicker"
+-  },
+-  {
+     "file": "src/pages/BusinessInvitePage.tsx",
+     "key": "business.team.sectionFive.homeClubGroup"
+   },
+diff -ruN /dev-server/src/test/zzHarness194.test.tsx scratch/src/test/zzHarness194.test.tsx
+--- /dev-server/src/test/zzHarness194.test.tsx	1970-01-01 00:00:00.000000000 +0000
++++ scratch/src/test/zzHarness194.test.tsx	2026-12-14 14:11:10.351961568 +0000
+@@ -0,0 +1,136 @@
++/** Brief 194 — Insights page redesign (phase two). The page is drawn whole in a
++ * MemoryRouter with only its reads mocked; assertions are on structure, data
++ * attributes and locale keys, never on translated words in the DOM. */
++import React from 'react';
++import { readFileSync } from 'node:fs';
++import { MemoryRouter, Route, Routes } from 'react-router-dom';
++import { cleanup, fireEvent, render } from '@testing-library/react';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import en from '@/locales/en/common.json';
++import { createInstance } from 'i18next';
++import { I18nextProvider } from 'react-i18next';
++import { writeFileSync } from 'node:fs';
++
++
++const h = vi.hoisted(() => ({
++  business: {} as any, membership: {} as any, funnel: {} as any, insights: {} as any, postDays: {} as any,
++  reach: {} as any, engagement: {} as any, followers: {} as any, audience: {} as any, reviews: {} as any, course: {} as any,
++  studio: vi.fn(), navigate: vi.fn(),
++}));
++vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => h.business }));
++vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => h.membership }));
++vi.mock('@/hooks/useBusinessInsightsFunnel', () => ({ useBusinessInsightsFunnel: () => h.funnel }));
++vi.mock('@/hooks/useBusinessInsights', () => ({ useBusinessInsights: (_id: string, range: string) => ({ ...h.insights, days: Number.parseInt(range, 10) }) }));
++vi.mock('@/hooks/useBusinessPostDays', () => ({ useBusinessPostDays: () => h.postDays }));
++vi.mock('@/hooks/useBusinessPostReach', () => ({ useBusinessPostReach: () => h.reach }));
++vi.mock('@/hooks/useBusinessEngagement', () => ({ useBusinessEngagement: () => h.engagement }));
++vi.mock('@/hooks/useBusinessFollowers', () => ({ useBusinessFollowers: () => h.followers }));
++vi.mock('@/hooks/useBusinessAudience', async orig => ({ ...(await orig<typeof import('@/hooks/useBusinessAudience')>()), useBusinessAudience: () => h.audience }));
++vi.mock('@/hooks/useBusinessReviewSummary', () => ({ useBusinessReviewSummary: () => h.reviews }));
++vi.mock('@/hooks/useBusinessCourseActivity', () => ({ useBusinessCourseActivity: () => h.course }));
++vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
++vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: { getState: () => ({ openPostStudio: h.studio }) } }));
++vi.mock('@/components/manage/ManagePageShell', () => ({
++  ManagePageShell: ({ title, subtitle, belowTitle, children }: any) => (
++    <div data-shell data-title={title}><div data-shell-subtitle>{subtitle}</div><div data-shell-below>{belowTitle}</div>{children}</div>
++  ),
++}));
++vi.mock('react-router-dom', async orig => ({ ...(await orig<typeof import('react-router-dom')>()), useNavigate: () => h.navigate }));
++
++import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
++import { shareOf } from '@/components/business/insights/InsightsFunnel';
++import { scoreFillPct } from '@/components/business/insights/InsightsReviewsSection';
++import { isOlderPost } from '@/components/business/insights/InsightsPostsSection';
++import { sharePct, splitTone } from '@/components/business/insights/insightsUi';
++import { ratioOf } from '@/components/business/insights/InsightsEngagementSection';
++
++const DAY = 86400000;
++const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * DAY).toISOString();
++const day = (daysAgo: number) => iso(daysAgo).slice(0, 10);
++const ok = (data: any) => ({ data, isError: false, isFetched: true, isPlaceholderData: false, error: null });
++const failed = () => ({ data: undefined, isError: true, isFetched: true, isPlaceholderData: false, error: new Error('x') });
++const loading = () => ({ data: undefined, isError: false, isFetched: false, isPlaceholderData: false, error: null });
++const post = (id: string, reached: number, ago = 3, extra: any = {}) => ({ post_id: id, preview: `Post ${id}`, created_at: iso(ago), reached, not_following: 0, likes: 0, comments: 0, ...extra });
++const series = (totals: number[]) => totals.map((total, i) => ({ day: day(totals.length - 1 - i), total, unique: total }));
++
++function seed() {
++  h.business = { data: { id: 'biz', name: 'Hartwell Heath Golf Club', club_id: 'club' }, isLoading: false };
++  h.membership = { data: { role: 'owner', canViewInsights: true, canManage: true }, isLoading: false, isFetched: true };
++  h.funnel = ok({ period_days: 30, saw: { value: 118, prev: 45 }, opened: { value: 10, prev: 3, visits: 22 }, followed: { value: 71, prev: 23, total: 202 }, tapped: { value: 0, prev: 1 }, top_post: null });
++  h.insights = ok({ visits_series: series([0, 0, 2, 0, 10, 6, 1, 0, 0, 3]), sources: [{ source: 'search', count: 12 }, { source: 'feed', count: 6 }, { source: 'direct', count: 4 }] });
++  h.postDays = ok([iso(5)]);
++  h.reach = ok({ period_days: 30, posts: [post('a', 56, 3, { likes: 1 }), post('b', 24, 50), post('c', 14, 2, { likes: 2 }), post('d', 12, 56, { likes: 1 }), post('e', 9), post('f', 7, 4, { preview: '' })], posts_in_period: 4, last_post: { post_id: 'c', created_at: iso(2), reached: 14 } });
++  h.engagement = ok({ period_days: 30, reached: 65, engaged: 4, engaged_prev: 1, likes: 4, comments: 0, has_posts: true });
++  h.followers = ok({ period_days: 30, total: 205, followers: 202, new: 71, prev: 23, last_new_at: iso(2), reached: 65, has_posts: true, merge_in_period: false });
++  h.audience = ok({ followers_total: 205, with_handicap: 80, state: 'ready', median: 8.1, bands: [{ from: -10, to: 5, count: 29 }, { from: 6, to: 12, count: 26 }, { from: 13, to: 20, count: 18 }, { from: 21, to: 54, count: 7 }], regions: [{ region: 'Kent', count: 60 }, { region: 'Hertfordshire', count: 6 }], elsewhere: 47 });
++  h.reviews = ok({ linked: true, period_days: 30, total: 9, avg: 8.4, new_count: 5, new_avg: 8.5, unreplied: 9,
++    courses: [{ course_id: 'east', name: 'Hartwell Heath Golf Club (East Course)', reviews: 5, avg: 8.5, rank: null, rank_of: null, county: null }, { course_id: 'west', name: 'Hartwell Heath Golf Club (West Course)', reviews: 4, avg: 8.2, rank: 3, rank_of: 41, county: 'Kent' }],
++    scores: [{ key: 'design', avg: 8.1, count: 9 }, { key: 'condition', avg: 8.4, count: 9 }, { key: 'facilities', avg: 8.6, count: 9 }, { key: 'clubhouse', avg: 8.9, count: 9 }] });
++  h.course = ok({ available: true, period_days: 30, rounds: 152, prev_rounds: 290, golfers: 29, member_rounds: 147, visitor_rounds: 1, unknown_rounds: 4, visitors: 1, repeat_visitors: 0,
++    courses: [{ course_id: 'east', name: 'Hartwell Heath Golf Club (East Course)', rounds: 105 }, { course_id: 'west', name: 'Hartwell Heath Golf Club (West Course)', rounds: 47 }], regions: null, elsewhere: null, last_round: iso(1) });
++}
++const i18n = createInstance();
++const draw = () => render(<I18nextProvider i18n={i18n}><MemoryRouter initialEntries={['/business/biz/insights']}><Routes><Route path="/business/:id/insights" element={<BusinessInsightsPageV2 />} /></Routes></MemoryRouter></I18nextProvider>).container;
++const q = (c: Element, sel: string) => c.querySelector(sel);
++const all = (c: Element, sel: string) => Array.from(c.querySelectorAll(sel));
++const attr = (c: Element, sel: string, name: string) => q(c, sel)?.getAttribute(name) ?? null;
++const width = (el: Element | null) => (el as HTMLElement | null)?.style.width ?? null;
++const I = (en as any).business.insights;
++const css = readFileSync('src/index.css', 'utf8');
++const rule = (selector: string) => {
++  const at = css.indexOf(`\n${selector} {`);
++  return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
++};
++
++
++const save = (name: string, c: Element) => writeFileSync(`/tmp/b194/harness/${name}.html`, c.innerHTML);
++const pick = (c: Element, label: string) => fireEvent.click(all(c, '[data-shell-below] button').find(b => b.textContent === label)!);
++describe('harness', () => {
++  it('writes states', async () => {
++    await i18n.init({ lng: 'en', resources: { en: { common: en } }, defaultNS: 'common', interpolation: { escapeValue: false } });
++    // A — clbhouz, 30 days (mock states 1–3)
++    seed();
++    h.business = { data: { id: 'biz', name: 'clbhouz', club_id: null }, isLoading: false };
++    const tot = [0,0,0,0,0,0,0,0,1,1,0,0,0,0,6,10,1,0,0,1,0,1,0,0,0,0,0,0,1,0];
++    h.insights = ok({ visits_series: series(tot), sources: [{ source: 'direct', count: 22 }] });
++    h.postDays = ok([iso(19), iso(2)]);
++    h.reach = ok({ period_days: 30, posts: [post('a', 56, 19, { likes: 1, preview: '1457. Banned. 1471. Banned again. 1491. Officially banned for a third time by the king' }), post('b', 24, 50, { preview: "Seamus Power's last PGA Tour win was this tournament in Bermuda two years ago" }), post('c', 14, 2, { likes: 2, preview: 'You already know your golfers are getting better every single week' }), post('d', 12, 56, { likes: 1, preview: 'Royal Portrush Golf Club #10 in the world, #5 in GB&I' }), post('e', 9, 12), post('f', 7, 15, { preview: '' })], posts_in_period: 4, last_post: null });
++    h.audience = ok({ ...h.audience.data, regions: [{ region: 'Kent', count: 60 }, { region: 'Hertfordshire', count: 6 }, { region: 'Greater London', count: 5 }] });
++    save('A', draw()); cleanup();
++    // B — Sundridge Park, 90 days (mock states 4–6)
++    seed();
++    h.business = { data: { id: 'biz', name: 'Sundridge Park Golf Club', club_id: 'c' }, isLoading: false };
++    h.funnel = ok({ period_days: 90, saw: { value: 16, prev: 0 }, opened: { value: 7, prev: 0, visits: 43 }, followed: { value: 11, prev: 0, total: 11 }, tapped: { value: 1, prev: 0 }, top_post: null });
++    const wk = [0,0,0,0,0,1,21,1,0,1,13,2,4]; const daily: number[] = [0]; wk.forEach(w => { daily.push(w, 0, 0, 0, 0, 0, 0); });
++    h.insights = ok({ visits_series: series(daily), sources: [{ source: 'search', count: 19 }, { source: 'direct', count: 24 }] });
++    h.postDays = ok([]);
++    h.reach = ok({ period_days: 90, posts: [], posts_in_period: 0, last_post: null });
++    h.followers = ok({ period_days: 90, total: 11, followers: 11, new: 11, prev: 0, last_new_at: iso(5), reached: 0, has_posts: false, merge_in_period: false });
++    h.audience = ok({ followers_total: 11, with_handicap: 10, state: 'ready', median: 7.8, bands: [{ from: -10, to: 54, count: 10 }], regions: [{ region: 'Kent', count: 8 }], elsewhere: 2 });
++    h.course = ok({ ...h.course.data, period_days: 90 });
++    const b = draw(); pick(b, '90 days'); save('B', b); cleanup();
++    // C — brand new (mock state 8)
++    seed();
++    h.business = { data: { id: 'biz', name: 'Fairway Coffee Co', club_id: null }, isLoading: false };
++    h.funnel = ok({ period_days: 30, saw: { value: 0, prev: 0 }, opened: { value: 0, prev: 0, visits: 0 }, followed: { value: 0, prev: 0, total: 0 }, tapped: { value: 0, prev: 0 }, top_post: null });
++    h.insights = ok({ visits_series: series(Array(30).fill(0)), sources: [] }); h.postDays = ok([]);
++    h.reach = ok({ period_days: 30, posts: [], posts_in_period: 0, last_post: null });
++    h.followers = ok({ period_days: 30, total: 0, followers: 0, new: 0, prev: 0, last_new_at: null, reached: 0, has_posts: false, merge_in_period: false });
++    h.audience = ok({ followers_total: 0, with_handicap: 0, state: 'none', median: null, bands: [], regions: [], elsewhere: null });
++    h.course = ok({ available: false });
++    save('C', draw()); cleanup();
++    // D — Westerham, 7 days: not_enough, one ranked course all replied, regions (mock 7, 12, 13)
++    seed();
++    h.business = { data: { id: 'biz', name: 'Westerham Golf Club', club_id: 'c' }, isLoading: false };
++    h.funnel = ok({ period_days: 7, saw: { value: 41, prev: 29 }, opened: { value: 1, prev: 5, visits: 1 }, followed: { value: 9, prev: 6, total: 202 }, tapped: { value: 0, prev: 0 }, top_post: null });
++    h.insights = ok({ visits_series: series([0, 0, 0, 0, 0, 1, 0]), sources: [{ source: 'direct', count: 1 }] }); h.postDays = ok([iso(3)]);
++    h.reach = ok({ period_days: 7, posts: [post('a', 0, 2, { preview: 'New autumn menu, served from 8am every day' }), post('b', 0, 5), post('c', 0, 6)], posts_in_period: 3, last_post: null });
++    h.followers = ok({ period_days: 7, total: 23, followers: 23, new: 4, prev: 2, last_new_at: iso(1), reached: 0, has_posts: true, merge_in_period: false });
++    h.audience = ok({ followers_total: 23, with_handicap: 6, state: 'not_enough', median: null, bands: [], regions: [], elsewhere: null });
++    h.reviews = ok({ linked: true, period_days: 7, total: 14, avg: 8.6, new_count: 2, new_avg: 8.9, unreplied: 0, courses: [{ course_id: 'w', name: 'Westerham Golf Club', reviews: 14, avg: 8.6, rank: 3, rank_of: 41, county: 'Kent' }], scores: [{ key: 'design', avg: 8.4, count: 9 }, { key: 'condition', avg: 8.8, count: 9 }, { key: 'facilities', avg: 8.3, count: 9 }, { key: 'clubhouse', avg: 8.9, count: 9 }] });
++    h.course = ok({ available: true, period_days: 7, rounds: 64, prev_rounds: 57, golfers: 31, member_rounds: 41, visitor_rounds: 18, unknown_rounds: 5, visitors: 15, repeat_visitors: 3, courses: [], regions: [{ region: 'Kent', count: 7 }, { region: 'Surrey', count: 5 }], elsewhere: 3, last_round: iso(1) });
++    const d = draw(); pick(d, '7 days'); save('D', d); cleanup();
++    // L — loading
++    seed(); h.business = { data: undefined, isLoading: true }; save('L', draw());
++  });
++});

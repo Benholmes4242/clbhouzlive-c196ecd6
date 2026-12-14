@@ -33,7 +33,6 @@ import { InsightsCourseSection } from '@/components/business/insights/InsightsCo
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { Button } from '@/components/ui/button';
-import { RailChips } from '@/components/ui/RailChips';
 import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
 import {
   A, BIZ_BODY,
@@ -65,14 +64,24 @@ const BusinessInsightsPageV2 = () => {
   }, [membershipFetched, membershipLoading, membership, business, id, navigate]);
 
   const rangeLabels: Record<DateRange, string> = { '7d': '7 days', '30d': '30 days', '90d': '90 days' };
+  // Brief 194 §0.1 (Ben's ruling, 14 Dec 2026) — the period chips are drawn
+  // here to the mock's values; no shared chip style draws them and RailChips
+  // must not change for this page. The header's own edge closes the row.
   const rangePicker = (
-    <div className="flex justify-center pb-3">
-      <RailChips
-        options={(['7d', '30d', '90d'] as DateRange[]).map(r => ({ id: r, label: rangeLabels[r] }))}
-        value={dateRange}
-        onChange={(next) => setDateRange(next as DateRange)}
-        ariaLabel="Date range"
-      />
+    <div className="ins-periods" role="tablist" aria-label="Date range" data-period-chips>
+      {(['7d', '30d', '90d'] as DateRange[]).map(r => (
+        <button
+          key={r}
+          type="button"
+          role="tab"
+          className="ins-pchip"
+          aria-selected={r === dateRange}
+          data-period={RANGE_DAYS[r]}
+          onClick={() => setDateRange(r)}
+        >
+          {rangeLabels[r]}
+        </button>
+      ))}
     </div>
   );
 

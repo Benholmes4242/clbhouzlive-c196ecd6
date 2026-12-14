@@ -116,6 +116,27 @@ describe('Brief 194 §0 page order', () => {
   });
 });
 
+describe('Brief 194 §0.1 period chips', () => {
+  it('three chips drawn on the page, 30 days selected, switching the period', () => {
+    const c = draw();
+    const chips = all(c, '[data-period-chips] [role="tab"]');
+    expect(chips.map(b => [b.getAttribute('data-period'), b.getAttribute('aria-selected')])).toEqual([['7', 'false'], ['30', 'true'], ['90', 'false']]);
+    fireEvent.click(chips[2]);
+    expect(all(c, '[data-period-chips] [role="tab"]').map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
+    expect(attr(c, '[data-card="funnel"] [data-days]', 'data-days')).toBe('90');
+  });
+  it('the chips hold the mock values and the shared chips are not used or changed', () => {
+    expect(rule('.ins-periods')).toMatch(/justify-content: center; gap: 6px; padding: 4px 16px 12px/);
+    expect(rule('.ins-pchip')).toMatch(/height: 32px; padding: 0 14px; border-radius: 16px;.*font-size: 13px; font-weight: 600/);
+    expect(rule('.ins-pchip[aria-selected="true"]')).toMatch(/background: var\(--team-ink\); border-color: var\(--team-ink\); color: #0A0A0C/);
+    expect(readFileSync('src/pages/BusinessInsightsPageV2.tsx', 'utf8')).not.toMatch(/import \{[^}]*RailChips/);
+  });
+  it('the chips stay in the header while the page is loading', () => {
+    h.business = { data: undefined, isLoading: true };
+    expect(all(draw(), '[data-period-chips] [role="tab"]')).toHaveLength(3);
+  });
+});
+
 describe('Brief 194 §1 headline', () => {
   it('saw: the count, then the openers dimmed, with no top-post clause', () => {
     const c = draw();
