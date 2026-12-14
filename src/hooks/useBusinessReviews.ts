@@ -20,6 +20,8 @@ export interface BusinessReviewResponse {
   responded_by: string;
   created_at: string;
   updated_at: string | null;
+  /** Only the explicit edit stamp marks a reply as edited; update stamps do not. */
+  edited_at: string | null;
 }
 
 export interface BusinessReview {
@@ -121,7 +123,10 @@ export function useBusinessReviews(
       if (error) throw error;
       const raw = (data as any) || {};
       return {
-        reviews: Array.isArray(raw.reviews) ? raw.reviews : [],
+        reviews: Array.isArray(raw.reviews) ? raw.reviews.map((r: BusinessReview) => ({
+          ...r,
+          response: r.response ? { ...r.response, edited_at: r.response.edited_at ?? null } : null,
+        })) : [],
         summary: normalizeSummary(raw.summary),
         courses: Array.isArray(raw.courses)
           ? raw.courses.map((c: any) => ({

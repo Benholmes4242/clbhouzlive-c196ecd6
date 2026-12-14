@@ -1,5 +1,6 @@
 # Brief 190 — Business Reviews page fixes, phase one (part 2); brief saved in .lovable/reports/brief190/
-- [ ] Finish Brief 189 first; then §1 edited_at parsing/header, §2 Last 30 days, §3 en-dash score bands and 40px label column, and new brief190.test.tsx.
+- [x] Brief 189 finished first; §1 edited_at parsing/header, §2 Last 30 days, §3 en-dash score bands and 40px label column built. New brief190.test.tsx 6/6.
+- [ ] STOP: required edited_at type rejects existing fixtures in brief184 and brief189; exact proposals in .lovable/reports/brief190/report.md. No existing test edited; existing/related/quarters await approval.
 - [ ] Stop and list every existing test break without editing it; after a green gate, run related and s1–s4 (each JSON committed alone), reconcile by test name and report as Brief 189 did.
 
 # Brief 189 — Business Reviews page fixes, phase one (part 1); brief saved in .lovable/reports/brief189/

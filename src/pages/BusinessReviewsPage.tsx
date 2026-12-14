@@ -270,7 +270,7 @@ function RatingChip({ rating }: { rating: number }) {
 
 function Distribution({ dist }: { dist: Array<{ bucket: number; count: number }> }) {
   const max = Math.max(...dist.map((d) => d.count), 1);
-  const labels: Record<number, string> = { 5: '9-10', 4: '7-8', 3: '5-6', 2: '3-4', 1: '0-2' };
+  const labels: Record<number, string> = { 5: '9–10', 4: '7–8.9', 3: '5–6.9', 2: '3–4.9', 1: '0–2.9' };
   /* Rating bucket fills share white ink; bucket boundaries stay unchanged. */
   const BUCKET_REP_SCORE: Record<number, number> = {
     5: 9.5,   // 9-10
@@ -286,7 +286,7 @@ function Distribution({ dist }: { dist: Array<{ bucket: number; count: number }>
         const pct = (item.count / max) * 100;
         return (
           <div key={b} className="flex items-center gap-2">
-            <div className="w-8 text-[11px] tabular-nums font-semibold" style={{ color: INK_45 }}>
+            <div className="w-10 shrink-0 whitespace-nowrap text-[11px] tabular-nums font-semibold" style={{ color: INK_45 }}>
               {labels[b]}
             </div>
             <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -454,7 +454,8 @@ export function ReviewCard({
       {hasReply ? (
         <div className="mt-3" style={{ paddingLeft: 11, borderLeft: `2px solid ${A.BORDER}` }}>
           <div data-reply-header="" className="text-[10px] font-bold uppercase tracking-[0.14em] truncate" style={{ color: A.DIM }}>
-            {replier} · {r.response!.updated_at ? `edited ${relativeTime(r.response!.updated_at)}` : relativeTime(r.response!.created_at)}
+            {/* Brief 190: written time always stays; only the server edit stamp adds edited time. */}
+            {replier} · {relativeTime(r.response!.created_at)}{r.response!.edited_at ? ` · edited ${relativeTime(r.response!.edited_at)}` : ''}
           </div>
           <p className="mt-1 text-[13px]" style={{ color: A.BODY, lineHeight: 1.55 }}>
             {r.response!.response_text}
@@ -631,7 +632,7 @@ export default function BusinessReviewsPage() {
                   <div style={{ width: 1, height: 24, background: HAIR }} />
                   <StatCell label="Reply rate" value={`${Math.round(summary?.reply_rate ?? 0)}%`} />
                   <div style={{ width: 1, height: 24, background: HAIR }} />
-                  <StatCell label="This month" value={String(summary?.this_period ?? 0)} />
+                  <StatCell label="Last 30 days" value={String(summary?.this_period ?? 0)} />
                 </div>
               </>
             )}

@@ -1,0 +1,19 @@
+=== build 2026-12-14T09:54:48Z ===
+--- typecheck ---
+src/test/brief184.test.tsx(428,58): error TS2345: Argument of type '{ response: { id: string; response_text: string; responded_by: string; created_at: string; updated_at: null; }; } | {}' is not assignable to parameter of type 'Partial<BusinessReview>'.
+Type '{ response: { id: string; response_text: string; responded_by: string; created_at: string; updated_at: null; }; }' is not assignable to type 'Partial<BusinessReview>'.
+Types of property 'response' are incompatible.
+Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: null; }' but required in type 'BusinessReviewResponse'.
+src/test/brief184.test.tsx(502,16): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: null; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(276,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(281,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(286,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(289,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(292,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(296,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(301,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(304,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(308,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(311,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(316,48): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
+src/test/brief189.test.tsx(321,19): error TS2741: Property 'edited_at' is missing in type '{ id: string; response_text: string; responded_by: string; created_at: string; updated_at: any; }' but required in type 'BusinessReviewResponse'.
