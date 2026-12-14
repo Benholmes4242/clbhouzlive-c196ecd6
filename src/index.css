@@ -895,6 +895,8 @@
 .team-role-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; color: var(--team-ink); }
 .team-role-row-end { flex: none; color: var(--team-dim); }
 .team-roles-sheet-table { padding: 4px 20px 0; }
+/* §3.2: member names are 15.5px/600 (the brief's and the mock's value); invite rows keep .team-list-name as it was. */
+[data-team-list] .team-list-name { font-size: 15.5px; font-weight: 600; }
 .team-list-activity--wrap { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .team-list-skeleton { border-radius: 6px; background: var(--team-hairline); }
 .team-list-skeleton--name { width: 55%; height: 15px; }

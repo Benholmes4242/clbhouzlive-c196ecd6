@@ -1,0 +1,6 @@
+Brief 188 mutation check
+Method: an isolated copy of the commit before the build (f0be2296fa~1, git archive into /tmp/b188-mut) with only src/test/brief188.test.tsx copied in.
+Command: bunx vitest run src/test/brief188.test.tsx --maxWorkers=2 --reporter=json
+Result: exit 1; 0 of 60 cases ran. The file cannot load without the build:
+  Failed to resolve import "@/components/business/TeamOverviewCard" from "src/test/brief188.test.tsx". Does the file exist?
+So all 60 cases depend on the build; none passes without it. With the build: 60 / 60 pass.
