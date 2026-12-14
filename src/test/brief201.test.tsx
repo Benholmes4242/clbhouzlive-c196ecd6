@@ -32,7 +32,7 @@ const ready = async (name = 'Likes') => { const sw = screen.getByRole('switch', 
 const businessEditCss = readFileSync(resolve(process.cwd(), 'src/components/business/editor/business-edit.css'), 'utf8');
 const RETRY = "Couldn't load these settings. Try again.";
 const LOCKED = 'Only owners and admins can do this.';
-const DESCRIPTIONS = ['Someone likes a post from this business', 'New comments and replies on your posts', 'Someone follows this business', 'This business is @-mentioned', 'New conversations and messages'];
+const DESCRIPTIONS = ['Someone likes a post from this business', 'New comments and replies on your posts', 'Someone follows this business', 'This business is @-mentioned'];
 const rule = (selector: string) => { const at = businessEditCss.indexOf(`${selector}{`); expect(at).toBeGreaterThanOrEqual(0); return businessEditCss.slice(at + selector.length + 1, businessEditCss.indexOf('}', at)); };
 
 beforeEach(() => { Object.assign(fx, { stored: { muted_types: [] }, readError: false, reads: 0, rows: 1, updateError: false, role: 'owner', request: null, verified: false }); fx.update.mockReset(); fx.selected.mockReset(); fx.toastError.mockReset(); });
@@ -47,9 +47,9 @@ describe('§1 a toggle keeps the rest of the stored preferences', () => {
   it('keeps a server-owned mute and every other key across two taps', async () => {
     fx.stored = { muted_types: ['dm'], new_post: true, nested: { a: [1] } }; settings();
     const likes = await ready(); fireEvent.click(likes); await waitFor(() => expect(likes).toBeEnabled());
-    fireEvent.click(screen.getByRole('switch', { name: 'Direct messages' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Mentions' }));
     expect(fx.update).toHaveBeenNthCalledWith(1, { notification_preferences: { muted_types: ['dm', 'like'], new_post: true, nested: { a: [1] } } });
-    expect(fx.update).toHaveBeenNthCalledWith(2, { notification_preferences: { muted_types: ['like'], new_post: true, nested: { a: [1] } } });
+    expect(fx.update).toHaveBeenNthCalledWith(2, { notification_preferences: { muted_types: ['dm', 'like', 'mention'], new_post: true, nested: { a: [1] } } });
   });
   it('a null stored value writes muted_types alone', async () => {
     fx.stored = null; settings(); fireEvent.click(await ready('Mentions'));
@@ -144,15 +144,15 @@ describe('§5 the editor line under an action they cannot take', () => {
 });
 
 describe('§6 one source for the toggle wording', () => {
-  it('TOGGLES carries the five Settings descriptions in order', () => {
+  it('TOGGLES carries the four Settings descriptions in order', () => {
     expect(NOTIFICATION_TOGGLES.map(t => t.help)).toEqual(DESCRIPTIONS);
-    expect(NOTIFICATION_TOGGLES.map(t => t.key)).toEqual(['like', 'comment', 'follow', 'mention', 'dm']);
+    expect(NOTIFICATION_TOGGLES.map(t => t.key)).toEqual(['like', 'comment', 'follow', 'mention']);
   });
   it('the Settings appearance prints them', () => {
     const v = settings(); expect(Array.from(v.container.querySelectorAll('.be1-small')).map(n => n.textContent)).toEqual(DESCRIPTIONS);
   });
-  it('the card appearance prints the same five', async () => {
-    wrap(<NotificationsSection businessId="b1" />); await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(5));
+  it('the card appearance prints the same four', async () => {
+    wrap(<NotificationsSection businessId="b1" />); await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(4));
     for (const text of DESCRIPTIONS) expect(screen.getByText(text)).toBeInTheDocument();
   });
 });

@@ -93,11 +93,11 @@ describe('BE1 business editor Settings', () => {
   it('allows admins to open verification', () => {
     state.role = 'admin'; settings(); fireEvent.click(screen.getByRole('button', { name: 'Start verification' })); expect(screen.getByTestId('location').textContent).toBe('/business/b1/verification');
   });
-  it('reads all five notification types from muted_types', async () => {
+  it('reads all four notification types from muted_types; a stored dm has no switch', async () => {
     state.muted = ['like', 'dm']; settings();
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Likes' })).toBeEnabled());
-    expect(screen.getAllByRole('switch')).toHaveLength(5);
-    for (const name of ['Likes', 'Direct messages']) expect(screen.getByRole('switch', { name })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getAllByRole('switch')).toHaveLength(4);
+    expect(screen.getByRole('switch', { name: 'Likes' })).toHaveAttribute('aria-checked', 'false'); expect(screen.queryByRole('switch', { name: 'Direct messages' })).toBeNull();
     for (const name of ['Comments', 'New followers', 'Mentions']) expect(screen.getByRole('switch', { name })).toHaveAttribute('aria-checked', 'true');
   });
   it('turning a type off adds its exact key to muted_types', async () => {
