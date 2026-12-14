@@ -405,6 +405,6 @@
 - [x] Ben approved the 65 corrections in full; applied `b0ff4b923d` (8 cases removed incl. the cb971 file). Related checks 344/344 across 23 files.
 - [x] Rulings: hole fine print, early sentence and proportional bars all confirmed as built (brief's wording).
 - [x] Scoring colours ruling: today's SC_* dark tokens unchanged, as built.
-- [ ] s1–s4 each committed alone, reconciliation from 14,374 / 1,153 (Ben expects 14,442 / 1,153, 0 failing), report.
+- [x] s1–s4 each committed alone; 14,442 / 1,153, 0 failing; reconciled by name; report saved.
 - [ ] Ben checks the page signed in and on a phone.
 

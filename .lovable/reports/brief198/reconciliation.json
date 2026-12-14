@@ -1,0 +1,478 @@
+{
+ "baseline": {
+  "tests": 14374,
+  "files": 1153,
+  "source": ".lovable/reports/brief197/s1-s4.json"
+ },
+ "after": {
+  "tests": 14442,
+  "files": 1153,
+  "failing": 0
+ },
+ "files_removed": [
+  "src/test/cb971TitleTracking.test.ts"
+ ],
+ "files_added": [
+  "src/test/brief198.test.tsx"
+ ],
+ "names_gone": [
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average the other two tiles are unchanged"
+  ],
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average with a figure the tile reads \"average 18-hole score\""
+  ],
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average without a figure the tile reads \"average 18-hole score, once a full round is in\""
+  ],
+  [
+   "src/test/businessHeadingCanon.test.tsx",
+   "Brief 12 close-out a club analytics sibling (Records) eyebrow and title sit at canon with the 5px gap"
+  ],
+  [
+   "src/test/cb91CoursesTop.test.tsx",
+   "CB91 Your courses top unchanged chips switch the selected lead and all existing lower sections in order"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays Sundridge East reads its tiles, rows, note and kicker"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays no full rounds gives a dash and the once-a-full-round label"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays no rank-1 hole gives the same dash"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays null avg_gross gives a dash"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays null stroke index reads plain hardest hole"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays outcomes_total 0 draws tiles only with a dash for tile 2"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays stroke index 1 reads as your card says"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole no hole rows removes controls even when complete_rounds is positive and uses the within-club label"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole opening another hole closes the previous one and omits absent yards"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole opens one inset with known yards, four counts and denominator-based shares"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole zero full rounds removes controls and rows, using the single-course business label and singular round"
+  ],
+  [
+   "src/test/cb95TeeSheet.test.tsx",
+   "CB95 chart selection and coverage separation week and year mark only the shared busiest and quiet choices"
+  ],
+  [
+   "src/test/cb96WhoPlays.test.tsx",
+   "WhoPlaysSection no golfer counts or old paragraph"
+  ],
+  [
+   "src/test/cb96WhoPlays.test.tsx",
+   "WhoPlaysSection renders title, line, few rows and \"and up\""
+  ],
+  [
+   "src/test/cb971TitleTracking.test.ts",
+   "CB97.1 title tracking tee sheet title letter spacing equals the other section titles"
+  ],
+  [
+   "src/test/cb98Sample.test.tsx",
+   "CB98 The sample no competition sentence without competition"
+  ],
+  [
+   "src/test/cb98Sample.test.tsx",
+   "CB98 The sample null first_round gives a dash and no date part"
+  ],
+  [
+   "src/test/cb98Sample.test.tsx",
+   "CB98 The sample one round singular forms"
+  ]
+ ],
+ "names_new": [
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average the figures beside it in the hero are par or better, rounds and golfers"
+  ],
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average with a figure the hero reads \"average 18-hole score\""
+  ],
+  [
+   "src/test/brief197.test.tsx",
+   "Brief 197 \u2014 85.3 is an average without a figure the hero reads \"average 18-hole score, once a full round is in\""
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a70 \u2014 shared look no Your courses rule uses a weight outside 400/600/700 or negative letter spacing"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a70 \u2014 shared look the sections draw with the Insights card, title, lines and fine print, not copies of them"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a71 \u2014 order of sections every card is the Insights card"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a71 \u2014 order of sections runs hero, What stands out, How it plays, Hole by hole, Card against course, When they play, Who plays here, Your tees, Records, The sample, then the foot"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a710 \u2014 Your tees each tee has a low / mid / high split bar in proportion, absent when no round carries an index"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a710 \u2014 Your tees no tee returned: the title and second line, and no kicker count"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a710 \u2014 Your tees says \"average index\", drops it when null, and totals the shares to 100%"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a710 \u2014 Your tees the header, legend and fine print are the mock's"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a711 \u2014 Records no record: the title and second line"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a711 \u2014 Records reads \"held by n golfers\""
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample otherwise, and with fewer than two complete years, it reads \"Rounds by year\""
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample the fine print names the hollow year and the last complete one, only when a year is in progress"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample the second line carries the first month and the latest round in bold"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample the title says the data has grown when every complete year holds at least the year before"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample the year in progress is hollow, the latest complete year is in ink, labels are two digits"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a712 \u2014 The sample three tiles: full rounds, competition and social; the last two absent when competition is null"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a713 and \u00a714 \u2014 foot, loading and notices switching course shows the loading shapes under the chips"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a713 and \u00a714 \u2014 foot, loading and notices the Missing a course row sits in a slim card before the privacy line"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a72 \u2014 course chips a one-course club has no chips and a singular title"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a72 \u2014 course chips choosing a chip selects that course"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a72 \u2014 course chips the chip is the Insights period chip, reused: selected is the white fill with dark text"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a72 \u2014 course chips the row is left-aligned with a 6px gap and scrolls sideways"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a72 \u2014 course chips two courses give two chips, each with its name and its count with separators"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero a course with no rounds keeps the lead it had and draws no KPI strip"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero a null average reads \"have played \u2026 n times\" with no emphasis and a dash in the first KPI"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero reads the headline with the emphasis after it, and the line with the latest round"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the \"too few full rounds\" clause ends the sentence and the latest round is left out"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the Early data pill shows under 50 rounds (49)"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the Early data pill shows under 50 rounds (50)"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the KPI strip carries average, par or better, rounds and golfers"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the early sentence follows last"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the latest round carries its year only when that is not the current year"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the pill is the mock's: 22px high, 11px/600, not upper case"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a73 \u2014 hero the weekday sentence has left the hero"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out each row is a full-width button with its label, and the kicker has no right part"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out lists the Card, When and Who findings in that order"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out one quiet day reads \"has\""
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out tapping the card row scrolls its card into view below the header"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out tapping the when row scrolls its card into view below the header"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out tapping the who row scrolls its card into view below the header"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out the Card row is absent when no hole plays harder than its card"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out the Card row names an ordinal when the flagged hole is not the hardest"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out the When row is absent without dated rounds"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out the Who row is absent when the section is withheld for early data, and when no group is seen least"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a74 \u2014 What stands out the card is absent when no finding exists"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays \"Double +\" appears nowhere on the page"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays a tie goes to the earlier of Birdie, Par, Bogey, Double or worse; eagles never lead"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays draws the kicker, title, second line, split and closing line, and no tiles"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays the title names Birdie when it is the largest outcome"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays the title names Bogey when it is the largest outcome"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays the title names Double or worse when it is the largest outcome"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a75 \u2014 How it plays the title names Par when it is the largest outcome"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play bar heights are proportional to the day's total, the tallest at 80% of the area"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play keeps the plain title at exactly half and below"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play says \"mostly competitions\" when competitions are over half the busiest day"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play social ties go Monday-first"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play the busiest day's value is the one in ink, and the axis reads M T W T F S S"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play the second line states the busiest day's competitions, the two leading social days and the quiet days' social rounds"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play the year chart follows its sub-heading and plain line, the busiest month in ink"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play with the split each bar is stacked, competition above social, with a legend"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a76 \u2014 When they play without the two keys the page still works: single bars, the plain title, the earlier line and no legend"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole a hole that is not the hardest reads its ordinal"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole circles nothing when the card agrees, or under the ladder's round floor"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole circles the stroke index exactly for the holes the ladder flags"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole no full rounds yet: a title and a second line, and nothing else"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole shows all 18 holes hardest first, and in card order on the second chip"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole tapping a hole opens its four-segment bar, four cells and the rank-1 note"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole the bar is the hole's shots over par against the largest"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole the fine print explains the circle"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a77 \u2014 Hole by hole the table sits on the 30 30 30 1fr 46 grid with the four headings"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a78 \u2014 Card against course a flagged hole keeps the Brief 196 wording under its sub-heading"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a78 \u2014 Card against course nothing flagged reads the new title and second line with the full-rounds kicker"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a79 \u2014 Who plays here adds the Golfers column from each band's members, under its header row"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a79 \u2014 Who plays here at the floor the split shows"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a79 \u2014 Who plays here the bar is the band's rounds against the largest"
+  ],
+  [
+   "src/test/brief198.test.tsx",
+   "Brief 198 \u00a79 \u2014 Who plays here under the early-data floor it waits, with real progress and no kicker count"
+  ],
+  [
+   "src/test/cb91CoursesTop.test.tsx",
+   "CB91 Your courses top chips switch the selected hero and all lower sections in order"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays Sundridge East reads its title, rows, note and kicker"
+  ],
+  [
+   "src/test/cb92HowItPlays.test.tsx",
+   "CB92 How it plays outcomes_total 0 draws the kicker only"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole no hole rows removes controls even when complete_rounds is positive"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole opening another hole closes the previous one"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole opens one inset with its split bar, four shares and their labels"
+  ],
+  [
+   "src/test/cb93HoleByHole.test.tsx",
+   "CB93 Hole by hole zero full rounds removes controls and rows and says the table needs full rounds"
+  ],
+  [
+   "src/test/cb95TeeSheet.test.tsx",
+   "CB95 chart selection and coverage separation week and year mark only the shared busiest choice"
+  ],
+  [
+   "src/test/cb96WhoPlays.test.tsx",
+   "WhoPlaysSection no old paragraph"
+  ],
+  [
+   "src/test/cb96WhoPlays.test.tsx",
+   "WhoPlaysSection renders title, line, few rows and the band label as sent"
+  ],
+  [
+   "src/test/cb98Sample.test.tsx",
+   "CB98 The sample no competition or social tile without competition"
+  ],
+  [
+   "src/test/cb98Sample.test.tsx",
+   "CB98 The sample null first_round gives no date part"
+  ]
+ ]
+}

@@ -1,0 +1,558 @@
+diff --git a/src/test/brief196.test.tsx b/src/test/brief196.test.tsx
+index 2042d42426..d92fe9d277 100644
+--- a/src/test/brief196.test.tsx
++++ b/src/test/brief196.test.tsx
+@@ -43,8 +43,8 @@ function payload(overrides: Partial<ClubCourseAnalytics> = {}): ClubCourseAnalyt
+     handicap_bands: EAST_BANDS.map((rounds, i) => ({ label: BAND_LABELS[i], rounds, members: 2 })) as ClubCourseAnalytics['handicap_bands'],
+     handicap_rounds: 1738, competition: null, record_book: null, ...overrides };
+ }
+-/** The share is the last cell of each three-cell row in a split grid. */
+-const shareCells = (rowTestId: string) => screen.getAllByTestId(rowTestId).map(row => row.nextElementSibling?.nextElementSibling?.textContent);
++/** The share is the row's own <em> (How it plays) or <b> (the hole's four cells). */
++const shareCells = (rowTestId: string) => screen.getAllByTestId(rowTestId).map(row => (row.querySelector('em') ?? row.querySelector('b'))?.textContent);
+ const whole = (labels: string[]) => labels.reduce((n, l) => n + Number(l.replace('%', '')), 0);
+ 
+ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+@@ -130,7 +130,7 @@ describe('Brief 196 §2 — splitShareLabels', () => {
+ describe('Brief 196 §2 — the rendered splits', () => {
+   it('How it plays renders the East Course labels', () => {
+     render(<HowItPlaysSection data={payload()} />);
+-    expect(screen.getAllByTestId('how-it-plays-row').map(el => el.textContent)).toEqual(['Eagle', 'Birdie', 'Par', 'Bogey', 'Double +']);
++    expect(screen.getAllByTestId('how-it-plays-row').map(el => el.querySelector('span')?.textContent)).toEqual(['Eagle', 'Birdie', 'Par', 'Bogey', 'Double or worse']);
+     expect(shareCells('how-it-plays-row')).toEqual(['<0.1%', '5%', '35%', '39%', '21%']);
+   });
+   it('How it plays includes albatross and hole in one in the same split when drawn', () => {
+@@ -151,7 +151,7 @@ describe('Brief 196 §2 — the rendered splits', () => {
+   });
+   it('Who plays here renders the East Course labels for every band', () => {
+     render(<WhoPlaysSection data={payload()} />);
+-    expect(screen.getAllByTestId('who-plays-row').map(row => row.lastElementChild?.textContent)).toEqual(['9%', '17%', '31%', '28%', '12%', '3%', '0.2%']);
++    expect(screen.getAllByTestId('who-plays-row').map(row => row.querySelector('[data-share]')?.textContent)).toEqual(['9%', '17%', '31%', '28%', '12%', '3%', '0.2%']);
+   });
+ });
+ 
+diff --git a/src/test/brief197.test.tsx b/src/test/brief197.test.tsx
+index ff63920d2b..cfd63d4fb9 100644
+--- a/src/test/brief197.test.tsx
++++ b/src/test/brief197.test.tsx
+@@ -21,7 +21,7 @@ vi.mock('@/features/business/claimClub', () => ({ fetchGolfClub: async () => ({
+ vi.mock('@/components/business/RequestAnotherCourseSheet', () => ({ RequestAnotherCourseSheet: () => null }));
+ 
+ import ClubAnalyticsPage from '@/pages/ClubAnalyticsPage';
+-import { HowItPlaysSection, howItPlaysModel } from '@/features/business/clubAnalytics/sections';
++import { CourseHero, courseKpis } from '@/features/business/clubAnalytics/courseHero';
+ 
+ function hole(n: number): ClubAnalyticsHole {
+   return { hole_no: n, par: 4, stroke_index: ((n + 4) % 18) + 1, measured_rank: n, avg_to_par: (19 - n) / 18, rounds: 1521, yards: 380,
+@@ -38,26 +38,27 @@ function payload(over: Partial<ClubCourseAnalytics> = {}): ClubCourseAnalytics {
+     handicap_bands: [{ label: 'Plus', rounds: 153, members: 2 }, { label: '28 and above', rounds: 300, members: 2 }],
+     handicap_rounds: 453, competition: null, record_book: null, ...over } as unknown as ClubCourseAnalytics;
+ }
+-const firstTile = () => screen.getAllByTestId('how-it-plays-tile')[0];
++const firstTile = () => screen.getByTestId('course-kpis').firstElementChild as HTMLElement;
++const hero = (over: Partial<ClubCourseAnalytics> = {}) => <CourseHero data={payload(over)} courseCount={1} businessName="Sundridge Park Golf Club" />;
+ const mountPage = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ClubAnalyticsPage /></QueryClientProvider></MemoryRouter>);
+ afterEach(cleanup);
+ 
+ describe('Brief 197 — 85.3 is an average', () => {
+-  it('with a figure the tile reads "average 18-hole score"', () => {
+-    render(<HowItPlaysSection data={payload()} />);
++  it('with a figure the hero reads "average 18-hole score"', () => {
++    render(hero());
+     expect(firstTile().firstElementChild?.textContent).toBe('85.3');
+     expect(firstTile().lastElementChild?.textContent).toBe('average 18-hole score');
+-    expect(howItPlaysModel(payload()).tiles[0]).toEqual({ figure: '85.3', label: 'average 18-hole score' });
++    expect(courseKpis(payload())[0]).toEqual({ id: 'average', figure: '85.3', label: 'average 18-hole score' });
+   });
+-  it('without a figure the tile reads "average 18-hole score, once a full round is in"', () => {
+-    render(<HowItPlaysSection data={payload({ avg_gross: null })} />);
++  it('without a figure the hero reads "average 18-hole score, once a full round is in"', () => {
++    render(hero({ avg_gross: null }));
+     expect(firstTile().firstElementChild?.textContent).toBe('–');
+     expect(firstTile().lastElementChild?.textContent).toBe('average 18-hole score, once a full round is in');
+   });
+-  it('the other two tiles are unchanged', () => {
+-    const tiles = howItPlaysModel(payload()).tiles;
+-    expect(tiles[1].label).toBe('of holes made in par or better');
+-    expect(tiles[2].label).toMatch(/^hardest hole/);
++  it('the figures beside it in the hero are par or better, rounds and golfers', () => {
++    const kpis = courseKpis(payload());
++    expect(kpis[1].label).toBe('of holes in par or better');
++    expect(kpis.map(kpi => kpi.id)).toEqual(['average', 'par', 'rounds', 'golfers']);
+   });
+   it.each([['with a figure', {}], ['without a figure', { avg_gross: null }]])('the word "typical" appears nowhere on the page, %s', (_name, over) => {
+     d.row = payload(over as Partial<ClubCourseAnalytics>);
+@@ -68,7 +69,7 @@ describe('Brief 197 — 85.3 is an average', () => {
+     expect(view.container.textContent).not.toMatch(/typical/i);
+   });
+   it('no "typical" is written in the page or its sections', () => {
+-    for (const file of ['src/pages/ClubAnalyticsPage.tsx', 'src/features/business/clubAnalytics/sections.tsx', 'src/features/business/clubAnalytics/courseLead.ts', 'src/features/business/clubAnalytics/whoPlaysLead.ts']) {
++    for (const file of ['src/pages/ClubAnalyticsPage.tsx', 'src/features/business/clubAnalytics/sections.tsx', 'src/features/business/clubAnalytics/courseHero.tsx', 'src/features/business/clubAnalytics/courseLead.ts', 'src/features/business/clubAnalytics/whoPlaysLead.ts']) {
+       expect(readFileSync(file, 'utf8')).not.toMatch(/typical/i);
+     }
+   });
+diff --git a/src/test/businessHeadingCanon.test.tsx b/src/test/businessHeadingCanon.test.tsx
+index b5a15fc024..e8a2f22c03 100644
+--- a/src/test/businessHeadingCanon.test.tsx
++++ b/src/test/businessHeadingCanon.test.tsx
+@@ -66,11 +66,6 @@ describe('Brief 12 business heading canon', () => {
+ });
+ 
+ describe('Brief 12 close-out', () => {
+-  const sections = read('src/features/business/clubAnalytics/sections.tsx');
+-  it('a club analytics sibling (Records) eyebrow and title sit at canon with the 5px gap', () => {
+-    expect(sections).toMatch(/const S7_KICKER: React\.CSSProperties = \{ \.\.\.SECTION_EYEBROW,/);
+-    expect(sections).toMatch(/const S7_TITLE: React\.CSSProperties = \{ marginTop: SECTION_TITLE_GAP, \.\.\.SECTION_TITLE,/);
+-  });
+   it('the What golfers say empty-state title uses Head86', () => {
+     const src = read('src/components/business/ClubWhatGolfersSay.tsx');
+     expect(src).toContain('<Head86 kicker="What golfers say" title={`No one has reviewed ${courseActivityClubName(businessName)} yet`} />');
+diff --git a/src/test/cb91CoursesTop.test.tsx b/src/test/cb91CoursesTop.test.tsx
+index 7b2ceb4610..51bf702c94 100644
+--- a/src/test/cb91CoursesTop.test.tsx
++++ b/src/test/cb91CoursesTop.test.tsx
+@@ -49,15 +49,15 @@ describe('CB91 Your courses top', () => {
+     f.link = 'unclaimed'; const view = mount();
+     expect(screen.getByText('Your claim is not yet attached to a course')).toBeInTheDocument();
+     expect(screen.getByText('Missing a course?')).toBeInTheDocument();
+-    expect(view.container.querySelector('.club-course-lead')).toBeNull();
++    expect(view.queryByTestId('course-hero')).toBeNull();
+     expect(view.container.querySelector('.manage-header-subtitle')).toBeNull();
+   });
+-  it('unchanged chips switch the selected lead and all existing lower sections in order', () => {
++  it('chips switch the selected hero and all lower sections in order', () => {
+     const view = mount();
+     expect(screen.getByRole('tab', { name: /East Course/ })).toHaveAttribute('aria-selected', 'true');
+     fireEvent.click(screen.getByRole('tab', { name: /West Course/ }));
+-    expect(view.container.querySelector('.club-course-lead-headline')).toHaveTextContent('Golfers on clbhouz go round the West Course in 79.4.');
+-    expect(view.container.querySelector('.club-course-lead-line')).toHaveTextContent('From 863 rounds');
++    expect(view.container.querySelector('[data-testid="course-hero"] h2')).toHaveTextContent('Golfers on clbhouz go round the West Course in 79.4.');
++    expect(view.getByTestId('course-hero-line')).toHaveTextContent('From 863 rounds');
+     expect(Array.from(view.container.querySelectorAll('[data-section]')).map(el => el.getAttribute('data-section'))).toEqual(['HowItPlaysSection', 'HoleBySection', 'IndexDisagreesSection', 'TeeSheetSection', 'WhoPlaysSection', 'TeesSection', 'RecordBookSection', 'SampleSection']);
+     for (const name of ['HowItPlaysSection', 'HoleBySection', 'IndexDisagreesSection', 'TeeSheetSection', 'WhoPlaysSection', 'TeesSection', 'RecordBookSection', 'SampleSection']) expect(f.sections).toHaveBeenCalledWith(name, 'west');
+   });
+@@ -65,12 +65,12 @@ describe('CB91 Your courses top', () => {
+     f.rows.east.club_courses = []; f.businessName = 'Hartwell Heath Golf Club'; const view = mount();
+     expect(screen.getByRole('heading', { name: 'Your course' })).toBeInTheDocument();
+     expect(screen.queryByRole('tablist')).toBeNull();
+-    expect(view.container.querySelector('.club-course-lead-headline')).toHaveTextContent('Golfers on clbhouz go round Hartwell Heath in 81.7.');
++    expect(view.container.querySelector('[data-testid="course-hero"] h2')).toHaveTextContent('Golfers on clbhouz go round Hartwell Heath in 81.7.');
+   });
+   it('switching to an unsettled course draws no stale sentence', () => {
+     const view = mount(); f.selectedLoading = true;
+     fireEvent.click(screen.getByRole('tab', { name: /West Course/ }));
+-    expect(view.container.querySelector('.club-course-lead')).toBeNull();
++    expect(view.queryByTestId('course-hero')).toBeNull();
+     expect(view.container.querySelector('[data-section]')).toBeNull();
+   });
+ });
+\ No newline at end of file
+diff --git a/src/test/cb92HowItPlays.test.tsx b/src/test/cb92HowItPlays.test.tsx
+index 7394f86864..a3fb3eb6ed 100644
+--- a/src/test/cb92HowItPlays.test.tsx
++++ b/src/test/cb92HowItPlays.test.tsx
+@@ -20,50 +20,27 @@ function payload(over: Partial<ClubCourseAnalytics> = {}, outcomes: Partial<O> =
+     competition: null, record_book: null, ...over,
+   } as ClubCourseAnalytics;
+ }
+-const tiles = () => screen.getAllByTestId('how-it-plays-tile').map(t => t.textContent);
+-const rows = () => screen.queryAllByTestId('how-it-plays-row').map(r => {
+-  const label = r.textContent; const count = r.nextElementSibling!; const share = count.nextElementSibling!;
+-  return [label, count.textContent, share.textContent];
+-});
++const rows = () => screen.queryAllByTestId('how-it-plays-row').map(r => [r.querySelector('span')!.textContent, r.querySelector('b')!.textContent, r.querySelector('em')!.textContent]);
+ afterEach(cleanup);
+ 
+ describe('CB92 How it plays', () => {
+-  it('Sundridge East reads its tiles, rows, note and kicker', () => {
++  it('Sundridge East reads its title, rows, note and kicker', () => {
+     const d = payload(); expect(d.outcomes_total).toBe(14305);
+     render(<HowItPlaysSection data={d} />);
+-    expect(tiles()).toEqual(['81.7average 18-hole score', '50%of holes made in par or better', '18hardest hole; your card makes it 5']);
+-    expect(rows()).toEqual([['Eagle', '18', '0.1%'], ['Birdie', '962', '7%'], ['Par', '6,210', '43%'], ['Bogey', '5,122', '36%'], ['Double +', '1,993', '14%']]);
++    expect(within(screen.getByTestId('how-it-plays')).getByRole('heading').textContent).toBe('Par is the most common score here');
++    expect(screen.queryAllByTestId('how-it-plays-tile')).toHaveLength(0);
++    expect(rows()).toEqual([['Eagle', '18', '0.1%'], ['Birdie', '962', '7%'], ['Par', '6,210', '43%'], ['Bogey', '5,122', '36%'], ['Double or worse', '1,993', '14%']]);
+     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No hole in one or albatross here yet.');
+-    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('14,305 HOLES');
++    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('14,305 holes');
+   });
+   it('an ace of 3 in 38,412 has a <0.1% row and a visible bar segment', () => {
+     render(<HowItPlaysSection data={payload({}, { ace: 3, eagle: 41, birdie: 1702, par: 13240, bogey: 14117, double_plus: 9309 })} />);
+-    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('38,412 HOLES');
++    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('38,412 holes');
+     expect(rows()[0]).toEqual(['Hole in one', '3', '<0.1%']);
+     const seg = screen.getByTestId('how-it-plays-bar').querySelector('[data-key="ace"]') as HTMLElement;
+     expect(seg).not.toBeNull();
+     expect(Number(seg.style.flexGrow)).toBeCloseTo(38412 * 0.006, 3);
+   });
+-  it('stroke index 1 reads as your card says', () => {
+-    render(<HowItPlaysSection data={payload({ holes: [{ hole_no: 4, stroke_index: 1, measured_rank: 1 }] as never })} />);
+-    expect(tiles()[2]).toBe('4hardest hole, as your card says');
+-  });
+-  it('null stroke index reads plain hardest hole', () => {
+-    render(<HowItPlaysSection data={payload({ holes: [{ hole_no: 4, stroke_index: null, measured_rank: 1 }] as never })} />);
+-    expect(tiles()[2]).toBe('4hardest hole');
+-  });
+-  it('no full rounds gives a dash and the once-a-full-round label', () => {
+-    render(<HowItPlaysSection data={payload({ complete_rounds: 0 })} />);
+-    expect(tiles()[2]).toBe('–hardest hole, once a full round is in');
+-  });
+-  it('no rank-1 hole gives the same dash', () => {
+-    render(<HowItPlaysSection data={payload({ holes: [] })} />);
+-    expect(tiles()[2]).toBe('–hardest hole, once a full round is in');
+-  });
+-  it('null avg_gross gives a dash', () => {
+-    render(<HowItPlaysSection data={payload({ avg_gross: null })} />);
+-    expect(tiles()[0]).toBe('–average 18-hole score, once a full round is in');
+-  });
+   it('zero note, one form', () => {
+     render(<HowItPlaysSection data={payload({}, { ace: 1, albatross: 0, eagle: 2 })} />);
+     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No albatross here yet.');
+@@ -71,16 +48,17 @@ describe('CB92 How it plays', () => {
+   it('zero note, three form', () => {
+     render(<HowItPlaysSection data={payload({}, { eagle: 0 })} />);
+     expect(screen.getByTestId('how-it-plays-note').textContent).toBe('No hole in one, albatross or eagle here yet.');
+-    expect(rows().map(r => r[0])).toEqual(['Birdie', 'Par', 'Bogey', 'Double +']);
++    expect(rows().map(r => r[0])).toEqual(['Birdie', 'Par', 'Bogey', 'Double or worse']);
+   });
+   it('no note when all are above zero', () => {
+     render(<HowItPlaysSection data={payload({}, { ace: 1, albatross: 1 })} />);
+     expect(screen.queryByTestId('how-it-plays-note')).toBeNull();
+-    expect(rows().map(r => r[0])).toEqual(['Hole in one', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double +']);
++    expect(rows().map(r => r[0])).toEqual(['Hole in one', 'Albatross', 'Eagle', 'Birdie', 'Par', 'Bogey', 'Double or worse']);
+   });
+-  it('outcomes_total 0 draws tiles only with a dash for tile 2', () => {
++  it('outcomes_total 0 draws the kicker only', () => {
+     render(<HowItPlaysSection data={payload({}, { eagle: 0, birdie: 0, par: 0, bogey: 0, double_plus: 0 })} />);
+-    expect(tiles()[1]).toBe('–of holes made in par or better');
++    expect(screen.getByTestId('how-it-plays').children).toHaveLength(1);
++    expect(screen.getByTestId('how-it-plays-total').textContent).toBe('0 holes');
+     expect(screen.queryByTestId('how-it-plays-bar')).toBeNull();
+     expect(rows()).toEqual([]);
+     expect(screen.queryByTestId('how-it-plays-note')).toBeNull();
+diff --git a/src/test/cb92HowItPlaysPage.test.tsx b/src/test/cb92HowItPlaysPage.test.tsx
+index 8e2923e02f..03ce9be022 100644
+--- a/src/test/cb92HowItPlaysPage.test.tsx
++++ b/src/test/cb92HowItPlaysPage.test.tsx
+@@ -30,7 +30,7 @@ describe('CB92 page placement', () => {
+     expect('VerdictStrip' in sections).toBe(false);
+     expect('ScoringSection' in sections).toBe(false);
+     expect(view.container.textContent).not.toMatch(/What gets made here|Mean gross score|Competition rounds/);
+-    const lead = view.container.querySelector('.club-course-lead')!;
++    const lead = view.getByTestId('course-hero');
+     const card = screen.getByTestId('how-it-plays');
+     expect(lead.nextElementSibling).toBe(card);
+   });
+diff --git a/src/test/cb93HoleByHole.test.tsx b/src/test/cb93HoleByHole.test.tsx
+index a8dbc2ce0d..a9db7a3c5f 100644
+--- a/src/test/cb93HoleByHole.test.tsx
++++ b/src/test/cb93HoleByHole.test.tsx
+@@ -56,24 +56,24 @@ describe('CB93 Hole by hole', () => {
+     render(<HoleBySection data={payload({ holes: [{ ...hole(18), avg_to_par: -0.2 }, hole(11)] })} />);
+     expect(screen.getByRole('button', { name: 'Hole 18' }).lastElementChild?.textContent).toBe('−0.2');
+   });
+-  it('opens one inset with known yards, four counts and denominator-based shares', () => {
++  it('opens one inset with its split bar, four shares and their labels', () => {
+     render(<HoleBySection data={payload()} />);
+     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
+     const inset = screen.getByTestId('hole-inset');
+-    expect(inset.firstElementChild?.textContent).toBe('HOLE 18 · 402 YD · 738 ROUNDS');
++    expect(inset.firstElementChild).toBe(screen.getByTestId('hole-split-bar'));
+     const rows = within(inset).getAllByTestId('hole-split-row');
+     expect(rows).toHaveLength(4);
+-    expect(rows.map(row => [row.nextElementSibling?.textContent, row.nextElementSibling?.nextElementSibling?.textContent])).toEqual([
+-      ['31', '4%'], ['248', '34%'], ['301', '41%'], ['158', '21%'],
++    expect(rows.map(row => [row.querySelector('b')?.textContent, row.querySelector('span')?.textContent])).toEqual([
++      ['4%', 'Birdie or better'], ['34%', 'Par'], ['41%', 'Bogey'], ['21%', 'Double or worse'],
+     ]);
+     expect(screen.getByRole('button', { name: 'Hole 18' })).toHaveAttribute('aria-expanded', 'true');
+   });
+-  it('opening another hole closes the previous one and omits absent yards', () => {
++  it('opening another hole closes the previous one', () => {
+     render(<HoleBySection data={payload()} />);
+     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
+     fireEvent.click(screen.getByRole('button', { name: 'Hole 7' }));
+     expect(screen.getAllByTestId('hole-inset')).toHaveLength(1);
+-    expect(screen.getByTestId('hole-inset').firstElementChild?.textContent).toBe('HOLE 7 · 738 ROUNDS');
++    expect(screen.getByTestId('hole-note').textContent).toMatch(/^Plays (\d+(st|nd|rd|th) )?hardest of the 18; the card makes it \d+\. From 738 full rounds\.$/);
+     expect(screen.getByRole('button', { name: 'Hole 18' })).toHaveAttribute('aria-expanded', 'false');
+   });
+   it('tapping the open hole closes its inset', () => {
+@@ -102,22 +102,23 @@ describe('CB93 Hole by hole', () => {
+     expect(within(card()).queryAllByText('Birdie +')).toHaveLength(0);
+     expect(screen.getByTestId('how-it-plays-bar').children).toHaveLength(4);
+   });
+-  it('zero full rounds removes controls and rows, using the single-course business label and singular round', () => {
++  it('zero full rounds removes controls and rows and says the table needs full rounds', () => {
+     render(<HoleBySection data={payload({ complete_rounds: 0, rounds: 1 })} businessName="  Fenwick Park Golf Club  " courseCount={1} />);
+     expect(within(card()).queryAllByRole('button')).toHaveLength(0);
+     expect(within(card()).queryAllByRole('tab')).toHaveLength(0);
+-    expect(card().querySelector('p')?.textContent).toContain('Fenwick Park has 1 round so far, none with every hole.');
++    expect(within(card()).getByRole('heading').textContent).toBe('No full rounds yet');
++    expect(card().querySelector('p')?.textContent).toBe('The hole table needs rounds with all 18 holes scored. It fills in as they arrive.');
+     expect(card().querySelectorAll('p')).toHaveLength(1);
+   });
+-  it('no hole rows removes controls even when complete_rounds is positive and uses the within-club label', () => {
++  it('no hole rows removes controls even when complete_rounds is positive', () => {
+     render(<HoleBySection data={payload({ holes: [], rounds: 12 })} businessName="Sundridge Park Golf Club" courseCount={2} />);
+     expect(within(card()).queryAllByRole('button')).toHaveLength(0);
+-    expect(card().querySelector('p')?.textContent).toContain('the East Course has 12 rounds so far, none with every hole.');
++    expect(card().querySelector('p')?.textContent).toBe('The hole table needs rounds with all 18 holes scored. It fills in as they arrive.');
+   });
+   it('zero outcome counts still open a four-row inset with zero shares', () => {
+     render(<HoleBySection data={payload({ holes: [{ ...hole(18), birdie_plus: 0, par_count: 0, bogey: 0, double_plus: 0 }] })} />);
+     fireEvent.click(screen.getByRole('button', { name: 'Hole 18' }));
+     expect(screen.getByTestId('hole-split-bar').children).toHaveLength(0);
+-    expect(screen.getAllByTestId('hole-split-row').map(row => row.nextElementSibling?.nextElementSibling?.textContent)).toEqual(['0%', '0%', '0%', '0%']);
++    expect(screen.getAllByTestId('hole-split-row').map(row => row.querySelector('b')?.textContent)).toEqual(['0%', '0%', '0%', '0%']);
+   });
+ });
+\ No newline at end of file
+diff --git a/src/test/cb94CardAgainstCourse.test.tsx b/src/test/cb94CardAgainstCourse.test.tsx
+index 734f60d4c0..04f989c278 100644
+--- a/src/test/cb94CardAgainstCourse.test.tsx
++++ b/src/test/cb94CardAgainstCourse.test.tsx
+@@ -60,7 +60,7 @@ describe('CB94 Card against course', () => {
+   it('eligible real helper agreement renders no flagged rows', () => {
+     const holes = Array.from({ length: 18 }, (_, i) => ({ hole_no: i + 1, stroke_index: i + 1, avg_to_par: (18 - i) / 18 }));
+     render(<IndexDisagreesSection data={{ holes, complete_rounds: 100 } as unknown as ClubCourseAnalytics} />);
+-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Every hole plays close to where your card puts it');
++    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Every hole plays close to its stroke index');
+     expect(screen.queryAllByTestId('card-against-row')).toHaveLength(0);
+     expect(screen.getByTestId('card-against-course').textContent).toContain(`No hole sits ${rules.SI_PLACES_GATE} or more places`);
+   });
+diff --git a/src/test/cb95TeeSheet.test.tsx b/src/test/cb95TeeSheet.test.tsx
+index 12f0250821..925ec9a9ef 100644
+--- a/src/test/cb95TeeSheet.test.tsx
++++ b/src/test/cb95TeeSheet.test.tsx
+@@ -58,10 +58,10 @@ describe('CB95 computed lines', () => {
+ });
+ 
+ describe('CB95 chart selection and coverage separation', () => {
+-  it('week and year mark only the shared busiest and quiet choices', () => {
++  it('week and year mark only the shared busiest choice', () => {
+     render(<TeeSheetSection data={data()} />);
+-    expect(Array.from(screen.getByTestId('week-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['quiet', 'quiet', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary']);
+-    expect(Array.from(screen.getByTestId('month-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary', 'ordinary', 'ordinary', 'quiet']);
++    expect(Array.from(screen.getByTestId('week-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary']);
++    expect(Array.from(screen.getByTestId('month-chart').querySelectorAll('[data-tone]')).map(el => el.getAttribute('data-tone'))).toEqual(['ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'ordinary', 'busiest', 'ordinary', 'ordinary', 'ordinary', 'ordinary']);
+   });
+   it('zero dated totals omit both charts', () => {
+     render(<TeeSheetSection data={data({ weekdays: [], months: [] })} />);
+@@ -79,7 +79,7 @@ describe('CB95 chart selection and coverage separation', () => {
+     const selected = data({ years: [{ year: 2026, rounds: 7, partial: true }, { year: 2025, rounds: 10 }] });
+     render(<SampleSection data={selected} />);
+     const coverage = screen.getByTestId('sample-years');
+-    expect(coverage.querySelectorAll('[style*="dashed"]')).toHaveLength(1);
++    expect(coverage.querySelectorAll('[data-part]')).toHaveLength(1);
+   });
+   it('a single coverage year still omits the year bars', () => {
+     render(<SampleSection data={data({ years: [{ year: 2026, rounds: 7, partial: true }] })} />);
+diff --git a/src/test/cb96WhoPlays.test.tsx b/src/test/cb96WhoPlays.test.tsx
+index dabbc1657c..4073cbf01b 100644
+--- a/src/test/cb96WhoPlays.test.tsx
++++ b/src/test/cb96WhoPlays.test.tsx
+@@ -9,7 +9,7 @@ const LABELS = ['Plus', 'Scratch to 4.9', '5 to 9.9', '10 to 14.9', '15 to 19.9'
+ const mk = (r: number[], labels = LABELS) => r.map((rounds, i) => ({ label: labels[i], rounds, members: 2 }));
+ const line = (l: ReturnType<typeof whoPlaysLead>['line']) =>
+   !l ? null : l.kind === 'none' ? `No rounds yet from golfers off ${l.y} and above.` : `Golfers off ${l.y} and above play ${l.q}%: the group you see least.`;
+-const data = (bands: ReturnType<typeof mk>) => ({ handicap_bands: bands, handicap_rounds: bands.reduce((s, b) => s + b.rounds, 0), members: 21 }) as any;
++const data = (bands: ReturnType<typeof mk>) => ({ handicap_bands: bands, handicap_rounds: bands.reduce((s, b) => s + b.rounds, 0), members: 21, rounds: 901 }) as any;
+ 
+ describe('whoPlaysLead', () => {
+   it('Sundridge East', () => {
+@@ -45,22 +45,21 @@ describe('whoPlaysLead', () => {
+ });
+ 
+ describe('WhoPlaysSection', () => {
+-  it('renders title, line, few rows and "and up"', () => {
++  it('renders title, line, few rows and the band label as sent', () => {
+     render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3]))} />);
+     expect(screen.getByTestId('who-plays-title').textContent).toBe('85% of rounds come from golfers off under 10');
+     expect(screen.getByTestId('who-plays-line').textContent).toBe('Golfers off 15 and above play 4%: the group you see least.');
+     const rows = screen.getAllByTestId('who-plays-row');
+     expect(rows.map(r => r.getAttribute('data-few'))).toEqual(['false', 'false', 'false', 'false', 'true', 'true', 'true']);
+-    expect(rows[6].textContent).toContain('28 and up');
++    expect(rows[6].textContent).toContain('28 and above');
+   });
+   it('unreadable label shows rows only', () => {
+     render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3], [...LABELS.slice(0, 6), 'Beginners']))} />);
+     expect(screen.queryByTestId('who-plays-title')).toBeNull(); expect(screen.queryByTestId('who-plays-line')).toBeNull();
+     expect(screen.getAllByTestId('who-plays-row')).toHaveLength(7);
+   });
+-  it('no golfer counts or old paragraph', () => {
++  it('no old paragraph', () => {
+     const v = render(<WhoPlaysSection data={data(mk([150, 267, 338, 96, 23, 14, 3]))} />);
+-    expect(v.container.textContent).not.toMatch(/golfers? *$|\d+ golfers?\b/i);
+     expect(v.container.textContent).not.toMatch(/These golfer counts/);
+   });
+   it('zero rounds shows the empty card', () => {
+diff --git a/src/test/cb971TitleTracking.test.ts b/src/test/cb971TitleTracking.test.ts
+deleted file mode 100644
+index 8ab06a75c1..0000000000
+--- a/src/test/cb971TitleTracking.test.ts
++++ /dev/null
+@@ -1,13 +0,0 @@
+-import { describe, it, expect } from 'vitest';
+-import { readFileSync } from 'fs';
+-import { resolve } from 'path';
+-describe('CB97.1 title tracking', () => {
+-  it('tee sheet title letter spacing equals the other section titles', () => {
+-    const css = readFileSync(resolve(__dirname, '../features/business/clubAnalytics/teeSheet.css'), 'utf8');
+-    const src = readFileSync(resolve(__dirname, '../features/business/clubAnalytics/sections.tsx'), 'utf8');
+-    const tee = /\.tee-sheet-title\s*\{[^}]*letter-spacing:\s*([^;]+);/.exec(css)?.[1].trim();
+-    expect(tee).toBe('var(--section-title-tracking)');
+-    expect([...src.matchAll(/\.\.\.SECTION_TITLE\b/g)].length).toBeGreaterThanOrEqual(2);
+-    expect(src).not.toMatch(/fontSize: 17, fontWeight: 700, letterSpacing: '/);
+-  });
+-});
+diff --git a/src/test/cb97TeesRecords.test.tsx b/src/test/cb97TeesRecords.test.tsx
+index 3e6182be43..c21e6dc100 100644
+--- a/src/test/cb97TeesRecords.test.tsx
++++ b/src/test/cb97TeesRecords.test.tsx
+@@ -15,9 +15,8 @@ describe('CB97 Your tees', () => {
+     expect(screen.getByTestId('tees-title').textContent).toBe('63% of rounds are played off 6,500 yards');
+     expect(v.container.textContent).toContain('738 rounds');
+     const subs = screen.getAllByTestId('tee-sub').map(e => e.textContent);
+-    expect(subs[0]).toBe('22% of play · mean index 2.5');
+-    const bars = screen.getAllByTestId('tee-bar').map(e => parseFloat((e as HTMLElement).style.width));
+-    expect(bars[1]).toBe(100); expect(bars[0]).toBeCloseTo((164 / 468) * 100, 3);
++    expect(subs[0]).toBe('22% of play · average index 2.5');
++    expect(screen.queryAllByTestId('tee-bar')).toHaveLength(0);
+     expect(v.container.textContent).not.toMatch(/single figures|mixed field/i);
+   });
+   it('one tee', () => {
+@@ -27,11 +26,11 @@ describe('CB97 Your tees', () => {
+   it('null mean index drops the index part; negative shows plus', () => {
+     render(<TeesSection data={D({ tees: [tee(6600, 20, 5, null), tee(6500, 20, 5, -1.2)] })} />);
+     const subs = screen.getAllByTestId('tee-sub').map(e => e.textContent);
+-    expect(subs[0]).toBe('50% of play'); expect(subs[1]).toBe('50% of play · mean index +1.2');
++    expect(subs[0]).toBe('50% of play'); expect(subs[1]).toBe('50% of play · average index +1.2');
+   });
+   it('no tees', () => {
+     const v = render(<TeesSection data={D({ tees: [] })} />);
+-    expect(v.container.textContent).toContain('No yardage has 10 rounds on it yet.');
++    expect(v.container.textContent).toContain('No tee has 10 full rounds yet');
+     expect(screen.queryAllByTestId('tee-row')).toHaveLength(0);
+   });
+ });
+@@ -48,7 +47,7 @@ describe('CB97 Records', () => {
+     const go = vi.fn();
+     render(<RecordBookSection data={D(RB())} onSeeChampions={go} />);
+     expect(screen.getAllByTestId('record-meta').map(e => e.textContent)).toEqual([
+-      'Set 27 Jun 2026 · 91 rounds since · 4 golfers have held it', 'Set 20 Jul 2021 · has stood 5 years', 'A career total here, not one round']);
++      'Set 27 Jun 2026 · 91 rounds since · held by 4 golfers', 'Set 20 Jul 2021 · has stood 5 years', 'A career total here, not one round']);
+     expect(screen.getAllByTestId('record-value').map(e => e.textContent)).toEqual(['65', '47', '136']);
+     fireEvent.click(screen.getByRole('button', { name: /See who holds them/ })); expect(go).toHaveBeenCalledTimes(1);
+   });
+@@ -63,6 +62,6 @@ describe('CB97 Records', () => {
+     expect(screen.getByTestId('records')).toBeTruthy();
+     expect(screen.queryAllByTestId('record-row')).toHaveLength(0);
+     expect(screen.queryByRole('button')).toBeNull();
+-    expect(v.container.textContent).toContain('No record has been set on this course by a connected member yet.');
++    expect(v.container.textContent).toContain('No records set here yet');
+   });
+ });
+diff --git a/src/test/cb98Sample.test.tsx b/src/test/cb98Sample.test.tsx
+index 8b1759a7b7..7c33f3668f 100644
+--- a/src/test/cb98Sample.test.tsx
++++ b/src/test/cb98Sample.test.tsx
+@@ -14,39 +14,32 @@ const east = (o: any = {}) => ({ members: 21, rounds: 901, complete_rounds: 738,
+ describe('CB98 The sample', () => {
+   it('Sundridge East', () => {
+     render(<SampleSection data={east()} />);
+-    expect(screen.getAllByTestId('sample-figure').map(e => e.textContent)).toEqual(['21', '901', '2018']);
+-    expect(screen.getByTestId('sample-line').textContent).toBe('Every golfer who connects their handicap adds their rounds here, back to March 2018, so each year holds more:');
++    expect(screen.queryAllByTestId('sample-figure')).toHaveLength(0);
++    expect(screen.getAllByTestId('sample-tile').map(e => e.firstElementChild?.textContent)).toEqual(['738', '535', '366']);
++    expect(screen.getByTestId('sample-line').textContent).toBe('Every golfer who connects their handicap adds their rounds here, back to March 2018.');
+     const bars = screen.getAllByTestId('sample-year');
+     expect(bars).toHaveLength(9);
+     expect(bars.find(b => b.dataset.year === '2025')!.dataset.tone).toBe('busiest');
+     expect(bars.find(b => b.dataset.year === '2026')!.dataset.tone).toBe('partial');
+-    expect(screen.getByTestId('sample-fine').textContent).toBe('2026 so far, drawn hollow. 738 of the 901 rounds carry all 18 holes, and the hole figures come from those. 535 were competition rounds and 366 social.');
++    expect(screen.getByTestId('sample-fine').textContent).toBe('2026 so far, drawn hollow. 2025 is the last complete year.');
+   });
+   it('one year: no bars and the full-stop line', () => {
+     render(<SampleSection data={east({ years: [{ year: 2026, rounds: 9, partial: true }] })} />);
+     expect(screen.queryByTestId('sample-years')).toBeNull();
+     expect(screen.getByTestId('sample-line').textContent).toBe('Every golfer who connects their handicap adds their rounds here, back to March 2018.');
+-    expect(screen.getByTestId('sample-fine').textContent).not.toContain('drawn hollow');
++    expect(screen.queryByTestId('sample-fine')).toBeNull();
+   });
+   it('zero complete rounds', () => {
+     render(<SampleSection data={east({ complete_rounds: 0 })} />);
+-    expect(screen.getByTestId('sample-fine').textContent).toContain('None of the 901 rounds carries all 18 holes yet.');
+-  });
+-  it('one round singular forms', () => {
+-    render(<SampleSection data={east({ rounds: 1, complete_rounds: 1, years: [], competition: null })} />);
+-    expect(screen.getByTestId('sample-fine').textContent).toMatch(/^The one round carries all 18 holes/);
+-    cleanup();
+-    render(<SampleSection data={east({ rounds: 1, complete_rounds: 0, years: [], competition: null })} />);
+-    expect(screen.getByTestId('sample-fine').textContent).toBe('The one round does not carry all 18 holes yet.');
++    expect(screen.getAllByTestId('sample-tile')[0].textContent).toBe('0full 18-hole rounds, behind every hole figure');
+   });
+-  it('no competition sentence without competition', () => {
++  it('no competition or social tile without competition', () => {
+     render(<SampleSection data={east({ competition: null })} />);
+-    expect(screen.getByTestId('sample-fine').textContent).not.toMatch(/competition rounds/);
++    expect(screen.getAllByTestId('sample-tile').map(e => e.getAttribute('data-tile'))).toEqual(['full']);
+   });
+-  it('null first_round gives a dash and no date part', () => {
++  it('null first_round gives no date part', () => {
+     render(<SampleSection data={east({ first_round: null })} />);
+-    expect(screen.getAllByTestId('sample-figure')[2].textContent).toBe('–');
+-    expect(screen.getByTestId('sample-line').textContent).toBe('Every golfer who connects their handicap adds their rounds here, so each year holds more:');
++    expect(screen.getByTestId('sample-line').textContent).toBe('Every golfer who connects their handicap adds their rounds here.');
+   });
+   it('removed sections are gone and no amber anywhere on the page', () => {
+     expect((sections as any).YearOnYearSection).toBeUndefined();
+diff --git a/src/test/brief18EyebrowInk.test.tsx b/src/test/brief18EyebrowInk.test.tsx
+index 04a78b8df3..b334689a0b 100644
+--- a/src/test/brief18EyebrowInk.test.tsx
++++ b/src/test/brief18EyebrowInk.test.tsx
+@@ -169,7 +169,7 @@ it('every Part 1 eyebrow declaration computes to rgb(248, 250, 252)', () => {
+   // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider. Brief 162: the Top 10 sheet's Courses kicker was removed.
+   // Brief 163: SentInvitesSheet deleted (§2)
+   // Brief 163: inviteConnected.css deleted (§2)
+-  expect(sites).toHaveLength(90);
++  expect(sites).toHaveLength(84);
+   const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
+   expect(panel).toContain('className="ct118-divider" data-ct118-divider');
+   expect(panel).toContain('Fewer than 2 ratings');
+diff --git a/src/test/fixtures/brief18EyebrowSites.json b/src/test/fixtures/brief18EyebrowSites.json
+index ae952e1785..90e9a7094f 100644
+--- a/src/test/fixtures/brief18EyebrowSites.json
++++ b/src/test/fixtures/brief18EyebrowSites.json
+@@ -39,30 +39,6 @@
+     "file": "src/components/posts/ReviewBottomSheet.tsx",
+     "eyebrow": "review-bottom-sheet-1"
+   },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "eyebrow": "sections-1"
+-  },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "eyebrow": "sections-2"
+-  },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "declaration": "HoleBySection.kicker"
+-  },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "eyebrow": "sections-3"
+-  },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "declaration": "S7_KICKER"
+-  },
+-  {
+-    "file": "src/features/business/clubAnalytics/sections.tsx",
+-    "declaration": "WhoPlaysSection.kicker"
+-  },
+   {
+     "file": "src/features/explore-magazine/Section.tsx",
+     "eyebrow": "section-1"
