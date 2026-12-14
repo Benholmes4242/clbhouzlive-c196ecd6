@@ -32,7 +32,7 @@ vi.mock('@/hooks/useBusinessReviews', () => ({
   useDeleteReviewReply: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: state.canManage } }) }));
-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', name: state.businessName }, isLoading: false }) }));
+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', name: state.businessName, is_verified: true }, isLoading: false }) }));
 vi.mock('@/integrations/supabase/client', () => {
   const chain = () => {
     const c: Record<string, unknown> = {};
@@ -180,7 +180,7 @@ describe('Brief 189 §1 two chip groups', () => {
     open('/business/b1/reviews?filter=unreplied');
     expect(pressed('filter')).toEqual(['Awaiting reply']);
     expect(pressed('sort')).toEqual(['Most recent']);
-    expect(state.calls[0][1]).toEqual({ filter: 'unreplied', sort: 'recent', courseId: null });
+    expect(state.calls[1][1]).toEqual({ filter: 'unreplied', sort: 'recent', courseId: null });
   });
   it('any other ?filter value opens on All', () => {
     open('/business/b1/reviews?filter=lowest');
@@ -211,15 +211,15 @@ describe('Brief 189 §2 collapsed review text', () => {
   ])('%j collapses to %j', (input, expected) => {
     expect(collapseReviewText(input)).toBe(expected);
   });
-  const body = () => $('p.line-clamp-4, p.mt-2') as HTMLElement;
+  const body = () => $('p.line-clamp-3, p.mt-2') as HTMLElement;
   const overflow = () => {
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(200);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(80);
   };
-  it('collapsed: paragraphs read as one run with no line break, still clamped to four lines', () => {
+  it('collapsed: paragraphs read as one run with no line break, still clamped to three lines', () => {
     overflow();
     card(review({ review: PARAS }));
-    expect(body().className).toContain('line-clamp-4');
+    expect(body().className).toContain('line-clamp-3');
     expect(body().textContent).toBe('A lovely morning out. The greens were quick. Would play again.');
     expect(body().textContent).not.toMatch(/[\r\n]/);
   });
@@ -227,11 +227,11 @@ describe('Brief 189 §2 collapsed review text', () => {
     overflow();
     card(review({ review: PARAS }));
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(body().className).not.toContain('line-clamp-4');
+    expect(body().className).not.toContain('line-clamp-3');
     expect(body().textContent).toBe(PARAS);
     expect(body().textContent).toContain('\n\n');
     fireEvent.click(screen.getByRole('button', { name: 'Less' }));
-    expect(body().className).toContain('line-clamp-4');
+    expect(body().className).toContain('line-clamp-3');
     expect(body().textContent).not.toMatch(/[\r\n]/);
   });
   it('More is offered from the collapsed text overflowing, and not when it fits', () => {
@@ -248,25 +248,8 @@ describe('Brief 189 §2 collapsed review text', () => {
   });
 });
 
-/* ───────── §3 summary line ───────── */
-
-describe('Brief 189 §3 summary line', () => {
-  it('reads "out of 10 · 9 reviews"', () => {
-    open();
-    expect(screen.getByText('out of 10 · 9 reviews')).toBeTruthy();
-    expect(document.body.textContent).not.toContain('out of 10 - ');
-  });
-  it('reads "out of 10 · 1 review"', () => {
-    state.result = result({}, 1);
-    open();
-    expect(screen.getByText('out of 10 · 1 review')).toBeTruthy();
-  });
-  it('reads "out of 10 · 0 reviews" with none', () => {
-    state.result = result({ reviews: [] }, 0);
-    open();
-    expect(screen.getByText('out of 10 · 0 reviews')).toBeTruthy();
-  });
-});
+/* §3 summary line: superseded by Brief 191 §1.1 ("out of 10" over "{n} reviews · {name}");
+   its three cases are covered by brief191.test.tsx §1. */
 
 /* ───────── §4 who replied ───────── */
 

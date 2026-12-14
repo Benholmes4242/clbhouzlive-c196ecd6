@@ -11,7 +11,7 @@ export const WIRED = [
   "src/components/explore-tab-new/FriendRoundRow.tsx",
   "src/components/courses/top100/HundredRaceParts.tsx",
   "src/components/courses/top100/Top100Leaderboard.tsx",
-  "src/pages/BusinessReviewsPage.tsx",
+  "src/components/business/reviews/ReviewCard.tsx",
   "src/components/business/ClubWhatGolfersSay.tsx",
   "src/components/top100/sheets/Top100ListProgressSheet.tsx",
   "src/components/posts/ReviewBottomSheet.tsx",
@@ -66,6 +66,7 @@ export const WIRED = [
   "src/components/profile/handicap/whs/sections/course-legends/flat/PostedChampions.tsx"
 ] as const;
 export const DELEGATES: Record<string, string> = {
+  "src/pages/BusinessReviewsPage.tsx": "src/components/business/reviews/ReviewCard.tsx",
   "src/components/courses/course-detail/CourseReviewsTab.tsx": "src/components/courses/course-detail/reviews/reviewFlatBits.tsx",
   "src/components/courses/top100/Top100RaceSection.tsx": "src/components/courses/top100/HundredRaceParts.tsx",
   "src/features/explore-magazine/watch/RoundCard.tsx": "src/features/explore-magazine/watch/RoundTileParts.tsx",

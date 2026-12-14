@@ -63,7 +63,7 @@ vi.mock('@/hooks/useBusinessReviews', () => ({
   useDeleteReviewReply: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: state.canManage === null ? null : { canManage: state.canManage } }) }));
-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club' }, isLoading: false }) }));
+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', is_verified: true }, isLoading: false }) }));
 vi.mock('@/integrations/supabase/client', () => {
   const chain = () => {
     const c: Record<string, unknown> = {};

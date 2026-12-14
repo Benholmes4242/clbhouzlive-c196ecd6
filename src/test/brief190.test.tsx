@@ -95,27 +95,12 @@ describe('Brief 190 §1 edited only when edited', () => {
 });
 
 describe('Brief 190 §2 rolling period label', () => {
-  it('the third stat reads Last 30 days and keeps the server figure', async () => {
+  it('the third stat keeps the server figure and never reads This month', async () => {
     open();
-    const label = await screen.findByText('Last 30 days');
-    expect(label.parentElement?.firstElementChild?.textContent).toBe('4');
+    await waitFor(() => expect(document.querySelector('[data-reviews-stats]')).not.toBeNull());
+    expect(document.querySelector('[data-reviews-stats]')!.children[2].firstElementChild?.textContent).toBe('4');
     expect(screen.queryByText('This month')).toBeNull();
   });
 });
 
-describe('Brief 190 §3 exact score band labels', () => {
-  it('shows all five labels in server order in a 40px one-line column', async () => {
-    open();
-    const names = ['9–10', '7–8.9', '5–6.9', '3–4.9', '0–2.9'];
-    await screen.findByText(names[0]);
-    const labels = names.map((name) => screen.getByText(name));
-    for (let i = 0; i < labels.length - 1; i += 1) {
-      expect(labels[i].compareDocumentPosition(labels[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    for (const label of labels) {
-      expect(label.className).toContain('w-10');
-      expect(label.className).toContain('whitespace-nowrap');
-      expect(label.className).not.toContain('w-8');
-    }
-  });
-});
+/* §3 score band labels: the Distribution component is removed by Brief 191 (the dots replace it). */

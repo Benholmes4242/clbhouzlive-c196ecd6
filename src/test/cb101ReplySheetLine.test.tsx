@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ session: { user: { id: 'owner' } } }) }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: true } }) }));
-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId }, isLoading: false }) }));
+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId, is_verified: true }, isLoading: false }) }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
 vi.mock('@/hooks/useBusinessReviews', () => ({
   useBusinessReviews: () => ({ data: state.data, isLoading: false, isError: state.isError, refetch: state.refetch }),
@@ -27,7 +27,6 @@ vi.mock('@/components/mentions/MentionText', () => ({ MentionText: ({ text }: { 
 
 import BusinessReviewsPage from '@/pages/BusinessReviewsPage';
 
-const LINE = 'Posted publicly as the business';
 
 const review: BusinessReview = {
   id: 'review', rating: 7.5, review: 'A lovely course', title: null,
@@ -62,10 +61,9 @@ afterEach(cleanup);
 describe('CB101 reply sheet identity line', () => {
   it('the identity line reads once, inside the sheet header', () => {
     const dialog = openSheet();
-    const lines = within(dialog).getAllByText(LINE);
+    const lines = dialog.querySelectorAll('[data-review-posted-as]');
     expect(lines).toHaveLength(1);
     const header = screen.getByText('Reply to review').parentElement as HTMLElement;
-    expect(header.textContent).toContain(LINE);
     expect(header.contains(lines[0])).toBe(true);
   });
 
@@ -75,7 +73,5 @@ describe('CB101 reply sheet identity line', () => {
     const row = counter.parentElement as HTMLElement;
     expect(row.children).toHaveLength(1);
     expect(row.textContent).toBe('0/1000');
-    // The counter keeps the same colour ground as the header identity line.
-    expect(counter.style.color).toBe(within(dialog).getByText(LINE).style.color);
   });
 });

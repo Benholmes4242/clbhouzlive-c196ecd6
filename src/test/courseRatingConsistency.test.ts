@@ -115,7 +115,7 @@ describe('C1 course rating consistency', () => {
       'src/components/courses/course-detail/CategoryScores.tsx',
       'src/components/courses/phase5/PersonalReviewCard.tsx',
       'src/components/top100/Top100CourseStatsPanel.tsx',
-      'src/pages/BusinessReviewsPage.tsx',
+      'src/components/business/reviews/ReviewCard.tsx',
     ].map(src);
 
     for (const file of files) {

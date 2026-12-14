@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ session: { user: { id: 'owner' } } }) }));
 vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: true } }) }));
-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId }, isLoading: false }) }));
+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId, is_verified: true }, isLoading: false }) }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
 vi.mock('@/hooks/useBusinessReviews', () => ({
   useBusinessReviews: () => ({ data: state.data, isLoading: false, isError: state.isError, refetch: state.refetch }),
@@ -80,11 +80,11 @@ describe('CB90 reviews neutral paint and reply close', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
-  it.each([0, 3])('summary Awaiting stays white with a count of %s; list notices stay neutral', count => {
+  it.each([0, 3])('summary Waiting stays white with a count of %s; list notices stay neutral', count => {
     state.data = result();
     state.data.summary.awaiting_reply = count;
     const { container } = mount();
-    const cell = screen.getByText('Awaiting').parentElement;
+    const cell = container.querySelector('[data-reviews-stats]')?.firstElementChild;
     expectPaint(cell?.firstElementChild ?? null, 'color', '#F8FAFC');
     const notice = container.querySelector('div.uppercase');
     expectPaint(notice, 'color', 'rgba(248,250,252,0.62)');
