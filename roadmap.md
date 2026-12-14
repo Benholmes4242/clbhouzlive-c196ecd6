@@ -1,3 +1,9 @@
+# Brief 191 — Business Reviews page redesign (phase two); brief and mock saved in .lovable/reports/brief191/
+- [x] Ben ruled: one waiting review reads the brief's line; the comparison table and both sentences say "East" (mock); the dots keep the mock's 5px float above the axis.
+- [x] §0–§8 built (two reads, canReply needs verification, summary dots, categories, course against course, reply queue, team reviews, canon sheets, English copy; en-XA: this brief's keys only); brief191.test.tsx 66/66.
+- [ ] STOPPED (§11.2): 22 existing tests in 7 files need the corrections listed in .lovable/reviews/brief191-stop.md; none edited. Waiting on Ben's authorisation.
+- [ ] After authorisation: apply, related run, s1–s4 each committed alone, reconcile from 14,189 / 1,147, write report.md with the §10 readings.
+
 # Brief 190 — Business Reviews page fixes, phase one (part 2); brief saved in .lovable/reports/brief190/
 - [x] Brief 189 finished first; §1 edited_at parsing/header, §2 Last 30 days, §3 en-dash score bands and 40px label column built. New brief190.test.tsx 6/6.
 - [x] Ben approved all four exact corrections on 14 Dec 2026; three null timestamp fixtures and one edited-header check applied. All names and existing counts preserved; earlier pre-approval fixture repair remains disclosed.
