@@ -2,13 +2,19 @@
  * NotificationsSection — D3 minimal business-level notification toggles.
  *
  * Reads/writes business_accounts.notification_preferences.muted_types.
+ * Brief 201: the whole stored object is kept from the read and written back
+ * with only muted_types replaced, so keys owned elsewhere (the server reads a
+ * 'new_post' mute) survive a tap. A failed read disables the switches rather
+ * than showing them on; a write that updates no row counts as a failure and
+ * reverts to the value held before that tap. TOGGLES is the one source of the
+ * row wording for both appearances.
  * Self-contained: persists immediately on toggle (independent of the
  * editor's main "Save" flow) so prefs apply right away.
  *
  * A muted type here suppresses BOTH the business inbox row AND the push
  * fan-out for every manager (enforced in the enqueue trigger).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, Loader2 } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,12 +26,14 @@ import { Button } from '@/components/ui/button';
 type ToggleDef = { key: string; label: string; help: string };
 
 const TOGGLES: ToggleDef[] = [
-  { key: 'like', label: 'Likes', help: 'Someone likes a post from this business.' },
-  { key: 'comment', label: 'Comments', help: 'New comments and replies on business posts.' },
-  { key: 'follow', label: 'New followers', help: 'When someone follows this business.' },
-  { key: 'mention', label: 'Mentions', help: 'When this business is @-mentioned.' },
-  { key: 'dm', label: 'Direct messages', help: 'New conversations and messages.' },
+  { key: 'like', label: 'Likes', help: 'Someone likes a post from this business' },
+  { key: 'comment', label: 'Comments', help: 'New comments and replies on your posts' },
+  { key: 'follow', label: 'New followers', help: 'Someone follows this business' },
+  { key: 'mention', label: 'Mentions', help: 'This business is @-mentioned' },
+  { key: 'dm', label: 'Direct messages', help: 'New conversations and messages' },
 ];
+export const NOTIFICATION_TOGGLES: readonly ToggleDef[] = TOGGLES;
+type StoredPreferences = Record<string, unknown>;
 
 interface Props {
   businessId: string;
@@ -36,61 +44,71 @@ interface Props {
 export function NotificationsSection({ businessId, settingsAppearance = false, canManage = true }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
-  const [muted, setMuted] = useState<Set<string>>(new Set());
+  const [muted, setMutedState] = useState<Set<string>>(new Set());
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // The latest held value and the full stored object, outside render closures.
+  const mutedRef = useRef(muted);
+  const storedRef = useRef<StoredPreferences>({});
+  const setMuted = (next: Set<string>) => { mutedRef.current = next; setMutedState(next); };
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setFailed(false);
       const { data, error } = await supabase
         .from('business_accounts')
         .select('notification_preferences')
         .eq('id', businessId)
-        .maybeSingle<{ notification_preferences: { muted_types?: string[] } | null }>();
+        .maybeSingle<{ notification_preferences: StoredPreferences | null }>();
       if (cancelled) return;
       if (!error && data) {
-        const prefs = data.notification_preferences ?? {};
-        const list: string[] = Array.isArray(prefs.muted_types) ? prefs.muted_types : [];
+        const raw = data.notification_preferences;
+        const prefs: StoredPreferences = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+        storedRef.current = prefs;
+        const list = Array.isArray(prefs.muted_types) ? (prefs.muted_types as string[]) : [];
         setMuted(new Set(list));
-      }
+      } else setFailed(true);
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [businessId]);
+  }, [businessId, attempt]);
 
   const toggle = async (key: string) => {
-    if (!canManage || loading || saving) return;
-    const next = new Set(muted);
+    if (!canManage || loading || failed || saving) return;
+    const before = mutedRef.current;
+    const next = new Set(before);
     // "Enabled" UI means NOT in muted_types → toggling OFF adds it.
-    const willMute = !next.has(key);
-    if (willMute) next.add(key);
-    else next.delete(key);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
     setMuted(next);
     setSaving(key);
-    const { error } = await supabase
+    const preferences = { ...storedRef.current, muted_types: Array.from(next) };
+    const { data, error } = await supabase
       .from('business_accounts')
-      .update({ notification_preferences: { muted_types: Array.from(next) } })
-      .eq('id', businessId);
+      .update({ notification_preferences: preferences as never })
+      .eq('id', businessId)
+      .select('id');
     setSaving(null);
-    if (error) {
-      // revert
-      setMuted(muted);
+    if (error || !data || data.length === 0) {
+      // Revert to the value held before this tap.
+      setMuted(before);
       toast.error('Could not save notification preference');
+      return;
     }
+    storedRef.current = preferences;
   };
 
   if (settingsAppearance) return <>
     <h2 className="ep-group">Notifications</h2>
     <div className="ep-rows">
-      {TOGGLES.map((def, index) => <div key={def.key} className="ep-row be1-notification" data-readonly={!canManage}>
-        <span className="ep-row-value">{def.label}<span className="be1-small">{[
-          'Someone likes a post from this business', 'New comments and replies on your posts',
-          'Someone follows this business', 'This business is @-mentioned', 'New conversations and messages',
-        ][index]}</span></span>
-        <Button type="button" variant="ghost" role="switch" aria-label={def.label} aria-checked={!muted.has(def.key)} disabled={!canManage || loading || !!saving} className="bizc-switch" onClick={() => void toggle(def.key)}><i /></Button>
+      {TOGGLES.map(def => <div key={def.key} className="ep-row be1-notification" data-readonly={!canManage}>
+        <span className="ep-row-value">{def.label}<span className="be1-small">{def.help}</span></span>
+        <Button type="button" variant="ghost" role="switch" aria-label={def.label} aria-checked={!muted.has(def.key)} disabled={!canManage || loading || failed || !!saving} className="bizc-switch" onClick={() => void toggle(def.key)}><i /></Button>
       </div>)}
     </div>
-    <p className="be1-note">{canManage ? 'These apply to every manager of this business, in the inbox and on push.' : 'Only owners and admins can change these. They apply to every manager, in the inbox and on push.'}</p>
+    {failed ? <button type="button" className="be1-note be1-retry" data-testid="be1-notifications-retry" onClick={() => setAttempt(n => n + 1)}>Couldn't load these settings. Try again.</button> : <p className="be1-note">{canManage ? 'These apply to every manager of this business, in the inbox and on push.' : 'Only owners and admins can change these. They apply to every manager, in the inbox and on push.'}</p>}
   </>;
 
   return (
@@ -103,7 +121,8 @@ export function NotificationsSection({ businessId, settingsAppearance = false, c
         These apply to every manager of this business — turn off to mute that type in the business inbox and push.
       </p>
 
-      {loading ? (
+      {loading || failed ? (
+        failed ? <button type="button" className="text-[12.5px] py-4 text-left" style={{ color: '#FF6B60' }} onClick={() => setAttempt(n => n + 1)}>Couldn't load these settings. Try again.</button> :
         <div className="flex items-center gap-2 text-muted-foreground text-sm py-4">
           <Loader2 size={14} className="animate-spin" /> Loading preferences…
         </div>

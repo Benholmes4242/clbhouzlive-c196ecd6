@@ -34,8 +34,9 @@ export function BusinessEditSettings({ business, role, userId }: {
   return <div className="be1-settings ep-settings">
     <h2 className="ep-group">Verification</h2>
     <div className="be1-verification">
-      <h2>{title}{state === 'verified' ? <span aria-hidden="true"><VerifiedBadge size="sm" /></span> : null}</h2>
+      <h2 className="be1-verification-title">{title}{state === 'verified' ? <span className="be1-verification-tick" aria-hidden="true"><VerifiedBadge size="sm" /></span> : null}</h2>
       <p>{body}</p>
+      {action && !canManage ? <p className="be1-verification-locked">Only owners and admins can do this.</p> : null}
       {action && canManage ? <Button type="button" variant="ghost" className="be1-pill" onClick={() => navigate(`/business/${business.id}/verification`)}>{action}</Button> : null}
     </div>
     <NotificationsSection businessId={business.id} settingsAppearance canManage={canManage} />

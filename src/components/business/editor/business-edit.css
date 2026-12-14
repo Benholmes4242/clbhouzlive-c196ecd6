@@ -10,7 +10,9 @@
 .be1-settings{--be1-danger:#FF6B60}
 .be1-settings>.ep-group:first-child{margin-top:10px}
 .be1-verification{background:var(--ep-card);border:1px solid var(--ep-hair);border-radius:18px;padding:16px}
-.be1-verification h2{font-size:17px;font-weight:700;line-height:normal;display:flex;align-items:center;gap:6px;margin:0}
+.be1-verification h2{font-size:17px;font-weight:700;line-height:normal;display:inline-flex;align-items:center;gap:6px;margin:0}
+.be1-verification-tick{display:flex}
+.be1-verification .be1-verification-locked{font-size:12.5px;color:rgba(248,250,252,.42);margin-top:8px}
 .be1-verification p{font-size:13px;color:var(--ep-mute);line-height:1.45;margin:6px 0 0}
 .be1-shell .be1-pill{height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--ep-ink);color:var(--ep-canvas);font-size:14.5px;font-weight:600;margin-top:14px;box-shadow:none;transition:none}
 .be1-settings .ep-row{height:auto;border-radius:0;box-shadow:none;transition:none;padding:13px 0;justify-content:flex-start}
@@ -19,6 +21,8 @@
 .be1-notification .ep-row-value{white-space:normal}
 .be1-small{display:block;font-size:12.5px;color:var(--ep-dim);font-weight:400;margin-top:2px;line-height:normal}
 .be1-note{font-size:12.5px;color:var(--ep-dim);line-height:1.45;margin:8px 4px 0}
+.be1-retry{display:block;padding:0;border:0;background:none;color:#FF6B60;text-align:left;cursor:pointer}
+.be1-retry:active{opacity:.7}
 .be1-settings .bizc-switch{width:44px;height:26px;padding:0;min-height:0;border-radius:999px;border:0;box-shadow:none;transition:none;background:var(--ep-hair)}
 .be1-settings .bizc-switch[aria-checked=false]{background:rgba(255,255,255,.16)}
 .be1-settings .bizc-switch[aria-checked=true]{background:var(--ep-ink)}
