@@ -2,9 +2,10 @@
  * fields/media and advances the dirty baseline; creation keeps its old shell.
  * Edit identity prints stored categories, never creation-picker display labels. */
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Pencil, Plus } from 'lucide-react';
+import { ChevronRight, Lock, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
 import { WelcomeCropper } from '@/features/onboarding/WelcomeCropper';
 import { ABOUT_LIMIT, foundedYearError } from '@/features/business-create/step4Rules';
@@ -23,6 +24,8 @@ interface Props {
   onSave: (key: BusinessIdentityField, value: string | number | null) => Promise<boolean>;
   onPhoto: (kind: BusinessPhotoKind, file: File | null) => Promise<boolean>;
   onFocusLegacy: (key: BusinessCompletionKey) => void;
+  /** Brief 200: the verified tick, the 30-day funnel figures (null while loading, empty or failed) and the Insights door. */
+  verified?: boolean; funnel?: { opened: number; tapped: number } | null; onInsights?: () => void;
 }
 export function BusinessEditPreview(props: Props) {
   const { completion, name, category, city, primaryAction, clubLinked, editor, busy } = props;
@@ -34,6 +37,9 @@ export function BusinessEditPreview(props: Props) {
   useEffect(() => { const url = crop?.url; return () => { if (url) URL.revokeObjectURL(url); }; }, [crop?.url]);
   const result = businessCompletion(completion);
   const label = category;
+  const complete = result.remaining === 0;
+  const opened = props.funnel?.opened ?? 0;
+  const tapped = props.funnel?.tapped ?? 0;
   const actionLabel = businessSecondPill({ category, primary_action: primaryAction, website: completion.website, phone: completion.phone, lat: completion.lat, lng: completion.lng, ...props.actionData }, (_key, fallback) => fallback)?.label;
   const open = (key: BusinessCompletionKey | 'name') => {
     if (busy) return;
@@ -58,30 +64,35 @@ export function BusinessEditPreview(props: Props) {
   const row = (title: string, value: string, key: 'name' | 'about' | 'established' | null, reason?: string) => {
     const valueNode = <span className={`ep-row-value${key === 'about' ? ' two' : ''}${!value ? ' placeholder' : ''}`}>{value || (key === 'about' ? 'Add an about' : 'Add a year')}</span>;
     // Brief 199 §6: the reason gets its own line so the value's ellipsis never eats it.
-    const content = <><span className="ep-row-label">{title}</span>{reason ? <span className="be2-rcol">{valueNode}<span className="be2-reason">{reason}</span></span> : valueNode}{key && !reason && <ChevronRight aria-hidden="true" size={18} />}</>;
+    const content = <><span className="ep-row-label">{title}</span>{reason ? <span className="be2-rcol">{valueNode}<span className="be2-reason">{reason}</span></span> : valueNode}{key && !reason ? <ChevronRight aria-hidden="true" size={16} /> : <Lock aria-hidden="true" size={12} className="be2-lockic" />}</>;
     return key && !reason ? <Button type="button" variant="ghost" className="ep-row" disabled={busy} onClick={() => open(key)}>{content}</Button> : <div className="ep-row be2-readonly">{content}</div>;
   };
   const photoSheet = sheet === 'logo' || sheet === 'cover' ? sheet : null;
   const title = sheet === 'name' ? 'Name' : sheet === 'about' ? 'About' : 'Established';
   return <>
     <section className="be2-top-section">
+      <h2 className="ep-group">What golfers see</h2>
       <div className="be2-top">
-        <Button type="button" variant="ghost" className="be2-cover" disabled={busy} aria-label={completion.cover ? 'Edit cover' : 'Add cover'} onClick={() => open('cover')}>
-          {completion.cover && <img src={completion.cover} alt="" />}<span className="be2-cover-chip">{completion.cover ? 'Edit cover' : 'Add cover'}</span>
+        <Button type="button" variant="ghost" className="be2-cover" disabled={busy} aria-label={completion.cover ? 'Change cover' : 'Add cover'} onClick={() => open('cover')}>
+          {completion.cover && <img src={completion.cover} alt="" />}<span className="be2-cover-chip">{completion.cover ? 'Change cover' : 'Add cover'}</span>
         </Button>
         <div className="be2-identity">
           <Button type="button" variant="ghost" className="be2-logo" disabled={busy} aria-label={completion.logo ? 'Edit logo' : 'Add a logo'} onClick={() => open('logo')}>
-            <span aria-hidden="true"><SquircleAvatar src={completion.logo} alt={name} size={68} hairlineRing ringWidth={1} surface="canvas" /></span><span className="be2-plus" aria-hidden="true">{completion.logo ? <Pencil size={12} /> : <Plus size={13} />}</span>
+            {completion.logo ? <span aria-hidden="true"><SquircleAvatar src={completion.logo} alt={name} size={68} hairlineRing ringWidth={1} surface="canvas" /></span> : <span className="be2-logo-face" aria-hidden="true"><b>{name.trim().charAt(0).toUpperCase()}</b></span>}<span className="be2-plus" aria-hidden="true">{completion.logo ? <Pencil size={12} /> : <Plus size={13} />}</span>
           </Button>
-          <h1 className="be2-name">{name}</h1><div className="be2-line">{label}{city ? ` · ${city}` : ''}</div>
-          <div className="be2-preview">{actionLabel && <span className="be2-action">{actionLabel}</span>}<span className="be2-follow">Follow</span><small>What golfers see</small></div>
+          <h1 className="be2-name"><span>{name}</span>{props.verified && <VerifiedBadge size="sm" />}</h1><div className="be2-line">{label}{city ? ` · ${city}` : ''}</div>
+          <div className="be2-preview">{actionLabel && <span className="be2-action">{actionLabel}</span>}<span className="be2-follow">Follow</span></div>
         </div>
       </div>
-      {result.remaining > 0 && <div className="be2-completion" data-testid="be2-completion">
-        <h2>{result.remaining} {result.remaining === 1 ? 'thing' : 'things'} left</h2><p>Golfers act on a profile they can trust.</p>
+      {/* Brief 200 §2: the card stays when complete; the funnel line needs a golfer to have opened the profile. */}
+      <div className="be2-completion" data-testid="be2-completion" data-complete={complete}>
+        <div className="be2-sth"><h2>{complete ? 'Your profile is complete' : `${result.remaining} ${result.remaining === 1 ? 'thing' : 'things'} left`}</h2><span className="be2-count">{result.done.filter(Boolean).length} of 8</span></div>
         <div className="be2-bars" aria-hidden="true">{result.done.map((done, i) => <i key={i} data-done={done} />)}</div>
-        <div className="be2-chips">{result.missing.map(([key, text]) => <Button key={key} type="button" variant="ghost" disabled={busy} onClick={() => open(key)}>{text}</Button>)}</div>
-      </div>}
+        {opened > 0 ? <p className="be2-fun" data-testid="be2-funnel"><b>{opened.toLocaleString('en-GB')} {opened === 1 ? 'golfer' : 'golfers'}</b> opened your profile in the last 30 days, and <b>{tapped > 0 ? tapped.toLocaleString('en-GB') : 'none'}</b> tapped a button{tapped === 0 && !actionLabel ? ': there is no main button yet.' : '.'}</p>
+          : !complete && <p className="be2-fun" data-testid="be2-funnel">Golfers act on a profile they can trust.</p>}
+        {!complete && <div className="be2-chips">{result.missing.map(([key, text]) => <Button key={key} type="button" variant="ghost" disabled={busy} onClick={() => open(key)}>{text}</Button>)}</div>}
+        {complete && <Button type="button" variant="ghost" className="be2-insights" onClick={props.onInsights}>See Insights<ChevronRight aria-hidden="true" size={16} /></Button>}
+      </div>
       <h2 className="ep-group">Business</h2><div className="ep-rows be2-business">
         {row('Name', name, 'name', clubLinked ? 'From your club' : editor ? 'Owners and admins only' : undefined)}
         {row('Category', label, null, 'Set when created')}

@@ -8,6 +8,8 @@ import { BizcSheet } from '@/features/business-create/BusinessCreateStep3';
 import { businessActionLabel, businessSecondPill, type SecondInput } from '@/lib/business/businessHero';
 import { DAYS_ORDER, DEFAULT_OPENING_HOURS, SOCIAL_PLATFORMS, PRIMARY_ACTION_OPTIONS, getFacilitiesForCategory, type Day, type OpeningHours, type SocialFields, type PrimaryActionKey } from './editorTypes';
 import { socialHandle, websiteDisplay } from './businessContactRules';
+import { hoursSummary, mainButtonFoot, socialMarks } from './profileTabRules';
+import type { ReactNode } from 'react';
 
 export type ProfileLinkSheet = 'main' | 'hours' | 'facilities' | 'socials';
 // Brief 199: main null is the None option; hours value null leaves untouched seeded defaults unstored.
@@ -44,8 +46,8 @@ export function BusinessEditProfileLinks(props: Props) {
       : sheet === 'facilities' ? { kind: 'facilities', value: amenities } : { kind: 'socials', value: handles };
     if (await props.onSave(request)) setSheet(null);
   };
-  const row = (name: string, value: string, placeholder: string, kind: ProfileLinkSheet, readOnly = false, suffix?: string) => {
-    const content = <><span className="ep-row-label">{name}</span><span className={`ep-row-value${value ? '' : ' ph'}`}>{value || placeholder}{suffix && <span className="be2-lock"> · {suffix}</span>}</span>{!readOnly && <ChevronRight size={18} aria-hidden />}</>;
+  const row = (name: string, value: ReactNode, placeholder: string, kind: ProfileLinkSheet, readOnly = false, suffix?: string, valueClass = '') => {
+    const content = <><span className="ep-row-label">{name}</span><span className={`ep-row-value${valueClass}${value ? '' : ' ph'}`}>{value || placeholder}{suffix && <span className="be2-lock"> · {suffix}</span>}</span>{!readOnly && <ChevronRight size={16} aria-hidden />}</>;
     return readOnly ? <div className="ep-row">{content}</div> : <Button variant="ghost" className="ep-row" disabled={props.busy} onClick={() => open(kind)}>{content}</Button>;
   };
   const updateDay = (key: Day, patch: Partial<OpeningHours[string]>) => { setHoursTouched(true); setHours(previous => ({ ...previous, [key]: { ...(previous[key] ?? DEFAULT_OPENING_HOURS[key]), ...patch } })); };
@@ -53,17 +55,20 @@ export function BusinessEditProfileLinks(props: Props) {
   const copyToOpenDays = (from: Day) => { setHoursTouched(true); setHours(previous => { const source = previous[from] ?? DEFAULT_OPENING_HOURS[from]; return Object.fromEntries(DAYS_ORDER.map(key => { const entry = previous[key] ?? DEFAULT_OPENING_HOURS[key]; return [key, entry.closed ? { ...entry } : { ...entry, open: source.open, close: source.close }]; })); }); };
   const firstOpenDay = DAYS_ORDER.find(key => !hours[key]?.closed);
   const titles = { main: 'Main button', hours: 'Hours', facilities: 'Facilities', socials: 'Socials' };
-  const socialsValue = SOCIAL_PLATFORMS.filter(({ field }) => props.social[field]).map(({ field, label: name }) => field === 'twitter' ? 'X' : name).join(', ');
+  const marks = socialMarks(props.social);
+  const summary = hoursSummary(props.hours, props.shown);
+  const foot = mainButtonFoot(!!pill, props.action);
   return <>
     <section className="be4-groups">
       <h2 className="ep-group">On your profile</h2><div className="ep-rows">
         {row('Main button', pill?.label || '', 'None', 'main', locked, locked ? pill?.kind === 'soon' ? 'bookings coming soon' : 'your booking link' : undefined)}
-        {row('Hours', props.shown && Object.values(props.hours).some(entry => !entry.closed && entry.open && entry.close) ? 'Shown' : '', 'Hidden', 'hours')}
-        {row('Facilities', props.amenities.join(', '), 'None yet', 'facilities')}
+        {row('Hours', summary ?? '', 'Hidden', 'hours', false, undefined, ' two')}
+        {row('Facilities', props.amenities.length ? props.amenities.map(tag => <i key={tag}>{tag}</i>) : '', 'None yet', 'facilities', false, undefined, props.amenities.length ? ' be4-tags' : '')}
       </div>
-      <h2 className="ep-group">Links</h2><div className="ep-rows">{row('Socials', socialsValue, 'Add Instagram, X and more', 'socials')}</div>
+      {foot && <p className="be-gfoot" data-testid="be4-main-foot">{foot}</p>}
+      <h2 className="ep-group">Links</h2><div className="ep-rows">{row('Socials', marks.length ? <>{marks.map(mark => <i key={mark}>{mark}</i>)}<small>{marks.length} linked</small></> : '', 'Add Instagram, X and more', 'socials', false, undefined, marks.length ? ' be4-socs' : '')}</div>
     </section>
-    {sheet && <BizcSheet title={titles[sheet]} testId="be4-profile-sheet" onDone={() => setSheet(null)} onAction={() => { if (sheet === 'main') setSheet(null); else void save(); }} actionDisabled={props.busy}>
+    {sheet && <BizcSheet title={titles[sheet]} testId="be4-profile-sheet" hideAction={sheet === 'main'} onDone={() => setSheet(null)} onAction={() => { if (sheet === 'main') setSheet(null); else void save(); }} actionDisabled={props.busy}>
       <div className="be4-sheet">
         {sheet === 'main' && <><p className="be4-sub">The one button golfers see first on your profile.</p><div className="be4-options" role="radiogroup" aria-label="Main button">
           {PRIMARY_ACTION_OPTIONS.map(({ key }) => {
@@ -79,8 +84,9 @@ export function BusinessEditProfileLinks(props: Props) {
           <div className="be4-hours" data-off={!shown}>{DAYS_ORDER.map(key => { const entry = hours[key] ?? DEFAULT_OPENING_HOURS[key]; return <div key={key} className="be4-day">
             <Button variant="ghost" className="be4-day-row" aria-expanded={day === key} onClick={() => setDay(day === key ? null : key)}><span>{key}</span><span className={entry.closed ? 'closed' : ''}>{entry.closed ? 'Closed' : `${entry.open} – ${entry.close}`}</span></Button>
             {day === key && <div className="be4-day-controls">{!entry.closed && <><input type="time" aria-label={`${key} opens`} value={entry.open} onChange={event => updateDay(key, { open: event.target.value })} /><span>–</span><input type="time" aria-label={`${key} closes`} value={entry.close} onChange={event => updateDay(key, { close: event.target.value })} /></>}<Button variant="ghost" onClick={() => updateDay(key, { closed: !entry.closed })}>{entry.closed ? 'Open' : 'Close'}</Button></div>}
-          </div>; })}</div><p className="be4-helper" data-off={!shown}>Tap a day to change it.</p>
+          </div>; })}</div>
           {day && firstOpenDay && <Button variant="ghost" className="be4-copy" onClick={() => copyToOpenDays(firstOpenDay)}>Copy {DAY_NAMES[firstOpenDay]}'s hours to every open day</Button>}
+          <p className="be4-helper be4-hhelp" data-off={!shown}>Tap a day to change it.</p>
         </>}
         {sheet === 'facilities' && <><p className="be4-sub">Tap what you offer. Each one shows as a tag on your profile.</p><div className="be4-facilities" role="group" aria-label="Facilities and amenities">{getFacilitiesForCategory(props.action.category || '').map(tag => <Button key={tag} variant="ghost" aria-pressed={amenities.includes(tag)} onClick={() => setAmenities(previous => previous.includes(tag) ? previous.filter(value => value !== tag) : [...previous, tag])}>{tag}</Button>)}</div></>}
         {sheet === 'socials' && <>{SOCIAL_PLATFORMS.map(({ field, label: name, placeholder, kind }) => <label className="be2-fld" key={field}><span>{field === 'twitter' ? 'X' : name}</span><input aria-label={field === 'twitter' ? 'X' : name} placeholder={field === 'youtube' ? 'youtube.com/@yourchannel' : placeholder} value={social[field]} onChange={event => { const value = event.target.value; setSocial(previous => ({ ...previous, [field]: kind === 'handle' ? socialHandle(field, value) : value })); }} /></label>)}<p className="be4-helper">Leave any empty to hide it.</p></>}

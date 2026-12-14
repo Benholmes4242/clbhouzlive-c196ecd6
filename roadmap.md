@@ -415,3 +415,9 @@
 - [x] s1–s4 each committed alone; 14,442 / 1,153, 0 failing; reconciled by name; report saved.
 - [ ] Ben checks the page signed in and on a phone.
 
+
+## Brief 200 — Edit business, Profile tab redesign (phase 2); report in .lovable/reports/brief200/
+- [ ] Build to the signed-off mock (16 states); new brief200.test.tsx.
+- [x] Rulings: app's verified tick as it is; logo keeps the 1px hairline ring (not the brief's 2px card ring); loading label blocks radius 4 (mock).
+- [ ] Existing tests that fail: STOP, list exact corrections, wait for approval.
+- [ ] Related run, s1–s4 each committed alone, reconcile from 14,482 / 1,154, finish report.

@@ -6,8 +6,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertCircle } from 'lucide-react';
-import { ManagePageSkeleton } from '@/components/skeletons/ManagePageSkeleton';
+import { BusinessEditLoading, BusinessEditNotice } from '@/components/business/editor/BusinessEditStates';
+import { useBusinessInsightsFunnel } from '@/hooks/useBusinessInsightsFunnel';
 import { toast } from '@/lib/toast';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -16,7 +16,6 @@ import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useBusinessMembership } from '@/hooks/useBusinessMembership';
 import { useBusinessImageUpload } from '@/hooks/useBusinessImageUpload';
 import { SESSION_ENDED_MSG, logSaveFailure } from '@/features/business-create/creationErrors';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 import { PageRoot } from '@/components/layout/PageRoot';
 
@@ -70,6 +69,10 @@ export default function BusinessProfileEditor() {
   const { data: membership, isLoading: membershipLoading } = useBusinessMembership(
     id
   );
+  // Brief 200 §2: the strength line reads the existing 30-day Insights funnel; a
+  // loading, empty or refused read (an editor without access) falls back to the plain line.
+  const funnelQuery = useBusinessInsightsFunnel(id, 30);
+  const funnel = funnelQuery.isSuccess && funnelQuery.data ? { opened: funnelQuery.data.opened.value, tapped: funnelQuery.data.tapped.value } : null;
   // CB78: editors may edit the profile. The live guard_business_protected_fields
   // trigger refuses name/slug/category/club/notification_preferences for anyone
   // but owners and admins, so editors see those read-only and never send them.
@@ -293,41 +296,17 @@ export default function BusinessProfileEditor() {
 
 
   /* ── loading / error states (edit) ──────────────── */
-  if (authLoading || businessLoading || membershipLoading) {
-    return <ManagePageSkeleton />;
-  }
+  // Brief 200 §11–§12: loading and both failures keep the real header and tabs.
+  const frame = (content: React.ReactNode) => <BusinessEditFrame editing tab={tab} onTab={onTab} onBack={handleClose} settings={null}>
+    <div className="flex-1 overflow-y-auto" style={{ background: BIZ.pageBg }}>{content}</div>
+  </BusinessEditFrame>;
+  if (authLoading || businessLoading || membershipLoading) return frame(<BusinessEditLoading />);
   if ((businessError || !business)) {
     // Sentinel from useBusinessProfile — keep in sync.
     const isNotFound =
       (businessError instanceof Error && businessError.message === 'Business not found') ||
       (!businessError && !business);
-    return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: BIZ.pageBg }}>
-        <div className="max-w-md text-center">
-          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-[16px] font-bold text-foreground mb-2">
-            {isNotFound ? 'Business not found' : "Couldn't load this business"}
-          </h1>
-          <p className="text-[13px] text-muted-foreground mb-6">
-            {isNotFound ? 'This business may have been removed.' : 'Check your connection and try again.'}
-          </p>
-          {!isNotFound && (
-            <button
-              onClick={() => refetchBusiness()}
-              className="inline-flex items-center justify-center h-11 px-6 rounded-[10px] text-[14px] font-semibold mb-3"
-              style={{ background: A.INK, color: A.CANVAS }}
-            >
-              Retry
-            </button>
-          )}
-          <div>
-            <button onClick={() => navigate(-1)} className="text-[14px] font-semibold" style={{ color: A.INK }}>
-              Go back
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return frame(<BusinessEditNotice notFound={isNotFound} onRetry={() => { void refetchBusiness(); }} onBack={() => navigate(-1)} />);
   }
   if (!canEdit) return null;
 
@@ -344,12 +323,12 @@ export default function BusinessProfileEditor() {
 
           <BusinessEditPreview name={businessName} category={category} city={business?.city || business?.location || ''} primaryAction={primaryAction} actionData={{ category, primary_action: primaryAction, booking_url: bookingUrl, phone: phone?.fullNumber, email, website, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }}
             completion={{ logo: logo.url, cover: cover.url, description, foundedYear, lat: address?.lat, lng: address?.lng, phone: phone?.fullNumber || '', website, showOpeningHours, openingHours }}
-            clubLinked={isClubLinked} editor={isEditor} busy={partialStatus === 'saving'} onSave={saveIdentity} onPhoto={savePhoto} onFocusLegacy={openCompletionSheet} />
+            clubLinked={isClubLinked} editor={isEditor} busy={partialStatus === 'saving'} onSave={saveIdentity} onPhoto={savePhoto} onFocusLegacy={openCompletionSheet} verified={!!business?.is_verified} funnel={funnel} onInsights={() => navigate(`/business/${id}/insights`)} />
           <BusinessEditWhereContact address={address} country={countrySelection} phone={phone?.fullNumber || ''} email={email} website={website} busy={partialStatus === 'saving'} requested={contactRequest} onSave={saveContact} />
 
           <BusinessEditProfileLinks action={{ category, primary_action: primaryAction, booking_url: bookingUrl, website, phone: phone?.fullNumber, email, location: address?.label || business?.location, lat: address?.lat, lng: address?.lng }} street={address?.addressLine1} town={address?.city || business?.city || business?.location || ''} hours={openingHours} shown={showOpeningHours} hoursStored={hoursStored} amenities={amenities} social={social} busy={partialStatus === 'saving'} requested={profileRequest} onSave={saveProfileLink} />
 
-          <div className="be4-status"><Button type="button" variant="ghost" className="ep-saved be2-saved" data-state={partialStatus} aria-live="polite" onClick={() => { if (partialStatus === 'error') void partialRetry.current?.(); }}>{partialStatus === 'saving' ? 'Saving…' : partialStatus === 'error' ? "Couldn't save. Try again." : 'All changes saved'}</Button></div>
+          <div className="be4-status"><Button type="button" variant="ghost" className="ep-saved be2-saved" data-state={partialStatus} aria-live="polite" onClick={() => { if (partialStatus === 'error') void partialRetry.current?.(); }}>{partialStatus === 'saved' && <i aria-hidden="true" />}{partialStatus === 'saving' ? 'Saving…' : partialStatus === 'error' ? "Couldn't save. Try again." : 'All changes saved'}</Button></div>
 
         </div>
       </BusinessEditFrame>

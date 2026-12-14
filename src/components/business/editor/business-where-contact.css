@@ -3,6 +3,14 @@
 .be3-groups{padding:0 16px}
 .be3-groups .ep-row{height:auto;min-height:52px;border-radius:0;box-shadow:none;justify-content:flex-start;padding:13px 0;transition:none}
 .be3-groups .ph{color:var(--ep-dim)}
+/* Brief 200 §4: the pin leads the Where card; Move pin sits on the map. */
+.be3-where{overflow:hidden}
+.be3-pinmap{position:relative;height:120px;margin:0 -16px;border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden}
+.be3-groups .be3-pinmap+.ep-row{border-top:0}
+.be3-groups .be3-movepin{position:absolute;right:10px;bottom:10px;z-index:1;height:30px;min-height:0;padding:0 12px;border-radius:999px;background:rgba(11,11,13,.7);border:1px solid rgba(255,255,255,.18);color:var(--ep-ink);font-size:12.5px;font-weight:600;box-shadow:none}
+.be3-pinmap[data-pin=false]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--ep-inset)}
+.be3-pinmap[data-pin=false]>span{font-size:13px;color:rgba(248,250,252,.5)}
+.be3-groups .be3-placepin{height:32px;min-height:0;padding:0 14px;border:0;border-radius:999px;background:var(--ep-ink);color:var(--ep-canvas);font-size:13px;font-weight:600;box-shadow:none}
 .be3-lock{font-size:13px;color:var(--ep-dim)}
 .be3-sheet .be3-fld{display:block;background:var(--ep-inset);border:1px solid var(--ep-hair);border-radius:14px;padding:10px 14px;margin-top:10px;min-width:0}
 .be3-fld>span,.be3-field-label{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ep-dim)}

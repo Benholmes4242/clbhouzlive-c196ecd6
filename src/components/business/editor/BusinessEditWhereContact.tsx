@@ -51,18 +51,22 @@ export function BusinessEditWhereContact(props: Props) {
   };
   const row = (label: string, value: string, placeholder: string, onClick?: () => void) => {
     const valueNode = <span className={`ep-row-value${value ? '' : ' ph'}`}>{value || placeholder}</span>;
-    const content = <><span className="ep-row-label">{label}</span>{valueNode}{onClick && <ChevronRight size={18} aria-hidden />}</>;
+    const content = <><span className="ep-row-label">{label}</span>{valueNode}{onClick && <ChevronRight size={16} aria-hidden />}</>;
     return onClick ? <Button type="button" variant="ghost" className="ep-row" disabled={props.busy} onClick={onClick}>{content}</Button> : <div className="ep-row">{content}</div>;
   };
   const activeAddress = sheet === 'address' ? draftAddress : props.address;
   const hasPin = activeAddress?.lat != null && activeAddress.lng != null;
+  const pinned = props.address?.lat != null && props.address.lng != null;
   const error = sheet === 'email' || sheet === 'website' ? contactFieldError(sheet, text) : null;
   return <>
     <section className="be3-groups">
-      <h2 className="ep-group">Where</h2><div className="ep-rows">
+      {/* Brief 200 §4: the pin leads the card, because the pin is what Directions uses. */}
+      <h2 className="ep-group">Where</h2><div className="ep-rows be3-where">
+        {pinned && props.address ? <div className="be3-pinmap" data-pin="true" data-testid="be3-pinmap"><MapPreview lat={props.address.lat ?? 0} lng={props.address.lng ?? 0} height={120} markerColor={A.INK} showExpandButton={false} interactive={false} /><Button type="button" variant="ghost" className="be3-movepin" disabled={props.busy} onClick={() => setPinOpen(true)}>Move pin</Button></div>
+          : <div className="be3-pinmap" data-pin="false" data-testid="be3-pinmap"><span>No pin yet</span><Button type="button" variant="ghost" className="be3-placepin" disabled={props.busy} onClick={() => setPinOpen(true)}>Place your pin</Button></div>}
         {row('Address', props.address?.label || '', 'Add your address', () => open('address'))}
-        {row('Map pin', props.address?.lat != null && props.address.lng != null ? `Placed on ${pinPlace(props.address)}` : '', 'Not placed', () => setPinOpen(true))}
       </div>
+      <p className="be-gfoot">{pinned ? 'Golfers get directions to this pin.' : 'Golfers get directions once your pin is placed.'}</p>
       <h2 className="ep-group">Contact</h2><div className="ep-rows">
         {row('Phone', props.phone, 'Add a number', () => open('phone'))}
         {row('Email', props.email, 'Add an email', () => open('email'))}

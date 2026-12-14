@@ -1,0 +1,23 @@
+/* Brief 200 §10: Drop a pin is a full-screen dark layer above the sheet (61).
+   No amber: the pin, pills and location link are plain ink. */
+.pind{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0B0B0D;color:#F8FAFC;padding-top:env(safe-area-inset-top,0px)}
+.pind-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px 12px;flex:none}
+.pind-title{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:normal}
+.pind-cancel{background:none;border:0;padding:0;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.pind-search{display:flex;gap:8px;padding:0 16px;flex:none}
+.pind-field{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#1E1E23;border:1px solid rgba(255,255,255,.08);border-radius:12px;color:rgba(248,250,252,.42)}
+.pind-field svg{flex:none}
+.pind-field input{flex:1;min-width:0;border:0;background:none;outline:none;padding:0;color:#F8FAFC;caret-color:#F8FAFC;font:inherit;font-size:15px}
+.pind-field input::placeholder{color:rgba(248,250,252,.42)}
+.pind-field button{display:flex;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.pind-go,.pind-use{flex:none;display:flex;align-items:center;justify-content:center;font:inherit;cursor:pointer}
+.pind-go{height:44px;padding:0 16px;font-size:14px}
+.pind-use{height:44px;padding:0 18px;font-size:14.5px}
+.pind-go:disabled,.pind-use:disabled{opacity:.45;cursor:default}
+.pind-me{display:flex;align-items:center;gap:6px;align-self:flex-start;margin:10px 16px 12px;padding:0;background:none;border:0;color:rgba(248,250,252,.62);font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none}
+.pind-map{flex:1;min-height:0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.pind-foot{display:flex;align-items:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));flex:none}
+.pind-foot>div{flex:1;min-width:0}
+.pind-foot b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pind-foot span{display:block;font-size:12.5px;color:rgba(248,250,252,.42);margin-top:2px}
+.pind button:focus-visible,.pind-field:focus-within{outline:2px solid #F8FAFC;outline-offset:2px}

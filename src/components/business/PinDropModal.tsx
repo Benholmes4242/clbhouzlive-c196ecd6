@@ -1,12 +1,12 @@
 /** PinDropModal — shared by the business editor and the create flow's Step2Other.
- * Brief 199: the map is built from a callback-ref container (Radix mounts the
- * dialog content after the first effect run) and drawn in the dark canon. */
+ * Brief 199: the map is built from a callback-ref container (the layer mounts
+ * after the first effect run) and drawn in the dark canon.
+ * Brief 200: a full-screen layer portalled to body, above the edit sheets. */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MapPin, Search, Loader2, X, Target } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Search, Loader2, X, Target } from 'lucide-react';
+import './pin-drop.css';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { AddressValue } from './AddressAutocomplete';
@@ -67,7 +67,7 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
     built.on('style.load', () => {
       applyClbhouzMapStyle(built);
     });
-    // The dialog animates in, so measure once the map has loaded.
+    // Measure once the map has loaded, after the layer has its final size.
     built.once('load', () => built.resize());
 
     built.addControl(new mapboxgl.NavigationControl(), 'top-right');
@@ -203,85 +203,61 @@ export const PinDropModal: React.FC<PinDropModalProps> = ({
     );
   };
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[85vh] flex flex-col p-0 gap-0 overflow-hidden" style={PANEL} data-testid="pin-drop-modal">
-        <DialogHeader className="px-4 py-3 flex-shrink-0 flex-row items-center justify-between space-y-0 gap-3" style={{ borderBottom: `1px solid ${HAIR}` }}>
-          <DialogTitle style={{ fontSize: 17, fontWeight: 600, color: A.INK, lineHeight: 1.3, margin: 0 }}>Drop a pin on the map</DialogTitle>
-          <button type="button" onClick={() => onOpenChange(false)} style={{ fontSize: 14, fontWeight: 600, color: A.INK, background: 'none', border: 0, padding: 0 }}>
-            Cancel
-          </button>
-        </DialogHeader>
+  // Brief 200 §10: Escape cancels, as the dialog it replaces did.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onOpenChange(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onOpenChange]);
 
-        {/* Search bar */}
-        <div className="px-4 py-3 flex-shrink-0" style={{ borderBottom: `1px solid ${HAIR}` }}>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: MUTE }} />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="Search for a location..."
-                className="pl-9 pr-9 h-10"
-                style={{ background: '#1E1E23', border: `1px solid ${HAIR}`, borderRadius: 12, fontSize: 15, color: A.INK }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
-                >
-                  <X className="h-4 w-4" style={{ color: MUTE }} />
-                </button>
-              )}
-            </div>
-            <Button onClick={handleSearch} disabled={searching || !searchQuery.trim()} style={WHITE_PILL}>
-              {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
-            </Button>
-          </div>
-          <button
-            type="button"
-            onClick={handleCenterOnMe}
-            className="mt-2 flex items-center gap-1"
-            style={{ fontSize: 13, fontWeight: 600, color: MUTE, background: 'none', border: 0, padding: 0 }}
-          >
-            <Target className="h-3 w-3" />
-            Use my current location
-          </button>
+  if (!open) return null;
+  return createPortal(
+    <div className="pind" role="dialog" aria-modal="true" aria-label="Drop a pin" data-testid="pin-drop-modal">
+      <div className="pind-head">
+        <h2 className="pind-title">Drop a pin</h2>
+        <button type="button" className="pind-cancel" onClick={() => onOpenChange(false)}>Cancel</button>
+      </div>
+      <div className="pind-search">
+        <label className="pind-field">
+          <Search size={16} aria-hidden="true" />
+          <input
+            aria-label="Search for a place or postcode"
+            placeholder="Search for a place or postcode"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          />
+          {searchQuery && (
+            <button type="button" aria-label="Clear search" onClick={() => setSearchQuery('')}><X size={16} aria-hidden="true" /></button>
+          )}
+        </label>
+        <button type="button" className="pind-go" onClick={handleSearch} disabled={searching || !searchQuery.trim()} style={WHITE_PILL}>
+          {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
+        </button>
+      </div>
+      <button type="button" className="pind-me" onClick={handleCenterOnMe}>
+        <Target size={14} aria-hidden="true" />
+        Use my current location
+      </button>
+
+      <div ref={setContainer} className="pind-map" data-testid="pin-drop-map" />
+
+      <div className="pind-foot">
+        <div>
+          <b data-testid="pin-drop-address">{isReverseGeocoding ? 'Finding address...' : reverseGeocodeResult || 'Pinned location'}</b>
+          <span>Drag the pin onto your door</span>
         </div>
-
-        {/* Map container */}
-        <div ref={setContainer} className="flex-1 min-h-0" data-testid="pin-drop-map" />
-
-        {/* Footer */}
-        <div className="px-4 py-3 flex-shrink-0" style={{ borderTop: `1px solid ${HAIR}`, background: PANEL.background }}>
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2" style={{ fontSize: 13.5, color: MUTE }}>
-                <MapPin className="h-4 w-4 flex-shrink-0" style={{ color: MUTE }} />
-                {isReverseGeocoding ? (
-                  <span>Finding address...</span>
-                ) : (
-                  <span className="truncate">{reverseGeocodeResult || 'Drag the pin to your location'}</span>
-                )}
-              </div>
-            </div>
-            <Button onClick={handleConfirm} disabled={!pinPosition} style={WHITE_PILL}>
-              Use this location
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        <button type="button" className="pind-use" onClick={handleConfirm} disabled={!pinPosition} style={WHITE_PILL}>
+          Use this location
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 };
 
 // Brief 199 §2: the app's dark canon; no amber (reserved for the viewing member).
-const HAIR = 'rgba(255,255,255,.08)';
-const MUTE = 'rgba(248,250,252,.62)';
-const PANEL = { background: '#0A0A0C', border: `1px solid ${HAIR}`, borderRadius: 24, color: A.INK } as const;
 const WHITE_PILL = { background: A.INK, color: '#0A0A0C', borderRadius: 999, fontWeight: 600, border: 0 } as const;
 
 export default PinDropModal;
