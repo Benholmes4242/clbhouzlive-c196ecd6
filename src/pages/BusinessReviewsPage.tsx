@@ -231,7 +231,8 @@ export default function BusinessReviewsPage() {
               </p>
               <button
                 type="button"
-                onClick={() => { void analysis.refetch(); void refetch(); }}
+                /* One refetch when the two reads share a cache; both when the chips have moved the list. */
+                onClick={() => { void analysis.refetch(); if (filter !== 'all' || sort !== 'recent') void refetch(); }}
                 className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12.5px] font-bold active:opacity-90"
                 style={{ background: INK, color: ON_INK, border: 'none' }}
               >

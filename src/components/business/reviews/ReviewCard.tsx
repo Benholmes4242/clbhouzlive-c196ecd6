@@ -14,7 +14,7 @@ import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { formatHcp } from '@/lib/formatHcp';
 import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { formatRelativeMonths as relativeTime } from '@/i18n/format';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
+import { A, courseSubScoreTone } from '@/features/courses/components/holes/analytical/tokens';
 import type { BusinessReview } from '@/hooks/useBusinessReviews';
 import { CAT_ORDER, catScore, one, scoreDiff, type CatKey } from './reviewsMath';
 import { NUM, R, REVIEW_CARD } from './tokens';
@@ -128,7 +128,8 @@ export function ReviewCard({
         </div>
         <div
           className="text-[26px] font-bold tabular-nums leading-none"
-          style={{ color: R.ink, letterSpacing: '-0.025em' }}
+          /* Rating figures follow the canonical display tone. */
+          style={{ color: courseSubScoreTone(r.rating), letterSpacing: '-0.025em' }}
         >
           {fmtRating(r.rating)}
         </div>
@@ -184,7 +185,7 @@ export function ReviewCard({
             return (
               <div key={k} data-review-sub={k} style={{ display: 'flex', alignItems: 'baseline', gap: 6, fontSize: 12, color: R.half }}>
                 <span style={{ flex: 1 }}>{CAT_LABEL[k]}</span>
-                <b style={{ color: R.ink, fontWeight: 700, ...NUM }}>{fmtRating(v)}</b>
+                <b style={{ color: courseSubScoreTone(v), fontWeight: 700, ...NUM }}>{fmtRating(v)}</b>
                 {diff && (
                   <em
                     data-review-diff={diff.tone}

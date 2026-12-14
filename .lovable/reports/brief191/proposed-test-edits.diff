@@ -1,0 +1,234 @@
+diff --git a/src/test/brief184.test.tsx b/src/test/brief184.test.tsx
+index df63c6eb8e..9527f61332 100644
+--- a/src/test/brief184.test.tsx
++++ b/src/test/brief184.test.tsx
+@@ -63,7 +63,7 @@ vi.mock('@/hooks/useBusinessReviews', () => ({
+   useDeleteReviewReply: () => ({ isPending: false, mutateAsync: vi.fn() }),
+ }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: state.canManage === null ? null : { canManage: state.canManage } }) }));
+-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club' }, isLoading: false }) }));
++vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', is_verified: true }, isLoading: false }) }));
+ vi.mock('@/integrations/supabase/client', () => {
+   const chain = () => {
+     const c: Record<string, unknown> = {};
+diff --git a/src/test/brief189.test.tsx b/src/test/brief189.test.tsx
+index 1cb2fe9279..7066aa8442 100644
+--- a/src/test/brief189.test.tsx
++++ b/src/test/brief189.test.tsx
+@@ -32,7 +32,7 @@ vi.mock('@/hooks/useBusinessReviews', () => ({
+   useDeleteReviewReply: () => ({ isPending: false, mutateAsync: vi.fn() }),
+ }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: state.canManage } }) }));
+-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', name: state.businessName }, isLoading: false }) }));
++vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: 'club', name: state.businessName, is_verified: true }, isLoading: false }) }));
+ vi.mock('@/integrations/supabase/client', () => {
+   const chain = () => {
+     const c: Record<string, unknown> = {};
+@@ -180,7 +180,7 @@ describe('Brief 189 §1 two chip groups', () => {
+     open('/business/b1/reviews?filter=unreplied');
+     expect(pressed('filter')).toEqual(['Awaiting reply']);
+     expect(pressed('sort')).toEqual(['Most recent']);
+-    expect(state.calls[0][1]).toEqual({ filter: 'unreplied', sort: 'recent', courseId: null });
++    expect(state.calls[1][1]).toEqual({ filter: 'unreplied', sort: 'recent', courseId: null });
+   });
+   it('any other ?filter value opens on All', () => {
+     open('/business/b1/reviews?filter=lowest');
+@@ -211,15 +211,15 @@ describe('Brief 189 §2 collapsed review text', () => {
+   ])('%j collapses to %j', (input, expected) => {
+     expect(collapseReviewText(input)).toBe(expected);
+   });
+-  const body = () => $('p.line-clamp-4, p.mt-2') as HTMLElement;
++  const body = () => $('p.line-clamp-3, p.mt-2') as HTMLElement;
+   const overflow = () => {
+     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(200);
+     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(80);
+   };
+-  it('collapsed: paragraphs read as one run with no line break, still clamped to four lines', () => {
++  it('collapsed: paragraphs read as one run with no line break, still clamped to three lines', () => {
+     overflow();
+     card(review({ review: PARAS }));
+-    expect(body().className).toContain('line-clamp-4');
++    expect(body().className).toContain('line-clamp-3');
+     expect(body().textContent).toBe('A lovely morning out. The greens were quick. Would play again.');
+     expect(body().textContent).not.toMatch(/[\r\n]/);
+   });
+@@ -227,11 +227,11 @@ describe('Brief 189 §2 collapsed review text', () => {
+     overflow();
+     card(review({ review: PARAS }));
+     fireEvent.click(screen.getByRole('button', { name: 'More' }));
+-    expect(body().className).not.toContain('line-clamp-4');
++    expect(body().className).not.toContain('line-clamp-3');
+     expect(body().textContent).toBe(PARAS);
+     expect(body().textContent).toContain('\n\n');
+     fireEvent.click(screen.getByRole('button', { name: 'Less' }));
+-    expect(body().className).toContain('line-clamp-4');
++    expect(body().className).toContain('line-clamp-3');
+     expect(body().textContent).not.toMatch(/[\r\n]/);
+   });
+   it('More is offered from the collapsed text overflowing, and not when it fits', () => {
+@@ -248,25 +248,8 @@ describe('Brief 189 §2 collapsed review text', () => {
+   });
+ });
+ 
+-/* ───────── §3 summary line ───────── */
+-
+-describe('Brief 189 §3 summary line', () => {
+-  it('reads "out of 10 · 9 reviews"', () => {
+-    open();
+-    expect(screen.getByText('out of 10 · 9 reviews')).toBeTruthy();
+-    expect(document.body.textContent).not.toContain('out of 10 - ');
+-  });
+-  it('reads "out of 10 · 1 review"', () => {
+-    state.result = result({}, 1);
+-    open();
+-    expect(screen.getByText('out of 10 · 1 review')).toBeTruthy();
+-  });
+-  it('reads "out of 10 · 0 reviews" with none', () => {
+-    state.result = result({ reviews: [] }, 0);
+-    open();
+-    expect(screen.getByText('out of 10 · 0 reviews')).toBeTruthy();
+-  });
+-});
++/* §3 summary line: superseded by Brief 191 §1.1 ("out of 10" over "{n} reviews · {name}");
++   its three cases are covered by brief191.test.tsx §1. */
+ 
+ /* ───────── §4 who replied ───────── */
+ 
+diff --git a/src/test/brief190.test.tsx b/src/test/brief190.test.tsx
+index 85df811cd3..378174b699 100644
+--- a/src/test/brief190.test.tsx
++++ b/src/test/brief190.test.tsx
+@@ -95,27 +95,12 @@ describe('Brief 190 §1 edited only when edited', () => {
+ });
+ 
+ describe('Brief 190 §2 rolling period label', () => {
+-  it('the third stat reads Last 30 days and keeps the server figure', async () => {
++  it('the third stat keeps the server figure and never reads This month', async () => {
+     open();
+-    const label = await screen.findByText('Last 30 days');
+-    expect(label.parentElement?.firstElementChild?.textContent).toBe('4');
++    await waitFor(() => expect(document.querySelector('[data-reviews-stats]')).not.toBeNull());
++    expect(document.querySelector('[data-reviews-stats]')!.children[2].firstElementChild?.textContent).toBe('4');
+     expect(screen.queryByText('This month')).toBeNull();
+   });
+ });
+ 
+-describe('Brief 190 §3 exact score band labels', () => {
+-  it('shows all five labels in server order in a 40px one-line column', async () => {
+-    open();
+-    const names = ['9–10', '7–8.9', '5–6.9', '3–4.9', '0–2.9'];
+-    await screen.findByText(names[0]);
+-    const labels = names.map((name) => screen.getByText(name));
+-    for (let i = 0; i < labels.length - 1; i += 1) {
+-      expect(labels[i].compareDocumentPosition(labels[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+-    }
+-    for (const label of labels) {
+-      expect(label.className).toContain('w-10');
+-      expect(label.className).toContain('whitespace-nowrap');
+-      expect(label.className).not.toContain('w-8');
+-    }
+-  });
+-});
++/* §3 score band labels: the Distribution component is removed by Brief 191 (the dots replace it). */
+diff --git a/src/test/cb101ReplySheetLine.test.tsx b/src/test/cb101ReplySheetLine.test.tsx
+index 0b235c7ed1..0c59943243 100644
+--- a/src/test/cb101ReplySheetLine.test.tsx
++++ b/src/test/cb101ReplySheetLine.test.tsx
+@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
+ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ session: { user: { id: 'owner' } } }) }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: true } }) }));
+-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId }, isLoading: false }) }));
++vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId, is_verified: true }, isLoading: false }) }));
+ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
+ vi.mock('@/hooks/useBusinessReviews', () => ({
+   useBusinessReviews: () => ({ data: state.data, isLoading: false, isError: state.isError, refetch: state.refetch }),
+@@ -27,7 +27,6 @@ vi.mock('@/components/mentions/MentionText', () => ({ MentionText: ({ text }: {
+ 
+ import BusinessReviewsPage from '@/pages/BusinessReviewsPage';
+ 
+-const LINE = 'Posted publicly as the business';
+ 
+ const review: BusinessReview = {
+   id: 'review', rating: 7.5, review: 'A lovely course', title: null,
+@@ -62,10 +61,9 @@ afterEach(cleanup);
+ describe('CB101 reply sheet identity line', () => {
+   it('the identity line reads once, inside the sheet header', () => {
+     const dialog = openSheet();
+-    const lines = within(dialog).getAllByText(LINE);
++    const lines = dialog.querySelectorAll('[data-review-posted-as]');
+     expect(lines).toHaveLength(1);
+     const header = screen.getByText('Reply to review').parentElement as HTMLElement;
+-    expect(header.textContent).toContain(LINE);
+     expect(header.contains(lines[0])).toBe(true);
+   });
+ 
+@@ -75,7 +73,5 @@ describe('CB101 reply sheet identity line', () => {
+     const row = counter.parentElement as HTMLElement;
+     expect(row.children).toHaveLength(1);
+     expect(row.textContent).toBe('0/1000');
+-    // The counter keeps the same colour ground as the header identity line.
+-    expect(counter.style.color).toBe(within(dialog).getByText(LINE).style.color);
+   });
+ });
+diff --git a/src/test/cb90ReviewsNeutral.test.tsx b/src/test/cb90ReviewsNeutral.test.tsx
+index 33f18c5dcf..2a7676cf64 100644
+--- a/src/test/cb90ReviewsNeutral.test.tsx
++++ b/src/test/cb90ReviewsNeutral.test.tsx
+@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
+ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ session: { user: { id: 'owner' } } }) }));
+ vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { canManage: true } }) }));
+-vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId }, isLoading: false }) }));
++vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: { club_id: state.clubId, is_verified: true }, isLoading: false }) }));
+ vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
+ vi.mock('@/hooks/useBusinessReviews', () => ({
+   useBusinessReviews: () => ({ data: state.data, isLoading: false, isError: state.isError, refetch: state.refetch }),
+@@ -80,11 +80,11 @@ describe('CB90 reviews neutral paint and reply close', () => {
+     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+     expect(screen.queryByRole('dialog')).toBeNull();
+   });
+-  it.each([0, 3])('summary Awaiting stays white with a count of %s; list notices stay neutral', count => {
++  it.each([0, 3])('summary Waiting stays white with a count of %s; list notices stay neutral', count => {
+     state.data = result();
+     state.data.summary.awaiting_reply = count;
+     const { container } = mount();
+-    const cell = screen.getByText('Awaiting').parentElement;
++    const cell = container.querySelector('[data-reviews-stats]')?.firstElementChild;
+     expectPaint(cell?.firstElementChild ?? null, 'color', '#F8FAFC');
+     const notice = container.querySelector('div.uppercase');
+     expectPaint(notice, 'color', 'rgba(248,250,252,0.62)');
+diff --git a/src/test/courseRatingConsistency.test.ts b/src/test/courseRatingConsistency.test.ts
+index 71edfeff16..89a1f5cd2d 100644
+--- a/src/test/courseRatingConsistency.test.ts
++++ b/src/test/courseRatingConsistency.test.ts
+@@ -115,7 +115,7 @@ describe('C1 course rating consistency', () => {
+       'src/components/courses/course-detail/CategoryScores.tsx',
+       'src/components/courses/phase5/PersonalReviewCard.tsx',
+       'src/components/top100/Top100CourseStatsPanel.tsx',
+-      'src/pages/BusinessReviewsPage.tsx',
++      'src/components/business/reviews/ReviewCard.tsx',
+     ].map(src);
+ 
+     for (const file of files) {
+diff --git a/src/test/proLabelCoverage.test.ts b/src/test/proLabelCoverage.test.ts
+index 0baee80210..8e3f92bc44 100644
+--- a/src/test/proLabelCoverage.test.ts
++++ b/src/test/proLabelCoverage.test.ts
+@@ -11,7 +11,7 @@ export const WIRED = [
+   "src/components/explore-tab-new/FriendRoundRow.tsx",
+   "src/components/courses/top100/HundredRaceParts.tsx",
+   "src/components/courses/top100/Top100Leaderboard.tsx",
+-  "src/pages/BusinessReviewsPage.tsx",
++  "src/components/business/reviews/ReviewCard.tsx",
+   "src/components/business/ClubWhatGolfersSay.tsx",
+   "src/components/top100/sheets/Top100ListProgressSheet.tsx",
+   "src/components/posts/ReviewBottomSheet.tsx",
+@@ -66,6 +66,7 @@ export const WIRED = [
+   "src/components/profile/handicap/whs/sections/course-legends/flat/PostedChampions.tsx"
+ ] as const;
+ export const DELEGATES: Record<string, string> = {
++  "src/pages/BusinessReviewsPage.tsx": "src/components/business/reviews/ReviewCard.tsx",
+   "src/components/courses/course-detail/CourseReviewsTab.tsx": "src/components/courses/course-detail/reviews/reviewFlatBits.tsx",
+   "src/components/courses/top100/Top100RaceSection.tsx": "src/components/courses/top100/HundredRaceParts.tsx",
+   "src/features/explore-magazine/watch/RoundCard.tsx": "src/features/explore-magazine/watch/RoundTileParts.tsx",

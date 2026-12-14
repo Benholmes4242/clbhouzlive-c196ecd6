@@ -132,8 +132,8 @@ export function ReplySheet({ open, onClose, review, businessId, businessName, mo
             fontSize: 14.5, lineHeight: 1.5, color: R.ink, fontFamily: 'inherit',
           }}
         />
-        <div className="tabular-nums" style={{ marginTop: 8, textAlign: 'right', fontSize: 12, color: count > 900 ? R.danger : R.dim }}>
-          {count}/1000
+        <div style={{ marginTop: 8, textAlign: 'right' }}>
+          <span className="tabular-nums" style={{ fontSize: 12, color: count > 900 ? R.danger : R.dim }}>{count}/1000</span>
         </div>
 
         <button
