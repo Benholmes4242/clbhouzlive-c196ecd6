@@ -1,4 +1,4 @@
-diff -ruN /dev-server/src/test/brief18EyebrowInk.test.tsx scratch/src/test/brief18EyebrowInk.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/brief18EyebrowInk.test.tsx scratch/src/test/brief18EyebrowInk.test.tsx
 --- /dev-server/src/test/brief18EyebrowInk.test.tsx	2026-12-14 13:46:27.964908553 +0000
 +++ scratch/src/test/brief18EyebrowInk.test.tsx	2026-12-14 14:21:48.983984407 +0000
 @@ -169,7 +169,7 @@
@@ -10,7 +10,7 @@ diff -ruN /dev-server/src/test/brief18EyebrowInk.test.tsx scratch/src/test/brief
    const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
    expect(panel).toContain('className="ct118-divider" data-ct118-divider');
    expect(panel).toContain('Fewer than 2 ratings');
-diff -ruN /dev-server/src/test/brief192.test.tsx scratch/src/test/brief192.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/brief192.test.tsx scratch/src/test/brief192.test.tsx
 --- /dev-server/src/test/brief192.test.tsx	2026-12-14 13:46:27.965908553 +0000
 +++ scratch/src/test/brief192.test.tsx	2026-12-14 14:21:48.979984407 +0000
 @@ -81,11 +81,11 @@
@@ -154,19 +154,7 @@ diff -ruN /dev-server/src/test/brief192.test.tsx scratch/src/test/brief192.test.
      expect(used('courseCard.rounds')).toBe(false);
      expect(c.querySelector('[data-title="rounds"]')).not.toBeNull();
      expect(last('courseCard.title')?.o).toMatchObject({ count: 152, n: '152' });
-diff -ruN /dev-server/src/test/brief194.test.tsx scratch/src/test/brief194.test.tsx
---- /dev-server/src/test/brief194.test.tsx	2026-12-14 14:22:06.591985036 +0000
-+++ scratch/src/test/brief194.test.tsx	2026-12-14 14:20:22.834981326 +0000
-@@ -129,7 +129,7 @@
-     expect(rule('.ins-periods')).toMatch(/justify-content: center; gap: 6px; padding: 4px 16px 12px/);
-     expect(rule('.ins-pchip')).toMatch(/height: 32px; padding: 0 14px; border-radius: 16px;.*font-size: 13px; font-weight: 600/);
-     expect(rule('.ins-pchip[aria-selected="true"]')).toMatch(/background: var\(--team-ink\); border-color: var\(--team-ink\); color: #0A0A0C/);
--    expect(readFileSync('src/pages/BusinessInsightsPageV2.tsx', 'utf8')).not.toMatch(/import \{[^}]*RailChips/);
-+    expect(readFileSync('src/pages/BusinessInsightsPageV2.tsx', 'utf8')).not.toMatch(/RailChips/);
-   });
-   it('the chips stay in the header while the page is loading', () => {
-     h.business = { data: undefined, isLoading: true };
-diff -ruN /dev-server/src/test/businessHeadingCanon.test.tsx scratch/src/test/businessHeadingCanon.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/businessHeadingCanon.test.tsx scratch/src/test/businessHeadingCanon.test.tsx
 --- /dev-server/src/test/businessHeadingCanon.test.tsx	2026-12-14 13:46:27.972908554 +0000
 +++ scratch/src/test/businessHeadingCanon.test.tsx	2026-12-14 14:21:48.979984407 +0000
 @@ -31,11 +31,14 @@
@@ -188,7 +176,7 @@ diff -ruN /dev-server/src/test/businessHeadingCanon.test.tsx scratch/src/test/bu
    });
  
    it('a team sheet title sits at canon', () => {
-diff -ruN /dev-server/src/test/cb82InsightsFunnel.test.tsx scratch/src/test/cb82InsightsFunnel.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb82InsightsFunnel.test.tsx scratch/src/test/cb82InsightsFunnel.test.tsx
 --- /dev-server/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 13:46:27.977908554 +0000
 +++ scratch/src/test/cb82InsightsFunnel.test.tsx	2026-12-14 14:21:48.980984407 +0000
 @@ -60,10 +60,11 @@
@@ -227,7 +215,7 @@ diff -ruN /dev-server/src/test/cb82InsightsFunnel.test.tsx scratch/src/test/cb82
      // CB85 replaced CONTENT · Top posts with the YOUR POSTS card.
      await waitFor(() => expect(container.querySelector('[data-card="posts"]')).not.toBeNull());
      expect(screen.queryByText('CONTENT')).toBeNull();
-diff -ruN /dev-server/src/test/cb831InsightsPostCount.test.tsx scratch/src/test/cb831InsightsPostCount.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb831InsightsPostCount.test.tsx scratch/src/test/cb831InsightsPostCount.test.tsx
 --- /dev-server/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 13:46:27.977908554 +0000
 +++ scratch/src/test/cb831InsightsPostCount.test.tsx	2026-12-14 14:21:48.980984407 +0000
 @@ -19,7 +19,7 @@
@@ -239,7 +227,7 @@ diff -ruN /dev-server/src/test/cb831InsightsPostCount.test.tsx scratch/src/test/
  }
  describe('CB83.1 busiest-day post counts', () => {
    it.each([
-diff -ruN /dev-server/src/test/cb83InsightsLoading.test.tsx scratch/src/test/cb83InsightsLoading.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb83InsightsLoading.test.tsx scratch/src/test/cb83InsightsLoading.test.tsx
 --- /dev-server/src/test/cb83InsightsLoading.test.tsx	2026-12-14 13:46:27.977908554 +0000
 +++ scratch/src/test/cb83InsightsLoading.test.tsx	2026-12-14 14:21:48.980984407 +0000
 @@ -14,12 +14,12 @@
@@ -257,7 +245,7 @@ diff -ruN /dev-server/src/test/cb83InsightsLoading.test.tsx scratch/src/test/cb8
    });
    it('period switch keeps the whole previous snapshot until all three reads settle', async () => {
      const view = render(<InsightsVisitsSection businessId="b1" range="30d" />);
-diff -ruN /dev-server/src/test/cb83InsightsVisits.test.tsx scratch/src/test/cb83InsightsVisits.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb83InsightsVisits.test.tsx scratch/src/test/cb83InsightsVisits.test.tsx
 --- /dev-server/src/test/cb83InsightsVisits.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb83InsightsVisits.test.tsx	2026-12-14 14:21:48.980984407 +0000
 @@ -73,7 +73,7 @@
@@ -269,7 +257,7 @@ diff -ruN /dev-server/src/test/cb83InsightsVisits.test.tsx scratch/src/test/cb83
    it('kicker uses funnel visits and golfers, never legacy headline counts', () => {
      const { container } = cards(); expect(container.querySelector('[data-visit-total]')?.getAttribute('data-visit-total')).toBe('9'); expect(container.querySelector('[data-golfer-total]')?.getAttribute('data-golfer-total')).toBe('3');
    });
-diff -ruN /dev-server/src/test/cb84InsightsAudience.test.tsx scratch/src/test/cb84InsightsAudience.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb84InsightsAudience.test.tsx scratch/src/test/cb84InsightsAudience.test.tsx
 --- /dev-server/src/test/cb84InsightsAudience.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb84InsightsAudience.test.tsx	2026-12-14 14:21:48.981984407 +0000
 @@ -106,22 +106,16 @@
@@ -385,7 +373,7 @@ diff -ruN /dev-server/src/test/cb84InsightsAudience.test.tsx scratch/src/test/cb
      const calls = () => rpc.mock.calls.filter(c => c[0] === 'get_business_audience').length;
      expect(calls()).toBe(1);
      fireEvent.click(getByText('7 days'));
-diff -ruN /dev-server/src/test/cb85InsightsPosts.test.tsx scratch/src/test/cb85InsightsPosts.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb85InsightsPosts.test.tsx scratch/src/test/cb85InsightsPosts.test.tsx
 --- /dev-server/src/test/cb85InsightsPosts.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb85InsightsPosts.test.tsx	2026-12-14 14:21:48.981984407 +0000
 @@ -74,13 +74,14 @@
@@ -442,7 +430,7 @@ diff -ruN /dev-server/src/test/cb85InsightsPosts.test.tsx scratch/src/test/cb85I
        ? new Promise(res => { release = res; })
        : Promise.resolve({ data: payload([row('old', 3)]), error: null }));
      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-diff -ruN /dev-server/src/test/cb86InsightsFollowers.test.tsx scratch/src/test/cb86InsightsFollowers.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb86InsightsFollowers.test.tsx scratch/src/test/cb86InsightsFollowers.test.tsx
 --- /dev-server/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb86InsightsFollowers.test.tsx	2026-12-14 14:21:48.982984407 +0000
 @@ -56,7 +56,7 @@
@@ -518,7 +506,7 @@ diff -ruN /dev-server/src/test/cb86InsightsFollowers.test.tsx scratch/src/test/c
      expect(c.querySelector('[data-change],[data-last],[data-inset],[data-fine]')).toBeNull();
    });
  });
-diff -ruN /dev-server/src/test/cb88InsightsEngagement.test.tsx scratch/src/test/cb88InsightsEngagement.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb88InsightsEngagement.test.tsx scratch/src/test/cb88InsightsEngagement.test.tsx
 --- /dev-server/src/test/cb88InsightsEngagement.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb88InsightsEngagement.test.tsx	1970-01-01 00:00:00.000000000 +0000
 @@ -1,201 +0,0 @@
@@ -723,7 +711,7 @@ diff -ruN /dev-server/src/test/cb88InsightsEngagement.test.tsx scratch/src/test/
 -    expect(eng.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 -  });
 -});
-diff -ruN /dev-server/src/test/cb89InsightsReviews.test.tsx scratch/src/test/cb89InsightsReviews.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb89InsightsReviews.test.tsx scratch/src/test/cb89InsightsReviews.test.tsx
 --- /dev-server/src/test/cb89InsightsReviews.test.tsx	2026-12-14 13:46:27.978908554 +0000
 +++ scratch/src/test/cb89InsightsReviews.test.tsx	2026-12-14 14:21:48.982984407 +0000
 @@ -85,13 +85,13 @@
@@ -821,7 +809,7 @@ diff -ruN /dev-server/src/test/cb89InsightsReviews.test.tsx scratch/src/test/cb8
 +    expect(posts.compareDocumentPosition(container.querySelector('[data-card="reviews"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
    });
  });
-diff -ruN /dev-server/src/test/cb99InsightsCourse.test.tsx scratch/src/test/cb99InsightsCourse.test.tsx
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/cb99InsightsCourse.test.tsx scratch/src/test/cb99InsightsCourse.test.tsx
 --- /dev-server/src/test/cb99InsightsCourse.test.tsx	2026-12-14 13:46:27.979908554 +0000
 +++ scratch/src/test/cb99InsightsCourse.test.tsx	2026-12-14 14:21:48.983984407 +0000
 @@ -45,7 +45,7 @@
@@ -856,7 +844,7 @@ diff -ruN /dev-server/src/test/cb99InsightsCourse.test.tsx scratch/src/test/cb99
      const cards = [...v.container.querySelectorAll('[data-card]')].map(e => e.getAttribute('data-card'));
      expect(cards.slice(-2)).toEqual(['reviews', 'course']);
    });
-diff -ruN /dev-server/src/test/fixtures/brief18EyebrowSites.json scratch/src/test/fixtures/brief18EyebrowSites.json
+diff -ruN -x brief194.test.tsx -x zzHarness194.test.tsx /dev-server/src/test/fixtures/brief18EyebrowSites.json scratch/src/test/fixtures/brief18EyebrowSites.json
 --- /dev-server/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 13:46:27.992908554 +0000
 +++ scratch/src/test/fixtures/brief18EyebrowSites.json	2026-12-14 14:21:48.983984407 +0000
 @@ -96,10 +96,6 @@
@@ -870,143 +858,3 @@ diff -ruN /dev-server/src/test/fixtures/brief18EyebrowSites.json scratch/src/tes
      "file": "src/pages/BusinessInvitePage.tsx",
      "key": "business.team.sectionFive.homeClubGroup"
    },
-diff -ruN /dev-server/src/test/zzHarness194.test.tsx scratch/src/test/zzHarness194.test.tsx
---- /dev-server/src/test/zzHarness194.test.tsx	1970-01-01 00:00:00.000000000 +0000
-+++ scratch/src/test/zzHarness194.test.tsx	2026-12-14 14:11:10.351961568 +0000
-@@ -0,0 +1,136 @@
-+/** Brief 194 — Insights page redesign (phase two). The page is drawn whole in a
-+ * MemoryRouter with only its reads mocked; assertions are on structure, data
-+ * attributes and locale keys, never on translated words in the DOM. */
-+import React from 'react';
-+import { readFileSync } from 'node:fs';
-+import { MemoryRouter, Route, Routes } from 'react-router-dom';
-+import { cleanup, fireEvent, render } from '@testing-library/react';
-+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-+import en from '@/locales/en/common.json';
-+import { createInstance } from 'i18next';
-+import { I18nextProvider } from 'react-i18next';
-+import { writeFileSync } from 'node:fs';
-+
-+
-+const h = vi.hoisted(() => ({
-+  business: {} as any, membership: {} as any, funnel: {} as any, insights: {} as any, postDays: {} as any,
-+  reach: {} as any, engagement: {} as any, followers: {} as any, audience: {} as any, reviews: {} as any, course: {} as any,
-+  studio: vi.fn(), navigate: vi.fn(),
-+}));
-+vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => h.business }));
-+vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => h.membership }));
-+vi.mock('@/hooks/useBusinessInsightsFunnel', () => ({ useBusinessInsightsFunnel: () => h.funnel }));
-+vi.mock('@/hooks/useBusinessInsights', () => ({ useBusinessInsights: (_id: string, range: string) => ({ ...h.insights, days: Number.parseInt(range, 10) }) }));
-+vi.mock('@/hooks/useBusinessPostDays', () => ({ useBusinessPostDays: () => h.postDays }));
-+vi.mock('@/hooks/useBusinessPostReach', () => ({ useBusinessPostReach: () => h.reach }));
-+vi.mock('@/hooks/useBusinessEngagement', () => ({ useBusinessEngagement: () => h.engagement }));
-+vi.mock('@/hooks/useBusinessFollowers', () => ({ useBusinessFollowers: () => h.followers }));
-+vi.mock('@/hooks/useBusinessAudience', async orig => ({ ...(await orig<typeof import('@/hooks/useBusinessAudience')>()), useBusinessAudience: () => h.audience }));
-+vi.mock('@/hooks/useBusinessReviewSummary', () => ({ useBusinessReviewSummary: () => h.reviews }));
-+vi.mock('@/hooks/useBusinessCourseActivity', () => ({ useBusinessCourseActivity: () => h.course }));
-+vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
-+vi.mock('@/stores/usePostStudioStore', () => ({ usePostStudioStore: { getState: () => ({ openPostStudio: h.studio }) } }));
-+vi.mock('@/components/manage/ManagePageShell', () => ({
-+  ManagePageShell: ({ title, subtitle, belowTitle, children }: any) => (
-+    <div data-shell data-title={title}><div data-shell-subtitle>{subtitle}</div><div data-shell-below>{belowTitle}</div>{children}</div>
-+  ),
-+}));
-+vi.mock('react-router-dom', async orig => ({ ...(await orig<typeof import('react-router-dom')>()), useNavigate: () => h.navigate }));
-+
-+import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
-+import { shareOf } from '@/components/business/insights/InsightsFunnel';
-+import { scoreFillPct } from '@/components/business/insights/InsightsReviewsSection';
-+import { isOlderPost } from '@/components/business/insights/InsightsPostsSection';
-+import { sharePct, splitTone } from '@/components/business/insights/insightsUi';
-+import { ratioOf } from '@/components/business/insights/InsightsEngagementSection';
-+
-+const DAY = 86400000;
-+const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * DAY).toISOString();
-+const day = (daysAgo: number) => iso(daysAgo).slice(0, 10);
-+const ok = (data: any) => ({ data, isError: false, isFetched: true, isPlaceholderData: false, error: null });
-+const failed = () => ({ data: undefined, isError: true, isFetched: true, isPlaceholderData: false, error: new Error('x') });
-+const loading = () => ({ data: undefined, isError: false, isFetched: false, isPlaceholderData: false, error: null });
-+const post = (id: string, reached: number, ago = 3, extra: any = {}) => ({ post_id: id, preview: `Post ${id}`, created_at: iso(ago), reached, not_following: 0, likes: 0, comments: 0, ...extra });
-+const series = (totals: number[]) => totals.map((total, i) => ({ day: day(totals.length - 1 - i), total, unique: total }));
-+
-+function seed() {
-+  h.business = { data: { id: 'biz', name: 'Hartwell Heath Golf Club', club_id: 'club' }, isLoading: false };
-+  h.membership = { data: { role: 'owner', canViewInsights: true, canManage: true }, isLoading: false, isFetched: true };
-+  h.funnel = ok({ period_days: 30, saw: { value: 118, prev: 45 }, opened: { value: 10, prev: 3, visits: 22 }, followed: { value: 71, prev: 23, total: 202 }, tapped: { value: 0, prev: 1 }, top_post: null });
-+  h.insights = ok({ visits_series: series([0, 0, 2, 0, 10, 6, 1, 0, 0, 3]), sources: [{ source: 'search', count: 12 }, { source: 'feed', count: 6 }, { source: 'direct', count: 4 }] });
-+  h.postDays = ok([iso(5)]);
-+  h.reach = ok({ period_days: 30, posts: [post('a', 56, 3, { likes: 1 }), post('b', 24, 50), post('c', 14, 2, { likes: 2 }), post('d', 12, 56, { likes: 1 }), post('e', 9), post('f', 7, 4, { preview: '' })], posts_in_period: 4, last_post: { post_id: 'c', created_at: iso(2), reached: 14 } });
-+  h.engagement = ok({ period_days: 30, reached: 65, engaged: 4, engaged_prev: 1, likes: 4, comments: 0, has_posts: true });
-+  h.followers = ok({ period_days: 30, total: 205, followers: 202, new: 71, prev: 23, last_new_at: iso(2), reached: 65, has_posts: true, merge_in_period: false });
-+  h.audience = ok({ followers_total: 205, with_handicap: 80, state: 'ready', median: 8.1, bands: [{ from: -10, to: 5, count: 29 }, { from: 6, to: 12, count: 26 }, { from: 13, to: 20, count: 18 }, { from: 21, to: 54, count: 7 }], regions: [{ region: 'Kent', count: 60 }, { region: 'Hertfordshire', count: 6 }], elsewhere: 47 });
-+  h.reviews = ok({ linked: true, period_days: 30, total: 9, avg: 8.4, new_count: 5, new_avg: 8.5, unreplied: 9,
-+    courses: [{ course_id: 'east', name: 'Hartwell Heath Golf Club (East Course)', reviews: 5, avg: 8.5, rank: null, rank_of: null, county: null }, { course_id: 'west', name: 'Hartwell Heath Golf Club (West Course)', reviews: 4, avg: 8.2, rank: 3, rank_of: 41, county: 'Kent' }],
-+    scores: [{ key: 'design', avg: 8.1, count: 9 }, { key: 'condition', avg: 8.4, count: 9 }, { key: 'facilities', avg: 8.6, count: 9 }, { key: 'clubhouse', avg: 8.9, count: 9 }] });
-+  h.course = ok({ available: true, period_days: 30, rounds: 152, prev_rounds: 290, golfers: 29, member_rounds: 147, visitor_rounds: 1, unknown_rounds: 4, visitors: 1, repeat_visitors: 0,
-+    courses: [{ course_id: 'east', name: 'Hartwell Heath Golf Club (East Course)', rounds: 105 }, { course_id: 'west', name: 'Hartwell Heath Golf Club (West Course)', rounds: 47 }], regions: null, elsewhere: null, last_round: iso(1) });
-+}
-+const i18n = createInstance();
-+const draw = () => render(<I18nextProvider i18n={i18n}><MemoryRouter initialEntries={['/business/biz/insights']}><Routes><Route path="/business/:id/insights" element={<BusinessInsightsPageV2 />} /></Routes></MemoryRouter></I18nextProvider>).container;
-+const q = (c: Element, sel: string) => c.querySelector(sel);
-+const all = (c: Element, sel: string) => Array.from(c.querySelectorAll(sel));
-+const attr = (c: Element, sel: string, name: string) => q(c, sel)?.getAttribute(name) ?? null;
-+const width = (el: Element | null) => (el as HTMLElement | null)?.style.width ?? null;
-+const I = (en as any).business.insights;
-+const css = readFileSync('src/index.css', 'utf8');
-+const rule = (selector: string) => {
-+  const at = css.indexOf(`\n${selector} {`);
-+  return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
-+};
-+
-+
-+const save = (name: string, c: Element) => writeFileSync(`/tmp/b194/harness/${name}.html`, c.innerHTML);
-+const pick = (c: Element, label: string) => fireEvent.click(all(c, '[data-shell-below] button').find(b => b.textContent === label)!);
-+describe('harness', () => {
-+  it('writes states', async () => {
-+    await i18n.init({ lng: 'en', resources: { en: { common: en } }, defaultNS: 'common', interpolation: { escapeValue: false } });
-+    // A — clbhouz, 30 days (mock states 1–3)
-+    seed();
-+    h.business = { data: { id: 'biz', name: 'clbhouz', club_id: null }, isLoading: false };
-+    const tot = [0,0,0,0,0,0,0,0,1,1,0,0,0,0,6,10,1,0,0,1,0,1,0,0,0,0,0,0,1,0];
-+    h.insights = ok({ visits_series: series(tot), sources: [{ source: 'direct', count: 22 }] });
-+    h.postDays = ok([iso(19), iso(2)]);
-+    h.reach = ok({ period_days: 30, posts: [post('a', 56, 19, { likes: 1, preview: '1457. Banned. 1471. Banned again. 1491. Officially banned for a third time by the king' }), post('b', 24, 50, { preview: "Seamus Power's last PGA Tour win was this tournament in Bermuda two years ago" }), post('c', 14, 2, { likes: 2, preview: 'You already know your golfers are getting better every single week' }), post('d', 12, 56, { likes: 1, preview: 'Royal Portrush Golf Club #10 in the world, #5 in GB&I' }), post('e', 9, 12), post('f', 7, 15, { preview: '' })], posts_in_period: 4, last_post: null });
-+    h.audience = ok({ ...h.audience.data, regions: [{ region: 'Kent', count: 60 }, { region: 'Hertfordshire', count: 6 }, { region: 'Greater London', count: 5 }] });
-+    save('A', draw()); cleanup();
-+    // B — Sundridge Park, 90 days (mock states 4–6)
-+    seed();
-+    h.business = { data: { id: 'biz', name: 'Sundridge Park Golf Club', club_id: 'c' }, isLoading: false };
-+    h.funnel = ok({ period_days: 90, saw: { value: 16, prev: 0 }, opened: { value: 7, prev: 0, visits: 43 }, followed: { value: 11, prev: 0, total: 11 }, tapped: { value: 1, prev: 0 }, top_post: null });
-+    const wk = [0,0,0,0,0,1,21,1,0,1,13,2,4]; const daily: number[] = [0]; wk.forEach(w => { daily.push(w, 0, 0, 0, 0, 0, 0); });
-+    h.insights = ok({ visits_series: series(daily), sources: [{ source: 'search', count: 19 }, { source: 'direct', count: 24 }] });
-+    h.postDays = ok([]);
-+    h.reach = ok({ period_days: 90, posts: [], posts_in_period: 0, last_post: null });
-+    h.followers = ok({ period_days: 90, total: 11, followers: 11, new: 11, prev: 0, last_new_at: iso(5), reached: 0, has_posts: false, merge_in_period: false });
-+    h.audience = ok({ followers_total: 11, with_handicap: 10, state: 'ready', median: 7.8, bands: [{ from: -10, to: 54, count: 10 }], regions: [{ region: 'Kent', count: 8 }], elsewhere: 2 });
-+    h.course = ok({ ...h.course.data, period_days: 90 });
-+    const b = draw(); pick(b, '90 days'); save('B', b); cleanup();
-+    // C — brand new (mock state 8)
-+    seed();
-+    h.business = { data: { id: 'biz', name: 'Fairway Coffee Co', club_id: null }, isLoading: false };
-+    h.funnel = ok({ period_days: 30, saw: { value: 0, prev: 0 }, opened: { value: 0, prev: 0, visits: 0 }, followed: { value: 0, prev: 0, total: 0 }, tapped: { value: 0, prev: 0 }, top_post: null });
-+    h.insights = ok({ visits_series: series(Array(30).fill(0)), sources: [] }); h.postDays = ok([]);
-+    h.reach = ok({ period_days: 30, posts: [], posts_in_period: 0, last_post: null });
-+    h.followers = ok({ period_days: 30, total: 0, followers: 0, new: 0, prev: 0, last_new_at: null, reached: 0, has_posts: false, merge_in_period: false });
-+    h.audience = ok({ followers_total: 0, with_handicap: 0, state: 'none', median: null, bands: [], regions: [], elsewhere: null });
-+    h.course = ok({ available: false });
-+    save('C', draw()); cleanup();
-+    // D — Westerham, 7 days: not_enough, one ranked course all replied, regions (mock 7, 12, 13)
-+    seed();
-+    h.business = { data: { id: 'biz', name: 'Westerham Golf Club', club_id: 'c' }, isLoading: false };
-+    h.funnel = ok({ period_days: 7, saw: { value: 41, prev: 29 }, opened: { value: 1, prev: 5, visits: 1 }, followed: { value: 9, prev: 6, total: 202 }, tapped: { value: 0, prev: 0 }, top_post: null });
-+    h.insights = ok({ visits_series: series([0, 0, 0, 0, 0, 1, 0]), sources: [{ source: 'direct', count: 1 }] }); h.postDays = ok([iso(3)]);
-+    h.reach = ok({ period_days: 7, posts: [post('a', 0, 2, { preview: 'New autumn menu, served from 8am every day' }), post('b', 0, 5), post('c', 0, 6)], posts_in_period: 3, last_post: null });
-+    h.followers = ok({ period_days: 7, total: 23, followers: 23, new: 4, prev: 2, last_new_at: iso(1), reached: 0, has_posts: true, merge_in_period: false });
-+    h.audience = ok({ followers_total: 23, with_handicap: 6, state: 'not_enough', median: null, bands: [], regions: [], elsewhere: null });
-+    h.reviews = ok({ linked: true, period_days: 7, total: 14, avg: 8.6, new_count: 2, new_avg: 8.9, unreplied: 0, courses: [{ course_id: 'w', name: 'Westerham Golf Club', reviews: 14, avg: 8.6, rank: 3, rank_of: 41, county: 'Kent' }], scores: [{ key: 'design', avg: 8.4, count: 9 }, { key: 'condition', avg: 8.8, count: 9 }, { key: 'facilities', avg: 8.3, count: 9 }, { key: 'clubhouse', avg: 8.9, count: 9 }] });
-+    h.course = ok({ available: true, period_days: 7, rounds: 64, prev_rounds: 57, golfers: 31, member_rounds: 41, visitor_rounds: 18, unknown_rounds: 5, visitors: 15, repeat_visitors: 3, courses: [], regions: [{ region: 'Kent', count: 7 }, { region: 'Surrey', count: 5 }], elsewhere: 3, last_round: iso(1) });
-+    const d = draw(); pick(d, '7 days'); save('D', d); cleanup();
-+    // L — loading
-+    seed(); h.business = { data: undefined, isLoading: true }; save('L', draw());
-+  });
-+});
