@@ -1,7 +1,8 @@
 /**
- * CB82 — Insights section 1: the headline and "from seen to acted".
+ * CB82 / Brief 194 §1–§2 — the headline (no card) and "From seen to acted".
  *
- * Signed-off mock: insights-s1.html (the brief wins where they differ).
+ * Signed-off mock: insights_page_mock.html (Brief 194). Geometry: .ins-* in
+ * index.css. Each row under Saw you prints its share of everyone who saw you.
  * Rules this file owns:
  *   - Bars fill value ÷ saw, capped at 100%, all empty when saw is 0.
  *   - Changes: absolute below a previous base of 20, whole-number percent from
@@ -20,16 +21,12 @@ import { useTranslation } from 'react-i18next';
 import { stripMentionMarkup } from '@/lib/mentions/format';
 import { formatNumber } from '@/i18n/format';
 import type { BusinessInsightsFunnel } from '@/hooks/useBusinessInsightsFunnel';
+import { ChangeMark } from './insightsUi';
 
 export const FUNNEL_INK = '#F8FAFC';
 export const FUNNEL_MUTE = 'rgba(248,250,252,0.62)';
 export const FUNNEL_DIM = 'rgba(248,250,252,0.42)';
 export const FUNNEL_GREEN = '#34D399';
-const CARD = '#17171B';
-const INSET = '#1E1E23';
-const LINE = 'rgba(255,255,255,0.08)';
-const HAIR = 'rgba(255,255,255,0.06)';
-const ON_INK = '#0B0B0D';
 
 /** Below this previous-period base a change is absolute, not a percentage. */
 export const CHANGE_PCT_MIN_BASE = 20;
@@ -74,49 +71,29 @@ export function leakLineOf(f: BusinessInsightsFunnel): LeakLine {
   return null;
 }
 
-const ChangeMark = ({ value, prev }: { value: number; prev: number }) => {
-  const { t } = useTranslation('common');
-  const c = changeOf(value, prev);
-  if (!c) return null;
-  const n = c.mode === 'pct' ? `${c.n}%` : String(c.n);
-  return (
-    <b
-      data-change={changeText(c)}
-      data-dir={c.dir}
-      style={{ display: 'inline', fontSize: 11.5, fontWeight: 700, marginLeft: 6, color: c.color }}
-    >
-      {c.dir === 'up'
-        ? t('business.insights.funnel.changeUp', { n, defaultValue: '' })
-        : t('business.insights.funnel.changeDown', { n, defaultValue: '' })}
-    </b>
-  );
-};
+/** The row's share of everyone who saw you; null when nobody did. */
+export function shareOf(value: number, saw: number): number | null {
+  return saw > 0 ? Math.round((value / saw) * 100) : null;
+}
 
 const Row = ({ id, label, sub, value, prev, saw, first }: {
-  id: string; label: string; sub: string | null; value: number; prev: number; saw: number; first: boolean;
-}) => (
-  <div
-    data-row={id}
-    style={{
-      display: 'grid', gridTemplateColumns: '1fr 52px', alignItems: 'center', gap: 10,
-      padding: first ? '2px 0 9px' : '9px 0', borderTop: first ? 0 : `1px solid ${HAIR}`,
-    }}
-  >
-    <div style={{ fontSize: 13, fontWeight: 600, color: FUNNEL_INK }}>
-      <span data-label>{label}</span>
-      <ChangeMark value={value} prev={prev} />
-      {sub !== null && (
-        <span data-sub style={{ display: 'block', fontSize: 11.5, fontWeight: 500, color: FUNNEL_DIM, marginTop: 1 }}>{sub}</span>
-      )}
+  id: string; label: string; sub: string; value: number; prev: number; saw: number; first: boolean;
+}) => {
+  const share = id === 'saw' ? null : shareOf(value, saw);
+  return (
+    <div className="ins-frow" data-row={id} data-first={first || undefined}>
+      <div className="ins-fl">
+        <b><span data-label>{label}</span><ChangeMark value={value} prev={prev} attrs="funnel" /></b>
+        <span data-sub>{sub}</span>
+      </div>
+      <div className="ins-fr">
+        <b data-figure>{formatNumber(value)}</b>
+        <span>{share !== null && <span data-share={share}>{share}%</span>}</span>
+      </div>
+      <div className="ins-ftrack"><i data-fill style={{ width: `${barPct(value, saw)}%` }} /></div>
     </div>
-    <div data-figure style={{ textAlign: 'right', fontSize: 20, fontWeight: 700, color: FUNNEL_INK, fontVariantNumeric: 'tabular-nums' }}>
-      {formatNumber(value)}
-    </div>
-    <div style={{ gridColumn: '1 / 3', height: 6, borderRadius: 3, background: HAIR, position: 'relative', marginTop: -2 }}>
-      <i data-fill style={{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3, background: FUNNEL_INK, width: `${barPct(value, saw)}%` }} />
-    </div>
-  </div>
-);
+  );
+};
 
 export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: {
   funnel: BusinessInsightsFunnel;
@@ -132,18 +109,16 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
   const saw = f.saw.value;
   // Brief 192 §1 — "nobody has seen you" only when nothing happened at all.
   // Seen by nobody but opened: lead with the openers; otherwise with the
-  // golfers who followed or tapped through. The Post as rule stays saw === 0.
+  // golfers who followed or tapped through (kept as a fallback, Brief 194 §1).
   const acted = f.followed.value + f.tapped.value;
   const head: 'none' | 'opened' | 'acted' | 'saw' =
     saw > 0 ? 'saw' : f.opened.value > 0 ? 'opened' : acted > 0 ? 'acted' : 'none';
   const leak = leakLineOf(f);
-  const preview = f.top_post ? clipPreview(f.top_post.preview) : null;
-  const bold = { color: FUNNEL_INK, fontWeight: 700 } as const;
 
   return (
     <div data-section="insights-funnel">
-      <div data-headline style={{ padding: '16px 20px 2px' }}>
-        <p style={{ margin: 0, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: FUNNEL_INK }}>
+      <div className="ins-hero" data-headline>
+        <h2>
           {head === 'none' ? (
             <span data-variant="none">{k('headNone', { business: businessName })}</span>
           ) : head === 'opened' ? (
@@ -153,30 +128,19 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
           ) : (
             <>
               <span data-variant="saw" data-count={saw}>{k('headSaw', { count: saw, n: formatNumber(saw), business: businessName })}</span>
-              <span data-opened={f.opened.value} style={{ color: FUNNEL_MUTE }}>
-                {' '}{k('headOpened', { count: f.opened.value, n: formatNumber(f.opened.value) })}
-              </span>
+              {' '}
+              <span data-opened={f.opened.value}>{k('headOpened', { count: f.opened.value, n: formatNumber(f.opened.value) })}</span>
             </>
           )}
-        </p>
-        <p data-subline style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: FUNNEL_MUTE }}>
-          {head === 'none' ? (
-            <span data-variant="none">{k('subNone')}</span>
-          ) : (
-            <>
-              <span>{k('subPeriod', { days })}</span>
-              {head === 'saw' && preview !== null && (
-                <span data-top-post={preview}>{' '}{k('subTopPost', { preview })}</span>
-              )}
-            </>
-          )}
+        </h2>
+        <p data-subline>
+          {head === 'none'
+            ? <span data-variant="none">{k('subNone')}</span>
+            : <span data-variant="period">{k('subPeriod', { days })}</span>}
         </p>
       </div>
 
-      <section
-        data-card="funnel"
-        style={{ margin: '14px 16px 0', background: CARD, border: `1px solid ${LINE}`, borderRadius: 18, padding: 16 }}
-      >
+      <section className="ins-card" data-card="funnel">
         <div data-eyebrow="insights-funnel-1" style={{
           ...SECTION_EYEBROW, color: FUNNEL_INK,
           display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
@@ -184,52 +148,39 @@ export function InsightsFunnel({ funnel, businessName, days, canPost, onPost }: 
           <span>{k('kicker')}</span>
           <span data-days={days} style={{ color: FUNNEL_DIM, letterSpacing: '0.12em' }}>{k('kickerDays', { days })}</span>
         </div>
-        <div style={{ marginTop: 14 }}>
-          <Row id="saw" first label={k('rowSaw')} sub={k('subSaw')} value={saw} prev={f.saw.prev} saw={saw} />
-          <Row
-            id="opened" first={false} label={k('rowOpened')}
-            sub={f.opened.visits > 0 ? k('subVisits', { count: f.opened.visits, n: formatNumber(f.opened.visits) }) : null}
-            value={f.opened.value} prev={f.opened.prev} saw={saw}
-          />
-          <Row
-            id="followed" first={false} label={k('rowFollowed')}
-            sub={k('subFollowed', { count: f.followed.total, n: formatNumber(f.followed.total) })}
-            value={f.followed.value} prev={f.followed.prev} saw={saw}
-          />
-          <Row id="tapped" first={false} label={k('rowTapped')} sub={k('subTapped')} value={f.tapped.value} prev={f.tapped.prev} saw={saw} />
-        </div>
+        <Row id="saw" first label={k('rowSaw')} sub={k('subSaw')} value={saw} prev={f.saw.prev} saw={saw} />
+        <Row
+          id="opened" first={false} label={k('rowOpened')}
+          sub={f.opened.visits > 0 ? k('subVisits', { count: f.opened.visits, n: formatNumber(f.opened.visits) }) : k('subVisitsNone')}
+          value={f.opened.value} prev={f.opened.prev} saw={saw}
+        />
+        <Row
+          id="followed" first={false} label={k('rowFollowed')}
+          sub={f.followed.total > 0 ? k('subFollowed', { count: f.followed.total, n: formatNumber(f.followed.total) }) : k('subFollowedNone')}
+          value={f.followed.value} prev={f.followed.prev} saw={saw}
+        />
+        <Row id="tapped" first={false} label={k('rowTapped')} sub={k('subTapped')} value={f.tapped.value} prev={f.tapped.prev} saw={saw} />
 
-        {leak === 'empty' && canPost && (
-          <button
-            type="button"
-            data-cta="post-as-business"
-            onClick={onPost}
-            style={{
-              marginTop: 12, width: '100%', height: 40, borderRadius: 20, border: 'none',
-              background: FUNNEL_INK, color: ON_INK, fontSize: 13.5, fontWeight: 700,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
-          >
-            {k('postAs', { business: businessName })}
-          </button>
-        )}
         {(leak === 'stop' || leak === 'left') && (
-          <p
-            data-leak={leak}
-            style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 12, background: INSET, fontSize: 12.5, lineHeight: 1.45, color: FUNNEL_MUTE }}
-          >
+          <p className="ins-inset" data-leak={leak}>
             {leak === 'stop' ? (
               <>
-                <b style={bold}>{k('leakStopLead')}</b>{' '}
+                <b>{k('leakStopLead')}</b>{' '}
                 {k('leakStopBody', { opened: formatNumber(f.opened.value), saw: formatNumber(saw), business: businessName })}
               </>
             ) : (
               <>
-                <b style={bold}>{k('leakLeftLead', { count: f.opened.value, n: formatNumber(f.opened.value) })}</b>{' '}
+                <b>{k('leakLeftLead', { count: f.opened.value, n: formatNumber(f.opened.value) })}</b>{' '}
                 {k('leakLeftBody')}
               </>
             )}
           </p>
+        )}
+        {/* Brief 194 §8 — the page's one post button, only when nobody saw you. */}
+        {leak === 'empty' && canPost && (
+          <button type="button" className="ins-cta" data-post-button="post-as" data-cta="post-as-business" onClick={onPost}>
+            {k('postAs', { business: businessName })}
+          </button>
         )}
       </section>
     </div>

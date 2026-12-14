@@ -1,4 +1,10 @@
 /**
+ * RETIRED BY BRIEF 194 §0 — the page no longer renders this card: its figures
+ * are tiles inside Your posts (InsightsPostsSection), which reuses ratioOf
+ * from here. The component below is kept ONLY until the removal of its
+ * existing tests (cb88InsightsEngagement) is approved; then it goes with them
+ * and the pure rules stay.
+ *
  * CB88 — Insights section 6 "Engagement". Replaces "ENGAGEMENT · Engagement
  * rate". Draws nothing until the first read settles, nothing if it fails and
  * nothing when the business has never posted; period switches keep the

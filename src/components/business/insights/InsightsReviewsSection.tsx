@@ -6,17 +6,19 @@
  * server's, displayed as given. All real rating figures read A.INK, as on the reviews page. Course rows name the course
  * inside the club with courseNameWithinClub, as the reviews page does, so a
  * multi-course club reads "East Course", not the stored full name.
+ * Brief 194 §6: the average large beside "out of 10", bars on a 5–10 scale,
+ * and one pill — Reply for a manager with unreplied reviews, else See reviews.
  */
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/i18n/format';
 import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
+import { BarRow, Kicker, SubHead, bolded } from './insightsUi';
 import { useBusinessReviewSummary, type BusinessReviewSummary, type ReviewSummaryScore } from '@/hooks/useBusinessReviewSummary';
 
 type K = (key: string, o?: Record<string, unknown>) => string;
 type Linked = Extract<BusinessReviewSummary, { linked: true }>;
 
-const INK = '#F8FAFC';
 export const ratingTone = (v: number | null | undefined) => A.INK;
 /** Server values arrive at one decimal; this only prints them (9 → "9.0"). */
 export const fig = (v: number) => v.toFixed(1);
@@ -39,83 +41,89 @@ export function lowestOf(scores: ReviewSummaryScore[]): null | { low: ReviewSumm
   return { low: lows[0], high: highs[0], gap: (Math.round((max - min) * 10) / 10).toFixed(1) };
 }
 
-const bolded = (s: string) => s.split(/<b>(.*?)<\/b>/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+/** Brief 194 §6 — the score bars run on a 5–10 scale: 0 below 5, full at 10. */
+export function scoreFillPct(avg: number): number {
+  return Math.min(100, Math.max(0, ((avg - 5) / 5) * 100));
+}
 
 const Card = ({ d, days, businessName, businessId, canManage, onNavigate, k }: {
   d: Linked; days: number; businessName: string; businessId: string; canManage: boolean; onNavigate: (p: string) => void; k: K;
 }) => {
   if (d.total === 0) {
     return (
-      <section className="insights-reviews-card" data-card="reviews" data-state="empty">
-        <div className="insights-visits-kicker"><span>{k('kicker')}</span></div>
-        <h3 className="insights-reviews-title" data-title="empty">{k('emptyTitle', { business: businessName })}</h3>
-        <p className="insights-reviews-line" data-line="empty">{k('emptyLine')}</p>
+      <section className="ins-card" data-card="reviews" data-state="empty">
+        <Kicker left={k('kicker')} />
+        <h3 className="ins-title" data-title="empty">{k('emptyTitle', { business: businessName })}</h3>
+        <p className="ins-line2" data-line="empty">{k('emptyLine')}</p>
       </section>
     );
   }
   const one = d.courses.length === 1 ? d.courses[0] : null;
   const ranked = !!one && one.rank != null && one.rank_of != null;
-  const rankPart = ranked && one
-    ? k('rankLead', { rank: ordinal(one.rank), of: formatNumber(one.rank_of), county: one.county ?? '' })
-    : '';
-  const newKey = d.new_count === 0 ? `newNone_${days}` : d.new_count === 1 ? `newOne_${days}` : `newMany_${days}`;
-  const newPart = k(newKey, { n: formatNumber(d.new_count), avg: d.new_avg != null ? fig(d.new_avg) : '' });
+  const newKind = d.new_count === 0 ? 'none' : d.new_count === 1 ? 'one' : 'many';
+  const newText = k(newKind === 'none' ? 'scoreNewNone' : newKind === 'one' ? 'scoreNewOne' : 'scoreNewMany', {
+    n: formatNumber(d.new_count), days, avg: d.new_avg != null ? fig(d.new_avg) : '',
+  });
   const shown = d.scores.filter(s => s.avg != null) as (ReviewSummaryScore & { avg: number })[];
   const lowest = lowestOf(d.scores);
   const label = (key: string) => k(`score_${key}`);
-  const [pre, post] = k('title', { business: businessName }).split('{avg}');
-  const replyTarget = d.unreplied > 0 && canManage ? `/business/${businessId}/reviews?filter=unreplied` : `/business/${businessId}/reviews`;
+  const reply = d.unreplied > 0 && canManage;
+  const replyTarget = reply ? `/business/${businessId}/reviews?filter=unreplied` : `/business/${businessId}/reviews`;
   return (
-    <section className="insights-reviews-card" data-card="reviews" data-state="ready">
-      <div className="insights-visits-kicker"><span>{k('kicker')}</span><span data-total={d.total}>{k('count', { count: d.total, n: formatNumber(d.total) })}</span></div>
-      <h3 className="insights-reviews-title" data-title="ready">
-        {pre}<span data-avg style={{ color: ratingTone(d.avg) }}>{d.avg != null ? fig(d.avg) : ''}</span>{post}
-      </h3>
-      <p className="insights-reviews-line" data-line="ready" data-rank={ranked ? 'yes' : 'no'} data-new={newKey}>
-        {ranked && bolded(rankPart)}{bolded(newPart)}
-      </p>
+    <section className="ins-card" data-card="reviews" data-state="ready">
+      <Kicker left={k('kicker')} right={<span data-total={d.total}>{k('count', { count: d.total, n: formatNumber(d.total) })}</span>} />
+      <div className="ins-score" data-score-row>
+        <b data-avg style={{ color: ratingTone(d.avg) }}>{d.avg != null ? fig(d.avg) : ''}</b>
+        <div>
+          <span>{k('outOf')}</span>
+          <em data-new={newKind}>{newText}</em>
+        </div>
+      </div>
+      {ranked && one && (
+        <p className="ins-rankl" data-rank-line>
+          {bolded(k('rankLead', { rank: ordinal(one.rank as number), of: formatNumber(one.rank_of as number), county: one.county ?? '' }).trim())}
+        </p>
+      )}
       {d.courses.length >= 2 && (
-        <div className="insights-reviews-courses" data-courses>
+        <div className="ins-clist" data-courses>
           {d.courses.map(c => (
-            <div key={c.course_id} className="insights-reviews-course" data-course={c.course_id}>
+            <div key={c.course_id} className="ins-crow" data-course={c.course_id}>
               <div>
-                <div className="insights-reviews-course-name">{courseNameWithinClub(c.name)}</div>
-                <div className="insights-reviews-course-sub" data-course-rank={c.rank != null && c.rank_of != null ? 'yes' : 'no'}>
+                <b>{courseNameWithinClub(c.name)}</b>
+                <span data-course-rank={c.rank != null && c.rank_of != null ? 'yes' : 'no'}>
                   {k('courseReviews', { count: c.reviews, n: formatNumber(c.reviews) })}
                   {c.rank != null && c.rank_of != null && k('courseRank', { rank: ordinal(c.rank), of: formatNumber(c.rank_of), county: c.county ?? '' })}
-                </div>
+                </span>
               </div>
-              <div className="insights-reviews-course-avg" data-course-avg style={{ color: ratingTone(c.avg) }}>{fig(c.avg)}</div>
+              <strong data-course-avg style={{ color: ratingTone(c.avg) }}>{fig(c.avg)}</strong>
             </div>
           ))}
         </div>
       )}
       {shown.length > 0 && (
         <>
-          <div className="insights-visits-kicker insights-reviews-scores-kicker"><span>{k('scoresKicker')}</span></div>
-          <div className="insights-reviews-scores" data-scores>
+          <SubHead>{k('scoresKicker')}</SubHead>
+          <div data-scores>
             {shown.map(s => (
-              <div key={s.key} className="insights-reviews-score" data-score={s.key}>
-                <span className="insights-reviews-score-l" data-lowest={lowest?.low.key === s.key ? 'yes' : undefined} style={lowest?.low.key === s.key ? { color: INK } : undefined}>{label(s.key)}</span>
-                <span className="insights-reviews-track"><i data-bar style={{ width: `${Math.min(100, Math.max(0, s.avg * 10))}%`, background: ratingTone(s.avg) }} /></span>
-                <span className="insights-reviews-score-v" data-value style={{ color: ratingTone(s.avg) }}>{fig(s.avg)}</span>
-              </div>
+              <BarRow key={s.key} label={label(s.key)} count={s.avg} max={10} value={fig(s.avg)} pct={scoreFillPct(s.avg)}
+                tone={ratingTone(s.avg)} low={lowest?.low.key === s.key} attrs={{ 'data-score': s.key }}
+                labelAttrs={{ 'data-lowest': lowest?.low.key === s.key ? 'yes' : undefined }} />
             ))}
           </div>
           {lowest && (
-            <p className="insights-reviews-lowest" data-lowest-sentence={lowest.low.key}>
+            <p className="ins-line" data-lowest-sentence={lowest.low.key}>
               {bolded(k('lowest', { score: label(lowest.low.key), gap: lowest.gap, highest: label(lowest.high.key).toLowerCase() }))}
             </p>
           )}
         </>
       )}
-      <div className="insights-reviews-reply" data-reply={d.unreplied > 0 ? 'unreplied' : 'all'}>
+      <div className="ins-act" data-reply={d.unreplied > 0 ? 'unreplied' : 'all'}>
         <span>{bolded(d.unreplied > 0 ? k('unreplied', { count: d.unreplied, n: formatNumber(d.unreplied) }) : k('allReplied'))}</span>
-        <button type="button" data-reply-action={replyTarget.includes('filter=') ? 'reply' : 'see'} onClick={() => onNavigate(replyTarget)}>
-          {k(replyTarget.includes('filter=') ? 'reply' : 'seeReviews')}
+        <button type="button" className="ins-pill" data-solid={reply || undefined} data-reply-action={reply ? 'reply' : 'see'} onClick={() => onNavigate(replyTarget)}>
+          {k(reply ? 'reply' : 'seeReviews')}
         </button>
       </div>
-      <p className="insights-reviews-fine">{k('fine')}</p>
+      <p className="ins-fine">{k('fine')}</p>
     </section>
   );
 };

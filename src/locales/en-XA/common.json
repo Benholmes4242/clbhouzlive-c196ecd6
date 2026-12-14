@@ -975,16 +975,18 @@
         "lead_other": "[~~{{n}} őƒ ýőúř ƒőļļőŵéřš ƥļáý őƒƒ á ĥáñđíĉáƥ.~~]",
         "leadZero": "[~~Ñőñé őƒ ýőúř ƒőļļőŵéřš ƥļáýš őƒƒ á ĥáñđíĉáƥ ýéţ.~~]",
         "notEnoughBody": "[~~Ţĥéíř ĥáñđíĉáƥš áñđ ŵĥéřé ţĥéý ƥļáý ŵíļļ šĥőŵ őñĉé 10 đő, šő ñőƀőđý ĉáñ ƀé ƥíĉǩéđ őúţ.~~]",
-        "notAffected": "[~~Ñőţ áƒƒéĉţéđ ƀý ţĥé 7, 30 őř 90 đáýš áƀőṽé.~~]"
+        "notAffected": "[~~Ñőţ áƒƒéĉţéđ ƀý ţĥé 7, 30 őř 90 đáýš áƀőṽé.~~]",
+        "whoKicker": "[~~Ŵĥő ţĥéý ářé~~]",
+        "whoFine": "[~~Ŵĥő ţĥéý ářé ĉőṽéřš éṽéřý ƒőļļőŵéř ŵĥő ƥļáýš őƒƒ á ĥáñđíĉáƥ őř šĥőŵš á ĥőɱé ĉļúƀ, ŵĥáţéṽéř ţĥé ƥéříőđ áƀőṽé. Á ĝřőúƥ úñđéř 5 ĝőļƒéřš ĵőíñš íţš ñéíĝĥƀőúř áñđ á řéĝíőñ úñđéř 5 ƒőļđš íñţő \"Éļšéŵĥéřé\", šő ñőƀőđý ĉáñ ƀé ƥíĉǩéđ őúţ.~~]"
       },
       "visits": {
         "kicker": "[~~Profile visits~~]",
-        "weeklyKicker": "[~~Profile visits a week~~]",
+        "weeklyKicker": "[~~Ŵééǩļý ƥřőƒíļé ṽíšíţš~~]",
         "visitCount_one": "[~~{{n}} visit~~]",
         "visitCount_other": "[~~{{n}} visits~~]",
         "golferCount_one": "[~~{{n}} golfer~~]",
         "golferCount_other": "[~~{{n}} golfers~~]",
-        "legendVisits": "[~~Profile visits~~]",
+        "legendVisits": "[~~Ṽíšíţš~~]",
         "legendPosts": "[~~A day you posted~~]",
         "today": "[~~today~~]",
         "yesterday": "[~~yesterday~~]",
@@ -1024,9 +1026,9 @@
         "headOpenedOnly_other": "[~~{{n}} ĝőļƒéřš őƥéñéđ ýőúř ƥřőƒíļé.~~]",
         "headActedOnly_one": "[~~{{n}} ĝőļƒéř ƒőļļőŵéđ őř ţáƥƥéđ ţĥřőúĝĥ.~~]",
         "headActedOnly_other": "[~~{{n}} ĝőļƒéřš ƒőļļőŵéđ őř ţáƥƥéđ ţĥřőúĝĥ.~~]",
-        "subPeriod": "[~~Ļášţ {{days}} đáýš.~~]",
+        "subPeriod": "[~~Ļášţ {{days}} đáýš, áĝáíñšţ ţĥé {{days}} đáýš ƀéƒőřé.~~]",
         "subTopPost": "[~~\"{{preview}}\" řéáĉĥéđ ţĥé ɱőšţ ĝőļƒéřš.~~]",
-        "subNone": "[~~Ĝőļƒéřš ƒíñđ á ƀúšíñéšš ţĥřőúĝĥ íţš ƥőšţš áñđ ţĥé ƀúšíñéšš đířéĉţőřý.~~]",
+        "subNone": "[~~Ĝőļƒéřš ƒíñđ á ƀúšíñéšš ţĥřőúĝĥ íţš ƥőšţš, šéářĉĥ áñđ ţĥé ƀúšíñéšš đířéĉţőřý.~~]",
         "kicker": "[~~Ƒřőɱ šééñ ţő áĉţéđ~~]",
         "kickerDays": "[~~{{days}} đáýš~~]",
         "rowSaw": "[~~Šáŵ ýőú~~]",
@@ -1036,8 +1038,8 @@
         "subSaw": "[~~ýőúř ƥőšţš, ýőúř ƥřőƒíļé, šéářĉĥ őř ţĥé đířéĉţőřý~~]",
         "subVisits_one": "[~~{{n}} ṽíšíţ~~]",
         "subVisits_other": "[~~{{n}} ṽíšíţš~~]",
-        "subFollowed_one": "[~~{{n}} íñ ţőţáļ~~]",
-        "subFollowed_other": "[~~{{n}} íñ ţőţáļ~~]",
+        "subFollowed_one": "[~~{{n}} ƒőļļőŵš ýőú~~]",
+        "subFollowed_other": "[~~{{n}} ƒőļļőŵ ýőú~~]",
         "subTapped": "[~~ŵéƀšíţé, ƥĥőñé, đířéĉţíőñš őř ɱéššáĝé~~]",
         "changeUp": "[~~+{{n}}~~]",
         "changeDown": "[~~{{n}} ƒéŵéř~~]",
@@ -1046,7 +1048,9 @@
         "leakStopBody": "[~~{{opened}} őƒ ţĥé {{saw}} ŵĥő šáŵ {{business}} őƥéñéđ íţ.~~]",
         "leakLeftLead_one": "[~~{{n}} ĝőļƒéř őƥéñéđ ýőúř ƥřőƒíļé áñđ ļéƒţ.~~]",
         "leakLeftLead_other": "[~~{{n}} ĝőļƒéřš őƥéñéđ ýőúř ƥřőƒíļé áñđ ļéƒţ.~~]",
-        "leakLeftBody": "[~~Ñőƀőđý ƒőļļőŵéđ őř ţáƥƥéđ ţĥřőúĝĥ.~~]"
+        "leakLeftBody": "[~~Ñőƀőđý ƒőļļőŵéđ őř ţáƥƥéđ ţĥřőúĝĥ.~~]",
+        "subVisitsNone": "[~~ñő ṽíšíţš~~]",
+        "subFollowedNone": "[~~ñőƀőđý ƒőļļőŵš ýőú ýéţ~~]"
       },
       "posts": {
         "kicker": "[~~Ýőúř ƥőšţš~~]",
@@ -1073,13 +1077,23 @@
         "foldMixed": "[~~{{n}} ɱőřé ƥőšţš, {{z}} ñőţ řéáĉĥéđ ýéţ~~]",
         "show": "[~~Šĥőŵ~~]",
         "showFewer": "[~~Šĥőŵ ƒéŵéř~~]",
-        "fineReached": "[~~Á ĝőļƒéř ĉőúñţš őñĉé ƥéř ƥőšţ, őñ ţĥé đáý íţ ƒířšţ řéáĉĥéđ ţĥéíř šĉřééñ. Ýőúř őŵñ ţéáɱ íšñ'ţ ĉőúñţéđ.~~]",
+        "fineReached": "[~~Á ĝőļƒéř ĉőúñţš őñĉé ƥéř ƥőšţ, őñ ţĥé đáý íţ ƒířšţ řéáĉĥéđ ţĥéíř šĉřééñ. Ļíǩéš áñđ ĉőɱɱéñţš ářé éṽéřý őñé ţĥé ƥőšţ ĥáš ĥáđ. Ýőúř őŵñ ţéáɱ íšñ'ţ ĉőúñţéđ.~~]",
         "fineNone": "[~~Ĝőļƒéřš šéé ýőúř ƥőšţš íñ ţĥéíř Ĉļúƀĥőúšé ƒééđ. Ýőúř őŵñ ţéáɱ íšñ'ţ ĉőúñţéđ.~~]",
         "fineOlder": "[~~Őļđéř ƥőšţš ářé íñĉļúđéđ ŵĥéñ ţĥéý řéáĉĥéđ ĝőļƒéřš íñ ţĥé ļášţ {{days}} đáýš.~~]",
         "lastReached_one": "[~~Ýőúř ļášţ ƥőšţ ŵéñţ úƥ őñ <b>{{date}}</b> áñđ řéáĉĥéđ <b>{{n}} ĝőļƒéř</b>.~~]",
         "lastReached_other": "[~~Ýőúř ļášţ ƥőšţ ŵéñţ úƥ őñ <b>{{date}}</b> áñđ řéáĉĥéđ <b>{{n}} ĝőļƒéřš</b>.~~]",
         "lastZero": "[~~Ýőúř ļášţ ƥőšţ ŵéñţ úƥ őñ <b>{{date}}</b> áñđ ĥášñ'ţ řéáĉĥéđ áñýőñé ýéţ.~~]",
-        "write": "[~~Ŵříţé á ƥőšţ~~]"
+        "write": "[~~Ŵříţé á ƥőšţ~~]",
+        "titleNever": "[~~Ýőú ĥáṽéñ'ţ ƥőšţéđ ýéţ~~]",
+        "neverLine": "[~~Ýőúř ƒířšţ ƥőšţ ĝőéš ţő ţĥé Ĉļúƀĥőúšé ƒééđ őƒ éṽéřýőñé ŵĥő ƒőļļőŵš ýőú.~~]",
+        "olderPost": "[~~ƥőšţéđ ƀéƒőřé ţĥíš ƥéříőđ~~]",
+        "tileReached": "[~~ĝőļƒéřš řéáĉĥéđ~~]",
+        "tileEngaged": "[~~ļíǩéđ őř ĉőɱɱéñţéđ~~]",
+        "ratioHalf": "[~~, ɱőřé ţĥáñ ĥáļƒ~~]",
+        "ratioExact": "[~~, 1 íñ {{n}}~~]",
+        "ratioAbout": "[~~, áƀőúţ 1 íñ {{n}}~~]",
+        "tileFollowersSaw_one": "[~~őƒ ýőúř {{n}} ƒőļļőŵéř šáŵ á ƥőšţ~~]",
+        "tileFollowersSaw_other": "[~~őƒ ýőúř {{n}} ƒőļļőŵéřš šáŵ á ƥőšţ~~]"
       },
       "engagementCard": {
         "kicker": "[~~Éñgágéméñt~~]",
@@ -1105,7 +1119,7 @@
         "fineNone": "[~~Líkéš áñd ĉőmméñtš mádé íñ thé péríőd őñ áñy őf yőúr pőštš. Yőúr őwñ téám íšñ't ĉőúñtéd.~~]"
       },
       "followersCard": {
-        "kicker": "[~~Ƒőļļőŵéřš~~]",
+        "kicker": "[~~Ýőúř ƒőļļőŵéřš~~]",
         "inTotal": "[~~{{n}} íñ ţőţáļ~~]",
         "noneTitle": "[~~Ñő ĝőļƒéřš ƒőļļőŵ {{business}} ýéţ~~]",
         "title_7_one": "[~~{{n}} ñéŵ ƒőļļőŵéř íñ 7 đáýš~~]",
@@ -1131,7 +1145,8 @@
         "lastToday": "[~~Ţĥé ļášţ őñé ƒőļļőŵéđ ýőú <b>ţőđáý</b>.~~]",
         "lastYesterday": "[~~Ţĥé ļášţ őñé ƒőļļőŵéđ ýőú <b>ýéšţéřđáý</b>.~~]",
         "of": "[~~őƒ {{n}}~~]",
-        "mergeFine": "[~~Ƒőļļőŵš ƒřőɱ ƀéƒőřé 28 Áúĝ 2026 ĥáṽé ñő đáţé, šő ţĥéý ñéṽéř ĉőúñţ áš ñéŵ.~~]"
+        "mergeFine": "[~~Ƒőļļőŵš ƒřőɱ ƀéƒőřé 28 Áúĝ 2026 ĥáṽé ñő đáţé, šő ţĥéý ñéṽéř ĉőúñţ áš ñéŵ.~~]",
+        "noneLine": "[~~Ĝőļƒéřš ŵĥő ƒőļļőŵ ýőú šéé ýőúř ƥőšţš íñ ţĥéíř Ĉļúƀĥőúšé ƒééđ.~~]"
       },
       "courseCard": {
         "kicker": "[~~On the course~~]",
@@ -1154,7 +1169,8 @@
         "lastRound": "[~~The last one we have was played on <b>{{date}}</b>.~~]",
         "link": "[~~Every hole, tee and season~~]",
         "fine": "[~~Rounds by golfers who've connected their handicap to clbhouz, on the day they were played; a round can take a few days to arrive. A member is a golfer whose home club on clbhouz is yours.~~]",
-        "emptyFine": "[~~Rounds by golfers who've connected their handicap to clbhouz; a round can take a few days to arrive.~~]"
+        "emptyFine": "[~~Rounds by golfers who've connected their handicap to clbhouz; a round can take a few days to arrive.~~]",
+        "coursesKicker": "[~~Ɓý ĉőúřšé~~]"
       },
       "reviewsCard": {
         "kicker": "[~~Reviews~~]",
@@ -1181,13 +1197,17 @@
         "score_condition": "[~~Condition~~]",
         "score_facilities": "[~~Facilities~~]",
         "score_clubhouse": "[~~Clubhouse~~]",
-        "lowest": "[~~<b>{{score}} is your lowest score,</b> {{gap}} below {{highest}}.~~]",
+        "lowest": "[~~<b>{{score}} íš ýőúř ļőŵéšţ,</b> {{gap}} ƀéļőŵ {{highest}}.~~]",
         "unreplied_one": "[~~<b>{{n}} review</b> hasn't had a reply yet.~~]",
         "unreplied_other": "[~~<b>{{n}} reviews</b> haven't had a reply yet.~~]",
         "allReplied": "[~~<b>You've replied to every review.</b>~~]",
         "reply": "[~~Reply~~]",
         "seeReviews": "[~~See reviews~~]",
-        "fine": "[~~Ƒřőɱ řéṽíéŵš őñ ĉļƀĥőúž. Á ĉőúñţý řáñǩ šĥőŵš őñĉé á ĉőúřšé ĥáš 5 řéṽíéŵš áñđ áţ ļéášţ 5 ĉőúřšéš íñ íţš ĉőúñţý đő.~~]"
+        "fine": "[~~Ƒřőɱ řéṽíéŵš őñ ĉļƀĥőúž. Á ĉőúñţý řáñǩ šĥőŵš őñĉé á ĉőúřšé ĥáš 5 řéṽíéŵš áñđ áţ ļéášţ 5 ĉőúřšéš íñ íţš ĉőúñţý đő.~~]",
+        "outOf": "[~~őúţ őƒ 10~~]",
+        "scoreNewMany": "[~~{{n}} ñéŵ íñ ţĥé ļášţ {{days}} đáýš, áṽéřáĝíñĝ {{avg}}.~~]",
+        "scoreNewOne": "[~~1 ñéŵ íñ ţĥé ļášţ {{days}} đáýš, šĉőříñĝ {{avg}}.~~]",
+        "scoreNewNone": "[~~Ñő ñéŵ řéṽíéŵš íñ ţĥé ļášţ {{days}} đáýš.~~]"
       }
     },
     "week": {

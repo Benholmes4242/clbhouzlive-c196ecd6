@@ -1,85 +1,57 @@
 /**
- * CB84 — Insights section 3 "Your golfers". Replaces the permanently locked
- * "Who's viewing you" card. Draws nothing until the read settles; a failed
- * read draws no card. The server owns every privacy merge — bands and regions
- * render exactly as returned, in the returned order, and the card ignores the
- * 7/30/90 picker. Styled as sections 1–2 (insights-visits-card family).
+ * CB84 / Brief 194 §5 — "Who they are", the block inside Your followers that
+ * was the Your golfers card. Draws nothing until the audience read settles,
+ * nothing if it fails or the server says 'none'. The server owns every privacy
+ * merge — bands and regions render exactly as returned, in the returned order,
+ * and the block ignores the 7/30/90 picker. followers_total is never shown:
+ * the card's one follower total is the followers read's.
  */
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/i18n/format';
-import {
-  useBusinessAudience, bandLabel, largestBand, formatMedian, type BusinessAudience,
-} from '@/hooks/useBusinessAudience';
+import { useBusinessAudience, bandLabel, formatMedian, type BusinessAudience } from '@/hooks/useBusinessAudience';
+import { BarRow, Kicker, SubHead, Tile } from './insightsUi';
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+type K = (key: string, o?: Record<string, unknown>) => string;
 
-const BarRow = ({ label, count, max, elsewhere = false, dataAttr }: {
-  label: string; count: number; max: number; elsewhere?: boolean; dataAttr: Record<string, string | number>;
-}) => (
-  <div className="insights-audience-row" data-elsewhere={elsewhere || undefined} {...dataAttr}>
-    <span>{label}</span>
-    <div className="insights-audience-track">
-      <i style={{ width: `${max > 0 ? (count / max) * 100 : 0}%` }} />
-    </div>
-    <span className="insights-audience-value">{formatNumber(count)}</span>
-  </div>
-);
+/** Brief 192 §4 / 194 §5 — a single band only repeats the tiles. */
+export const BANDS_MIN = 2;
 
-const Kicker = ({ left, right }: { left: string; right?: string }) => (
-  <div className="insights-visits-kicker"><span>{left}</span>{right !== undefined && <span>{right}</span>}</div>
-);
-
-const ReadyCard = ({ a, k }: { a: BusinessAudience; k: (key: string, o?: Record<string, unknown>) => string }) => {
-  const best = largestBand(a.bands);
-  const oneBand = a.bands.length === 1 || !best;
-  // Brief 192 §3 — "Most" only when the largest band is more than half.
-  const most = !oneBand && best.count * 2 > a.with_handicap;
-  const title = oneBand
-    ? k('titleOneBand', { count: a.with_handicap, n: formatNumber(a.with_handicap) })
-    : k(most ? 'titleMost' : 'titleBiggest', { band: lowerFirst(bandLabel(best.from, best.to)) });
+const Ready = ({ a, k }: { a: BusinessAudience; k: K }) => {
   const bandMax = Math.max(1, ...a.bands.map(b => b.count));
-  const regionRows: { region: string; count: number; elsewhere: boolean }[] = [
+  const regionRows: { region: string; count: number; elsewhere: boolean }[] = a.elsewhere == null ? [] : [
     ...a.regions.map(r => ({ ...r, elsewhere: false })),
-    ...(a.elsewhere ? [{ region: k('elsewhere'), count: a.elsewhere, elsewhere: true }] : []),
+    ...(a.elsewhere > 0 ? [{ region: k('elsewhere'), count: a.elsewhere, elsewhere: true }] : []),
   ];
   const regionMax = Math.max(1, ...regionRows.map(r => r.count));
   return (
     <>
-      <h3 className="insights-audience-title" data-title={oneBand ? 'one-band' : most ? 'most' : 'biggest'} data-band={oneBand || !best ? undefined : bandLabel(best.from, best.to)}>{title}</h3>
-      <div className="insights-audience-tiles">
-        <div className="insights-audience-tile" data-tile="handicap" data-value={a.with_handicap}>
-          <div className="n">{formatNumber(a.with_handicap)}</div>
-          <div className="l">{k('tileHandicap')}</div>
-        </div>
-        <div className="insights-audience-tile" data-tile="median" data-value={a.median ?? undefined}>
-          <div className="n">{a.median == null ? '–' : formatMedian(a.median)}</div>
-          <div className="l">{k('tileMedian', { n: formatNumber(a.with_handicap) })}</div>
-        </div>
+      <div className="ins-tiles2">
+        <Tile id="handicap" figure={formatNumber(a.with_handicap)} value={a.with_handicap} label={k('tileHandicap')} />
+        <Tile id="median" figure={a.median == null ? '–' : formatMedian(a.median)} value={a.median} label={k('tileMedian', { n: formatNumber(a.with_handicap) })} />
       </div>
-      {/* Brief 192 §4 — one band only repeats the title, so the block is absent. */}
-      {a.bands.length !== 1 && (
+      {a.bands.length >= BANDS_MIN && (
         <>
-          <div className="insights-visits-kicker insights-audience-sub"><span>{k('handicapsKicker')}</span></div>
-          <div className="insights-audience-rows" data-rows="bands">
+          <SubHead>{k('handicapsKicker')}</SubHead>
+          <div data-rows="bands">
             {a.bands.map(b => (
               <BarRow key={`${b.from}-${b.to}`} label={bandLabel(b.from, b.to)} count={b.count} max={bandMax}
-                dataAttr={{ 'data-band': `${b.from}-${b.to}`, 'data-count': b.count }} />
+                attrs={{ 'data-band': `${b.from}-${b.to}`, 'data-count': b.count }} />
             ))}
           </div>
         </>
       )}
-      {a.elsewhere != null && (
+      {regionRows.length > 0 && (
         <>
-          <div className="insights-visits-kicker insights-audience-sub"><span>{k('regionsKicker')}</span></div>
-          <div className="insights-audience-rows" data-rows="regions">
+          <SubHead>{k('regionsKicker')}</SubHead>
+          <div data-rows="regions">
             {regionRows.map(r => (
               <BarRow key={r.elsewhere ? 'elsewhere' : r.region} label={r.region} count={r.count} max={regionMax}
-                elsewhere={r.elsewhere} dataAttr={{ 'data-region': r.elsewhere ? 'elsewhere' : r.region, 'data-count': r.count }} />
+                elsewhere={r.elsewhere} attrs={{ 'data-region': r.elsewhere ? 'elsewhere' : r.region, 'data-count': r.count }} />
             ))}
           </div>
         </>
       )}
-      <p className="insights-audience-fine">{k('fine')}</p>
+      <p className="ins-fine" data-fine="who">{k('whoFine')}</p>
     </>
   );
 };
@@ -89,29 +61,24 @@ export function InsightsAudienceSection({ businessId }: { businessId: string; bu
   const q = useBusinessAudience(businessId);
   if (!q.isFetched || q.isError || !q.data) return null;
   const a = q.data;
-  // CB100 — no followers: the Followers card alone says so; this card is absent.
   if (a.state === 'none') return null;
-  const k = (key: string, options: Record<string, unknown> = {}) =>
-    t(`business.insights.golfers.${key}`, { ...options, defaultValue: '' });
-  const followers = k('followers', { count: a.followers_total, n: formatNumber(a.followers_total) });
-
+  const k: K = (key, options = {}) => t(`business.insights.golfers.${key}`, { ...options, defaultValue: '' });
   return (
-    <section className="insights-audience-card" data-card="audience" data-state={a.state}>
-      <Kicker left={k('kicker')} right={followers} />
-      {a.state === 'ready' && <ReadyCard a={a} k={k} />}
+    <div data-block="who" data-state={a.state}>
+      <div className="ins-sub2"><Kicker left={k('whoKicker')} /></div>
+      {a.state === 'ready' && <Ready a={a} k={k} />}
       {a.state === 'not_enough' && (
         <>
-          <h3 className="insights-audience-title" data-title="not-enough">{k('notEnoughTitle')}</h3>
-          <div className="insights-audience-wait" data-with-handicap={a.with_handicap}>
+          <div className="ins-wait" data-with-handicap={a.with_handicap}>
             <b>{a.with_handicap === 0 ? k('leadZero') : k('lead', { count: a.with_handicap, n: formatNumber(a.with_handicap) })}</b>{' '}
             {k('notEnoughBody')}
-            <div className="insights-audience-progress">
+            <div className="ins-ptrack">
               <i data-progress={a.with_handicap} style={{ width: `${Math.min(100, (a.with_handicap / 10) * 100)}%` }} />
             </div>
           </div>
-          <p className="insights-audience-fine">{k('notAffected')}</p>
+          <p className="ins-fine" data-fine="not-affected">{k('notAffected')}</p>
         </>
       )}
-    </section>
+    </div>
   );
 }

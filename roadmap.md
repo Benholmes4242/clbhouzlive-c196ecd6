@@ -1,3 +1,11 @@
+# Brief 194 — Insights page redesign (phase two); brief and mock saved in .lovable/reports/brief194/
+- [x] §0–§10 built against insights_page_mock.html: headline, From seen to acted with shares, one Profile visits card, Your posts with tiles, Your followers with Who they are, Reviews, On the course, one post button, loading shapes. New brief194.test.tsx 63/63.
+- [x] Ben ruled (14 Dec 2026): draw the 7/30/90 period chips on this page to the mock's values; shared RailChips untouched.
+- [ ] Draw the period chips locally (after the whole-suite sweep finishes) and test them.
+- [ ] §12 STOP: list every failing existing test with its exact proposed correction; apply nothing until Ben approves.
+- [ ] After approval: apply corrections, remove the retired Engagement component with its tests, related run, four separately committed quarters, reconciliation from 14,301 / 1,150, report.
+- [ ] Ben: signed-in/device verification.
+
 # Brief 191 — Business Reviews page redesign (phase two); report in .lovable/reports/brief191/
 - [x] Three rulings: the brief's single-waiting line; mock's short East/West names; mock's 5px dot float.
 - [x] Redesign and amendment complete: every review counts, no Team badge/lines/exclusions; verified-manager reply gate and shared sheets. New brief191.test.tsx 61/61 (66 before five explicitly removed amendment cases).

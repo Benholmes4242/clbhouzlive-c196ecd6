@@ -1341,16 +1341,18 @@
         "lead_other": "{{n}} of your followers play off a handicap.",
         "leadZero": "None of your followers plays off a handicap yet.",
         "notEnoughBody": "Their handicaps and where they play will show once 10 do, so nobody can be picked out.",
-        "notAffected": "Not affected by the 7, 30 or 90 days above."
+        "notAffected": "Not affected by the 7, 30 or 90 days above.",
+        "whoKicker": "Who they are",
+        "whoFine": "Who they are covers every follower who plays off a handicap or shows a home club, whatever the period above. A group under 5 golfers joins its neighbour and a region under 5 folds into \"Elsewhere\", so nobody can be picked out."
       },
       "visits": {
         "kicker": "Profile visits",
-        "weeklyKicker": "Profile visits a week",
+        "weeklyKicker": "Weekly profile visits",
         "visitCount_one": "{{n}} visit",
         "visitCount_other": "{{n}} visits",
         "golferCount_one": "{{n}} golfer",
         "golferCount_other": "{{n}} golfers",
-        "legendVisits": "Profile visits",
+        "legendVisits": "Visits",
         "legendPosts": "A day you posted",
         "today": "today",
         "yesterday": "yesterday",
@@ -1390,9 +1392,9 @@
         "headOpenedOnly_other": "{{n}} golfers opened your profile.",
         "headActedOnly_one": "{{n}} golfer followed or tapped through.",
         "headActedOnly_other": "{{n}} golfers followed or tapped through.",
-        "subPeriod": "Last {{days}} days.",
+        "subPeriod": "Last {{days}} days, against the {{days}} days before.",
         "subTopPost": "\"{{preview}}\" reached the most golfers.",
-        "subNone": "Golfers find a business through its posts and the business directory.",
+        "subNone": "Golfers find a business through its posts, search and the business directory.",
         "kicker": "From seen to acted",
         "kickerDays": "{{days}} days",
         "rowSaw": "Saw you",
@@ -1402,8 +1404,8 @@
         "subSaw": "your posts, your profile, search or the directory",
         "subVisits_one": "{{n}} visit",
         "subVisits_other": "{{n}} visits",
-        "subFollowed_one": "{{n}} in total",
-        "subFollowed_other": "{{n}} in total",
+        "subFollowed_one": "{{n}} follows you",
+        "subFollowed_other": "{{n}} follow you",
         "subTapped": "website, phone, directions or message",
         "changeUp": "+{{n}}",
         "changeDown": "{{n}} fewer",
@@ -1412,7 +1414,9 @@
         "leakStopBody": "{{opened}} of the {{saw}} who saw {{business}} opened it.",
         "leakLeftLead_one": "{{n}} golfer opened your profile and left.",
         "leakLeftLead_other": "{{n}} golfers opened your profile and left.",
-        "leakLeftBody": "Nobody followed or tapped through."
+        "leakLeftBody": "Nobody followed or tapped through.",
+        "subVisitsNone": "no visits",
+        "subFollowedNone": "nobody follows you yet"
       },
       "posts": {
         "kicker": "Your posts",
@@ -1439,13 +1443,23 @@
         "foldMixed": "{{n}} more posts, {{z}} not reached yet",
         "show": "Show",
         "showFewer": "Show fewer",
-        "fineReached": "A golfer counts once per post, on the day it first reached their screen. Your own team isn't counted.",
+        "fineReached": "A golfer counts once per post, on the day it first reached their screen. Likes and comments are every one the post has had. Your own team isn't counted.",
         "fineNone": "Golfers see your posts in their Clubhouse feed. Your own team isn't counted.",
         "fineOlder": "Older posts are included when they reached golfers in the last {{days}} days.",
         "lastReached_one": "Your last post went up on <b>{{date}}</b> and reached <b>{{n}} golfer</b>.",
         "lastReached_other": "Your last post went up on <b>{{date}}</b> and reached <b>{{n}} golfers</b>.",
         "lastZero": "Your last post went up on <b>{{date}}</b> and hasn't reached anyone yet.",
-        "write": "Write a post"
+        "write": "Write a post",
+        "titleNever": "You haven't posted yet",
+        "neverLine": "Your first post goes to the Clubhouse feed of everyone who follows you.",
+        "olderPost": "posted before this period",
+        "tileReached": "golfers reached",
+        "tileEngaged": "liked or commented",
+        "ratioHalf": ", more than half",
+        "ratioExact": ", 1 in {{n}}",
+        "ratioAbout": ", about 1 in {{n}}",
+        "tileFollowersSaw_one": "of your {{n}} follower saw a post",
+        "tileFollowersSaw_other": "of your {{n}} followers saw a post"
       },
       "engagementCard": {
         "kicker": "Engagement",
@@ -1471,7 +1485,7 @@
         "fineNone": "Likes and comments made in the period on any of your posts. Your own team isn't counted."
       },
       "followersCard": {
-        "kicker": "Followers",
+        "kicker": "Your followers",
         "inTotal": "{{n}} in total",
         "noneTitle": "No golfers follow {{business}} yet",
         "title_7_one": "{{n}} new follower in 7 days",
@@ -1497,7 +1511,8 @@
         "lastToday": "The last one followed you <b>today</b>.",
         "lastYesterday": "The last one followed you <b>yesterday</b>.",
         "of": "of {{n}}",
-        "mergeFine": "Follows from before 28 Aug 2026 have no date, so they never count as new."
+        "mergeFine": "Follows from before 28 Aug 2026 have no date, so they never count as new.",
+        "noneLine": "Golfers who follow you see your posts in their Clubhouse feed."
       },
       "courseCard": {
         "kicker": "On the course",
@@ -1520,7 +1535,8 @@
         "lastRound": "The last one we have was played on <b>{{date}}</b>.",
         "link": "Every hole, tee and season",
         "fine": "Rounds by golfers who've connected their handicap to clbhouz, on the day they were played; a round can take a few days to arrive. A member is a golfer whose home club on clbhouz is yours.",
-        "emptyFine": "Rounds by golfers who've connected their handicap to clbhouz; a round can take a few days to arrive."
+        "emptyFine": "Rounds by golfers who've connected their handicap to clbhouz; a round can take a few days to arrive.",
+        "coursesKicker": "By course"
       },
       "reviewsCard": {
         "kicker": "Reviews",
@@ -1547,13 +1563,17 @@
         "score_condition": "Condition",
         "score_facilities": "Facilities",
         "score_clubhouse": "Clubhouse",
-        "lowest": "<b>{{score}} is your lowest score,</b> {{gap}} below {{highest}}.",
+        "lowest": "<b>{{score}} is your lowest,</b> {{gap}} below {{highest}}.",
         "unreplied_one": "<b>{{n}} review</b> hasn't had a reply yet.",
         "unreplied_other": "<b>{{n}} reviews</b> haven't had a reply yet.",
         "allReplied": "<b>You've replied to every review.</b>",
         "reply": "Reply",
         "seeReviews": "See reviews",
-        "fine": "From reviews on clbhouz. A county rank shows once a course has 5 reviews and at least 5 courses in its county do."
+        "fine": "From reviews on clbhouz. A county rank shows once a course has 5 reviews and at least 5 courses in its county do.",
+        "outOf": "out of 10",
+        "scoreNewMany": "{{n}} new in the last {{days}} days, averaging {{avg}}.",
+        "scoreNewOne": "1 new in the last {{days}} days, scoring {{avg}}.",
+        "scoreNewNone": "No new reviews in the last {{days}} days."
       }
     },
     "week": {

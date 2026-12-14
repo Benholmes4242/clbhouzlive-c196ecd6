@@ -10,22 +10,24 @@
  *     locations. A locked section says what it is waiting for and shows the
  *     member's REAL progress towards it.
  *
- * Type: the shared BUSINESS TYPE SCALE (BIZ_TITLE /
- * BIZ_BODY / bizFigure) from analytical/tokens. Nothing here renders at 800.
+ * Brief 194 (signed-off insights_page_mock.html) — six parts, top to bottom:
+ * headline → From seen to acted → Profile visits (How they found you inside)
+ * → Your posts (the engagement figures inside) → Your followers (Who they are
+ * inside) → Reviews (club-linked) → On the course (when available).
+ * ONE post button on the page: Post as {business} under the funnel when nobody
+ * saw you; otherwise Write a post in Your posts when the period has no posts;
+ * otherwise none. Analysts never see either. Each card draws when its own
+ * primary read settles; a failed read draws no card.
  */
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useBusinessMembership } from '@/hooks/useBusinessMembership';
 import { useBusinessInsightsFunnel } from '@/hooks/useBusinessInsightsFunnel';
 import { InsightsFunnel } from '@/components/business/insights/InsightsFunnel';
 import { InsightsVisitsSection } from '@/components/business/insights/InsightsVisitsSection';
-import { InsightsAudienceSection } from '@/components/business/insights/InsightsAudienceSection';
 import { InsightsFollowersSection } from '@/components/business/insights/InsightsFollowersSection';
 import { InsightsPostsSection } from '@/components/business/insights/InsightsPostsSection';
-import { InsightsEngagementSection } from '@/components/business/insights/InsightsEngagementSection';
 import { InsightsReviewsSection } from '@/components/business/insights/InsightsReviewsSection';
 import { InsightsCourseSection } from '@/components/business/insights/InsightsCourseSection';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
@@ -33,7 +35,6 @@ import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { Button } from '@/components/ui/button';
 import { RailChips } from '@/components/ui/RailChips';
 import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
-import { BIZ } from '@/components/business/businessTokens';
 import {
   A, BIZ_BODY,
 } from '@/features/courses/components/holes/analytical/tokens';
@@ -47,7 +48,6 @@ const RANGE_DAYS: Record<DateRange, number> = { '7d': 7, '30d': 30, '90d': 90 };
 const BusinessInsightsPageV2 = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { t } = useTranslation('common');
   const [dateRange, setDateRange] = useState<DateRange>('30d');
 
   useHideBottomNav();
@@ -64,13 +64,29 @@ const BusinessInsightsPageV2 = () => {
     }
   }, [membershipFetched, membershipLoading, membership, business, id, navigate]);
 
+  const rangeLabels: Record<DateRange, string> = { '7d': '7 days', '30d': '30 days', '90d': '90 days' };
+  const rangePicker = (
+    <div className="flex justify-center pb-3">
+      <RailChips
+        options={(['7d', '30d', '90d'] as DateRange[]).map(r => ({ id: r, label: rangeLabels[r] }))}
+        value={dateRange}
+        onChange={(next) => setDateRange(next as DateRange)}
+        ariaLabel="Date range"
+      />
+    </div>
+  );
+
   if (isLoading || !membershipFetched) {
+    // Brief 194 §9 — first open: the mock's loading shapes (state 15).
+    const sk = (width: string, height: number, marginTop: number) => (
+      <i className="ins-sk" data-sk style={{ width, height, marginTop }} />
+    );
     return (
-      <ManagePageShell title="Insights">
-        <div className="space-y-4 px-4 pt-4">
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
+      <ManagePageShell title="Insights" belowTitle={rangePicker}>
+        <div data-insights-loading aria-busy="true">
+          <div className="ins-hero" data-sk-hero>{sk('80%', 24, 0)}{sk('55%', 24, 8)}{sk('45%', 12, 12)}</div>
+          <section className="ins-card" data-sk-card="funnel">{sk('40%', 10, 0)}{sk('100%', 34, 16)}{sk('100%', 34, 16)}{sk('100%', 34, 16)}{sk('100%', 34, 16)}</section>
+          <section className="ins-card" data-sk-card="visits">{sk('40%', 10, 0)}{sk('100%', 110, 16)}</section>
         </div>
       </ManagePageShell>
     );
@@ -100,88 +116,45 @@ const BusinessInsightsPageV2 = () => {
     );
   }
 
-  const rangeLabels: Record<DateRange, string> = { '7d': '7 days', '30d': '30 days', '90d': '90 days' };
   const canPost = !!membership.role && ['owner', 'admin', 'editor'].includes(membership.role);
-
-  const rangePicker = (
-    <div className="flex justify-center pb-3">
-      <RailChips
-        options={(['7d', '30d', '90d'] as DateRange[]).map(r => ({ id: r, label: rangeLabels[r] }))}
-        value={dateRange}
-        onChange={(next) => setDateRange(next as DateRange)}
-        ariaLabel="Date range"
-      />
-    </div>
-  );
+  const days = RANGE_DAYS[dateRange];
+  const openStudio = () => usePostStudioStore.getState().openPostStudio({ actorType: 'business', actorId: business.id });
+  // Brief 194 §8 — exactly one post button. "Post as" lives under the funnel
+  // when nobody saw you; Write a post is offered only once the funnel has
+  // settled with somebody having seen you (or failed, so it draws no button).
+  const canWrite = canPost && (funnelError || (!!funnel && funnel.saw.value > 0));
 
   return (
     <ManagePageShell title="Insights" subtitle={business.name} belowTitle={rangePicker}>
-
-      <div className="mx-auto px-4 md:px-6 py-6 space-y-5 md:space-y-6">
-        {/* ── CB82: headline + "from seen to acted" (replaces OVERVIEW). Draws
-            nothing until the first read settles or if it fails; period
-            switches keep the previous figures. ── */}
+      <div data-insights-page>
+        {/* §1 headline + §2 From seen to acted. Nothing until the first read
+            settles or if it fails; period switches keep the previous figures. */}
         {funnel && !funnelError && (
-          <div className="-mx-4 md:-mx-6 -mt-6">
-            <InsightsFunnel
-              funnel={funnel}
-              businessName={business.name}
-              days={RANGE_DAYS[dateRange]}
-              canPost={canPost}
-              onPost={() => usePostStudioStore.getState().openPostStudio({ actorType: 'business', actorId: business.id })}
-            />
-          </div>
+          <InsightsFunnel funnel={funnel} businessName={business.name} days={days} canPost={canPost} onPost={openStudio} />
         )}
 
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsVisitsSection businessId={business.id} range={dateRange} />
-        </div>
+        {/* §3 Profile visits, with How they found you inside the same card. */}
+        <InsightsVisitsSection businessId={business.id} range={dateRange} />
 
-        {/* ── CB84: YOUR GOLFERS (replaces the permanently locked "Who's
-            viewing you" card). Draws nothing until the audience read settles,
-            nothing at all if it fails, and ignores the 7/30/90 picker. ── */}
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsAudienceSection businessId={business.id} businessName={business.name} />
-        </div>
+        {/* §4 Your posts, holding the engagement figures and followers who saw a post. */}
+        <InsightsPostsSection
+          businessId={business.id}
+          days={days}
+          canPost={canWrite}
+          onPost={openStudio}
+          onOpen={(postId) => navigate(`/post/${postId}`)}
+        />
 
-        {/* ── CB86: FOLLOWERS (replaces AUDIENCE · Follower growth). Draws
-            nothing until the first read settles or if it fails; period
-            switches keep the previous card. ── */}
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsFollowersSection businessId={business.id} businessName={business.name} days={RANGE_DAYS[dateRange]} />
-        </div>
+        {/* §5 Your followers, holding Who they are. */}
+        <InsightsFollowersSection businessId={business.id} businessName={business.name} days={days} />
 
-        {/* ── CB85: YOUR POSTS (replaces CONTENT · Top posts). Draws nothing
-            until the first read settles or if it fails; period switches keep
-            the previous card. ── */}
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsPostsSection
-            businessId={business.id}
-            days={RANGE_DAYS[dateRange]}
-            canPost={canPost}
-            onPost={() => usePostStudioStore.getState().openPostStudio({ actorType: 'business', actorId: business.id })}
-            onOpen={(postId) => navigate(`/post/${postId}`)}
-          />
-        </div>
-
-        {/* ── CB88: ENGAGEMENT (replaces ENGAGEMENT · Engagement rate). Draws
-            nothing until the first read settles, if it fails, or if the
-            business has never posted; period switches keep the previous card. ── */}
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsEngagementSection businessId={business.id} days={RANGE_DAYS[dateRange]} />
-        </div>
-
-        {/* ── CB89: REVIEWS (replaces Reviews & reputation; club-linked only).
-            Draws nothing until the first read settles, if it fails, or if the
-            server says unlinked; period switches keep the previous card. ── */}
+        {/* §6 Reviews (club-linked only). */}
         {business.club_id && (
-          <div className="-mx-4 md:-mx-6 !mt-0">
-            <InsightsReviewsSection businessId={business.id} businessName={business.name} days={RANGE_DAYS[dateRange]} canManage={!!membership.canManage} onNavigate={navigate} />
-          </div>
+          <InsightsReviewsSection businessId={business.id} businessName={business.name} days={days} canManage={!!membership.canManage} onNavigate={navigate} />
         )}
-        <div className="-mx-4 md:-mx-6 !mt-0">
-          <InsightsCourseSection businessId={business.id} businessName={business.name} days={RANGE_DAYS[dateRange]} onNavigate={navigate} />
-        </div>
+
+        {/* §7 On the course (drawn only when the server says available). */}
+        <InsightsCourseSection businessId={business.id} businessName={business.name} days={days} onNavigate={navigate} />
       </div>
     </ManagePageShell>
   );
