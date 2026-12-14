@@ -25,7 +25,7 @@ import { getCityCountry } from '@/lib/locationDisplay';
 import type { BusinessMembership } from '@/hooks/useMyBusinesses';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { shareBusinessProfile, businessProfileShareUrl } from '@/lib/business/shareBusinessProfile';
-import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
+import { canDeleteBusiness } from '@/lib/business/clbhouzAccount';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /* Literal mock values. */
@@ -210,7 +210,7 @@ export function BusinessHomeHeader({
                 >
                   <Share style={{ width: 16, height: 16 }} strokeWidth={1.9} />Share profile
                 </DropdownMenuItem>}
-                {role === 'owner' && !isProtectedBusiness(business.id) && (
+                {canDeleteBusiness(role, business.id) && (
                   <DropdownMenuItem
                     data-menu-item="delete"
                     className="cursor-pointer rounded-none"
@@ -221,7 +221,7 @@ export function BusinessHomeHeader({
                       requestAnimationFrame(() => onRequestDelete({ id: business.id, name: business.name }));
                     }}
                   >
-                    <Trash2 style={{ width: 16, height: 16 }} strokeWidth={1.9} />Delete business profile
+                    <Trash2 style={{ width: 16, height: 16 }} strokeWidth={1.9} />Delete business
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>

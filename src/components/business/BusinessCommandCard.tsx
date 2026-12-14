@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  MoreHorizontal, Eye, Pencil, BarChart3, Flag, Trash2, ShieldCheck, Clock, CheckCircle, Users, ChevronRight, ChevronDown, MapPin, Star,
+  MoreHorizontal, Eye, Pencil, BarChart3, Flag, ShieldCheck, Clock, CheckCircle, Users, ChevronRight, ChevronDown, MapPin, Star,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -25,7 +25,6 @@ import { useBusinessReviews } from '@/hooks/useBusinessReviews';
 import { getCityCountry } from '@/lib/locationDisplay';
 import type { BusinessMembership } from '@/hooks/useMyBusinesses';
 import { BIZ } from './businessTokens';
-import { isProtectedBusiness } from '@/lib/business/clbhouzAccount';
 import { courseCountSuffix } from '@/features/business/claimClub';
 import { mayHaveClubAnalytics, CLUB_ANALYTICS_CATEGORY } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { ClaimYourCourseSheet } from './ClaimYourCourseSheet';
@@ -40,13 +39,6 @@ interface BusinessCommandCardProps {
   expanded?: boolean;
   /** Toggle handler — called when the user taps the summary row / chevron. */
   onToggle?: () => void;
-  /**
-   * Ask the page to open the confirm-delete dialog for this business.
-   * The dialog is hoisted to page level so invalidation-driven eviction of
-   * this card can never race Radix's DismissableLayer cleanup — the classic
-   * "delete-in-a-list-item" body pointer-events freeze.
-   */
-  onRequestDelete?: (input: { id: string; name: string }) => void;
   /**
    * CB66 §5 — render ONLY the expanded body (metrics + MANAGE rows), without
    * the verification line, claim notice/button and View live profile, which
@@ -70,7 +62,6 @@ export function BusinessCommandCard({
   isActive: _isActive = false,
   expanded = false,
   onToggle,
-  onRequestDelete,
   bodyOnly = false,
 }: BusinessCommandCardProps) {
   const navigate = useNavigate();
@@ -112,7 +103,6 @@ export function BusinessCommandCard({
   // fetch and render), bail out cleanly. Placed after hooks so the render order stays stable.
   if (!business) return null;
 
-  const canDelete = role === 'owner' && !isProtectedBusiness(business.id);
   const canManage = role === 'owner' || role === 'admin';
   // Gate on the claim VALUE, never truthiness: a rejected claim must still allow a retry.
   const claimInFlight =
@@ -494,29 +484,6 @@ export function BusinessCommandCard({
                   </>
                 )}
 
-                {canDelete && (
-                  <>
-                    <DropdownMenuSeparator className="my-1" />
-                    <DropdownMenuItem
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        // Close the dropdown BEFORE asking the page to open
-                        // the (hoisted) confirm dialog. Both are Radix modal
-                        // layers — leaving the dropdown mid-close while a
-                        // new layer opens on the same tick is the race that
-                        // strands `pointer-events: none` on <body>.
-                        setDropdownOpen(false);
-                        requestAnimationFrame(() => {
-                          onRequestDelete?.({ id: business.id, name: business.name });
-                        });
-                      }}
-                      className="gap-2.5 cursor-pointer min-h-[44px] text-destructive focus:text-destructive focus:bg-destructive/10"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Delete business profile
-                    </DropdownMenuItem>
-                  </>
-                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </span>
@@ -560,12 +527,6 @@ export function BusinessCommandCard({
       />
 
 
-      {/* NOTE: the confirm dialog is intentionally NOT rendered here. It is
-          hoisted to `MyBusinessesPage` and opened via `onRequestDelete`. When
-          the mutation invalidates and evicts this card, the dialog host is
-          not in the evicted subtree, so Radix's `DismissableLayer` cleanup
-          can complete normally. See `src/lib/radixLockSanitizer.ts` for the
-          belt-and-braces safety net that pairs with this hoist. */}
     </>
   );
 }

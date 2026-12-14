@@ -80,6 +80,7 @@ import { useVerificationEvidence } from '@/components/business/verification/useV
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { listingStatusOf } from '@/features/business-listing/listingStatus';
 import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog';
+import { canDeleteBusiness } from '@/lib/business/clbhouzAccount';
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
 import { clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
 import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
@@ -551,7 +552,7 @@ const BusinessProfilePage: React.FC = () => {
       )}
 
       {listingLocked && (
-        <ListingStatusPanel status={listing as 'pending' | 'rejected'} businessId={business.id} businessName={business.name} userId={user?.id} onDelete={() => setListingDeleteOpen(true)} />
+        <ListingStatusPanel status={listing as 'pending' | 'rejected'} businessId={business.id} businessName={business.name} userId={user?.id} role={membership?.role} onDelete={() => setListingDeleteOpen(true)} />
       )}
       {isClub ? <>
         <ClubYouCard isClub viewerId={user?.id} courses={courses} businessName={business.name} isTeamMember={!!membership} />
@@ -592,7 +593,7 @@ const BusinessProfilePage: React.FC = () => {
         fallbackInitial={avatarInitials}
       />
 
-      {listingLocked && user?.id && <>
+      {listingLocked && user?.id && canDeleteBusiness(membership?.role, business.id) && <>
         <DeleteBusinessDialog open={listingDeleteOpen} onOpenChange={setListingDeleteOpen} businessId={business.id} businessName={business.name} userId={user.id} />
       </>}
 

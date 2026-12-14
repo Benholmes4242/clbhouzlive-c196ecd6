@@ -3,8 +3,9 @@
  *
  * Reads/writes business_accounts.notification_preferences.muted_types.
  * Brief 201: the whole stored object is kept from the read and written back
- * with only muted_types replaced, so keys owned elsewhere (the server reads a
- * 'new_post' mute) survive a tap. A failed read disables the switches rather
+ * with only muted_types replaced, so any key this tab does not own survives a
+ * tap. (A 'new_post' mute is not one of them: the server reads that from the
+ * member's personal settings, never from this business object.) A failed read disables the switches rather
  * than showing them on; a write that updates no row counts as a failure and
  * reverts to the value held before that tap. TOGGLES is the one source of the
  * row wording for both appearances. There is no 'dm' switch (no such notification

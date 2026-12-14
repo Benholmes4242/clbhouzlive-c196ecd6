@@ -27,7 +27,7 @@ const pillBtn = (filled: boolean): React.CSSProperties => ({
   ...(filled ? { background: INK, color: '#0A0A0C', border: 0 } : { background: 'transparent', color: INK, border: '1px solid rgba(255,255,255,0.16)' }),
 });
 
-export function ListingStatusCard({ status, businessId, onFix, onDelete }: { status: Exclude<ListingStatus, 'live'>; businessId: string; onFix: () => void; onDelete: () => void }) {
+export function ListingStatusCard({ status, businessId, onFix, onDelete }: { status: Exclude<ListingStatus, 'live'>; businessId: string; onFix: () => void; /** Brief 202: absent for anyone who may not delete; the button is then not rendered. */ onDelete?: () => void }) {
   const { t } = useTranslation('profile');
   const k = (key: string, defaultValue: string) => t(`businessPending.${key}`, { defaultValue });
   const note = useLatestClaimNote(businessId, status === 'rejected');
@@ -52,7 +52,7 @@ export function ListingStatusCard({ status, businessId, onFix, onDelete }: { sta
       {!pending && (
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
           <button type="button" data-testid="listing-fix" style={pillBtn(true)} onClick={onFix}>{k('fixAgain', 'Fix and send again')}</button>
-          <button type="button" data-testid="listing-delete" style={pillBtn(false)} onClick={onDelete}>{k('deleteProfile', 'Delete profile')}</button>
+          {onDelete && <button type="button" data-testid="listing-delete" style={pillBtn(false)} onClick={onDelete}>{k('deleteProfile', 'Delete business')}</button>}
         </div>
       )}
     </div>
