@@ -102,6 +102,10 @@ function ChipGroup<K extends string>({ label, kind, chips, value, onChange }: {
   );
 }
 
+/* Typed outside JSX: the preview's source tagger cannot parse JSX type arguments. */
+const FilterChipGroup = ChipGroup<FilterKey>;
+const SortChipGroup = ChipGroup<SortKey>;
+
 /* Rating figures follow the canonical display tone; the wash stays structural. */
 function ratingTone(rating: number): { bg: string; fg: string } {
   return { bg: A.SOFT, fg: A.INK };
@@ -640,14 +644,14 @@ export default function BusinessReviewsPage() {
 
           {/* CHIPS — filter group, hairline, sort group (Brief 189 §1) */}
           <div className="mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
-            <ChipGroup<FilterKey> label="Filter" kind="filter" chips={FILTER_CHIPS} value={filter} onChange={setFilter} />
+            <FilterChipGroup label="Filter" kind="filter" chips={FILTER_CHIPS} value={filter} onChange={setFilter} />
             <span
               aria-hidden="true"
               data-review-chip-divider=""
               className="shrink-0"
               style={{ width: 1, height: 18, background: HAIR, margin: '0 4px' }}
             />
-            <ChipGroup<SortKey> label="Sort" kind="sort" chips={SORT_CHIPS} value={sort} onChange={setSort} />
+            <SortChipGroup label="Sort" kind="sort" chips={SORT_CHIPS} value={sort} onChange={setSort} />
           </div>
 
           {/* LIST */}

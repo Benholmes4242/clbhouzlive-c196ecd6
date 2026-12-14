@@ -1,0 +1,44 @@
+$ vite build --mode development
+vite v5.4.10 building for development...
+▲ [WARNING] Duplicate key "shimmer" in object literal [duplicate-object-key]
+
+    tailwind.config.ts:354:4:
+      354 │         'shimmer': {
+          ╵         ~~~~~~~~~
+
+  The original key "shimmer" is here:
+
+    tailwind.config.ts:222:8:
+      222 │         shimmer: {
+          ╵         ~~~~~~~
+
+transforming...
+Browserslist: browsers data (caniuse-lite) is 18 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 145 modules transformed.
+x Build failed in 1.54s
+error during build:
+[vite:esbuild] Transform failed with 1 error:
+/dev-server/src/pages/BusinessReviewsPage.tsx:643:296: ERROR: Expected ">" but found "<"
+file: /dev-server/src/pages/BusinessReviewsPage.tsx:643:296
+
+Expected ">" but found "<"
+641|            {/* CHIPS — filter group, hairline, sort group (Brief 189 §1) */}
+642|            <div data-lov-id="src/pages/BusinessReviewsPage.tsx:642:10" data-lov-name="div"  data-component-path="src/pages/BusinessReviewsPage.tsx" data-component-line="642" data-component-file="BusinessReviewsPage.tsx" data-component-name="div" data-component-content="%7B%22className%22%3A%22mb-3%20flex%20items-center%20gap-2%20overflow-x-auto%20no-scrollbar%22%7D" className="mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
+643|              <ChipGroup data-lov-id="src/pages/BusinessReviewsPage.tsx:643:12" data-lov-name="ChipGroup"  data-component-path="src/pages/BusinessReviewsPage.tsx" data-component-line="643" data-component-file="BusinessReviewsPage.tsx" data-component-name="ChipGroup" data-component-content="%7B%7D"<FilterKey> label="Filter" kind="filter" chips={FILTER_CHIPS} value={filter} onChange={setFilter} />
+   |                                                                                                                                                                                                                                                                                                          ^
+644|              <span data-lov-id="src/pages/BusinessReviewsPage.tsx:644:12" data-lov-name="span"  data-component-path="src/pages/BusinessReviewsPage.tsx" data-component-line="644" data-component-file="BusinessReviewsPage.tsx" data-component-name="span" data-component-content="%7B%22className%22%3A%22shrink-0%22%7D"
+645|                aria-hidden="true"
+
+    at failureErrorWithLog (/persist/node_modules/vite/node_modules/esbuild/lib/main.js:1472:15)
+    at /persist/node_modules/vite/node_modules/esbuild/lib/main.js:755:50
+    at responseCallbacks.<computed> (/persist/node_modules/vite/node_modules/esbuild/lib/main.js:622:9)
+    at handleIncomingPacket (/persist/node_modules/vite/node_modules/esbuild/lib/main.js:677:12)
+    at Socket.readFromStdout (/persist/node_modules/vite/node_modules/esbuild/lib/main.js:600:7)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:526:3)
+    at Readable.push (node:internal/streams/readable:406:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)
+error: script "build:dev" exited with code 1
