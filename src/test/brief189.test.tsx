@@ -289,8 +289,8 @@ describe('Brief 189 §4 who replied', () => {
     card(review({ response: reply('someone-else') }));
     expect(header().textContent!.replace('Hartwell Heath Golf Club replied', '')).toBe(mine);
     cleanup();
-    card(review({ response: reply('someone-else', { updated_at: daysAgo(0) }) }));
-    expect(header().textContent).toMatch(/^Hartwell Heath Golf Club replied · edited /);
+    card(review({ response: reply('someone-else', { edited_at: daysAgo(0) }) }));
+    expect(header().textContent).toMatch(/^Hartwell Heath Golf Club replied · .+ · edited /);
   });
   it('the header is one line that ends in an ellipsis when it does not fit', () => {
     card(review({ response: reply('someone-else') }), { businessName: 'The Royal and Ancient Example Golf and Country Club of Somewhere' });
