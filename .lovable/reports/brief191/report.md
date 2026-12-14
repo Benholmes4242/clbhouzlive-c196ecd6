@@ -66,7 +66,7 @@ bunx vitest --run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/b
 
 Quarters ran sequentially, each result checked and committed alone before the next began. The resumed snapshot did not contain their working files, but all original Git objects remained available. Each exact committed JSON was restored and separately retained; no rerun or result alteration occurred. Related JSON was likewise retained from the original commit.
 
-Final typecheck: `oj typecheck -b --noEmit`, **exit 0**, `typecheck.txt`. No fresh platform build-errors entry was readable in this resumed turn, so the permitted direct typecheck was used; a fresh development build or visual preview check is not claimed.
+Final typecheck: `oj typecheck -b --noEmit`, **exit 0**, `typecheck.txt`. No fresh platform build-errors entry was readable when the direct typecheck was started. Subsequent platform checks appeared; the final read at 2026-12-14T11:32:29Z is **build OK**. A direct development build or visual preview check in this resumed turn is not claimed.
 
 Mutation evidence: `mutation.txt` records an isolated pre-Brief-191 application restore. The new test module cannot load because the newly introduced Reviews modules do not exist there; **zero cases executed**. This is a load failure, not evidence that all 61 assertions failed individually.
 
