@@ -1,6 +1,9 @@
 /** Brief 24B B3: the owner's status card for a pending or rejected club,
  * directly under the hero action buttons. The rejected body quotes the latest
- * course_claim_requests.admin_note word for word. */
+ * course_claim_requests.admin_note word for word.
+ * Brief 203: the rejected sentence mentions deleting only when onDelete is
+ * given (ListingStatusPanel hands it over only when canDeleteBusiness holds),
+ * so the words and the button always agree. */
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +48,7 @@ export function ListingStatusCard({ status, businessId, onFix, onDelete }: { sta
           <p data-testid="listing-status-body" style={{ margin: '3px 0 0', fontSize: 13, lineHeight: 1.35, color: MUTE }}>
             {pending
               ? k('cardPendingBody', "Only you can see this profile until it's approved. We'll message you as soon as it is.")
-              : <>{note.data ? `\u201C${note.data}\u201D ` : ''}{k('cardRejectedBody', 'Fix your details and send it again, or delete the profile.')}</>}
+              : <>{note.data ? `\u201C${note.data}\u201D ` : ''}{onDelete ? k('cardRejectedBody', 'Fix your details and send it again, or delete the profile.') : k('cardRejectedBodyNoDelete', 'Fix your details and send it again.')}</>}
           </p>
         </div>
       </div>

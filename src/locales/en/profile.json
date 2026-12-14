@@ -202,6 +202,7 @@
     "cardRejectedKicker": "Claim not approved",
     "cardRejectedTitle": "We couldn't confirm this is your club",
     "cardRejectedBody": "Fix your details and send it again, or delete the profile.",
+    "cardRejectedBodyNoDelete": "Fix your details and send it again.",
     "fixAgain": "Fix and send again",
     "deleteProfile": "Delete business",
     "postingLocked": "Posting opens once your claim is approved.",
