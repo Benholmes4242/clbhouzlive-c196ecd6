@@ -63,9 +63,25 @@ export interface SplitItem { id: string; label: string; count: number; last?: bo
 /** Colour by position: 1st, 2nd, 3rd, then the faintest; `last` is always faintest. */
 export const splitTone = (index: number, last = false): string => (last || index >= 3 ? 'x' : String(index));
 export const sharePct = (count: number, total: number): number => (total > 0 ? Math.round((count / total) * 100) : 0);
+/**
+ * Brief 195 — the shares of ONE split, worked out together (largest remainder):
+ * floor each count ÷ total × 100, then hand the leftover points, one each, to
+ * the largest remainders (ties to the earlier row). Always totals exactly 100
+ * when total > 0; every row is 0 when total is 0.
+ */
+export const splitShares = (counts: number[]): number[] => {
+  const total = counts.reduce((n, c) => n + c, 0);
+  if (!(total > 0)) return counts.map(() => 0);
+  const shares = counts.map(c => Math.floor((c * 100) / total));
+  // Integer remainders (count × 100 mod total) keep ties exact.
+  const order = counts.map((c, i) => ({ i, rem: (c * 100) % total })).sort((x, y) => y.rem - x.rem || x.i - y.i);
+  let left = 100 - shares.reduce((n, v) => n + v, 0);
+  for (let k = 0; left > 0; k += 1, left -= 1) shares[order[k % order.length].i] += 1;
+  return shares;
+};
 
 export const SplitBar = ({ items, attr, valueAttr = 'data-value' }: { items: SplitItem[]; attr: string; valueAttr?: string }) => {
-  const total = items.reduce((n, s) => n + s.count, 0);
+  const shares = splitShares(items.map(s => s.count));
   return (
     <>
       <div className="ins-seg" data-split>
@@ -77,7 +93,7 @@ export const SplitBar = ({ items, attr, valueAttr = 'data-value' }: { items: Spl
             <i data-tone={splitTone(i, s.last)} />
             <span>{s.label}</span>
             <b {...{ [valueAttr]: s.id }}>{formatNumber(s.count)}</b>
-            <em data-share={sharePct(s.count, total)}>{sharePct(s.count, total)}%</em>
+            <em data-share={shares[i]}>{shares[i]}%</em>
           </div>
         ))}
       </div>

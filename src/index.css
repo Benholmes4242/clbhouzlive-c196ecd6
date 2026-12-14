@@ -5794,7 +5794,7 @@ em-emoji-picker input:focus {
 .ins-act b { color: var(--team-ink); }
 .ins-pill { flex: none; height: 32px; padding: 0 15px; border-radius: 16px; border: 1px solid rgba(255,255,255,.9); background: none; color: var(--team-ink); font: inherit; font-size: 13px; font-weight: 700; }
 .ins-pill[data-solid] { background: var(--team-ink); color: #0B0B0D; }
-.ins-linkr { margin-top: 14px; padding: 12px 6px 1px; border: 0; border-top: 1px solid var(--team-hairline); background: none; width: 100%; display: flex; justify-content: space-between; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--team-ink); }
+.ins-linkr { margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--team-hairline); background: none; width: 100%; display: flex; justify-content: space-between; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--team-ink); }
 .ins-linkr > span:last-child { color: rgba(248,250,252,.45); }
 .ins-sk { display: block; background: var(--team-hairline); border-radius: 8px; }
 
