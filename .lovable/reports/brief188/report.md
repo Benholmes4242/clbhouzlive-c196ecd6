@@ -20,7 +20,7 @@ Deleted (3):
 - `cb74TeamFixes.test.tsx` "an invite expiring -1 day from now retains its row in the CB77 invites card" (the `[-1, 'expired']` row of the `it.each`): `expect(r).toBeTruthy()`. §4: an expired invite has no row in that card.
 - `cb77TeamInvites.test.tsx` "hidden for expired invites": `openMenu('dead')`. §4: an expired invite has no row, so no menu.
 
-Renamed and rewritten (9):
+Renamed and rewritten (10):
 - `brief186` "renders exactly the markup it rendered before the line was extracted" → "renders the day-grouped markup": expected `outerHTML` replaced with the day-grouped markup (§6).
 - `brief186` "the compact short-name variant of your own never-posted line uses the self wording too" → "a long business name is shown in full on your own never-posted line": expects `"You · haven't posted as Royal Example Golf Club yet"` (§3).
 - `brief187` "the probe still holds the sentence alone, so the fit is measured as before plus the link" → "there is no hidden probe: the sentence and the link appear once": `expect(row('eve').querySelector('.team-list-probe')).toBeNull();` (§3).
@@ -39,7 +39,7 @@ Rewritten, name kept (9):
 - `brief186` "the counts line is unchanged for you and for others": reads the line instead of the probe (§3).
 - `cb78` "rows and marks exactly as listed" and the four "highlights the owner / admin / editor / analyst viewer's own column" cases: one added line opening the roles row; assertions unchanged (§5).
 
-(The rename list above holds ten entries because cb78's note case is both renamed and rewritten; 3 deleted + 10 renamed + 9 name-kept = 22.)
+3 deleted + 10 renamed + 9 name-kept = 22.
 
 New `src/test/brief188.test.tsx`: 60 cases. Mutation check (`mutation.txt`): against the commit before the build the file cannot load, so 0 of 60 pass without the build.
 
