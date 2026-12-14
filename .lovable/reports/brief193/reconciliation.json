@@ -1,0 +1,49 @@
+{
+  "before": {
+    "tests": 14277,
+    "files": 1149,
+    "source": "brief192 s1-s4"
+  },
+  "after": {
+    "tests": 14301,
+    "files": 1150,
+    "source": "brief193 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief193.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief193.test.tsx": {
+      "before": 0,
+      "after": 24,
+      "removed": [],
+      "added": [
+        "Brief 193 identity explicit identity never reads the session",
+        "Brief 193 identity explicit null never reads the session",
+        "Brief 193 identity no session still inserts null",
+        "Brief 193 identity omitted userId inserts the current session golfer",
+        "Brief 193 identity returned session error inserts null even if stale user data exists",
+        "Brief 193 identity thrown session read does not stop the insert",
+        "Brief 193 real English copy Saw includes all four impression sources",
+        "Brief 193 real English copy Somewhere else includes the other ways in",
+        "Brief 193 real English copy county rank names both qualifying thresholds",
+        "Brief 193 session-settled visit StrictMode replay does not duplicate the mounted visit",
+        "Brief 193 session-settled visit another business records one more visit",
+        "Brief 193 session-settled visit loading records nothing; settling records exactly one identified visit",
+        "Brief 193 session-settled visit missing business waits and settled signed-out visit passes explicit null",
+        "Brief 193 session-settled visit same business rerenders including user/source changes do not duplicate",
+        "Brief 193 source-tagged author navigation Creator spotlight preserves business target",
+        "Brief 193 source-tagged author navigation Creator spotlight preserves personal target",
+        "Brief 193 source-tagged author navigation For you business card carries its own-content source",
+        "Brief 193 source-tagged author navigation Loop author button 0 preserves business target",
+        "Brief 193 source-tagged author navigation Loop author button 0 preserves personal target",
+        "Brief 193 source-tagged author navigation Loop author button 1 preserves business target",
+        "Brief 193 source-tagged author navigation Loop author button 1 preserves personal target",
+        "Brief 193 source-tagged author navigation Nearby business carries course_page, never Your posts",
+        "Brief 193 source-tagged author navigation Watch lead preserves business target",
+        "Brief 193 source-tagged author navigation Watch lead preserves personal target"
+      ]
+    }
+  }
+}
