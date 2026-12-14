@@ -394,7 +394,8 @@
 - [x] Four sequential separately committed quarters pass; retained snapshots also committed individually. Every file/case reconciles 14,277 / 1,149 → 14,301 / 1,150, solely brief193 +24/+1; no existing test edits, removals or renames. Final report saved; typecheck exits 0.
 - [ ] Ben: signed-in/device and actual event readback checks.
 
-## Briefs 196 and 197 — Your courses fixes (open)
-- [x] 196 built (`d5533f4a5e`), 16 new tests; 197 built, 6 new tests, two authorised cb92 lines edited.
-- [ ] Waiting on Ben: approve the two-line CB94 edit in `.lovable/reports/brief196/stop.md`.
-- [ ] Then: related checks, s1–s4 (each committed alone), reconciliation from 14,352 / 1,151, reports for 196 and 197.
+## Briefs 196 and 197 — Your courses fixes
+- [x] 196: formatted chip counts, joint split allocation, rank-1 hardest wording; 16 new tests. 197: average tile labels; 6 new tests; two expressly authorised CB92 lines edited.
+- [x] Ben approved the exact two-line CB94 correction; applied without other test edits.
+- [x] One shared final-state run: related 392/392 (26 files); s1–s4 pass, each committed separately. Every file/case reconciles 14,352 / 1,151 → 14,374 / 1,153, solely +16/+1 Brief 196 and +6/+1 Brief 197. Separate reports saved; typecheck exit 0, preview build OK.
+- [ ] Ben: signed-in phone verification for both briefs; no live-backend or fresh picture check performed.

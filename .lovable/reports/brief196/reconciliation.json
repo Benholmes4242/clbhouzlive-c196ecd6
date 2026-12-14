@@ -1,0 +1,61 @@
+{
+  "before": {
+    "tests": 14352,
+    "files": 1151,
+    "source": "brief195 s1-s4"
+  },
+  "after": {
+    "tests": 14374,
+    "files": 1153,
+    "source": "shared Briefs 196 and 197 s1-s4"
+  },
+  "files_added": [
+    "src/test/brief196.test.tsx",
+    "src/test/brief197.test.tsx"
+  ],
+  "files_removed": [],
+  "changed": {
+    "src/test/brief196.test.tsx": {
+      "before": 0,
+      "after": 16,
+      "removed": [],
+      "added": [
+        "Brief 196 \u00a71 \u2014 course chip counts reads \"1,751\" and \"1,594\" for counts 1751 and 1594, labels unchanged",
+        "Brief 196 \u00a72 \u2014 splitShareLabels East Course's How it plays outcomes",
+        "Brief 196 \u00a72 \u2014 splitShareLabels East Course's Who plays here bands",
+        "Brief 196 \u00a72 \u2014 splitShareLabels Insights splitShares is unchanged by its new optional arguments",
+        "Brief 196 \u00a72 \u2014 splitShareLabels a single row is 100%",
+        "Brief 196 \u00a72 \u2014 splitShareLabels a total of 0 labels every row 0%",
+        "Brief 196 \u00a72 \u2014 splitShareLabels howItPlaysShare stays for single values, unchanged",
+        "Brief 196 \u00a72 \u2014 splitShareLabels random splits of 2 to 8 rows with no sub-1% row total exactly 100",
+        "Brief 196 \u00a72 \u2014 splitShareLabels rows under 1% keep today's labels exactly",
+        "Brief 196 \u00a72 \u2014 splitShareLabels the whole rows total 100 minus the rounded share of the sub-1% rows",
+        "Brief 196 \u00a72 \u2014 splitShareLabels ties go to the earlier row",
+        "Brief 196 \u00a72 \u2014 the rendered splits How it plays includes albatross and hole in one in the same split when drawn",
+        "Brief 196 \u00a72 \u2014 the rendered splits How it plays renders the East Course labels",
+        "Brief 196 \u00a72 \u2014 the rendered splits Who plays here renders the East Course labels for every band",
+        "Brief 196 \u00a72 \u2014 the rendered splits the per-hole expanded split renders largest-remainder labels",
+        "Brief 196 \u00a73 \u2014 Card against course wording a rank-1 row reads \"plays hardest\" and a rank-4 row \"plays 4th hardest\""
+      ]
+    },
+    "src/test/brief197.test.tsx": {
+      "before": 0,
+      "after": 6,
+      "removed": [],
+      "added": [
+        "Brief 197 \u2014 85.3 is an average no \"typical\" is written in the page or its sections",
+        "Brief 197 \u2014 85.3 is an average the other two tiles are unchanged",
+        "Brief 197 \u2014 85.3 is an average the word \"typical\" appears nowhere on the page, with a figure",
+        "Brief 197 \u2014 85.3 is an average the word \"typical\" appears nowhere on the page, without a figure",
+        "Brief 197 \u2014 85.3 is an average with a figure the tile reads \"average 18-hole score\"",
+        "Brief 197 \u2014 85.3 is an average without a figure the tile reads \"average 18-hole score, once a full round is in\""
+      ]
+    }
+  },
+  "verification": "One final-state run covering both briefs; no independent intermediate full-suite run.",
+  "this_brief": {
+    "file": "src/test/brief196.test.tsx",
+    "added_cases": 16,
+    "added_files": 1
+  }
+}

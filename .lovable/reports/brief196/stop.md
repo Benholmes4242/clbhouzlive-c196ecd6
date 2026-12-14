@@ -23,6 +23,6 @@ Focused run (29 Your courses and Insights test files): 400 of 401 pass.
 
 The case keeps its name and still checks all four rows' full line and card index.
 
-## Waiting on this answer
+## Resolved
 
-Related checks, quarters s1–s4, reconciliation from 14,352 / 1,151, and the report.
+Ben approved exactly the two proposed lines. Applied in `271120189f`; related checks and four quarters now pass. The original failure above is retained as historical evidence; see `report.md` for final results.
