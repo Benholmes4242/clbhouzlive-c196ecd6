@@ -1,0 +1,125 @@
+{
+ "baseline": {
+  "tests": 14538,
+  "files": 1156
+ },
+ "final": {
+  "tests": 14565,
+  "files": 1157
+ },
+ "added": [
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(admin, b1) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(analyst, b1) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(editor, b1) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(null, b1) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(owner, b1) is true"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(owner, b54c35bf-caa8-4d4f-bd38-e0de8c80ecd7) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test canDeleteBusiness(undefined, b1) is false"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test src/components/business/editor/BusinessEditSettings.tsx reads canDeleteBusiness and holds no owner test of its own"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test src/components/business/home/BusinessHomeHeader.tsx reads canDeleteBusiness and holds no owner test of its own"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test src/features/business-listing/ListingStatusPanel.tsx reads canDeleteBusiness and holds no owner test of its own"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test src/pages/BusinessProfilePage.tsx reads canDeleteBusiness and holds no owner test of its own"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 one ownership test the business page mounts the delete dialog only when canDeleteBusiness holds"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card a rejected listing renders no delete control for admin"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card a rejected listing renders no delete control for editor"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card never offers it for the app's own account, even to its owner"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card renders no delete control when the role is analyst"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card renders no delete control when the role is null"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card renders no delete control when the role is undefined"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card the card alone renders no delete button without an onDelete"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a71 \u2014 rejected-listing card the owner of a rejected listing still sees it, and it asks the page to open the dialog"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a72 \u2014 new_post comment names personal settings, not the business object, as the source"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label no other trigger wording is left in the app"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the My businesses menu item reads Delete business"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the Settings row reads Delete business"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the dialog keeps its title, description and confirm button"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the rejected-listing card reads Delete business"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a74 \u2014 the unused card offers no delete BusinessCommandCard has no delete item, prop or owner test"
+  ]
+ ],
+ "gone": [],
+ "files_added": [
+  "src/test/brief202.test.tsx"
+ ],
+ "files_gone": []
+}

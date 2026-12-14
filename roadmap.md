@@ -428,3 +428,8 @@
 - [x] Related 289/289; s1–s4 committed alone; 14,561/14,561 across 1,156 files; report written.
 - [x] Addendum §7 (four switches, stored dm untouched) and §8 (delete wording); 8 approved test corrections; 14,566/14,566 across 1,156 files.
 - [ ] Signed-in phone check (Ben).
+
+## Brief 202 — delete-dialog authorisation fix and Brief 201 clean-up; report in .lovable/reports/brief202/
+- [x] Items 1–4 built (owner-only Delete on the rejected-listing card via canDeleteBusiness, new_post comment, one label "Delete business", unused card's delete item removed); brief202.test.tsx (27); no existing test changed.
+- [x] Related 1,031/1,031; s1–s4 committed alone; 14,593/14,593 across 1,157 files; report written.
+- [ ] Ben runs the item 5 count and decides; signed-in phone check.
