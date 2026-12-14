@@ -12,7 +12,7 @@ const deleteBusiness = vi.hoisted(() => vi.fn());
 const business = { id: 'b1', name: 'Sample business', category: 'Other', country: null, club_id: null, is_verified: false };
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({
   select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { notification_preferences: { muted_types: [...state.muted] } }, error: null }) }) }),
-  update: (payload: unknown) => { update(payload); return { eq: async (key: string, id: string) => { update(key, id); return { error: state.updateError ? new Error('denied') : null }; } }; },
+  update: (payload: unknown) => { update(payload); return { eq: (key: string, id: string) => { update(key, id); const result = { error: state.updateError ? new Error('denied') : null }; return Object.assign(Promise.resolve(result), { select: async () => ({ data: result.error ? null : [{ id }], error: result.error }) }); } }; },
 }) } }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'viewer' }, loading: false }) }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
