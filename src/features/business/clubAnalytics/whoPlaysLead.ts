@@ -1,3 +1,4 @@
+import { EARLY_DATA_FLOOR } from './constants';
 /** CB96 — Who plays here lead, from handicap_bands in RPC order (lowest index first). Pure. */
 export interface WhoPlaysBandInput { label: string; rounds: number }
 export interface WhoPlaysLead {
@@ -37,3 +38,7 @@ export function whoPlaysLead(bands: WhoPlaysBandInput[]): WhoPlaysLead {
   const y = yb === 'plus' ? 0 : (yb as number);
   return { title, few, line: g > 0 ? { kind: 'share', y, q: Math.round((g / T) * 100) } : { kind: 'none', y } };
 }
+
+/** Brief 198 §9 — under EARLY_DATA_FLOOR rounds the handicap split waits, so no
+ * golfer can be picked out. One rule for the card and for What stands out. */
+export const whoPlaysWithheld = (data: { rounds: number | null | undefined }) => (data.rounds ?? 0) < EARLY_DATA_FLOOR;

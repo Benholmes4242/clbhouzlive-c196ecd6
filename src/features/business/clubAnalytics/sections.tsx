@@ -1,76 +1,47 @@
 import { countInWords } from '@/features/tourhub/components/overview-v3/overviewTokens';
 /**
- * BRIEF_CLUB_ANALYTICS_PAGE_REBUILD — THE SECTIONS OF ONE COURSE BLOCK.
+ * Brief 198 — THE SECTIONS OF ONE COURSE BLOCK (signed-off
+ * your_courses_mock.html). Every section is its own card and draws with the
+ * Insights styles from Brief 194 (.ins-card, kicker row, .ins-title,
+ * .ins-line2, .ins-line, .ins-fine, .ins-mini, .ins-seg/.ins-src, .ins-t,
+ * .ins-hbt, .ins-wait); only what Insights lacks is drawn in .yc-* (index.css).
  *
- * IT READS AS A PAGE, NOT ONE LONG TILE (§1). Every section is its OWN CARD on
- * the canvas — A.PANEL, 1px A.BORDER, 12px radius, 16px padding — with 14px
- * between them. There is no outer container with internal rules.
+ * ORDER (page): hero, What stands out, How it plays, Hole by hole, Card
+ * against course, When they play, Who plays here, Your tees, Records, The
+ * sample. Every figure comes from the one selected-course payload.
  *
- * ORDER, and the order is an argument:
- *   HOW IT PLAYS (CB92), THE SAMPLE, HOLE BY HOLE, WHERE YOUR INDEX DISAGREES,
- *   THE COURSE RECORD,
- *   YOUR TEES, WHEN MEMBERS PLAY, WHO PLAYS HERE, COMPETITION OR SOCIAL.
- * The ladder leads because it is the richest thing that renders on the samples
- * clubs currently have. It is a DIFFICULTY order and nothing on this page
- * measures a stroke index: that check was removed on 29 Sep 2026 because no
- * course on the platform could reach its sample. Never reintroduce
- * stroke-index-verdict language to any section here.
- *
- * FOUR RULES CARRIED FORWARD:
- *   - ZERO IS A FACT. A club with no albatrosses renders 0. The dash is
- *     reserved for "not measured" and nothing else.
- *   - NO INVENTED ROWS, and NO INVENTED TEE NAMES (§6.1). The RPC returns no
- *     tee name on purpose; the yardage IS the label.
+ * RULES CARRIED FORWARD:
+ *   - ZERO IS A FACT. The dash is reserved for "not measured".
+ *   - NO INVENTED ROWS, and NO INVENTED TEE NAMES. The yardage IS the label.
  *   - TWO ROUND COUNTS. `rounds` is every measured round; `complete_rounds` is
  *     rounds carrying all 18 holes. A HOLE figure cites the second.
- *   - SCORING COLOUR COMES FROM THE CANON (§4). red = under par, neutral = over
- *     par. Birdie is NEVER the same colour as Double+.
+ *   - NO MEMBER, ROUND OR SCORE IS NAMED OR SHOWN.
+ *   - SCORING COLOUR COMES FROM THE CANON (SC_* tokens). Hole difficulty bars
+ *     keep the slate-to-deep-red ramp. There is no second ramp.
+ *   - ONE VERDICT. Card against course, the circled stroke indexes in Hole by
+ *     hole and the Card row of What stands out all read the SAME buildSiLadder
+ *     result; nothing here recomputes a threshold.
  */
-import { whoPlaysLead } from './whoPlaysLead';
+import { whoPlaysLead, whoPlaysWithheld } from './whoPlaysLead';
+import { courseKpis } from './courseHero';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  A, SANS, FIGS, NUM, LABEL, Panel, BIZ_LABEL, BIZ_BODY, bizFigure,
-  BIZ_INSET, difficultyRampColor, difficultyRampStop, RAMP_TOPAR, TOPAR_RED, toParParts,
-} from '@/features/courses/components/holes/analytical/tokens';
+import { difficultyRampColor, RAMP_TOPAR, toParParts } from '@/features/courses/components/holes/analytical/tokens';
 import {
   SC_BIRDIE_DARK, SC_EAGLE_DARK, SC_ALBATROSS_DARK, SC_ACE_DARK,
   SC_PAR_DARK, SC_BOGEY_DARK, SC_DOUBLE_DARK,
 } from '@/features/courses/components/holes/_constants';
-import { PCT_MIN_N, MIN_BAR_PCT } from './constants';
-import RailChips from '@/components/ui/RailChips';
+import { EARLY_DATA_FLOOR } from './constants';
 import { buildSiLadder, SI_PLACES_GATE } from '@/features/courses/_shared/siLadderRules';
 import { ordinal } from '@/lib/text/numbers';
 import { fmtToPar } from '@/features/courses/_shared/holes/formatToPar';
 import type { ClubCourseAnalytics, ClubAnalyticsTee } from './types';
 import { sortTees } from './tees';
-import { inkWithAlpha } from '@/lib/tokens/surfaces';
-import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
-import { SURFACE } from '@/lib/tokens/surface';
-import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
-import { weekRoom } from './courseLead';
-import { splitShares } from '@/components/business/insights/insightsUi';
-import './teeSheet.css';
+import { latestRoundLabel, weekRoom } from './courseLead';
+import { Kicker, splitShares } from '@/components/business/insights/insightsUi';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-
-
-
-/** A share below PCT_MIN_N is an absolute, not a percentage. */
-function share(count: number, total: number): string {
-  if (total < PCT_MIN_N) return fmt(count);
-  const pct = (count / total) * 100;
-  if (count === 0) return '0%';
-  return pct >= 1 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
-}
-
-function monthYear(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-}
+const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function dayMonthYear(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -79,7 +50,7 @@ function dayMonthYear(iso: string | null | undefined): string | null {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** Whole years elapsed since a date, for the "has stood since" phrasing. */
+/** Whole years elapsed since a date, for the "has stood" phrasing. */
 function yearsSince(iso: string | null | undefined): number | null {
   if (!iso) return null;
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -87,203 +58,192 @@ function yearsSince(iso: string | null | undefined): number | null {
   return (Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000);
 }
 
-/* §1a — EVERY SECTION IS ITS OWN CARD. 12px radius, not the 16 the generic
-   Panel carries: this page sits card-on-canvas and a softer corner reads as
-   one tile again. */
-const CARD: React.CSSProperties = { borderRadius: 12, padding: 16 };
-
-const Inset: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
-  <div style={{ ...BIZ_INSET, padding: 14, ...style }}>{children}</div>
-);
-
-const Body: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
-  <p style={{ ...BIZ_BODY, margin: 0, ...style }}>{children}</p>
-);
-
-/** ONE WAY OF FORMATTING A COUNT. A null cannot find a gap (§1). */
-const fmt = (v: number | null | undefined) => (v ?? 0).toLocaleString();
-
+/** ONE WAY OF FORMATTING A COUNT. A null cannot find a gap. */
+const fmt = (v: number | null | undefined) => (v ?? 0).toLocaleString('en-GB');
 const roundsLabel = (n: number | null | undefined) => `${fmt(n)} ${n === 1 ? 'round' : 'rounds'}`;
 
-/* ─────────────────── WHERE YOUR INDEX DISAGREES ─────────────────── */
+/** Card against course keeps its two inks: a harder hole in ink, an easier one muted. */
+const INK = '#F8FAFC';
+const MUTE = 'rgba(248,250,252,0.62)';
 
-/**
- * BRIEF_SI_LADDER_SHARED §0 — THIS SECTION IS NOW A THIN WRAPPER.
- *
- * The ladder, and the rule behind it, moved to `_shared/siLadderRules.ts` and
- * `_shared/SiLadder.tsx` so the course detail Course tab renders THE SAME chart
- * from THE SAME verdict. The same course must never show different flags on the
- * two pages, which is exactly what two copies of a threshold produce.
- *
- * WHAT CHANGED IN THE RULE, and it is worth knowing here: the shots gate is no
- * longer a fixed 0.10. It is MAX(0.05, sd/3) of this course's own spread of
- * avg_to_par, so a flat course is judged no more harshly than a dramatic one.
- * At Sundridge Park East that yields 0.067 and the flagged set is unchanged.
- *
- * places_gap AND shots_gap FROM THE RPC ARE NO LONGER READ. The helper computes
- * both from stroke_index and avg_to_par, which every hole row already carries.
- * The columns remain on `get_club_course_analytics` — dropping them is another
- * SQL pass — but nothing in the client touches them. Do not wire them back in.
- *
- * ELIGIBILITY: 100 measured rounds on the course. Under that the helper returns
- * null and this renders NOTHING — no empty state, no greyed chart. The section
- * appears by itself once the course crosses the line. That is why the old "your
- * card declares no stroke index" panel is gone too: a club with no declared
- * index has no ladder to show, and an explanation of an absent chart is noise.
- */
-/** CB94: club-only list presentation. The shared helper alone owns flags and
- * eligibility; the course-detail SiLadder chart and its rule remain untouched.
- * Render only flagged rows, shotsFloor and rounds from its result.
- */
+/** The Insights sub-heading (.ins-mini), kept a real heading for assistive technology. */
+const SubHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => <h4 className="ins-mini" data-sub-head style={{ marginBottom: 0 }}>{children}</h4>;
+
+/** A right-hand kicker part, in the kicker row's own dim style. */
+const Aside: React.FC<{ children: React.ReactNode; testId?: string }> = ({ children, testId }) => <span data-testid={testId}>{children}</span>;
+
+/* ─────────────────── CHARTS (one panel style) ─────────────────── */
+
+interface ChartColumn { key: string | number; value: number; axis: string; hl?: boolean; partial?: boolean; social?: number; competition?: number }
+/** §6.3 — bar height is proportional to the value, the tallest at 80% of the
+ * 110px area. A stacked column carries social at the bottom and competition
+ * above it; a partial column is drawn hollow. */
+const ColumnChart: React.FC<{ name: string; columns: ChartColumn[]; stacked?: boolean; columnTestId?: string }> = ({ name, columns, stacked = false, columnTestId }) => {
+  const max = Math.max(1, ...columns.map(c => c.value));
+  return (
+    <div className="yc-chart" data-testid={`${name}-chart`} data-stacked={stacked || undefined}>
+      <div className="yc-cols">
+        {columns.map(c => {
+          const height = `${(c.value / max) * 80}%`;
+          const tone = c.partial ? 'partial' : c.hl ? 'busiest' : 'ordinary';
+          return (
+            <div key={c.key} className="yc-col" data-testid={columnTestId} data-column={c.key} data-year={name === 'year' ? c.key : undefined} data-tone={tone} data-value={c.value}>
+              <span className="yc-bn" data-hl={c.hl || undefined}>{fmt(c.value)}</span>
+              {stacked ? (
+                <div className="yc-stk" data-bar style={{ height, minHeight: c.value > 0 ? 3 : 0 }}>
+                  {(c.competition ?? 0) > 0 && <i data-seg="competition" style={{ flexGrow: c.competition }} />}
+                  {(c.social ?? 0) > 0 && <i data-seg="social" style={{ flexGrow: c.social }} />}
+                </div>
+              ) : (
+                <i className="yc-b" data-bar data-hl={c.hl || undefined} data-part={c.partial || undefined} style={{ height, minHeight: c.value > 0 ? 3 : 0 }} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="yc-axis">{columns.map(c => <span key={c.key}>{c.axis}</span>)}</div>
+    </div>
+  );
+};
+
+/* ─────────────────── CARD AGAINST COURSE ─────────────────── */
+
+/** CB94 / Brief 198 §8: club-only list presentation. The shared helper alone
+ * owns flags and eligibility (100 full rounds; under that this renders
+ * nothing); the course-detail SiLadder chart and its rule remain untouched.
+ * This is a difficulty order across every handicap, never a stroke index. */
 export const IndexDisagreesSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const { t } = useTranslation();
   const ladder = buildSiLadder(data.holes ?? [], data.complete_rounds);
   if (!ladder) return null;
   const count = ladder.flagged.length;
-  // Close-out 3: words under 10 via the shared countInWords (tourhub countWords);
-  // the singular key carries its own "One"; plural selection stays on count.
+  // Words under 10 via the shared countInWords; plural selection stays on count.
   const words = count < 10 ? countInWords(count, (k, o) => t(k, { ...o, ns: 'tourhub' })) : String(count);
-  const title = count === 0 ? 'Every hole plays close to where your card puts it'
+  const title = count === 0 ? 'Every hole plays close to its stroke index'
     : t('business.clubAnalytics.indexDisagrees.title', { count, words });
   const fine = 'This is a difficulty order across every handicap, not a stroke index, which ranks where a higher handicapper needs a shot.';
   return (
-    <section data-testid="card-against-course" style={{ background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS, ...FIGS }}>
-      <div data-eyebrow="sections-1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', ...SECTION_EYEBROW, color: HIP.INK }}>
-        <span>CARD AGAINST COURSE</span>
-        <span style={{ letterSpacing: '0.12em', color: HIP.DIM }}>{fmt(ladder.rounds)} FULL ROUNDS</span>
-      </div>
-      <h3 style={{ margin: `${SECTION_TITLE_GAP}px 0 0`, ...SECTION_TITLE, color: HIP.INK }}>{title}</h3>
-      {count === 0 ? <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>No hole sits {SI_PLACES_GATE} or more places, and a meaningful share of a shot, away from its stroke index.</p>
-        : (['harder', 'easier'] as const).map(direction => {
-          const rows = ladder.flagged.filter(row => row.direction === direction).sort((a, b) => a.measuredRank - b.measuredRank);
-          if (rows.length === 0) return null;
-          return <div key={direction} data-testid={`card-group-${direction}`}>
-            <h4 style={{ margin: '14px 0 0', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: HIP.DIM }}>{rows.length === 1 ? `Plays ${direction} than its card` : `Play ${direction} than their card`}</h4>
-            {rows.map((row, i) => <div key={row.holeNo} data-testid="card-against-row" data-hole={row.holeNo} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, padding: '9px 0', borderTop: i === 0 ? undefined : `1px solid ${A.SOFT}` }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: HIP.INK }}>Hole {row.holeNo} plays {row.measuredRank === 1 ? 'hardest' : `${ordinal(row.measuredRank)} hardest`}</div>
-                <div style={{ marginTop: 2, fontSize: 11.5, color: HIP.DIM }}>Your card makes it {row.strokeIndex}</div>
-              </div>
-              <div style={{ alignSelf: 'center', textAlign: 'right' }}>
-                <div data-testid="card-shots" style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: direction === 'harder' ? HIP.INK : HIP.MUTE }}>{fmtToPar(row.shotsGap, 2)}</div>
-                <div style={{ marginTop: 1, fontSize: 10.5, fontWeight: 600, color: HIP.DIM }}>shots</div>
-              </div>
-            </div>)}
-          </div>;
-        })}
-      <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.45, color: HIP.DIM }}>{count > 0 ? `The shots figure is how much harder or easier the hole plays than a hole at its card position usually does here. A hole is listed when it sits ${SI_PLACES_GATE} or more places from its card and at least ${ladder.shotsFloor.toFixed(2)} of a shot away. ` : ''}{fine}</p>
+    <section className="ins-card" data-testid="card-against-course" data-yc-card="card">
+      <Kicker left="Card against course" right={<Aside>{fmt(ladder.rounds)} full rounds</Aside>} />
+      <h3 className="ins-title">{title}</h3>
+      {count === 0 ? <p className="ins-line2">No hole sits {SI_PLACES_GATE} or more places, and a meaningful share of a shot, from its card.</p>
+        : <>
+          {(['harder', 'easier'] as const).map(direction => {
+            const rows = ladder.flagged.filter(row => row.direction === direction).sort((a, b) => a.measuredRank - b.measuredRank);
+            if (rows.length === 0) return null;
+            return <div key={direction} data-testid={`card-group-${direction}`}>
+              <SubHeading>{rows.length === 1 ? `Plays ${direction} than its card` : `Play ${direction} than their card`}</SubHeading>
+              {rows.map((row, i) => <div key={row.holeNo} className="yc-crow" data-first={i === 0 || undefined} data-testid="card-against-row" data-hole={row.holeNo}>
+                <div>
+                  <b>Hole {row.holeNo} plays {row.measuredRank === 1 ? 'hardest' : `${ordinal(row.measuredRank)} hardest`}</b>
+                  <span>Your card makes it {row.strokeIndex}</span>
+                </div>
+                <div data-r>
+                  <strong data-testid="card-shots" style={{ color: direction === 'harder' ? INK : MUTE }}>{fmtToPar(row.shotsGap, 2)}</strong>
+                  <span>shots</span>
+                </div>
+              </div>)}
+            </div>;
+          })}
+          <p className="ins-fine">The shots figure is how much harder or easier the hole plays than a hole at its card position usually does here. A hole is listed when it sits {SI_PLACES_GATE} or more places from its card and at least {ladder.shotsFloor.toFixed(2)} of a shot away. {fine}</p>
+        </>}
     </section>
   );
 };
 
-/* ─────────────────── THE SAMPLE, STATED PLAINLY ─────────────────── */
+/* ─────────────────── THE SAMPLE ─────────────────── */
 
-/** CB98: the sample closes the page and absorbs year-on-year coverage and the
- * competition split. It reads only the selected payload. */
-const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export function sampleFinePrint(data: ClubCourseAnalytics, partialYear: number | null): string {
-  const out: string[] = [];
-  if (partialYear != null) out.push(`${partialYear} so far, drawn hollow.`);
-  const r = data.rounds ?? 0; const c = data.complete_rounds ?? 0;
-  if (r === 1) out.push(c >= 1 ? 'The one round carries all 18 holes, and the hole figures come from it.' : 'The one round does not carry all 18 holes yet.');
-  else if (c === 0) out.push(`None of the ${fmt(r)} rounds carries all 18 holes yet.`);
-  else out.push(`${fmt(c)} of the ${fmt(r)} rounds carry all 18 holes, and the hole figures come from those.`);
-  if (data.competition) out.push(`${fmt(data.competition.competition)} were competition rounds and ${fmt(data.competition.social)} social.`);
-  return out.join(' ');
+/** §12 — the fine print exists only for a year still in progress. */
+export function sampleFinePrint(years: ClubCourseAnalytics['years']): string | null {
+  const sorted = [...(years ?? [])].sort((a, b) => a.year - b.year);
+  const partial = sorted.find(y => y.partial);
+  if (!partial) return null;
+  const lastComplete = sorted.filter(y => !y.partial).at(-1);
+  return `${partial.year} so far, drawn hollow.${lastComplete ? ` ${lastComplete.year} is the last complete year.` : ''}`;
 }
 
-export const SampleSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
+/** §12 — "grown every year" only when every complete year holds at least the
+ * year before's rounds, and there are two complete years to compare. */
+export function sampleTitle(years: ClubCourseAnalytics['years']): string {
+  const complete = [...(years ?? [])].filter(y => !y.partial).sort((a, b) => a.year - b.year);
+  const grown = complete.length >= 2 && complete.every((y, i) => i === 0 || y.rounds >= complete[i - 1].rounds);
+  return grown ? `Your data has grown every year since ${complete[0].year}` : 'Rounds by year';
+}
+
+/** CB98 / Brief 198 §12: the sample closes the page. Golfers, rounds and the
+ * first year now live in the hero. It reads only the selected payload. */
+export const SampleSection: React.FC<{ data: ClubCourseAnalytics; now?: Date }> = ({ data, now }) => {
   const fr = data.first_round ? new Date(`${data.first_round.slice(0, 10)}T00:00:00Z`) : null;
-  const ok = fr && !Number.isNaN(fr.getTime());
-  const since = ok ? `${FULL_MONTHS[fr!.getUTCMonth()]} ${fr!.getUTCFullYear()}` : null;
+  const since = fr && !Number.isNaN(fr.getTime()) ? `${FULL_MONTHS[fr.getUTCMonth()]} ${fr.getUTCFullYear()}` : null;
+  const latest = latestRoundLabel(data.last_round, now);
   const years = [...(data.years ?? [])].sort((a, b) => a.year - b.year);
   const bars = years.length >= 2;
-  const partial = bars ? years.find(y => y.partial) ?? null : null;
-  const complete = years.filter(y => !y.partial);
-  const top = complete.length ? complete.reduce((b, y) => (y.rounds > b.rounds ? y : b)) : null;
-  const max = Math.max(1, ...years.map(y => y.rounds));
-  const lead = 'Every golfer who connects their handicap adds their rounds here';
-  const line = bars ? `${lead}${since ? `, back to ${since}` : ''}, so each year holds more:` : `${lead}${since ? `, back to ${since}` : ''}.`;
-  const cells = [
-    { figure: fmt(data.members), label: 'Golfers' },
-    { figure: fmt(data.rounds), label: 'Rounds' },
-    { figure: ok ? String(fr!.getUTCFullYear()) : '–', label: 'Since' },
+  const lastComplete = years.filter(y => !y.partial).at(-1) ?? null;
+  const fine = bars ? sampleFinePrint(years) : null;
+  const tiles = [
+    { id: 'full', figure: fmt(data.complete_rounds), label: 'full 18-hole rounds, behind every hole figure' },
+    ...(data.competition ? [
+      { id: 'competition', figure: fmt(data.competition.competition), label: 'competition rounds' },
+      { id: 'social', figure: fmt(data.competition.social), label: 'social rounds' },
+    ] : []),
   ];
   return (
-    <section data-testid="sample" style={{ background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS }}>
-      <div data-eyebrow="sections-2" style={{ ...SECTION_EYEBROW, color: HIP.INK }}>The sample</div>
-      <div style={{ marginTop: 12, background: HIP.TILE, borderRadius: 13, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
-        {cells.map((c, i) => (
-          <div key={c.label} data-testid="sample-cell" style={{ padding: '11px 8px', textAlign: 'center', borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.06)' : undefined }}>
-            <div data-testid="sample-figure" style={{ fontSize: 19, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: HIP.INK }}>{c.figure}</div>
-            <div style={{ marginTop: 2, fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: HIP.DIM }}>{c.label}</div>
-          </div>
-        ))}
-      </div>
-      <div data-testid="sample-line" style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>{line}</div>
+    <section className="ins-card" data-testid="sample">
+      <Kicker left="The sample" />
+      <h3 className="ins-title" data-testid="sample-title">{sampleTitle(years)}</h3>
+      <p className="ins-line2" data-testid="sample-line">
+        Every golfer who connects their handicap adds their rounds here{since ? `, back to ${since}` : ''}.{latest && <> Latest round <b>{latest}</b>.</>}
+      </p>
       {bars && (
-        <div className="tee-sheet-inset" data-testid="sample-years">
-          <div className="tee-sheet-bars">{years.map(y => {
-            const tone = y.partial ? 'partial' : top && y.year === top.year ? 'busiest' : 'ordinary';
-            const h = Math.max(3, (y.rounds / max) * 56);
-            return (
-              <div key={y.year} className="tee-sheet-column" data-testid="sample-year" data-year={y.year} data-tone={tone}>
-                <div className="tee-sheet-count" style={tone === 'busiest' ? { color: HIP.INK } : undefined}>{fmt(y.rounds)}</div>
-                <div className="tee-sheet-bar" style={{ height: h, background: tone === 'busiest' ? HIP.INK : tone === 'partial' ? 'transparent' : 'rgba(248,250,252,0.28)', ...(tone === 'partial' ? { border: '1px dashed rgba(248,250,252,0.42)', borderBottom: 'none', boxSizing: 'border-box' } : null) }} />
-              </div>
-            );
-          })}</div>
-          <div className="tee-sheet-axis">{years.map(y => <span key={y.year}>{String(y.year).slice(2)}</span>)}</div>
+        <div data-testid="sample-years">
+          <ColumnChart name="year" columnTestId="sample-year"
+            columns={years.map(y => ({ key: y.year, value: y.rounds, axis: String(y.year).slice(2), partial: !!y.partial, hl: !y.partial && lastComplete?.year === y.year }))} />
         </div>
       )}
-      <div data-testid="sample-fine" style={{ marginTop: 10, fontSize: 11.5, lineHeight: 1.45, color: HIP.DIM }}>{sampleFinePrint(data, partial?.year ?? null)}</div>
+      <div className="yc-tiles3" data-count={tiles.length}>
+        {tiles.map(tile => <div key={tile.id} className="ins-t" data-testid="sample-tile" data-tile={tile.id}><b>{tile.figure}</b><span>{tile.label}</span></div>)}
+      </div>
+      {fine && <p className="ins-fine" data-testid="sample-fine">{fine}</p>}
     </section>
   );
 };
 
 /* ─────────────────── HOLE BY HOLE ─────────────────── */
 
-/**
- * §3 — HOLE BY HOLE TAKES THE DIFFICULTY RAMP, the same one the course detail
- * page uses. Tinted across the 18 avg_to_par values, min to max. There is NO
- * second ramp.
- *
- * §6.5 — HOLE AND PAR GET THEIR OWN GRID COLUMNS. They had collided into
- * "HOLEPAR" at 26px each.
- */
-const CLUB_HOLE_GRID = '30px 34px 30px minmax(0,1fr) 44px';
-
-/** §3 / §4 — the four-way split, in scorecard colours. */
+/** §7 — the four-way split, in scorecard colours. */
 const SPLIT_TIERS = [
-  { key: 'birdie_plus' as const, label: 'Birdie +', colour: SC_BIRDIE_DARK },
+  { key: 'birdie_plus' as const, label: 'Birdie or better', colour: SC_BIRDIE_DARK },
   { key: 'par_count' as const, label: 'Par', colour: SC_PAR_DARK },
   { key: 'bogey' as const, label: 'Bogey', colour: SC_BOGEY_DARK },
-  { key: 'double_plus' as const, label: 'Double +', colour: SC_DOUBLE_DARK },
+  { key: 'double_plus' as const, label: 'Double or worse', colour: SC_DOUBLE_DARK },
 ];
 
 /**
- * THIS SECTION DESCRIBES THE COURSE. IT DOES NOT AUDIT THE CARD.
- * measured_rank ranks mean strokes over par across ALL handicaps.
- * A stroke index ranks the GAP between the under-9 and 15-and-above
- * bands. Nothing in this app measures that any more. Do not reimplement
- * it here from pooled avg_to_par.
- * Never compare stroke_index to measured_rank here, never highlight
- * a divergence between them, and never word the subline or note so
- * that a reader could take this for a verdict on their card.
- */
-/** CB93: hardest-first is a measured order, never a stroke-index verdict.
- * Existing identity props supply exactly CB91's course label without new reads.
+ * CB93 / Brief 198 §7: hardest-first is a measured order across ALL handicaps.
+ * The table itself never audits the card: a stroke index is circled only where
+ * buildSiLadder — the one rule Card against course renders — flags that hole,
+ * and the fine print says the order is not what a stroke index measures.
  * Null means unmeasured; zero counts remain facts. Only observed numeric means
  * enter the ramp. The expanded hole survives sorting only while still visible.
  */
-export const HoleBySection: React.FC<{ data: ClubCourseAnalytics; businessName?: string; courseCount?: number }> = ({ data, businessName = data.course_name, courseCount = data.club_courses.length || 1 }) => {
-  const [order, setOrder] = React.useState('hardest');
+export const HoleBySection: React.FC<{ data: ClubCourseAnalytics; businessName?: string; courseCount?: number }> = ({ data }) => {
+  const [order, setOrder] = React.useState<'hardest' | 'card'>('hardest');
   const [openHole, setOpenHole] = React.useState<number | null>(null);
   const holes = data.holes ?? [];
   const hasFullRounds = data.complete_rounds > 0 && holes.length > 0;
   React.useEffect(() => {
     if (!hasFullRounds || !holes.some(h => h.hole_no === openHole)) setOpenHole(null);
   }, [holes, openHole, hasFullRounds]);
+
+  if (!hasFullRounds) {
+    return (
+      <section className="ins-card" data-testid="hole-by-hole" data-empty>
+        <Kicker left="Hole by hole" />
+        <h3 className="ins-title">No full rounds yet</h3>
+        <p className="ins-line2">The hole table needs rounds with all 18 holes scored. It fills in as they arrive.</p>
+      </section>
+    );
+  }
 
   const rows = [...holes].sort((a, b) => order === 'hardest'
     ? a.measured_rank - b.measured_rank || a.hole_no - b.hole_no
@@ -295,86 +255,56 @@ export const HoleBySection: React.FC<{ data: ClubCourseAnalytics; businessName?:
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const tFor = (v: number) => hi === lo ? 1 : (v - lo) / (hi - lo);
-  const within = courseNameWithinClub(data.course_name);
-  const courseLabel = courseCount > 1
-    ? (/^the\s/i.test(within) ? within : `the ${within}`)
-    : businessName.trim().replace(/\s+(?:Golf Club|Golf Course|GC)$/i, '').trim();
-  const title = hasFullRounds
-    ? (hardest && easiest ? `Hole ${hardest.hole_no} plays hardest, hole ${easiest.hole_no} easiest` : 'Hole by hole')
-    : 'Hole by hole fills in with the first full round';
-  const kicker: React.CSSProperties = { ...SECTION_EYEBROW, color: HIP.INK };
-  const heading: React.CSSProperties = { fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: HIP.DIM, whiteSpace: 'nowrap' };
+  const flagged = new Set((buildSiLadder(holes, data.complete_rounds)?.flagged ?? []).map(row => row.holeNo));
+  const title = hardest && easiest ? `Hole ${hardest.hole_no} plays hardest, hole ${easiest.hole_no} easiest` : 'Hole by hole';
 
   return (
-    <section data-testid="hole-by-hole" style={{ background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS, ...FIGS }}>
-      <div style={{ ...kicker, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span>HOLE BY HOLE</span>
-        {hasFullRounds && <span style={{ color: HIP.DIM, letterSpacing: '0.12em' }}>{fmt(data.complete_rounds)} FULL ROUNDS</span>}
+    <section className="ins-card" data-testid="hole-by-hole">
+      <Kicker left="Hole by hole" right={<Aside>{fmt(data.complete_rounds)} full rounds</Aside>} />
+      <h3 className="ins-title">{title}</h3>
+      <p className="ins-line2">Shots over par on each hole. Tap a hole for how it is scored.</p>
+      <div className="yc-sort" role="tablist" aria-label="Hole order">
+        {([['hardest', 'Hardest first'], ['card', 'Card order']] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={order === id} onClick={() => setOrder(id)}>{label}</button>
+        ))}
       </div>
-      <h3 style={{ margin: `${SECTION_TITLE_GAP}px 0 0`, ...SECTION_TITLE, color: HIP.INK }}>{title}</h3>
-      <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>
-        {hasFullRounds
-          ? `Strokes over par per hole, ${order === 'hardest' ? 'hardest first' : 'in card order'}. Tap a hole for its birdies, pars and bogeys.`
-          : `Each hole is measured from rounds that carry all 18 holes. ${courseLabel} has ${roundsLabel(data.rounds)} so far, none with every hole.`}
-      </p>
-      {hasFullRounds && <>
-        <RailChips options={[{ id: 'hardest', label: 'Hardest first' }, { id: 'card', label: 'Card order' }]} value={order} onChange={setOrder} ariaLabel="Hole order" style={{ marginTop: 12 }} />
-        <div data-testid="hole-table-head" style={{ display: 'grid', gridTemplateColumns: CLUB_HOLE_GRID, gap: 8, marginTop: 12, paddingBottom: 6 }}>
-          {['Hole', 'Par', 'SI', 'Over par', ''].map((label, i) => <span key={i} style={{ ...heading, textAlign: i < 3 ? 'center' : 'left', ...(i === 0 ? { transform: 'scaleX(0.9)' } : {}) }}>{label}</span>)}
-        </div>
-        {rows.map(h => {
-          const parts = toParParts(h.avg_to_par);
-          const t = parts ? tFor(h.avg_to_par) : null;
-          const open = openHole === h.hole_no;
-          const holeTotal = h.birdie_plus + h.par_count + h.bogey + h.double_plus;
-          const holeShares = open ? splitShareLabels(SPLIT_TIERS.map(tier => h[tier.key])) : [];
-          return <div key={h.hole_no}>
-            <button type="button" aria-label={`Hole ${h.hole_no}`} aria-expanded={open} onClick={() => setOpenHole(open ? null : h.hole_no)} style={{ display: 'grid', gridTemplateColumns: CLUB_HOLE_GRID, gap: 8, alignItems: 'center', width: '100%', padding: '6px 0', border: 'none', borderTop: `1px solid ${A.SOFT}`, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: SANS, ...FIGS }}>
-              <span style={{ fontSize: 13.5, fontWeight: 700, color: HIP.INK, textAlign: 'center' }}>{h.hole_no}</span>
-              <span style={{ fontSize: 12.5, color: HIP.MUTE, textAlign: 'center' }}>{h.par ?? '—'}</span>
-              <span style={{ fontSize: 12.5, color: HIP.MUTE, textAlign: 'center' }}>{h.stroke_index ?? '—'}</span>
-              <span style={{ height: 6, borderRadius: 3, background: A.SOFT, display: 'block', overflow: 'hidden' }}>
-                {t != null && <i style={{ display: 'block', height: '100%', width: `${Math.max(4, t * 100)}%`, background: difficultyRampColor(t) }} />}
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: parts?.tone ?? HIP.INK, textAlign: 'right' }}>{parts?.text ?? '—'}</span>
-            </button>
-            {open && <div data-testid="hole-inset" style={{ margin: '2px 0 8px', background: HIP.TILE, borderRadius: 12, padding: 12 }}>
-              <div style={{ ...kicker, letterSpacing: '0.14em' }}>HOLE {h.hole_no}{h.yards == null ? '' : ` · ${fmt(h.yards)} YD`} · {fmt(holeTotal)} ROUNDS</div>
-              <div data-testid="hole-split-bar" style={{ display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', gap: 2, marginTop: 10 }}>
-                {SPLIT_TIERS.map(tier => {
-                  const count = h[tier.key];
-                  return count > 0 && <i key={tier.key} style={{ flexBasis: `${Math.max(MIN_BAR_PCT, count / holeTotal * 100)}%`, flexShrink: 1, background: tier.colour }} />;
-                })}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 40px', rowGap: 5, columnGap: 10, marginTop: 8, fontSize: 12, alignItems: 'baseline' }}>
-                {SPLIT_TIERS.map((tier, ti) => <React.Fragment key={tier.key}>
-                  <div data-testid="hole-split-row" style={{ display: 'flex', gap: 8, alignItems: 'center', color: HIP.MUTE }}><i style={{ width: 8, height: 8, borderRadius: 2, background: tier.colour }} />{tier.label}</div>
-                  <div style={{ color: HIP.INK, textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmt(h[tier.key])}</div>
-                  <div style={{ color: HIP.DIM, textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums' }}>{holeShares[ti]}</div>
-                </React.Fragment>)}
-              </div>
-            </div>}
-          </div>;
-        })}
-        <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.45, color: HIP.DIM }}>From {fmt(data.complete_rounds)} full rounds, every handicap pooled. This orders holes by how hard they play, which is not what a stroke index measures. A dash means we hold no figure for that hole.</p>
-      </>}
+      <div className="yc-hhead yc-head" data-testid="hole-table-head">
+        <span>Hole</span><span>Par</span><span>SI</span><span>Over par</span><span />
+      </div>
+      {rows.map(h => {
+        const parts = toParParts(h.avg_to_par);
+        const open = openHole === h.hole_no;
+        const width = parts && hi > 0 ? Math.min(100, Math.max(0, (h.avg_to_par / hi) * 100)) : 0;
+        const isFlagged = flagged.has(h.hole_no) && h.stroke_index != null;
+        return <div key={h.hole_no}>
+          <button type="button" className="yc-hrow" aria-label={`Hole ${h.hole_no}`} aria-expanded={open} data-hole={h.hole_no} onClick={() => setOpenHole(open ? null : h.hole_no)}>
+            <b>{h.hole_no}</b>
+            <span>{h.par ?? '—'}</span>
+            <span data-si data-flag={isFlagged || undefined}>{h.stroke_index ?? '—'}</span>
+            <div className="yc-htrack">{parts && <i data-bar style={{ width: `${width}%`, background: difficultyRampColor(tFor(h.avg_to_par)) }} />}</div>
+            <strong>{parts?.text ?? '—'}</strong>
+          </button>
+          {open && <div className="yc-hexp" data-testid="hole-inset">
+            <div className="ins-seg" data-testid="hole-split-bar">
+              {SPLIT_TIERS.map(tier => h[tier.key] > 0 && <i key={tier.key} data-key={tier.key} style={{ flexGrow: h[tier.key], background: tier.colour }} />)}
+            </div>
+            <div className="yc-hgrid">
+              {splitShareLabels(SPLIT_TIERS.map(tier => h[tier.key])).map((label, i) => (
+                <div key={SPLIT_TIERS[i].key} data-testid="hole-split-row"><b>{label}</b><span>{SPLIT_TIERS[i].label}</span></div>
+              ))}
+            </div>
+            <p className="yc-hnote" data-testid="hole-note">
+              Plays {h.measured_rank === 1 ? 'hardest' : `${ordinal(h.measured_rank)} hardest`} of the 18{h.stroke_index == null ? '' : `; the card makes it ${h.stroke_index}`}. From {fmt(data.complete_rounds)} full rounds.
+            </p>
+          </div>}
+        </div>;
+      })}
+      <p className="ins-fine" data-testid="hole-fine">From {fmt(data.complete_rounds)} full rounds, every handicap pooled. A stroke index is circled where the hole plays {SI_PLACES_GATE} or more places from it, as listed in Card against course. This orders holes by how hard they play, which is not what a stroke index measures.</p>
     </section>
   );
 };
 
-/* ─────────────────── HOW IT PLAYS (CB92) ─────────────────── */
-
-/**
- * CB92 — HOW IT PLAYS replaces the old verdict strip and "What gets made here".
- * Three tiles that read on their own, then one scoring split best to worst in
- * the scorecard colours. Reads only the existing ClubCourseAnalytics payload.
- * Under 50 rounds the card is identical: nothing is hidden for being small.
- * The outcome split inside HoleBySection is NOT this one and is untouched.
- */
-const HIP = {
-  CARD: '#17171B', LINE: 'rgba(255,255,255,0.08)', TILE: '#1E1E23',
-  INK: '#F8FAFC', MUTE: 'rgba(248,250,252,0.62)', DIM: 'rgba(248,250,252,0.42)',
-} as const;
+/* ─────────────────── HOW IT PLAYS ─────────────────── */
 
 export interface HowItPlaysOutcome { key: string; label: string; count: number; colour: string }
 
@@ -405,6 +335,9 @@ export function splitShareLabels(counts: number[]): string[] {
   return counts.map((c, i) => (small[i] ? howItPlaysShare(c, total) : `${whole[k++]}%`));
 }
 
+/** §5 — the title names the largest of Birdie, Par, Bogey, Double or worse; ties to the earlier. */
+const COMMON_ORDER = ['birdie', 'par', 'bogey', 'double_plus'];
+
 export function howItPlaysModel(data: ClubCourseAnalytics) {
   const o = data.outcomes ?? { ace: 0, albatross: 0, eagle: 0, birdie: 0, par: 0, bogey: 0, double_plus: 0 };
   const total = data.outcomes_total ?? 0;
@@ -415,7 +348,7 @@ export function howItPlaysModel(data: ClubCourseAnalytics) {
     { key: 'birdie', label: 'Birdie', count: o.birdie ?? 0, colour: SC_BIRDIE_DARK, optional: false },
     { key: 'par', label: 'Par', count: o.par ?? 0, colour: SC_PAR_DARK, optional: false },
     { key: 'bogey', label: 'Bogey', count: o.bogey ?? 0, colour: SC_BOGEY_DARK, optional: false },
-    { key: 'double_plus', label: 'Double +', count: o.double_plus ?? 0, colour: SC_DOUBLE_DARK, optional: false },
+    { key: 'double_plus', label: 'Double or worse', count: o.double_plus ?? 0, colour: SC_DOUBLE_DARK, optional: false },
   ];
   const rows = all.filter((r) => !r.optional || r.count > 0).map(({ optional: _o, ...r }) => r);
   const zeros = all.filter((r) => r.optional && r.count <= 0).map((r) => r.label.toLowerCase());
@@ -424,99 +357,59 @@ export function howItPlaysModel(data: ClubCourseAnalytics) {
       : zeros.length === 1 ? `No ${zeros[0]} here yet.`
       : zeros.length === 2 ? `No ${zeros[0]} or ${zeros[1]} here yet.`
       : 'No hole in one, albatross or eagle here yet.';
-
-  const avg = data.avg_gross == null
-    ? { figure: '–', label: 'average 18-hole score, once a full round is in' }
-    : { figure: Number(data.avg_gross).toFixed(1), label: 'average 18-hole score' };
-
-  const better = (o.par ?? 0) + (o.birdie ?? 0) + (o.eagle ?? 0) + (o.albatross ?? 0) + (o.ace ?? 0);
-  const parOrBetter = { figure: total > 0 ? `${Math.round((better / total) * 100)}%` : '–', label: 'of holes made in par or better' };
-
-  const rank1 = (data.holes ?? []).find((h) => h.measured_rank === 1);
-  const hardest = (data.complete_rounds ?? 0) <= 0 || !rank1
-    ? { figure: '–', label: 'hardest hole, once a full round is in' }
-    : {
-      figure: String(rank1.hole_no),
-      label: rank1.stroke_index == null ? 'hardest hole'
-        : rank1.stroke_index === 1 ? 'hardest hole, as your card says'
-        : `hardest hole; your card makes it ${rank1.stroke_index}`,
-    };
-
-  return { total, tiles: [avg, parOrBetter, hardest], rows: total > 0 ? rows : [], note: total > 0 ? note : null };
+  const common = COMMON_ORDER.map(key => all.find(r => r.key === key)!).reduce((best, r) => (r.count > best.count ? r : best));
+  return {
+    total,
+    // The figures that were this card's tiles; the hero draws them now (§3.4, §5).
+    tiles: courseKpis(data).slice(0, 2).map(({ figure, label }) => ({ figure, label })),
+    title: total > 0 ? `${common.label} is the most common score here` : null,
+    rows: total > 0 ? rows : [],
+    note: total > 0 ? note : null,
+  };
 }
 
 export const HowItPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const m = howItPlaysModel(data);
+  // A non-zero rare feat keeps a visible mark: the figure carries the size, the bar the presence.
   const minGrow = m.total * 0.006;
   const shares = splitShareLabels(m.rows.map(r => r.count));
   return (
-    <section data-testid="how-it-plays" style={{ background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS }}>
-      <div data-eyebrow="sections-3" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', ...SECTION_EYEBROW, color: HIP.INK }}>
-        <span>HOW IT PLAYS</span>
-        <span data-testid="how-it-plays-total" style={{ color: HIP.DIM, letterSpacing: '0.12em' }}>{`${fmt(m.total)} HOLES`}</span>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 12 }}>
-        {m.tiles.map((t, i) => (
-          <div key={i} data-testid="how-it-plays-tile" style={{ background: HIP.TILE, borderRadius: 13, padding: '11px 10px' }}>
-            <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums', color: HIP.INK }}>{t.figure}</div>
-            <div style={{ marginTop: 2, fontSize: 11, lineHeight: 1.3, color: HIP.MUTE }}>{t.label}</div>
-          </div>
-        ))}
-      </div>
-      {m.total > 0 && (
+    <section className="ins-card" data-testid="how-it-plays">
+      <Kicker left="How it plays" right={<Aside testId="how-it-plays-total">{fmt(m.total)} holes</Aside>} />
+      {m.title && (
         <>
-          <div data-testid="how-it-plays-bar" style={{ marginTop: 14, display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 }}>
-            {m.rows.filter((r) => r.count > 0).map((r) => (
-              <i key={r.key} data-key={r.key} style={{ display: 'block', height: '100%', flexGrow: Math.max(r.count, minGrow), flexBasis: 0, background: r.colour }} />
-            ))}
+          <h3 className="ins-title">{m.title}</h3>
+          <p className="ins-line2">Every hole of every round, all handicaps together.</p>
+          <div className="ins-seg" data-testid="how-it-plays-bar">
+            {m.rows.filter((r) => r.count > 0).map((r) => <i key={r.key} data-key={r.key} style={{ flexGrow: Math.max(r.count, minGrow), background: r.colour }} />)}
           </div>
-          <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '1fr auto 40px', rowGap: 7, columnGap: 10, fontSize: 12.5, alignItems: 'baseline' }}>
+          <div className="ins-srcs">
             {m.rows.map((r, i) => (
-              <React.Fragment key={r.key}>
-                <div data-testid="how-it-plays-row" style={{ color: HIP.MUTE, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <s style={{ width: 8, height: 8, borderRadius: 2, display: 'inline-block', background: r.colour, textDecoration: 'none' }} />{r.label}
-                </div>
-                <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: HIP.INK }}>{fmt(r.count)}</div>
-                <div style={{ textAlign: 'right', fontSize: 11.5, fontVariantNumeric: 'tabular-nums', color: HIP.DIM }}>{shares[i]}</div>
-              </React.Fragment>
+              <div className="ins-src" key={r.key} data-testid="how-it-plays-row" data-key={r.key}>
+                <i style={{ background: r.colour }} />
+                <span>{r.label}</span>
+                <b>{fmt(r.count)}</b>
+                <em>{shares[i]}</em>
+              </div>
             ))}
           </div>
-          {m.note && <p data-testid="how-it-plays-note" style={{ margin: '10px 0 0', fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>{m.note}</p>}
+          {m.note && <p className="ins-line" data-testid="how-it-plays-note">{m.note}</p>}
         </>
       )}
     </section>
   );
 };
 
-/* ─────────────────── THE COURSE RECORD ─────────────────── */
+/* ─────────────────── RECORDS ─────────────────── */
 
 /**
- * §5 — THE COURSE RECORD, AND WHY IT CARRIES NO NAMES.
- *
  * NO NAMES ANYWHERE IN THIS SECTION. Champions is filtered per member by
  * champions_visibility, so a named list here would be a PARTIAL list shown as a
- * complete one — and this page promises that no individual member, round or
- * score is shown. We link out instead; names live there under each member's own
- * control.
- *
- * most_birdies IS A CAREER TOTAL, NOT A ROUND. gam-evaluator aggregates that
- * category with `sum`, so Sundridge East's 129 is one member's birdies across
- * eight years. "Most birdies in a round" would be nonsense.
- *
- * EMPTY IS EMPTY. Any figure can be null on a course with no legends rows; that
+ * complete one. We link out instead; names live there under each member's own
+ * control. most_birdies IS A CAREER TOTAL, NOT A ROUND. EMPTY IS EMPTY: a null
  * figure is omitted rather than rendered as a dash or a zero.
  */
-const S7_CARD: React.CSSProperties = { background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS };
-const S7_KICKER: React.CSSProperties = { ...SECTION_EYEBROW, color: HIP.INK };
-const S7_ASIDE: React.CSSProperties = { ...S7_KICKER, letterSpacing: '0.12em', color: HIP.DIM };
-const S7_TITLE: React.CSSProperties = { marginTop: SECTION_TITLE_GAP, ...SECTION_TITLE, color: HIP.INK };
-const S7_FINE: React.CSSProperties = { marginTop: 10, fontSize: 11.5, lineHeight: 1.45, color: HIP.DIM };
-const S7_HAIR = '1px solid rgba(255,255,255,0.06)';
-
-export const RecordBookSection: React.FC<{ data: ClubCourseAnalytics; onSeeChampions?: () => void }> = ({
-  data,
-  onSeeChampions,
-}) => {
+export const RecordBookSection: React.FC<{ data: ClubCourseAnalytics; onSeeChampions?: () => void }> = ({ data, onSeeChampions }) => {
   const rb = data.record_book;
   const gross = rb?.lowest_gross;
   const birdies = rb?.most_birdies;
@@ -525,9 +418,10 @@ export const RecordBookSection: React.FC<{ data: ClubCourseAnalytics; onSeeChamp
   const since = rb?.rounds_since_record ?? null;
   if (!rb || (gross?.value == null && birdies?.value == null && stableford?.value == null)) {
     return (
-      <section data-testid="records" style={S7_CARD}>
-        <div style={S7_KICKER}>Records</div>
-        <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>No record has been set on this course by a connected member yet. The first one appears here as soon as it is.</div>
+      <section className="ins-card" data-testid="records" data-empty>
+        <Kicker left="Records" />
+        <h3 className="ins-title">No records set here yet</h3>
+        <p className="ins-line2">The lowest round, best Stableford and most birdies appear once golfers have played here.</p>
       </section>
     );
   }
@@ -537,7 +431,7 @@ export const RecordBookSection: React.FC<{ data: ClubCourseAnalytics; onSeeChamp
     const parts: string[] = [];
     const d = dayMonthYear(gross.attained_at); if (d) parts.push(`Set ${d}`);
     if (since != null && since > 0) parts.push(`${fmt(since)} ${since === 1 ? 'round' : 'rounds'} since`);
-    if (holders != null && holders > 1) parts.push(`${fmt(holders)} golfers have held it`);
+    if (holders != null && holders > 1) parts.push(`held by ${fmt(holders)} golfers`);
     rows.push({ name: 'Lowest gross', meta: parts.length ? parts.join(' · ') : null, value: fmt(gross.value) });
   }
   if (stableford?.value != null) {
@@ -548,34 +442,28 @@ export const RecordBookSection: React.FC<{ data: ClubCourseAnalytics; onSeeChamp
   if (birdies?.value != null) rows.push({ name: 'Most birdies by one golfer', meta: 'A career total here, not one round', value: fmt(birdies.value) });
 
   return (
-    <section data-testid="records" style={S7_CARD}>
-      <div style={S7_KICKER}>Records</div>
-      <div style={{ marginTop: 8 }}>
-        {rows.map((r, i) => (
-          <div key={r.name} data-testid="record-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: i === 0 ? '4px 0 10px' : '10px 0', borderTop: i === 0 ? undefined : S7_HAIR }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: HIP.INK }}>{r.name}</div>
-              {r.meta && <div data-testid="record-meta" style={{ marginTop: 2, fontSize: 11.5, fontWeight: 500, color: HIP.DIM }}>{r.meta}</div>}
-            </div>
-            <div data-testid="record-value" style={{ flex: 'none', fontSize: 22, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: HIP.INK }}>{r.value}</div>
+    <section className="ins-card" data-testid="records">
+      <Kicker left="Records" />
+      {rows.map((r, i) => (
+        <div key={r.name} className="yc-crow" data-first={i === 0 || undefined} data-testid="record-row">
+          <div>
+            <b>{r.name}</b>
+            {r.meta && <span data-testid="record-meta">{r.meta}</span>}
           </div>
-        ))}
-      </div>
+          <strong data-testid="record-value">{r.value}</strong>
+        </div>
+      ))}
       {onSeeChampions && (
-        <button type="button" onClick={onSeeChampions}
-          style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 12, paddingLeft: 0, paddingRight: 0, paddingBottom: 0, border: 'none', borderTop: S7_HAIR, background: 'transparent', fontFamily: SANS, fontSize: 13, fontWeight: 700, color: HIP.INK, cursor: 'pointer', textAlign: 'left' }}>
-          <span>See who holds them</span><span aria-hidden style={{ color: HIP.MUTE }}>›</span>
+        <button type="button" className="ins-linkr" onClick={onSeeChampions}>
+          <span>See who holds them</span><span aria-hidden>›</span>
         </button>
       )}
-      <div style={S7_FINE}>Nobody is named here. Names live on the course's Champions tab, where each golfer decides whether they appear.</div>
+      <p className="ins-fine">Nobody is named here. Names live on the course's Champions tab, where each golfer decides whether they appear.</p>
     </section>
   );
 };
 
-/* ─────────────────── YOUR TEES (CB97) ─────────────────── */
-
-const TEE_HEAD7: React.CSSProperties = { fontSize: 9.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: HIP.DIM };
-const TEE_GRID7: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 54px 48px', gap: 8, alignItems: 'baseline' };
+/* ─────────────────── YOUR TEES ─────────────────── */
 
 export function teesTitle(tees: ClubAnalyticsTee[]): string | null {
   if (tees.length === 0) return null;
@@ -585,70 +473,70 @@ export function teesTitle(tees: ClubAnalyticsTee[]): string | null {
   return `${sum > 0 ? Math.round((top.rounds / sum) * 100) : 0}% of rounds are played off ${fmt(top.yards)} yards`;
 }
 
+const TEE_MIX = [
+  { key: 'low' as const, label: 'Under 9', tone: '0' },
+  { key: 'mid' as const, label: '9 to 14.9', tone: '1' },
+  { key: 'high' as const, label: '15 and above', tone: '2' },
+];
+
 export const TeesSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const tees = sortTees(data.tees ?? []);
-  const sum = tees.reduce((s, t) => s + t.rounds, 0);
   if (tees.length === 0) {
     return (
-      <section data-testid="tees" style={S7_CARD}>
-        <div style={S7_KICKER}>Your tees</div>
-        <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>No yardage has 10 rounds on it yet.</div>
+      <section className="ins-card" data-testid="tees" data-empty>
+        <Kicker left="Your tees" />
+        <h3 className="ins-title">No tee has 10 full rounds yet</h3>
+        <p className="ins-line2">A tee shows here once 10 full rounds have been played from it.</p>
       </section>
     );
   }
-  const busiest = tees.reduce((m, t) => Math.max(m, t.rounds), 0);
+  const sum = tees.reduce((s, t) => s + t.rounds, 0);
+  const shares = splitShareLabels(tees.map(t => t.rounds));
   return (
-    <section data-testid="tees" style={S7_CARD}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <span style={S7_KICKER}>Your tees</span>
-        <span style={S7_ASIDE}>{fmt(sum)} rounds</span>
-      </div>
-      <div data-testid="tees-title" style={S7_TITLE}>{teesTitle(tees)}</div>
-      <div style={{ ...TEE_GRID7, marginTop: 10, paddingBottom: 4 }}>
-        <span style={TEE_HEAD7}>Yardage</span>
-        <span style={{ ...TEE_HEAD7, textAlign: 'right' }}>Rounds</span>
-        <span style={{ ...TEE_HEAD7, textAlign: 'right' }}>To par</span>
-      </div>
-      {tees.map((t) => {
-        const parts = toParParts(t.avg_to_par);
+    <section className="ins-card" data-testid="tees">
+      <Kicker left="Your tees" right={<Aside>{fmt(sum)} rounds</Aside>} />
+      <h3 className="ins-title" data-testid="tees-title">{teesTitle(tees)}</h3>
+      <div className="yc-thead yc-head"><span>Yardage</span><span>Rounds</span><span>To par</span></div>
+      {tees.map((t, i) => {
         const mi = t.mean_index == null ? null : (t.mean_index < 0 ? `+${Math.abs(t.mean_index).toFixed(1)}` : t.mean_index.toFixed(1));
-        const num: React.CSSProperties = { fontWeight: 700, textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
         return (
-          <div key={t.yards} data-testid="tee-row" style={{ ...TEE_GRID7, padding: '8px 0', borderTop: S7_HAIR, fontSize: 13 }}>
-            <div>
-              <div style={{ fontWeight: 700, color: HIP.INK, fontVariantNumeric: 'tabular-nums' }}>{fmt(t.yards)} yd</div>
-              <div data-testid="tee-sub" style={{ marginTop: 2, fontSize: 11, fontWeight: 500, color: HIP.DIM }}>
-                {`${sum > 0 ? Math.round((t.rounds / sum) * 100) : 0}% of play${mi ? ` · mean index ${mi}` : ''}`}
+          <div key={t.yards} className="yc-trow" data-testid="tee-row">
+            <div className="yc-tl">
+              <b>{fmt(t.yards)} yd</b>
+              <span data-testid="tee-sub">{`${shares[i]} of play${mi ? ` · average index ${mi}` : ''}`}</span>
+            </div>
+            <b className="yc-tn">{fmt(t.rounds)}</b>
+            <b className="yc-tn">{toParParts(t.avg_to_par)?.text ?? '0'}</b>
+            {t.with_index > 0 && (
+              <div className="yc-tmix" data-testid="tee-mix">
+                {TEE_MIX.map(part => t[part.key] > 0 && <i key={part.key} data-part={part.key} data-tone={part.tone} style={{ flexGrow: t[part.key] }} />)}
               </div>
-            </div>
-            <span style={{ ...num, color: HIP.INK }}>{fmt(t.rounds)}</span>
-            <span style={{ ...num, color: parts?.tone ?? HIP.INK }}>{parts?.text ?? '0'}</span>
-            <div style={{ gridColumn: '1 / -1', marginTop: 7, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
-              <i data-testid="tee-bar" style={{ display: 'block', height: '100%', width: `${busiest > 0 ? (t.rounds / busiest) * 100 : 0}%`, background: HIP.INK }} />
-            </div>
+            )}
           </div>
         );
       })}
-      <div style={S7_FINE}>Yardages come from the rounds themselves, to the nearest hundred, so we don't name tee colours. Scores differ between tees mostly because of who picks each one.</div>
+      <div className="yc-legend" data-testid="tee-legend">
+        {TEE_MIX.map(part => <span key={part.key}><i className="yc-sq" data-tone={part.tone} />{part.label}</span>)}
+      </div>
+      <p className="ins-fine">Each bar splits that tee's rounds by the index played off. Yardages come from the rounds themselves, to the nearest hundred, so we don't name tee colours. Scores differ between tees mostly because of who picks each one.</p>
     </section>
   );
 };
 
-/* ─────────────────── WHEN MEMBERS PLAY ─────────────────── */
+/* ─────────────────── WHEN THEY PLAY ─────────────────── */
 
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /** CB95: weekday conclusions belong to weekRoom; month ties are calendar-first.
- * Both charts read only this selected payload. Coverage stays a separate card.
- */
+ * Both charts read only this selected payload. */
 export function teeSheetModel(data: ClubCourseAnalytics) {
   const week = weekRoom(data.weekdays ?? []);
   const values = MONTHS.map((_, i) => data.months?.find(m => m.month === i + 1)?.rounds ?? 0);
   const total = values.reduce((sum, rounds) => sum + rounds, 0);
-  const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const busiest = values.indexOf(Math.max(...values));
   const quietest = values.indexOf(Math.min(...values));
   const summer = values.slice(3, 9).reduce((sum, rounds) => sum + rounds, 0);
-  return { week, values, total, busiest, quietest, monthLead: `${fullMonths[busiest]} is your busiest month`, monthRest: ` and ${fullMonths[quietest]} your quietest; ${total > 0 ? Math.round(summer / total * 100) : 0}% of play lands between April and September.` };
+  return { week, values, total, busiest, quietest, monthLead: `${FULL_MONTHS[busiest]} is your busiest month`, monthRest: ` and ${FULL_MONTHS[quietest]} your quietest; ${total > 0 ? Math.round(summer / total * 100) : 0}% of play lands between April and September.` };
 }
 
 export function teeSheetWeekLine(week: NonNullable<ReturnType<typeof weekRoom>>) {
@@ -656,37 +544,67 @@ export function teeSheetWeekLine(week: NonNullable<ReturnType<typeof weekRoom>>)
   return { prefix: q > 0 && q * 10 < total ? 'Only ' : '', bold: q === 0 ? 'No rounds' : `${fmt(q)} of ${fmt(total)} rounds`, rest: ` ${q === 1 ? 'was' : 'were'} played on a ${week.quiet.map(day => day.name).join(' or ')}.` };
 }
 
-const TeeSheetBars: React.FC<{ values: number[]; labels: string[]; busiest: number; quiet: number[]; height: number; name: string }> = ({ values, labels, busiest, quiet, height, name }) => {
-  const max = Math.max(1, ...values);
-  return <div className="tee-sheet-inset" data-testid={`${name}-chart`}>
-    <div className="tee-sheet-bars">{values.map((rounds, i) => <div key={i} className="tee-sheet-column" data-tone={i === busiest ? 'busiest' : quiet.includes(i) ? 'quiet' : 'ordinary'}>
-      <div className="tee-sheet-count">{fmt(rounds)}</div>
-      <div className="tee-sheet-bar" style={{ height: Math.max(3, rounds / max * height) }} />
-    </div>)}</div>
-    <div className="tee-sheet-axis">{labels.map((label, i) => <span key={i}>{label}</span>)}</div>
-  </div>;
-};
+/**
+ * Brief 198 §6 — the competition / social split of each weekday. The server
+ * sends `competition` and `social` on each weekday object; the page must still
+ * work when those two keys are missing, so `present` is false unless at least
+ * one day carries both as numbers, and everything built on the split is then
+ * left out in favour of today's single bars and line.
+ */
+export function weekSplit(weekdays: ClubCourseAnalytics['weekdays'], week: NonNullable<ReturnType<typeof weekRoom>>) {
+  const days = DAY_NAMES.map((name, i) => {
+    const day = (weekdays ?? []).find(d => d.dow === i + 1);
+    return { name, dow: i + 1, rounds: day?.rounds ?? 0, competition: day?.competition, social: day?.social };
+  });
+  const present = days.some(d => typeof d.competition === 'number' && typeof d.social === 'number');
+  if (!present) return { present: false as const, days };
+  const filled = days.map(d => ({ ...d, competition: d.competition ?? 0, social: d.social ?? 0 }));
+  const busiest = filled[week.busiest.dow - 1];
+  const [s1, s2] = [...filled].sort((a, b) => b.social - a.social || a.dow - b.dow);
+  const quietSocial = week.quiet.reduce((sum, q) => sum + filled[q.dow - 1].social, 0);
+  return { present: true as const, days: filled, busiest, mostlyCompetitions: busiest.competition * 2 > busiest.rounds, social: [s1.name, s2.name] as const, quietSocial };
+}
 
 export const TeeSheetSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const m = teeSheetModel(data);
-  const line = m.week ? teeSheetWeekLine(m.week) : null;
-  return <section className="tee-sheet-card" data-testid="tee-sheet">
-    <div className="tee-sheet-kicker">WHERE THE TEE SHEET HAS ROOM</div>
-    {!m.week && m.total === 0 ? <p className="tee-sheet-line">We hold no dated rounds on this course yet.</p> : <>
-      {m.week && line && <>
-        <h3 className="tee-sheet-title">{m.week.busiest.name} is busiest. {m.week.quiet.map(day => day.name).join(' and ')} {m.week.quiet.length === 2 ? 'have' : 'has'} the most room</h3>
-        <p className="tee-sheet-line">{line.prefix}<b>{line.bold}</b>{line.rest}</p>
-        <h4 className="tee-sheet-subheading">ACROSS THE WEEK</h4>
-        <TeeSheetBars name="week" values={Array.from({ length: 7 }, (_, i) => data.weekdays.find(day => day.dow === i + 1)?.rounds ?? 0)} labels={['M', 'T', 'W', 'T', 'F', 'S', 'S']} busiest={m.week.busiest.dow - 1} quiet={m.week.quiet.map(day => day.dow - 1)} height={72} />
+  const week = m.week;
+  if (!week && m.total === 0) {
+    return (
+      <section className="ins-card" data-testid="tee-sheet" data-yc-card="when">
+        <Kicker left="When they play" />
+        <p className="ins-line2">We hold no dated rounds on this course yet.</p>
+      </section>
+    );
+  }
+  const split = week ? weekSplit(data.weekdays, week) : null;
+  const line = week ? teeSheetWeekLine(week) : null;
+  const room = week ? `${week.quiet.map(day => day.name).join(' and ')} ${week.quiet.length === 2 ? 'have' : 'has'} the most room` : '';
+  return (
+    <section className="ins-card" data-testid="tee-sheet" data-yc-card="when">
+      <Kicker left="When they play" right={<Aside>{fmt(data.rounds)} rounds</Aside>} />
+      {week && line && split && <>
+        <h3 className="ins-title">{week.busiest.name} is busiest{split.present && split.mostlyCompetitions ? ', mostly competitions' : ''}. {room}</h3>
+        {split.present
+          ? <p className="ins-line2" data-testid="week-line" data-split><b>{fmt(split.busiest.competition)} of {week.busiest.name}'s {fmt(split.busiest.rounds)} rounds</b> are competitions. For social golf {split.social[0]} and {split.social[1]} lead, and only {fmt(split.quietSocial)} social rounds fall on a {week.quiet.map(day => day.name).join(' or ')}.</p>
+          : <p className="ins-line2" data-testid="week-line">{line.prefix}<b>{line.bold}</b>{line.rest}</p>}
+        <SubHeading>Across the week</SubHeading>
+        <ColumnChart name="week" stacked={split.present}
+          columns={split.days.map((d, i) => ({ key: d.dow, value: d.rounds, axis: 'MTWTFSS'[i], hl: d.dow === week.busiest.dow, social: d.social, competition: d.competition }))} />
+        {split.present && (
+          <div className="yc-legend" data-testid="week-legend">
+            <span><i className="yc-sq" data-tone="0" />Social</span>
+            <span><i className="yc-sq" data-tone="c" />Competition</span>
+          </div>
+        )}
       </>}
       {m.total > 0 && <>
-        <h4 className="tee-sheet-subheading">ACROSS THE YEAR</h4>
-        <p className="tee-sheet-line tee-sheet-year-line"><b>{m.monthLead}</b>{m.monthRest}</p>
-        <TeeSheetBars name="month" values={m.values} labels={['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']} busiest={m.busiest} quiet={[m.quietest]} height={60} />
+        <SubHeading>Across the year</SubHeading>
+        <p className="ins-line" data-testid="month-line" style={{ marginTop: 8 }}><b>{m.monthLead}</b>{m.monthRest}</p>
+        <ColumnChart name="month" columns={m.values.map((rounds, i) => ({ key: i + 1, value: rounds, axis: 'JFMAMJJASOND'[i], hl: i === m.busiest }))} />
       </>}
-      <p className="tee-sheet-fine">From {fmt(m.week?.total ?? 0)} rounds by the day they were played, from golfers who have connected their handicap. Rounds carry no time of day, so this cannot split mornings from afternoons.</p>
-    </>}
-  </section>;
+      <p className="ins-fine">From {fmt(week?.total ?? 0)} rounds by the day they were played, from golfers who have connected their handicap. Rounds carry no time of day, so this cannot split mornings from afternoons.</p>
+    </section>
+  );
 };
 
 /* ─────────────────── WHO PLAYS HERE ─────────────────── */
@@ -694,13 +612,23 @@ export const TeeSheetSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data 
 export const WhoPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data }) => {
   const bands = data.handicap_bands ?? [];
   const T = bands.reduce((s, b) => s + b.rounds, 0);
-  const shell: React.CSSProperties = { background: HIP.CARD, border: `1px solid ${HIP.LINE}`, borderRadius: 18, padding: 16, fontFamily: SANS };
-  const kicker: React.CSSProperties = { ...SECTION_EYEBROW, color: HIP.INK };
+  if (whoPlaysWithheld(data)) {
+    return (
+      <section className="ins-card" data-testid="who-plays" data-yc-card="who" data-early>
+        <Kicker left="Who plays here" />
+        <h3 className="ins-title">Rounds by the handicap played off</h3>
+        <div className="ins-wait" data-testid="who-plays-wait">
+          <b>{fmt(data.rounds)} of {EARLY_DATA_FLOOR} rounds.</b> The handicap split shows once {EARLY_DATA_FLOOR} rounds are in, so no golfer can be picked out.
+          <div className="ins-ptrack"><i data-progress style={{ width: `${Math.min(100, Math.max(0, ((data.rounds ?? 0) / EARLY_DATA_FLOOR) * 100))}%` }} /></div>
+        </div>
+      </section>
+    );
+  }
   if (bands.length === 0 || T === 0) {
     return (
-      <section data-testid="who-plays" style={shell}>
-        <div style={kicker}>Who plays here</div>
-        <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>We hold no rounds with a handicap index on this course yet.</div>
+      <section className="ins-card" data-testid="who-plays" data-yc-card="who" data-empty>
+        <Kicker left="Who plays here" />
+        <p className="ins-line2">We hold no rounds with a handicap index on this course yet.</p>
       </section>
     );
   }
@@ -709,39 +637,26 @@ export const WhoPlaysSection: React.FC<{ data: ClubCourseAnalytics }> = ({ data 
   const max = bands.reduce((m, b) => Math.max(m, b.rounds), 0);
   const shares = splitShareLabels(bands.map(b => b.rounds));
   return (
-    <section data-testid="who-plays" style={shell}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <span style={kicker}>Who plays here</span>
-        <span style={{ ...kicker, letterSpacing: '0.12em', color: HIP.DIM }}>{fmt(data.handicap_rounds)} rounds</span>
-      </div>
-      {lead.title && <div data-testid="who-plays-title" style={{ marginTop: SECTION_TITLE_GAP, ...SECTION_TITLE, color: HIP.INK }}>{lead.title}</div>}
+    <section className="ins-card" data-testid="who-plays" data-yc-card="who">
+      <Kicker left="Who plays here" right={<Aside>{fmt(data.handicap_rounds)} rounds</Aside>} />
+      {lead.title && <h3 className="ins-title" data-testid="who-plays-title">{lead.title}</h3>}
       {lead.line && (
-        <div data-testid="who-plays-line" style={{ marginTop: 4, fontSize: 12.5, lineHeight: 1.45, color: HIP.MUTE }}>
+        <p className="ins-line2" data-testid="who-plays-line">
           {lead.line.kind === 'none'
             ? `No rounds yet from golfers off ${lead.line.y} and above.`
-            : <>Golfers off {lead.line.y} and above play <b style={{ color: HIP.INK, fontWeight: 600 }}>{lead.line.q}%</b>: the group you see least.</>}
-        </div>
+            : <>Golfers off {lead.line.y} and above play <b>{lead.line.q}%</b>: the group you see least.</>}
+        </p>
       )}
-      <div style={{ marginTop: 10 }}>
-        {bands.map((b, i) => {
-          const isFew = few.has(i);
-          const w = max > 0 && b.rounds > 0 ? Math.max(1, (b.rounds / max) * 100) : 0;
-          return (
-            <div key={b.label} data-testid="who-plays-row" data-few={isFew ? 'true' : 'false'}
-              style={{ display: 'grid', gridTemplateColumns: '96px minmax(0,1fr) 40px 36px', gap: 8, padding: '6px 0', fontSize: 12.5, alignItems: 'center' }}>
-              <span style={{ color: isFew ? HIP.DIM : HIP.MUTE }}>{b.label.replace(/and above/, 'and up')}</span>
-              <span style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.06)', overflow: 'hidden', display: 'block' }}>
-                {w > 0 && <i style={{ display: 'block', height: '100%', width: `${w}%`, background: isFew ? HIP.DIM : HIP.INK }} />}
-              </span>
-              <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right', color: isFew ? HIP.DIM : HIP.INK }}>{fmt(b.rounds)}</span>
-              <span style={{ fontSize: 11.5, textAlign: 'right', color: HIP.DIM, fontVariantNumeric: 'tabular-nums' }}>{shares[i]}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ marginTop: 10, fontSize: 11.5, lineHeight: 1.45, color: HIP.DIM }}>
-        Each round is counted at the handicap index the golfer held that day, not today's.
-      </div>
+      <div className="yc-bhead yc-head" data-testid="who-plays-head"><span /><span /><span>Rounds</span><span>Golfers</span></div>
+      {bands.map((b, i) => (
+        <div key={b.label} className="yc-brow" data-testid="who-plays-row" data-few={few.has(i) ? 'true' : 'false'}>
+          <span>{b.label}</span>
+          <div className="ins-hbt">{b.rounds > 0 && <i data-bar style={{ width: `${max > 0 ? Math.max(1, (b.rounds / max) * 100) : 0}%` }} />}</div>
+          <b>{fmt(b.rounds)}<em data-share>{shares[i]}</em></b>
+          <strong data-golfers>{fmt(b.members)}</strong>
+        </div>
+      ))}
+      <p className="ins-fine">Each round is counted at the handicap index the golfer held that day, not today's, so a golfer whose index moved counts in every band they played from.</p>
     </section>
   );
 };

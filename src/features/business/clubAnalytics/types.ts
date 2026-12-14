@@ -76,6 +76,10 @@ export interface ClubAnalyticsMonth {
 export interface ClubAnalyticsWeekday {
   dow: number;
   rounds: number;
+  /** Competition rounds that day. Absent on older payloads; the page works without it. */
+  competition?: number;
+  /** Social rounds that day. Absent on older payloads; the page works without it. */
+  social?: number;
 }
 
 export interface ClubAnalyticsYear {

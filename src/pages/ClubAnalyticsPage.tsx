@@ -19,16 +19,13 @@
  */
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
-import { RailChips } from '@/components/ui/RailChips';
 import { courseNameWithinClub } from '@/features/courses/_shared/courseLabel';
 import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
-import {
-  A, BIZ_BODY, BIZ_TITLE, Panel,
-} from '@/features/courses/components/holes/analytical/tokens';
+import { A, BIZ_BODY } from '@/features/courses/components/holes/analytical/tokens';
+import { Kicker } from '@/components/business/insights/insightsUi';
 import { useClubCourseLink } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { useClubCourseAnalytics } from '@/features/business/clubAnalytics/useClubCourseAnalytics';
 import {
@@ -41,24 +38,42 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchGolfClub } from '@/features/business/claimClub';
 import { RequestAnotherCourseSheet } from '@/components/business/RequestAnotherCourseSheet';
 import { courseLead } from '@/features/business/clubAnalytics/courseLead';
+import { CourseHero, StandOutSection } from '@/features/business/clubAnalytics/courseHero';
 import '@/features/business/clubAnalytics/courseLead.css';
 
 const TITLE = 'Your course';
 /** §4 — plural when the club owns more than one course. */
 const titleFor = (n: number) => (n > 1 ? 'Your courses' : 'Your course');
 
-/** One shape for every "we cannot show this, and here is exactly why" state.
- *  It never renders empty charts. */
+/** One shape for every "we cannot show this, and here is exactly why" state:
+ *  a card in the page's own styles (kicker, title, body). It never renders
+ *  empty charts. */
 function Notice({ kicker, headline, body }: { kicker: string; headline: string; body: string }) {
   return (
-    <div style={{ padding: '4px 16px 0' }}>
-      <Panel kicker={kicker}>
-        <div style={{ ...BIZ_TITLE, marginBottom: 8 }}>{headline}</div>
-        <p style={{ ...BIZ_BODY, margin: 0 }}>{body}</p>
-      </Panel>
-    </div>
+    <section className="ins-card" data-yc-notice>
+      <Kicker left={kicker} />
+      <h3 className="ins-title">{headline}</h3>
+      <p className="ins-line2">{body}</p>
+    </section>
   );
 }
+
+/** Brief 198 §14 — the loading shapes: hero blocks, four KPI cells, then two cards. */
+const sk = (width: string, height: number, marginTop: number) => (
+  <i className="ins-sk" data-sk style={{ width, height, marginTop }} />
+);
+const CourseLoading: React.FC = () => (
+  <div data-yc-loading aria-busy="true">
+    <div className="ins-hero" data-sk-hero>
+      {sk('85%', 24, 0)}{sk('60%', 24, 8)}{sk('70%', 12, 12)}
+      <div className="yc-kpis" data-sk-kpis>
+        {[0, 1, 2, 3].map(i => <div key={i}>{sk('60%', 20, 0)}{sk('80%', 10, 6)}</div>)}
+      </div>
+    </div>
+    <section className="ins-card" data-sk-card="rows">{sk('40%', 10, 0)}{sk('100%', 30, 14)}{sk('100%', 30, 14)}{sk('100%', 30, 14)}</section>
+    <section className="ins-card" data-sk-card="chart">{sk('40%', 10, 0)}{sk('100%', 120, 14)}</section>
+  </div>
+);
 
 /**
  * §2 — A SECTION THROWING COSTS THAT SECTION, NOT THE PAGE. Reuses the app's
@@ -69,11 +84,10 @@ function Notice({ kicker, headline, body }: { kicker: string; headline: string; 
 const SectionGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <ErrorBoundary
     fallback={
-      <Panel kicker="Not shown" style={{ borderRadius: 12, padding: 16 }}>
-        <p style={{ ...BIZ_BODY, margin: 0 }}>
-          This part of the page could not be drawn. The rest of your figures are unaffected.
-        </p>
-      </Panel>
+      <section className="ins-card">
+        <Kicker left="Not shown" />
+        <p className="ins-line2">This part of the page could not be drawn. The rest of your figures are unaffected.</p>
+      </section>
     }
   >
     {children}
@@ -88,73 +102,62 @@ const SectionGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => 
  * in The sample. It fetches only the course it is given, so one selection is
  * one RPC and a re-selected course is served from the react-query cache.
  */
-// CB91: the lead shares this selected-course read; no independent queries or fallback to seed figures.
+// CB91 / Brief 198: the hero shares this selected-course read; no independent
+// queries and no fallback to seed figures.
 const CourseBlock: React.FC<{ course: ClubCourseRef; courseCount: number; businessName: string }> = ({ course, courseCount, businessName }) => {
   const navigate = useNavigate();
   const { data: result, isLoading } = useClubCourseAnalytics(course.course_id);
-  const lead = !isLoading && result?.state === 'ok' ? courseLead(result.data, { courseCount, businessName }) : null;
 
+  if (isLoading) return <CourseLoading />;
+
+  // An error is NOT "no rounds". The reason is logged, not shown.
+  if (result?.state === 'unavailable') {
+    return (
+      <Notice
+        kicker="Not loaded"
+        headline="We could not load this measurement"
+        body="Something went wrong reading the figures for this course. Nothing is missing from your side — try again shortly, and if it persists we will pick it up from our logs."
+      />
+    );
+  }
+  if (result?.state === 'empty') {
+    return (
+      <Notice
+        kicker="Not available"
+        headline="Measurement is not available for this course yet"
+        body="We are not able to show figures for this course at the moment. There is nothing for you to configure — when it becomes available it appears here."
+      />
+    );
+  }
+  if (result?.state !== 'ok') return null;
+
+  const data = result.data;
+  const context = { courseCount, businessName };
+  // §3.5 — a course with no rounds keeps the lead it had before the redesign.
+  const zero = courseLead(data, context);
   return (
-    <section>
-        {/* §1 — 14px between cards, and the cards carry their own 16px padding. */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {isLoading && (
-            <>
-              <Skeleton className="h-20 rounded-xl" />
-              <Skeleton className="h-72 rounded-xl" />
-              <Skeleton className="h-64 rounded-xl" />
-            </>
-          )}
-
-          {/* §1 — an error is NOT "no rounds". The reason is logged, not shown. */}
-          {!isLoading && result?.state === 'unavailable' && (
-            <Panel kicker="Not loaded" style={{ borderRadius: 12 }}>
-              <div style={{ ...BIZ_TITLE, marginBottom: 8 }}>We could not load this measurement</div>
-              <p style={{ ...BIZ_BODY, margin: 0 }}>
-                Something went wrong reading the figures for this course. Nothing is missing from your side — try again
-                shortly, and if it persists we will pick it up from our logs.
-              </p>
-            </Panel>
-          )}
-
-          {!isLoading && result?.state === 'empty' && (
-            <Panel kicker="Not available" style={{ borderRadius: 12 }}>
-              <div style={{ ...BIZ_TITLE, marginBottom: 8 }}>Measurement is not available for this course yet</div>
-              <p style={{ ...BIZ_BODY, margin: 0 }}>
-                We are not able to show figures for this course at the moment. There is nothing for you to configure —
-                when it becomes available it appears here.
-              </p>
-            </Panel>
-          )}
-
-          {!isLoading && result?.state === 'ok' && (
-            <>
-              {lead && <div className="club-course-lead">
-                {lead.early && <div className="club-course-lead-early">Early data</div>}
-                {(lead.headline || lead.emphasis) && <p className="club-course-lead-headline">
-                  {lead.headline}{lead.headline && lead.emphasis ? ' ' : ''}
-                  {lead.emphasis && <span className="club-course-lead-emphasis">{lead.emphasis}</span>}
-                </p>}
-                <p className="club-course-lead-line">{lead.line}</p>
-              </div>}
-              {/* CB98 — page order inside the course block. */}
-              <SectionGuard><HowItPlaysSection data={result.data} /></SectionGuard>
-              <SectionGuard><HoleBySection data={result.data} businessName={businessName} courseCount={courseCount} /></SectionGuard>
-              <SectionGuard><IndexDisagreesSection data={result.data} /></SectionGuard>
-              <SectionGuard><TeeSheetSection data={result.data} /></SectionGuard>
-              <SectionGuard><WhoPlaysSection data={result.data} /></SectionGuard>
-              <SectionGuard><TeesSection data={result.data} /></SectionGuard>
-              {/* §5 — values only. Names live on the course's Champions tab. */}
-              <SectionGuard>
-                <RecordBookSection
-                  data={result.data}
-                  onSeeChampions={() => navigate(`/courses/${course.course_id}?tab=legends`)}
-                />
-              </SectionGuard>
-              <SectionGuard><SampleSection data={result.data} /></SectionGuard>
-            </>
-          )}
+    <section data-course-block>
+      {data.rounds > 0 ? (
+        <CourseHero data={data} courseCount={courseCount} businessName={businessName} />
+      ) : (
+        <div className="club-course-lead" style={{ padding: '18px 20px 4px' }}>
+          {zero.early && <div className="club-course-lead-early">Early data</div>}
+          <p className="club-course-lead-line">{zero.line}</p>
         </div>
+      )}
+      {/* Brief 198 §1 — page order inside the course block. */}
+      <SectionGuard><StandOutSection data={data} /></SectionGuard>
+      <SectionGuard><HowItPlaysSection data={data} /></SectionGuard>
+      <SectionGuard><HoleBySection data={data} /></SectionGuard>
+      <SectionGuard><IndexDisagreesSection data={data} /></SectionGuard>
+      <SectionGuard><TeeSheetSection data={data} /></SectionGuard>
+      <SectionGuard><WhoPlaysSection data={data} /></SectionGuard>
+      <SectionGuard><TeesSection data={data} /></SectionGuard>
+      {/* Values only. Names live on the course's Champions tab. */}
+      <SectionGuard>
+        <RecordBookSection data={data} onSeeChampions={() => navigate(`/courses/${course.course_id}?tab=legends`)} />
+      </SectionGuard>
+      <SectionGuard><SampleSection data={data} /></SectionGuard>
     </section>
   );
 };
@@ -251,11 +254,12 @@ const MissingCourseRow: React.FC<{
   const clubName = club?.name ?? fallbackClubName ?? businessName;
   return (
     <>
-      <button type="button" data-testid="missing-course-row" onClick={() => setOpen(true)}
-        style={{ marginTop: 14, width: '100%', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}>
-        <span style={{ fontSize: 13, color: 'rgba(248,250,252,0.62)' }}>Missing a course?</span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#F8FAFC' }}>Request it ›</span>
-      </button>
+      <section className="ins-card yc-miss">
+        <button type="button" data-testid="missing-course-row" onClick={() => setOpen(true)}>
+          <span>Missing a course?</span>
+          <b>Request it <span aria-hidden>›</span></b>
+        </button>
+      </section>
       <RequestAnotherCourseSheet open={open} onClose={() => setOpen(false)} businessId={businessId} businessName={businessName}
         clubId={clubId} clubName={clubName} existingCourses={existingCourses} />
     </>
@@ -286,10 +290,7 @@ export default function ClubAnalyticsPage() {
   if (businessLoading || linkLoading) {
     return (
       <ManagePageShell title={TITLE}>
-        <div className="space-y-3 px-4 pt-4">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
-        </div>
+        <CourseLoading />
       </ManagePageShell>
     );
   }
@@ -359,11 +360,7 @@ export default function ClubAnalyticsPage() {
   if (seedLoading) {
     return (
       <ManagePageShell title={TITLE}>
-        <div className="space-y-3 px-4 pt-4">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
-          <Skeleton className="h-56 rounded-2xl" />
-        </div>
+        <CourseLoading />
       </ManagePageShell>
     );
   }
@@ -400,49 +397,46 @@ export default function ClubAnalyticsPage() {
   const selected = courses.find((c) => c.course_id === selectedId) ?? courses[0];
 
 
+  // Brief 198 §2 — the course chips are the Insights period chip (Brief 194),
+  // reused, left-aligned in the header's own row; RailChips is not changed.
+  const chips = courses.length > 1 ? (
+    <div className="yc-chips" role="tablist" aria-label="Course" data-course-chips>
+      {courses.map(c => (
+        <button key={c.course_id} type="button" role="tab" className="ins-pchip" aria-selected={c.course_id === selected.course_id}
+          data-course={c.course_id} onClick={() => setSelectedId(c.course_id)}>
+          {courseNameWithinClub(c.course_name)}{c.rounds != null && <em>{c.rounds.toLocaleString('en-GB')}</em>}
+        </button>
+      ))}
+    </div>
+  ) : undefined;
+
   return (
-    <ManagePageShell title={titleFor(courses.length)} subtitle={business.name}>
-      <div style={{ padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-
-        {courses.length > 1 && (
-          <RailChips
-            options={courses.map((c) => ({
-              id: c.course_id,
-              label: courseNameWithinClub(c.course_name),
-              value: c.rounds?.toLocaleString('en-GB'),
-            }))}
-            value={selected.course_id}
-            onChange={setSelectedId}
-            ariaLabel="Course"
-          />
-        )}
-
+    <ManagePageShell title={titleFor(courses.length)} subtitle={business.name} belowTitle={chips}>
+      <div data-yc-page style={{ paddingBottom: 24 }}>
         {selected && <CourseBlock key={selected.course_id} course={selected} courseCount={courses.length} businessName={business.name} />}
 
-        <div>
-          {business.club_id && (
-            <MissingCourseRow
-              businessId={business.id}
-              businessName={business.name}
-              clubId={business.club_id}
-              fallbackClubName={business.club_name ?? null}
-              existingCourses={courses.map((c) => ({ course_id: c.course_id, course_name: c.course_name }))}
-            />
-          )}
-          <div data-testid="page-foot" style={{ padding: '18px 4px 4px' }}>
-            <p style={{ fontSize: 11.5, lineHeight: 1.45, margin: 0, color: 'rgba(248,250,252,0.42)' }}>
-              Every figure here is a total across rounds on your courses. No member, round or score is shown, and none is
-              available to your club.
-            </p>
-            <button type="button" onClick={() => navigate(`/business/${business.id}/insights`)}
-              style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', background: 'transparent', padding: 0, fontSize: 13, fontWeight: 700, color: '#F8FAFC', cursor: 'pointer', fontFamily: 'inherit' }}>
-              <span>See profile insights</span><span aria-hidden style={{ color: 'rgba(248,250,252,0.62)' }}>›</span>
-            </button>
-            <button type="button" onClick={() => navigate(`/manage/contact?category=other&subject=${encodeURIComponent('Course question — ' + business.name)}`)}
-              style={{ marginTop: 10, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', background: 'transparent', padding: 0, fontSize: 13, fontWeight: 600, color: 'rgba(248,250,252,0.62)', cursor: 'pointer', fontFamily: 'inherit' }}>
-              <span>Something else? Contact support</span><span aria-hidden>›</span>
-            </button>
-          </div>
+        {business.club_id && (
+          <MissingCourseRow
+            businessId={business.id}
+            businessName={business.name}
+            clubId={business.club_id}
+            fallbackClubName={business.club_name ?? null}
+            existingCourses={courses.map((c) => ({ course_id: c.course_id, course_name: c.course_name }))}
+          />
+        )}
+        <div data-testid="page-foot" style={{ padding: '18px 20px 4px' }}>
+          <p style={{ fontSize: 11.5, lineHeight: 1.45, margin: 0, color: 'rgba(248,250,252,0.42)' }}>
+            Every figure here is a total across rounds on your courses. No member, round or score is shown, and none is
+            available to your club.
+          </p>
+          <button type="button" onClick={() => navigate(`/business/${business.id}/insights`)}
+            style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', background: 'transparent', padding: 0, fontSize: 13, fontWeight: 700, color: '#F8FAFC', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <span>See profile insights</span><span aria-hidden style={{ color: 'rgba(248,250,252,0.62)' }}>›</span>
+          </button>
+          <button type="button" onClick={() => navigate(`/manage/contact?category=other&subject=${encodeURIComponent('Course question — ' + business.name)}`)}
+            style={{ marginTop: 10, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', background: 'transparent', padding: 0, fontSize: 13, fontWeight: 600, color: 'rgba(248,250,252,0.62)', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <span>Something else? Contact support</span><span aria-hidden>›</span>
+          </button>
         </div>
       </div>
     </ManagePageShell>
