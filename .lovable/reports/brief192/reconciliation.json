@@ -1,0 +1,49 @@
+{
+  "before": {
+    "tests": 14247,
+    "files": 1148
+  },
+  "after": {
+    "tests": 14277,
+    "files": 1149
+  },
+  "changes": {
+    "test/brief192.test.tsx": {
+      "before": 0,
+      "after": 30,
+      "added": [
+        "Brief 192 \u00a71 headline all four at 0 is the none variant on both lines",
+        "Brief 192 \u00a71 headline saw 0 / opened 7 / followed 11 / tapped 1 leads with the 7 who opened",
+        "Brief 192 \u00a71 headline one opener passes the singular count",
+        "Brief 192 \u00a71 headline saw 0 / opened 0 / followed 2 / tapped 1 leads with the 3 who acted",
+        "Brief 192 \u00a71 headline tapped alone counts as acted",
+        "Brief 192 \u00a71 headline saw above 0 keeps the saw variant, the opened clause and the top post",
+        "Brief 192 \u00a71 headline the Post as button still shows for saw 0 with opened above 0, and never for an analyst",
+        "Brief 192 \u00a71 headline the new headline copy exists in both plural forms",
+        "Brief 192 \u00a72 visits legend no posted days: the legend row and the visits item stay, the posts item is absent",
+        "Brief 192 \u00a72 visits legend one posted day inside the chart: the posts item is present with its ring",
+        "Brief 192 \u00a72 visits legend a post dated outside the chart draws no ring and no posts item",
+        "Brief 192 \u00a73 and \u00a74 Your golfers 29/26/18/7 of 80 is the biggest group, not most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers 30/10/5 of 45 is most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers exactly half (13 of 26) is the biggest group",
+        "Brief 192 \u00a73 and \u00a74 Your golfers one more than half (14 of 27) is most",
+        "Brief 192 \u00a73 and \u00a74 Your golfers the new title copy exists",
+        "Brief 192 \u00a73 and \u00a74 Your golfers one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay",
+        "Brief 192 \u00a73 and \u00a74 Your golfers three bands: the kicker and every band row render",
+        "Brief 192 \u00a73 and \u00a74 Your golfers two bands still render their rows",
+        "Brief 192 \u00a75 Your posts fine print a row older than the period adds the second sentence inside the same paragraph",
+        "Brief 192 \u00a75 Your posts fine print every row inside the period: absent",
+        "Brief 192 \u00a75 Your posts fine print the period is the picker: 10 days old is older in a 7-day view",
+        "Brief 192 \u00a75 Your posts fine print the \"none\" state never shows it, even with an older row",
+        "Brief 192 \u00a75 Your posts fine print the \"nothing\" state has no fine print at all",
+        "Brief 192 \u00a75 Your posts fine print the new fine print copy exists",
+        "Brief 192 \u00a76 On the course the kicker is one label with no rounds count",
+        "Brief 192 \u00a76 On the course visitors 1 / visitor_rounds 1 / repeat 0: no visitor note",
+        "Brief 192 \u00a76 On the course visitors 1 / visitor_rounds 1 / repeat 1: the note and its repeat clause show",
+        "Brief 192 \u00a76 On the course visitors 4 / visitor_rounds 6: the note shows",
+        "Brief 192 \u00a76 On the course no visitors: still no note"
+      ],
+      "removed": []
+    }
+  }
+}

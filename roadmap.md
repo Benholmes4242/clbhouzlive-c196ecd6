@@ -369,5 +369,5 @@
 ## Brief 192 — Insights page fixes, part one; report in .lovable/reports/brief192/
 - [x] §1–§6 built (headline variants, posted-day legend, biggest-group title, no single All handicaps row, older-posts fine print, no repeated course figures); English copy + en-XA (this brief's keys only); brief192.test.tsx 30/30 (16 fail without the change).
 - [x] The two §7 authorised edits applied after the run reached them (cb84 'most' → 'biggest', cb99 `[data-total="38"]` → `[data-golfers="17"]`); focused Insights 216/216; no other existing test failed.
-- [ ] Related run, s1–s4 each committed before the next, reconciliation from 14,247 / 1,148, report.
+- [x] Related 8,273/8,273 (551 files); four sequential separately committed quarters pass. Reconciled 14,247 / 1,148 → 14,277 / 1,149 solely +30/+1 brief192; report saved.
 - [ ] Ben checks the page signed in and on a phone.
