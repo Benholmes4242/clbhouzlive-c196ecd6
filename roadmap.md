@@ -4,7 +4,8 @@
 - [x] Write brief188.test.tsx (60/60); focused 376/398; related 8,148/8,170 across 549 files confirms the same 22 failures, no additional failures. STOP list and verbatim runner errors saved; no existing test edited.
 - [x] Ben approved all 22 corrections (14 Dec 2026); applied exactly as listed, diff in .lovable/reports/brief188/test-edits.diff, commit fdfd7d5bc5; seven Team files 196/196, typecheck 0.
 - [x] Related run after the corrections: 8,167/8,167 across 549 files.
-- [ ] After authorised edits: four shards each committed alone, reconciliation against 14,089 / 1,144, report in .lovable/reports/brief188/.
+- [x] s1–s4 passed (3,369 / 3,448 / 3,641 / 3,688), each JSON committed alone; 14,089 / 1,144 → 14,146 / 1,145: brief188 +60, brief187 −1, cb74 −1, cb77 −1. Report, approved edit list and by-name reconciliation in .lovable/reports/brief188/.
+- [ ] Ben: rule on the three Invite to team readings (§8) in the report; check the Team page signed in on a phone. No signed-in or device verification performed here.
 
 # Brief 187 — Team page fixes, phase one (part 2): honest activity lines
 - [x] Ben ruled "Yes, update both": the kicker case and the compact never-posted case in brief186.test.tsx updated; diff in .lovable/reports/brief187/test-edits.diff.

@@ -1,0 +1,96 @@
+{
+ "before": {
+  "tests": 14089,
+  "files": 1144,
+  "source": "brief187 s1-s4"
+ },
+ "after": {
+  "tests": 14146,
+  "files": 1145,
+  "source": "brief188 s1-s4"
+ },
+ "files_added": [
+  "src/test/brief188.test.tsx"
+ ],
+ "files_removed": [],
+ "changed": {
+  "src/test/brief186.test.tsx": {
+   "before": 25,
+   "after": 25,
+   "removed": [
+    "Brief 186 \u00a71.4 TeamActivityCard is unchanged renders exactly the markup it rendered before the line was extracted",
+    "Brief 186 \u00a74 your own activity line the compact short-name variant of your own never-posted line uses the self wording too"
+   ],
+   "added": [
+    "Brief 186 \u00a71.4 TeamActivityCard is unchanged renders the day-grouped markup",
+    "Brief 186 \u00a74 your own activity line a long business name is shown in full on your own never-posted line"
+   ]
+  },
+  "src/test/brief187.test.tsx": {
+   "before": 20,
+   "after": 19,
+   "removed": [
+    "Brief 187 \u00a72 Review access on a stale never-posted line the compact short-name fit still applies, with the link after it",
+    "Brief 187 \u00a72 Review access on a stale never-posted line the link's width counts towards the fit: a sentence that fits alone goes compact when the link pushes it over",
+    "Brief 187 \u00a72 Review access on a stale never-posted line the probe still holds the sentence alone, so the fit is measured as before plus the link",
+    "Brief 187 \u00a73 Team activity page kicker the Recent team activity card keeps its own kicker with no window"
+   ],
+   "added": [
+    "Brief 187 \u00a72 Review access on a stale never-posted line a long business name is shown in full, with the link after it",
+    "Brief 187 \u00a72 Review access on a stale never-posted line there is no hidden probe: the sentence and the link appear once",
+    "Brief 187 \u00a73 Team activity page kicker the Recent team activity card's kicker carries Last 90 days"
+   ]
+  },
+  "src/test/brief188.test.tsx": {
+   "before": 0,
+   "after": 60,
+   "removed": [],
+   "added": "60 new cases"
+  },
+  "src/test/cb74TeamFixes.test.tsx": {
+   "before": 22,
+   "after": 21,
+   "removed": [
+    "CB74 elapsed pending invite rows an invite expiring -1 day from now retains its row in the CB77 invites card"
+   ],
+   "added": []
+  },
+  "src/test/cb76TeamSectionTwo.test.tsx": {
+   "before": 33,
+   "after": 33,
+   "removed": [
+    "CB76 rows editor viewing others sees no link and no menu, but self does",
+    "CB76 rows owner badge has no amber; Hidden only when not public",
+    "CB76 rows title beats handle; Add job title link follows the matrix"
+   ],
+   "added": [
+    "CB76 rows editor viewing others sees no menu, but self does; no link anywhere",
+    "CB76 rows meta is the handle then the job title; no Add job title link",
+    "CB76 rows owner badge has no amber and no variant; no Hidden badge"
+   ]
+  },
+  "src/test/cb77TeamInvites.test.tsx": {
+   "before": 23,
+   "after": 22,
+   "removed": [
+    "CB77 copy invite link hidden for expired invites",
+    "CB77 row lines live and expired line 3"
+   ],
+   "added": [
+    "CB77 row lines live line 3; an expired invite has no row"
+   ]
+  },
+  "src/test/cb78TeamSectionFour.test.tsx": {
+   "before": 16,
+   "after": 16,
+   "removed": [
+    "CB78 role table the note shows for editors and analysts only"
+   ],
+   "added": [
+    "CB78 role table no role note for any role"
+   ]
+  }
+ },
+ "delta_tests": 57,
+ "delta_files": 1
+}
