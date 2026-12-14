@@ -24,10 +24,10 @@ describe('CB94 Card against course', () => {
     expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument(); // wording: indexDisagreesTitle.test.tsx (real i18next)
     expect(screen.getAllByTestId('card-against-row').map(el => el.getAttribute('data-hole'))).toEqual(['18', '15', '4', '10']);
     expect(screen.getAllByTestId('card-shots').map(el => el.textContent)).toEqual(['+0.40', '+0.12', '−0.12', '−0.17']);
-    const expected = [['18', '1st', '5'], ['15', '7th', '11'], ['4', '8th', '4'], ['10', '12th', '7']];
+    const expected = [['18', 'hardest', '5'], ['15', '7th hardest', '11'], ['4', '8th hardest', '4'], ['10', '12th hardest', '7']];
     screen.getAllByTestId('card-against-row').forEach((el, i) => {
       const [hole, rank, index] = expected[i];
-      expect(el.textContent).toContain(`Hole ${hole} plays ${rank} hardestYour card makes it ${index}`);
+      expect(el.textContent).toContain(`Hole ${hole} plays ${rank}Your card makes it ${index}`);
     });
     expect(screen.getByTestId('card-against-course').lastElementChild?.textContent).toContain(`sits ${rules.SI_PLACES_GATE} or more places from its card and at least 0.07 of a shot away`);
     expect(screen.getByTestId('card-against-course').querySelector('svg')).toBeNull();
