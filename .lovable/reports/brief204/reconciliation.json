@@ -1,0 +1,207 @@
+{
+ "before": {
+  "tests": 14605,
+  "files": 1158
+ },
+ "after": {
+  "tests": 14648,
+  "files": 1159,
+  "not_passed": 0
+ },
+ "added": [
+  [
+   "src/test/brief201.test.tsx",
+   "\u00a78 delete wording describes what goes with the business; the title names it and the buttons are unchanged"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the dialog names the business in its title and keeps its description and confirm button"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "wording rules counts"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "wording rules dates"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "wording rules reason: the stored key is never shown raw"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a70 group order reads Verification, Notifications, Team, Delete for the owner"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card In review sent in another year carries the year"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card In review: pill \"In review\", \"Sent\" as day and month this year, and the action"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card Not approved falls back to admin_note, and omits the block when both are null"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card Not approved: pill \"Not approved\" and the reason from review_reason first"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card Not verified yet has no pill and no detail, with its action"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card Verified with no verified_at omits the detail block"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card Verified: title with the sm tick, no pill, \"Verified since\" as month and year, no action"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card We need a bit more with no note omits the quote"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card We need a bit more: pill \"Action needed\" and the note in curly quotes with its source"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card card and head row follow the signed-off sizes"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a71 verification card for an editor the Brief 201 line replaces the pill button, after the detail"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts a failed count read hides that row's count only, never \"None\""
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts an editor reads the read-only line, sees the counts, and every row is dimmed with its switch disabled"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts count type follows the signed-off size"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts failed load: rows dimmed, every switch drawn off and disabled, no counts, the retry line as the foot"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts leaves out rows whose actor is on the team, keeping rows with no actor"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts owner and admin read the foot line with the counts sentence"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts reads head-only exact counts for this business, each type, the last 30 days"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts reads no counts until the team list is known"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts shows n for each type, \"None in 30 days\" for 0, before the switch"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a72 notification counts shows no count while the counts load"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team caps the avatars at 4 and then reads \"+n\""
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team draws one of the app's squircle avatars per manager, the count and the role mix"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team exactly four managers shows four avatars and no \"+n\""
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team has no Invites row without pending invites"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team one pending invite reads \"1 waiting to be accepted\""
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team pending invites get their own row that opens the team page"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team role mix names only roles with a count, in owner, admin, editor order"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team shows no avatars, count or mix while the team loads or fails"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team the Managers row opens the team page and follows the signed-off sizes"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a73 team uses the profile photo when there is one"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a74 delete Cancel closes the confirm"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a74 delete admin sees no Delete group"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a74 delete editor sees no Delete group"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a74 delete the confirm is the dark card with the business named, red delete first, then Cancel"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a74 delete the owner sees its own group with the label and the line"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a75 loading draws the verification card, four switch rows and one team row, with no spinner"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a75 loading shows while the verification request is still being read, with no state guessed"
+  ],
+  [
+   "src/test/brief204.test.tsx",
+   "\u00a75 loading the editor page hands the frame these shapes for the Settings tab while it loads"
+  ]
+ ],
+ "gone": [
+  [
+   "src/test/brief201.test.tsx",
+   "\u00a78 delete wording describes what goes with the business; title and buttons unchanged"
+  ],
+  [
+   "src/test/brief202.test.tsx",
+   "Brief 202 \u00a73 \u2014 one trigger label, one confirm label the dialog keeps its title, description and confirm button"
+  ]
+ ],
+ "files_added": [
+  "src/test/brief204.test.tsx"
+ ],
+ "files_removed": []
+}
