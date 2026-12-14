@@ -48,8 +48,8 @@ export default function BusinessTeamPage() {
       subtitle={business?.name ? <TeamSubtitle name={business.name} /> : undefined}
     >
       {/* CB75: shell owns the normal safe-area+32 bottom; no duplicate CTA clearance.
-          Brief 188 order: Your team, Needs you, People, On your profile only, Invites
-          waiting, What each role can do, Recent team activity. A failed team read
+          Brief 188 order (Ben's ruling: the mock's): Your team, Needs you, People, Invites
+          waiting, On your profile only, What each role can do, Recent team activity. A failed team read
           draws only the overview's error; the cards that need the team wait for it. */}
       <main className="px-4 pb-0 max-w-lg mx-auto">
         <TeamOverviewCard
@@ -109,7 +109,6 @@ export default function BusinessTeamPage() {
             />
           )}
 
-          <ProfileOnlySection businessId={businessId} businessName={business?.name || ''} canManage={canManage && !membershipQuery.isError} />
           {/* CB77: invites (rules in teamInvites.ts). Draws nothing until invites load. */}
           {ready && (
             <TeamInvitesSection
@@ -121,6 +120,8 @@ export default function BusinessTeamPage() {
               viewerId={currentUserId}
             />
           )}
+
+          <ProfileOnlySection businessId={businessId} businessName={business?.name || ''} canManage={canManage && !membershipQuery.isError} />
 
           {/* CB78: the roles row and recent team activity (rules in teamFeed.ts). */}
           {ready && <TeamRoleTable businessName={business?.name || ''} viewerRole={membership?.role} />}

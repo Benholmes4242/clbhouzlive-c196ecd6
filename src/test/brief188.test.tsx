@@ -97,7 +97,7 @@ const need = (kind: string) => q(`[data-need-row="${kind}"]`) as HTMLElement;
 const needAction = (kind: string, action: string) => need(kind).querySelector(`[data-need-action="${action}"]`) as HTMLElement;
 const row = (id: string) => q(`[data-member-row="${id}"]`) as HTMLElement;
 const menuTitle = () => q('[data-team-menu] #team-list-sheet-title')?.textContent;
-const SECTIONS = ['data-team-overview', 'data-team-needs', 'data-team-list', 'data-profile-only-list', 'data-team-invites', 'data-team-role-row', 'data-team-activity-card'];
+const SECTIONS = ['data-team-overview', 'data-team-needs', 'data-team-list', 'data-team-invites', 'data-profile-only-list', 'data-team-role-row', 'data-team-activity-card'];
 const order = () => qa(SECTIONS.map(s => `[${s}]`).join(',')).map(el => SECTIONS.find(s => el.hasAttribute(s)));
 const css = readFileSync('src/index.css', 'utf8');
 const rule = (selector: string) => { const i = css.indexOf(`${selector} {`); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
@@ -583,7 +583,7 @@ describe('Brief 188 the section order per role', () => {
     mocks.feed = [ev('team_member_removed')];
     mocks.profilePeople = [{ id: 'p1', user_id: 'u-p1', display_name: 'Dan Reeve', username: 'dan', profile_photo_url: null, job_title: 'Course Manager', status: 'accepted', created_at: '2026-10-01', responded_at: null }];
   };
-  it.each(['owner', 'admin'] as BusinessRole[])('%s: Your team, Needs you, People, On your profile only, Invites waiting, the roles row, Recent team activity', async (role) => {
+  it.each(['owner', 'admin'] as BusinessRole[])('%s: Your team, Needs you, People, Invites waiting, On your profile only, the roles row, Recent team activity', async (role) => {
     mocks.membership = { data: { role, canManage: true }, isPending: false, isError: false };
     setEverything();
     await mountPage();

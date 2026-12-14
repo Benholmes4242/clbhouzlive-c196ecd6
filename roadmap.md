@@ -1,6 +1,6 @@
 # Brief 188 — Team page redesign (phase two); brief and mock saved in .lovable/reports/brief188/
-- [ ] Build §1–§7 and §9 (overview, Needs you, People, Invites waiting, roles row + sheet, day-grouped activity, sheets); §8 invite page is a reading only.
-- [ ] Open questions to Ben (building with the brief's version): section order of On your profile only vs Invites waiting; Who's doing the work for a team of one (mock state 8).
+- [x] Build §1–§7 and §9 (overview, Needs you, People, Invites waiting, roles row + sheet, day-grouped activity, sheets); §8 invite page is a reading only.
+- [x] Ben ruled: the mock's order (People → Invites waiting → On your profile only); a team of one never shows Who's doing the work (brief).
 - [ ] Write brief188.test.tsx; run focused + related; STOP AND REPORT the list of existing tests the brief breaks (no existing test edited) and wait for authorisation.
 - [ ] After authorised edits: four shards each committed alone, reconciliation against 14,089 / 1,144, report in .lovable/reports/brief188/.
 
