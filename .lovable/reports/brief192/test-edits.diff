@@ -1,0 +1,26 @@
+diff --git a/src/test/cb84InsightsAudience.test.tsx b/src/test/cb84InsightsAudience.test.tsx
+index 1231ebc01c..373d8500e0 100644
+--- a/src/test/cb84InsightsAudience.test.tsx
++++ b/src/test/cb84InsightsAudience.test.tsx
+@@ -108,7 +108,7 @@ describe('CB84 ready card', () => {
+     const { container } = renderCard(audience());
+     await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
+     expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
+-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
++    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
+     expect(container.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
+     const rows = [...container.querySelectorAll('[data-rows="bands"] .insights-audience-row')];
+     expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);
+diff --git a/src/test/cb99InsightsCourse.test.tsx b/src/test/cb99InsightsCourse.test.tsx
+index e6917487d6..92267ddf0a 100644
+--- a/src/test/cb99InsightsCourse.test.tsx
++++ b/src/test/cb99InsightsCourse.test.tsx
+@@ -65,7 +65,7 @@ describe('CB99 empty and period states', () => {
+       let resolve: ((v: unknown) => void) | undefined;
+       rpc.mockReturnValue(new Promise(r => { resolve = r; }));
+       v.switchDays(days);
+-      expect(v.container.querySelector('[data-total="38"]')).not.toBeNull();
++      expect(v.container.querySelector('[data-golfers="17"]')).not.toBeNull();
+       expect(last('title')?.o?.days).toBe(days === 7 ? 30 : 7);
+       await waitFor(() => expect(rpc).toHaveBeenCalledWith('get_business_course_activity', { p_business_id: 'b1', p_days: days }));
+       await act(async () => { resolve?.({ data: { ...base, period_days: days }, error: null }); });

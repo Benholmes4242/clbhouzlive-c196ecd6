@@ -1,0 +1,32 @@
+Mutation check: the five changed section files and en/common.json restored from 99e84853df~1 in a scratch copy.
+brief192.test.tsx: 30 tests, 16 fail, 14 pass
+passed | Brief 192 §1 headline all four at 0 is the none variant on both lines
+failed | Brief 192 §1 headline saw 0 / opened 7 / followed 11 / tapped 1 leads with the 7 who opened
+failed | Brief 192 §1 headline one opener passes the singular count
+failed | Brief 192 §1 headline saw 0 / opened 0 / followed 2 / tapped 1 leads with the 3 who acted
+failed | Brief 192 §1 headline tapped alone counts as acted
+passed | Brief 192 §1 headline saw above 0 keeps the saw variant, the opened clause and the top post
+passed | Brief 192 §1 headline the Post as button still shows for saw 0 with opened above 0, and never for an analyst
+failed | Brief 192 §1 headline the new headline copy exists in both plural forms
+failed | Brief 192 §2 visits legend no posted days: the legend row and the visits item stay, the posts item is absent
+failed | Brief 192 §2 visits legend one posted day inside the chart: the posts item is present with its ring
+passed | Brief 192 §2 visits legend a post dated outside the chart draws no ring and no posts item
+failed | Brief 192 §3 and §4 Your golfers 29/26/18/7 of 80 is the biggest group, not most
+passed | Brief 192 §3 and §4 Your golfers 30/10/5 of 45 is most
+failed | Brief 192 §3 and §4 Your golfers exactly half (13 of 26) is the biggest group
+passed | Brief 192 §3 and §4 Your golfers one more than half (14 of 27) is most
+failed | Brief 192 §3 and §4 Your golfers the new title copy exists
+failed | Brief 192 §3 and §4 Your golfers one band: no Their handicaps kicker or rows; title, tiles, regions and fine print stay
+passed | Brief 192 §3 and §4 Your golfers three bands: the kicker and every band row render
+passed | Brief 192 §3 and §4 Your golfers two bands still render their rows
+failed | Brief 192 §5 Your posts fine print a row older than the period adds the second sentence inside the same paragraph
+passed | Brief 192 §5 Your posts fine print every row inside the period: absent
+failed | Brief 192 §5 Your posts fine print the period is the picker: 10 days old is older in a 7-day view
+passed | Brief 192 §5 Your posts fine print the "none" state never shows it, even with an older row
+passed | Brief 192 §5 Your posts fine print the "nothing" state has no fine print at all
+failed | Brief 192 §5 Your posts fine print the new fine print copy exists
+failed | Brief 192 §6 On the course the kicker is one label with no rounds count
+failed | Brief 192 §6 On the course visitors 1 / visitor_rounds 1 / repeat 0: no visitor note
+passed | Brief 192 §6 On the course visitors 1 / visitor_rounds 1 / repeat 1: the note and its repeat clause show
+passed | Brief 192 §6 On the course visitors 4 / visitor_rounds 6: the note shows
+passed | Brief 192 §6 On the course no visitors: still no note

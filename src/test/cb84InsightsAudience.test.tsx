@@ -108,7 +108,7 @@ describe('CB84 ready card', () => {
     const { container } = renderCard(audience());
     await waitFor(() => expect(container.querySelector('[data-card="audience"]')).not.toBeNull());
     expect(container.querySelector('[data-card="audience"]')!.getAttribute('data-state')).toBe('ready');
-    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('most');
+    expect(container.querySelector('[data-title]')!.getAttribute('data-title')).toBe('biggest');
     expect(container.querySelector('[data-title]')!.getAttribute('data-band')).toBe('Plus to 12');
     const rows = [...container.querySelectorAll('[data-rows="bands"] .insights-audience-row')];
     expect(rows.map(r => r.getAttribute('data-band'))).toEqual(['0-1', '2-2', '3-3']);

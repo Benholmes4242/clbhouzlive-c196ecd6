@@ -65,7 +65,7 @@ describe('CB99 empty and period states', () => {
       let resolve: ((v: unknown) => void) | undefined;
       rpc.mockReturnValue(new Promise(r => { resolve = r; }));
       v.switchDays(days);
-      expect(v.container.querySelector('[data-total="38"]')).not.toBeNull();
+      expect(v.container.querySelector('[data-golfers="17"]')).not.toBeNull();
       expect(last('title')?.o?.days).toBe(days === 7 ? 30 : 7);
       await waitFor(() => expect(rpc).toHaveBeenCalledWith('get_business_course_activity', { p_business_id: 'b1', p_days: days }));
       await act(async () => { resolve?.({ data: { ...base, period_days: days }, error: null }); });
