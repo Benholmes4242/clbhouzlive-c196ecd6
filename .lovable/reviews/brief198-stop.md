@@ -52,7 +52,7 @@ Your courses tests and their guards (18 files, 233 cases): 190 pass, **43 fail i
 | `cb98Sample.test.tsx` | one round singular forms | 37 | `TestingLibraryElementError: Unable to find an element by: [data-testid="sample-fine"]` |
 | `cb98Sample.test.tsx` | null first_round gives a dash and no date part | 48 | `TestingLibraryElementError: Unable to find an element by: [data-testid="sample-figure"]` |
 
-## The corrections (63 items)
+## The corrections (65 items)
 
 Each is an exact replacement that must match once. Applied together in a scratch pass and then put back, they give **225/225 across 17 files** (233 cases less the 8 removed), type check clean. `apply-test-edits.py` applies exactly these; `proposed-test-edits.diff` shows them as a diff.
 
@@ -855,6 +855,38 @@ After:
 
 **63.** Delete `tiles` from `howItPlaysModel` and its import of `courseKpis`. I kept it only so `brief197.test.tsx` still compiled untouched; once that test reads the hero (items 5–13) nothing uses it.
 
+
+### `src/test/fixtures/brief18EyebrowSites.json` and `src/test/brief18EyebrowInk.test.tsx` (found by the whole-suite sweep)
+
+Failing now: `brief18EyebrowInk.test.tsx` line 196, 'every Part 1 eyebrow declaration computes to rgb(248, 250, 252)': `AssertionError: src/features/business/clubAnalytics/sections.tsx [sections-1] is found exactly once: expected +0 to be 1`.
+
+**64.** §0: every Your courses card now draws the shared Insights kicker row (`.insights-visits-kicker`, already two entries in this list and still checked for the ink colour), so the six kicker sites this list names inside `sections.tsx` no longer exist. Remove these six entries:
+
+```json
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "eyebrow": "sections-1" }
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "eyebrow": "sections-2" }
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "declaration": "HoleBySection.kicker" }
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "eyebrow": "sections-3" }
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "declaration": "S7_KICKER" }
+{ "file": "src/features/business/clubAnalytics/sections.tsx", "declaration": "WhoPlaysSection.kicker" }
+```
+
+**65.** The list's own count, to match item 64.
+
+Before:
+```ts
+expect(sites).toHaveLength(90);
+```
+After:
+```ts
+expect(sites).toHaveLength(84);
+```
+
+Proven in a scratch pass and put back: the case passes 1/1 with both.
+
+## Whole-suite sweep (before any existing-test change)
+
+Four quarters, 14,450 cases in 1,154 files: 14,406 pass, **44 fail in 14 existing files** — the 43 above plus the one in items 64–65. No other existing test fails.
 
 ## Cases removed (8), by name
 

@@ -206,6 +206,11 @@ REMOVE_FILES = [(62, T+'cb971TitleTracking.test.ts')]
 CODE = [(63, 'src/features/business/clubAnalytics/sections.tsx',
   "    // The figures that were this card's tiles; the hero draws them now (§3.4, §5).\n    tiles: courseKpis(data).slice(0, 2).map(({ figure, label }) => ({ figure, label })),\n", ""),
  (63, 'src/features/business/clubAnalytics/sections.tsx', "import { courseKpis } from './courseHero';\n", "")]
+# Items 64–65: the six Your courses kicker sites leave the Brief 18 eyebrow list (they now use the shared kicker row, already listed).
+SITES = 'src/test/fixtures/brief18EyebrowSites.json'
+SITE_KEYS = [('eyebrow', 'sections-1'), ('eyebrow', 'sections-2'), ('declaration', 'HoleBySection.kicker'), ('eyebrow', 'sections-3'), ('declaration', 'S7_KICKER'), ('declaration', 'WhoPlaysSection.kicker')]
+EDITS += [(64, SITES, '  {\n    "file": "src/features/business/clubAnalytics/sections.tsx",\n    "%s": "%s"\n  },\n' % k, '') for k in SITE_KEYS]
+EDITS += [(65, T+'brief18EyebrowInk.test.tsx', "expect(sites).toHaveLength(90);", "expect(sites).toHaveLength(84);")]
 def main():
     texts = {}
     for n, path, old, new in EDITS + CODE:

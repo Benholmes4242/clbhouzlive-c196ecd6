@@ -399,3 +399,11 @@
 - [x] Ben approved the exact two-line CB94 correction; applied without other test edits.
 - [x] One shared final-state run: related 392/392 (26 files); s1–s4 pass, each committed separately. Every file/case reconciles 14,352 / 1,151 → 14,374 / 1,153, solely +16/+1 Brief 196 and +6/+1 Brief 197. Separate reports saved; typecheck exit 0, preview build OK.
 - [ ] Ben: signed-in phone verification for both briefs; no live-backend or fresh picture check performed.
+
+## Brief 198 — Your courses redesign (phase two); report in .lovable/reports/brief198/
+- [x] Built to the signed-off mock (`c1da1e789a`): hero + KPIs, What stands out, all cards on the Insights styles, local course chips, loading shapes, notices. 76 new tests pass; type and preview checks pass; nine mock states compared side by side.
+- [ ] STOP (§15): 44 existing tests fail in 14 files; 65 exact corrections in .lovable/reviews/brief198-stop.md (9 case removals incl. one file) await Ben's approval. Nothing applied.
+- [ ] Four open rulings (hole fine print, early sentence in state 8, chart bar heights, scoring colours); brief's wording in use meanwhile.
+- [ ] After approval: related checks, s1–s4 each committed alone, reconciliation from 14,374 / 1,153, report.
+- [ ] Ben checks the page signed in and on a phone.
+
