@@ -838,7 +838,7 @@
         "analyst": "Analyst"
       },
       "sectionThree": {
-        "kicker": "Invites",
+        "kicker": "Invites waiting",
         "invitedAs": "Invited as {{role}}",
         "invitedAsBy": "Invited as {{role}} by {{first}}",
         "sentExpires": "Sent {{sent}} · expires {{expiry}}",
@@ -890,7 +890,7 @@
         }
       },
       "sectionTwo": {
-        "kicker": "Team",
+        "kicker": "People",
         "window": "Last 30 days",
         "hidden": "Hidden",
         "addJobTitle": "Add job title",
@@ -1031,6 +1031,10 @@
           "hours_other": "{{count}}h",
           "today": "Today",
           "yesterday": "Yesterday"
+        },
+        "days": {
+          "today": "Today",
+          "yesterday": "Yesterday"
         }
       },
       "sectionFive": {
@@ -1063,6 +1067,53 @@
         "title": "Team activity",
         "loadFailed": "Couldn't load team activity",
         "empty": "No team activity yet."
+      },
+      "overview": {
+        "kicker": "Your team",
+        "window": "Last 30 days",
+        "people": "People",
+        "posts": "Posts",
+        "replies": "Review replies",
+        "youShown": "You are shown on your profile",
+        "youHidden": "You aren't shown on your profile",
+        "nobody": "Nobody shown on your profile",
+        "shown": "{{n}} of {{total}} shown on your profile",
+        "work": "Who's doing the work",
+        "quiet": "Nobody has posted or replied as {{business}} in the last 30 days.",
+        "notePostsSelf_one": "The {{count}} post in the last 30 days came from you.",
+        "notePostsSelf_other": "All {{count}} posts in the last 30 days came from you.",
+        "notePostsOther_one": "The {{count}} post in the last 30 days came from {{first}}.",
+        "notePostsOther_other": "All {{count}} posts in the last 30 days came from {{first}}.",
+        "noteBothSelf_one": "The {{count}} reply in the last 30 days came from you.",
+        "noteBothSelf_other": "All {{count}} posts and replies in the last 30 days came from you.",
+        "noteBothOther_one": "The {{count}} reply in the last 30 days came from {{first}}.",
+        "noteBothOther_other": "All {{count}} posts and replies in the last 30 days came from {{first}}."
+      },
+      "needs": {
+        "kicker": "Needs you",
+        "askedToJoin": "{{name}} asked to join",
+        "expiredSub": "Invited as {{role}} · expired {{ago}}",
+        "idleInactive_one": "{{first}} hasn't posted in {{count}} week",
+        "idleInactive_other": "{{first}} hasn't posted in {{count}} weeks",
+        "idleNever": "{{first}} hasn't posted as {{business}} yet",
+        "idleSub": "{{role}} since {{month}} · still has access",
+        "idleSubNoDate": "{{role}} · still has access",
+        "review": "Review",
+        "nobodyTitle": "Nobody from your team is on your profile",
+        "nobodySub": "Golfers can't see who runs {{business}}.",
+        "choose": "Choose",
+        "soloTitle": "Run {{business}} with someone",
+        "soloSub": "An editor can post for you; an analyst only sees insights",
+        "invite": "Invite"
+      },
+      "rolesRow": {
+        "title": "What each role can do",
+        "owner": "You're the owner: you can do everything",
+        "admin": "You're an admin: everything except deleting the business",
+        "editor": "You're an editor: you post and edit the profile",
+        "analyst": "You're an analyst: you see insights",
+        "sheetLine": "Owners and admins can change anyone's role from their menu.",
+        "done": "Done"
       }
     },
     "hero": {

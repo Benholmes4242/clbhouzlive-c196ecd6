@@ -1,3 +1,9 @@
+# Brief 188 — Team page redesign (phase two); brief and mock saved in .lovable/reports/brief188/
+- [ ] Build §1–§7 and §9 (overview, Needs you, People, Invites waiting, roles row + sheet, day-grouped activity, sheets); §8 invite page is a reading only.
+- [ ] Open questions to Ben (building with the brief's version): section order of On your profile only vs Invites waiting; Who's doing the work for a team of one (mock state 8).
+- [ ] Write brief188.test.tsx; run focused + related; STOP AND REPORT the list of existing tests the brief breaks (no existing test edited) and wait for authorisation.
+- [ ] After authorised edits: four shards each committed alone, reconciliation against 14,089 / 1,144, report in .lovable/reports/brief188/.
+
 # Brief 187 — Team page fixes, phase one (part 2): honest activity lines
 - [x] Ben ruled "Yes, update both": the kicker case and the compact never-posted case in brief186.test.tsx updated; diff in .lovable/reports/brief187/test-edits.diff.
 - [x] §1 stale flag, §2 Review access on stale never-posted lines (link width counts towards the fit), §3 kicker "Team activity" / "Last 90 days"; brief187.test.tsx 20/20, 12 fail without the change; focused 191/191 (11 files); typecheck exit 0; commit d4caf7ca0a.

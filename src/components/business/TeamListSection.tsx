@@ -1,5 +1,5 @@
 import { Switch } from '@/components/ui/switch';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -10,13 +10,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import type { AssignableBusinessRole, BusinessMember, BusinessRole } from '@/hooks/useBusinessTeam';
 import { useBusinessTeamActivity } from '@/hooks/useBusinessTeamActivity';
-import { shortBusinessName } from './home/BusinessHomeHeader';
+import { SHEET_FIELD_GROUND, SHEET_TILE } from './teamSheet';
 import { teamInitials, teamTitleFirst } from './teamSummary';
 import { activityLine, memberFirstName, memberMenu, sortTeam, type ActivityLine, type MenuItem, type TeamActivity, type When } from './teamList';
 
 /** CB76 section two: the team list, its activity line and each person's menu.
  * Writes call the deployed RPCs directly; a refusal toasts the server message and
- * leaves the sheet open with nothing changed locally. Sheet chrome is BottomSheet's. */
+ * leaves the sheet open with nothing changed locally. Sheet chrome is BottomSheet's.
+ * Brief 188 §3: no Hidden badge, "@handle · job title" meta, one badge style, a wrapping
+ * activity line; `menuRequest` lets the Needs you card open a member's menu here, so
+ * the menu and its sheets have one owner. */
 
 const P = 'business.team.sectionTwo';
 /** Supabase errors are plain objects; Error instances and both carry `message`. */
@@ -28,6 +31,8 @@ interface Props {
   businessId: string; businessName: string; team: BusinessMember[];
   viewerRole: BusinessRole | null | undefined; viewerId: string | null | undefined;
   loading: boolean; failed: boolean; onRetry: () => void;
+  /** Brief 188 §2: open this member's menu; `seq` changes on every request. */
+  menuRequest?: { userId: string; seq: number } | null;
 }
 
 function Avatar({ m, name, small }: { m: BusinessMember; name: string; small?: boolean }) {
@@ -37,31 +42,7 @@ function Avatar({ m, name, small }: { m: BusinessMember; name: string; small?: b
   </div>;
 }
 
-/** Renders `full` when it fits on one line, else `compact` (TeamSubtitle-style measurement).
- * Brief 187: an optional `suffix` follows either text and its width counts towards the fit;
- * the probe still holds `full` alone. */
-function FitLine({ full, compact, className, testId, suffix }: { full: ReactNode; compact: ReactNode; className: string; testId?: string; suffix?: ReactNode }) {
-  const lineRef = useRef<HTMLParagraphElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
-  const suffixRef = useRef<HTMLSpanElement>(null);
-  const [fits, setFits] = useState(true);
-  useLayoutEffect(() => {
-    const line = lineRef.current; const probe = probeRef.current;
-    if (!line || !probe) return;
-    const measure = () => setFits(probe.getBoundingClientRect().width + (suffixRef.current?.getBoundingClientRect().width ?? 0) <= line.clientWidth || line.clientWidth === 0);
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(line);
-    return () => ro?.disconnect();
-  });
-  return <p ref={lineRef} className={className} data-team-activity={testId}>
-    <span ref={probeRef} className="team-list-probe" aria-hidden="true">{full}</span>
-    {fits ? full : compact}
-    {suffix ? <span ref={suffixRef}>{suffix}</span> : null}
-  </p>;
-}
-
-export function TeamListSection({ businessId, businessName, team, viewerRole, viewerId, loading, failed, onRetry, inviteLocked }: Props & { /** Brief 24B C3: business not live yet. */ inviteLocked?: boolean }) {
+export function TeamListSection({ businessId, businessName, team, viewerRole, viewerId, loading, failed, onRetry, inviteLocked, menuRequest }: Props & { /** Brief 24B C3: business not live yet. */ inviteLocked?: boolean }) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -113,6 +94,15 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
     setSheet({ kind, member });
   };
 
+  const requestSeq = menuRequest?.seq;
+  useEffect(() => {
+    if (!menuRequest) return;
+    const member = team.find(m => m.user_profile_id === menuRequest.userId);
+    if (member) setSheet({ kind: 'menu', member });
+    // Only a new request opens the menu; a refetched team must not reopen it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestSeq]);
+
   const toggleVisibility = async (m: BusinessMember) => {
     if (visSaving) return;
     const next = !isPublic(m);
@@ -141,21 +131,18 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
       if (line.posts > 0) parts.push(<span key="p"><b>{line.posts}</b> {t(`${P}.posts`, { count: line.posts })}</span>);
       if (line.replies > 0) parts.push(<span key="r"><b>{line.replies}</b> {t(`${P}.replies`, { count: line.replies })}</span>);
       const joined = (list: ReactNode[]) => list.flatMap((p, i) => (i ? [' · ', p] : [p]));
-      const base = <>{prefix}{joined(parts)}</>;
-      const full = line.when ? <>{base} · {t(`${P}.activeWhen`, { when: whenText(line.when) })}</> : base;
-      return <FitLine className="team-list-activity" testId="counts" full={full} compact={base} />;
+      // Brief 188 §3: the line wraps instead of being cut, so it always carries the full text.
+      return <p className="team-list-activity team-list-activity--wrap" data-team-activity="counts">{prefix}{joined(parts)}{line.when ? <> · {t(`${P}.activeWhen`, { when: whenText(line.when) })}</> : null}</p>;
     }
     if (line.kind === 'neverPosted') {
-      const short = shortBusinessName(businessName) ?? businessName;
       // Brief 187 §2: a stale never-posted line ends with the same Review access link as the inactive line.
-      const review = line.stale && items.length > 0 ? <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></> : undefined;
-      return <FitLine className="team-list-activity" testId="never" full={<>{prefix}{t(neverKey, { business: businessName })}</>} compact={<>{prefix}{t(neverKey, { business: short })}</>} suffix={review} />;
+      return <p className="team-list-activity team-list-activity--wrap" data-team-activity="never">{prefix}{t(neverKey, { business: businessName })}{line.stale && items.length > 0 && <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></>}</p>;
     }
     if (line.kind === 'inactive') {
       const text = <>{prefix}{t(`${P}.inactive`, { count: line.weeks })}</>;
-      return <p className="team-list-activity" data-team-activity="inactive">{text}{items.length > 0 && <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></>}</p>;
+      return <p className="team-list-activity team-list-activity--wrap" data-team-activity="inactive">{text}{items.length > 0 && <> · <button type="button" className="team-list-link" data-team-review-access onClick={() => openSheet('menu', m)}>{t(`${P}.reviewAccess`)}</button></>}</p>;
     }
-    return <p className="team-list-activity" data-team-activity="last">{prefix}{t(self ? `${P}.lastActiveSelf` : `${P}.lastActive`, { when: whenText(line.when) })}</p>;
+    return <p className="team-list-activity team-list-activity--wrap" data-team-activity="last">{prefix}{t(self ? `${P}.lastActiveSelf` : `${P}.lastActive`, { when: whenText(line.when) })}</p>;
   };
 
   const s = sheet?.member;
@@ -170,7 +157,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
 
   const bullets = (list: string[]) => <ul className="team-list-bullets">{list.map(b => <li key={b}>{b}</li>)}</ul>;
   const buttons = (label: string, onConfirm: () => void, disabled: boolean, extra?: ReactNode) => <div className="team-sheet-buttons">
-    <Button variant="ghost" className="team-sheet-confirm team-list-confirm" data-team-list-confirm={sheet?.kind} disabled={disabled || busy} onClick={onConfirm}>{label}</Button>
+    <Button variant="ghost" className={sheet?.kind === 'remove' || sheet?.kind === 'leave' ? 'team-sheet-confirm team-list-confirm team-sheet-confirm--danger' : 'team-sheet-confirm team-list-confirm'} data-team-list-confirm={sheet?.kind} disabled={disabled || busy} onClick={onConfirm}>{label}</Button>
     {extra}
     <Button variant="ghost" className="team-sheet-cancel" onClick={() => setSheet(null)}>{t('action.cancel')}</Button>
   </div>;
@@ -183,6 +170,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
           <Avatar m={s} name={nameOf(s)} small />
           <div className="min-w-0"><b id="team-list-sheet-title">{sName}</b><span>{joined ? t(`${P}.menu.joined`, { role: roleText(s.role), date: joined }) : roleText(s.role)}</span></div>
         </div>
+        <div className="team-menu-tile" data-team-menu-tile style={SHEET_TILE}>
         {sItems.map(item => {
           if (item === 'role') return <button key={item} type="button" className="team-list-item" data-menu-item={item} onClick={() => openSheet('role', s)}>{t(`${P}.menu.role`)}<span className="team-list-item-value">{roleText(s.role)}<ChevronRight size={14} /></span></button>;
           if (item === 'jobTitle') return <button key={item} type="button" className="team-list-item" data-menu-item={item} onClick={() => openSheet('jobTitle', s)}>{t(`${P}.menu.jobTitle`)}<span className="team-list-item-value"><span className="team-list-item-title">{currentTitle}</span><ChevronRight size={14} /></span></button>;
@@ -198,6 +186,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
           if (item === 'remove') return <button key={item} type="button" className="team-list-item team-list-item--quiet" data-menu-item={item} onClick={() => openSheet('remove', s)}>{t(`${P}.menu.remove`)}</button>;
           return <button key={item} type="button" className="team-list-item team-list-item--quiet" data-menu-item={item} onClick={() => openSheet('leave', s)}>{t(`${P}.menu.leave`, { business: businessName })}</button>;
         })}
+        </div>
       </div>;
       case 'role': return <div data-team-role-sheet>
         <h2 id="team-list-sheet-title" className="team-sheet-title team-list-title">{titled(`${P}.roleSheet.title`)}</h2>
@@ -227,7 +216,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
         return <div data-team-job-sheet>
           <h2 id="team-list-sheet-title" className="team-sheet-title team-list-title">{titled(`${P}.jobSheet.title`)}</h2>
           <p className="team-sheet-line">{t(`${P}.jobSheet.${isSelf(s) ? 'lineSelf' : 'line'}`)}</p>
-          <input className="team-list-field" aria-label={t(`${P}.menu.jobTitle`)} maxLength={40} value={titleDraft} onChange={e => setTitleDraft(e.target.value.slice(0, 40))} />
+          <input className="team-list-field team-list-field--canon" style={SHEET_FIELD_GROUND} aria-label={t(`${P}.menu.jobTitle`)} maxLength={40} value={titleDraft} onChange={e => setTitleDraft(e.target.value.slice(0, 40))} />
           <div className="team-list-count"><span>{t(`${P}.jobSheet.hint`)}</span><span className="tabular-nums" data-team-title-count>{titleDraft.length}/40</span></div>
           {buttons(t(`${P}.jobSheet.save`), () => void saveTitle(next), next === currentTitle,
             currentTitle ? <Button variant="ghost" className="team-sheet-cancel" data-team-title-remove disabled={busy} onClick={() => void saveTitle('')}>{t(`${P}.jobSheet.remove`)}</Button> : undefined)}
@@ -264,8 +253,8 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
   };
 
   return <section className="team-list" data-team-list>
-    <div className="team-request-kicker"><span>{t(`${P}.kicker`)}</span><span className="team-list-window">{t(`${P}.window`)}</span></div>
-    {loading ? [0, 1, 2].map(i => <div key={i} className="team-list-row" data-team-row-skeleton><div className="team-list-avatar" /><div className="team-list-person"><div className="team-summary-skeleton-bar" /></div></div>)
+    <div className="team-request-kicker"><span>{t(`${P}.kicker`)}</span></div>
+    {loading ? [0, 1, 2].map(i => <div key={i} className="team-list-row" data-team-row-skeleton><div className="team-list-avatar" /><div className="team-list-person"><div className="team-list-skeleton team-list-skeleton--name" /><div className="team-list-skeleton team-list-skeleton--meta" /></div></div>)
       : failed ? <div className="team-list-error">
         <p className="team-list-error-title">{t(`${P}.loadFailed`)}</p>
         <p className="team-list-error-line">{t(`${P}.loadFailedLine`)}</p>
@@ -275,17 +264,15 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
         const items = memberMenu(viewerRole, viewerId, m, team);
         const name = nameOf(m);
         const title = m.job_title?.trim();
+        const meta = [m.user_profile?.username ? `@${m.user_profile.username}` : '', title || ''].filter(Boolean).join(' · ');
         const line = activity.isSuccess ? activityLine(m, byUser.get(m.user_profile_id), now) : null;
         return <div key={m.id} className="team-list-row" data-member-row={m.user_profile_id}>
           <Avatar m={m} name={name} />
           <div className="team-list-person">
             <div className="team-list-name"><span>{name}</span>
-              <span className={m.role === 'owner' ? 'team-list-role team-list-role--owner' : 'team-list-role'} data-role-badge={m.role}>{roleText(m.role)}</span>
-              {!isPublic(m) && <span className="team-list-hidden" data-team-hidden>{t(`${P}.hidden`)}</span>}
+              <span className="team-list-role" data-role-badge={m.role}>{roleText(m.role)}</span>
             </div>
-            <p className={!title && items.includes('jobTitle') ? 'team-list-meta team-list-meta--link' : 'team-list-meta'} data-team-meta>
-              {title ? title : <>{m.user_profile?.username ? <span className="team-list-meta-handle">{`@${m.user_profile.username}`}</span> : ''}{items.includes('jobTitle') && <>{m.user_profile?.username ? <span className="team-list-meta-sep">{' · '}</span> : ''}<button type="button" className="team-list-link" data-team-add-title onClick={() => openSheet('jobTitle', m)}>{t(`${P}.addJobTitle`)}</button></>}</>}
-            </p>
+            {meta && <p className="team-list-meta" data-team-meta>{meta}</p>}
             {line && renderLine3(m, line, items)}
           </div>
           {items.length > 0 && <button type="button" className="team-list-more" data-team-more aria-label={t(`${P}.menu.actions`, { name })} onClick={() => openSheet('menu', m)}><MoreHorizontal size={18} /></button>}

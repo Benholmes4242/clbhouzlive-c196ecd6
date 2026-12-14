@@ -105,3 +105,49 @@ export function feedTime(iso: string, now: Date, locale = 'en-GB'): TimeLabel {
   const opts: Intl.DateTimeFormatOptions = d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
   return { key: 'date', text: d.toLocaleDateString(locale, opts) };
 }
+
+/** Brief 188 §6: the day heading a feed line sits under. Today, Yesterday, the weekday
+ * name for 2-6 days ago, else "25 Nov" (plus the year when it is not this year). */
+export type DayLabel = { key: 'today' | 'yesterday' } | { key: 'text'; text: string };
+const localDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+const dayDiff = (iso: string, now: Date) => Math.round((localDay(now) - localDay(new Date(iso))) / 86_400_000);
+
+export function feedDay(iso: string, now: Date, locale = 'en-GB'): DayLabel {
+  const d = new Date(iso);
+  const days = dayDiff(iso, now);
+  if (days <= 0) return { key: 'today' };
+  if (days === 1) return { key: 'yesterday' };
+  if (days <= 6) return { key: 'text', text: d.toLocaleDateString(locale, { weekday: 'long' }) };
+  return { key: 'text', text: d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }) };
+}
+
+/** "6pm", "11:30am": minutes only when they are not zero. */
+export function clockTime(iso: string): string {
+  const d = new Date(iso);
+  const h = d.getHours(); const m = d.getMinutes();
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** Brief 188 §6 time column: under Today the relative time ("now", "2h"), under
+ * Yesterday the clock time, nothing on older lines. */
+export type LineTime = { key: 'now' } | { key: 'hours'; count: number } | { key: 'clock'; text: string } | null;
+export function lineTime(iso: string, now: Date): LineTime {
+  const days = dayDiff(iso, now);
+  if (days <= 0) {
+    const ms = now.getTime() - new Date(iso).getTime();
+    return ms < 3_600_000 ? { key: 'now' } : { key: 'hours', count: Math.floor(ms / 3_600_000) };
+  }
+  return days === 1 ? { key: 'clock', text: clockTime(iso) } : null;
+}
+
+/** Consecutive lines (newest first) grouped under their local day. */
+export function feedDayGroups(lines: FeedLine[], now: Date): { day: DayLabel; id: string; lines: FeedLine[] }[] {
+  const out: { day: DayLabel; id: string; lines: FeedLine[] }[] = [];
+  for (const l of lines) {
+    const id = String(localDay(new Date(l.at)));
+    const last = out[out.length - 1];
+    if (last && last.id === id) last.lines.push(l);
+    else out.push({ day: feedDay(l.at, now), id, lines: [l] });
+  }
+  return out;
+}

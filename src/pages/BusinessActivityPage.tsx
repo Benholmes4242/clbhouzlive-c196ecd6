@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { TeamSubtitle } from '@/components/business/TeamSummary';
-import { TeamActivityLine } from '@/components/business/TeamRolesActivity';
+import { TeamActivityDays } from '@/components/business/TeamRolesActivity';
 import { feedLines } from '@/components/business/teamFeed';
 import { useBusinessMembership } from '@/hooks/useBusinessMembership';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
@@ -13,7 +13,7 @@ import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 
 /** Brief 186 §1: "See all activity". The same read and the same line as the
- * Recent team activity card (useBusinessTeamFeed + feedLines + TeamActivityLine),
+ * Recent team activity card (useBusinessTeamFeed + feedLines + TeamActivityDays),
  * every line, no cap. Owners and admins only: the feed refuses everyone else,
  * so anyone else is sent back to the Team page once membership has settled. */
 
@@ -64,9 +64,8 @@ export default function BusinessActivityPage() {
           {state === 'empty' && <p className="team-s4-empty" data-team-activity-empty>{t(`${P}.empty`)}</p>}
           {/* Brief 187 §3: the feed returns the last 90 days only, so the card says so. */}
           {state === 'ready' && <div className="team-request-kicker" data-team-activity-kicker><span>{t('business.team.sectionFour.pageKicker')}</span><span className="team-list-window">{t('business.team.sectionFour.pageWindow')}</span></div>}
-          {state === 'ready' && lines.map((l, i) => (
-            <TeamActivityLine key={`${l.kind}-${l.at}-${i}`} line={l} first={i === 0} businessName={businessName} now={now} />
-          ))}
+          {/* Brief 188 §6: the same day grouping as the Team page card, with no cap. */}
+          {state === 'ready' && <TeamActivityDays lines={lines} businessName={businessName} now={now} />}
         </section>
       </main>
     </ManagePageShell>

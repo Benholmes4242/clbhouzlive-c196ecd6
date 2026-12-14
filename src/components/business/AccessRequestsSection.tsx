@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,6 +26,15 @@ interface AccessRequestsProps {
   businessId: string; businessName: string; businessAvatarUrl?: string | null;
   canManage: boolean; clubId?: string | null;
   requestsQuery?: ReturnType<typeof useBusinessAccessRequests>;
+  /** Brief 188 §2: draw these rows instead of the Asked to join card. The sheet, decide(),
+   * RPC, invalidations and toasts stay here, so there is one decision path. */
+  render?: (api: AccessDecisionApi) => React.ReactNode;
+}
+
+export interface AccessDecisionApi {
+  open: (request: AccessRequest, decision: 'approve' | 'decline') => void;
+  pending: Set<string>;
+  nameOf: (request: AccessRequest) => string;
 }
 
 export function AccessRequestsSection(props: AccessRequestsProps) {
@@ -37,7 +46,9 @@ function StandaloneRequests(props: AccessRequestsProps) {
   return <AccessRequestContents {...props} query={query} />;
 }
 
-function AccessRequestContents({ businessId, businessName, canManage, clubId, query }: AccessRequestsProps & { query: ReturnType<typeof useBusinessAccessRequests> }) {
+/** Brief 188 §2: the approve/decline sheet and decide(), shared by the Asked to join
+ * card and the `render` rows. Kept in this file with its role cards. */
+function useAccessDecision({ businessId, businessName }: { businessId: string; businessName: string }) {
   const queryClient = useQueryClient();
   const { t } = useTranslation('common');
   const [sheet, setSheet] = useState<{ request: AccessRequest; decision: 'approve' | 'decline' } | null>(null);
@@ -83,12 +94,41 @@ function AccessRequestContents({ businessId, businessName, canManage, clubId, qu
       setPending(new Set(pendingRef.current));
     }
   };
-  if (!canManage || query.isPending || query.isError || !query.data?.length) return null;
   const activeRequest = sheet?.request;
   const first = activeRequest ? firstOf(activeRequest) : '';
   // Close-out 2: the sheet title names the first name only; no display name → NoName title.
   const titleFirst = teamTitleFirst(activeRequest?.requester.display_name);
   const busy = !!activeRequest && pending.has(activeRequest.id);
+  const sheetNode = <BottomSheet open={!!sheet} onClose={() => setSheet(null)} ariaLabelledBy="team-decision-title" className="team-decision-sheet" scrollBody>
+      {activeRequest && <>
+        <h2 id="team-decision-title" className="team-sheet-title">{t(`${prefix}.${sheet?.decision === 'approve' ? 'addTitle' : 'declineTitle'}${titleFirst ? '' : 'NoName'}`, { name: titleFirst, business: businessName })}</h2>
+        <p className="team-sheet-line">{t(`${prefix}.${sheet?.decision === 'approve' ? 'addLine' : 'declineLine'}`, { first })}</p>
+        {sheet?.decision === 'approve' && <>
+          <div className="team-request-kicker team-sheet-kicker">{t(`${prefix}.role`)}</div>
+          <div role="radiogroup" aria-label={t(`${prefix}.role`)} className="team-role-cards">
+            {(['admin', 'editor', 'analyst'] as const).map(role => {
+              const asked = getRoleLabel(activeRequest.requested_role).toLowerCase() === role;
+              return <Button variant="ghost" role="radio" aria-checked={selectedRole === role} key={role} className="team-role-card" onClick={() => setSelectedRole(role)}>
+                <span className="team-role-radio" aria-hidden="true" />
+                <span className="team-role-content"><span className="team-role-title">{roleText(role)}{asked && <span className="team-role-asked" data-requested-role={role}>{t(`${prefix}.askedFor`, { first })}</span>}</span><span className="team-role-description">{t(`${prefix}.descriptions.${role}`, { business: businessName })}</span></span>
+              </Button>;
+            })}
+          </div>
+        </>}
+        <div className="team-sheet-buttons">
+          <Button variant="ghost" className="team-sheet-confirm" data-team-confirm={sheet?.decision} disabled={busy} onClick={() => { if (sheet) void decide(activeRequest, sheet.decision, sheet.decision === 'approve' ? selectedRole : null); }}>{sheet?.decision === 'approve' ? t(`${prefix}.addAs`, { role: roleText(selectedRole) }) : t(`${prefix}.decline`)}</Button>
+          <Button variant="ghost" className="team-sheet-cancel" onClick={() => setSheet(null)}>{t('action.cancel')}</Button>
+        </div>
+      </>}
+    </BottomSheet>;
+  return { open, pending, nameOf, roleText, prefix, sheet: sheetNode };
+}
+
+function AccessRequestContents({ businessId, businessName, canManage, clubId, query, render }: AccessRequestsProps & { query: ReturnType<typeof useBusinessAccessRequests> }) {
+  const { t } = useTranslation('common');
+  const { open, pending, nameOf, roleText, prefix, sheet } = useAccessDecision({ businessId, businessName });
+  if (render) return <>{render({ open, pending, nameOf })}{sheet}</>;
+  if (!canManage || query.isPending || query.isError || !query.data?.length) return null;
   return <>
     <section className="team-requests" data-team-requests>
       <div className="team-request-kicker"><span>{t(`${prefix}.askedToJoin`)}</span><span className="team-request-count">{query.data.length}</span></div>
@@ -113,27 +153,6 @@ function AccessRequestContents({ businessId, businessName, canManage, clubId, qu
         </div>;
       })}
     </section>
-    <BottomSheet open={!!sheet} onClose={() => setSheet(null)} ariaLabelledBy="team-decision-title" className="team-decision-sheet" scrollBody>
-      {activeRequest && <>
-        <h2 id="team-decision-title" className="team-sheet-title">{t(`${prefix}.${sheet?.decision === 'approve' ? 'addTitle' : 'declineTitle'}${titleFirst ? '' : 'NoName'}`, { name: titleFirst, business: businessName })}</h2>
-        <p className="team-sheet-line">{t(`${prefix}.${sheet?.decision === 'approve' ? 'addLine' : 'declineLine'}`, { first })}</p>
-        {sheet?.decision === 'approve' && <>
-          <div className="team-request-kicker team-sheet-kicker">{t(`${prefix}.role`)}</div>
-          <div role="radiogroup" aria-label={t(`${prefix}.role`)} className="team-role-cards">
-            {(['admin', 'editor', 'analyst'] as const).map(role => {
-              const asked = getRoleLabel(activeRequest.requested_role).toLowerCase() === role;
-              return <Button variant="ghost" role="radio" aria-checked={selectedRole === role} key={role} className="team-role-card" onClick={() => setSelectedRole(role)}>
-                <span className="team-role-radio" aria-hidden="true" />
-                <span className="team-role-content"><span className="team-role-title">{roleText(role)}{asked && <span className="team-role-asked" data-requested-role={role}>{t(`${prefix}.askedFor`, { first })}</span>}</span><span className="team-role-description">{t(`${prefix}.descriptions.${role}`, { business: businessName })}</span></span>
-              </Button>;
-            })}
-          </div>
-        </>}
-        <div className="team-sheet-buttons">
-          <Button variant="ghost" className="team-sheet-confirm" data-team-confirm={sheet?.decision} disabled={busy} onClick={() => { if (sheet) void decide(activeRequest, sheet.decision, sheet.decision === 'approve' ? selectedRole : null); }}>{sheet?.decision === 'approve' ? t(`${prefix}.addAs`, { role: roleText(selectedRole) }) : t(`${prefix}.decline`)}</Button>
-          <Button variant="ghost" className="team-sheet-cancel" onClick={() => setSheet(null)}>{t('action.cancel')}</Button>
-        </div>
-      </>}
-    </BottomSheet>
+    {sheet}
   </>;
 }

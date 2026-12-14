@@ -9,6 +9,8 @@ import { toast } from '@/lib/toast';
 import { fireInviteEmail, useRevokeInvite, type AssignableBusinessRole, type BusinessInvite, type BusinessMember, type BusinessRole } from '@/hooks/useBusinessTeam';
 import { inviteName, teamInitials, teamTitleFirst } from './teamSummary';
 import { memberFirstName } from './teamList';
+import { SHEET_TILE } from './teamSheet';
+import { useResendInvite } from './useResendInvite';
 import { agoBucket, cardInvites, inviteFirstName, inviteLink, inviterMember, isEmailInvite, untilBucket, type Ago, type Until } from './teamInvites';
 
 /** CB77 section three: invites. Owners/admins only; rows come from cardInvites
@@ -39,13 +41,14 @@ export function TeamInvitesSection({ businessId, businessName, team, invites, ca
   const queryClient = useQueryClient();
   const revoke = useRevokeInvite(businessId, { successMessage: t(`${P}.cancelSheet.done`) });
   const [sheet, setSheet] = useState<{ kind: SheetKind; invite: BusinessInvite; expired: boolean } | null>(null);
-  const [resending, setResending] = useState<Record<string, boolean>>({});
+  const { resend, resending } = useResendInvite(businessId);
   const [busy, setBusy] = useState(false);
   const [pickedRole, setPickedRole] = useState<AssignableBusinessRole | null>(null);
 
   if (!canManage || !invites) return null;
   const now = new Date();
-  const rows = cardInvites(invites, team, now);
+  // Brief 188 §4: live invites only; expired ones are Needs you rows.
+  const rows = cardInvites(invites, team, now).filter(r => !r.expired);
   if (!rows.length) return null;
 
   const roleText = (r: BusinessRole) => t(`business.team.sectionTwo.roles.${r}`);
@@ -62,21 +65,6 @@ export function TeamInvitesSection({ businessId, businessName, team, invites, ca
     const result = data as { success?: boolean; error?: string; send_email?: boolean } | null;
     if (!result || result.success === false) throw new Error(result?.error || t('business.team.sectionTwo.failed'));
     return result;
-  };
-
-  const resend = async (invite: BusinessInvite) => {
-    if (resending[invite.id]) return;
-    setResending(r => ({ ...r, [invite.id]: true }));
-    try {
-      const result = await callRpc('resend_business_invite', { p_invite_id: invite.id });
-      if (result.send_email === true) void fireInviteEmail(invite.id);
-      toast.success(t(`${P}.resent`, { name: isEmailInvite(invite) ? invite.invitee_email || '' : inviteFirstName(invite) }));
-      await refreshInvites();
-    } catch (error) {
-      toast.error(errorMessage(error) || t('business.team.sectionTwo.failed'));
-    } finally {
-      setResending(r => { const next = { ...r }; delete next[invite.id]; return next; });
-    }
   };
 
   const copyLink = async (invite: BusinessInvite) => {
@@ -125,7 +113,7 @@ export function TeamInvitesSection({ businessId, businessName, team, invites, ca
   };
 
   const buttons = (label: string, onConfirm: () => void, disabled: boolean, cancelLabel: string) => <div className="team-sheet-buttons">
-    <Button variant="ghost" className="team-sheet-confirm team-list-confirm" data-invite-confirm={sheet?.kind} disabled={disabled || busy} onClick={onConfirm}>{label}</Button>
+    <Button variant="ghost" className={sheet?.kind === 'cancel' ? 'team-sheet-confirm team-list-confirm team-sheet-confirm--danger' : 'team-sheet-confirm team-list-confirm'} data-invite-confirm={sheet?.kind} disabled={disabled || busy} onClick={onConfirm}>{label}</Button>
     <Button variant="ghost" className="team-sheet-cancel" onClick={() => setSheet(null)}>{cancelLabel}</Button>
   </div>;
 
@@ -140,6 +128,7 @@ export function TeamInvitesSection({ businessId, businessName, team, invites, ca
         <InviteAvatar invite={invite} small />
         <div className="min-w-0"><b id="team-invite-sheet-title">{name}</b><span>{t(`${P}.menu.head`, { role: roleText(invite.role), sent: agoText(agoBucket(invite.created_at, now)) })}</span></div>
       </div>
+      <div className="team-menu-tile" data-team-menu-tile style={SHEET_TILE}>
       {!expired && <button type="button" className="team-list-item" data-invite-item="copy" onClick={() => void copyLink(invite)}>
         <span className="team-list-item-label">{t(`${P}.menu.copy`)}<span className="team-list-item-sub" data-invite-copy-sub={isEmailInvite(invite) ? 'email' : 'golfer'}>{isEmailInvite(invite) ? t(`${P}.menu.copyEmail`, { role: roleText(invite.role) }) : t(`${P}.menu.copyGolfer`, { first })}</span></span>
       </button>}
@@ -148,6 +137,7 @@ export function TeamInvitesSection({ businessId, businessName, team, invites, ca
         <span className="team-list-item-value">{roleText(invite.role)}<ChevronRight size={14} /></span>
       </button>
       <button type="button" className="team-list-item team-list-item--quiet" data-invite-item="cancel" onClick={() => open('cancel', invite, expired)}>{t(`${P}.menu.cancel`)}</button>
+      </div>
     </div>;
     if (sheet.kind === 'role') return <div data-invite-role-sheet>
       <h2 id="team-invite-sheet-title" className="team-sheet-title team-list-title">{titleFirst ? t(`${P}.roleSheet.title`, { name: titleFirst }) : t(`${P}.roleSheet.titleNoName`)}</h2>
