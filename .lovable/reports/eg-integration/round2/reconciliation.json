@@ -1,0 +1,9 @@
+{
+ "before": 14647,
+ "after": 14649,
+ "added": [
+  "src/test/egPrivacyFlagNotStored.test.ts > England Golf's privacy setting is not written for a friend, member or not",
+  "src/test/egPrivacyFlagNotStored.test.ts > England Golf's privacy setting is read by nothing in the app or its server functions"
+ ],
+ "gone": []
+}
