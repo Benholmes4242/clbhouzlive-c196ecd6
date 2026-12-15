@@ -444,3 +444,11 @@
 - [x] Rulings: live policy matches (counts stay); counts come from notifications (brief); managers' faces are the app's squircles with the 1px hairline ring (not the mock's circles); decline reason shows member wording, never the stored key.
 - [x] 12 approved test corrections applied (byte-identical to the review); related 1,031/1,031; s1–s4 committed alone; 14,648/14,648 across 1,159 files (+43, +1 file, 2 renames).
 - [ ] Signed-in phone check (Ben).
+
+## England Golf non-member friend data; findings and sweep in .lovable/reports/eg-integration/
+- [x] Rulings: members-only flame and hot-streak naming; nightly rank table under the same rule; friends list keeps name/club/handicap, drops last round; no shadow history.
+- [x] Sweep of friend-keyed stores from the repo (sweep.md).
+- [ ] Ben runs sweep statements C1–C7 and returns the results.
+- [ ] Rulings: leaderboard grouping without last round; friend_rivalry, whs_ai_insights, whs_invites; gender/photo/privacy mode; removed friends.
+- [ ] Writers first (friends sync, nightly job in code; history trigger, rivalry and leaderboard functions as SQL for Ben), then readers, then piece two with a fresh count before each statement.
+- [ ] Not for this batch: public page on what clbhouz holds about non-member friends, why, and how to have it removed.
