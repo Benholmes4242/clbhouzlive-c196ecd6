@@ -450,9 +450,13 @@
 - [x] Sweep of friend-keyed stores from the repo (sweep.md), statements C1–C7 for Ben.
 - [x] Single discard at the point of receipt (egListFriends), fail closed; egFriendsDiscard.test.ts (8); related 43/43.
 - [x] Findings: privacy flag stored and never honoured; gender stored and unread; England Golf photo links hotlinked.
-- [ ] Screens: hide non-members, invitation-style empty states on every friends surface; list test corrections first.
-- [ ] Insights and nightly job members-only; invite flow built as gone, kept separable (Ben ruling pending).
-- [ ] Disconnecting member leaves other members' lists (after piece two).
-- [ ] Ben: run C1–C7; SQL for trigger/functions; piece two over every store; rulings on privacy flag, gender column, photo links.
-- [ ] Four quarters against 14,656 / 1,160 once the screens land.
+- [x] Screens hide non-members (one isMemberFriend test in every friend reader); nightly job and insight writer members-only; gender and England Golf photo link no longer written or read; egMemberFriendsOnly.test.ts (11); no existing test changed.
+- [x] Corrected account of the friends request in findings.md; statements for Ben in .lovable/reports/eg-integration/sql/ (01 read-only incl. C8–C10, 02 delete + undo, 03 guards, 04 clear gender/photo link, 05 finish).
+- [x] Four quarters committed alone: 14,675/14,675 across 1,162 files (+19, +2 files, 0 gone).
+- [ ] Ben: run 01, then 02, 03, 04, 05 in order.
+- [ ] Privacy flag batch, straight after the deletes: C8 values first, no guessed mapping, then honoured on every friend surface.
+- [ ] Empty states that read as an invitation on each friends surface.
+- [ ] Disconnecting member leaves other members' lists (after the deletes).
+- [ ] Server functions and view members-only, gender/photo-link column drops (after C9).
+- [ ] Invite flow: create-whs-invite unchanged, held for Ben's ruling.
 - [ ] Not for this batch: public page on what clbhouz holds about non-member friends, why, and how to have it removed.

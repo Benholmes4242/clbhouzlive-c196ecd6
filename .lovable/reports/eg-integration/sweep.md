@@ -196,3 +196,16 @@ The flag is still being stored for member friends, deliberately: it is what the 
 - Server functions (leaderboard, rivalry, matches view) made members-only in SQL, and the two column drops, once C9 is back.
 - Invite flow: built as gone on the server side is not done; the app's invite buttons can no longer be reached from a non-member row because those rows are gone, but `create-whs-invite` is unchanged and held for Ben's ruling.
 - Public page on what clbhouz holds and how to have it removed.
+
+## Suite, after this batch
+Command: `bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json`, each quarter saved and committed alone (`s1.json`–`s4.json`).
+
+| Quarter | Tests | Files | Failing |
+|---|---|---|---|
+| 1 | 3,484 | 291 | 0 |
+| 2 | 3,615 | 291 | 0 |
+| 3 | 3,709 | 291 | 0 |
+| 4 | 3,867 | 289 | 0 |
+| Total | 14,675 | 1,162 | 0 |
+
+Against 14,656 / 1,160: +19 tests, +2 files; 19 added, 0 gone by name. `egFriendsDiscard.test.ts` 8 (previous batch), `egMemberFriendsOnly.test.ts` 11 (this batch). No existing test failed or was edited. Names in `reconciliation.json`.

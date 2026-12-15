@@ -1,0 +1,34 @@
+{
+ "baseline": {
+  "tests": 14656,
+  "files": 1160
+ },
+ "now": {
+  "tests": 14675,
+  "passed": 14675,
+  "failed": 0,
+  "files": 1162
+ },
+ "added": [
+  "src/test/egFriendsDiscard.test.ts > egListFriends: the one point of receipt asks only for live connections: whs_connections by passport id with deleted_at null",
+  "src/test/egFriendsDiscard.test.ts > egListFriends: the one point of receipt does not read membership at all for an empty list",
+  "src/test/egFriendsDiscard.test.ts > egListFriends: the one point of receipt fails closed when the membership read fails, and the error carries no golfer",
+  "src/test/egFriendsDiscard.test.ts > egListFriends: the one point of receipt returns connected members only, and the count describes only what was kept",
+  "src/test/egFriendsDiscard.test.ts > egListFriends: the one point of receipt returns nobody when no friend is a connected member",
+  "src/test/egFriendsDiscard.test.ts > keepConnectedFriends keeps only passport ids in the connected set and drops everyone else whole",
+  "src/test/egFriendsDiscard.test.ts > keepConnectedFriends returns nothing for an empty set, a missing list or an entry with no usable id",
+  "src/test/egFriendsDiscard.test.ts > single door only eg-api.ts names the list-friends endpoint, once, and the raw fetch is not exported",
+  "src/test/egMemberFriendsOnly.test.ts > England Golf's photo link is never shown no reader passes the link on, even for a member friend",
+  "src/test/egMemberFriendsOnly.test.ts > England Golf's photo link is never shown no screen or reader reads the stored link",
+  "src/test/egMemberFriendsOnly.test.ts > England Golf's photo link is never shown the avatar picker ignores it and falls back to nothing",
+  "src/test/egMemberFriendsOnly.test.ts > friend readers show members only friends' rounds is empty when every friend is a non-member",
+  "src/test/egMemberFriendsOnly.test.ts > friend readers show members only friends' rounds never builds a card for a non-member",
+  "src/test/egMemberFriendsOnly.test.ts > friend readers show members only leaderboard keeps the viewer and member friends, and drops the non-member whole",
+  "src/test/egMemberFriendsOnly.test.ts > friend readers show members only rivalries drop a rival who is neither a clbhouz account nor a connected friend",
+  "src/test/egMemberFriendsOnly.test.ts > isMemberFriend is true only for a row carrying a clbhouz connection",
+  "src/test/egMemberFriendsOnly.test.ts > what the sync stores about a friend the insight writer drops non-member friends before choosing anyone to name",
+  "src/test/egMemberFriendsOnly.test.ts > what the sync stores about a friend the nightly job skips a friend with no clbhouz connection before ranking",
+  "src/test/egMemberFriendsOnly.test.ts > what the sync stores about a friend writes no gender and no England Golf photo link"
+ ],
+ "gone": []
+}
