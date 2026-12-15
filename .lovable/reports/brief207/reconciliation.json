@@ -1,0 +1,208 @@
+{
+ "command": "bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "tests": 14737,
+  "files": 1167,
+  "source": "Brief 206 final"
+ },
+ "after": {
+  "tests": 14758,
+  "files": 1168,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "shard": 1,
+   "tests": 3515,
+   "failing": 0,
+   "files": 292
+  },
+  {
+   "shard": 2,
+   "tests": 3628,
+   "failing": 0,
+   "files": 292
+  },
+  {
+   "shard": 3,
+   "tests": 3736,
+   "failing": 0,
+   "files": 292
+  },
+  {
+   "shard": 4,
+   "tests": 3879,
+   "failing": 0,
+   "files": 292
+  }
+ ],
+ "delta": {
+  "tests": 21,
+  "files": 1
+ },
+ "added": [
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a71 ask early asks for every course on the rails as soon as they exist, in rail order, once each, never more than four at a time, with nothing scrolled near"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a71 ask early changing chip asks for the newly shown courses only"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a71 ask early prefetchCardMedia de-duplicates its list and holds to four in flight"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a71 ask early the hook issues no second request for a prefetched course, and shares its cache entry"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a71.3 near-viewport no longer decides a card never watches the viewport to fetch: no IntersectionObserver is created"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card a card still pending stays portrait, then takes its shape from the settled pick"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card a member image that fails to load falls back to the stock state"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card a pending card shows the ground and the dark shimmer, and no thumbnail or stock image"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card a video fades in on its poster image\u2019s load"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card an image already complete when mounted starts at opacity 1 with no fade"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card settled with a failed request: the stock image with STOCK_FILTER"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card settled with a member pick: only that media renders, and the course thumbnail never renders at any point"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card settled with no pick: the stock image with STOCK_FILTER"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a72 one paint per card the picture fades in once on load: opacity 0, then 1 over 180ms ease-out"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a73 no later swaps a fresh visit to the page picks again"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a73 no later swaps a stock card stays stock when media arrives later in the visit"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a73 no later swaps the picture is pinned through a refetch with a newer item and a change of displayed activity; pill, golfer and figures still update"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a74 first screen 'whoPlaying' waits for the first two Picked cards' rows, and for no others"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a74 first screen a rail on its own marks no card high priority unless it is told it holds the first card"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a74 first screen releases at 1,200ms when those rows hang, and the cards stay on the shimmer"
+  },
+  {
+   "file": "src/test/brief207.test.tsx",
+   "name": "\u00a74 first screen the first two cards of each rail load eagerly, the very first card alone at high priority, the rest lazily"
+  }
+ ],
+ "deleted": [],
+ "renamed_and_rewritten": [
+  {
+   "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+   "old": "rail card member media is lazy: no read for a card that has not come near the viewport",
+   "new": "rail card member media asks at once: one read for a card that has not come near the viewport, and no viewport watcher",
+   "old_assertion": "expect(f.rpc).toHaveLength(0); expect(f.observers).toHaveLength(1)",
+   "new_assertion": "expect(f.rpc).toHaveLength(1); expect(f.observers).toHaveLength(0)",
+   "why": "\u00a71.3: the read no longer waits for the card to come near the viewport."
+  },
+  {
+   "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+   "old": "rail card member media keeps the course image while pending and when there is no member media",
+   "new": "rail card member media shows no image while pending, and the course image when there is no member media",
+   "old_assertion": "pending: expect(a.container.querySelector('[data-rail-card] img')).not.toBeNull()",
+   "new_assertion": "pending: expect(...querySelector('[data-rail-card] img')).toBeNull() and [data-card-pending] present; settled empty: img src toBe('https://stock/yas.jpg')",
+   "why": "\u00a72.1/\u00a72.3: no image while pending; the course image only once the rows settle empty."
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "old": "79A Stage 5 displayed media same-course displayed rounds owner change refreshes media through the existing query key",
+   "new": "79A Stage 5 displayed media same-course displayed rounds owner change refreshes the rows through the existing query key and keeps the painted picture",
+   "old_assertion": "expect(img).toHaveAttribute('src', '/after.jpg')",
+   "new_assertion": "expect(f.mediaReads).toEqual(['c','c']); expect(img).toHaveAttribute('src', '/before.jpg')",
+   "why": "\u00a73.1 (ruled: picture stays): rows still refresh through the one key; the painted picture is pinned."
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "old": "79A Stage 5 displayed media same-course displayed review owner change refreshes media through the existing query key",
+   "new": "79A Stage 5 displayed media same-course displayed review owner change refreshes the rows through the existing query key and keeps the painted picture",
+   "old_assertion": "expect(img).toHaveAttribute('src', '/after.jpg')",
+   "new_assertion": "expect(f.mediaReads).toEqual(['c','c']); expect(img).toHaveAttribute('src', '/before.jpg')",
+   "why": "\u00a73.1 (ruled: picture stays): rows still refresh through the one key; the painted picture is pinned."
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "old": "79A Stage 5 displayed media same-course displayed posts owner change refreshes media through the existing query key",
+   "new": "79A Stage 5 displayed media same-course displayed posts owner change refreshes the rows through the existing query key and keeps the painted picture",
+   "old_assertion": "expect(img).toHaveAttribute('src', '/after.jpg')",
+   "new_assertion": "expect(f.mediaReads).toEqual(['c','c']); expect(img).toHaveAttribute('src', '/before.jpg')",
+   "why": "\u00a73.1 (ruled: picture stays): rows still refresh through the one key; the painted picture is pinned."
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "old": "79A Stage 5 displayed media a new displayed round refreshes rows but undisplayed activity reuses the cache",
+   "new": "79A Stage 5 displayed media a new displayed round refreshes rows but undisplayed activity reuses the cache; the painted picture stays",
+   "old_assertion": "expect(img).toHaveAttribute('src', '/new-round.jpg')",
+   "new_assertion": "expect(f.mediaReads).toEqual(['c','c']); expect(img).toHaveAttribute('src', '/before.jpg')",
+   "why": "\u00a73.1 (ruled: picture stays)."
+  }
+ ],
+ "edited_under_unchanged_name": [
+  {
+   "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+   "name": "rail card member media signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo",
+   "change": "removed the near() call only; assertions unchanged",
+   "why": "\u00a71.3: no viewport watcher exists to trigger."
+  },
+  {
+   "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+   "name": "rail card member media signed in passes the user id",
+   "change": "removed the near() call only; assertions unchanged",
+   "why": "\u00a71.3: no viewport watcher exists to trigger."
+  },
+  {
+   "file": "src/test/playedMemberMediaAutoplay.test.tsx",
+   "name": "rail card member media a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet",
+   "change": "removed the near() call only; assertions unchanged",
+   "why": "\u00a71.3: no viewport watcher exists to trigger."
+  },
+  {
+   "file": "src/test/proVerification2B.test.tsx",
+   "name": "Brief 2B mounted member names course members: verified-only labels with one batched screen read",
+   "change": "usePlayedRounds mock made partial (spreads the real module); no assertion changed",
+   "why": "\u00a71.3: the card now reaches windowStartIso without scrolling; the mock lacked that export."
+  }
+ ],
+ "authorisation": "Ben, 15 Dec 2026 17:15 UTC: apply .lovable/reviews/brief207/proposed-test-edits.diff byte-for-byte and nothing else",
+ "pre_edit_run": "before-edits/ (14,758 / 1,168, 10 failing, no test edited)"
+}

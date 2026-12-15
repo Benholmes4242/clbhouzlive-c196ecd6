@@ -1,6 +1,6 @@
 # Brief 207 — rail cards paint their picture once
 
-Status: built and committed; STOPPED on 10 existing tests (none edited). See `.lovable/reviews/brief207-stop.md`.
+Status: green. 14,758 / 1,168, 0 failing. §3.1 ruled by Ben: the picture stays for the whole visit.
 
 ## Cause — confirmed
 `PlayedCard` always drew `CourseImageFallback` (golf_courses.thumbnail_image) and laid the member media over it
@@ -26,23 +26,31 @@ change when the pick was landscape.
 - `useCardMediaRows`: `PlayedCard` is its only caller. `useNewestCourseMedia`: no caller in the app (unchanged). `PlayedTileSheet` / `PlayedTile` / `usePlayedTile` read `galleryCourseMediaQuery` under a different key: unchanged.
 
 ## Notes for a ruling
-- §3.1 contradiction (asked): "keeps that exact picture … even if … invalidated by cardActivityIdentity" vs
+- §3.1 contradiction (ruled: picture stays): "keeps that exact picture … even if … invalidated by cardActivityIdentity" vs
   "keyed by course id + cardActivityIdentity". Built to the first and to the §6 test.
 - §4.1: the cap gates only the page reveal ('whoPlaying'); the section's own shell is not held by it.
 - The pin is keyed by course and viewer, so the same course on two rails shows one picture.
 
-## Suite — `bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json`, before any test edit
-Baseline: 14,737 / 1,167 (Brief 206 final; no later whole-suite run).
+## Suite — `bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json`
+Baseline: 14,737 / 1,167 (Brief 206 final).
+
+Before any test edit (`before-edits/`): 14,758 / 1,168, 10 failing, none edited.
+
+After the approved diff, applied byte-for-byte with `patch -p1` (changed lines md5 `e29b4475…` in both the
+saved diff and the working tree; commit `8d583d2434`):
 
 | Quarter | Tests | Failing | Files |
 |---|---|---|---|
-| 1 | 3,515 | 5 | 292 |
+| 1 | 3,515 | 0 | 292 |
 | 2 | 3,628 | 0 | 292 |
-| 3 | 3,736 | 5 | 292 |
+| 3 | 3,736 | 0 | 292 |
 | 4 | 3,879 | 0 | 292 |
-| Total | 14,758 | 10 | 1,168 |
+| Total | 14,758 | 0 | 1,168 |
 
-Delta +21 tests, +1 file: all `src/test/brief207.test.tsx`. None gone, none renamed, none edited.
+Delta +21 tests, +1 file: all `src/test/brief207.test.tsx`. 0 deleted.
+6 renamed with rewritten assertions (2 in `playedMemberMediaAutoplay`, 4 in `coursesRecentlyPlayed79A`),
+3 with only the `near()` call removed, 1 mock completed (`proVerification2B`). Each is paired by name with
+its old and new assertion and a why line in `reconciliation.json`.
 
 ## Not checked
 The signed-in Courses page in the running app (no real session on this backend). The flick itself is
