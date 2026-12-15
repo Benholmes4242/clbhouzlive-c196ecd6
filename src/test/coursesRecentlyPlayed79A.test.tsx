@@ -41,12 +41,13 @@ function mount(group = groups([round()]), c = course) {
 }
 beforeEach(() => { window.localStorage.clear(); f.photos = 1; f.videos = 0; f.reads = []; f.fail = false; f.near = false; f.media = []; f.mediaReads = []; });
 afterEach(cleanup);
-it('the Head86 section carries Recently played, Picked for you and the signed-off lead', () => {
+// Brief 206 §1.1: the head is gone; the For you chip says it.
+it('the section carries no Recently played / Picked for you head and no lead', () => {
   const q = (data: unknown) => ({ data, isFetched: true, isError: false });
   f.hook = { rounds: q([round()]), posts: q([]), reviews: q([]), faces: q(new Map()), ids: ['c'], courses: q(new Map([['c', course]])), home: course, homeReady: true };
   const { container } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
-  expect(container.querySelector('[data-whats-been-played] [data-ov48-head] .ov48-kicker')).not.toBeNull();
-  expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
+  expect(container.querySelector('[data-whats-been-played] [data-ov48-head], [data-whats-been-played] h2')).toBeNull();
+  expect(container.querySelector('[data-whats-been-played]')?.firstElementChild).toHaveAttribute('role', 'tablist');
   expect(container.querySelector('[data-ct118-lead]')).toBeNull();
 });
 function railFixture(abroad = false) {
@@ -76,7 +77,6 @@ describe('79A ruled rails and shell', () => {
     const { container, getByRole } = railFixture();
     fireEvent.click(getByRole('tab', { name: 'Kent' }));
     expect(idsIn(container, 'featured')).toEqual(['featured1', 'featured0', 'county']);
-    expect(container.querySelector('[data-whats-been-played] h2')).toHaveTextContent('Picked for you');
   });
   it('initial For you courses never appear in any lower rail', () => {
     const { container } = railFixture(true);
@@ -135,18 +135,21 @@ describe('79A card activity', () => {
     expect(container.querySelector('[data-card-round] b')).toHaveTextContent('85');
     expect(container.querySelector('[data-to-par]')).toBeNull();
   });
-  it('portrait review rating sits on its own Rated line with no quote or round line', () => {
+  // Brief 206 §2.8e: the rating is a figure on the right of the golfer row, over RATED.
+  it('review rating is the Rated figure with no quote or round line', () => {
     const { container } = mount(groups([], [review]));
-    expect(container.querySelector('[data-card-rated-line]')).toHaveTextContent('Rated9.0/10');
+    expect(container.querySelector('[data-card-rated-line]')).toBeNull();
+    expect(container.querySelector('[data-card-rating] [data-card-figure="Rated"]')).toHaveTextContent('9.0/10Rated');
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Simon Savage');
     expect(container.querySelector('[data-card-round], [data-card-quote], [data-card-footer], [data-activity-stat]')).toBeNull();
     expect(container.textContent).not.toContain(review.review);
   });
-  it('posts show the latest poster and the canonical media line', () => {
+  // Brief 206 §2.8e: video and photo counts are figures; singular at 1.
+  it('posts show the latest poster and the media count figures', () => {
     f.videos = 1; f.photos = 15;
     const { container } = mount(groups([], [], [post]));
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Billy Drummond');
-    expect(container.querySelector('[data-activity-stat]')).toHaveTextContent('1 video & 15 photos');
+    expect([...container.querySelectorAll('[data-activity-stat] [data-card-figure]')].map((el) => el.textContent)).toEqual(['1Video', '15Photos']);
   });
   it('round wins over one review and four posts on a three-round course', () => {
     const { container } = mount(groups([round('1'), round('2'), round('3')], [review], Array.from({ length: 4 }, (_, i) => ({ ...post, id: `p${i}` }))));

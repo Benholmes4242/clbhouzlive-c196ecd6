@@ -26,31 +26,36 @@ const faces = new Map([['thomas', { displayName: 'Thomas Holmes', username: null
 const group = () => groupActivity([], [], [review], faces)[0];
 const image = (w: number, h: number) => ({ media_type: 'image', media_url: '/m.jpg', post_user_id: 'thomas', post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: w, height: h });
 const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><PlayedCard group={group()} course={course} homeCountry="England" autoplayGroup="80a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>);
-beforeEach(() => { f.near = false; f.media = []; });
+beforeEach(() => { f.near = false; f.media = []; Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 430 }); });
 afterEach(cleanup);
 
 describe('80A portrait review cards', () => {
-  it('portrait card: rating on its own Rated x.x /10 line, nothing right of the golfer row', () => {
-    const { container } = mount();
+  // Brief 206 §2.8e: one layout on both shapes — the golfer on the left, 8.5 /10 over RATED on the right.
+  const rated = (container: HTMLElement) => {
     const row = container.querySelector('[data-card-golfer]');
     expect(row?.querySelector('[data-card-rating]')).toBeNull();
-    expect(row?.lastElementChild?.classList.contains('played79-member')).toBe(true);
-    const line = container.querySelector('[data-card-rated-line]');
-    expect(line?.previousElementSibling).toBe(row);
-    expect(line?.childNodes[0].textContent).toBe('Rated');
-    expect(line?.querySelector('b')?.textContent).toBe('8.5');
-    expect(line?.querySelector('i')?.textContent).toBe('/10');
+    expect(row?.lastElementChild?.classList.contains('played206-member')).toBe(true);
+    expect(container.querySelector('[data-card-rated-line]')).toBeNull();
+    const figure = container.querySelector('[data-card-rating] [data-card-figure="Rated"]');
+    expect(figure?.closest('[data-card-rating]')?.previousElementSibling).toBe(row);
+    expect(figure?.querySelector('b')?.childNodes[0].textContent).toBe('8.5');
+    expect(figure?.querySelector('b i')?.textContent).toBe('/10');
+    expect(figure?.querySelector('small')?.textContent).toBe('Rated');
+  };
+  it('portrait card: the rating is the Rated figure beside the golfer', () => {
+    const { container } = mount();
+    expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '294px', height: '358px' });
+    rated(container);
   });
-  it('landscape card: rating stays on the golfer row', async () => {
+  it('landscape card: a square card with the same Rated figure', async () => {
     f.near = true; f.media = [image(300, 200)];
     const { container } = mount();
-    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '252px' }));
-    expect(container.querySelector('[data-card-golfer] [data-card-rating]')).not.toBeNull();
-    expect(container.querySelector('[data-card-rated-line]')).toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '358px', height: '358px' }));
+    rated(container);
   });
   it('Thomas Holmes with PRO keeps the full row on a portrait card', () => {
     const { container } = mount();
-    const member = container.querySelector('[data-card-golfer] .played79-member');
+    const member = container.querySelector('[data-card-golfer] .played206-member');
     expect(member?.querySelector('.pro-inline-text')?.textContent).toBe('Thomas Holmes');
     expect(member?.querySelector('.pro-inline-name')?.children.length).toBe(2);
     expect(member?.nextElementSibling).toBeNull();

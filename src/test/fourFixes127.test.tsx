@@ -53,12 +53,14 @@ describe('Brief 127 §1 Picked for you has no lead line', () => {
     expect(who).not.toContain('data-ct118-lead');
     expect(who).not.toContain('PLAYED_SUBLINE');
   });
-  it('puts the area chips at marginTop 14', () => {
-    expect(who).toMatch(/className="played79-pills" style=\{\{ marginTop: 14,/);
+  // Brief 206 §1.2: the chips lead the block with no top margin of their own (the block sits 16px under the switch).
+  it('puts the area chips first with no top margin', () => {
+    expect(who).toContain(`className="played79-pills" style={{ padding: '0 16px' }}`);
   });
-  it('renders WhoPlayingShell without a lead bone', () => {
+  // Brief 206 §4.2: the shell has no head bars at all, so no lead bone either.
+  it('renders WhoPlayingShell without a head or lead bone', () => {
     const shells = src('src/components/courses/browse/sectionShells.tsx');
-    expect(shells).toContain('<Head118Shell who>');
+    expect(shells).not.toContain('<Head118Shell who>');
     expect(shells).not.toContain('<Head118Shell lead who>');
   });
 });

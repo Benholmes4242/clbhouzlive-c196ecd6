@@ -26,7 +26,8 @@ vi.mock('@/stores/reviewSheetStore', () => ({
 }));
 vi.mock('@/components/courses/CourseMasthead', () => ({ HERO_FIGURE_LABEL: {}, HERO_FIGURE_VALUE: {} }));
 vi.mock('@/components/courses/StatBrowse', async () => ({ default: await readySection('list') }));
-vi.mock('@/components/courses/browse/WhoPlayingSection', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/components/courses/browse/WhoPlayingSection')>()), WhoPlayingSection: await readySection('whoPlaying') }));
+// Brief 206 §3: the clbhouz Ten and Latest holes ride in the played section's `between` slot.
+vi.mock('@/components/courses/browse/WhoPlayingSection', async (importOriginal) => { const Who = await readySection('whoPlaying'); return { ...(await importOriginal<typeof import('@/components/courses/browse/WhoPlayingSection')>()), WhoPlayingSection: ({ between }: { between?: import('react').ReactNode }) => <><Who />{between}</> }; });
 vi.mock('@/components/courses/browse/ByRegionSection', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/components/courses/browse/ByRegionSection')>()), ByRegionSection: await readySection('byRegion') }));
 vi.mock('@/components/courses/browse/LatestCoursesSection', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/components/courses/browse/LatestCoursesSection')>()), LatestCoursesSection: await readySection('latestCourses') }));
 vi.mock('@/components/courses/browse/ClbhouzTenSection', async () => ({ ClbhouzTenSection: await readySection('clbhouzTen') }));

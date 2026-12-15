@@ -28,12 +28,14 @@ afterEach(() => { cleanup(); listMock.mockReset(); });
 const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('V5 §2 shell row', () => {
-  it('draws the tile row bars at 156 × 216, radius 16, 8px apart, with no sub line', () => {
+  // Brief 206 §4.2: two card bars at the clbhouz Ten's card size (294 × 358 on a 430 phone), radius 20, 10px apart.
+  it('draws two card bars at the clbhouz Ten card size, radius 20, 10px apart, with no sub line', () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 430 });
     const { container } = wrap(<WhoPlayingShell />);
-    const big = [...container.querySelectorAll('[data-bar][data-h="216"]')] as HTMLElement[];
-    expect(big).toHaveLength(3);
-    for (const b of big) expect([b.dataset.w, b.dataset.r]).toEqual(['156', '16']);
-    expect((big[0].parentElement as HTMLElement).style.gap).toBe('8px');
+    const big = [...container.querySelectorAll('[data-bar][data-h="358"]')] as HTMLElement[];
+    expect(big).toHaveLength(2);
+    for (const b of big) expect([b.dataset.w, b.dataset.r]).toEqual(['294', '20']);
+    expect((big[0].parentElement as HTMLElement).style.gap).toBe('10px');
   });
 });
 

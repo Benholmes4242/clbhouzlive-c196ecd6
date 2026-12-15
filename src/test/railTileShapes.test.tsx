@@ -30,34 +30,35 @@ const mountRail = () => wrap(<RegionRails rails={[rail]} groups={[group]} course
 function card(container: HTMLElement) { const el = container.querySelector<HTMLElement>('[data-rail-card]'); if (!el) throw new Error('rail card absent'); return el; }
 class IO { constructor(private cb: IntersectionObserverCallback) {} observe(target: Element) { this.cb([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); } disconnect() {} unobserve() {} takeRecords() { return []; } }
 let origIO: unknown;
-beforeEach(() => { f.result = []; origIO = (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver; (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = IO; });
+// Brief 206 §2: region cards take the clbhouz Ten's card size — 294 × 358 on a 430 phone, square (358) for landscape media.
+beforeEach(() => { f.result = []; Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 430 }); origIO = (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver; (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = IO; });
 afterEach(() => { cleanup(); (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = origIO; });
 it.each([
   [4032, 3024, 252], [1000, 1000, 252], [1080, 1920, 156], [950, 1000, 252], [940, 1000, 156],
   [null, 1000, 156], [1000, null, 156], [0, 1000, 156], [1000, 0, 156], [NaN, 1000, 156], [1000, NaN, 156], [Infinity, 1000, 156], [1000, Infinity, 156],
 ])('railTileWidth(%s, %s) returns %s', (w, h, result) => { expect(railTileWidth(w, h)).toBe(result); });
-it.each([[4032, 3024, 252], [1080, 1920, 156], [null, null, 156]])('region member media %s x %s uses %s by 216', async (width, height, expected) => {
+it.each([[4032, 3024, 358], [1080, 1920, 294], [null, null, 294]])('region member media %s x %s uses %s by 358', async (width, height, expected) => {
   f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width, height }];
   const v = mountRail();
   await waitFor(() => expect(v.container.querySelector('[data-rail-media]')).not.toBeNull());
-  expect(card(v.container).style.width).toBe(`${expected}px`); expect(card(v.container).style.height).toBe('216px');
+  expect(card(v.container).style.width).toBe(`${expected}px`); expect(card(v.container).style.height).toBe('358px');
 });
-it('region fallback without member media stays 156 by 216', async () => {
-  const v = mountRail(); await waitFor(() => expect(card(v.container).style.width).toBe('156px'));
-  expect(card(v.container).style.height).toBe('216px'); expect(v.container.querySelector('[data-rail-media]')).toBeNull();
+it('region fallback without member media stays 294 by 358', async () => {
+  const v = mountRail(); await waitFor(() => expect(card(v.container).style.width).toBe('294px'));
+  expect(card(v.container).style.height).toBe('358px'); expect(v.container.querySelector('[data-rail-media]')).toBeNull();
 });
 it('region card widens once on deferred media settlement and never on image load', async () => {
   f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width: 4032, height: 3024 }];
-  const v = mountRail(); expect(card(v.container).style.width).toBe('156px');
-  await waitFor(() => expect(card(v.container).style.width).toBe('252px'));
+  const v = mountRail(); expect(card(v.container).style.width).toBe('294px');
+  await waitFor(() => expect(card(v.container).style.width).toBe('358px'));
   const img = v.container.querySelector('[data-rail-media] img'); if (!img) throw new Error('member image absent');
-  fireEvent.load(img); expect(card(v.container).style.width).toBe('252px');
+  fireEvent.load(img); expect(card(v.container).style.width).toBe('358px');
   expect(v.container.querySelector('[data-rail-count]')).not.toBeNull(); expect(card(v.container)).toHaveTextContent(course.name);
   expect(v.container.querySelector('[data-card-round] b')).toHaveTextContent('70');
 });
 it('region video width uses the media row geometry, not its poster', async () => {
   f.result = [{ media_url: 'https://video/manifest.m3u8', media_type: 'video', poster_url: 'https://portrait/poster.jpg', post_created_at: new Date().toISOString(), width: 1920, height: 1080 }];
-  const v = mountRail(); await waitFor(() => expect(v.container.querySelector('[data-video]')).not.toBeNull()); expect(card(v.container).style.width).toBe('252px');
+  const v = mountRail(); await waitFor(() => expect(v.container.querySelector('[data-video]')).not.toBeNull()); expect(card(v.container).style.width).toBe('358px');
 });
 const tile: ReturnType<typeof usePlayedTile> = { ready: true, hardestHole: null, coursePosts: [], holes: [
   { kind: 'hole', key: 'h', width: 4032, height: 3024, holeNo: 3, addedAt: '', imageUrl: 'https://photo/hole.jpg', par: 4, yards: 400, memberName: 'Member', memberId: 'm', memberPhoto: null, sourcePostId: null },

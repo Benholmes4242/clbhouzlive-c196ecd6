@@ -9,9 +9,10 @@ vi.mock('@/components/courses/useStatBrowse', () => ({ useCourseBrowseTruth: () 
 vi.mock('@/components/courses/useBrowseReviews', () => ({ useBrowseReviews: () => ({ pool: [], isPending: !f.ready.latestReviews }) }));
 vi.mock('@/stores/reviewSheetStore', () => ({ useReviewSheetStore: () => vi.fn() }));
 vi.mock('@/components/courses/CourseMasthead', () => ({ HERO_FIGURE_LABEL: {}, HERO_FIGURE_VALUE: {} }));
-vi.mock('@/components/courses/browse/sectionShells', () => ({ WhoPlayingShell: () => <div data-testid="who-shell" />, ByRegionShell: () => <div data-testid="region-shell" />, LatestCoursesShell: () => <div data-testid="courses-shell" />, FiguresRowShell: () => null, LatestHolesShell: () => <div data-testid="latest-holes-shell" /> }));
+vi.mock('@/components/courses/browse/sectionShells', () => ({ WhoPlayingShell: () => <div data-testid="who-shell" />, ByRegionShell: () => <div data-testid="region-shell" />, LatestCoursesShell: () => <div data-testid="courses-shell" />, FiguresRowShell: () => null, LatestHolesShell: () => <div data-testid="latest-holes-shell" />, ClbhouzTenShell: () => <div data-testid="ten-shell" /> }));
 vi.mock('@/components/courses/StatBrowse', async () => ({ default: await section('list') }));
-vi.mock('@/components/courses/browse/WhoPlayingSection', async () => ({ WhoPlayingSection: await section('whoPlaying') }));
+// Brief 206 §3: the clbhouz Ten and Latest holes ride in the played section's `between` slot.
+vi.mock('@/components/courses/browse/WhoPlayingSection', async () => { const Who = await section('whoPlaying'); return { WhoPlayingSection: ({ between }: { between?: React.ReactNode }) => <><Who />{between}</> }; });
 vi.mock('@/components/courses/browse/ByRegionSection', async () => ({ ByRegionSection: await section('byRegion'), ALL_COURSES_ANCHOR: 'all-courses' }));
 vi.mock('@/components/courses/browse/LatestCoursesSection', async () => ({ LatestCoursesSection: await section('latestCourses') }));
 vi.mock('@/components/courses/browse/ClbhouzTenSection', async () => ({ ClbhouzTenSection: await section('clbhouzTen') }));
@@ -43,13 +44,16 @@ it('holds the list and all sections together until the list is ready, preserving
 it('the signed-out fallback omits the circle shell', () => { render(tree()); expect(screen.queryByTestId('who-shell')).toBeNull(); expect(screen.queryByTestId('region-shell')).toBeNull(); expect(screen.queryByTestId('courses-shell')).toBeNull(); });
 // FIX_COURSES_GUEST_LOADING_SHELL: the guest fallback must show a shell, and it
 // must be the shell of the first section a signed-out visitor actually sees.
-it('the guest fallback shows the Latest holes shell and the signed-in fallback the circle shell', () => {
+// Brief 206 §4.3: that section is now the clbhouz Ten.
+it('the guest fallback shows the clbhouz Ten shell and the signed-in fallback the circle shell', () => {
   render(tree());
-  expect(screen.getByTestId('latest-holes-shell')).toBeVisible();
+  expect(screen.getByTestId('ten-shell')).toBeVisible();
+  expect(screen.queryByTestId('latest-holes-shell')).toBeNull();
   expect(screen.queryByTestId('who-shell')).toBeNull();
   cleanup();
   f.user = { id: 'u' };
   render(tree());
   expect(screen.getByTestId('who-shell')).toBeVisible();
+  expect(screen.queryByTestId('ten-shell')).toBeNull();
   expect(screen.queryByTestId('latest-holes-shell')).toBeNull();
 });

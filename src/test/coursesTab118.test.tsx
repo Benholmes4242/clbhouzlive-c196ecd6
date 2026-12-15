@@ -260,9 +260,10 @@ describe('Brief 118 switcher and hero', () => {
 });
 
 describe('Brief 118 section, colour and locale wiring', () => {
-  it('uses Head86 and the signed-off Recently played lead', () => {
+  // Brief 206 §1.1: Picked for you has no head; the other sections keep Head86.
+  it('uses Head86 on every section except the headless Picked for you block', () => {
     const who = source('src/components/courses/browse/WhoPlayingSection.tsx');
-    expect(who).toContain('<Head86 kicker="Recently played" title="Picked for you" />');
+    expect(who).not.toContain('<Head86');
     expect(who).not.toContain('data-ct118-lead');
     for (const file of ['ClbhouzTenSection.tsx', 'LatestHolesSection.tsx', 'LatestReviewsSection.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
   });
