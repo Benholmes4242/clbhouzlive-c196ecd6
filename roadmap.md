@@ -469,4 +469,4 @@
 - [ ] Ben: sequence hardening items 1 to 4; read the logged sign-in lifetime after the next sync.
 - [ ] Statement for England Golf: add "clbhouz has asked for its own credentials" only once Ben confirms he has asked.
 
-- [ ] Ben ruled neither France nor United States has an agreement: remove the "Partnership agreed" group and first-listing, reword the waiting-list and country-list lines.
+- [x] Ben ruled neither France nor United States has an agreement: label, grouping and first-listing removed; country, waiting-list and intro lines reworded; outside-flow appearances reported.
