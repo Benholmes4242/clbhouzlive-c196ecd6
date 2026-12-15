@@ -392,3 +392,17 @@ functions whose bodies I have never seen.
 3. Route (a) or (b) for the write filter, and the three results in B1.
 4. The results of the reader query (B3) and the two in Part D.
 5. The original five questions, re-sent.
+
+
+---
+
+# Correction, 15 Dec 2026: how the friends list reaches clbhouz
+
+An earlier account, which may already have gone to England Golf, said the friends list arrives with the dashboard response and that clbhouz cannot stop England Golf sending it. That is wrong. The accurate account:
+
+**clbhouz requests each member's friends list on every sync, in order to identify which of their friends are also clbhouz members, and discards every non-member before anything is stored, logged or shown.**
+
+- It is a separate request clbhouz makes: `POST /api/v1/mygolf/list-friends`, page 1, first 100 friends, sorted by name (`whs-fetch-core.ts`, through `egListFriends` in `_shared/eg-api.ts`). clbhouz is asking, not passively receiving.
+- The request sends no golfer's id; England Golf answers for whoever the member's own sign-in token belongs to.
+- The request is kept because England Golf offers no way to ask for only the friends who are clbhouz members. The filtering therefore has to happen on our side, and it happens once, at the point of receipt, failing closed.
+- Until `sql/02-delete-non-members.sql` and `sql/05-finish.sql` have both been run, "stored nowhere" is true of new data only: rows written before 15 Dec 2026 are still held.

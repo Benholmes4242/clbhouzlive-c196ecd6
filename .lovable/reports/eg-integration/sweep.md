@@ -147,3 +147,52 @@ The friends list does not arrive with the dashboard response. clbhouz asks for i
 3. A friend who later disconnects must leave other members' lists: needs a reconcile at sync or in the disconnect path. Held until piece two has run, so it does not pre-empt the counted delete.
 4. SQL for Ben: history trigger, leaderboard/rivalry/matches functions, piece two over every store, column drops.
 5. Four-quarter suite run against 14,656 / 1,160 once the screens land (so far +8 tests, +1 file, related 43/43).
+
+
+---
+
+# Addendum two, 15 Dec 2026 08:40: three decisions and one correction
+
+## Correction (now in findings.md in full)
+clbhouz requests each member's friends list on every sync, to identify which of their friends are also clbhouz members, and discards every non-member before anything is stored, logged or shown. We are asking, not passively receiving. The request stays because there is no way to ask England Golf for member friends only.
+
+## Built in this batch (commit f01e64f707)
+- **Screens hide non-members now**, without waiting for the deletes. One test, `isMemberFriend` (`src/lib/whs/memberFriend.ts`), is applied in every friend reader in `src/lib/whs/api.ts`: the leaderboard and circle (`fetchFriendLeaderboard`), friends' rounds (`fetchFriendsActivity`, the non-member card branch is removed), rivalries (`fetchFriendRivalries`). The featured round already required a connection. This ends the "still displayed, now also stale" state on the app side.
+- **Nightly job members-only** (`snapshot-friend-leaderboard`): a friend with no clbhouz connection is skipped before ranking, so neither handicap nor rank is written for them. This is the writer fix that must precede the delete.
+- **Insight writer members-only** (`generate-handicap-insights`, `computeFriendSignals`): non-members are dropped before a rival, a hot streak or a "recently active" friend is chosen. With no member friend the function returns nothing and no friend sentence is written.
+- **Gender**: no longer written. The column is not named by the sync, so dropping it cannot break a sync.
+- **England Golf's photo link**: no longer written, and no longer read. `pickAvatarSrc` ignores it; leaderboard, circle, friends' rounds, rivalry, featured round and the friend sheet show the clbhouz photo or the app's own fallback.
+- Checks: `src/test/egMemberFriendsOnly.test.ts` (11).
+
+## Hotlinking: the second cost
+Rendering England Golf's image link did two things. It used their bandwidth. And every time a clbhouz member opened a leaderboard, friend sheet or rounds card, that member's device sent a request to England Golf's servers for each friend's picture. England Golf could therefore see, in their own access logs, when and how often clbhouz members open those screens, and from which addresses. That is something a partner notices on their side rather than hearing from us, so it is stated here. It stopped with this batch for every build that includes commit f01e64f707; stored links remain in the database until `sql/04-gender-and-photo-link.sql` is run.
+
+## Test corrections
+None are needed for what is built so far. No existing check pinned a non-member row, the England Golf photo or the stored gender: the 111 related files passed 2,247 of 2,247 with no existing test edited. If the empty-state work or the server functions break an existing check, it will be listed with the exact proposed change before anything is edited.
+
+## Statements for Ben (`sql/`, in this order)
+1. `01-read-only.sql`: C1–C7 as before, plus C8 (privacy flag values, split member / non-member), C9 (the view and three function bodies the repo does not hold) and C10 (how much gender and photo-link data is held). Read-only.
+2. `02-delete-non-members.sql`: one transaction over six stores (rivalries, nightly rows, handicap history, unredeemed invitations, the insight friend sentence, the friends list). No figure is written in it. Each step counts immediately before it acts, copies exactly those rows to an undo schema, acts, then compares; any mismatch rolls the whole thing back. `02-undo.sql` goes alongside.
+3. `03-guards.sql`: two database triggers so a non-member friend row or history row cannot be written by any path.
+4. `04-gender-and-photo-link.sql`: clears both for every friend. The column drops wait for C9.
+5. `05-finish.sql`: drops the undo copies. Until it runs, clbhouz still holds non-member data.
+
+Not verified: none of these files has been run anywhere. They were parsed for syntax only. C2, C3 and C9 can still show a store, a delete trigger or a view these files do not cover; read them before running 02.
+
+Two things the delete does that go beyond a literal reading and that Ben may overrule:
+- Step 5 blanks the friend sentence on **every** stored insight, member-only ones included, because free text cannot be told apart row by row. It is rewritten from members only at the next insight.
+- Step 4 deletes only invitations never taken up. A redeemed invitation belongs to someone who joined.
+
+## Privacy flag: its own batch, straight after the deletes
+1. Ben runs C8. It shows which values England Golf sends and how many golfers carry each, split by member and non-member.
+2. Nothing is mapped until the values are seen. The repo does not document them and the type is a bare string. If any value's meaning is not self-evident, the question goes to England Golf rather than being guessed.
+3. Then the flag is honoured at the single read test (`isMemberFriend`'s module) and in the three server writers, so every surface that renders a friend follows it at once: leaderboard, circle, friend sheet, friends' rounds, rivalry, featured round, compare, insights, nightly job.
+The flag is still being stored for member friends, deliberately: it is what the next batch reads.
+
+## Still open
+- Empty states that read as an invitation on each friends surface. Today a member whose friends are all non-members sees the existing empty wording, which was written for "no friends yet".
+- `whs_friend_matches`' definition is not in the repo. The app treats a row with a `friend_connection_id` as a member; whether the view excludes a disconnected member (`deleted_at`) is shown by C9.
+- A member who later disconnects must leave other members' lists. Next in line after the deletes.
+- Server functions (leaderboard, rivalry, matches view) made members-only in SQL, and the two column drops, once C9 is back.
+- Invite flow: built as gone on the server side is not done; the app's invite buttons can no longer be reached from a non-member row because those rows are gone, but `create-whs-invite` is unchanged and held for Ben's ruling.
+- Public page on what clbhouz holds and how to have it removed.
