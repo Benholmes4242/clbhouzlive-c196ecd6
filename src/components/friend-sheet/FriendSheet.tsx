@@ -186,7 +186,7 @@ export const FriendSheet: React.FC<FriendSheetProps> = ({
     if (state.kind === 'whs_only') {
       const e = state.entry;
       return {
-        avatarUrl: e.friend_thumbnail_url,
+        avatarUrl: null, // never England Golf's image link
         name: e.friend_name,
         handle: null,
         bio: null,

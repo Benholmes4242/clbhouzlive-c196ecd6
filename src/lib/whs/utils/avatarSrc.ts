@@ -1,14 +1,15 @@
 /**
- * Pick the best avatar source from a friend-shaped record.
- * Tier 1: WHS thumbnail (England Golf — primary)
- * Tier 2: Clbhouz profile photo (user_profiles.profile_photo_url)
- * Tier 3: null (caller renders initials block)
+ * Pick the avatar source for a friend-shaped record.
+ *
+ * England Golf's image link is never used (ruling, 15 Dec 2026): rendering it
+ * loads the picture from England Golf's servers on every open. The first
+ * argument is kept so call sites stay as they are, and is ignored.
+ * Tier 1: clbhouz profile photo (user_profiles.profile_photo_url)
+ * Tier 2: null (caller renders the app's own fallback)
  */
 export function pickAvatarSrc(
-  whsThumb: string | null | undefined,
+  _whsThumb: string | null | undefined,
   clbhouzPhoto: string | null | undefined,
 ): string | null {
-  if (whsThumb) return whsThumb;
-  if (clbhouzPhoto) return clbhouzPhoto;
-  return null;
+  return clbhouzPhoto || null;
 }

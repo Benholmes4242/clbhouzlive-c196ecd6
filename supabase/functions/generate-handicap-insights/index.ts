@@ -592,7 +592,9 @@ function computeFriendSignals(
 ): FriendSignals | null {
   if (!friends || friends.length === 0) return null;
   const self = friends.find((f) => f.is_self);
-  const others = friends.filter((f) => !f.is_self);
+  // Members only (ruling, 15 Dec 2026): a friend with no clbhouz connection is
+  // never named, counted or compared. With none left, there is no friend insight.
+  const others = friends.filter((f) => !f.is_self && !!f.friend_connection_id);
   if (others.length === 0) return null;
 
   const userHcp = userCurrentIndex

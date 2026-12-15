@@ -873,10 +873,11 @@ export async function upsertFriends(
     connection_id: connectionId,
     friend_passport_id: f.PassportId,
     friend_name: f.Name,
-    friend_gender: f.Gender,
+    // Gender and England Golf's photo link are not stored (ruling, 15 Dec 2026):
+    // nothing reads gender, and the link made members' devices load from England
+    // Golf. Neither column is named here, so dropping them cannot break the sync.
     friend_home_club: f.HomeClub?.Name ?? null,
     friend_handicap_index: f.HandicapIndex,
-    friend_thumbnail_url: f.ThumbnailUrl,
     friend_privacy_mode: f.PrivacyMode,
     last_round_played_at: f.LastScore?.PlayDate?.split("T")[0] ?? null,
     last_round_course_name: f.LastScore?.Course?.Name ?? null,

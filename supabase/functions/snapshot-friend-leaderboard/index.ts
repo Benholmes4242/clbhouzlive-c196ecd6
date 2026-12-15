@@ -21,6 +21,7 @@ const STALE_THRESHOLD_DAYS = 90; // mirrors buildLeaderboardCohorts.ts
 interface FriendLeaderboardRow {
   is_self: boolean;
   friend_row_id: string | null;
+  friend_connection_id?: string | null;
   friend_handicap_index: number | null;
   last_round_played_at: string | null;
 }
@@ -61,6 +62,9 @@ function computeRanksForCircle(
     // Skip self before bucketing — self never enters the snapshot table
     // and shouldn't consume a rank slot. Everyone below self shifts up by 1.
     if (r.friend_row_id == null) continue;
+    // Members only (ruling, 15 Dec 2026): a friend with no clbhouz connection
+    // gets no nightly row, so neither handicap nor rank is kept for them.
+    if (!r.friend_connection_id) continue;
     if (!isStaleDate(r.last_round_played_at)) active.push(r);
     else stale.push(r);
   }

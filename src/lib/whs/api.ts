@@ -1,3 +1,4 @@
+import { isMemberFriend } from './memberFriend';
 import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
 import type {
@@ -474,7 +475,8 @@ export async function fetchFriendsActivity(
     .not('last_round_played_at', 'is', null)
     .order('last_round_played_at', { ascending: false });
   if (error) throw error;
-  const friends = ((rows as any[]) ?? []);
+  // Ben's ruling (15 Dec 2026): only friends with a clbhouz connection are shown.
+  const friends = ((rows as any[]) ?? []).filter(isMemberFriend);
 
   if (friends.length === 0) return [];
 
@@ -566,7 +568,7 @@ export async function fetchFriendsActivity(
       friend_row_id: f.friend_row_id,
       friend_passport_id: f.friend_passport_id,
       friend_name: f.friend_name,
-      friend_thumbnail_url: f.friend_thumbnail_url,
+      friend_thumbnail_url: null,
       friend_profile_photo_url: f.friend_user_id ? photoByUserId[f.friend_user_id] ?? null : null,
       friend_user_id: f.friend_user_id,
       friend_connection_id: f.friend_connection_id,
@@ -606,42 +608,11 @@ export async function fetchFriendsActivity(
       friend_row_id: f.friend_row_id,
       friend_passport_id: f.friend_passport_id,
       friend_name: f.friend_name,
-      friend_thumbnail_url: f.friend_thumbnail_url,
+      friend_thumbnail_url: null,
       friend_profile_photo_url: f.friend_user_id ? photoByUserId[f.friend_user_id] ?? null : null,
       friend_user_id: f.friend_user_id,
       friend_connection_id: f.friend_connection_id,
       is_clbhouz_user: !!f.is_clbhouz_user,
-      last_round_played_at: f.last_round_played_at,
-      last_round_course_name: f.last_round_course_name,
-      last_round_adjusted_gross: f.last_round_adjusted_gross,
-      last_round_stableford: null,
-      last_round_differential: null,
-      last_round_score_id: null,
-      is_nine_hole: false,
-      total_holes: null,
-      course_thumbnail_image: thumbsByName[courseNameKey] ?? null,
-      is_course_best: false,
-      friend_handicap_index: f.friend_handicap_index ?? null,
-      is_counter: false,
-      handicap_index_at_time: null,
-      viewer_has_reacted: false,
-      reaction_count: 0,
-    });
-  }
-
-  // (B) Non-Clbhouz friends — one card from the match row.
-  for (const f of friends) {
-    if (f.friend_connection_id) continue;
-    const courseNameKey = (f.last_round_course_name ?? '').toLowerCase();
-    items.push({
-      friend_row_id: f.friend_row_id,
-      friend_passport_id: f.friend_passport_id,
-      friend_name: f.friend_name,
-      friend_thumbnail_url: f.friend_thumbnail_url,
-      friend_profile_photo_url: null,
-      friend_user_id: null,
-      friend_connection_id: null,
-      is_clbhouz_user: false,
       last_round_played_at: f.last_round_played_at,
       last_round_course_name: f.last_round_course_name,
       last_round_adjusted_gross: f.last_round_adjusted_gross,
@@ -938,7 +909,7 @@ export async function fetchFriendFeaturedRound(
   const { data: friendMatch } = await supabase
     .from('whs_friend_matches' as any)
     .select(
-      'friend_name, friend_thumbnail_url, friend_handicap_index, friend_user_id, friend_connection_id, is_clbhouz_user, friend_passport_id, friend_home_club',
+      'friend_name, friend_handicap_index, friend_user_id, friend_connection_id, is_clbhouz_user, friend_passport_id, friend_home_club',
     )
     .eq('owner_user_id', userId)
     .eq('friend_connection_id', (score as any).connection_id)
@@ -960,7 +931,7 @@ export async function fetchFriendFeaturedRound(
   return {
     ...(featured as any),
     friend_name: (friendMatch as any).friend_name,
-    friend_thumbnail_url: (friendMatch as any).friend_thumbnail_url,
+    friend_thumbnail_url: null,
     friend_handicap_index: (friendMatch as any).friend_handicap_index,
     friend_user_id: (friendMatch as any).friend_user_id,
     friend_connection_id: (friendMatch as any).friend_connection_id,
@@ -1002,7 +973,7 @@ export async function fetchFriendRivalries(
     const { data: matches } = await supabase
       .from('whs_friend_matches' as any)
       .select(
-        'friend_row_id, friend_name, friend_thumbnail_url, friend_user_id, friend_connection_id, is_clbhouz_user',
+        'friend_row_id, friend_name, friend_user_id, friend_connection_id, is_clbhouz_user',
       )
       .eq('owner_user_id', userId)
       .in('friend_row_id', friendRowIds);
@@ -1036,14 +1007,16 @@ export async function fetchFriendRivalries(
     }
   }
 
-  return rows.map((r): FriendRivalryHydrated => {
+  // A rival with neither a clbhouz account nor a clbhouz connection is not shown.
+  const shown = rows.filter((r) => !!r.rival_user_id || isMemberFriend(matchesByRowId[r.rival_friend_row_id]));
+  return shown.map((r): FriendRivalryHydrated => {
     const match = r.rival_friend_row_id ? matchesByRowId[r.rival_friend_row_id] : null;
     const profileId = r.rival_user_id ?? match?.friend_user_id ?? null;
     const profile = profileId ? profilesByUserId[profileId] : null;
     return {
       ...r,
       rival_name: match?.friend_name ?? null,
-      rival_thumbnail_url: match?.friend_thumbnail_url ?? null,
+      rival_thumbnail_url: null,
       rival_is_clbhouz_user: !!match?.is_clbhouz_user,
       rival_friend_connection_id: match?.friend_connection_id ?? null,
       rival_profile_photo_url: profile?.profile_photo_url ?? null,
@@ -1062,14 +1035,15 @@ export async function fetchFriendLeaderboard(
     p_user_id: userId,
   });
   if (error) throw error;
-  return ((data as any[]) ?? []).map((row): FriendLeaderboardEntry => ({
+  const members = ((data as any[]) ?? []).filter((row) => !!row.is_self || isMemberFriend(row));
+  return members.map((row): FriendLeaderboardEntry => ({
     is_self: !!row.is_self,
     friend_user_id: row.friend_user_id ?? null,
     friend_connection_id: row.friend_connection_id ?? null,
     friend_passport_id: row.friend_passport_id != null ? Number(row.friend_passport_id) : null,
     friend_row_id: row.friend_row_id ?? null,
     friend_name: row.friend_name ?? 'Unknown',
-    friend_thumbnail_url: row.friend_thumbnail_url ?? null,
+    friend_thumbnail_url: null,
     friend_profile_photo_url: row.friend_profile_photo_url ?? null,
     friend_handicap_index: row.friend_handicap_index != null ? Number(row.friend_handicap_index) : null,
     friend_home_club: row.friend_home_club ?? null,
