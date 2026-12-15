@@ -274,9 +274,16 @@ export async function egAuth(membershipNumber: string, password: string): Promis
     );
   }
 
+  const decoded = decodeUserJwt(data.Token);
+  // Measurement only: how long England Golf says a member sign-in token lasts.
+  // Two numbers from the token's own dates; never the token or the golfer id.
+  if (typeof decoded.exp === "number" && typeof decoded.iat === "number") {
+    console.log(JSON.stringify({ event: "eg_member_token_lifetime", seconds: decoded.exp - decoded.iat }));
+  }
+
   return {
     token: data.Token,
-    decoded: decodeUserJwt(data.Token),
+    decoded,
   };
 }
 
@@ -913,6 +920,35 @@ export async function decryptVaultSecret(
     throw new Error(`Vault secret ${vaultSecretId} returned empty`);
   }
   return data as string;
+}
+
+/**
+ * Destroy a stored password. supabase-js does not throw on an RPC failure, it
+ * returns `error`, so a bare `await rpc()` inside try/catch reports nothing.
+ * This reads the error, tries up to three times and returns whether the secret
+ * is gone. A `false` is logged as `vault_delete_failed` with the secret's id
+ * only (never its content) so a leftover password can be found and removed.
+ */
+export async function deleteVaultSecret(
+  client: SupabaseClient,
+  vaultSecretId: string,
+  caller: string,
+  attempts = 3,
+): Promise<boolean> {
+  let last = "";
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const { error } = await client.rpc("vault_delete_secret", { secret_id: vaultSecretId });
+      if (!error) return true;
+      last = error.message ?? "rpc error";
+    } catch (err) {
+      last = err instanceof Error ? err.message : String(err);
+    }
+  }
+  console.error(JSON.stringify({
+    event: "vault_delete_failed", caller, vault_secret_id: vaultSecretId, attempts, detail: last.slice(0, 200),
+  }));
+  return false;
 }
 
 export interface HoleEnrichmentResult {

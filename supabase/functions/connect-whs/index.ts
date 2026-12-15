@@ -16,6 +16,7 @@
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   egAuth,
+  deleteVaultSecret,
   egGetUserDetails,
   insertHandicapSnapshotIfChanged,
   syncProfileHandicapIndex,
@@ -91,7 +92,8 @@ interface ConnectError {
   error_code:
     | "not_authenticated"        // Clbhouz user not logged in
     | "invalid_request"           // missing/malformed body
-    | "already_connected"         // user already has a whs_connections row
+    | "already_connected"         // retired: signing in again now replaces the saved password
+    | "account_mismatch"          // signed in as a different golfer than the one connected
     | "eg_auth_failed"            // EG rejected the credentials
     | "eg_connection_refreshing"  // our pre-auth token has lapsed — NOT the member's credentials
     | "eg_unavailable"            // EG returned 5xx / network error
@@ -375,19 +377,15 @@ Deno.serve(async (req) => {
     //    step 7 below.
     const { data: existing } = await admin
       .from("whs_connections")
-      .select("id, deleted_at")
+      .select("id, passport_id, vault_secret_id")
       .eq("user_id", user.id)
       .eq("provider", "england_golf")
       .is("deleted_at", null)
       .maybeSingle();
-    if (existing) {
-      return await fail(
-        "already_connected",
-        "Already connected to England Golf — disconnect first to re-link",
-        409,
-        `active connection ${existing.id} already exists`,
-      );
-    }
+    // An active connection is no longer refused. Signing in again is how a
+    // member whose England Golf password changed gets syncing back, so the
+    // saved password is replaced in place further down (step 6b) once England
+    // Golf has accepted the new one for the SAME golfer.
 
     // Also check for a soft-deleted row we'll revive later
     const { data: softDeleted } = await admin
@@ -463,6 +461,16 @@ Deno.serve(async (req) => {
       );
     }
 
+    // 4b. Signing in again never moves a connection to another golfer.
+    if (existing && Number(existing.passport_id) !== Number(passportId)) {
+      return await fail(
+        "account_mismatch",
+        "Those details belong to a different England Golf account. Disconnect first to connect a different one.",
+        409,
+        `sign-in again reached a different golfer than connection ${existing.id}`,
+      );
+    }
+
     // 5. Fetch user details (handicap index, name, club)
     let userDetails;
     try {
@@ -505,6 +513,51 @@ Deno.serve(async (req) => {
         500,
         `vault store failed: ${c.detail}`,
       );
+    }
+
+    // 6b. Signing in again: point the live connection at the new password,
+    //     clear the failure state so the next sweep picks it up, then destroy
+    //     the old password. Nothing else about the connection changes and no
+    //     import is re-run.
+    if (existing) {
+      const { error: swapErr } = await admin
+        .from("whs_connections")
+        .update({
+          membership_number: body.membership_number,
+          vault_secret_id: vaultSecretId,
+          last_sync_status: null,
+          last_sync_error: null,
+          consecutive_failures: 0,
+          next_sync_after: null,
+        })
+        .eq("id", existing.id)
+        .eq("user_id", user.id);
+      if (swapErr) {
+        await deleteVaultSecret(admin, vaultSecretId, "connect-whs:swap-rollback");
+        return await fail(
+          "internal_error",
+          "Couldn't save your new sign-in. Please try again.",
+          500,
+          `credential swap failed: ${swapErr.message}`,
+        );
+      }
+      if (existing.vault_secret_id) {
+        await deleteVaultSecret(admin, existing.vault_secret_id as string, "connect-whs:swap-old");
+      }
+      const ms = Date.now() - startedAt;
+      await finishAttempt(admin, attemptId, { outcome: "success", connection_id: existing.id, duration_ms: ms });
+      logLine("info", runId, "outcome", { ok: true, user_id: user.id, connection_id: existing.id, signed_in_again: true, ms });
+      const again: ConnectSuccess = {
+        ok: true,
+        connection_id: existing.id,
+        passport_id: passportId,
+        name: userDetails.Name,
+        handicap_index: userDetails.HandicapIndex,
+        home_club: userDetails.Clubs?.[0]?.Name ?? null,
+        scores_imported: 0,
+        friends_imported: 0,
+      };
+      return Response.json(again, { status: 200, headers: CORS_HEADERS });
     }
 
     // 7. Insert or revive the connection row.

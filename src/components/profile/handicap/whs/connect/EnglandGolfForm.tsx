@@ -21,6 +21,9 @@ interface Props {
   bodyShort?: string;
   /** Kept for API compatibility - the header back control owns this now. */
   onChangeCountry?: () => void;
+  /** "Sign in again": the member is already connected to England, so the
+   *  "held elsewhere, choose your country" line does not apply. */
+  hideFit?: boolean;
   /** OB1.5: embedded in /welcome setup. No StageHead (the host owns the one
    *  heading), the Stage drops its 24px sides so fields sit on the setup's
    *  20px edges, and the submit button is the welcome primary pill in the
@@ -113,6 +116,7 @@ export const EnglandGolfForm: React.FC<Props> = ({
   errorKind = null,
   setupEmbedded = false,
   onChangeCountry,
+  hideFit = false,
   initialMembershipNumber = '',
 }) => {
   const { t } = useTranslation('handicap');
@@ -147,7 +151,7 @@ export const EnglandGolfForm: React.FC<Props> = ({
             sub={t('whsConnect.form.sub77', { defaultValue: 'The membership number and password you use for the England Golf app, iGolf or iPlay.' })}
           />
         )}
-        {!setupEmbedded && (
+        {!setupEmbedded && !hideFit && (
           <div className="connect-fit" data-connect-fit>
             {t('whsConnect.form.fitLead', { defaultValue: 'Only for handicaps held in England. If yours is held elsewhere, ' })}
             <button type="button" className="connect-fit-link" data-connect-fit-link onClick={onChangeCountry}>{t('whsConnect.form.fitLink', { defaultValue: 'choose your country' })}</button>.

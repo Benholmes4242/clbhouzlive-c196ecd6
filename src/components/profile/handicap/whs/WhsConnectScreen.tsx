@@ -129,6 +129,10 @@ interface Props {
   /** OB1.5: tells the host when a connect is in flight so it can swap its
    *  heading and hide its back/Skip controls. Fires false on unmount. */
   onSyncingChange?: (syncing: boolean) => void;
+  /** "Sign in again" for a member who is already connected (England Golf is
+   *  turning away the saved password). Opens on the form, back returns to the
+   *  host, and the member's handicap-chip choice is left exactly as it is. */
+  reauth?: { onExit: () => void };
 }
 
 type Stage = 'intro' | 'country' | 'form' | 'comingSoon' | 'sync' | 'done' | 'declined';
@@ -142,6 +146,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
   hideChrome = false,
   setupEmbedded = false,
   onSyncingChange,
+  reauth,
 }) => {
   const { country: storedCountry, setCountryId } = useSelectedCountry();
   /* A host-chosen country wins from the first frame, so the stored pick can
@@ -289,7 +294,9 @@ export const WhsConnectScreen: React.FC<Props> = ({
         return;
       }
       // Auto-restore: connected users have earned the live index chip.
-      if (user?.id) {
+      // Not on "Sign in again": that member is already connected and may have
+      // hidden the chip on purpose.
+      if (user?.id && !reauth) {
         try {
           await supabase
             .from('user_profiles')
@@ -367,7 +374,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
         }
       : undefined,
     country: () => setStep('intro'),
-    form: () => setStep('country'),
+    form: reauth ? reauth.onExit : () => setStep('country'),
     comingSoon: () => { if (country && justJoinedRef.current) toast.success(`\u2713 You\u2019re on the list for ${country.name}`); justJoinedRef.current = false; setStep('country'); },
     sync: undefined,
     done: undefined,
@@ -443,7 +450,8 @@ export const WhsConnectScreen: React.FC<Props> = ({
             bodyName={country?.body}
             bodyShort={country?.bodyShort ?? country?.body}
             setupEmbedded={setupEmbedded}
-            onChangeCountry={BACKS.form}
+            onChangeCountry={reauth ? undefined : BACKS.form}
+            hideFit={!!reauth}
           />
         );
     }

@@ -31,6 +31,10 @@ export default function HandicapManagePage() {
   const { data: connection, isFetched: connectionFetched } = useWhsConnection(userId);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /* "Sign in again" opens the sign-in form, never the Disconnect sheet: the
+     member reaching it has a changed England Golf password and wants syncing
+     back, not their connection removed. */
+  const [signingInAgain, setSigningInAgain] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
   const declineHandicapChip = useDeclineHandicapChip();
 
@@ -148,6 +152,21 @@ export default function HandicapManagePage() {
 
   if (!connection) return null;
 
+  if (signingInAgain) {
+    return (
+      <WhsConnectScreen
+        initialCountryId="gb-eng"
+        completeOnSuccess
+        reauth={{ onExit: () => setSigningInAgain(false) }}
+        onConnected={() => {
+          invalidateAll(connection);
+          setSigningInAgain(false);
+          toast.success('Signed in');
+        }}
+      />
+    );
+  }
+
   return (
     <ManagePageShell
       title={bodyNameForProvider(connection.provider)}
@@ -158,7 +177,7 @@ export default function HandicapManagePage() {
           connection={connection}
           onDisconnect={() => setConfirmDisconnect(true)}
           onDelete={() => setConfirmDelete(true)}
-          onReconnect={() => setConfirmDisconnect(true)}
+          onReconnect={() => setSigningInAgain(true)}
           onSynced={() => invalidateAll(connection)}
         />
       </div>
