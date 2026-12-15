@@ -27,14 +27,14 @@ All requests go to `api.whsplatform.englandgolf.org` over HTTPS. There are five.
 | 2 | The member's own details — `/api/v1/user/user-details` | GET | That member's sign-in token | Nothing beyond the token | The member's handicap index. At first connection the member's name and home club are shown back to them once to confirm the right account. | Everything else in the response, including date of birth, email address, phone number and gender |
 | 3 | The member's own scores — `/api/v1/mygolf/whs/list-scores` | POST | That member's sign-in token | The member's own golfer id; the most recent 300 scores at first connection, the most recent 30 afterwards | Each score record as returned | Nothing |
 | 4 | One of the member's own scorecards — `/api/v1/mygolf/score/{id}` | GET | That member's sign-in token | A score id taken from that same member's own score list | The hole-by-hole card as returned | Nothing |
-| 5 | The member's friends list — `/api/v1/mygolf/list-friends` | POST | That member's sign-in token | The first 100 friends, sorted by name. No golfer id is sent. | Only for friends who are themselves connected clbhouz members: name, home club, handicap index, England Golf privacy setting, and the date, course and adjusted gross of their last round | Every friend who is not a connected clbhouz member, in full: not stored, not logged, not shown. For every friend, gender and the photo link. |
+| 5 | The member's friends list — `/api/v1/mygolf/list-friends` | POST | That member's sign-in token | The first 100 friends, sorted by name. No golfer id is sent. | Only for friends who are themselves connected clbhouz members: name, home club, handicap index, and the date, course and adjusted gross of their last round | Every friend who is not a connected clbhouz member, in full: not stored, not logged, not shown. For every friend, gender, the photo link and the England Golf privacy setting. |
 
 Request 5 is something clbhouz asks for; it is not sent unprompted. It is made because there is no way to ask England Golf for only the friends who are clbhouz members, so the filtering is done by clbhouz the moment the response arrives. If clbhouz cannot check who is a connected member, it keeps no one.
 
 ## When requests are made
 
 - Once when a member connects.
-- Four times a day for each connected member (08:00, 14:00, 20:00 and 02:00 UTC), and when a member asks for a refresh.
+- Every six hours for each connected member (08:00, 14:00, 20:00 and 02:00 UTC), and when a member asks for a refresh.
 - Each sync makes request 1 once, requests 2, 3 and 5 once each, and request 4 for a limited number of rounds that do not yet have a hole-by-hole card.
 
 So a member's password is sent to England Golf's sign-in on every sync, not only at connection.
@@ -53,4 +53,4 @@ England Golf should know this plainly. clbhouz has no client id of its own. Its 
 - **Connected-member friends:** as above, removed with the member's England Golf data.
 - **Friends who are not connected clbhouz members:** not kept at all.
 - **Photo links and gender:** not kept for anyone. clbhouz shows a member's own clbhouz photo or a plain placeholder, and does not load images from England Golf.
-- **England Golf's privacy setting for a golfer:** kept for connected-member friends so that clbhouz can honour it wherever that golfer appears.
+- **England Golf's privacy setting for a golfer:** not kept for anyone. A golfer appears in clbhouz only if they have joined clbhouz and connected their own account, and what other clbhouz members can see of them is governed by their clbhouz privacy settings. Their England Golf settings continue to govern England Golf.

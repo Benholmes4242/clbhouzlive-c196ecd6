@@ -873,12 +873,13 @@ export async function upsertFriends(
     connection_id: connectionId,
     friend_passport_id: f.PassportId,
     friend_name: f.Name,
-    // Gender and England Golf's photo link are not stored (ruling, 15 Dec 2026):
-    // nothing reads gender, and the link made members' devices load from England
-    // Golf. Neither column is named here, so dropping them cannot break the sync.
+    // Gender, England Golf's photo link and England Golf's privacy setting are not
+    // stored (rulings, 15 Dec 2026): nothing reads gender, the link made members'
+    // devices load from England Golf, and the privacy setting does not carry across
+    // (a connected member's visibility is governed by clbhouz's own settings only).
+    // None of the three columns is named here, so dropping them cannot break the sync.
     friend_home_club: f.HomeClub?.Name ?? null,
     friend_handicap_index: f.HandicapIndex,
-    friend_privacy_mode: f.PrivacyMode,
     last_round_played_at: f.LastScore?.PlayDate?.split("T")[0] ?? null,
     last_round_course_name: f.LastScore?.Course?.Name ?? null,
     last_round_adjusted_gross: f.LastScore?.AdjustedGross ?? null,

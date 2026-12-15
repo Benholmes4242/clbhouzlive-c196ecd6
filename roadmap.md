@@ -454,7 +454,9 @@
 - [x] Corrected account of the friends request in findings.md; statements for Ben in .lovable/reports/eg-integration/sql/ (01 read-only incl. C8–C10, 02 delete + undo, 03 guards, 04 clear gender/photo link, 05 finish).
 - [x] Four quarters committed alone: 14,675/14,675 across 1,162 files (+19, +2 files, 0 gone).
 - [ ] Ben: run 01, then 02, 03, 04, 05 in order.
-- [ ] Privacy flag batch, straight after the deletes: C8 values first, no guessed mapping, then honoured on every friend surface.
+- [x] England Golf privacy setting: Ben ruled it does not carry across; no longer stored (`sql/04b-privacy-setting.sql` clears what is held).
+- [ ] Disconnect and delete: remove other members' friends-list entries about a member who is no longer connected.
+- [ ] Connection copy rewrite: waiting on Ben's draft (`connection-copy.md` holds today's wording and behaviour).
 - [ ] Empty states that read as an invitation on each friends surface.
 - [ ] Disconnecting member leaves other members' lists (after the deletes).
 - [ ] Server functions and view members-only, gender/photo-link column drops (after C9).

@@ -209,3 +209,14 @@ Command: `bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json`, each quar
 | Total | 14,675 | 1,162 | 0 |
 
 Against 14,656 / 1,160: +19 tests, +2 files; 19 added, 0 gone by name. `egFriendsDiscard.test.ts` 8 (previous batch), `egMemberFriendsOnly.test.ts` 11 (this batch). No existing test failed or was edited. Names in `reconciliation.json`.
+
+
+---
+
+# Addendum three, 15 Dec 2026: the privacy setting does not carry across
+
+Ben's ruling supersedes "Privacy flag: its own batch" above. A member who joins clbhouz and connects has consented to clbhouz directly; clbhouz visibility is governed by clbhouz's own settings. No carry-across is to be built, and the setting is stored for no one.
+
+- `upsertFriends` no longer names `friend_privacy_mode`.
+- `sql/04b-privacy-setting.sql` clears what is held, with its own undo copy. Column drop waits on C9 with the other two.
+- C8 in `01-read-only.sql` is no longer needed to decide anything.
