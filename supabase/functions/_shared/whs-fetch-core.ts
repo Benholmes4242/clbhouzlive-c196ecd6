@@ -138,8 +138,9 @@ export async function fetchAndUpsertRounds(
       console.error(`[whs-fetch-core] list-scores failed for ${conn.id}:`, e);
       return null;
     }),
-    egListFriends(token, 1, 100).catch((e) => {
-      console.error(`[whs-fetch-core] list-friends failed for ${conn.id}:`, e);
+    egListFriends(sb, token, 1, 100).catch((e) => {
+      // Message only: an error object must never carry the friends payload into logs.
+      console.error(`[whs-fetch-core] list-friends failed for ${conn.id}:`, e instanceof Error ? e.message : 'unknown error');
       return null;
     }),
   ]);

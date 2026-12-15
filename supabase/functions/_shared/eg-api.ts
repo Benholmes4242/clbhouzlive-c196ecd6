@@ -475,12 +475,19 @@ export interface EgListFriendsResponse {
   Friends: EgFriend[];
 }
 
-export async function egListFriends(
+/**
+ * RAW friends page. Deliberately NOT exported: England Golf's list names golfers
+ * who have never heard of clbhouz, and Ben's ruling (15 Dec 2026) is that nothing
+ * about them is stored, cached, logged or shown. The only door to this payload is
+ * `egListFriends` below, which discards them before returning. Never export this,
+ * never log its result, and never add a second caller.
+ */
+async function fetchFriendsPageRaw(
   token: string,
-  page: number = 1,
-  pageSize: number = 30,
-  sortAscending: boolean = true,
-  sortKey: string = "Name",
+  page: number,
+  pageSize: number,
+  sortAscending: boolean,
+  sortKey: string,
 ): Promise<EgListFriendsResponse> {
   return await call<EgListFriendsResponse>({
     method: "POST",
@@ -493,6 +500,60 @@ export async function egListFriends(
     },
     bearer: token,
   });
+}
+
+/**
+ * Pure half of the discard: keep only entries whose passport id is in the set of
+ * actively connected clbhouz members. Everything else is dropped whole.
+ */
+export function keepConnectedFriends(
+  friends: EgFriend[] | null | undefined,
+  connectedPassportIds: ReadonlySet<number>,
+): EgFriend[] {
+  if (!Array.isArray(friends)) return [];
+  return friends.filter((f) =>
+    f != null && Number.isFinite(Number(f.PassportId)) && connectedPassportIds.has(Number(f.PassportId))
+  );
+}
+
+/**
+ * THE ONE POINT OF RECEIPT for England Golf's friends list.
+ *
+ * Returns only friends who are connected clbhouz members: a `whs_connections` row
+ * with the same passport id and `deleted_at IS NULL`. Every other entry is dropped
+ * here, before any writer, cache, log line or screen can see it.
+ *
+ * Fails closed: if the membership read fails, nothing is returned and the call
+ * throws (without any payload content), so callers report a failed friends fetch
+ * rather than passing unfiltered golfers on.
+ */
+export async function egListFriends(
+  client: SupabaseClient,
+  token: string,
+  page: number = 1,
+  pageSize: number = 30,
+  sortAscending: boolean = true,
+  sortKey: string = "Name",
+): Promise<EgListFriendsResponse> {
+  const raw = await fetchFriendsPageRaw(token, page, pageSize, sortAscending, sortKey);
+  const ids = Array.from(new Set(
+    (Array.isArray(raw?.Friends) ? raw.Friends : [])
+      .map((f) => Number(f?.PassportId))
+      .filter((n) => Number.isFinite(n)),
+  ));
+  if (ids.length === 0) return { TotalFriendCount: 0, Friends: [] };
+
+  const { data, error } = await client
+    .from("whs_connections")
+    .select("passport_id")
+    .in("passport_id", ids)
+    .is("deleted_at", null);
+  if (error) {
+    throw new Error("friends discarded: connected-member lookup failed");
+  }
+  const connected = new Set<number>((data ?? []).map((r: { passport_id: number }) => Number(r.passport_id)));
+  const kept = keepConnectedFriends(raw.Friends, connected);
+  return { TotalFriendCount: kept.length, Friends: kept };
 }
 
 // =============================================================================

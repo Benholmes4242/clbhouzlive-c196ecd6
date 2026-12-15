@@ -446,9 +446,13 @@
 - [ ] Signed-in phone check (Ben).
 
 ## England Golf non-member friend data; findings and sweep in .lovable/reports/eg-integration/
-- [x] Rulings: members-only flame and hot-streak naming; nightly rank table under the same rule; friends list keeps name/club/handicap, drops last round; no shadow history.
-- [x] Sweep of friend-keyed stores from the repo (sweep.md).
-- [ ] Ben runs sweep statements C1–C7 and returns the results.
-- [ ] Rulings: leaderboard grouping without last round; friend_rivalry, whs_ai_insights, whs_invites; gender/photo/privacy mode; removed friends.
-- [ ] Writers first (friends sync, nightly job in code; history trigger, rivalry and leaderboard functions as SQL for Ben), then readers, then piece two with a fresh count before each statement.
+- [x] Ben's ruling (supersedes the earlier answers): non-members shown nowhere, retained nowhere; discard on receipt.
+- [x] Sweep of friend-keyed stores from the repo (sweep.md), statements C1–C7 for Ben.
+- [x] Single discard at the point of receipt (egListFriends), fail closed; egFriendsDiscard.test.ts (8); related 43/43.
+- [x] Findings: privacy flag stored and never honoured; gender stored and unread; England Golf photo links hotlinked.
+- [ ] Screens: hide non-members, invitation-style empty states on every friends surface; list test corrections first.
+- [ ] Insights and nightly job members-only; invite flow built as gone, kept separable (Ben ruling pending).
+- [ ] Disconnecting member leaves other members' lists (after piece two).
+- [ ] Ben: run C1–C7; SQL for trigger/functions; piece two over every store; rulings on privacy flag, gender column, photo links.
+- [ ] Four quarters against 14,656 / 1,160 once the screens land.
 - [ ] Not for this batch: public page on what clbhouz holds about non-member friends, why, and how to have it removed.

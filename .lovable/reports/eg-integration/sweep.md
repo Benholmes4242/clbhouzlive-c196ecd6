@@ -105,3 +105,45 @@ In C5 a nightly row whose friend row is gone counts as non-member; C6 separates 
 2. Writers first: friends sync, nightly job (repo code); history trigger, rivalry function, leaderboard function (SQL for Ben).
 3. Readers: friends' rounds cards, friend sheet line, insights.
 4. Fresh C5 immediately before each delete; delete; C5 again.
+
+---
+
+# Addendum, 15 Dec 2026 08:15: Ben's ruling supersedes "Rulings recorded" above
+
+Non-members are shown nowhere and retained nowhere. Sections A (last column), B and D above are superseded; the store list and statements C1–C7 stand, and piece two now covers every store they find.
+
+## Built
+- One point of receipt: `egListFriends(client, token, …)` in `_shared/eg-api.ts`. The raw fetch (`fetchFriendsPageRaw`) is module-private. Entries whose passport id has no `whs_connections` row with `deleted_at IS NULL` are dropped before the function returns. Fails closed: a failed membership read throws with no payload content.
+- `whs-fetch-core.ts` passes its client in and logs the error message only.
+- `src/test/egFriendsDiscard.test.ts` (8): keeps members only, live-connection query, empty, fail closed with no golfer in the error, single door (endpoint named once, raw fetch not exported).
+- Effect until piece two: existing non-member rows stop being refreshed and stay as they are; nothing new is written.
+
+## Correction to the brief's wording
+The friends list does not arrive with the dashboard response. clbhouz asks for it: a separate request, `POST /api/v1/mygolf/list-friends`, first 100 friends, on every sync. It is still needed to find member friends, so the request stays.
+
+## Findings Ben asked for
+
+### England Golf's privacy flag: stored, never read, never honoured
+- Written: `eg-api.ts` `upsertFriends`, `friend_privacy_mode: f.PrivacyMode`.
+- Read: by nothing. No file under `src`, `supabase/functions` or `supabase/migrations` in the repo reads `friend_privacy_mode` or `PrivacyMode`. (Functions whose bodies are not in the repo cannot be ruled out: C2 lists them.)
+- Consequence: a golfer set to restricted in England Golf was still shown on leaderboards, friend sheets, rounds cards and insights, member or not. This holds for member friends after the non-member work. Statement to size it:
+  `select friend_privacy_mode, count(*), count(distinct friend_passport_id) from whs_friends group by 1;`
+- The values England Golf sends are not documented in the repo; the statement shows them.
+- Recommendation: decide what each value must mean on clbhouz and apply it at the same point of receipt; until then the flag is a record that we knew.
+
+### Gender: stored for every friend, read by nothing
+- Written only by `upsertFriends` (`friend_gender`), for member and non-member friends alike. The member's own gender in England Golf's user details (`EgUserDetails.Gender`) is typed but never stored.
+- Read: by nothing in the repo.
+- Recommendation: stop storing it for everyone and drop the column (SQL for Ben). Not done in this batch.
+
+### Photo link: England Golf's image URLs are hotlinked
+- Stored as `friend_thumbnail_url`, rendered straight from England Golf's servers: `FriendSheet.tsx:189`, `LeaderboardRow.tsx:200`, `CircleRow.tsx:138`, friends' rounds cards and rivalry (`src/lib/whs/api.ts:569-640, 963, 1046, 1072`).
+- For member friends the leaderboard function substitutes the clbhouz profile photo; the England Golf link remains the fallback when a member has none.
+- Recommendation: members show their clbhouz photo or the app's silhouette, never England Golf's link; stop storing it.
+
+## Still to do
+1. Screens: stop showing non-members and give each friends surface an invitation-style empty state (leaderboard, circle, friends' rounds, friend sheet, compare, rivalry, welcome first look). Existing tests pin non-member rows; corrections get listed first.
+2. Insights and nightly job read members only; invite flow built as gone, kept separable (`create-whs-invite`, `whs_invites`).
+3. A friend who later disconnects must leave other members' lists: needs a reconcile at sync or in the disconnect path. Held until piece two has run, so it does not pre-empt the counted delete.
+4. SQL for Ben: history trigger, leaderboard/rivalry/matches functions, piece two over every store, column drops.
+5. Four-quarter suite run against 14,656 / 1,160 once the screens land (so far +8 tests, +1 file, related 43/43).
