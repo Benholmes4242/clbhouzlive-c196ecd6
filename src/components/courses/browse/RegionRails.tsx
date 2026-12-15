@@ -119,8 +119,8 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
           </span>
         ) : null}
         <span data-card-fade="" style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_CARD_FADE }} />
-        <span data-rail-count="" className="played206-pill" style={LAYER}>{summary.chip}</span>
-        <span className="played206-bottom" style={LAYER}>
+        <span data-rail-count="" className="played206-pill" style={{ ...LAYER }}>{summary.chip}</span>
+        <span className="played206-bottom" style={{ ...LAYER }}>
           <b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
           <span data-card-location="" className="played206-place">{playedCardLocation(course, homeCountry)}</span>
           {golfer || figures ? <span data-card-row="" className="played206-row">
