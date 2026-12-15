@@ -26,6 +26,7 @@ const FLOW = [
   'src/components/profile/handicap/whs/connect/ComingSoonScreen.tsx',
   'src/features/onboarding/WelcomeHandicap.tsx',
   'src/locales/en/auth.json',
+  'src/components/profile/handicap/whs/connect/EmptyStateScreen.tsx',
 ];
 
 describe('handicap bodies: available now or not available yet, nothing implied', () => {
@@ -46,6 +47,6 @@ describe('handicap bodies: available now or not available yet, nothing implied',
     expect(container.querySelectorAll('.welcome-group-label')).toHaveLength(1);
   });
   it.each(FLOW)('%s says nothing of an agreement, a partnership or records being opened', (file) => {
-    expect(readFileSync(file, 'utf8')).not.toMatch(/partnership|agreed|coming soon|opened|open now|not open yet|straight from/i);
+    expect(readFileSync(file, 'utf8')).not.toMatch(/partnership|agreed|coming soon|opened|open now|not open yet|straight from|on the way/i);
   });
 });

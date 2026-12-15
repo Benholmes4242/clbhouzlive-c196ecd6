@@ -198,7 +198,7 @@ export const EmptyStateScreen: React.FC<Props> = ({ onPickCountry, onDecline, la
           <CircleList rows={rows} />
         </section> : null}
         <div className="connect-seat-pills"><HybridTiles cells={trust} /></div>
-        <div className="connect-seat-countries">{t('whsConnect.intro.seatCountries', { live, count, defaultValue: `${live} is live now, with ${count} more countries on the way.` })}</div>
+        <div className="connect-seat-countries">{t('whsConnect.intro.seatCountries', { live, count, defaultValue: `${live} is available now. ${count} more countries are not available yet.` })}</div>
       </>}
     </div>
     <div style={{ height: 28 }} />
