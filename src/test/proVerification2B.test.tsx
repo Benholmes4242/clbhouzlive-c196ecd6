@@ -25,7 +25,9 @@ vi.mock('@/hooks/gam/useCircleLatestRounds', () => ({ useCircleLatestRounds: () 
 vi.mock('@/components/explore-tab-new/courseled/hooks/useCourseCardMeta', () => ({ useCourseCardMeta: () => ({ data: new Map(), isLoading: false, isFetched: true }) }));
 // What's been played reads rounds and course geography through its own hook;
 // best lately needs a gross, so each round carries one.
-vi.mock('@/components/courses/browse/usePlayedRounds', () => ({ usePlayedRounds: () => {
+// Brief 207 §1.3: a card's rows now settle without scrolling, so the card reaches the
+// module's real helpers (windowStartIso); a mock missing an export is broken, not smaller.
+vi.mock('@/components/courses/browse/usePlayedRounds', async original => ({ ...await original<typeof import('@/components/courses/browse/usePlayedRounds')>(), usePlayedRounds: () => {
   const rows = h.rounds.map((r: any, i: number) => ({ whs_score_id: r.round_id ?? `s${i}`, course_id: r.course_id ?? null, course_name: r.course_name ?? null, play_date: r.play_date, user_id: r.user_id, display_name: r.display_name ?? null, profile_photo_url: r.profile_photo_url ?? null, gross_score: r.gross ?? 80 + i, course_par: 72, total_count: h.rounds.length }));
   const ids = [...new Set(rows.map((r: any) => r.course_id).filter(Boolean))].sort() as string[];
   const courses = new Map(ids.map((id) => [id, { id, name: 'Course', imageUrl: null, region: 'Europe', subCountry: 'England', country: 'Britain & Ireland', continent: 'Europe', lat: 52, lng: -1 }]));

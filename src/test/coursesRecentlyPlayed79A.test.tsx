@@ -180,7 +180,8 @@ describe('79A card activity', () => {
 describe('79A Stage 5 displayed media', () => {
   const image = (owner: string, url: string) => ({ media_type: 'image', media_url: url, post_user_id: owner, post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: 100, height: 150 });
   const card = (group: ReturnType<typeof groups>, client: QueryClient) => <QueryClientProvider client={client}><MemoryRouter><PlayedCard group={group} course={course} homeCountry="England" autoplayGroup="79a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;
-  it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes media through the existing query key', async (kind) => {
+  // Brief 207 §3.1: the rows still refresh through the one key; the painted picture is pinned for the visit.
+  it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes the rows through the existing query key and keeps the painted picture', async (kind) => {
     f.near = true;
     const before = kind === 'rounds' ? groups([round()]) : kind === 'review' ? groups([], [review]) : groups([], [], [post]);
     const beforeOwner = kind === 'rounds' ? 'darren' : kind === 'review' ? 'simon' : 'billy';
@@ -191,11 +192,12 @@ describe('79A Stage 5 displayed media', () => {
     f.media = [image(beforeOwner, '/before.jpg'), image('new-owner', '/after.jpg')];
     const after = kind === 'rounds' ? groups([{ ...round(), user_id: 'new-owner' }]) : kind === 'review' ? groups([], [{ ...review, user_id: 'new-owner' }]) : groups([], [], [{ ...post, user_id: 'new-owner' }]);
     v.rerender(card(after, client));
-    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/after.jpg'));
-    expect(f.mediaReads).toEqual(['c', 'c']);
+    await waitFor(() => expect(f.mediaReads).toEqual(['c', 'c']));
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg');
     expect(client.getQueryCache().getAll().filter((q) => q.queryKey[0] === 'course-card-media').map((q) => q.queryKey)).toEqual([['course-card-media', 'c', 'me', 'personal', 'me']]);
   });
-  it('a new displayed round refreshes rows but undisplayed activity reuses the cache', async () => {
+  it('a new displayed round refreshes rows but undisplayed activity reuses the cache; the painted picture stays', async () => {
     f.near = true;
     f.media = [image('darren', '/before.jpg')];
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -205,8 +207,9 @@ describe('79A Stage 5 displayed media', () => {
     expect(f.mediaReads).toEqual(['c']);
     f.media = [image('darren', '/new-round.jpg')];
     v.rerender(card(groups([round('new-round', 79, 72, '2026-12-03'), round()], [review], [post]), client));
-    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/new-round.jpg'));
-    expect(f.mediaReads).toEqual(['c', 'c']);
+    await waitFor(() => expect(f.mediaReads).toEqual(['c', 'c']));
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg');
   });
 });
 describe('79A geography', () => {

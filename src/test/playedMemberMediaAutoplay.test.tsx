@@ -37,16 +37,16 @@ beforeEach(() => { f.user = null; f.rpc = []; f.result = []; f.pending = false; 
 afterEach(() => { cleanup(); (window as any).IntersectionObserver = origIO; });
 
 describe('rail card member media', () => {
-  it('is lazy: no read for a card that has not come near the viewport', () => {
+  // Brief 207 §1.3: the read no longer waits for the card to come near the viewport.
+  it('asks at once: one read for a card that has not come near the viewport, and no viewport watcher', () => {
     rails();
-    expect(f.rpc).toHaveLength(0);
-    expect(f.observers).toHaveLength(1);
+    expect(f.rpc).toHaveLength(1);
+    expect(f.observers).toHaveLength(0);
   });
 
   it('signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo', async () => {
     f.result = [img];
     const { container } = rails();
-    near();
     await waitFor(() => expect(container.querySelector('[data-rail-media="image"] img')).not.toBeNull());
     expect(f.rpc[0]).toEqual(['get_course_media_v2', expect.objectContaining({ p_user_id: null, p_course_id: 'yas', p_filter: 'all', p_page_size: CARD_MEDIA_PAGE })]);
     expect(container.querySelector('[data-rail-media] img')!.getAttribute('src')).toBe('https://media/member.jpg');
@@ -54,27 +54,30 @@ describe('rail card member media', () => {
 
   it('signed in passes the user id', async () => {
     f.user = { id: 'me' }; f.result = [img];
-    const { container } = rails(); near();
+    const { container } = rails();
     await waitFor(() => expect(container.querySelector('[data-rail-media]')).not.toBeNull());
     expect(f.rpc[0][1].p_user_id).toBe('me');
   });
 
-  it('keeps the course image while pending and when there is no member media', async () => {
+  // Brief 207 §2.1 / §2.3: no image while pending; the course image once the rows settle with no member media.
+  it('shows no image while pending, and the course image when there is no member media', async () => {
     f.pending = true;
-    const a = rails(); near();
+    const a = rails();
     expect(a.container.querySelector('[data-rail-media]')).toBeNull();
-    expect(a.container.querySelector('[data-rail-card] img')).not.toBeNull();
+    expect(a.container.querySelector('[data-rail-card] img')).toBeNull();
+    expect(a.container.querySelector('[data-rail-card] [data-card-pending]')).not.toBeNull();
     cleanup(); f.pending = false; f.result = []; f.observers = []; f.rpc = [];
-    const b = rails(); near();
-    await waitFor(() => expect(f.rpc).toHaveLength(1));
+    const b = rails();
+    await waitFor(() => expect(b.container.querySelector('[data-rail-card] img')).not.toBeNull());
+    expect(f.rpc).toHaveLength(1);
     expect(b.container.querySelector('[data-rail-media]')).toBeNull();
-    expect(b.container.querySelector('[data-rail-card] img')).not.toBeNull();
+    expect(b.container.querySelector('[data-rail-card] img')!.getAttribute('src')).toBe('https://stock/yas.jpg');
   });
 
   it('a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet', async () => {
     f.result = [vid];
     const onOpen = vi.fn();
-    const { container } = rails(onOpen); near();
+    const { container } = rails(onOpen);
     await waitFor(() => expect(container.querySelector('[data-inline-video="courses-region-abroad"]')).not.toBeNull());
     const v = container.querySelector('[data-inline-video]')!;
     expect(v.getAttribute('data-fit')).toBe('cover');
