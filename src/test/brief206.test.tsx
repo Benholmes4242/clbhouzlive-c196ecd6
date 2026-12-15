@@ -142,11 +142,11 @@ describe('§3 section order', () => {
   it('the Ten and Latest holes are mounted while the played section shows its shell, and never remount when it settles', () => {
     fixture({ settled: false });
     const client = new QueryClient();
-    const v = render(wrap(<WhoPlayingSection between={<><section data-page-section="clbhouzTen" /><Counted id="holes" /></>} />, client));
+    const v = render(wrap(<WhoPlayingSection between={<><section data-page-section="clbhouzTen" /><Counted /></>} />, client));
     expect(order(v.container)).toEqual(['pickedShell', 'clbhouzTen', 'holes']);
     expect(f.mounts.holes).toBe(1);
     fixture();
-    v.rerender(wrap(<WhoPlayingSection between={<><section data-page-section="clbhouzTen" /><Counted id="holes" /></>} />, client));
+    v.rerender(wrap(<WhoPlayingSection between={<><section data-page-section="clbhouzTen" /><Counted /></>} />, client));
     expect(order(v.container)).toEqual(['picked', 'clbhouzTen', 'holes', 'furtherAfield']);
     expect(f.mounts.holes).toBe(1);
     expect(f.unmounts.holes).toBeUndefined();
