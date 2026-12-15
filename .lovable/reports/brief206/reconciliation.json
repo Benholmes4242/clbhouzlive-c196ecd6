@@ -1,0 +1,200 @@
+{
+ "baseline": {
+  "source": ".lovable/reports/eg-integration/round4 (England Golf round 4)",
+  "tests": 14696,
+  "files": 1166,
+  "failing": 0
+ },
+ "now": {
+  "tests": 14737,
+  "files": 1167,
+  "passing": 14716,
+  "failing": 21
+ },
+ "quarters": [
+  {
+   "shard": 1,
+   "tests": 3515,
+   "passed": 3506,
+   "failed": 9,
+   "files": 292
+  },
+  {
+   "shard": 2,
+   "tests": 3628,
+   "passed": 3628,
+   "failed": 0,
+   "files": 292
+  },
+  {
+   "shard": 3,
+   "tests": 3716,
+   "passed": 3715,
+   "failed": 1,
+   "files": 292
+  },
+  {
+   "shard": 4,
+   "tests": 3878,
+   "passed": 3867,
+   "failed": 11,
+   "files": 291
+  }
+ ],
+ "files_added": [
+  "src/test/brief206.test.tsx"
+ ],
+ "files_gone": [],
+ "tests_added": [
+  "src/test/brief206.test.tsx :: \u00a71 shorter run-in renders no Recently played / Picked for you heading; the chips come first in the section",
+  "src/test/brief206.test.tsx :: \u00a71 shorter run-in the Picked for you rail sits 14px under the chips",
+  "src/test/brief206.test.tsx :: \u00a71 shorter run-in the played block and its shell lead 16px under the switch; other sections keep 34px",
+  "src/test/brief206.test.tsx :: \u00a72 one card size at 320 wide a card is chartCardSize: 213\u00d7259",
+  "src/test/brief206.test.tsx :: \u00a72 one card size at 390 wide a card is chartCardSize: 264\u00d7322",
+  "src/test/brief206.test.tsx :: \u00a72 one card size at 430 wide a card is chartCardSize: 294\u00d7358",
+  "src/test/brief206.test.tsx :: \u00a72 one card size landscape or square media (100\u00d7100) gives a square card of the same height",
+  "src/test/brief206.test.tsx :: \u00a72 one card size landscape or square media (200\u00d7100) gives a square card of the same height",
+  "src/test/brief206.test.tsx :: \u00a72 one card size landscape or square media (96\u00d7100) gives a square card of the same height",
+  "src/test/brief206.test.tsx :: \u00a72 one card size portrait media and the stock course image both give the portrait card",
+  "src/test/brief206.test.tsx :: \u00a72 one card size the rail hands every card the measured size",
+  "src/test/brief206.test.tsx :: \u00a72 one card size the rail has a 10px gap and scroll-snap",
+  "src/test/brief206.test.tsx :: \u00a72 one card size the shell is radius 20 on the placeholder ground under the Ten's fade, and snaps to the rail",
+  "src/test/brief206.test.tsx :: \u00a72 the signed-off type, read from the stylesheet 320pt: the golfer keeps face + gap + 40px before the figures can squeeze it",
+  "src/test/brief206.test.tsx :: \u00a72 the signed-off type, read from the stylesheet bottom block, name and place",
+  "src/test/brief206.test.tsx :: \u00a72 the signed-off type, read from the stylesheet count pill",
+  "src/test/brief206.test.tsx :: \u00a72 the signed-off type, read from the stylesheet row, golfer and figures",
+  "src/test/brief206.test.tsx :: \u00a72 the signed-off type, read from the stylesheet the old small type is gone, and nothing is heavier than 700 or amber",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead count pill wording is unchanged for posts",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead count pill wording is unchanged for review",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead count pill wording is unchanged for rounds",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead name and place: the short course name, and the place line",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead posts only: VIDEOS and PHOTOS; 0 drops out; both 0 \u2192 none; singular at 1",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead review leads: 8.5 /10 over RATED on the portrait card",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead review leads: 8.5 /10 over RATED on the square card",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead round leads: gross over GROSS, then to par over TO PAR",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead round with no gross: no figures; gross but no par: GROSS only",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead tap still opens the sheet callback",
+  "src/test/brief206.test.tsx :: \u00a72.8 figures per lead the golfer is drawn by the app at 22, with the pro badge kept",
+  "src/test/brief206.test.tsx :: \u00a73 section order signed in with nothing played: the same order, and nothing of the played section",
+  "src/test/brief206.test.tsx :: \u00a73 section order signed in: Picked for you \u2192 clbhouz Ten \u2192 Latest holes \u2192 Further afield \u2192 Latest reviews \u2192 list",
+  "src/test/brief206.test.tsx :: \u00a73 section order signed out: clbhouz Ten \u2192 Latest holes \u2192 Latest reviews, with no played rails",
+  "src/test/brief206.test.tsx :: \u00a73 section order the Ten and Latest holes are mounted while the played section shows its shell, and never remount when it settles",
+  "src/test/brief206.test.tsx :: \u00a73 section order the page mounts the real slot sections behind the shell too",
+  "src/test/brief206.test.tsx :: \u00a74 states For you with nothing picked says so",
+  "src/test/brief206.test.tsx :: \u00a74 states an area chip with nothing picked shows the line under the chips; Abroad is never the fallback",
+  "src/test/brief206.test.tsx :: \u00a74 states shell at 390: no head bars, five chip bars and two card bars at chartCardSize",
+  "src/test/brief206.test.tsx :: \u00a74 states shell at 430: no head bars, five chip bars and two card bars at chartCardSize",
+  "src/test/brief206.test.tsx :: \u00a74 states the Ten's pending shell carries the measured card size",
+  "src/test/brief206.test.tsx :: \u00a74 states the chip label is written as stored, never uppercased",
+  "src/test/brief206.test.tsx :: \u00a74 states the page fallback: the played shell signed in, the Ten's own pending shell signed out"
+ ],
+ "tests_gone": [],
+ "failing": [
+  {
+   "file": "src/test/coursesPageV5Sections.test.tsx",
+   "test": "V5 \u00a72 shell row draws the tile row bars at 156 \u00d7 216, radius 16, 8px apart, with no sub line",
+   "first_line": "AssertionError: expected [] to have a length of 3 but got +0"
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "test": "the Head86 section carries Recently played, Picked for you and the signed-off lead",
+   "first_line": "AssertionError: expected null not to be null"
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "test": "79A ruled rails and shell an area pill filters only its courses in featured-score order, not busiest first",
+   "first_line": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toHaveTextContent()\u001b[22m"
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "test": "79A card activity portrait review rating sits on its own Rated line with no quote or round line",
+   "first_line": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toHaveTextContent()\u001b[22m"
+  },
+  {
+   "file": "src/test/coursesRecentlyPlayed79A.test.tsx",
+   "test": "79A card activity posts show the latest poster and the canonical media line",
+   "first_line": "Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveTextContent()\u001b[22m"
+  },
+  {
+   "file": "src/test/coursesTab118.test.tsx",
+   "test": "Brief 118 section, colour and locale wiring uses Head86 and the signed-off Recently played lead",
+   "first_line": "AssertionError: expected 'import { useEffect, useMemo, useRef, \u2026' to contain '<Head86 kicker=\"Recently played\" titl\u2026'"
+  },
+  {
+   "file": "src/test/coursesWholePageHold.test.tsx",
+   "test": "holds the list and all sections together until the list is ready, preserving the list outside section bleed",
+   "first_line": "TestingLibraryElementError: Unable to find an element by: [data-testid=\"latestHoles\"]"
+  },
+  {
+   "file": "src/test/coursesWholePageHold.test.tsx",
+   "test": "the signed-out fallback omits the circle shell",
+   "first_line": "Error: [vitest] No \"ClbhouzTenShell\" export is defined on the \"@/components/courses/browse/sectionShells\" mock. Did you forget to return it from \"vi.mock\"?"
+  },
+  {
+   "file": "src/test/coursesWholePageHold.test.tsx",
+   "test": "the guest fallback shows the Latest holes shell and the signed-in fallback the circle shell",
+   "first_line": "Error: [vitest] No \"ClbhouzTenShell\" export is defined on the \"@/components/courses/browse/sectionShells\" mock. Did you forget to return it from \"vi.mock\"?"
+  },
+  {
+   "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+   "test": "BRIEF_REMOVE_HIGHEST_RATED_SECTION the page gate opens once the remaining sections report ready",
+   "first_line": "AssertionError: expected [ \u2026(1) ] to have a length of +0 but got 1"
+  },
+  {
+   "file": "src/test/fourFixes127.test.tsx",
+   "test": "Brief 127 \u00a71 Picked for you has no lead line puts the area chips at marginTop 14",
+   "first_line": "AssertionError: expected 'import { useEffect, useMemo, useRef, \u2026' to match /className=\"played79-pills\" style=\\{\\{\u2026/"
+  },
+  {
+   "file": "src/test/fourFixes127.test.tsx",
+   "test": "Brief 127 \u00a71 Picked for you has no lead line renders WhoPlayingShell without a lead bone",
+   "first_line": "AssertionError: expected '/**\\n * COURSES TAB SECTION SHELLS \u2014 \u2026' to contain '<Head118Shell who>'"
+  },
+  {
+   "file": "src/test/portraitReviewCards80A.test.tsx",
+   "test": "80A portrait review cards portrait card: rating on its own Rated x.x /10 line, nothing right of the golfer row",
+   "first_line": "AssertionError: expected false to be true // Object.is equality"
+  },
+  {
+   "file": "src/test/portraitReviewCards80A.test.tsx",
+   "test": "80A portrait review cards landscape card: rating stays on the golfer row",
+   "first_line": "Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveStyle()\u001b[22m"
+  },
+  {
+   "file": "src/test/portraitReviewCards80A.test.tsx",
+   "test": "80A portrait review cards Thomas Holmes with PRO keeps the full row on a portrait card",
+   "first_line": "AssertionError: expected undefined to be 'Thomas Holmes' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region member media 4032 x 3024 uses 252 by 216",
+   "first_line": "AssertionError: expected '-30px' to be '252px' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region member media 1080 x 1920 uses 156 by 216",
+   "first_line": "AssertionError: expected '-24px' to be '156px' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region member media null x null uses 156 by 216",
+   "first_line": "AssertionError: expected '-24px' to be '156px' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region fallback without member media stays 156 by 216",
+   "first_line": "AssertionError: expected '-24px' to be '156px' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region card widens once on deferred media settlement and never on image load",
+   "first_line": "AssertionError: expected '-24px' to be '156px' // Object.is equality"
+  },
+  {
+   "file": "src/test/railTileShapes.test.tsx",
+   "test": "region video width uses the media row geometry, not its poster",
+   "first_line": "AssertionError: expected '-30px' to be '252px' // Object.is equality"
+  }
+ ],
+ "note": "No existing test was edited, renamed or removed. All failing tests assert the pre-206 design; see .lovable/reviews/brief206-stop.md."
+}
