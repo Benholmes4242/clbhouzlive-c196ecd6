@@ -1,0 +1,19 @@
+{
+ "baseline": {
+  "tests": 14677,
+  "files": 1163
+ },
+ "now": {
+  "tests": 14689,
+  "files": 1165,
+  "failed": 0
+ },
+ "delta_tests": 12,
+ "delta_files": 2,
+ "added_files": {
+  "src/test/egSignInAgain.test.tsx": 3,
+  "src/test/egCrossMemberGuards.test.ts": 9
+ },
+ "gone": [],
+ "existing_tests_edited": []
+}

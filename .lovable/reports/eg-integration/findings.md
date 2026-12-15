@@ -430,3 +430,16 @@ So of the two external statements, "go into a Supabase vault" is true and "never
 **Not determined from the repo:** the bodies and grants of `vault_create_secret`, `vault_decrypt_secret` and `vault_delete_secret` (statement under "Six" above), and the number of connected members.
 
 The statement for England Golf is `statement-for-england-golf.md` in this folder.
+
+
+## Round 3 (15 Dec 2026): sign-in again, guarantee checks, vault hardening
+
+- **Sign in again** (shown when England Golf turns away the saved password) opened the Disconnect sheet. It now opens the sign-in form. `connect-whs` no longer refuses a connected member: after England Golf accepts the new password **for the same golfer id**, the connection is pointed at the new vault entry, its failure state is cleared, and the old entry is destroyed. A different golfer is refused (`account_mismatch`). No import is re-run and the member's handicap-chip choice is not touched.
+- **Cross-member guarantees pinned** by `src/test/egCrossMemberGuards.test.ts` (9): `sync-whs-one` and `backfill-whs-holes` take the member only from the verified session, select the connection by that id, decrypt only that row's entry, and read no id from the request. Verified by breaking the line and watching the check fail.
+- **Vault delete failures are not logged at all**, not merely swallowed: the client returns the failure instead of throwing and the return value is never read (`disconnect-whs:78-84`, `delete-whs-data:77-84`, `delete-account:525-529`). Disconnect clears the reference before trying the delete. Proposal and the orphan count are in `hardening-proposal.md` and `sql/06-vault-read-only.sql`.
+- **The vault entry's label is not encrypted and names the member and the golfer**: `WHS credential for Clbhouz user {id} / passport {id}` (`connect-whs`, step 6).
+- **Backfill signs in once per chain link**, up to 20 times after one connect.
+- **Member sign-in lifetime**: not measured before today. `egAuth` now logs `eg_member_token_lifetime` (seconds only).
+- **"Partnership agreed"**: France and United States only, on the first sign-in handicap step. See `partnership-label.md`.
+- Drafts for the three legal documents: `legal-wording-draft.md`. The "who can decrypt" sentence is held for V1 to V4 of `sql/06-vault-read-only.sql`.
+- The correction that clbhouz *asks for* the friends list is carried in the statement for England Golf ("Request 5 is something clbhouz asks for; it is not sent unprompted."). The line about clbhouz asking for its own credentials is **not** added: it waits for Ben to confirm he has asked.

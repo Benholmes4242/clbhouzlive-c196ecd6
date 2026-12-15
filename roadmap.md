@@ -462,3 +462,11 @@
 - [ ] Server functions and view members-only, gender/photo-link column drops (after C9).
 - [ ] Invite flow: create-whs-invite unchanged, held for Ben's ruling.
 - [ ] Not for this batch: public page on what clbhouz holds about non-member friends, why, and how to have it removed.
+- [x] Round 3: "Sign in again" opens a real sign-in (connect-whs replaces the saved password for the same golfer); cross-member guarantees pinned (egCrossMemberGuards 9, egSignInAgain 3).
+- [x] Round 3 write-ups: legal wording drafts, hardening proposal (four items with estimates), "Partnership agreed" report, `sql/06-vault-read-only.sql`, `sql/README.md` (undo copies hold data until 05).
+- [ ] Ben: run `sql/06-vault-read-only.sql`; then the "who can decrypt" sentence can be written.
+- [ ] Ben: which of France / United States has a real agreement (card sent); then build the three-way country status.
+- [ ] Ben: sequence hardening items 1 to 4; read the logged sign-in lifetime after the next sync.
+- [ ] Statement for England Golf: add "clbhouz has asked for its own credentials" only once Ben confirms he has asked.
+
+- [ ] Ben ruled neither France nor United States has an agreement: remove the "Partnership agreed" group and first-listing, reword the waiting-list and country-list lines.
