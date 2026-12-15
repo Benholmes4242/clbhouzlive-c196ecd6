@@ -26,7 +26,7 @@ interface Props {
 
 /**
  * STAGE 2 - COUNTRY (Brief 77B). WHS_COUNTRIES and the selection logic are unchanged.
- * Open federations are the one card and the ONLY path to onSelect. Every other
+ * Available federations are the one card and the ONLY path to onSelect. Every other
  * country joins the waiting list one-way: a successful join (or a tap on a row
  * already on the list) opens the confirmation; a row tap never leaves the list.
  * A tap before the session resolves waits for it, then joins.
@@ -69,10 +69,11 @@ export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
       c.body.toLowerCase().includes(q) ||
       c.pickerBody?.toLowerCase().includes(q);
     const filtered = WHS_COUNTRIES.filter(match);
+    /* Catalogue order only: no country is listed ahead of another (Ben's ruling, 15 Dec 2026). */
     const unsupported = filtered.filter((c) => !c.supported);
     return {
       live: filtered.filter((c) => c.supported),
-      notYet: [...unsupported.filter((c) => c.comingSoon), ...unsupported.filter((c) => !c.comingSoon)],
+      notYet: unsupported,
       empty: filtered.length === 0,
     };
   }, [query]);
@@ -100,12 +101,12 @@ export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
       <ConnectBand
         kicker={t('whsConnect.steps.country')}
         title={t('whsConnect.country.title77', { defaultValue: 'Who holds your handicap?' })}
-        sub={t('whsConnect.country.sub77', { defaultValue: 'We read your record straight from the body that holds it. Pick the one that issued yours.' })}
+        sub={t('whsConnect.country.sub77', { defaultValue: 'Pick the body that issued yours. Where it\u2019s available, you sign in with your own account there and we read your record.' })}
       />
 
       {live.length > 0 ? (
         <section data-country-open>
-          <EyebrowHead eyebrow={t('whsConnect.country.openNow', { defaultValue: 'Open now' })} />
+          <EyebrowHead eyebrow={t('whsConnect.country.openNow', { defaultValue: 'Available now' })} />
           {live.map((c) => (
             <button key={c.id} type="button" className="ov48-card connect-country-live" data-country-live={c.id} onClick={() => onSelect(c)}>
               <div className="connect-country-live-top">
@@ -127,8 +128,8 @@ export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
 
       {notYet.length > 0 ? (
         <section data-country-not-yet>
-          <EyebrowHead eyebrow={t('whsConnect.country.notYet', { defaultValue: 'Not open yet' })} note={t('whsConnect.country.countryCount', { n: notYet.length, defaultValue: `${notYet.length} countries` })} />
-          <p className="connect-note-left">{t('whsConnect.country.notYetNote', { defaultValue: "Held anywhere else? Your federation hasn\u2019t opened to us yet. Join its list and we\u2019ll tell you the day it does." })}</p>
+          <EyebrowHead eyebrow={t('whsConnect.country.notYet', { defaultValue: 'Not available yet' })} note={t('whsConnect.country.countryCount', { n: notYet.length, defaultValue: `${notYet.length} countries` })} />
+          <p className="connect-note-left">{t('whsConnect.country.notYetNote', { defaultValue: "Held anywhere else? It isn\u2019t available on clbhouz yet. Join its list and we\u2019ll tell you if that changes." })}</p>
         </section>
       ) : null}
 

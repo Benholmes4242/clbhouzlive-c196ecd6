@@ -37,7 +37,7 @@ export const ComingSoonScreen: React.FC<Props> = ({ country, onChangeCountry, on
         lead={<div className="connect-tick" aria-hidden="true">{'\u2713'}</div>}
         kicker={country.body}
         title={t('whsConnect.comingSoon.title77', { defaultValue: 'You\u2019re on the list.' })}
-        sub={t('whsConnect.comingSoon.sub77', { body: country.body, country: country.name, defaultValue: `${country.body} hasn\u2019t opened its records to us yet. The day it does, ${country.name} moves to Open now and we\u2019ll let you know.` })}
+        sub={t('whsConnect.comingSoon.sub77', { body: country.body, country: country.name, defaultValue: `${country.body} handicaps aren\u2019t available on clbhouz yet. If that changes, ${country.name} moves to Available now and we\u2019ll let you know.` })}
       />
       <div className="connect-coming-tiles" data-coming-tiles><HybridTiles cells={tiles} /></div>
       <p className="connect-note-left" style={{ marginTop: 14, paddingBottom: 28 }}>
