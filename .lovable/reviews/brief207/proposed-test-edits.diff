@@ -1,0 +1,121 @@
+diff --git a/src/test/coursesRecentlyPlayed79A.test.tsx b/src/test/coursesRecentlyPlayed79A.test.tsx
+index baf99a950e..8b1a41b7e8 100644
+--- a/src/test/coursesRecentlyPlayed79A.test.tsx
++++ b/src/test/coursesRecentlyPlayed79A.test.tsx
+@@ -180,7 +180,8 @@ describe('79A card activity', () => {
+ describe('79A Stage 5 displayed media', () => {
+   const image = (owner: string, url: string) => ({ media_type: 'image', media_url: url, post_user_id: owner, post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: 100, height: 150 });
+   const card = (group: ReturnType<typeof groups>, client: QueryClient) => <QueryClientProvider client={client}><MemoryRouter><PlayedCard group={group} course={course} homeCountry="England" autoplayGroup="79a" onOpen={() => {}} /></MemoryRouter></QueryClientProvider>;
+-  it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes media through the existing query key', async (kind) => {
++  // Brief 207 §3.1: the rows still refresh through the one key; the painted picture is pinned for the visit.
++  it.each(['rounds', 'review', 'posts'])('same-course displayed %s owner change refreshes the rows through the existing query key and keeps the painted picture', async (kind) => {
+     f.near = true;
+     const before = kind === 'rounds' ? groups([round()]) : kind === 'review' ? groups([], [review]) : groups([], [], [post]);
+     const beforeOwner = kind === 'rounds' ? 'darren' : kind === 'review' ? 'simon' : 'billy';
+@@ -191,11 +192,12 @@ describe('79A Stage 5 displayed media', () => {
+     f.media = [image(beforeOwner, '/before.jpg'), image('new-owner', '/after.jpg')];
+     const after = kind === 'rounds' ? groups([{ ...round(), user_id: 'new-owner' }]) : kind === 'review' ? groups([], [{ ...review, user_id: 'new-owner' }]) : groups([], [], [{ ...post, user_id: 'new-owner' }]);
+     v.rerender(card(after, client));
+-    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/after.jpg'));
+-    expect(f.mediaReads).toEqual(['c', 'c']);
++    await waitFor(() => expect(f.mediaReads).toEqual(['c', 'c']));
++    await waitFor(() => expect(client.isFetching()).toBe(0));
++    expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg');
+     expect(client.getQueryCache().getAll().filter((q) => q.queryKey[0] === 'course-card-media').map((q) => q.queryKey)).toEqual([['course-card-media', 'c', 'me', 'personal', 'me']]);
+   });
+-  it('a new displayed round refreshes rows but undisplayed activity reuses the cache', async () => {
++  it('a new displayed round refreshes rows but undisplayed activity reuses the cache; the painted picture stays', async () => {
+     f.near = true;
+     f.media = [image('darren', '/before.jpg')];
+     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+@@ -205,8 +207,9 @@ describe('79A Stage 5 displayed media', () => {
+     expect(f.mediaReads).toEqual(['c']);
+     f.media = [image('darren', '/new-round.jpg')];
+     v.rerender(card(groups([round('new-round', 79, 72, '2026-12-03'), round()], [review], [post]), client));
+-    await waitFor(() => expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/new-round.jpg'));
+-    expect(f.mediaReads).toEqual(['c', 'c']);
++    await waitFor(() => expect(f.mediaReads).toEqual(['c', 'c']));
++    await waitFor(() => expect(client.isFetching()).toBe(0));
++    expect(v.container.querySelector('[data-rail-media] img')).toHaveAttribute('src', '/before.jpg');
+   });
+ });
+ describe('79A geography', () => {
+diff --git a/src/test/playedMemberMediaAutoplay.test.tsx b/src/test/playedMemberMediaAutoplay.test.tsx
+index 16f1399538..5879731bdf 100644
+--- a/src/test/playedMemberMediaAutoplay.test.tsx
++++ b/src/test/playedMemberMediaAutoplay.test.tsx
+@@ -37,16 +37,16 @@ beforeEach(() => { f.user = null; f.rpc = []; f.result = []; f.pending = false;
+ afterEach(() => { cleanup(); (window as any).IntersectionObserver = origIO; });
+ 
+ describe('rail card member media', () => {
+-  it('is lazy: no read for a card that has not come near the viewport', () => {
++  // Brief 207 §1.3: the read no longer waits for the card to come near the viewport.
++  it('asks at once: one read for a card that has not come near the viewport, and no viewport watcher', () => {
+     rails();
+-    expect(f.rpc).toHaveLength(0);
+-    expect(f.observers).toHaveLength(1);
++    expect(f.rpc).toHaveLength(1);
++    expect(f.observers).toHaveLength(0);
+   });
+ 
+   it('signed out, reads get_course_media_v2 with a null user and one row, then draws the newest member photo', async () => {
+     f.result = [img];
+     const { container } = rails();
+-    near();
+     await waitFor(() => expect(container.querySelector('[data-rail-media="image"] img')).not.toBeNull());
+     expect(f.rpc[0]).toEqual(['get_course_media_v2', expect.objectContaining({ p_user_id: null, p_course_id: 'yas', p_filter: 'all', p_page_size: CARD_MEDIA_PAGE })]);
+     expect(container.querySelector('[data-rail-media] img')!.getAttribute('src')).toBe('https://media/member.jpg');
+@@ -54,27 +54,30 @@ describe('rail card member media', () => {
+ 
+   it('signed in passes the user id', async () => {
+     f.user = { id: 'me' }; f.result = [img];
+-    const { container } = rails(); near();
++    const { container } = rails();
+     await waitFor(() => expect(container.querySelector('[data-rail-media]')).not.toBeNull());
+     expect(f.rpc[0][1].p_user_id).toBe('me');
+   });
+ 
+-  it('keeps the course image while pending and when there is no member media', async () => {
++  // Brief 207 §2.1 / §2.3: no image while pending; the course image once the rows settle with no member media.
++  it('shows no image while pending, and the course image when there is no member media', async () => {
+     f.pending = true;
+-    const a = rails(); near();
++    const a = rails();
+     expect(a.container.querySelector('[data-rail-media]')).toBeNull();
+-    expect(a.container.querySelector('[data-rail-card] img')).not.toBeNull();
++    expect(a.container.querySelector('[data-rail-card] img')).toBeNull();
++    expect(a.container.querySelector('[data-rail-card] [data-card-pending]')).not.toBeNull();
+     cleanup(); f.pending = false; f.result = []; f.observers = []; f.rpc = [];
+-    const b = rails(); near();
+-    await waitFor(() => expect(f.rpc).toHaveLength(1));
++    const b = rails();
++    await waitFor(() => expect(b.container.querySelector('[data-rail-card] img')).not.toBeNull());
++    expect(f.rpc).toHaveLength(1);
+     expect(b.container.querySelector('[data-rail-media]')).toBeNull();
+-    expect(b.container.querySelector('[data-rail-card] img')).not.toBeNull();
++    expect(b.container.querySelector('[data-rail-card] img')!.getAttribute('src')).toBe('https://stock/yas.jpg');
+   });
+ 
+   it('a video card renders HoleInlineVideo in courses-member-shots with its poster, and the tap still opens the sheet', async () => {
+     f.result = [vid];
+     const onOpen = vi.fn();
+-    const { container } = rails(onOpen); near();
++    const { container } = rails(onOpen);
+     await waitFor(() => expect(container.querySelector('[data-inline-video="courses-region-abroad"]')).not.toBeNull());
+     const v = container.querySelector('[data-inline-video]')!;
+     expect(v.getAttribute('data-fit')).toBe('cover');
+diff --git a/src/test/proVerification2B.test.tsx b/src/test/proVerification2B.test.tsx
+index 81020ef05d..0ef97feaad 100644
+--- a/src/test/proVerification2B.test.tsx
++++ b/src/test/proVerification2B.test.tsx
+@@ -25,7 +25,9 @@ vi.mock('@/hooks/gam/useCircleLatestRounds', () => ({ useCircleLatestRounds: ()
+ vi.mock('@/components/explore-tab-new/courseled/hooks/useCourseCardMeta', () => ({ useCourseCardMeta: () => ({ data: new Map(), isLoading: false, isFetched: true }) }));
+ // What's been played reads rounds and course geography through its own hook;
+ // best lately needs a gross, so each round carries one.
+-vi.mock('@/components/courses/browse/usePlayedRounds', () => ({ usePlayedRounds: () => {
++// Brief 207 §1.3: a card's rows now settle without scrolling, so the card reaches the
++// module's real helpers (windowStartIso); a mock missing an export is broken, not smaller.
++vi.mock('@/components/courses/browse/usePlayedRounds', async original => ({ ...await original<typeof import('@/components/courses/browse/usePlayedRounds')>(), usePlayedRounds: () => {
+   const rows = h.rounds.map((r: any, i: number) => ({ whs_score_id: r.round_id ?? `s${i}`, course_id: r.course_id ?? null, course_name: r.course_name ?? null, play_date: r.play_date, user_id: r.user_id, display_name: r.display_name ?? null, profile_photo_url: r.profile_photo_url ?? null, gross_score: r.gross ?? 80 + i, course_par: 72, total_count: h.rounds.length }));
+   const ids = [...new Set(rows.map((r: any) => r.course_id).filter(Boolean))].sort() as string[];
+   const courses = new Map(ids.map((id) => [id, { id, name: 'Course', imageUrl: null, region: 'Europe', subCountry: 'England', country: 'Britain & Ireland', continent: 'Europe', lat: 52, lng: -1 }]));
