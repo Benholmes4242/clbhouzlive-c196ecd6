@@ -406,3 +406,27 @@ An earlier account, which may already have gone to England Golf, said the friend
 - The request sends no golfer's id; England Golf answers for whoever the member's own sign-in token belongs to.
 - The request is kept because England Golf offers no way to ask for only the friends who are clbhouz members. The filtering therefore has to happen on our side, and it happens once, at the point of receipt, failing closed.
 - Until `sql/02-delete-non-members.sql` and `sql/05-finish.sql` have both been run, "stored nowhere" is true of new data only: rows written before 15 Dec 2026 are still held.
+
+
+---
+
+# Urgent answer, 15 Dec 2026: what the vault secret holds
+
+Re-read from the code today. No secret value and no function body is printed.
+
+**The secret referenced by `whs_connections.vault_secret_id` is the member's England Golf password, as typed.** It is not an access token and not a refresh token. No member token of any kind is stored.
+
+- `connect-whs/index.ts:492-499`, step "6. Store the password in Vault": `storeVaultSecret(admin, body.password, …)`; the returned id is written to `vault_secret_id` at `:525` and `:546`.
+- `_shared/eg-api.ts:900-907`, `decryptVaultSecret`: "Decrypt a Vault secret to recover the user's stored password".
+- Every reader assigns the result to a variable named `password` and passes it to the sign-in call with `membership_number`: `sync-whs-one/index.ts:73,80`, `sync-whs-due/syncConnection.ts:97,108`, `whs-sync-worker/syncConnection.ts:89,100`, `backfill-whs-holes/index.ts:112-113`.
+- `sync-whs-one/index.ts:101` tells the member "Your stored England Golf password no longer works."
+
+So of the two external statements, "go into a Supabase vault" is true and "never get stored by us" is not. The membership number (the user name) sits beside it in the clear in `whs_connections`.
+
+**On a routine sync the password is re-sent every time.** `egAuth` (`eg-api.ts:255-267`) posts `userName` and `password` to `/api/v1/auth/credentials-token`; its comment says the token cannot be reused, and every caller above calls it once per run. No stored token is reused, because none is stored. With four scheduled syncs a day that is at least four transmissions per member per day, plus any refresh the member asks for and the hole-detail backfill.
+
+**Removal.** The secret is deleted on disconnect (`disconnect-whs/index.ts:80`), on deleting England Golf data (`delete-whs-data/index.ts:80`) and on account deletion (`delete-account/index.ts:527`). In all three a failed delete is logged and ignored, so an orphaned secret is possible; whether any exist is a database question.
+
+**Not determined from the repo:** the bodies and grants of `vault_create_secret`, `vault_decrypt_secret` and `vault_delete_secret` (statement under "Six" above), and the number of connected members.
+
+The statement for England Golf is `statement-for-england-golf.md` in this folder.
