@@ -9,11 +9,12 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  * nation, the way ByRegionSection's tiles write the country param.
  */
 import { useSearchParams } from 'react-router-dom';
-import { useMemo } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { HoleInlineVideo } from '@/components/course-media-tab/HoleInlineVideo';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { useCardMediaRows, useNearViewport } from './useNewestCourseMedia';
+import { cardMediaKey, useCardMediaRows, type CardMediaItem } from './useNewestCourseMedia';
+import { useActiveActor } from '@/context/ActiveActorContext';
 import { windowStartIso } from './usePlayedRounds';
 import { formatRatingValue } from '@/utils/formatters';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
@@ -81,15 +82,79 @@ export function cardActivityIdentity(group: CourseGroup): string {
   return JSON.stringify([lead, group.latestKey, group.faces[0]?.userId, group.latestDate]);
 }
 
-export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, size }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null;
+/* ── Brief 207: one paint per card ────────────────────────────────────── */
+/** §2.4: the member picture's one fade. */
+export const PLAYED_PICTURE_FADE = 'opacity 180ms ease-out';
+/** §3: what a card painted. 'stock' = the course's own muted image. */
+export type CardPicture = CardMediaItem | 'stock';
+const PicturePins = createContext<Map<string, CardPicture> | null>(null);
+/** §3.1: holds every card's chosen picture for one visit to the page. WhoPlayingSection
+ *  mounts it, so a fresh visit picks again and nothing swaps while the member is there. */
+export function CardPicturePins({ children }: { children: React.ReactNode }) {
+  const pins = useRef<Map<string, CardPicture>>(new Map()).current;
+  return <PicturePins.Provider value={pins}>{children}</PicturePins.Provider>;
+}
+
+/** §2.4: a member photo. Hidden until it loads, then one fade; already loaded = shown at once. */
+function MemberPicture({ src, eager, priority, onFail }: { src: string; eager: boolean; priority: boolean; onFail: () => void }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [shown, setShown] = useState<'no' | 'faded' | 'instant'>('no');
+  useLayoutEffect(() => { if (ref.current?.complete && ref.current.naturalWidth > 0) setShown('instant'); }, []);
+  return <img ref={ref} src={src} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" {...(priority ? { fetchpriority: 'high' } : null)}
+    data-picture-shown={shown === 'no' ? undefined : shown}
+    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: shown === 'no' ? 0 : 1, transition: shown === 'instant' ? 'none' : PLAYED_PICTURE_FADE }}
+    onLoad={() => setShown((was) => (was === 'no' ? 'faded' : was))} onError={onFail} />;
+}
+
+/** §2.4: a member video fades in on its poster image's load; the player itself is untouched. */
+function MemberVideo({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState<'no' | 'faded' | 'instant'>('no');
+  useLayoutEffect(() => {
+    const host = ref.current;
+    const poster = host?.querySelector('img');
+    if (!host || !poster || poster.complete) { setShown('instant'); return; }
+    // load and error do not bubble: listen on the way down.
+    const show = () => setShown((was) => (was === 'no' ? 'faded' : was));
+    host.addEventListener('load', show, true);
+    host.addEventListener('error', show, true);
+    return () => { host.removeEventListener('load', show, true); host.removeEventListener('error', show, true); };
+  }, []);
+  return <span ref={ref} data-picture-shown={shown === 'no' ? undefined : shown} style={{ position: 'absolute', inset: 0, opacity: shown === 'no' ? 0 : 1, transition: shown === 'instant' ? 'none' : PLAYED_PICTURE_FADE }}>{children}</span>;
+}
+
+/**
+ * Brief 207: the card paints its picture ONCE. Rows pending = the ground and
+ * the dark shimmer, never a thumbnail. Rows settled = the member pick alone,
+ * or the course's own muted image when there is none or the read failed. The
+ * choice is pinned for the visit (CardPicturePins), so a refetch, an activity
+ * change or a newer item never swaps it; pill, golfer and figures stay live.
+ */
+export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, size, eager = false, priority = false }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null;
   /** The measured clbhouz Ten card size; the rail supplies it so every card in a rail agrees. */
-  size?: ChartCardSize }) {
+  size?: ChartCardSize;
+  /** Brief 207 §4.2: the first two cards of a rail load their member image eagerly. */
+  eager?: boolean;
+  /** Brief 207 §4.2: the very first card only. */
+  priority?: boolean }) {
   const { user } = useSupabaseSession();
-  const [ref, near] = useNearViewport<HTMLButtonElement>();
+  const { activeActor } = useActiveActor();
   const summary = cardSummary(group);
   const named = namedOnCard(group);
-  const rows = useCardMediaRows(course.id, user?.id ?? null, near, cardActivityIdentity(group)).data;
-  const media = useMemo(() => (rows ? pickCardBackground(rows, new Set(named), windowStartIso()) : null), [rows, named.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const query = useCardMediaRows(course.id, user?.id ?? null, true, cardActivityIdentity(group));
+  const shared = useContext(PicturePins);
+  const own = useRef<Map<string, CardPicture>>(new Map());
+  const pins = shared ?? own.current;
+  // Pinned per course and viewer, so another identity never inherits a picture.
+  const pinKey = JSON.stringify(cardMediaKey(course.id, user?.id ?? null, activeActor?.type, activeActor?.id));
+  const [, repaint] = useState(0);
+  let picture = pins.get(pinKey);
+  if (picture === undefined && !query.isPending) {
+    picture = (query.data ? pickCardBackground(query.data, new Set(named), windowStartIso()) : null) ?? 'stock';
+    pins.set(pinKey, picture);
+  }
+  const media = picture && picture !== 'stock' ? picture : null;
+  const toStock = () => { pins.set(pinKey, 'stock'); repaint((n) => n + 1); };
   const review = summary.lead === 'review' ? group.reviews[0] : null;
   const reviewer = review ? group.faces.find((f) => f.userId === review.user_id) ?? null : null;
   const round = summary.lead === 'rounds' ? roundsLately(group.rows, 1)[0] : null;
@@ -109,15 +174,16 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
     </span>
   ) : null) : <MediaFigures courseId={course.id} />;
   return (
-    <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} data-card-shape={box.wide ? 'square' : 'portrait'} data-card-narrow={box.width < NARROW_CARD_W ? '' : undefined} onClick={onOpen} style={{ ...cardStyle, width: box.width, height: box.height }}>
-      <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} cssWidth={box.width} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
-        {media ? (
-          <span data-rail-media={media.media_type} style={{ position: 'absolute', inset: 0 }}>
-            {media.media_type === 'video'
-              ? <HoleInlineVideo media={media} alt="" fit="cover" autoplayGroup={autoplayGroup} maxPlaying={2} active />
-              : <img src={sizedImageSrc(media.media_url, box.width)} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.hidden = true; }} />}
-          </span>
-        ) : null}
+    <button type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} data-card-shape={box.wide ? 'square' : 'portrait'} data-card-narrow={box.width < NARROW_CARD_W ? '' : undefined} data-card-picture={picture === undefined ? 'pending' : media ? 'member' : 'stock'} onClick={onOpen} style={{ ...cardStyle, width: box.width, height: box.height }}>
+        {picture === undefined ? (
+          <span data-card-pending="" aria-hidden className="clb-shimmer-dark" style={{ position: 'absolute', inset: 0, backgroundColor: PLAYED_CARD_GROUND }} />
+        ) : media ? (
+          media.media_type === 'video'
+            ? <span data-rail-media="video" style={{ position: 'absolute', inset: 0 }}><MemberVideo><HoleInlineVideo media={media} alt="" fit="cover" autoplayGroup={autoplayGroup} maxPlaying={2} active /></MemberVideo></span>
+            : <span data-rail-media="image" style={{ position: 'absolute', inset: 0 }}><MemberPicture src={sizedImageSrc(media.media_url, box.width)} eager={eager} priority={priority} onFail={toStock} /></span>
+        ) : (
+          <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} cssWidth={box.width} style={{ position: 'absolute', inset: 0, filter: STOCK_FILTER }} />
+        )}
         <span data-card-fade="" style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_CARD_FADE }} />
         <span data-rail-count="" className="played206-pill" style={{ ...LAYER }}>{summary.chip}</span>
         <span className="played206-bottom" style={{ ...LAYER }}>
@@ -167,13 +233,15 @@ function MediaFigures({ courseId }: { courseId: string }) {
   ) : null;
 }
 
-export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hideFeaturedHeading = false, size, flush = false }: {
+export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hideFeaturedHeading = false, size, flush = false, priorityFirst = false }: {
   rails: RailPlan[]; groups: CourseGroup[]; courseMap: Map<string, PlayedCourse> | undefined; onOpen: (courseId: string) => void;
   homeCountry?: string | null;
   /** Brief 206: the measured clbhouz Ten card size, owned by WhoPlayingSection. */
   size?: ChartCardSize;
   /** Brief 206: the first rail leads its own section, so it carries no rail-to-rail gap. */
   flush?: boolean;
+  /** Brief 207 §4.2: this rail holds the page's very first card. */
+  priorityFirst?: boolean;
   /** Brief 79A: the section's own head already labels its top rail. */
   hideFeaturedHeading?: boolean;
   /** Brief 126: tiles carry no NEW tag; the seen map still orders rails upstream. */
@@ -204,9 +272,9 @@ export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hid
             <button type="button" className="ct118-head-button" data-rail-see-all="" onClick={() => seeAll(rail)}>See all {'\u203A'}</button>
           ) : null} />}
           <div data-played-rail="" className="scrollbar-hide" style={{ display: 'flex', gap: RAIL_CARD_GAP, overflowX: 'auto', scrollbarWidth: 'none', scrollSnapType: 'x mandatory', scrollPaddingLeft: 16, marginTop: RAIL_ROW_TOP, padding: '0 16px', willChange: 'transform' }}>
-            {rail.courseIds.map((id) => {
+            {rail.courseIds.map((id, at) => {
               const g = byGroup.get(id); const c = courseMap.get(id);
-              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} size={size} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
+              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} size={size} eager={at < 2} priority={priorityFirst && index === 0 && at === 0} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
             })}
           </div>
         </div>

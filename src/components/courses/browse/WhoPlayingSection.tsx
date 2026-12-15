@@ -13,7 +13,10 @@ const NO_FACES: MemberFacesMap = new Map();
 import { postCourseIds, usePlayedRounds, type PlayedCourse, type PlayedPostRow, type PlayedReviewRow, type PlayedRoundRow } from './usePlayedRounds';
 import { type Face } from './playedParts';
 import './coursesTab118.css';
-import { RegionRails } from './RegionRails';
+import { CardPicturePins, RegionRails } from './RegionRails';
+import { useQueries } from '@tanstack/react-query';
+import { useActiveActor } from '@/context/ActiveActorContext';
+import { cardMediaQueryOptions, usePrefetchCardMedia } from './useNewestCourseMedia';
 import { useChartCardSize } from './useChartCardSize';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
@@ -40,7 +43,16 @@ import { PlayedTileSheet } from './PlayedTileSheet';
  * picked shows a line and never borrows the Abroad rail. Lower-rail snapshot,
  * held order and exclusion rules are untouched; only where that rail renders
  * moved. Both rails take the Ten's card size, measured on the Picked section.
+ *
+ * Brief 207: as soon as the rails are known the section asks for every card's
+ * media rows (Picked for you, then Further afield; a chip change asks for the
+ * newly shown courses). 'whoPlaying' readiness also waits for the first two
+ * Picked cards' rows, capped at FIRST_PICTURES_CAP_MS from when the rails are
+ * known; the section's own shell is not held by it. CardPicturePins holds each
+ * card's painted picture for the visit.
  */
+/** Brief 207 §4.1: the longest the page reveal waits for the first two cards' rows. */
+export const FIRST_PICTURES_CAP_MS = 1200;
 /** Brief 206 §4.1: the line that takes the rail's place; the chip label is written as stored. */
 export function emptyChipLine(label: string | null): string {
   return label ? `Nothing played in ${label} in the last 30 days.` : 'Nothing picked for you in the last 30 days.';
@@ -193,16 +205,32 @@ export function WhoPlayingSection({ between = null }: { between?: ReactNode } = 
   const everReady = useRef(false);
   if (firstReady) everReady.current = true;
   const ready = everReady.current;
-  useSectionReady('whoPlaying', ready);
 
   // ONE tree shape in every state: [lead, between, further afield, sheet].
   const settledRails = ready && !!user && groups.length > 0;
+  // Brief 207 §1.2: every course on the rails, in rail order, asked for at once.
+  const { activeActor } = useActiveActor();
+  const railIds = useMemo(() => (settledRails ? [...featuredRails, ...lowerRails].flatMap((rail) => rail.courseIds) : []), [settledRails, featuredRails, lowerRails]);
+  usePrefetchCardMedia(railIds, userId ?? null);
+  // §4.1: the reveal waits for the first two Picked cards' rows, or the cap.
+  const firstTwo = settledRails ? featuredRails[0]?.courseIds.slice(0, 2) ?? [] : [];
+  const firstRows = useQueries({ queries: firstTwo.map((id) => cardMediaQueryOptions(id, userId ?? null, activeActor?.type, activeActor?.id)) });
+  const [capped, setCapped] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setCapped(true), FIRST_PICTURES_CAP_MS);
+    return () => clearTimeout(timer);
+  }, [ready]);
+  const everPainted = useRef(false);
+  if (ready && (capped || firstRows.every((rows) => !rows.isPending))) everPainted.current = true;
+  useSectionReady('whoPlaying', everPainted.current);
+
   const homeCountry = nationOf(played.home);
   const lead = !ready ? <WhoPlayingShell /> : settledRails ? (
     <section ref={measureRef} data-whats-been-played="" className="ct118-section played206-lead" style={{ overflow: 'hidden' }}>
       <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ padding: '0 16px' }} />
       {featuredRails.length > 0
-        ? <RegionRails rails={featuredRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} size={cardSize} />
+        ? <RegionRails rails={featuredRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} size={cardSize} priorityFirst />
         : <p data-played-empty="" className="played206-none">{emptyChipLine(selectedArea?.label ?? null)}</p>}
     </section>
   ) : null;
@@ -216,11 +244,11 @@ export function WhoPlayingSection({ between = null }: { between?: ReactNode } = 
   ) : null;
 
   return (
-    <>
+    <CardPicturePins>
       {lead}
       {between}
       {furtherAfield}
       {sheet}
-    </>
+    </CardPicturePins>
   );
 }
