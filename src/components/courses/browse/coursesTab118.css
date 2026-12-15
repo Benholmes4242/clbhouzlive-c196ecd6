@@ -1,6 +1,8 @@
 /* Brief 118 — Courses-tab-only wrappers and list geometry. Shared Head86,
    ov48 and cp82 own the type; cards, rails and Top 100 shells stay unchanged. */
 .ct118-section { margin-top:34px; min-width:0; }
+/* Brief 206: the played block leads the page; its chips sit 16px under the Courses / Top 100 switch. */
+.ct118-section.played206-lead { margin-top:16px; }
 .ct118-lead { margin:8px 20px 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.6); font-variant-numeric:tabular-nums; }
 .ct118-lead b { color:var(--ov48-ink); font-weight:600; }
 .ct118-head-button { flex:none; margin:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; line-height:inherit; white-space:nowrap; cursor:pointer; }

@@ -23,25 +23,40 @@ import { ALL_COURSES_ANCHOR } from './ByRegionSection';
 import { fmtCount } from './format';
 import { cardSummary, pickCardBackground, playedCardLocation, railShowsSeeAll, roundsLately, toParText, type RailPlan, type SeenMap } from './playedRings';
 import type { PlayedCourse } from './usePlayedRounds';
-import { GLASS, MemberFace, PLAYED_SCRIM } from './playedParts';
+import { MemberFace } from './playedParts';
 import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import './coursesTab118.css';
 import type { CourseGroup } from './WhoPlayingSection';
-import { railTileWidth, RAIL_TILE_W_WIDE } from './railTileHeights';
+import { isWideMedia } from './railTileHeights';
+import { initialChartCardSize, type ChartCardSize } from './useChartCardSize';
 import { sizedImageSrc } from '@/utils/imageSrc';
 
+/** Retired by Brief 206 (the played rails now take the clbhouz Ten's card size).
+ *  Nothing in the app reads these; they stay exported only until the frozen
+ *  tests that import them are updated under that brief's approval. */
 export const RAIL_CARD_W = 156;
 export const RAIL_CARD_H = 216;
 /** Brief 78: rail heads sit 26px apart; each rail scrolls 14px below its head. */
 export const RAIL_HEAD_TOP = 26;
 export const RAIL_ROW_TOP = 14;
+/** Brief 206 §2.3: the Ten's rail gap. */
+export const RAIL_CARD_GAP = 10;
 /** §4 step 4: the course's own image is drawn muted. */
 export const STOCK_FILTER = 'saturate(.75) brightness(.85)';
+/** Brief 206 §2.6: the clbhouz Ten's fade, restated here because PLAYED_SCRIM still serves the sheet's tiles. */
+export const PLAYED_CARD_FADE = 'linear-gradient(0deg, rgba(4,6,4,.88) 0%, rgba(4,6,4,.45) 34%, rgba(4,6,4,0) 58%)';
+/** Brief 206 §2.4: the ground a card shows while its media loads. */
+export const PLAYED_CARD_GROUND = '#1C1C21';
+/** Brief 206 §4.6: below this card width the figures row tightens so the golfer's name keeps 40px. */
+export const NARROW_CARD_W = 240;
 
 const LAYER: React.CSSProperties = { transform: 'translateZ(0)' };
-const glassTop: React.CSSProperties = { ...GLASS, ...LAYER, position: 'absolute', top: 8, right: 8, padding: '3px 7px', borderRadius: 7, lineHeight: '12px' };
-const cardStyle: React.CSSProperties = { flex: 'none', width: RAIL_CARD_W, height: RAIL_CARD_H, borderRadius: 16, overflow: 'hidden', position: 'relative', padding: 0, border: 0, cursor: 'pointer', textAlign: 'left', color: '#FFFFFF', background: 'none' };
-const bottom: React.CSSProperties = { ...LAYER, position: 'absolute', left: 10, right: 10, bottom: 10, display: 'block' };
+const cardStyle: React.CSSProperties = { flex: 'none', borderRadius: 20, overflow: 'hidden', position: 'relative', padding: 0, border: 0, cursor: 'pointer', textAlign: 'left', color: '#FFFFFF', background: PLAYED_CARD_GROUND, scrollSnapAlign: 'start' };
+/** Brief 206 §2.1–2: portrait = the Ten's card; landscape or square media = a square of the same height. */
+export function playedCardBox(size: ChartCardSize, media: { width?: number | null; height?: number | null } | null): { width: number; height: number; wide: boolean } {
+  const wide = !!media && isWideMedia(media.width, media.height);
+  return { width: wide ? size.height : size.width, height: size.height, wide };
+}
 /** Brief 79A: ONE latest golfer owns each card's row and preferred media. */
 export function namedOnCard(group: CourseGroup): string[] {
   const lead = cardSummary(group).lead;
@@ -66,7 +81,9 @@ export function cardActivityIdentity(group: CourseGroup): string {
   return JSON.stringify([lead, group.latestKey, group.faces[0]?.userId, group.latestDate]);
 }
 
-export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null }) {
+export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, size }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null;
+  /** The measured clbhouz Ten card size; the rail supplies it so every card in a rail agrees. */
+  size?: ChartCardSize }) {
   const { user } = useSupabaseSession();
   const [ref, near] = useNearViewport<HTMLButtonElement>();
   const summary = cardSummary(group);
@@ -78,55 +95,85 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry }
   const round = summary.lead === 'rounds' ? roundsLately(group.rows, 1)[0] : null;
   const golfer = round ? { userId: round.user_id, photo: round.profile_photo_url, name: round.display_name }
     : review ? reviewer ?? { userId: review.user_id ?? '', photo: null, name: null } : group.faces[0];
-  const cardWidth = media ? railTileWidth(media.width, media.height) : RAIL_CARD_W;
-  /** Brief 80A: portrait (non-wide) review cards move the rating to its own line. */
-  const wide = cardWidth === RAIL_TILE_W_WIDE;
+  const fallbackSize = useMemo(initialChartCardSize, []);
+  const box = playedCardBox(size ?? fallbackSize, media);
   const par = round?.gross_score != null ? toParText(round.gross_score, round.course_par) : null;
+  const figures = round ? (round.gross_score != null ? (
+    <span data-card-figures="" data-card-round="" className="played206-figures">
+      <Figure label="Gross">{round.gross_score}</Figure>
+      {par ? <Figure label="To par" toPar>{par}</Figure> : null}
+    </span>
+  ) : null) : review ? (review.rating != null ? (
+    <span data-card-figures="" data-card-rating="" className="played206-figures">
+      <Figure label="Rated">{formatRatingValue(Number(review.rating))}<i>/10</i></Figure>
+    </span>
+  ) : null) : <MediaFigures courseId={course.id} />;
   return (
-    <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} onClick={onOpen} style={{ ...cardStyle, width: cardWidth }}>
-      <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} cssWidth={cardWidth} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
+    <button ref={ref} type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} data-card-shape={box.wide ? 'square' : 'portrait'} data-card-narrow={box.width < NARROW_CARD_W ? '' : undefined} onClick={onOpen} style={{ ...cardStyle, width: box.width, height: box.height }}>
+      <CourseImageFallback flatWhenEmpty courseId={course.id} courseName={course.name} imageUrl={course.imageUrl} cssWidth={box.width} style={{ position: 'absolute', inset: 0, ...(media ? null : { filter: STOCK_FILTER }) }} />
         {media ? (
           <span data-rail-media={media.media_type} style={{ position: 'absolute', inset: 0 }}>
             {media.media_type === 'video'
               ? <HoleInlineVideo media={media} alt="" fit="cover" autoplayGroup={autoplayGroup} maxPlaying={2} active />
-              : <img src={sizedImageSrc(media.media_url, cardWidth)} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.hidden = true; }} />}
+              : <img src={sizedImageSrc(media.media_url, box.width)} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.hidden = true; }} />}
           </span>
         ) : null}
-        <span style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_SCRIM }} />
-        <span data-rail-count="" style={{ ...glassTop, fontSize: 10, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: '#FFFFFF' }}>{summary.chip}</span>
-        <span style={bottom}>
-          <b data-card-name="" className="played79-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
-          <span data-card-location="" className="played79-location">{playedCardLocation(course, homeCountry)}</span>
-          {golfer ? <span data-card-golfer="" className="played79-who">
-            <MemberFace face={golfer} size={16} />
-            <span className="played79-member"><InlineProMemberName userId={golfer.userId}>{golfer.name ?? ''}</InlineProMemberName></span>
-            {review?.rating != null && wide ? <span data-card-rating="" className="played79-rating"><b>{formatRatingValue(Number(review.rating))}</b>/10</span> : null}
+        <span data-card-fade="" style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_CARD_FADE }} />
+        <span data-rail-count="" className="played206-pill" style={LAYER}>{summary.chip}</span>
+        <span className="played206-bottom" style={LAYER}>
+          <b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
+          <span data-card-location="" className="played206-place">{playedCardLocation(course, homeCountry)}</span>
+          {golfer || figures ? <span data-card-row="" className="played206-row">
+            {golfer ? <span data-card-golfer="" className="played206-who">
+              <MemberFace face={golfer} size={22} />
+              <span className="played206-member"><InlineProMemberName userId={golfer.userId}>{golfer.name ?? ''}</InlineProMemberName></span>
+            </span> : <span className="played206-who" />}
+            {figures}
           </span> : null}
-          {review?.rating != null && !wide ? <span data-card-rating="" data-card-rated-line="" className="played80-rated">Rated<b>{formatRatingValue(Number(review.rating))}</b><i>/10</i></span> : null}
-          {round ? <span data-card-round="" className="played79-latest">Latest round{round.gross_score != null ? <b>{round.gross_score}</b> : null}{par ? <em data-to-par="">{par}</em> : null}</span> : null}
-          {summary.lead === 'posts' ? <ActivityStat courseId={course.id} /> : null}
         </span>
     </button>
   );
 }
 
-/** §3 "{v} video(s) & {p} photo(s)"; either part drops at 0, both 0 → nothing. */
+/** Brief 206 §2.8e: one centred figure, its value over its label. */
+function Figure({ label, toPar, children }: { label: string; toPar?: boolean; children: React.ReactNode }) {
+  return <span data-card-figure={label} className="played206-figure"><b data-to-par={toPar ? '' : undefined}>{children}</b><small>{label}</small></span>;
+}
+
+/** Retired by Brief 206 (the "2 videos & 5 photos" line left the card). Nothing in the app
+ *  calls it; it stays exported only while a frozen test still imports it. */
 export function mediaLine(videos: number, photos: number): string | null {
   const v = videos > 0 ? `${fmtCount(videos)} ${videos === 1 ? 'video' : 'videos'}` : null;
   const p = photos > 0 ? `${fmtCount(photos)} ${photos === 1 ? 'photo' : 'photos'}` : null;
   return v && p ? `${v} & ${p}` : v ?? p;
 }
 
-/** Posts or reviews, no round: the course's media counts (get_course_media_counts). */
-function ActivityStat({ courseId }: { courseId: string }) {
-  const counts = useCourseMediaCounts(courseId);
-  const text = mediaLine(counts.data?.videos ?? 0, counts.data?.photos ?? 0);
-  return text ? <span data-activity-stat="" className="played79-latest">{text}</span> : null;
+/** Brief 206 §2.8e, posts only: [count, label] per kind; a count of 0 drops out, 1 reads singular. */
+export function mediaFigures(videos: number, photos: number): Array<{ value: string; label: string }> {
+  const out: Array<{ value: string; label: string }> = [];
+  if (videos > 0) out.push({ value: fmtCount(videos), label: videos === 1 ? 'Video' : 'Videos' });
+  if (photos > 0) out.push({ value: fmtCount(photos), label: photos === 1 ? 'Photo' : 'Photos' });
+  return out;
 }
 
-export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hideFeaturedHeading = false }: {
+/** Posts only: the course's media counts (get_course_media_counts). */
+function MediaFigures({ courseId }: { courseId: string }) {
+  const counts = useCourseMediaCounts(courseId);
+  const figures = mediaFigures(counts.data?.videos ?? 0, counts.data?.photos ?? 0);
+  return figures.length ? (
+    <span data-card-figures="" data-activity-stat="" className="played206-figures">
+      {figures.map((f) => <Figure key={f.label} label={f.label}>{f.value}</Figure>)}
+    </span>
+  ) : null;
+}
+
+export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hideFeaturedHeading = false, size, flush = false }: {
   rails: RailPlan[]; groups: CourseGroup[]; courseMap: Map<string, PlayedCourse> | undefined; onOpen: (courseId: string) => void;
   homeCountry?: string | null;
+  /** Brief 206: the measured clbhouz Ten card size, owned by WhoPlayingSection. */
+  size?: ChartCardSize;
+  /** Brief 206: the first rail leads its own section, so it carries no rail-to-rail gap. */
+  flush?: boolean;
   /** Brief 79A: the section's own head already labels its top rail. */
   hideFeaturedHeading?: boolean;
   /** Brief 126: tiles carry no NEW tag; the seen map still orders rails upstream. */
@@ -151,15 +198,15 @@ export function RegionRails({ rails, groups, courseMap, onOpen, homeCountry, hid
   };
   return (
     <div data-region-rails="">
-      {rails.map((rail) => (
-        <div key={rail.key} data-region-rail={rail.kind} style={{ paddingTop: hideFeaturedHeading && rail.kind === 'featured' ? 0 : RAIL_HEAD_TOP }}>
+      {rails.map((rail, index) => (
+        <div key={rail.key} data-region-rail={rail.kind} style={{ paddingTop: (hideFeaturedHeading && rail.kind === 'featured') || (flush && index === 0) ? 0 : RAIL_HEAD_TOP }}>
           {hideFeaturedHeading && rail.kind === 'featured' ? null : <Head86 kicker={rail.kicker} title={rail.title} meta={railShowsSeeAll(rail) ? (
             <button type="button" className="ct118-head-button" data-rail-see-all="" onClick={() => seeAll(rail)}>See all {'\u203A'}</button>
           ) : null} />}
-          <div className="scrollbar-hide" style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
+          <div data-played-rail="" className="scrollbar-hide" style={{ display: 'flex', gap: RAIL_CARD_GAP, overflowX: 'auto', scrollbarWidth: 'none', scrollSnapType: 'x mandatory', scrollPaddingLeft: 16, marginTop: RAIL_ROW_TOP, padding: '0 16px', willChange: 'transform' }}>
             {rail.courseIds.map((id) => {
               const g = byGroup.get(id); const c = courseMap.get(id);
-              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
+              return g && c ? <PlayedCard key={id} group={g} course={c} homeCountry={homeCountry} size={size} onOpen={() => onOpen(id)} autoplayGroup={`courses-region-${rail.key}`} /> : null;
             })}
           </div>
         </div>

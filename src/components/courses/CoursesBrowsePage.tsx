@@ -5,7 +5,7 @@ import { useBrowseReviews } from './useBrowseReviews';
 import { useOpenLatestReview } from './browse/useOpenLatestReview';
 import StatBrowse from './StatBrowse';
 import { useCourseBrowseTruth } from './useStatBrowse';
-import { LatestHolesShell, WhoPlayingShell } from './browse/sectionShells';
+import { ClbhouzTenShell, WhoPlayingShell } from './browse/sectionShells';
 import { GLASS_CHIP_CSS } from '@/styles/glassChip';
 import { WhoPlayingSection } from './browse/WhoPlayingSection';
 import { ClbhouzTenSection } from './browse/ClbhouzTenSection';
@@ -24,6 +24,7 @@ function GateReport({ id, ready }: { id: string; ready: boolean }) {
 
 /**
  * CoursesBrowsePage — the Courses tab: five sections above the list
+ * (order since Brief 206: Picked for you, clbhouz Ten, Latest holes, Further afield, Latest reviews)
  * (BRIEF_COURSES_PAGE_REBUILD, revised by DEVICE_REVISION). Holds no layout
  * beyond stacking them. The sections above the list are app-wide and never read the country/region URL params;
  * those belong to section 08 (StatBrowse) alone.
@@ -56,17 +57,19 @@ export default function CoursesBrowsePage({ onOpenDirectory }: Props) {
       <style>{GLASS_CHIP_CSS}</style>
       <PageLoadGate expect={GATE_IDS} fallback={
         <div data-courses-fallback="" style={BLEED}>
-          {/* FIX_COURSES_GUEST_LOADING_SHELL: signed out, the first section a
-              visitor actually sees is Latest holes, so its own shell leads. */}
-          {user ? <WhoPlayingShell /> : <LatestHolesShell />}
+          {/* FIX_COURSES_GUEST_LOADING_SHELL, revised by Brief 206 §4.3: signed
+              out, the first section a visitor sees is the clbhouz Ten, so the
+              Ten's own pending shell leads. */}
+          {user ? <WhoPlayingShell /> : <ClbhouzTenShell />}
         </div>
       }>
       <div style={BLEED}>
         <GateReport id="latestReviews" ready={!sessionLoading && settled({ status: reviewsPending ? 'pending' : 'success' }) } />
         <GateReport id="figures" ready={!sessionLoading && settled(truthQuery)} />
-        <WhoPlayingSection />
-        <ClbhouzTenSection />
-        <LatestHolesSection />
+        {/* Brief 206 §3: Picked for you → clbhouz Ten → Latest holes → Further
+            afield → Latest reviews. The Ten and Latest holes ride in the played
+            section's slot, mounted in every state it can be in. */}
+        <WhoPlayingSection between={<><ClbhouzTenSection /><LatestHolesSection /></>} />
         <LatestReviewsSection reviews={reviewPool} onReviewPress={handleReviewTile} loading={reviewsLoading} engagement={reviewEngagement} />
       </div>
       <StatBrowse onOpenDirectory={onOpenDirectory} />

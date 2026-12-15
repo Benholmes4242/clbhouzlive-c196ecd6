@@ -25,7 +25,9 @@ import {
   HEAD_GAP, HEAD_KICKER_SIZE, HEAD_TITLE_GAP, HEAD_TITLE_LINE_HEIGHT, HEAD_TITLE_SIZE, SECTION_WRAP,
 } from './SectionHead';
 import { RAIL_BLEED } from './format';
-import { RAIL_CARD_H, RAIL_CARD_W, RAIL_ROW_TOP } from './RegionRails';
+import { PLAYED_CARD_GROUND, RAIL_CARD_GAP, RAIL_ROW_TOP } from './RegionRails';
+import { useChartCardSize } from './useChartCardSize';
+import { ClbhouzTenPendingShell } from './ClbhouzTenPendingShell';
 import { REGION_GAP, REGION_TILE_H, REGION_TILES_NO_LEAD } from './ByRegionSection';
 import { PHOTO_FIGURE_GAP } from './PhotoFigureCard';
 import { TOUGH_COUNT, TOUGH_GAP, TOUGH_TILE_H } from './HardestSection';
@@ -74,26 +76,33 @@ function Head118Shell({ children, lead = false, who = false }: { children: React
   );
 }
 
+/** Brief 206 §4.2: the chip bars' widths, standing in for For you and four areas. */
+export const WHO_SHELL_CHIPS = [81, 62, 88, 62, 82] as const;
 /**
- * Recently played (Brief 79A): the head, one pill-bone row and ONE rail of
- * 156×216 card bones. Every bar sits inside its real line
- * box, so the shell only ever expands outwards into the loaded section.
+ * Picked for you (Brief 206): no head bars. One chip-bar row whose top edge
+ * sits 16px under the Courses / Top 100 switch (played206-lead), then 14px
+ * down two card bars at the clbhouz Ten's card size, measured on the shell's
+ * own section the way the settled section measures.
  */
 export function WhoPlayingShell() {
+  const [measureRef, size] = useChartCardSize<HTMLElement>();
   return (
-    <Head118Shell who>
-      <div style={{ overflow: 'hidden' }}>
-        <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, padding: '0 16px', overflow: 'hidden' }}>
-          {[72, 60, 82, 62, 76].map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 13 }} />)}
-        </div>
-        <div data-who-shell-rail="">
-          <div style={{ display: 'flex', gap: 8, overflow: 'hidden', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
-            {[0, 1, 2].map((i) => <Bar key={i} style={{ flex: 'none', width: RAIL_CARD_W, height: RAIL_CARD_H, borderRadius: 16 }} />)}
-          </div>
-        </div>
+    <section ref={measureRef} aria-hidden className="ct118-section played206-lead" data-who-shell="" style={{ overflow: 'hidden' }}>
+      <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, padding: '0 16px', overflow: 'hidden' }}>
+        {WHO_SHELL_CHIPS.map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 17 }} />)}
       </div>
-    </Head118Shell>
+      <div data-who-shell-rail="" style={{ display: 'flex', gap: RAIL_CARD_GAP, overflow: 'hidden', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
+        {[0, 1].map((i) => <Bar key={i} style={{ flex: 'none', width: size.width, height: size.height, borderRadius: 20, backgroundColor: PLAYED_CARD_GROUND }} />)}
+      </div>
+    </section>
   );
+}
+
+/** Brief 206 §4.3: signed out, the clbhouz Ten leads the page, so the page
+ *  fallback shows the Ten's OWN pending shell (one markup, owned by the Ten). */
+export function ClbhouzTenShell() {
+  const [measureRef, size] = useChartCardSize<HTMLElement>();
+  return <ClbhouzTenPendingShell sectionRef={measureRef} size={size} />;
 }
 
 /**

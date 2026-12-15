@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useSectionReady } from './PageLoadGate';
 import { settled } from './PageLoadGate';
@@ -12,9 +12,9 @@ type MemberFacesMap = Map<string, { displayName: string | null; username: string
 const NO_FACES: MemberFacesMap = new Map();
 import { postCourseIds, usePlayedRounds, type PlayedCourse, type PlayedPostRow, type PlayedReviewRow, type PlayedRoundRow } from './usePlayedRounds';
 import { type Face } from './playedParts';
-import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
 import './coursesTab118.css';
 import { RegionRails } from './RegionRails';
+import { useChartCardSize } from './useChartCardSize';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
 /**
@@ -30,7 +30,21 @@ import { PlayedTileSheet } from './PlayedTileSheet';
  * member is on the page.
  * Reads: usePlayedRounds, useFeaturedSignals. Both gate 'whoPlaying'.
  * Guests see nothing (get_recent_rounds is 401 signed out).
+ *
+ * Brief 206: the section is two blocks with the page's `between` slot (the
+ * clbhouz Ten and Latest holes) held between them: Picked for you (chips, then
+ * its rail or one quiet line) → between → Further afield (the Abroad rail under
+ * its own head). `between` keeps ONE position in the tree through the shell,
+ * the settled state and the nothing-to-show states, so its sections never
+ * remount. The head is gone (the For you chip says it); a chip with nothing
+ * picked shows a line and never borrows the Abroad rail. Lower-rail snapshot,
+ * held order and exclusion rules are untouched; only where that rail renders
+ * moved. Both rails take the Ten's card size, measured on the Picked section.
  */
+/** Brief 206 §4.1: the line that takes the rail's place; the chip label is written as stored. */
+export function emptyChipLine(label: string | null): string {
+  return label ? `Nothing played in ${label} in the last 30 days.` : 'Nothing picked for you in the last 30 days.';
+}
 /** Brief 78 sub-line under the head. */
 
 export interface CourseGroup extends RingGroup {
@@ -77,7 +91,7 @@ export function groupActivity(rows: PlayedRoundRow[], posts: PlayedPostRow[] = [
 /** Rounds only (kept for callers and tests that group rounds alone). */
 export const groupRounds = (rows: PlayedRoundRow[]) => groupActivity(rows);
 
-export function WhoPlayingSection() {
+export function WhoPlayingSection({ between = null }: { between?: ReactNode } = {}) {
   const { user, loading: sessionLoading } = useSupabaseSession();
   const userId = user?.id;
   const played = usePlayedRounds(userId);
@@ -140,13 +154,14 @@ export function WhoPlayingSection() {
     for (const g of featuredCourses(groups, signals, fixedLower.seen)) excluded.add(g.courseId);
     return holdRailOrder(buildRails(courses, groups, excluded, played.home, { county: false, seen: fixedLower.seen }).filter((plan) => plan.kind === 'abroad'), heldLowerOrder.current.order);
   }, [courses, groups, signals, played.home, fixedLower]);
-  const rails = useMemo<RailPlan[]>(() => {
-    const area = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab);
-    const eligible = area ? groups.filter((g) => area.courseIds.includes(g.courseId)) : groups;
+  const selectedArea = selectedTab === FEATURED_TAB_ID ? null : areaTabs.find((tab) => tab.id === selectedTab) ?? null;
+  const featuredRails = useMemo<RailPlan[]>(() => {
+    const eligible = selectedArea ? groups.filter((g) => selectedArea.courseIds.includes(g.courseId)) : groups;
     const featured = unseenFirst(featuredCourses(eligible, signals, layoutSeen), layoutSeen);
-    if (featured.length === 0) return lowerRails;
-    return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }, ...lowerRails];
-  }, [groups, areaTabs, selectedTab, layoutSeen, signals, lowerRails]);
+    if (featured.length === 0) return [];
+    return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }];
+  }, [groups, selectedArea, layoutSeen, signals]);
+  const [measureRef, cardSize] = useChartCardSize<HTMLElement>();
 
   // Brief 21 E / Brief 78 §2: one owner for every seen write — the sheet. Courses
   // opened this session are remembered; nothing is written until every activity
@@ -180,17 +195,32 @@ export function WhoPlayingSection() {
   const ready = everReady.current;
   useSectionReady('whoPlaying', ready);
 
-  if (!ready) return <WhoPlayingShell />;
-  if (!user || groups.length === 0 || rails.length === 0) return null;
+  // ONE tree shape in every state: [lead, between, further afield, sheet].
+  const settledRails = ready && !!user && groups.length > 0;
+  const homeCountry = nationOf(played.home);
+  const lead = !ready ? <WhoPlayingShell /> : settledRails ? (
+    <section ref={measureRef} data-whats-been-played="" className="ct118-section played206-lead" style={{ overflow: 'hidden' }}>
+      <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ padding: '0 16px' }} />
+      {featuredRails.length > 0
+        ? <RegionRails rails={featuredRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} size={cardSize} />
+        : <p data-played-empty="" className="played206-none">{emptyChipLine(selectedArea?.label ?? null)}</p>}
+    </section>
+  ) : null;
+  const furtherAfield = settledRails && lowerRails.length > 0 ? (
+    <section data-further-afield="" className="ct118-section" style={{ overflow: 'hidden' }}>
+      <RegionRails rails={lowerRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} seen={seen} onOpen={setSheetId} size={cardSize} flush />
+    </section>
+  ) : null;
+  const sheet = settledRails && sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
+    <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />
+  ) : null;
 
   return (
-    <section data-whats-been-played="" className="ct118-section" style={{ overflow: 'hidden' }}>
-      <Head86 kicker="Recently played" title="Picked for you" />
-      <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ marginTop: 14, padding: '0 16px' }} />
-      <RegionRails rails={rails} groups={groups} courseMap={courseMap} homeCountry={nationOf(played.home)} hideFeaturedHeading seen={seen} onOpen={setSheetId} />
-      {sheetGroup && courseMap?.get(sheetGroup.courseId) ? (
-        <PlayedTileSheet group={sheetGroup} course={courseMap.get(sheetGroup.courseId) as PlayedCourse} userId={userId} faces={faceMap ?? NO_FACES} onClose={() => setSheetId(null)} />
-      ) : null}
-    </section>
+    <>
+      {lead}
+      {between}
+      {furtherAfield}
+      {sheet}
+    </>
   );
 }

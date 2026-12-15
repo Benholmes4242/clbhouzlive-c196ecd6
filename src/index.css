@@ -40,29 +40,30 @@
   --fs-viewer-top-shade: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.14) 55%, rgba(0,0,0,0));
   --fs-viewer-bottom-shade: linear-gradient(0deg, rgba(6,6,8,.82) 0%, rgba(6,6,8,.55) 22%, rgba(6,6,8,.16) 42%, rgba(6,6,8,0) 58%);
 }
-/* Brief 79A: only PlayedCard consumes this photo-body palette and geometry. */
+/* Brief 79A: the played pills' palette (the card palette was retired by Brief 206). */
 :root {
-  --played-card-ink: #FFFFFF;
-  --played-card-location: rgba(255,255,255,.75);
-  --played-card-line: rgba(255,255,255,.85);
-  --played-card-unit: rgba(255,255,255,.7);
   --played-choice-ground: #141418;
   --played-choice-ink: rgba(248,250,252,.62);
   --played-choice-selected: #F8FAFC;
   --played-choice-selected-ink: #0A0A0C;
 }
-.played79-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:14px; font-weight:700; line-height:1.15; }
-.played79-location { display:block; margin-top:2px; font-size:10.5px; color:var(--played-card-location); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.played79-who { display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11px; font-weight:600; line-height:16px; }
-.played79-member { flex:1; min-width:0; display:flex; align-items:center; }
-.played79-rating { flex:none; font-size:10px; color:var(--played-card-unit); }
-.played79-rating b, .played79-latest b { font-size:14px; font-weight:700; color:var(--played-card-ink); font-variant-numeric:tabular-nums; }
-.played80-rated { display:block; margin-top:3px; font-size:10.5px; color:rgba(255,255,255,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.played80-rated b { margin-left:3px; font-size:14px; font-weight:700; color:#FFFFFF; font-variant-numeric:tabular-nums; }
-.played80-rated i { font-style:normal; margin-left:1px; font-size:10px; font-weight:600; color:rgba(255,255,255,.7); }
-.played79-latest { display:block; margin-top:3px; font-size:10.5px; color:var(--played-card-line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.played79-latest b { margin-left:3px; }
-.played79-latest em { font-style:normal; margin-left:4px; font-size:10px; font-weight:700; color:var(--played-card-unit); font-variant-numeric:tabular-nums; }
+/* Brief 206: PlayedCard takes the clbhouz Ten's card layout (name, place, hairline, golfer left, figures right). */
+.played206-pill { position:absolute; top:16px; right:14px; font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:normal; font-variant-numeric:tabular-nums; padding:4px 9px; border-radius:999px; color:#FFFFFF; background:rgba(10,10,12,.5); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22); }
+.played206-bottom { position:absolute; left:16px; right:16px; bottom:16px; display:block; }
+.played206-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:19px; font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+.played206-place { display:block; margin-top:4px; font-size:12px; font-weight:600; color:rgba(255,255,255,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.played206-row { display:flex; align-items:flex-end; gap:14px; margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.16); }
+.played206-who { flex:1; min-width:0; align-self:center; display:flex; align-items:center; gap:8px; }
+.played206-member { flex:1; min-width:0; display:flex; align-items:center; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.played206-figures { flex:none; display:flex; align-items:flex-end; gap:14px; }
+.played206-figure { flex:none; display:block; text-align:center; }
+.played206-figure b { display:block; font-size:16px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
+.played206-figure b i { font-style:normal; font-size:11px; font-weight:600; color:rgba(255,255,255,.55); margin-left:1px; }
+.played206-figure small { display:block; margin-top:2px; font-size:8.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.55); line-height:1.2; }
+/* 320pt phones (card under 240px): the row tightens so the golfer's name keeps 40px beside two figures. */
+[data-card-narrow] .played206-row, [data-card-narrow] .played206-figures { gap:10px; }
+[data-card-narrow] .played206-who { min-width:70px; }
+.played206-none { margin:16px 0 0; padding:0 16px; font-size:13px; font-weight:500; color:rgba(248,250,252,.62); }
 [data-rail-card="played"] { transition:opacity 120ms ease; }
 [data-rail-card="played"]:active { opacity:.7; }
 /* Signed-off 79A appearance is opt-in; all other RailChips keep their ground. */

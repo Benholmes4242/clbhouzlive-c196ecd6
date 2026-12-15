@@ -7,6 +7,7 @@ import { useSectionReady } from './PageLoadGate';
 import { useClbhouzTenChart } from './useClbhouzTenChart';
 import { ClbhouzTenSheet } from './ClbhouzTenSheet';
 import { chartCardSize, chartVisible, prosEligible, movementLabel, chartPlace, type ChartCohort } from './clbhouzTenRules';
+import { ClbhouzTenPendingShell } from './ClbhouzTenPendingShell';
 import '@/styles/clbhouz-ten.css';
 import './coursesTab118.css';
 
@@ -38,15 +39,7 @@ export function ClbhouzTenSection() {
   const scrollTo = (index: number, smooth = true) => rail.current?.scrollTo({ left: index * (size.width + 10), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   const navigate = useNavigate();
   if (!pending && !show) return null;
-  if (pending) return <section ref={container} className="clb-ten ct118-section" style={styles} aria-busy="true" data-clb-ten-shell>
-    <div style={{ padding: '0 20px' }} aria-hidden="true">
-      <div className="clb-ten-shell-line clb-shimmer-dark" style={{ width: 72 }} />
-      <div className="clb-ten-shell-line clb-shimmer-dark" style={{ width: 180, maxWidth: '70%', height: 22, marginTop: 6, borderRadius: 6 }} />
-    </div>
-    <div className="clb-ten-rail">{[0, 1].map(i => <div key={i} className="clb-ten-shell-card clb-shimmer-dark" />)}</div>
-    <div className="clb-ten-ticks">{Array.from({ length: 10 }, (_, i) => <span key={i} className="clb-ten-tick clb-shimmer-dark flex-1 h-[3px]" />)}</div>
-    <div className="clb-ten-hint"><span className="clb-ten-shell-line clb-shimmer-dark w-28" /><span className="clb-ten-shell-line clb-shimmer-dark w-20" /></div>
-  </section>;
+  if (pending) return <ClbhouzTenPendingShell sectionRef={container} size={size} />;
   const cohortSwitch = !pros.isError && prosEligible(everyone.data, pros.data) ? (
     <span className="clb-ten-switch" aria-label="Chart cohort">{(['everyone', 'pros'] as const).map(option => <Button variant="ghost" key={option} className="clb-ten-option" aria-pressed={cohort === option} onClick={() => { setCohort(option); setActive(0); scrollTo(0, false); }}>{option === 'everyone' ? 'Everyone' : 'Pros'}</Button>)}</span>
   ) : null;
