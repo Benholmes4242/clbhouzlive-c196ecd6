@@ -1,0 +1,32 @@
+{
+  "suite_command": "bunx vitest run --shard=<1-4>/4 --maxWorkers=2 --reporter=json",
+  "before": { "tests": 14768, "files": 1168, "failing": 0 },
+  "expected_after": { "tests": 14770, "files": 1168, "failing": 0 },
+  "added": [
+    {
+      "file": "src/test/egNoArrangementWording.test.tsx",
+      "name": "the first sign-in sheet keeps complete body names and drops only the apps line",
+      "assertions": "The sheet's England body name is England Golf; no .connect-country-live-kicker is rendered; after Show all, the French, Portuguese and Spanish body names equal their complete catalogue strings.",
+      "why": "Protect complete governing-body identification in the narrower first-sign-in sheet."
+    },
+    {
+      "file": "src/test/egNoArrangementWording.test.tsx",
+      "name": "the full-page list keeps its apps line while only the sheet wraps every body name",
+      "assertions": "The full-page list renders 'England Golf · iGolf · iPlay'; welcome.css contains the sheet-scoped white-space:normal, overflow:visible, text-overflow:clip and overflow-wrap:anywhere rule.",
+      "why": "Keep the full-page list unchanged while preventing the sheet override from leaking elsewhere."
+    }
+  ],
+  "renamed": [
+    {
+      "file": "src/test/egNoArrangementWording.test.tsx",
+      "old_name": "admin labels use one scale and put no unsigned body past in conversation",
+      "new_name": "admin labels use one scale, England live and the five recorded conversations",
+      "old_assertion": "Every value in CC_BODY_POSITION is not LIVE; ccBodyChip('England Golf', true) is LIVE.",
+      "new_assertion": "CC_BODY_POSITION['England Golf'] is LIVE; ccBodyChip('England Golf', false) and ccBodyChip('England Golf', true) are LIVE; the five other named bodies remain IN CONVERSATION.",
+      "why": "Ben explicitly set England Golf to LIVE while preserving the five conversation labels and leaving all unrecorded bodies blank."
+    }
+  ],
+  "deleted": [],
+  "other_rewritten": [],
+  "delta": { "tests": 2, "files": 0, "explanation": "Two new checks in egNoArrangementWording.test.tsx; one existing admin check renamed and its assertions updated; no checks deleted." }
+}
