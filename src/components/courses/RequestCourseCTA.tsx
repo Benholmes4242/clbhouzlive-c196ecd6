@@ -1,19 +1,26 @@
+/**
+ * The "Can't find" course request, in its three shapes: the tile (hero), the
+ * row under search results and the small button.
+ *
+ * Brief 209 (signed-off mock): one dark card in the app's section grammar and
+ * NO amber anywhere in this file. The app is dark-only, so `tone` no longer
+ * selects anything; it stays on the props only so existing callers compile.
+ * Press feedback is opacity only: nothing changes size when touched.
+ *
+ * This file owns only the look and the hand-off. The request sheet, the
+ * course_requests insert and the home-club behaviour live with the sheet.
+ */
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, MapPin, MapPinPlus, Zap, Bell } from 'lucide-react';
-import { GP } from '@/features/post-v2/components/golf/golfPageTokens';
+import { Plus, MapPin, Zap, Bell, ChevronRight } from 'lucide-react';
 import { openRequestCourseSheet } from './requestCourseSheetStore';
-import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 interface RequestCourseCTAProps {
   prefillName?: string;
   variant?: 'button' | 'row' | 'hero';
-  /**
-   * Surface the CTA sits on. 'dark' is used by the global search overlay
-   * (BRIEF_SEARCH_OVERLAY_DARK §4); CourseSearchSheet is still a light
-   * surface, so the light hero is retained rather than deleted.
-   */
+  /** Retired by Brief 209: every surface is dark and both values render the same design. */
   tone?: 'light' | 'dark';
-  /** Brief 137: on a sheet the dark hero is a sheet card. Default off. */
+  /** On a sheet the tile is a sheet card (#232329 with an inset hairline). Default off. */
   onSheet?: boolean;
   className?: string;
   /**
@@ -27,14 +34,20 @@ interface RequestCourseCTAProps {
 }
 
 const INK = '#F8FAFC';
-const INK_SOFT = 'rgba(255,255,255,0.66)';
-const AMBER = '#F7931E';
+const ON_INK = '#0A0A0C';
+const MUTE = 'rgba(248,250,252,.62)';
+const DIM = 'rgba(248,250,252,.42)';
+const FACT = 'rgba(248,250,252,.78)';
+const LINE = 'rgba(255,255,255,.08)';
+const CARD = '#141418';
+const SHEET_CARD = '#232329';
+const SHEET_CARD_EDGE = 'inset 0 0 0 1px rgba(255,255,255,.06)';
+const SMALL_BG = '#1C1C21';
+const SMALL_EDGE = 'inset 0 0 0 1px rgba(255,255,255,.1)';
+const PRESS = 'active:opacity-90 transition-opacity';
 
-// Hero palette (amber ramp)
-const HERO_BAND_BG = 'rgba(247,147,30,0.12)';
-const HERO_HEADLINE = '#F8FAFC';
-const HERO_SUBTEXT = 'rgba(255,255,255,0.66)';
-const HERO_ACCENT = '#F7931E';
+const FACT_ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, color: FACT, minWidth: 0 };
+const ONE_LINE: CSSProperties = { margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
 function truncate(s: string, max = 24) {
   const t = s.trim();
@@ -47,11 +60,9 @@ export function RequestCourseCTA({
   variant = 'button',
   className = '',
   onBeforeOpen,
-  tone = 'light',
   onSheet = false,
   homeClub = false,
 }: RequestCourseCTAProps) {
-  const dark = tone === 'dark';
   const { t } = useTranslation('courses');
   const handleOpen = () => {
     onBeforeOpen?.();
@@ -66,93 +77,65 @@ export function RequestCourseCTA({
       : (q ? t('request.hero.headlineWithQuery', { query: truncate(q) }) : t('request.hero.headline'));
     return (
       <div
-        className={`mx-auto w-full overflow-hidden rounded-2xl ${className}`}
+        data-request-cta="hero"
+        data-on-sheet={onSheet ? 'true' : undefined}
+        className={className}
         style={{
-          maxWidth: 340,
-          background: dark ? (onSheet ? '#1B1B20' : A.PANEL) : '#FFFFFF',
-          border: `1px solid ${dark ? (onSheet ? 'rgba(255,255,255,.06)' : A.BORDER) : 'hsl(var(--border) / 0.6)'}`,
+          width: '100%',
+          minWidth: 0,
+          boxSizing: 'border-box',
+          borderRadius: 20,
+          padding: 20,
+          textAlign: 'left',
+          background: onSheet ? SHEET_CARD : CARD,
+          boxShadow: onSheet ? SHEET_CARD_EDGE : undefined,
         }}
       >
-        {/* Top amber band */}
-        <div
+        <span
+          data-request-eyebrow
+          style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: MUTE }}
+        >
+          {t('request.hero.eyebrow')}
+        </span>
+        <h3
+          data-request-title
+          style={{ margin: '6px 0 0', fontSize: 21, fontWeight: 700, letterSpacing: '-.035em', lineHeight: 1.1, color: INK, overflowWrap: 'anywhere' }}
+        >
+          {headline}
+        </h3>
+        <p data-request-body style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.45, color: MUTE }}>
+          {t(homeClub ? 'request.hero.clubBody' : 'request.hero.body')}
+        </p>
+        <ul
+          data-request-facts
           style={{
-            background: dark ? 'rgba(247,147,30,0.12)' : HERO_BAND_BG,
-            padding: '24px 20px 20px',
-            textAlign: 'center',
+            listStyle: 'none', margin: '16px 0 0', padding: '14px 0 0', borderTop: `1px solid ${LINE}`,
+            display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10,
           }}
         >
-          <div
-            className="mx-auto flex items-center justify-center"
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 15,
-              background: dark ? 'rgba(255,255,255,0.10)' : '#fff',
-              marginBottom: 12,
-            }}
-          >
-            <MapPinPlus size={26} color={dark ? A.AMBER : HERO_ACCENT} strokeWidth={2.25} />
-          </div>
-          <p
-            style={{
-              fontSize: 17,
-              fontWeight: 500,
-              color: dark ? A.INK : HERO_HEADLINE,
-              lineHeight: 1.3,
-              margin: 0,
-            }}
-          >
-            {headline}
-          </p>
-          <p
-            className="mx-auto"
-            style={{
-              fontSize: 13,
-              color: dark ? A.MUTE : HERO_SUBTEXT,
-              lineHeight: 1.5,
-              maxWidth: 260,
-              marginTop: 6,
-            }}
-          >
-            {t(homeClub ? 'request.hero.clubBody' : 'request.hero.body')}
-          </p>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: '16px 20px' }}>
-          <div className="flex flex-col gap-2.5 mb-4">
-            <div className="flex items-center gap-2.5">
-              <Zap size={17} color={dark ? A.AMBER : HERO_ACCENT} strokeWidth={2.25} />
-              <span className={`text-[13px] ${dark ? '' : 'text-muted-foreground'}`} style={dark ? { color: A.MUTE } : undefined}>
-                {t('request.hero.perkQuick')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Bell size={17} color={dark ? A.AMBER : HERO_ACCENT} strokeWidth={2.25} />
-              <span className={`text-[13px] ${dark ? '' : 'text-muted-foreground'}`} style={dark ? { color: A.MUTE } : undefined}>
-                {t(homeClub ? 'request.hero.clubPerkNotify' : 'request.hero.perkNotify')}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleOpen}
-            data-request-cta-primary
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-[12px] active:opacity-90 transition-opacity"
-            style={{
-              height: 46,
-              // Brief 21 G2: the dark variant takes the white primary button.
-              background: dark ? A.INK : AMBER,
-              color: dark ? GP.onInk : '#fff',
-              fontSize: 15,
-              fontWeight: 500,
-            }}
-          >
-            <Plus size={18} color={dark ? GP.onInk : '#fff'} strokeWidth={2.5} />
-            {t(homeClub ? 'request.hero.clubCta' : 'request.hero.cta')}
-          </button>
-        </div>
+          <li style={FACT_ROW}>
+            <Zap size={16} color={MUTE} strokeWidth={2} style={{ flex: 'none' }} aria-hidden />
+            <span style={{ minWidth: 0 }}>{t('request.hero.perkQuick')}</span>
+          </li>
+          <li style={FACT_ROW}>
+            <Bell size={16} color={MUTE} strokeWidth={2} style={{ flex: 'none' }} aria-hidden />
+            <span style={{ minWidth: 0 }}>{t(homeClub ? 'request.hero.clubPerkNotify' : 'request.hero.perkNotify')}</span>
+          </li>
+        </ul>
+        <button
+          type="button"
+          onClick={handleOpen}
+          data-request-cta-primary
+          className={PRESS}
+          style={{
+            marginTop: 18, width: '100%', height: 48, border: 'none', borderRadius: 14,
+            background: INK, color: ON_INK, fontSize: 15, fontWeight: 600,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          }}
+        >
+          <Plus size={18} color={ON_INK} strokeWidth={2.5} style={{ flex: 'none' }} aria-hidden />
+          {t(homeClub ? 'request.hero.clubCta' : 'request.hero.cta')}
+        </button>
       </div>
     );
   }
@@ -162,35 +145,50 @@ export function RequestCourseCTA({
       <button
         type="button"
         onClick={handleOpen}
-        className={`inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[12px] border border-slate-200 bg-white text-[14px] font-semibold text-slate-900 active:bg-slate-50 ${className}`}
+        data-request-cta="button"
+        className={`${PRESS} ${className}`}
+        style={{
+          height: 44, padding: '0 16px', border: 'none', borderRadius: 12,
+          background: SMALL_BG, boxShadow: SMALL_EDGE, color: INK, fontSize: 14, fontWeight: 600,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, maxWidth: '100%',
+        }}
       >
-        <Plus size={18} color={AMBER} strokeWidth={2.5} />
+        <Plus size={18} color={INK} strokeWidth={2.5} style={{ flex: 'none' }} aria-hidden />
         {t('request.buttonCta')}
       </button>
     );
   }
 
-  // Row variant — matches the course rows in SearchOverlayV2
+  // Row variant — sits under search results, inside the list's own side padding.
   return (
     <button
       type="button"
       onClick={handleOpen}
-      className={`w-full flex items-center gap-3 px-4 min-h-[56px] active:bg-black/[0.02] text-left ${className}`}
+      data-request-cta="row"
+      className={`${PRESS} ${className}`}
+      style={{
+        width: '100%', minHeight: 56, padding: '8px 0', border: 'none', background: 'transparent',
+        display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
+      }}
     >
-      <div
-        className="w-[42px] h-[42px] rounded-[12px] flex items-center justify-center shrink-0"
-        style={{ background: 'rgba(247,147,30,0.12)' }}
+      <span
+        data-request-row-icon
+        style={{
+          width: 42, height: 42, borderRadius: 12, background: LINE, flex: 'none',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}
       >
-        <MapPin size={20} color={AMBER} strokeWidth={2.25} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-[14px] font-semibold truncate" style={{ color: INK }}>
+        <MapPin size={20} color={INK} strokeWidth={2.25} aria-hidden />
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'block' }}>
+        <b data-request-row-title style={{ ...ONE_LINE, display: 'block', fontSize: 14, fontWeight: 600, color: INK }}>
           {t('request.row.title')}
-        </p>
-        <p className="text-[12px] truncate" style={{ color: INK_SOFT }}>
+        </b>
+        <span data-request-row-subtitle style={{ ...ONE_LINE, display: 'block', marginTop: 2, fontSize: 12, color: MUTE }}>
           {t('request.row.subtitle')}
-        </p>
-      </div>
+        </span>
+      </span>
+      <ChevronRight size={16} color={DIM} strokeWidth={2} style={{ flex: 'none', marginLeft: 'auto' }} aria-hidden />
     </button>
   );
 }

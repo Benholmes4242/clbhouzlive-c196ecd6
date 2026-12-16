@@ -1764,6 +1764,7 @@
     "hero": {
       "body": "If a course is missing, tell us and we'll add it to the map.",
       "cta": "Request this course",
+      "eyebrow": "아직 clbhouz에 없어요",
       "headline": "Can't find a course?",
       "headlineWithQuery": "Can't find \"{{query}}\"?",
       "perkNotify": "We'll notify you the moment it's live",
