@@ -1,0 +1,145 @@
+{
+ "baseline": {
+  "source": "Brief 210 final",
+  "checks": 14977,
+  "files": 1176,
+  "failing": 0
+ },
+ "before_edits": {
+  "checks": 14995,
+  "files": 1177,
+  "failing": 29
+ },
+ "now": {
+  "checks": 14995,
+  "files": 1177,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3562,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3727,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 3,
+   "checks": 3809,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3897,
+   "files": 292,
+   "failing": 0
+  }
+ ],
+ "vs_before_edits": {
+  "added": [
+   {
+    "file": "src/test/adminCommandCentreV3.test.tsx",
+    "name": "Admin Command centre v3 shows the broken status and seven health cells, Tours last"
+   }
+  ],
+  "removed": [
+   {
+    "file": "src/test/adminCommandCentreV3.test.tsx",
+    "name": "Admin Command centre v3 shows the broken status and six October health cells"
+   }
+  ]
+ },
+ "vs_brief210": {
+  "added": [
+   {
+    "file": "src/test/adminCommandCentreV3.test.tsx",
+    "name": "Admin Command centre v3 shows the broken status and seven health cells, Tours last"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell a refusal alone leaves the board normal, never an error state"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell adds to the count alongside another failing cell"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell goes to Tour data, while the other cells still go to Health"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell is idle while loading and does not count"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell is not shown and does not count when the server refuses the caller (42501)"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell reads 3/4 in the bad tone and counts toward \"need attention\""
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell reads 4/4 with an ok dot when no tour is stale, after Errors"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell shares one request with the Tour data section"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell stays out of sight, with the rest, while every system is normal"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a71 the Tours cell the grid cannot overflow at 320pt: equal shrinking columns, shrinking cells, no new styling"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row a stale tour that has never been fetched has no age to print"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row champ has a label"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row counts fresh and stale from the server answer, and is null without one"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row is bad even though the newest update overall is minutes old"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row is bad with one stale tour while the others are fresh, and names it in hours"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row is ok with the usual sub line when none is stale, however old the newest update"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row words one stale tour in hours under 48 and in days from 48"
+   },
+   {
+    "file": "src/test/brief211.test.tsx",
+    "name": "Brief 211 \u00a72 the Season rankings row words several stale tours as not fetched on schedule"
+   }
+  ],
+  "removed": [
+   {
+    "file": "src/test/adminCommandCentreV3.test.tsx",
+    "name": "Admin Command centre v3 shows the broken status and six October health cells"
+   }
+  ]
+ },
+ "failing": []
+}

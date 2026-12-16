@@ -1,7 +1,12 @@
+# Brief 212 — remove LIV from the app
+- [ ] Build §1–§3 and brief212.test.tsx; whole suite; stop note for existing LIV checks.
+- [ ] Ben: tourhub-livegolf is not LIV (Live Golf API provider); kept until he answers.
+- [ ] Ben: LIV-only players on other tours' leaderboards; kept, not tappable, until he answers.
+
 # Brief 211 — stale tour on the Command centre and Tour data
 - [x] §1 Tours cell, §2 Season rankings rule, §3 LIV list, §4 brief211.test.tsx (18).
 - [x] Four quarters: 14,977 / 1,176 → 14,995 / 1,177, 29 failing, all adminCommandCentreV3.test.tsx (predicted).
-- [ ] Ben: approve .lovable/reviews/brief211/proposed-test-edits.diff; then re-run the suite to 0 failing.
+- [x] Approved diff applied byte for byte; re-run 14,995 / 1,177, 0 failing.
 - [ ] Ben: look at the live Command centre and Tour data row (needs a full-admin sign-in).
 
 # Brief 210 — DP World standings from the rankings page
