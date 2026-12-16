@@ -1,0 +1,222 @@
+{
+ "brief213_15064_1180": {
+  "baseline": {
+   "checks": 15064,
+   "files": 1180,
+   "failing": 0
+  },
+  "added": [
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank a ranked course shows the short name only: no rank element and no \"#\""
+   ],
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank an unranked course shows the same short name"
+   ],
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank the stylesheet has no rank rule left"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "disconnect: ruling 1 only removes the friends lists and touches no round, record, badge, post or connection row"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere a notice is matched in each place it can name its round, always by the round ids"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere an entity id only counts when the notice says it is a round, and a target id only when the target is a round"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere no notice is removed by member, so other notices in anyone's Activity stay"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere only unsent phone pushes about the round are removed"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere the notices go before the connection, while the round ids are still known"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "notices about a deleted round are removed, not left to land nowhere with no rounds, no notice is touched"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "record boards are rebuilt, and nobody is told a refused rebuild is reported, not thrown"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "record boards are rebuilt, and nobody is told the evaluator skips the crown notices when asked to be silent"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "record boards are rebuilt, and nobody is told then refreshes the two leader rails"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "record boards are rebuilt, and nobody is told uses the evaluator's own action, applied and silent, ten courses at a time"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "record boards are rebuilt, and nobody is told with no course to rebuild it calls nothing"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 1: friends lists, deleted not hidden the entries are deleted last, after everything keyed on them"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 1: friends lists, deleted not hidden the entry leaves other members' lists with its ranks, rivalries, history and featured round"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 1: friends lists, deleted not hidden the friend sentence is cleared whole for those members and for the member"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 2: everything derived from the rounds a hole photo stays: only its round link is cleared"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 2: everything derived from the rounds a round post is deleted, not left to the nulled link"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 2: everything derived from the rounds one store that refuses never stops the rest, and the report names it"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 2: everything derived from the rounds records, badges, streaks, milestones, awards, bests and level go for this member only"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "ruling 2: everything derived from the rounds round posts are found on both round links"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended a refused purge returns nothing and does not throw"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended no action deletes a consent record; it is stamped with the end date once"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended the cutoff is six calendar years before now"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended the purge takes only records with an end date on or before the cutoff"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended the stamp is written before the connection row goes"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the consent record survives, and is purged six years after the connection ended the statement for Ben records the reason against the table"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) a failed read of the connections deletes nothing"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) a failed read of the rounds deletes nothing"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) deletes the connection row only after every row that points at a round"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) names the order: collect, friends, derived, connection, records"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) never deletes scores, hole scores or round stats itself: the connection delete cascades them"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) reads the round ids before anything is deleted"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the fixed order (the ordering trap) rebuilds the record boards only after the connection has gone"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule a failed erasure is reported to the member as failed, never as done"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule delete my handicap data clears the synced figures held on the profile"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule disconnect clears the connected flag in code, and connecting sets it back"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule each imports it"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule each records the stored password for deletion before the rule runs"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "the three actions use the one rule none keeps its own delete of a handicap store"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "what is collected connections, passports, rounds and the courses they stand on"
+   ],
+   [
+    "src/test/whsErasure.test.ts",
+    "what is collected long id lists are split"
+   ]
+  ],
+  "renamed": [],
+  "deleted": []
+ },
+ "erasure_15105_1181": {
+  "baseline": {
+   "checks": 15105,
+   "files": 1181,
+   "failing": 0
+  },
+  "added": [
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank a ranked course shows the short name only: no rank element and no \"#\""
+   ],
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank an unranked course shows the same short name"
+   ],
+   [
+    "src/test/brief214.test.tsx",
+    "Brief 214: the Courses hero title carries no Top 100 rank the stylesheet has no rank rule left"
+   ]
+  ],
+  "renamed": [],
+  "deleted": []
+ },
+ "after": {
+  "checks": 15108,
+  "files": 1182,
+  "failing": 3
+ },
+ "failing": [
+  "src/test/coursesHeroPlaceScrim.test.tsx › Courses-only place line starts with the list when both locations are absent",
+  "src/test/coursesTab118.test.tsx › Brief 118 switcher and hero renders the place kicker, h1 rank and singular rating venue",
+  "src/test/brief208.test.tsx › §10 business avatar and §11 Courses hero rank 11 the rank has a gap before the name"
+ ]
+}
