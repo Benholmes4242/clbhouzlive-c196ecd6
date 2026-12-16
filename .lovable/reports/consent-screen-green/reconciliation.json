@@ -1,0 +1,68 @@
+{
+ "command": "./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 14801,
+  "files": 1172,
+  "failing": 16
+ },
+ "after": {
+  "checks": 14801,
+  "files": 1172,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "n": 1,
+   "checks": 3531,
+   "failing": 0,
+   "files": 293
+  },
+  {
+   "n": 2,
+   "checks": 3631,
+   "failing": 0,
+   "files": 293
+  },
+  {
+   "n": 3,
+   "checks": 3741,
+   "failing": 0,
+   "files": 293
+  },
+  {
+   "n": 4,
+   "checks": 3898,
+   "failing": 0,
+   "files": 293
+  }
+ ],
+ "delta": {
+  "checks": 0,
+  "files": 0,
+  "added": [],
+  "deleted": [],
+  "renamed": [],
+  "rewritten": [
+   {
+    "file": "src/test/brief77cSignIn.test.tsx",
+    "change": "one vi.mock line added that gives consent at once; no assertion changed",
+    "commit": "74647463e0"
+   },
+   {
+    "file": "src/test/brief77fBandAlignment.test.tsx",
+    "change": "one vi.mock line added that gives consent at once; no assertion changed",
+    "commit": "74647463e0"
+   },
+   {
+    "file": "src/test/handicapReconnectFlow.test.tsx",
+    "change": "one vi.mock line added that gives consent at once; no assertion changed",
+    "commit": "74647463e0"
+   },
+   {
+    "file": "src/test/ob15SetupConnect.test.tsx",
+    "change": "one vi.mock line added that gives consent at once; no assertion changed",
+    "commit": "74647463e0"
+   }
+  ]
+ }
+}
