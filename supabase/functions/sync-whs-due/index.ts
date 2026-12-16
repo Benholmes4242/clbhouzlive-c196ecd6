@@ -21,6 +21,7 @@ import {
   type SyncResult,
 } from "./syncConnection.ts";
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
+import { retryPendingPasswordDeletions } from "../_shared/vaultDeletion.ts";
 
 /**
  * THE SHARED PRE-AUTH TOKEN IS NOT A MEMBER'S CREDENTIAL.
@@ -125,6 +126,10 @@ Deno.serve(async (req) => {
     const drain = url.searchParams.get("drain") === "true";
     const includePoisoned = url.searchParams.get("includePoisoned") === "true";
     const admin = adminClient();
+
+    // Passwords a member asked us to destroy that the vault would not delete.
+    // Before the token gate, and never able to stop the run.
+    await retryPendingPasswordDeletions(admin);
 
     // TOKEN GATE — before any connection is read, claimed or written.
     const tokenProblem = preAuthTokenProblem();

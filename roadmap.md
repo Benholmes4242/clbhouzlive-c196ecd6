@@ -484,7 +484,8 @@
 - [x] Approved consent-screen check corrections applied byte-for-byte (74647463e0); four-quarter rerun in progress, results in .lovable/reports/consent-screen-green/.
 - [x] Reported every surface carrying the two untrue connect statements; copy is the user's, nothing rewritten.
 - [x] Version history statement confirmed to cover all ten legal documents; no created date or version column stated in the report.
-- [ ] Failed password delete (ruled 16 Dec): disconnect at once, retry in the background until gone, tell the member in the app when it is gone, alert an admin when the first retry cycle fails; placeholder member wording.
-- [ ] Ben: run the statement that creates the pending-deletions record (written with the build).
+- [x] Failed password delete (ruled 16 Dec), built with placeholder member wording, vaultDeletionRetry.test.ts: disconnect at once, retry in the background until gone, tell the member in the app when it is gone, alert an admin when the first retry cycle fails; placeholder member wording.
+- [ ] Ben: run .lovable/reports/vault-delete/sql/01-pending-password-deletions.sql; until then a failed delete is logged but not recorded or retried.
+- [ ] Ben: wording for the 'not yet removed' message and the 'it is gone' notice (placeholders today).
 - [ ] Consent screen frozen as scaffolding until the signed-off mock; WHS_CONSENT_REQUIRED stays off.
 - [ ] Held for Ben: disconnected member still in others' friends lists; "delete my handicap data" leftovers.

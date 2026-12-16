@@ -206,6 +206,11 @@ export function resolveKind(row: {
     return { left: 'tile', right: 'none', tile: { icon: Flag, fg: ACT.INK_60, bg: ACT.NEUTRAL }, isSystem: true }; // Brief 77 ruling 13: amber is reserved for "you"
   }
 
+  // STORED PASSWORD REMOVED (16 Dec 2026): a service notice, neutral like the row above.
+  if (t === 'handicap_password_removed') {
+    return { left: 'tile', right: 'none', tile: { icon: BadgeCheck, fg: ACT.INK_60, bg: ACT.NEUTRAL }, isSystem: true };
+  }
+
   // GAME / CROWNS ---------------------------------------------------
   if (t === 'crown_taken' || t === 'legend_earned') {
     return {

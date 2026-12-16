@@ -6,6 +6,7 @@ import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { callDisconnectWhs, callDeleteWhsData } from '@/lib/whs/api';
+import { PASSWORD_NOT_YET_REMOVED, passwordStillStored } from '@/components/profile/handicap/whs/connect/passwordRemovalCopy';
 import { useWhsConnection, whsKeys } from '@/lib/whs/hooks';
 import type { WhsConnection } from '@/lib/whs/types';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
@@ -88,7 +89,10 @@ export default function HandicapManagePage() {
       }
       setFlowFinished(false);
       invalidateAll();
-      toast.success('Disconnected', { description: 'Your historical data is kept.' });
+      // Honest when the stored password would not delete: the member is
+      // disconnected either way, and hears in the app when it is gone.
+      if (passwordStillStored(res)) toast('Disconnected', { description: PASSWORD_NOT_YET_REMOVED, duration: 10000 });
+      else toast.success('Disconnected', { description: 'Your historical data is kept.' });
       setConfirmDisconnect(false);
     } finally {
       setIsWorking(false);
@@ -106,7 +110,8 @@ export default function HandicapManagePage() {
       }
       setFlowFinished(false);
       invalidateAll();
-      toast.success('Data deleted');
+      if (passwordStillStored(res)) toast('Data deleted', { description: PASSWORD_NOT_YET_REMOVED, duration: 10000 });
+      else toast.success('Data deleted');
       setConfirmDelete(false);
     } finally {
       setIsWorking(false);

@@ -16,6 +16,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsFor } from '../_shared/cors.ts';
+import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
 
 export const FUNCTION_VERSION = '2026-08-29T04:43:00Z-v6-verify-auth-delete';
 
@@ -498,6 +499,13 @@ Deno.serve(async (req) => {
       const { data: allConns } = await admin.from('whs_connections')
         .select('id, vault_secret_id').eq('user_id', targetId);
       const connIds = (allConns ?? []).map((c: any) => c.id);
+      // Ben's ruling, 16 Dec 2026: recorded BEFORE the connection rows go, so a
+      // password that will not delete is still found, retried and raised to an
+      // admin. The member cannot be told in the app: the account is going.
+      const whsSecretIds = (allConns ?? []).map((c: any) => c.vault_secret_id as string | null).filter((v: string | null): v is string => !!v);
+      for (const secretId of whsSecretIds) {
+        await recordPasswordDeletion(admin, { vaultSecretId: secretId, userId: targetId, source: 'delete-account' });
+      }
       let whsRows = 0;
       if (connIds.length) {
         const { data: scoreIds } = await admin.from('whs_scores').select('id').in('connection_id', connIds);
@@ -522,13 +530,14 @@ Deno.serve(async (req) => {
         const { count: cc } = await admin.from('whs_connections').delete({ count: 'exact' }).in('id', connIds);
         whsRows += cc ?? 0;
       }
-      for (const c of allConns ?? []) {
-        if ((c as any).vault_secret_id) {
-          try { await admin.rpc('vault_delete_secret', { secret_id: (c as any).vault_secret_id }); }
-          catch (err) { console.error('[delete-account v3] whs vault delete failed:', err); }
-        }
+      let whsPasswordsLeft = 0;
+      for (const secretId of whsSecretIds) {
+        const gone = await tryPasswordDeletion(admin, { vaultSecretId: secretId, caller: 'delete-account', tellMember: false });
+        if (!gone) whsPasswordsLeft++;
       }
-      results.whs_data = { deleted: whsRows };
+      results.whs_data = whsPasswordsLeft
+        ? { deleted: whsRows, error: `${whsPasswordsLeft} stored password(s) not yet removed; retrying on every sync run` }
+        : { deleted: whsRows };
     } catch (e) { results.whs_data = { deleted: 0, error: String(e) }; }
 
     // =========================================================================

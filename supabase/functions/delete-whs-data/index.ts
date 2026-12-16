@@ -2,6 +2,7 @@
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
 function adminClient(): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -51,6 +52,14 @@ Deno.serve(async (req) => {
 
   const connectionIds = (allConns ?? []).map((c: any) => c.id);
 
+  // Ben's ruling, 16 Dec 2026. Each stored password is recorded for deletion
+  // BEFORE its connection row is removed, so one that will not delete can
+  // still be found, retried and reported.
+  const secretIds = (allConns ?? []).map((c: any) => c.vault_secret_id as string | null).filter((v): v is string => !!v);
+  for (const secretId of secretIds) {
+    await recordPasswordDeletion(admin, { vaultSecretId: secretId, userId: user.id, source: "delete-handicap-data" });
+  }
+
   // Delete in dependency order. Some redundant due to CASCADE but explicit is safer.
   if (connectionIds.length > 0) {
     const { data: scoreIds } = await admin
@@ -74,14 +83,12 @@ Deno.serve(async (req) => {
     await admin.from("whs_connections").delete().in("id", connectionIds);
   }
 
-  for (const c of allConns ?? []) {
-    if ((c as any).vault_secret_id) {
-      try {
-        await admin.rpc("vault_delete_secret", { secret_id: (c as any).vault_secret_id });
-      } catch (err) {
-        console.error("[delete-whs-data] vault delete failed (non-fatal):", err);
-      }
-    }
+  // The connection rows are gone, so nothing can reach these secrets. Three
+  // tries each now; anything left is retried by every scheduled sync run.
+  let passwordRemoved = true;
+  for (const secretId of secretIds) {
+    const gone = await tryPasswordDeletion(admin, { vaultSecretId: secretId, caller: "delete-whs-data", tellMember: true });
+    if (!gone) passwordRemoved = false;
   }
 
   // Clear the stale WHS-owned index on the profile so display resolvers
@@ -98,6 +105,7 @@ Deno.serve(async (req) => {
 
   return new Response(JSON.stringify({
     ok: true,
+    password_removed: passwordRemoved,
     message: "All England Golf data deleted",
   }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 });

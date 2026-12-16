@@ -252,6 +252,9 @@ export function routeForNotif(input: NotifRouteInput): string {
     if (cid) return `/rate-course-v2/${cid}`;
   }
 
+  // A stored handicap password confirmed removed: the member's handicap page.
+  if (type === 'handicap_password_removed') return '/manage/handicap';
+
   // WHS release: one round opens its scorecard; several open the member's Rounds.
   if (type === 'rounds_released') {
     const scoreId = data.whs_score_id ?? (entity_type === 'score' ? entity_id : null);

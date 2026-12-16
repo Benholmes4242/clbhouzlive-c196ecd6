@@ -846,7 +846,15 @@ export async function fetchFriendWindowRankings(
   return (data as unknown as WhsFriendWindowRanking[]) ?? [];
 }
 
-export async function callDisconnectWhs(): Promise<{ ok: boolean; message?: string; error?: string }> {
+/**
+ * `password_removed` is false when the member is disconnected (or their data
+ * deleted) but the stored password could not be destroyed yet. It is retried
+ * on every scheduled sync run and the member is notified in the app when it
+ * is gone. Absent on older replies, which is read as removed.
+ */
+export interface WhsRemovalResult { ok: boolean; message?: string; error?: string; password_removed?: boolean }
+
+export async function callDisconnectWhs(): Promise<WhsRemovalResult> {
   const headers = await authHeaders();
   const res = await fetch(`${SUPABASE_URL}/functions/v1/disconnect-whs`, {
     method: 'POST',
@@ -855,7 +863,7 @@ export async function callDisconnectWhs(): Promise<{ ok: boolean; message?: stri
   try { return await res.json(); } catch { return { ok: false, error: 'Unexpected response' }; }
 }
 
-export async function callDeleteWhsData(): Promise<{ ok: boolean; message?: string; error?: string }> {
+export async function callDeleteWhsData(): Promise<WhsRemovalResult> {
   const headers = await authHeaders();
   const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-whs-data`, {
     method: 'POST',

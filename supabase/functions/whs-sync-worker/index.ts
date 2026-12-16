@@ -13,6 +13,7 @@ import { stampReleasedAtClaim, promisePool, REPAIR_MARK, pacedClaimCount } from 
 import { syncOneConnection, computeNextSyncAfter, type ConnectionRow } from "./syncConnection.ts";
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 import { notifyRoundsReleased } from "../_shared/whsRoundsReleased.ts";
+import { retryPendingPasswordDeletions } from "../_shared/vaultDeletion.ts";
 
 const OVERALL_BUDGET_MS = 90_000;
 
@@ -26,6 +27,9 @@ Deno.serve(async (req) => {
   if (denied) return denied;
   const startedAt = Date.now();
   const admin = adminClient();
+  // Passwords a member asked us to destroy that the vault would not delete.
+  // First, before any early return, and never able to stop the run.
+  await retryPendingPasswordDeletions(admin);
   try {
     const cfg = await readConfig(admin);
     const releaseOnArrival = stampReleasedAtClaim(new Date(), cfg.quiet_start_hour, cfg.release_hour);

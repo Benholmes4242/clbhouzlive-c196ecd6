@@ -3,6 +3,7 @@
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
 function adminClient(): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -58,6 +59,16 @@ Deno.serve(async (req) => {
     });
   }
 
+  // Ben's ruling, 16 Dec 2026. Written BEFORE the connection forgets which
+  // password it held, so a delete that fails can still be found and retried.
+  // A failure to record never blocks the disconnect.
+  const secretId = (conn as any).vault_secret_id as string | null;
+  if (secretId) {
+    await recordPasswordDeletion(admin, { vaultSecretId: secretId, userId: user.id, source: "disconnect" });
+  }
+
+  // The member asked to stop: this happens now, whatever the vault does next.
+  // With the pointer cleared nothing can reach the secret even while it exists.
   // Soft-delete: preserves historical whs_scores / gam_round_stats / gam_course_legends
   // so reconnect can revive this exact row (avoids unique-constraint conflicts on
   // (user_id, provider) and (passport_id, provider)).
@@ -75,12 +86,11 @@ Deno.serve(async (req) => {
     });
   }
 
-  if ((conn as any).vault_secret_id) {
-    try {
-      await admin.rpc("vault_delete_secret", { secret_id: (conn as any).vault_secret_id });
-    } catch (err) {
-      console.error("[disconnect-whs] vault delete failed (non-fatal):", err);
-    }
+  // Three tries now; if it still will not go, every scheduled sync run retries
+  // it, the member is told in the app when it is gone and an admin is alerted.
+  let passwordRemoved = true;
+  if (secretId) {
+    passwordRemoved = await tryPasswordDeletion(admin, { vaultSecretId: secretId, caller: "disconnect-whs", tellMember: true });
   }
 
   // Clear the stale WHS-owned index so display resolvers fall back to the
@@ -97,6 +107,7 @@ Deno.serve(async (req) => {
 
   return new Response(JSON.stringify({
     ok: true,
+    password_removed: passwordRemoved,
     message: "Disconnected — your historical data is kept. Reconnect any time to resume syncing.",
   }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 });
