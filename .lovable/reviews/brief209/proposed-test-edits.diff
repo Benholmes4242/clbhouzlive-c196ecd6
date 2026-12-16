@@ -1,0 +1,15 @@
+--- a/src/test/brief21HomeClubButtons.test.tsx
++++ b/src/test/brief21HomeClubButtons.test.tsx
+@@ -25,8 +25,10 @@
+     expect(getComputedStyle(button).backgroundColor).toBe(INK);
+     expect(getComputedStyle(button).backgroundColor).not.toBe(AMBER);
+   });
+-  it('the light Request button keeps its amber', () => {
++  it('Brief 209: the retired light tone takes the same white button', () => {
+     render(<RequestCourseCTA variant="hero" prefillName="Nowhere" />);
+-    expect(getComputedStyle(document.querySelector('[data-request-cta-primary]') as HTMLElement).backgroundColor).toBe(AMBER);
++    const button = document.querySelector('[data-request-cta-primary]') as HTMLElement;
++    expect(getComputedStyle(button).backgroundColor).toBe(INK);
++    expect(getComputedStyle(button).backgroundColor).not.toBe(AMBER);
+   });
+ });
