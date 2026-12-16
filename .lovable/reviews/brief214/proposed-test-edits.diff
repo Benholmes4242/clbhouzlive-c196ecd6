@@ -1,0 +1,52 @@
+diff --git a/src/test/brief208.test.tsx b/src/test/brief208.test.tsx
+index a497b4ea04..169b81d30e 100644
+--- a/src/test/brief208.test.tsx
++++ b/src/test/brief208.test.tsx
+@@ -455,11 +455,10 @@ describe('§10 business avatar and §11 Courses hero rank', () => {
+     expect(logo).not.toContain('--biz110-logo');
+     expect(css).toContain('.biz110-hero .pf98-avatar { background:var(--biz110-avatar); border:1px solid rgba(255,255,255,.12); }');
+   });
+-  it('11 the rank has a gap before the name', () => {
++  it('11 the rank is gone from the hero title, and its rule with it (withdrawn by Brief 214)', () => {
+     const css = src('src/components/courses/browse/coursesTab118.css');
+-    const rank = css.split('\n').find((l) => l.startsWith('.ct118-hero-rank {')) ?? '';
+-    expect(rank).toContain('margin-right:.28em');
+-    expect(rank).not.toMatch(/color:/);
++    expect(css).not.toContain('.ct118-hero-rank');
++    expect(src('src/components/courses/CoursesPageHero.tsx')).not.toContain('data-ct118-rank');
+   });
+ });
+ 
+diff --git a/src/test/coursesHeroPlaceScrim.test.tsx b/src/test/coursesHeroPlaceScrim.test.tsx
+index feac47bc0b..2b20534cb2 100644
+--- a/src/test/coursesHeroPlaceScrim.test.tsx
++++ b/src/test/coursesHeroPlaceScrim.test.tsx
+@@ -87,7 +87,9 @@ describe('Courses-only place line', () => {
+     state.hero.location_primary = null; state.hero.location_secondary = null; state.hero.list_label = 'Top 100'; state.hero.list_rank = 3;
+     state.place = { country: null, region: null, sub_country: null };
+     showHero();
+-    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toHaveTextContent('#3');
++    // Brief 214: the title carries no rank, ranked or not.
++    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toBeNull();
++    expect(screen.getByRole('heading', { level: 1 }).textContent).not.toContain('#');
+     expect(document.querySelector('.ov48-venue')).toBeNull();
+   });
+   it('keeps the existing one-line place style, in ink and no uppercase or tracking', () => {
+diff --git a/src/test/coursesTab118.test.tsx b/src/test/coursesTab118.test.tsx
+index 131aa8809f..6b869138c1 100644
+--- a/src/test/coursesTab118.test.tsx
++++ b/src/test/coursesTab118.test.tsx
+@@ -190,10 +190,11 @@ describe('Brief 118 switcher and hero', () => {
+     rerender(<CoursesShellTabs activeTab="top100" onTabChange={() => {}} />);
+     expect(container.querySelector('[data-courses-controls="in-place"]')).toHaveStyle({ paddingBottom: '8px' });
+   });
+-  it('renders the place kicker, h1 rank and singular rating venue', async () => {
++  it('renders the place kicker, an h1 with no rank (Brief 214) and singular rating venue', async () => {
+     renderHero();
+     expect(await screen.findByText('KENT · ENGLAND')).toBeInTheDocument();
+-    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toHaveTextContent('#3');
++    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toBeNull();
++    expect(screen.getByRole('heading', { level: 1 }).textContent).not.toContain('#');
+     expect(screen.getByText('Championship')).toBeInTheDocument();
+     expect(screen.getByText('Rated 8.4 by 1 golfer')).toBeInTheDocument();
+   });
