@@ -113,7 +113,7 @@ describe("England Golf's photo link is never shown", () => {
   });
 
   it('no screen or reader reads the stored link', () => {
-    for (const f of ['src/lib/whs/api.ts', 'src/components/friend-sheet/FriendSheet.tsx']) {
+    for (const f of ['src/lib/whs/api.ts']) {
       expect(readFileSync(f, 'utf8')).not.toMatch(/[.?]friend_thumbnail_url\b(?!:)/);
     }
   });

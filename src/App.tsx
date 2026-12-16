@@ -86,7 +86,6 @@ import { HomeClubPickerHost } from '@/features/home-club/HomeClubPickerHost';
 
 
 
-import { FriendSheetProvider } from '@/components/friend-sheet/FriendSheetProvider';
 import { InviteSheetProvider } from '@/components/invite/InviteSheetProvider';
 import { useInviteClaim } from '@/components/invite/useInviteClaim';
 import { useUploadGuard } from '@/hooks/useUploadGuard';
@@ -1227,7 +1226,6 @@ const AppInner: React.FC = () => {
 
 
 
-                                          <FriendSheetProvider>
 
                                             <InviteSheetProvider>
                                             <SeasonWrapModal />
@@ -1257,7 +1255,6 @@ const AppInner: React.FC = () => {
                                             <RequestCourseSheetHost />
                                             <HomeClubPickerHost />
                                             </InviteSheetProvider>
-                                          </FriendSheetProvider>
                                         </DeletedAccountGate>
                                         </AuthWrapper>
 

@@ -467,17 +467,6 @@ export interface FriendLeaderboardRankDelta {
   actual_window_days: number;
 }
 
-export type LeaderboardWeeklyBannerType = 'climber' | 'improver' | 'activity';
-
-export interface LeaderboardWeeklyBanner {
-  banner_type: LeaderboardWeeklyBannerType;
-  /** Null when banner_type = 'activity'. */
-  friend_row_id: string | null;
-  metric_value: number;
-  /** Short human label like "climbed 3 spots". */
-  metric_label: string;
-}
-
 export interface FriendRecentRound {
   score_id: string;
   play_date: string;

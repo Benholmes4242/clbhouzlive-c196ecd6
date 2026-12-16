@@ -45,7 +45,6 @@ export const useFriendActions = ({ currentUserId }: UseFriendActionsProps) => {
     queryClient.invalidateQueries({ queryKey: whsKeys.friendLeaderboard(currentUserId) });
     queryClient.invalidateQueries({ queryKey: whsKeys.friendRivalries(currentUserId) });
     queryClient.invalidateQueries({ queryKey: whsKeys.friendsActivity(currentUserId) });
-    queryClient.invalidateQueries({ queryKey: ['whs_leaderboard_rank_deltas'], exact: false });
   }, [queryClient, currentUserId]);
 
   /**

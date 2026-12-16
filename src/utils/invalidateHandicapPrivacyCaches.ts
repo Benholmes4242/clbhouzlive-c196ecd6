@@ -31,8 +31,6 @@ export const HANDICAP_PRIVACY_QUERY_KEYS = [
   ['whs-friend-rivalries'],
   ['whs-friend-leaderboard'],
   ['whs_friend_recent_rounds'],
-  ['whs_leaderboard_rank_deltas'],
-  ['whs_leaderboard_weekly_banner'],
   ['whs-shared-rounds'],
   ['whs-shared-round-counts'],
   ['whs-friend-view-rivalries'],

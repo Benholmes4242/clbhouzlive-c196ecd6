@@ -29,7 +29,6 @@ import { useLocation, useNavigate, useNavigationType, useParams, useSearchParams
 import { renamedProfilePath, resolvePreviousUsername } from '@/lib/profile/previousUsername';
 import { useEditProfileRoute } from '@/hooks/useEditProfileRoute';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { useOpenFriendSheet } from '@/components/friend-sheet/FriendSheetProvider';
 import { useMemberTapResolver } from '@/components/friend-sheet/useMemberTapResolver';
 import { useUserProfile } from '@/hooks/useUserProfile.tsx';
 import { useProfileCreator, creatorTab } from '@/features/creator/profileCreator';
@@ -170,7 +169,6 @@ const ProfilePageV2Content: React.FC = () => {
   const editRoute = useEditProfileRoute();
   const { username: routeUsername } = useParams<{ username?: string }>();
   const { user, loading: authLoading } = useSupabaseSession();
-  const { open: openHybridSheet } = useOpenFriendSheet();
   const { resolve: resolveMemberTap } = useMemberTapResolver();
 
   const { logPoint } = useProfileTouchDebug();
