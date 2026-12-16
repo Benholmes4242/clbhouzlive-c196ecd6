@@ -1,3 +1,9 @@
+# Brief 211 — stale tour on the Command centre and Tour data
+- [x] §1 Tours cell, §2 Season rankings rule, §3 LIV list, §4 brief211.test.tsx (18).
+- [x] Four quarters: 14,977 / 1,176 → 14,995 / 1,177, 29 failing, all adminCommandCentreV3.test.tsx (predicted).
+- [ ] Ben: approve .lovable/reviews/brief211/proposed-test-edits.diff; then re-run the suite to 0 failing.
+- [ ] Ben: look at the live Command centre and Tour data row (needs a full-admin sign-in).
+
 # Brief 210 — DP World standings from the rankings page
 - [x] §1 fetch, extraction, season guard; §3 brief210.test.ts (32); deployed; §4 both runs stored (2027 128 rows, 2026 221 rows, McIlroy first); overview checked on screen.
 - [x] Four quarters, each JSON committed alone: 14,945 / 1,175 → 14,977 / 1,176, 0 failing, sole delta brief210 +32/+1.

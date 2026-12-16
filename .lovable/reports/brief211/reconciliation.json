@@ -1,0 +1,265 @@
+{
+ "baseline": {
+  "source": ".lovable/reports/brief210 (Brief 210 final)",
+  "checks": 14977,
+  "files": 1176,
+  "failing": 0
+ },
+ "now": {
+  "checks": 14995,
+  "files": 1177,
+  "failing": 29
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3562,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3727,
+   "files": 295,
+   "failing": 29
+  },
+  {
+   "quarter": 3,
+   "checks": 3809,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3897,
+   "files": 292,
+   "failing": 0
+  }
+ ],
+ "added": [
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell a refusal alone leaves the board normal, never an error state"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell adds to the count alongside another failing cell"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell goes to Tour data, while the other cells still go to Health"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell is idle while loading and does not count"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell is not shown and does not count when the server refuses the caller (42501)"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell reads 3/4 in the bad tone and counts toward \"need attention\""
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell reads 4/4 with an ok dot when no tour is stale, after Errors"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell shares one request with the Tour data section"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell stays out of sight, with the rest, while every system is normal"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a71 the Tours cell the grid cannot overflow at 320pt: equal shrinking columns, shrinking cells, no new styling"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row a stale tour that has never been fetched has no age to print"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row champ has a label"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row counts fresh and stale from the server answer, and is null without one"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row is bad even though the newest update overall is minutes old"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row is bad with one stale tour while the others are fresh, and names it in hours"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row is ok with the usual sub line when none is stale, however old the newest update"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row words one stale tour in hours under 48 and in days from 48"
+  },
+  {
+   "file": "src/test/brief211.test.tsx",
+   "name": "Brief 211 \u00a72 the Season rankings row words several stale tours as not fetched on schedule"
+  }
+ ],
+ "removed": [],
+ "files_added": [
+  "src/test/brief211.test.tsx"
+ ],
+ "files_removed": [],
+ "failing": [
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 requests 7, 28 and 90 days from both RPCs using the local IANA zone",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 shows healthy status without a six-cell grid",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 shows the broken status and six October health cells",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 prints a dash instead of chip words in the six cells and keeps the tone on the dot",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 renders Members, Golfers and Clubs figures and destinations",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 marks target pace good when doing reaches needed",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 changes the Golfers comparison wording with the window",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 renders previous 13 to current 6 as a muted true-minus change with no arrow",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 renders previous 28 to current 38 as a good rounded 36 percent",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 starts every Do now row collapsed and toggles without linking stuck items",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 folds zero Do now rows into lowercase Clear names",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 limits task items to five and formats unreacted ages in hours or days",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 renders four engine tiles with their live figures and destinations",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 uses dashes for zero engine sample sizes and sent zero",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 hides connection change below three samples and reaction share at zero eligible",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 omits a sparse engine sparkline when fewer than two weeks are known",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 omits Joined from loop rows and picks the largest Joined-to-Connected leak",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 uses Stopped here and an empty third cell for a later leak",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 starts handicap bodies collapsed then maps chips, merges plain bodies and leaves unknown last",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 shows only six club rows and removes the revenue strip",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 links the first four clubhouse posts and renders true-minus under-par colour",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 does not invent creator links and marks zero posts",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 shows dash with n so far below five day-30 observations and neutral measured figures",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 leaves unreached and zero-member cohort cells empty",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 contains no text sizes below 10px or amber in the changed page files",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 suppresses both RPCs on error without invented zeros",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 keeps v2 panels when only engine fails and suppresses stale live active and retention figures",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 uses the engine hook previous-window placeholder and refetches both RPCs on the shell event",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  },
+  {
+   "file": "src/test/adminCommandCentreV3.test.tsx",
+   "name": "Admin Command centre v3 gives a zero rounds bucket a 2px stub, faded for earlier days and ink for the last",
+   "message": "AssertionError: expected \"spy\" to be called 2 times, but got 3 times"
+  }
+ ]
+}

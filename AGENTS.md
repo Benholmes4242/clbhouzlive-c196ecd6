@@ -104,3 +104,4 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
+- Ranking-tour staleness is the server's verdict (feeds health freshness), read through `rankingsFreshness` in tourDataDisplay.ts by both the Command centre cell and the Tour data row, so the two cannot disagree or re-derive limits.
