@@ -31,7 +31,7 @@ function rowsOf(payload: FeedPayload, season: number) {
 }
 function payloadOf(html: string): FeedPayload {
   const e = extractInitialRankingData(html);
-  if (!e.ok) throw new Error(e.message);
+  if ('message' in e) throw new Error(e.message);
   return e.payload;
 }
 
