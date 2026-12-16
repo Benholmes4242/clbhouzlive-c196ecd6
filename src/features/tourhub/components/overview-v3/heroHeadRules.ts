@@ -219,7 +219,10 @@ export function seasonTitle(t: T, winners: number, events: number): string {
 }
 
 /* q) The points list */
-export function pointsTitle(t: T, rows: { name: string; points: number | null }[], fmt: (n: number) => string): string {
+/* TEMPORARY (Brief 213): `_withdrawn` swallows the removed seasonOver argument,
+   read by nothing, only so an existing check still compiles until its
+   replacement is approved; then it is deleted. */
+export function pointsTitle(t: T, rows: { name: string; points: number | null }[], fmt: (n: number) => string, ..._withdrawn: unknown[]): string {
   const [first, second] = rows;
   if (!first) return '';
   if (!second || first.points == null || second.points == null) return t(k('points.topped'), { name: first.name });
