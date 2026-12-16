@@ -40,12 +40,19 @@ export function shortDayMonth(startDate: string): string {
  * still classed upcoming) the date reads instead: "Starts 17 Jan".
  */
 export function startsLabel(startDate: string, now: Date = new Date()): string {
+  return startsWithinWeek(startDate, now)
+    ? `Starts ${shortWeekday(startDate)}`
+    : `Starts ${shortDayMonth(startDate)}`;
+}
+
+/** The one "is a weekday enough" test: the event starts today or within the
+ *  next 6 days. Shared by startsLabel and the overview's Coming up title
+ *  (Brief 208 §4), so the two can never name a weekday for different spans. */
+export function startsWithinWeek(startDate: string, now: Date = new Date()): boolean {
   const start = new Date(startDate.length === 10 ? `${startDate}T12:00:00Z` : startDate).getTime();
   const todayNoon = new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`).getTime();
   const days = Math.round((start - todayNoon) / 86_400_000);
-  return days >= 0 && days <= 6
-    ? `Starts ${shortWeekday(startDate)}`
-    : `Starts ${shortDayMonth(startDate)}`;
+  return days >= 0 && days <= 6;
 }
 
 export interface TourCaption {

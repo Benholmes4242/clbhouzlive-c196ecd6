@@ -39,6 +39,14 @@
 .video-creator .vc-time{width:40px;flex:none;font-variant-numeric:tabular-nums;color:var(--video-mute);font-weight:400}
 .video-creator .vc-chapter-hint{font-size:12.5px;color:var(--video-dim);margin-top:8px;line-height:1.4}
 .video-creator.vc-details{position:fixed;inset:0;height:100dvh;background:var(--video-canvas);display:flex;flex-direction:column;z-index:12002;overflow:hidden}
+/* Brief 208 §7 (Details page only). The rule on line 8 needs BOTH classes on
+   one element, which is the composer's sections; the Details page's sections
+   are children of .video-creator, so they had no space at all and each head
+   sat flush under the box above. 28px above each heading, the heading 10px
+   above its box, 8px between wrapped chip rows. */
+.video-creator.vc-details .vc-section{padding-top:28px}
+.video-creator.vc-details .vc-section>.vc-heading{margin-bottom:10px}
+.video-creator.vc-details .vc-chips{row-gap:8px}
 .video-creator .vc-top{padding-top:max(env(safe-area-inset-top,0px),47px);flex:none}
 .video-creator .vc-top-row{height:52px;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;padding:0 10px;text-align:center;font-size:16px;font-weight:700}
 .video-creator .vc-back{width:40px;height:40px;padding:0;background:transparent;color:var(--video-ink)}

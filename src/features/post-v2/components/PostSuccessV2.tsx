@@ -20,7 +20,7 @@ import { datedSchedule, scheduleDayKey, countdown } from '../lib/postFlowRules';
 import { useClubhouseShare } from '@/components/clubhouse/hooks/useClubhouseShare';
 import { buildDraftFeedPost } from './golf/PostPreview';
 import SlideThumb from './SlideThumb';
-import { wizardTileSize } from '../lib/wizardTileRules';
+import { wizardTileSize, singleTilePadding } from '../lib/wizardTileRules';
 import { chapterTime } from '../lib/videoDetails';
 import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
 import { generateStreamHlsUrl } from '@/config/cloudflareStream';
@@ -80,7 +80,9 @@ export function OutcomeStrip({ result, snapshot, mode, holes, onOpen }: { result
     strip.scrollTo?.({ left: Math.max(0, tile.offsetLeft - 56), behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [mode, followId, media.length]);
   if (!count) return null;
-  return <div ref={stripRef} className="pw-outcome-strip" data-testid="outcome-strip" onClick={e => e.stopPropagation()}>
+  // Brief 208 §6: one posted shot is centred; two or more stay left-aligned.
+  const singlePad = singleTilePadding(count, media[0] ? wizardTileSize(media[0], count).width : 0);
+  return <div ref={stripRef} className="pw-outcome-strip" data-testid="outcome-strip" data-single={count === 1 || undefined} onClick={e => e.stopPropagation()} style={singlePad ? { paddingLeft: singlePad, paddingRight: singlePad } : undefined}>
     {media.map((m, i) => {
       const size = wizardTileSize(m, count);
       const state = stateOf(m.id);

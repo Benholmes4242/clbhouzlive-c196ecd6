@@ -146,7 +146,7 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
         {/* The honours board, directly after Lately here. */}
         <CourseHonoursSection courseId={course.id} userId={user?.id} />
         <AboutThisPlace courseId={course.id} description={course.description} />
-        <CourseFactsAndTees courseId={course.id} />
+        <CourseFactsAndTees courseId={course.id} courseName={course.name} clubName={(course as { club_name?: string | null }).club_name ?? null} />
         <DefendsPar courseId={course.id} courseName={course.name} />
 
         {/* §3.6 — WHAT PEOPLE SAY, flat. The score and the viewer's own score

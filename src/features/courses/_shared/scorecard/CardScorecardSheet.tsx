@@ -1121,6 +1121,7 @@ export const CardScorecardSheet: React.FC<CardScorecardSheetProps> = ({
 
                 postId={engagement.postId}
                 count={engagement.likeCount}
+                mine={engagement.likeHidden ? undefined : engagement.likeMine}
                 source={engagement.likeSource ?? 'post'}
                 kind="celebrate"
                 subject={{

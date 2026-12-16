@@ -25,7 +25,7 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import { firstPerTour, mapFallbackTournament } from './useOverviewFallbackSlides';
 import {
-  RECAP_CARD_LINE, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
+  RECAP_CARD_LINE, isSeasonOver, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
   type CardEarner, type RecapSeasonEvent, type StandingRow,
 } from './seasonRecapRules';
 
@@ -37,7 +37,12 @@ const SELECT = `
   season:sr_seasons!inner(id, tour_id, tour_name, year)
 `;
 
-export interface OverviewRecapCandidate { last: HeroTournament; seasonId: string | null; raceFinal: boolean }
+export interface OverviewRecapCandidate {
+  last: HeroTournament; seasonId: string | null; raceFinal: boolean;
+  /** Brief 208 §3: false while that season still has events to play (a
+   *  mid-season gap); absent reads as over, as before this brief. */
+  seasonOver?: boolean;
+}
 
 export async function fetchOverviewRecapCandidates(today: string): Promise<Map<TourId, OverviewRecapCandidate>> {
   const done = await supabase
@@ -57,8 +62,34 @@ export async function fetchOverviewRecapCandidates(today: string): Promise<Map<T
   for (const r of (races.data ?? []) as Array<{ tour_code: string; season_year: number; status: string }>) {
     if (r.status === 'final') finals.add(`${r.tour_code.toLowerCase()}|${r.season_year}`);
   }
+  /* BRIEF 208 §3: one batched read of what is still to be played in each of
+     those seasons. `last` is the tour's newest finished event, so no later
+     season can have a finished event; what is left to decide is whether its
+     own season has run out. */
+  const seasonIds = [...new Set([...last.values()].map((r) => (r as unknown as { season_id: string | null }).season_id).filter((x): x is string => !!x))];
+  const toPlay = new Map<string, number>();
+  if (seasonIds.length) {
+    const pending = await supabase
+      .from('sr_tournaments')
+      .select('id, season_id, status, end_date')
+      .in('season_id', seasonIds)
+      .in('event_type', ['stroke', 'team'])
+      .gte('end_date', today);
+    if (pending.error) throw pending.error;
+    for (const p of (pending.data ?? []) as Array<{ season_id: string | null; status: string | null }>) {
+      if (!p.season_id || ['closed', 'complete', 'cancelled'].includes(String(p.status ?? '').toLowerCase())) continue;
+      toPlay.set(p.season_id, (toPlay.get(p.season_id) ?? 0) + 1);
+    }
+  }
   for (const [tour, row] of last) {
+    const seasonId = (row as unknown as { season_id: string | null }).season_id ?? null;
+    const year = row.season?.year ?? null;
+    const seasonOver = isSeasonOver(year, [
+      { seasonYear: year, finished: true },
+      ...Array.from({ length: seasonId ? toPlay.get(seasonId) ?? 0 : 0 }, () => ({ seasonYear: year, finished: false })),
+    ]);
     out.set(tour, {
+      seasonOver,
       last: mapFallbackTournament(row, null),
       seasonId: (row as unknown as { season_id: string | null }).season_id ?? null,
       raceFinal: finals.has(`${tour}|${row.season?.year}`),

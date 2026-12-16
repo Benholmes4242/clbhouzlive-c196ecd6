@@ -55,6 +55,22 @@ export function isBetweenSeasons({ lastEnd, seasonYear, nextStart, raceFinal, no
   return stale || raceFinal;
 }
 
+/** BRIEF 208 §3 — WHEN A SEASON IS OVER (every tour).
+ * A season is over only when its final event has finished AND no event of a
+ * later season has finished. A gap week inside a season, however long, is
+ * mid-season: the recap slide then shows the race LEADER after n events, never
+ * a champion. isBetweenSeasons above still decides whether the slide shows at
+ * all; this decides which of the two it is. `events` is every event known for
+ * the tour around that season: finished ones and those still to be played
+ * (cancelled events left out by the caller). */
+export interface TourSeasonEventState { seasonYear: number | null; finished: boolean }
+export function isSeasonOver(seasonYear: number | null, events: TourSeasonEventState[]): boolean {
+  if (seasonYear == null) return false;
+  const own = events.filter((e) => e.seasonYear === seasonYear);
+  if (own.length === 0 || own.some((e) => !e.finished)) return false;
+  return !events.some((e) => e.seasonYear != null && e.seasonYear > seasonYear && e.finished);
+}
+
 export interface RecapSeasonEvent { name: string | null; endDate: string | null; points: number | null; winnerId: string | null }
 
 /** Date FedExCup points stop moving: latest end among events with points > 0, else TOUR Championship end, else finalEnd. */

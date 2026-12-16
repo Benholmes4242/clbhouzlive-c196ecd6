@@ -39,7 +39,13 @@
 .biz110-foot { display:block; width:100%; margin:0; padding:11px 0 13px; border:0; border-top:1px solid var(--biz110-rule); background:transparent; color:var(--biz110-mute); font-size:12px; line-height:1.45; text-align:left; }
 .biz110-all { display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:var(--biz110-link); }
 .biz110-row:active, .biz110-all:active, .biz110-post:active, .biz110-see-all:active { opacity:.7; }
-.biz110-logo { width:100%; height:100%; object-fit:contain; background:var(--biz110-logo); }
+/* Brief 208 §10: the logo was CONTAINED on a light ground (#F4F4F2), so any
+   logo that is not exactly square showed that ground as thin light lines down
+   two sides (clbhouz's file is 4651x4884, edges dark: the white was never in
+   the file). The image now covers the squircle on the dark avatar ground, and
+   the hairline ring sits outside it. */
+.biz110-logo { display:block; width:100%; height:100%; object-fit:cover; background:var(--biz110-avatar); }
+.biz110-hero .pf98-avatar { background:var(--biz110-avatar); border:1px solid rgba(255,255,255,.12); }
 .biz110-initials { display:grid; place-items:center; width:100%; height:100%; line-height:1; background:var(--biz110-avatar); color:var(--biz110-ink); font-size:17px; font-weight:600; }
 .biz110-hero .pf98-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .biz110-hero .ov48-kicker { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }

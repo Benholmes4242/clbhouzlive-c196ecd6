@@ -6,6 +6,7 @@
  * rendered in the order received.
  */
 
+import { teeDisplayName } from '@/components/courses/course-detail/about/teesRules';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
@@ -455,7 +456,7 @@ export const StatBrowse: React.FC<StatBrowseProps> = ({ onOpenDirectory }) => {
       } else if (lens === 'played') {
         text = t('statBrowse.sample.members', { count: row.played_members });
       } else if (lens === 'longest') {
-        text = row.tee_label ? t('statBrowse.sample.tees', { tee: row.tee_label }) : null;
+        text = row.tee_label ? t('statBrowse.sample.tees', { tee: teeDisplayName(row.tee_label, [row.name]) }) : null;
       } else if (lens === 'rated') {
         text = t('statBrowse.sample.reviews', { count: row.review_count });
       } else if (lens === 'chase' || lens === 'lowest') {

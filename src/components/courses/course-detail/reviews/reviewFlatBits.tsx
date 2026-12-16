@@ -90,6 +90,12 @@ export interface FlatReviewRowProps {
   isHelpful?: boolean;
   votingDisabled?: boolean;
   onToggleHelpful?: (id: string, action: 'helpful' | 'clear') => void;
+  /** BRIEF 208 §2 — the reactions count once it has settled; absent, the
+   *  stored helpful_count stands. */
+  likeCount?: number;
+  /** BRIEF 208 §2 — the review's reaction state has not settled: the button
+   *  looks the same and does nothing until it has. */
+  likeInert?: boolean;
   onMediaClick: (index: number, el: HTMLElement | null) => void;
   onUserClick?: () => void;
   onOverflow?: () => void;
@@ -110,6 +116,8 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
   isHelpful,
   votingDisabled,
   onToggleHelpful,
+  likeCount,
+  likeInert,
   onMediaClick,
   onUserClick,
   onOverflow,
@@ -126,7 +134,7 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
   const meta = metaParts(facts);
   const month = reviewPlayedMonth(playedMonth);
   const name = isMine ? 'You' : displayName;
-  const helpfulCount = review.helpful_count ?? 0;
+  const helpfulCount = likeCount ?? review.helpful_count ?? 0;
   /* Brief 181 — present only under the Reviews tab's provider. */
   const comments = useReviewComments();
   const commentCount = comments ? comments.countFor(review.id) : 0;
@@ -215,7 +223,8 @@ export const FlatReviewRow: React.FC<FlatReviewRowProps> = ({
               type="button"
               className="rv91-like"
               disabled={votingDisabled}
-              onClick={() => !votingDisabled && onToggleHelpful!(review.id, isHelpful ? 'clear' : 'helpful')}
+              aria-disabled={likeInert || undefined}
+              onClick={() => !votingDisabled && !likeInert && onToggleHelpful!(review.id, isHelpful ? 'clear' : 'helpful')}
               aria-pressed={!!isHelpful}
               aria-label={isHelpful ? tCommon('comments.unlike') : tCommon('comments.like')}
             >

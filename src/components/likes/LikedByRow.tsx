@@ -89,6 +89,11 @@ export interface LikedByRowProps {
    *  via [data-liked-stack-long]/[data-liked-stack-short] rules the host
    *  declares). Nothing at zero, no reserve. Same likers read and LikesSheet. */
   variant?: 'line' | 'stack';
+  /** BRIEF 208 §1 — the viewer's own reaction, from the SAME source as the
+   *  like button on this card. With it the line can never disagree with the
+   *  button: true puts the viewer first even when the roster has not caught
+   *  up, false drops a stale viewer entry. Omit where no button state exists. */
+  mine?: boolean;
 }
 
 export function LikedByRow({
@@ -108,12 +113,13 @@ export function LikedByRow({
   color = 'rgba(248,250,252,0.65)',
   reserve = false,
   variant = 'line',
+  mine,
 }: LikedByRowProps) {
   const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   // The names are the same query key the sheet uses, so opening it costs
   // nothing. The line does not wait on it.
-  const { likers, isLoading } = usePostLikers(postId, !!postId && count > 0, source);
+  const { likers, isLoading } = usePostLikers(postId, !!postId && count > 0, source, mine);
 
   /* OPEN/COLLAPSE ANIMATION (no reserve): the row mounts only while `shown`
      is true. A 0→>0 rise while mounted opens with a 180ms grid-rows/opacity

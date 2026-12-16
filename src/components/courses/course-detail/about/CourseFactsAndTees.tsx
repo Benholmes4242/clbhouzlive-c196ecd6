@@ -20,7 +20,7 @@
  * (`course_card_tee_changed`) are the same ones CourseCardPanel used, so the
  * move is invisible to members and leaves no instrumentation gap.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useProfileData } from '@/hooks/useProfileData';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { formatNumber } from '@/i18n/format';
@@ -32,7 +32,7 @@ import {
 import { AboutSection } from './AboutSection';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
-import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot, teePhrase } from './teesRules';
+import { courseHandicap, formatCourseHandicap, formatIndex, signedInt, signedOne, teeDot, teePhrase, teeDisplayName, TEE_NAME_FULL_MAX } from './teesRules';
 import '@/styles/tour-overview-hybrid.css';
 import './tees85.css';
 import './states87.css';
@@ -42,9 +42,13 @@ import { useTranslation } from 'react-i18next';
 
 interface Props {
   courseId: string | undefined;
+  /** Brief 208 §9: the course and club names a stored tee name may carry
+   *  after a dash; dropped for display only (teeDisplayName). */
+  courseName?: string | null;
+  clubName?: string | null;
 }
 
-export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
+export const CourseFactsAndTees: React.FC<Props> = ({ courseId, courseName = null, clubName = null }) => {
   const { t } = useTranslation('courses');
   const { profile } = useProfileData();
   const { user } = useSupabaseSession();
@@ -53,6 +57,8 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
   const tees = useMemo<TeeSet[]>(() => data ?? [], [data]);
 
   const [picked, setPicked] = useState<string | null>(null);
+  const shown = (label: string) => teeDisplayName(label, [courseName, clubName]);
+  const switcherRef = useRef<HTMLDivElement>(null);
 
   const resolved = useMemo<string>(() => {
     if (!courseId || tees.length === 0) return '';
@@ -78,6 +84,17 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
       tee_label: label,
     });
   };
+
+  /* Brief 208 §9: the selected pill is brought into view inside its own row
+     (the row scrolls sideways; the page does not move). */
+  const activeKey = active?.tee_label ?? '';
+  useEffect(() => {
+    const row = switcherRef.current;
+    const on = row?.querySelector<HTMLElement>('button[aria-pressed="true"]');
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
+    const left = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    row.scrollTo?.({ left: Math.max(0, left), behavior: 'auto' });
+  }, [activeKey, tees.length]);
 
   // §3.1 / §10 — NO CARD DATA, NO SECTIONS. Not zeros, not dashes: absent.
   if (!active) return null;
@@ -146,8 +163,8 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
     ? Number(hcp.trend.current)
     : null;
   const ch = courseHandicap(index, active.slope_rating, ratingN, parN);
-  const teeName = active.tee_label.toLowerCase();
-  const tee = teePhrase(active.tee_label);
+  const teeName = shown(active.tee_label).toLowerCase();
+  const tee = teePhrase(shown(active.tee_label));
   const youLine = ch == null || index == null
     ? null
     : ch < 0
@@ -160,11 +177,11 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
         {single ? (
           /* Brief 87 S8 — one set: a label, never a one-button switcher. */
           <p className="cp87-onetee" data-tee-single>
-            <b>{active.tee_label}</b>
+            <b>{shown(active.tee_label)}</b>
             {active.total_yards != null && active.total_yards > 0 ? ` \u00B7 ${formatNumber(Math.round(active.total_yards))} yds` : null}
           </p>
         ) : (
-        <div className="cp85-tees" data-tee-switcher data-scroll={teeRows.length > 4 ? '' : undefined} role="group">
+        <div ref={switcherRef} className="cp85-tees" data-tee-switcher data-scroll={teeRows.length > 4 ? '' : undefined} role="group">
           {teeRows.map(({ tee }) => {
             const on = tee.tee_label === active.tee_label;
             const dot = teeDot(tee.tee_label);
@@ -172,7 +189,7 @@ export const CourseFactsAndTees: React.FC<Props> = ({ courseId }) => {
               <button key={tee.tee_label} type="button" onClick={() => pickTee(tee.tee_label)} aria-pressed={on}>
                 <b>
                   <i aria-hidden="true" data-tee-dot style={{ background: dot.color, boxShadow: dot.ring ? '0 0 0 1px rgba(255,255,255,.5)' : undefined }} />
-                  <span>{tee.tee_label}</span>
+                  <span data-tee-name data-tee-long={shown(tee.tee_label).length > TEE_NAME_FULL_MAX || undefined}>{shown(tee.tee_label)}</span>
                 </b>
                 {tee.total_yards != null && tee.total_yards > 0 ? (
                   <small>{t('courseDetail.tees.yds', { defaultValue: '{{y}} yds', y: formatNumber(Math.round(tee.total_yards)) })}</small>

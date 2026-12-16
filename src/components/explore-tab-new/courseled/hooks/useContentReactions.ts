@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -163,6 +163,12 @@ export function useContentReactions(
     [map],
   );
 
+  /* BRIEF 208 §2 — targets with a toggle in flight. A ref, not state: it gates
+     taps and never paints. Set when a toggle starts, cleared in the
+     mutation-level onSettled (which fires for EVERY call, unlike a per-call
+     callback, which only fires for the latest). */
+  const inFlight = useRef(new Set<string>());
+
   const mutation = useMutation({
     mutationFn: async ({ type, id, mine }: ReactionTarget & { mine: boolean }) => {
       if (!viewerId || !actorType || !actorId) return;
@@ -201,6 +207,7 @@ export function useContentReactions(
      * and the whole family is invalidated on settle.
      */
     onMutate: ({ type, id, mine }) => {
+      inFlight.current.add(reactionKey(type, id));
       if (!viewerId) return { previous: [] as [readonly unknown[], CacheShape | undefined][], revertLikers: undefined as undefined | (() => void) };
       const entries = queryClient.getQueriesData<CacheShape>({ queryKey: reactionKeys.root() });
       const previous: [readonly unknown[], CacheShape | undefined][] = [];
@@ -266,6 +273,7 @@ export function useContentReactions(
       toast.error('Could not save that reaction. Please try again.');
     },
     onSettled: (_d, _e, vars) => {
+      inFlight.current.delete(reactionKey(vars.type, vars.id));
       // TWO READINGS OF ONE FACT: ['content-reactions'] and ['post-likes'] both
       // report this like — refresh them together, by prefix (no source).
       // Post-likes keys are named from the READER's identity: the post id,
@@ -288,9 +296,14 @@ export function useContentReactions(
       onSettled?: () => void,
     ) => {
       if (!id || !viewerId || unavailable) return;
+      /* BRIEF 208 §2: a toggle needs a state to flip. Before this window's
+         read has settled, "mine" is unknown and reads as false, so every tap
+         was sent as a new like. Unsettled, or a target outside this window,
+         the tap does nothing; it becomes live once the read settles. */
+      if (!isFetched || !ids.includes(id)) return;
       mutation.mutate({ type, id, mine: stateFor(type, id).mine }, { onSettled });
     },
-    [mutation, stateFor, unavailable, viewerId],
+    [mutation, stateFor, unavailable, viewerId, isFetched, ids],
   );
 
   return {
@@ -299,6 +312,9 @@ export function useContentReactions(
     /** Null when signed out; the whole layer is inert. */
     viewerId,
     isSettled: ids.length === 0 || isFetched,
+    /** BRIEF 208 §2 — true while a toggle for this target has not settled. */
+    isPending: (type: ReactionTargetType, id: string | null | undefined) =>
+      !!id && inFlight.current.has(reactionKey(type, id)),
     stateFor,
     toggle,
   };

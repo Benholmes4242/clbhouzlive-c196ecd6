@@ -21,3 +21,11 @@ export function wizardDragDistance(widths: number[], from: number, to: number) {
   for (let next = from + direction; direction > 0 ? next <= to : next >= to; next += direction) distance += (widths[next] + 10) * direction;
   return distance;
 }
+/** BRIEF 208 §6 — ONE SHOT SITS IN THE MIDDLE. With exactly one photo or
+ *  video the rail's side padding grows so that tile is centred; it never
+ *  drops below the rail's own gutter, so a tile wider than the screen still
+ *  starts at the gutter and scrolls. Two or more: undefined, the rail stays
+ *  left-aligned as it is. Tile size is not touched. */
+export function singleTilePadding(count: number, tileWidth: number, gutter = 16): string | undefined {
+  return count === 1 ? `max(${gutter}px, calc(50% - ${tileWidth / 2}px))` : undefined;
+}

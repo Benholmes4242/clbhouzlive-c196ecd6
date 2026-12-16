@@ -519,7 +519,16 @@
       "inTop10": "IN THE TOP 10",
       "howWePick": "How we pick ›",
       "won": "WON",
-      "top10": "TOP 10S"
+      "top10": "TOP 10S",
+      "leaderLabel": {
+        "pga": "FEDEXCUP LEADER",
+        "lpga": "RACE TO THE CME GLOBE LEADER",
+        "euro": "RACE TO DUBAI LEADER",
+        "champ": "CHARLES SCHWAB CUP LEADER",
+        "pgad": "POINTS LIST LEADER"
+      },
+      "afterEvents_one": "After {{count}} event",
+      "afterEvents_other": "After {{count}} events"
     },
     "hero": {
       "fieldSoon": "FIELD SOON",
@@ -1023,7 +1032,11 @@
         "topped": "{{name}} topped the list",
         "level": "{{a}} and {{b}} finished level",
         "clear_one": "{{name}} finished {{points}} point clear",
-        "clear_other": "{{name}} finished {{points}} points clear"
+        "clear_other": "{{name}} finished {{points}} points clear",
+        "leading": "{{name}} leads the list",
+        "levelNow": "{{a}} and {{b}} are level",
+        "leads_one": "{{name}} leads by {{points}} point",
+        "leads_other": "{{name}} leads by {{points}} points"
       },
       "cards": {
         "youngest": "{{name}}, {{age}}, is the youngest of the {{n}}",

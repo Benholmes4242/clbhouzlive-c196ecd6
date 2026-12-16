@@ -631,6 +631,7 @@ function WhoLine({
             <LikedByRow
                 postId={engagement!.reactionSubjectId!}
                 count={engagement!.likeCount}
+                mine={engagement!.liked}
                 source={helpful ? 'review' : 'round'}
                 kind={helpful ? 'helpful' : 'celebrate'}
                 surfaceColor={A.CANVAS}
@@ -1475,6 +1476,7 @@ export function ExploreCard({
               <LikedByRow
                 postId={engagement.reactionSubjectId}
                 count={engagement.likeCount}
+                mine={engagement.liked}
                 source="review"
                 kind="helpful"
                 subject={likesSubjectOf(item)}

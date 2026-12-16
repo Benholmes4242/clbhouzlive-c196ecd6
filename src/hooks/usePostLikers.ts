@@ -50,14 +50,42 @@ export function likerFirstNames(likers: PostLikerEnriched[], take: number): stri
   return likers.slice(0, take).map((l) => firstName(l.displayName) || l.username || 'Golfer');
 }
 
+/** BRIEF 208 §1 — THE LINE CANNOT DISAGREE WITH THE BUTTON. `mine` is the
+ *  viewer's reaction as the like button on the same card reads it. True with
+ *  no viewer in the roster puts the viewer first; false with the viewer in the
+ *  roster drops them; undefined leaves the roster as read. Pure. */
+export function applyViewerReaction(
+  likers: PostLikerEnriched[],
+  mine: boolean | undefined,
+  viewer: { id: string; type: 'personal' | 'business'; userId: string; name: string | null; avatarUrl: string | null; slug?: string | null } | null,
+): PostLikerEnriched[] {
+  if (mine === undefined) return likers;
+  if (!mine) return likers.some((l) => l.isViewer) ? likers.filter((l) => !l.isViewer) : likers;
+  if (likers.some((l) => l.isViewer) || !viewer) return likers;
+  return [{
+    userId: viewer.userId,
+    displayName: viewer.name ?? '',
+    username: (viewer.type === 'business' ? viewer.slug : null) ?? viewer.name ?? '',
+    avatarUrl: viewer.avatarUrl ?? null,
+    actorType: viewer.type,
+    actorId: viewer.id,
+    handicapIndex: null,
+    businessType: null,
+    isFollowing: false,
+    isViewer: true,
+  }, ...likers];
+}
+
 export function usePostLikers(
   postId: string | null,
   enabled: boolean,
   source: LikeSource = 'post',
+  /** The like button's own "mine" on the same card; see applyViewerReaction. */
+  mine?: boolean,
 ) {
   const { user } = useSupabaseSession();
   const blockedIds = useBlockedUserIds(user?.id ?? null);
-  const { activeActor } = useActiveActor();
+  const { activeActor, availableActors } = useActiveActor();
   const viewerType = activeActor?.type ?? 'personal';
   const viewerId = activeActor?.id ?? user?.id ?? null;
   const base = usePostLikes(postId, enabled, source);
@@ -163,8 +191,17 @@ export function usePostLikers(
     ];
   }, [likers, enrichment.data, blockedIds, viewerId, viewerType]);
 
+  const withViewer = useMemo(() => {
+    if (mine === undefined) return ordered;
+    const a = (availableActors ?? []).find((x) => x.id === viewerId && x.type === viewerType) ?? activeActor ?? null;
+    return applyViewerReaction(ordered, mine, viewerId && user?.id ? {
+      id: viewerId, type: viewerType === 'business' ? 'business' : 'personal', userId: user.id,
+      name: (a as any)?.name ?? null, avatarUrl: (a as any)?.avatarUrl ?? null, slug: (a as any)?.slug ?? null,
+    } : null);
+  }, [ordered, mine, availableActors, activeActor, viewerId, viewerType, user?.id]);
+
   return {
-    likers: ordered,
+    likers: withViewer,
     isLoading: base.isLoading,
     /** True until follow state is known — ordering is not final before then. */
     isOrderPending: base.isLoading || (enrichment.isLoading && enrichment.fetchStatus !== 'idle'),

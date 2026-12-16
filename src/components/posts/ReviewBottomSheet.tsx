@@ -888,6 +888,7 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                   variant="stack"
                   postId={reviewId}
                   count={reactionCount}
+                  mine={reactionMine}
                   source="review"
                   subject={{ authorName: user.name || null, courseId: courseId ?? null, courseName: courseName ?? null, kind: 'review', gross: null, toPar: null, rating: rating ?? null }}
                   surfaceColor={GLASS_CARD.background as string}

@@ -3,14 +3,17 @@
 .cp85-title { margin:6px 0 0; font-size:22px; font-weight:700; letter-spacing:-.035em; line-height:1.15; color:var(--ov48-ink); overflow-wrap:anywhere; }
 .cp85 > .cp85-head { margin-bottom:0; }
 .cp85 { min-width:0; }
-.cp85-tees { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); margin:14px 16px 0; padding:4px; border-radius:14px; background:#141418; }
-.cp85-tees[data-scroll] { grid-auto-columns:minmax(76px,1fr); overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-.cp85-tees[data-scroll]::-webkit-scrollbar { display:none; }
-.cp85-tees > button { min-width:0; border:0; border-radius:10px; background:transparent; color:var(--ov48-muted); font:inherit; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+/* Brief 208 §9: pills size to their CONTENT (never an equal share, which cut
+   "Yellow" to "Yello…"); the row scrolls sideways when it overflows, at any
+   number of tees. A name over 14 characters ellipses at 140px. */
+.cp85-tees { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content,1fr); margin:14px 16px 0; padding:4px; border-radius:14px; background:#141418; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; will-change:transform; }
+.cp85-tees::-webkit-scrollbar { display:none; }
+.cp85-tees > button { min-width:76px; border:0; border-radius:10px; background:transparent; color:var(--ov48-muted); font:inherit; padding:8px 10px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
 .cp85-tees > button:active { opacity:.7; }
 .cp85-tees > button[aria-pressed='true'] { background:#2a2a31; color:var(--ov48-ink); }
-.cp85-tees b { max-width:100%; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; }
-.cp85-tees b span { overflow:hidden; text-overflow:ellipsis; }
+.cp85-tees b { font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; }
+.cp85-tees b span { overflow:visible; }
+.cp85-tees b span[data-tee-long] { max-width:140px; overflow:hidden; text-overflow:ellipsis; }
 .cp85-tees i { flex:none; width:8px; height:8px; border-radius:50%; display:inline-block; }
 .cp85-tees small { font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .cp85-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); padding:14px 16px 0; }

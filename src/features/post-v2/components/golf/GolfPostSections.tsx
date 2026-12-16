@@ -13,7 +13,7 @@ import { HoleMarks } from '@/features/tourhub/leaderboard/BoardRound';
 import '@/features/tourhub/leaderboard/leaderboard.css';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import { wizardShotHint } from '../../lib/wizardPresentation';
-import { wizardTileSize, wizardDragSlot, wizardDragDistance } from '../../lib/wizardTileRules';
+import { wizardTileSize, singleTilePadding, wizardDragSlot, wizardDragDistance } from '../../lib/wizardTileRules';
 import { chapterTime, videoDuration } from '../../lib/videoDetails';
 import { SquircleAvatar, DARK_HAIRLINE } from '@/components/ui/SquircleAvatar';
 import { getInitialsFromName } from '@/lib/avatarFallback';
@@ -158,7 +158,7 @@ export function GolfShotStrip({ media, tags, courseName, onTap, onTag, shownId, 
 
   return (
     <>
-      <div ref={stripRef} className="pw171-strip" data-testid="golf-strip" style={{ display: 'flex', gap: 10, padding: '18px 16px 0', overflowX: 'auto', scrollbarWidth: 'none', willChange: 'transform', touchAction: 'pan-x' }}>
+      <div ref={stripRef} className="pw171-strip" data-testid="golf-strip" data-single={media.length === 1 || undefined} style={{ display: 'flex', gap: 10, padding: '18px 16px 0', paddingLeft: singleTilePadding(media.length, widths[0] ?? 0) ?? 16, overflowX: 'auto', scrollbarWidth: 'none', willChange: 'transform', touchAction: 'pan-x' }}>
         {media.map((m, i) => {
           const tag = tags[m.id];
           const kind = m.type === 'video' ? 'video' : 'photo';

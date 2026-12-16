@@ -48,6 +48,7 @@ import { MediaCarousel } from './MediaCarousel';
 import { useClubhouseStore } from '@/store/clubhouseStore';
 import { FeedFollowPill } from './FeedFollowPill';
 import { LikedByRow } from '@/components/likes/LikedByRow';
+import { registerLikeSubject } from '@/lib/likeSubjects';
 import { courseActivityClubName } from '@/features/courses/_shared/courseLabel';
 import { FeedPostActions, FeedAddComment } from './FeedPostControls';
 import Pressable from '@/components/ui/Pressable';
@@ -588,6 +589,10 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   // here silently disables the round card on Profile Posts. Keep this on
   // round data until post_type reaches the client on every construction site.
   const rendersRoundCard = !!postRound || !!postRoundPending;
+  /* BRIEF 208 §1: this card likes through the POST path but its celebrated
+     line reads the SCORE's roster; record the pair so that path seeds and
+     refreshes the key this card actually reads. */
+  registerLikeSubject(post.id, postRound?.whsScoreId, 'round');
 
   /* The media frame and the footer are shared by the standard card and the
      review card, so likes, comments, sharing, the owner menu and the
@@ -815,6 +820,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
               <LikedByRow
                 postId={mediaFirstSlots?.likedByRound?.subjectId ?? post.id}
                 count={likeCount}
+                mine={liked}
                 source={mediaFirstSlots?.likedByRound ? 'round' : 'post'}
                 kind={mediaFirstSlots?.likedByRound ? 'celebrate' : 'like'}
                 isOwnRound={mediaFirstSlots?.likedByRound?.isOwnRound ?? false}
@@ -1137,7 +1143,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
         {renderFooter(FOOTER_GUTTER, false, { caption: null, addComment })}
       </> : detailedVideo ? <>
         <div data-feed-section="media">{renderMedia(false)}</div>
-        <VideoTeaser feed title={videoDetails?.title ?? ''} description={post.caption ?? ''} hasMore={!!(videoChapters.length || post.courseId || videoDetails?.credits.length || videoDetails?.thanks.length || videoDetails?.links.length || videoDetails?.gear.length)} onOpen={() => setVideoAboutOpen(true)} />
+        <VideoTeaser feed title={videoDetails?.title ?? ''} description={post.caption ?? ''} hasMore={!!(videoChapters.length || videoDetails?.credits.length || videoDetails?.thanks.length || videoDetails?.links.length || videoDetails?.gear.length)} onOpen={() => setVideoAboutOpen(true)} />
         {golfRoundRow}
         {renderCourseBand()}
         <div data-feed-section="footer">{renderFooter(FOOTER_GUTTER, false, { caption: null, addComment })}</div>

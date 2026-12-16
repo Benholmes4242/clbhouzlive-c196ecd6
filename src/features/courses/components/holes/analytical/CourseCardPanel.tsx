@@ -51,6 +51,7 @@ import { formatNumber } from '@/i18n/format';
 import { useCourseTeeSets, type TeeSet } from '../../../hooks/useCourseTeeSets';
 import { shortCourseName } from '../../../_shared/courseLabel';
 import { resolveDefaultTee, storageKey } from '../teePreference';
+import { TeeNamesProvider, useTeeDisplay } from '@/components/courses/course-detail/about/teeDisplay';
 import {
   A,
   DIFFICULTY_HARD_HEX,
@@ -308,7 +309,9 @@ const TeeRow: React.FC<{
       inside stays decorative. */
   a11yName: string;
   onPick: () => void;
-}> = ({ tee, slope, on, labelW, a11yName, onPick }) => (
+}> = ({ tee, slope, on, labelW, a11yName, onPick }) => {
+  const shown = useTeeDisplay();
+  return (
   <button
     type="button"
     onClick={onPick}
@@ -351,7 +354,7 @@ const TeeRow: React.FC<{
         textOverflow: 'ellipsis',
       }}
     >
-      {tee.tee_label}
+      {shown(tee.tee_label)}
     </span>
     {/* A TEE WITH NO SLOPE DRAWS NO TRACK (§5). A zero-width bar is worse than
         an empty column: it reads as "no difficulty" rather than "not rated". */}
@@ -390,7 +393,8 @@ const TeeRow: React.FC<{
       {tee.total_yards == null ? '' : fmtInt(tee.total_yards)}
     </span>
   </button>
-);
+  );
+};
 
 const TeeList: React.FC<{
   tees: TeeSet[];
@@ -405,6 +409,7 @@ const TeeList: React.FC<{
   onPick: (label: string) => void;
 }> = ({ tees, activeLabel, showAll = false, onPick }) => {
   const { t } = useTranslation(['courses']);
+  const shown = useTeeDisplay();
   const rows = useMemo(() => {
     const withSlope = (x: TeeSet) =>
       x.slope_rating && x.slope_rating > 0 ? Math.round(x.slope_rating) : null;
@@ -429,7 +434,7 @@ const TeeList: React.FC<{
      worst-case rate and no plain label clips. */
   const labelW = Math.min(
     TEE_LABEL_W_MAX,
-    Math.max(TEE_LABEL_W_MIN, ...rows.map((r) => Math.ceil(r.tee.tee_label.length * 9.6) + 2)),
+    Math.max(TEE_LABEL_W_MIN, ...rows.map((r) => Math.ceil(shown(r.tee.tee_label).length * 9.6) + 2)),
   );
 
   return (
@@ -445,8 +450,8 @@ const TeeList: React.FC<{
           labelW={labelW}
           a11yName={
             slope != null
-              ? t('courses:courseDetail.card.a11yTeeRow', { tee: tee.tee_label, slope })
-              : t('courses:courseDetail.card.a11yTeeRowNoSlope', { tee: tee.tee_label })
+              ? t('courses:courseDetail.card.a11yTeeRow', { tee: shown(tee.tee_label), slope })
+              : t('courses:courseDetail.card.a11yTeeRowNoSlope', { tee: shown(tee.tee_label) })
           }
           onPick={() => onPick(tee.tee_label)}
         />
@@ -841,6 +846,7 @@ const SheetBody: React.FC<{
 }> = ({ tees, selected, onPick }) => {
   const { t } = useTranslation(['courses']);
 
+  const shown = useTeeDisplay();
   const active = useMemo(
     () => tees.find((x) => x.tee_label === selected) ?? tees[0],
     [tees, selected],
@@ -1028,7 +1034,7 @@ const SheetBody: React.FC<{
             slope != null
               ? t('courses:courseDetail.card.slopeLabel')
               : t('courses:courseDetail.card.lengthLabel')
-          } \u00B7 ${t('courses:courseDetail.card.sheetTitle', { tee: active.tee_label })}`}
+          } \u00B7 ${t('courses:courseDetail.card.sheetTitle', { tee: shown(active.tee_label) })}`}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
@@ -1163,8 +1169,15 @@ const SheetBody: React.FC<{
 };
 
 
-export const CourseCardPanel: React.FC<Props> = ({ courseId, courseName, embedded = false }) => {
+/* Brief 208 §9: the panel provides the course name once, so every tee row and
+   title under it shows the tee's display name (teeDisplayName). */
+export const CourseCardPanel: React.FC<Props> = (props) => (
+  <TeeNamesProvider names={[props.courseName]}><CourseCardPanelBody {...props} /></TeeNamesProvider>
+);
+
+const CourseCardPanelBody: React.FC<Props> = ({ courseId, courseName, embedded = false }) => {
   const { t } = useTranslation(['courses']);
+  const shown = useTeeDisplay();
   const { profile } = useProfileData();
   const { data } = useCourseTeeSets(courseId);
   const tees = useMemo<TeeSet[]>(() => data ?? [], [data]);
@@ -1314,7 +1327,7 @@ export const CourseCardPanel: React.FC<Props> = ({ courseId, courseName, embedde
             slope != null
               ? t('courses:courseDetail.card.slopeLabel')
               : t('courses:courseDetail.card.lengthLabel')
-          } \u00B7 ${t('courses:courseDetail.card.sheetTitle', { tee: active.tee_label })}`}
+          } \u00B7 ${t('courses:courseDetail.card.sheetTitle', { tee: shown(active.tee_label) })}`}
         </div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2 }}>
           <span
@@ -1415,7 +1428,7 @@ export const CourseCardPanel: React.FC<Props> = ({ courseId, courseName, embedde
           >
             {courseName && courseName.trim()
               ? shortCourseName(courseName)
-              : t('courses:courseDetail.card.sheetTitle', { tee: active.tee_label })}
+              : t('courses:courseDetail.card.sheetTitle', { tee: shown(active.tee_label) })}
           </h2>
         </div>
 

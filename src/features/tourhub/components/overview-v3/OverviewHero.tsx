@@ -389,7 +389,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
           style={{ height: activeHeroHeight === 'auto' ? 'auto' : '100%' }}
         >
           {activeRecap ? (
-            <RecapPhotoBand slide={active} state={heroState} data={recapData} nextTournament={activeRecap.nextTournament} now={now} onOpen={openTournament} />
+            <RecapPhotoBand slide={active} state={heroState} data={recapData} nextTournament={activeRecap.nextTournament} now={now} onOpen={openTournament} seasonOver={activeRecap.seasonOver !== false} />
           ) : <HybridHero
             slide={active}
             state={heroState}
@@ -427,7 +427,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
     <AnimatePresence mode="wait" initial={false}>
       {bandTournamentId && activeRecap ? (
         <motion.div key={`recap-${bandTournamentId}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-          <SeasonRecapBody tour={activeRecap.last.tourSlug as TourId} year={activeRecap.last.seasonYear ?? new Date().getUTCFullYear()} data={recapData} />
+          <SeasonRecapBody tour={activeRecap.last.tourSlug as TourId} year={activeRecap.last.seasonYear ?? new Date().getUTCFullYear()} data={recapData} seasonOver={activeRecap.seasonOver !== false} />
         </motion.div>
       ) : bandTournamentId && (
         <motion.div

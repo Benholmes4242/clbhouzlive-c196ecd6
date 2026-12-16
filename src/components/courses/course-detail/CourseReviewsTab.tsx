@@ -330,10 +330,13 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
      review sheet use (target_type 'review', target_id = review id). The
      optimistic helpful_count move stays: that column counts likes now (kept
      by trg_sync_review_like_count) and is what the server sort reads. ───── */
-  const reactionTargets = useMemo(
-    () => reviews.map((r) => ({ type: 'review' as const, id: r.id })),
-    [reviews],
-  );
+  /* BRIEF 208 §2.1: a review landed on from a notification is a target even
+     when it is not in the loaded page, so its like always has a state. */
+  const reactionTargets = useMemo(() => {
+    const ids = new Set(reviews.map((r) => r.id));
+    for (const id of [highlightedReviewId, pendingHighlightReviewId, pendingSheetReviewId, externalHighlightReviewId]) if (id) ids.add(id);
+    return [...ids].map((id) => ({ type: 'review' as const, id }));
+  }, [reviews, highlightedReviewId, pendingHighlightReviewId, pendingSheetReviewId, externalHighlightReviewId]);
   const reactions = useContentReactions(reactionTargets);
 
   /* Brief 181 — ONE batched comment-count read for every card on the tab. */
@@ -349,7 +352,18 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
     queryClient.invalidateQueries({ queryKey: engagementKeys.type('review') });
   }, [queryClient]);
 
-  const toggleReviewLike = (reviewId: string, action: 'helpful' | 'clear') => {
+  /* BRIEF 208 §2 — a review's like is live only once its reaction state has
+     settled (2), with one toggle in flight per review (3). */
+  const likeLive = (reviewId: string) =>
+    !reactions.unavailable && reactions.isSettled !== false
+    && !reactions.isPending?.('review', reviewId);
+
+  const toggleReviewLike = (reviewId: string) => {
+    if (!likeLive(reviewId)) return null;
+    /* (4) The direction is the hook's own state before the toggle, never the
+       card's guess: the count can move by one, in the direction the write goes. */
+    const before = reactions.stateFor('review', reviewId).mine;
+    const action: 'helpful' | 'clear' = before ? 'clear' : 'helpful';
     const reviewsKey = { queryKey: ['course-reviews-full', courseId] } as const;
     const prevReviews = queryClient.getQueriesData<CourseReview[]>(reviewsKey);
     // The count moves under the finger, then reconciles on settle.
@@ -360,7 +374,6 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
           : r
       )
     );
-    const before = reactions.stateFor('review', reviewId).mine;
     reactions.toggle('review', reviewId, () => {
       // On failure the hook rolls back its own cache; restore ours too.
       if (reactions.stateFor('review', reviewId).mine === before) {
@@ -368,20 +381,22 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
       }
       queryClient.invalidateQueries({ queryKey: ['course-reviews-full', courseId] });
     });
+    return action;
   };
 
-  const handleToggleHelpful = (reviewId: string, action: 'helpful' | 'clear') => {
+  const handleToggleHelpful = (reviewId: string, _cardAction?: 'helpful' | 'clear') => {
     if (!user) {
       toast(t('review.toast.signInRequired'), { description: t('review.toast.voteBody') });
       navigate('/auth');
       return;
     }
+    const action = toggleReviewLike(reviewId);
+    if (!action) return;
     analyticsEvents.track('review_helpful_voted', {
       course_id: courseId,
       review_id: reviewId,
       direction: action === 'helpful' ? 'helpful' : 'cleared',
     });
-    toggleReviewLike(reviewId, action);
   };
 
   const handleWriteReview = (source: 'write' | 'first' | 'edit') => {
@@ -548,6 +563,9 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
         avatarUrl={profile?.profile_photo_url || null}
         isHelpful={voteFor(review.id)}
         votingDisabled={review.is_mock}
+        /* (5) After settle the figure is the reactions count for this review. */
+        likeCount={!reactions.unavailable && reactions.isSettled === true ? reactions.stateFor('review', review.id).count : undefined}
+        likeInert={!!user && !review.is_mock && !likeLive(review.id) && !reactions.isPending?.('review', review.id)}
         onToggleHelpful={handleToggleHelpful}
         onMediaClick={mediaClickHandler(review)}
         onUserClick={() => navigate(getProfilePathById(review.user_id))}

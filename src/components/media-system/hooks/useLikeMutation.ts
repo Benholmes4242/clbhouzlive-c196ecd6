@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { patchEngagement, seedViewerInLikers } from '@/lib/engagementCache';
+import { likeSubjectsOf } from '@/lib/likeSubjects';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { assertNotGuestWrite, GuestGatedError } from '@/features/guest/useGuestActionGate';
 
@@ -41,12 +42,20 @@ export function useLikeMutation() {
       // GUEST §5 backstop: a guest's like never reaches toggle_post_like.
       assertNotGuestWrite('like');
       const a = availableActors.find((x) => x.id === actorId && x.type === actorType);
-      const revertLikers = seedViewerInLikers(queryClient, postId, 'post', {
+      const viewer = {
         userId, actorType, actorId,
         name: a?.name ?? null,
         avatarUrl: a?.avatarUrl ?? null,
         slug: a?.slug ?? null,
-      }, !isLiked);
+      };
+      /* BRIEF 208 §1: the same like is also read under the subject's own key
+         (['post-likes', SCORE_ID, 'round'] on a round card). Seed every key a
+         mounted reader recorded for this post, not only the post key. */
+      const reverts = [
+        seedViewerInLikers(queryClient, postId, 'post', viewer, !isLiked),
+        ...likeSubjectsOf(postId).map((s) => seedViewerInLikers(queryClient, s.id, s.source, viewer, !isLiked)),
+      ];
+      const revertLikers = () => reverts.forEach((r) => r());
       return { revertLikers };
     },
     onError: (error, _vars, ctx) => {
@@ -74,6 +83,7 @@ export function useLikeMutation() {
       // both write paths.
       queryClient.invalidateQueries({ queryKey: ['content-reactions'] });
       queryClient.invalidateQueries({ queryKey: ['post-likes', variables.postId] });
+      for (const s of likeSubjectsOf(variables.postId)) queryClient.invalidateQueries({ queryKey: ['post-likes', s.id] });
     },
   });
 }

@@ -68,3 +68,37 @@ export function teePhrase(label: string): string {
   const key = name.toLowerCase();
   return PLURAL_COLOURS.has(key) ? `${key}s` : `${name} tees`;
 }
+
+
+/* BRIEF 208 §9 — THE NAME A TEE IS SHOWN BY. Stored tee names often carry the
+   course or club after a dash ("Yellow - The Addington"), which is why a pill
+   sharing the row equally read "Yello…". This drops a trailing " - {course or
+   club name}" (hyphen, en dash or em dash) for DISPLAY ONLY. The stored label
+   is untouched: it is the tee's identity (remembered tee, analytics, lookups),
+   so callers keep keying on tee_label and show this.
+   A tail is dropped only when it is one of the names handed in, compared
+   without case, punctuation, "the" or the words every club shares; any other
+   tail ("White - Men") stays. */
+const NAME_NOISE = new Set(['the', 'golf', 'club', 'course', 'gc', 'links', 'country', 'and']);
+function nameKey(v: string | null | undefined): string {
+  const words = (v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+  const kept = words.filter((w) => !NAME_NOISE.has(w));
+  return (kept.length ? kept : words).join(' ');
+}
+
+export function teeDisplayName(label: string, names: ReadonlyArray<string | null | undefined> = []): string {
+  const raw = (label ?? '').trim();
+  const m = raw.match(/^(.*\S)\s+[-\u2013\u2014]\s+(.+)$/);
+  if (!m) return raw;
+  const tail = nameKey(m[2]);
+  if (!tail) return raw;
+  for (const n of names) {
+    const key = nameKey(n);
+    if (!key) continue;
+    if (key === tail || ` ${key} `.includes(` ${tail} `) || ` ${tail} `.includes(` ${key} `)) return m[1].trim();
+  }
+  return raw;
+}
+
+/** A displayed tee name longer than this ellipses (at 140px in the pill row). */
+export const TEE_NAME_FULL_MAX = 14;

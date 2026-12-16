@@ -219,13 +219,13 @@ export function seasonTitle(t: T, winners: number, events: number): string {
 }
 
 /* q) The points list */
-export function pointsTitle(t: T, rows: { name: string; points: number | null }[], fmt: (n: number) => string): string {
+export function pointsTitle(t: T, rows: { name: string; points: number | null }[], fmt: (n: number) => string, /** Brief 208 §3: false mid-season, where the race is led, not finished. */ seasonOver = true): string {
   const [first, second] = rows;
   if (!first) return '';
-  if (!second || first.points == null || second.points == null) return t(k('points.topped'), { name: first.name });
+  if (!second || first.points == null || second.points == null) return t(k(seasonOver ? 'points.topped' : 'points.leading'), { name: first.name });
   const gap = first.points - second.points;
-  if (gap === 0) return t(k('points.level'), { a: first.name, b: second.name });
-  return t(k('points.clear'), { count: Math.round(gap), name: first.name, points: fmt(gap) });
+  if (gap === 0) return t(k(seasonOver ? 'points.level' : 'points.levelNow'), { a: first.name, b: second.name });
+  return t(k(seasonOver ? 'points.clear' : 'points.leads'), { count: Math.round(gap), name: first.name, points: fmt(gap) });
 }
 
 /* r) The card line */
