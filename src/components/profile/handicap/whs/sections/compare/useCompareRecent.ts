@@ -13,12 +13,18 @@
  * IDENTITY: names and photos come from user_profiles via useCompareIdentities,
  * NEVER from the leaderboard's England Golf friend_name (surname-first). An
  * unresolved member holds a name of null - a shell, never furniture.
+ *
+ * STATE: the returned list carries `status` and `retry`, so a caller can tell a
+ * read in flight ('loading') and a failed read ('failed') from a member who
+ * genuinely has nobody here ('empty'). It stays an array so existing callers
+ * and their mocks keep working; a list without a status counts as settled.
  */
 import React from 'react';
 import { useFriendLeaderboard } from '@/lib/whs/hooks';
 import { formatRelativeAgo } from '@/i18n/format';
 import { useCompareIdentities } from './useCompareIdentities';
 import type { ComparePerson } from './ComparePersonRow';
+import type { CompareRecentList, CompareRecentStatus } from './compareRecentStatus';
 
 export interface CompareRecentEntry extends ComparePerson {
   /** ISO date of the most recent round, for callers rendering recency alone. */
@@ -30,8 +36,8 @@ export function useCompareRecent(
   viewerUserId: string | undefined,
   limit: number,
   enabled = true,
-): CompareRecentEntry[] {
-  const { data: leaderboard } = useFriendLeaderboard(viewerUserId);
+): CompareRecentList {
+  const { data: leaderboard, isPending, isError, refetch } = useFriendLeaderboard(viewerUserId);
 
   const rows = React.useMemo(
     () =>
@@ -49,9 +55,16 @@ export function useCompareRecent(
     enabled,
   );
 
-  return React.useMemo<CompareRecentEntry[]>(
-    () =>
-      rows.map((e) => {
+  // Rows already read stay on screen through a failed refresh; with nothing
+  // read, a failure is 'failed' and a read in flight is 'loading' - never 'empty'.
+  const status: CompareRecentStatus =
+    leaderboard === undefined
+      ? isError || !isPending ? 'failed' : 'loading'
+      : rows.length > 0 ? 'ready' : 'empty';
+
+  return React.useMemo<CompareRecentList>(
+    () => {
+      const list: CompareRecentList = rows.map((e) => {
         const id = identities?.[e.friend_user_id as string];
         return {
           userId: e.friend_user_id as string,
@@ -70,7 +83,11 @@ export function useCompareRecent(
               .filter(Boolean)
               .join(' . ') || null,
         };
-      }),
-    [rows, identities],
+      });
+      list.status = status;
+      list.retry = () => { void refetch(); };
+      return list;
+    },
+    [rows, identities, status, refetch],
   );
 }

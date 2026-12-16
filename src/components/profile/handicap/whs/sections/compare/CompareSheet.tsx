@@ -32,6 +32,7 @@ import { useSharedRounds, useSharedRoundCounts, useWhsConnection } from '@/lib/w
 import { useEntityPickerSearch } from '@/features/search-v2/hooks/useEntityPickerSearch';
 import { useCompareIdentities } from './useCompareIdentities';
 import { useCompareRecent } from './useCompareRecent';
+import { compareRecentStatus } from './compareRecentStatus';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { CHART, CHART_FONT, LABEL_STYLE } from '../../charts';
 import ComparePersonRow, { type ComparePerson } from './ComparePersonRow';
@@ -73,6 +74,8 @@ export const CompareSheet: React.FC<Props> = ({
    * never from the leaderboard's England Golf friend_name.
    */
   const recent = useCompareRecent(viewerUserId, RECENT_LIMIT, open);
+  /** Loading, a failed read and a genuinely empty list are three different screens. */
+  const recentStatus = compareRecentStatus(recent);
 
 
   const searching = debouncedQuery.trim().length > 0;
@@ -368,11 +371,15 @@ export const CompareSheet: React.FC<Props> = ({
                   }}
                 />
               </div>
-              <div style={{ ...LABEL_STYLE, marginTop: 10, color: CHART.MUTE }}>
-                {searching
-                  ? t('handicap.compare.results')
-                  : t('handicap.compare.recent')}
-              </div>
+              {/* The "played most recently" heading shows only over a list that
+                  exists: never over nothing. */}
+              {(searching || recentStatus === 'ready') && (
+                <div style={{ ...LABEL_STYLE, marginTop: 10, color: CHART.MUTE }} data-compare-list-label>
+                  {searching
+                    ? t('handicap.compare.results')
+                    : t('handicap.compare.recent')}
+                </div>
+              )}
             </div>
 
             {(searching ? searchResults : recent).map((p) => (
@@ -397,16 +404,56 @@ export const CompareSheet: React.FC<Props> = ({
               </div>
             )}
 
-            {!searching && recent.length === 0 && (
+            {!searching && recentStatus === 'loading' && (
+              <div role="status" aria-busy="true" data-compare-recent="loading" style={{ minHeight: 56 }} />
+            )}
+
+            {!searching && recentStatus === 'failed' && (
               <div
+                data-compare-recent="failed"
                 style={{
                   padding: '18px 16px',
                   borderTop: `1px solid ${CHART.BORDER}`,
                   fontSize: 13,
+                  lineHeight: 1.45,
                   color: CHART.MUTE,
                 }}
               >
-                {t('handicap.compare.prompt')}
+                <div>{t('handicap.compare.recentFailed')}</div>
+                <button
+                  type="button"
+                  onClick={() => recent.retry?.()}
+                  className="active:opacity-60"
+                  style={{
+                    marginTop: 10,
+                    padding: 0,
+                    background: 'transparent',
+                    border: 'none',
+                    color: CHART.INK,
+                    fontFamily: CHART_FONT,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    WebkitTapHighlightColor: 'transparent',
+                  }}
+                >
+                  {t('handicap.compare.recentRetry')}
+                </button>
+              </div>
+            )}
+
+            {!searching && recentStatus === 'empty' && (
+              <div
+                data-compare-recent="empty"
+                style={{
+                  padding: '18px 16px',
+                  borderTop: `1px solid ${CHART.BORDER}`,
+                  fontSize: 13,
+                  lineHeight: 1.45,
+                  color: CHART.MUTE,
+                }}
+              >
+                {t('handicap.compare.recentEmpty')}
               </div>
             )}
           </>
