@@ -67,3 +67,37 @@ export function checkConsent(raw: unknown, live: LiveConsentDocument[], nowMs: n
 
   return { ok: true, record: { ticked_at: new Date(ticked).toISOString(), documents_shown: shown, statement_shown: c.statement } };
 }
+
+// ── Expiry (Ben's ruling, 16 Dec 2026) ───────────────────────────────────────
+// A consent record is valid for two years from consented_at, for both kinds of
+// record. The database stores the same answer in whs_connection_consents.expires_at
+// (a column the database works out itself, see
+// .lovable/reports/consent-expiry/sql/01-consent-expires-at.sql), so this
+// function and that column must always agree. Nothing renders or acts on expiry
+// yet: the refresh sheet, Settings row and paused syncing are deferred to 2027
+// (.lovable/reports/consent-expiry/report.md records why and the constraints).
+
+/** How long a consent record stays valid, in calendar years. */
+export const CONSENT_VALID_YEARS = 2;
+
+/**
+ * The moment a consent given at `consentedAt` stops being valid: the same UTC
+ * calendar date and time, CONSENT_VALID_YEARS later. A 29 February lands on
+ * 28 February, as the database does. Returns null for an unreadable date.
+ */
+export function consentExpiresAt(consentedAt: string): string | null {
+  const t = Date.parse(consentedAt);
+  if (!Number.isFinite(t)) return null;
+  const d = new Date(t);
+  const month = d.getUTCMonth();
+  const out = new Date(t);
+  out.setUTCFullYear(d.getUTCFullYear() + CONSENT_VALID_YEARS);
+  if (out.getUTCMonth() !== month) out.setUTCDate(0); // 29 Feb into a non-leap year
+  return out.toISOString();
+}
+
+/** True once the record's two years have run out. An unreadable date counts as expired. */
+export function isConsentExpired(consentedAt: string, nowMs: number): boolean {
+  const expires = consentExpiresAt(consentedAt);
+  return expires === null || nowMs >= Date.parse(expires);
+}
