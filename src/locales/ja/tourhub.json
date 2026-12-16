@@ -239,6 +239,7 @@
       "winnersPicked": "WINNERS",
       "inTop10": "IN THE TOP 10",
       "seasonOver": "The {{year}} season is over. ",
+      "finalPending": "Final standings pending",
       "nextUp": "NEXT UP"
     },
     "news": {

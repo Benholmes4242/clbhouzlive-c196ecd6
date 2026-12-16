@@ -16,7 +16,7 @@ import type { HeroState } from './HybridHero.utils';
 import { HybridGlassCard, HybridPhotoFrame } from './HybridPhotoFrame';
 import { HybridHead, HybridTiles } from './OverviewHybridSections';
 import { getOverviewCountdown, formatOverviewDateRange } from './HybridHero';
-import { fmtPoints, surname, youngestEarner, recapFactCells } from './seasonRecapRules';
+import { fmtPoints, surname, youngestEarner, recapFactCells, finalStandingsPending } from './seasonRecapRules';
 import { cardsTitle, pointsTitle, seasonPicksTitle } from './heroHeadRules';
 import { useOurPickRecord } from '../../hooks/usePickInsights';
 import { picksEnabledForTour } from '../../_shared/picksEnabledForTour';
@@ -36,9 +36,11 @@ export function HybridRecapPhoto({ slide, state, data, nextTournament = null, no
   const { t } = useTranslation('tourhub'); const tm = slide.tournament; const tour = tm.tourSlug as TourId;
   const adapter = useMemo(() => [{ id: tm.id, venue_name: tm.venueName, venue_course_name: tm.venueCourseName, venue_city: tm.venueCity, venue_state: tm.venueState, venue_country: tm.venueCountry }], [tm.id, tm.venueName, tm.venueCourseName, tm.venueCity, tm.venueState, tm.venueCountry]);
   const { data: images } = useBatchCourseImages(adapter); const year = tm.seasonYear ?? new Date(tm.endDate ?? tm.startDate).getUTCFullYear();
-  const winner = !seasonOver ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];
+  /* BRIEF 208 §13.2: a list taken before the final event finished names nobody. */
+  const pending = finalStandingsPending(tour, seasonOver, data);
+  const winner = !seasonOver || pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];
   const leader = seasonOver ? null : data?.standings?.[0] ?? null;
-  const card = leader ? { label: t(`overview.recap.leaderLabel.${tour}`), name: leader.name, sub: t('overview.recap.afterEvents', { count: data?.events ?? 0 }) } : winner ? { label: t(`overview.recap.championLabel.${tour}`), name: winner.name, sub: tour === 'pgad' && data?.cardLine ? `${data.cardLine.n} earned ${year + 1} PGA Tour cards` : `The ${year} season is over`, champion: true, figure: <Trophy size={34} className="ov48-gold" /> } : { label: `THE ${year} SEASON`, name: data ? `${data.winners} winners from ${data.events} events` : '' };
+  const card = leader ? { label: t(`overview.recap.leaderLabel.${tour}`), name: leader.name, sub: t('overview.recap.afterEvents', { count: data?.events ?? 0 }) } : winner ? { label: t(`overview.recap.championLabel.${tour}`), name: winner.name, sub: tour === 'pgad' && data?.cardLine ? `${data.cardLine.n} earned ${year + 1} PGA Tour cards` : `The ${year} season is over`, champion: true, figure: <Trophy size={34} className="ov48-gold" /> } : { label: `THE ${year} SEASON`, name: data ? `${data.winners} winners from ${data.events} events` : '', ...(pending ? { sub: t('overview.recap.finalPending') } : {}) };
   return <HybridPhotoFrame title={t('overview.recap.title')} kicker={`${fullTourLabel(tour)} · ${year} SEASON`} image={images?.get(tm.id) ?? null} card={<HybridGlassCard card={card} />} footer={nextTournament ? <HybridRecapNextUp tournament={nextTournament} now={now} /> : null} onOpen={onOpen} stateKey="recap" />;
 }
 export function HybridRecapFacts({ data }: { data: SeasonRecapData }) {
@@ -67,5 +69,7 @@ function HybridRecapRecord({ tour, year }: { tour: TourId; year: number }) {
   return <section data-recap-record><HybridHead eyebrow={t('overview.recap.ourPicks', { year })} title={seasonPicksTitle(t as never, r.won, r.top10)} action="How we pick ›" onAction={() => setOpen(true)} /><HybridTiles cells={[{ key: 'events', label: 'Events', value: String(r.event_count) }, { key: 'winners', label: 'Winners picked', value: String(r.won) }, { key: 'top10', label: 'In the top 10', value: String(r.top10) }]} /><OurRecordSheet open={open} onClose={() => setOpen(false)} tour={tour} year={year} /></section>;
 }
 export function HybridRecapBody({ tour, year, data, seasonOver = true }: { tour: TourId; year: number; data: SeasonRecapData | undefined; seasonOver?: boolean }) {
-  return <div data-season-recap data-season-over={seasonOver ? 'true' : 'false'}>{data ? <><HybridRecapFacts data={data} /><HybridRecapStandings tour={tour} data={data} seasonOver={seasonOver} /><HybridRecapCards tour={tour} data={data} /></> : null}<HybridRecapRecord tour={tour} year={year} /></div>;
+  /* §13.2: while the final list is pending, no board or card list is drawn from the pre-final one. */
+  const pending = finalStandingsPending(tour, seasonOver, data);
+  return <div data-season-recap data-season-over={seasonOver ? 'true' : 'false'} data-final-pending={pending ? 'true' : undefined}>{data ? <><HybridRecapFacts data={data} />{pending ? null : <><HybridRecapStandings tour={tour} data={data} seasonOver={seasonOver} /><HybridRecapCards tour={tour} data={data} /></>}</> : null}<HybridRecapRecord tour={tour} year={year} /></div>;
 }

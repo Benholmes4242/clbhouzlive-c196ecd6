@@ -60,8 +60,22 @@ interface Row {
 
 /** Postgres/PostgREST codes for "relation does not exist". */
 const MISSING_TABLE = new Set(['42P01', 'PGRST205', 'PGRST204']);
-/** Unique violation — a double-fire is harmless, so it counts as success. */
+/** Unique violation: the like is already stored for this actor. */
 const DUPLICATE_KEY = '23505';
+
+/**
+ * BRIEF 208 §2.7 — what a toggle found on the server.
+ *  'done'    the write changed a row.
+ *  'already' the server was already in the state the tap asked for: a like
+ *            that hit the unique constraint (23505), or an unlike that deleted
+ *            nothing. Not an error and never shown as one. "mine" is set to
+ *            the server's truth, every mirrored count moved under the finger
+ *            (the post's like count here, a caller's own copy through its
+ *            settle hook) is rolled back, and the reaction state is refetched.
+ */
+export type ReactionWriteOutcome = 'done' | 'already';
+/** Handed to a caller's per-toggle settle hook. */
+export interface ReactionSettle { already: boolean; failed: boolean }
 
 type CacheShape = { rows: Row[]; unavailable: boolean };
 
@@ -170,21 +184,23 @@ export function useContentReactions(
   const inFlight = useRef(new Set<string>());
 
   const mutation = useMutation({
-    mutationFn: async ({ type, id, mine }: ReactionTarget & { mine: boolean }) => {
-      if (!viewerId || !actorType || !actorId) return;
+    mutationFn: async ({ type, id, mine }: ReactionTarget & { mine: boolean }): Promise<ReactionWriteOutcome> => {
+      if (!viewerId || !actorType || !actorId) return 'done';
       if (mine) {
         // Match on the ACTOR, not the member: a member who reacted both as
         // themselves and as their business must only lose the active one.
         // RLS still scopes the delete to rows the member may touch.
-        const { error } = await supabase
+        const { error, count } = await supabase
           .from('content_reactions')
-          .delete()
+          .delete({ count: 'exact' })
           .eq('target_type', type)
           .eq('target_id', id)
           .eq('actor_type' as never, actorType as never)
           .eq('actor_id' as never, actorId as never);
         if (error) throw error;
-        return;
+        // §2.7: nothing deleted means it was already unliked. An unknown
+        // count (null) is read as a normal delete.
+        return count === 0 ? 'already' : 'done';
       }
       const { error } = await supabase
         .from('content_reactions')
@@ -193,8 +209,10 @@ export function useContentReactions(
         // for a personal reaction, different for a business one — neither is
         // redundant.
         .insert({ user_id: viewerId, actor_type: actorType, actor_id: actorId, target_type: type, target_id: id } as never);
-      // The unique constraint makes a double-fire harmless.
-      if (error && String((error as { code?: string }).code ?? '') !== DUPLICATE_KEY) throw error;
+      if (!error) return 'done';
+      // §2.7: the unique constraint says this actor's like is already stored.
+      if (String((error as { code?: string }).code ?? '') === DUPLICATE_KEY) return 'already';
+      throw error;
     },
     /**
      * EVERY CACHE ENTRY HOLDING THIS ID IS PATCHED, not just the caller's.
@@ -272,6 +290,16 @@ export function useContentReactions(
       ctx?.revertLikers?.();
       toast.error('Could not save that reaction. Please try again.');
     },
+    /* §2.7 — 'already': the optimistic step put "mine" where the server
+       already was, so the window keeps it (the member's own row is what makes
+       "mine" true; the refetch in onSettled corrects the window's count). The
+       post's like count, though, was moved for a write that changed nothing:
+       put it back, leaving isLikedByMe at the server's truth. */
+    onSuccess: (outcome, { id, mine }) => {
+      if (outcome !== 'already') return;
+      const postId = postIdFor(id);
+      if (postId) patchEngagement(queryClient, postId, { isLikedByMe: !mine, likeCountDelta: mine ? +1 : -1 });
+    },
     onSettled: (_d, _e, vars) => {
       inFlight.current.delete(reactionKey(vars.type, vars.id));
       // TWO READINGS OF ONE FACT: ['content-reactions'] and ['post-likes'] both
@@ -293,7 +321,7 @@ export function useContentReactions(
          caller that mirrors the write into its own cache (the course reviews
          tab's helpful_count) reconcile when THIS write settles, without a
          second write path against content_reactions. */
-      onSettled?: () => void,
+      onSettled?: (outcome: ReactionSettle) => void,
     ) => {
       if (!id || !viewerId || unavailable) return;
       /* BRIEF 208 §2: a toggle needs a state to flip. Before this window's
@@ -301,7 +329,9 @@ export function useContentReactions(
          was sent as a new like. Unsettled, or a target outside this window,
          the tap does nothing; it becomes live once the read settles. */
       if (!isFetched || !ids.includes(id)) return;
-      mutation.mutate({ type, id, mine: stateFor(type, id).mine }, { onSettled });
+      mutation.mutate({ type, id, mine: stateFor(type, id).mine }, {
+        onSettled: onSettled ? (data, error) => onSettled({ already: data === 'already', failed: !!error }) : undefined,
+      });
     },
     [mutation, stateFor, unavailable, viewerId, isFetched, ids],
   );

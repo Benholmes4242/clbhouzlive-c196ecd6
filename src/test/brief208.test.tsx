@@ -44,7 +44,10 @@ import { LikedByRow } from '@/components/likes/LikedByRow';
 import { useLikeMutation } from '@/components/media-system/hooks/useLikeMutation';
 import { registerLikeSubject, likeSubjectsOf, __resetLikeSubjects } from '@/lib/likeSubjects';
 import { useContentReactions } from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
-import { isSeasonOver } from '@/features/tourhub/components/overview-v3/seasonRecapRules';
+import { isSeasonOver, isFreshStandings, isPostFinalSnapshot, finalStandingsPending } from '@/features/tourhub/components/overview-v3/seasonRecapRules';
+import { finalEventCutoff, needsFinalRefresh, refreshPreviousSeasonIfStale } from '../../supabase/functions/scrape-tour-rankings/finalRefresh';
+import { toast } from '@/lib/toast';
+import { reactionKeys } from '@/lib/queryKeys';
 import { fetchOverviewRecapCandidates } from '@/features/tourhub/components/overview-v3/useSeasonRecap';
 import { pointsTitle } from '@/features/tourhub/components/overview-v3/heroHeadRules';
 import { comingUpName, comingUpTitle, comingUpWhen } from '@/features/tourhub/components/overview-v3/comingUpTitleRules';
@@ -285,7 +288,8 @@ describe('§3 a season is over only when its final event has finished', () => {
 
   it('3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over', () => {
     const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
-    expect(recap).toContain("const winner = !seasonOver ? null :");
+    // Addendum §13.2 widened this guard: a pending final list names nobody either.
+    expect(recap).toContain("const winner = !seasonOver || pending ? null :");
     expect(recap).toMatch(/const card = leader \? \{ label: t\(`overview\.recap\.leaderLabel\.\$\{tour\}`\), name: leader\.name, sub: t\('overview\.recap\.afterEvents', \{ count: data\?\.events \?\? 0 \}\) \} : winner \?/);
     expect(recap).toContain('r.position === 1 && seasonOver ? <Trophy');
     const hero = src('src/features/tourhub/components/overview-v3/OverviewHero.tsx');
@@ -459,5 +463,237 @@ describe('§10 business avatar and §11 Courses hero rank', () => {
     const rank = css.split('\n').find((l) => l.startsWith('.ct118-hero-rank {')) ?? '';
     expect(rank).toContain('margin-right:.28em');
     expect(rank).not.toMatch(/color:/);
+  });
+});
+
+
+/* ============================================================ ADDENDUM */
+
+describe('Addendum §2.7 a like that is already stored, an unlike that removes nothing', () => {
+  const MINE = { target_type: 'review', target_id: 'rev-1', user_id: 'viewer', actor_type: 'personal', actor_id: 'viewer' };
+  /** `server` is what the table really holds; `first` is the stale first read. */
+  function setup(first: any[], server: any[], write: { insert?: any; del?: any }) {
+    // The table answers `first` until a write is attempted, then `server`.
+    let wrote = false; let readsAfterWrite = 0;
+    const insert = vi.fn(async () => { wrote = true; return write.insert ?? { error: null }; });
+    const remove = vi.fn();
+    h.from.mockImplementation(() => ({
+      select: () => ({ in: async () => { if (wrote) readsAfterWrite++; return { data: wrote ? server : first, error: null }; } }),
+      insert,
+      delete: (opts?: unknown) => { remove(opts); const chain: any = { eq: () => chain, then: (res: any) => { wrote = true; return res(write.del ?? { error: null, count: 1 }); } }; return chain; },
+    }));
+    const qc = client();
+    const view = renderHook(() => useContentReactions([{ type: 'review', id: 'rev-1' }]), { wrapper: wrap(qc) });
+    return { view, insert, remove, qc, reads: () => readsAfterWrite };
+  }
+  beforeEach(() => { (toast.error as ReturnType<typeof vi.fn>).mockClear(); });
+
+  it('a like that hits the unique constraint (23505) is "already liked": mine is true, no error, state refetched', async () => {
+    const { view, insert, reads } = setup([], [MINE, { ...MINE, user_id: 'other', actor_id: 'other' }], { insert: { error: { code: '23505', message: 'duplicate key' } } });
+    await waitFor(() => expect(view.result.current.isSettled).toBe(true));
+    expect(view.result.current.stateFor('review', 'rev-1')).toEqual({ count: 0, mine: false });
+    const settled = vi.fn();
+    act(() => view.result.current.toggle('review', 'rev-1', settled));
+    await waitFor(() => expect(settled).toHaveBeenCalledTimes(1));
+    expect(settled).toHaveBeenCalledWith({ already: true, failed: false });
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
+    // The refetch brings the server's truth: mine, and the real count.
+    await waitFor(() => expect(reads()).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(view.result.current.stateFor('review', 'rev-1')).toEqual({ count: 2, mine: true }));
+  });
+
+  it('an unlike that deletes nothing is "already unliked": mine is false, no error, state refetched', async () => {
+    const { view, remove, insert, reads } = setup([MINE], [], { del: { error: null, count: 0 } });
+    await waitFor(() => expect(view.result.current.stateFor('review', 'rev-1').mine).toBe(true));
+    const settled = vi.fn();
+    act(() => view.result.current.toggle('review', 'rev-1', settled));
+    await waitFor(() => expect(settled).toHaveBeenCalledWith({ already: true, failed: false }));
+    expect(remove).toHaveBeenCalledWith({ count: 'exact' });
+    expect(insert).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+    await waitFor(() => expect(reads()).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(view.result.current.stateFor('review', 'rev-1')).toEqual({ count: 0, mine: false }));
+  });
+
+  it('an ordinary like and an ordinary unlike report already: false', async () => {
+    const like = setup([], [MINE], {});
+    await waitFor(() => expect(like.view.result.current.isSettled).toBe(true));
+    const a = vi.fn();
+    act(() => like.view.result.current.toggle('review', 'rev-1', a));
+    await waitFor(() => expect(a).toHaveBeenCalledWith({ already: false, failed: false }));
+    like.view.unmount();
+    const unlike = setup([MINE], [], { del: { error: null, count: 1 } });
+    await waitFor(() => expect(unlike.view.result.current.stateFor('review', 'rev-1').mine).toBe(true));
+    const b = vi.fn();
+    act(() => unlike.view.result.current.toggle('review', 'rev-1', b));
+    await waitFor(() => expect(b).toHaveBeenCalledWith({ already: false, failed: false }));
+  });
+
+  it('a delete whose count is unknown is read as an ordinary delete', async () => {
+    const { view } = setup([MINE], [], { del: { error: null } });
+    await waitFor(() => expect(view.result.current.stateFor('review', 'rev-1').mine).toBe(true));
+    const settled = vi.fn();
+    act(() => view.result.current.toggle('review', 'rev-1', settled));
+    await waitFor(() => expect(settled).toHaveBeenCalledWith({ already: false, failed: false }));
+  });
+
+  it('any other write error is still an error: rolled back, toast shown, failed: true', async () => {
+    const { view } = setup([], [], { insert: { error: { code: '42501', message: 'denied' } } });
+    await waitFor(() => expect(view.result.current.isSettled).toBe(true));
+    const settled = vi.fn();
+    act(() => view.result.current.toggle('review', 'rev-1', settled));
+    await waitFor(() => expect(settled).toHaveBeenCalledWith({ already: false, failed: true }));
+    expect(toast.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('the shared toggle serves rounds too: an already-liked round reads mine with no error', async () => {
+    const round = { target_type: 'round', target_id: 'score-1', user_id: 'viewer', actor_type: 'personal', actor_id: 'viewer' };
+    let wrote = false;
+    h.from.mockImplementation((table: string) => {
+      const chain: any = {
+        select: () => chain, eq: () => chain, order: () => chain, limit: () => chain, maybeSingle: async () => ({ data: null, error: null }),
+        in: async () => ({ data: table === 'content_reactions' ? (wrote ? [round] : []) : [], error: null }),
+        insert: async () => { wrote = true; return { error: { code: '23505' } }; },
+      };
+      return chain;
+    });
+    const qc = client();
+    const view = renderHook(() => useContentReactions([{ type: 'round', id: 'score-1' }]), { wrapper: wrap(qc) });
+    await waitFor(() => expect(view.result.current.isSettled).toBe(true));
+    const settled = vi.fn();
+    act(() => view.result.current.toggle('round', 'score-1', settled));
+    await waitFor(() => expect(settled).toHaveBeenCalledWith({ already: true, failed: false }));
+    expect(toast.error).not.toHaveBeenCalled();
+    await waitFor(() => expect(view.result.current.stateFor('round', 'score-1').mine).toBe(true));
+    expect(qc.getQueriesData({ queryKey: reactionKeys.root() }).length).toBeGreaterThan(0);
+  });
+
+  it('the post like count moved under the finger is put back, and the Reviews tab rolls back its helpful_count and refetches', () => {
+    const hook = src('src/components/explore-tab-new/courseled/hooks/useContentReactions.ts');
+    expect(hook).toContain("if (outcome !== 'already') return;");
+    expect(hook).toContain("patchEngagement(queryClient, postId, { isLikedByMe: !mine, likeCountDelta: mine ? +1 : -1 });");
+    expect(hook).toContain("return count === 0 ? 'already' : 'done';");
+    const tab = src('src/components/courses/course-detail/CourseReviewsTab.tsx');
+    expect(tab).toContain("const undo = outcome ? outcome.failed || outcome.already : reactions.stateFor('review', reviewId).mine === before;");
+    expect(tab).toMatch(/if \(undo\) \{\s*prevReviews\.forEach/);
+    expect(tab).toMatch(/\}\s*queryClient\.invalidateQueries\(\{ queryKey: \['course-reviews-full', courseId\] \}\);\s*\}\);/);
+  });
+});
+
+describe('Addendum §13 a finished season is fetched once more, and a pre-final list names no champion', () => {
+  const EURO_2026 = [
+    { end_date: '2026-11-15', status: 'closed', event_type: 'stroke' },
+    { end_date: '2026-11-08', status: 'closed', event_type: 'stroke' },
+    { end_date: '2026-12-20', status: 'cancelled', event_type: 'stroke' },
+    { end_date: '2026-12-27', status: 'closed', event_type: 'match' },
+  ];
+  const deps = (latest: string | null, events = EURO_2026, now = '2026-12-16T06:45:00Z') => {
+    const scrape = vi.fn(async (season: number) => ({ ok: true, season }));
+    const log = vi.fn();
+    return { scrape, log, d: { latestScrapedAt: vi.fn(async () => latest), seasonEvents: vi.fn(async () => events), scrape, now: new Date(now), log } };
+  };
+
+  it('the final line is the last stroke/team, non-cancelled event\'s end date plus one day', () => {
+    expect(finalEventCutoff(EURO_2026)).toBe('2026-11-16T00:00:00.000Z');
+    expect(finalEventCutoff([])).toBeNull();
+    expect(finalEventCutoff([{ end_date: null, status: 'closed', event_type: 'stroke' }])).toBeNull();
+  });
+
+  it('13.1 a previous season scraped before its final event finished triggers exactly one refresh', async () => {
+    const { d, scrape, log } = deps('2026-11-15T06:45:00Z');
+    const out = await refreshPreviousSeasonIfStale(2027, d);
+    expect(scrape).toHaveBeenCalledTimes(1);
+    expect(scrape).toHaveBeenCalledWith(2026);
+    expect(d.latestScrapedAt).toHaveBeenCalledWith(2026);
+    expect(d.seasonEvents).toHaveBeenCalledWith(2026);
+    expect(out).toMatchObject({ season: 2026, refreshed: true, reason: 'refreshed', cutoff: '2026-11-16T00:00:00.000Z' });
+    expect(log).toHaveBeenCalled();
+  });
+
+  it('13.1 one scraped after the final event does not', async () => {
+    const { d, scrape } = deps('2026-11-16T06:45:00Z');
+    const out = await refreshPreviousSeasonIfStale(2027, d);
+    expect(scrape).not.toHaveBeenCalled();
+    expect(out).toMatchObject({ refreshed: false, reason: 'already_final' });
+  });
+
+  it('13.1 once refreshed, the next run leaves it alone', async () => {
+    const first = deps('2026-11-15T06:45:00Z');
+    await refreshPreviousSeasonIfStale(2027, first.d);
+    const next = deps('2026-12-17T06:45:00Z', EURO_2026, '2026-12-18T06:45:00Z');
+    await refreshPreviousSeasonIfStale(2027, next.d);
+    expect(first.scrape).toHaveBeenCalledTimes(1);
+    expect(next.scrape).not.toHaveBeenCalled();
+  });
+
+  it('13.1 only the one season before is ever looked at', async () => {
+    const { d } = deps('2026-11-15T06:45:00Z');
+    await refreshPreviousSeasonIfStale(2027, d);
+    expect(d.latestScrapedAt.mock.calls.map((c: unknown[]) => c[0])).toEqual([2026]);
+    expect(d.seasonEvents.mock.calls.map((c: unknown[]) => c[0])).toEqual([2026]);
+  });
+
+  it('13.1 nothing is fetched while the final event is still to finish, with no stored rows, or with no final event', async () => {
+    const live = deps('2026-11-14T06:45:00Z', EURO_2026, '2026-11-15T06:45:00Z');
+    expect((await refreshPreviousSeasonIfStale(2027, live.d)).reason).toBe('final_event_not_over');
+    const empty = deps(null);
+    expect((await refreshPreviousSeasonIfStale(2027, empty.d)).reason).toBe('no_stored_rows');
+    const none = deps('2026-11-15T06:45:00Z', []);
+    expect((await refreshPreviousSeasonIfStale(2027, none.d)).reason).toBe('no_final_event');
+    for (const x of [live, empty, none]) expect(x.scrape).not.toHaveBeenCalled();
+    expect(needsFinalRefresh({ latestScrapedAt: 'not a date', cutoff: '2026-11-16T00:00:00.000Z', now: new Date('2026-12-16') })).toBe(false);
+  });
+
+  it('13.1 the job runs the check after the current season, through the one fetch-and-replace path', () => {
+    const fn = src('supabase/functions/scrape-tour-rankings/index.ts');
+    const main = fn.indexOf('const main = await scrapeSeason(supabase, config, tour, season, urlOverride);');
+    const prev = fn.indexOf('refreshPreviousSeasonIfStale<ScrapeOutcome>(season, {');
+    expect(main).toBeGreaterThan(-1);
+    expect(prev).toBeGreaterThan(main);
+    expect(fn).toContain('scrape: (prev) => scrapeSeason(supabase, config, tour, prev),');
+    expect(fn.match(/refreshPreviousSeasonIfStale</g)?.length).toBe(1);
+    // One delete and one insert on the table in the whole file: one write path.
+    expect(fn.match(/\.from\("tour_season_rankings"\)\s*\.delete\(\)/g)?.length).toBe(1);
+    expect(fn.match(/from\("tour_season_rankings"\)\.insert\(/g)?.length).toBe(1);
+  });
+
+  it('13.2 the 15 November 06:45 list is "fresh" by day but was not taken after the final event', () => {
+    expect(isFreshStandings('2026-11-15T06:45:00Z', '2026-11-15')).toBe(true);
+    expect(isPostFinalSnapshot('2026-11-15T06:45:00Z', '2026-11-15')).toBe(false);
+    expect(isPostFinalSnapshot('2026-11-15T23:59:59Z', '2026-11-15')).toBe(false);
+    expect(isPostFinalSnapshot('2026-11-16T00:00:00Z', '2026-11-15')).toBe(true);
+    expect(isPostFinalSnapshot('2026-12-17T06:45:00Z', '2026-11-15')).toBe(true);
+    expect(isPostFinalSnapshot(null, '2026-11-15')).toBe(false);
+    expect(isPostFinalSnapshot('2026-11-16T00:00:00Z', null)).toBe(false);
+  });
+
+  it('13.2 the client and the job draw the same line', () => {
+    const cutoff = finalEventCutoff(EURO_2026) as string;
+    for (const taken of ['2026-11-15T06:45:00Z', '2026-11-15T23:59:59Z', '2026-11-16T00:00:00Z', '2026-11-17T06:45:00Z']) {
+      const stale = needsFinalRefresh({ latestScrapedAt: taken, cutoff, now: new Date('2026-12-16T00:00:00Z') });
+      expect(isPostFinalSnapshot(taken, '2026-11-15')).toBe(!stale);
+    }
+  });
+
+  it('13.2 pending only when the season is over, the list is pre-final and the tour is not pga', () => {
+    expect(finalStandingsPending('euro' as never, true, { standingsFinal: false })).toBe(true);
+    expect(finalStandingsPending('euro' as never, true, { standingsFinal: true })).toBe(false);
+    expect(finalStandingsPending('euro' as never, true, {})).toBe(false);
+    expect(finalStandingsPending('euro' as never, true, undefined)).toBe(false);
+    expect(finalStandingsPending('euro' as never, false, { standingsFinal: false })).toBe(false);
+    expect(finalStandingsPending('pga' as never, true, { standingsFinal: false })).toBe(false);
+  });
+
+  it('13.2 the champion card never names a leader from a pre-final list; it reads the pending line instead', () => {
+    const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
+    expect(recap).toContain('const pending = finalStandingsPending(tour, seasonOver, data);');
+    expect(recap).toContain("const winner = !seasonOver || pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];");
+    expect(recap).toContain("...(pending ? { sub: t('overview.recap.finalPending') } : {})");
+    // No board (trophy row, "topped" head) and no card list from that list either.
+    expect(recap).toContain("{pending ? null : <><HybridRecapStandings tour={tour} data={data} seasonOver={seasonOver} /><HybridRecapCards tour={tour} data={data} /></>}");
+    const read = src('src/features/tourhub/components/overview-v3/useSeasonRecap.ts');
+    expect(read).toContain("standingsFinal: tour === 'pga' || !fresh?.source ? true : isPostFinalSnapshot(fresh.source.date, finalEnd),");
+    expect(JSON.parse(src('src/locales/en/tourhub.json')).overview.recap.finalPending).toBe('Final standings pending');
   });
 });

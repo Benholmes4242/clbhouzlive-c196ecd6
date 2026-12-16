@@ -475,6 +475,7 @@
         "pgad": "POINTS LIST WINNER"
       },
       "seasonOver": "The {{year}} season is over. ",
+      "finalPending": "Final standings pending",
       "nextUp": "NEXT UP",
       "kicker": "{{tour}} · {{year}} SEASON",
       "title": "The season in review",

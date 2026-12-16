@@ -374,9 +374,14 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
           : r
       )
     );
-    reactions.toggle('review', reviewId, () => {
-      // On failure the hook rolls back its own cache; restore ours too.
-      if (reactions.stateFor('review', reviewId).mine === before) {
+    reactions.toggle('review', reviewId, (outcome) => {
+      /* On failure the hook rolls back its own cache; restore ours too.
+         BRIEF 208 §2.7: the same when the server was already in that state (a
+         like that was already stored, an unlike that removed nothing): the
+         count moved for a write that changed nothing, so it goes back and the
+         refetch below brings the real helpful_count. No error is shown. */
+      const undo = outcome ? outcome.failed || outcome.already : reactions.stateFor('review', reviewId).mine === before;
+      if (undo) {
         prevReviews.forEach(([key, data]) => queryClient.setQueryData<CourseReview[]>(key, data as CourseReview[]));
       }
       queryClient.invalidateQueries({ queryKey: ['course-reviews-full', courseId] });

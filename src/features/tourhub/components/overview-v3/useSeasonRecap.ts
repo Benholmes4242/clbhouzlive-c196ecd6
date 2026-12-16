@@ -25,7 +25,7 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import { firstPerTour, mapFallbackTournament } from './useOverviewFallbackSlides';
 import {
-  RECAP_CARD_LINE, isSeasonOver, ageAt, cardListName, displayName, isFreshStandings, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
+  RECAP_CARD_LINE, isSeasonOver, ageAt, cardListName, displayName, isFreshStandings, isPostFinalSnapshot, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
   type CardEarner, type RecapSeasonEvent, type StandingRow,
 } from './seasonRecapRules';
 
@@ -121,6 +121,9 @@ export interface SeasonRecapData {
   cardEarners: CardEarner[];
   /** pga only: the TOUR Championship winner; null elsewhere or when not found. */
   champion?: { name: string } | null;
+  /** Brief 208 §13.2: false when the stored list was taken before the final
+   *  event finished, so it cannot name a champion. Absent reads as final. */
+  standingsFinal?: boolean;
 }
 
 /**
@@ -240,6 +243,7 @@ export async function fetchSeasonRecap(tour: TourId, seasonId: string | null, ye
   return {
     events: facts.events, winners: facts.winners, maxWins: facts.maxWins, mostWinsSurname, tiedLeaders: facts.leaders.length,
     standings, standingsSource: fresh?.source ?? null, cardLine, cardEarners, champion,
+    standingsFinal: tour === 'pga' || !fresh?.source ? true : isPostFinalSnapshot(fresh.source.date, finalEnd),
   };
 }
 

@@ -99,6 +99,27 @@ export function isFreshStandings(sourceDate: string | null | undefined, finalEnd
   return sourceDate.slice(0, 10) >= finalEnd.slice(0, 10);
 }
 
+/** BRIEF 208 §13.2 — a snapshot can name a season's CHAMPION only when it was
+ * taken after the final event finished: on or after the day following that
+ * event's end date (UTC), the same line the standings job uses to decide a
+ * finished season needs one more fetch. isFreshStandings above compares days,
+ * so a list fetched on the final morning passes it while still showing the
+ * leader going into the last round. */
+export function isPostFinalSnapshot(sourceDate: string | null | undefined, finalEnd: string | null | undefined): boolean {
+  if (!sourceDate || !finalEnd) return false;
+  const taken = dayStart(sourceDate);
+  const cutoff = dayStart(finalEnd.slice(0, 10)) + DAY;
+  return Number.isFinite(taken) && Number.isFinite(cutoff) && taken >= cutoff;
+}
+
+/** §13.2: the season is over but its stored list predates the final event's
+ * finish. The card then reads "Final standings pending" and no list part
+ * names a leader. pga is exempt: its champion is the TOUR Championship
+ * winner, never a snapshot's first row. Absent standingsFinal reads as final. */
+export function finalStandingsPending(tour: TourId, seasonOver: boolean, data: { standingsFinal?: boolean } | null | undefined): boolean {
+  return seasonOver && tour !== 'pga' && data?.standingsFinal === false;
+}
+
 /** Per-tour card/status line, picked by after_position (never by label text). DP World and Champions have none. */
 export const RECAP_CARD_LINE: Partial<Record<TourId, { afterPosition: number; pronoun: 'his' | 'her' }>> = {
   pgad: { afterPosition: 20, pronoun: 'his' },
