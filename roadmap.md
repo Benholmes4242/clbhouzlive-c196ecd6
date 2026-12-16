@@ -1,3 +1,12 @@
+# Briefs 208, 208 addendum and 209 — one four-quarter run covers all three
+- [x] Brief 208 §1–§11 built (f337df2c5f); nearby checks 3,991 / 268, 0 failing.
+- [x] Addendum §2.7 (already liked / already unliked) and §13 (final standings refresh, pending champion card) built and the job deployed (69f9fceea0); brief208.test.tsx 49 → 67.
+- [x] Brief 209 tile, row and small button without amber (287c173381); brief209.test.tsx 47; Ben ruled dim only, no shrink.
+- [ ] Ben: approve .lovable/reviews/brief209/proposed-test-edits.diff (one Brief 21 check expects the old amber button).
+- [ ] Four quarters against 14,832 / 1,173, each JSON committed alone, then report.md and reconciliation.json in .lovable/reports/brief209/.
+- [ ] After the 06:45 UTC run on 17 Dec: read the stored euro 2026 top three (expected Rory McIlroy first).
+- [ ] Ben: signed-in device check of the search overlay, course search sheet and both home club pickers (no signed-in session is available to me on this project).
+
 # Brief 199 — Edit business Profile audit and §12 club address addendum
 - [x] §1–§11 built; 39 new tests passed before §12; typecheck exit 0; preview build OK.
 - [x] §12 built: club-linked Address and Map pin open and save; Name alone stays read-only with From your club; brief199 club-linked case added.
