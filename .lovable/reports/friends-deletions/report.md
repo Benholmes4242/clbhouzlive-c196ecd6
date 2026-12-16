@@ -181,3 +181,30 @@ no longer opens the deleted `FriendSheet.tsx`; it still asserts `api.ts` never r
 
 No check added. Removing the Friends figure from "Your record" changed no check.
 Full list: `reconciliation.json`.
+
+---
+
+# Four things (16 Dec 2026, third note)
+
+## G1. Feat holder photo: correction, no blank avatars expected
+- My F5 line was wrong. In the project's copy of `refresh_discover_feats` (`20260726135559`) the photo is
+  `up.profile_photo_url AS friend_thumbnail_url` (line 41), i.e. the clbhouz profile photo. The inner
+  lookup on `whs_friend_matches` (lines 82-88) fetches `friend_name` and `friend_thumbnail_url` and
+  neither is used. So the nulling at 09:00 cannot blank a feat avatar, if the live function matches.
+- F1 and F2 in `sql/05-read-only-feats-and-invites.sql` confirm the live function and the stored feats.
+- The function still names the column, so it still blocks the column drop. That is a database change
+  (Ben runs it), no app change; the rewrite follows P6.
+- Other photo sources checked: `get_friend_leaderboard` returns both; the app ignores the England Golf one
+  (`api.ts` sets it null; `useCompareRecent.ts:72` reads `friend_profile_photo_url`). `refresh_hero_stories`
+  passes `holder_avatar` through from the feats cache. No app file reads `holder_avatar` directly.
+
+## G2. Invites on disconnect: HELD, the ruling does not fit the table as typed
+- `whs_invites.invitee_passport_id` and `invitee_name` are required (not nullable) in the generated types,
+  so they cannot be emptied. `inviter_connection_id` is also required, and disconnecting deletes that
+  connection a few lines later; the table's definition and its link rule are not in the project.
+- `delete-whs-data/index.ts:70` also deletes `whs_invite_completions` rows for inviter or invitee, which
+  hold `invitee_passport_id` too. Not covered by the ruling.
+- Nothing changed in `delete-whs-data` or `delete-account`. I1 and I2 in the same file return what is needed.
+
+## G3. Badge display for the six rival_sweep_5 holders: OPEN
+Parked by Ben until the badge surface itself is looked at. Not resolved.
