@@ -1,0 +1,174 @@
+{
+ "baseline": {
+  "source": ".lovable/reports/brief209 (Brief 209 final)",
+  "checks": 14945,
+  "files": 1175,
+  "failing": 0
+ },
+ "now": {
+  "checks": 14977,
+  "files": 1176,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3544,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3718,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 3,
+   "checks": 3813,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3902,
+   "files": 294,
+   "failing": 0
+  }
+ ],
+ "added": [
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71 \u2014 the fetch a refused request is passed back with its status for the HTTP guard"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71 \u2014 the fetch asks the rankings page for the season, never the withdrawn feed"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71 \u2014 the fetch the job goes through the one fetch and the guards in order, before any write"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71 \u2014 the fetch the user agent sent is clbhouz-rankings-sync/1.0, with Accept text/html"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction 2026 rows carry the final standings: McIlroy, Chacarra, Hatton"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction 2026: the page maps to the same rows as the JSON feed did"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction 2027: the page maps to the same rows as the JSON feed did"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction __NEXT_DATA__ with a list fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction __NEXT_DATA__ with no initialRankingData fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction __NEXT_DATA__ with no pageProps fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction __NEXT_DATA__ with no props fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction __NEXT_DATA__ with null initialRankingData fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction a page with no __NEXT_DATA__ script fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction an unparseable __NEXT_DATA__ fails with its own message"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction every failed guard returns before the delete, so nothing is written"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction extracts initialRankingData from the saved page"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.2 \u2014 extraction the three messages are distinct"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard fails when Season is "
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard fails when Season is latest"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard fails when Season is not the year requested"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard fails when Season is null"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard fails when Season is undefined"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.3 \u2014 the season guard passes when the payload is the season asked for"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.4 \u2014 the main group 2027 rows lead with Puig, Sale, von Dellingshausen"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.4 \u2014 the main group follows the flag, not the position or a known id"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.4 \u2014 the main group is 388 for 2026 and 405 for 2027, found by MainGroup: true"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a71.4 \u2014 the main group no season group id is written into the job"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a72 \u2014 a failed run is raised to admins does not repeat within the gap for the same tour and season"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a72 \u2014 a failed run is raised to admins never throws when the alert cannot be written ({ insertError: 'denied' })"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a72 \u2014 a failed run is raised to admins never throws when the alert cannot be written ({ readError: 'denied' })"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a72 \u2014 a failed run is raised to admins the job raises it for a failed run and for a failed previous-season refresh"
+  },
+  {
+   "file": "src/test/brief210.test.ts",
+   "name": "Brief 210 \u00a72 \u2014 a failed run is raised to admins writes one admin_notifications row naming the season and the error"
+  }
+ ],
+ "removed": [],
+ "files_added": [
+  "src/test/brief210.test.ts"
+ ],
+ "files_removed": []
+}

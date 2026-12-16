@@ -1,10 +1,15 @@
+# Brief 210 — DP World standings from the rankings page
+- [x] §1 fetch, extraction, season guard; §3 brief210.test.ts (32); deployed; §4 both runs stored (2027 128 rows, 2026 221 rows, McIlroy first); overview checked on screen.
+- [x] Four quarters, each JSON committed alone: 14,945 / 1,175 → 14,977 / 1,176, 0 failing, sole delta brief210 +32/+1.
+- [ ] §2 Ben: a failed run writes an admin_notifications row, but no admin screen reads that table (true of the vault-delete alert too). Rule how it should be shown; see .lovable/reports/brief210/report.md.
+
 # Briefs 208, 208 addendum and 209 — one four-quarter run covers all three
 - [x] Brief 208 §1–§11 built (f337df2c5f); nearby checks 3,991 / 268, 0 failing.
 - [x] Addendum §2.7 (already liked / already unliked) and §13 (final standings refresh, pending champion card) built and the job deployed (69f9fceea0); brief208.test.tsx 49 → 67.
 - [x] Brief 209 tile, row and small button without amber (287c173381); brief209.test.tsx 47; Ben ruled dim only, no shrink.
 - [x] Ben approved the Brief 21 replacement; applied as saved. Course search empty-state pin made white (+1 check).
 - [x] Four quarters, each JSON committed alone: 14,944 / 1,175 (1 failing) → 14,945 / 1,175, 0 failing; earlier run under before-edits/.
-- [ ] STOP (16 Dec 15:01 UTC): hand run {"year":2026} returned 500 "Failed to fetch rankings feed: HTTP 404" (bytes 12678); the source address answered 404 for 2027 too from the build environment. Stored euro 2026 unchanged (Chacarra, McIlroy, Reed, 15 Nov); euro 2027 untouched (Puig 718.2, 15 Dec). Await Ben.
+- [x] Stored euro 2026 now McIlroy, Chacarra, Hatton (fetched 16 Dec 15:13 UTC) via Brief 210.
 - [ ] Ben: signed-in device check of the search overlay, course search sheet and both home club pickers (no signed-in session is available to me on this project).
 
 # Brief 199 — Edit business Profile audit and §12 club address addendum
