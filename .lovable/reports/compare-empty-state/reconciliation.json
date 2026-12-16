@@ -1,0 +1,81 @@
+{
+  "suite_command": "bunx vitest run --shard=<1-4>/4 --maxWorkers=2 --reporter=json",
+  "before": {
+    "tests": 14770,
+    "files": 1168,
+    "failing": 0
+  },
+  "after": {
+    "tests": 14779,
+    "files": 1169,
+    "failing": 0
+  },
+  "quarters": [
+    {
+      "q": 1,
+      "tests": 3528,
+      "files": 293
+    },
+    {
+      "q": 2,
+      "tests": 3632,
+      "files": 293
+    },
+    {
+      "q": 3,
+      "tests": 3741,
+      "files": 293
+    },
+    {
+      "q": 4,
+      "tests": 3878,
+      "files": 290
+    }
+  ],
+  "added": [
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "a read in flight is loading, not empty"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "a failed read with nothing read is failed, not empty"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "a settled read with only the member in it is empty"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "one friend is ready, and rows already read survive a failed refresh"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "a plain array with no status counts as settled"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "empty: no heading over nothing, one empty state"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "loading: neither the heading nor the empty state"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "failed: its own state with a retry that reads again"
+    },
+    {
+      "file": "src/test/compareRecentStates.test.tsx",
+      "name": "one friend: the heading and no state block"
+    }
+  ],
+  "deleted": [],
+  "renamed": [],
+  "rewritten": [],
+  "delta": {
+    "tests": 9,
+    "files": 1,
+    "explanation": "Nine new checks in one new file; no existing check edited."
+  }
+}
