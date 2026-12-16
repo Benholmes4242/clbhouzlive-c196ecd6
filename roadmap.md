@@ -1,8 +1,8 @@
 # Brief 212 — remove LIV from the app
 - [x] Built §1–§3, brief212.test.tsx (27), functions deployed. Suite 15,021 / 1,178, 5 failing (expected LIV checks).
-- [ ] Ben: approve .lovable/reviews/brief212/proposed-test-edits.diff; then re-run the suite.
-- [ ] After approval: remove the temporary string index and `retired` field in tourMap.ts.
-- [ ] Ben (SQL): delete the 67 LIV rows in tour_season_rankings; pause sync-player-stats-liv-2026.
+- [x] Approved diff applied byte for byte; photos, inert recap/field names and 10 new checks; re-run 15,031 / 1,178, 0 failing.
+- [x] tourMap.ts type strict again.
+- [ ] Ben (SQL): delete the 67 LIV rows in tour_season_rankings. (No LIV job is scheduled; nothing to pause.)
 
 # Brief 211 — stale tour on the Command centre and Tour data
 - [x] §1 Tours cell, §2 Season rankings rule, §3 LIV list, §4 brief211.test.tsx (18).

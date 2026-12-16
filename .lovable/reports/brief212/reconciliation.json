@@ -1,0 +1,92 @@
+{
+ "baseline": {
+  "source": "Brief 212 before the approved edits",
+  "checks": 15021,
+  "files": 1178,
+  "failing": 5
+ },
+ "now": {
+  "checks": 15031,
+  "files": 1178,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3561,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3755,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 3,
+   "checks": 3817,
+   "files": 295,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3898,
+   "files": 293,
+   "failing": 0
+  }
+ ],
+ "added": [
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 2: a player with another tour keeps their photo it is reading only: no tour code maps to the folder and uploads are still refused"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 2: a player with another tour keeps their photo the retired folder is read last, after every active folder, on every tour"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 2: a player with another tour keeps their photo the shared avatar resolver hands that photo on, behind a stored photo"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing a failed read leaves every name as it was, and the player page still answers not found"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing season recap card list: the name stays as plain text, the other player still opens"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing season recap hybrid card list: the name stays as plain text, the other player still opens"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing season recap hybrid points list: the name stays as plain text, the other player still opens"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing season recap points list: the name stays as plain text, the other player still opens"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing upcoming field hybrid your players: the name shows and a tap goes nowhere"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing upcoming field your players: the name shows and a tap goes nowhere"
+  },
+  {
+   "file": "src/test/tourRetirement.test.tsx",
+   "name": "tour retirement and real English labels holds no LIV metadata and omits it from active lists and overview/picker chips"
+  }
+ ],
+ "gone": [
+  {
+   "file": "src/test/tourRetirement.test.tsx",
+   "name": "tour retirement and real English labels retains LIV metadata but omits it from active lists and overview/picker chips"
+  }
+ ],
+ "net": 10
+}
