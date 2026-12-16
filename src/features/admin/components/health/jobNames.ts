@@ -53,7 +53,7 @@ const JOBS: Record<string, JobName> = {
   'refresh-watch-editorial-picks-weekly': { name: 'Watch editorial picks', what: 'Asks AI to write blurbs for the Watch, Clip and Video of the Week picks.' },
   'refresh-whs-handicap-distribution': { name: 'Handicap distribution', what: 'Recalculates how members\' handicap indexes are spread, for the percentile shown on profiles.' },
   'score-predictions-daily': { name: 'Prediction scoring', what: 'Grades pre-tournament predictions for every finished tournament against the final leaderboard.' },
-  'scrape-tour-rankings-euro-daily': { name: 'DP World rankings', what: 'Fetches the latest Race to Dubai standings from the DP World Tour\'s own feed.' },
+  'scrape-tour-rankings-euro-daily': { name: 'DP World rankings', what: 'Fetches the latest Race to Dubai standings from the DP World Tour\'s rankings page.' },
   'select-review-of-week': { name: 'Review of the week', what: 'Picks the most detailed course review of the last 30 days as review of the week.' },
   'snapshot-friend-leaderboard-daily': { name: 'Friends leaderboard snapshot', what: 'Saves each member\'s friends handicap leaderboard ranks daily so rank changes can be shown.' },
   'snapshot-player-statistics': { name: 'Monthly player stats snapshot', what: 'Saves a copy of tour players\' season statistics for the long-term record.' },

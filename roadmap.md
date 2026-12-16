@@ -1,7 +1,7 @@
 # Brief 210 — DP World standings from the rankings page
 - [x] §1 fetch, extraction, season guard; §3 brief210.test.ts (32); deployed; §4 both runs stored (2027 128 rows, 2026 221 rows, McIlroy first); overview checked on screen.
 - [x] Four quarters, each JSON committed alone: 14,945 / 1,175 → 14,977 / 1,176, 0 failing, sole delta brief210 +32/+1.
-- [ ] §2 Ben: a failed run writes an admin_notifications row, but no admin screen reads that table (true of the vault-delete alert too). Rule how it should be shown; see .lovable/reports/brief210/report.md.
+- [x] §2 ruled 16 Dec: alert write stays; Ben surfaces a stale tour by his own SQL; nothing more built. Health job description reworded to "rankings page".
 
 # Briefs 208, 208 addendum and 209 — one four-quarter run covers all three
 - [x] Brief 208 §1–§11 built (f337df2c5f); nearby checks 3,991 / 268, 0 failing.
