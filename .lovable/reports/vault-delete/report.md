@@ -34,4 +34,4 @@ Both begin "[Placeholder" and a check fails if they stop doing so before Ben's w
 - Passwords left behind before today are not found by this; that is `06-vault-read-only.sql`.
 - No count on admin Health; the admin notification is the alert.
 - The notice type belongs to no notification category, so no switch mutes it. It is a service message.
-- Not exercised against the live vault: a real failure cannot be produced on demand. The behaviour is checked with a stand-in vault (`src/test/vaultDeletionRetry.test.ts`, 26 checks).
+- Not exercised against the live vault: a real failure cannot be produced on demand. The behaviour is checked with a stand-in vault (`src/test/vaultDeletionRetry.test.ts`, 25 checks).
