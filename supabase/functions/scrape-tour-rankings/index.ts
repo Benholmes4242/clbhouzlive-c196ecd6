@@ -1,14 +1,25 @@
 import { corsFor } from '../_shared/cors.ts';
 import { pickSeasonYear, type SeasonYearEvent } from './seasonYear.ts';
 import { refreshPreviousSeasonIfStale, type FinalEventRow } from './finalRefresh.ts';
+import {
+  extractInitialRankingData, fetchRankingsPage, findMainGroup, mapRankingRows, rankingsPageUrl, seasonMismatch,
+  type FeedPayload,
+} from './rankingsPage.ts';
+import { recordRankingsFailure } from './failureAlert.ts';
 /**
  * scrape-tour-rankings - DP World Tour (Race to Dubai) season rankings ingest.
  *
- * Source: the tour's own JSON feed
- *   GET https://www.europeantour.com/api/sportdata/Rankings/Tour/{tourId}/Season/{year}
- * No auth. Cache-Control max-age ~89s, so the feed is materially fresher than
- * the old daily HTML scrape (which stopped working entirely once the rankings
- * table moved to client-side rendering).
+ * Source (Brief 210): the tour's public rankings page, which carries the
+ * payload its withdrawn JSON feed used to return.
+ *   GET https://www.europeantour.com/dpworld-tour/rankings?season={year}
+ *   <script id="__NEXT_DATA__"> -> props.pageProps.initialRankingData
+ * No auth, no cookie; sent with our own agent string and Accept text/html.
+ * Fetch, extraction and row mapping live in rankingsPage.ts. Guards, in
+ * order, each writing nothing: HTTP status; __NEXT_DATA__ present; valid
+ * JSON; initialRankingData present; payload Season equals the season asked
+ * for; a group with MainGroup: true (never a hard-coded id); the 50-row
+ * floor; every row complete. A failed run also raises one admin
+ * notification (failureAlert.ts).
  *
  * Writes ASCII only. The previous parser emitted arrow glyphs into
  * tour_season_rankings.position_change, which broke parseInt on the client.
@@ -32,9 +43,9 @@ import { refreshPreviousSeasonIfStale, type FinalEventRow } from './finalRefresh
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-/** Tour ids on the europeantour.com sportdata feed. 1 = DP World Tour. */
-const TOUR_FEED: Record<string, { feedTourId: number; tourCode: string }> = {
-  euro: { feedTourId: 1, tourCode: "euro" },
+/** The tour's path on europeantour.com, whose rankings page is the source. */
+const TOUR_FEED: Record<string, { brand: string; tourCode: string }> = {
+  euro: { brand: "dpworld-tour", tourCode: "euro" },
 };
 
 /**
@@ -43,47 +54,6 @@ const TOUR_FEED: Record<string, { feedTourId: number; tourCode: string }> = {
  * would still clear while catching any structural change to the payload.
  */
 const MIN_MAPPED_ROWS = 50;
-
-interface FeedRankingGroup {
-  Group: number;
-  CurrentRank: number | null;
-  RankMoved?: number | null;
-  CurrentPoints?: number | null;
-  EventsPlayed?: number | null;
-  EventWins?: number | null;
-}
-
-interface FeedPlayer {
-  PlayerId?: number;
-  FirstName?: string | null;
-  LastName?: string | null;
-  CountryCode?: string | null;
-  RankingGroups?: FeedRankingGroup[];
-}
-
-interface FeedPayload {
-  LastUpdated?: string;
-  LastEventId?: number;
-  LastEventName?: string;
-  Groups?: Array<{ Group: number; Name?: string; MainGroup?: boolean }>;
-  Players?: FeedPlayer[];
-}
-
-interface MappedRow {
-  player_name: string;
-  player_id: string | null;
-  tour_code: string;
-  season_year: number;
-  position: number;
-  position_change: string;
-  points: number | null;
-  tournaments_played: number | null;
-  country: string | null;
-  wins: number | null;
-  scraped_at: string;
-  updated_at: string;
-}
-
 
 type ScrapeOutcome =
   | { ok: true; result: Record<string, unknown> }
@@ -101,39 +71,34 @@ function failed(message: string, extra?: Record<string, unknown>): ScrapeOutcome
  * delete-then-insert replace cannot differ between them.
  */
 // deno-lint-ignore no-explicit-any
-async function scrapeSeason(supabase: any, config: { feedTourId: number; tourCode: string }, tour: string, season: number, urlOverride?: string): Promise<ScrapeOutcome> {
-  const url =
-    urlOverride ??
-    `https://www.europeantour.com/api/sportdata/Rankings/Tour/${config.feedTourId}/Season/${season}`;
+async function scrapeSeason(supabase: any, config: { brand: string; tourCode: string }, tour: string, season: number, urlOverride?: string): Promise<ScrapeOutcome> {
+  const url = urlOverride ?? rankingsPageUrl(config.brand, season);
 
   // ---- Guard 1: HTTP status -------------------------------------------
   console.log(`[scrape-tour-rankings] Fetching ${url}`);
-  const response = await fetch(url, {
-    headers: {
-      // NOT a spoofed browser UA: Akamai returns 403 to a Chrome UA arriving
-      // from a datacenter IP. A plain, honest agent string is served 200.
-      "User-Agent": "clbhouz-rankings-sync/1.0 (+https://clbhouz.com)",
-      Accept: "application/json",
-    },
-  });
-  const raw = await response.text();
-  console.log(`[scrape-tour-rankings] status=${response.status} bytes=${raw.length}`);
-  if (!response.ok) {
-    return failed(`Failed to fetch rankings feed: HTTP ${response.status}`, {
+  const { status, ok, raw } = await fetchRankingsPage(url);
+  console.log(`[scrape-tour-rankings] status=${status} bytes=${raw.length}`);
+  if (!ok) {
+    return failed(`Failed to fetch rankings page: HTTP ${status}`, {
       bytes: raw.length,
     });
   }
 
-  // ---- Guard 2: valid JSON --------------------------------------------
-  let payload: FeedPayload;
-  try {
-    payload = JSON.parse(raw) as FeedPayload;
-  } catch {
-    return failed("Rankings feed did not return valid JSON", { bytes: raw.length });
+  // ---- Guard 2: the page carries the payload, as valid JSON ------------
+  const extracted = extractInitialRankingData(raw);
+  if (!extracted.ok) {
+    return failed(extracted.message, { bytes: raw.length });
+  }
+  const payload: FeedPayload = extracted.payload;
+
+  // ---- Guard 2b: it is the season asked for -----------------------------
+  const wrongSeason = seasonMismatch(payload, season);
+  if (wrongSeason) {
+    return failed(wrongSeason, { bytes: raw.length });
   }
 
   // ---- Guard 3: main group present ------------------------------------
-  const mainGroup = payload.Groups?.find((g) => g.MainGroup === true)?.Group;
+  const mainGroup = findMainGroup(payload);
   if (mainGroup == null) {
     return failed("No group in the payload carries MainGroup: true", {
       groups: (payload.Groups ?? []).map((g) => g.Group),
@@ -154,44 +119,9 @@ async function scrapeSeason(supabase: any, config: { feedTourId: number; tourCod
 
   // ---- Map ------------------------------------------------------------
   const now = new Date().toISOString();
-  const rows: MappedRow[] = [];
-  // Feed first/last kept per row so pass 2 can match on discrete fields.
-  const feedNames: Array<{ first: string; last: string }> = [];
-  let skippedNoMainGroup = 0;
-  let skippedNullRank = 0;
-
-  for (const p of feedPlayers) {
-    const entry = (p.RankingGroups ?? []).find((g) => g.Group === mainGroup);
-    // Swing-only players carry no main-group entry: not on the Race to Dubai.
-    if (!entry) {
-      skippedNoMainGroup++;
-      continue;
-    }
-    if (entry.CurrentRank == null) {
-      skippedNullRank++;
-      continue;
-    }
-    const first = (p.FirstName ?? "").trim();
-    const last = (p.LastName ?? "").trim();
-    const name = `${first} ${last}`.replace(/\s+/g, " ").trim();
-    const moved = Number.isFinite(Number(entry.RankMoved)) ? Number(entry.RankMoved) : 0;
-    feedNames.push({ first, last });
-    rows.push({
-      player_name: name,
-      player_id: name ? matchPlayer(name, playerMap) : null,
-      tour_code: config.tourCode,
-      season_year: season,
-      position: Math.trunc(entry.CurrentRank),
-      // Verbatim: see the sign note in the file header.
-      position_change: String(moved),
-      points: entry.CurrentPoints == null ? null : Number(entry.CurrentPoints),
-      tournaments_played: entry.EventsPlayed == null ? null : Math.trunc(entry.EventsPlayed),
-      country: p.CountryCode ?? null,
-      wins: entry.EventWins == null ? null : Math.trunc(entry.EventWins),
-      scraped_at: now,
-      updated_at: now,
-    });
-  }
+  const { rows, feedNames, skippedNoMainGroup, skippedNullRank } = mapRankingRows(feedPlayers, mainGroup, {
+    tourCode: config.tourCode, season, now, match: (name) => matchPlayer(name, playerMap),
+  });
 
   const matchedPass1 = rows.filter((r) => r.player_id).length;
 
@@ -375,6 +305,7 @@ Deno.serve(async (req) => {
 
     const main = await scrapeSeason(supabase, config, tour, season, urlOverride);
     if (!main.ok) {
+      await recordRankingsFailure(supabase, { tour, season, message: main.message, extra: main.extra });
       return new Response(JSON.stringify({ error: main.message, ...(main.extra ?? {}) }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -416,6 +347,9 @@ Deno.serve(async (req) => {
           scrape: (prev) => scrapeSeason(supabase, config, tour, prev),
         });
         const r = outcome.result;
+        if (outcome.refreshed && r && !r.ok) {
+          await recordRankingsFailure(supabase, { tour, season: outcome.season, message: r.message, extra: r.extra });
+        }
         previousSeason = {
           season: outcome.season,
           refreshed: outcome.refreshed && !!r?.ok,
