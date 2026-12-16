@@ -19,8 +19,6 @@
 .ct118-list-divider + [data-ct118-unranked] { margin-top:8px; }
 .ct118-fact-icon { width:48px; height:48px; flex:none; border-radius:16px; background:#232329; display:grid; place-items:center; color:rgba(248,250,252,.8); }
 .ct118-hero-title { display:flex; align-items:baseline; gap:10px; clamp:2; }
-/* Brief 208 §11: the rank and name are inline spans inside a -webkit-box clamp, so flex:none did nothing and they ran together ("#84Moortown"). */
-.ct118-hero-rank { flex:none; margin-right:.28em; font-weight:700; font-variant-numeric:tabular-nums; }
 .ct118-hero-venue b { color:var(--ov48-ink); font-weight:600; }
 @media(max-width:359px) { .ct118-tile b { font-size:20px; } }
 

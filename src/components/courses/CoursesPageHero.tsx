@@ -146,7 +146,6 @@ function CoursesPageHeroInner() {
         <div className="cp82-hero" data-ct118-hero>
           {kicker ? <div className="ov48-kicker">{kicker}</div> : null}
           <h1 className="ov48-title ct118-hero-title" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-            {hero.list_rank != null ? <span className="ct118-hero-rank" data-ct118-rank>#{hero.list_rank}</span> : null}
             <span>{names?.short}</span>
           </h1>
           {names?.venue ? (
