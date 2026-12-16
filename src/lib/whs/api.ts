@@ -363,7 +363,7 @@ export async function fetchHandicapHistory(
   // Union snapshots with score-derived history.
   //
   // whs_handicap_snapshots only records explicit handicap-change events from
-  // our daily sync, so a freshly-connected user has just 1 row — not enough
+  // our scheduled sync (every 6 hours), so a freshly-connected user has just 1 row — not enough
   // to draw a chart. whs_scores.handicap_index_at_time captures the user's
   // handicap at the time each round was played, giving us a dense historical
   // dataset going back to their first EG round.
