@@ -20,8 +20,19 @@ export function ccConnectChange(c: { n: number; prev_n: number; median_hours: nu
   return { text: `${faster ? '↘' : '↗'} ${ccHours(Math.abs(c.median_hours - c.prev_median_hours))}`, tone: faster ? 'up' : 'dn' };
 }
 export function ccShare(value: number, total: number): number { return total > 0 ? Math.round(value / total * 100) : 0; }
-export function ccBodyChip(body: string, live: boolean) {
-  return live ? 'LIVE' : ['Scottish Golf', 'Golf Ireland', 'Wales Golf'].includes(body) ? 'IN TALKS' : ['USGA', 'FFGolf'].includes(body) ? 'IN PLAY' : '';
+/** Where clbhouz actually stands with a handicap body: one scale, the same for
+ * every body, each step a fact that can be checked. A body moves up only when
+ * that step has happened; nothing here may read as further along than it is,
+ * because these labels end up in decks and screenshots. A body with no entry
+ * carries no label: there is no record of its position either way. */
+export const CC_BODY_POSITIONS = ['NO CONTACT', 'IN CONVERSATION', 'AGREEMENT DRAFTED', 'SIGNED', 'LIVE'] as const;
+export type CcBodyPosition = typeof CC_BODY_POSITIONS[number];
+export const CC_BODY_POSITION: Readonly<Record<string, CcBodyPosition>> = {
+  'Scottish Golf': 'IN CONVERSATION', 'Golf Ireland': 'IN CONVERSATION', 'Wales Golf': 'IN CONVERSATION',
+  USGA: 'IN CONVERSATION', FFGolf: 'IN CONVERSATION',
+};
+export function ccBodyChip(body: string, live: boolean): CcBodyPosition | '' {
+  return live ? 'LIVE' : CC_BODY_POSITION[body] ?? '';
 }
 export function ccCoverage(data: CommandCentreV2['coverage']) {
   const live = data.filter(x => x.live && x.body !== 'Not known');

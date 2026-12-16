@@ -33,7 +33,7 @@ export function HowSection({ onGetApp }: { onGetApp: (e: React.MouseEvent) => vo
 const FAQS: [string, string][] = [
   ['Is clbhouz free?', 'Yes. clbhouz is free to download and free to use, on iPhone and Android.'],
   ['Do I need a handicap to join?', 'No. You can post rounds, photos, video and reviews, follow golfers, creators and clubs, and look up any course without one. If you have an official handicap you can connect it whenever you like, and your rounds will arrive on their own, scored hole by hole.'],
-  ['Which handicap can I connect?', 'Today you can connect an England Golf handicap, the one you use in MyEG, iPlay or iGolf. France and the United States are coming next, with more countries to follow.'],
+  ['Which handicap can I connect?', "You can connect an England Golf handicap - the one you use in MyEG, iPlay or iGolf. Other countries aren't available yet. You can join the list for yours in the app and we'll let you know if and when that changes."],
   ['Can my golf club or business join?', 'Yes. Clubs, coaches, pros, resorts and brands get a free business profile that golfers can follow, with news, events and offers posted straight into their feed. Tee times and lessons are coming next.'],
   ['I make golf videos. Is clbhouz for me?', 'Yes. Creator profiles put your videos on the course and hole they were filmed on, beside your real rounds, so golfers who are about to play that course find you.'],
   ['How do you know how a course really plays?', "From real rounds. Every round shared on clbhouz is scored hole by hole, so once enough golfers have played a course we can show which hole actually costs the most shots, not just what the scorecard's stroke index says."],

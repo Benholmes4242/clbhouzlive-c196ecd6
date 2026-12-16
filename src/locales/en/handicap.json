@@ -249,7 +249,7 @@
       "seatReadOnly": "Read only",
       "seatEncrypted": "Password encrypted",
       "seatDisconnect": "Disconnect any time",
-      "seatCountries": "{{live}} is available now. {{count}} more countries are not available yet.",
+      "seatCountries": "Join the list for your country and we’ll let you know if and when it goes live.",
       "readoutBandBaseline": "{{median}} is what golfers off {{hcp}} typically shoot here, par {{par}}.",
       "readoutAllBaseline": "{{median}} is what golfers here typically shoot, par {{par}}.",
       "readoutCost": "The {{hole1}}, {{hole2}} and {{hole3}} cost them most: {{value1}}, {{value2}} and {{value3}} {{ending}}",
@@ -296,7 +296,7 @@
       "trustStep2Line": "We never post, change or delete a score. Your handicap stays exactly where it is.",
       "trustStep3Title": "Yours to take back",
       "trustStep3Line": "Your password is kept encrypted and only used to sync. Disconnect any time and it is deleted.",
-      "endLine": "Works with official handicaps. {{live}} is available now. {{count}} more countries are not available yet."
+      "endLine": "Works with official handicaps."
     },
     "rings": {
       "label": "Which holes cost you",
@@ -306,9 +306,6 @@
       "par5": "Par 5s",
       "holes": "{{n}} holes",
       "example": "Example profile - {{rounds}} rounds"
-    },
-    "country": {
-      "sub": "We connect to your governing body directly."
     },
     "sync": {
       "kicker": "Connecting",

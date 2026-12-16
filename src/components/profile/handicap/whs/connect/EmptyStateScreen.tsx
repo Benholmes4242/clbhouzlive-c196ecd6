@@ -13,7 +13,6 @@ import { readMyProfileFor } from '@/lib/profiles/profileReads';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { resolveDisplayHandicap } from '@/lib/handicap/resolveHandicap';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { connectReach } from '@/lib/whs/connectReach';
 import { Button } from '@/components/ui/button';
 import { FONT } from './designTokens';
 import { FooterBar, Stage } from './Primitives';
@@ -151,7 +150,6 @@ export const EmptyStateScreen: React.FC<Props> = ({ onPickCountry, onDecline, la
     viewed.current = true;
     analyticsEvents.track('connect_intro_viewed', { h0: h });
   }, [settled, h]);
-  const { live, count } = connectReach();
   const cta = () => {
     analyticsEvents.track('connect_intro_cta', { h, place: 'footer', circle_shown: circleShown });
     onPickCountry();
@@ -198,7 +196,7 @@ export const EmptyStateScreen: React.FC<Props> = ({ onPickCountry, onDecline, la
           <CircleList rows={rows} />
         </section> : null}
         <div className="connect-seat-pills"><HybridTiles cells={trust} /></div>
-        <div className="connect-seat-countries">{t('whsConnect.intro.seatCountries', { live, count, defaultValue: `${live} is available now. ${count} more countries are not available yet.` })}</div>
+        <div className="connect-seat-countries">{t('whsConnect.intro.seatCountries', { defaultValue: "Join the list for your country and we\u2019ll let you know if and when it goes live." })}</div>
       </>}
     </div>
     <div style={{ height: 28 }} />

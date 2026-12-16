@@ -1,0 +1,8 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+1-first-sign-in docW 375 vw 375 over [] clipped []
+1b-first-sign-in-sheet docW 375 vw 375 over [] clipped [['connect-country-live-kicker', 'England Golf · iGolf · iPlay', 206, 187, 16, 16], ['', 'Fédération Française de Golf', 155, 138, 18, 18], ['sr-only', 'Close', 41, 1, 24, 1]]
+1c-first-sign-in-sheet-all docW 375 vw 375 over [] clipped [['connect-country-live-kicker', 'England Golf · iGolf · iPlay', 206, 187, 16, 16], ['', 'Fédération Française de Golf', 155, 138, 18, 18], ['', 'Federação Portuguesa de Golfe', 171, 138, 18, 18], ['', 'Federación Española de Golf', 155, 138, 18, 18], ['sr-only', 'Close', 41, 1, 24, 1]]
+2-countries docW 375 vw 375 over [] clipped []
+2b-countries-all docW 375 vw 375 over [] clipped []
+3-waiting docW 375 vw 375 over [] clipped []
+4-intro docW 375 vw 375 over [] clipped []

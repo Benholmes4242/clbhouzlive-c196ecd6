@@ -36,9 +36,6 @@
       "holes": "{{n}} holes",
       "example": "Example profile - {{rounds}} rounds"
     },
-    "country": {
-      "sub": "We connect to your governing body directly."
-    },
     "sync": {
       "kicker": "Connecting",
       "headline": "Pulling your record.",

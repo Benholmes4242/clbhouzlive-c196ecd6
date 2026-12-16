@@ -24,9 +24,9 @@ export function copyFor(countryId: string) {
   const c = LIVE_COUNTRIES.find((x) => x.id === countryId);
   if (!c) return null;
   return {
-    title: `${c.name} is open`,
+    title: `${c.name} is now available on clbhouz`,
     message: `You can now connect your ${c.body} handicap.`,
-    subject: `${c.name} is open on clbhouz`,
+    subject: `${c.name} is now available on clbhouz`,
     link: `${EMAIL_ORIGIN}${CONNECT_PATH}`,
     country: c,
   };

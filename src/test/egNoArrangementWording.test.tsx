@@ -9,6 +9,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CountryScreen } from '@/components/profile/handicap/whs/connect/CountryScreen';
 import { WelcomeHandicap } from '@/features/onboarding/WelcomeHandicap';
 import { WHS_COUNTRIES } from '@/lib/whs/whsCountries';
+import { FaqSection } from '@/pages/gate/home/HomeSections';
+import { copyFor } from '../../supabase/functions/notify-handicap-waitlist/selection';
+import { CC_BODY_POSITIONS, CC_BODY_POSITION, ccBodyChip } from '@/features/admin/pages/cc3Rules';
+import enHandicap from '@/locales/en/handicap.json';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'member' }, loading: false }) }));
@@ -48,5 +52,37 @@ describe('handicap bodies: available now or not available yet, nothing implied',
   });
   it.each(FLOW)('%s says nothing of an agreement, a partnership or records being opened', (file) => {
     expect(readFileSync(file, 'utf8')).not.toMatch(/partnership|agreed|coming soon|opened|open now|not open yet|straight from|on the way/i);
+  });
+
+  const BANNED = /partnership|agreed|coming (soon|next)|opened|\bopen\b|straight from|on the way|to follow|once it/i;
+  it('the connect intro says one thing: join the list, if and when', () => {
+    expect(enHandicap.whsConnect.intro.seatCountries).toBe('Join the list for your country and we\u2019ll let you know if and when it goes live.');
+    const screenSource = readFileSync('src/components/profile/handicap/whs/connect/EmptyStateScreen.tsx', 'utf8');
+    expect(screenSource).not.toMatch(/available now|more countries|connectReach/);
+    expect(JSON.stringify(enHandicap.whsConnect.intro)).not.toMatch(/available now|more countries/);
+  });
+  it('the public homepage answer names England only and promises nothing', () => {
+    const { container } = render(<FaqSection />);
+    const button = [...container.querySelectorAll('.qa button')].find(x => x.textContent === 'Which handicap can I connect?') as HTMLElement;
+    const answer = container.querySelector(`#${button.getAttribute('aria-controls')}`)?.textContent ?? '';
+    expect(answer).toContain('if and when');
+    expect(answer).not.toMatch(BANNED);
+    for (const c of notYet) expect(answer, c.name).not.toContain(c.name);
+  });
+  it('the waiting-list notification and email say available, never open', () => {
+    const copy = copyFor('gb-eng')!;
+    expect(copy.title).toBe('England is now available on clbhouz');
+    expect(copy.subject).toBe('England is now available on clbhouz');
+    expect(`${copy.title} ${copy.subject} ${copy.message}`).not.toMatch(BANNED);
+  });
+  it.each(['en', 'en-XA', 'de', 'es', 'ja', 'ko'])('%s stores no line saying clbhouz connects to a body directly', (locale) => {
+    expect(readFileSync(`src/locales/${locale}/handicap.json`, 'utf8')).not.toMatch(/governing body directly/i);
+  });
+  it('admin labels use one scale and put no unsigned body past in conversation', () => {
+    expect([...CC_BODY_POSITIONS]).toEqual(['NO CONTACT', 'IN CONVERSATION', 'AGREEMENT DRAFTED', 'SIGNED', 'LIVE']);
+    for (const body of ['Scottish Golf', 'Golf Ireland', 'Wales Golf', 'USGA', 'FFGolf']) expect(ccBodyChip(body, false), body).toBe('IN CONVERSATION');
+    for (const position of Object.values(CC_BODY_POSITION)) expect(position).not.toBe('LIVE');
+    expect(ccBodyChip('England Golf', true)).toBe('LIVE');
+    expect(readFileSync('src/features/admin/pages/cc3Rules.ts', 'utf8')).not.toMatch(/IN TALKS|IN PLAY/);
   });
 });
