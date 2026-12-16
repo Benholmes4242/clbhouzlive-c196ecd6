@@ -69,7 +69,7 @@ describe('CONTENT_V3_3 Tour data tab', () => {
     const { container } = mount();
     await screen.findByText('Eugenio Chacarra');
     const chips = within(container.querySelector('[data-section="tours"]') as HTMLElement).getAllByRole('button');
-    expect(chips.map((c) => c.textContent)).toEqual(['DP World 3', 'LPGA 2', 'LIV 1']);
+    expect(chips.map((c) => c.textContent)).toEqual(['DP World 3', 'LPGA 2']);
     expect(screen.queryByRole('button', { name: /^All/ })).toBeNull();
     expect(chips[0].getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByText('Nelly Korda')).toBeNull();

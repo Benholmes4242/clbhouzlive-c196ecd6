@@ -38,6 +38,17 @@ import { PRO_TOUR_CHIPS } from '@/features/pro-verification/proRules';
 import { byTourEntries, rankingTourLabel } from '@/features/admin/lib/tourDataDisplay';
 import { jobName } from '@/features/admin/components/health/jobNames';
 import { resetRetiredOnlyPlayers, retiredOnlyPlayerIds, withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
+import React from 'react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { retiredPhotoFolders } from '../../supabase/functions/_shared/tourRetirement';
+import { getPlayerHeadshotCandidates, getPlayerHeadshotUrl, PLAYER_SILHOUETTE_URL } from '@/utils/playerHeadshot';
+import { resolvePlayerAvatarCandidates } from '@/features/tourhub/_shared/resolvePlayerAvatar';
+import { RecapCardList, RecapStandings } from '@/features/tourhub/components/overview-v3/SeasonRecapSections';
+import { HybridRecapCards, HybridRecapStandings } from '@/features/tourhub/components/overview-v3/OverviewHybridRecap';
+import { YourUpcomingPlayers } from '@/features/tourhub/components/overview-v3/UpcomingOverviewSections';
+import { HybridYourPlayers } from '@/features/tourhub/components/overview-v3/OverviewHybridUpcoming';
+import type { SeasonRecapData } from '@/features/tourhub/components/overview-v3/useSeasonRecap';
 
 const ROOT = process.cwd();
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -321,3 +332,99 @@ describe('Brief 212 §3: server functions refuse LIV without a request or a writ
     expect(read('supabase/functions/_shared/tourSlug.ts')).toContain("from './tourRetirement.ts'");
   });
 });
+
+describe('Brief 212 ruling 2: a player with another tour keeps their photo', () => {
+  const folderOf = (url: string) => decodeURIComponent(url.split('/').slice(-2)[0]);
+  const retired = retiredPhotoFolders();
+
+  it('the retired folder is read last, after every active folder, on every tour', () => {
+    expect(retired).toHaveLength(1);
+    for (const tour of ['pga', 'euro', 'EURO', 'lpga', 'pgad', 'champ']) {
+      const folders = getPlayerHeadshotCandidates('Jon Rahm', tour).map(folderOf);
+      expect(folders, tour).toEqual(['PGA Tour', 'DP World Tour', 'Korn Ferry', 'PGA Champions', 'LPGA'].sort((x, y) => folders.indexOf(x) - folders.indexOf(y)).concat(retired));
+      expect(folders.slice(0, -1).some(folder => retired.includes(folder)), tour).toBe(false);
+    }
+    const last = getPlayerHeadshotCandidates('Jon Rahm', 'euro').at(-1) as string;
+    expect(last.endsWith(`/${retired[0]}/Jon%20Rahm.webp`)).toBe(true);
+  });
+
+  it('the shared avatar resolver hands that photo on, behind a stored photo', () => {
+    const list = resolvePlayerAvatarCandidates({ name: 'Jon Rahm', photoUrl: 'https://x.test/own.webp', tourSlug: 'euro' });
+    expect(list[0]).toBe('https://x.test/own.webp');
+    expect(folderOf(list.at(-1) as string)).toBe(retired[0]);
+  });
+
+  it('it is reading only: no tour code maps to the folder and uploads are still refused', () => {
+    for (const code of retiredTourCodes()) expect(getPlayerHeadshotUrl('Jon Rahm', code)).toBe(PLAYER_SILHOUETTE_URL);
+    const source = read('src/utils/playerHeadshot.ts');
+    expect((source.match(/retiredPhotoFolders\(\)/g) ?? []).length).toBe(1);
+    expect(NAMED.test(source)).toBe(false);
+    for (const name of ['upload-player-headshot', 'manage-player-headshot']) {
+      const fn = read(`supabase/functions/${name}/index.ts`);
+      expect(fn, name).toContain('refuseRetiredTour(');
+      expect(fn, name).not.toContain('retiredPhotoFolders');
+    }
+  });
+});
+
+describe('Brief 212 ruling 3: recap and upcoming-field names of a LIV-only player open nothing', () => {
+  beforeEach(() => {
+    cleanup(); resetRetiredOnlyPlayers(); playersRead.fail = false; playersRead.calls = 0; playersRead.asked = [];
+    playersRead.rows = [{ id: 'gooch', tour_codes: ['LIV'] }, { id: 'rahm', tour_codes: ['LIV', 'EURO'] }];
+  });
+  const Where = () => <output data-where>{useLocation().pathname}</output>;
+  const mount = (node: React.ReactNode) => render(<MemoryRouter initialEntries={['/start']}>{node}<Where /></MemoryRouter>);
+  const where = (c: HTMLElement) => c.querySelector('[data-where]')?.textContent;
+  const data = {
+    events: 40, winners: 30, maxWins: 3, mostWinsSurname: 'Rahm', tiedLeaders: 1,
+    standings: [
+      { position: 1, name: 'Jon Rahm', playerId: 'rahm', points: 3000 },
+      { position: 2, name: 'Talor Gooch', playerId: 'gooch', points: 2000 },
+    ],
+    standingsSource: null, cardLine: { label: 'Cards', n: 2 },
+    cardEarners: [
+      { name: 'Jon Rahm', initialName: 'J. Rahm', playerId: 'rahm', age: null },
+      { name: 'Talor Gooch', initialName: 'T. Gooch', playerId: 'gooch', age: null },
+    ],
+  } as unknown as SeasonRecapData;
+  const field = [{ id: 'rahm', name: 'Jon Rahm' }, { id: 'gooch', name: 'Talor Gooch' }];
+
+  it.each([
+    ['points list', <RecapStandings tour="euro" data={data} />],
+    ['card list', <RecapCardList tour="euro" data={data} />],
+    ['hybrid points list', <HybridRecapStandings tour="euro" data={data} />],
+    ['hybrid card list', <HybridRecapCards tour="euro" data={data} />],
+  ] as const)('season recap %s: the name stays as plain text, the other player still opens', async (_label, node) => {
+    const { container } = mount(node);
+    await waitFor(() => expect(container.querySelector('button[aria-label="Talor Gooch"]')).toBeNull());
+    expect(container.textContent).toContain('Gooch');
+    expect(where(container)).toBe('/start');
+    const other = container.querySelector('button[aria-label="Jon Rahm"]') as HTMLElement;
+    expect(other).not.toBeNull();
+    fireEvent.click(other);
+    expect(where(container)).toContain('rahm');
+  });
+
+  it.each([
+    ['your players', <YourUpcomingPlayers member followed={new Set(['rahm', 'gooch'])} field={field} drawn={false} zone={null} />],
+    ['hybrid your players', <HybridYourPlayers followed={new Set(['rahm', 'gooch'])} field={field} drawn={false} zone={null} />],
+  ] as const)('upcoming field %s: the name shows and a tap goes nowhere', async (_label, node) => {
+    const { container } = mount(node);
+    await waitFor(() => expect(container.querySelectorAll('[data-inert-player]')).toHaveLength(1));
+    const inert = container.querySelector('[data-inert-player]') as HTMLElement;
+    expect(inert.textContent).toContain('Talor Gooch');
+    fireEvent.click(inert);
+    expect(where(container)).toBe('/start');
+    const other = [...container.querySelectorAll('button')].find(b => b.textContent?.includes('Jon Rahm') && !b.hasAttribute('data-inert-player')) as HTMLElement;
+    fireEvent.click(other);
+    expect(where(container)).toContain('rahm');
+  });
+
+  it('a failed read leaves every name as it was, and the player page still answers not found', async () => {
+    playersRead.fail = true;
+    const { container } = mount(<RecapStandings tour="euro" data={data} />);
+    await retiredOnlyPlayerIds();
+    expect(container.querySelector('button[aria-label="Talor Gooch"]')).not.toBeNull();
+  });
+});
+

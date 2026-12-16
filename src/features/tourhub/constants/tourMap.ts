@@ -23,8 +23,6 @@ export { activeTourCodes, isRetiredOnlyPlayer, isRetiredTourJob, retiredTourCode
 export type TourCode = 'pga' | 'EURO' | 'LPGA' | 'CHAMP' | 'PGAD';
 
 export interface TourMeta {
-  /** TEMPORARY with the string index below: read by one stale check only. */
-  retired?: boolean;
   label: string;
   short: string;
   pillCode: string;
@@ -32,10 +30,7 @@ export interface TourMeta {
   fg: string;
 }
 
-/* TEMPORARY (Brief 212): the string index only keeps two existing checks that
- * still read a removed entry compiling until Ben approves their replacement;
- * it adds no tour. Tighten back to Record<TourCode, TourMeta> afterwards. */
-export const TOUR_MAP: Record<TourCode, TourMeta> & Record<string, TourMeta> = {
+export const TOUR_MAP: Record<TourCode, TourMeta> = {
   pga: {
     label: 'PGA Tour',
     short: 'PGA Tour',

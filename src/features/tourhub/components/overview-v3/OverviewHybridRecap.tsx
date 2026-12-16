@@ -1,5 +1,6 @@
 /** Brief 48C overview adapters. Recap selection, freshness, reads and totals
  * stay in useSeasonRecap/seasonRecapRules; stale standings never supply a winner. */
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -49,18 +50,18 @@ export function HybridRecapFacts({ data }: { data: SeasonRecapData }) {
   return <HybridTiles cells={cells.map(c => ({ key: c.key, label: labels[c.key], value: c.value }))} />;
 }
 export function HybridRecapStandings({ tour, data, seasonOver = true }: { tour: TourId; data: SeasonRecapData; seasonOver?: boolean }) {
-  const { t } = useTranslation('tourhub'); const navigate = useNavigate(); const rows = (data.standings ?? []).slice(0, 5); if (!rows.length) return null;
+  const { t } = useTranslation('tourhub'); const navigate = useNavigate(); const retiredOnly = useRetiredOnlyPlayerIds(); const rows = (data.standings ?? []).slice(0, 5); if (!rows.length) return null;
   const columns = { '--ov48-columns': '28px minmax(0,1fr) auto auto', '--ov48-narrow-columns': '26px minmax(0,1fr) auto' } as CSSProperties;
   return <section data-recap-board><HybridHead eyebrow={raceNames[tour] ?? 'The points list'} title={pointsTitle(t as never, rows.map(r => ({ name: surname(r.name), points: r.points })), fmtPoints, seasonOver)} action="Full list ›" onAction={() => navigate(raceRoute(tour))} /><div className="ov48-card ov48-points-grid" style={columns}><div className="ov48-board-grid ov48-board-header"><span>POS</span><span>PLAYER</span><span data-recap-behind>BEHIND</span><span>PTS</span></div>{rows.map(r => {
     const country = (r as typeof r & { country?: string | null }).country;
-    const name = r.playerId ? <Button variant={null} size={null} className="ov48-recap-name" onClick={() => { if (!r.playerId) return; const route = playerRoute(r.playerId, { kind: 'tour-hub' }); navigate(route.to, { state: route.state }); }} aria-label={r.name}>{r.name}</Button> : <span className="ov48-name">{r.name}</span>;
+    const name = r.playerId && !retiredOnly.has(r.playerId) ? <Button variant={null} size={null} className="ov48-recap-name" onClick={() => { if (!r.playerId) return; const route = playerRoute(r.playerId, { kind: 'tour-hub' }); navigate(route.to, { state: route.state }); }} aria-label={r.name}>{r.name}</Button> : <span className="ov48-name">{r.name}</span>;
     return <div className="ov48-board-grid ov48-board-row" key={r.position} data-recap-row={r.position}><span className="ov48-board-pos">{r.position === 1 && seasonOver ? <Trophy size={13} className="ov48-gold" data-recap-trophy /> : r.position}</span><span className="ov48-who">{name}<BoardFlag country={country} /></span><span className="ov48-round" data-recap-behind>{r === rows[0] ? '—' : rows[0].points != null && r.points != null ? fmtPoints(rows[0].points - r.points) : ''}</span><span className="ov48-total">{r.points != null ? fmtPoints(r.points) : ''}</span></div>;
   })}</div></section>;
 }
 export function HybridRecapCards({ tour, data }: { tour: TourId; data: SeasonRecapData }) {
-  const { t } = useTranslation('tourhub'); const navigate = useNavigate(); if (!data.standings || !data.cardLine) return null;
+  const { t } = useTranslation('tourhub'); const navigate = useNavigate(); const retiredOnly = useRetiredOnlyPlayerIds(); if (!data.standings || !data.cardLine) return null;
   const young = youngestEarner(data.cardEarners); const list = data.cardEarners.slice(0, 12); const more = Math.max(0, data.cardEarners.length - 12);
-  return <section data-recap-cards><HybridHead eyebrow={data.cardLine.label.toUpperCase()} title={cardsTitle(t as never, data.cardLine.n, young?.age != null ? { name: surname(young.name), age: young.age } : null)} action="See all ›" onAction={() => navigate(raceRoute(tour))} /><div className="ov48-card ov48-recap-cards">{list.map((e, i) => { const cell = <><span>{i + 1}</span><b>{e.initialName}</b></>; return e.playerId ? <Button key={i} variant={null} size={null} className="ov48-recap-earner" data-recap-card={i + 1} aria-label={e.name} onClick={() => { if (!e.playerId) return; const route = playerRoute(e.playerId, { kind: 'tour-hub' }); navigate(route.to, { state: route.state }); }}>{cell}</Button> : <div key={i} className="ov48-recap-earner" data-recap-card={i + 1}>{cell}</div>; })}{more > 0 ? <Button variant={null} size={null} className="ov48-recap-more" onClick={() => navigate(raceRoute(tour))}>and {more} more ›</Button> : null}</div></section>;
+  return <section data-recap-cards><HybridHead eyebrow={data.cardLine.label.toUpperCase()} title={cardsTitle(t as never, data.cardLine.n, young?.age != null ? { name: surname(young.name), age: young.age } : null)} action="See all ›" onAction={() => navigate(raceRoute(tour))} /><div className="ov48-card ov48-recap-cards">{list.map((e, i) => { const cell = <><span>{i + 1}</span><b>{e.initialName}</b></>; return e.playerId && !retiredOnly.has(e.playerId) ? <Button key={i} variant={null} size={null} className="ov48-recap-earner" data-recap-card={i + 1} aria-label={e.name} onClick={() => { if (!e.playerId) return; const route = playerRoute(e.playerId, { kind: 'tour-hub' }); navigate(route.to, { state: route.state }); }}>{cell}</Button> : <div key={i} className="ov48-recap-earner" data-recap-card={i + 1}>{cell}</div>; })}{more > 0 ? <Button variant={null} size={null} className="ov48-recap-more" onClick={() => navigate(raceRoute(tour))}>and {more} more ›</Button> : null}</div></section>;
 }
 function HybridRecapRecord({ tour, year }: { tour: TourId; year: number }) {
   const { t } = useTranslation('tourhub'); const [open, setOpen] = useState(false); const query = useOurPickRecord(tour, year); const r = query.isError ? null : query.data;

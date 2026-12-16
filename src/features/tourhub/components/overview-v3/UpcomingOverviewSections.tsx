@@ -10,6 +10,7 @@
  * FIRST TEE is time only (24-hour, event zone, UTC fallback) and appears only
  * when the caller's kicker names the start day by weekday (startDayNamed),
  * passed from the same start-day decision the kicker renders. */
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import '@/styles/hybrid-hero.css';
 import '../../tournament-v2/sections/completedWeek.css';
 import { Trans, useTranslation } from 'react-i18next';
@@ -60,11 +61,13 @@ export function UpcomingFacts({ first, zone, field, purse, par, yards = null, st
 }
 export function YourUpcomingPlayers({ member, followed, field, drawn, zone }: { member: boolean; followed: Set<string>; field: UpcomingPlayer[]; drawn: boolean; zone: string | null }) {
   const { t } = useTranslation('tourhub'); const navigate = useNavigate();
+  /* Brief 212 ruling 3: a retired-only player's name shows and opens nothing. */
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const mine = followedUpcomingPlayers(member, followed, field, drawn);
   if (!mine.length) return null;
   return <section data-overview-your-players className="upcoming-block" style={{ paddingTop: 0 }}>
     <HeroSectionHead inset={false} eyebrow={t('overview.upcomingPlus.yourPlayers')} title={yourPlayersTitle(t as never, mine.length)} />
-    {mine.slice(0, 5).map(player => { const tee = drawn ? venueTee(player.teeTime, zone) : null; const target = playerRoute(player.id, { kind: 'tour-hub' }); return <Button variant="ghost" className="upcoming-player-row" key={player.id} onClick={() => navigate(target.to, { state: target.state })}><span className="upcoming-player-name"><span>{player.name}</span><i data-followed-star>★</i></span>{tee ? <span data-upcoming-tee className="upcoming-player-time">{tee.day} {tee.time}</span> : null}</Button>; })}
+    {mine.slice(0, 5).map(player => { const tee = drawn ? venueTee(player.teeTime, zone) : null; const target = playerRoute(player.id, { kind: 'tour-hub' }); return <Button variant="ghost" className="upcoming-player-row" key={player.id} data-inert-player={retiredOnly.has(player.id) ? '' : undefined} onClick={() => { if (retiredOnly.has(player.id)) return; navigate(target.to, { state: target.state }); }}><span className="upcoming-player-name"><span>{player.name}</span><i data-followed-star>★</i></span>{tee ? <span data-upcoming-tee className="upcoming-player-time">{tee.day} {tee.time}</span> : null}</Button>; })}
     {mine.length > 5 ? <div data-upcoming-more className="upcoming-more">{t('overview.upcomingPlus.more', { count: mine.length - 5 })}</div> : null}
   </section>;
 }

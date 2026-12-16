@@ -212,8 +212,8 @@ describe('Tour Overview correctness gates', () => {
   });
 
   it('uses the same full tour kicker grammar in both tournament lists', () => {
-    expect(['pga', 'euro', 'lpga', 'pgad', 'champ', 'liv'].map((tour) => fullTourLabel(tour))).toEqual([
-      'PGA TOUR', 'DP WORLD TOUR', 'LPGA TOUR', 'KORN FERRY TOUR', 'CHAMPIONS TOUR', 'LIV GOLF',
+    expect(['pga', 'euro', 'lpga', 'pgad', 'champ'].map((tour) => fullTourLabel(tour))).toEqual([
+      'PGA TOUR', 'DP WORLD TOUR', 'LPGA TOUR', 'KORN FERRY TOUR', 'CHAMPIONS TOUR',
     ]);
   });
 

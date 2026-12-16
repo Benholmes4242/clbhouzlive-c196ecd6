@@ -24,9 +24,8 @@ vi.mock('@/features/tourhub/hooks/useLiveTournaments', () => ({ useLiveTournamen
 afterEach(cleanup);
 
 describe('tour retirement and real English labels', () => {
-  it('retains LIV metadata but omits it from active lists and overview/picker chips', () => {
-    expect(TOUR_MAP.LIV.retired).toBe(true);
-    expect(TOUR_MAP.LIV.label).toBe('LIV Golf');
+  it('holds no LIV metadata and omits it from active lists and overview/picker chips', () => {
+    expect(Object.keys(TOUR_MAP)).not.toContain('LIV');
     expect(ACTIVE_TOUR_SLUGS).toEqual(['pga', 'lpga', 'euro', 'pgad', 'champ']);
     expect(TOUR_ROW_SLUGS).not.toContain('liv');
     expect(OVERVIEW_TOUR_ORDER).not.toContain('liv');

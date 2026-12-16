@@ -96,7 +96,7 @@ describe('tourIslandRules — captions and labels', () => {
     expect(TOUR_DISPLAY.pga).toBe('PGA Tour');
     expect(TOUR_DISPLAY.euro).toBe('DP World Tour');
     expect(TOUR_DISPLAY.pgad).toBe('Korn Ferry');
-    expect(TOUR_DISPLAY.liv).toBe('LIV Golf');
+    expect(TOUR_DISPLAY.liv).toBeUndefined();
   });
 
   it('builds the single-tour captions for each status', () => {

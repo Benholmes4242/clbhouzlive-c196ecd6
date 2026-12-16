@@ -1,3 +1,4 @@
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { picksEnabledForTour } from '../../_shared/picksEnabledForTour';
 import { overviewQueryReady, useOverviewBandReady } from './overviewShells';
 /**
@@ -134,6 +135,8 @@ export function RecapStandings({ tour, data }: { tour: TourId; data: SeasonRecap
      Heading and rows share one intrinsic points grid so only names shorten. */
   const { t } = useTranslation('tourhub');
   const navigate = useNavigate();
+  /* Brief 212 ruling 3: a retired-only player's name shows and opens nothing. */
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const rows = (data.standings ?? []).slice(0, 3);
   if (!rows.length) return null;
   return <section data-recap-board className="upcoming-block recap-block" style={{ paddingTop: 0 }}>
@@ -146,7 +149,7 @@ export function RecapStandings({ tour, data }: { tour: TourId; data: SeasonRecap
     </div>
     {rows.map((r) => <div key={r.position} className="recap-grid recap-row" data-recap-row={r.position}>
       <span className="recap-pos">{r.position === 1 ? <Trophy data-recap-trophy size={13} className="recap-trophy" aria-label="1" /> : r.position}</span>
-      {r.playerId
+      {r.playerId && !retiredOnly.has(r.playerId)
         ? <Button variant="ghost" className="recap-name" aria-label={r.name} onClick={() => { const target = playerRoute(r.playerId as string, { kind: 'tour-hub' }); navigate(target.to, { state: target.state }); }}>{r.name}</Button>
         : <span className="recap-name">{r.name}</span>}
       <span data-recap-behind className="recap-behind">{r === rows[0] ? '—' : rows[0].points != null && r.points != null ? fmtPoints(rows[0].points - r.points) : ''}</span>
@@ -158,6 +161,7 @@ export function RecapStandings({ tour, data }: { tour: TourId; data: SeasonRecap
 
 export function RecapCardList({ tour, data }: { tour: TourId; data: SeasonRecapData }) {
   const { t } = useTranslation('tourhub'); const navigate = useNavigate();
+  const retiredOnly = useRetiredOnlyPlayerIds();
   if (!data.standings || !data.cardLine) return null;
   const { n, label } = data.cardLine;
   const young = youngestEarner(data.cardEarners);
@@ -173,7 +177,7 @@ export function RecapCardList({ tour, data }: { tour: TourId; data: SeasonRecapD
     <div className="recap-cards" style={{ '--recap-rows-3': rows3, '--recap-rows-2': rows2 } as React.CSSProperties}>
       {list.map((e) => {
         const cell = <><span>{e.pos}</span><b>{e.initialName}</b></>;
-        return e.playerId
+        return e.playerId && !retiredOnly.has(e.playerId)
           ? <Button key={e.pos} variant="ghost" data-recap-card={e.pos} aria-label={e.name} onClick={() => { const target = playerRoute(e.playerId as string, { kind: 'tour-hub' }); navigate(target.to, { state: target.state }); }}>{cell}</Button>
           : <div key={e.pos} data-recap-card={e.pos}>{cell}</div>;
       })}

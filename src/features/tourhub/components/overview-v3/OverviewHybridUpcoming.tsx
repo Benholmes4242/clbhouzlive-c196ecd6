@@ -1,5 +1,6 @@
 /** Upcoming overview variants consume the already-loaded snapshot; shared
  * UpcomingFacts/LastYear/Course used by TournamentPage keep their defaults. */
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -19,11 +20,11 @@ import type { LastYearFinisher } from '../../hooks/useTournamentLastYearTop4';
 import { HybridHead } from './OverviewHybridSections';
 
 export function HybridYourPlayers({ followed, field, drawn, zone }: { followed: Set<string>; field: UpcomingPlayer[]; drawn: boolean; zone: string | null }) {
-  const { t } = useTranslation('tourhub'); const navigate = useNavigate();
+  const { t } = useTranslation('tourhub'); const navigate = useNavigate(); const retiredOnly = useRetiredOnlyPlayerIds();
   const mine = followedUpcomingPlayers(followed.size > 0, followed, field, drawn); if (!mine.length) return null;
   return <section data-overview-your-players><HybridHead eyebrow={t('overview.upcomingPlus.yourPlayers')} title={yourPlayersTitle(t as never, mine.length)} /><div className="ov48-card ov48-list-card">{mine.slice(0, 5).map(p => {
     const tee = drawn ? venueTee(p.teeTime ?? null, zone) : null; const target = playerRoute(p.id, { kind: 'tour-hub' });
-    return <Button key={p.id} variant={null} size={null} className="ov48-list-row ov48-your-player" onClick={() => navigate(target.to, { state: target.state })}><span className="ov48-who"><span className="ov48-name">{p.name}</span><span className="ov48-gold" data-followed-star>★</span><BoardFlag country={p.country} /></span>{tee ? <span className="ov48-your-tee"><b>{tee.time}</b><small>{tee.day}</small></span> : null}</Button>;
+    return <Button key={p.id} variant={null} size={null} className="ov48-list-row ov48-your-player" data-inert-player={retiredOnly.has(p.id) ? '' : undefined} onClick={() => { if (retiredOnly.has(p.id)) return; navigate(target.to, { state: target.state }); }}><span className="ov48-who"><span className="ov48-name">{p.name}</span><span className="ov48-gold" data-followed-star>★</span><BoardFlag country={p.country} /></span>{tee ? <span className="ov48-your-tee"><b>{tee.time}</b><small>{tee.day}</small></span> : null}</Button>;
   })}{mine.length > 5 ? <div className="ov48-list-row" data-upcoming-more>{t('overview.upcomingPlus.more', { count: mine.length - 5 })}</div> : null}</div></section>;
 }
 export function HybridLastYear({ rows, facts, entries, year, tour }: { rows: LastYearFinisher[]; facts: WeekFacts | null; entries: BoardEntry[]; year: string | null; tour: string }) {

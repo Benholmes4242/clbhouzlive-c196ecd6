@@ -31,6 +31,12 @@ export function isRetiredOnlyPlayer(codes: readonly string[] | null | undefined)
   const list = (codes ?? []).filter(Boolean);
   return list.length > 0 && list.every(code => isRetiredTourName(code));
 }
+/** Photo folders that pre-date a retirement. READ ONLY, and only as the last
+ * place looked: a player who still plays an active tour keeps the photo stored
+ * there. Nothing is uploaded to, listed from or labelled by these folders. */
+export function retiredPhotoFolders(): string[] {
+  return RETIRED_SLUGS.map(slug => slug.toUpperCase());
+}
 /** A scheduled job named for a retired tour, e.g. sync-player-stats-<tour>-2026. */
 export function isRetiredTourJob(jobName: string | null | undefined): boolean {
   return clean(jobName).split(/[-_\s]+/).some(part => RETIRED_SLUGS.includes(part));

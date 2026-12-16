@@ -1,3 +1,5 @@
+import { retiredPhotoFolders } from '../../supabase/functions/_shared/tourRetirement';
+
 const R2_BASE = 'https://pub-f598829c702247c88b3281e7ee9e35ea.r2.dev';
 
 const SILHOUETTE = `${R2_BASE}/DP%20World%20Tour/Silhouette.webp`;
@@ -65,7 +67,9 @@ export function getPlayerHeadshotCandidates(
   // PGA Tour folder is the maintained asset set - always tried FIRST.
   // Players without a PGA file fall through to the event-tour folder,
   // then the remaining tours. (Other folders may hold stale files.)
-  const folders = ['PGA%20Tour', eventFolder, ...FALLBACK_FOLDER_ORDER]
+  // Brief 212 ruling 2: a retired tour's folder is read last, so a player who
+  // also plays an active tour keeps a photo that only sits there. Read only.
+  const folders = ['PGA%20Tour', eventFolder, ...FALLBACK_FOLDER_ORDER, ...retiredPhotoFolders()]
     .filter((f): f is string => Boolean(f))
     .filter((f, i, arr) => arr.indexOf(f) === i);
   return folders.map((folder) => buildUrl(folder, nameKey));
