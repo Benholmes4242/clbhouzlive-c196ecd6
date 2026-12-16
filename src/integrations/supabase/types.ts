@@ -21624,6 +21624,7 @@ export type Database = {
       whs_connection_consents: {
         Row: {
           basis: string
+          connection_ended_at: string | null
           connection_id: string
           consented_at: string
           documents_shown: Json | null
@@ -21637,6 +21638,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           basis: string
+          connection_ended_at?: string | null
           connection_id: string
           consented_at: string
           documents_shown?: Json | null
@@ -21649,6 +21651,7 @@ export type Database = {
         }
         Update: {
           basis?: string
+          connection_ended_at?: string | null
           connection_id?: string
           consented_at?: string
           documents_shown?: Json | null
