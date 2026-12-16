@@ -455,11 +455,10 @@ describe('§10 business avatar and §11 Courses hero rank', () => {
     expect(logo).not.toContain('--biz110-logo');
     expect(css).toContain('.biz110-hero .pf98-avatar { background:var(--biz110-avatar); border:1px solid rgba(255,255,255,.12); }');
   });
-  it('11 the rank has a gap before the name', () => {
+  it('11 the rank is gone from the hero title, and its rule with it (withdrawn by Brief 214)', () => {
     const css = src('src/components/courses/browse/coursesTab118.css');
-    const rank = css.split('\n').find((l) => l.startsWith('.ct118-hero-rank {')) ?? '';
-    expect(rank).toContain('margin-right:.28em');
-    expect(rank).not.toMatch(/color:/);
+    expect(css).not.toContain('.ct118-hero-rank');
+    expect(src('src/components/courses/CoursesPageHero.tsx')).not.toContain('data-ct118-rank');
   });
 });
 

@@ -87,7 +87,9 @@ describe('Courses-only place line', () => {
     state.hero.location_primary = null; state.hero.location_secondary = null; state.hero.list_label = 'Top 100'; state.hero.list_rank = 3;
     state.place = { country: null, region: null, sub_country: null };
     showHero();
-    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toHaveTextContent('#3');
+    // Brief 214: the title carries no rank, ranked or not.
+    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).not.toContain('#');
     expect(document.querySelector('.ov48-venue')).toBeNull();
   });
   it('keeps the existing one-line place style, in ink and no uppercase or tracking', () => {

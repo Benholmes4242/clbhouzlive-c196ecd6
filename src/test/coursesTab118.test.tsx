@@ -190,10 +190,11 @@ describe('Brief 118 switcher and hero', () => {
     rerender(<CoursesShellTabs activeTab="top100" onTabChange={() => {}} />);
     expect(container.querySelector('[data-courses-controls="in-place"]')).toHaveStyle({ paddingBottom: '8px' });
   });
-  it('renders the place kicker, h1 rank and singular rating venue', async () => {
+  it('renders the place kicker, an h1 with no rank (Brief 214) and singular rating venue', async () => {
     renderHero();
     expect(await screen.findByText('KENT · ENGLAND')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toHaveTextContent('#3');
+    expect(screen.getByRole('heading', { level: 1 }).querySelector('[data-ct118-rank]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).not.toContain('#');
     expect(screen.getByText('Championship')).toBeInTheDocument();
     expect(screen.getByText('Rated 8.4 by 1 golfer')).toBeInTheDocument();
   });
