@@ -476,6 +476,15 @@
 - [x] Statements written for Ben, none run: 01 look-first, 02 version history (+undo), 03 consent table, 04 existing members verbal, 05 read-only fields and delete rules.
 - [x] Item 5 reported: per-endpoint fields and the three-column delete comparison.
 - [x] Consent screen built with placeholder copy, before sign-in; server checks and records; whsConnectConsent (16) and whsConnectConsentFlow (5).
-- [ ] Ben: approve .lovable/reviews/consent-screen/proposed-test-edits.diff (16 failing checks in four existing files; suite 14,801 / 1,172, 16 failing).
+- [x] Consent-screen check corrections approved and applied.
 - [ ] Ben: send the consent screen wording (consentCopy.ts holds placeholders; the server refuses to record placeholder wording).
 - [ ] Ben: run 01, then 02, 03, 04; publish; then set WHS_CONSENT_REQUIRED=1 to make consent compulsory.
+
+# Six things (16 Dec 2026)
+- [x] Approved consent-screen check corrections applied byte-for-byte (74647463e0); four-quarter rerun in progress, results in .lovable/reports/consent-screen-green/.
+- [x] Reported every surface carrying the two untrue connect statements; copy is the user's, nothing rewritten.
+- [x] Version history statement confirmed to cover all ten legal documents; no created date or version column stated in the report.
+- [ ] Failed password delete (ruled 16 Dec): disconnect at once, retry in the background until gone, tell the member in the app when it is gone, alert an admin when the first retry cycle fails; placeholder member wording.
+- [ ] Ben: run the statement that creates the pending-deletions record (written with the build).
+- [ ] Consent screen frozen as scaffolding until the signed-off mock; WHS_CONSENT_REQUIRED stays off.
+- [ ] Held for Ben: disconnected member still in others' friends lists; "delete my handicap data" leftovers.
