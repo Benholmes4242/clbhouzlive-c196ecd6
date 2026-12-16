@@ -54,17 +54,18 @@ describe('Season recap Next up', () => {
   it('shares the three-day results handover: day three is not between seasons, day four is', () => {
     expect(RECAP_AFTER_DAYS).toBe(RESULTS_HANDOVER_DAYS);
     expect(RECAP_AFTER_DAYS).toBe(3);
-    expect(isBetweenSeasons({ lastEnd: '2026-11-18', seasonYear: 2026, nextStart: next.startDate, raceFinal: false, now })).toBe(false);
-    expect(isBetweenSeasons({ lastEnd: '2026-11-17', seasonYear: 2026, nextStart: next.startDate, raceFinal: false, now })).toBe(true);
+    expect(isBetweenSeasons({ lastEnd: '2026-11-18', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: false, now })).toBe(false);
+    expect(isBetweenSeasons({ lastEnd: '2026-11-17', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: false, now })).toBe(true);
   });
-  it('a next event ten days away suppresses a recap even thirty days after the last event', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-10-22', seasonYear: 2026, nextStart: '2026-12-01', raceFinal: false, now })).toBe(false);
+  it('past the midpoint to the next season the recap ends, thirty days after the last event', () => {
+    expect(isBetweenSeasons({ lastEnd: '2026-10-22', seasonOver: true, nextSeasonStart: '2026-12-01', raceFinal: false, now })).toBe(false);
   });
   it('a final race allows the recap one day after the last event', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-11-20', seasonYear: 2026, nextStart: next.startDate, raceFinal: true, now })).toBe(true);
+    expect(isBetweenSeasons({ lastEnd: '2026-11-20', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: true, now })).toBe(true);
   });
-  it('January first hands back to any loaded next event', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-01') })).toBe(false);
+  it('the midpoint, not January first, hands back to the next season', () => {
+    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-01') })).toBe(true);
+    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-07') })).toBe(false);
   });
   it.each(OVERVIEW_TOUR_ORDER)('%s rolls from a six-day-old final to recap instead of its 54-day upcoming slide', async tour => {
     const last = tournament({ tourSlug: tour });

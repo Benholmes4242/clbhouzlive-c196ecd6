@@ -263,37 +263,34 @@ describe('§3 a season is over only when its final event has finished', () => {
     expect(out.get('euro' as never)?.seasonOver).toBe(true);
   });
 
-  it('3.2 mid-season the race head uses the leads wording, never the finished one', () => {
+  it('3.2 the race head has only the finished wording (mid-season wording withdrawn by Brief 213)', () => {
     const keys: string[] = [];
     const t = (key: string) => { keys.push(key); return key; };
     const rows = [{ name: 'Puig', points: 1000 }, { name: 'Smith', points: 812 }];
-    pointsTitle(t as never, rows, String, false);
-    pointsTitle(t as never, rows, String, true);
     pointsTitle(t as never, rows, String);
-    expect(keys).toEqual(['overview.heroHead.points.leads', 'overview.heroHead.points.clear', 'overview.heroHead.points.clear']);
+    expect(keys).toEqual(['overview.heroHead.points.clear']);
     keys.length = 0;
-    pointsTitle(t as never, [{ name: 'A', points: 5 }, { name: 'B', points: 5 }], String, false);
-    pointsTitle(t as never, [{ name: 'A', points: 5 }], String, false);
-    expect(keys).toEqual(['overview.heroHead.points.levelNow', 'overview.heroHead.points.leading']);
+    pointsTitle(t as never, [{ name: 'A', points: 5 }, { name: 'B', points: 5 }], String);
+    pointsTitle(t as never, [{ name: 'A', points: 5 }], String);
+    expect(keys).toEqual(['overview.heroHead.points.level', 'overview.heroHead.points.topped']);
   });
 
-  it('3.2 the wording exists for every tour: a leader label, "After n events" and "leads by"', () => {
+  it('3.2 the mid-season wording is withdrawn (Brief 213)', () => {
     const en = JSON.parse(src('src/locales/en/tourhub.json'));
     const recap = en.overview.recap;
-    expect(Object.keys(recap.leaderLabel).sort()).toEqual(Object.keys(recap.championLabel).sort());
-    expect(recap.leaderLabel.euro).toBe('RACE TO DUBAI LEADER');
-    expect(recap.afterEvents_other).toBe('After {{count}} events');
-    expect(en.overview.heroHead.points.leads_other).toBe('{{name}} leads by {{points}} points');
+    expect(recap.leaderLabel).toBeUndefined();
+    expect(recap.afterEvents_other).toBeUndefined();
+    expect(en.overview.heroHead.points.leads_other).toBeUndefined();
   });
 
-  it('3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over', () => {
+  it('3.3 the card names a champion only; the mid-season leader card is withdrawn (Brief 213)', () => {
     const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
     // Addendum §13.2 widened this guard: a pending final list names nobody either.
-    expect(recap).toContain("const winner = !seasonOver || pending ? null :");
-    expect(recap).toMatch(/const card = leader \? \{ label: t\(`overview\.recap\.leaderLabel\.\$\{tour\}`\), name: leader\.name, sub: t\('overview\.recap\.afterEvents', \{ count: data\?\.events \?\? 0 \}\) \} : winner \?/);
-    expect(recap).toContain('r.position === 1 && seasonOver ? <Trophy');
+    expect(recap).toContain("const winner = pending ? null :");
+    expect(recap).not.toContain('leaderLabel');
+    expect(recap).toContain('r.position === 1 ? <Trophy');
     const hero = src('src/features/tourhub/components/overview-v3/OverviewHero.tsx');
-    expect(hero.match(/seasonOver=\{activeRecap\.seasonOver !== false\}/g)?.length).toBe(2);
+    expect(hero).not.toContain('seasonOver={');
   });
 });
 
@@ -687,11 +684,11 @@ describe('Addendum §13 a finished season is fetched once more, and a pre-final 
 
   it('13.2 the champion card never names a leader from a pre-final list; it reads the pending line instead', () => {
     const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
-    expect(recap).toContain('const pending = finalStandingsPending(tour, seasonOver, data);');
-    expect(recap).toContain("const winner = !seasonOver || pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];");
+    expect(recap).toContain('const pending = finalStandingsPending(tour, true, data);');
+    expect(recap).toContain("const winner = pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];");
     expect(recap).toContain("...(pending ? { sub: t('overview.recap.finalPending') } : {})");
     // No board (trophy row, "topped" head) and no card list from that list either.
-    expect(recap).toContain("{pending ? null : <><HybridRecapStandings tour={tour} data={data} seasonOver={seasonOver} /><HybridRecapCards tour={tour} data={data} /></>}");
+    expect(recap).toContain("{pending ? null : <><HybridRecapStandings tour={tour} data={data} /><HybridRecapCards tour={tour} data={data} /></>}");
     const read = src('src/features/tourhub/components/overview-v3/useSeasonRecap.ts');
     expect(read).toContain("standingsFinal: tour === 'pga' || !fresh?.source ? true : isPostFinalSnapshot(fresh.source.date, finalEnd),");
     expect(JSON.parse(src('src/locales/en/tourhub.json')).overview.recap.finalPending).toBe('Final standings pending');

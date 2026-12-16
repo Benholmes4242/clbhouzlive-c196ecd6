@@ -17,7 +17,7 @@ vi.mock('@/features/tourhub/hooks/usePickInsights', () => ({
 }));
 
 import {
-  RECAP_AFTER_DAYS, RECAP_NEXT_EVENT_WINDOW_DAYS, isBetweenSeasons, isFreshStandings, cardListName, recapFactCells, ageAt,
+  RECAP_AFTER_DAYS, isBetweenSeasons, isFreshStandings, cardListName, recapFactCells, ageAt,
 } from '@/features/tourhub/components/overview-v3/seasonRecapRules';
 import { RecapPhotoBand, SeasonRecapBody, recapSentence } from '@/features/tourhub/components/overview-v3/SeasonRecapSections';
 import type { SeasonRecapData } from '@/features/tourhub/components/overview-v3/useSeasonRecap';
@@ -56,28 +56,35 @@ function wrap(node: React.ReactNode) {
 
 describe('between-seasons rule', () => {
   const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
-  it('exports the constants', () => { expect(RECAP_AFTER_DAYS).toBe(3); expect(RECAP_NEXT_EVENT_WINDOW_DAYS).toBe(21); });
-  it('3+ days after the last event with nothing in 21 days → recap', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2026-10-19') })).toBe(true);
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2027-01-20', raceFinal: false, now: at('2026-11-09') })).toBe(true);
+  it('exports the constant', () => { expect(RECAP_AFTER_DAYS).toBe(3); });
+  it('3+ days after the final of a finished season, before the midpoint → recap', () => {
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2026-10-19') })).toBe(true);
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2027-01-20', raceFinal: false, now: at('2026-11-09') })).toBe(true);
   });
-  it('a next event within 21 days → no recap', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2026-11-20', raceFinal: true, now: at('2026-11-09') })).toBe(false);
+  it('past the midpoint to the next season → no recap', () => {
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2026-11-20', raceFinal: true, now: at('2026-11-09') })).toBe(false);
   });
   it('within 3 days and not final → no recap; final → recap', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2026-10-13') })).toBe(false);
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: true, now: at('2026-10-13') })).toBe(true);
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2026-10-13') })).toBe(false);
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: true, now: at('2026-10-13') })).toBe(true);
   });
-  it('1 January with a loaded next event → upcoming; with none → recap stays', () => {
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2027-03-01', raceFinal: false, now: at('2027-01-01') })).toBe(false);
-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2027-01-01') })).toBe(true);
+  it('past the midpoint → upcoming; with no next season loaded → recap stays', () => {
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: at('2027-01-01') })).toBe(false);
+    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2027-01-01') })).toBe(true);
   });
-  it('a next season starting within 21 days of the finale never shows the recap (DP World 2027)', () => {
+  it('a next season opening 11 days after the finale: the review runs only until the midpoint (DP World 2026)', () => {
     // Finale ends 15 Nov 2026; the 2027 season opens 26 Nov 2026 (season year 2027).
-    for (const day of ['2026-11-16', '2026-11-20', '2026-11-25']) {
-      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2026-11-26', raceFinal: true, now: at(day) })).toBe(false);
-      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2026-11-26', raceFinal: false, now: at(day) })).toBe(false);
-    }
+    const finale = (day: string, raceFinal: boolean) =>
+      isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: true, nextSeasonStart: '2026-11-26', raceFinal, now: at(day) });
+    expect(finale('2026-11-16', false)).toBe(false); // handover
+    expect(finale('2026-11-16', true)).toBe(true);
+    expect(finale('2026-11-19', false)).toBe(true);
+    expect(finale('2026-11-20', false)).toBe(false);
+    expect(finale('2026-11-20', true)).toBe(false);
+    expect(finale('2026-11-25', false)).toBe(false);
+    // A break inside a season never shows the review.
+    expect(isBetweenSeasons({ lastEnd: '2026-12-13', seasonOver: false, nextSeasonStart: null, raceFinal: true, now: at('2026-12-20') })).toBe(false);
+    expect(isBetweenSeasons({ lastEnd: '2026-12-13', seasonOver: false, nextSeasonStart: null, raceFinal: false, now: at('2026-12-20') })).toBe(false);
   });
   it('freshness compares the source date with the final end date', () => {
     expect(isFreshStandings('2026-09-07T05:00:00Z', '2026-10-11')).toBe(false);

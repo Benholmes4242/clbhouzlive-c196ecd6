@@ -520,16 +520,7 @@
       "inTop10": "IN THE TOP 10",
       "howWePick": "How we pick ›",
       "won": "WON",
-      "top10": "TOP 10S",
-      "leaderLabel": {
-        "pga": "FEDEXCUP LEADER",
-        "lpga": "RACE TO THE CME GLOBE LEADER",
-        "euro": "RACE TO DUBAI LEADER",
-        "champ": "CHARLES SCHWAB CUP LEADER",
-        "pgad": "POINTS LIST LEADER"
-      },
-      "afterEvents_one": "After {{count}} event",
-      "afterEvents_other": "After {{count}} events"
+      "top10": "TOP 10S"
     },
     "hero": {
       "fieldSoon": "FIELD SOON",

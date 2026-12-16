@@ -36,10 +36,6 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { RESULTS_HANDOVER_DAYS } from './HybridHero.utils';
 
 export const RECAP_AFTER_DAYS = RESULTS_HANDOVER_DAYS;
-/** TEMPORARY (Brief 213): the 21-day window is withdrawn and no rule reads
- * this. It stays exported only so the existing check that imports it still
- * compiles until its replacement is approved; then it is deleted. */
-export const RECAP_NEXT_EVENT_WINDOW_DAYS = 21;
 const DAY = 86_400_000;
 
 export interface BetweenSeasonsInput {
@@ -52,10 +48,6 @@ export interface BetweenSeasonsInput {
   /** Start date of the first event of the next season; null when none is loaded. */
   nextSeasonStart?: string | null;
   now: Date;
-  /** TEMPORARY (Brief 213): withdrawn inputs, read by nothing. Kept on the type
-   * only so existing checks compile until their replacement is approved. */
-  seasonYear?: number | null;
-  nextStart?: string | null;
 }
 
 const dayStart = (iso: string) => Date.parse(iso.length <= 10 ? `${iso}T00:00:00Z` : iso);
