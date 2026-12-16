@@ -9304,6 +9304,83 @@ export type Database = {
           },
         ]
       }
+      legal_document_history_gaps: {
+        Row: {
+          document_id: string
+          gap_ends_at: string
+          id: string
+          note: string
+          recorded_at: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          document_id: string
+          gap_ends_at: string
+          id?: string
+          note: string
+          recorded_at?: string
+          slug: string
+        }
+        Update: {
+          document_id?: string
+          gap_ends_at?: string
+          id?: string
+          note?: string
+          recorded_at?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      legal_document_versions: {
+        Row: {
+          body: string
+          document_id: string
+          effective_date: string | null
+          id: string
+          is_first_recorded: boolean
+          note: string | null
+          published_from: string
+          recorded_by: string | null
+          row_last_saved_at: string | null
+          slug: string
+          superseded_at: string | null
+          superseded_reason: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          document_id: string
+          effective_date?: string | null
+          id?: string
+          is_first_recorded?: boolean
+          note?: string | null
+          published_from?: string
+          recorded_by?: string | null
+          row_last_saved_at?: string | null
+          slug: string
+          superseded_at?: string | null
+          superseded_reason?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          document_id?: string
+          effective_date?: string | null
+          id?: string
+          is_first_recorded?: boolean
+          note?: string | null
+          published_from?: string
+          recorded_by?: string | null
+          row_last_saved_at?: string | null
+          slug?: string
+          superseded_at?: string | null
+          superseded_reason?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       legal_documents: {
         Row: {
           body: string
@@ -21544,6 +21621,46 @@ export type Database = {
         }
         Relationships: []
       }
+      whs_connection_consents: {
+        Row: {
+          basis: string
+          connection_id: string
+          consented_at: string
+          documents_shown: Json | null
+          id: string
+          provider: string
+          recorded_at: string
+          statement_shown: string | null
+          ticked_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          basis: string
+          connection_id: string
+          consented_at: string
+          documents_shown?: Json | null
+          id?: string
+          provider?: string
+          recorded_at?: string
+          statement_shown?: string | null
+          ticked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          basis?: string
+          connection_id?: string
+          consented_at?: string
+          documents_shown?: Json | null
+          id?: string
+          provider?: string
+          recorded_at?: string
+          statement_shown?: string | null
+          ticked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       whs_connection_nudges: {
         Row: {
           id: string
@@ -22594,6 +22711,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      whs_vault_deletions: {
+        Row: {
+          admin_alerted_at: string | null
+          attempts: number
+          gone_at: string | null
+          id: string
+          last_attempt_at: string | null
+          last_error: string | null
+          member_told_gone_at: string | null
+          member_told_pending: boolean
+          requested_at: string
+          retry_cycles: number
+          source: string
+          user_id: string | null
+          vault_secret_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_alerted_at?: string | null
+          attempts?: number
+          gone_at?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          member_told_gone_at?: string | null
+          member_told_pending?: boolean
+          requested_at?: string
+          retry_cycles?: number
+          source: string
+          user_id?: string | null
+          vault_secret_id: string
+        }
+        Update: {
+          admin_alerted_at?: string | null
+          attempts?: number
+          gone_at?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          member_told_gone_at?: string | null
+          member_told_pending?: boolean
+          requested_at?: string
+          retry_cycles?: number
+          source?: string
+          user_id?: string | null
+          vault_secret_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -33366,6 +33532,7 @@ export type Database = {
         Args: { p_score_id: string }
         Returns: boolean
       }
+      whs_vault_secret_exists: { Args: { secret_id: string }; Returns: boolean }
       withdraw_pro_verification: {
         Args: Record<PropertyKey, never>
         Returns: undefined
