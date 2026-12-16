@@ -35,3 +35,15 @@ Both begin "[Placeholder" and a check fails if they stop doing so before Ben's w
 - No count on admin Health; the admin notification is the alert.
 - The notice type belongs to no notification category, so no switch mutes it. It is a service message.
 - Not exercised against the live vault: a real failure cannot be produced on demand. The behaviour is checked with a stand-in vault (`src/test/vaultDeletionRetry.test.ts`, 25 checks).
+
+## Suite
+Command: `./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json`, four quarters, each saved in its own commit before the next began.
+
+| Quarter | Checks | Failing | Files |
+|---|---|---|---|
+| 1 | 3,544 | 0 | 294 |
+| 2 | 3,646 | 0 | 294 |
+| 3 | 3,750 | 0 | 294 |
+| 4 | 3,886 | 0 | 291 |
+
+**14,826 checks in 1,173 files, 0 failing.** Baseline 14,801 / 1,172, 0 failing. Added: `src/test/vaultDeletionRetry.test.ts` (25 checks). No existing check deleted, renamed or rewritten.

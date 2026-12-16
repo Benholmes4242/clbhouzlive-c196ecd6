@@ -1,0 +1,52 @@
+{
+ "command": "./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 14801,
+  "files": 1172,
+  "failing": 0
+ },
+ "after": {
+  "checks": 14826,
+  "files": 1173,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "n": 1,
+   "checks": 3544,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 2,
+   "checks": 3646,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 3,
+   "checks": 3750,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 4,
+   "checks": 3886,
+   "failing": 0,
+   "files": 291
+  }
+ ],
+ "delta": {
+  "checks": 25,
+  "files": 1,
+  "added": [
+   {
+    "file": "src/test/vaultDeletionRetry.test.ts",
+    "checks": 25
+   }
+  ],
+  "deleted": [],
+  "renamed": [],
+  "rewritten": []
+ }
+}
