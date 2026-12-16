@@ -312,10 +312,11 @@ export function CourseSearchSheet({
                 ) : (
                   <div className="py-12 text-center">
                     <div
-                      className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center"
-                      style={{ backgroundColor: 'rgba(247,147,30,0.14)' }}
+                      data-course-search-empty-icon
+                      className="mx-auto mb-4 flex items-center justify-center"
+                      style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,.08)' }}
                     >
-                      <MapPin className="w-5 h-5" style={{ color: '#F7931E' }} />
+                      <MapPin className="w-5 h-5" style={{ color: 'rgba(248,250,252,.62)' }} />
                     </div>
                     <p style={{ fontSize: '16px', fontWeight: 600, color: 'rgba(255,255,255,0.96)' }}>
                       {query ? "No courses found" : "Search for a course"}

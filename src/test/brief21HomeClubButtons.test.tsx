@@ -25,8 +25,10 @@ describe('Brief 21 G — home club sheet buttons are white', () => {
     expect(getComputedStyle(button).backgroundColor).toBe(INK);
     expect(getComputedStyle(button).backgroundColor).not.toBe(AMBER);
   });
-  it('the light Request button keeps its amber', () => {
+  it('Brief 209: the retired light tone takes the same white button', () => {
     render(<RequestCourseCTA variant="hero" prefillName="Nowhere" />);
-    expect(getComputedStyle(document.querySelector('[data-request-cta-primary]') as HTMLElement).backgroundColor).toBe(AMBER);
+    const button = document.querySelector('[data-request-cta-primary]') as HTMLElement;
+    expect(getComputedStyle(button).backgroundColor).toBe(INK);
+    expect(getComputedStyle(button).backgroundColor).not.toBe(AMBER);
   });
 });

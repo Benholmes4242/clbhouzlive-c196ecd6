@@ -344,3 +344,17 @@ describe('Brief 209 §5 — the one new key', () => {
     expect(read('en-XA')).toMatch(/^\[~~.+~~\]$/);
   });
 });
+
+describe('Brief 209 §7 — the course search sheet empty state', () => {
+  it('the pin above "No courses found" renders no amber: white pin on a 42px white-tint tile', () => {
+    const sheet = readFileSync(join(process.cwd(), 'src/components/courses/CourseSearchSheet.tsx'), 'utf8');
+    const start = sheet.indexOf('data-course-search-empty-icon');
+    expect(start).toBeGreaterThan(-1);
+    const block = sheet.slice(sheet.lastIndexOf('<div className="py-12 text-center">', start), sheet.indexOf('<RequestCourseCTA', start));
+    expect(block).toContain('No courses found');
+    expect(block).not.toMatch(AMBER);
+    const icon = block.slice(block.indexOf('data-course-search-empty-icon'), block.indexOf('</div>'));
+    expect(icon).toContain("width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,.08)'");
+    expect(icon).toContain("<MapPin className=\"w-5 h-5\" style={{ color: 'rgba(248,250,252,.62)' }} />");
+  });
+});
