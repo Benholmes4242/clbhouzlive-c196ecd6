@@ -1,0 +1,96 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 15105,
+  "files": 1181,
+  "failing": 0,
+  "run": "erasure-build"
+ },
+ "result": {
+  "checks": 15108,
+  "files": 1182,
+  "failing": 0
+ },
+ "quarters": [
+  [
+   3569,
+   296,
+   0
+  ],
+  [
+   3758,
+   296,
+   0
+  ],
+  [
+   3842,
+   296,
+   0
+  ],
+  [
+   3939,
+   294,
+   0
+  ]
+ ],
+ "names_only_in_new": [
+  [
+   "src/test/brief208.test.tsx",
+   "\u00a710 business avatar and \u00a711 Courses hero rank 11 the rank is gone from the hero title, and its rule with it (withdrawn by Brief 214)"
+  ],
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank a ranked course shows the short name only: no rank element and no \"#\""
+  ],
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank an unranked course shows the same short name"
+  ],
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank the stylesheet has no rank rule left"
+  ],
+  [
+   "src/test/coursesTab118.test.tsx",
+   "Brief 118 switcher and hero renders the place kicker, an h1 with no rank (Brief 214) and singular rating venue"
+  ]
+ ],
+ "names_only_in_baseline": [
+  [
+   "src/test/brief208.test.tsx",
+   "\u00a710 business avatar and \u00a711 Courses hero rank 11 the rank has a gap before the name"
+  ],
+  [
+   "src/test/coursesTab118.test.tsx",
+   "Brief 118 switcher and hero renders the place kicker, h1 rank and singular rating venue"
+  ]
+ ],
+ "added": [
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank a ranked course shows the short name only: no rank element and no \"#\""
+  ],
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank an unranked course shows the same short name"
+  ],
+  [
+   "src/test/brief214.test.tsx",
+   "Brief 214: the Courses hero title carries no Top 100 rank the stylesheet has no rank rule left"
+  ]
+ ],
+ "renamed": [
+  [
+   "src/test/coursesTab118.test.tsx",
+   "renders the place kicker, h1 rank and singular rating venue",
+   "renders the place kicker, an h1 with no rank (Brief 214) and singular rating venue"
+  ],
+  [
+   "src/test/brief208.test.tsx",
+   "11 the rank has a gap before the name",
+   "11 the rank is gone from the hero title, and its rule with it (withdrawn by Brief 214)"
+  ]
+ ],
+ "deleted": [],
+ "note": "Name comparison uses distinct file+name pairs (15,080 now, 15,077 in the baseline); totals are the runner's counts, which include repeated names."
+}
