@@ -27,7 +27,7 @@ import {
 
 // i18n never-key discipline (Wave 3e.i): tour brand names are proper nouns.
 // They are the same in every locale — "PGA TOUR" / "LPGA" / "DP WORLD TOUR" /
-// "KORN FERRY" / "CHAMPIONS" / "LIV GOLF". Do NOT key. Same rationale as
+// "KORN FERRY" / "CHAMPIONS". Do NOT key. Same rationale as
 // player names, tournament names, team names.
 const TOUR_LABEL: Record<string, string> = {
   all: 'ALL TOURS',
@@ -37,7 +37,6 @@ const TOUR_LABEL: Record<string, string> = {
   euro: 'DP WORLD TOUR',
   pgad: 'KORN FERRY',
   champ: 'CHAMPIONS',
-  liv: 'LIV GOLF',
 };
 
 const TOUR_LABEL_SHORT: Record<string, string> = {
@@ -48,7 +47,6 @@ const TOUR_LABEL_SHORT: Record<string, string> = {
   euro: 'DP WORLD',
   pgad: 'KORN FERRY',
   champ: 'CHAMPIONS',
-  liv: 'LIV',
 };
 
 /**

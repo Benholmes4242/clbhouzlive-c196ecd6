@@ -16,8 +16,6 @@ const TOUR_FOLDER: Record<string, string> = {
   pgad: 'Korn%20Ferry',
   PGAD: 'Korn%20Ferry',
   'korn-ferry': 'Korn%20Ferry',
-  liv:  'LIV',
-  LIV:  'LIV',
   champ: 'PGA%20Champions',
   CHAMP: 'PGA%20Champions',
   'champions-tour': 'PGA%20Champions',
@@ -28,7 +26,6 @@ const TOUR_FOLDER: Record<string, string> = {
 // PGA Tour is the maintained/current asset set, so it is always tried first.
 const FALLBACK_FOLDER_ORDER = [
   'PGA%20Tour',
-  'LIV',
   'DP%20World%20Tour',
   'Korn%20Ferry',
   'PGA%20Champions',

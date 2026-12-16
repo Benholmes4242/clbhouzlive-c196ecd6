@@ -299,7 +299,7 @@ export function deriveHeroState(
   // never claim FINAL for a long-finished event that somehow ended up as the
   // chosen slide". The intent was sound and the fallback was worse than what it
   // prevented: it presented a finished event as one that had not happened and
-  // ran a countdown on it. On 2026-08-26 the hero showed LIV Golf Indianapolis
+  // ran a countdown on it. On 2026-08-26 the hero showed a finished event
   // — closed, finished 8/23 — as "TEES OFF AUG 20-23". A stale FINAL is merely
   // old; a stale TEES OFF is false.
   //

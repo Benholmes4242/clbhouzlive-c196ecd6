@@ -41,7 +41,6 @@ export interface SeasonTournament {
 // Normalized tour key mapping
 const TOUR_KEY_MAP: Record<string, string> = {
   'pga': 'PGA Tour',
-  'liv': 'LIV Golf',
   'euro': 'DP World Tour',
   'pgad': 'Korn Ferry Tour',
   'champ': 'Champions Tour',

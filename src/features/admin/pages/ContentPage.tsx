@@ -47,6 +47,7 @@ import { saveDraft, loadDraft, clearDraft, draftKeys, draftsEqual } from '../lib
 import HelpArticlesTab from '../components/HelpArticlesTab';
 import LegalDocumentsTab from '../components/LegalDocumentsTab';
 import { CC3, NUM } from '../components/InboxPanels';
+import { activeTourCodes } from '@/features/tourhub/constants/tourMap';
 
 /**
  * BRIEF_CONTENT_DESK — four sections held in ?section=. Old ?tab= links map:
@@ -673,7 +674,7 @@ function CourseDetail({
 
 const TOURS: Record<string, string> = {
   pga: 'PGA Tour', euro: 'DP World', lpga: 'LPGA',
-  pgad: 'Korn Ferry', liv: 'LIV', champ: 'Champions',
+  pgad: 'Korn Ferry', champ: 'Champions',
 };
 
 function normalizeTourCode(code: string): string {
@@ -729,10 +730,10 @@ function useAdminPlayers() {
   });
 }
 
-const ALL_TOURS = ['pga', 'eur', 'lpga', 'pgad', 'liv', 'champions-tour'];
+const ALL_TOURS = ['pga', 'eur', 'lpga', 'pgad', 'champions-tour'];
 const TOUR_LABELS: Record<string, string> = {
   pga: 'PGA Tour', eur: 'DP World', lpga: 'LPGA',
-  pgad: 'Korn Ferry', liv: 'LIV', 'champions-tour': 'Champions',
+  pgad: 'Korn Ferry', 'champions-tour': 'Champions',
 };
 
 /** The existing "Sync players" action, unchanged, shared by Run now and the directory. */
@@ -1018,7 +1019,7 @@ function TourPlayersTab({ players: data, isLoading, refetch, sync, cacheBust, on
 
 function PlayerAvatar({ player, cacheBust, size = 40 }: { player: PlayerRow; cacheBust?: number; size?: number }) {
   const name = player.fullName || `${player.firstName || ''} ${player.lastName || ''}`.trim();
-  const primaryTour = player.tourCodes?.[0] ? normalizeTourCode(player.tourCodes[0]) : 'pga';
+  const primaryTour = activeTourCodes(player.tourCodes)[0] ? normalizeTourCode(activeTourCodes(player.tourCodes)[0]) : 'pga';
   const candidates = useMemo(
     () => resolvePlayerAvatarCandidates({
       name,
@@ -1082,7 +1083,7 @@ function PlayerRowCard({ player, cacheBust, onPhoto }: { player: PlayerRow; cach
         <div style={{ fontSize: 11, color: t.inkMuted, marginTop: 2, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <span>{player.country ?? player.countryCode ?? '-'}</span>
           {player.tourCodes?.length ? (
-            <span>- {player.tourCodes.map(tc => TOURS[normalizeTourCode(tc)] || tc).join(', ')}</span>
+            <span>- {activeTourCodes(player.tourCodes).map(tc => TOURS[normalizeTourCode(tc)] || tc).join(', ')}</span>
           ) : null}
         </div>
       </div>
@@ -1137,7 +1138,7 @@ function PhotoSheet({
 
   if (!player) return null;
   const name = player.fullName || `${player.firstName || ''} ${player.lastName || ''}`.trim() || 'Unknown';
-  const primary = player.tourCodes?.[0] ? normalizeTourCode(player.tourCodes[0]) : 'pga';
+  const primary = activeTourCodes(player.tourCodes)[0] ? normalizeTourCode(activeTourCodes(player.tourCodes)[0]) : 'pga';
   const preview = (() => {
     const base = getPlayerHeadshotUrl(name, primary, player.headshotOverride);
     return cacheBust ? `${base}${base.includes('?') ? '&' : '?'}cb=${cacheBust}` : base;

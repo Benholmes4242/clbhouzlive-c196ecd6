@@ -5,6 +5,7 @@
  * after 5 minutes; people/courses change slowly enough that window-focus
  * refetch is disabled.
  */
+import { withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useActiveActor } from '@/context/ActiveActorContext';
@@ -105,7 +106,7 @@ export function searchEmptyStateQueryFn(queryClient: QueryClient, viewer: EmptyS
     const j = (data ?? {}) as Partial<EmptyStatePayload>;
     const payload: EmptyStatePayload = {
       event: isRetiredTour(j.event?.tour_slug) ? undefined : j.event,
-      players: isRetiredTour(j.event?.tour_slug) ? [] : j.players ?? [],
+      players: isRetiredTour(j.event?.tour_slug) ? [] : await withoutRetiredOnlyPlayers(j.players ?? [], p => p.id),
       suggested_people: j.suggested_people ?? [],
       popular_courses: j.popular_courses ?? [],
     };

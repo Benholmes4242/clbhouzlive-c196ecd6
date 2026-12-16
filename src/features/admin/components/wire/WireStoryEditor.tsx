@@ -45,7 +45,6 @@ const TOURS: { value: string; label: string }[] = [
   { value: 'euro', label: 'DP World Tour' },
   { value: 'pgad', label: 'Korn Ferry' },
   { value: 'champ', label: 'Champions' },
-  { value: 'liv', label: 'LIV Golf' },
 ];
 
 const KICKER_STYLE: React.CSSProperties = {

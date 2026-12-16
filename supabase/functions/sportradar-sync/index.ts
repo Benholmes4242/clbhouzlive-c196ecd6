@@ -16,7 +16,7 @@ const getAccessLevel = () => Deno.env.get('SPORTRADAR_ACCESS_LEVEL') || 'product
 const getTourBaseUrl = (tour: string = 'pga') => `https://api.sportradar.com/golf/${getAccessLevel()}/${tour}/v3/en`;
 
 // Base for global endpoints (no tour): /golf/{access_level}/v3/{lang}
-import { isRetiredTourName } from '../_shared/tourRetirement.ts';
+import { isRetiredTourName, refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { readAllRows, writeChangedRows, writeSequentialRows, type SyncRow } from '../_shared/rowDiff.ts';
 import { ensurePlayerIds, getExistingPlayerIds } from '../_shared/playerBatch.ts';
 
@@ -61,7 +61,6 @@ const normaliseTourSlug = (tour: string): string => {
     'pga': 'pga',
     'lpga': 'lpga',
     'pgad': 'pgad',
-    'liv': 'liv',
   };
   return map[tour.toLowerCase()] ?? tour.toLowerCase();
 };
@@ -69,6 +68,7 @@ const normaliseTourSlug = (tour: string): string => {
 // Comprehensive tour name → Sportradar API slug mapping
 // Returns null for tours where Sportradar doesn't provide hole statistics
 function getTourSlug(tourName: string): string | null {
+  if (isRetiredTourName(tourName)) return null;
   const normalized = (tourName || '').toUpperCase();
   const map: Record<string, string | null> = {
     'PGA': 'pga',
@@ -77,11 +77,10 @@ function getTourSlug(tourName: string): string | null {
     'DP': 'euro',
     'CHAMP': 'champ',
     'PGAD': 'pgad',
-    'LIV': null,    // Sportradar does not provide hole stats for LIV
     'OLY': null,    // Olympics — no hole stats endpoint
     'USGA': null,   // USGA — no standard hole stats endpoint
   };
-  return map[normalized] ?? (normalized.includes('LIV') ? null : 'pga');
+  return map[normalized] ?? 'pga';
 }
 
 // Build a readable abbreviated team name from a list of player members.
@@ -92,8 +91,9 @@ function buildAbbrName(players: Array<{ last_name?: string | null; abbr_name?: s
     .join(' / ');
 }
 
-// Tour slug mapping for tee times — includes LIV (which has tee time data)
+// Tour slug mapping for tee times; a retired tour has none (Brief 212).
 function getTourSlugForTeeTimes(tourName: string): string | null {
+  if (isRetiredTourName(tourName)) return null;
   const normalized = (tourName || '').toUpperCase();
   const map: Record<string, string | null> = {
     'PGA': 'pga',
@@ -102,11 +102,10 @@ function getTourSlugForTeeTimes(tourName: string): string | null {
     'DP': 'euro',
     'CHAMP': 'champ',
     'PGAD': 'pgad',
-    'LIV': 'liv',     // LIV DOES have tee times
     'OLY': null,
     'USGA': null,
   };
-  return map[normalized] ?? (normalized.includes('LIV') ? 'liv' : 'pga');
+  return map[normalized] ?? 'pga';
 }
 
 Deno.serve(async (req) => {
@@ -149,7 +148,7 @@ Deno.serve(async (req) => {
     // Default is the current UTC year, never a typed season (a hard-coded 2026 would block next season).
     const effectiveYear = year || seasonYear || new Date().getUTCFullYear();
     const effectiveTour = normaliseTourSlug(tourId || 'pga');
-    if (isRetiredTourName(effectiveTour)) return new Response(JSON.stringify({ error: 'Tour retired' }), { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    if (refuseRetiredTour('sportradar-sync', effectiveTour)) return new Response(JSON.stringify({ error: 'Tour retired' }), { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     
     // Validate roundType - use 'rounds' for REST API path (not 'stroke')
     let effectiveRoundType = 'rounds';
@@ -455,14 +454,14 @@ async function syncPlayers(supabase: any, apiKey: string, tour: string, year: nu
   // Map Sportradar API tour slugs to our internal tour_codes
   const tourCodeMap: Record<string, string> = {
     pga: 'pga', eur: 'EURO', lpga: 'LPGA', pgad: 'PGAD',
-    liv: 'LIV', 'champions-tour': 'CHAMP',
+    'champions-tour': 'CHAMP',
   };
   const currentTourCode = tourCodeMap[tour.toLowerCase()] || tour;
 
   // Sportradar URL slugs may differ from the tourId we receive
   const tourUrlSlugMap: Record<string, string> = {
     pga: 'pga', eur: 'euro', lpga: 'lpga', pgad: 'pgad',
-    liv: 'liv', 'champions-tour': 'champ',
+    'champions-tour': 'champ',
   };
   const urlSlug = tourUrlSlugMap[tour.toLowerCase()] || tour.toLowerCase();
 
@@ -1405,7 +1404,7 @@ async function syncHoleStatistics(supabase: any, apiKey: string, tour: string, y
 // ============================================================================
 async function backfillHoleStatistics(supabase: any, apiKey: string) {
   // ── Step 1: Clean up zero-data rows from unsupported tours ──
-  const unsupportedTourNames = ['LIV', 'OLY', 'USGA'];
+  const unsupportedTourNames = ['OLY', 'USGA'];
   const { data: unsupportedSeasons } = await supabase
     .from('sr_seasons')
     .select('id')
@@ -1582,7 +1581,6 @@ async function syncPlayerStatistics(supabase: any, apiKey: string, tour: string,
     euro: 'euro',
     'champions-tour': 'champ',
     champ: 'champ',
-    liv: 'liv',
   };
   const tourUrlSlug = tourUrlMap[tour] || tour;
   const url = `${getTourBaseUrl(tourUrlSlug)}/${year}/players/statistics.json`;
@@ -1600,7 +1598,6 @@ async function syncPlayerStatistics(supabase: any, apiKey: string, tour: string,
     euro: 'EURO',
     'champions-tour': 'CHAMP',
     champ: 'CHAMP',
-    liv: 'LIV',
   };
   const tourName = tourNameMap[tour] || tour;
   const { data: season } = await supabase

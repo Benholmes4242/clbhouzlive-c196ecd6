@@ -8,6 +8,7 @@
  * Includes player photo_url for avatar rendering.
  */
 
+import { activeTourCodes } from '@/features/tourhub/constants/tourMap';
 import { fmtScore } from '../utils/fmtScore';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -152,7 +153,7 @@ export function useTournamentLeadersWinners(
           photoUrl: player.photo_url || null,
           country: player.country || null,
           pgaTourId: player.pga_tour_id || null,
-          tourCode: player.tour_codes?.[0] ?? null,
+          tourCode: activeTourCodes(player.tour_codes)[0] ?? null,
           displayName: isTeam ? fullName : formatDisplayName(firstName, lastName),
           displayScore: fmtScore(entry.score, { absent: '' }),
           round1: entry.round_1 ?? null,

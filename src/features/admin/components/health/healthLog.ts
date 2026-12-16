@@ -1,6 +1,7 @@
 /** Admin log wording (BRIEF_HEALTH, Jobs rule 7). */
 import type { HealthLogRow } from '../../hooks/useHealthLenses';
 import { plainJobName } from './jobNames';
+import { isRetiredTourJob } from '@/features/tourhub/constants/tourMap';
 
 const GDPR = new Set(['SELF_DELETE_ACCOUNT_GDPR', 'ADMIN_DELETE_ACCOUNT_GDPR']);
 
@@ -31,7 +32,7 @@ export function logMeta(r: Pick<HealthLogRow, 'action' | 'details' | 'target_ema
   if (r.action === 'change_username') detail = `@${d.oldUsername ?? '-'} to @${d.newUsername ?? '-'}`;
   else if (r.action === 'delete_course') detail = null;
   else if (typeof d.reason === 'string' && d.reason) detail = d.reason;
-  else if (typeof d.job === 'string' && d.job) detail = plainJobName(d.job);
+  else if (typeof d.job === 'string' && d.job) detail = isRetiredTourJob(d.job) ? null : plainJobName(d.job);
   else detail = r.target_email;
   const by = r.admin ? `by ${r.admin}` : null;
   return [detail, by].filter(Boolean).join(' · ');

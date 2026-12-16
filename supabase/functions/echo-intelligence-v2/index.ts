@@ -84,7 +84,7 @@ function classifyIntent(query: string): {
   const q = query.toLowerCase();
   const intents: QueryIntent[] = [];
 
-  if (/\b(this week|next week|tournament|pick|picks|predict|who should i|who will win|masters|open|pga|lpga|liv|dp world|leaderboard|cut|field|favourite|favorite)\b/.test(q)) intents.push("tournament");
+  if (/\b(this week|next week|tournament|pick|picks|predict|who should i|who will win|masters|open|pga|lpga|dp world|leaderboard|cut|field|favourite|favorite)\b/.test(q)) intents.push("tournament");
   if (/\b(course|courses|golf club|links|ranked|rating|best course|top course|near me|in (ireland|scotland|england|uk|usa|spain|portugal|europe)|bucket list|hidden gem)\b/.test(q)) intents.push("course");
 
   const playerMatch = q.match(/\b(rory|mcilroy|scottie|scheffler|rahm|hovland|fleetwood|spieth|koepka|dustin|johnson|tiger|woods|mickelson|rose|stenson|garcia|hatton|lowry|casey)\b/i);

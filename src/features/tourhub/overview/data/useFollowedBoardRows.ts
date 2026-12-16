@@ -15,11 +15,11 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { RankingsBoard, RankingsRow } from './useRankingsBoards';
 import { seasonRankingYear } from './useRankingsBoards';
+import { withoutRetiredOnlyPlayers } from '../../_shared/retiredPlayers';
 
-const SEASON_TOUR: Record<Exclude<RankingsBoard, 'owgr'>, 'euro' | 'lpga' | 'liv' | 'pgad'> = {
+const SEASON_TOUR: Record<Exclude<RankingsBoard, 'owgr'>, 'euro' | 'lpga' | 'pgad'> = {
   r2d: 'euro',
   cme: 'lpga',
-  livpts: 'liv',
   kft: 'pgad',
 };
 
@@ -54,7 +54,7 @@ async function fetchFollowedOwgr(playerIds: string[], latestDate: string): Promi
 }
 
 export async function fetchFollowedSeason(
-  tourCode: 'euro' | 'lpga' | 'liv' | 'pgad',
+  tourCode: 'euro' | 'lpga' | 'pgad',
   playerIds: string[],
 ): Promise<RankingsRow[]> {
   const { year } = await seasonRankingYear(tourCode);
@@ -115,8 +115,8 @@ export function useFollowedBoardRows(
     enabled: enabled && sortedIds.length > 0 && (board !== 'owgr' || latestDate != null),
     staleTime: 60 * 60 * 1000,
     queryFn: async (): Promise<RankingsRow[]> => {
-      if (board === 'owgr') return fetchFollowedOwgr(sortedIds, latestDate as string);
-      return fetchFollowedSeason(SEASON_TOUR[board], sortedIds);
+      const rows = board === 'owgr' ? await fetchFollowedOwgr(sortedIds, latestDate as string) : await fetchFollowedSeason(SEASON_TOUR[board], sortedIds);
+      return withoutRetiredOnlyPlayers(rows, (r) => r.playerId);
     },
   });
 }

@@ -89,7 +89,7 @@ async function resolveSeasonCandidates(
   );
 
   // Same tie-break as the former useStatWatch: prefer exact 'pga' string matches over
-  // fallback-mapped rows so DP-World / LIV rows can't masquerade as pga.
+  // fallback-mapped rows so other tours' rows can't masquerade as pga.
   const sorted =
     tour === 'pga'
       ? [...matches].sort((a, b) => {

@@ -1,17 +1,15 @@
 import { corsFor } from '../_shared/cors.ts';
 /**
- * scrape-season-rankings - LPGA, Korn Ferry, LIV and Champions season standings.
+ * scrape-season-rankings - LPGA, Korn Ferry and Champions season standings.
  *
- * Restores the three non-euro parts of the GitHub scraper deleted in 212cb6bbd3
- * (scripts/scrape-r2d-rankings.cjs) and adds Champions. Race to Dubai is NOT
- * here: scrape-tour-rankings owns euro.
+ * Race to Dubai is NOT here: scrape-tour-rankings owns euro. A retired tour is
+ * refused by the shared retirement rule before any request or write.
  *
  * Every source is JSON, no headless browser:
  *   lpga  GET https://www.lpga.com/-/statistics/statstable?year=Y&tableId=<Race to CME Globe>
  *         (the XHR the rankings page itself makes)
  *   pgad  https://www.pgatour.com/korn-ferry-tour/pointslist        -> __NEXT_DATA__ tourCupMetaList
  *   champ https://www.pgatour.com/pgatour-champions/schwabcup       -> __NEXT_DATA__ "Points" list
- *   liv   https://www.livgolf.com/standings                         -> RSC payload initialPlayerStandings
  *
  * Write contract (unchanged from the old script): upsert on
  * (tour_code, season_year, player_name); movement computed from our own previous
@@ -29,8 +27,9 @@ import { corsFor } from '../_shared/cors.ts';
  * A tour whose mapped rows fall below its floor writes nothing.
  */
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { refuseRetiredTour } from "../_shared/tourRetirement.ts";
 
-type TourCode = "lpga" | "pgad" | "liv" | "champ";
+type TourCode = "lpga" | "pgad" | "champ";
 
 interface Parsed {
   name: string;
@@ -49,16 +48,15 @@ interface Source {
   through?: string | null;
 }
 
-const MIN_ROWS: Record<TourCode, number> = { lpga: 100, pgad: 100, champ: 50, liv: 40 };
+const MIN_ROWS: Record<TourCode, number> = { lpga: 100, pgad: 100, champ: 50 };
 /** sr_players.tour_codes tags searched in pass 1. */
 const TAGS: Record<TourCode, string[]> = {
   lpga: ["LPGA", "lpga"],
   pgad: ["PGAD", "pgad"],
-  liv: ["LIV", "liv"],
   champ: ["CHAMP", "champ", "SEN", "sen", "PGAS", "pgas"],
 };
-/** LIV and Champions players are mostly tagged with another tour: allow a unique exact first+last pass. */
-const PASS2: Record<TourCode, boolean> = { lpga: false, pgad: false, liv: true, champ: true };
+/** Champions players are mostly tagged with another tour: allow a unique exact first+last pass. */
+const PASS2: Record<TourCode, boolean> = { lpga: false, pgad: false, champ: true };
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 
@@ -154,37 +152,8 @@ async function fetchLpga(year: number): Promise<Source> {
   return { season: year, players, sourceUrl: url };
 }
 
-async function fetchLiv(year: number): Promise<Source> {
-  const url = "https://www.livgolf.com/standings";
-  const html = await get(url);
-  const chunks = [...html.matchAll(/self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)/g)].map((m) => JSON.parse(`"${m[1]}"`));
-  const t = chunks.join("");
-  const key = '"initialPlayerStandings":';
-  const i = t.indexOf(key);
-  if (i < 0) throw new Error("No initialPlayerStandings in LIV payload");
-  // Bracket-match the array.
-  let depth = 0, j = i + key.length, start = j;
-  for (; j < t.length; j++) {
-    const c = t[j];
-    if (c === '"') { j++; while (j < t.length && t[j] !== '"') { if (t[j] === "\\") j++; j++; } continue; }
-    if (c === "[" || c === "{") depth++;
-    else if (c === "]" || c === "}") { depth--; if (depth === 0) { j++; break; } }
-  }
-  const arr: any[] = JSON.parse(t.slice(start, j));
-  const sm = t.slice(Math.max(0, i - 400), i).match(/"seasons":\[(\d{4})/);
-  const players: Parsed[] = arr
-    .map((a) => ({
-      name: String(a.playerName ?? "").replace(/\s*\((?:C|WC|R)\)\s*$/i, "").trim(),
-      position: int(a.rank) ?? 0,
-      points: num(a.points),
-      events: null, wins: null, country: null,
-    }))
-    .filter((p) => p.name && p.position > 0);
-  return { season: sm ? Number(sm[1]) : year, players, sourceUrl: url };
-}
-
 const FETCH: Record<TourCode, (y: number) => Promise<Source>> = {
-  lpga: fetchLpga, pgad: fetchKornFerry, liv: fetchLiv, champ: fetchChampions,
+  lpga: fetchLpga, pgad: fetchKornFerry, champ: fetchChampions,
 };
 
 // ---- name folding (same rules as the old script / scrape-tour-rankings) ----
@@ -305,6 +274,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const all: TourCode[] = ["lpga", "pgad", "champ"];
+    if (refuseRetiredTour("scrape-season-rankings", typeof body?.tour === "string" ? body.tour : null)) {
+      return new Response(JSON.stringify({ error: "Tour retired" }), {
+        status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const requested = body?.tour == null || body.tour === "all" ? all : [body.tour];
     if (!requested.every((t: unknown) => all.includes(t as TourCode))) {
       return new Response(JSON.stringify({ error: `Unknown tour: ${body.tour}` }), {

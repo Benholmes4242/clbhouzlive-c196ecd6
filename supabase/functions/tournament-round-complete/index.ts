@@ -12,6 +12,7 @@ import { scorecardsInvokeBody } from './scorecardsBody.ts';
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { refuseRetiredTour, retiredTourSlug } from '../_shared/tourRetirement.ts'
 
 const getAccessLevel = () => Deno.env.get('SPORTRADAR_ACCESS_LEVEL') || 'production';
 const getTourBaseUrl = (tour: string = 'pga') =>
@@ -19,7 +20,8 @@ const getTourBaseUrl = (tour: string = 'pga') =>
 
 function mapTourName(tourName: string): string {
   const name = tourName.toLowerCase();
-  if (name.includes('liv')) return 'liv';
+  const retired = retiredTourSlug(tourName);
+  if (retired) return retired;
   if (name.includes('lpga')) return 'lpga';
   if (name.includes('dp world') || name.includes('european') || name.includes('euro')) return 'euro';
   if (name.includes('champions') || name.includes('champ')) return 'champ';
@@ -30,7 +32,7 @@ function mapTourName(tourName: string): string {
 
 // Tours that support hole statistics via Sportradar API
 function tourSupportsHoleStats(tourSlug: string): boolean {
-  const unsupported = ['liv', 'oly', 'usga'];
+  const unsupported = ['oly', 'usga'];
   return !unsupported.includes(tourSlug.toLowerCase());
 }
 
@@ -98,6 +100,14 @@ Deno.serve(async (req) => {
       .select('id, year, tour_name')
       .eq('id', tournament.season_id)
       .maybeSingle();
+
+    // Brief 212: a retired tour gets no request and no write.
+    if (refuseRetiredTour('RoundComplete', seasonData?.tour_name)) {
+      return new Response(
+        JSON.stringify({ error: 'Tour retired' }),
+        { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     const year = seasonData?.year || new Date().getFullYear();
     const tour = mapTourName(seasonData?.tour_name || 'pga');

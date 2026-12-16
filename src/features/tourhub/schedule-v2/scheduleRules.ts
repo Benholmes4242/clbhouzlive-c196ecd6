@@ -20,15 +20,14 @@ import type { SeasonEvent } from './useSeasonTimeline';
 
 export const ROW_TOUR_LABEL: Record<TourId, string> = {
   pga: 'PGA Tour',
-  liv: 'LIV Golf',
   euro: 'DP World',
   lpga: 'LPGA',
   pgad: 'Korn Ferry',
   champ: 'Champions',
 };
 
-/** Within-week tie-break order after start date: pga, liv, euro, lpga, pgad, champ. */
-export const ROW_TOUR_ORDER: TourId[] = ['pga', 'liv', 'euro', 'lpga', 'pgad', 'champ'];
+/** Within-week tie-break order after start date: pga, euro, lpga, pgad, champ. */
+export const ROW_TOUR_ORDER: TourId[] = ['pga', 'euro', 'lpga', 'pgad', 'champ'];
 
 export function rowTourIndex(slug: TourId | string | null | undefined): number {
   const i = ROW_TOUR_ORDER.indexOf((slug ?? '') as TourId);

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
+import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { objectPath, s3Encode, objectName } from './s3Encode.ts';
 // Tour code -> R2 folder name mapping (matches playerHeadshot.ts)
 const TOUR_FOLDER: Record<string, string> = {
@@ -9,7 +10,6 @@ const TOUR_FOLDER: Record<string, string> = {
   euro: 'DP World Tour',
   lpga: 'LPGA',
   pgad: 'Korn Ferry',
-  liv: 'LIV',
   champ: 'PGA Champions',
 };
 
@@ -120,6 +120,7 @@ serve(async (req) => {
       if (!playerName) throw new Error('playerName required');
 
       const normalizedTourCode = typeof tourCode === 'string' ? tourCode.toLowerCase() : '';
+      if (refuseRetiredTour('manage-player-headshot', normalizedTourCode)) throw new Error('Tour retired');
       const folder = TOUR_FOLDER[normalizedTourCode] || 'Misc';
       const objectKey = `${folder}/${objectName(folder, playerName)}.webp`;
       const deletePath = objectPath(bucket, folder, playerName);
@@ -151,6 +152,7 @@ serve(async (req) => {
       if (!file || !playerName) throw new Error('file and playerName required');
 
       const normalizedTourCode = typeof tourCode === 'string' ? tourCode.toLowerCase() : '';
+      if (refuseRetiredTour('manage-player-headshot', normalizedTourCode)) throw new Error('Tour retired');
       const normalizedOldTourCode = typeof oldTourCode === 'string' ? oldTourCode.toLowerCase() : null;
       const folder = TOUR_FOLDER[normalizedTourCode] || 'Misc';
 

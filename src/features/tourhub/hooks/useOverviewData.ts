@@ -7,13 +7,13 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveBoardEntity, resolveChampionEntry, teamNamesNeedInitials } from '../_shared/boardEntity';
 import type { BoardEntry } from '../leaderboard/BoardTable';
+import { retiredTourSlug } from '../constants/tourMap';
 
 // Tour configuration with colors and icons
 export const TOUR_CONFIG = {
   pga: { name: 'PGA Tour', color: '#003366', emoji: '🇺🇸', slug: 'pga' },
   euro: { name: 'DP World Tour', color: '#6B21A8', emoji: '🌍', slug: 'euro' },
   lpga: { name: 'LPGA Tour', color: '#E91E63', emoji: '👩', slug: 'lpga' },
-  liv: { name: 'LIV Golf', color: '#DC2626', emoji: '⚡', slug: 'liv' },
   pgad: { name: 'Korn Ferry Tour', color: '#059669', emoji: '🌱', slug: 'pgad' },
   champ: { name: 'Champions Tour', color: '#D97706', emoji: '🏆', slug: 'champ' },
 } as const;
@@ -124,7 +124,8 @@ function mapTourSlug(tourName: string): TourId {
   if (normalized === 'pga' || normalized === 'pga tour') return 'pga';
   if (normalized === 'euro' || normalized === 'dp world' || normalized === 'european tour') return 'euro';
   if (normalized === 'lpga' || normalized === 'lpga tour') return 'lpga';
-  if (normalized === 'liv' || normalized === 'liv golf') return 'liv';
+  const retired = retiredTourSlug(normalized);
+  if (retired) return retired as TourId;
   if (normalized === 'pgad' || normalized === 'korn ferry') return 'pgad';
   if (normalized === 'champ' || normalized === 'champions') return 'champ';
   return 'pga';

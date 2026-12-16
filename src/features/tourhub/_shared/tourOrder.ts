@@ -1,17 +1,16 @@
 import type { TourId } from '../hooks/useOverviewData';
-import { ACTIVE_TOUR_SLUGS, activeTourList } from '../constants/tourMap';
+import { ACTIVE_TOUR_SLUGS, activeTourList, retiredTourSlug } from '../constants/tourMap';
 
 /** Canonical tour importance order — used to sort tour-keyed lists app-wide.
- *  PGA → LPGA → DP World → Korn Ferry → Champions → LIV. */
+ *  PGA → LPGA → DP World → Korn Ferry → Champions. */
 export const TOUR_PRIORITY: TourId[] = [...ACTIVE_TOUR_SLUGS];
 
 /**
  * THE OVERVIEW'S OWN TOUR ORDER (BUILD_TOUR_BUTTONS_UNDER_HERO). The chip row
  * under the overview hero and the overview carousel itself run
  * PGA → LPGA → DP World → Champions → Korn Ferry. This is NOT TOUR_PRIORITY:
- * the app-wide importance order puts Korn Ferry ahead of Champions and
- * includes LIV, while the overview has no LIV chip (LIV stays reachable from
- * the top-left island tile) and puts Champions ahead of Korn Ferry.
+ * the app-wide importance order puts Korn Ferry ahead of Champions, while the
+ * overview puts Champions ahead of Korn Ferry.
  */
 export const OVERVIEW_TOUR_ORDER: TourId[] = activeTourList<TourId>(['pga', 'lpga', 'euro', 'champ', 'pgad']);
 
@@ -28,7 +27,6 @@ export const TOUR_LABEL: Record<TourId, string> = {
   euro: 'DP World',
   pgad: 'Korn Ferry',
   champ: 'Champions',
-  liv: 'LIV',
 };
 
 /** Full display label for tournament-list kickers. */
@@ -38,7 +36,6 @@ export const FULL_TOUR_LABEL: Record<TourId, string> = {
   euro: 'DP WORLD TOUR',
   pgad: 'KORN FERRY TOUR',
   champ: 'CHAMPIONS TOUR',
-  liv: 'LIV GOLF',
 };
 
 export function fullTourLabel(slug: TourId | string | null | undefined, fallback?: string | null): string {
@@ -68,7 +65,10 @@ export function mapTourSlug(tourName: string | null | undefined): TourId {
   // so the pga branch is the LAST specific check before the fallback.
   if (normalized.includes('dp world') || normalized.includes('european tour') || normalized === 'euro') return 'euro';
   if (normalized.includes('korn ferry') || normalized === 'pgad') return 'pgad';
-  if (normalized.includes('liv')) return 'liv';
+  // A retired tour keeps its own slug so it can never pass as another tour;
+  // every list drops it through the shared rule before it is shown.
+  const retired = retiredTourSlug(normalized);
+  if (retired) return retired as TourId;
   if (normalized.includes('champions') || normalized === 'champ') return 'champ';
   if (normalized.includes('lpga')) return 'lpga';
   if (normalized.includes('pga')) return 'pga';

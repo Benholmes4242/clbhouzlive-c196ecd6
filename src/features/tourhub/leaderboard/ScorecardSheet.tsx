@@ -7,6 +7,7 @@
  * { open, onClose, tournamentId, target }.
  */
 
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -74,6 +75,8 @@ interface Props {
 export function ScorecardSheet({ open, onClose, tournamentId, target }: Props) {
   const { t } = useTranslation('tourhub');
   const navigate = useNavigate();
+  // Brief 212: on an event board the row stays as played but opens no page.
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const { data: scRows = [], isFetched: scFetched } = useScorecard(tournamentId, target?.playerId ?? null);
   const scLoading = !!tournamentId && !!target?.playerId && !scFetched;
   /* G2.2 — the hole rows are the subject: the card waits for them, uncapped. */
@@ -192,7 +195,7 @@ export function ScorecardSheet({ open, onClose, tournamentId, target }: Props) {
       playerUserId={target.playerId}
       identityStat={positionValue ? { label: t('tournament.scorecard.position'), value: positionValue } : null}
 
-      onViewProfile={() => {
+      onViewProfile={retiredOnly.has(target.playerId) ? undefined : () => {
         onClose();
         navigate(`/tourhub/player/${target.playerId}`);
       }}

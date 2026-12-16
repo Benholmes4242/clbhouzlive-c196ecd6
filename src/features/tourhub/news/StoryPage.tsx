@@ -43,7 +43,6 @@ const TOUR_TAG: Record<string, string> = {
   euro: 'DP WORLD TOUR',
   pgad: 'KORN FERRY',
   champ: 'CHAMPIONS',
-  liv: 'LIV GOLF',
 };
 
 /**

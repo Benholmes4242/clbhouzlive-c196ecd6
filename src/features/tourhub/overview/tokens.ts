@@ -104,7 +104,6 @@ export const TOUR_HERO_GRADIENT: Record<string, string> = {
   pga: 'linear-gradient(165deg, #26405c 0%, #14243a 55%, #0a1220 100%)',
   euro: 'linear-gradient(165deg, #3a2b6a 0%, #221a44 55%, #0e0a24 100%)',
   lpga: 'linear-gradient(165deg, #185a5c 0%, #0f3a3d 55%, #06181c 100%)',
-  liv: 'linear-gradient(165deg, #4a1420 0%, #26090f 100%)',
   pgad: 'linear-gradient(165deg, #244a2e 0%, #0f2318 100%)',
   champ: 'linear-gradient(165deg, #4a3a12 0%, #221a08 100%)',
 };

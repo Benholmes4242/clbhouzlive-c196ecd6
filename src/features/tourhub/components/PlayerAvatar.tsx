@@ -4,7 +4,7 @@
  * Delegates to the canonical SquircleAvatar so every tour player avatar
  * behaves identically across the app:
  *   - Tries the event-tour folder FIRST (1 request for native players)
- *   - On miss, walks the cross-tour fallback chain (PGA, LIV, DPWT, KFT,
+ *   - On miss, walks the cross-tour fallback chain (PGA, DPWT, KFT,
  *     PGA Champions, LPGA) so a player whose photo lives in a different
  *     home folder still resolves to their real headshot.
  *   - When every candidate misses, shows the canonical 2-letter initials

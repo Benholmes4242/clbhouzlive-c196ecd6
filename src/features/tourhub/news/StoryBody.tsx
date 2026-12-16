@@ -15,6 +15,7 @@
  * Brief 64C: hybrid image failure removes the entire figure/caption; legacy
  * image output stays unchanged. Credits are displayed once with a Photo prefix.
  */
+import { activeTourCodes, isRetiredOnlyPlayer } from '@/features/tourhub/constants/tourMap';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -49,7 +50,6 @@ const PLAYER_TOUR_LABEL: Record<string, string> = {
   dpwt: 'DP World Tour',
   pgad: 'Korn Ferry Tour',
   champ: 'PGA Tour Champions',
-  liv: 'LIV Golf',
 };
 
 function Paragraph({ text }: { text: string }) {
@@ -319,7 +319,7 @@ function PlayerBlock({ playerId, hybrid = false, boardEntry, champion = false }:
         .select('id, full_name, first_name, last_name, country, country_code, photo_url, tour_codes')
         .eq('id', playerId)
         .maybeSingle();
-      if (!p) return null;
+      if (!p || isRetiredOnlyPlayer((p as { tour_codes?: string[] | null }).tour_codes)) return null;
       const { data: r } = await supabase
         .from('sr_world_rankings')
         .select('rank')
@@ -335,7 +335,7 @@ function PlayerBlock({ playerId, hybrid = false, boardEntry, champion = false }:
   const p = data.player;
   const name =
     p.full_name || [p.first_name, p.last_name].filter(Boolean).join(' ') || '';
-  const primaryTour = p.tour_codes?.[0]?.toLowerCase() ?? null;
+  const primaryTour = activeTourCodes<string>(p.tour_codes)[0]?.toLowerCase() ?? null;
   const tour = primaryTour ? (PLAYER_TOUR_LABEL[primaryTour] ?? primaryTour.toUpperCase()) : null;
   const rank = typeof data.rank === 'number' && data.rank > 0 ? `World No. ${data.rank}` : null;
   const subline = [tour, rank].filter(Boolean).join(' \u00b7 ');
@@ -497,7 +497,7 @@ function StatHeader({
   subline: string | null;
 }) {
   const name = player.full_name || [player.first_name, player.last_name].filter(Boolean).join(' ') || '';
-  const primaryTour = player.tour_codes?.[0]?.toLowerCase() ?? null;
+  const primaryTour = activeTourCodes<string>(player.tour_codes)[0]?.toLowerCase() ?? null;
   const candidates = resolvePlayerAvatarCandidates({
     name,
     photoUrl: player.photo_url ?? null,
@@ -579,7 +579,7 @@ function StatBlock({ playerId, hybrid = false }: { playerId: string; hybrid?: bo
         .select('id, full_name, first_name, last_name, country, country_code, photo_url, tour_codes')
         .eq('id', playerId)
         .maybeSingle();
-      if (!p) return null;
+      if (!p || isRetiredOnlyPlayer((p as { tour_codes?: string[] | null }).tour_codes)) return null;
 
       const { data: rows } = await supabase
         .from('sr_player_statistics')
@@ -672,7 +672,7 @@ function RoundBlock({ playerId, tournamentId, hybrid = false }: { playerId: stri
         .select('id, full_name, first_name, last_name, country, country_code, photo_url, tour_codes')
         .eq('id', playerId)
         .maybeSingle();
-      if (!p) return null;
+      if (!p || isRetiredOnlyPlayer((p as { tour_codes?: string[] | null }).tour_codes)) return null;
 
       // hole_number = 1 ONLY — see the block comment above.
       const { data: rows } = await supabase

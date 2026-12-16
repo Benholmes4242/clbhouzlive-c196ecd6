@@ -7,6 +7,7 @@
  * Rounds are marked available when the tournament's current_round has
  * reached them (live/completed) or, for upcoming events, only Round 1.
  */
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 /* RAISED field set: the sheet paints A.PANEL, a ground LIGHTER than the
    canvas, where 6% stops reading as a well. Explicit import by design — the
@@ -63,6 +64,7 @@ export function AllTeeTimesSheet({
 }: Props) {
   const { t } = useTranslation('tourhub');
   const navigate = useNavigate();
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const maxDrawn = Math.min(4, Math.max(1, maxAvailableRound ?? defaultRound));
 
   // Availability comes from the data when we have it; otherwise fall back to
@@ -138,6 +140,7 @@ export function AllTeeTimesSheet({
 
   const handlePlayerTap = useCallback(
     (playerId: string, hasScore: boolean) => {
+      if (retiredOnly.has(playerId)) return;
       analyticsEvents.track('tour_tournament_tee_player_tapped', {
         tournament_id: tournamentId ?? null,
         round: roundNum,
@@ -147,7 +150,7 @@ export function AllTeeTimesSheet({
       onClose();
       setTimeout(() => navigate(`/tourhub/player/${playerId}`), 60);
     },
-    [navigate, onClose, tournamentId, roundNum],
+    [navigate, onClose, tournamentId, roundNum, retiredOnly],
   );
 
   const options: ReadonlyArray<ScopeSegmentOption<RoundKey>> = useMemo(

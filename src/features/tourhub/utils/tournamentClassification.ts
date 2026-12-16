@@ -8,18 +8,12 @@
 export const TOUR_NAME_TO_SLUG: Record<string, string> = {
   // Display name variants
   'PGA Tour': 'pga',
-  'LIV Golf': 'liv',
-  'LIV Golf League': 'liv',
-  'LIV GOLF': 'liv',
-  'LIV GOLF LEAGUE': 'liv',
   'DP World Tour': 'euro',
   'Korn Ferry Tour': 'pgad',
   'Champions Tour': 'champ',
   'LPGA Tour': 'lpga',
   // Raw DB fallbacks — various casings observed in Sportradar data
   'pga': 'pga',
-  'liv': 'liv',
-  'LIV': 'liv',
   'euro': 'euro',
   'EURO': 'euro',
   'pgad': 'pgad',
@@ -168,7 +162,6 @@ export function getContextLabel(tournament: { name: string; tourName?: string | 
     return 'DP WORLD TOUR EVENT';
   }
 
-  if (tourSlug === 'liv') return 'LIV GOLF EVENT';
   if (tourSlug === 'pgad') return 'KORN FERRY TOUR EVENT';
 
   return 'TOUR EVENT';

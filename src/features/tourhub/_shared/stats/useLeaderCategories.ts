@@ -16,8 +16,8 @@
  *     strokes_gained_tee_green  (desc)  SG
  *     strokes_gained_putting    (desc)  SG
  *
- *   euro / lpga / pgad / liv (tour_season_rankings):
- *     points  (desc)  PTS  (per-tour brand label: Race to Dubai / CME Points / LIV Points / Season Points)
+ *   euro / lpga / pgad (tour_season_rankings):
+ *     points  (desc)  PTS  (per-tour brand label: Race to Dubai / CME Points / Season Points)
  *     wins    (desc)  WINS (only when wins column has any nonzero)
  *
  *   all tours (sr_world_rankings) - PGA-only per editorial policy:
@@ -31,6 +31,8 @@
  * (Wave 3e.iv Turn C.3) player-v2/StatsSheet. One source of truth per stat.
  */
 
+import { withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
+import { activeTourCodes } from '@/features/tourhub/constants/tourMap';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { TourId } from '../../hooks/useOverviewData';
@@ -169,7 +171,6 @@ export const LEADER_STAT_LABELS: Record<string, LeaderStatLabelSet> = {
 export const POINTS_LABEL_KEY_BY_TOUR: Partial<Record<TourId, string>> = {
   euro: 'leaders.pointsBrand.euro',
   lpga: 'leaders.pointsBrand.lpga',
-  liv:  'leaders.pointsBrand.liv',
   pgad: 'leaders.pointsBrand.pgad',
 };
 
@@ -365,7 +366,9 @@ async function fetchPlayers(ids: string[]): Promise<Map<string, PlayerRec>> {
     .select('id, full_name, country, country_code, photo_url, tour_codes')
     .in('id', ids);
   if (error) throw error;
-  return new Map(((data ?? []) as PlayerRec[]).map((p) => [p.id, p]));
+  // Brief 212: a player whose only tour is retired is left out of every list here.
+  const shown = await withoutRetiredOnlyPlayers((data ?? []) as PlayerRec[], (p) => p.id);
+  return new Map(shown.map((p) => [p.id, p]));
 }
 
 async function fetchWorldRankingCat(): Promise<LeaderCategoryDef | null> {
@@ -403,7 +406,7 @@ async function fetchWorldRankingCat(): Promise<LeaderCategoryDef | null> {
         country: p.country ?? null,
         countryCode: p.country_code ?? null,
         photoUrl: p.photo_url ?? null,
-        tourCode: p.tour_codes?.[0] ?? 'pga',
+        tourCode: activeTourCodes(p.tour_codes)[0] ?? 'pga',
         value: pts,
         valueFormatted: pts > 0 ? formatNumberMaxFrac(pts, 2) : `#${r.rank}`,
         // Shared arithmetic - do not re-derive movement locally.
@@ -491,7 +494,7 @@ async function fetchPgaCategories(): Promise<LeaderCategoriesResult> {
           country: p.country ?? null,
           countryCode: p.country_code ?? null,
           photoUrl: p.photo_url ?? null,
-          tourCode: p.tour_codes?.[0] ?? 'pga',
+          tourCode: activeTourCodes(p.tour_codes)[0] ?? 'pga',
           value: r.value,
           valueFormatted: cat.format(r.value),
           movement: cat.key === 'points' && priorRank.has(r.pid) ? (priorRank.get(r.pid) ?? r.rank) - r.rank : null,
@@ -542,7 +545,7 @@ async function fetchSeasonRankingsCategories(tour: TourId): Promise<LeaderCatego
   const rankMaps: LeaderRankMaps = {};
 
   if (rankings.length) {
-    const pool = rankings;
+    const pool = await withoutRetiredOnlyPlayers(rankings, (r) => r.player_id ?? r.manual_player_id);
     const playerIds = [
       ...new Set(
         pool
@@ -564,7 +567,7 @@ async function fetchSeasonRankingsCategories(tour: TourId): Promise<LeaderCatego
         country: p?.country ?? r.country ?? null,
         countryCode: p?.country_code ?? null,
         photoUrl: p?.photo_url ?? null,
-        tourCode: p?.tour_codes?.[0] ?? tour,
+        tourCode: activeTourCodes(p?.tour_codes)[0] ?? tour,
         value: 0,
         valueFormatted: '',
         movement: parseMovement(r.position_change),

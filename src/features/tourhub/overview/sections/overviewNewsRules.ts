@@ -8,7 +8,7 @@ import { todayFromEntry, fmtThru, type BoardEntry } from '../../leaderboard/Boar
 import { formatRank, fmtScore } from '../../components/overview-v3/HybridHero.utils';
 import { getScoreColor } from '../../_shared/scoreColor';
 
-export const NEWS_TOUR_LABELS: Record<string, string> = { pga: 'PGA Tour', lpga: 'LPGA', euro: 'DP World', pgad: 'Korn Ferry', champ: 'Champions', liv: 'LIV Golf' };
+export const NEWS_TOUR_LABELS: Record<string, string> = { pga: 'PGA Tour', lpga: 'LPGA', euro: 'DP World', pgad: 'Korn Ferry', champ: 'Champions' };
 export function newsAge(at: string | null, short = false, now = new Date()): string {
   const age = storyTime(at, now);
   if (age === 'JUST NOW') return short ? 'now' : 'Just now';

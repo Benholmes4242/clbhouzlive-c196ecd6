@@ -12,7 +12,6 @@ import { isRetiredTour } from '../constants/tourMap';
 // Slug → display name for tournament rows (display only, distinct from TOUR_NAME_TO_SLUG which maps the reverse)
 const TOUR_DISPLAY_NAMES: Record<string, string> = {
   pga: 'PGA Tour',
-  liv: 'LIV Golf',
   euro: 'DP World Tour',
   pgad: 'Korn Ferry Tour',
   champ: 'Champions Tour',

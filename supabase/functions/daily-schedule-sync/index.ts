@@ -11,14 +11,7 @@ import { activeTournamentRows, activeSyncTours } from '../_shared/tourRetirement
  */
 
 // Tours to sync - includes all supported professional golf tours
-//
-// RECORDED 2026-08-26 — LIV COVERAGE GAP, NOT A BUG. LIV's 2026 calendar has a
-// Team Championship after Indianapolis (ends 2026-08-23); the Sportradar 'liv'
-// v3 schedule feed does NOT carry it, so LIV's season appears to end in August.
-// Ben has accepted this; it is a provider coverage gap and is NOT being chased.
-// Consequence (intended, per MICRO_BRIEF_TOUR_SEASON_COMPLETE_WINDOW): the hero
-// shows the LIV result for 14 days after 23 August, then LIV drops out of the
-// carousel until the 2027 schedule appears. Do not re-investigate.
+// A retired tour is never synced: activeSyncTours asks the one shared rule.
 const TOURS_TO_SYNC = activeSyncTours([
   'pga',    // PGA Tour
   'euro',   // DP World Tour (Sportradar v3 uses 'euro')
@@ -37,9 +30,6 @@ const TOUR_NAME_TO_API: Record<string, string> = {
   'euro': 'euro',
   'LPGA': 'lpga',
   'lpga': 'lpga',
-  'LIV': 'liv',
-  'LIV Golf': 'liv',
-  'liv': 'liv',
   'PGAD': 'pgad',
   'Korn Ferry': 'pgad',
   'pgad': 'pgad',
@@ -196,7 +186,7 @@ Deno.serve(async (req) => {
       const { data: closedTournaments, error: queryError } = await supabase
         .from('sr_tournaments')
         .select(`
-          id, sr_id, name, end_date,
+          id, sr_id, name, end_date, season_id,
           season:sr_seasons!inner(year, tour_name)
         `)
         .eq('status', 'closed')
@@ -263,7 +253,7 @@ Deno.serve(async (req) => {
     
     const { data: missingWinnerTournaments, error: winnerQueryError } = await supabase
       .from('sr_tournaments')
-      .select('id, name')
+      .select('id, name, season_id')
       .eq('status', 'closed')
       .is('winner_id', null)
       .gte('end_date', winnerLookbackDate.toISOString().split('T')[0]);
@@ -273,7 +263,8 @@ Deno.serve(async (req) => {
     } else if (missingWinnerTournaments?.length) {
       console.log(`[Daily Schedule Sync] Found ${missingWinnerTournaments.length} closed tournament(s) missing winner_id`);
       
-      for (const tournament of missingWinnerTournaments) {
+      // Brief 212: a retired tour's events get no write, the winner fill included.
+      for (const tournament of await activeTournamentRows(supabase, missingWinnerTournaments)) {
         // Find position 1 player with the lowest strokes (handles ties)
         const { data: winner } = await supabase
           .from('sr_leaderboards')

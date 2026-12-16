@@ -1,3 +1,4 @@
+import { withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
 import { useCallback } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -82,6 +83,8 @@ export async function fetchGlobalSearchV2(q: string, scope: Scope, limit: number
     const allowed = new Set((kinds ?? []).filter(p => p.post_type !== 'top_ten').map(p => p.id));
     buckets.posts = kindError ? [] : buckets.posts.filter(p => allowed.has(p.id));
   }
+  // Brief 212: a player whose only tour is retired is not a search result.
+  buckets.players = await withoutRetiredOnlyPlayers(buckets.players, p => p.id);
   return buckets;
 }
 

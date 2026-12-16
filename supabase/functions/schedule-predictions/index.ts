@@ -11,7 +11,7 @@ import { corsFor } from '../_shared/cors.ts';
  * WHY EXPLICIT IDS
  *  generate-predictions has no batch form, and its default picker (used when
  *  no tournamentId is passed) only considers the PGA and Euro seasons — rely
- *  on it and LIV, LPGA, Champions and Korn Ferry never get predictions at all.
+ *  on it and LPGA, Champions and Korn Ferry never get predictions at all.
  *
  * WHY TWO DAYS
  *  Champions Tour events start on FRIDAY. A one-day window misses them.

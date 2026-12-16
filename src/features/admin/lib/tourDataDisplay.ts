@@ -2,6 +2,7 @@
  * BRIEF_CONTENT_DESK Stage 4 — display helpers for the Tour data section.
  * Pure, so the rules the brief states are unit-tested.
  */
+import { isRetiredTour } from '@/features/tourhub/constants/tourMap';
 
 /**
  * Shared name key for Rankings and the player directory: strips diacritics,
@@ -46,7 +47,7 @@ export function normaliseRankingName(name: string | null | undefined): string {
   });
 }
 
-const RANKING_TOUR: Record<string, string> = { euro: 'DP World', lpga: 'LPGA', pgad: 'Americas', liv: 'LIV', champ: 'Champions' };
+const RANKING_TOUR: Record<string, string> = { euro: 'DP World', lpga: 'LPGA', pgad: 'Americas', champ: 'Champions' };
 export function rankingTourLabel(code: string): string {
   return RANKING_TOUR[code] ?? code.toUpperCase();
 }
@@ -62,10 +63,10 @@ export function byTourEntries(raw: unknown): { code: string; n: number }[] {
   if (Array.isArray(raw)) {
     return raw
       .map((r: any) => ({ code: String(r?.tour_code ?? r?.code ?? r?.tour ?? ''), n: Number(r?.n ?? r?.count ?? r?.rows ?? 0) }))
-      .filter((r) => r.code);
+      .filter((r) => r.code && !isRetiredTour(r.code));
   }
   if (raw && typeof raw === 'object') {
-    return Object.entries(raw as Record<string, unknown>).map(([code, n]) => ({ code, n: Number(n) || 0 }));
+    return Object.entries(raw as Record<string, unknown>).filter(([code]) => !isRetiredTour(code)).map(([code, n]) => ({ code, n: Number(n) || 0 }));
   }
   return [];
 }

@@ -17,6 +17,7 @@
  * when tournamentId changes (the hero swiped to a new tournament).
  */
 
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { useEffectiveRound } from '@/features/tourhub/hooks/useEffectiveRound';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -219,6 +220,7 @@ export function OnTheCourse({ tournamentId, live, tourCode = 'pga' }: Props) {
 
   const { t } = useTranslation('tourhub');
   const navigate = useNavigate();
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const { data } = useFeaturedGroups(tournamentId, { live });
   const [expanded, setExpanded] = useState(false);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -407,8 +409,8 @@ export function OnTheCourse({ tournamentId, live, tourCode = 'pga' }: Props) {
                     <button
                       key={pi}
                       type="button"
-                      onClick={() => { if (p.player_id) navigate(`/tourhub/player/${p.player_id}`); }}
-                      disabled={!p.player_id}
+                      onClick={() => { if (p.player_id && !retiredOnly.has(p.player_id)) navigate(`/tourhub/player/${p.player_id}`); }}
+                      disabled={!p.player_id || retiredOnly.has(p.player_id)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -635,8 +637,8 @@ export function OnTheCourse({ tournamentId, live, tourCode = 'pga' }: Props) {
                         <button
                           key={pi}
                           type="button"
-                          onClick={() => { if (p.id) navigate(`/tourhub/player/${p.id}`); }}
-                          disabled={!p.id}
+                          onClick={() => { if (p.id && !retiredOnly.has(p.id)) navigate(`/tourhub/player/${p.id}`); }}
+                          disabled={!p.id || retiredOnly.has(p.id)}
                           style={{
                             display: 'flex',
                             alignItems: 'center',

@@ -4,6 +4,7 @@
  * 'All moments >' opens a full sheet listing everything.
  * Self-hides on empty.
  */
+import { useRetiredOnlyPlayerIds } from '@/features/tourhub/_shared/retiredPlayers';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -123,13 +124,14 @@ export function MomentsSection({ tournamentId, tourCode, phase = 'live', hybrid 
 
 function MomentCard({ moment, tourCode }: { moment: ReturnType<typeof useEventMoments>['data'] extends (infer T)[] | undefined ? T : never; tourCode: string }) {
   const navigate = useNavigate();
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const cfg = MOMENT_TYPE_CONFIG[moment!.moment_type as MomentType] ?? MOMENT_TYPE_CONFIG.highlight;
   const player = (moment as unknown as { player?: { id?: string; full_name?: string | null; photo_url?: string | null; headshot_override?: string | null } | null }).player;
   return (
     <button
       type="button"
-      onClick={() => { if (player?.id) navigate(`/tourhub/player/${player.id}`); }}
-      disabled={!player?.id}
+      onClick={() => { if (player?.id && !retiredOnly.has(player.id)) navigate(`/tourhub/player/${player.id}`); }}
+      disabled={!player?.id || retiredOnly.has(player.id)}
       style={{
         minWidth: 108, width: 108, height: 148, flexShrink: 0,
         scrollSnapAlign: 'start', border: `0.5px solid ${HAIRLINE_INK_8}`,
@@ -166,12 +168,13 @@ function MomentCard({ moment, tourCode }: { moment: ReturnType<typeof useEventMo
  * the cover is the player's canonical headshot; text pins bottom-left. */
 function HybridMomentCard({ moment, tourCode }: { moment: EventMoment; tourCode: string }) {
   const navigate = useNavigate();
+  const retiredOnly = useRetiredOnlyPlayerIds();
   const player = moment.player;
   const [failed, setFailed] = useState(0);
   const candidates = player ? resolvePlayerAvatarCandidates({ name: player.full_name, photoUrl: player.photo_url ?? null, tourSlug: tourCode, headshotOverride: player.headshot_override ?? null }) : [];
   const src = candidates[failed] ?? null;
   return (
-    <button type="button" className="tv57-moment" data-hybrid-moment={moment.id} disabled={!player?.id} onClick={() => { if (player?.id) navigate(`/tourhub/player/${player.id}`); }}>
+    <button type="button" className="tv57-moment" data-hybrid-moment={moment.id} disabled={!player?.id || retiredOnly.has(player.id)} onClick={() => { if (player?.id && !retiredOnly.has(player.id)) navigate(`/tourhub/player/${player.id}`); }}>
       {src ? <img src={src} alt="" onError={() => setFailed((n) => n + 1)} /> : null}
       <i className="tv57-moment-fade" aria-hidden />
       <span className="tv57-moment-text">

@@ -1,3 +1,4 @@
+import { isRetiredOnlyPlayer } from '@/features/tourhub/constants/tourMap';
 import { currentSeasonFor } from '../_shared/currentSeason';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -50,7 +51,7 @@ export interface TourTournament {
   venue_yardage: number | null;
   defending_champion: string | null;
   timezone: string | null;
-  /** Tour code from sr_seasons.tour_name (e.g. 'pga', 'EURO', 'LIV') */
+  /** Tour code from sr_seasons.tour_name (e.g. 'pga', 'EURO') */
   tour_code: string | null;
   /** Full tour label from sr_seasons.tour_full_name (e.g. 'PGA Tour') */
   tour_full_name: string | null;
@@ -381,7 +382,7 @@ export function useTourPlayers(search?: string) {
 
         if (error) {
           console.error('Error fetching players:', error);
-          return allPlayers;
+          return allPlayers.filter(p => !isRetiredOnlyPlayer(p.tour_codes));
         }
 
         if (data && data.length > 0) {
@@ -394,7 +395,8 @@ export function useTourPlayers(search?: string) {
       }
 
       console.log('[useTourPlayers] total rows returned:', allPlayers.length);
-      return allPlayers;
+      // Brief 212: a player whose only tour is retired is not listed or searchable.
+      return allPlayers.filter(p => !isRetiredOnlyPlayer(p.tour_codes));
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

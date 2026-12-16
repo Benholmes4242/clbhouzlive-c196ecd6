@@ -14,7 +14,7 @@
  * FRESH STANDINGS ONLY: the race winner, the final board, the card list and the
  * CARDS / YOUNGEST cells read a standings source only when that source's own
  * date is on or after the final event's end date: tour_season_rankings.scraped_at
- * (lpga/pgad/liv/champ/euro) or max sr_player_statistics.updated_at (pga).
+ * (lpga/pgad/champ/euro) or max sr_player_statistics.updated_at (pga).
  * For pga the date compared is pgaPointsAnchor (the last event carrying FedExCup
  * points), not the final event's end, because unofficial late events carry none.
  * The pga champion is the TOUR Championship winner (pgaCupDecider), never the points leader.

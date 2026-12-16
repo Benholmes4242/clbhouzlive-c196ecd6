@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
+import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -12,7 +13,6 @@ const TOUR_FOLDERS: Record<string, string> = {
   euro: 'DP World Tour',
   lpga: 'LPGA',
   pgad: 'Korn Ferry',
-  liv:  'LIV',
 };
 
 // R2 public base URL for the player-headshots bucket specifically
@@ -118,6 +118,7 @@ serve(async (req) => {
 
     // ========== NEW MODE: playerName + tourCode ==========
     if (playerName && tourCode) {
+      if (refuseRetiredTour('upload-player-headshot', tourCode)) throw new Error('Tour retired');
       const folder = TOUR_FOLDERS[tourCode.toLowerCase()];
       if (!folder) throw new Error(`Unknown tour code: ${tourCode}`);
 

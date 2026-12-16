@@ -831,8 +831,7 @@
       "lpga": "LPGA",
       "euro": "DP WORLD",
       "pgad": "KORN FERRY",
-      "champ": "CHAMPIONS",
-      "liv": "LIV"
+      "champ": "CHAMPIONS"
     },
     "stat": {
       "earnings": {
@@ -959,7 +958,6 @@
     "pointsBrand": {
       "euro": "Race to Dubai",
       "lpga": "CME Points",
-      "liv": "LIV Points",
       "pgad": "Season Points"
     },
     "almanac": {
@@ -1092,8 +1090,7 @@
       "pga": "FEDEX PTS",
       "euro": "RTD PTS",
       "lpga": "CME PTS",
-      "pgad": "POINTS",
-      "liv": "LIV PTS"
+      "pgad": "POINTS"
     }
   },
   "player": {

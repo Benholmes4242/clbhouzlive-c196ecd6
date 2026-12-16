@@ -6,14 +6,13 @@
  *   euro  -> tour_season_rankings (position ASC),      stat label "RTD PTS"        [synced]
  *   lpga  -> tour_season_rankings (position ASC),      stat label "CME PTS"        [synced]
  *   pgad  -> tour_season_rankings (position ASC),      stat label "POINTS"         [synced]
- *   liv   -> tour_season_rankings (position ASC),      stat label "LIV PTS"        [synced]
  *
  * The Champions tour is NOT on this page (PlayersTab excludes it from the lens
  * and rejects ?tour=champ), so the hook's parameter type excludes it. Whether
  * Champions belongs here is a product question, not a wiring bug.
  *
  * DB tour_code values, for reference: pga -> 'pga', euro -> 'EURO',
- * lpga -> 'LPGA', pgad -> 'PGAD', liv -> 'LIV'.
+ * lpga -> 'LPGA', pgad -> 'PGAD'.
  *
  * Season is resolved deterministically by (tour_name, year) with a
  * generous limit and a probe: if the current year has no rows, walk
@@ -79,7 +78,6 @@ const STAT_LABEL_KEY: Record<PlayersTourId, string> = {
   euro: 'players.statLabel.euro',
   lpga: 'players.statLabel.lpga',
   pgad: 'players.statLabel.pgad',
-  liv: 'players.statLabel.liv',
 };
 
 /**
@@ -150,6 +148,9 @@ interface TourSeasonRankingRow {
   updated_at: string | null;
 }
 
+import { withoutRetiredOnlyPlayers } from '../../_shared/retiredPlayers';
+import { activeTourCodes } from '../../constants/tourMap';
+
 const PLAYER_SELECT = 'id, full_name, country, country_code, photo_url, tour_codes';
 const SEASON_RANKING_SELECT =
   'player_id, manual_player_id, player_name, position, points, wins, tournaments_played, country, tour_code, scraped_at, updated_at';
@@ -192,9 +193,9 @@ export function usePlayersRanking(tour: PlayersTourId, raceYear?: number | null)
         // NULL, so the query's nullsFirst:false does not catch it and a
         // zero-point row lands wherever an unstable descending sort puts it -
         // which is how Stefano Mazzoli (0 pts, 5 events) reached the top.
-        const statsRows = (stats as unknown as PgaStatRow[]).filter(
+        const statsRows = await withoutRetiredOnlyPlayers((stats as unknown as PgaStatRow[]).filter(
           (s) => s.fedex_points != null && Number(s.fedex_points) > 0,
-        );
+        ), (s) => s.player_id);
         if (!statsRows.length) return { synced: false, statLabel: null, rows: [] };
         const playerIds = [...new Set(statsRows.map((s) => s.player_id))];
         const { data: players, error: playersErr } = await supabase
@@ -217,7 +218,7 @@ export function usePlayersRanking(tour: PlayersTourId, raceYear?: number | null)
             country: p?.country ?? null,
             countryCode: p?.country_code ?? null,
             photoUrl: p?.photo_url ?? null,
-            tourCode: p?.tour_codes?.[0] ?? 'pga',
+            tourCode: activeTourCodes(p?.tour_codes)[0] ?? 'pga',
             stat: s.fedex_points != null ? Number(s.fedex_points) : null,
             wins: s.wins ?? null,
             top10s: s.top_10s ?? null,
@@ -273,6 +274,7 @@ export function usePlayersRanking(tour: PlayersTourId, raceYear?: number | null)
           !!(r.player_id ?? r.manual_player_id) &&
           (r.player_name ?? '').length <= 80,
       );
+      rankings = await withoutRetiredOnlyPlayers(rankings, (r) => r.player_id ?? r.manual_player_id);
       if (!rankings.length) return { synced: false, statLabel: null, rows: [] };
       const playerIds = [
         ...new Set(
@@ -301,7 +303,7 @@ export function usePlayersRanking(tour: PlayersTourId, raceYear?: number | null)
           country: p?.country ?? r.country ?? null,
           countryCode: p?.country_code ?? null,
           photoUrl: p?.photo_url ?? null,
-          tourCode: p?.tour_codes?.[0] ?? tour,
+          tourCode: activeTourCodes(p?.tour_codes)[0] ?? tour,
           stat: r.points != null ? Number(r.points) : null,
           wins: r.wins ?? null,
           top10s: null,

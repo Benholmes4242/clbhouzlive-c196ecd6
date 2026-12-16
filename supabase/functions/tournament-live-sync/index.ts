@@ -1,5 +1,5 @@
 import { corsFor } from '../_shared/cors.ts';
-import { activeTournamentRows, activeSyncTours, isRetiredTourName } from '../_shared/tourRetirement.ts';
+import { activeTournamentRows, activeSyncTours, isRetiredTourName, retiredTourSlug } from '../_shared/tourRetirement.ts';
 /**
  * tournament-live-sync — Sync ALL in-hours live tournaments per invocation
  *
@@ -788,7 +788,8 @@ async function checkAndTriggerRoundComplete(
 
 function mapTourName(tourName: string): string {
   const name = tourName.toLowerCase();
-  if (name.includes('liv')) return 'liv';
+  const retired = retiredTourSlug(tourName);
+  if (retired) return retired;
   if (name.includes('lpga')) return 'lpga';
   if (name.includes('dp world') || name.includes('european') || name.includes('euro')) return 'euro';
   if (name.includes('champions') || name.includes('champ')) return 'champ';
@@ -799,8 +800,9 @@ function mapTourName(tourName: string): string {
 
 // Tour slug mapping for hole statistics — returns null for unsupported tours
 
-// Tour slug mapping for tee times — includes LIV (which has tee time data)
+// Tour slug mapping for tee times; a retired tour has none (Brief 212).
 function getTourSlugForTeeTimes(tourName: string): string | null {
+  if (isRetiredTourName(tourName)) return null;
   const normalized = (tourName || '').toUpperCase();
   const map: Record<string, string | null> = {
     'PGA': 'pga',
@@ -809,11 +811,10 @@ function getTourSlugForTeeTimes(tourName: string): string | null {
     'DP': 'euro',
     'CHAMP': 'champ',
     'PGAD': 'pgad',
-    'LIV': 'liv',
     'OLY': null,
     'USGA': null,
   };
-  return map[normalized] ?? (normalized.includes('LIV') ? 'liv' : 'pga');
+  return map[normalized] ?? 'pga';
 }
 
 // ── Status Resolver ──────────────────────────────────────────────────
@@ -997,7 +998,7 @@ async function syncLeaderboard(
   // ONE fetch per sync pass of the rows we are about to overwrite, keyed by
   // player_id. Change detection compares against this map — never a per-player
   // SELECT inside the loop.
-  // A LIV pass writes team rows and player rows from the SAME leaderboard, so
+  // A team-event pass writes team rows and player rows from the SAME leaderboard, so
   // the one fetch fills TWO maps off the same result set — one keyed by
   // player_id, one by team_id. sr_leaderboards holds exactly one of the two per
   // row, which is why a row can never land in both maps.
@@ -1124,7 +1125,7 @@ async function syncLeaderboard(
       const derivedStatus = finalStatus(entry.status || (entry.position != null ? 'active' : null), isFinal);
 
       // History, team side (BRIEF_LEADERBOARD_HISTORY_WRITER §1.3, extended).
-      // A LIV team standing moves for exactly the same reasons a player's does,
+      // A team standing moves for exactly the same reasons a player's does,
       // so it takes the same five-field comparison against the same in-memory
       // map, and writes player_id null — the XOR constraint on
       // sr_leaderboard_history makes the row unambiguously a TEAM row.

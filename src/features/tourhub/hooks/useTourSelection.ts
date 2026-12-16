@@ -11,7 +11,7 @@
  * the redirect must NOT re-run on subsequent live-data refreshes.
  *
  * Priority when multiple tours are live:
- *   major > pga > lpga > euro > champ > liv > pgad
+ *   major > pga > lpga > euro > champ > pgad
  *
  * NOTE: The active React state for tour selection lives in
  * TourSelectionContext. This module is intentionally storage/logic-only so
@@ -28,7 +28,6 @@ export const CANONICAL_TOUR_SLUGS = [
   'lpga',
   'euro',
   'champ',
-  'liv',
   'pgad',
   'major',
 ] as const;
@@ -41,7 +40,6 @@ const LANDING_PRIORITY: readonly string[] = activeTourList([
   'lpga',
   'euro',
   'champ',
-  'liv',
   'pgad',
 ]);
 

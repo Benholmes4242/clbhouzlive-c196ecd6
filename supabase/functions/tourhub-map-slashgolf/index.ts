@@ -11,7 +11,7 @@ const SPONSOR_FLUFF = [
 
 const TOUR_PREFIXES = [
   'pga tour', 'dp world tour', 'european tour', 'lpga tour',
-  'liv golf', 'korn ferry tour',
+  'korn ferry tour',
 ];
 
 function normalizeName(name: string): string {

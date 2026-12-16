@@ -62,7 +62,7 @@ export function useTourLensFromPicker<T>(
   /* Replay picker COMMANDS only. selectionNonce is 0 until something actually
      commands a tour, so a fresh mount no longer overwrites the page's own
      ?tour= seed with the stored/default slug — which was the second half of
-     the label/list disagreement (the list was PGA while the link said LIV). */
+     the label/list disagreement (the list was PGA while the link named another tour). */
   useEffect(() => {
     if (selectionNonce === 0) return;
     if (!selectedTourSlug) return;

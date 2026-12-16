@@ -3,7 +3,7 @@
  *
  * Handles:
  * - Standard tours (thru=18 → F)
- * - LIV shotgun format (round_N exists even when thru < 18)
+ * - Shotgun-start format (round_N exists even when thru < 18)
  * - Stale F detection (yesterday's F should show blank, not "F")
  * - Status overrides (MC, WD, DQ, MDF, DNS)
  */
@@ -99,7 +99,7 @@ export function formatThruDisplay(
     return String(thruNum);
   }
 
-  // 6. Check round_N completion (handles LIV shotgun: round_3=55 even though thru=16)
+  // 6. Check round_N completion (handles a shotgun start: round_3=55 even though thru=16)
   //    Only reached when thru is not a valid 1-17 hole number
   if (lastCompletedRound != null) {
     const nextRoundScores = [null, round1, round2, round3, round4];

@@ -3,13 +3,13 @@
  * board: 'owgr'   -> sr_world_rankings (latest ranking_date, top 5, rank vs prior_rank)
  *        'r2d'    -> tour_season_rankings (tour_code = 'euro', current season_year, top 5)
  *        'cme'    -> tour_season_rankings (tour_code = 'lpga')
- *        'livpts' -> tour_season_rankings (tour_code = 'liv')
  *        'kft'    -> tour_season_rankings (tour_code = 'pgad')
  * These chips are independent from the hero tour picker.
  * Season boards and followed rows share the date-resolved list year. A prior
  * year's fallback never prints events-left for a different season.
  */
 
+import { withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
 import { useQuery } from '@tanstack/react-query';
 import { currentSeasonYear } from '../../_shared/stats/useLeaderCategories';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,7 +21,7 @@ import { currentSeasonFor } from '../../_shared/currentSeason';
  * it was found to read the CME points list — the Rolex Women's World Rankings
  * are a separate system this code does not read.
  */
-export type RankingsBoard = 'owgr' | 'r2d' | 'cme' | 'livpts' | 'kft';
+export type RankingsBoard = 'owgr' | 'r2d' | 'cme' | 'kft';
 
 export interface RankingsRow {
   rank: number;
@@ -159,10 +159,10 @@ async function fetchOwgr(): Promise<RankingsBoardResult> {
     .limit(50);
   if (error) throw error;
   const latest = data?.[0]?.ranking_date ?? null;
-  const rows = (data ?? [])
+  const rows = await withoutRetiredOnlyPlayers((data ?? [])
     .filter((r: any) => r.ranking_date === latest)
     .filter((r: any) => r.player && r.rank > 0)
-    .slice(0, 50);
+    .slice(0, 50), (r: any) => r.player.id);
   const [statsMap, comparison] = await Promise.all([
     fetchOwgrStats(rows.map((r: any) => r.player.id)),
     latest ? fetchComparisonSnapshot(latest) : Promise.resolve(null),
@@ -198,11 +198,10 @@ async function fetchOwgr(): Promise<RankingsBoardResult> {
 }
 
 
-/** tour_season_rankings tour_code -> sr_seasons tour_name (verified: EURO/LPGA/PGAD/LIV). */
-const SEASON_SR_TOUR: Record<'euro' | 'lpga' | 'liv' | 'pgad', string> = {
+/** tour_season_rankings tour_code -> sr_seasons tour_name (verified: EURO/LPGA/PGAD). */
+const SEASON_SR_TOUR: Record<'euro' | 'lpga' | 'pgad', string> = {
   euro: 'EURO',
   lpga: 'LPGA',
-  liv: 'LIV',
   pgad: 'PGAD',
 };
 
@@ -211,7 +210,7 @@ const SEASON_SR_TOUR: Record<'euro' | 'lpga' | 'liv' | 'pgad', string> = {
  * (the same year the board read uses) whose status is scheduled or created —
  * i.e. not yet played. Any read failure -> null and the clause is omitted.
  */
-export async function countEventsLeft(tourCode: 'euro' | 'lpga' | 'liv' | 'pgad', resolvedYear?: number): Promise<number | null> {
+export async function countEventsLeft(tourCode: 'euro' | 'lpga' | 'pgad', resolvedYear?: number): Promise<number | null> {
   const year = resolvedYear ?? (await currentSeasonFor(tourCode))?.year ?? new Date().getFullYear();
   const { data: seasons, error: sErr } = await supabase
     .from('sr_seasons')
@@ -232,7 +231,7 @@ export async function countEventsLeft(tourCode: 'euro' | 'lpga' | 'liv' | 'pgad'
 }
 
 /** Shared list-year probe: absence of a followed player is NOT an empty list. */
-export async function seasonRankingYear(tourCode: 'euro' | 'lpga' | 'liv' | 'pgad'): Promise<{ year: number; fallback: boolean }> {
+export async function seasonRankingYear(tourCode: 'euro' | 'lpga' | 'pgad'): Promise<{ year: number; fallback: boolean }> {
   const year = (await currentSeasonFor(tourCode))?.year ?? new Date().getFullYear();
   const { data, error } = await supabase.from('tour_season_rankings' as any)
     .select('position').eq('tour_code', tourCode).eq('season_year', year).limit(1);
@@ -241,7 +240,7 @@ export async function seasonRankingYear(tourCode: 'euro' | 'lpga' | 'liv' | 'pga
 }
 
 export async function fetchSeasonBoard(
-  tourCode: 'euro' | 'lpga' | 'liv' | 'pgad',
+  tourCode: 'euro' | 'lpga' | 'pgad',
 ): Promise<RankingsBoardResult> {
   const { year, fallback } = await seasonRankingYear(tourCode);
   const { data, error } = await supabase
@@ -252,7 +251,7 @@ export async function fetchSeasonBoard(
     .order('position', { ascending: true })
     .limit(5);
   if (error) throw error;
-  const rows = (data as any[]) ?? [];
+  const rows = await withoutRetiredOnlyPlayers((data as any[]) ?? [], (r) => r.player_id ?? r.manual_player_id);
 
   // No FK from tour_season_rankings.player_id -> sr_players.id, so we
   // resolve headshots + canonical names in a second query. sr_players'
@@ -317,7 +316,6 @@ export function useRankingsBoards(board: RankingsBoard) {
       if (board === 'owgr') return fetchOwgr();
       if (board === 'r2d') return fetchSeasonBoard('euro');
       if (board === 'cme') return fetchSeasonBoard('lpga');
-      if (board === 'livpts') return fetchSeasonBoard('liv');
       return fetchSeasonBoard('pgad');
     },
     staleTime: 60 * 60 * 1000,

@@ -128,7 +128,7 @@ async function scrapeSeason(supabase: any, config: { brand: string; tourCode: st
   // ---- Pass 2: unmatched only, exact first AND last across ALL players -
   // Non-members (Rahm, Justin Thomas, Aberg, Min Woo Lee, Adam Scott) score
   // Race to Dubai points in co-sanctioned events and majors but are tagged
-  // pga/LIV, so pass 1 excludes them from the pool by construction.
+  // another tour, so pass 1 excludes them from the pool by construction.
   // A name that matches more than one row is never accepted.
   let matchedPass2 = 0;
   const ambiguous: Array<{ name: string; candidates: number }> = [];

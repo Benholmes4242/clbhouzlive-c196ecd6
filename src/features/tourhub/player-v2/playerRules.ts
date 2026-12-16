@@ -3,6 +3,7 @@
  * Copy selectors reuse canonical picks words/ordinals/pronouns and stat helpers. */
 import { ordinal, rankWord, wordNumber, pronouns, FIT_STATS, percentileLabel, statLabel, type FitKey } from '../components/overview-v3/HybridHeroBands/pickInsightRules';
 import { fullTourLabel, mapTourSlug } from '../_shared/tourOrder';
+import { activeTourCodes } from '../constants/tourMap';
 import { isAnyMajor } from '../utils/majorScope';
 import { countryIso, countryName } from '../_shared/countryName';
 import type { PlayerHeader, PlayerResult, PlayerHoles, PlayerStat, PlayerPickHistory } from './data/usePlayerData';
@@ -16,9 +17,10 @@ export const bestFinish = (rows: PlayerResult[]) => newest(rows).filter(r => dis
 export const scoreText = (n: number) => n === 0 ? 'E' : `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
 const eventWithArticle = (name:string) => /^the /i.test(name) ? name : `the ${name}`;
 export const signed = (n: number, decimals = 2) => `${n < 0 ? '−' : n > 0 ? '+' : ''}${Math.abs(n).toFixed(decimals)}`;
-export const tourFor = (header: PlayerHeader | null, codes?: string[] | null) => mapTourSlug(header?.main_tour || codes?.[0]);
+/** Brief 212: a player's page tour is their first tour that is not retired. */
+export const tourFor = (header: PlayerHeader | null, codes?: string[] | null) => mapTourSlug(activeTourCodes([header?.main_tour ?? '', ...(codes ?? [])])[0]);
 export const playerTourLabel = (tour: string) => tour === 'lpga' ? 'LPGA' : fullTourLabel(tour);
-export const raceLabels: Record<string, string> = { pga:'Points', euro:'Race to Dubai', lpga:'CME Points', pgad:'Korn Ferry Points', liv:'LIV Points', champ:'Points' };
+export const raceLabels: Record<string, string> = { pga:'Points', euro:'Race to Dubai', lpga:'CME Points', pgad:'Korn Ferry Points', champ:'Points' };
 export function whenEnded(iso: string, now = new Date()) {
   const date = new Date(iso); if (Number.isNaN(date.getTime())) return '';
   const age = now.getTime()-date.getTime();

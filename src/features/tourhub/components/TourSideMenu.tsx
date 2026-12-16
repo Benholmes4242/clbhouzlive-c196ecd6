@@ -1,5 +1,5 @@
 /**
- * TourSideMenu — self-contained LIV-style left drawer for the Tour Hub
+ * TourSideMenu — self-contained left drawer for the Tour Hub
  * cinematic overview. Owns its own backdrop, panel, slide animation.
  * Does NOT depend on any shared drawer/sheet component.
  */

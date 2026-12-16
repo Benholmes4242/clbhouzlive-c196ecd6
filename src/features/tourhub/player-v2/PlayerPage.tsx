@@ -32,6 +32,8 @@ import { PlayerRoundByRound,PlayerMajors,PlayerPicks } from './sections/PlayerSe
 import { TournamentsSection } from './sections/TournamentsSection';
 import { AboutSection } from './sections/AboutSection';
 import { OurRecordSheet } from '../components/overview-v3/HybridHeroBands/OurRecordSheet';
+import NotFound from '@/pages/NotFound';
+import { isRetiredOnlyPlayer, isRetiredTour } from '../constants/tourMap';
 import './playerPage.css';
 import './playerHybrid.css';
 export function PlayerPage() {
@@ -47,7 +49,10 @@ export function PlayerPage() {
  if(playerQuery.isLoading||headerQuery.isLoading||year!=null&&resultsQuery.isLoading)return <TourHubShell immersive immersiveStatusBar><PlayerPageSkeleton/></TourHubShell>;
  const player=playerQuery.data;
  if(playerQuery.isError||!player||headerQuery.isError)return <TourHubShell immersive immersiveStatusBar><div className="player-v3 px-5 py-20" style={{paddingTop:CHROME_CLEARANCE}}><p>{t('player.error.loadFailed')}</p><Button onClick={()=>{void playerQuery.refetch();void headerQuery.refetch();}}>{t('player.error.retry')}</Button></div></TourHubShell>;
- const results=resultsQuery.isError?[]:resultsQuery.data??[],stats=statsQuery.isError?[]:statsQuery.data??[],holes=holesQuery.isError?null:holesQuery.data??null,tourHoles=tourQuery.isError?null:tourQuery.data??null,mine=mineQuery.isError?null:mineQuery.data??null;
+ /* Brief 212: a player with no tour but a retired one has no page; another
+    tour's player keeps theirs without the retired tour's results. */
+ if(isRetiredOnlyPlayer(player.tour_codes))return <NotFound/>;
+ const results=resultsQuery.isError?[]:(resultsQuery.data??[]).filter(row=>!isRetiredTour(row.tour)),stats=statsQuery.isError?[]:statsQuery.data??[],holes=holesQuery.isError?null:holesQuery.data??null,tourHoles=tourQuery.isError?null:tourQuery.data??null,mine=mineQuery.isError?null:mineQuery.data??null;
  const visible=sectionVisibility(results.length,stats,holes,tourHoles,mine,!!user&&!guest&&!user.is_anonymous),liveId=state.state==='live'?state.liveData?.tournamentId??null:null;
  return <TourHubShell immersive immersiveStatusBar><TourPageShell headerB immersive background="var(--player-canvas)" title={player.full_name} backFallback="/tourhub?tab=players"><div className="player-v3 pv9">
  <HeroSection nameRef={nameRef} player={player} header={header} results={results} tour={tour} race={raceQuery.isError?null:raceQuery.data??null} following={follows.ids.has(player.id)} busy={follows.busy} onFollow={()=>follows.toggle(player.id)} nextStartDate={nextQuery.data?.start_date} inPicks={!!nextQuery.data?.picks.some(p=>p.playerId===player.id)} liveCard={state.state==='live'&&state.liveData?<LiveNowStrip liveData={state.liveData} playerName={player.full_name}/>:undefined}/>

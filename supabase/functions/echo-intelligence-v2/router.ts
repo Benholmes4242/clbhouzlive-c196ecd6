@@ -74,7 +74,7 @@ const VOLATILE_PATTERNS = [
   /\b(ryder cup|presidents cup|solheim cup|walker cup)/i,
   
   // Tours & rankings
-  /\b(pga tour|european tour|dp world tour|liv golf|owgr|world ranking|rolex ranking)/i,
+  /\b(pga tour|european tour|dp world tour|owgr|world ranking|rolex ranking)/i,
   
   // Results, standings & leaderboards
   /\b(leaderboard|rankings|scores|results|standings)/i,

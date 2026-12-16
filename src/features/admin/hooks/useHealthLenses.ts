@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { currentBuildId } from '@/lib/buildFreshness';
 import { plainJobName } from '../components/health/jobNames';
+import { isRetiredTourJob } from '@/features/tourhub/constants/tourMap';
 
 const rpc = (name: string, args?: Record<string, unknown>) => (supabase.rpc as any)(name, args);
 const n = (v: unknown): number | null => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
@@ -126,7 +127,8 @@ export function mapJobs(raw: any): HealthJobs {
   return {
     total: n(d.total), healthy: n(d.healthy), failing: n(d.failing), never_ok: n(d.never_ok), not_run: n(d.not_run), paused: n(d.paused),
     history_from: s(d.history_from),
-    jobs: arr(d.jobs).map((x) => ({
+    // Brief 212: a job named for a retired tour is not listed.
+    jobs: arr(d.jobs).filter((x) => !isRetiredTourJob(String(x?.name ?? ''))).map((x) => ({
       id: Number(x?.id), name: String(x?.name ?? ''), schedule: String(x?.schedule ?? ''), active: x?.active !== false,
       state: (STATES as string[]).includes(x?.state) ? x.state : 'ok',
       runs: n(x?.runs), ok: n(x?.ok), failed: n(x?.failed),

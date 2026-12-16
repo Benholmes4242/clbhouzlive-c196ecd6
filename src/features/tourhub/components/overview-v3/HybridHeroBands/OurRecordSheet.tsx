@@ -12,8 +12,8 @@ import { useOurPickRecord } from '../../../hooks/usePickInsights';
 import { resultPosition, outStatus, recordPickWon, recordEventSummary, orderedRecordPicks } from './pickInsightRules';
 import './pickPanels.css';
 import { activeTourList } from '../../../constants/tourMap';
-const TOURS = activeTourList(['pga','euro','lpga','champ','pgad','liv']).filter(picksEnabledForTour);
-const TOUR_NAMES: Record<string,string> = { pga:'PGA TOUR', euro:'DP World', lpga:'LPGA', champ:'Champions', pgad:'Korn Ferry', liv:'LIV Golf' };
+const TOURS = activeTourList(['pga','euro','lpga','champ','pgad']).filter(picksEnabledForTour);
+const TOUR_NAMES: Record<string,string> = { pga:'PGA TOUR', euro:'DP World', lpga:'LPGA', champ:'Champions', pgad:'Korn Ferry' };
 export interface OurRecordSheetProps { open: boolean; onClose: () => void; tour: string; year: number }
 export function OurRecordSheet(props: OurRecordSheetProps) { return props.open && picksEnabledForTour(props.tour) ? <RecordSession key={`${props.tour}-${props.year}`} {...props} /> : null; }
 function RecordSession({ onClose, tour, year }: OurRecordSheetProps) {

@@ -115,7 +115,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
    * (PGA → LPGA → DP World → Champions → Korn Ferry), same-tour slides live
    * first then by start date, so swiping and the buttons always agree.
    * useHeroCarouselData's own editorial order is untouched — Also this week,
-   * the tournament page and news read it. Tours with no chip (LIV, the
+   * the tournament page and news read it. Tours with no chip (the
    * pseudo-'major' slide, anything else) are DROPPED from the carousel here
    * so a swipe never lands where no chip is selected; they stay reachable
    * from the top-left island tile exactly as before.

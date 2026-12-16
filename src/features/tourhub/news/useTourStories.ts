@@ -91,7 +91,9 @@ export function useTourStory(slug: string | undefined) {
         .lte('published_at', nowIso())
         .maybeSingle();
       if (error) throw error;
-      return data ? toStory(data) : null;
+      // Brief 212: a retired tour's story is not found by direct link.
+      const story = data ? toStory(data) : null;
+      return story && isRetiredTour(story.tour_slug) ? null : story;
     },
   });
 }

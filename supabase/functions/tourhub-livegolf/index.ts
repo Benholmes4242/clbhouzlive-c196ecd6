@@ -3,7 +3,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 import { corsFor } from '../_shared/cors.ts';
-import { activeSyncTours, isRetiredTourName } from '../_shared/tourRetirement.ts';
+import { activeSyncTours, isRetiredTourName, refuseRetiredTour } from '../_shared/tourRetirement.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
 // handler-scoped. Reassigned per request as the first line of the handler.
@@ -79,8 +79,8 @@ serve(async (req) => {
     const eventId = url.searchParams.get("eventId") || "";
     const startDate = url.searchParams.get("start_date") || "";
     const endDate = url.searchParams.get("end_date") || "";
-    const tour = url.searchParams.get("tour") || ""; // e.g., "pga-tour", "liv-golf", "dp-world-tour"
-    if (isRetiredTourName(tour)) return jsonResponse({ error: 'Tour retired' }, 410);
+    const tour = url.searchParams.get("tour") || ""; // e.g., "pga-tour", "dp-world-tour"
+    if (refuseRetiredTour('livegolf', tour)) return jsonResponse({ error: 'Tour retired' }, 410);
 
     console.log(`[livegolf] Request: action=${action}, eventId=${eventId}, tour=${tour}`);
 

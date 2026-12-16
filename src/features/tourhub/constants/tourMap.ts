@@ -1,5 +1,11 @@
 import { NEAR_BLACK_CONTROL_SURFACE } from '@/lib/tokens/surfaces';
-import { RETIRED_TOURS } from '../../../../supabase/functions/_shared/tourRetirement';
+import {
+  activeTourCodes, isRetiredOnlyPlayer, isRetiredTourJob, isRetiredTourName, retiredTourCodes, retiredTourSlug, withoutRetiredTours,
+} from '../../../../supabase/functions/_shared/tourRetirement';
+
+/** Brief 212: retirement has ONE owner, the shared rule re-exported here. No
+ *  retired tour is named in this registry or on any surface. */
+export { activeTourCodes, isRetiredOnlyPlayer, isRetiredTourJob, retiredTourCodes, retiredTourSlug, withoutRetiredTours };
 
 /**
  * tourMap — central source of truth for tour metadata.
@@ -14,10 +20,9 @@ import { RETIRED_TOURS } from '../../../../supabase/functions/_shared/tourRetire
  *   pillCode  — clean uppercase code shown inside TourPill (e.g. "DPWT")
  *   bg / fg   — TourPill colors (brand)
  */
-export type TourCode = 'pga' | 'EURO' | 'LPGA' | 'CHAMP' | 'PGAD' | 'LIV';
+export type TourCode = 'pga' | 'EURO' | 'LPGA' | 'CHAMP' | 'PGAD';
 
 export interface TourMeta {
-  retired?: boolean;
   label: string;
   short: string;
   pillCode: string;
@@ -61,25 +66,14 @@ export const TOUR_MAP: Record<TourCode, TourMeta> = {
     bg: '#1E7F4D',
     fg: '#FFFFFF',
   },
-  LIV: {
-    retired: RETIRED_TOURS.liv,
-    label: 'LIV Golf',
-    short: 'LIV Golf',
-    pillCode: 'LIV Golf',
-    bg: '#84CC16',
-    fg: '#000000',
-  },
 };
 
-/** Eligibility lives here; historical metadata and readers retain every code. */
-export const TOUR_SLUGS = ['pga', 'lpga', 'euro', 'pgad', 'champ', 'liv'] as const;
+/** The tours the app shows. Retirement is asked of the shared rule, never listed here. */
+export const TOUR_SLUGS = ['pga', 'lpga', 'euro', 'pgad', 'champ'] as const;
 export type RegistryTourSlug = typeof TOUR_SLUGS[number];
-const SLUG_CODE: Record<RegistryTourSlug, TourCode> = { pga: 'pga', lpga: 'LPGA', euro: 'EURO', pgad: 'PGAD', champ: 'CHAMP', liv: 'LIV' };
+const SLUG_CODE: Record<RegistryTourSlug, TourCode> = { pga: 'pga', lpga: 'LPGA', euro: 'EURO', pgad: 'PGAD', champ: 'CHAMP' };
 export function isRetiredTour(value: string | null | undefined): boolean {
-  if (!value) return false;
-  const normalized = value.toLowerCase().trim();
-  const slug = TOUR_SLUGS.find(s => s === normalized || TOUR_MAP[SLUG_CODE[s]].label.toLowerCase() === normalized || TOUR_MAP[SLUG_CODE[s]].short.toLowerCase() === normalized || (s === 'liv' && (normalized === 'liv-golf' || normalized === 'livpts')));
-  return slug ? TOUR_MAP[SLUG_CODE[slug]].retired === true : false;
+  return isRetiredTourName(value);
 }
 export function isActiveTour(value: string): boolean {
   return (TOUR_SLUGS as readonly string[]).includes(value) && !isRetiredTour(value);

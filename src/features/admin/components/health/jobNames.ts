@@ -61,7 +61,6 @@ const JOBS: Record<string, JobName> = {
   'sweep-orphaned-processing-posts': { name: 'Stuck post sweep', what: 'Tidies up posts left stuck "processing" when an upload never finished.' },
   'sync-player-stats-champ-2026': { name: 'Player stats: Champions', what: 'Fetches the 2026 season player statistics for the Champions Tour.' },
   'sync-player-stats-euro-2026': { name: 'Player stats: DP World', what: 'Fetches the 2026 season player statistics for the DP World Tour.' },
-  'sync-player-stats-liv-2026': { name: 'Player stats: LIV', what: 'Fetches the 2026 season player statistics for LIV Golf.' },
   'sync-player-stats-lpga-2026': { name: 'Player stats: LPGA', what: 'Fetches the 2026 season player statistics for the LPGA Tour.' },
   'sync-player-stats-pga-2026': { name: 'Player stats: PGA Tour', what: 'Fetches the 2026 season player statistics for the PGA Tour.' },
   'sync-player-stats-pgad-2026': { name: 'Player stats: Korn Ferry', what: 'Fetches the 2026 season player statistics for the Korn Ferry Tour.' },

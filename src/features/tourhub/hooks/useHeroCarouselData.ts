@@ -2,7 +2,7 @@
  * useHeroCarouselData - Hero carousel data hook (reads from shared tournaments cache)
  * 
  * Logic:
- * For each major tour (PGA, LIV, DP World, LPGA, Korn Ferry, Champions):
+ * For each major tour (PGA, DP World, LPGA, Korn Ferry, Champions):
  * - Priority 1: LIVE tournament (inprogress)
  * - Priority 2: Recently completed (closed/complete, last 14 days) with winner
  * - Priority 3: Next upcoming (scheduled/created)
@@ -17,7 +17,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getPlayersByNames } from '@/lib/tour/playersByNames';
 import { supabase } from '@/integrations/supabase/client';
 import { TOUR_CONFIG, type TourId } from './useOverviewData';
-import { activeTourList } from '../constants/tourMap';
+import { activeTourList, retiredTourSlug } from '../constants/tourMap';
 import { useTournamentsCache, type CachedTournament } from '@/hooks/useTournamentsCache';
 import { getContextLabel } from '../utils/tournamentClassification';
 import { isAnyMajor, getMajorType } from '../utils/majorScope';
@@ -31,7 +31,7 @@ import {
 } from '../components/overview-v3/HybridHero.utils';
 
 // Tour priority order for sorting live tournaments
-const TOUR_PRIORITY: TourId[] = activeTourList<TourId>(['pga', 'liv', 'euro', 'lpga', 'pgad', 'champ']);
+const TOUR_PRIORITY: TourId[] = activeTourList<TourId>(['pga', 'euro', 'lpga', 'pgad', 'champ']);
 
 export interface HeroTournament {
   id: string;
@@ -94,7 +94,8 @@ export function mapTourSlug(tourName: string): TourId {
   if (normalized === 'pga' || normalized === 'pga tour') return 'pga';
   if (normalized === 'euro' || normalized === 'eur' || normalized === 'dp world' || normalized === 'dp world tour' || normalized === 'european tour') return 'euro';
   if (normalized === 'lpga' || normalized === 'lpga tour') return 'lpga';
-  if (normalized === 'liv' || normalized === 'liv golf') return 'liv';
+  const retired = retiredTourSlug(normalized);
+  if (retired) return retired as TourId;
   if (normalized === 'pgad' || normalized === 'korn ferry') return 'pgad';
   if (normalized === 'champ' || normalized === 'champions' || normalized === 'champions-tour' || normalized === 'champions tour') return 'champ';
   return 'pga';

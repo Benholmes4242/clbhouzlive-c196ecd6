@@ -14,7 +14,6 @@ export const PRO_TOUR_CHIPS: ProTourChip[] = [
   { label: 'PGA TOUR', code: 'pga' },
   { label: 'DP World Tour', code: 'euro' },
   { label: 'LPGA Tour', code: 'lpga' },
-  { label: 'LIV Golf', code: 'liv' },
   { label: 'Korn Ferry Tour', code: 'pgad' },
   { label: 'HotelPlanner Tour', code: null },
   { label: 'Ladies European Tour', code: null },

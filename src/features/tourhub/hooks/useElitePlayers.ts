@@ -3,6 +3,8 @@
  * Directly queries sr_world_rankings for accurate OWGR data
  */
 
+import { withoutRetiredOnlyPlayers } from '@/features/tourhub/_shared/retiredPlayers';
+import { activeTourCodes } from '@/features/tourhub/constants/tourMap';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -72,7 +74,9 @@ export function useElitePlayers(limit: number = 50) {
       });
       
       // Get player IDs
-      const playerIds = deduplicated.map(r => r.player_id);
+      // Brief 212: a player whose only tour is retired is not listed.
+      const shown = await withoutRetiredOnlyPlayers(deduplicated, r => r.player_id);
+      const playerIds = shown.map(r => r.player_id);
       
       // Fetch player details
       const { data: players, error: playersError } = await supabase
@@ -88,7 +92,7 @@ export function useElitePlayers(limit: number = 50) {
       const playerMap = new Map(players?.map(p => [p.id, p]) || []);
       
       // Map rankings to elite players
-      const elitePlayers: ElitePlayer[] = deduplicated.map(ranking => {
+      const elitePlayers: ElitePlayer[] = shown.map(ranking => {
         const player = playerMap.get(ranking.player_id);
         const rawData = ranking.raw_data as any;
         
@@ -119,7 +123,7 @@ export function useElitePlayers(limit: number = 50) {
           countryCode: player?.country_code || null,
           photoUrl: player?.photo_url || null,
           pgaTourId: player?.pga_tour_id || null,
-          tourCode: player?.tour_codes?.[0] ?? null,
+          tourCode: activeTourCodes(player?.tour_codes)[0] ?? null,
           worldRank: ranking.rank,
           avgPoints: avgPoints,
           totalPoints: totalPoints,
