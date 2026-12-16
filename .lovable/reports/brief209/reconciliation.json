@@ -1,0 +1,57 @@
+{
+ "baseline": {
+  "source": ".lovable/reports/brief209/before-edits",
+  "checks": 14944,
+  "files": 1175,
+  "failing": 1
+ },
+ "now": {
+  "checks": 14945,
+  "files": 1175,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3544,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3695,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 3,
+   "checks": 3808,
+   "files": 294,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3898,
+   "files": 293,
+   "failing": 0
+  }
+ ],
+ "added": [
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 \u00a77 \u2014 the course search sheet empty state the pin above \"No courses found\" renders no amber: white pin on a 42px white-tint tile"
+  },
+  {
+   "file": "src/test/brief21HomeClubButtons.test.tsx",
+   "name": "Brief 21 G \u2014 home club sheet buttons are white Brief 209: the retired light tone takes the same white button"
+  }
+ ],
+ "removed": [
+  {
+   "file": "src/test/brief21HomeClubButtons.test.tsx",
+   "name": "Brief 21 G \u2014 home club sheet buttons are white the light Request button keeps its amber"
+  }
+ ],
+ "files_added": [],
+ "files_removed": []
+}

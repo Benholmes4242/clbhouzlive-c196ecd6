@@ -2,8 +2,8 @@
 - [x] Brief 208 §1–§11 built (f337df2c5f); nearby checks 3,991 / 268, 0 failing.
 - [x] Addendum §2.7 (already liked / already unliked) and §13 (final standings refresh, pending champion card) built and the job deployed (69f9fceea0); brief208.test.tsx 49 → 67.
 - [x] Brief 209 tile, row and small button without amber (287c173381); brief209.test.tsx 47; Ben ruled dim only, no shrink.
-- [ ] Ben: approve .lovable/reviews/brief209/proposed-test-edits.diff (one Brief 21 check expects the old amber button).
-- [ ] Four quarters against 14,832 / 1,173, each JSON committed alone, then report.md and reconciliation.json in .lovable/reports/brief209/.
+- [x] Ben approved the Brief 21 replacement; applied as saved. Course search empty-state pin made white (+1 check).
+- [x] Four quarters, each JSON committed alone: 14,944 / 1,175 (1 failing) → 14,945 / 1,175, 0 failing; earlier run under before-edits/.
 - [ ] After the 06:45 UTC run on 17 Dec: read the stored euro 2026 top three (expected Rory McIlroy first).
 - [ ] Ben: signed-in device check of the search overlay, course search sheet and both home club pickers (no signed-in session is available to me on this project).
 
