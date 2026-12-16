@@ -208,3 +208,40 @@ Full list: `reconciliation.json`.
 
 ## G3. Badge display for the six rival_sweep_5 holders: OPEN
 Parked by Ben until the badge surface itself is looked at. Not resolved.
+
+---
+
+# Two corrections and a stop (16 Dec 2026, fourth note)
+
+## H1. Feat holder photo: confirmed, no change
+- No app change and no database change today. F1 and F2 are no longer needed.
+- For the record: `refresh_discover_feats` aliases `up.profile_photo_url AS friend_thumbnail_url`
+  (`20260726135559:41`). The value is the clbhouz profile photo; only the alias carries the England Golf
+  column's name, which is why it reads like an England Golf photo when it is not.
+- To do with the column drop, not before: rename that alias to an honest name (for example
+  `holder_photo_url`) in the same statement that removes the unused `whs_friend_matches` lookup
+  (lines 82-88), and check every reader of the alias first.
+
+## H2. Invites on disconnect: ruling WITHDRAWN
+- `delete-whs-data/index.ts:69`, `delete-account/index.ts:516` and `whs_invite_completions` stay exactly
+  as they are. Nothing was changed in either function at any point.
+- I1 and I2 are not needed. G2 above is closed, not held.
+- `sql/05-read-only-feats-and-invites.sql` is superseded in full; kept for the record, nothing in it need run.
+
+## H3. Column drop: PARKED, not cancelled
+- `friend_gender`, `friend_thumbnail_url` and `friend_privacy_mode`: null on every row, nothing writes
+  them, inert. The drop moves to the credential and schema hardening pass.
+- P3 to P6 in `sql/04-read-only-before-drops.sql` are held with it and need not run today.
+- Carried into that pass: P3-P6, the `refresh_discover_feats` alias rename (H1), and the
+  `whs_friend_matches` rewrite, whose definition is not in the project.
+
+## H4. Wanted today: the trigger drop only
+- Waiting on P1 (callers of the recompute) from `sql/04-read-only-before-drops.sql`.
+- Then `sql/03-drop-recompute-trigger.sql`, unchanged. Ben runs it.
+
+## Still open, unchanged
+- `sql/02-unschedule-snapshot-job.sql` (Ben runs it).
+- Function definitions D1-D5 (`friends-at-zero/sql/01-function-definitions.sql`).
+- G3, badge display for the six `rival_sweep_5` holders.
+
+No app code changed in this note. Suite stands at 14,777 / 1,169, 0 failing.
