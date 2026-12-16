@@ -10,7 +10,6 @@ import type {
   SyncWhsResponse,
   
   WhsInviteStatus,
-  CreateInviteResponse,
   HandicapPoint,
   WhsRoundDetail,
   WhsScoreWithIndex,
@@ -668,23 +667,6 @@ export async function fetchSentInvites(): Promise<WhsInviteStatus[]> {
   return (data ?? []) as unknown as WhsInviteStatus[];
 }
 
-
-export async function callCreateInvite(
-  invitee_passport_id: number,
-  share_method?: string,
-): Promise<CreateInviteResponse> {
-  const headers = await authHeaders();
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/create-whs-invite`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ invitee_passport_id, share_method }),
-  });
-  try {
-    return (await res.json()) as CreateInviteResponse;
-  } catch {
-    return { ok: false, error_code: 'internal_error', message: 'Unexpected response' };
-  }
-}
 
 // ─── Round detail (any score by id) ───────────────────────────────────
 export async function fetchRoundDetail(

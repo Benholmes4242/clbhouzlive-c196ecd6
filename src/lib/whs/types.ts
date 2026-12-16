@@ -456,17 +456,6 @@ export interface FriendLeaderboardEntry {
 
 // ─── Phase 3: Compete leaderboard snapshot-derived data ─────────────────
 
-/** Per-friend rank delta vs N days ago in the caller's circle. */
-export interface FriendLeaderboardRankDelta {
-  friend_row_id: string;
-  /** Spots changed: positive = climbed, negative = dropped, null = no comparison available or stale */
-  rank_delta: number | null;
-  /** True when friend exists today but not at comparison date. */
-  is_new: boolean;
-  /** Days between current_date and the comparison date used. */
-  actual_window_days: number;
-}
-
 export interface FriendRecentRound {
   score_id: string;
   play_date: string;

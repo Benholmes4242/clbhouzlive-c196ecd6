@@ -1,21 +1,19 @@
 import { handicapTabRoute } from '@/lib/handicap/handicapTabRoute';
 /**
  * useMemberTapResolver — tapping another member inside the handicap area
- * resolves DIRECTLY to one of three destinations. There is no intermediate
+ * resolves DIRECTLY to one of two destinations. There is no intermediate
  * sheet on this path any more, because another member's handicap page is
  * private to them.
  *
  *   clbhouz_synced_full | _duelsOnly | _empty -> COMPARE SHEET
  *   clbhouz_not_synced                        -> NUDGE TO SYNC
- *   whs_only                                  -> INVITE
  *
  * THIS HIDES A SURFACE, IT IS NOT A DATA-PRIVACY CHANGE. The compare sheet
  * still reads the other member's WHS figures through
  * whs_connection_publicly_visible(); nothing here narrows what may be read.
  *
  * THE STATE IS NOT RE-DERIVED HERE. It comes from the same
- * deriveSheetState* pair the friend sheet uses, so the resolution can never
- * drift from what that sheet would have shown. The rivalry argument is
+ * deriveSheetStateFromSnapshot rule the retired friend sheet used. The rivalry argument is
  * deliberately omitted: full and duels-only both land on compare, so
  * fetching rivalries would cost a round trip that cannot change the answer.
  *
@@ -31,19 +29,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { callCreateInvite } from '@/lib/whs/api';
-import { shareInvite } from '@/lib/whs/share';
-import type { FriendLeaderboardEntry } from '@/lib/whs/types';
 import {
   friendHybridSnapshotKey,
   type FriendHybridSnapshot,
 } from '@/lib/whs/hooks/useFriendHybridSnapshot';
 import { useStartConversation } from '@/hooks/messaging/useStartConversation';
 import { getFirstName } from './parts/_shared/formatName';
-import {
-  deriveSheetStateFromSnapshot,
-  deriveSheetStateFromWhsEntry,
-} from './parts/_shared/deriveSheetState';
+import { deriveSheetStateFromSnapshot } from './parts/_shared/deriveSheetState';
 
 /**
  * WHICH DOOR OPENED. Returned additively so a caller can instrument the
@@ -51,13 +43,11 @@ import {
  * resolver. 'unresolved' means nothing happened: no id, no snapshot, no
  * passport, or a failed lookup.
  */
-export type MemberTapOutcome = 'compare' | 'nudge' | 'invite' | 'unresolved';
+export type MemberTapOutcome = 'compare' | 'nudge' | 'unresolved';
 
 export interface MemberTapArgs {
   /** For clbhouz members. */
   targetUserId?: string | null;
-  /** For WHS-only friends (not on clbhouz). */
-  whsOnlyEntry?: FriendLeaderboardEntry | null;
 }
 
 /** The compare destination. One string, one place. */
@@ -73,38 +63,12 @@ export function useMemberTapResolver() {
   const { start: startConversation } = useStartConversation();
   const viewerId = user?.id ?? null;
 
-  const invite = useCallback(async (entry: FriendLeaderboardEntry): Promise<MemberTapOutcome> => {
-    const state = deriveSheetStateFromWhsEntry(entry);
-    if (state.kind !== 'whs_only') return 'unresolved';
-    const passportId = state.entry.friend_passport_id;
-    if (passportId == null) {
-      toast.error("Can't invite this player yet");
-      return 'unresolved';
-    }
-    const res = await callCreateInvite(passportId, 'copy_link');
-    if (!res.ok || !res.share_url || !res.share_message) {
-      toast.error(res.message ?? "Couldn't create invite");
-      return 'unresolved';
-    }
-    await shareInvite({
-      share_url: res.share_url,
-      share_message: res.share_message,
-      invitee_name: state.entry.friend_name,
-    });
-    return 'invite';
-  }, []);
-
   const resolve = useCallback(
     async (args: MemberTapArgs): Promise<MemberTapOutcome> => {
       const targetUserId = args.targetUserId ?? null;
-      const whsOnlyEntry = args.whsOnlyEntry ?? null;
 
-      // No clbhouz identity to resolve: this is an England Golf friend who is
-      // not on clbhouz, so the only destination that exists is the invite.
-      if (!targetUserId) {
-        if (whsOnlyEntry) return await invite(whsOnlyEntry);
-        return 'unresolved';
-      }
+      // No clbhouz identity to resolve: nothing to open.
+      if (!targetUserId) return 'unresolved';
 
       // SELF IS NEVER ROUTED THROUGH HERE. A member's own handicap page is
       // untouched by this change; callers guard, and this is the backstop.
@@ -160,7 +124,7 @@ export function useMemberTapResolver() {
       navigate(compareRouteFor(targetUserId));
       return 'compare';
     },
-    [invite, navigate, queryClient, startConversation, t, viewerId],
+    [navigate, queryClient, startConversation, t, viewerId],
   );
 
   return { resolve };
