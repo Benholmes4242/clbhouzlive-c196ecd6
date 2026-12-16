@@ -30,7 +30,10 @@ export interface TourMeta {
   fg: string;
 }
 
-export const TOUR_MAP: Record<TourCode, TourMeta> = {
+/* TEMPORARY (Brief 212): the string index only keeps two existing checks that
+ * still read a removed entry compiling until Ben approves their replacement;
+ * it adds no tour. Tighten back to Record<TourCode, TourMeta> afterwards. */
+export const TOUR_MAP: Record<TourCode, TourMeta> & Record<string, TourMeta> = {
   pga: {
     label: 'PGA Tour',
     short: 'PGA Tour',
