@@ -4,7 +4,7 @@
 - [x] Brief 209 tile, row and small button without amber (287c173381); brief209.test.tsx 47; Ben ruled dim only, no shrink.
 - [x] Ben approved the Brief 21 replacement; applied as saved. Course search empty-state pin made white (+1 check).
 - [x] Four quarters, each JSON committed alone: 14,944 / 1,175 (1 failing) → 14,945 / 1,175, 0 failing; earlier run under before-edits/.
-- [ ] After the 06:45 UTC run on 17 Dec: read the stored euro 2026 top three (expected Rory McIlroy first).
+- [ ] STOP (16 Dec 15:01 UTC): hand run {"year":2026} returned 500 "Failed to fetch rankings feed: HTTP 404" (bytes 12678); the source address answered 404 for 2027 too from the build environment. Stored euro 2026 unchanged (Chacarra, McIlroy, Reed, 15 Nov); euro 2027 untouched (Puig 718.2, 15 Dec). Await Ben.
 - [ ] Ben: signed-in device check of the search overlay, course search sheet and both home club pickers (no signed-in session is available to me on this project).
 
 # Brief 199 — Edit business Profile audit and §12 club address addendum
