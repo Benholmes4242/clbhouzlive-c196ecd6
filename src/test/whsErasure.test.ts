@@ -168,6 +168,40 @@ describe('ruling 2: everything derived from the rounds', () => {
   });
 });
 
+describe('notices about a deleted round are removed, not left to land nowhere', () => {
+  const run = async () => { const db = fakeDb(); await eraseRoundDerived(db, { userId: U, connectionIds: ['c1'], passportIds: ['P1'], scoreIds: ['s1', 's2'], courseIds: [] }); return db; };
+  const notif = (db: ReturnType<typeof fakeDb>) => db.ops.filter((o) => o.table === 'notifications' && o.op === 'delete');
+  it('a notice is matched in each place it can name its round, always by the round ids', async () => {
+    const dels = notif(await run());
+    const cols = dels.map((o) => o.filters.filter((f) => f[0] === 'in' && String(f[2]) === 's1,s2').map((f) => f[1])[0]).sort();
+    expect(cols).toEqual(['data->>score_id', 'data->>target_id', 'data->>whs_score_id', 'entity_id']);
+    for (const o of dels) expect(o.filters.some((f) => f[0] === 'in' && String(f[2]) === 's1,s2')).toBe(true);
+  });
+  it('an entity id only counts when the notice says it is a round, and a target id only when the target is a round', async () => {
+    const dels = notif(await run());
+    const byEntity = dels.find((o) => o.filters.some((f) => f[1] === 'entity_id'))!;
+    expect(byEntity.filters).toContainEqual(['in', 'entity_type', ['score', 'round']]);
+    const byTarget = dels.find((o) => o.filters.some((f) => f[1] === 'data->>target_id'))!;
+    expect(byTarget.filters).toContainEqual(['eq', 'data->>target_type', 'round']);
+  });
+  it('no notice is removed by member, so other notices in anyone\'s Activity stay', async () => {
+    for (const o of notif(await run())) expect(o.filters.some((f) => f[1] === 'user_id' || f[1] === 'actor_id')).toBe(false);
+  });
+  it('only unsent phone pushes about the round are removed', async () => {
+    const dels = (await run()).ops.filter((o) => o.table === 'push_notification_queue' && o.op === 'delete');
+    expect(dels.length).toBe(2);
+    for (const o of dels) expect(o.filters).toContainEqual(['is', 'sent_at', null]);
+  });
+  it('with no rounds, no notice is touched', async () => {
+    const db = fakeDb(); await eraseRoundDerived(db, { userId: U, connectionIds: [], passportIds: [], scoreIds: [], courseIds: [] });
+    expect(db.ops.filter((o) => o.table === 'notifications' || o.table === 'push_notification_queue')).toEqual([]);
+  });
+  it('the notices go before the connection, while the round ids are still known', async () => {
+    const db = fakeDb(); await eraseHandicapData(db, U, OPTS(db));
+    expect(idx(db.ops, (o) => o.table === 'notifications' && o.op === 'delete')).toBeLessThan(idx(db.ops, (o) => o.table === 'whs_connections' && o.op === 'delete'));
+  });
+});
+
 describe('ruling 1: friends lists, deleted not hidden', () => {
   it('the entry leaves other members\' lists with its ranks, rivalries, history and featured round', async () => {
     const db = fakeDb();

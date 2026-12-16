@@ -57,6 +57,10 @@ export const CONSENT_RETENTION_YEARS = 6;
 /** The order the three actions run in. A check holds the callers to it. */
 export const ERASURE_ORDER = ['collect', 'friends', 'derived', 'connection', 'records'] as const;
 
+/** Where a notice names the round it is about (activityLinks.ts / notifRoute.ts read the same places). */
+export const ROUND_ENTITY_TYPES = ['score', 'round'] as const;
+export const ROUND_NOTICE_KEYS = ['whs_score_id', 'score_id'] as const;
+
 export function chunk<T>(items: readonly T[], size = ID_CHUNK): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
@@ -190,6 +194,31 @@ export async function eraseRoundDerived(db: Db, scope: ErasureScope, report: Era
   });
   await step(report, 'round_posts', () => deleteIn(db, 'posts', 'id', postIds));
   await step(report, 'round_post_drafts', () => deleteIn(db, 'post_drafts', 'attached_score_id', scoreIds));
+
+  // Notices that point at a round, in anyone's Activity (Ben, 16 Dec 2026): the
+  // round is going, so a notice about it should not be there at all. A notice
+  // names its round in one of four places; each is matched by the round id, so
+  // nothing that points elsewhere is touched. Unsent phone pushes go the same way.
+  await step(report, 'round_notifications', async () => {
+    let n = 0;
+    for (const part of chunk(scoreIds)) {
+      n += await counted(db.from('notifications').delete({ count: 'exact' }).in('entity_type', [...ROUND_ENTITY_TYPES]).in('entity_id', part));
+      for (const key of ROUND_NOTICE_KEYS) {
+        n += await counted(db.from('notifications').delete({ count: 'exact' }).in(`data->>${key}`, part));
+      }
+      n += await counted(db.from('notifications').delete({ count: 'exact' }).eq('data->>target_type', 'round').in('data->>target_id', part));
+    }
+    return n;
+  });
+  await step(report, 'round_pushes_unsent', async () => {
+    let n = 0;
+    for (const part of chunk(scoreIds)) {
+      for (const key of ROUND_NOTICE_KEYS) {
+        n += await counted(db.from('push_notification_queue').delete({ count: 'exact' }).is('sent_at', null).in(`data->>${key}`, part));
+      }
+    }
+    return n;
+  });
 
   // A hole photo stays; only its link to the round is cleared (ruling 5).
   await step(report, 'hole_photo_round_links_cleared', async () => {
