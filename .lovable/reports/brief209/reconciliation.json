@@ -1,0 +1,510 @@
+{
+ "baseline": {
+  "source": ".lovable/reports/vault-delete/suite-absent (the already-absent run, the latest whole-suite run; Brief 208 never had its own)",
+  "checks": 14832,
+  "files": 1173
+ },
+ "now": {
+  "checks": 14944,
+  "files": 1175,
+  "failing": 1
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3544,
+   "failing": 0
+  },
+  {
+   "quarter": 2,
+   "checks": 3694,
+   "failing": 0
+  },
+  {
+   "quarter": 3,
+   "checks": 3808,
+   "failing": 0
+  },
+  {
+   "quarter": 4,
+   "checks": 3898,
+   "failing": 1
+  }
+ ],
+ "files_added": [
+  "src/test/brief208.test.tsx",
+  "src/test/brief209.test.tsx"
+ ],
+ "files_removed": [],
+ "added_by_file": {
+  "src/test/brief209.test.tsx": 45,
+  "src/test/brief208.test.tsx": 67
+ },
+ "added": [
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 a previous season scraped before its final event finished triggers exactly one refresh"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 nothing is fetched while the final event is still to finish, with no stored rows, or with no final event"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 once refreshed, the next run leaves it alone"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 one scraped after the final event does not"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 only the one season before is ever looked at"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.1 the job runs the check after the current season, through the one fetch-and-replace path"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.2 pending only when the season is over, the list is pre-final and the tour is not pga"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.2 the 15 November 06:45 list is \"fresh\" by day but was not taken after the final event"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.2 the champion card never names a leader from a pre-final list; it reads the pending line instead"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion 13.2 the client and the job draw the same line"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §13 a finished season is fetched once more, and a pre-final list names no champion the final line is the last stroke/team, non-cancelled event's end date plus one day"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing a delete whose count is unknown is read as an ordinary delete"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing a like that hits the unique constraint (23505) is \"already liked\": mine is true, no error, state refetched"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing an ordinary like and an ordinary unlike report already: false"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing an unlike that deletes nothing is \"already unliked\": mine is false, no error, state refetched"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing any other write error is still an error: rolled back, toast shown, failed: true"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing the post like count moved under the finger is put back, and the Reviews tab rolls back its helpful_count and refetches"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "Addendum §2.7 a like that is already stored, an unlike that removes nothing the shared toggle serves rounds too: an already-liked round reads mine with no error"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.1 + 1.3 with one like, an empty roster and mine=true the line is not the bare count"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.1 mine=false drops a stale viewer entry; undefined leaves the roster as read"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.1 mine=false never names a viewer the roster still carries"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.1 mine=true with a roster that lacks the viewer puts the viewer first"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.1 mine=true with the viewer already present changes nothing"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.2 a post with no recorded subject seeds only its own key"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.2 every round surface passes the button state, and the feed card records its score for the post path"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.2 the post path seeds and refreshes the round key the card reads"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§1 the celebrated line follows the like button 1.3 the bare count stands only with no readable names and no like from the viewer"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§10 business avatar and §11 Courses hero rank 10 the logo covers the squircle on the dark ground, with the hairline ring outside it"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§10 business avatar and §11 Courses hero rank 11 the rank has a gap before the name"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§2 review likes 2.1 a target outside the hook window is never toggled blind"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§2 review likes 2.1–2.5 the Reviews tab: deep-linked target, settled gate, one in flight, real direction, reactions count"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§2 review likes 2.2 a tap before the reaction state settles does nothing; it is live once settled"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§2 review likes 2.3 a toggle is pending until it settles"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§2 review likes 2.4 an existing like is cleared, not added again"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 DP World now: 2027 in progress after 4 events is not over"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 DP World on 16 Nov 2026: 2026 is over, no 2027 event finished"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 PGA in its off-season: every event of the season finished, nothing later finished"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 a later season with a finished event ends the earlier season's claim"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 a mid-season gap week is mid-season"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 an unknown season is never over"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.1 the overview read marks a tour mid-season while events of that season remain"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.2 mid-season the race head uses the leads wording, never the finished one"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.2 the wording exists for every tour: a leader label, \"After n events\" and \"leads by\""
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 a season is over only when its final event has finished 3.3 with nothing left to play (cancelled events ignored) the season is over"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4 the overview uses the rule"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.1 + 4.2 Team Cup 30 days out reads the name and the date"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.1 an event 3 days out reads a weekday"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.1 the weekday span is the island's own rule"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.2 a generic word is never the short name"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.2 a long sponsor name shortens to its first distinctive word"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§4 Coming up title 4.2 a name of 18 characters or fewer is kept whole"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§5 \"more\" only when something is hidden 5 a course alone no longer counts as more, in the viewer or the feed card"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§5 \"more\" only when something is hidden 5 a title with a complete one-line caption shows no more, and the title still opens the sheet"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§5 \"more\" only when something is hidden 5 chapters, credits, links, thanks, gear or a multi-line description still show more"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§6 a single shot is centred 6 both the composer rail and the confirmation page use it"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§6 a single shot is centred 6 one tile gets centring padding that never drops below the gutter; two or more get none"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§6 a single shot is centred 6 the tile size is unchanged"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§7 Details page spacing and §8 the selected ring 7 each section has 28px above its heading and the heading sits 10px above its box"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§7 Details page spacing and §8 the selected ring 7 the composer's own sections are untouched"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§7 Details page spacing and §8 the selected ring 7 wrapped chip rows keep 8px between them"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§7 Details page spacing and §8 the selected ring 8 the ring takes the tile's own radius, inset, so no corner is clipped"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§9 tee names 9.1 \"Yellow - The Addington\" displays \"Yellow\""
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§9 tee names 9.1 a tail that is not the course or club stays; no name known changes nothing"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§9 tee names 9.1 the handicap line reads the display name"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§9 tee names 9.2 pills size to their content, scroll sideways and ellipse only past 14 characters at 140px"
+  },
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§9 tee names 9.3 six tees: every name is shown clean and none of 14 characters or fewer can be cut"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile a long query keeps the 24-character trim"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile a query of exactly 24 characters is not trimmed"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile both tones render the same design"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile off a sheet the card is #141418, full width, left-aligned, with no cap and no hairline"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile on a sheet the card is #232329 with the 6% inset hairline"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile reads the eyebrow from the one new key, styled as the section eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the body reads the body key at 14px/1.45, muted"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the button is the white primary: 48px, radius 14, 15px/600, dark plus"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the club variant reads the club keys and none of the course ones"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the club variant with a query reads the club query headline"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the search overlay wrapper keeps 16px at each side around the card"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile the title is 21px/700, tight, ink, and wraps with no clamp"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile two facts sit under a hairline, each with its icon at 16px and 62% stroke"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile with a query the title reads the query headline key and passes the query"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §1 — the tile without a query the title reads the plain headline key"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §2 — the row a white pin on the 8% tile, title, subtitle and a muted chevron"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §3 — the small button is dark with an inset hairline, white text and a white plus"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key de carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key de writes the brand lowercase"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key en carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key en writes the brand lowercase"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key en-XA carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key es carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key es writes the brand lowercase"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key ja carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key ja writes the brand lowercase"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key ko carries request.hero.eyebrow"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key ko writes the brand lowercase"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 §5 — the one new key the pseudo-locale follows that file's bracketed style"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber button renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber button with the default tone renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber hero on a sheet, club renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber hero renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber hero with the retired light tone renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber row renders no amber colour"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber the file holds no amber value or amber constant"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — no amber the light branch is gone: tone is never read"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — nothing overflows a 320pt screen the small button cannot exceed its container"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — nothing overflows a 320pt screen the tile and everything in it can shrink, and a long query wraps"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — opening the request sheet is unchanged an ordinary course request leaves the home-club flag off"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — opening the request sheet is unchanged button: onBeforeOpen runs first, then the sheet opens with the prefill and the home-club flag"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — opening the request sheet is unchanged hero: onBeforeOpen runs first, then the sheet opens with the prefill and the home-club flag"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — opening the request sheet is unchanged row: onBeforeOpen runs first, then the sheet opens with the prefill and the home-club flag"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — standing rules only weights 400/500/600/700 appear"
+  },
+  {
+   "file": "src/test/brief209.test.tsx",
+   "name": "Brief 209 — standing rules press feedback is opacity only: nothing changes size"
+  }
+ ],
+ "gone": [],
+ "failing": [
+  {
+   "file": "src/test/brief21HomeClubButtons.test.tsx",
+   "name": "Brief 21 G — home club sheet buttons are white the light Request button keeps its amber",
+   "status": "expected by Brief 209; not edited; awaiting approval of .lovable/reviews/brief209/proposed-test-edits.diff"
+  }
+ ],
+ "own_assertion_changed": [
+  {
+   "file": "src/test/brief208.test.tsx",
+   "name": "§3 ... 3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over",
+   "was": "expect(recap).toContain(\"const winner = !seasonOver ? null :\")",
+   "now": "expect(recap).toContain(\"const winner = !seasonOver || pending ? null :\")",
+   "why": "Addendum §13.2 widened the rule this check encodes; the check was written in this same brief and had no whole-suite baseline."
+  }
+ ]
+}
