@@ -185,8 +185,9 @@ describe('the background retry', () => {
 describe('every removal path follows the order', () => {
   const paths: [string, string][] = [
     ['supabase/functions/disconnect-whs/index.ts', 'vault_secret_id: null'],
-    ['supabase/functions/delete-whs-data/index.ts', 'from("whs_connections").delete()'],
-    ['supabase/functions/delete-account/index.ts', "from('whs_connections').delete("],
+    // The connection rows are now removed by the shared erasure rule (rulings 1 and 2).
+    ['supabase/functions/delete-whs-data/index.ts', 'eraseHandicapData(admin'],
+    ['supabase/functions/delete-account/index.ts', 'eraseHandicapData(admin'],
   ];
   it.each(paths)('%s records first, forgets second, deletes third', (file, forget) => {
     const src = read(file);
