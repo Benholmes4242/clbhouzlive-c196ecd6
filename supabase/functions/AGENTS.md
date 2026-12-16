@@ -4,3 +4,4 @@
 - A WHS score's clbhouz course is read only through `whs_effective_golf_course` / `whs_effective_course_map` (see gam-evaluator/effectiveCourse.ts header), never the raw map, so one gate decides attribution everywhere.
 - Stored handicap passwords are destroyed only through `_shared/vaultDeletion.ts` (record, forget, delete, background retry), so a delete that fails is never lost or silent.
 - DP World standings come only from the rankings page's embedded payload through `scrape-tour-rankings/rankingsPage.ts` (season guard, MainGroup lookup), because the tour withdrew its JSON feed and a wrong-season or partial page must store nothing.
+- A retired tour is named only in `_shared/tourRetirement.ts`; functions refuse it there (`refuseRetiredTour`, `activeSyncTours`, `activeTournamentRows`) before any request or write, so no function keeps its own tour branch.

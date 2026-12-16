@@ -1,0 +1,182 @@
+{
+ "baseline": {
+  "source": "Brief 211 final",
+  "checks": 14995,
+  "files": 1177,
+  "failing": 0
+ },
+ "now": {
+  "checks": 15021,
+  "files": 1178,
+  "failing": 5
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3561,
+   "files": 295,
+   "failing": 2
+  },
+  {
+   "quarter": 2,
+   "checks": 3745,
+   "files": 295,
+   "failing": 2
+  },
+  {
+   "quarter": 3,
+   "checks": 3817,
+   "files": 295,
+   "failing": 1
+  },
+  {
+   "quarter": 4,
+   "checks": 3898,
+   "files": 293,
+   "failing": 0
+  }
+ ],
+ "added": [
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a71: one rule is the only file in the app or the server that names the tour"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a71: one rule marks LIV retired under every stored spelling and nothing else"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a71: one rule the app registry holds no retired tour and asks the shared rule"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players a LIV story is left out of every list and is not found by direct link"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players a LIV-only player gives the app not-found page by direct link"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players a failed read hides nobody and is tried again"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players a player is retired-only when every tour they have is retired"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players a player with LIV and another tour shows only the other tour"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players lists, search and suggestions leave LIV-only players out, from one cached read"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72.3 and \u00a72.4: stories and players on another tour's event board a LIV-only player stays but opens no page"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo a stored LIV event keeps its own slug, so it can never pass as another tour"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo admin: Tour data chips, Content lists, story editor and Health jobs show no LIV"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo no locale holds a LIV string"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo pro verification offers no LIV tour"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo rankings and the World rankings block have no LIV tab, board or label"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo schedule labels and ordering carry no LIV"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo the two logo files are gone and no logo is mapped"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a72: no LIV option, label, chip, board or logo tour picker, side menu and tour filters offer no LIV"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write daily-schedule-sync syncs no retired tour and drops its events from both follow-up steps"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write every function that touches tour data imports the shared rule"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write predictions and both headshot functions refuse through the same rule"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write scrape-season-rankings has no LIV source and refuses a LIV request before any fetch"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write sportradar-sync refuses before it reads its key or dispatches any action"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write the shared provider-slug lookup gives a retired tour no slug"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write the shared refusal answers true and logs exactly one line"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write tournament-live-sync skips a retired tour before any leaderboard request"
+  },
+  {
+   "file": "src/test/brief212.test.tsx",
+   "name": "Brief 212 \u00a73: server functions refuse LIV without a request or a write tournament-round-complete refuses before its first provider request or write"
+  }
+ ],
+ "removed": [
+  {
+   "file": "src/test/overviewNewsRebuild.test.tsx",
+   "name": "Overview details rules liv uses its signed-off tour label"
+  }
+ ],
+ "failing": [
+  {
+   "file": "src/test/tourIsland.test.tsx",
+   "name": "tourIslandRules \u2014 captions and labels uses the sentence-case display map, never uppercase",
+   "message": "AssertionError: expected undefined to be 'LIV Golf' // Object.is equality"
+  },
+  {
+   "file": "src/test/tourRetirement.test.tsx",
+   "name": "tour retirement and real English labels retains LIV metadata but omits it from active lists and overview/picker chips",
+   "message": "TypeError: Cannot read properties of undefined (reading 'retired')"
+  },
+  {
+   "file": "src/test/adminContentV3TourData.test.tsx",
+   "name": "CONTENT_V3_3 Tour data tab sorts tour chips by count with no All chip, selecting the largest and showing only its rows",
+   "message": "AssertionError: expected [ 'DP World 3', 'LPGA 2' ] to deeply equal [ 'DP World 3', 'LPGA 2', 'LIV 1' ]"
+  },
+  {
+   "file": "src/test/tourOverviewDesignA.test.ts",
+   "name": "Tour Overview correctness gates uses the same full tour kicker grammar in both tournament lists",
+   "message": "AssertionError: expected [ 'PGA TOUR', 'DP WORLD TOUR', \u2026(4) ] to deeply equal [ 'PGA TOUR', 'DP WORLD TOUR', \u2026(4) ]"
+  },
+  {
+   "file": "src/test/pk2WinnerChance.test.tsx",
+   "name": "PK2 winner chance Tour switch omits LIV even when the record lists it",
+   "message": "TypeError: Cannot read properties of undefined (reading 'label')"
+  }
+ ]
+}

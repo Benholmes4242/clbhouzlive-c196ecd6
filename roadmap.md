@@ -1,7 +1,8 @@
 # Brief 212 — remove LIV from the app
-- [ ] Build §1–§3 and brief212.test.tsx; whole suite; stop note for existing LIV checks.
-- [ ] Ben: tourhub-livegolf is not LIV (Live Golf API provider); kept until he answers.
-- [ ] Ben: LIV-only players on other tours' leaderboards; kept, not tappable, until he answers.
+- [x] Built §1–§3, brief212.test.tsx (27), functions deployed. Suite 15,021 / 1,178, 5 failing (expected LIV checks).
+- [ ] Ben: approve .lovable/reviews/brief212/proposed-test-edits.diff; then re-run the suite.
+- [ ] After approval: remove the temporary string index and `retired` field in tourMap.ts.
+- [ ] Ben (SQL): delete the 67 LIV rows in tour_season_rankings; pause sync-player-stats-liv-2026.
 
 # Brief 211 — stale tour on the Command centre and Tour data
 - [x] §1 Tours cell, §2 Season rankings rule, §3 LIV list, §4 brief211.test.tsx (18).

@@ -1,0 +1,71 @@
+diff --git a/src/test/adminContentV3TourData.test.tsx b/src/test/adminContentV3TourData.test.tsx
+index ba3d5371de..3d119290f9 100644
+--- a/src/test/adminContentV3TourData.test.tsx
++++ b/src/test/adminContentV3TourData.test.tsx
+@@ -69,7 +69,7 @@ describe('CONTENT_V3_3 Tour data tab', () => {
+     const { container } = mount();
+     await screen.findByText('Eugenio Chacarra');
+     const chips = within(container.querySelector('[data-section="tours"]') as HTMLElement).getAllByRole('button');
+-    expect(chips.map((c) => c.textContent)).toEqual(['DP World 3', 'LPGA 2', 'LIV 1']);
++    expect(chips.map((c) => c.textContent)).toEqual(['DP World 3', 'LPGA 2']);
+     expect(screen.queryByRole('button', { name: /^All/ })).toBeNull();
+     expect(chips[0].getAttribute('aria-pressed')).toBe('true');
+     expect(screen.queryByText('Nelly Korda')).toBeNull();
+diff --git a/src/test/pk2WinnerChance.test.tsx b/src/test/pk2WinnerChance.test.tsx
+index e22e6a1bef..f7cfb6d399 100644
+--- a/src/test/pk2WinnerChance.test.tsx
++++ b/src/test/pk2WinnerChance.test.tsx
+@@ -29,7 +29,7 @@ beforeEach(()=>{
+ });
+ afterEach(()=>{cleanup();client.clear();});
+ describe('PK2 winner chance',()=>{
+- it('Tour switch omits LIV even when the record lists it',async()=>{record.tours.push('liv');mount();fireEvent.click(await screen.findByRole('button',{name:TOUR_MAP.CHAMP.short}));await waitFor(()=>expect(h.rpc).toHaveBeenCalledWith('get_our_pick_record',{p_tour:'champ',p_year:2026}));expect(screen.queryByRole('button',{name:TOUR_MAP.LIV.label})).not.toBeInTheDocument();});
++ it('Tour switch omits LIV even when the record lists it',async()=>{record.tours.push('liv');mount();fireEvent.click(await screen.findByRole('button',{name:TOUR_MAP.CHAMP.short}));await waitFor(()=>expect(h.rpc).toHaveBeenCalledWith('get_our_pick_record',{p_tour:'champ',p_year:2026}));expect(screen.queryByRole('button',{name:'LIV Golf'})).not.toBeInTheDocument();});
+  it.each(['signed-out','anonymous','guest'] as const)('%s hook cannot read member odds',mode=>{if(mode==='signed-out')h.user=null;if(mode==='anonymous')h.user={id:'anon',is_anonymous:true};if(mode==='guest')h.guest=true;renderHook(()=>useMyPickOdds('lpga',2026),{wrapper});expect(h.rpc).not.toHaveBeenCalled();});
+  it('member odds cache is keyed by identity and selected tour',async()=>{const hook=renderHook(()=>useMyPickOdds('lpga',2026),{wrapper});await waitFor(()=>expect(hook.result.current.data?.events).toBe(6));expect(client.getQueryData(['tourhub','my-pick-odds','lpga',2026,'me'])).toEqual(h.mine);h.user={id:'other',is_anonymous:false};h.mine={events:2,wins:0,random_win_pct:.4};hook.rerender();await waitFor(()=>expect(hook.result.current.data?.events).toBe(2));expect(client.getQueryData(['tourhub','my-pick-odds','lpga',2026,'other'])).toEqual(h.mine);expect(h.rpc.mock.calls.filter(c=>c[0]==='get_my_pick_odds')).toHaveLength(2);});
+ });
+\ No newline at end of file
+diff --git a/src/test/tourIsland.test.tsx b/src/test/tourIsland.test.tsx
+index 503950aeba..b7f95fe929 100644
+--- a/src/test/tourIsland.test.tsx
++++ b/src/test/tourIsland.test.tsx
+@@ -96,7 +96,7 @@ describe('tourIslandRules — captions and labels', () => {
+     expect(TOUR_DISPLAY.pga).toBe('PGA Tour');
+     expect(TOUR_DISPLAY.euro).toBe('DP World Tour');
+     expect(TOUR_DISPLAY.pgad).toBe('Korn Ferry');
+-    expect(TOUR_DISPLAY.liv).toBe('LIV Golf');
++    expect(TOUR_DISPLAY.liv).toBeUndefined();
+   });
+ 
+   it('builds the single-tour captions for each status', () => {
+diff --git a/src/test/tourOverviewDesignA.test.ts b/src/test/tourOverviewDesignA.test.ts
+index ea8fbd08e7..19764ae508 100644
+--- a/src/test/tourOverviewDesignA.test.ts
++++ b/src/test/tourOverviewDesignA.test.ts
+@@ -212,8 +212,8 @@ describe('Tour Overview correctness gates', () => {
+   });
+ 
+   it('uses the same full tour kicker grammar in both tournament lists', () => {
+-    expect(['pga', 'euro', 'lpga', 'pgad', 'champ', 'liv'].map((tour) => fullTourLabel(tour))).toEqual([
+-      'PGA TOUR', 'DP WORLD TOUR', 'LPGA TOUR', 'KORN FERRY TOUR', 'CHAMPIONS TOUR', 'LIV GOLF',
++    expect(['pga', 'euro', 'lpga', 'pgad', 'champ'].map((tour) => fullTourLabel(tour))).toEqual([
++      'PGA TOUR', 'DP WORLD TOUR', 'LPGA TOUR', 'KORN FERRY TOUR', 'CHAMPIONS TOUR',
+     ]);
+   });
+ 
+diff --git a/src/test/tourRetirement.test.tsx b/src/test/tourRetirement.test.tsx
+index ffc490e41d..b622694816 100644
+--- a/src/test/tourRetirement.test.tsx
++++ b/src/test/tourRetirement.test.tsx
+@@ -24,9 +24,8 @@ vi.mock('@/features/tourhub/hooks/useLiveTournaments', () => ({ useLiveTournamen
+ afterEach(cleanup);
+ 
+ describe('tour retirement and real English labels', () => {
+-  it('retains LIV metadata but omits it from active lists and overview/picker chips', () => {
+-    expect(TOUR_MAP.LIV.retired).toBe(true);
+-    expect(TOUR_MAP.LIV.label).toBe('LIV Golf');
++  it('holds no LIV metadata and omits it from active lists and overview/picker chips', () => {
++    expect(Object.keys(TOUR_MAP)).not.toContain('LIV');
+     expect(ACTIVE_TOUR_SLUGS).toEqual(['pga', 'lpga', 'euro', 'pgad', 'champ']);
+     expect(TOUR_ROW_SLUGS).not.toContain('liv');
+     expect(OVERVIEW_TOUR_ORDER).not.toContain('liv');
