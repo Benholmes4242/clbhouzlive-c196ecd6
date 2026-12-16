@@ -1,0 +1,39 @@
+{
+  "command": "bunx vitest run --shard=i/4 --maxWorkers=2 --reporter=json",
+  "baseline": { "tests": 14758, "files": 1168, "source": "Brief 207 final report" },
+  "after": { "tests": 14768, "files": 1168, "failing": 0 },
+  "shards": { "s1": [3515, 292], "s2": [3628, 292], "s3": [3736, 292], "s4": [3889, 292] },
+  "delta": { "tests": 10, "files": 0 },
+  "added": {
+    "src/test/egNoArrangementWording.test.tsx": [
+      "the connect intro says one thing: join the list, if and when",
+      "the public homepage answer names England only and promises nothing",
+      "the waiting-list notification and email say available, never open",
+      "en stores no line saying clbhouz connects to a body directly",
+      "en-XA stores no line saying clbhouz connects to a body directly",
+      "de stores no line saying clbhouz connects to a body directly",
+      "es stores no line saying clbhouz connects to a body directly",
+      "ja stores no line saying clbhouz connects to a body directly",
+      "ko stores no line saying clbhouz connects to a body directly",
+      "admin labels use one scale and put no unsigned body past in conversation"
+    ]
+  },
+  "deleted": [],
+  "renamed": [],
+  "rewritten_assertions_under_unchanged_names": [
+    {
+      "file": "src/test/webHome2.test.tsx",
+      "test": "FAQ answers the handicap question",
+      "old": "toBe('Today you can connect an England Golf handicap, the one you use in MyEG, iPlay or iGolf. France and the United States are coming next, with more countries to follow.')",
+      "new": "toBe(\"You can connect an England Golf handicap - the one you use in MyEG, iPlay or iGolf. Other countries aren't available yet. You can join the list for yours in the app and we'll let you know if and when that changes.\")",
+      "why": "Follow-up 2 changes the homepage answer and authorises updating the check that quotes it; wording as ruled in the Homepage answer reply."
+    },
+    {
+      "file": "src/test/adminCommandCentreV3.test.tsx",
+      "test": "starts handicap bodies collapsed then maps chips, merges plain bodies and leaves unknown last",
+      "old": "expect(q.getByText('Scottish Golf').textContent).toContain('IN TALKS'); expect(q.getByText('USGA').textContent).toContain('IN PLAY');",
+      "new": "expect(q.getByText('Scottish Golf').textContent).toContain('IN CONVERSATION'); expect(q.getByText('USGA').textContent).toContain('IN CONVERSATION');",
+      "why": "Follow-up 5 replaces the two labels with one scale and authorises updating the checks that assert them; every other assertion in the test is untouched."
+    }
+  ]
+}
