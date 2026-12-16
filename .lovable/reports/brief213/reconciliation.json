@@ -1,0 +1,113 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "run": "consent expiry",
+  "checks": 15039,
+  "files": 1179,
+  "failing": 0
+ },
+ "now": {
+  "checks": 15064,
+  "files": 1180,
+  "failing": 9
+ },
+ "quarters": [
+  [
+   3556,
+   295,
+   3
+  ],
+  [
+   3761,
+   295,
+   0
+  ],
+  [
+   3838,
+   295,
+   4
+  ],
+  [
+   3909,
+   295,
+   2
+  ]
+ ],
+ "added": [
+  "Brief 213 \u2014 reviewEndsAt final ends 15 Nov, next season starts 15 Jan: the review ends on 15 Dec",
+  "Brief 213 \u2014 reviewEndsAt an even gap gives the exact midpoint day",
+  "Brief 213 \u2014 reviewEndsAt next season start not loaded: null",
+  "Brief 213 \u2014 reviewEndsAt dates are read as UTC midnight whatever time they carry",
+  "Brief 213 \u2014 isBetweenSeasons a season that is not over never shows the review, whatever the break, race status or next season",
+  "Brief 213 \u2014 isBetweenSeasons season over, final 15 Nov, next season 15 Jan: handover, then the review until the midpoint",
+  "Brief 213 \u2014 isBetweenSeasons season over and the race final: the review shows the day after the final",
+  "Brief 213 \u2014 isBetweenSeasons season over, next season not loaded, 60 days after the final: the review stays",
+  "Brief 213 \u2014 isBetweenSeasons a midpoint inside the handover means no review that season",
+  "Brief 213 \u2014 isBetweenSeasons the next event being near or in a new year plays no part: only the midpoint does",
+  "Brief 213 \u2014 isBetweenSeasons the withdrawn rules are gone from the rule",
+  "Brief 213 \u2014 the batched read nextSeasonStart is the earliest start of a later season; cancelled events are ignored",
+  "Brief 213 \u2014 the batched read mid-season: no next season start from the same season, and the next scheduled event is offered",
+  "Brief 213 \u2014 the batched read the next-season read is one query, not one per tour",
+  "Brief 213 \u2014 OverviewHero mid-season break: no review; the stale result gives way to the next event, 30 days off",
+  "Brief 213 \u2014 OverviewHero mid-season break with the race marked final still shows no review",
+  "Brief 213 \u2014 OverviewHero during the results handover the result keeps its place",
+  "Brief 213 \u2014 OverviewHero season over, before the midpoint: the review shows, with the next event as Next up",
+  "Brief 213 \u2014 OverviewHero the same season after the midpoint: the upcoming state for the next season's first event",
+  "Brief 213 \u2014 OverviewHero a live event wins over everything",
+  "Brief 213 \u2014 the recap always renders a finished season the photo card names the champion with the trophy and no leader wording",
+  "Brief 213 \u2014 the recap always renders a finished season the points board shows the trophy and the finished wording",
+  "Brief 213 \u2014 the recap always renders a finished season the body carries no season-over marker",
+  "Brief 213 \u2014 the recap always renders a finished season pointsTitle has only the finished wording",
+  "Brief 213 \u2014 the recap always renders a finished season the mid-season mode is removed from the source and the wording files"
+ ],
+ "renamed": [],
+ "deleted": [],
+ "failing": [
+  {
+   "file": "seasonRecap.test.tsx",
+   "check": "between-seasons rule 3+ days after the last event with nothing in 21 days \u2192 recap",
+   "error": "AssertionError: expected false to be true // Object.is equality"
+  },
+  {
+   "file": "seasonRecap.test.tsx",
+   "check": "between-seasons rule within 3 days and not final \u2192 no recap; final \u2192 recap",
+   "error": "AssertionError: expected false to be true // Object.is equality"
+  },
+  {
+   "file": "seasonRecap.test.tsx",
+   "check": "between-seasons rule 1 January with a loaded next event \u2192 upcoming; with none \u2192 recap stays",
+   "error": "AssertionError: expected false to be true // Object.is equality"
+  },
+  {
+   "file": "brief208.test.tsx",
+   "check": "\u00a73 a season is over only when its final event has finished 3.2 mid-season the race head uses the leads wording, never the finished one",
+   "error": "AssertionError: expected [ \u2026(3) ] to deeply equal [ \u2026(3) ]"
+  },
+  {
+   "file": "brief208.test.tsx",
+   "check": "\u00a73 a season is over only when its final event has finished 3.2 the wording exists for every tour: a leader label, \"After n events\" and \"leads by\"",
+   "error": "AssertionError: expected undefined to be '{{name}} leads by {{points}} points' // Object.is equality"
+  },
+  {
+   "file": "brief208.test.tsx",
+   "check": "\u00a73 a season is over only when its final event has finished 3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over",
+   "error": "AssertionError: expected '/** Brief 48C overview adapters. Reca\u2026' to contain 'const winner = !seasonOver || pending\u2026'"
+  },
+  {
+   "file": "brief208.test.tsx",
+   "check": "Addendum \u00a713 a finished season is fetched once more, and a pre-final list names no champion 13.2 the champion card never names a leader from a pre-final list; it reads the pending line instead",
+   "error": "AssertionError: expected '/** Brief 48C overview adapters. Reca\u2026' to contain 'const pending = finalStandingsPending\u2026'"
+  },
+  {
+   "file": "seasonRecapNextUp.test.tsx",
+   "check": "Season recap Next up shares the three-day results handover: day three is not between seasons, day four is",
+   "error": "AssertionError: expected false to be true // Object.is equality"
+  },
+  {
+   "file": "seasonRecapNextUp.test.tsx",
+   "check": "Season recap Next up a final race allows the recap one day after the last event",
+   "error": "AssertionError: expected false to be true // Object.is equality"
+  }
+ ],
+ "note": "No existing check edited. Proposed edits (8 renames, none deleted) wait in .lovable/reviews/brief213/proposed-test-edits.diff."
+}

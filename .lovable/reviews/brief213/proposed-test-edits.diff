@@ -1,0 +1,154 @@
+diff --git a/src/test/brief208.test.tsx b/src/test/brief208.test.tsx
+index fa99f75662..c4a3edf2fb 100644
+--- a/src/test/brief208.test.tsx
++++ b/src/test/brief208.test.tsx
+@@ -263,37 +263,35 @@ describe('§3 a season is over only when its final event has finished', () => {
+     expect(out.get('euro' as never)?.seasonOver).toBe(true);
+   });
+ 
+-  it('3.2 mid-season the race head uses the leads wording, never the finished one', () => {
++  it('3.2 the race head has only the finished wording (mid-season wording withdrawn by Brief 213)', () => {
+     const keys: string[] = [];
+     const t = (key: string) => { keys.push(key); return key; };
+     const rows = [{ name: 'Puig', points: 1000 }, { name: 'Smith', points: 812 }];
+-    pointsTitle(t as never, rows, String, false);
+-    pointsTitle(t as never, rows, String, true);
+     pointsTitle(t as never, rows, String);
+-    expect(keys).toEqual(['overview.heroHead.points.leads', 'overview.heroHead.points.clear', 'overview.heroHead.points.clear']);
++    expect(keys).toEqual(['overview.heroHead.points.clear']);
+     keys.length = 0;
+-    pointsTitle(t as never, [{ name: 'A', points: 5 }, { name: 'B', points: 5 }], String, false);
+-    pointsTitle(t as never, [{ name: 'A', points: 5 }], String, false);
+-    expect(keys).toEqual(['overview.heroHead.points.levelNow', 'overview.heroHead.points.leading']);
++    pointsTitle(t as never, [{ name: 'A', points: 5 }, { name: 'B', points: 5 }], String);
++    pointsTitle(t as never, [{ name: 'A', points: 5 }], String);
++    expect(keys).toEqual(['overview.heroHead.points.level', 'overview.heroHead.points.topped']);
+   });
+ 
+-  it('3.2 the wording exists for every tour: a leader label, "After n events" and "leads by"', () => {
++  it('3.2 the leader label and "After n events" wording remain; "leads by" is withdrawn (Brief 213)', () => {
+     const en = JSON.parse(src('src/locales/en/tourhub.json'));
+     const recap = en.overview.recap;
+     expect(Object.keys(recap.leaderLabel).sort()).toEqual(Object.keys(recap.championLabel).sort());
+     expect(recap.leaderLabel.euro).toBe('RACE TO DUBAI LEADER');
+     expect(recap.afterEvents_other).toBe('After {{count}} events');
+-    expect(en.overview.heroHead.points.leads_other).toBe('{{name}} leads by {{points}} points');
++    expect(en.overview.heroHead.points.leads_other).toBeUndefined();
+   });
+ 
+-  it('3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over', () => {
++  it('3.3 the card names a champion only; the mid-season leader card is withdrawn (Brief 213)', () => {
+     const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
+     // Addendum §13.2 widened this guard: a pending final list names nobody either.
+-    expect(recap).toContain("const winner = !seasonOver || pending ? null :");
+-    expect(recap).toMatch(/const card = leader \? \{ label: t\(`overview\.recap\.leaderLabel\.\$\{tour\}`\), name: leader\.name, sub: t\('overview\.recap\.afterEvents', \{ count: data\?\.events \?\? 0 \}\) \} : winner \?/);
+-    expect(recap).toContain('r.position === 1 && seasonOver ? <Trophy');
++    expect(recap).toContain("const winner = pending ? null :");
++    expect(recap).not.toContain('leaderLabel');
++    expect(recap).toContain('r.position === 1 ? <Trophy');
+     const hero = src('src/features/tourhub/components/overview-v3/OverviewHero.tsx');
+-    expect(hero.match(/seasonOver=\{activeRecap\.seasonOver !== false\}/g)?.length).toBe(2);
++    expect(hero).not.toContain('seasonOver={');
+   });
+ });
+ 
+@@ -687,11 +685,11 @@ describe('Addendum §13 a finished season is fetched once more, and a pre-final
+ 
+   it('13.2 the champion card never names a leader from a pre-final list; it reads the pending line instead', () => {
+     const recap = src('src/features/tourhub/components/overview-v3/OverviewHybridRecap.tsx');
+-    expect(recap).toContain('const pending = finalStandingsPending(tour, seasonOver, data);');
+-    expect(recap).toContain("const winner = !seasonOver || pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];");
++    expect(recap).toContain('const pending = finalStandingsPending(tour, true, data);');
++    expect(recap).toContain("const winner = pending ? null : tour === 'pga' ? (data?.champion ?? null) : data?.standings?.[0];");
+     expect(recap).toContain("...(pending ? { sub: t('overview.recap.finalPending') } : {})");
+     // No board (trophy row, "topped" head) and no card list from that list either.
+-    expect(recap).toContain("{pending ? null : <><HybridRecapStandings tour={tour} data={data} seasonOver={seasonOver} /><HybridRecapCards tour={tour} data={data} /></>}");
++    expect(recap).toContain("{pending ? null : <><HybridRecapStandings tour={tour} data={data} /><HybridRecapCards tour={tour} data={data} /></>}");
+     const read = src('src/features/tourhub/components/overview-v3/useSeasonRecap.ts');
+     expect(read).toContain("standingsFinal: tour === 'pga' || !fresh?.source ? true : isPostFinalSnapshot(fresh.source.date, finalEnd),");
+     expect(JSON.parse(src('src/locales/en/tourhub.json')).overview.recap.finalPending).toBe('Final standings pending');
+diff --git a/src/test/seasonRecap.test.tsx b/src/test/seasonRecap.test.tsx
+index b0c7469285..28ba46a11b 100644
+--- a/src/test/seasonRecap.test.tsx
++++ b/src/test/seasonRecap.test.tsx
+@@ -17,7 +17,7 @@ vi.mock('@/features/tourhub/hooks/usePickInsights', () => ({
+ }));
+ 
+ import {
+-  RECAP_AFTER_DAYS, RECAP_NEXT_EVENT_WINDOW_DAYS, isBetweenSeasons, isFreshStandings, cardListName, recapFactCells, ageAt,
++  RECAP_AFTER_DAYS, isBetweenSeasons, isFreshStandings, cardListName, recapFactCells, ageAt,
+ } from '@/features/tourhub/components/overview-v3/seasonRecapRules';
+ import { RecapPhotoBand, SeasonRecapBody, recapSentence } from '@/features/tourhub/components/overview-v3/SeasonRecapSections';
+ import type { SeasonRecapData } from '@/features/tourhub/components/overview-v3/useSeasonRecap';
+@@ -56,27 +56,27 @@ function wrap(node: React.ReactNode) {
+ 
+ describe('between-seasons rule', () => {
+   const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
+-  it('exports the constants', () => { expect(RECAP_AFTER_DAYS).toBe(3); expect(RECAP_NEXT_EVENT_WINDOW_DAYS).toBe(21); });
+-  it('3+ days after the last event with nothing in 21 days → recap', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2026-10-19') })).toBe(true);
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2027-01-20', raceFinal: false, now: at('2026-11-09') })).toBe(true);
++  it('exports the constant', () => { expect(RECAP_AFTER_DAYS).toBe(3); });
++  it('3+ days after the final of a finished season, before the midpoint → recap', () => {
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2026-10-19') })).toBe(true);
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2027-01-20', raceFinal: false, now: at('2026-11-09') })).toBe(true);
+   });
+-  it('a next event within 21 days → no recap', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2026-11-20', raceFinal: true, now: at('2026-11-09') })).toBe(false);
++  it('past the midpoint to the next season → no recap', () => {
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2026-11-20', raceFinal: true, now: at('2026-11-09') })).toBe(false);
+   });
+   it('within 3 days and not final → no recap; final → recap', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2026-10-13') })).toBe(false);
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: true, now: at('2026-10-13') })).toBe(true);
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2026-10-13') })).toBe(false);
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: true, now: at('2026-10-13') })).toBe(true);
+   });
+-  it('1 January with a loaded next event → upcoming; with none → recap stays', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: '2027-03-01', raceFinal: false, now: at('2027-01-01') })).toBe(false);
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonYear: 2026, nextStart: null, raceFinal: false, now: at('2027-01-01') })).toBe(true);
++  it('past the midpoint → upcoming; with no next season loaded → recap stays', () => {
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: at('2027-01-01') })).toBe(false);
++    expect(isBetweenSeasons({ lastEnd: '2026-10-11', seasonOver: true, nextSeasonStart: null, raceFinal: false, now: at('2027-01-01') })).toBe(true);
+   });
+-  it('a next season starting within 21 days of the finale never shows the recap (DP World 2027)', () => {
++  it('a season that is not over never shows the recap, whatever the race status (DP World 2027)', () => {
+     // Finale ends 15 Nov 2026; the 2027 season opens 26 Nov 2026 (season year 2027).
+     for (const day of ['2026-11-16', '2026-11-20', '2026-11-25']) {
+-      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2026-11-26', raceFinal: true, now: at(day) })).toBe(false);
+-      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2026-11-26', raceFinal: false, now: at(day) })).toBe(false);
++      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: false, nextSeasonStart: '2026-11-26', raceFinal: true, now: at(day) })).toBe(false);
++      expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: false, nextSeasonStart: '2026-11-26', raceFinal: false, now: at(day) })).toBe(false);
+     }
+   });
+   it('freshness compares the source date with the final end date', () => {
+diff --git a/src/test/seasonRecapNextUp.test.tsx b/src/test/seasonRecapNextUp.test.tsx
+index 7db1eee380..db666ce42d 100644
+--- a/src/test/seasonRecapNextUp.test.tsx
++++ b/src/test/seasonRecapNextUp.test.tsx
+@@ -54,17 +54,18 @@ describe('Season recap Next up', () => {
+   it('shares the three-day results handover: day three is not between seasons, day four is', () => {
+     expect(RECAP_AFTER_DAYS).toBe(RESULTS_HANDOVER_DAYS);
+     expect(RECAP_AFTER_DAYS).toBe(3);
+-    expect(isBetweenSeasons({ lastEnd: '2026-11-18', seasonYear: 2026, nextStart: next.startDate, raceFinal: false, now })).toBe(false);
+-    expect(isBetweenSeasons({ lastEnd: '2026-11-17', seasonYear: 2026, nextStart: next.startDate, raceFinal: false, now })).toBe(true);
++    expect(isBetweenSeasons({ lastEnd: '2026-11-18', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: false, now })).toBe(false);
++    expect(isBetweenSeasons({ lastEnd: '2026-11-17', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: false, now })).toBe(true);
+   });
+-  it('a next event ten days away suppresses a recap even thirty days after the last event', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-10-22', seasonYear: 2026, nextStart: '2026-12-01', raceFinal: false, now })).toBe(false);
++  it('past the midpoint to the next season the recap ends, thirty days after the last event', () => {
++    expect(isBetweenSeasons({ lastEnd: '2026-10-22', seasonOver: true, nextSeasonStart: '2026-12-01', raceFinal: false, now })).toBe(false);
+   });
+   it('a final race allows the recap one day after the last event', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-11-20', seasonYear: 2026, nextStart: next.startDate, raceFinal: true, now })).toBe(true);
++    expect(isBetweenSeasons({ lastEnd: '2026-11-20', seasonOver: true, nextSeasonStart: next.startDate, raceFinal: true, now })).toBe(true);
+   });
+-  it('January first hands back to any loaded next event', () => {
+-    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonYear: 2026, nextStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-01') })).toBe(false);
++  it('the midpoint, not January first, hands back to the next season', () => {
++    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-01') })).toBe(true);
++    expect(isBetweenSeasons({ lastEnd: '2026-11-15', seasonOver: true, nextSeasonStart: '2027-03-01', raceFinal: false, now: new Date('2027-01-07') })).toBe(false);
+   });
+   it.each(OVERVIEW_TOUR_ORDER)('%s rolls from a six-day-old final to recap instead of its 54-day upcoming slide', async tour => {
+     const last = tournament({ tourSlug: tour });
