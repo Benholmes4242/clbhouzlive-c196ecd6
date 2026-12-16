@@ -1,0 +1,115 @@
+{
+ "command": "./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "before": {
+  "checks": 14777,
+  "files": 1169,
+  "failing": 0
+ },
+ "after": {
+  "checks": 14801,
+  "files": 1172,
+  "failing": 16
+ },
+ "quarters": [
+  {
+   "quarter": 1,
+   "checks": 3531,
+   "failing": 0,
+   "files": 293
+  },
+  {
+   "quarter": 2,
+   "checks": 3631,
+   "failing": 5,
+   "files": 293
+  },
+  {
+   "quarter": 3,
+   "checks": 3741,
+   "failing": 4,
+   "files": 293
+  },
+  {
+   "quarter": 4,
+   "checks": 3898,
+   "failing": 7,
+   "files": 293
+  }
+ ],
+ "added": {
+  "egSyncWordingTruth.test.ts": 3,
+  "whsConnectConsent.test.tsx": 16,
+  "whsConnectConsentFlow.test.tsx": 5
+ },
+ "deleted": [],
+ "renamed": [],
+ "rewritten": [],
+ "existing_tests_edited": [],
+ "failing_checks": [
+  {
+   "file": "ob15SetupConnect.test.tsx",
+   "check": "renders no form StageHead, a flush Stage and the welcome pill button"
+  },
+  {
+   "file": "ob15SetupConnect.test.tsx",
+   "check": "replaces the form with the syncing steps and reports onSyncingChange"
+  },
+  {
+   "file": "ob15SetupConnect.test.tsx",
+   "check": "failure returns the form with its message and restores the host"
+  },
+  {
+   "file": "ob15SetupConnect.test.tsx",
+   "check": "success calls onConnected (completeOnSuccess)"
+  },
+  {
+   "file": "ob15SetupConnect.test.tsx",
+   "check": "keeps the StageHead, the 24px Stage sides and the in-flight sync stage"
+  },
+  {
+   "file": "brief77fBandAlignment.test.tsx",
+   "check": "form, sync and done put the band first with the intro band top, no spacer above"
+  },
+  {
+   "file": "handicapReconnectFlow.test.tsx",
+   "check": "keeps the syncing mount when a revived row and an unsettled handicap read arrive mid-submit"
+  },
+  {
+   "file": "handicapReconnectFlow.test.tsx",
+   "check": "keeps reconnecting after an in-page disconnect when the connection row returns mid-submit"
+  },
+  {
+   "file": "handicapReconnectFlow.test.tsx",
+   "check": "treats already_connected as completion and navigates without rendering a form error"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "the fit-note link returns to the country stage"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "the eg_auth_failed link returns to the country stage"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "eg_unavailable renders no link"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "internal_error renders no link"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "eg_connection_refreshing renders no link"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "the syncing screen renders no percentage text"
+  },
+  {
+   "file": "brief77cSignIn.test.tsx",
+   "check": "ruling 8: a failed sign-in keeps the membership number and clears only the password"
+  }
+ ],
+ "failing_cause": "All four files reach the sign-in screen straight after England is chosen; the consent screen now sits between. None edited. Proposed one added line per file in .lovable/reviews/consent-screen/proposed-test-edits.diff, proven 25/25 in place and then restored."
+}

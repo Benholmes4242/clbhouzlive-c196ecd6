@@ -56,3 +56,23 @@ In the chat reply. `sql/05-fields-and-delete-rules-read-only.sql` closes the two
 - 375px: `375px/consent-375x667.png`, `375px/consent-375x812.png`. A 61-word paragraph plus the three links clears the footer at 375x667 with 65px to spare; no scrolling, no sideways overflow.
 - New checks: `whsConnectConsent.test.tsx` (16), `whsConnectConsentFlow.test.tsx` (5).
 - Existing checks failing, none edited: 13 in `brief77cSignIn`, `brief77fBandAlignment`, `ob15SetupConnect`. All start on the sign-in screen straight after England is chosen. Proposed one-line addition per file in `.lovable/reviews/consent-screen/proposed-test-edits.diff`, proven 22/22 in place and then restored.
+
+## Full suite, 16 Dec 2026 (before any existing check is edited)
+
+Command: `./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json`, four quarters, each result saved in its own commit before the next began.
+
+| Quarter | Checks | Failing | Files |
+|---|---|---|---|
+| 1 | 3,531 | 0 | 293 |
+| 2 | 3,631 | 5 | 293 |
+| 3 | 3,741 | 4 | 293 |
+| 4 | 3,898 | 7 | 293 |
+| Total | 14,801 | 16 | 1,172 |
+
+Before: 14,777 / 1,169, 0 failing. Delta +24 checks, +3 files, all new: `egSyncWordingTruth` (3), `whsConnectConsent` (16), `whsConnectConsentFlow` (5). Nothing deleted, renamed or rewritten; no existing check edited.
+
+16 failing, one cause, four files: `brief77cSignIn` (7), `ob15SetupConnect` (5), `handicapReconnectFlow` (3), `brief77fBandAlignment` (1). Each goes from choosing England straight to the sign-in screen. Names in `suite/reconciliation.json`.
+
+Correction to the earlier count: the focused run found 13 in three files; the full run found `handicapReconnectFlow` as a fourth (3 more).
+
+Proposed, not applied: `.lovable/reviews/consent-screen/proposed-test-edits.diff`, one added line per file, 25/25 with it, files restored afterwards.
