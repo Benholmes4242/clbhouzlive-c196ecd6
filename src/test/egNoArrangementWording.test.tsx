@@ -78,10 +78,27 @@ describe('handicap bodies: available now or not available yet, nothing implied',
   it.each(['en', 'en-XA', 'de', 'es', 'ja', 'ko'])('%s stores no line saying clbhouz connects to a body directly', (locale) => {
     expect(readFileSync(`src/locales/${locale}/handicap.json`, 'utf8')).not.toMatch(/governing body directly/i);
   });
-  it('admin labels use one scale and put no unsigned body past in conversation', () => {
+  it('the first sign-in sheet keeps complete body names and drops only the apps line', async () => {
+    wrap(<WelcomeHandicap userId="member" connectCountryId={null} onOpenConnect={vi.fn()} onConnected={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: /more countries/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.querySelector('[data-country-live="gb-eng"] .connect-country-live-name')?.textContent).toBe('England Golf');
+    expect(dialog.querySelector('.connect-country-live-kicker')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Show all/ }));
+    expect(dialog.querySelector('[data-country-row="fr"] .connect-country-copy span')?.textContent).toBe('Fédération Française de Golf');
+    expect(dialog.querySelector('[data-country-row="pt"] .connect-country-copy span')?.textContent).toBe('Federação Portuguesa de Golfe');
+    expect(dialog.querySelector('[data-country-row="es"] .connect-country-copy span')?.textContent).toBe('Federación Española de Golf');
+  });
+  it('the full-page list keeps its apps line while only the sheet wraps every body name', () => {
+    const { container } = wrap(<CountryScreen onSelect={vi.fn()} />);
+    expect(container.querySelector('.connect-country-live-kicker')?.textContent).toBe('England Golf · iGolf · iPlay');
+    expect(readFileSync('src/styles/welcome.css', 'utf8')).toContain('.welcome-country-sheet .connect-country-copy b,.welcome-country-sheet .connect-country-row .connect-country-copy span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}');
+  });
+  it('admin labels use one scale, England live and the five recorded conversations', () => {
     expect([...CC_BODY_POSITIONS]).toEqual(['NO CONTACT', 'IN CONVERSATION', 'AGREEMENT DRAFTED', 'SIGNED', 'LIVE']);
     for (const body of ['Scottish Golf', 'Golf Ireland', 'Wales Golf', 'USGA', 'FFGolf']) expect(ccBodyChip(body, false), body).toBe('IN CONVERSATION');
-    for (const position of Object.values(CC_BODY_POSITION)) expect(position).not.toBe('LIVE');
+    expect(CC_BODY_POSITION['England Golf']).toBe('LIVE');
+    expect(ccBodyChip('England Golf', false)).toBe('LIVE');
     expect(ccBodyChip('England Golf', true)).toBe('LIVE');
     expect(readFileSync('src/features/admin/pages/cc3Rules.ts', 'utf8')).not.toMatch(/IN TALKS|IN PLAY/);
   });

@@ -28,6 +28,7 @@ export function ccShare(value: number, total: number): number { return total > 0
 export const CC_BODY_POSITIONS = ['NO CONTACT', 'IN CONVERSATION', 'AGREEMENT DRAFTED', 'SIGNED', 'LIVE'] as const;
 export type CcBodyPosition = typeof CC_BODY_POSITIONS[number];
 export const CC_BODY_POSITION: Readonly<Record<string, CcBodyPosition>> = {
+  'England Golf': 'LIVE',
   'Scottish Golf': 'IN CONVERSATION', 'Golf Ireland': 'IN CONVERSATION', 'Wales Golf': 'IN CONVERSATION',
   USGA: 'IN CONVERSATION', FFGolf: 'IN CONVERSATION',
 };

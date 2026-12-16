@@ -1,0 +1,41 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+CONSOLE ERROR: `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+{
+  "vw": 375,
+  "docW": 375,
+  "ellipses": [],
+  "clipped": [],
+  "overflow": [],
+  "lines": {
+    "england": {
+      "text": "England Golf",
+      "lines": 1,
+      "whiteSpace": "normal",
+      "textOverflow": "clip"
+    },
+    "france": {
+      "text": "Fédération Française de Golf",
+      "lines": 2,
+      "whiteSpace": "normal",
+      "textOverflow": "clip"
+    },
+    "portugal": {
+      "text": "Federação Portuguesa de Golfe",
+      "lines": 2,
+      "whiteSpace": "normal",
+      "textOverflow": "clip"
+    },
+    "spain": {
+      "text": "Federación Española de Golf",
+      "lines": 2,
+      "whiteSpace": "normal",
+      "textOverflow": "clip"
+    }
+  },
+  "appsLines": 0
+}
+check ok: every visible sheet name is complete; no ellipsis, clipping or sideways overflow

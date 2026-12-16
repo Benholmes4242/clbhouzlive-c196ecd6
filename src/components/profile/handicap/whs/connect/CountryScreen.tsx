@@ -22,6 +22,9 @@ interface Props {
   onSelect: (country: WhsCountry) => void;
   /** Brief 77B: open the waiting-list confirmation for a country already joined (or just joined). */
   onWaitlist?: (country: WhsCountry, justJoined: boolean) => void;
+  /** First sign-in's narrower sheet keeps full body names and leaves the apps
+   * line to the full-page list, where it fits without truncation. */
+  inSheet?: boolean;
 }
 
 /**
@@ -31,7 +34,7 @@ interface Props {
  * already on the list) opens the confirmation; a row tap never leaves the list.
  * A tap before the session resolves waits for it, then joins.
  */
-export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
+export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist, inSheet = false }) => {
   const { t } = useTranslation('handicap');
   const { user } = useSupabaseSession();
   const userId = user?.id;
@@ -113,7 +116,7 @@ export const CountryScreen: React.FC<Props> = ({ onSelect, onWaitlist }) => {
                 <MiniFlag iso={c.iso} />
                 <div className="connect-country-copy">
                   <b className="connect-country-live-name">{c.body}</b>
-                  <span className="connect-country-live-kicker">{c.pickerBody ?? c.body}</span>
+                  {!inSheet ? <span className="connect-country-live-kicker">{c.pickerBody ?? c.body}</span> : null}
                 </div>
                 <ChevronRight size={22} color="rgba(248,250,252,.55)" strokeWidth={2.2} />
               </div>
