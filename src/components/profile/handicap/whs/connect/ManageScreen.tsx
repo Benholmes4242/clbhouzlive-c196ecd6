@@ -374,7 +374,6 @@ export const ManageScreen: React.FC<Props> = ({
         <div style={{ display: 'flex' }}>
           <Figure label="Rounds" value={counts ? counts.rounds : '--'} />
           <Figure label="Courses" value={counts ? counts.courses : '--'} />
-          <Figure label="Friends" value={counts ? counts.friends : '--'} />
         </div>
       </Panel>
 
