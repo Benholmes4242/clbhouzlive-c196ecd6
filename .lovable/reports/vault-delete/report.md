@@ -47,3 +47,8 @@ Command: `./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=j
 | 4 | 3,886 | 0 | 291 |
 
 **14,826 checks in 1,173 files, 0 failing.** Baseline 14,801 / 1,172, 0 failing. Added: `src/test/vaultDeletionRetry.test.ts` (25 checks). No existing check deleted, renamed or rewritten.
+
+## Already absent counts as done (16 Dec 2026, later)
+After every delete call the code asks `whs_vault_secret_exists` whether the entry is still there. Absent: done, whatever the delete said. Still present: not done, even with no error. Cannot be known (routine not yet created): the delete's own answer stands. The routine returns true or false only and is created by `sql/01-pending-password-deletions.sql`. How `vault_delete_secret` itself answers for a missing entry is still unread; `sql/00-vault-delete-definition-read-only.sql` prints it.
+
+Suite: **14,832 checks in 1,173 files, 0 failing** (baseline 14,826 / 1,173). Added: 6 checks in `vaultDeletionRetry.test.ts` (group "already absent is done"). Nothing deleted, renamed or rewritten. Results in `suite-absent/`.

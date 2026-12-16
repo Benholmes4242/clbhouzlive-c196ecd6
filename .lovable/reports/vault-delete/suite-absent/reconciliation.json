@@ -1,0 +1,54 @@
+{
+ "command": "./node_modules/.bin/vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 14826,
+  "files": 1173,
+  "failing": 0
+ },
+ "after": {
+  "checks": 14832,
+  "files": 1173,
+  "failing": 0
+ },
+ "quarters": [
+  {
+   "n": 1,
+   "checks": 3544,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 2,
+   "checks": 3652,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 3,
+   "checks": 3750,
+   "failing": 0,
+   "files": 294
+  },
+  {
+   "n": 4,
+   "checks": 3886,
+   "failing": 0,
+   "files": 291
+  }
+ ],
+ "delta": {
+  "checks": 6,
+  "files": 0,
+  "added": [
+   {
+    "file": "src/test/vaultDeletionRetry.test.ts",
+    "checks_added": 6,
+    "group": "already absent is done"
+   }
+  ],
+  "deleted": [],
+  "renamed": [],
+  "rewritten": [],
+  "note": "The stand-in vault in vaultDeletionRetry.test.ts gained an answer to the existence question; no existing assertion in that file changed."
+ }
+}
