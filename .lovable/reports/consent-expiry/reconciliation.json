@@ -1,0 +1,26 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "brief": "212",
+  "checks": 15031,
+  "files": 1178,
+  "failing": 0
+ },
+ "now": {
+  "checks": 15039,
+  "files": 1179,
+  "failing": 0
+ },
+ "added": [
+  "handicap consent expiry is valid for two years",
+  "handicap consent expiry expires on the same date and time two years after consented_at",
+  "handicap consent expiry puts the earliest legacy record, 14 May 2026, due on 14 May 2028",
+  "handicap consent expiry works in UTC whatever offset the date was written with",
+  "handicap consent expiry lands a 29 February on 28 February, as the database does",
+  "handicap consent expiry is still valid the instant before two years and expired at two years exactly",
+  "handicap consent expiry treats an unreadable date as expired, never as valid",
+  "handicap consent expiry the statement for Ben stores the same two years, worked out by the database"
+ ],
+ "renamed": [],
+ "deleted": []
+}

@@ -43,3 +43,10 @@ Why: nothing needs to render expiry until May 2028. The documents, the connect f
 **E. What the sheet can be given** (for the mock): variant; state (due and dismissible, or paused); last consented date, due date, date Not now runs out; basis of the last consent; the three live documents with title, effective date and version id; Ben's paragraph and tick-box sentence (the sentence is recorded); optionally body name, connected date, last successful sync. Documents-changed adds: which documents changed, both effective dates, number of republications in between, and the summaries from C.
 
 **F. The consent table already accepts a second record per connection** (only the verbal kind is limited to one), so a fresh record needs no table change.
+
+
+## Suite
+
+Command: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json` (four quarters, s1–s4.json).
+
+Total: **15039 checks in 1179 files, 0 failing**, against Brief 212's 15,031 / 1,178. Added: 8 checks in the new `src/test/whsConsentExpiry.test.ts`. Renamed: none. Deleted: none. See `reconciliation.json`.
