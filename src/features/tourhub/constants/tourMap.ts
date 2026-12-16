@@ -23,6 +23,8 @@ export { activeTourCodes, isRetiredOnlyPlayer, isRetiredTourJob, retiredTourCode
 export type TourCode = 'pga' | 'EURO' | 'LPGA' | 'CHAMP' | 'PGAD';
 
 export interface TourMeta {
+  /** TEMPORARY with the string index below: read by one stale check only. */
+  retired?: boolean;
   label: string;
   short: string;
   pillCode: string;
