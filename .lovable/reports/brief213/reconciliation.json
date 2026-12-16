@@ -1,0 +1,229 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 15039,
+  "files": 1179,
+  "failing": 0,
+  "source": "consent expiry"
+ },
+ "before_edits": {
+  "checks": 15064,
+  "files": 1180,
+  "failing": 9
+ },
+ "after": {
+  "checks": 15064,
+  "files": 1180,
+  "failing": 0
+ },
+ "quarters": [
+  [
+   3556,
+   295,
+   0
+  ],
+  [
+   3761,
+   295,
+   0
+  ],
+  [
+   3838,
+   295,
+   0
+  ],
+  [
+   3909,
+   295,
+   0
+  ]
+ ],
+ "added": [
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero a live event wins over everything"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero during the results handover the result keeps its place"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero mid-season break with the race marked final still shows no review"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero mid-season break: no review; the stale result gives way to the next event, 30 days off"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero season over, before the midpoint: the review shows, with the next event as Next up"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — OverviewHero the same season after the midpoint: the upcoming state for the next season's first event"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons a midpoint inside the handover means no review that season"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons a season that is not over never shows the review, whatever the break, race status or next season"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons season over and the race final: the review shows the day after the final"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons season over, final 15 Nov, next season 15 Jan: handover, then the review until the midpoint"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons season over, next season not loaded, 60 days after the final: the review stays"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons the next event being near or in a new year plays no part: only the midpoint does"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — isBetweenSeasons the withdrawn rules are gone from the rule"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — reviewEndsAt an even gap gives the exact midpoint day"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — reviewEndsAt dates are read as UTC midnight whatever time they carry"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — reviewEndsAt final ends 15 Nov, next season starts 15 Jan: the review ends on 15 Dec"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — reviewEndsAt next season start not loaded: null"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the batched read mid-season: no next season start from the same season, and the next scheduled event is offered"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the batched read nextSeasonStart is the earliest start of a later season; cancelled events are ignored"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the batched read the next-season read is one query, not one per tour"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the recap always renders a finished season pointsTitle has only the finished wording"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the recap always renders a finished season the body carries no season-over marker"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the recap always renders a finished season the mid-season mode is removed from the source and the wording files"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the recap always renders a finished season the photo card names the champion with the trophy and no leader wording"
+  ],
+  [
+   "src/test/brief213.test.tsx",
+   "Brief 213 — the recap always renders a finished season the points board shows the trophy and the finished wording"
+  ]
+ ],
+ "renamed_count": 10,
+ "renamed_old_names": [
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.2 + 3.3 the card: leader with no trophy or champion styling mid-season; champion only when over"
+  ],
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.2 mid-season the race head uses the leads wording, never the finished one"
+  ],
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.2 the wording exists for every tour: a leader label, \"After n events\" and \"leads by\""
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule 1 January with a loaded next event → upcoming; with none → recap stays"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule 3+ days after the last event with nothing in 21 days → recap"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule a next event within 21 days → no recap"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule a next season starting within 21 days of the finale never shows the recap (DP World 2027)"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule exports the constants"
+  ],
+  [
+   "src/test/seasonRecapNextUp.test.tsx",
+   "Season recap Next up January first hands back to any loaded next event"
+  ],
+  [
+   "src/test/seasonRecapNextUp.test.tsx",
+   "Season recap Next up a next event ten days away suppresses a recap even thirty days after the last event"
+  ]
+ ],
+ "renamed_new_names": [
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.2 the mid-season wording is withdrawn (Brief 213)"
+  ],
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.2 the race head has only the finished wording (mid-season wording withdrawn by Brief 213)"
+  ],
+  [
+   "src/test/brief208.test.tsx",
+   "§3 a season is over only when its final event has finished 3.3 the card names a champion only; the mid-season leader card is withdrawn (Brief 213)"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule 3+ days after the final of a finished season, before the midpoint → recap"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule a next season opening 11 days after the finale: the review runs only until the midpoint (DP World 2026)"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule exports the constant"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule past the midpoint to the next season → no recap"
+  ],
+  [
+   "src/test/seasonRecap.test.tsx",
+   "between-seasons rule past the midpoint → upcoming; with no next season loaded → recap stays"
+  ],
+  [
+   "src/test/seasonRecapNextUp.test.tsx",
+   "Season recap Next up past the midpoint to the next season the recap ends, thirty days after the last event"
+  ],
+  [
+   "src/test/seasonRecapNextUp.test.tsx",
+   "Season recap Next up the midpoint, not January first, hands back to the next season"
+  ]
+ ],
+ "deleted": []
+}
