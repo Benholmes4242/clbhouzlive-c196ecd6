@@ -470,3 +470,12 @@
 - [ ] Statement for England Golf: add "clbhouz has asked for its own credentials" only once Ben confirms he has asked.
 
 - [x] Ben ruled neither France nor United States has an agreement: label, grouping and first-listing removed; country, waiting-list and intro lines reworded; outside-flow appearances reported.
+
+# Phase 2 step 2 — legal history and connect consent (16 Dec 2026); report in .lovable/reports/legal-consent/
+- [x] Disconnect sheet says every 6 hours; no "at your request" wording in the app; egSyncWordingTruth.test.ts (3).
+- [x] Statements written for Ben, none run: 01 look-first, 02 version history (+undo), 03 consent table, 04 existing members verbal, 05 read-only fields and delete rules.
+- [x] Item 5 reported: per-endpoint fields and the three-column delete comparison.
+- [x] Consent screen built with placeholder copy, before sign-in; server checks and records; whsConnectConsent (16) and whsConnectConsentFlow (5).
+- [ ] Ben: approve .lovable/reviews/consent-screen/proposed-test-edits.diff (13 failing checks in three existing files).
+- [ ] Ben: send the consent screen wording (consentCopy.ts holds placeholders; the server refuses to record placeholder wording).
+- [ ] Ben: run 01, then 02, 03, 04; publish; then set WHS_CONSENT_REQUIRED=1 to make consent compulsory.

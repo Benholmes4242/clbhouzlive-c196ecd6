@@ -1,0 +1,39 @@
+diff --git a/src/test/brief77cSignIn.test.tsx b/src/test/brief77cSignIn.test.tsx
+index 52dc2d2a2a..39650a63a1 100644
+--- a/src/test/brief77cSignIn.test.tsx
++++ b/src/test/brief77cSignIn.test.tsx
+@@ -24,6 +24,8 @@ const mockApi = vi.hoisted(() => {
+   };
+ });
+ vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
++// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
++vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
+ vi.mock('@/lib/whs/useSelectedCountry', () => ({
+   useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
+ }));
+diff --git a/src/test/brief77fBandAlignment.test.tsx b/src/test/brief77fBandAlignment.test.tsx
+index 388c8fff3f..744d8ddebd 100644
+--- a/src/test/brief77fBandAlignment.test.tsx
++++ b/src/test/brief77fBandAlignment.test.tsx
+@@ -16,6 +16,8 @@ const mockApi = vi.hoisted(() => {
+   return { state, callConnectWhs: vi.fn(() => new Promise((r) => { state.resolve = r; })) };
+ });
+ vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
++// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
++vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
+ vi.mock('@/lib/whs/useSelectedCountry', () => ({ useSelectedCountry: () => ({ country: null, setCountryId: () => {} }) }));
+ vi.mock('@/lib/whs/hooks', () => ({
+   useWhsConnection: () => ({ data: null }),
+diff --git a/src/test/ob15SetupConnect.test.tsx b/src/test/ob15SetupConnect.test.tsx
+index 27ce2833ec..736fd85d41 100644
+--- a/src/test/ob15SetupConnect.test.tsx
++++ b/src/test/ob15SetupConnect.test.tsx
+@@ -34,6 +34,8 @@ const mockApi = vi.hoisted(() => {
+   };
+ });
+ vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
++// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
++vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
+ vi.mock('@/lib/whs/useSelectedCountry', () => ({
+   useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
+ }));

@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { callConnectWhs } from '@/lib/whs/api';
+import { callConnectWhs, type ConnectConsent } from '@/lib/whs/api';
 import type { ConnectWhsSuccess } from '@/lib/whs/types';
 import { useSelectedCountry } from '@/lib/whs/useSelectedCountry';
 import { getCountryById, type WhsCountry } from '@/lib/whs/whsCountries';
@@ -15,6 +15,7 @@ import { applyRouteChrome } from '@/lib/routeChrome';
 import EmptyStateScreen from './connect/EmptyStateScreen';
 import CountryScreen from './connect/CountryScreen';
 import EnglandGolfForm, { type FormErrorKind } from './connect/EnglandGolfForm';
+import ConsentScreen from './connect/ConsentScreen';
 import ComingSoonScreen from './connect/ComingSoonScreen';
 import SyncingScreen from './connect/SyncingScreen';
 import WelcomeAboardScreen from './connect/WelcomeAboardScreen';
@@ -56,6 +57,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   eg_unavailable: 'England Golf is temporarily unreachable. Please try again in a few minutes.',
   internal_error: 'Something went wrong on our side. Please try again in a moment.',
   linked_elsewhere: 'This handicap is already linked to another clbhouz account.',
+  consent_required: 'Please tick the box before connecting.',
+  consent_documents_changed: 'A document changed. Please read it and tick again.',
 };
 
 /** OB1.4: the edge function reports a second account linking the same record
@@ -135,7 +138,7 @@ interface Props {
   reauth?: { onExit: () => void };
 }
 
-type Stage = 'intro' | 'country' | 'form' | 'comingSoon' | 'sync' | 'done' | 'declined';
+type Stage = 'intro' | 'country' | 'consent' | 'form' | 'comingSoon' | 'sync' | 'done' | 'declined';
 
 export const WhsConnectScreen: React.FC<Props> = ({
   onConnected,
@@ -163,6 +166,12 @@ export const WhsConnectScreen: React.FC<Props> = ({
   /* The form's state comes from error_code, never from the display copy. */
   const [errorKind, setErrorKind] = useState<FormErrorKind>(null);
   const [successData, setSuccessData] = useState<ConnectWhsSuccess | null>(null);
+  /* Consent comes before any credential is typed: the sign-in form is not
+     reachable until the consent screen has handed this over. Held in memory
+     only and cleared whenever the member steps back, so the box is never found
+     already ticked. "Sign in again" (reauth) is the same connection and takes
+     no new consent. */
+  const [consent, setConsent] = useState<ConnectConsent | null>(null);
 
   const immersive = layout === 'page';
 
@@ -249,6 +258,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
 
   const handlePick = (c: WhsCountry) => {
     setCountryId(c.id);
+    setConsent(null);
     setStep('chosen');
     setError(null);
     setErrorKind(null);
@@ -266,7 +276,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
     analyticsEvents.track('whs_connect_submitted', { country: country?.id ?? null });
 
     try {
-      const data = await callConnectWhs(membershipNumber, password);
+      const data = await callConnectWhs(membershipNumber, password, reauth ? null : consent);
       if (data.ok === false) {
         const code = data.error_code ?? 'internal_error';
         if (code === 'already_connected') {
@@ -281,6 +291,16 @@ export const WhsConnectScreen: React.FC<Props> = ({
           }
           succeededRef.current = true;
           await onConnected();
+          return;
+        }
+        if (code === 'consent_required' || code === 'consent_documents_changed') {
+          // Back to the consent screen, unticked, with the documents read afresh.
+          setConsent(null);
+          toast.error(ERROR_MESSAGES[code]);
+          analyticsEvents.track('whs_connect_failed', {
+            category: categorizeWhsError(code, null),
+            country: country?.id ?? null,
+          });
           return;
         }
         const linked = isLinkedElsewhere(code, data.message);
@@ -348,6 +368,8 @@ export const WhsConnectScreen: React.FC<Props> = ({
     ? 'country'
     : !country.supported
     ? 'comingSoon'
+    : !reauth && !consent
+    ? 'consent'
     : 'form';
 
   /* OB1.5: the host swaps its heading and hides back/Skip while a connect is
@@ -374,7 +396,8 @@ export const WhsConnectScreen: React.FC<Props> = ({
         }
       : undefined,
     country: () => setStep('intro'),
-    form: reauth ? reauth.onExit : () => setStep('country'),
+    consent: () => setStep('country'),
+    form: reauth ? reauth.onExit : () => setConsent(null),
     comingSoon: () => { if (country && justJoinedRef.current) toast.success(`\u2713 You\u2019re on the list for ${country.name}`); justJoinedRef.current = false; setStep('country'); },
     sync: undefined,
     done: undefined,
@@ -438,6 +461,8 @@ export const WhsConnectScreen: React.FC<Props> = ({
             onLeft={() => { justJoinedRef.current = false; setStep('country'); }}
           />
         );
+      case 'consent':
+        return <ConsentScreen onConsent={setConsent} setupEmbedded={setupEmbedded} />;
       case 'form':
       default:
         return (
@@ -450,7 +475,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
             bodyName={country?.body}
             bodyShort={country?.bodyShort ?? country?.body}
             setupEmbedded={setupEmbedded}
-            onChangeCountry={reauth ? undefined : BACKS.form}
+            onChangeCountry={reauth ? undefined : () => { setConsent(null); setStep('country'); }}
             hideFit={!!reauth}
           />
         );

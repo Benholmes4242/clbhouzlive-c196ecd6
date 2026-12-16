@@ -23,6 +23,8 @@ import {
   EgApiError,
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
+import { readLiveConsentDocuments, writeConsentRecord } from "../_shared/whsConsent.ts";
+import { checkConsent, type ConsentRecordInput } from "../_shared/whsConsentRules.ts";
 
 // =============================================================================
 // Structured logging — mirrors sync-whs-due. Every run prints an ATTEMPT line at
@@ -74,6 +76,9 @@ const CORS_HEADERS = {
 interface ConnectRequest {
   membership_number: string;
   password: string;
+  /** What the consent screen showed and when its box was ticked. Checked by
+   *  checkConsent; never trusted as sent. Absent on "Sign in again". */
+  consent?: unknown;
 }
 
 interface ConnectSuccess {
@@ -94,6 +99,8 @@ interface ConnectError {
     | "invalid_request"           // missing/malformed body
     | "already_connected"         // retired: signing in again now replaces the saved password
     | "account_mismatch"          // signed in as a different golfer than the one connected
+    | "consent_required"          // no recordable consent came with a new connection
+    | "consent_documents_changed" // a linked document changed after the member was shown it
     | "eg_auth_failed"            // EG rejected the credentials
     | "eg_connection_refreshing"  // our pre-auth token has lapsed — NOT the member's credentials
     | "eg_unavailable"            // EG returned 5xx / network error
@@ -396,6 +403,46 @@ Deno.serve(async (req) => {
       .not("deleted_at", "is", null)
       .maybeSingle();
 
+    // 3b. Consent, for a NEW connection only (a first connect, or connecting
+    //     again after a disconnect). Checked here, before the member's password
+    //     goes anywhere. "Sign in again" on a live connection is the same
+    //     connection and takes no new consent.
+    //     WHS_CONSENT_REQUIRED=1 makes consent compulsory. Until it is set, a
+    //     request without consent connects as before, so the published app keeps
+    //     working while the screen that sends consent is not yet published. A
+    //     request that DOES send consent is always held to the rules.
+    let consentRecord: ConsentRecordInput | null = null;
+    if (!existing) {
+      const consentRequired = Deno.env.get("WHS_CONSENT_REQUIRED") === "1";
+      if (body.consent != null) {
+        let live;
+        try {
+          live = await readLiveConsentDocuments(admin);
+        } catch (err) {
+          return await fail(
+            "internal_error",
+            "Couldn't check the documents. Please try again.",
+            500,
+            classify(err).detail,
+          );
+        }
+        const checked = checkConsent(body.consent, live, Date.now());
+        if (checked.ok === false) {
+          return await fail(
+            checked.code,
+            checked.code === "consent_documents_changed"
+              ? "A document changed. Please read it and tick again."
+              : "Please tick the box before connecting.",
+            checked.code === "consent_documents_changed" ? 409 : 400,
+            `consent refused: ${checked.reason}`,
+          );
+        }
+        consentRecord = checked.record;
+      } else if (consentRequired) {
+        return await fail("consent_required", "Please tick the box before connecting.", 400, "consent refused: none sent");
+      }
+    }
+
     // 4. Authenticate with England Golf
     let egToken: string;
     let passportId: number;
@@ -613,6 +660,31 @@ Deno.serve(async (req) => {
         500,
         `connection ${softDeleted ? "revive" : "insert"} failed: ${insertErr?.message ?? "no row returned"}`,
       );
+    }
+
+    // 7b. Record the consent. A connection never stands without its record:
+    //     if the write fails, the connection is put back as it was and the
+    //     stored password destroyed, before anything is fetched.
+    if (consentRecord) {
+      const consentErr = await writeConsentRecord(admin, user.id, connection.id, consentRecord);
+      if (consentErr) {
+        if (softDeleted) {
+          await admin
+            .from("whs_connections")
+            .update({ deleted_at: new Date().toISOString(), vault_secret_id: null })
+            .eq("id", connection.id)
+            .eq("user_id", user.id);
+        } else {
+          await admin.from("whs_connections").delete().eq("id", connection.id).eq("user_id", user.id);
+        }
+        await deleteVaultSecret(admin, vaultSecretId, "connect-whs:consent-rollback");
+        return await fail(
+          "internal_error",
+          "Couldn't record your consent, so nothing was connected. Please try again.",
+          500,
+          `consent record failed: ${consentErr}`,
+        );
+      }
     }
 
     // 8. Initial sync (handicap snapshot + scores + friends)

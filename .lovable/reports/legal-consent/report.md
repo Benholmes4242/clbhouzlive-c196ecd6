@@ -45,3 +45,14 @@ Disconnected-but-kept rows are not marked.
 ## 5. Fields and delete paths
 
 In the chat reply. `sql/05-fields-and-delete-rules-read-only.sql` closes the two gaps the code cannot.
+
+## Consent screen (built 16 Dec 2026, after Ben chose its place)
+
+- New stage `consent` in `WhsConnectScreen`, after England is chosen and before the sign-in form, in the profile flow and in first sign-in. "Sign in again" skips it.
+- `connect/ConsentScreen.tsx`: explanation, three links (each opens the document over the screen), then the unticked box and Continue in the footer. Continue needs the tick and the three live versions.
+- `connect/consentCopy.ts`: placeholders only. Ben writes the wording.
+- `whs-consent-documents` (new function): the live version of each of the three documents.
+- `connect-whs`: checks consent before the password goes to England Golf; writes the record after the connection row and before any fetch; if the write fails, the connection is put back and the stored password destroyed. Compulsory only when `WHS_CONSENT_REQUIRED=1`; a request that sends consent is always held to the rules. Placeholder wording is refused.
+- 375px: `375px/consent-375x667.png`, `375px/consent-375x812.png`. A 61-word paragraph plus the three links clears the footer at 375x667 with 65px to spare; no scrolling, no sideways overflow.
+- New checks: `whsConnectConsent.test.tsx` (16), `whsConnectConsentFlow.test.tsx` (5).
+- Existing checks failing, none edited: 13 in `brief77cSignIn`, `brief77fBandAlignment`, `ob15SetupConnect`. All start on the sign-in screen straight after England is chosen. Proposed one-line addition per file in `.lovable/reviews/consent-screen/proposed-test-edits.diff`, proven 22/22 in place and then restored.

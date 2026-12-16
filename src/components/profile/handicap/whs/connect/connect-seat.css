@@ -100,3 +100,25 @@
 .connect-hole-copy > b { display: block; font-size: 14.5px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .connect-hole-copy > span { display: block; margin-top: 2px; font-size: 12px; color: rgba(248,250,252,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .connect-hole-you { flex: none; font-size: 17px; font-weight: 700; color: #F8FAFC; font-variant-numeric: tabular-nums; }
+
+/* Consent screen (Phase 2 step 2). Explanation, three links, then the tick box
+   and Continue in the footer. Sized so a full paragraph and the links clear the
+   footer on a 375px phone without scrolling. */
+.connect-consent-body { padding: 16px 16px 0; }
+.connect-consent-body > p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(248,250,252,.86); overflow-wrap: anywhere; }
+.connect-consent-body > p + p { margin-top: 10px; }
+.connect-consent-links { margin: 16px 16px 0; }
+.connect-consent-links-label { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,250,252,.55); }
+.connect-consent-links-card { margin: 0; padding: 0 14px; }
+.connect-consent-link { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #F8FAFC; cursor: pointer; }
+.connect-consent-link > span { min-width: 0; overflow-wrap: anywhere; }
+.connect-consent-link > svg { flex-shrink: 0; color: rgba(248,250,252,.55); }
+.connect-consent-link + .connect-consent-link { border-top: 1px solid rgba(255,255,255,.08); }
+.connect-consent-link:active { opacity: .7; }
+.connect-consent-link:focus-visible { outline: 2px solid #F7931E; outline-offset: 2px; }
+.connect-consent-note { font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.72); }
+.connect-consent-tick { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.45; color: #F8FAFC; cursor: pointer; }
+.connect-consent-tick > input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #F8FAFC; cursor: pointer; }
+.connect-consent-tick > span { min-width: 0; overflow-wrap: anywhere; }
+.connect-consent-sheet-head { padding: 22px 20px 12px; font-size: 17px; font-weight: 700; color: #F8FAFC; overflow-wrap: anywhere; }
+.connect-consent-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px)); }

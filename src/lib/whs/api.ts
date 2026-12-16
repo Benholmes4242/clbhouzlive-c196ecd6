@@ -323,12 +323,37 @@ export async function fetchAllScores(connectionId: string): Promise<WhsScoreWith
   }));
 }
 
-export async function callConnectWhs(membership_number: string, password: string): Promise<ConnectWhsResponse> {
+/** One document the consent screen links, with the version that is live now. */
+export interface ConsentDocument { slug: string; title: string; version_id: string; effective_date: string | null }
+
+/** What the consent screen hands to the connect request. The server checks it
+ *  again (supabase/functions/_shared/whsConsentRules.ts) and writes the record. */
+export interface ConnectConsent {
+  ticked_at: string;
+  documents: Array<{ slug: string; version_id: string }>;
+  statement: string;
+}
+
+/** The live version of each consent document. Throws when they cannot be read,
+ *  so the screen shows its retry rather than an empty list. */
+export async function fetchConsentDocuments(): Promise<ConsentDocument[]> {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/whs-consent-documents`, {
+    method: 'GET',
+    headers: { apikey: SUPABASE_ANON_KEY },
+  });
+  const body = (await res.json().catch(() => null)) as { ok?: boolean; documents?: ConsentDocument[] } | null;
+  if (!res.ok || !body?.ok || !Array.isArray(body.documents) || body.documents.length === 0) {
+    throw new Error('documents_unavailable');
+  }
+  return body.documents;
+}
+
+export async function callConnectWhs(membership_number: string, password: string, consent?: ConnectConsent | null): Promise<ConnectWhsResponse> {
   const headers = await authHeaders();
   const res = await fetch(`${SUPABASE_URL}/functions/v1/connect-whs`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ membership_number, password }),
+    body: JSON.stringify(consent ? { membership_number, password, consent } : { membership_number, password }),
   });
   try {
     /* A non-2xx (e.g. a 500 internal_error) still resolves here with its JSON
