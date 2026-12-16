@@ -1,15 +1,25 @@
 /**
  * SEASON RECAP RULES (BUILD Season recap, signed-off mock season-recap.html).
  *
- * A tour in OVERVIEW_TOUR_ORDER is BETWEEN SEASONS when
- *   (its most recent completed event ended more than RECAP_AFTER_DAYS ago
- *    OR its tour_races row for that season has status 'final')
- *   AND it has no event starting within RECAP_NEXT_EVENT_WINDOW_DAYS.
- * Every overview tour rolls on after the shared three-day results handover,
- * with no per-tour setup or gap before the recap.
- * From 1 January of the following year, ANY loaded next event (at any
- * distance) ends the recap and that event's upcoming slide shows; with no next
- * event loaded the recap stays.
+ * BRIEF 213 — WHEN SEASON IN REVIEW SHOWS (every overview tour: pga, lpga,
+ * euro, champ, pgad; no per-tour exceptions). A tour shows Season in review
+ * only when ALL of these hold:
+ *  a) The season is over: the season of its most recent finished event has no
+ *     events left to play (isSeasonOver / OverviewRecapCandidate.seasonOver).
+ *  b) The results handover is over: the final event ended more than
+ *     RECAP_AFTER_DAYS ago, or its tour_races row for that season is 'final'.
+ *  c) It is before the halfway point: now is earlier than the midpoint between
+ *     the final event's end date and the start date of the first event of the
+ *     next season (both read as UTC midnight of that date; midpoint =
+ *     end + (start - end) / 2, see reviewEndsAt). When no event of the next
+ *     season is loaded, the review stays.
+ * Otherwise the tour shows its normal states: live wins; then the results
+ * handover for its last event; then the standard upcoming state for its next
+ * scheduled event, at any distance.
+ * If the halfway point falls before the results handover ends, the tour never
+ * shows a review that season: results handover, then upcoming.
+ * A break inside a season, however long, never shows the review.
+ * There is no 21-day window and no 1 January rule: the midpoint replaced both.
  *
  * FRESH STANDINGS ONLY: the race winner, the final board, the card list and the
  * CARDS / YOUNGEST cells read a standings source only when that source's own
@@ -26,41 +36,64 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { RESULTS_HANDOVER_DAYS } from './HybridHero.utils';
 
 export const RECAP_AFTER_DAYS = RESULTS_HANDOVER_DAYS;
+/** TEMPORARY (Brief 213): the 21-day window is withdrawn and no rule reads
+ * this. It stays exported only so the existing check that imports it still
+ * compiles until its replacement is approved; then it is deleted. */
 export const RECAP_NEXT_EVENT_WINDOW_DAYS = 21;
 const DAY = 86_400_000;
 
 export interface BetweenSeasonsInput {
-  /** End date of the tour's most recent completed event. */
+  /** End date of the tour's most recent finished event. */
   lastEnd: string | null;
-  /** Season year of that event. */
-  seasonYear: number | null;
-  /** Earliest scheduled next event start, any distance; null when none is loaded. */
-  nextStart: string | null;
+  /** a) That event's season has no events left to play. */
+  seasonOver?: boolean;
+  /** b) tour_races says that season is final. */
   raceFinal: boolean;
+  /** Start date of the first event of the next season; null when none is loaded. */
+  nextSeasonStart?: string | null;
   now: Date;
+  /** TEMPORARY (Brief 213): withdrawn inputs, read by nothing. Kept on the type
+   * only so existing checks compile until their replacement is approved. */
+  seasonYear?: number | null;
+  nextStart?: string | null;
 }
 
 const dayStart = (iso: string) => Date.parse(iso.length <= 10 ? `${iso}T00:00:00Z` : iso);
+const utcMidnight = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
 
-export function isBetweenSeasons({ lastEnd, seasonYear, nextStart, raceFinal, now }: BetweenSeasonsInput): boolean {
+/** c) The halfway point between the final event's end date and the next
+ * season's first start date, both at UTC midnight: end + (start - end) / 2.
+ * An odd number of days puts that at midday; the review ends at the start of
+ * that UTC day, so the whole day reads the same for everyone. Null when the
+ * next season's start is not loaded or either date is unreadable. */
+export function reviewEndsAt(lastEnd: string | null | undefined, nextSeasonStart: string | null | undefined): Date | null {
+  if (!lastEnd || !nextSeasonStart) return null;
+  const end = utcMidnight(lastEnd);
+  const start = utcMidnight(nextSeasonStart);
+  if (!Number.isFinite(end) || !Number.isFinite(start)) return null;
+  const mid = end + (start - end) / 2;
+  return new Date(Math.floor(mid / DAY) * DAY);
+}
+
+/** b) alone: the final event ended more than RECAP_AFTER_DAYS ago. */
+export function isResultsHandoverOver(lastEnd: string | null | undefined, now: Date): boolean {
   if (!lastEnd) return false;
-  const t = now.getTime();
-  const next = nextStart ? dayStart(nextStart) : NaN;
-  if (Number.isFinite(next)) {
-    if (seasonYear != null && now.getUTCFullYear() > seasonYear) return false;
-    if (next - t <= RECAP_NEXT_EVENT_WINDOW_DAYS * DAY) return false;
-  }
   const end = dayStart(lastEnd);
-  const stale = Number.isFinite(end) && t - end > RECAP_AFTER_DAYS * DAY;
-  return stale || raceFinal;
+  return Number.isFinite(end) && now.getTime() - end > RECAP_AFTER_DAYS * DAY;
+}
+
+export function isBetweenSeasons({ lastEnd, seasonOver, raceFinal, nextSeasonStart, now }: BetweenSeasonsInput): boolean {
+  if (!lastEnd || seasonOver !== true) return false;
+  if (!(isResultsHandoverOver(lastEnd, now) || raceFinal)) return false;
+  const ends = reviewEndsAt(lastEnd, nextSeasonStart ?? null);
+  return ends == null || now.getTime() < ends.getTime();
 }
 
 /** BRIEF 208 §3 — WHEN A SEASON IS OVER (every tour).
  * A season is over only when its final event has finished AND no event of a
  * later season has finished. A gap week inside a season, however long, is
- * mid-season: the recap slide then shows the race LEADER after n events, never
- * a champion. isBetweenSeasons above still decides whether the slide shows at
- * all; this decides which of the two it is. `events` is every event known for
+ * mid-season and never shows the review (Brief 213): isBetweenSeasons above
+ * requires this to be true. `events` is every event known for
  * the tour around that season: finished ones and those still to be played
  * (cancelled events left out by the caller). */
 export interface TourSeasonEventState { seasonYear: number | null; finished: boolean }

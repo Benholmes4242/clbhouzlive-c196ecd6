@@ -2,7 +2,9 @@
  * SEASON RECAP DATA (rules: seasonRecapRules.ts).
  *
  * useOverviewRecaps — ONE batched read of the most recent completed event per
- * overview tour plus their tour_races rows; OverviewHero combines them with
+ * overview tour plus their tour_races rows, and (Brief 213) ONE batched read of
+ * what each tour still has to play: the next season's first start date
+ * (nextSeasonStart) and the next scheduled event at any distance (nextEvent); OverviewHero combines them with
  * the slides it already has (next events) to decide which tours show a recap.
  *
  * useSeasonRecap — the active recap's figures, read only while a recap slide
@@ -24,6 +26,7 @@ import type { HeroTournament } from '../../hooks/useHeroCarouselData';
 import type { TourId } from '../../hooks/useOverviewData';
 import { OVERVIEW_TOUR_ORDER } from '../../_shared/tourOrder';
 import { firstPerTour, mapFallbackTournament } from './useOverviewFallbackSlides';
+import { mapTourSlug } from '../../hooks/useHeroCarouselData';
 import {
   RECAP_CARD_LINE, isSeasonOver, ageAt, cardListName, displayName, isFreshStandings, isPostFinalSnapshot, pgaCupDecider, pgaOfficialEvents, pgaPointsAnchor, seasonWinnerFacts, surname,
   type CardEarner, type RecapSeasonEvent, type StandingRow,
@@ -42,6 +45,13 @@ export interface OverviewRecapCandidate {
   /** Brief 208 §3: false while that season still has events to play (a
    *  mid-season gap); absent reads as over, as before this brief. */
   seasonOver?: boolean;
+  /** Brief 213: start date of the first event of the next season (earliest
+   *  start among the tour's stroke/team events of a later season year, not
+   *  cancelled); null when none is loaded. Never taken from the carousel. */
+  nextSeasonStart?: string | null;
+  /** Brief 213 §4: the tour's next scheduled event at any distance, for the
+   *  upcoming state once the results handover is over and no review shows. */
+  nextEvent?: HeroTournament | null;
 }
 
 export async function fetchOverviewRecapCandidates(today: string): Promise<Map<TourId, OverviewRecapCandidate>> {
@@ -81,7 +91,25 @@ export async function fetchOverviewRecapCandidates(today: string): Promise<Map<T
       toPlay.set(p.season_id, (toPlay.get(p.season_id) ?? 0) + 1);
     }
   }
+  /* BRIEF 213: one batched read of what every candidate tour still has ahead
+     of it, from the earliest last-season year on. It gives the next season's
+     first start date and the next scheduled event at any distance. */
+  const years = [...last.values()].map((r) => r.season?.year).filter((y): y is number => typeof y === 'number');
+  const ahead = years.length ? await supabase
+    .from('sr_tournaments')
+    .select(SELECT)
+    .in('event_type', ['stroke', 'team'])
+    .gte('end_date', today)
+    .gte('season.year', Math.min(...years))
+    .order('start_date', { ascending: true })
+    .limit(1000) : { data: [], error: null };
+  if (ahead.error) throw ahead.error;
+  const aheadRows = ((ahead.data ?? []) as unknown as CachedTournament[]).filter((r) => String(r.status ?? '').toLowerCase() !== 'cancelled');
   for (const [tour, row] of last) {
+    const own = aheadRows.filter((r) => mapTourSlug(r.season?.tour_name || '') === tour);
+    const lastYear = row.season?.year ?? null;
+    const nextSeason = lastYear == null ? undefined : own.find((r) => typeof r.season?.year === 'number' && r.season.year > lastYear && !!r.start_date);
+    const nextRow = own.find((r) => ['created', 'scheduled'].includes(String(r.status ?? '').toLowerCase()) && !!r.start_date && r.start_date.slice(0, 10) >= today);
     const seasonId = (row as unknown as { season_id: string | null }).season_id ?? null;
     const year = row.season?.year ?? null;
     const seasonOver = isSeasonOver(year, [
@@ -90,6 +118,8 @@ export async function fetchOverviewRecapCandidates(today: string): Promise<Map<T
     ]);
     out.set(tour, {
       seasonOver,
+      nextSeasonStart: nextSeason?.start_date ?? null,
+      nextEvent: nextRow ? mapFallbackTournament(nextRow, null) : null,
       last: mapFallbackTournament(row, null),
       seasonId: (row as unknown as { season_id: string | null }).season_id ?? null,
       raceFinal: finals.has(`${tour}|${row.season?.year}`),

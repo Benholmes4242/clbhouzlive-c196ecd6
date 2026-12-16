@@ -43,7 +43,7 @@ import { useHeroFullBoard } from './useHeroFullBoard';
 import { FullBoardSheet } from '../../tournament-v2/sections/FullBoardSheet';
 import { hasStrokeBoard } from '../../_shared/eventFormat';
 import { useOverviewRecaps, useSeasonRecap, type OverviewRecapCandidate } from './useSeasonRecap';
-import { isBetweenSeasons } from './seasonRecapRules';
+import { isBetweenSeasons, isResultsHandoverOver } from './seasonRecapRules';
 import { HybridRecapPhoto as RecapPhotoBand, HybridRecapBody as SeasonRecapBody } from './OverviewHybridRecap';
 
 const NOOP = () => {};
@@ -72,9 +72,9 @@ export function OverviewHero({ height }: OverviewHeroProps) {
   const fallbackQuery = useOverviewFallbackSlides(carouselSlides, !carouselLoading);
   const { data: fallbackSlides = [], isLoading: fallbackLoading } = fallbackQuery;
   const mergedSlides = useMemo(() => [...carouselSlides, ...fallbackSlides], [carouselSlides, fallbackSlides]);
-  /* SEASON RECAP (seasonRecapRules.ts): a tour between seasons shows ONE
-     recap slide built from its last completed event, replacing its stale
-     finished slide or a far-off upcoming slide. A live slide always wins. */
+  /* SEASON RECAP (seasonRecapRules.ts, Brief 213): a tour whose season is
+     over shows ONE recap slide built from its final event, until halfway to
+     the next season. A live slide always wins. */
   const recapsQuery = useOverviewRecaps(!carouselLoading);
   const { data: recapCandidates } = recapsQuery;
   const recaps = useMemo(() => {
@@ -85,17 +85,39 @@ export function OverviewHero({ height }: OverviewHeroProps) {
       if (own.some((s) => s.type === 'live')) continue;
       const nextTournament = own
         .filter((s) => s.type === 'upcoming' && s.tournament.startDate && new Date(s.tournament.startDate).getTime() >= now.getTime() - 86_400_000)
-        .sort((a, b) => a.tournament.startDate.localeCompare(b.tournament.startDate))[0]?.tournament ?? null;
-      const nextStart = nextTournament?.startDate ?? null;
-      if (isBetweenSeasons({ lastEnd: candidate.last.endDate ?? null, seasonYear: candidate.last.seasonYear ?? null, nextStart, raceFinal: candidate.raceFinal, now })) out.set(tour, { ...candidate, nextTournament });
+        .sort((a, b) => a.tournament.startDate.localeCompare(b.tournament.startDate))[0]?.tournament ?? candidate.nextEvent ?? null;
+      /* BRIEF 213: finished seasons only, until halfway to the next season. */
+      if (isBetweenSeasons({ lastEnd: candidate.last.endDate ?? null, seasonOver: candidate.seasonOver !== false, raceFinal: candidate.raceFinal, nextSeasonStart: candidate.nextSeasonStart ?? null, now })) out.set(tour, { ...candidate, nextTournament });
     }
     return out;
   }, [recapCandidates, mergedSlides, now]);
+  /* BRIEF 213 §4: once the results handover is over and no review shows, a
+     tour shows the upcoming state for its next scheduled event at any
+     distance. The carousel keeps a tour's last result for up to
+     RESULTS_CAP_DAYS when its own few-week window holds no upcoming event, and
+     the fallback only fills tours the carousel lacks, so that stale result
+     is replaced here by the next event from the candidates' batched read. */
+  const staleToUpcoming = useMemo(() => {
+    const out = new Map<string, HeroTournament>();
+    if (!recapCandidates) return out;
+    for (const [tour, candidate] of recapCandidates) {
+      if (recaps.has(tour) || !candidate.nextEvent) continue;
+      const own = mergedSlides.filter((s) => s.tournament.tourSlug === tour);
+      if (own.length === 0 || own.some((s) => s.type !== 'completed')) continue;
+      if (!isResultsHandoverOver(candidate.last.endDate ?? null, now)) continue;
+      out.set(tour, candidate.nextEvent);
+    }
+    return out;
+  }, [recapCandidates, recaps, mergedSlides, now]);
   const rawSlides = useMemo(() => {
-    if (recaps.size === 0) return mergedSlides;
-    const kept = mergedSlides.filter((s) => !recaps.has(s.tournament.tourSlug));
-    return [...kept, ...[...recaps.values()].map((c): HeroSlide => ({ tournament: c.last, type: 'completed' }))];
-  }, [mergedSlides, recaps]);
+    if (recaps.size === 0 && staleToUpcoming.size === 0) return mergedSlides;
+    const kept = mergedSlides.filter((s) => !recaps.has(s.tournament.tourSlug) && !staleToUpcoming.has(s.tournament.tourSlug));
+    return [
+      ...kept,
+      ...[...recaps.values()].map((c): HeroSlide => ({ tournament: c.last, type: 'completed' })),
+      ...[...staleToUpcoming.values()].map((tournament): HeroSlide => ({ tournament, type: 'upcoming' })),
+    ];
+  }, [mergedSlides, recaps, staleToUpcoming]);
   const isLoading = carouselLoading || (fallbackLoading && carouselSlides.length === 0);
 
 
@@ -389,7 +411,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
           style={{ height: activeHeroHeight === 'auto' ? 'auto' : '100%' }}
         >
           {activeRecap ? (
-            <RecapPhotoBand slide={active} state={heroState} data={recapData} nextTournament={activeRecap.nextTournament} now={now} onOpen={openTournament} seasonOver={activeRecap.seasonOver !== false} />
+            <RecapPhotoBand slide={active} state={heroState} data={recapData} nextTournament={activeRecap.nextTournament} now={now} onOpen={openTournament} />
           ) : <HybridHero
             slide={active}
             state={heroState}
@@ -427,7 +449,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
     <AnimatePresence mode="wait" initial={false}>
       {bandTournamentId && activeRecap ? (
         <motion.div key={`recap-${bandTournamentId}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-          <SeasonRecapBody tour={activeRecap.last.tourSlug as TourId} year={activeRecap.last.seasonYear ?? new Date().getUTCFullYear()} data={recapData} seasonOver={activeRecap.seasonOver !== false} />
+          <SeasonRecapBody tour={activeRecap.last.tourSlug as TourId} year={activeRecap.last.seasonYear ?? new Date().getUTCFullYear()} data={recapData} />
         </motion.div>
       ) : bandTournamentId && (
         <motion.div

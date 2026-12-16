@@ -1033,11 +1033,7 @@
         "topped": "{{name}} topped the list",
         "level": "{{a}} and {{b}} finished level",
         "clear_one": "{{name}} finished {{points}} point clear",
-        "clear_other": "{{name}} finished {{points}} points clear",
-        "leading": "{{name}} leads the list",
-        "levelNow": "{{a}} and {{b}} are level",
-        "leads_one": "{{name}} leads by {{points}} point",
-        "leads_other": "{{name}} leads by {{points}} points"
+        "clear_other": "{{name}} finished {{points}} points clear"
       },
       "cards": {
         "youngest": "{{name}}, {{age}}, is the youngest of the {{n}}",
