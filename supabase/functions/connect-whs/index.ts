@@ -687,6 +687,13 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 7c. The profile's connected flag. Disconnect clears it in code (a soft
+    //     delete never reaches the database's own flag sync), so a revived
+    //     connection sets it back here. Non-fatal.
+    try {
+      await admin.from("user_profiles").update({ eg_app_connected: true }).eq("id", user.id);
+    } catch (_err) { /* the database's own sync still applies on a fresh row */ }
+
     // 8. Initial sync (handicap snapshot + scores + friends)
     let syncResult: SyncResult = { scoresImported: 0, friendsImported: 0, scoresRejected: 0, firstRejectedUid: null };
     try {

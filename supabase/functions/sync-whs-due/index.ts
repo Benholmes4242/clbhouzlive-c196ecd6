@@ -22,6 +22,7 @@ import {
 } from "./syncConnection.ts";
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 import { retryPendingPasswordDeletions } from "../_shared/vaultDeletion.ts";
+import { purgeExpiredConsents } from "../_shared/whsErasure.ts";
 
 /**
  * THE SHARED PRE-AUTH TOKEN IS NOT A MEMBER'S CREDENTIAL.
@@ -130,6 +131,8 @@ Deno.serve(async (req) => {
     // Passwords a member asked us to destroy that the vault would not delete.
     // Before the token gate, and never able to stop the run.
     await retryPendingPasswordDeletions(admin);
+    // Consent records are purged six years after their connection ended.
+    await purgeExpiredConsents(admin, new Date());
 
     // TOKEN GATE — before any connection is read, claimed or written.
     const tokenProblem = preAuthTokenProblem();

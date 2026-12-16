@@ -17,6 +17,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsFor } from '../_shared/cors.ts';
 import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
+import { eraseHandicapData } from '../_shared/whsErasure.ts';
 
 export const FUNCTION_VERSION = '2026-08-29T04:43:00Z-v6-verify-auth-delete';
 
@@ -494,11 +495,10 @@ Deno.serve(async (req) => {
       if (deactivated) results.orphaned_businesses_deactivated = { deleted: deactivated };
     } catch (e) { results.business_memberships = { deleted: 0, error: String(e) }; }
 
-    // WHS teardown (mirrors delete-whs-data).
+    // WHS teardown: the same shared rule as delete-whs-data.
     try {
       const { data: allConns } = await admin.from('whs_connections')
         .select('id, vault_secret_id').eq('user_id', targetId);
-      const connIds = (allConns ?? []).map((c: any) => c.id);
       // Ben's ruling, 16 Dec 2026: recorded BEFORE the connection rows go, so a
       // password that will not delete is still found, retried and raised to an
       // admin. The member cannot be told in the app: the account is going.
@@ -506,30 +506,21 @@ Deno.serve(async (req) => {
       for (const secretId of whsSecretIds) {
         await recordPasswordDeletion(admin, { vaultSecretId: secretId, userId: targetId, source: 'delete-account' });
       }
-      let whsRows = 0;
-      if (connIds.length) {
-        const { data: scoreIds } = await admin.from('whs_scores').select('id').in('connection_id', connIds);
-        const sids = (scoreIds ?? []).map((s: any) => s.id);
-        if (sids.length) {
-          const { count: h } = await admin.from('whs_score_holes').delete({ count: 'exact' }).in('score_id', sids);
-          whsRows += h ?? 0;
-        }
-        const { count: s } = await admin.from('whs_scores').delete({ count: 'exact' }).in('connection_id', connIds);
-        whsRows += s ?? 0;
-        const { count: hs } = await admin.from('whs_handicap_snapshots').delete({ count: 'exact' }).in('connection_id', connIds);
-        whsRows += hs ?? 0;
-        const { count: wf } = await admin.from('whs_friends').delete({ count: 'exact' }).in('connection_id', connIds);
-        whsRows += wf ?? 0;
-      }
-      const { count: iv } = await admin.from('whs_invites').delete({ count: 'exact' }).eq('inviter_user_id', targetId);
-      whsRows += iv ?? 0;
-      const { count: ic } = await admin.from('whs_invite_completions').delete({ count: 'exact' })
-        .or(`inviter_user_id.eq.${targetId},invitee_user_id.eq.${targetId}`);
-      whsRows += ic ?? 0;
-      if (connIds.length) {
-        const { count: cc } = await admin.from('whs_connections').delete({ count: 'exact' }).in('id', connIds);
-        whsRows += cc ?? 0;
-      }
+      // Rulings 1 and 2 (Ben, 16 Dec 2026): the one shared rule, in its fixed
+      // order. whs_connections has no link to the auth row in the database, so
+      // nothing here is left to a cascade from the account.
+      const { report: whsReport } = await eraseHandicapData(admin, targetId, {
+        supabaseUrl: Deno.env.get('SUPABASE_URL')!,
+        serviceKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        defer: (work) => {
+          // deno-lint-ignore no-explicit-any
+          const rt = (globalThis as any).EdgeRuntime;
+          if (rt?.waitUntil) rt.waitUntil(work); else void work;
+        },
+      });
+      const whsRows = Object.values(whsReport).reduce((n, r) => n + (r.rows ?? 0), 0);
+      const whsStepErrors = Object.entries(whsReport).filter(([, r]) => r.error).map(([k]) => k);
+      if (whsStepErrors.length) console.error('[delete-account] whs erasure steps failed:', whsStepErrors.join(', '));
       let whsPasswordsLeft = 0;
       for (const secretId of whsSecretIds) {
         const gone = await tryPasswordDeletion(admin, { vaultSecretId: secretId, caller: 'delete-account', tellMember: false });
@@ -537,7 +528,9 @@ Deno.serve(async (req) => {
       }
       results.whs_data = whsPasswordsLeft
         ? { deleted: whsRows, error: `${whsPasswordsLeft} stored password(s) not yet removed; retrying on every sync run` }
-        : { deleted: whsRows };
+        : whsStepErrors.length
+          ? { deleted: whsRows, error: `steps failed: ${whsStepErrors.join(', ')}` }
+          : { deleted: whsRows };
     } catch (e) { results.whs_data = { deleted: 0, error: String(e) }; }
 
     // =========================================================================

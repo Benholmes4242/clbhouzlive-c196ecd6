@@ -130,9 +130,15 @@ Deno.serve(async (req) => {
       const done: any[] = [];
       for (const c of found ?? []) {
         for (const cfg of LEGEND_CATS) await recomputeLegend(c.id, cfg);
-        await maybeEmitCrownDelta(c.id).catch((e) => {
-          console.warn("[gam-evaluator] maybeEmitCrownDelta failed", (e as Error).message);
-        });
+        // silent === true (erasure, _shared/whsErasure.ts): a board rebuilt
+        // because a member deleted their data tells nobody. A member promoted
+        // into a record or crown is never told (Ben, 16 Dec 2026), so the
+        // crown-taken / crown-lost pair is not emitted on that path.
+        if (body?.silent !== true) {
+          await maybeEmitCrownDelta(c.id).catch((e) => {
+            console.warn("[gam-evaluator] maybeEmitCrownDelta failed", (e as Error).message);
+          });
+        }
         done.push({ id: c.id, name: c.name, categories: LEGEND_CATS.length });
       }
       return json({ ok: true, applied: true, done, unknown });

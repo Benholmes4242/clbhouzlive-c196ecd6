@@ -1,8 +1,11 @@
-// Hard disconnect: removes connection + ALL associated data. Cannot be undone.
+// Hard disconnect: removes the connection and everything derived from it.
+// Cannot be undone. What goes, and in what order, lives in _shared/whsErasure.ts
+// (Ben's rulings 1 and 2, 16 Dec 2026); this file repeats none of it.
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
 import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
+import { eraseHandicapData } from '../_shared/whsErasure.ts';
 function adminClient(): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -50,8 +53,6 @@ Deno.serve(async (req) => {
     .select("id, vault_secret_id")
     .eq("user_id", user.id);
 
-  const connectionIds = (allConns ?? []).map((c: any) => c.id);
-
   // Ben's ruling, 16 Dec 2026. Each stored password is recorded for deletion
   // BEFORE its connection row is removed, so one that will not delete can
   // still be found, retried and reported.
@@ -60,27 +61,31 @@ Deno.serve(async (req) => {
     await recordPasswordDeletion(admin, { vaultSecretId: secretId, userId: user.id, source: "delete-handicap-data" });
   }
 
-  // Delete in dependency order. Some redundant due to CASCADE but explicit is safer.
-  if (connectionIds.length > 0) {
-    const { data: scoreIds } = await admin
-      .from("whs_scores")
-      .select("id")
-      .in("connection_id", connectionIds);
-    const scoreIdList = (scoreIds ?? []).map((s: any) => s.id);
-    if (scoreIdList.length > 0) {
-      await admin.from("whs_score_holes").delete().in("score_id", scoreIdList);
-    }
-    await admin.from("whs_scores").delete().in("connection_id", connectionIds);
-    await admin.from("whs_handicap_snapshots").delete().in("connection_id", connectionIds);
-    await admin.from("whs_friends").delete().in("connection_id", connectionIds);
+  // Fixed order (the ordering trap, see the shared rule): collect the round
+  // ids, remove everything that points at them, then the connection rows, then
+  // rebuild the record boards. The rebuild runs after the reply so the member
+  // is not kept waiting on other members' boards.
+  let erased = true;
+  try {
+    const { report } = await eraseHandicapData(admin, user.id, {
+      supabaseUrl: Deno.env.get("SUPABASE_URL")!,
+      serviceKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      defer: (work) => {
+        // deno-lint-ignore no-explicit-any
+        const rt = (globalThis as any).EdgeRuntime;
+        if (rt?.waitUntil) rt.waitUntil(work); else void work;
+      },
+    });
+    console.log(JSON.stringify({ event: "whs_delete_data_report", report }));
+    erased = !report.whs_connections?.error;
+  } catch (err) {
+    erased = false;
+    console.error("[delete-whs-data] erasure failed:", err);
   }
-
-  await admin.from("whs_invites").delete().eq("inviter_user_id", user.id);
-  await admin.from("whs_invite_completions").delete()
-    .or(`inviter_user_id.eq.${user.id},invitee_user_id.eq.${user.id}`);
-
-  if (connectionIds.length > 0) {
-    await admin.from("whs_connections").delete().in("id", connectionIds);
+  if (!erased) {
+    return new Response(JSON.stringify({ ok: false, error: "delete_failed" }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   // The connection rows are gone, so nothing can reach these secrets. Three
@@ -91,12 +96,12 @@ Deno.serve(async (req) => {
     if (!gone) passwordRemoved = false;
   }
 
-  // Clear the stale WHS-owned index on the profile so display resolvers
-  // fall back to manual_handicap_index (or 'none').
+  // Clear the WHS-owned figures held on the profile itself (index, connected
+  // flag, recent rounds) so nothing synced survives there.
   try {
     await admin
       .from("user_profiles")
-      .update({ eg_handicap_index: null })
+      .update({ eg_handicap_index: null, eg_app_connected: false, eg_recent_rounds: null })
       .eq("id", user.id);
   } catch (err) {
     console.error("[delete-whs-data] clear eg_handicap_index failed (non-fatal):", err);

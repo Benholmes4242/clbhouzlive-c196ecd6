@@ -1,9 +1,12 @@
-// Soft disconnect: removes whs_connections row + Vault secret.
-// Keeps all historical data so the user can reconnect and resume.
+// Soft disconnect: the connection row is kept soft-deleted and the stored
+// password destroyed. The member's own rounds stay so a reconnect resumes.
+// Ruling 1 (Ben, 16 Dec 2026): they leave every other member's friends list,
+// deleted not hidden, and their own friends list goes too (_shared/whsErasure.ts).
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
 import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
+import { eraseOnDisconnect } from '../_shared/whsErasure.ts';
 function adminClient(): SupabaseClient {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -93,12 +96,23 @@ Deno.serve(async (req) => {
     passwordRemoved = await tryPasswordDeletion(admin, { vaultSecretId: secretId, caller: "disconnect-whs", tellMember: true });
   }
 
+  // Ruling 1: friends lists, both directions. Fail-soft and counted; a store
+  // that refuses is logged by the shared rule and never undoes the disconnect.
+  try {
+    const { report } = await eraseOnDisconnect(admin, user.id);
+    console.log(JSON.stringify({ event: "whs_disconnect_friends_removed", report }));
+  } catch (err) {
+    console.error("[disconnect-whs] friends removal failed (non-fatal):", err);
+  }
+
   // Clear the stale WHS-owned index so display resolvers fall back to the
   // user's manual handicap (if any) and never show a phantom WHS number.
+  // The connected flag is cleared here too: a disconnect is a soft delete, so
+  // the database's own flag sync (which runs on a row delete) never fires.
   try {
     await admin
       .from("user_profiles")
-      .update({ eg_handicap_index: null })
+      .update({ eg_handicap_index: null, eg_app_connected: false })
       .eq("id", user.id);
   } catch (err) {
     console.error("[disconnect-whs] clear eg_handicap_index failed (non-fatal):", err);
