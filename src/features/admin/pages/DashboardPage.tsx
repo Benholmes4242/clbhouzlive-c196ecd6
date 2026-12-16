@@ -17,6 +17,8 @@ import { useEchoEngineHealth } from '../hooks/useEchoEngineHealth';
 import { usePushHealth } from '../hooks/usePushHealth';
 import { useErrorCount24h } from '../hooks/useStability';
 import { useOpsHealth } from '../hooks/useOpsHealth';
+import { useFeedsHealth, isPermissionError } from '../hooks/useContentDesk';
+import { rankingsFreshness } from '../lib/tourDataDisplay';
 import { useLiveInApp } from '../hooks/useOverviewMetrics';
 import { useActiveWindows } from '../hooks/useActiveWindows';
 import { useRetention } from '../hooks/useRetention';
@@ -67,18 +69,22 @@ function StatusLine() {
   const eg = useDashboard().egSyncHealth, echo = useEchoEngineHealth(), push = usePushHealth(), errors = useErrorCount24h(), ops = useOpsHealth(7);
   const egChip = computeEgChip(eg), cronChip = computeCronChip(eg), echoChip = computeEchoChip(echo), pushChip = computePushChip(push), errorsChip = computeErrorsChip(errors.data ?? null, errors.isLoading, errors.isError);
   const e = eg.data, p = ops.data?.pipeline, errs = ops.data?.errors;
-  const cells: { label: string; tone: ChipTone; value: string | null }[] = [
+  // Brief 211: Tours reads the same feeds query as Tour data (one request). A
+  // caller the server refuses (42501) gets no cell at all, never an error state.
+  const feeds = useFeedsHealth(), toursDenied = feeds.isError && isPermissionError(feeds.error);
+  const tours = feeds.data ? rankingsFreshness((feeds.data as { rankings?: unknown }).rankings) : null;
+  const cells: { label: string; tone: ChipTone; value: string | null; to?: string }[] = [
     { label: 'EG sync', tone: egChip.tone, value: e ? `${e.status_ok_count}/${e.total_connected}` : null },
     { label: 'Cron', tone: cronChip.tone, value: e ? e.cron_hours_ago == null ? '—' : formatDurationShort(Math.round(e.cron_hours_ago) * 3600) : null },
     { label: 'Echo', tone: echoChip.tone, value: echo.data ? ccEchoFigure(echo.data.latest) : null },
     { label: 'Push', tone: pushChip.tone, value: push.isLoading ? null : ccPushFigure(push.data?.watchdog, pushChip.tone === 'ok') },
     { label: 'Queue', tone: ops.isLoading ? 'idle' : pipelineTone(p), value: p ? num(p.unprocessed) : null },
-    { label: 'Errors', tone: errorsChip.tone, value: errs ? errs.sessions_24h > 0 ? `${(errs.errors_24h / errs.sessions_24h * 100).toFixed(1)}%` : '—' : null },
+    { label: 'Errors', tone: errorsChip.tone, value: errs ? errs.sessions_24h > 0 ? `${(errs.errors_24h / errs.sessions_24h * 100).toFixed(1)}%` : '—' : null },    ...(toursDenied || (feeds.data && !tours) ? [] : [{ label: 'Tours', tone: (feeds.isLoading ? 'idle' : !tours ? 'warn' : tours.staleCount >= 1 ? 'danger' : 'ok') as ChipTone, value: tours ? `${tours.fresh}/${tours.total}` : null, to: '/admin-v2/content?section=tour' }]),
   ];
   const nonOk = cells.filter(c => c.tone !== 'ok' && c.tone !== 'idle').length;
   const loading = eg.isLoading || echo.isLoading || push.isLoading || errors.isLoading || ops.isLoading;
   return <><Link className="status" to="/admin-v2/health"><span className={`dot${nonOk ? ' bad' : ''}`} /><span className="s1">{nonOk ? `${nonOk} need attention` : 'All systems normal'}</span><span className="s2">EG <b>{!eg.isLoading && !eg.isError && e ? `${e.status_ok_count}/${e.total_connected}` : '—'}</b> · errors <b>{!ops.isLoading && !ops.isError && errs ? errs.sessions_24h > 0 ? `${(errs.errors_24h / errs.sessions_24h * 100).toFixed(1)}%` : '—' : '—'}</b></span><Go /></Link>
-    {loading ? <Skeleton height={45} radius={12} /> : nonOk > 0 && <div className="status-grid" data-cc-status-cells>{cells.map(c => <Link key={c.label} className="status-cell" to="/admin-v2/health"><span className={`dot small${c.tone === 'idle' ? ' idle' : c.tone === 'ok' ? '' : ' bad'}`} /><span className="value">{ccCellFigure(c.value)}</span><Label>{c.label}</Label></Link>)}</div>}</>;
+    {loading ? <Skeleton height={45} radius={12} /> : nonOk > 0 && <div className="status-grid" data-cc-status-cells>{cells.map(c => <Link key={c.label} className="status-cell" to={c.to ?? '/admin-v2/health'}><span className={`dot small${c.tone === 'idle' ? ' idle' : c.tone === 'ok' ? '' : ' bad'}`} /><span className="value">{ccCellFigure(c.value)}</span><Label>{c.label}</Label></Link>)}</div>}</>;
 }
 function PaceCard({ label, now, goal, added, days, deadline, to }: { label: string; now: number; goal: number; added: number; days: CommandCentreDays; deadline: string; to: string }) {
   const weeksLeft = Math.ceil((new Date(deadline).getTime() - Date.now()) / (7 * 86400000));

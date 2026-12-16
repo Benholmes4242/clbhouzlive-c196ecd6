@@ -14,7 +14,7 @@ import { resolvePlayerAvatarCandidates } from '@/features/tourhub/_shared/resolv
 import { formatAgo } from '../../lib/formatAgo';
 import { londonTime } from '../../lib/memberRadarDisplay';
 import { useFeedsHealth, isPermissionError } from '../../hooks/useContentDesk';
-import { normaliseRankingName, rankingTourLabel, formatPoints, byTourEntries, minutesSince, feedsHeadline } from '../../lib/tourDataDisplay';
+import { normaliseRankingName, rankingTourLabel, formatPoints, byTourEntries, minutesSince, feedsHeadline, rankingsFreshness, staleToursLine } from '../../lib/tourDataDisplay';
 import { CC3, NUM, PANEL3, LIST3, PANEL_TITLE, PANEL_META } from '../InboxPanels';
 import { btnBrand, btnOutline } from '../InboxQueueRow';
 import { LABEL10, FIG18, FIG_SMALL, CAPTION, STATS, LIST_HEAD, PANEL_HEAD, ROW, NAME, SUB, MORE3, EMPTY, CHIP_ROW, chipStyle, chipCount } from './v3Styles';
@@ -154,9 +154,12 @@ export default function TourDataSection({
       rows.push({ key: 'live', title: 'Live leaderboards', tone: 'neutral', sub: 'No event in progress', right: null });
     }
     const rk = d.rankings ?? {};
+    // Brief 211: the server judges each tour on its own season and schedule.
+    const fresh = rankingsFreshness(rk);
+    const rkBad = (fresh?.staleCount ?? 0) >= 1;
     rows.push({
-      key: 'rankings', title: 'Season rankings', tone: minutesSince(rk.last_update) > 2 * 24 * 60 ? 'bad' : 'ok',
-      sub: `${n(rk.tours)} tours${DOT}${n(rk.rows)} players${rk.last_update ? `${DOT}${ago(rk.last_update)}` : ''}`,
+      key: 'rankings', title: 'Season rankings', tone: rkBad ? 'bad' : 'ok',
+      sub: rkBad && fresh && fresh.stale.length > 0 ? staleToursLine(fresh.stale) : `${n(rk.tours)} tours${DOT}${n(rk.rows)} players${rk.last_update ? `${DOT}${ago(rk.last_update)}` : ''}`,
       right: <span style={{ ...TAG, color: CC3.faint }}>Daily</span>,
     });
     const rr = d.round_results ?? {};

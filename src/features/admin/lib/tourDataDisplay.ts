@@ -83,3 +83,34 @@ export function feedsHeadline(failures: number, needs: number): { text: string; 
   if (needs > 0) return { text: `${needs} ${needs === 1 ? 'needs' : 'need'} a run`, tone: 'warn' };
   return { text: 'All running', tone: 'ok' };
 }
+
+/* ── Brief 211: per-tour freshness, judged by the server ──
+ * get_admin_feeds_health()->'rankings' carries `freshness` (one entry per
+ * tour: tour, season, last_fetch, hours_since, limit_hours, stale) and
+ * `stale_tours`. The limits and which tours count are the server's; nothing
+ * here re-derives staleness from a timestamp. The Command centre's Tours
+ * cell and the Tour data "Season rankings" row both read this one result. */
+export interface RankingFreshnessEntry { tour: string; hoursSince: number | null }
+export interface RankingsFreshness { total: number; fresh: number; staleCount: number; stale: RankingFreshnessEntry[] }
+
+/** null when the server sent no freshness list (nothing to judge). */
+export function rankingsFreshness(rankings: unknown): RankingsFreshness | null {
+  const rk = rankings as { freshness?: unknown; stale_tours?: unknown } | null | undefined;
+  if (!rk || !Array.isArray(rk.freshness)) return null;
+  const list = rk.freshness as { tour?: unknown; hours_since?: unknown; stale?: unknown }[];
+  const stale = list
+    .filter((f) => f?.stale === true)
+    .map((f) => ({ tour: String(f.tour ?? ''), hoursSince: f.hours_since == null || !Number.isFinite(Number(f.hours_since)) ? null : Number(f.hours_since) }));
+  const counted = Number(rk.stale_tours);
+  const staleCount = Number.isFinite(counted) && rk.stale_tours != null ? counted : stale.length;
+  return { total: list.length, fresh: Math.max(0, list.length - staleCount), staleCount, stale };
+}
+
+/** "DP World not fetched for 31 hours" / "… for 3 days" / "DP World, LPGA not fetched on schedule". */
+export function staleToursLine(stale: RankingFreshnessEntry[]): string {
+  if (stale.length === 0) return '';
+  const names = stale.map((s) => rankingTourLabel(s.tour)).join(', ');
+  const h = stale[0].hoursSince;
+  if (stale.length > 1 || h == null) return `${names} not fetched on schedule`;
+  return h < 48 ? `${names} not fetched for ${Math.floor(h)} hours` : `${names} not fetched for ${Math.floor(h / 24)} days`;
+}
