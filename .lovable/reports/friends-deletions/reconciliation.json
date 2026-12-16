@@ -1,0 +1,26 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "tests": 14779,
+  "files": 1169,
+  "source": "compare-empty-state"
+ },
+ "after": {
+  "tests": 14777,
+  "files": 1169,
+  "failing": 0
+ },
+ "removed": [
+  {
+   "file": "src/test/proLabelCoverage.test.ts",
+   "name": "PRO member-name coverage wired: src/components/profile/handicap/whs/sections/friends-leaderboard-v2/LeaderboardRow.tsx"
+  },
+  {
+   "file": "src/test/proLabelCoverage.test.ts",
+   "name": "PRO member-name coverage wired: src/components/profile/handicap/whs/sections/recently-played/FriendRoundRow.tsx"
+  }
+ ],
+ "added": [],
+ "files_removed": [],
+ "files_added": []
+}
