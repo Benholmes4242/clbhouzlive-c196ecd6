@@ -11,6 +11,19 @@
 --   3. Records the wording that is live right now as the first version.
 --   4. Records, per document, that nothing before this moment was kept.
 --
+-- Scope: EVERY row in legal_documents, not only the three the connect screen
+-- links. Nothing below filters by slug. On 16 Dec 2026 the public read showed
+-- ten published rows: terms, privacy, community-guidelines, acceptable-use,
+-- cookies, copyright, handicap-data, child-safety, contact,
+-- business-verification. Each published row gets a first recorded version and
+-- every row, published or not, gets a dated gap record. The counts are taken
+-- when this runs, not written here.
+--
+-- legal_documents itself has no created_at column and no version column
+-- (columns: id, slug, title, body, effective_date, is_published, sort_order,
+-- updated_at). When a document was first written, and how many times it has
+-- been replaced, is recorded nowhere.
+--
 -- What it does not do: it does not reconstruct earlier wording. That is gone.
 --
 -- One transaction. Any failed check rolls the whole thing back.

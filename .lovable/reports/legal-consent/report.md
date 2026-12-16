@@ -76,3 +76,33 @@ Before: 14,777 / 1,169, 0 failing. Delta +24 checks, +3 files, all new: `egSyncW
 Correction to the earlier count: the focused run found 13 in three files; the full run found `handicapReconnectFlow` as a fourth (3 more).
 
 Proposed, not applied: `.lovable/reviews/consent-screen/proposed-test-edits.diff`, one added line per file, 25/25 with it, files restored afterwards.
+
+
+## Six things (16 Dec 2026)
+
+### Version history covers all ten documents
+`sql/02-legal-document-versions.sql` never filtered by slug: the trigger sits on the whole table, the first-version insert takes every published row and the gap insert takes every row. Its header now says so. The public read on 16 Dec 2026 returned ten published rows:
+
+| Slug | Title | Characters | Effective date | Row last saved |
+|---|---|---|---|---|
+| terms | Terms of Service | 9,258 | 2026-12-12 | 2026-12-12 |
+| privacy | Privacy Policy | 7,935 | 2026-10-13 | 2026-10-13 |
+| community-guidelines | Community Guidelines | 1,752 | 2026-07-13 | 2026-07-13 |
+| acceptable-use | Acceptable Use Policy | 1,700 | 2026-07-13 | 2026-07-13 |
+| cookies | Cookie Policy | 1,354 | 2026-07-13 | 2026-07-13 |
+| copyright | Copyright and Takedown Policy | 1,645 | 2026-07-13 | 2026-07-13 |
+| handicap-data | Handicap and Third-Party Data Policy | 1,707 | 2026-07-13 | 2026-07-13 |
+| child-safety | Children's Safety and Minimum Age Policy | 1,643 | 2026-07-13 | 2026-07-13 |
+| contact | Contact and Data Requests | 1,079 | 2026-12-12 | 2026-12-12 |
+| business-verification | How business verification works | 2,678 | 2026-08-18 | 2026-08-18 |
+
+The public read cannot see an unpublished row, so it cannot rule one out; the statement counts rows itself when it runs.
+
+**The table has no `created_at` and no version column.** Its columns are id, slug, title, body, effective_date, is_published, sort_order, updated_at. Every save replaces the body in place. When a document was first written, how many times it has been replaced and what any earlier wording said are recorded nowhere. `effective_date` is typed by whoever saves and is the only date members see.
+
+### Consent screen is scaffolding
+The built screen was made with placeholder copy ahead of a mock. It is frozen until the signed-off mock arrives, then conformed to it. `WHS_CONSENT_REQUIRED` stays off until the wording is published.
+
+### Held for Ben, not acted on
+- A member who disconnects stays in other members' friends lists, hidden rather than deleted.
+- "Delete my handicap data" leaves round stats, awards, course records, badges, streaks and round posts.
