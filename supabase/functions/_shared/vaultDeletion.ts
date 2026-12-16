@@ -41,7 +41,31 @@ type Client = any;
 
 export interface DestroyResult { gone: boolean; attempts: number; error: string | null }
 
-/** Up to `attempts` delete calls. Reads the returned error; logs the id only. */
+/**
+ * Is the entry still in the vault? true / false, or null when that cannot be
+ * known (whs_vault_secret_exists not created yet, or the read failed).
+ * Existence only: this never reads a secret.
+ */
+export async function vaultSecretExists(client: Client, vaultSecretId: string): Promise<boolean | null> {
+  try {
+    const { data, error } = await client.rpc("whs_vault_secret_exists", { secret_id: vaultSecretId });
+    if (error) return null;
+    return typeof data === "boolean" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Up to `attempts` delete calls. Reads the returned error; logs the id only.
+ *
+ * ALREADY ABSENT IS DONE (Ben's ruling, 16 Dec 2026). How the vault's delete
+ * answers for an entry that is not there is not something this code assumes:
+ * after every call it asks whether the entry still exists.
+ *   - absent            -> gone, whatever the delete said. A retry terminates.
+ *   - still present     -> not gone, even if the delete returned no error.
+ *   - cannot be known   -> fall back to what the delete said.
+ */
 export async function destroyVaultSecret(
   client: Client,
   vaultSecretId: string,
@@ -54,10 +78,15 @@ export async function destroyVaultSecret(
     made++;
     try {
       const { error } = await client.rpc("vault_delete_secret", { secret_id: vaultSecretId });
+      const exists = await vaultSecretExists(client, vaultSecretId);
+      if (exists === false) return { gone: true, attempts: made, error: null };
+      if (exists === true) { last = error?.message ?? "delete returned no error but the entry is still present"; continue; }
       if (!error) return { gone: true, attempts: made, error: null };
       last = error.message ?? "rpc error";
     } catch (err) {
       last = err instanceof Error ? err.message : String(err);
+      // A thrown delete may still have removed it, or it may never have been there.
+      if (await vaultSecretExists(client, vaultSecretId) === false) return { gone: true, attempts: made, error: null };
     }
   }
   console.error(JSON.stringify({

@@ -1,7 +1,13 @@
 -- 01-pending-password-deletions.sql  CHANGES THE DATABASE. Ben runs this by hand.
 --
 -- What it does
---   Creates whs_vault_deletions: one row per stored England Golf password that
+--   1. Creates whs_vault_secret_exists(secret_id): answers only "is there still
+--      a vault entry with this id", true or false. It never reads or returns a
+--      secret. The retry uses it so that a password which is already absent
+--      counts as done, whatever the vault's delete says about a missing entry,
+--      and so that "gone" means the vault has confirmed it, not merely that
+--      the delete returned without complaint.
+--   2. Creates whs_vault_deletions: one row per stored England Golf password that
 --   clbhouz has been asked to destroy. A row is written BEFORE the connection
 --   forgets which password it held, so a delete that fails can still be found,
 --   retried and reported. It holds the vault entry's id only, never its content.
@@ -50,12 +56,30 @@ grant all on public.whs_vault_deletions to service_role;
 -- No policies: nobody reads or writes this through the app. Server role and SQL editor only.
 alter table public.whs_vault_deletions enable row level security;
 
+-- Existence only. Never the secret, never its name or description.
+create function public.whs_vault_secret_exists(secret_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from vault.secrets s where s.id = secret_id);
+$$;
+
+revoke all on function public.whs_vault_secret_exists(uuid) from public, anon, authenticated;
+grant execute on function public.whs_vault_secret_exists(uuid) to service_role;
+
 do $$
 declare n int;
 begin
   select count(*) into n from public.whs_vault_deletions;
   raise notice 'whs_vault_deletions created, rows: %', n;
   if n <> 0 then raise exception 'expected an empty table, found % rows', n; end if;
+  -- An id that cannot exist must answer false, not null and not an error.
+  if public.whs_vault_secret_exists('00000000-0000-0000-0000-000000000000'::uuid) is distinct from false then
+    raise exception 'whs_vault_secret_exists did not answer false for an id that cannot exist';
+  end if;
 end;
 $$;
 
@@ -64,3 +88,4 @@ commit;
 -- UNDO (only if nothing outstanding matters; check first):
 --   select count(*) from public.whs_vault_deletions where gone_at is null;
 --   drop table public.whs_vault_deletions;
+--   drop function public.whs_vault_secret_exists(uuid);

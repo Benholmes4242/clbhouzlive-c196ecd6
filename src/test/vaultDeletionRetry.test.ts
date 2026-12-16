@@ -18,13 +18,20 @@ const NOW = Date.parse('2026-12-16T12:00:00Z');
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 
 /** A stand-in database: records every write, and a vault that fails N times. */
-function fakeClient(opts: { vaultFailures?: number; rows?: PendingRow[]; tableMissing?: boolean; rpcThrows?: boolean } = {}) {
+function fakeClient(opts: { vaultFailures?: number; rows?: PendingRow[]; tableMissing?: boolean; rpcThrows?: boolean; exists?: boolean | 'error'; deleteError?: string } = {}) {
   let failuresLeft = opts.vaultFailures ?? 0;
   const calls = { rpc: 0, inserts: [] as { table: string; row: any }[], updates: [] as { table: string; patch: any; where: [string, unknown] }[], upserts: [] as any[] };
   const client = {
     calls,
-    rpc: async (_name: string, _args: unknown) => {
+    rpc: async (name: string, _args: unknown) => {
+      // The existence question. Absent from the stand-in unless a check sets it,
+      // which is the state before Ben's statement has run.
+      if (name === 'whs_vault_secret_exists') {
+        if (opts.exists === undefined || opts.exists === 'error') return { data: null, error: { message: 'function does not exist' } };
+        return { data: opts.exists, error: null };
+      }
       calls.rpc++;
+      if (opts.deleteError) return { error: { message: opts.deleteError } };
       if (opts.rpcThrows) throw new Error('network down');
       if (failuresLeft > 0) { failuresLeft--; return { error: { message: 'vault refused' } }; }
       return { error: null };
@@ -69,6 +76,40 @@ describe('one delete: it retries and reads the result', () => {
     const logged = JSON.parse(spy.mock.calls[0][0] as string);
     expect(Object.keys(logged).sort()).toEqual(['attempts', 'caller', 'detail', 'event', 'vault_secret_id']);
     expect(logged.event).toBe('vault_delete_failed');
+  });
+});
+
+describe('already absent is done', () => {
+  it('a delete that errors on a missing entry counts as gone, on the first call', async () => {
+    const c = fakeClient({ deleteError: 'secret not found', exists: false });
+    expect(await destroyVaultSecret(c, 's1', 'test')).toEqual({ gone: true, attempts: 1, error: null });
+    expect(c.calls.rpc).toBe(1);
+  });
+  it('a delete that throws on a missing entry counts as gone', async () => {
+    expect((await destroyVaultSecret(fakeClient({ rpcThrows: true, exists: false }), 's1', 'test')).gone).toBe(true);
+  });
+  it('the background retry terminates on an absent entry: gone, member told, no admin alert', async () => {
+    const c = fakeClient({ rows: [row()], deleteError: 'secret not found', exists: false });
+    const out = await retryPendingPasswordDeletions(c, NOW);
+    expect(out).toMatchObject({ gone: 1, stillFailing: 0, membersTold: 1, adminsAlerted: 0 });
+    expect(c.calls.updates[0].patch.gone_at).toBe(new Date(NOW).toISOString());
+  });
+  it('a delete that reports no error while the entry is still there is NOT gone', async () => {
+    const c = fakeClient({ exists: true });
+    const r = await destroyVaultSecret(c, 's1', 'test');
+    expect(r.gone).toBe(false);
+    expect(c.calls.rpc).toBe(3);
+  });
+  it('when existence cannot be read, the delete\'s own answer stands', async () => {
+    expect((await destroyVaultSecret(fakeClient({ exists: 'error' }), 's1', 'test')).gone).toBe(true);
+    expect((await destroyVaultSecret(fakeClient({ exists: 'error', deleteError: 'refused' }), 's1', 'test')).gone).toBe(false);
+  });
+  it('the existence question never asks for the secret itself', () => {
+    const src = read('supabase/functions/_shared/vaultDeletion.ts');
+    expect(src).not.toMatch(/vault_decrypt_secret|decrypted_secret/);
+    const sql = read('.lovable/reports/vault-delete/sql/01-pending-password-deletions.sql');
+    expect(sql).toMatch(/select exists \(select 1 from vault\.secrets s where s\.id = secret_id\)/);
+    expect(sql).not.toMatch(/decrypted_secrets|\bs\.secret\b/);
   });
 });
 
