@@ -1,3 +1,7 @@
+# Brief 215b/215c — approved test rulings
+- [x] Both approved diffs applied exactly; no other test changes.
+- [ ] Four shards, each committed; previous run kept under brief215c/before-edits/; reconcile against 15,260 / 1,186.
+
 # Brief 215c — pros and clubs, finishing touches
 - [x] §1 no loading section, §2 logo fallback, §3 Find your club states, §4 hero line reserved; 11 new checks.
 - [x] Four shards, each committed; 15,260 / 1,186, 17 failing (14 consent + 3 old Brief 215 checks awaiting approval).
