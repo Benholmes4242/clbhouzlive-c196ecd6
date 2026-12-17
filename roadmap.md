@@ -1,17 +1,17 @@
 # Brief 215b/215c — approved test rulings
 - [x] Both approved diffs applied exactly; no other test changes.
-- [ ] Four shards, each committed; previous run kept under brief215c/before-edits/; reconcile against 15,260 / 1,186.
+- [x] Four shards, each committed; 15,259 / 1,186, 14 failing (consent only); previous run under brief215c/before-edits/.
 
 # Brief 215c — pros and clubs, finishing touches
 - [x] §1 no loading section, §2 logo fallback, §3 Find your club states, §4 hero line reserved; 11 new checks.
 - [x] Four shards, each committed; 15,260 / 1,186, 17 failing (14 consent + 3 old Brief 215 checks awaiting approval).
-- [ ] Waits on Ben: .lovable/reviews/brief215c/proposed-test-edits.diff (delete old 1f check) and the 215b diff.
+- [x] Waits on Ben: .lovable/reviews/brief215c/proposed-test-edits.diff (delete old 1f check) and the 215b diff.
 
 # Brief 215b — two same-moment fixes
 - [x] §0 cancel_club_pro_request confirmed in the live schema types.
 - [x] §1 Cancel uses the new function; §2 refresh on refusal; 8 new checks.
 - [x] Four shards, each committed; 15,249 / 1,186, 16 failing (14 consent + 2 old Cancel assertions).
-- [ ] Waits on Ben: approval of .lovable/reviews/brief215b/proposed-test-edits.diff (2 old Cancel assertions).
+- [x] Waits on Ben: approval of .lovable/reviews/brief215b/proposed-test-edits.diff (2 old Cancel assertions).
 
 # Brief 215 — approved test ruling
 - [x] Apply the approved brief168.test.tsx diff exactly; no other test changes.
