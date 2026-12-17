@@ -111,3 +111,42 @@ Anything older than the retention window: unknown, and will stay unknown.
    raises one admin alert. This is the part that cannot be forgotten, because it reports instead of relying on habit.
 4. Replacing a function keeps its grants, so a rewrite does not reopen it; dropping and recreating does, which is
    why 1 matters.
+
+## Request logs — reconnaissance (17 Dec 2026, 10:20 UTC, read with Ben's permission, logs only)
+No raw log line is reproduced here. Nothing below is a clean bill of health.
+
+What the reader available to the builder holds: a rolling window of about ten minutes, for every log type
+(API requests, database, server functions, sign-in). Asking for 30, 120 or 400 days, or for a named earlier day,
+returned the same ten minutes or nothing. This is the limit of that reader, not a measurement of how long the
+platform keeps logs. The platform's real retention was NOT established; it is visible only in the project's own
+Logs screen and depends on the plan.
+
+What an API request line records:
+- The path, so an RPC call carries the function name as `/rest/v1/rpc/<name>`. Arguments are not recorded.
+- Method, status, time, a request id and trace ids.
+- The role inside the key and, separately, the role inside the session token, plus the member id and session id
+  when there is a signed-in session. Observed: service calls (service/service), signed-in calls (anon key,
+  authenticated session, member id present), and one call with the anon key and an anon session role and no
+  member id. So a call with no signed-in session is distinguishable from a member's. Not observed: a call with a
+  key and no Authorization header at all; from the field layout it would show a key role and no session role.
+- Whether a signed-in session is an anonymous guest: a sign-in method field exists; not examined.
+- Browser pre-flight requests (OPTIONS) appear with no roles at all and must be excluded from any count.
+- Attribution: caller address, country, city, network owner, user agent, referrer, client library, a
+  connection fingerprint and a trust score.
+- Key literals: none in request lines for the database API. A key does appear in the address of the live-updates
+  connection (`/realtime/v1/websocket`), in the query-string field. That is the public key by design; it is noted
+  and not reproduced.
+The database log holds connection and error lines, not statements; an RPC call leaves nothing there unless it fails.
+
+## The question itself
+In the ten minutes visible (10:10 to 10:20 UTC, after the functions were closed): no call to any messaging
+function, `get_legend_pulse`, `vault_delete_secret`, or any function matching the closed writer family by a caller
+without a signed-in session. One vault read by the service key (a server function, expected). Nothing in ten
+minutes says anything about a pattern.
+
+## The finding, as it must be read later
+These functions were callable by a stranger from the day each was written until 16–17 Dec 2026, because the
+default execute permission was never revoked on any function. The only log window examined is ten minutes long
+and falls after the closure. Whether any of them was ever called by an unauthenticated caller is UNKNOWN. This is
+not "no evidence of use within the retention period": the retention period itself was not examined. It must never
+be summarised as "this was not used".
