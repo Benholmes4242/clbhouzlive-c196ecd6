@@ -150,3 +150,53 @@ default execute permission was never revoked on any function. The only log windo
 and falls after the closure. Whether any of them was ever called by an unauthenticated caller is UNKNOWN. This is
 not "no evidence of use within the retention period": the retention period itself was not examined. It must never
 be summarised as "this was not used".
+
+## Writer closure: corrected figures (Ben, 17 Dec 2026, 10:25 UTC)
+The writer revoke covered **142 functions in scope**, not "roughly fifty" (that was an estimate from a truncated
+list). Ben's verification after it: **0** writers callable by anon, **93** still callable by signed-in members,
+**49** that were already closed to both anon and authenticated before today. Any earlier "roughly fifty" in this
+file or in chat is superseded by these figures.
+
+## The 49 already closed: what the saved history can and cannot say
+Not established from here: **which 49 they are.** The list is in Ben's verification output, which this file's
+author has not seen, and nothing here may query the database. A read-only listing was sent to Ben in chat.
+
+What the saved history does show (the migrations folder, which stops on 18 Sep 2026; statements saved under
+`.lovable/reports` and `docs/sql`; and every statement pasted in the project chat). It names **15 live functions**
+closed to PUBLIC, anon and authenticated together, with execute left to the service key only:
+
+| When | Function | Kind | Reason recorded at the time |
+|---|---|---|---|
+| 17 Jul 2026 | upsert_internal_fn_secret | writer | "Callable only by service_role": writes the internal function secret |
+| 18 Aug 2026 | flag_verification_recheck | writer | Automated business re-verification; server job only |
+| 18 Aug 2026 | list_expired_verification_documents, mark_verification_document_purged, verification_documents_referenced | reader, writer, reader | Verification document purge job; server only |
+| 28 Aug 2026 | get_publication_stats | reader | None recorded |
+| 31 Aug 2026 | validate_tour_story_blocks | trigger | None recorded |
+| 10 Sep 2026 | get_courses_by_round_volume, get_stroke_index_verdict | readers | None recorded |
+| After 18 Sep 2026 (chat only) | try_acquire_orchestrator_lock, release_orchestrator_lock | writers | Scheduler lock; server only |
+| After 18 Sep 2026 (chat only) | validate_amateur_story_blocks | trigger | None recorded |
+| Addendum 15 | queue_due_notifications | writer | Scheduled release of held notices; server only |
+| Dec 2026 | whs_vault_secret_exists | reader | Password-deletion retry; server only |
+| 16 Dec 2026 | legal_documents_record_version, legal_document_versions_guard | triggers | Version history guard |
+
+(`create_vault_secret` and `update_vault_secret` were closed the same way on 17 Jul 2026 and dropped five minutes
+later in favour of `upsert_internal_fn_secret`.)
+
+Of those 15, about **six are non-trigger writers**. So the saved history accounts for at most six or seven of the
+49. **The other forty-odd were closed by something this repository holds no record of.** Until Ben's listing is
+matched against the table above, how and when they were closed is UNKNOWN, and must be written that way.
+
+### The convention, and why it did not hold
+- Before 17 Jul 2026 no saved statement removes execute from signed-in members on any function. Earlier
+  statements remove it from PUBLIC or from anon only (two functions, `capture_leaderboard_snapshot` and
+  `check_email_exists`, were revoked from PUBLIC alone, which the direct grants to anon and authenticated make
+  ineffective if the defaults are as believed).
+- From 17 Jul 2026 a pattern appears: a function meant only for a server job is closed to all three and granted
+  to the service key. It was first written for the vault secret wrappers and repeated for the verification jobs.
+- It was only ever applied to a new function at the moment it was written, by whoever wrote it, when they
+  thought of it. It was never written down as a rule, never applied backwards to existing server-only functions,
+  and nothing checked for it. The functions closed today (the msg_ family, gam_reset_user,
+  queue_push_notification and the rest) are the same kind and simply predate or missed it.
+- So the honest reading is not a convention that lapsed but one that was never made a rule: an author habit from
+  July 2026 on. That supports the fix already proposed above: change the defaults and add the creation backstop,
+  so closure does not depend on anyone remembering.
