@@ -1,0 +1,10 @@
+--- a/src/test/brief215.test.tsx
++++ b/src/test/brief215.test.tsx
+@@ -154,7 +154,6 @@
+     f.course = payload({ pros: [], viewer: viewer({ can_ask: true }) }); section(); await waitFor(() => expect(node('[data-course-pros]').getAttribute('data-course-pros')).toBe('card'));
+     expect(text('.cp86-title')).toBe('Pros at Moortown'); expect(q('[data-course-pros-lead]')).toBeNull(); expect(q('[data-cp86-meta]')).toBeNull(); expect(q('[data-team-person-row]')).toBeNull(); expect(node('[data-pro-card="ask"]')).toBeTruthy();
+   });
+-  it('1f: loading is the head and two shimmer rows with no lead', () => { f.courseHeld = true; section(); expect(node('[data-course-pros]').getAttribute('data-course-pros')).toBe('loading'); expect(document.querySelectorAll('.pc215-shell-row')).toHaveLength(2); expect(q('[data-course-pros-lead]')).toBeNull(); expect(text('.cp86-title')).toBe('Pros at Moortown'); });
+   it('1g: renders nothing on error', async () => { f.courseError = true; const view = section(); await waitFor(() => expect(called('get_course_club_pros')).toHaveLength(1)); await waitFor(() => expect(q('[data-course-pros]')).toBeNull()); expect(view.container.querySelector('section')).toBeNull(); });
+   it.each<[string, Partial<CourseClubPros>]>([['no pros and no card', { pros: [], viewer: viewer() }], ['no pros and a guest', { pros: [] }], ['no business', { business: null }]])('1g: renders nothing with %s', async (_n, over) => { f.course = payload(over); const view = section(); await waitFor(() => expect(q('[data-course-pros]')).toBeNull()); expect(view.container.querySelector('section')).toBeNull(); });
+   it('the shared row is the one both the club page and the course section draw', async () => {

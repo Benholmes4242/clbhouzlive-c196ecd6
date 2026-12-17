@@ -407,7 +407,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   // ------- Left visual -------
   let leftVisual: React.ReactNode = null;
   if (isProfileInvite || (clubProType && clubProUsesLogo(clubProType))) {
-    leftVisual = <ProfileInviteLogo name={data.business_name || 'Business'} url={data.business_logo_url} />;
+    leftVisual = <ProfileInviteLogo name={data.business_name || 'Business'} url={data.business_logo_url} businessId={data.business_id} />;
   } else if (isTour) {
     leftVisual = <div data-testid="activity-tour-tile" style={{width:40,height:40,borderRadius:12,background:ACT.GREEN_SOFT,color:ACT.GREEN,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><TrophyIcon width={18} height={18} aria-hidden /></div>;
   } else if (spec.left === 'tile' && spec.tile) {

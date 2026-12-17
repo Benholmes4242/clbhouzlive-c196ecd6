@@ -29,6 +29,8 @@ export function ProClubKicker({ club, proKind, proTour }: { club: ProClub; proKi
 export function ProClubKickerSlot({ userId, proKind, proTour, fallback }: { userId: string; proKind: string | null | undefined; proTour?: string | null; fallback: string }) {
   const query = useProClub(userId, true);
   if (!query.isError && query.data) return <ProClubKicker club={query.data} proKind={proKind} proTour={proTour} />;
-  if (query.isPending && fallback) return <span style={{ visibility: 'hidden' }} data-pro-club-kicker-reserve>{fallback}</span>;
+  /* Brief 215c: with no fallback line (a tour pro with no tour and no home club)
+     the line is still reserved, so the hero never moves when the club arrives. */
+  if (query.isPending) return <span style={{ visibility: 'hidden' }} data-pro-club-kicker-reserve>{fallback || 'Pro at'}</span>;
   return <>{fallback}</>;
 }

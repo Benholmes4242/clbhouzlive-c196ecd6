@@ -2,8 +2,10 @@ import { useNavigate } from 'react-router-dom';
 import { useMyProfileListings, useProfilePersonWrite } from './hooks';
 import { toast } from '@/lib/toast';
 import { getInitialsFromName } from '@/lib/avatarFallback';
+import { clubLogoFallbackStyle } from '@/features/business/proClub/ClubLogoFallback';
 import './profilePeople.css';
-export function ProfileInviteLogo({ name, url }: { name: string; url?: string }) { return <div className="pp116-avatar pp116-logo" data-profile-invite-logo>{url ? <img src={url} alt="" /> : getInitialsFromName(name)}</div>; }
+/** Brief 215c: with no logo, initials on the standard dark fallback fill keyed on the business id. */
+export function ProfileInviteLogo({ name, url, businessId }: { name: string; url?: string; businessId?: string }) { return <div className="pp116-avatar pp116-logo" data-profile-invite-logo style={url ? undefined : clubLogoFallbackStyle(businessId)}>{url ? <img src={url} alt="" /> : getInitialsFromName(name)}</div>; }
 /** Brief 215: `pro` is the notification's data.pro, set when a golf club invites a verified pro. */
 export function ProfileInviteBody({ name, title, pro }: { name: string; title?: string; pro?: boolean }) { return <span className="pp116-invite-body"><b>{name}</b> {pro ? 'wants to list you' : 'wants to show you on their profile'}{title ? <> as <b>{title}</b></> : null}.</span>; }
 export function ProfileInviteActivity({ personId, time, pro }: { personId?: string; time: string; pro?: boolean }) {

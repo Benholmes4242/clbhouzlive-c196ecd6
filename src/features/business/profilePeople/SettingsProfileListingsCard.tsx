@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast';
 import { askAgainDay } from '@/features/business/proClub/dates';
 import { FindYourClubSheet } from '@/features/business/proClub/FindYourClubSheet';
 import { proClubErrorCode } from '@/features/business/proClub/api';
+import { clubLogoFallbackStyle } from '@/features/business/proClub/ClubLogoFallback';
 import '@/features/business/proClub/proClub.css';
 import { useMyProfileListings, useProfilePersonWrite } from './hooks';
 import type { ProfileListing } from './api';
@@ -44,7 +45,7 @@ export function SettingsProfileListingsCard({ proKind = null }: { proKind?: stri
   if (!rows.length && !proKind) return null;
   return <section className="pp116-settings" data-profile-listings><small>ON CLUB AND BUSINESS PROFILES</small><h3>Where you're shown</h3><p>Clubs and businesses that show you on their profile. You have no access to them, and you can remove yourself any time.</p>
     {rows.map(({ p, state }) => <div className="pp116-row" key={p.id} data-profile-listing={p.id} data-listing-state={state} onClick={() => navigate(`/business/${p.slug || p.business_id}`)}>
-      <button type="button" className="pp116-avatar pp116-logo" aria-label={`View ${p.name}`} onClick={() => navigate(`/business/${p.slug || p.business_id}`)}>{p.logo_url ? <img src={p.logo_url} alt="" /> : getInitialsFromName(p.name)}</button>
+      <button type="button" className="pp116-avatar pp116-logo" aria-label={`View ${p.name}`} style={p.logo_url ? undefined : clubLogoFallbackStyle(p.business_id)} onClick={() => navigate(`/business/${p.slug || p.business_id}`)}>{p.logo_url ? <img src={p.logo_url} alt="" /> : getInitialsFromName(p.name)}</button>
       <button type="button" className="pp116-person" onClick={() => navigate(`/business/${p.slug || p.business_id}`)}><b>{p.name}</b><p>{listingLine(p, state)}</p></button>
       {state !== 'declined' && <button type="button" className="pc215-pill" data-solid={state === 'invited' ? '' : undefined} data-accept={state === 'invited' || undefined} disabled={write.isPending}
         onClick={e => { e.stopPropagation(); if (state === 'invited') void save(p, true); else if (state === 'asked') void cancel(p); else setRemove(p); }}>{state === 'invited' ? 'Accept' : state === 'asked' ? 'Cancel' : 'Remove'}</button>}

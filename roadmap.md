@@ -1,3 +1,8 @@
+# Brief 215c — pros and clubs, finishing touches
+- [x] §1 no loading section, §2 logo fallback, §3 Find your club states, §4 hero line reserved; 11 new checks.
+- [ ] Four shards, each committed; reconcile against the 215b run (15,249 / 1,186).
+- [ ] Waits on Ben: .lovable/reviews/brief215c/proposed-test-edits.diff (delete old 1f check) and the 215b diff.
+
 # Brief 215b — two same-moment fixes
 - [x] §0 cancel_club_pro_request confirmed in the live schema types.
 - [x] §1 Cancel uses the new function; §2 refresh on refusal; 8 new checks.

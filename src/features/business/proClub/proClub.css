@@ -9,8 +9,6 @@
 .pc215-foot-mini img { width:100%; height:100%; object-fit:cover; }
 .pc215-foot-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pc215-foot-end { flex:none; margin-left:auto; color:var(--pc215-dim); white-space:nowrap; }
-.pc215-shell-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--pc215-rule); }
-.pc215-shell-row:first-child { border-top:0; }
 .pc215-bone { display:block; background:var(--pc215-bone); border-radius:6px; }
 
 /* Ask, waiting and declined cards */
@@ -53,7 +51,11 @@
 .pc215-club-text b { display:block; font-size:14px; font-weight:700; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pc215-club-text span { display:block; margin-top:2px; font-size:12px; line-height:1.38; color:rgba(248,250,252,.62); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pc215-chev { flex:none; color:var(--pc215-low); font-size:16px; }
-.pc215-find-list { min-height:120px; }
+/* Brief 215c (mock 4e, 4f): searching, no match and failed sit where the rows would. */
+.pc215-find-bones { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--pc215-edge); }
+.pc215-find-bones:first-child { margin-top:10px; border-top:0; padding-top:8px; }
+.pc215-find-none { margin:14px 0 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.62); overflow-wrap:anywhere; }
+.pc215-find-failed { margin-top:14px; }
 
 /* Activity */
 .pc215-act { margin-top:3px; }

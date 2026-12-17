@@ -41,6 +41,8 @@ vi.mock('@/components/profile/hooks/useClubCoverPhoto', () => ({ useClubCoverPho
 vi.mock('@/hooks/useUserTopTenCourses', () => ({ useUserTopTenCourses: () => ({ topTen: [] }) }));
 vi.mock('@/hooks/useBusinessTeamActivity', () => ({ useBusinessTeamActivity: () => ({ isSuccess: true, data: null }) }));
 vi.mock('@/components/business/useResendInvite', () => ({ useResendInvite: () => ({ resend: vi.fn(), resending: {} }) }));
+/* Brief 215c: the real module, with the fill observed (jsdom drops a gradient from an inline style). */
+vi.mock('@/lib/avatarFallback', async importOriginal => { const real = await importOriginal<typeof import('@/lib/avatarFallback')>(); return { ...real, avatarFallbackFill: vi.fn(real.avatarFallbackFill) }; });
 
 import { CourseProsSection, proRowSub } from '@/components/courses/course-detail/CourseProsSection';
 import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
@@ -48,6 +50,8 @@ import { AskToBeListedSheet } from '@/features/business/proClub/AskToBeListedShe
 import { ClubProViewerCard } from '@/features/business/proClub/ClubProViewerCard';
 import { ProRequestRows } from '@/features/business/proClub/ProRequestRows';
 import { clubStateSuffix } from '@/features/business/proClub/FindYourClubSheet';
+import { FindYourClubSheet } from '@/features/business/proClub/FindYourClubSheet';
+import { AVATAR_FALLBACK_INK, avatarFallbackFill } from '@/lib/avatarFallback';
 import { askAgainDay, sentDay } from '@/features/business/proClub/dates';
 import { TeamNeedsYouCard } from '@/components/business/TeamNeedsYouCard';
 import { ProfileOnlySection } from '@/features/business/profilePeople/ProfileOnlySection';
@@ -358,5 +362,69 @@ describe('Brief 215b: two people acting at the same moment', () => {
     await waitFor(() => expect(called('get_course_club_pros')).toHaveLength(1)); await waitFor(() => expect(called('get_my_profile_listings')).toHaveLength(1));
     f.writeError = { message: 'not_pending' }; fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(called('get_course_club_pros').length).toBeGreaterThan(1)); await waitFor(() => expect(called('get_my_profile_listings').length).toBeGreaterThan(1)); expect(f.error).not.toHaveBeenCalled();
+  });
+});
+
+describe('Brief 215c: finishing touches', () => {
+  const ink = () => { const probe = document.createElement('span'); probe.style.color = AVATAR_FALLBACK_INK; return probe.style.color; };
+  /* jsdom drops the gradient itself, so the fill is proven by the call keyed on the business id and by its ink on the tile. */
+  const onFallback = (el: HTMLElement, key = 'biz') => { expect(vi.mocked(avatarFallbackFill)).toHaveBeenCalledWith(key); expect(ink()).not.toBe(''); expect(el.style.color).toBe(ink()); expect(el.querySelector('img')).toBeNull(); };
+  const noPaleTile = () => expect([...document.querySelectorAll<HTMLElement>('[style]')].filter(el => /f4f4f2|244,\s*244,\s*242/i.test(el.getAttribute('style') ?? ''))).toHaveLength(0);
+  const clubRow = (over: Record<string, unknown> = {}) => ({ business_id: 'biz', name: 'Moortown Golf Club', slug: 'moortown', logo_url: null, city: 'Leeds', region: null, viewer: viewer({ can_ask: true }), ...over });
+  const searching = (answer: () => unknown) => f.rpc.mockImplementation(async (name: string) => name === 'search_clubs_for_pro' ? answer() : { data: [], error: null });
+  const find = () => { mount(<FindYourClubSheet open onClose={vi.fn()} proKind="teaching_pro" />); return screen.getByRole('textbox', { name: 'Search golf clubs' }) as HTMLInputElement; };
+  const type = (input: HTMLInputElement, value: string) => fireEvent.change(input, { target: { value } });
+  const findState = () => q('[data-pro-find-state]')?.getAttribute('data-pro-find-state') ?? null;
+  const NOTE = 'Not here? Your club needs a club page on clbhouz before it can list you.';
+
+  it('the course section renders nothing while loading: no head, no shimmer rows', async () => {
+    f.courseHeld = true; const view = section(); await waitFor(() => expect(called('get_course_club_pros')).toHaveLength(1));
+    expect(q('[data-course-pros]')).toBeNull(); expect(view.container.querySelector('section')).toBeNull(); expect(q('.cp86-title')).toBeNull(); expect(q('.pc215-shell-row')).toBeNull(); expect(q('.pc215-bone')).toBeNull();
+    const css = readFileSync('src/features/business/proClub/proClub.css', 'utf8'); expect(css).not.toContain('pc215-shell-row');
+  });
+  it('no logo, course page footer: initials on avatarFallbackFill(business id)', async () => {
+    section(); const mini = await waitFor(() => node('[data-course-pros-club] .pc215-foot-mini')); expect(mini.textContent).toBe('MC'); onFallback(mini); noPaleTile();
+  });
+  it('no logo, Find your club row: initials on avatarFallbackFill(business id)', async () => {
+    searching(() => ({ data: [clubRow()], error: null })); type(find(), 'Moor'); const logo = await waitFor(() => node('[data-pro-club-result="biz"] .pc215-logo')); expect(logo.textContent).toBe('MC'); onFallback(logo); noPaleTile();
+  });
+  it('no logo, Activity row from a club: initials on avatarFallbackFill(business id)', () => {
+    activity(notif('club_pro_approved', { business_logo_url: undefined })); const logo = node('[data-profile-invite-logo]'); expect(logo.textContent).toBe('MC'); onFallback(logo); noPaleTile();
+  });
+  it('no logo, Settings "Where you\'re shown" row: initials on avatarFallbackFill(business id)', async () => {
+    f.mine = [mine()]; mount(<SettingsProfileListingsCard />); const logo = await waitFor(() => node('[data-profile-listing="p1"] .pp116-logo')); expect(logo.textContent).toBe('MC'); onFallback(logo); noPaleTile();
+  });
+  it('a real logo image is unchanged in all four places, with no fallback fill', async () => {
+    f.course = payload({ business: { ...BUSINESS, logo_url: '/logo.png' } }); f.mine = [mine({ logo_url: '/logo.png' })]; searching(() => ({ data: [clubRow({ logo_url: '/logo.png' })], error: null }));
+    f.rpc.mockImplementation(async (name: string) => name === 'search_clubs_for_pro' ? { data: [clubRow({ logo_url: '/logo.png' })], error: null } : name === 'get_course_club_pros' ? { data: f.course, error: null } : name === 'get_my_profile_listings' ? { data: f.mine, error: null } : { data: [], error: null });
+    mount(<><CourseProsSection courseId="c1" courseName="Moortown Golf Club" hasClubPage /><SettingsProfileListingsCard /><LedgerRow row={notif('club_pro_approved')} onMarkRead={vi.fn()} onLongPress={vi.fn()} /><FindYourClubSheet open onClose={vi.fn()} proKind="teaching_pro" /></>);
+    type(screen.getByRole('textbox', { name: 'Search golf clubs' }) as HTMLInputElement, 'Moor');
+    for (const selector of ['[data-course-pros-club] .pc215-foot-mini', '[data-pro-club-result="biz"] .pc215-logo', '[data-profile-invite-logo]', '[data-profile-listing="p1"] .pp116-logo']) { const tile = await waitFor(() => node(selector)); expect(tile.querySelector('img')?.getAttribute('src')).toBe('/logo.png'); expect(tile.style.color).toBe(''); expect(tile.textContent).toBe(''); }
+    expect(vi.mocked(avatarFallbackFill)).not.toHaveBeenCalledWith('biz');
+  });
+  it('Find your club, under 2 characters: the field and the footer note only', async () => {
+    searching(() => ({ data: [clubRow()], error: null })); const input = find(); expect(findState()).toBeNull(); type(input, 'M'); await new Promise(resolve => setTimeout(resolve, 320));
+    expect(findState()).toBeNull(); expect(called('search_clubs_for_pro')).toHaveLength(0); expect(q('[data-pro-club-result]')).toBeNull(); expect(q('.pc215-bone')).toBeNull(); expect(screen.getByText(NOTE)).toBeTruthy(); expect(input.value).toBe('M');
+  });
+  it('Find your club, searching: two shimmer rows in the list\'s place', async () => {
+    searching(() => new Promise(() => {})); type(find(), 'Moor'); expect(findState()).toBe('searching');
+    await waitFor(() => expect(called('search_clubs_for_pro')).toHaveLength(1)); expect(findState()).toBe('searching');
+    const rows = [...document.querySelectorAll('.pc215-find-bones')]; expect(rows).toHaveLength(2);
+    for (const row of rows) { const bones = [...row.querySelectorAll<HTMLElement>('.pc215-bone')]; expect(bones).toHaveLength(3); expect(bones[0].style.width).toBe('40px'); expect(bones[0].style.height).toBe('40px'); expect(bones[0].style.borderRadius).toBe('13px'); }
+    expect(q('[data-pro-club-result]')).toBeNull(); expect(screen.getByText(NOTE)).toBeTruthy();
+  });
+  it('Find your club, no match: one line with the typed text', async () => {
+    searching(() => ({ data: [], error: null })); type(find(), 'Wentwortth'); await waitFor(() => expect(findState()).toBe('none'));
+    expect(text('[data-pro-find-state="none"]')).toBe('No golf clubs on clbhouz match "Wentwortth".'); expect(document.querySelectorAll('[data-pro-find-state]')).toHaveLength(1); expect(q('.pc215-bone')).toBeNull();
+    const rule = /\.pc215-find-none \{([^}]*)\}/.exec(readFileSync('src/features/business/proClub/proClub.css', 'utf8'))?.[1] ?? ''; expect(rule).toContain('font-size:13px'); expect(rule).toContain('color:rgba(248,250,252,.62)');
+  });
+  it('Find your club, failed: "Couldn\'t search. Try again." in the error red, with the text kept', async () => {
+    searching(() => ({ data: null, error: { message: 'boom' } })); const input = find(); type(input, 'Moor'); await waitFor(() => expect(findState()).toBe('failed'));
+    const line = node('[data-pro-find-state="failed"]'); expect(line.textContent).toBe("Couldn't search. Try again."); expect(line.classList.contains('pc215-errl')).toBe(true); expect(input.value).toBe('Moor'); expect(q('[data-pro-club-result]')).toBeNull(); expect(screen.getByText(NOTE)).toBeTruthy();
+  });
+  it('the hero reserves its line while loading with an empty fallback', () => {
+    f.rpc.mockImplementation(() => new Promise(() => {}));
+    mount(<ProfileHero userId="alfie" displayName="Alfie Hayes" isSelf={false} indexValue={null} onStatTap={vi.fn()} proMember={{ user_id: 'alfie', pro_kind: 'tour_pro', pro_tour: null, pro_tour_code: null, pro_club: null, pro_player_id: null } as unknown as ProMember} />);
+    const reserve = node('[data-pro-club-kicker-reserve]'); expect(reserve.textContent).toBe('Pro at'); expect(reserve.style.visibility).toBe('hidden'); expect(q('[data-pro-club-link]')).toBeNull();
   });
 });
