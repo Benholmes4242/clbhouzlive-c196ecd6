@@ -1,7 +1,7 @@
 # Brief 215b — two same-moment fixes
 - [x] §0 cancel_club_pro_request confirmed in the live schema types.
 - [x] §1 Cancel uses the new function; §2 refresh on refusal; 8 new checks.
-- [ ] Four shards, each committed; reconcile against 15,241 / 1,186.
+- [x] Four shards, each committed; 15,249 / 1,186, 16 failing (14 consent + 2 old Cancel assertions).
 - [ ] Waits on Ben: approval of .lovable/reviews/brief215b/proposed-test-edits.diff (2 old Cancel assertions).
 
 # Brief 215 — approved test ruling
