@@ -20,14 +20,13 @@ export interface ClubProViewer {
   on_team: boolean;
   can_ask: boolean;
   listing: ClubProListing | null;
-  /* Brief 216. normalizeViewer always sets these three; they are optional in the type only so
-     fixtures written before Brief 216 still compile. Absent reads as null / false. */
+  /* Brief 216. These three are always set by normalizeViewer. */
   /** Brief 216: is the viewer's own team row shown publicly; null when they are not on this team. */
-  team_shown?: boolean | null;
+  team_shown: boolean | null;
   /** Their team job title, trimmed; null when they have none. */
-  team_title?: string | null;
+  team_title: string | null;
   /** Verified pro on this golf club's team whose team row is hidden. Never true with can_ask. */
-  can_show?: boolean;
+  can_show: boolean;
 }
 export interface ClubProRow {
   user_id: string;

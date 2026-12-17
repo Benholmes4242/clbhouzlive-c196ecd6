@@ -70,7 +70,7 @@ const PROS = [
   { user_id: 'jess', display_name: 'Jess Hall', username: 'jess', profile_photo_url: null, job_title: 'Teaching Professional', pro_kind: 'teaching_pro', pro_tour: null, source: 'listing' },
   { user_id: 'alfie', display_name: 'Alfie Hayes', username: 'alfie', profile_photo_url: null, job_title: 'Touring Professional', pro_kind: 'tour_pro', pro_tour: 'DP World Tour', source: 'listing' },
 ];
-const viewer = (over: Partial<ClubProViewer> = {}): ClubProViewer => ({ is_pro: true, pro_kind: 'teaching_pro', on_team: false, can_ask: false, listing: null, ...over });
+const viewer = (over: Partial<ClubProViewer> = {}): ClubProViewer => ({ is_pro: true, pro_kind: 'teaching_pro', on_team: false, can_ask: false, listing: null, team_shown: null, team_title: null, can_show: false, ...over });
 const listingOf = (over: Partial<NonNullable<ClubProViewer['listing']>>) => ({ id: 'l1', status: 'pending' as const, asked_by: 'person' as const, job_title: 'Head Professional', created_at: '2026-12-16T23:30:00Z', ask_again_from: null, ...over });
 const payload = (over: Partial<CourseClubPros> = {}): CourseClubPros => ({ business: BUSINESS, pros: PROS, viewer: null, ...over });
 const person = (over: Partial<ProfilePerson> = {}): ProfilePerson => ({ id: 'p1', user_id: 'mark', display_name: 'Mark Pritchard', username: 'mark', profile_photo_url: null, job_title: 'Head Professional', status: 'pending', created_at: '2026-12-17T09:00:00Z', responded_at: null, asked_by: 'person', is_pro: true, pro_kind: 'teaching_pro', responded_by: null, responded_by_name: null, can_edit: true, ...over });
