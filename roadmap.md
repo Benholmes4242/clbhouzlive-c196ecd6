@@ -1,7 +1,7 @@
 # Brief 215 — approved test ruling
 - [x] Apply the approved brief168.test.tsx diff exactly; no other test changes.
-- [ ] Run four sequential shards, save this run under before-edits/, and commit each result before the next.
-- [ ] Reconcile totals and case names; only the 14 separately held consent failures are accepted.
+- [x] Four sequential shards saved under before-edits/, each committed before the next.
+- [x] Reconciled 15,241 / 1,186 / 14 failing, all permitted consent checks; brief168 and all 73 brief215 checks pass. Report and every added case name saved.
 
 # Brief 212 — remove LIV from the app
 - [x] Built §1–§3, brief212.test.tsx (27), functions deployed. Suite 15,021 / 1,178, 5 failing (expected LIV checks).
