@@ -24176,6 +24176,10 @@ export type Database = {
         Args: { p_business: string; p_user: string }
         Returns: boolean
       }
+      _pcl_lock: {
+        Args: { p_business: string; p_person: string }
+        Returns: undefined
+      }
       _pcl_notify_inviter: { Args: { p_row: string }; Returns: undefined }
       _pcl_notify_pro: {
         Args: { p_accepted: boolean; p_row: string }
@@ -24896,6 +24900,7 @@ export type Database = {
         Args: { p_owner_user_id: string; p_viewer_user_id: string }
         Returns: boolean
       }
+      cancel_club_pro_request: { Args: { p_id: string }; Returns: undefined }
       cancel_coach_dates: { Args: { p_link_id: string }; Returns: Json }
       cancel_coach_request: { Args: { p_link_id: string }; Returns: Json }
       cancel_coach_suggestion: { Args: { p_link_id: string }; Returns: Json }
