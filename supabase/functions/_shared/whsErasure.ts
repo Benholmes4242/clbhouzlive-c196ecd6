@@ -32,6 +32,7 @@
 // rest, and the report says which.
 
 import type { RebuildReason } from './rebuildReason.ts';
+import { removeShareCardsForDeletedPosts } from './shareCardRemoval.ts';
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -198,6 +199,10 @@ export async function eraseRoundDerived(db: Db, scope: ErasureScope, report: Era
     return n;
   });
   await step(report, 'round_posts', () => deleteIn(db, 'posts', 'id', postIds));
+  // The round's public share card names the member, the course and the score.
+  // It goes with its post, and only once that post is really gone.
+  await step(report, 'round_share_cards', async () =>
+    (await removeShareCardsForDeletedPosts(db, postIds, 'erasure')).removed.length);
   await step(report, 'round_post_drafts', () => deleteIn(db, 'post_drafts', 'attached_score_id', scoreIds));
 
   // Notices that point at a round, in anyone's Activity (Ben, 16 Dec 2026): the

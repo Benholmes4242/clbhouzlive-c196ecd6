@@ -18,6 +18,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsFor } from '../_shared/cors.ts';
 import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
 import { eraseHandicapData } from '../_shared/whsErasure.ts';
+import { removeShareCardsForDeletedPosts } from '../_shared/shareCardRemoval.ts';
 
 export const FUNCTION_VERSION = '2026-08-29T04:43:00Z-v6-verify-auth-delete';
 
@@ -327,6 +328,11 @@ Deno.serve(async (req) => {
       }
       const { count } = await admin.from('posts').delete({ count: 'exact' }).eq('user_id', targetId);
       results.posts = { deleted: count ?? 0 };
+      // Public round share cards go with their posts, once the posts are gone.
+      if (postIds.length) {
+        const cards = await removeShareCardsForDeletedPosts(admin, postIds, 'account-deletion');
+        results.round_share_cards = { deleted: cards.removed.length, ...(cards.errors.length ? { error: cards.errors.join('; ') } : {}) };
+      }
     } catch (e) { results.posts = { deleted: 0, error: String(e) }; }
 
     // Comments authored by user (anywhere). Triggers keep comment_count coherent.

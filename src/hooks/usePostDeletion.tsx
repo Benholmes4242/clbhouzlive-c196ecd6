@@ -91,6 +91,14 @@ export const usePostDeletion = () => {
         });
       }
 
+      // 4. The post's public round share card goes with it. The server re-reads
+      //    the post and removes the card only once the post is really gone.
+      void Promise.resolve(
+        supabase.functions.invoke('remove-post-share-card', { body: { postIds: [postId] } }),
+      ).catch((err) => {
+        console.warn('[usePostDeletion] Failed to remove share card:', err);
+      });
+
       // Show delete toast
       showToast("Post deleted");
 

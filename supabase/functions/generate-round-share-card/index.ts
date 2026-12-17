@@ -18,8 +18,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { renderRoundCardPng, type RoundCardData } from './card.ts';
+import { SHARE_CARD_BUCKET, shareCardPath } from '../_shared/shareCardRemoval.ts';
 
-const BUCKET = 'share-cards';
+const BUCKET = SHARE_CARD_BUCKET;
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
@@ -33,7 +34,7 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const cardPath = (postId: string) => 'round/' + postId + '.png';
+const cardPath = shareCardPath;
 
 interface RoundPost {
   post_id: string;

@@ -300,3 +300,6 @@ verify_jwt = false
 
 [functions.message-media-sweep]
 verify_jwt = false
+
+[functions.remove-post-share-card]
+verify_jwt = false
