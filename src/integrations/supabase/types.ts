@@ -1984,33 +1984,39 @@ export type Database = {
       }
       business_profile_people: {
         Row: {
+          asked_by: string
           business_id: string
           created_at: string
           id: string
           invited_by: string | null
           job_title: string | null
           responded_at: string | null
+          responded_by: string | null
           status: string
           user_profile_id: string
         }
         ComputedFields: never
         Insert: {
+          asked_by?: string
           business_id: string
           created_at?: string
           id?: string
           invited_by?: string | null
           job_title?: string | null
           responded_at?: string | null
+          responded_by?: string | null
           status?: string
           user_profile_id: string
         }
         Update: {
+          asked_by?: string
           business_id?: string
           created_at?: string
           id?: string
           invited_by?: string | null
           job_title?: string | null
           responded_at?: string | null
+          responded_by?: string | null
           status?: string
           user_profile_id?: string
         }
@@ -2060,6 +2066,48 @@ export type Database = {
           {
             foreignKeyName: "business_profile_people_invited_by_fkey"
             columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_profile_people_responded_by_fkey"
+            columns: ["responded_by"]
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
@@ -24088,6 +24136,29 @@ export type Database = {
     }
     Functions: {
       _get_user_friend_set: { Args: { p_user_id: string }; Returns: string[] }
+      _pcl_again: { Args: { p_answered: string }; Returns: string }
+      _pcl_can_handle: {
+        Args: { p_business: string; p_person: string }
+        Returns: boolean
+      }
+      _pcl_cooling: {
+        Args: { p_answered: string; p_asked_by: string; p_status: string }
+        Returns: boolean
+      }
+      _pcl_is_club: { Args: { p_business: string }; Returns: boolean }
+      _pcl_is_pro: { Args: { p_user: string }; Returns: boolean }
+      _pcl_is_team: {
+        Args: { p_business: string; p_user: string }
+        Returns: boolean
+      }
+      _pcl_notify_inviter: { Args: { p_row: string }; Returns: undefined }
+      _pcl_notify_pro: {
+        Args: { p_accepted: boolean; p_row: string }
+        Returns: undefined
+      }
+      _pcl_notify_team: { Args: { p_row: string }; Returns: undefined }
+      _pcl_pros: { Args: { p_business: string }; Returns: Json }
+      _pcl_viewer: { Args: { p_business: string }; Returns: Json }
       _played_course_pairs: {
         Args: { p_user_id?: string }
         Returns: {
@@ -26225,6 +26296,7 @@ export type Database = {
           username: string
         }[]
       }
+      get_club_pro_ask_state: { Args: { p_business_id: string }; Returns: Json }
       get_coach_golfers: {
         Args: { p_business_id?: string; p_coach_user_id?: string }
         Returns: Json
@@ -26344,6 +26416,7 @@ export type Database = {
           rounds: number
         }[]
       }
+      get_course_club_pros: { Args: { p_course_id: string }; Returns: Json }
       get_course_countries: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -28724,6 +28797,7 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number; p_pro_id: string }
         Returns: Json
       }
+      get_pro_club: { Args: { p_user_id: string }; Returns: Json }
       get_pro_clubhouse: { Args: { p_pro_id: string }; Returns: Json }
       get_pro_hole_data_queue: {
         Args: Record<PropertyKey, never>
@@ -32065,6 +32139,10 @@ export type Database = {
         Args: { p_club_name: string; p_manager_email?: string }
         Returns: string
       }
+      request_club_pro: {
+        Args: { p_business_id: string; p_job_title: string }
+        Returns: Json
+      }
       request_course_claim: {
         Args: {
           _business_id: string
@@ -32141,6 +32219,10 @@ export type Database = {
       }
       resolve_whs_course_effective: {
         Args: { p_country?: string; p_name: string }
+        Returns: string
+      }
+      respond_club_pro_request: {
+        Args: { p_accept: boolean; p_id: string }
         Returns: string
       }
       respond_coach_dates: {
@@ -32227,6 +32309,7 @@ export type Database = {
         Args: { p_media_id: string; p_poster_url?: string }
         Returns: boolean
       }
+      search_clubs_for_pro: { Args: { p_query: string }; Returns: Json }
       search_coaches: {
         Args: { p_query: string }
         Returns: {

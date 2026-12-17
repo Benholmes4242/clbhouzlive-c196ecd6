@@ -57,7 +57,8 @@ interface Props {
   badgeUserId?: string;
   /** Brief 110: explicit business verification bypasses the personal tick lookup. */
   verified?: boolean;
-  subline: string | null;
+  /** Text, or a node when part of the line is a link (Brief 215: a pro's club). */
+  subline: React.ReactNode;
   afterSubline?: React.ReactNode;
   onAddHomeClub?: () => void;
   addHomeClubLabel?: string;

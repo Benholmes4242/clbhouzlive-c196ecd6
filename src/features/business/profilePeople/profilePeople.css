@@ -48,3 +48,5 @@
 .pp116-new { color:var(--pp116-muted); }
 .pp116-section .pp116-avatar { background:var(--pp116-avatar); }
 .pp116-settings .pp116-row { padding:11px 0; }
+/* Brief 215: a verified pro's row carries the app's PRO badge in place of the Profile only tag. */
+.pp116-pro { display:inline-flex; margin-left:6px; vertical-align:middle; }

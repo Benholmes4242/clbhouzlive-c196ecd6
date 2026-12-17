@@ -37,6 +37,7 @@ import { coachActivityMeta113 } from '@/features/coach/coaching108Rules';
 import { streakLabel } from '@/lib/gam/visuals';
 import { reviewScore, rowCourseId } from '../activityFoldRules';
 import { ProfileInviteActivity, ProfileInviteBody, ProfileInviteLogo } from '@/features/business/profilePeople/ProfileInviteActivity';
+import { ClubProBody, ClubProRequestActivity, clubProMeta, clubProUsesLogo, isClubProType } from '@/features/business/proClub/ClubProActivity';
 
 /** AC2 §3: crown and legend rows show the shortened course name (bolded);
  * every other kind keeps the full server name. */
@@ -326,6 +327,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const coachMeta = isCoach ? coachDeclined ? '' : coachActivityMeta141(row.notif_type, row.actor_display_name?.trim() || 'this coach', data) ?? coachActivityMeta113(row.notif_type, row.actor_display_name?.trim() || 'this coach', data, row.actor_kind === 'business' || !!data.business_id) : null;
   const coachFirst = row.actor_display_name?.trim().split(/\s+/)[0] || 'this coach';
   const isProfileInvite = row.notif_type === 'team_profile_invite';
+  /* Brief 215: the four pro listing notices. */
+  const clubProType = isClubProType(row.notif_type) ? row.notif_type : null;
 
   const holdTimer = useRef<number | null>(null);
   const heldRef = useRef(false);
@@ -403,7 +406,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
 
   // ------- Left visual -------
   let leftVisual: React.ReactNode = null;
-  if (isProfileInvite) {
+  if (isProfileInvite || (clubProType && clubProUsesLogo(clubProType))) {
     leftVisual = <ProfileInviteLogo name={data.business_name || 'Business'} url={data.business_logo_url} />;
   } else if (isTour) {
     leftVisual = <div data-testid="activity-tour-tile" style={{width:40,height:40,borderRadius:12,background:ACT.GREEN_SOFT,color:ACT.GREEN,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><TrophyIcon width={18} height={18} aria-hidden /></div>;
@@ -489,7 +492,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   if (isCoach) {
     bodyNode = <CoachActivityBody row={row} viewerId={user?.id} />;
   }
-  if (isProfileInvite) bodyNode = <ProfileInviteBody name={data.business_name || 'Business'} title={data.job_title} />;
+  if (isProfileInvite) bodyNode = <ProfileInviteBody name={data.business_name || 'Business'} title={data.job_title} pro={String(data.pro) === 'true'} />;
+  if (clubProType) bodyNode = <ClubProBody type={clubProType} data={data} actorName={row.actor_display_name?.trim() || row.actor_username || 'A pro'} wrapActor={wrapActor} />;
   if (spec.bold === 'badge_title' && data.badge_title) {
     bodyNode = (
       <>
@@ -579,7 +583,10 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
         >
           {bodyNode}
         </div>
-        {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} /> : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} data-activity-time style={isTour || isCoach ? undefined : { fontSize: 12.5, fontWeight: 400, lineHeight: 1.4, color: ACT.INK_45, marginTop: 3 }}>
+        {isProfileInvite ? <ProfileInviteActivity personId={data.person_id} time={relativeTime(row.created_at)} pro={String(data.pro) === 'true'} />
+          : clubProType === 'club_pro_request' ? <ClubProRequestActivity businessId={data.business_id} personId={data.person_id} time={relativeTime(row.created_at)} />
+          : clubProType ? <div data-activity-time style={{ fontSize: 12.5, fontWeight: 400, lineHeight: 1.4, color: ACT.INK_45, marginTop: 3 }}>{clubProMeta(clubProType, data, relativeTime(row.created_at))}</div>
+          : <div className={isCoach ? 'coach108-activity-meta' : isTour ? 'activity-round-meta' : undefined} data-activity-time style={isTour || isCoach ? undefined : { fontSize: 12.5, fontWeight: 400, lineHeight: 1.4, color: ACT.INK_45, marginTop: 3 }}>
           {isReview && score != null && <>Rated <span data-activity-rating style={{ fontWeight: 700, color: ACT.INK }}>{score.toFixed(1)}</span> · </>}
           {coachDeclined && <CoachDeclinedMeta row={row} viewerId={user?.id} />}{coachMeta != null ? (coachMeta && `${coachMeta}${row.notif_type === 'coach_confirmed' ? '' : ' '}`) : data.status === 'pending' && (coachRequest || coachInvite) && `${coachRequest ? `Confirm if you coach ${coachFirst}.` : `Confirm if ${coachFirst} coaches you.`} · `}{isTour && `${tourShortName} · `}{!(coachMeta && row.notif_type === 'coach_confirmed') && relativeTime(row.created_at)}
         </div>}

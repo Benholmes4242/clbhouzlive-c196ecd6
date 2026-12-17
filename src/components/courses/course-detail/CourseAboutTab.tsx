@@ -21,6 +21,7 @@ import CourseLatelySection from './about/CourseLatelySection';
 import CourseHonoursSection from './about/CourseHonoursSection';
 import DefendsPar from './about/DefendsPar';
 import RecordBook from './about/RecordBook';
+import { CourseProsSection } from './CourseProsSection';
 import WhatPeopleSay from './about/WhatPeopleSay';
 import Photos from './about/Photos';
 import WhereItIs from './about/WhereItIs';
@@ -168,6 +169,10 @@ const CourseAboutTab = ({ course, onTabChange }: CourseAboutTabProps) => {
           courseName={course.name}
           onSeeAll={() => onTabChange?.('legends')}
         />
+
+        {/* Brief 215 — the club's pros, between the record book and Photos. Read
+            only for a course whose club page is claimed; otherwise nothing. */}
+        <CourseProsSection courseId={course.id} courseName={course.name} hasClubPage={!!course.club_id && claimStatus?.state === 'claimed'} />
 
         {/* BRIEF_COURSE_TAB_1A P3.2 — Who plays here is OFF this tab: it counted
             reviewers (course_ratings), never players. WhoPlaysHere.tsx stays on disk. */}

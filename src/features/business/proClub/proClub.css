@@ -1,0 +1,81 @@
+/* Brief 215: pros and their clubs. Values are the signed-off mock's
+   (pro_club_links_mock.html). Press feedback dims and never changes size. */
+:root { --pc215-ink:#F8FAFC; --pc215-soft:rgba(248,250,252,.6); --pc215-sub:rgba(248,250,252,.55); --pc215-dim:rgba(248,250,252,.45); --pc215-low:rgba(248,250,252,.35); --pc215-edge:rgba(255,255,255,.06); --pc215-rule:rgba(255,255,255,.05); --pc215-dash:rgba(255,255,255,.16); --pc215-solid-edge:rgba(255,255,255,.08); --pc215-field:#141418; --pc215-field-edge:rgba(255,255,255,.1); --pc215-logo:#F4F4F2; --pc215-logo-ink:#141418; --pc215-bone:rgba(255,255,255,.06); --pc215-red:#FF8A8A; --pc215-red-edge:rgba(255,107,107,.6); --pc215-green:#3DDC97; --pc215-dark:#0A0A0C; }
+
+/* Course page section */
+.pc215-lead { margin:8px 20px 0; font-size:13px; line-height:1.5; color:var(--pc215-soft); }
+.pc215-foot { display:flex; align-items:center; gap:10px; width:100%; padding:12px 0; border:0; border-top:1px solid var(--pc215-rule); background:transparent; font:inherit; font-size:13px; font-weight:600; color:rgba(248,250,252,.62); text-align:left; min-width:0; }
+.pc215-foot-mini { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; flex:none; width:22px; height:22px; overflow:hidden; border-radius:7px; background:var(--pc215-logo); color:var(--pc215-logo-ink); font-size:8.5px; font-weight:700; }
+.pc215-foot-mini img { width:100%; height:100%; object-fit:cover; }
+.pc215-foot-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc215-foot-end { flex:none; margin-left:auto; color:var(--pc215-dim); white-space:nowrap; }
+.pc215-shell-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--pc215-rule); }
+.pc215-shell-row:first-child { border-top:0; }
+.pc215-bone { display:block; background:var(--pc215-bone); border-radius:6px; }
+
+/* Ask, waiting and declined cards */
+.pc215-ask { margin:10px 16px 0; padding:14px; border-radius:22px; border:1px dashed var(--pc215-dash); color:var(--pc215-ink); min-width:0; }
+.pc215-ask[data-pro-card=waiting], .pc215-ask[data-pro-card=declined] { border-style:solid; border-color:var(--pc215-solid-edge); }
+.pc215-ask-solo { margin-top:14px; }
+.pc215-ask > b { display:block; font-size:14.5px; font-weight:600; overflow-wrap:anywhere; }
+.pc215-ask > p { margin:4px 0 12px; font-size:12.5px; line-height:1.45; color:var(--pc215-soft); overflow-wrap:anywhere; }
+.pc215-btn { display:flex; align-items:center; justify-content:center; width:100%; height:44px; border-radius:14px; border:1px solid var(--pc215-dash); background:rgba(255,255,255,.03); font:inherit; font-size:13.5px; font-weight:600; color:var(--pc215-ink); }
+.pc215-btn[data-solid] { background:var(--pc215-ink); color:var(--pc215-dark); border-color:var(--pc215-ink); }
+.pc215-btn[data-solid]:disabled { background:rgba(248,250,252,.18); border-color:transparent; color:rgba(10,10,12,.55); }
+.pc215-state { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; }
+.pc215-state b { display:block; font-size:14px; font-weight:600; }
+.pc215-state span { display:block; margin-top:3px; font-size:12px; line-height:1.4; color:var(--pc215-sub); overflow-wrap:anywhere; }
+.pc215-pill { flex:none; display:inline-flex; align-items:center; justify-content:center; height:30px; padding:0 12px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:var(--pc215-ink); font:inherit; font-size:12.5px; font-weight:700; line-height:1; white-space:nowrap; }
+.pc215-pill[data-solid] { background:var(--pc215-ink); color:#0B0B0D; border-color:var(--pc215-ink); }
+.pc215-pill:disabled { opacity:.45; }
+
+/* Sheets */
+.pc215-sheet { padding:6px 20px 12px; color:var(--pc215-ink); }
+.pc215-sheet h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.2; overflow-wrap:anywhere; }
+.pc215-sheet-sub { margin:6px 0 16px; font-size:13px; line-height:1.45; color:var(--pc215-soft); overflow-wrap:anywhere; }
+.pc215-label { margin-bottom:8px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--pc215-dim); }
+.pc215-input { display:block; width:100%; height:46px; padding:0 14px; border-radius:14px; background:var(--pc215-field); border:1px solid var(--pc215-field-edge); font:inherit; font-size:15px; color:var(--pc215-ink); caret-color:var(--pc215-ink); outline:none; }
+.pc215-input::placeholder { color:var(--pc215-low); }
+.pc215-input[aria-invalid=true] { border-color:var(--pc215-red-edge); }
+.pc215-errl { margin:8px 0 0; font-size:12.5px; color:var(--pc215-red); }
+.pc215-chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+.pc215-chip { display:inline-flex; align-items:center; height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.12); background:transparent; font:inherit; font-size:12.5px; font-weight:600; color:rgba(248,250,252,.78); }
+.pc215-chip[aria-pressed=true] { background:var(--pc215-ink); color:var(--pc215-dark); border-color:var(--pc215-ink); }
+.pc215-note { margin:16px 0; font-size:12.5px; line-height:1.5; color:var(--pc215-sub); overflow-wrap:anywhere; }
+.pc215-search { display:flex; align-items:center; gap:8px; height:44px; padding:0 14px; border-radius:14px; background:var(--pc215-field); border:1px solid var(--pc215-field-edge); color:var(--pc215-dim); }
+.pc215-search input { flex:1; min-width:0; background:transparent; border:0; outline:none; font:inherit; font-size:15px; color:var(--pc215-ink); caret-color:var(--pc215-ink); }
+.pc215-search input::placeholder { color:var(--pc215-low); }
+.pc215-club-row { display:flex; align-items:center; gap:12px; width:100%; padding:12px 0; border:0; border-top:1px solid var(--pc215-edge); background:transparent; font:inherit; color:var(--pc215-ink); text-align:left; min-width:0; }
+.pc215-club-row:first-of-type { margin-top:10px; border-top:0; padding-top:8px; }
+.pc215-logo { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; flex:none; width:40px; height:40px; overflow:hidden; border-radius:13px; background:var(--pc215-logo); color:var(--pc215-logo-ink); font-size:12.5px; font-weight:700; }
+.pc215-logo img { width:100%; height:100%; object-fit:cover; }
+.pc215-club-text { flex:1; min-width:0; }
+.pc215-club-text b { display:block; font-size:14px; font-weight:700; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc215-club-text span { display:block; margin-top:2px; font-size:12px; line-height:1.38; color:rgba(248,250,252,.62); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc215-chev { flex:none; color:var(--pc215-low); font-size:16px; }
+.pc215-find-list { min-height:120px; }
+
+/* Activity */
+.pc215-act { margin-top:3px; }
+.pc215-act-sub { font-size:12px; color:var(--pc215-dim); }
+.pc215-act-acts { display:flex; gap:8px; margin-top:10px; }
+.pc215-act-done { margin-top:8px; font-size:12.5px; font-weight:600; color:rgba(248,250,252,.62); }
+.pc215-act-done[data-ok] { color:var(--pc215-green); }
+.pc215-act-body { display:block; font-size:14px; line-height:1.45; color:rgba(248,250,252,.78); }
+.pc215-act-body b { color:var(--pc215-ink); font-weight:600; }
+
+/* Team page pro request row: the answer sits under the text, not beside it. */
+.pc215-need-name { display:flex; align-items:center; gap:6px; min-width:0; }
+.pc215-need-name > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc215-need-acts { display:flex; gap:6px; margin-top:10px; }
+.pc215-pro-name { display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:100%; vertical-align:bottom; }
+
+/* Settings */
+.pc215-set-btn { margin-top:12px; }
+
+/* Profile hero: the club is the link, the rest of the line is not a tap target. */
+.pf215-club { padding:0; border:0; background:transparent; font:inherit; letter-spacing:inherit; text-transform:inherit; color:#F8FAFC; text-decoration:none; border-bottom:1px solid rgba(248,250,252,.35); }
+.pf215-gt { margin-left:3px; color:rgba(248,250,252,.55); }
+.pf215-kicker { overflow-wrap:anywhere; white-space:normal; }
+
+.pc215-foot:active, .pc215-btn:active, .pc215-pill:active, .pc215-chip:active, .pc215-club-row:active, .pf215-club:active { opacity:.9; }

@@ -24,6 +24,8 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { HeroPill } from './HeroShell';
 import { ProfileCoverBand } from './ProfileCoverBand';
+import { ProClubKicker } from './ProClubKicker';
+import { useProClub } from '@/features/business/proClub/hooks';
 import { HeroConnectExample } from './HeroConnectExample';
 import { LinkedHandicapNotice } from './LinkedHandicapNotice';
 import { glassLines, heroKicker, heroTiles, slimRows, formatProfileIndex } from '@/lib/profile/profile98Rules';
@@ -166,6 +168,14 @@ export const ProfileHero: React.FC<Props> = ({
   ].filter(Boolean) as Array<{ key: string; node: React.ReactNode }>;
   const socialLine = socialParts.length ? <div className="pf98-social">{socialParts.map((part, index) => <React.Fragment key={part.key}>{index > 0 && <span className="pf98-social-sep">·</span>}{part.node}</React.Fragment>)}</div> : null;
   const kicker = heroKicker({ homeClubName: homeClub?.name, location: region, isSelf, proKind: proMember?.pro_kind, proClub: proMember?.pro_club, proTour: proMember?.pro_tour });
+  /* Brief 215: a verified teaching or tour pro's listed club wins over the typed
+     club. Null or a failed read leaves the kicker exactly as it was; while the
+     read is out the existing line is reserved, hidden, so the hero does not jump. */
+  const listsClub = proMember?.pro_kind === 'teaching_pro' || proMember?.pro_kind === 'tour_pro';
+  const proClubQuery = useProClub(userId, listsClub);
+  const proClub = listsClub && !proClubQuery.isError ? proClubQuery.data ?? null : null;
+  const kickerNode: React.ReactNode = proClub ? <ProClubKicker club={proClub} proKind={proMember?.pro_kind} proTour={proMember?.pro_tour} />
+    : listsClub && proClubQuery.isPending && kicker ? <span style={{ visibility: 'hidden' }} data-pro-club-kicker-reserve>{kicker}</span> : kicker;
 
   const rows = roundsQ.isSuccess ? roundsQ.data ?? [] : [];
   const tiles = heroTiles({
@@ -202,7 +212,7 @@ export const ProfileHero: React.FC<Props> = ({
     <div className="pf98">
       <ProfileCoverBand coverUrl={cover} onAvatarTap={onAvatarTap} displayName={displayName} nameRef={nameRef}
         isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
-        subline={kicker}
+        subline={kickerNode}
         socialLine={socialLine} glass={proGlass ?? glass}
         avatar={<SquircleAvatar size={56} src={avatarUrl ?? undefined} alt={displayName} userId={userId} hideRing className="w-full h-full" />} />
 

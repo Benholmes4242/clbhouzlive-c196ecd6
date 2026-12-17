@@ -38,7 +38,10 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
     types: ['top_ten_update'] },
   { key: 'coaching',     label: 'Coaching',
     sub: 'Coach requests, invites and confirmations',
-    types: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates'] },
+    /* Brief 215: team_profile_invite has no category of its own, so the four
+       pro listing notices sit here, as that brief directs. */
+    types: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates',
+      'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'] },
   { key: 'gamification', label: 'Streaks and achievements',
     sub: 'Levels, streaks, crowns and rate-a-course prompts',
     types: ['legend_earned', 'legend_lost', 'rival_played', 'streak_at_risk', 'streak_broken', 'streak_freeze_applied', 'crown_taken', 'crown_lost', 'rate_course_prompt',

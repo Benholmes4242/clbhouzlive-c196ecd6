@@ -378,6 +378,15 @@ export function routeForNotif(input: NotifRouteInput): string {
     const id = data.business_slug || data.business_id;
     return id ? `/business/${id}` : FALLBACK;
   }
+  // Brief 215: mirrors activityLinks.ts. The club's team answers on the team
+  // page; the pro lands on the club page.
+  if (type === 'club_pro_request' || type === 'team_profile_accepted') {
+    return data.business_id ? `/business/${data.business_id}/team` : FALLBACK;
+  }
+  if (type === 'club_pro_approved' || type === 'club_pro_declined') {
+    const id = data.business_slug || data.business_id;
+    return id ? `/business/${id}` : FALLBACK;
+  }
   if (type === 'business_member_added' || type === 'business_access_approved') {
     const id = data.business_slug || data.business_id || entity_id;
     if (id) return `/business/${id}`;

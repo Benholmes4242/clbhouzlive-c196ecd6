@@ -84,6 +84,10 @@ import { canDeleteBusiness } from '@/lib/business/clbhouzAccount';
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
 import { clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
 import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
+import { useClubProAskState } from '@/features/business/proClub/hooks';
+import { clubProCardKind } from '@/features/business/proClub/api';
+import { ClubProViewerCard } from '@/features/business/proClub/ClubProViewerCard';
+import { shareCourseName } from '@/lib/courses/shareCourseName';
 import { useBusinessPeople } from '@/features/business/profilePeople/hooks';
 import { clubOverPar, reviewGlass } from '@/lib/business/clubFormat';
 import type { CourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
@@ -128,6 +132,8 @@ const BusinessProfilePage: React.FC = () => {
   const membershipQuery = useBusinessMembership(business?.id);
   const { data: membership } = membershipQuery;
   const coachResults = useCoachResults({ businessId: business?.id }, user?.id, isCoachCategory(business?.category) && !business?.club_id);
+  /* Brief 215: on golf club pages a signed-in viewer's standing as a pro here (null for everyone else). */
+  const proAsk = useClubProAskState(business?.id, !!business?.club_id);
   const { data: postsCount = 0 } = useBusinessPostsCount(business?.id);
   const { data: followersCount = 0 } = useBusinessFollowersCount(business?.id);
   const publicPeople = useBusinessPeople(business?.id);
@@ -559,7 +565,9 @@ const BusinessProfilePage: React.FC = () => {
         <ClubHowItPlays isClub courses={courses} clubName={business.name} onOpen={handleCourseOpen} onFiguresResolved={handleFiguresResolved} />
         <ClubWhatGolfersSay isClub businessId={business.id} businessName={business.name} courses={courses} viewerId={user?.id} isTeamMember={!!membership} />
         <BusinessFollowersCard isClub club businessId={business.id} viewerId={user?.id} clubCourseIds={courses.map(course => course.id)} />
-        <ClubTeamSection businessId={business.id} isTeam={!!membership} viewerId={user?.id} />
+        <ClubTeamSection businessId={business.id} isTeam={!!membership} viewerId={user?.id}
+          after={!proAsk.isError && clubProCardKind(proAsk.data) ? <ClubProViewerCard viewer={proAsk.data} businessId={business.id} businessName={business.name} place="club"
+            courseShort={courses[0]?.name ? shareCourseName(courses[0].name).short : null} /> : null} />
         <ClubVisiting business={business} viewerId={user?.id} clubVariant firstCourseRegion={courses[0]?.region} publicTeamCount={0} />
         <ClubFromTheClub businessId={business.id} businessName={business.name} postsCount={postsCount} isOwner={!!isOwner} onPost={listingLocked ? undefined : clubTeam?.onPost}
           lockedMessage={listingLocked ? t('businessPending.postingLocked', { ns: 'profile', defaultValue: 'Posting opens once your claim is approved.' }) : undefined}

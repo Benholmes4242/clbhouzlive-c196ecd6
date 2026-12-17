@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { profilePeopleApi } from './api';
+import { proClubApi } from '@/features/business/proClub/api';
 export const peopleKeys = { public: ['business-people'] as const, admin: ['business-profile-people-admin'] as const, mine: ['my-profile-listings'] as const };
 export function useBusinessPeople(businessId?: string) {
   const { user } = useSupabaseSession();
@@ -17,15 +18,19 @@ export function useMyProfileListings() {
   const { user } = useSupabaseSession();
   return useQuery({ queryKey: [...peopleKeys.mine, user?.id], enabled: !!user?.id, queryFn: profilePeopleApi.mine });
 }
-export type PersonWrite = { kind: 'add'; businessId: string; userId: string; title: string } | { kind: 'respond'; id: string; accept: boolean } | { kind: 'remove'; id: string } | { kind: 'title'; id: string; title: string };
+export type PersonWrite = { kind: 'add'; businessId: string; userId: string; title: string } | { kind: 'respond'; id: string; accept: boolean } | { kind: 'remove'; id: string } | { kind: 'title'; id: string; title: string }
+  /* Brief 215: a pro asks a club, and anyone on the club's team answers. */
+  | { kind: 'ask'; businessId: string; title: string } | { kind: 'answer'; id: string; accept: boolean };
 export function useProfilePersonWrite() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: (write: PersonWrite) => {
+  return useMutation<unknown, unknown, PersonWrite>({ mutationFn: (write: PersonWrite) => {
     switch (write.kind) {
       case 'add': return profilePeopleApi.add(write.businessId, write.userId, write.title);
       case 'respond': return profilePeopleApi.respond(write.id, write.accept);
       case 'remove': return profilePeopleApi.remove(write.id);
       case 'title': return profilePeopleApi.title(write.id, write.title);
+      case 'ask': return proClubApi.request(write.businessId, write.title);
+      case 'answer': return proClubApi.respond(write.id, write.accept);
     }
   }, onSuccess: async () => { await Promise.all(Object.values(peopleKeys).map(queryKey => client.invalidateQueries({ queryKey }))); } });
 }

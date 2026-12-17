@@ -12,6 +12,8 @@ import { TeamOverviewCard } from '@/components/business/TeamOverviewCard';
 import { TeamNeedsYouCard } from '@/components/business/TeamNeedsYouCard';
 import { TeamListSection } from '@/components/business/TeamListSection';
 import { ProfileOnlySection } from '@/features/business/profilePeople/ProfileOnlySection';
+import { useProfilePeopleAdmin } from '@/features/business/profilePeople/hooks';
+import { ProRequestRows, isProRequest } from '@/features/business/proClub/ProRequestRows';
 import { TeamInvitesSection } from '@/components/business/TeamInvitesSection';
 import { TeamRoleTable, TeamActivityCard } from '@/components/business/TeamRolesActivity';
 import { useBusinessAccessRequests } from '@/hooks/useBusinessAccessRequests';
@@ -37,6 +39,12 @@ export default function BusinessTeamPage() {
 
   const canManage = !!membership?.canManage;
   const requestsQuery = useBusinessAccessRequests(businessId, canManage);
+  /* Brief 215: any team member may answer a pro's request to be listed. The
+     RPC gives owners and admins every profile-only row and everyone else the
+     pro rows only; access requests above stay owners and admins only. */
+  const isTeam = !!membership && !membershipQuery.isError;
+  const profilePeople = useProfilePeopleAdmin(businessId, isTeam);
+  const proRequests = profilePeople.isError || !Array.isArray(profilePeople.data) ? [] : profilePeople.data.filter(isProRequest);
 
   if (!businessId) return null;
   const ready = !teamLoading && !teamError;
@@ -88,6 +96,7 @@ export default function BusinessTeamPage() {
                   inviteLocked={inviteLocked}
                   onOpenMenu={(userId) => setMenuRequest(prev => ({ userId, seq: (prev?.seq ?? 0) + 1 }))}
                   decision={decision}
+                  lead={proRequests.length ? { count: proRequests.length, rows: <ProRequestRows requests={proRequests} /> } : null}
                 />
               )}
             />
@@ -121,7 +130,7 @@ export default function BusinessTeamPage() {
             />
           )}
 
-          <ProfileOnlySection businessId={businessId} businessName={business?.name || ''} canManage={canManage && !membershipQuery.isError} />
+          <ProfileOnlySection businessId={businessId} businessName={business?.name || ''} canManage={canManage && !membershipQuery.isError} isTeam={isTeam} />
 
           {/* CB78: the roles row and recent team activity (rules in teamFeed.ts). */}
           {ready && <TeamRoleTable businessName={business?.name || ''} viewerRole={membership?.role} />}

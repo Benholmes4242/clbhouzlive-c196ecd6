@@ -31,18 +31,22 @@ interface Props {
   inviteLocked: boolean; onOpenMenu: (userId: string) => void;
   /** AccessRequestsSection's sheet controls; without them request rows are not drawn. */
   decision?: AccessDecisionApi;
+  /** Brief 215: pro listing requests, drawn first and for any team member. */
+  lead?: { count: number; rows: ReactNode } | null;
 }
 
-export function TeamNeedsYouCard({ businessId, businessName, clubId, team, invites, requests, viewerRole, viewerId, inviteLocked, onOpenMenu, decision }: Props) {
+export function TeamNeedsYouCard({ businessId, businessName, clubId, team, invites, requests, viewerRole, viewerId, inviteLocked, onOpenMenu, decision, lead }: Props) {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const canManage = viewerRole === 'owner' || viewerRole === 'admin';
   const activity = useBusinessTeamActivity(businessId, !!viewerRole);
   const { resend, resending } = useResendInvite(businessId);
-  if (!canManage) return null;
+  const leadCount = lead?.count ?? 0;
+  if (!canManage && !leadCount) return null;
   const now = new Date();
-  const rows = needRows({ requests: decision ? requests : [], invites, team, activity: activity.isSuccess ? activity.data : null, viewerRole, viewerId, inviteLocked, now });
-  if (!rows.length) return null;
+  /* Everything below the pro requests stays owners and admins only. */
+  const rows = !canManage ? [] : needRows({ requests: decision ? requests : [], invites, team, activity: activity.isSuccess ? activity.data : null, viewerRole, viewerId, inviteLocked, now });
+  if (!rows.length && !leadCount) return null;
 
   const roleText = (r: BusinessRole) => t(`business.team.sectionTwo.roles.${r}`);
   const pill = (label: string, attrs: Record<string, string>, onClick: () => void, opts: { solid?: boolean; disabled?: boolean } = {}) =>
@@ -61,7 +65,8 @@ export function TeamNeedsYouCard({ businessId, businessName, clubId, team, invit
     </div>;
 
   return <section className="team-list team-needs" data-team-needs>
-      <div className="team-request-kicker"><span>{t(`${N}.kicker`)}</span><span className="team-list-window tabular-nums" data-need-count>{rows.length}</span></div>
+      <div className="team-request-kicker"><span>{t(`${N}.kicker`)}</span><span className="team-list-window tabular-nums" data-need-count>{rows.length + leadCount}</span></div>
+      {leadCount > 0 && lead?.rows}
       {rows.map(r => {
         if (r.kind === 'request' && decision) {
           const request = r.request;

@@ -135,6 +135,9 @@ export function resolveKind(row: {
 }): KindSpec {
   const t = row.notif_type;
   if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
+  /* Brief 215: pro listing notices. LedgerRow draws the sentence, the business
+     logo for the two the pro receives, and the request row's Approve / Decline. */
+  if (t === 'club_pro_request' || t === 'club_pro_approved' || t === 'club_pro_declined' || t === 'team_profile_accepted') return { left: 'actor', right: 'none' };
 
   if (t === 'coach_request' || t === 'coach_invite' || t === 'coach_confirmed' || t === 'coach_dates' || t === 'coach_declined') return { left: 'actor', right: 'none' };
 

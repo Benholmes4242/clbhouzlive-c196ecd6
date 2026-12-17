@@ -1,5 +1,9 @@
 import { SECTION_EYEBROW } from '@/lib/tokens/type';
-import { useProfilePersonWrite } from '@/features/business/profilePeople/hooks';
+import { useProfilePeopleAdmin, useProfilePersonWrite } from '@/features/business/profilePeople/hooks';
+import { roleChipsFor, TOUR_ROLE_CHIP } from '@/features/business/proClub/api';
+import { useProMembers } from '@/features/pro-verification/useProMembers';
+import { readProMembers } from '@/features/pro-verification/proMembersCache';
+import '@/features/business/proClub/proClub.css';
 import { personFirst, profileError, validProfileTitle } from '@/features/business/profilePeople/rules';
 import '@/features/business/profilePeople/profilePeople.css';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
@@ -109,16 +113,21 @@ export default function BusinessInvitePage() {
 
   const { session, loading: sessionLoading } = useSupabaseSession();
   const { data: membership, isPending: membershipPending } = useBusinessMembership(businessId);
-  const waiting = sessionLoading || (!!session?.user?.id && membershipPending);
+  const { data: business, isPending: businessPending } = useBusinessProfile(businessId);
   const canManage = !!membership?.canManage;
+  /* Brief 215: any other team member of a golf club may open this screen, but
+     only to add a verified pro to the profile; add_profile_person enforces it. */
+  const otherMember = !!membership && !canManage;
+  const proOnly = otherMember && !!business?.club_id;
+  const canOpen = canManage || proOnly;
+  const waiting = sessionLoading || (!!session?.user?.id && (membershipPending || (otherMember && !!businessPending)));
   // This guard hides the form; the invite RPCs remain the authorization boundary.
   useEffect(() => {
-    if (!waiting && !canManage && businessId) {
+    if (!waiting && !canOpen && businessId) {
       navigate(`/business/${businessId}/team`, { replace: true });
     }
-  }, [waiting, canManage, businessId, navigate]);
+  }, [waiting, canOpen, businessId, navigate]);
 
-  const { data: business } = useBusinessProfile(businessId);
   const { data: members } = useBusinessTeam(businessId);
   const { data: invites } = useBusinessInvites(businessId);
   const { data: suggestions } = useBusinessInviteSuggestions(businessId, !waiting && canManage);
@@ -129,9 +138,21 @@ export default function BusinessInvitePage() {
   const [query, setQuery] = useState('');
   const [savedQuery, setSavedQuery] = useState('');
   const [pickedUser, setPickedUser] = useState<UserResult | null>(null);
-  const [role, setRole] = useState<AssignableBusinessRole | 'profile' | null>(null);
+  const [chosenRole, setRole] = useState<AssignableBusinessRole | 'profile' | null>(null);
   const [jobTitle, setJobTitle] = useState('');
   const profileWrite = useProfilePersonWrite();
+  const role: AssignableBusinessRole | 'profile' | null = proOnly ? (pickedUser ? 'profile' : null) : chosenRole;
+  const { members: pickedPros } = useProMembers([pickedUser?.id]);
+  const pickedPro = pickedUser ? pickedPros.get(pickedUser.id) ?? null : null;
+  /* A verified pro at a golf club gets the pro roles, wording and button. */
+  const proAtClub = !!pickedPro && !!business?.club_id;
+  const proChips = proAtClub ? roleChipsFor(pickedPro?.pro_kind) : [];
+  const profilePeople = useProfilePeopleAdmin(businessId, canOpen && proAtClub);
+  const alreadyAsked = !!pickedUser && !profilePeople.isError && Array.isArray(profilePeople.data)
+    && profilePeople.data.some(p => p.user_id === pickedUser.id && p.asked_by === 'person' && p.status === 'pending');
+  useEffect(() => {
+    if (proAtClub && role === 'profile' && pickedPro?.pro_kind === 'tour_pro') setJobTitle(current => current || TOUR_ROLE_CHIP);
+  }, [proAtClub, role, pickedPro?.pro_kind]);
   const [results, setResults] = useState<UserResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -155,7 +176,7 @@ export default function BusinessInvitePage() {
   useEffect(() => {
     let cancelled = false;
     async function run() {
-      if (waiting || !canManage || pickedUser) return;
+      if (waiting || !canOpen || pickedUser) return;
       const q = debounced.trim();
       if (q.length < 2 || EMAIL_RE.test(q)) {
         setResults([]);
@@ -175,7 +196,12 @@ export default function BusinessInvitePage() {
           .or(`username.ilike.%${clean}%,display_name.ilike.%${clean}%`)
           .limit(10);
         if (error) throw error;
-        if (!cancelled) setResults((data || []) as UserResult[]);
+        let found = (data || []) as UserResult[];
+        if (proOnly && found.length) {
+          const pros = await readProMembers(found.map(u => u.id));
+          found = found.filter(u => !!pros.get(u.id));
+        }
+        if (!cancelled) setResults(found);
       } catch {
         if (!cancelled) setResults([]);
       } finally {
@@ -184,7 +210,7 @@ export default function BusinessInvitePage() {
     }
     run();
     return () => { cancelled = true; };
-  }, [debounced, pickedUser, waiting, canManage]);
+  }, [debounced, pickedUser, waiting, canOpen, proOnly]);
 
   const firstName = pickedUser ? firstNameOf(pickedUser.display_name, pickedUser.username) : '';
   const emailAddress = query.trim();
@@ -195,8 +221,8 @@ export default function BusinessInvitePage() {
   const createUserInvite = useCreateInviteByUser(businessId || '', { successMessage: sentMessage, showSuccessToast: !fromTeam });
   const pending = createEmailInvite.isPending || createUserInvite.isPending || profileWrite.isPending;
 
-  const hasRecipient = !!pickedUser || isEmail;
-  const canSend = !!businessId && !!role && hasRecipient && !waiting && canManage && (role !== 'profile' || (!!pickedUser && validProfileTitle(jobTitle)));
+  const hasRecipient = !!pickedUser || (isEmail && !proOnly);
+  const canSend = !!businessId && !!role && hasRecipient && !waiting && canOpen && (role !== 'profile' || (!!pickedUser && validProfileTitle(jobTitle)));
 
   const pickUser = (u: UserResult) => {
     setSavedQuery(query);
@@ -211,7 +237,7 @@ export default function BusinessInvitePage() {
       if (!pickedUser || pending) return;
       try {
         await profileWrite.mutateAsync({ kind: 'add', businessId, userId: pickedUser.id, title: jobTitle });
-        toast.success(`${firstName} has been asked`);
+        toast.success(proAtClub && alreadyAsked ? `${firstName} is on your page` : `${firstName} has been asked`);
         returnToTeam();
       } catch (error) {
         toast.error(profileError(error).includes('already_on_team') ? `${firstName} is already on your team. Switch them on to show them on your profile.` : profileError(error) || t('business.team.sectionTwo.failed'));
@@ -234,7 +260,7 @@ export default function BusinessInvitePage() {
   };
 
   if (waiting) return <GenericPageSkeleton />;
-  if (!canManage) return null;
+  if (!canOpen) return null;
 
   const homeClub = (suggestions || []).filter((s) => s.reason === 'home_club');
   const followers = (suggestions || []).filter((s) => s.reason === 'follower');
@@ -296,7 +322,7 @@ export default function BusinessInvitePage() {
     padding: '18px 20px 0', ...SECTION_EYEBROW, color: MUTE,
   };
 
-  const buttonLabel = role === 'profile' && pickedUser ? `Ask ${firstName} to appear on your profile` : !hasRecipient
+  const buttonLabel = role === 'profile' && pickedUser && proAtClub ? `Send to ${firstName}` : role === 'profile' && pickedUser ? `Ask ${firstName} to appear on your profile` : !hasRecipient
     ? t('business.team.sectionFive.chooseSomeone', { defaultValue: 'Choose someone to invite' })
     : !role
       ? t('business.team.sectionFive.chooseRole', { defaultValue: 'Choose a role' })
@@ -306,7 +332,7 @@ export default function BusinessInvitePage() {
 
   return (
     <ManagePageShell
-      title={t('business.team.sectionFive.title', { defaultValue: 'Invite to team' })}
+      title={proOnly ? 'Add to your profile' : t('business.team.sectionFive.title', { defaultValue: 'Invite to team' })}
       subtitle={subtitle}
       onBack={returnToTeam}
     >
@@ -327,7 +353,7 @@ export default function BusinessInvitePage() {
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder={t('business.team.sectionFive.searchPlaceholder', { defaultValue: 'Name, @handle or email' })}
+              placeholder={proOnly ? 'Name or @handle' : t('business.team.sectionFive.searchPlaceholder', { defaultValue: 'Name, @handle or email' })}
               autoCapitalize="none"
               autoComplete="off"
               autoCorrect="off"
@@ -376,7 +402,7 @@ export default function BusinessInvitePage() {
           </div>
         )}
         {showSearchCard && !isEmail && !isSearching && results.length === 0 && null}
-        {showSearchCard && isEmail && (
+        {showSearchCard && isEmail && !proOnly && (
           <div style={{ ...cardStyle, marginTop: 12 }}>
             <div className="flex items-center" style={{ gap: 12, padding: '11px 0' }}>
               <span
@@ -421,7 +447,7 @@ export default function BusinessInvitePage() {
             </span>
             <button
               type="button"
-              onClick={() => { setPickedUser(null); setQuery(savedQuery); if (role === 'profile') setRole(null); }}
+              onClick={() => { setPickedUser(null); setQuery(savedQuery); setJobTitle(''); if (role === 'profile') setRole(null); }}
               style={{ fontSize: 13, fontWeight: 700, color: DIM, flex: 'none' }}
             >
               {t('business.team.sectionFive.change', { defaultValue: 'Change' })}
@@ -432,6 +458,7 @@ export default function BusinessInvitePage() {
         {/* Role — only once someone is chosen (person chip or email row) */}
         {hasRecipient && (
           <section>
+            {!proOnly && <>
             <h2 style={headingStyle}>{t('business.team.sectionFive.roleKicker', { defaultValue: 'Role' })}</h2>
             {ROLE_ORDER.map((r) => {
               const selected = role === r;
@@ -462,7 +489,14 @@ export default function BusinessInvitePage() {
             <button type="button" className="pp116-role" data-profile-only-choice aria-pressed={role === 'profile'} disabled={!pickedUser} onClick={() => setRole('profile')}>
               <Radio on={role === 'profile'} /><span><b>Profile only<span className="pp116-new">NEW</span></b><p>{pickedUser ? 'Shown on your profile with their job title. No access to anything else: no Insights, no posting, no messages.' : 'Needs a clbhouz account. Search for them by name instead.'}</p></span>
             </button>
-            {role === 'profile' && <><h2 style={headingStyle}>Job title</h2><label className="pp116-input"><small>Shown under their name</small><input aria-label="Job title" required maxLength={60} value={jobTitle} onChange={e => setJobTitle(e.target.value)} /></label></>}
+            </>}
+            {role === 'profile' && !proAtClub && <><h2 style={headingStyle}>Job title</h2><label className="pp116-input"><small>Shown under their name</small><input aria-label="Job title" required maxLength={60} value={jobTitle} onChange={e => setJobTitle(e.target.value)} /></label></>}
+            {role === 'profile' && proAtClub && <div style={{ padding: '18px 16px 0' }} data-pro-invite>
+              <div className="pc215-label">Their role at the club</div>
+              <input className="pc215-input" aria-label="Job title" required maxLength={60} value={jobTitle} onChange={e => setJobTitle(e.target.value)} />
+              <div className="pc215-chips">{proChips.map(chip => <button type="button" key={chip} className="pc215-chip" aria-pressed={jobTitle === chip} onClick={() => setJobTitle(chip)}>{chip}</button>)}</div>
+              <p className="pc215-note" data-pro-invite-note>{firstName} accepts before appearing. Once accepted, {firstName} shows on your club page and your course pages, and {firstName}'s profile reads {jobTitle.trim() || 'their role'} at {businessName}.</p>
+            </div>}
           </section>
         )}
       </main>
@@ -490,7 +524,7 @@ export default function BusinessInvitePage() {
             {pending ? t('business.team.sectionFive.sending', { defaultValue: 'Sending…' }) : buttonLabel}
           </button>
           <p style={{ marginTop: 8, textAlign: 'center', fontSize: 11.5, lineHeight: 1.4, color: DIM }}>
-            {role === 'profile' && pickedUser ? `${personFirst(pickedUser.display_name || pickedUser.username)} gets a clbhouz notification and shows on your profile once they accept. They can remove themselves at any time.` : isEmail && !pickedUser
+            {role === 'profile' && pickedUser && proAtClub ? null : role === 'profile' && pickedUser ? `${personFirst(pickedUser.display_name || pickedUser.username)} gets a clbhouz notification and shows on your profile once they accept. They can remove themselves at any time.` : isEmail && !pickedUser
               ? t('business.team.sectionFive.fineEmail', { defaultValue: 'They get an email with a link to join. Anyone with the link can use it, so send it only to the right address. It lasts 14 days.' })
               : t('business.team.sectionFive.finePerson', { defaultValue: 'They get a clbhouz notification and an email. Invites last 14 days.' })}
           </p>

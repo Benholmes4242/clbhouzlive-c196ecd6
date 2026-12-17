@@ -204,7 +204,7 @@ export function SettingsTabContent() {
         {/* Privacy */}
         <div className="ep-group ep7-eb">Privacy</div>
         <SettingsPrivacyCard noHandicap={proStatus.verified || proStatus.pending} userId={user?.id} privacy={privacy} onToggleRounds={handleToggleAutoPostRounds} onBlocked={() => navigate('/manage/blocked')} />
-        <SettingsProfileListingsCard />
+        <SettingsProfileListingsCard proKind={proStatus.verified ? proStatus.kind : null} />
 
         {/* Notifications */}
         <div className="ep-group ep7-eb">Notifications</div>
