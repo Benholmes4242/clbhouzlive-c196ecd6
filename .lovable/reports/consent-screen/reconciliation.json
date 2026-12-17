@@ -1,0 +1,100 @@
+{
+ "baseline": {
+  "checks": 15145,
+  "files": 1184,
+  "failing": 0
+ },
+ "now": {
+  "checks": 15168,
+  "files": 1185,
+  "failing": 14
+ },
+ "added": {
+  "src/test/consentScreenMock.test.tsx": [
+   "consent screen wording, exact title is two lines with a hard break",
+   "consent screen wording, exact lede, four rows in order, qualifier, sentence, links line and buttons",
+   "consent screen wording, exact the sentence shown is the one sentence the server records",
+   "consent screen wording, exact both titles are links, in the order shown, and open the document in the app",
+   "consent screen wording, exact carries no step counter, icon or illustration, and one tick box only",
+   "consent screen behaviour the box is empty on arrival, and again on every return",
+   "consent screen behaviour Connect is present but inert until the box is ticked: tapping it does nothing and shows nothing",
+   "consent screen behaviour ticking makes Connect live and unticking makes it inert again",
+   "consent screen behaviour the whole consent row is the tap target",
+   "consent screen behaviour Connect records the consent first, then hands its id on",
+   "consent screen behaviour if the record cannot be written the member goes no further",
+   "consent screen behaviour Not now leaves and records nothing, ticked or not",
+   "consent screen paint nothing changes size when pressed: opacity only",
+   "consent screen paint the mock amber is the only colour",
+   "consent screen paint weights stay within 400, 500, 600 and 700",
+   "consent rules on the server names exactly the two documents the screen links",
+   "consent rules on the server records the versions the server read, never anything the app sent",
+   "consent rules on the server refuses any sentence but the signed-off one, and a missing or stale tick",
+   "consent rules on the server records nothing when a linked document has no published version",
+   "consent rules on the server a recorded consent starts a connection only for its own member, once, while recent",
+   "server functions the record is written by a signed-in member only, with versions read from the version history",
+   "server functions with the flag on, the server refuses a new connection that has no consent row, before the password goes anywhere",
+   "server functions the row is tied to the connection before anything is fetched, and a failed connection never removes it"
+  ]
+ },
+ "renamed": [],
+ "deleted": [],
+ "failing": [
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen the box starts unticked and Continue is disabled"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen links all three documents"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen Continue hands over nothing until the box is ticked, then the versions shown and the tick time"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen unticking disables Continue again"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen a tick cannot continue when the documents failed to load"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent screen the explanation comes before the links, and the links before the tick box"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent rules on the server names exactly the three documents"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent rules on the server accepts a tick against the live version of every document"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "consent rules on the server refuses when a document changed after it was shown"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "connect function checks consent before the password is sent to England Golf"
+  },
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "check": "connect function writes the record before anything is fetched, and undoes the connection if the write fails"
+  },
+  {
+   "file": "src/test/whsConnectConsentFlow.test.tsx",
+   "check": "consent comes before sign-in the sign-in fields appear only after the box is ticked and Continue pressed"
+  },
+  {
+   "file": "src/test/whsConnectConsentFlow.test.tsx",
+   "check": "consent comes before sign-in the connect request carries the versions shown and the tick time"
+  },
+  {
+   "file": "src/test/whsConnectConsentFlow.test.tsx",
+   "check": "consent comes before sign-in a server refusal of the consent returns to the consent screen, unticked"
+  }
+ ],
+ "note": "No existing check was edited, renamed or deleted in this run. The 14 failures assert the superseded consent rules; proposed edits await approval in .lovable/reviews/consent-screen/proposed-test-edits.diff."
+}
