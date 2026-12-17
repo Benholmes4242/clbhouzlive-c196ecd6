@@ -7726,6 +7726,31 @@ export type Database = {
           },
         ]
       }
+      gam_record_history_retention_log: {
+        Row: {
+          cutoff: string
+          id: number
+          ran_at: string
+          rows_removed: number
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          cutoff: string
+          id?: never
+          ran_at?: string
+          rows_removed: number
+          source?: string
+        }
+        Update: {
+          cutoff?: string
+          id?: never
+          ran_at?: string
+          rows_removed?: number
+          source?: string
+        }
+        Relationships: []
+      }
       gam_round_awards: {
         Row: {
           attempts_at_detection: number | null
