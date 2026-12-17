@@ -1,3 +1,8 @@
+# Brief 215 — approved test ruling
+- [x] Apply the approved brief168.test.tsx diff exactly; no other test changes.
+- [ ] Run four sequential shards, save this run under before-edits/, and commit each result before the next.
+- [ ] Reconcile totals and case names; only the 14 separately held consent failures are accepted.
+
 # Brief 212 — remove LIV from the app
 - [x] Built §1–§3, brief212.test.tsx (27), functions deployed. Suite 15,021 / 1,178, 5 failing (expected LIV checks).
 - [x] Approved diff applied byte for byte; photos, inert recap/field names and 10 new checks; re-run 15,031 / 1,178, 0 failing.
