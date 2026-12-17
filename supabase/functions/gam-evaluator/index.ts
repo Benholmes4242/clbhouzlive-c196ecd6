@@ -13,6 +13,17 @@ import { countContestedTitles, isTenureCategory, type BoardKeyRow } from './lege
 import { resolveAwards, unitBetter, type BestsRow, type ResolvedAward, type UnitCandidate } from './awards.ts';
 import { LEGEND_NOTIFY_MAX_AGE_DAYS, playDateFreshness } from './noticeFreshness.ts';
 import { actualRoundGross, holeStrokes } from './roundGross.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { isMissingReasonColumn, parseRebuildReason, stampRebuildReason, type RebuildReason } from '../_shared/rebuildReason.ts';
+
+// WHY THIS BOARD IS BEING REBUILT (Ben, 17 Dec 2026; _shared/rebuildReason.ts).
+// Set only around a rebuild caused by an erasure or an account deletion, and
+// carried per request (never a module flag: the cron drain can share this
+// isolate, and a genuine new record must still be announced). recomputeLegend
+// reads it and marks the rows it inserts, so the database trigger writes no
+// history event and no "beat your record" notice for a vacated record.
+// `quiet` turns false if the database has no reason column yet.
+const rebuildReasonStore = new AsyncLocalStorage<{ reason: RebuildReason | null; quiet: boolean }>();
 export const FUNCTION_VERSION = '2026-09-20T00:00:00Z-v10-hole-units-best-or-birdie';
 console.log('[gam-evaluator] boot', { FUNCTION_VERSION });
 const EVALUATOR_VERSION = parseInt(Deno.env.get("GAM_EVALUATOR_VERSION") ?? "1", 10);
@@ -128,8 +139,14 @@ Deno.serve(async (req) => {
       const unknown = ids.filter((x: string) => !known.has(x));
       if (body?.apply !== true) return json({ ok: true, dry_run: true, courses: found, unknown });
       const done: any[] = [];
+      // The reason flag. An erasure or a deletion is always silent, whether or
+      // not the caller also said so.
+      const rebuildCtx = { reason: parseRebuildReason(body), quiet: true };
+      if (rebuildCtx.reason) body.silent = true;
       for (const c of found ?? []) {
-        for (const cfg of LEGEND_CATS) await recomputeLegend(c.id, cfg);
+        await rebuildReasonStore.run(rebuildCtx, async () => {
+          for (const cfg of LEGEND_CATS) await recomputeLegend(c.id, cfg);
+        });
         // silent === true (erasure, _shared/whsErasure.ts): a board rebuilt
         // because a member deleted their data tells nobody. A member promoted
         // into a record or crown is never told (Ben, 16 Dec 2026), so the
@@ -140,6 +157,9 @@ Deno.serve(async (req) => {
           });
         }
         done.push({ id: c.id, name: c.name, categories: LEGEND_CATS.length });
+      }
+      if (rebuildCtx.reason) {
+        return json({ ok: true, applied: true, done, unknown, reason: rebuildCtx.reason, quiet: rebuildCtx.quiet });
       }
       return json({ ok: true, applied: true, done, unknown });
     }
@@ -2839,9 +2859,20 @@ async function recomputeLegend(courseId: string, cfg: LegendCfg, trigger?: Legen
       attained_at: r.attained_at,
       is_current: true,
     }));
-    const { error: insertErr } = await supabase
+    // On a quiet rebuild every row carries the reason, and the database
+    // trigger skips marked rows: no history event, no notice, no push.
+    const rebuildCtx = rebuildReasonStore.getStore();
+    let { error: insertErr } = await supabase
       .from("gam_course_legends")
-      .insert(rows);
+      .insert(stampRebuildReason(rows, rebuildCtx?.reason ?? null));
+    if (insertErr && rebuildCtx?.reason && isMissingReasonColumn(insertErr)) {
+      // The column is not there yet. The old board is already marked stale, so
+      // the board is still written (a record with no holder helps nobody), and
+      // the caller is told this rebuild was NOT quiet.
+      rebuildCtx.quiet = false;
+      console.error("[gam-evaluator] quiet rebuild unavailable: reason column missing", { courseId, category: cfg.category });
+      ({ error: insertErr } = await supabase.from("gam_course_legends").insert(rows));
+    }
     if (insertErr) {
       console.error(
         "[gam-evaluator] gam_course_legends.insert failed",

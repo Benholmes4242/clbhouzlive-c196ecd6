@@ -512,6 +512,7 @@ Deno.serve(async (req) => {
       const { report: whsReport } = await eraseHandicapData(admin, targetId, {
         supabaseUrl: Deno.env.get('SUPABASE_URL')!,
         serviceKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        reason: 'deletion',
         defer: (work) => {
           // deno-lint-ignore no-explicit-any
           const rt = (globalThis as any).EdgeRuntime;

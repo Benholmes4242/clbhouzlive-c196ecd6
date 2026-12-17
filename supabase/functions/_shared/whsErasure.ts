@@ -31,6 +31,8 @@
 // Every step is fail-soft and counted: one store that refuses never stops the
 // rest, and the report says which.
 
+import type { RebuildReason } from './rebuildReason.ts';
+
 // deno-lint-ignore no-explicit-any
 type Db = any;
 
@@ -53,6 +55,9 @@ export const ID_CHUNK = 150;
 export const RECOMPUTE_COURSE_CHUNK = 10;
 /** Consent records are purged this long after the connection ended (Ben, 16 Dec 2026). */
 export const CONSENT_RETENTION_YEARS = 6;
+
+/** The three placings an archived season podium names. */
+export const PODIUM_PLACE_COLUMNS = ['first_place_user_id', 'second_place_user_id', 'third_place_user_id'] as const;
 
 /** The order the three actions run in. A check holds the callers to it. */
 export const ERASURE_ORDER = ['collect', 'friends', 'derived', 'connection', 'records'] as const;
@@ -243,6 +248,20 @@ export async function eraseRoundDerived(db: Db, scope: ErasureScope, report: Era
   await step(report, 'gam_legend_pulse_events', async () =>
     (await deleteEq(db, 'gam_legend_pulse_events', 'user_id', userId)) +
     (await deleteEq(db, 'gam_legend_pulse_events', 'counterparty_user_id', userId)));
+  // Archived season podiums are history (ruling 5; Ben, 17 Dec 2026): nothing
+  // is recomputed and every other placing stands. The member's placing simply
+  // loses its name. First place can only be cleared once Ben has made that
+  // column optional; until then that one clear is refused and reported.
+  await step(report, 'season_podium_names_cleared', async () => {
+    let n = 0;
+    const refused: string[] = [];
+    for (const col of PODIUM_PLACE_COLUMNS) {
+      const { count, error } = await db.from('season_podium_archive').update({ [col]: null }, { count: 'exact' }).eq(col, userId);
+      if (error) refused.push(`${col}: ${error.message}`); else n += count ?? 0;
+    }
+    if (refused.length) throw new Error(refused.join('; '));
+    return n;
+  });
   await step(report, 'featured_rounds_history', async () =>
     (await deleteIn(db, 'featured_rounds_history', 'score_id', scoreIds)) +
     (await deleteEq(db, 'featured_rounds_history', 'user_id', userId)));
@@ -269,23 +288,37 @@ export async function deleteConnections(db: Db, scope: ErasureScope, report: Era
 export async function rebuildCourseRecords(
   db: Db,
   courseIds: readonly string[],
-  opts: { supabaseUrl: string; serviceKey: string; fetchImpl?: typeof fetch },
+  opts: { supabaseUrl: string; serviceKey: string; fetchImpl?: typeof fetch; reason?: RebuildReason },
   report: ErasureReport = {},
 ): Promise<ErasureReport> {
   const doFetch = opts.fetchImpl ?? fetch;
+  // The reason flag (Ben, 17 Dec 2026): the record was vacated, not beaten, so
+  // the evaluator and the database both stay quiet. See _shared/rebuildReason.ts.
+  const reason: RebuildReason = opts.reason ?? 'erasure';
+  let notQuiet = 0;
   await step(report, 'course_records_rebuilt', async () => {
     let n = 0;
     for (const part of chunk(courseIds, RECOMPUTE_COURSE_CHUNK)) {
       const res = await doFetch(`${opts.supabaseUrl}/functions/v1/gam-evaluator`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${opts.serviceKey}` },
-        body: JSON.stringify({ action: 'recompute_course_legends', course_ids: part, apply: true, silent: true }),
+        body: JSON.stringify({ action: 'recompute_course_legends', course_ids: part, apply: true, silent: true, reason }),
       });
       if (!res.ok) throw new Error(`recompute_course_legends answered ${res.status}`);
+      // The evaluator says when the database could not keep its own side quiet.
+      try {
+        const answer = typeof res.json === 'function' ? await res.json() : null;
+        if (answer?.quiet === false) notQuiet += part.length;
+      } catch { /* an unreadable answer is not a failed rebuild */ }
       n += part.length;
     }
     return n;
   });
+  if (notQuiet > 0) {
+    await step(report, 'course_records_rebuilt_quietly', () => {
+      throw new Error(`database reason column missing: ${notQuiet} course(s) rebuilt without it`);
+    });
+  }
   if (courseIds.length) {
     for (const fn of ['refresh_legendary_leaders', 'refresh_eagle_leaders']) {
       await step(report, fn, async () => {
@@ -345,7 +378,7 @@ export async function purgeExpiredConsents(db: Db, now: Date): Promise<number> {
 export async function eraseHandicapData(
   db: Db,
   userId: string,
-  opts: { supabaseUrl: string; serviceKey: string; now?: Date; fetchImpl?: typeof fetch; defer?: (work: Promise<unknown>) => void },
+  opts: { supabaseUrl: string; serviceKey: string; now?: Date; fetchImpl?: typeof fetch; defer?: (work: Promise<unknown>) => void; reason?: RebuildReason },
 ): Promise<{ scope: ErasureScope; report: ErasureReport }> {
   const report: ErasureReport = {};
   const scope = await collectErasureScope(db, userId);            // 1
