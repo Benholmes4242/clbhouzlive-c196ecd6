@@ -20,6 +20,7 @@ import { useBusinessAccessRequests } from '@/hooks/useBusinessAccessRequests';
 import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useTranslation } from 'react-i18next';
+import { useClubProAskState } from '@/features/business/proClub/hooks';
 
 export default function BusinessTeamPage() {
   const { businessId } = useParams<{ businessId: string }>();
@@ -30,6 +31,8 @@ export default function BusinessTeamPage() {
   const membershipQuery = useBusinessMembership(businessId);
   const { data: membership } = membershipQuery;
   const { data: business } = useBusinessProfile(businessId);
+  /* Brief 216: a verified pro on a golf club's team is told what showing themselves does. */
+  const proAsk = useClubProAskState(businessId, !!business?.club_id);
   const { data: team, isLoading: teamLoading, isError: teamError, refetch: refetchTeam } = useBusinessTeam(businessId);
   const invitesQuery = useBusinessInvites(businessId);
   const { data: invites } = invitesQuery;
@@ -115,6 +118,7 @@ export default function BusinessTeamPage() {
               onRetry={() => { void refetchTeam(); }}
               inviteLocked={inviteLocked}
               menuRequest={menuRequest}
+              proAtClub={proAsk.data?.is_pro === true}
             />
           )}
 

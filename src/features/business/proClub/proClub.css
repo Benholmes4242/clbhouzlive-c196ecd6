@@ -13,7 +13,7 @@
 
 /* Ask, waiting and declined cards */
 .pc215-ask { margin:10px 16px 0; padding:14px; border-radius:22px; border:1px dashed var(--pc215-dash); color:var(--pc215-ink); min-width:0; }
-.pc215-ask[data-pro-card=waiting], .pc215-ask[data-pro-card=declined] { border-style:solid; border-color:var(--pc215-solid-edge); }
+.pc215-ask[data-pro-card=waiting], .pc215-ask[data-pro-card=declined], .pc215-ask[data-pro-card=show] { border-style:solid; border-color:var(--pc215-solid-edge); }
 .pc215-ask-solo { margin-top:14px; }
 .pc215-ask > b { display:block; font-size:14.5px; font-weight:600; overflow-wrap:anywhere; }
 .pc215-ask > p { margin:4px 0 12px; font-size:12.5px; line-height:1.45; color:var(--pc215-soft); overflow-wrap:anywhere; }
@@ -22,7 +22,9 @@
 .pc215-btn[data-solid]:disabled { background:rgba(248,250,252,.18); border-color:transparent; color:rgba(10,10,12,.55); }
 .pc215-state { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; }
 .pc215-state b { display:block; font-size:14px; font-weight:600; }
-.pc215-state span { display:block; margin-top:3px; font-size:12px; line-height:1.4; color:var(--pc215-sub); overflow-wrap:anywhere; }
+.pc215-state b { overflow-wrap:anywhere; }
+/* Direct children only: the shared Switch draws its thumb with a span. */
+.pc215-state > div > span { display:block; margin-top:3px; font-size:12px; line-height:1.4; color:var(--pc215-sub); overflow-wrap:anywhere; }
 .pc215-pill { flex:none; display:inline-flex; align-items:center; justify-content:center; height:30px; padding:0 12px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:var(--pc215-ink); font:inherit; font-size:12.5px; font-weight:700; line-height:1; white-space:nowrap; }
 .pc215-pill[data-solid] { background:var(--pc215-ink); color:#0B0B0D; border-color:var(--pc215-ink); }
 .pc215-pill:disabled { opacity:.45; }

@@ -20,6 +20,12 @@ export interface ClubProViewer {
   on_team: boolean;
   can_ask: boolean;
   listing: ClubProListing | null;
+  /** Brief 216: is the viewer's own team row shown publicly; null when they are not on this team. */
+  team_shown: boolean | null;
+  /** Their team job title, trimmed; null when they have none. */
+  team_title: string | null;
+  /** Verified pro on this golf club's team whose team row is hidden. Never true with can_ask. */
+  can_show: boolean;
 }
 export interface ClubProRow {
   user_id: string;
@@ -51,7 +57,9 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value &
 export function normalizeViewer(value: unknown): ClubProViewer | null {
   if (!isObject(value)) return null;
   const listing = isObject(value.listing) && typeof value.listing.id === 'string' ? value.listing as unknown as ClubProListing : null;
-  return { is_pro: value.is_pro === true, pro_kind: typeof value.pro_kind === 'string' ? value.pro_kind : null, on_team: value.on_team === true, can_ask: value.can_ask === true, listing };
+  const teamTitle = typeof value.team_title === 'string' ? value.team_title.trim() : '';
+  return { is_pro: value.is_pro === true, pro_kind: typeof value.pro_kind === 'string' ? value.pro_kind : null, on_team: value.on_team === true, can_ask: value.can_ask === true, listing,
+    team_shown: typeof value.team_shown === 'boolean' ? value.team_shown : null, team_title: teamTitle || null, can_show: value.can_show === true };
 }
 export function normalizeCoursePros(value: unknown): CourseClubPros | null {
   if (!isObject(value)) return null;
@@ -76,6 +84,8 @@ export const proClubApi = {
   respond: (id: string, accept: boolean) => profilePeopleRpc<'accepted' | 'declined'>('respond_club_pro_request', { p_id: id, p_accept: accept }),
   /** Brief 215b: withdraws only a request still waiting; refuses with not_pending once the club has answered. */
   cancel: (id: string) => profilePeopleRpc<unknown>('cancel_club_pro_request', { p_id: id }),
+  /** Brief 216: a pro on the club's team shows their own team row; the title is needed only when they have none. */
+  showMe: (businessId: string, title?: string | null) => profilePeopleRpc<{ shown: true; job_title: string | null }>('show_me_as_club_pro', { p_business_id: businessId, p_job_title: title ?? null }),
 };
 
 const CODES = ['not_a_pro', 'not_a_club', 'title_required', 'title_too_long', 'already_on_team', 'already_listed', 'already_asked', 'ask_again_later', 'not_allowed', 'not_pending'] as const;
@@ -99,10 +109,14 @@ export const TEACHING_ROLE_CHIPS = ['Head Professional', 'PGA Professional', 'Te
 export const TOUR_ROLE_CHIP = 'Touring Professional';
 export const roleChipsFor = (proKind: string | null | undefined): readonly string[] => proKind === 'tour_pro' ? [TOUR_ROLE_CHIP] : TEACHING_ROLE_CHIPS;
 
-export type ClubProCardKind = 'ask' | 'waiting' | 'declined';
+/** The team job title limit (not PROFILE_TITLE_MAX, which belongs to profile-only listings). */
+export const TEAM_JOB_TITLE_MAX = 40;
+
+export type ClubProCardKind = 'ask' | 'waiting' | 'declined' | 'show';
 /** Which card the viewer gets under a pros list; null means none (Brief 215 §2). */
 export function clubProCardKind(viewer: ClubProViewer | null | undefined): ClubProCardKind | null {
   if (!viewer) return null;
+  if (viewer.can_show) return 'show';
   if (viewer.can_ask) return 'ask';
   const listing = viewer.listing;
   if (listing?.status === 'pending' && listing.asked_by === 'person') return 'waiting';

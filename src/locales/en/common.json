@@ -991,6 +991,8 @@
           "jobTitle": "Job title",
           "visibility": "Show on the profile",
           "hiddenFrom": "Hidden from {{business}}'s Team tab",
+          "hiddenFromPro": "Hidden from {{business}}'s Team tab. Switch on to be listed as the club's pro.",
+          "shownAsPro": "Also lists you as the club's pro.",
           "makeOwner": "Make owner",
           "remove": "Remove from team",
           "leave": "Leave {{business}}",

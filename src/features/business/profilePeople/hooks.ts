@@ -24,7 +24,9 @@ export type PersonWrite = { kind: 'add'; businessId: string; userId: string; tit
   /* Brief 215: a pro asks a club, and anyone on the club's team answers. */
   | { kind: 'ask'; businessId: string; title: string } | { kind: 'answer'; id: string; accept: boolean }
   /* Brief 215b: a pro withdraws their own waiting request (never 'remove'). */
-  | { kind: 'cancel'; id: string };
+  | { kind: 'cancel'; id: string }
+  /* Brief 216: a pro already on the club's team shows their own team row. */
+  | { kind: 'show'; businessId: string; title?: string | null };
 export function useProfilePersonWrite() {
   const client = useQueryClient();
   return useMutation<unknown, unknown, PersonWrite>({ mutationFn: (write: PersonWrite) => {
@@ -36,6 +38,12 @@ export function useProfilePersonWrite() {
       case 'ask': return proClubApi.request(write.businessId, write.title);
       case 'answer': return proClubApi.respond(write.id, write.accept);
       case 'cancel': return proClubApi.cancel(write.id);
+      case 'show': return proClubApi.showMe(write.businessId, write.title);
     }
-  }, onSettled: async () => { await Promise.all(Object.values(peopleKeys).map(queryKey => client.invalidateQueries({ queryKey }))); } });
+  }, onSettled: async (_data, _error, write) => {
+    const keys: (readonly unknown[])[] = Object.values(peopleKeys);
+    /* The team row itself changed, so the team page must agree, on a refusal too. */
+    if (write.kind === 'show') keys.push(['business-team', write.businessId]);
+    await Promise.all(keys.map(queryKey => client.invalidateQueries({ queryKey })));
+  } });
 }

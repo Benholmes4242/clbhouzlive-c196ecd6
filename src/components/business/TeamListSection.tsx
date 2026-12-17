@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import type { AssignableBusinessRole, BusinessMember, BusinessRole } from '@/hooks/useBusinessTeam';
 import { useBusinessTeamActivity } from '@/hooks/useBusinessTeamActivity';
+import { peopleKeys } from '@/features/business/profilePeople/hooks';
 import { SHEET_FIELD_GROUND, SHEET_TILE } from './teamSheet';
 import { teamInitials, teamTitleFirst } from './teamSummary';
 import { activityLine, memberFirstName, memberMenu, sortTeam, type ActivityLine, type MenuItem, type TeamActivity, type When } from './teamList';
@@ -19,7 +20,9 @@ import { activityLine, memberFirstName, memberMenu, sortTeam, type ActivityLine,
  * leaves the sheet open with nothing changed locally. Sheet chrome is BottomSheet's.
  * Brief 188 §3: no Hidden badge, "@handle · job title" meta, one badge style, a wrapping
  * activity line; `menuRequest` lets the Needs you card open a member's menu here, so
- * the menu and its sheets have one owner. */
+ * the menu and its sheets have one owner.
+ * Brief 216: a shown team row is what lists a verified pro at a golf club, so the
+ * viewer's own visibility line says so (proAtClub) and every refresh reaches the pros reads. */
 
 const P = 'business.team.sectionTwo';
 /** Supabase errors are plain objects; Error instances and both carry `message`. */
@@ -33,6 +36,8 @@ interface Props {
   loading: boolean; failed: boolean; onRetry: () => void;
   /** Brief 188 §2: open this member's menu; `seq` changes on every request. */
   menuRequest?: { userId: string; seq: number } | null;
+  /** Brief 216: the viewer is a verified pro and this business is a golf club. */
+  proAtClub?: boolean;
 }
 
 function Avatar({ m, name, small }: { m: BusinessMember; name: string; small?: boolean }) {
@@ -42,7 +47,7 @@ function Avatar({ m, name, small }: { m: BusinessMember; name: string; small?: b
   </div>;
 }
 
-export function TeamListSection({ businessId, businessName, team, viewerRole, viewerId, loading, failed, onRetry, inviteLocked, menuRequest }: Props & { /** Brief 24B C3: business not live yet. */ inviteLocked?: boolean }) {
+export function TeamListSection({ businessId, businessName, team, viewerRole, viewerId, loading, failed, onRetry, inviteLocked, menuRequest, proAtClub = false }: Props & { /** Brief 24B C3: business not live yet. */ inviteLocked?: boolean }) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -67,6 +72,7 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
     queryClient.invalidateQueries({ queryKey: ['business-team-activity', businessId] }),
     queryClient.invalidateQueries({ queryKey: ['business-team-feed', businessId] }),
     ...extra.map(key => queryClient.invalidateQueries({ queryKey: [key, businessId] })),
+    ...Object.values(peopleKeys).map(queryKey => queryClient.invalidateQueries({ queryKey })),
   ]);
 
   const run = async (fn: string, args: Record<string, unknown>, jsonResult: boolean) => {
@@ -176,9 +182,11 @@ export function TeamListSection({ businessId, businessName, team, viewerRole, vi
           if (item === 'jobTitle') return <button key={item} type="button" className="team-list-item" data-menu-item={item} onClick={() => openSheet('jobTitle', s)}>{t(`${P}.menu.jobTitle`)}<span className="team-list-item-value"><span className="team-list-item-title">{currentTitle}</span><ChevronRight size={14} /></span></button>;
           if (item === 'visibility') {
             const on = isPublic(s);
+            const ownPro = proAtClub && isSelf(s);
+            const sub = on ? (ownPro ? 'shownAsPro' : null) : ownPro ? 'hiddenFromPro' : 'hiddenFrom';
             // Brief 137: the shared Switch replaces the hand-built toggle.
             return <div key={item} className="team-list-item">
-              <span className="team-list-item-label" id={`team-vis-${s.user_profile_id}`}>{t(`${P}.menu.visibility`)}{!on && <span className="team-list-item-sub">{t(`${P}.menu.hiddenFrom`, { business: businessName })}</span>}</span>
+              <span className="team-list-item-label" id={`team-vis-${s.user_profile_id}`}>{t(`${P}.menu.visibility`)}{sub && <span className="team-list-item-sub" data-team-vis-sub={sub}>{t(`${P}.menu.${sub}`, { business: businessName })}</span>}</span>
               <Switch checked={on} data-menu-item={item} aria-labelledby={`team-vis-${s.user_profile_id}`} disabled={visSaving} onCheckedChange={() => void toggleVisibility(s)} />
             </div>;
           }

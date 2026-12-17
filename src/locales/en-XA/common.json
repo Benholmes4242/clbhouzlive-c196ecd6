@@ -625,6 +625,8 @@
           "jobTitle": "[~~Jób ţíţlé~~]",
           "visibility": "[~~Šhów óñ ţhé pŕófílé~~]",
           "hiddenFrom": "[~~Ĥíddéñ fŕóm {{business}}'š Ţéám ţáb~~]",
+          "hiddenFromPro": "[~~Ĥíddéñ fŕóm {{business}}'š Ţéám ţáb. Šŵíţĉĥ óñ ţó ƀé ļíšţéđ áš ţĥé ĉļúƀ'š ƥŕó.~~]",
+          "shownAsPro": "[~~Áļšó ļíšţš ýóú áš ţĥé ĉļúƀ'š ƥŕó.~~]",
           "makeOwner": "[~~Ḿáké ówñéŕ~~]",
           "remove": "[~~Ŕémóvé fŕóm ţéám~~]",
           "leave": "[~~Ĺéávé {{business}}~~]",

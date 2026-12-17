@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces, readMemberFaces } from '@/lib/members/readMemberFaces';
 import { toast } from '@/lib/toast';
 import { notLiveErrorMessage } from '@/features/business-listing/listingStatus';
+import { peopleKeys } from '@/features/business/profilePeople/hooks';
 
 export type BusinessRole = 'owner' | 'admin' | 'editor' | 'analyst';
 export type AssignableBusinessRole = Exclude<BusinessRole, 'owner'>;
@@ -299,6 +300,10 @@ export function useSetMemberVisibility(businessId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-team', businessId] });
     },
+    /* Brief 216: a shown team row is what lists a pro, so the pros reads follow it. */
+    onSettled: () => {
+      Object.values(peopleKeys).forEach(queryKey => { void queryClient.invalidateQueries({ queryKey }); });
+    },
     onError: (error: Error) => {
       toast.error('Failed to update visibility', { description: error.message });
     },
@@ -319,6 +324,10 @@ export function useSetMemberJobTitle(businessId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-team', businessId] });
+    },
+    /* Brief 216: a shown team row is what lists a pro, so the pros reads follow it. */
+    onSettled: () => {
+      Object.values(peopleKeys).forEach(queryKey => { void queryClient.invalidateQueries({ queryKey }); });
     },
     onError: (error: Error) => {
       toast.error('Failed to update job title', { description: error.message });
