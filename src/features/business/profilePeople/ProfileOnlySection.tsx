@@ -22,7 +22,10 @@ export function ProfileOnlySection({ businessId, businessName, canManage, isTeam
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<{ person: ProfilePerson; kind: 'menu' | 'title' | 'remove' } | null>(null);
   const [title, setTitle] = useState('');
-  const rows = sortProfilePeople(query.isError || !Array.isArray(query.data) ? [] : query.data).filter(p => !(p.asked_by === 'person' && p.status === 'pending'));
+  const rows = sortProfilePeople(query.isError || !Array.isArray(query.data) ? [] : query.data)
+    /* Owners and admins see every row; anyone else on the team sees verified pros only (the RPC already limits them; this holds the rule on the client too). */
+    .filter(p => canManage || p.is_pro === true)
+    .filter(p => !(p.asked_by === 'person' && p.status === 'pending'));
   const mayEdit = (p: ProfilePerson) => p.can_edit ?? canManage;
   const save = async (kind: 'title' | 'remove' | 'add') => {
     if (!sheet || write.isPending) return;
