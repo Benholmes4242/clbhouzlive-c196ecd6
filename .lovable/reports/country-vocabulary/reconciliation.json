@@ -1,0 +1,62 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "total": 15306,
+ "files": 1188,
+ "failing": 0,
+ "baseline": {
+  "total": 15296,
+  "files": 1187,
+  "failing": 0,
+  "note": "15,297 less the stale consent check removed with approval"
+ },
+ "added": [
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values allows every pair the older name-only table allows"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values fails closed on an unknown country, a missing country and a missing catalogue value"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values ignores case and surrounding space on every side"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values keeps a single-nation code to its own nation"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values keeps the Ireland and Northern Ireland pair, one way only"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values lets a UK-wide code match any UK nation and nothing else"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values lets the United States match any state and no UK nation"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values passes the three audit rows that string equality flagged falsely"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values requires both when the code and the name are both known"
+  ],
+  [
+   "test/whsCountryVocabulary.test.ts",
+   "WHS country vocabulary: a country maps to a set of catalogue values uses the name when the code is unknown"
+  ]
+ ],
+ "absent_vs_consent_checks_run": [
+  [
+   "test/whsConnectConsent.test.tsx",
+   "consent rules on the server refuses when one of the three documents was not shown"
+  ]
+ ],
+ "renamed": [],
+ "deleted_this_pass": []
+}
