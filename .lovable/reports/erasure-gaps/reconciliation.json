@@ -1,0 +1,61 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 15108,
+  "files": 1182
+ },
+ "quarters": [
+  {
+   "checks": 3577,
+   "files": 296,
+   "failing": 0
+  },
+  {
+   "checks": 3764,
+   "files": 296,
+   "failing": 0
+  },
+  {
+   "checks": 3845,
+   "files": 296,
+   "failing": 0
+  },
+  {
+   "checks": 3943,
+   "files": 295,
+   "failing": 0
+  }
+ ],
+ "total": {
+  "checks": 15129,
+  "files": 1183,
+  "failing": 0
+ },
+ "added": {
+  "src/test/erasureQuietRebuild.test.ts": [
+   "the reason a record board is rebuilt there are two quiet reasons: an erasure and a deletion",
+   "the reason a record board is rebuilt a rebuild with no reason is a normal one",
+   "the reason a record board is rebuilt reads erasure and deletion, and nothing else",
+   "the reason a record board is rebuilt a request for silence with no reason is treated as an erasure, never as a normal rebuild",
+   "rows written on a rebuild a normal rebuild writes no reason at all, so a genuine new record still notifies",
+   "rows written on a rebuild a quiet rebuild marks every row, first place included",
+   "rows written on a rebuild recognises only the missing reason column as the reason to fall back",
+   "the erasure path asks for a quiet rebuild \"delete my handicap data\" sends the reason erasure",
+   "the erasure path asks for a quiet rebuild account deletion sends the reason deletion, through the same rule",
+   "the erasure path asks for a quiet rebuild a rebuild the database could not keep quiet is reported, and still counted as rebuilt",
+   "the erasure path asks for a quiet rebuild a quiet rebuild reports nothing extra",
+   "the evaluator keeps a vacated record quiet carries the reason per request, never as a flag shared with the round queue",
+   "the evaluator keeps a vacated record quiet an erasure or a deletion is silent whether or not the caller said so",
+   "the evaluator keeps a vacated record quiet marks the rows it inserts, so the database writes no history event and no notice",
+   "the evaluator keeps a vacated record quiet still writes the board when the column is missing, and says the rebuild was not quiet",
+   "the evaluator keeps a vacated record quiet a round that is played passes no reason",
+   "record history events leave with the member, before the connection both sides of an event are removed, ahead of the connection delete",
+   "archived season podiums names the three placings",
+   "archived season podiums a departing member's placing loses its name, and only theirs",
+   "archived season podiums no podium row is ever deleted or recomputed",
+   "archived season podiums a placing the database refuses to clear is reported, and the other two are still cleared"
+  ]
+ },
+ "renamed": [],
+ "deleted": []
+}
