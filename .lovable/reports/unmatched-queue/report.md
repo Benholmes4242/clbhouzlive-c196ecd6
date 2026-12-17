@@ -123,3 +123,102 @@ deletion; the file remover's dry run; the 49 functions already closed to both ro
 - Stamp holding table drop date: 31 January 2027 (see The stamp).
 - The key: designed only once statements A, B and C are in. The proposal must say plainly what happens to the 19 if the key
   does not separate them; an ambiguous entry left for a person is preferred to a silent merge of two courses.
+
+---
+
+# Update, 17 Dec 2026 (after "the build is smaller, all eleven are mapped")
+
+Read from code only. Nothing run against the database, nothing built. Figures below are Ben's, from statements A to C and his
+catalogue check; none were counted here.
+
+## Recorded from statements A and B
+- ClubName is null on all 55 rounds; ClubUID is the all-zero value on all 55. All seven Course fields are PRESENT on all 55.
+  These are empty values, not missing fields. The distinction matters upstream: an absent field would point at a different
+  response shape (another endpoint or entry route); an empty one means the same shape arrived with the club and the number
+  not filled in at source.
+- Country is real and discriminating (WAL, GB-SCT, ENG).
+- The key is therefore name plus country. Nothing better exists. The no-automatic-attachment rule is absolute.
+
+## Correction struck
+The Addington - Colt needs no alias row. It is already mapped (echo_consensus 0.917, 12 rounds), consistent with the ruling
+that the Colt is The Addington. The earlier line saying otherwise is withdrawn.
+
+## Two paths
+- Path A, stamp onto an existing numbered row where name and country code match exactly: 11 names, 31 rounds.
+- Path B, build a marked row because nothing matches: 8 names, 24 rounds (St Pierre-Mathern 4, Whitchurch 4, Newport (Gwent) 7,
+  Pennard 3, Moray Old 3, Boat of Garten 1, Bramley 1, Greenmeadow 1).
+- A third outcome must exist in the statement even though it is expected to be empty: a name and country that match MORE than
+  one numbered row. That is left for a person, never stamped. Statement 1 (in chat) counts all three immediately before acting.
+
+## Path A is member-visible: what moves
+All 11 numbered rows are already linked to a catalogue course, so the stamp puts 31 rounds onto course pages, courses-played,
+Top 100 progress and, once re-evaluated, records and legends boards.
+- Not known here: whether any record changes hands. Statement 2 (in chat) sets each course's best incoming 18-hole gross
+  beside the standing record. It uses the summary gross on the round; the awards job prefers the hole card where complete,
+  so a near-tie should be read by hand.
+- Likely, not confirmed: five of the eleven catalogue courses hold only one or two rounds today (Ashburnham 1, Carlisle 1,
+  St Pierre Old 1, Cleeve Hill 2, Tenby 2). On boards that thin, incoming rounds will probably take first places, and the
+  member with 18 rounds at St Pierre-Old will almost certainly lead "most rounds" there.
+
+## Does the stamp tell anyone anything
+What the code shows:
+- Writing a course onto an existing round sets off nothing in the app's own code. Rounds are queued for the awards job only
+  when they first arrive, when their hole detail arrives, or when their counting flag changes. Whether the database itself
+  reacts to that write cannot be seen from code (statement 3 lists what is attached to the tables, names only).
+- These rounds were skipped by the awards job for having no course and were not sealed, so they will be evaluated as if new
+  once they are queued again. Boards do not move until then.
+- When they are evaluated: crown notices, round awards and badge notices are all gated on the round's play date (two days).
+  A round from 2019 writes to the board and tells nobody. The 90-day and "most rounds" categories never notify anyway.
+Two gaps:
+1. The database writes its own first-place history event and "beat your record" notice when a first-place row is inserted.
+   It skips rows marked with a rebuild reason. Whether it also tests the round's age cannot be seen from code. Treat it as
+   firing. So the stamp's re-evaluation carries the same suppression as this morning's.
+2. The suppression today knows two reasons only (erasure, deletion). A stamp is neither. Proposed: a third reason for
+   "history attached late", accepted by the awards job and by the database's condition. Not built.
+Any of the 31 played within the last two days would announce as a genuine fresh round; statement 2 shows the latest play date
+per course so that is visible beforehand.
+Not verified: whether a round post is created when an old round gains a course.
+
+## Two existing mappings to check
+- Princes-Himalayas: maps to one catalogue row covering Shore, Dunes and Himalayas. Same 27-hole modelling problem as Farleigh
+  and West Malling. What the catalogue holds for Prince's, and whether the other combinations arrive under their own England
+  Golf names, is in statement 4.
+- Sundridge Park-East (trigram_medium 0.750, 1,774 rounds): nothing in the ladder ever revisits it. The medium tier was removed
+  from the job, and the job only retries rows that have no catalogue course. A linked row is never looked at again, at any
+  confidence. Promotion is a person confirming it in admin, which marks it reviewed; the job leaves reviewed rows alone.
+
+## The worked example: St Pierre-Mathern
+Closest numbered row is St Pierre-Old Course at 0.345. Same club, different course, different rating. Had the four rounds been
+stamped onto the Old Course, a member's Mathern scores would have counted toward the Old Course's record. No tier would have
+caught it: the ladder compares names, Echo sees a name and a country, and neither sees the rating on the round. The catalogue
+already holds St Pierre (Mathern) Golf Club (0.643), so its proper home exists. This is why Path A requires an exact name and
+country match and Path B never attaches by itself.
+
+## Country must filter every suggestion: what the job does today
+The ruling is a filter on the candidate set, never a score penalty. Today, by step:
+- Exact name: no country test at all.
+- Tidied name: a region test only, and only when the country name contains one of five words. "England" is not among them,
+  so an English course is compared against the whole catalogue.
+- Closest spelling: filtered only for two country codes (GB, IE). No round carries either (they carry ENG, WAL, GB-SCT), so
+  this step is never filtered. This is the same hole that let a Washington course surface for Greenmeadow.
+- Echo: filtered to the region, then told in its instructions that country is a tie-breaker, not a disqualifier.
+- The catalogue's country column is a region grouping (Britain and Ireland as one), so even a working filter on it cannot tell
+  Wales from England. The nation is the sub-country.
+- A fail-closed nation rule already exists in the app (an unknown country or a candidate with no nation is rejected; Ireland
+  may match Northern Ireland, for Royal Portrush, Portstewart and Royal County Down). It is used only to show a warning in
+  admin. The job does not use it.
+Proposed: that one rule, shared, applied to the candidate set in every step, in Echo's list, and in what admin is offered.
+Echo's tie-breaker instruction then contradicts the ruling and is removed. Consequence to see first: fail closed drops any
+catalogue course with no nation recorded (statement 5 counts them). Existing links are not re-judged by this.
+
+## The queue entry: two jobs
+- Seven of eight: a catalogue course exists. The job is "confirm the link", shown with the round count, country, and the
+  rating and slope pairs on the rounds. Newport (Gwent) and Moray Old carry a "needs care" reason: low score with a recurring
+  name; a club-level catalogue row where the club has two courses (statement 4 reports Moray).
+- One of eight (Greenmeadow): no valid candidate after the country filter. The job is "create the catalogue course, then link".
+The entry states which job it is, decided by whether any candidate survives the country filter, not by a score.
+
+## Still open, unchanged
+Reader triage on the anon-callable SECURITY DEFINER functions; msg_edit, msg_delete, msg_remove_member, msg_set_role identity
+checks; log reconnaissance on past anon use; share-card removal on post deletion; the file remover's dry run; the 49 functions
+already locked to both roles and when. All four suite quarters are owed before the consent screen ships.
