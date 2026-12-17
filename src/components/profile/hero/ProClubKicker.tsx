@@ -5,6 +5,7 @@
  */
 import { Link } from 'react-router-dom';
 import type { ProClub } from '@/features/business/proClub/api';
+import { useProClub } from '@/features/business/proClub/hooks';
 import '@/features/business/proClub/proClub.css';
 
 export function proClubLead(input: { proKind: string | null | undefined; proTour?: string | null; jobTitle?: string | null }): string {
@@ -21,4 +22,13 @@ export function ProClubKicker({ club, proKind, proTour }: { club: ProClub; proKi
     <Link className="pf215-club" data-pro-club-link to={`/business/${club.slug || club.business_id}`} onClick={event => event.stopPropagation()}>{club.name}</Link>
     <span className="pf215-gt" aria-hidden>›</span>
   </span>;
+}
+
+/** Mounted only beneath a query provider. A failed or empty read leaves the
+ * original kicker in place; loading reserves its space without moving the hero. */
+export function ProClubKickerSlot({ userId, proKind, proTour, fallback }: { userId: string; proKind: string | null | undefined; proTour?: string | null; fallback: string }) {
+  const query = useProClub(userId, true);
+  if (!query.isError && query.data) return <ProClubKicker club={query.data} proKind={proKind} proTour={proTour} />;
+  if (query.isPending && fallback) return <span style={{ visibility: 'hidden' }} data-pro-club-kicker-reserve>{fallback}</span>;
+  return <>{fallback}</>;
 }
