@@ -32534,6 +32534,10 @@ export type Database = {
         Returns: number
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      show_me_as_club_pro: {
+        Args: { p_business_id: string; p_job_title?: string }
+        Returns: Json
+      }
       show_trgm: { Args: { "": string }; Returns: string[] }
       snapshot_daily_ranks: {
         Args: Record<PropertyKey, never>
