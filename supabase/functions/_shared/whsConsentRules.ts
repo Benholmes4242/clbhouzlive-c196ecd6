@@ -1,26 +1,33 @@
 // supabase/functions/_shared/whsConsentRules.ts
 //
-// THE consent rules for a handicap connection (Phase 2, step 2, 16 Dec 2026).
-// Pure: no imports, no clock, no database, so the server and the app's checks
-// read one definition. connect-whs owns reading the live versions and writing
-// the record; whs-consent-documents owns serving the versions to the screen.
+// THE consent rules for a handicap connection. Pure: no imports, no clock, no
+// database, so the server and the app's checks read one definition.
 //
-// A member consents on a screen of its own BEFORE any credential is typed. The
-// screen links three documents; the record names the exact version of each that
-// was live, the moment the box was ticked, and the sentence beside the box.
+// Signed-off screen (Ben, 17 Dec 2026): the member ticks one box on a screen of
+// its own, BEFORE any credential is typed, and taps Connect. That tap records
+// the consent row at once (whs-record-consent), before any connection is
+// attempted, and the row stands whether or not the connection then succeeds.
+// The version ids are read by the server from the published documents at that
+// moment, never taken from the app. connect-whs then links the row to the
+// connection it creates, and with WHS_CONSENT_REQUIRED=1 refuses a new
+// connection that has no such row.
 
-/** The three documents the consent screen links, in the order shown. */
-export const CONSENT_DOCUMENT_SLUGS = ["privacy", "terms", "handicap-data"] as const;
+/** The two documents the consent screen links, in the order shown. */
+export const CONSENT_DOCUMENT_SLUGS = ["handicap-data", "privacy"] as const;
 
 export const CONSENT_BASIS_IN_APP = "in-app tick box";
 export const CONSENT_BASIS_VERBAL = "verbal, obtained before connection";
 
-/** A tick older than this must be given again. */
+/** The sentence beside the tick box. Ben's wording, exact; the only sentence
+ *  the server will record. The app shows this same constant. */
+export const CONSENT_STATEMENT =
+  "I'm giving clbhouz permission to sign in to England Golf as me and keep my handicap up to date.";
+
+/** A tick older than this must be given again, and a recorded consent older
+ *  than this can no longer be used to start a new connection. */
 export const CONSENT_MAX_AGE_MS = 60 * 60 * 1000;
 /** Tolerance for a device clock that runs ahead. */
 export const CONSENT_CLOCK_SKEW_MS = 2 * 60 * 1000;
-/** Placeholder wording is never recorded as what a member agreed to. */
-export const CONSENT_PLACEHOLDER_MARK = "[Placeholder";
 
 export interface LiveConsentDocument { slug: string; version_id: string; title?: string; effective_date?: string | null }
 export interface ConsentShown { slug: string; version_id: string }
@@ -28,23 +35,19 @@ export interface ConsentRecordInput { ticked_at: string; documents_shown: Consen
 
 export type ConsentCheck =
   | { ok: true; record: ConsentRecordInput }
-  | { ok: false; code: "consent_required" | "consent_documents_changed"; reason: string };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  | { ok: false; code: "consent_required" | "consent_documents_unavailable"; reason: string };
 
 /**
- * Decide whether what the app sent is a recordable consent.
- * `live` is the version of each document that is published right now.
+ * Decide whether what the app sent is a recordable consent. The app sends the
+ * tick time and the sentence it showed; `live` is the version of each document
+ * published right now, read by the server, and is what gets recorded.
  */
 export function checkConsent(raw: unknown, live: LiveConsentDocument[], nowMs: number): ConsentCheck {
   const no = (reason: string): ConsentCheck => ({ ok: false, code: "consent_required", reason });
   if (raw == null || typeof raw !== "object") return no("no consent sent");
-  const c = raw as { ticked_at?: unknown; documents?: unknown; statement?: unknown };
+  const c = raw as { ticked_at?: unknown; statement?: unknown };
 
-  if (typeof c.statement !== "string" || c.statement.trim().length === 0 || c.statement.length > 2000) {
-    return no("consent sentence missing");
-  }
-  if (c.statement.includes(CONSENT_PLACEHOLDER_MARK)) return no("consent sentence is placeholder wording");
+  if (c.statement !== CONSENT_STATEMENT) return no("consent sentence is not the signed-off sentence");
 
   if (typeof c.ticked_at !== "string") return no("tick time missing");
   const ticked = Date.parse(c.ticked_at);
@@ -52,20 +55,38 @@ export function checkConsent(raw: unknown, live: LiveConsentDocument[], nowMs: n
   if (ticked > nowMs + CONSENT_CLOCK_SKEW_MS) return no("tick time is in the future");
   if (ticked < nowMs - CONSENT_MAX_AGE_MS) return no("tick is too old");
 
-  if (!Array.isArray(c.documents)) return no("documents missing");
   const shown: ConsentShown[] = [];
   for (const slug of CONSENT_DOCUMENT_SLUGS) {
-    const sent = (c.documents as Array<{ slug?: unknown; version_id?: unknown }>).find((d) => d && d.slug === slug);
-    if (!sent || typeof sent.version_id !== "string" || !UUID.test(sent.version_id)) return no(`document ${slug} not shown`);
     const current = live.find((d) => d.slug === slug);
-    if (!current) return { ok: false, code: "consent_documents_changed", reason: `document ${slug} is not published` };
-    if (current.version_id !== sent.version_id) {
-      return { ok: false, code: "consent_documents_changed", reason: `document ${slug} changed after it was shown` };
+    if (!current || typeof current.version_id !== "string" || current.version_id.length === 0) {
+      return { ok: false, code: "consent_documents_unavailable", reason: `document ${slug} is not published` };
     }
-    shown.push({ slug, version_id: sent.version_id });
+    shown.push({ slug, version_id: current.version_id });
   }
 
-  return { ok: true, record: { ticked_at: new Date(ticked).toISOString(), documents_shown: shown, statement_shown: c.statement } };
+  return { ok: true, record: { ticked_at: new Date(ticked).toISOString(), documents_shown: shown, statement_shown: CONSENT_STATEMENT } };
+}
+
+/** A stored consent row, as connect-whs reads it back. */
+export interface StoredConsentRow {
+  id: string; user_id: string; basis: string; connection_id: string | null;
+  connection_ended_at: string | null; consented_at: string;
+}
+
+/**
+ * May this recorded consent start a new connection for this member? It must be
+ * theirs, given in the app, not yet tied to a connection, and recent.
+ * Returns the reason it may not, or null when it may.
+ */
+export function consentRowRefusal(row: StoredConsentRow | null, userId: string, nowMs: number): string | null {
+  if (!row) return "no such consent record";
+  if (row.user_id !== userId) return "consent record belongs to another member";
+  if (row.basis !== CONSENT_BASIS_IN_APP) return "consent record was not given in the app";
+  if (row.connection_id !== null) return "consent record already covers a connection";
+  if (row.connection_ended_at !== null) return "consent record has ended";
+  const at = Date.parse(row.consented_at);
+  if (!Number.isFinite(at) || at < nowMs - CONSENT_MAX_AGE_MS) return "consent record is too old";
+  return null;
 }
 
 // ── Expiry (Ben's ruling, 16 Dec 2026) ───────────────────────────────────────

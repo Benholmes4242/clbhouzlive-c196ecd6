@@ -104,21 +104,50 @@
 /* Consent screen (Phase 2 step 2). Explanation, three links, then the tick box
    and Continue in the footer. Sized so a full paragraph and the links clear the
    footer on a 375px phone without scrolling. */
-.connect-consent-body { padding: 16px 16px 0; }
-.connect-consent-body > p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(248,250,252,.86); overflow-wrap: anywhere; }
-.connect-consent-body > p + p { margin-top: 10px; }
-.connect-consent-links { margin: 16px 16px 0; }
-.connect-consent-links-label { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(248,250,252,.55); }
-.connect-consent-links-card { margin: 0; padding: 0 14px; }
-.connect-consent-link { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #F8FAFC; cursor: pointer; }
-.connect-consent-link > span { min-width: 0; overflow-wrap: anywhere; }
-.connect-consent-link > svg { flex-shrink: 0; color: rgba(248,250,252,.55); }
-.connect-consent-link + .connect-consent-link { border-top: 1px solid rgba(255,255,255,.08); }
-.connect-consent-link:active { opacity: .7; }
-.connect-consent-link:focus-visible { outline: 2px solid #F7931E; outline-offset: 2px; }
 .connect-consent-note { font-size: 12.5px; line-height: 1.5; color: rgba(248,250,252,.72); }
-.connect-consent-tick { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.45; color: #F8FAFC; cursor: pointer; }
-.connect-consent-tick > input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #F8FAFC; cursor: pointer; }
-.connect-consent-tick > span { min-width: 0; overflow-wrap: anywhere; }
 .connect-consent-sheet-head { padding: 22px 20px 12px; font-size: 17px; font-weight: 700; color: #F8FAFC; overflow-wrap: anywhere; }
 .connect-consent-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── Consent screen: Ben's signed-off mock (17 Dec 2026). Every value below is
+   the mock's. Two standing rules win over it: the title weight is 600 (the app
+   uses 400/500/600/700 only; the mock says 650), and press feedback dims and
+   never shrinks. The amber rule is the mock's own #E3A33B and the only colour. */
+.consent-m { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: #000; color: #FFFFFF; }
+.consent-m[data-consent-embedded="true"] { background: transparent; }
+.consent-m-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 22px 156px; }
+.consent-m[data-consent-immersive="true"] .consent-m-scroll { padding-top: calc(max(env(safe-area-inset-top, 0px), 12px) + 60px); }
+.consent-m[data-consent-embedded="true"] .consent-m-scroll { padding-left: 0; padding-right: 0; }
+.consent-m-title { margin: 6px 0 10px; font-size: 26px; line-height: 1.18; font-weight: 600; letter-spacing: -0.025em; color: #FFFFFF; overflow-wrap: anywhere; }
+.consent-m-lede { margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; color: #9A9AA0; }
+.consent-m-block { margin-bottom: 12px; padding: 4px 16px; background: #0F0F10; border: 1px solid #232326; border-radius: 18px; }
+.consent-m-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; border-bottom: 1px solid #232326; }
+.consent-m-row:last-child { border-bottom: none; }
+.consent-m-k { flex: 0 0 auto; padding-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.075em; text-transform: uppercase; color: #6A6A70; }
+.consent-m-v { min-width: 0; font-size: 13.5px; line-height: 1.45; color: #FFFFFF; text-align: right; overflow-wrap: anywhere; }
+.consent-m-sub { display: block; margin-top: 3px; font-size: 12px; line-height: 1.4; color: #6A6A70; }
+.consent-m-note { display: flex; gap: 10px; margin-bottom: 22px; padding: 13px 14px; background: #161618; border-radius: 12px; }
+.consent-m-mark { flex: 0 0 3px; align-self: stretch; border-radius: 2px; background: #E3A33B; }
+.consent-m-note > p { margin: 0; min-width: 0; font-size: 12.5px; line-height: 1.5; color: #9A9AA0; }
+.consent-m-note strong { color: #FFFFFF; font-weight: 600; }
+.consent-m-consent { position: relative; display: flex; align-items: flex-start; gap: 13px; margin-bottom: 14px; padding: 16px; background: #0F0F10; border: 1px solid #232326; border-radius: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.consent-m-consent[data-on="true"] { border-color: #3A3A3F; background: #121214; }
+.consent-m-consent:active { opacity: .9; }
+.consent-m-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.consent-m-box { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; display: grid; place-items: center; box-sizing: border-box; border: 1.6px solid #4A4A50; border-radius: 7px; }
+.consent-m-consent[data-on="true"] .consent-m-box { background: #FFFFFF; border-color: #FFFFFF; }
+.consent-m-input:focus-visible + .consent-m-box { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.consent-m-label { min-width: 0; font-size: 14px; line-height: 1.45; color: #FFFFFF; }
+.consent-m-links { margin: 0 2px 10px; font-size: 12.5px; line-height: 1.7; color: #6A6A70; }
+.consent-m-link { all: unset; display: inline; color: #9A9AA0; border-bottom: 1px solid #2E2E33; cursor: pointer; }
+.consent-m-link:active { opacity: .9; }
+.consent-m-link:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.consent-m-actions { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 22px max(30px, calc(env(safe-area-inset-bottom, 0px) + 12px)); background: linear-gradient(to top, #000 62%, rgba(0,0,0,0)); pointer-events: none; }
+.consent-m[data-consent-embedded="true"] .consent-m-actions { padding-left: 0; padding-right: 0; background: linear-gradient(to top, #0d0d0d 62%, rgba(13,13,13,0)); }
+.consent-m-btn { all: unset; box-sizing: border-box; width: 100%; display: grid; place-items: center; font-family: inherit; letter-spacing: -0.01em; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.consent-m-btn:active { opacity: .9; }
+.consent-m-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.consent-m-primary { height: 52px; border-radius: 18px; font-size: 15.5px; font-weight: 600; background: #2A2A2E; color: #6E6E74; }
+.consent-m-primary[data-on="true"] { background: #FFFFFF; color: #000000; }
+.consent-m-primary[data-on="false"] { cursor: default; }
+.consent-m-primary[data-on="false"]:active { opacity: 1; }
+.consent-m-ghost { height: 46px; font-size: 15.5px; font-weight: 500; background: transparent; color: #9A9AA0; }

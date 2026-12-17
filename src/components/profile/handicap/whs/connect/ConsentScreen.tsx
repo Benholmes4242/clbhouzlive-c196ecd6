@@ -1,36 +1,46 @@
 /**
  * CONSENT. Its own screen, after the member chooses England and before any
- * credential is typed (Ben's ruling, 16 Dec 2026).
+ * credential is typed. Built to Ben's signed-off mock (17 Dec 2026): four rows,
+ * one qualifier, one sentence, two buttons. No reassurance, no icons, no step
+ * counter, and no confirmation afterwards.
  *
- * Order, top to bottom: the explanation, the three document links, then the
- * tick box and Continue pinned in the footer. The box is never pre-ticked and
- * Continue is disabled until it is ticked AND the three live document versions
- * have loaded, so a consent can never be given against documents that were not
- * on screen.
+ * Rules this screen owns:
+ * - The box is empty on arrival, always. Its state lives in this component
+ *   only, so nothing can restore it from a previous visit or a draft.
+ * - Connect is visibly inert until the box is ticked. Tapping it while inert
+ *   does nothing and shows nothing.
+ * - Tapping Connect records the consent row at once (whs-record-consent),
+ *   before any connection is attempted, then hands the row's id to the host.
+ *   The server reads the document versions itself at that moment.
+ * - Not now and the host's back control leave without recording anything.
  *
- * This screen owns no wording: every sentence comes from consentCopy.ts, which
- * Ben writes. It also owns no recording: it hands the tick time, the versions
- * shown and the sentence to the host, and connect-whs writes the record.
+ * This screen owns no wording: every string comes from consentCopy.ts, which
+ * is Ben's and legally operative. Press feedback is opacity only (the app-wide
+ * rule: nothing changes size when touched).
  */
 import React, { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useLegalDocument } from '@/hooks/useLegalDocuments';
 import LegalBodyRenderer from '@/components/legal/LegalBodyRenderer';
 import { SHEET_CANVAS } from '@/lib/tokens/surfaces';
-import type { ConnectConsent } from '@/lib/whs/api';
+import { recordConsent, type ConnectConsent } from '@/lib/whs/api';
 import { FONT, INK } from './designTokens';
-import { PrimaryButton, FooterBar, Stage } from './Primitives';
-import { ConnectBand } from './ConnectBand';
 import { CONSENT_COPY } from './consentCopy';
-import { useConsentDocuments } from './useConsentDocuments';
 import './connect-seat.css';
 
 interface Props {
   onConsent: (consent: ConnectConsent) => void;
-  /** Embedded in /welcome setup: the host owns the heading and the 20px sides. */
+  /** Leave without recording anything. */
+  onNotNow?: () => void;
+  /** Immersive host: its back control floats over the top of this screen. */
+  immersive?: boolean;
+  /** Embedded in /welcome setup: the host owns the sides and the ground. */
   setupEmbedded?: boolean;
 }
+
+/** Shown when the permission could not be recorded. An existing flow message, not consent wording. */
+const RECORD_FAILED = 'Something went wrong on our side. Please try again in a moment.';
 
 const DocumentSheet: React.FC<{ slug: string | null; title: string; onClose: () => void }> = ({ slug, title, onClose }) => {
   const { data, isFetched, isError } = useLegalDocument(slug ?? undefined);
@@ -52,75 +62,99 @@ const DocumentSheet: React.FC<{ slug: string | null; title: string; onClose: () 
   );
 };
 
-export const ConsentScreen: React.FC<Props> = ({ onConsent, setupEmbedded = false }) => {
-  const { data: documents, isError, isFetching, refetch } = useConsentDocuments();
+export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive = false, setupEmbedded = false }) => {
   const [tickedAt, setTickedAt] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
   const [open, setOpen] = useState<{ slug: string; title: string } | null>(null);
 
-  const ready = Array.isArray(documents) && documents.length > 0;
-  const disabled = !ready || tickedAt === null;
+  const ticked = tickedAt !== null;
+  const { links } = CONSENT_COPY;
+
+  const connect = async () => {
+    if (!tickedAt || recording) return;
+    setRecording(true);
+    try {
+      const consent = await recordConsent(tickedAt, CONSENT_COPY.statement);
+      onConsent(consent);
+    } catch {
+      toast.error(RECORD_FAILED);
+    } finally {
+      setRecording(false);
+    }
+  };
+
+  const link = (d: { slug: string; title: string }) => (
+    <button type="button" className="consent-m-link" data-consent-link={d.slug} onClick={() => setOpen({ slug: d.slug, title: d.title })}>
+      {d.title}
+    </button>
+  );
 
   return (
-    <div className="flex flex-col flex-1 min-h-0" style={{ fontFamily: FONT }} data-connect-consent>
-      <Stage fill style={setupEmbedded ? { padding: '10px 0 0', background: 'transparent', border: 'none' } : { padding: 0 }}>
-        {!setupEmbedded && <ConnectBand kicker={CONSENT_COPY.kicker} title={CONSENT_COPY.title} />}
-        <div className="connect-consent-body" data-consent-body style={setupEmbedded ? { padding: 0 } : undefined}>
-          {CONSENT_COPY.body.map((p) => <p key={p}>{p}</p>)}
+    <div
+      className="consent-m"
+      data-connect-consent
+      data-consent-immersive={immersive ? 'true' : undefined}
+      data-consent-embedded={setupEmbedded ? 'true' : undefined}
+      style={{ fontFamily: FONT }}
+    >
+      <div className="consent-m-scroll" data-consent-scroll>
+        <h2 className="consent-m-title" data-consent-title>
+          {CONSENT_COPY.title[0]}<br />{CONSENT_COPY.title[1]}
+        </h2>
+        <p className="consent-m-lede">{CONSENT_COPY.lede}</p>
+
+        <div className="consent-m-block" data-consent-rows>
+          {CONSENT_COPY.rows.map((r) => (
+            <div className="consent-m-row" key={r.label} data-consent-row>
+              <span className="consent-m-k">{r.label}</span>
+              <span className="consent-m-v">
+                {r.value}
+                {r.sub ? <span className="consent-m-sub">{r.sub}</span> : null}
+              </span>
+            </div>
+          ))}
         </div>
 
-        <section className="connect-consent-links" data-consent-links style={setupEmbedded ? { margin: '16px 0 0' } : undefined}>
-          <div className="connect-consent-links-label">{CONSENT_COPY.linksLabel}</div>
-          {ready ? (
-            <div className="ov48-card connect-consent-links-card">
-              {documents!.map((d) => (
-                <button
-                  key={d.slug}
-                  type="button"
-                  className="connect-consent-link"
-                  data-consent-link={d.slug}
-                  onClick={() => setOpen({ slug: d.slug, title: d.title })}
-                >
-                  <span>{d.title}</span>
-                  <ChevronRight size={16} aria-hidden />
-                </button>
-              ))}
-            </div>
-          ) : isError && !isFetching ? (
-            <div role="alert" className="connect-consent-note" data-consent-error>
-              Couldn&rsquo;t load the documents.{' '}
-              <button type="button" className="connect-fit-link" onClick={() => { void refetch(); }}>Try again</button>
-            </div>
-          ) : (
-            <div aria-busy="true" className="connect-consent-note">Loading the documents…</div>
-          )}
-        </section>
-        <div style={{ height: 16, flexShrink: 0 }} />
-      </Stage>
+        <div className="consent-m-note" data-consent-qualifier>
+          <span className="consent-m-mark" aria-hidden />
+          <p>{CONSENT_COPY.qualifier[0]}<strong>{CONSENT_COPY.qualifier[1]}</strong>{CONSENT_COPY.qualifier[2]}</p>
+        </div>
 
-      <FooterBar style={setupEmbedded ? { padding: '12px 0 8px', paddingBottom: 'calc(34px + env(safe-area-inset-bottom, 0px))' } : { paddingTop: 12 }}>
-        <label className="connect-consent-tick" data-consent-tick>
+        <label className="consent-m-consent" data-consent-tick data-on={ticked ? 'true' : 'false'}>
           <input
             type="checkbox"
-            checked={tickedAt !== null}
+            className="consent-m-input"
+            checked={ticked}
             onChange={(e) => setTickedAt(e.target.checked ? new Date().toISOString() : null)}
           />
-          <span>{CONSENT_COPY.statement}</span>
+          <span className="consent-m-box" aria-hidden>
+            {ticked ? (
+              <svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4.6L4.3 8 11 1.2" stroke="#000" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            ) : null}
+          </span>
+          <span className="consent-m-label">{CONSENT_COPY.statement}</span>
         </label>
-        <PrimaryButton
-          disabled={disabled}
-          className={setupEmbedded ? 'welcome-primary' : undefined}
-          onClick={() => {
-            if (disabled || !tickedAt || !documents) return;
-            onConsent({
-              ticked_at: tickedAt,
-              documents: documents.map((d) => ({ slug: d.slug, version_id: d.version_id })),
-              statement: CONSENT_COPY.statement,
-            });
-          }}
+
+        <p className="consent-m-links" data-consent-links>
+          {links.before}{link(links.first)}{links.between}{link(links.second)}{links.after}
+        </p>
+      </div>
+
+      <div className="consent-m-actions" data-consent-actions>
+        <button
+          type="button"
+          className="consent-m-btn consent-m-primary"
+          data-on={ticked ? 'true' : 'false'}
+          aria-disabled={!ticked || recording}
+          aria-busy={recording || undefined}
+          onClick={() => { void connect(); }}
         >
-          Continue
-        </PrimaryButton>
-      </FooterBar>
+          {CONSENT_COPY.connect}
+        </button>
+        <button type="button" className="consent-m-btn consent-m-ghost" onClick={onNotNow}>
+          {CONSENT_COPY.notNow}
+        </button>
+      </div>
 
       <DocumentSheet slug={open?.slug ?? null} title={open?.title ?? ''} onClose={() => setOpen(null)} />
     </div>

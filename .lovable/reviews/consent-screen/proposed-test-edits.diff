@@ -1,52 +1,290 @@
-diff --git a/src/test/brief77cSignIn.test.tsx b/src/test/brief77cSignIn.test.tsx
-index 52dc2d2a2a..39650a63a1 100644
---- a/src/test/brief77cSignIn.test.tsx
-+++ b/src/test/brief77cSignIn.test.tsx
-@@ -24,6 +24,8 @@ const mockApi = vi.hoisted(() => {
-   };
+diff --git a/src/test/whsConnectConsent.test.tsx b/src/test/whsConnectConsent.test.tsx
+index e19fbd26d7..da5c31966d 100644
+--- a/src/test/whsConnectConsent.test.tsx
++++ b/src/test/whsConnectConsent.test.tsx
+@@ -1,149 +1,14 @@
+ /**
+- * Phase 2, step 2 (16 Dec 2026): consent at the connect screen.
+- * Ben's rules: its own screen before any credential is typed; the box is never
+- * pre-ticked; Continue stays disabled until it is ticked; the screen links the
+- * Privacy Policy, the Terms and the Handicap and Third-Party Data Policy; the
+- * record names the version of each document shown and when the box was ticked.
+- * Wording is Ben's and is asserted nowhere here.
++ * Consent records: the two kinds keep different names, in the rules and in the
++ * table. Everything else about the consent screen, the server rules and the
++ * connect function is covered by consentScreenMock.test.tsx, which encodes the
++ * signed-off screen of 17 Dec 2026 (two documents, Connect, record at the tap).
+  */
+-import React from 'react';
+-import { describe, it, expect, vi, beforeEach } from 'vitest';
+-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { describe, it, expect } from 'vitest';
+ import { readFileSync } from 'node:fs';
+-import {
+-  checkConsent,
+-  CONSENT_DOCUMENT_SLUGS,
+-  CONSENT_BASIS_IN_APP,
+-  CONSENT_BASIS_VERBAL,
+-  CONSENT_MAX_AGE_MS,
+-} from '../../supabase/functions/_shared/whsConsentRules';
+-
+-const DOCS = [
+-  { slug: 'privacy', title: 'Privacy Policy', version_id: '11111111-1111-4111-8111-111111111111', effective_date: null },
+-  { slug: 'terms', title: 'Terms of Service', version_id: '22222222-2222-4222-8222-222222222222', effective_date: null },
+-  { slug: 'handicap-data', title: 'Handicap and Third-Party Data Policy', version_id: '33333333-3333-4333-8333-333333333333', effective_date: null },
+-];
+-
+-const fetchConsentDocuments = vi.fn();
+-vi.mock('@/lib/whs/api', () => ({ fetchConsentDocuments: () => fetchConsentDocuments() }));
+-vi.mock('@/hooks/useLegalDocuments', () => ({ useLegalDocument: () => ({ data: null, isFetched: false, isError: false }) }));
+-
+-import ConsentScreen from '@/components/profile/handicap/whs/connect/ConsentScreen';
+-
+-function mount(onConsent = vi.fn()) {
+-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+-  render(<QueryClientProvider client={qc}><ConsentScreen onConsent={onConsent} /></QueryClientProvider>);
+-  return onConsent;
+-}
+-
+-const NOW = Date.parse('2026-12-16T12:00:00Z');
+-const sent = (over: Record<string, unknown> = {}) => ({
+-  ticked_at: new Date(NOW - 60_000).toISOString(),
+-  documents: DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })),
+-  statement: 'I agree.',
+-  ...over,
+-});
+-
+-describe('consent screen', () => {
+-  beforeEach(() => { fetchConsentDocuments.mockReset(); });
+-
+-  it('the box starts unticked and Continue is disabled', async () => {
+-    fetchConsentDocuments.mockResolvedValue(DOCS);
+-    mount();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+-    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+-  });
+-
+-  it('links all three documents', async () => {
+-    fetchConsentDocuments.mockResolvedValue(DOCS);
+-    mount();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+-    expect(Array.from(document.querySelectorAll('[data-consent-link]')).map((n) => n.getAttribute('data-consent-link')))
+-      .toEqual(['privacy', 'terms', 'handicap-data']);
+-  });
+-
+-  it('Continue hands over nothing until the box is ticked, then the versions shown and the tick time', async () => {
+-    fetchConsentDocuments.mockResolvedValue(DOCS);
+-    const onConsent = mount();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+-    expect(onConsent).not.toHaveBeenCalled();
+-
+-    fireEvent.click(screen.getByRole('checkbox'));
+-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+-    expect(onConsent).toHaveBeenCalledTimes(1);
+-    const given = onConsent.mock.calls[0][0];
+-    expect(given.documents).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
+-    expect(Number.isFinite(Date.parse(given.ticked_at))).toBe(true);
+-  });
+-
+-  it('unticking disables Continue again', async () => {
+-    fetchConsentDocuments.mockResolvedValue(DOCS);
+-    mount();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+-    fireEvent.click(screen.getByRole('checkbox'));
+-    fireEvent.click(screen.getByRole('checkbox'));
+-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+-  });
+-
+-  it('a tick cannot continue when the documents failed to load', async () => {
+-    fetchConsentDocuments.mockRejectedValue(new Error('documents_unavailable'));
+-    const onConsent = mount();
+-    await waitFor(() => expect(document.querySelector('[data-consent-error]')).not.toBeNull());
+-    fireEvent.click(screen.getByRole('checkbox'));
+-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+-    expect(onConsent).not.toHaveBeenCalled();
+-  });
+-
+-  it('the explanation comes before the links, and the links before the tick box', async () => {
+-    fetchConsentDocuments.mockResolvedValue(DOCS);
+-    mount();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+-    const order = ['[data-consent-body]', '[data-consent-links]', '[data-consent-tick]'].map((s) => document.querySelector(s)!);
+-    expect(order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+-    expect(order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+-    expect(document.querySelector('input[type="password"]')).toBeNull();
+-  });
+-});
++import { CONSENT_BASIS_IN_APP, CONSENT_BASIS_VERBAL } from '../../supabase/functions/_shared/whsConsentRules';
+ 
+ describe('consent rules on the server', () => {
+-  it('names exactly the three documents', () => {
+-    expect([...CONSENT_DOCUMENT_SLUGS]).toEqual(['privacy', 'terms', 'handicap-data']);
+-  });
+-
+-  it('accepts a tick against the live version of every document', () => {
+-    const r = checkConsent(sent(), DOCS, NOW);
+-    expect(r.ok).toBe(true);
+-    if (r.ok) expect(r.record.documents_shown).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
+-  });
+-
+-  it('refuses when nothing was sent', () => {
+-    expect(checkConsent(undefined, DOCS, NOW)).toMatchObject({ ok: false, code: 'consent_required' });
+-  });
+-
+-  it('refuses when one of the three documents was not shown', () => {
+-    const r = checkConsent(sent({ documents: sent().documents.slice(0, 2) }), DOCS, NOW);
+-    expect(r).toMatchObject({ ok: false, code: 'consent_required' });
+-  });
+-
+-  it('refuses when a document changed after it was shown', () => {
+-    const live = DOCS.map((d) => (d.slug === 'terms' ? { ...d, version_id: '44444444-4444-4444-8444-444444444444' } : d));
+-    expect(checkConsent(sent(), live, NOW)).toMatchObject({ ok: false, code: 'consent_documents_changed' });
+-  });
+-
+-  it('refuses a tick from the future and a tick older than the limit', () => {
+-    expect(checkConsent(sent({ ticked_at: new Date(NOW + 10 * 60_000).toISOString() }), DOCS, NOW).ok).toBe(false);
+-    expect(checkConsent(sent({ ticked_at: new Date(NOW - CONSENT_MAX_AGE_MS - 1000).toISOString() }), DOCS, NOW).ok).toBe(false);
+-  });
+-
+-  it('never records placeholder wording as what a member agreed to', () => {
+-    expect(checkConsent(sent({ statement: '[Placeholder consent sentence beside the tick box.]' }), DOCS, NOW))
+-      .toMatchObject({ ok: false, code: 'consent_required' });
+-  });
+-
+   it('the two kinds of record keep different names', () => {
+     expect(CONSENT_BASIS_IN_APP).toBe('in-app tick box');
+     expect(CONSENT_BASIS_VERBAL).toBe('verbal, obtained before connection');
+@@ -152,19 +17,3 @@ describe('consent rules on the server', () => {
+     expect(sql).toContain(`'${CONSENT_BASIS_VERBAL}'`);
+   });
  });
- vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
-+// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
-+vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
+-
+-describe('connect function', () => {
+-  const src = readFileSync('supabase/functions/connect-whs/index.ts', 'utf8');
+-
+-  it('checks consent before the password is sent to England Golf', () => {
+-    expect(src.indexOf('checkConsent(body.consent')).toBeGreaterThan(-1);
+-    expect(src.indexOf('checkConsent(body.consent')).toBeLessThan(src.indexOf('egAuth(body.membership_number, body.password)'));
+-  });
+-
+-  it('writes the record before anything is fetched, and undoes the connection if the write fails', () => {
+-    const write = src.indexOf('writeConsentRecord(admin, user.id, connection.id, consentRecord)');
+-    expect(write).toBeGreaterThan(-1);
+-    expect(write).toBeLessThan(src.indexOf('syncResult = await runInitialSync('));
+-    expect(src).toContain('"connect-whs:consent-rollback"');
+-  });
+-});
+diff --git a/src/test/whsConnectConsentFlow.test.tsx b/src/test/whsConnectConsentFlow.test.tsx
+index 9bff837054..97abf34469 100644
+--- a/src/test/whsConnectConsentFlow.test.tsx
++++ b/src/test/whsConnectConsentFlow.test.tsx
+@@ -1,7 +1,9 @@
+ /**
+  * Phase 2, step 2 (16 Dec 2026): where consent sits in the connect flow.
+  * After England is chosen and before any credential is typed. The real consent
+- * screen is rendered; only the network read of the document versions is mocked.
++ * screen is rendered; only the network write of the consent record is mocked.
++ * 17 Dec 2026 (signed-off screen): the button reads Connect, tapping it records
++ * the consent, and the connect request carries that record's id.
+  */
+ import React from 'react';
+ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+@@ -11,16 +13,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ 
+ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+ 
+-const DOCS = [
+-  { slug: 'privacy', title: 'Privacy Policy', version_id: '11111111-1111-4111-8111-111111111111', effective_date: null },
+-  { slug: 'terms', title: 'Terms of Service', version_id: '22222222-2222-4222-8222-222222222222', effective_date: null },
+-  { slug: 'handicap-data', title: 'Handicap and Third-Party Data Policy', version_id: '33333333-3333-4333-8333-333333333333', effective_date: null },
+-];
+ const mockApi = vi.hoisted(() => ({
+   callConnectWhs: vi.fn(),
+-  fetchConsentDocuments: vi.fn(),
++  recordConsent: vi.fn(),
+ }));
+-vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs, fetchConsentDocuments: mockApi.fetchConsentDocuments }));
++vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs, recordConsent: mockApi.recordConsent }));
+ vi.mock('@/hooks/useLegalDocuments', () => ({ useLegalDocument: () => ({ data: null, isFetched: false, isError: false }) }));
  vi.mock('@/lib/whs/useSelectedCountry', () => ({
    useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
- }));
-diff --git a/src/test/brief77fBandAlignment.test.tsx b/src/test/brief77fBandAlignment.test.tsx
-index 388c8fff3f..744d8ddebd 100644
---- a/src/test/brief77fBandAlignment.test.tsx
-+++ b/src/test/brief77fBandAlignment.test.tsx
-@@ -16,6 +16,8 @@ const mockApi = vi.hoisted(() => {
-   return { state, callConnectWhs: vi.fn(() => new Promise((r) => { state.resolve = r; })) };
+@@ -50,16 +47,16 @@ function renderConnect(props: Partial<React.ComponentProps<typeof WhsConnectScre
+   );
+ }
+ 
+-async function tickAndContinue() {
+-  await screen.findByRole('button', { name: 'Privacy Policy' });
++async function tickAndConnect() {
+   fireEvent.click(screen.getByRole('checkbox'));
+-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
++  fireEvent.click(screen.getByRole('button', { name: 'Connect', exact: true }));
++  await screen.findByLabelText('Membership number');
+ }
+ 
+ beforeEach(() => {
+   mockApi.callConnectWhs.mockReset();
+-  mockApi.fetchConsentDocuments.mockReset();
+-  mockApi.fetchConsentDocuments.mockResolvedValue(DOCS);
++  mockApi.recordConsent.mockReset();
++  mockApi.recordConsent.mockResolvedValue({ consent_id: 'c-1' });
  });
- vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
-+// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
-+vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
- vi.mock('@/lib/whs/useSelectedCountry', () => ({ useSelectedCountry: () => ({ country: null, setCountryId: () => {} }) }));
- vi.mock('@/lib/whs/hooks', () => ({
-   useWhsConnection: () => ({ data: null }),
-diff --git a/src/test/handicapReconnectFlow.test.tsx b/src/test/handicapReconnectFlow.test.tsx
-index 9d55940a28..ab85d8f85b 100644
---- a/src/test/handicapReconnectFlow.test.tsx
-+++ b/src/test/handicapReconnectFlow.test.tsx
-@@ -49,6 +49,8 @@ vi.mock('@/lib/whs/hooks', () => ({
-     allScores: (id: string) => ['whs-all-scores', id],
-   },
- }));
-+// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
-+vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
- vi.mock('@/lib/whs/api', () => ({
-   callConnectWhs: f.callConnectWhs,
-   callDisconnectWhs: f.callDisconnectWhs,
-diff --git a/src/test/ob15SetupConnect.test.tsx b/src/test/ob15SetupConnect.test.tsx
-index 27ce2833ec..736fd85d41 100644
---- a/src/test/ob15SetupConnect.test.tsx
-+++ b/src/test/ob15SetupConnect.test.tsx
-@@ -34,6 +34,8 @@ const mockApi = vi.hoisted(() => {
-   };
+ afterEach(cleanup);
+ 
+@@ -71,36 +68,36 @@ describe('consent comes before sign-in', () => {
+     expect(screen.queryByLabelText('Password')).toBeNull();
+   });
+ 
+-  it('the sign-in fields appear only after the box is ticked and Continue pressed', async () => {
++  it('the sign-in fields appear only after the box is ticked and Connect pressed', async () => {
+     const { container } = renderConnect();
+-    await tickAndContinue();
++    await tickAndConnect();
+     expect(container.querySelector('[data-connect-consent]')).toBeNull();
+     expect(screen.getByLabelText('Membership number')).toBeTruthy();
+     expect(screen.getByLabelText('Password')).toBeTruthy();
+   });
+ 
+-  it('the connect request carries the versions shown and the tick time', async () => {
++  it('the connect request carries the id of the consent recorded at the tap', async () => {
+     mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'eg_unavailable' });
+     renderConnect();
+-    await tickAndContinue();
++    await tickAndConnect();
+     fireEvent.change(screen.getByLabelText('Membership number'), { target: { value: '1234567890' } });
+     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
+     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Connect to England Golf' })); });
+     expect(mockApi.callConnectWhs).toHaveBeenCalledTimes(1);
+     const [, , consent] = mockApi.callConnectWhs.mock.calls[0];
+-    expect(consent.documents).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
+-    expect(Number.isFinite(Date.parse(consent.ticked_at))).toBe(true);
++    expect(consent).toEqual({ consent_id: 'c-1' });
++    expect(mockApi.recordConsent).toHaveBeenCalledTimes(1);
++    expect(mockApi.recordConsent.mock.invocationCallOrder[0]).toBeLessThan(mockApi.callConnectWhs.mock.invocationCallOrder[0]);
+   });
+ 
+   it('a server refusal of the consent returns to the consent screen, unticked', async () => {
+-    mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'consent_documents_changed' });
++    mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'consent_required' });
+     const { container } = renderConnect();
+-    await tickAndContinue();
++    await tickAndConnect();
+     fireEvent.change(screen.getByLabelText('Membership number'), { target: { value: '1234567890' } });
+     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
+     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Connect to England Golf' })); });
+     expect(container.querySelector('[data-connect-consent]')).not.toBeNull();
+-    await screen.findByRole('button', { name: 'Privacy Policy' });
+     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+   });
+ 
+@@ -112,6 +109,6 @@ describe('consent comes before sign-in', () => {
+     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
+     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Connect to England Golf' })); });
+     expect(mockApi.callConnectWhs.mock.calls[0][2]).toBeNull();
+-    expect(mockApi.fetchConsentDocuments).not.toHaveBeenCalled();
++    expect(mockApi.recordConsent).not.toHaveBeenCalled();
+   });
  });
- vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs }));
-+// Phase 2 step 2 (16 Dec 2026): consent now sits before sign-in and is covered by whsConnectConsentFlow.test.tsx. It is given at once here so these checks still begin on the sign-in screen.
-+vi.mock('@/components/profile/handicap/whs/connect/ConsentScreen', async () => { const R = await import('react'); return { default: ({ onConsent }: { onConsent: (c: unknown) => void }) => { R.useLayoutEffect(() => { onConsent({ ticked_at: new Date().toISOString(), documents: [], statement: 'given in test' }); }, []); return null; } }; });
- vi.mock('@/lib/whs/useSelectedCountry', () => ({
-   useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
- }));

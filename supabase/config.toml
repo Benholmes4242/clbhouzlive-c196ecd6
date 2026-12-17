@@ -303,3 +303,6 @@ verify_jwt = false
 
 [functions.remove-post-share-card]
 verify_jwt = false
+
+[functions.whs-record-consent]
+verify_jwt = false

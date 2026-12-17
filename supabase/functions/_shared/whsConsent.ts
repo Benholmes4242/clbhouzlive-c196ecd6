@@ -1,14 +1,16 @@
 // supabase/functions/_shared/whsConsent.ts
 //
 // Database half of the consent rules (the pure half is whsConsentRules.ts).
-// Two callers: whs-consent-documents (reads the live versions for the screen)
-// and connect-whs (checks them again, then writes the record).
+// Callers: whs-record-consent (reads the live versions and writes the record
+// when Connect is tapped) and connect-whs (reads the record back and links it
+// to the connection it creates).
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   CONSENT_BASIS_IN_APP,
   CONSENT_DOCUMENT_SLUGS,
   type ConsentRecordInput,
   type LiveConsentDocument,
+  type StoredConsentRow,
 } from "./whsConsentRules.ts";
 
 /** The published version of each consent document. Throws if the read fails. */
@@ -24,22 +26,56 @@ export async function readLiveConsentDocuments(admin: SupabaseClient): Promise<L
   }));
 }
 
-/** Write one in-app consent record. Returns an error message, or null on success. */
+/**
+ * Write one in-app consent record, at the moment Connect is tapped. No
+ * connection exists yet, so the row starts without one; linkConsentRecord ties
+ * it to the connection when one is made. The row stands either way.
+ */
 export async function writeConsentRecord(
   admin: SupabaseClient,
   userId: string,
-  connectionId: string,
   record: ConsentRecordInput,
-): Promise<string | null> {
-  const { error } = await admin.from("whs_connection_consents").insert({
+): Promise<{ id: string } | { error: string }> {
+  const { data, error } = await admin.from("whs_connection_consents").insert({
     user_id: userId,
-    connection_id: connectionId,
+    connection_id: null,
     provider: "england_golf",
     basis: CONSENT_BASIS_IN_APP,
     consented_at: record.ticked_at,
     ticked_at: record.ticked_at,
     documents_shown: record.documents_shown,
     statement_shown: record.statement_shown,
-  });
-  return error ? error.message : null;
+  }).select("id").single();
+  if (error || !data) return { error: error?.message ?? "no row returned" };
+  return { id: (data as { id: string }).id };
+}
+
+/** Read a consent record back by id. Null when it does not exist or the read fails. */
+export async function readConsentRecord(admin: SupabaseClient, consentId: string): Promise<StoredConsentRow | null> {
+  const { data, error } = await admin
+    .from("whs_connection_consents")
+    .select("id, user_id, basis, connection_id, connection_ended_at, consented_at")
+    .eq("id", consentId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as StoredConsentRow;
+}
+
+/** Tie a recorded consent to the connection it now covers. Returns an error message, or null. */
+export async function linkConsentRecord(
+  admin: SupabaseClient,
+  consentId: string,
+  userId: string,
+  connectionId: string,
+): Promise<string | null> {
+  const { data, error } = await admin
+    .from("whs_connection_consents")
+    .update({ connection_id: connectionId })
+    .eq("id", consentId)
+    .eq("user_id", userId)
+    .is("connection_id", null)
+    .select("id");
+  if (error) return error.message;
+  if (!data || data.length !== 1) return "consent record was not linked";
+  return null;
 }

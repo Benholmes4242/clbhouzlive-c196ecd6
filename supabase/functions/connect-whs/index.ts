@@ -23,8 +23,8 @@ import {
   EgApiError,
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
-import { readLiveConsentDocuments, writeConsentRecord } from "../_shared/whsConsent.ts";
-import { checkConsent, type ConsentRecordInput } from "../_shared/whsConsentRules.ts";
+import { readConsentRecord, linkConsentRecord } from "../_shared/whsConsent.ts";
+import { consentRowRefusal } from "../_shared/whsConsentRules.ts";
 
 // =============================================================================
 // Structured logging — mirrors sync-whs-due. Every run prints an ATTEMPT line at
@@ -73,12 +73,14 @@ const CORS_HEADERS = {
   "Access-Control-Max-Age": "86400",
 };
 
+const CONSENT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface ConnectRequest {
   membership_number: string;
   password: string;
-  /** What the consent screen showed and when its box was ticked. Checked by
-   *  checkConsent; never trusted as sent. Absent on "Sign in again". */
-  consent?: unknown;
+  /** The consent row whs-record-consent wrote when Connect was tapped. Read
+   *  back and checked here; never trusted as sent. Absent on "Sign in again". */
+  consent_id?: unknown;
 }
 
 interface ConnectSuccess {
@@ -404,42 +406,29 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     // 3b. Consent, for a NEW connection only (a first connect, or connecting
-    //     again after a disconnect). Checked here, before the member's password
-    //     goes anywhere. "Sign in again" on a live connection is the same
-    //     connection and takes no new consent.
-    //     WHS_CONSENT_REQUIRED=1 makes consent compulsory. Until it is set, a
-    //     request without consent connects as before, so the published app keeps
-    //     working while the screen that sends consent is not yet published. A
-    //     request that DOES send consent is always held to the rules.
-    let consentRecord: ConsentRecordInput | null = null;
+    //     again after a disconnect). The row was written when the member tapped
+    //     Connect on the consent screen, before this request existed; it is read
+    //     back and checked here, before the member's password goes anywhere.
+    //     "Sign in again" on a live connection is the same connection and takes
+    //     no new consent.
+    //     WHS_CONSENT_REQUIRED=1 makes the row compulsory: no new connection is
+    //     created without one. Until it is set, a request without a consent row
+    //     connects as before. A request that DOES name a row is always held to
+    //     the rules.
+    let consentId: string | null = null;
     if (!existing) {
       const consentRequired = Deno.env.get("WHS_CONSENT_REQUIRED") === "1";
-      if (body.consent != null) {
-        let live;
-        try {
-          live = await readLiveConsentDocuments(admin);
-        } catch (err) {
-          return await fail(
-            "internal_error",
-            "Couldn't check the documents. Please try again.",
-            500,
-            classify(err).detail,
-          );
+      if (body.consent_id != null) {
+        const sentId = typeof body.consent_id === "string" && CONSENT_UUID.test(body.consent_id) ? body.consent_id : null;
+        const refusal = sentId
+          ? consentRowRefusal(await readConsentRecord(admin, sentId), user.id, Date.now())
+          : "consent id unreadable";
+        if (refusal) {
+          return await fail("consent_required", "Please tick the box before connecting.", 400, `consent refused: ${refusal}`);
         }
-        const checked = checkConsent(body.consent, live, Date.now());
-        if (checked.ok === false) {
-          return await fail(
-            checked.code,
-            checked.code === "consent_documents_changed"
-              ? "A document changed. Please read it and tick again."
-              : "Please tick the box before connecting.",
-            checked.code === "consent_documents_changed" ? 409 : 400,
-            `consent refused: ${checked.reason}`,
-          );
-        }
-        consentRecord = checked.record;
+        consentId = sentId;
       } else if (consentRequired) {
-        return await fail("consent_required", "Please tick the box before connecting.", 400, "consent refused: none sent");
+        return await fail("consent_required", "Please tick the box before connecting.", 400, "consent refused: none recorded");
       }
     }
 
@@ -662,11 +651,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 7b. Record the consent. A connection never stands without its record:
-    //     if the write fails, the connection is put back as it was and the
-    //     stored password destroyed, before anything is fetched.
-    if (consentRecord) {
-      const consentErr = await writeConsentRecord(admin, user.id, connection.id, consentRecord);
+    // 7b. Tie the recorded consent to this connection. A connection never
+    //     stands without its record: if the link fails, the connection is put
+    //     back as it was and the stored password destroyed, before anything is
+    //     fetched. The consent row itself is never removed: the member consented,
+    //     and a failed connection is a separate matter.
+    if (consentId) {
+      const consentErr = await linkConsentRecord(admin, consentId, user.id, connection.id);
       if (consentErr) {
         if (softDeleted) {
           await admin
@@ -680,9 +671,9 @@ Deno.serve(async (req) => {
         await deleteVaultSecret(admin, vaultSecretId, "connect-whs:consent-rollback");
         return await fail(
           "internal_error",
-          "Couldn't record your consent, so nothing was connected. Please try again.",
+          "Something went wrong on our side. Please try again in a moment.",
           500,
-          `consent record failed: ${consentErr}`,
+          `consent link failed: ${consentErr}`,
         );
       }
     }

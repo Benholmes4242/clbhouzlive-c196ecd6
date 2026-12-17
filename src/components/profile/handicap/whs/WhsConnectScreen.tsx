@@ -294,7 +294,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
           return;
         }
         if (code === 'consent_required' || code === 'consent_documents_changed') {
-          // Back to the consent screen, unticked, with the documents read afresh.
+          // Back to the consent screen, unticked. The recorded row stays.
           setConsent(null);
           toast.error(ERROR_MESSAGES[code]);
           analyticsEvents.track('whs_connect_failed', {
@@ -462,7 +462,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
           />
         );
       case 'consent':
-        return <ConsentScreen onConsent={setConsent} setupEmbedded={setupEmbedded} />;
+        return <ConsentScreen onConsent={setConsent} onNotNow={BACKS.intro ?? BACKS.consent} immersive={immersive && !hideChrome} setupEmbedded={setupEmbedded} />;
       case 'form':
       default:
         return (

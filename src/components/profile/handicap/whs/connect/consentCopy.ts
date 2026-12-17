@@ -1,23 +1,41 @@
 /**
- * CONSENT SCREEN WORDING. PLACEHOLDER ONLY.
+ * CONSENT SCREEN WORDING. LEGALLY OPERATIVE. DO NOT EDIT.
  *
- * Ben writes every word here: this text is the legally operative description of
- * what clbhouz collects and holds. Nothing in this file is to be drafted,
- * improved or filled in by anyone else. Replace each placeholder with his
- * wording, exactly.
+ * Ben wrote every string here (signed-off mock, 17 Dec 2026). Each is exact,
+ * including punctuation and capitalisation, and has to match the published
+ * Privacy Policy. If something does not fit, change the layout, never the
+ * words. If a string looks wrong, say so and stop; do not fix it.
  *
- * The server refuses to record a consent whose sentence still starts with the
- * placeholder mark (whsConsentRules.ts), so this screen cannot connect anyone
- * until the real wording is in.
+ * The sentence beside the tick box is the one the server records and the only
+ * one it accepts, so it is read from the shared rules, not typed again here.
  */
+import { CONSENT_STATEMENT } from '../../../../../../supabase/functions/_shared/whsConsentRules';
+
 export const CONSENT_COPY = {
-  kicker: '[Placeholder kicker]',
-  title: '[Placeholder heading]',
-  /** The explanation: what is collected, what is kept, how often it syncs. */
-  body: [
-    '[Placeholder paragraph. Ben is writing this. It will say what clbhouz collects when you connect, what it keeps and for how long, and how often it checks England Golf. This filler is here only so the screen is laid out around a real paragraph of about this length and nothing in it is to be read as a description of anything.]',
+  /** Two lines, hard break between them. */
+  title: ['Permission to connect', 'England Golf'],
+  lede: 'To keep your handicap current, clbhouz signs in to England Golf as you. Here is exactly what that involves.',
+  rows: [
+    { label: 'We store', value: 'Your England Golf sign-in details', sub: 'Encrypted. Never shown to anyone, including us.' },
+    { label: 'We take', value: 'Your handicap record, your rounds, your England Golf profile and your England Golf friends list', sub: null },
+    { label: 'How often', value: 'Up to four times a day', sub: 'Whether or not the app is open.' },
+    { label: 'Stopping', value: 'Any time, in Manage handicap', sub: 'Disconnect, or remove your handicap data as well.' },
   ],
-  linksLabel: '[Placeholder links label]',
-  /** The sentence beside the tick box. Stored with every consent record. */
-  statement: '[Placeholder consent sentence beside the tick box.]',
+  /** Qualifier: [before, the phrase in white, after]. */
+  qualifier: [
+    'From your England Golf friends list we keep ',
+    'only golfers who are already clbhouz members',
+    ' and have connected their own handicap. Everyone else is discarded the moment it reaches us.',
+  ],
+  statement: CONSENT_STATEMENT,
+  /** Links line: text, then a linked title, alternating. */
+  links: {
+    before: 'Read the ',
+    first: { slug: 'handicap-data', title: 'Handicap and Third-Party Data Policy' },
+    between: ' and the ',
+    second: { slug: 'privacy', title: 'Privacy Policy' },
+    after: '.',
+  },
+  connect: 'Connect',
+  notNow: 'Not now',
 } as const;
