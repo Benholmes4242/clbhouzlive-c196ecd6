@@ -10,6 +10,7 @@ import { getInitialsFromName } from '@/lib/avatarFallback';
 import { toast } from '@/lib/toast';
 import { askAgainDay } from '@/features/business/proClub/dates';
 import { FindYourClubSheet } from '@/features/business/proClub/FindYourClubSheet';
+import { proClubErrorCode } from '@/features/business/proClub/api';
 import '@/features/business/proClub/proClub.css';
 import { useMyProfileListings, useProfilePersonWrite } from './hooks';
 import type { ProfileListing } from './api';
@@ -37,13 +38,16 @@ export function SettingsProfileListingsCard({ proKind = null }: { proKind?: stri
   const [finding, setFinding] = useState(false);
   const rows = (query.isError || !Array.isArray(query.data) ? [] : query.data).flatMap(p => { const state = listingState(p); return state ? [{ p, state }] : []; });
   const save = async (p: ProfileListing, accept: boolean) => { if (write.isPending) return; try { await write.mutateAsync(accept ? { kind: 'respond', id: p.id, accept: true } : { kind: 'remove', id: p.id }); setRemove(null); } catch { toast.error('Something went wrong. Please try again.'); } };
+  /* Brief 215b: Cancel withdraws only a waiting request. If the club answered
+     first it is no error: the reads have refreshed and the row shows the answer. */
+  const cancel = async (p: ProfileListing) => { if (write.isPending) return; try { await write.mutateAsync({ kind: 'cancel', id: p.id }); } catch (error) { if (proClubErrorCode(error) === 'not_pending') toast.success(`${p.name} already answered`); else toast.error('Something went wrong. Please try again.'); } };
   if (!rows.length && !proKind) return null;
   return <section className="pp116-settings" data-profile-listings><small>ON CLUB AND BUSINESS PROFILES</small><h3>Where you're shown</h3><p>Clubs and businesses that show you on their profile. You have no access to them, and you can remove yourself any time.</p>
     {rows.map(({ p, state }) => <div className="pp116-row" key={p.id} data-profile-listing={p.id} data-listing-state={state} onClick={() => navigate(`/business/${p.slug || p.business_id}`)}>
       <button type="button" className="pp116-avatar pp116-logo" aria-label={`View ${p.name}`} onClick={() => navigate(`/business/${p.slug || p.business_id}`)}>{p.logo_url ? <img src={p.logo_url} alt="" /> : getInitialsFromName(p.name)}</button>
       <button type="button" className="pp116-person" onClick={() => navigate(`/business/${p.slug || p.business_id}`)}><b>{p.name}</b><p>{listingLine(p, state)}</p></button>
       {state !== 'declined' && <button type="button" className="pc215-pill" data-solid={state === 'invited' ? '' : undefined} data-accept={state === 'invited' || undefined} disabled={write.isPending}
-        onClick={e => { e.stopPropagation(); if (state === 'invited') void save(p, true); else if (state === 'asked') void save(p, false); else setRemove(p); }}>{state === 'invited' ? 'Accept' : state === 'asked' ? 'Cancel' : 'Remove'}</button>}
+        onClick={e => { e.stopPropagation(); if (state === 'invited') void save(p, true); else if (state === 'asked') void cancel(p); else setRemove(p); }}>{state === 'invited' ? 'Accept' : state === 'asked' ? 'Cancel' : 'Remove'}</button>}
     </div>)}
     {proKind && <button type="button" className="pc215-btn pc215-set-btn" data-add-pro-club onClick={() => setFinding(true)}>Add the club you're pro at</button>}
     <BottomSheet open={!!remove} onClose={() => setRemove(null)} ariaLabelledBy="pp116-settings-title"><div className="team-list-sheet"><h2 id="pp116-settings-title" className="team-sheet-title">Remove from profile?</h2><p className="team-sheet-line">You will no longer be shown on {remove?.name}.</p><div className="team-sheet-buttons"><button type="button" className="team-sheet-confirm" disabled={write.isPending} onClick={() => { if (remove) void save(remove, false); }}>Remove</button><button type="button" className="team-sheet-cancel" onClick={() => setRemove(null)}>Cancel</button></div></div></BottomSheet>

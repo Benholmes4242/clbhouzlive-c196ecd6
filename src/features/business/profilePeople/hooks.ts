@@ -1,5 +1,7 @@
 /** Session-scoped reads never retain a previous viewer's admin/listing payload.
- * Every profile-person write invalidates all three reads, including public guest caches.
+ * Every profile-person write invalidates all three reads, including public guest caches,
+ * and does so when the call is refused too (Brief 215b): a refusal means someone else
+ * acted first, so the screen is out of date either way.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -20,7 +22,9 @@ export function useMyProfileListings() {
 }
 export type PersonWrite = { kind: 'add'; businessId: string; userId: string; title: string } | { kind: 'respond'; id: string; accept: boolean } | { kind: 'remove'; id: string } | { kind: 'title'; id: string; title: string }
   /* Brief 215: a pro asks a club, and anyone on the club's team answers. */
-  | { kind: 'ask'; businessId: string; title: string } | { kind: 'answer'; id: string; accept: boolean };
+  | { kind: 'ask'; businessId: string; title: string } | { kind: 'answer'; id: string; accept: boolean }
+  /* Brief 215b: a pro withdraws their own waiting request (never 'remove'). */
+  | { kind: 'cancel'; id: string };
 export function useProfilePersonWrite() {
   const client = useQueryClient();
   return useMutation<unknown, unknown, PersonWrite>({ mutationFn: (write: PersonWrite) => {
@@ -31,6 +35,7 @@ export function useProfilePersonWrite() {
       case 'title': return profilePeopleApi.title(write.id, write.title);
       case 'ask': return proClubApi.request(write.businessId, write.title);
       case 'answer': return proClubApi.respond(write.id, write.accept);
+      case 'cancel': return proClubApi.cancel(write.id);
     }
-  }, onSuccess: async () => { await Promise.all(Object.values(peopleKeys).map(queryKey => client.invalidateQueries({ queryKey }))); } });
+  }, onSettled: async () => { await Promise.all(Object.values(peopleKeys).map(queryKey => client.invalidateQueries({ queryKey }))); } });
 }

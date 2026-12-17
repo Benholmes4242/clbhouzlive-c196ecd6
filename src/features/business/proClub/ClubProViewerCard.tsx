@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { toast } from '@/lib/toast';
 import { useProfilePersonWrite } from '@/features/business/profilePeople/hooks';
-import { clubProCardKind, type ClubProViewer } from './api';
+import { clubProCardKind, proClubErrorCode, type ClubProViewer } from './api';
 import { askAgainDay, sentDay } from './dates';
 import { AskToBeListedSheet } from './AskToBeListedSheet';
 import './proClub.css';
@@ -31,7 +31,12 @@ export function ClubProViewerCard({ viewer, businessId, businessName, courseShor
   const className = `pc215-ask${solo ? ' pc215-ask-solo' : ''}`;
   const cancel = async () => {
     if (!listing || write.isPending) return;
-    try { await write.mutateAsync({ kind: 'remove', id: listing.id }); } catch { toast.error('Something went wrong. Please try again.'); }
+    /* Brief 215b: the club may have answered first. That is not an error: the
+       write hook has already refreshed, so the card shows what it now is. */
+    try { await write.mutateAsync({ kind: 'cancel', id: listing.id }); } catch (error) {
+      if (proClubErrorCode(error) === 'not_pending') toast.success(`${businessName} already answered`);
+      else toast.error('Something went wrong. Please try again.');
+    }
   };
   const where = place === 'course' ? 'here and on their club page' : courseShort ? `here and on ${courseShort}'s course page` : 'here';
   const card = kind === 'waiting' ? <div className={className} data-pro-card="waiting"><div className="pc215-state">

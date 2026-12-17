@@ -312,3 +312,51 @@ describe('Brief 215 PRO badge', () => {
     for (const file of ['src/components/courses/course-detail/CourseProsSection.tsx', 'src/features/business/proClub/ProRequestRows.tsx', 'src/features/business/proClub/ClubProActivity.tsx', 'src/features/business/proClub/ClubProViewerCard.tsx', 'src/components/profile/hero/ProClubKicker.tsx']) expect(readFileSync(file, 'utf8')).not.toMatch(/>\s*PRO\s*</);
   });
 });
+
+describe('Brief 215b: two people acting at the same moment', () => {
+  const waitingCard = () => { f.course = payload({ viewer: viewer({ listing: listingOf({}) }) }); section(); return waitFor(() => node('[data-pro-card="waiting"]')); };
+  const settings = () => mount(<SettingsProfileListingsCard />);
+  it('the waiting card cancels through cancel_club_pro_request, never remove_profile_person', async () => {
+    await waitingCard(); fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('cancel_club_pro_request', { p_id: 'l1' })); expect(called('remove_profile_person')).toHaveLength(0);
+    await waitFor(() => expect(called('get_course_club_pros').length).toBeGreaterThan(1));
+  });
+  it('Settings cancels through cancel_club_pro_request, never remove_profile_person', async () => {
+    f.mine = [mine({ status: 'pending', asked_by: 'person' })]; settings(); fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('cancel_club_pro_request', { p_id: 'p1' })); expect(called('remove_profile_person')).toHaveLength(0); expect(text('[data-location]')).toBe('/');
+  });
+  it('Remove on an accepted listing in Settings is still remove_profile_person', async () => {
+    f.mine = [mine()]; settings(); fireEvent.click(await screen.findByRole('button', { name: 'Remove' })); fireEvent.click(screen.getAllByRole('button', { name: 'Remove' }).at(-1) as HTMLElement);
+    await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('remove_profile_person', { p_id: 'p1' })); expect(called('cancel_club_pro_request')).toHaveLength(0);
+  });
+  it('waiting card, not_pending: no error, the read refreshes to the answer, and "{club} already answered" shows', async () => {
+    await waitingCard(); f.writeError = { message: 'not_pending' }; f.course = payload({ viewer: viewer({ listing: listingOf({ status: 'declined', ask_again_from: '2027-01-16' }) }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(node('[data-pro-card="declined"]').textContent).toContain('Not approved this time'));
+    await waitFor(() => expect(f.success).toHaveBeenCalledWith('Moortown Golf Club already answered')); expect(f.error).not.toHaveBeenCalled(); expect(called('get_course_club_pros').length).toBeGreaterThan(1);
+  });
+  it('Settings, not_pending: no error, the row becomes listed, and "{club} already answered" shows', async () => {
+    f.mine = [mine({ status: 'pending', asked_by: 'person' })]; settings(); const cancel = await screen.findByRole('button', { name: 'Cancel' });
+    f.writeError = { message: 'not_pending' }; f.mine = [mine({ status: 'accepted', asked_by: 'person' })]; fireEvent.click(cancel);
+    await waitFor(() => expect(node('[data-profile-listing="p1"]').getAttribute('data-listing-state')).toBe('accepted'));
+    await waitFor(() => expect(f.success).toHaveBeenCalledWith('Moortown Golf Club already answered')); expect(f.error).not.toHaveBeenCalled(); expect(called('get_my_profile_listings').length).toBeGreaterThan(1);
+  });
+  it('any other cancel failure still shows the error', async () => {
+    await waitingCard(); f.writeError = { message: 'network down' }; fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(f.error).toHaveBeenCalledWith('Something went wrong. Please try again.')); expect(f.success).not.toHaveBeenCalled();
+  });
+  it('a refused ask (already_asked) refreshes the reads', async () => {
+    f.course = payload({ viewer: viewer({ can_ask: true }) }); f.mine = [mine()]; mount(<><CourseProsSection courseId="c1" courseName="Moortown Golf Club (Championship)" hasClubPage /><SettingsProfileListingsCard /></>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask to be listed' })); await waitFor(() => expect(called('get_my_profile_listings')).toHaveLength(1));
+    f.writeError = { message: 'already_asked' }; f.course = payload({ viewer: viewer({ listing: listingOf({}) }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Head Professional' })); fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    await waitFor(() => expect(node('[data-pro-card="waiting"]')).toBeTruthy()); await waitFor(() => expect(called('get_my_profile_listings').length).toBeGreaterThan(1));
+    expect(called('get_course_club_pros').length).toBeGreaterThan(1); expect(f.error).not.toHaveBeenCalled();
+  });
+  it('a refused answer (not_pending) refreshes every read, not only the team list', async () => {
+    f.mine = [mine()]; mount(<><ProRequestRows requests={[person()]} /><CourseProsSection courseId="c1" courseName="Moortown Golf Club" hasClubPage /><SettingsProfileListingsCard /></>);
+    await waitFor(() => expect(called('get_course_club_pros')).toHaveLength(1)); await waitFor(() => expect(called('get_my_profile_listings')).toHaveLength(1));
+    f.writeError = { message: 'not_pending' }; fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(called('get_course_club_pros').length).toBeGreaterThan(1)); await waitFor(() => expect(called('get_my_profile_listings').length).toBeGreaterThan(1)); expect(f.error).not.toHaveBeenCalled();
+  });
+});

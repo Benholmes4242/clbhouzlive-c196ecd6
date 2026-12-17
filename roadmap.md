@@ -1,3 +1,9 @@
+# Brief 215b — two same-moment fixes
+- [x] §0 cancel_club_pro_request confirmed in the live schema types.
+- [x] §1 Cancel uses the new function; §2 refresh on refusal; 8 new checks.
+- [ ] Four shards, each committed; reconcile against 15,241 / 1,186.
+- [ ] Waits on Ben: approval of .lovable/reviews/brief215b/proposed-test-edits.diff (2 old Cancel assertions).
+
 # Brief 215 — approved test ruling
 - [x] Apply the approved brief168.test.tsx diff exactly; no other test changes.
 - [x] Four sequential shards saved under before-edits/, each committed before the next.

@@ -74,6 +74,8 @@ export const proClubApi = {
   },
   request: (businessId: string, title: string) => profilePeopleRpc<ClubProRequestResult>('request_club_pro', { p_business_id: businessId, p_job_title: title.trim() }),
   respond: (id: string, accept: boolean) => profilePeopleRpc<'accepted' | 'declined'>('respond_club_pro_request', { p_id: id, p_accept: accept }),
+  /** Brief 215b: withdraws only a request still waiting; refuses with not_pending once the club has answered. */
+  cancel: (id: string) => profilePeopleRpc<unknown>('cancel_club_pro_request', { p_id: id }),
 };
 
 const CODES = ['not_a_pro', 'not_a_club', 'title_required', 'title_too_long', 'already_on_team', 'already_listed', 'already_asked', 'ask_again_later', 'not_allowed', 'not_pending'] as const;
