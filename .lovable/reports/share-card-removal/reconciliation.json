@@ -1,0 +1,80 @@
+{
+ "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json",
+ "baseline": {
+  "checks": 15101,
+  "files": 1183
+ },
+ "now": {
+  "checks": 15117,
+  "files": 1184,
+  "failing": 0
+ },
+ "added": [
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal addresses a card as round/{post id}.png in the share-cards bucket"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal does not log a removal for a card that was never in the store"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal does nothing at all for an empty list"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal ignores anything that is not a post id, so no other path can be built"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal in a mixed list removes only the cards whose post is gone"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted account deletion removes the cards after the posts are deleted"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted erasure removes the cards after the round posts are deleted"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted no other server file names the share-cards bucket itself"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted the generator and the remover share one address"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted the menu delete asks the server after the post is deleted"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal is wired where a post is deleted the server function requires a signed-in caller and validates post ids"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal keeps every card when the posts cannot be read"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal keeps the card of a post that still exists and never asks the store"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal logs one line for each card removed, naming the file and the reason"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal removes the card of a post that no longer exists, and only that path"
+  },
+  {
+   "file": "src/test/shareCardRemoval.test.ts",
+   "name": "round share card removal reports a refusal from the store as failed, not removed"
+  }
+ ],
+ "removed_or_renamed": [],
+ "failing": []
+}
