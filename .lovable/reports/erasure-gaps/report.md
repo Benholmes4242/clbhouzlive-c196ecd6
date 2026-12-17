@@ -23,7 +23,9 @@ Suite: 15,129 checks in 1,183 files, 0 failing, against 15,108 / 1,182. +21 chec
 ## Not built
 - The general file remover and the orphan scale (see chat): no listing of the media store is possible from
   the build environment.
-- Retention for record-history events: proposal only.
+- Retention for record-history events: ruled 17 Dec 2026 and written as statements `07` (read-only dry run),
+  `08` (first purge, self-checking, with a holding table for undo) and `09` (the nightly job). Nothing is
+  scheduled or removed until Ben runs them. No app code changed, so the suite stands at 15,129 / 1,183.
 
 ## Not checked
 - Nothing was run against the live database; the live trigger and function were read only from saved copies.
