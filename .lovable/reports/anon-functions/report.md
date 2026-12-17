@@ -200,3 +200,46 @@ matched against the table above, how and when they were closed is UNKNOWN, and m
 - So the honest reading is not a convention that lapsed but one that was never made a rule: an author habit from
   July 2026 on. That supports the fix already proposed above: change the defaults and add the creation backstop,
   so closure does not depend on anyone remembering.
+
+## The writer revoke is safe by construction (Ben, 17 Dec 2026, 10:33 UTC)
+The statement granted authenticated and service_role FIRST and only then revoked PUBLIC and anon. A member's
+effective permission on any function it touched could therefore only stay the same or improve. Every function it
+touched is now member-callable, so none can appear in a list of functions members cannot call: everything on that
+list predates today. This is proof by construction, not by testing. Round posting: `claim_whs_sync_batch`,
+`claim_whs_release_batch` and `claim_push_queue_batch` are service-key only and always were, and
+`create_round_posts` is a trigger function, which the revoke's filter excluded. Neither leg went near anon.
+
+## Seventeen member-closed functions that read as member-facing: who calls them
+Source: a search of the app, the server functions and the saved migrations. Fifteen of the seventeen have NO saved
+copy anywhere in the repository (they were created by hand after the migrations folder stops), so for those the
+only thing established from here is that the app and the server functions never call them by name. Whether an
+access policy, a view or another database function calls them is NOT established; a read-only query went to Ben.
+
+| Function | Called by the app | Called by a server function | Saved copy |
+|---|---|---|---|
+| post_visible_to_member(uuid,uuid) | No | No | None. Policy use UNKNOWN, checked first in Ben's read |
+| get_message_badge_count(uuid) | No | Yes: the push sender, with the service key | None |
+| coach_card, coach_picker_status, coach_display_name, coach_index_at | No | No | None |
+| watch_video_rows, watch_explore_rows, watch_explore_visible, watch_visible_video_posts | No | No | None |
+| top_ten_block_json, resolve_top_ten | No | No | None |
+| _played_course_pairs, is_countable_member | No | No | None |
+| get_stroke_index_verdict(uuid) | No | No | 10 Sep 2026: closed on purpose at creation, service key only |
+| get_home_clubs_for_users(uuid[]) | No | No | Only the two-argument form is saved |
+| get_home_clubs_for_user(uuid) | Not this form | No | Only the two-argument form is saved |
+
+`get_home_clubs_for_user` exists in two forms. The profile clubs read passes two arguments, so it reaches the
+two-argument form, which the saved history grants to signed-in members (Dec 2025 and Jul 2026) and which is not
+on the closed list. The closed one-argument form has no caller in the app. So on the evidence here that read is
+not failing. If it ever did fail, the profile would hide a visitor's view of the home club and the extra clubs
+without any visible error, because that read fails closed by design. To be confirmed live, not assumed.
+
+Finding so far: no function on the list is called directly by the app. No silent client failure is established.
+The open question is entirely inside the database (policies, views, invoker functions).
+
+## The counter-example: where the discipline was applied
+The `test_lab_` family, `admin_set_test_user_photo`, `vault_delete_secret` and `whs_vault_secret_exists` are
+correctly closed to anon and to members. Someone applied exactly the right discipline to the test harness and the
+vault and to almost nothing else. With the dated table above (vault wrappers from 17 Jul 2026, verification jobs
+in August) this is the strongest evidence that the convention existed and was never generalised. It sits beside
+the `admin_guard()` finding: the guard itself was open while the test harness was shut. The `test_lab_` functions
+have no saved copy in the repository, so when they were closed is not recorded here.
