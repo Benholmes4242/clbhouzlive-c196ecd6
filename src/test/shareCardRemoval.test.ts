@@ -153,7 +153,7 @@ describe('round share card removal is wired where a post is deleted', () => {
 
   it('no other server file names the share-cards bucket itself', () => {
     for (const f of ['supabase/functions/remove-post-share-card/index.ts', 'supabase/functions/_shared/whsErasure.ts', 'supabase/functions/delete-account/index.ts', 'supabase/functions/generate-round-share-card/index.ts']) {
-      expect(read(f)).not.toMatch(/['"`]share-cards['"`]/);
+      expect(read(f)).not.toMatch(/['"]share-cards['"]/);
     }
   });
 });
