@@ -222,3 +222,81 @@ The entry states which job it is, decided by whether any candidate survives the 
 Reader triage on the anon-callable SECURITY DEFINER functions; msg_edit, msg_delete, msg_remove_member, msg_set_role identity
 checks; log reconnaissance on past anon use; share-card removal on post deletion; the file remover's dry run; the 49 functions
 already locked to both roles and when. All four suite quarters are owed before the consent screen ships.
+
+---
+
+# Update, 17 Dec 2026 (after "two blockers before anything is stamped")
+
+Read from the repository only. Nothing run against the database, nothing built.
+
+## Blocker 1: does stamping create a round post
+
+Not settled by the app's code, and it cannot be: the thing that creates round
+posts is a database job (`create_round_posts`, every ten minutes) whose
+definition is not in the repository. What the repository does establish:
+
+- No server function in the repository inserts a round post. The sync, the
+  release step, the matching job and the awards job do not write to posts.
+- The awards job writes a round's analysis row whether or not the round has a
+  course, and rewrites it in place on a second pass (keyed on the round), so a
+  re-queued round does not get a fresh analysis row.
+- An earlier addendum records that the round-post job chooses its candidates
+  from the analysis rows by when those rows were created. If that is still
+  true, the 31 are outside its window, because their rows were created when
+  the rounds were first synced. Whether it also requires a course, tests the
+  play date, or guards against a second post is only in the definition.
+- A round post has no place in the Clubhouse feed (one shared client rule
+  leaves them out). The exposure is elsewhere: the database writes a
+  "new post" notice to followers when a round post is inserted, and round
+  posts appear in Explore's round rails and on profiles.
+- Members can opt out of round posting (`auto_post_rounds`).
+
+Needed from Ben: the job's definition, its schedule line, the triggers on
+posts, and a count of whether the null-course rounds already have an analysis
+row and already have a post. Statements pasted in chat.
+
+## Blocker 2: the tidied-name region test
+
+- "England" was never in the word list. The file's first version (4 May 2026)
+  already tests only United Kingdom, Britain, Ireland, Scotland and Wales, and
+  the codes GB and IE. It did not go missing; it was never there.
+- Also absent: every code England Golf actually sends (ENG, WAL, GB-SCT and
+  their variants). The words rescue Scotland and Wales; nothing rescues
+  England.
+- Northern Ireland is covered only by accident, through the word "Ireland".
+- Even where the test passes it filters to the region grouping, never the
+  nation, so a Welsh name could be attached to an English or Scottish course.
+  The exposure is every home nation, not England alone.
+- The exact-name step has no country test of any kind.
+- The closest-spelling step tests the codes GB and IE only, so it has never
+  been filtered for any real round.
+- A second flaw in the tidied step: it reads at most 2,000 catalogue courses
+  in no stated order before comparing. For an English course that is an
+  arbitrary slice of the whole world; for the others an arbitrary slice of the
+  region. It can miss a correct match as well as find a wrong one.
+
+The audit results have not reached this report. An audit statement written to
+the app's own fail-closed rule (nation from the name, code as fallback,
+Ireland allowed against Northern Ireland, a catalogue course with no nation
+listed separately) is pasted in chat so the audit and the rule agree.
+
+## The third reason
+
+- Proposed value: `late_attach`.
+- The table rule must be widened first; statement pasted in chat with its
+  self-check, the column comment and an undo.
+- Whether the database's own first-place condition tests the round's age is
+  not visible from the repository. Trigger definitions requested.
+- Today the reason reaches a row only through a whole-board rebuild request.
+  The 31 arrive through the ordinary per-round path, which carries no reason.
+  How the reason reaches their rows is a design point, decided once the
+  trigger definition is seen.
+- `erasureQuietRebuild.test.ts` pins the list to exactly two reasons and
+  treats any other value as none. Adding the third needs that check changed,
+  which needs explicit approval.
+
+## Not built
+
+The fail-closed filter at every step, Echo's instruction change and the third
+reason are all unbuilt, waiting on the audit and on statement 5 (how many
+catalogue courses carry no nation).
