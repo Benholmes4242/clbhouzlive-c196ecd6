@@ -1,0 +1,6 @@
+--- a/src/test/brief168.test.tsx
++++ b/src/test/brief168.test.tsx
+@@ -107,1 +107,2 @@
+-    coaching: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates'],
++    coaching: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates',
++      'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'],

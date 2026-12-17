@@ -1,0 +1,51 @@
+{
+ "command": "bunx vitest run --shard=N/4 --reporter=json --maxWorkers=2",
+ "baseline": {
+  "checks": 15168,
+  "files": 1185,
+  "failing": 14
+ },
+ "after": {
+  "checks": 15241,
+  "files": 1186,
+  "failing": 15
+ },
+ "delta": {
+  "checks": 73,
+  "files": 1,
+  "source": "src/test/brief215.test.tsx (73 new checks)"
+ },
+ "shards": {
+  "s1": [
+   3664,
+   11
+  ],
+  "s2": [
+   3781,
+   0
+  ],
+  "s3": [
+   3853,
+   3
+  ],
+  "s4": [
+   3943,
+   1
+  ]
+ },
+ "failing": {
+  "awaiting_earlier_consent_diff": {
+   "src/test/whsConnectConsent.test.tsx": 11,
+   "src/test/whsConnectConsentFlow.test.tsx": 3
+  },
+  "new_from_brief215": {
+   "src/test/brief168.test.tsx": [
+    "Brief 168 (2) notification switches new categories carry their labels, subs and exact types"
+   ]
+  }
+ },
+ "tests_deleted": [],
+ "tests_renamed": [],
+ "tests_rewritten": [],
+ "status": "STOPPED awaiting approval of .lovable/reviews/brief215/proposed-test-edits.diff"
+}
