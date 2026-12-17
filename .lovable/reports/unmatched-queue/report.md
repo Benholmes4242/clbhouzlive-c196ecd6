@@ -366,3 +366,155 @@ that do not agree as "nations disagree" on a US row.
 ## Duplicate England Golf rows
 Each row is one England Golf course number, so the same place under two
 numbers is two rows. Counts and the split check are statements pasted to chat.
+
+---
+
+# Update, 17 Dec 2026 (after "both ungated paths are clear")
+
+Read from the repository only. Nothing run against the database, nothing built.
+
+## Struck: the 43 unsealed rounds (Ben's blocker, Ben's correction)
+Ben reported 43 of the 55 as unsealed, reading the awards timestamp. The seal the
+first-pass rule turns on is the version stamp on the round. All 55 carry version 1
+and the current version is 1. Every one is sealed; no first-pass work runs again;
+neither the rate-this-course prompt nor the rival notice can fire. The blocker was
+Ben's reading, not a finding of this report.
+
+## Struck: a line of mine
+An earlier update here said the 55 "were skipped by the awards job for having no
+course and were not sealed, so they will be evaluated as if new". Wrong. The job
+judged them in full without a course and stamped the version. Only the two
+course-dependent steps were skipped. They will be re-judged as already-seen rounds.
+
+## Which column governs
+- The version stamp on the round (`whs_scores.evaluator_version_last`) is the one the
+  awards job tests before first-pass work: milestones, plain badges, handicap status,
+  streak counters, rivalry results, the season medal and the rate-this-course prompt.
+  It is written at the end of every judging, with or without a course.
+- The awards timestamp on the analysis row (`gam_round_stats.awards_evaluated_at`)
+  guards one step only: personal-best awards per course (round, nines, holes) and the
+  member's bests at that course. It is read first and written last by that step.
+- That step leaves early, before writing the timestamp, when the round has no
+  catalogue course, is not 18 holes, or is a penalty score. So a judged round with
+  no course has a version stamp and no awards timestamp. That is the 43, and it is
+  the coherent explanation Ben asked about.
+- The 12 that do carry a timestamp cannot have got it from the job (they had no
+  course). Inference, not read: they were sealed in bulk when the feature went in
+  (the code refers to history being sealed on 22 September). A statement in chat
+  shows their timestamps so this is seen, not assumed.
+- Prediction once they have a course and are re-judged: the 43 fold into the
+  member's bests at the course and are then marked; they earn nothing and tell
+  nobody (two-day gate on play date). The 12 are skipped as already marked, so
+  their scores never enter the member's bests at that course unless the stamp
+  clears their timestamp. Design decision D2 below.
+
+## Regulars cache
+Ben's statement 3 returned no rows. Nothing is queued for the course-regular
+crown notice. Second ungated path clear.
+
+## The design (for approval; nothing built)
+
+### 1. The marker and its rules, on the England Golf course row
+- New required column saying where the row's identity came from: the number
+  England Golf sent, or a key clbhouz built. Existing rows are all the former.
+- The England Golf number becomes optional, with a table rule: the number is
+  present if and only if the row is marked as England Golf's.
+- Uniqueness for built rows: one row per provider, name and country code
+  (name and code compared trimmed and case-folded), for built rows only.
+- App consequence: the generated type for the number becomes "number or empty";
+  every reader of it is checked in the build.
+
+### 2. No automatic attachment, carried by the row
+- The marker is copied onto the link row and tied to the course row by a paired
+  foreign key, so the copy cannot disagree with the course row.
+- A table rule on the link row: a built row may carry a catalogue course only
+  when the link is a person's (manual method, reviewer recorded).
+- So a retuned ladder, a new tier, Echo, or a hand-written update cannot attach
+  one. The database refuses.
+- In the job, as well: built rows are left out of every automatic tier and out of
+  Echo's attach step; they receive suggestions only. This is the second line of
+  defence, not the rule.
+- Each built row is created with its empty link row and its queue entry, so the
+  person's link is an update, which is what re-judges the rounds today.
+
+### 3. The key
+Name plus country code, exact after trimming and case-folding. Nothing better
+exists (club name and club id are empty on all 55).
+
+### 4. The one-off stamp
+- Path A: a round with no course whose name and country match exactly ONE
+  numbered row is stamped with that row. Expected 11 names, 31 rounds.
+- Path B: no numbered row matches. A built row is created and the round stamped
+  with it. Expected 8 names, 24 rounds.
+- Ambiguous: more than one numbered row matches. Not stamped, listed for a
+  person. Expected none.
+- Every statement counts first and refuses if the counts differ from those
+  expected at the time of pasting.
+- Path A rounds are then put back through the awards job by the existing
+  re-queue route, in one call. Without this nothing moves: stamping a round sets
+  off nothing by itself. Path B rounds move only when a person links the row.
+
+### 5. The holding table
+Own unexposed schema, dated drop 31 January 2027. Written by the stamp itself,
+before each change. It holds:
+- each stamped round, the row it was stamped with, and which path;
+- each built row created;
+- for Path A, the before-image of what re-judging changes and cannot be rebuilt:
+  the member's bests rows at the course, and the awards timestamp on the round.
+Undo, in order: clear the course on exactly the listed rounds (only where it
+still equals what the stamp wrote); restore the bests rows and timestamps;
+re-queue the rounds so their analysis rows lose the course; rebuild the boards
+of the affected catalogue courses by the existing silent whole-board route;
+remove built rows that have no remaining rounds and no person's link. Not
+reversible: any record-history event the database wrote when a board changed.
+Those age out under the 90-day rule.
+
+### 6. Ingest, from then on
+A round arriving with no number: exactly one numbered row with the same name and
+country, use it; otherwise find or create the built row. Decision D1 below.
+
+### 7. The queue
+A built row enters the queue as either "confirm the link" or "create the
+catalogue course, then link", decided by whether any candidate survives the
+country filter. The country filter (the shared vocabulary) is applied to every
+step, to Echo's list and to what admin is offered, in the same build.
+
+## What visibly moves when it runs
+Path A, after re-judging (31 rounds, 11 catalogue courses):
+- the round shows its course name in place of "Unknown course", on the member's
+  handicap pages, friends' last-round lines and head-to-head;
+- it counts on the course page, courses played, Top 100 progress, club analytics
+  and course-scoped leaderboards;
+- the course's record boards are rebuilt from all its rounds. A record can
+  change hands. Nobody is told unless a stamped round was played within the last
+  two days. Whether one changes hands: statement in chat, still unanswered;
+- the member's bests at the course take in the 43-type rounds.
+Does not move at stamp time, and this is the one delayed effect: course-count
+milestones (courses played, Top 100, countries) are first-pass work, so a
+member's counts catch up at their NEXT new round. If that tips a tiered badge it
+is earned, and announced, on that round. It is a true count announced late, not
+a false one.
+Path B: nothing moves until a person links each row.
+No round post, no record notice, no first-pass notice, no regulars notice.
+
+## Decisions for Ben
+- D1. Ingest attaching a numberless round to a numbered row on exact name and
+  country: the same rule as the one-off, applied for ever. Alternative: always a
+  built row, always a person.
+- D2. The 12 rounds already carrying an awards timestamp: clear it in the stamp
+  (before-image held) so they fold into the member's bests, or leave them out.
+- D3. The link-row rule as a paired key plus a table rule (cannot be switched
+  off without dropping it), or as a trigger (lighter, can be disabled).
+
+## Audit and duplicates
+Statements pasted in chat. The audit takes the US state list from the
+catalogue's own values, not from the module's spellings; totals by verdict
+first. Duplicates are split: same name and country on DIFFERENT catalogue
+courses, and part-mapped pairs, each on their own; several numbers on one
+catalogue course is listed last as normal.
+
+## Still open, unchanged
+Reader triage on the anon-callable SECURITY DEFINER functions; msg_edit,
+msg_delete, msg_remove_member, msg_set_role identity checks; log reconnaissance
+on past anon use; share-card removal on post deletion; the file remover's dry
+run; the 49 functions already locked to both roles and when.
