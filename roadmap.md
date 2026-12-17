@@ -1,6 +1,6 @@
 # Brief 215c — pros and clubs, finishing touches
 - [x] §1 no loading section, §2 logo fallback, §3 Find your club states, §4 hero line reserved; 11 new checks.
-- [ ] Four shards, each committed; reconcile against the 215b run (15,249 / 1,186).
+- [x] Four shards, each committed; 15,260 / 1,186, 17 failing (14 consent + 3 old Brief 215 checks awaiting approval).
 - [ ] Waits on Ben: .lovable/reviews/brief215c/proposed-test-edits.diff (delete old 1f check) and the 215b diff.
 
 # Brief 215b — two same-moment fixes

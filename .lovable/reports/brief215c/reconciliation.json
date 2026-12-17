@@ -1,0 +1,80 @@
+{
+ "command": "bunx vitest run --shard=N/4 --reporter=json --outputFile=/tmp/b215c/run/sN.json --maxWorkers=2",
+ "before": {
+  "checks": 15249,
+  "files": 1186,
+  "failing": 16
+ },
+ "after": {
+  "checks": 15260,
+  "files": 1186,
+  "failing": 17
+ },
+ "added": [
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches Find your club, failed: \"Couldn't search. Try again.\" in the error red, with the text kept"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches Find your club, no match: one line with the typed text"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches Find your club, searching: two shimmer rows in the list's place"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches Find your club, under 2 characters: the field and the footer note only"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches a real logo image is unchanged in all four places, with no fallback fill"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches no logo, Activity row from a club: initials on avatarFallbackFill(business id)"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches no logo, Find your club row: initials on avatarFallbackFill(business id)"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches no logo, Settings \"Where you're shown\" row: initials on avatarFallbackFill(business id)"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches no logo, course page footer: initials on avatarFallbackFill(business id)"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches the course section renders nothing while loading: no head, no shimmer rows"
+  ],
+  [
+   "src/test/brief215.test.tsx",
+   "Brief 215c: finishing touches the hero reserves its line while loading with an empty fallback"
+  ]
+ ],
+ "renamed": [],
+ "deleted": [],
+ "failing": [
+  "src/test/brief215.test.tsx | Brief 215 course page section 1c: a sent request waits, and Cancel removes it",
+  "src/test/brief215.test.tsx | Brief 215 course page section 1f: loading is the head and two shimmer rows with no lead",
+  "src/test/brief215.test.tsx | Brief 215 Settings Cancel withdraws the member's own request",
+  "src/test/whsConnectConsent.test.tsx | consent screen the box starts unticked and Continue is disabled",
+  "src/test/whsConnectConsent.test.tsx | consent screen links all three documents",
+  "src/test/whsConnectConsent.test.tsx | consent screen Continue hands over nothing until the box is ticked, then the versions shown and the tick time",
+  "src/test/whsConnectConsent.test.tsx | consent screen unticking disables Continue again",
+  "src/test/whsConnectConsent.test.tsx | consent screen a tick cannot continue when the documents failed to load",
+  "src/test/whsConnectConsent.test.tsx | consent screen the explanation comes before the links, and the links before the tick box",
+  "src/test/whsConnectConsent.test.tsx | consent rules on the server names exactly the three documents",
+  "src/test/whsConnectConsent.test.tsx | consent rules on the server accepts a tick against the live version of every document",
+  "src/test/whsConnectConsent.test.tsx | consent rules on the server refuses when a document changed after it was shown",
+  "src/test/whsConnectConsent.test.tsx | connect function checks consent before the password is sent to England Golf",
+  "src/test/whsConnectConsent.test.tsx | connect function writes the record before anything is fetched, and undoes the connection if the write fails",
+  "src/test/whsConnectConsentFlow.test.tsx | consent comes before sign-in the sign-in fields appear only after the box is ticked and Continue pressed",
+  "src/test/whsConnectConsentFlow.test.tsx | consent comes before sign-in the connect request carries the versions shown and the tick time",
+  "src/test/whsConnectConsentFlow.test.tsx | consent comes before sign-in a server refusal of the consent returns to the consent screen, unticked"
+ ]
+}
