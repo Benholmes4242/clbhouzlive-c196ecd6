@@ -1,0 +1,37 @@
+{
+ "command": "bunx vitest run --shard=1/4 --reporter=json --outputFile=/tmp/cc2/s1.json --maxWorkers=2",
+ "scope": "quarter one only (holds the changed file); quarters two to four not re-run, no file in them changed",
+ "quarter_one": {
+  "before": {
+   "checks": 3710,
+   "files": 297
+  },
+  "after": {
+   "checks": 3709,
+   "files": 297,
+   "failing": 0
+  }
+ },
+ "suite_derived": {
+  "before": {
+   "checks": 15297,
+   "files": 1187,
+   "failing": 0
+  },
+  "after": {
+   "checks": 15296,
+   "files": 1187,
+   "failing": 0
+  }
+ },
+ "deleted": [
+  {
+   "file": "src/test/whsConnectConsent.test.tsx",
+   "name": "consent rules on the server refuses when one of the three documents was not shown",
+   "assertion": "expect(r).toMatchObject({ ok: false, code: 'consent_required' })",
+   "why": "Ruled by Ben 17 Dec 2026: it passed for a reason unrelated to its claim, and the app no longer sends versions so there is no 'document not shown' state to refuse."
+  }
+ ],
+ "added": [],
+ "renamed": []
+}
