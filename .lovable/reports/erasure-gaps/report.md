@@ -42,3 +42,20 @@ Suite: 15,129 checks in 1,183 files, 0 failing, against 15,108 / 1,182. +21 chec
   and the video service.
 - Statements 05 and 06 (read-only) are the scale and orphan analysis and the outstanding questions.
 - The reason column is live (read through the public endpoint: the column answers).
+
+## Record-history retention, reissued 17 Dec 2026 (three corrections)
+- Statements `07`, `08`, `09` were reissued before any ran. The first versions are withdrawn.
+- The carve-out is first place only: `is_current AND rank = 1` in 7c, in 8's copy and both its counts, and in 9.
+- The holding table is `record_history_undo_20261217.gam_legend_pulse_events`, in its own schema outside the
+  API schema, with all access revoked. **Drop that schema by 24 December 2026** once Ben is satisfied:
+  `DROP SCHEMA record_history_undo_20261217 CASCADE;` It must not outlive that date.
+- The run log is `public.gam_record_history_retention_log`: one row per run (ran_at, cutoff, rows_removed,
+  source). Counts only, kept indefinitely. The first purge writes a row too (source "first purge"); the
+  nightly job writes one every night inside the same statement that removes, including a zero.
+- Indexes added by `08`: events on (created_at); events on (course_id, category, user_id, created_at, id)
+  where kind = 'win'; boards on (course_id, category, user_id) where is_current and rank = 1.
+- Not confirmed from here: the exact column types and the indexes that exist today. No saved copy creates
+  either table or any index on them, and nothing here may query the catalogue. Column NAMES are confirmed
+  from the generated types (regenerated 07:03 UTC today): id, kind, course_id, category, user_id, created_at
+  all exist; category is a plain string on both tables (not an enum); course_id links to golf_courses.id on
+  both. 7a and 7b read the types and the indexes; Ben runs them first.

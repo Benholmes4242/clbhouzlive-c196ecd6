@@ -1,13 +1,34 @@
--- 07 READ-ONLY. Dry run for the 90-day rule on record-history events.
--- Ben's ruling, 17 Dec 2026: the clock is the event's own created_at, never the
--- round date. Carve-out: the most recent 'win' event of a board row that is
--- still is_current = true is never purged, whatever its age.
--- Changes nothing. Run it, read the figures, then decide on 08.
+-- 07 READ-ONLY. Three parts, run each on its own. Changes nothing.
+-- Rule (Ben, 17 Dec 2026): an event goes 90 days after it was WRITTEN
+-- (created_at). Kept whatever its age: the most recent 'win' event of the
+-- STANDING record, i.e. a board row that is is_current AND rank = 1.
+
+-- 7a. The columns the rule uses, with their types, on both tables.
+--     Expect: course_id, category, user_id the same type on both tables.
+--     If any differs, or a column is missing, STOP and send me this output.
+SELECT table_name, column_name, data_type, udt_name, is_nullable
+  FROM information_schema.columns
+ WHERE table_schema = 'public'
+   AND ( (table_name = 'gam_legend_pulse_events'
+          AND column_name IN ('id','kind','course_id','category','user_id','created_at','occurred_at'))
+      OR (table_name = 'gam_course_legends'
+          AND column_name IN ('course_id','category','user_id','is_current','rank')) )
+ ORDER BY table_name, column_name;
+
+-- 7b. The indexes on both tables today.
+SELECT tablename, indexname, indexdef
+  FROM pg_indexes
+ WHERE schemaname = 'public'
+   AND tablename IN ('gam_legend_pulse_events', 'gam_course_legends')
+ ORDER BY tablename, indexname;
+
+-- 7c. The dry run.
 WITH old AS (
   SELECT e.*,
          ( e.kind = 'win'
            AND EXISTS (SELECT 1 FROM public.gam_course_legends l
                         WHERE l.is_current
+                          AND l.rank = 1
                           AND l.course_id = e.course_id
                           AND l.category  = e.category
                           AND l.user_id   = e.user_id)
