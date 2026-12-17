@@ -300,3 +300,69 @@ listed separately) is pasted in chat so the audit and the rule agree.
 The fail-closed filter at every step, Echo's instruction change and the third
 reason are all unbuilt, waiting on the audit and on statement 5 (how many
 catalogue courses carry no nation).
+
+---
+
+# Update, 17 Dec 2026 (after "both blockers clear")
+
+Read from the repository only. Nothing run against the database.
+
+## Blocker 1: closed by evidence (Ben's reading of the deployed job)
+Stamping cannot create a round post. Two independent guards already in place:
+an age guard on play date (config value, default 30 days) and a 24-hour guard
+on when the analysis row was written. The 55 analysis rows were written between
+24 July and 2 December 2026. Three of the 55 already carry a round post while
+having no course; how is not yet known (statement pasted to chat). Changes
+nothing today.
+
+## Blocker 2, notices: late_attach is not needed. Recommendation: drop it.
+The record notices (lost and earned) are gated on the play date of the trigger
+round in both places that can send them: the database side (Ben's reading) and
+the awards job (two days, on play date). Also gated on play date in the awards
+job: round awards, tiered and streak badges, the record-titles badge. The
+weekly digest selects rounds by play date and record events by round date, so
+an old round falls outside its week.
+
+A third reason on the records table would only ever silence record notices,
+which are already silent for an old round. So: the constraint is not widened,
+erasureQuietRebuild.test.ts is not touched, and the round-by-round gap goes.
+
+Two paths in the awards job are NOT gated on play date. Neither would be
+closed by late_attach, so they do not argue for it:
+
+1. First-pass-only work: plain badges, handicap status notices, streak broken,
+   "your rival played", and the rate-this-course prompt. These run only the
+   first time a round is judged at the current version. The 55 have been
+   judged; if every one is sealed at the current version, none of this runs
+   again. The rate prompt and the rival notice both need a course, so they are
+   exactly what a late course would release on a round that was never sealed.
+   One count settles it (pasted to chat).
+2. The "course regular" crown notice (taken and lost). It is driven by what the
+   regulars cache holds for the course, not by the round, and runs on every
+   judging of any round at that course. An old round cannot change who the
+   regular is, but judging it re-reads the cache. One count settles whether
+   any cache row is holding an unannounced change (pasted to chat).
+
+Not read: database triggers on the rounds and analysis tables (definitions are
+not in the repository).
+
+## Audit: wrong level of geography
+The twelve rows returned were all correct matches. The catalogue's nation
+column holds a UK nation or a US state; England Golf sends a country. Recorded
+as: no cross-nation error found by an audit that could not detect one. No
+catalogue course lacks a nation, so failing closed costs no coverage.
+
+Built: `supabase/functions/_shared/whsCountryVocabulary.ts`. A code or a name
+resolves to the set of catalogue values it may sit in (single-nation codes to
+their nation, GB to any UK nation, US to any state, Ireland to Ireland and
+Northern Ireland). Unknown resolves to nothing. Where code and name are both
+known a candidate must satisfy both. Ten checks in
+`src/test/whsCountryVocabulary.test.ts`, including that every pair the older
+name-only table allows is allowed here. Nothing reads the new module yet; the
+matching job and the admin warning are unchanged. The state names are written
+from general knowledge, not from the catalogue; the re-run audit shows any
+that do not agree as "nations disagree" on a US row.
+
+## Duplicate England Golf rows
+Each row is one England Golf course number, so the same place under two
+numbers is two rows. Counts and the split check are statements pasted to chat.

@@ -7,3 +7,4 @@
 - A retired tour is named only in `_shared/tourRetirement.ts`; functions refuse it there (`refuseRetiredTour`, `activeSyncTours`, `activeTournamentRows`) before any request or write, so no function keeps its own tour branch.
 - A record board rebuilt because a member's data went carries its reason through `_shared/rebuildReason.ts` (per request, stamped on the inserted rows), so the app and the database trigger both stay quiet and a played round still notifies.
 - A round share card is addressed and removed only through `_shared/shareCardRemoval.ts`, which re-reads the post with the service role and removes `round/{post id}.png` only once the post is gone, so no caller can remove a live post's card.
+- A WHS country is compared with a catalogue course only through `_shared/whsCountryVocabulary.ts` (country to a set of `sub_country` values, fail closed), because the two columns sit at different levels of geography and string equality flags correct matches.
