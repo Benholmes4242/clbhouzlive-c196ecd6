@@ -1,7 +1,10 @@
 /**
  * Phase 2, step 2 (16 Dec 2026): where consent sits in the connect flow.
  * After England is chosen and before any credential is typed. The real consent
- * screen is rendered; only the network read of the document versions is mocked.
+ * screen is rendered; only the network write of the consent record is mocked.
+ * Conformed 17 Dec 2026 to the signed-off screen brief: the button reads
+ * Connect, tapping it records the consent, and the connect request carries
+ * that record's id.
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -19,8 +22,9 @@ const DOCS = [
 const mockApi = vi.hoisted(() => ({
   callConnectWhs: vi.fn(),
   fetchConsentDocuments: vi.fn(),
+  recordConsent: vi.fn(),
 }));
-vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs, fetchConsentDocuments: mockApi.fetchConsentDocuments }));
+vi.mock('@/lib/whs/api', () => ({ callConnectWhs: mockApi.callConnectWhs, fetchConsentDocuments: mockApi.fetchConsentDocuments, recordConsent: mockApi.recordConsent }));
 vi.mock('@/hooks/useLegalDocuments', () => ({ useLegalDocument: () => ({ data: null, isFetched: false, isError: false }) }));
 vi.mock('@/lib/whs/useSelectedCountry', () => ({
   useSelectedCountry: () => ({ country: null, setCountryId: () => {} }),
@@ -50,16 +54,18 @@ function renderConnect(props: Partial<React.ComponentProps<typeof WhsConnectScre
   );
 }
 
-async function tickAndContinue() {
-  await screen.findByRole('button', { name: 'Privacy Policy' });
+async function tickAndConnect() {
   fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Connect$/ }));
+  await screen.findByLabelText('Membership number');
 }
 
 beforeEach(() => {
   mockApi.callConnectWhs.mockReset();
   mockApi.fetchConsentDocuments.mockReset();
   mockApi.fetchConsentDocuments.mockResolvedValue(DOCS);
+  mockApi.recordConsent.mockReset();
+  mockApi.recordConsent.mockResolvedValue({ consent_id: 'c-1' });
 });
 afterEach(cleanup);
 
@@ -71,36 +77,36 @@ describe('consent comes before sign-in', () => {
     expect(screen.queryByLabelText('Password')).toBeNull();
   });
 
-  it('the sign-in fields appear only after the box is ticked and Continue pressed', async () => {
+  it('the sign-in fields appear only after the box is ticked and Connect pressed', async () => {
     const { container } = renderConnect();
-    await tickAndContinue();
+    await tickAndConnect();
     expect(container.querySelector('[data-connect-consent]')).toBeNull();
     expect(screen.getByLabelText('Membership number')).toBeTruthy();
     expect(screen.getByLabelText('Password')).toBeTruthy();
   });
 
-  it('the connect request carries the versions shown and the tick time', async () => {
+  it('the connect request carries the id of the consent recorded at the tap', async () => {
     mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'eg_unavailable' });
     renderConnect();
-    await tickAndContinue();
+    await tickAndConnect();
     fireEvent.change(screen.getByLabelText('Membership number'), { target: { value: '1234567890' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Connect to England Golf' })); });
     expect(mockApi.callConnectWhs).toHaveBeenCalledTimes(1);
     const [, , consent] = mockApi.callConnectWhs.mock.calls[0];
-    expect(consent.documents).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
-    expect(Number.isFinite(Date.parse(consent.ticked_at))).toBe(true);
+    expect(consent).toEqual({ consent_id: 'c-1' });
+    expect(mockApi.recordConsent).toHaveBeenCalledTimes(1);
+    expect(mockApi.recordConsent.mock.invocationCallOrder[0]).toBeLessThan(mockApi.callConnectWhs.mock.invocationCallOrder[0]);
   });
 
   it('a server refusal of the consent returns to the consent screen, unticked', async () => {
-    mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'consent_documents_changed' });
+    mockApi.callConnectWhs.mockResolvedValue({ ok: false, error_code: 'consent_required' });
     const { container } = renderConnect();
-    await tickAndContinue();
+    await tickAndConnect();
     fireEvent.change(screen.getByLabelText('Membership number'), { target: { value: '1234567890' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Connect to England Golf' })); });
     expect(container.querySelector('[data-connect-consent]')).not.toBeNull();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
   });
 

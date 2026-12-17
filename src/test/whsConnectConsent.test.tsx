@@ -1,9 +1,10 @@
 /**
  * Phase 2, step 2 (16 Dec 2026): consent at the connect screen.
- * Ben's rules: its own screen before any credential is typed; the box is never
- * pre-ticked; Continue stays disabled until it is ticked; the screen links the
- * Privacy Policy, the Terms and the Handicap and Third-Party Data Policy; the
- * record names the version of each document shown and when the box was ticked.
+ * Conformed 17 Dec 2026 to the signed-off screen brief: its own screen before
+ * any credential is typed; the box is never pre-ticked; Connect is inert until
+ * it is ticked; the screen links the Handicap and Third-Party Data Policy and
+ * the Privacy Policy; tapping Connect records the consent before any connection
+ * is attempted, and the server reads the document versions at that moment.
  * Wording is Ben's and is asserted nowhere here.
  */
 import React from 'react';
@@ -17,6 +18,7 @@ import {
   CONSENT_BASIS_IN_APP,
   CONSENT_BASIS_VERBAL,
   CONSENT_MAX_AGE_MS,
+  CONSENT_STATEMENT,
 } from '../../supabase/functions/_shared/whsConsentRules';
 
 const DOCS = [
@@ -26,8 +28,13 @@ const DOCS = [
 ];
 
 const fetchConsentDocuments = vi.fn();
-vi.mock('@/lib/whs/api', () => ({ fetchConsentDocuments: () => fetchConsentDocuments() }));
+const recordConsent = vi.fn();
+vi.mock('@/lib/whs/api', () => ({
+  fetchConsentDocuments: () => fetchConsentDocuments(),
+  recordConsent: (...a: unknown[]) => recordConsent(...a),
+}));
 vi.mock('@/hooks/useLegalDocuments', () => ({ useLegalDocument: () => ({ data: null, isFetched: false, isError: false }) }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 import ConsentScreen from '@/components/profile/handicap/whs/connect/ConsentScreen';
 
@@ -37,6 +44,9 @@ function mount(onConsent = vi.fn()) {
   return onConsent;
 }
 
+const connectButton = () => screen.getByRole('button', { name: /^Connect$/ });
+const inert = () => connectButton().getAttribute('aria-disabled') === 'true';
+
 const NOW = Date.parse('2026-12-16T12:00:00Z');
 const sent = (over: Record<string, unknown> = {}) => ({
   ticked_at: new Date(NOW - 60_000).toISOString(),
@@ -44,80 +54,83 @@ const sent = (over: Record<string, unknown> = {}) => ({
   statement: 'I agree.',
   ...over,
 });
+/** The two documents the signed-off screen links, in the order shown, at their live versions. */
+const liveTwo = (live = DOCS) => CONSENT_DOCUMENT_SLUGS.map((slug) => ({ slug, version_id: live.find((d) => d.slug === slug)!.version_id }));
 
 describe('consent screen', () => {
-  beforeEach(() => { fetchConsentDocuments.mockReset(); });
+  beforeEach(() => {
+    fetchConsentDocuments.mockReset();
+    recordConsent.mockReset();
+    recordConsent.mockResolvedValue({ consent_id: 'c-1' });
+  });
 
-  it('the box starts unticked and Continue is disabled', async () => {
-    fetchConsentDocuments.mockResolvedValue(DOCS);
+  it('the box starts unticked and Connect is inert', () => {
     mount();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(inert()).toBe(true);
   });
 
-  it('links all three documents', async () => {
-    fetchConsentDocuments.mockResolvedValue(DOCS);
+  it('links the two documents, in the order shown', () => {
     mount();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
     expect(Array.from(document.querySelectorAll('[data-consent-link]')).map((n) => n.getAttribute('data-consent-link')))
-      .toEqual(['privacy', 'terms', 'handicap-data']);
+      .toEqual(['handicap-data', 'privacy']);
   });
 
-  it('Continue hands over nothing until the box is ticked, then the versions shown and the tick time', async () => {
-    fetchConsentDocuments.mockResolvedValue(DOCS);
+  it('Connect hands over nothing until the box is ticked, then the id of the consent recorded at the tap', async () => {
     const onConsent = mount();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(connectButton());
+    expect(recordConsent).not.toHaveBeenCalled();
     expect(onConsent).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(onConsent).toHaveBeenCalledTimes(1);
-    const given = onConsent.mock.calls[0][0];
-    expect(given.documents).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
-    expect(Number.isFinite(Date.parse(given.ticked_at))).toBe(true);
+    fireEvent.click(connectButton());
+    await waitFor(() => expect(onConsent).toHaveBeenCalledTimes(1));
+    expect(onConsent.mock.calls[0][0]).toEqual({ consent_id: 'c-1' });
+    expect(recordConsent).toHaveBeenCalledTimes(1);
+    const [tickedAt, statement] = recordConsent.mock.calls[0];
+    expect(Number.isFinite(Date.parse(tickedAt as string))).toBe(true);
+    expect(statement).toBe(CONSENT_STATEMENT);
   });
 
-  it('unticking disables Continue again', async () => {
-    fetchConsentDocuments.mockResolvedValue(DOCS);
+  it('unticking makes Connect inert again', () => {
     mount();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
     fireEvent.click(screen.getByRole('checkbox'));
+    expect(inert()).toBe(false);
     fireEvent.click(screen.getByRole('checkbox'));
-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(inert()).toBe(true);
+    fireEvent.click(connectButton());
+    expect(recordConsent).not.toHaveBeenCalled();
   });
 
-  it('a tick cannot continue when the documents failed to load', async () => {
-    fetchConsentDocuments.mockRejectedValue(new Error('documents_unavailable'));
+  it('a tick cannot continue when the consent could not be recorded', async () => {
+    recordConsent.mockRejectedValue(new Error('record_failed'));
     const onConsent = mount();
-    await waitFor(() => expect(document.querySelector('[data-consent-error]')).not.toBeNull());
     fireEvent.click(screen.getByRole('checkbox'));
-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(connectButton());
+    await waitFor(() => expect(recordConsent).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(connectButton().getAttribute('aria-busy')).toBeNull());
     expect(onConsent).not.toHaveBeenCalled();
   });
 
-  it('the explanation comes before the links, and the links before the tick box', async () => {
-    fetchConsentDocuments.mockResolvedValue(DOCS);
+  it('the explanation comes before the tick box, and the tick box before the links', () => {
     mount();
-    await screen.findByRole('button', { name: 'Privacy Policy' });
-    const order = ['[data-consent-body]', '[data-consent-links]', '[data-consent-tick]'].map((s) => document.querySelector(s)!);
-    expect(order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const order = ['[data-consent-rows]', '[data-consent-qualifier]', '[data-consent-tick]', '[data-consent-links]'].map((s) => document.querySelector(s)!);
+    for (let i = 0; i < order.length - 1; i++) {
+      expect(order[i].compareDocumentPosition(order[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
     expect(document.querySelector('input[type="password"]')).toBeNull();
   });
 });
 
 describe('consent rules on the server', () => {
-  it('names exactly the three documents', () => {
-    expect([...CONSENT_DOCUMENT_SLUGS]).toEqual(['privacy', 'terms', 'handicap-data']);
+  it('names exactly the two documents', () => {
+    expect([...CONSENT_DOCUMENT_SLUGS]).toEqual(['handicap-data', 'privacy']);
   });
 
   it('accepts a tick against the live version of every document', () => {
-    const r = checkConsent(sent(), DOCS, NOW);
+    const r = checkConsent(sent({ statement: CONSENT_STATEMENT }), DOCS, NOW);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.record.documents_shown).toEqual(DOCS.map((d) => ({ slug: d.slug, version_id: d.version_id })));
+    if (r.ok) expect(r.record.documents_shown).toEqual(liveTwo());
   });
 
   it('refuses when nothing was sent', () => {
@@ -129,9 +142,13 @@ describe('consent rules on the server', () => {
     expect(r).toMatchObject({ ok: false, code: 'consent_required' });
   });
 
-  it('refuses when a document changed after it was shown', () => {
-    const live = DOCS.map((d) => (d.slug === 'terms' ? { ...d, version_id: '44444444-4444-4444-8444-444444444444' } : d));
-    expect(checkConsent(sent(), live, NOW)).toMatchObject({ ok: false, code: 'consent_documents_changed' });
+  it('records the version published at that moment, never the one the app sent', () => {
+    const live = DOCS.map((d) => (d.slug === 'privacy' ? { ...d, version_id: '44444444-4444-4444-8444-444444444444' } : d));
+    const r = checkConsent(sent({ statement: CONSENT_STATEMENT }), live, NOW);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.record.documents_shown).toEqual(liveTwo(live));
+    expect(checkConsent(sent({ statement: CONSENT_STATEMENT }), live.filter((d) => d.slug !== 'privacy'), NOW))
+      .toMatchObject({ ok: false, code: 'consent_documents_unavailable' });
   });
 
   it('refuses a tick from the future and a tick older than the limit', () => {
@@ -157,14 +174,17 @@ describe('connect function', () => {
   const src = readFileSync('supabase/functions/connect-whs/index.ts', 'utf8');
 
   it('checks consent before the password is sent to England Golf', () => {
-    expect(src.indexOf('checkConsent(body.consent')).toBeGreaterThan(-1);
-    expect(src.indexOf('checkConsent(body.consent')).toBeLessThan(src.indexOf('egAuth(body.membership_number, body.password)'));
+    const check = src.indexOf('consentRowRefusal(await readConsentRecord(admin, sentId), user.id, Date.now())');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(src.indexOf('egAuth(body.membership_number, body.password)'));
   });
 
-  it('writes the record before anything is fetched, and undoes the connection if the write fails', () => {
-    const write = src.indexOf('writeConsentRecord(admin, user.id, connection.id, consentRecord)');
-    expect(write).toBeGreaterThan(-1);
-    expect(write).toBeLessThan(src.indexOf('syncResult = await runInitialSync('));
+  it('ties the recorded consent to the connection before anything is fetched, and undoes the connection if that fails', () => {
+    const link = src.indexOf('linkConsentRecord(admin, consentId, user.id, connection.id)');
+    expect(link).toBeGreaterThan(-1);
+    expect(link).toBeLessThan(src.indexOf('syncResult = await runInitialSync('));
     expect(src).toContain('"connect-whs:consent-rollback"');
+    const recorder = readFileSync('supabase/functions/whs-record-consent/index.ts', 'utf8');
+    expect(recorder).toContain('checkConsent(parsed.data, live, Date.now())');
   });
 });
