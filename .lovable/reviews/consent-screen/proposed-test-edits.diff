@@ -221,7 +221,7 @@ index 9bff837054..97abf34469 100644
 +async function tickAndConnect() {
    fireEvent.click(screen.getByRole('checkbox'));
 -  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-+  fireEvent.click(screen.getByRole('button', { name: 'Connect', exact: true }));
++  fireEvent.click(screen.getByRole('button', { name: /^Connect$/ }));
 +  await screen.findByLabelText('Membership number');
  }
  
