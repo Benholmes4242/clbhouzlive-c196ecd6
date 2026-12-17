@@ -1,0 +1,47 @@
+{
+ "command": "bunx vitest run --shard=N/4 --reporter=json --outputFile=/tmp/b216b/sN.json --maxWorkers=2",
+ "before": {
+  "checks": 15297,
+  "files": 1187,
+  "failing": 14
+ },
+ "after": {
+  "checks": 15297,
+  "files": 1187,
+  "failing": 14
+ },
+ "quarters": [
+  {
+   "checks": 3716,
+   "files": 297,
+   "failing": 11
+  },
+  {
+   "checks": 3772,
+   "files": 297,
+   "failing": 0
+  },
+  {
+   "checks": 3859,
+   "files": 297,
+   "failing": 3
+  },
+  {
+   "checks": 3950,
+   "files": 296,
+   "failing": 0
+  }
+ ],
+ "added": [],
+ "deleted": [],
+ "renamed": [],
+ "failing_by_file": {
+  "src/test/whsConnectConsent.test.tsx": 11,
+  "src/test/whsConnectConsentFlow.test.tsx": 3
+ },
+ "failing_identical_to_before": true,
+ "files_changed": [
+  "src/features/business/proClub/api.ts",
+  "src/test/brief215.test.tsx"
+ ]
+}
