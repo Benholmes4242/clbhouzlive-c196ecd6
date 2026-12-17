@@ -518,3 +518,54 @@ Reader triage on the anon-callable SECURITY DEFINER functions; msg_edit,
 msg_delete, msg_remove_member, msg_set_role identity checks; log reconnaissance
 on past anon use; share-card removal on post deletion; the file remover's dry
 run; the 49 functions already locked to both roles and when.
+
+---
+
+# Update, 17 Dec 2026 (D1, D2, D3 ruled; implementation plan)
+
+Nothing run against the database, nothing built. Statements are in chat only.
+
+## Rulings recorded
+- D1: a numberless round attaches to the numbered row on exact name and country,
+  corroborated by the rating. Far apart goes to a person. Every automatic attach
+  is logged and shown in admin.
+- D2: the awards timestamp on the 12 is cleared, before-image held. A timestamp
+  recording work that was never done is a false record.
+- D3: paired key plus table rule, not a trigger. A rule cannot be switched off,
+  only dropped, and dropping is a visible schema change.
+- Delayed milestone accepted. Note for whoever is asked: a member may be told
+  they passed a course-count milestone at their next new round when the round
+  that actually crossed it was played years earlier (for example 2019). True,
+  harmless, late.
+- Nothing is written to the live database until the vocabulary audit is back.
+  Mappings reading "nations disagree" that carry rounds go first.
+
+## The band (D1): proposed method, figure pending data
+`whs_courses.last_seen_*` holds one round's values, so it is one tee. Tees at one
+course normally differ by several strokes of course rating and tens of slope
+points, and men's and women's ratings of the same tee differ again. A distance
+band against last-seen alone is expected to be too wide to tell St Pierre Old
+from St Pierre Mathern. Proposed instead, compared within the same hole count:
+1. the incoming (course rating, slope) pair has been seen before on a round
+   already on that numbered row: attach;
+2. otherwise, inside the row's own observed range plus a margin: attach or
+   person, decided by the measured spread;
+3. otherwise: person.
+Three read-only statements in chat measure spread inside a row, how often one
+pair occurs on two different rows by chance, and where the 31 Path A rounds
+fall. If the pair turns out too common across rows to corroborate anything,
+the answer is "too noisy" and attachment is on name and country alone.
+
+## Build order
+1. Audit result, and any disagreeing mappings that carry rounds corrected.
+2. Marker column and table rules (statement in chat, with self-checks and undo).
+   Defaults stay until step 4 ships, then a second statement drops them so the
+   marker is always written explicitly.
+3. Attach log table (admin-only) and holding schema, statements to follow.
+4. App code: ingest writes the marker, finds or builds the row, corroborates,
+   logs; the matching job leaves built rows out of every tier and Echo's attach
+   step; the country vocabulary is applied at every step, in Echo's list and in
+   admin; admin shows automatic attaches with a "send to a person" action and
+   the two queue jobs (confirm the link / create the course, then link).
+5. Dry-run count, then the stamp with its holding rows, D2 clear, re-queue.
+6. Whole suite in quarters, reconciled by name.
