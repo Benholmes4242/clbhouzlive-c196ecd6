@@ -7217,6 +7217,7 @@ export type Database = {
           id: string
           is_current: boolean
           rank: number
+          rebuild_reason: string | null
           trigger_whs_score_id: string | null
           updated_at: string
           user_id: string
@@ -7230,6 +7231,7 @@ export type Database = {
           id?: string
           is_current?: boolean
           rank: number
+          rebuild_reason?: string | null
           trigger_whs_score_id?: string | null
           updated_at?: string
           user_id: string
@@ -7242,6 +7244,7 @@ export type Database = {
           id?: string
           is_current?: boolean
           rank?: number
+          rebuild_reason?: string | null
           trigger_whs_score_id?: string | null
           updated_at?: string
           user_id?: string
@@ -14041,7 +14044,7 @@ export type Database = {
           division_id: string | null
           first_place_courses: number
           first_place_division: string
-          first_place_user_id: string
+          first_place_user_id: string | null
           id: string
           scope: string
           season_id: string
@@ -14060,7 +14063,7 @@ export type Database = {
           division_id?: string | null
           first_place_courses: number
           first_place_division: string
-          first_place_user_id: string
+          first_place_user_id?: string | null
           id?: string
           scope?: string
           season_id: string
@@ -14078,7 +14081,7 @@ export type Database = {
           division_id?: string | null
           first_place_courses?: number
           first_place_division?: string
-          first_place_user_id?: string
+          first_place_user_id?: string | null
           id?: string
           scope?: string
           season_id?: string
