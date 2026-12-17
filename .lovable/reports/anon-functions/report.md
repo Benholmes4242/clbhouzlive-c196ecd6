@@ -1,0 +1,113 @@
+# Publicly callable database functions — triage (17 Dec 2026)
+
+No function body, whole or part, is in this file. Sources: the app and server-function code as it stands,
+and saved copies in `supabase/migrations` where one exists. A saved copy may differ from the live function;
+every line marked "saved copy" needs Ben's sweep to confirm it. Nothing was revoked, run or queried.
+
+## The cause, stated plainly
+Nobody chose to open these. Two defaults did it:
+1. Postgres gives EXECUTE to PUBLIC on every new function unless told otherwise, and that was never revoked.
+2. Believed, to be confirmed by Ben's default-privileges read: the platform's own default privileges on the
+   `public` schema also grant EXECUTE on new functions directly to anon, authenticated and service_role. That
+   would be the "direct grant" Ben found beside PUBLIC, and it means revoking PUBLIC alone never closes a new function.
+So "346 functions exposed to anon" is true and misleading: every function written since the project began shipped
+open, because of the defaults, not because of 346 decisions. The fix follows from the cause: change the defaults.
+
+For the record: `admin_guard()`, whose only job is to decide whether the caller is an admin, was itself callable
+by an unauthenticated stranger. It is the clearest single statement of why this audit was needed.
+
+## A point that changes the weight of "revoke from anon"
+Guests in the phone app are not the anon role. Guest browsing signs each guest in anonymously, so a guest holds a
+real session and runs as `authenticated`. Two consequences:
+- No in-app guest screen needs anon EXECUTE on anything. Anon is only the web pages outside the app: the download
+  gate, the homepage reads, a shared post preview, Tour and Discover news, the legal pages, the email doormat,
+  the deletion page and the stop-invites page.
+- Revoking anon keeps out a caller with no session. It does not keep out a stranger, because anyone holding the
+  shipped key can sign in anonymously and call everything `authenticated` can. For any function that trusts an
+  id it is given, the caller check is the fix; the revoke is tidying.
+
+## The two left open: `track_profile_analytics_event`, `increment_rate_limit`
+The download gate calls neither. It calls only the two gate context reads, one course read and the homepage reads.
+Nothing in the app or in any server function calls either one today (searched by name). History shows the app
+never called the first by name, and the second was last referenced in server code that has since been replaced
+(Echo now writes its own limits table directly). Both write rows carrying a member id the caller supplies.
+Proposal: close both. Unknown from here: whether another database function or trigger calls them (a caller that
+runs as owner is unaffected by the revoke), and whether an old phone build still in use calls them.
+
+## The readers
+"Own id" = the app only ever passes the signed-in member's own id. "Gate" = the web download gate or invite landing.
+
+| Function | What it returns about the named member | Own id only | Anon needed |
+|---|---|---|---|
+| get_activity_feed | Their whole Activity list: each notice's text, who acted (name, username, photo), course names, review scores, read state | Yes (plus their active business identity) | No |
+| get_activity_friend_requests | Who has asked to be their friend: names, usernames, photos, when, mutual-friend count | Yes | No |
+| get_conversation_detail | Takes a conversation, not a member: title, photo, creator and the member list | App passes a conversation the member is in | No |
+| get_blocked_user_ids | Everyone they have blocked and everyone who has blocked them | Yes | No |
+| echo_get_user_context | Name, handicap index, home club, city, country, with no visibility test (saved copy) | Called only by one server function with the service key | No |
+| detect_shared_rounds | The rounds two named members played together | First id is own; second is a friend or thread partner | No |
+| get_circle_activity | Their friends' recent rounds: friend names, photos, course, date, feat | No caller in app or server code | No |
+| fetch_social_feed_posts | Posts by any listed members with media and tags; no audience test in the saved copy, so followers-only and private posts come back | No caller since July 2025 | No |
+| _get_user_friend_set | The ids of their friends | No app caller; one database function calls it (saved copy) | No |
+| can_view_handicap | Yes/no. Trusts the viewer id it is given | Not called by the app directly; other functions call it | No |
+| can_view_played_courses | Yes/no | No app caller | No |
+| can_view_top_ten | Yes/no | No app caller | No |
+| can_view_top100 | Yes/no | App passes owner and own id as viewer | No |
+| can_appear_in_leaderboard | Yes/no. Trusts the viewer id | Not called by the app directly | No |
+| get_coach_results | A coach's aggregate results: golfers coached, average change, monthly figures. Takes a coach or business, no viewer | n/a | No (guests see it in the app, signed in anonymously) |
+| get_business_access_level | A named member's role in a named business | No app caller | No |
+| get_career_leaderboard | A whole board: names, photos, home clubs, counts. The viewer id marks "you" | Own id, or none | No |
+| find_users_featuring_poster | Ids of members whose featured friend round is by that connection | Called only by one server function with the service key | No |
+| gate_profile_context | By username: display name, first name, handicap index if shown, round count, course count | n/a | YES — the gate's profile state |
+
+### Group 1 — revoke from anon, safe as far as the app goes
+echo_get_user_context, find_users_featuring_poster (both could go from `authenticated` too: only the service key calls them);
+get_circle_activity, fetch_social_feed_posts (nothing calls either; candidates to drop);
+_get_user_friend_set, get_business_access_level, can_view_handicap, can_view_played_courses, can_view_top_ten,
+can_view_top100, can_appear_in_leaderboard, get_coach_results, get_career_leaderboard, get_conversation_detail.
+One condition on the helpers (`can_view_*`, `can_appear_in_leaderboard`, `_get_user_friend_set`,
+`get_business_access_level`, `get_blocked_user_ids`): if a row-access policy, a view, or a function that runs as
+its caller uses one, and anon reads that table on a web page, the revoke turns that read into a permission error.
+No saved copy shows a policy using them, but the live policies are what count. Read 2 below answers it.
+
+### Group 2 — revoke from anon breaks the web
+gate_profile_context. The saved copy grants anon on purpose. Separate finding for a ruling: the saved copy reads
+the profile's public flag and never uses it, and does not test deleted or suspended, so a private member's name,
+index and round count go to a stranger who knows the username.
+
+### Group 3 — needs a caller check before anything else
+get_activity_feed, get_activity_friend_requests, get_blocked_user_ids, detect_shared_rounds. Each returns one
+member's private data to whoever names them; revoking anon leaves every signed-in member, and every anonymous
+guest session, able to read anyone's. The app would not notice a check being added: it only passes its own id.
+(For the feed, the check must allow the member's own business identities.)
+Unknown until read 1: get_conversation_detail and get_career_leaderboard. The first may test membership through
+a helper; the second may use the viewer id to decide which friends-only members appear.
+
+## The four messaging functions: msg_edit, msg_delete, msg_remove_member, msg_set_role
+How the app calls them: each is sent the message or conversation plus "acting as" — an identity type and id taken
+from the app's own active identity (personal or a business). Nothing in the app verifies it and nothing in the app
+could: it is the client's word.
+Whether the database verifies it: not confirmed. No saved copy of any of the four exists. The saved copies of two
+sibling functions (send, inbox) do verify, not by reading the caller directly but by calling a helper that decides
+whether the caller may act as that identity. A sweep that looks for the caller read in the function's own text
+reports those two as unchecked as well. So the four are either checked the same way, or a member can edit and
+delete another member's messages and change roles in any group. Read 1 settles it per function.
+
+## Can we tell whether this has been used
+Not checked: no log has been read. What the platform keeps, from its documentation, not from our project:
+- API request log: one line per request with path, method, status, time, address and the role in the key and in
+  the session token. An RPC call is `/rest/v1/rpc/<name>`, so a call with no session is distinguishable from a
+  signed-in one, and an anonymous guest from a member. Arguments are not kept, so "whose id was asked for" is
+  never recoverable. Retention depends on the plan (a day, a week, four weeks or ninety days).
+- Database log: statements are not logged by default; RPC calls leave nothing there unless they fail.
+Anything older than the retention window: unknown, and will stay unknown.
+
+## The default (proposal, not built)
+1. Change the default privileges for every role that creates functions in `public`, so a new function is
+   executable by nobody but its owner until granted. The PUBLIC default can only be removed for a creating role as
+   a whole, not per schema; the platform's direct grants are per schema and per creating role.
+2. Backstop, an event trigger on function creation that revokes PUBLIC and anon and records the function's name.
+   Whether this project's database role may create one is not confirmed; if not, 3 carries it.
+3. A daily check that lists any owner-rights function anon can execute that is not on a written allow-list and
+   raises one admin alert. This is the part that cannot be forgotten, because it reports instead of relying on habit.
+4. Replacing a function keeps its grants, so a rewrite does not reopen it; dropping and recreating does, which is
+   why 1 matters.
