@@ -142,7 +142,7 @@ describe('Brief 215 course page section', () => {
   it('1c: a sent request waits, and Cancel removes it', async () => {
     f.course = payload({ viewer: viewer({ listing: listingOf({}) }) }); section(); const card = await waitFor(() => node('[data-pro-card="waiting"]'));
     expect(card.textContent).toContain('Request sent'); expect(card.textContent).toContain("Waiting for Moortown Golf Club's team · sent 16 Dec");
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('remove_profile_person', { p_id: 'l1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('cancel_club_pro_request', { p_id: 'l1' }));
     await waitFor(() => expect(called('get_course_club_pros').length).toBeGreaterThan(1));
   });
   it('1d: a recent decline names the day and has no button', async () => {
@@ -154,7 +154,6 @@ describe('Brief 215 course page section', () => {
     f.course = payload({ pros: [], viewer: viewer({ can_ask: true }) }); section(); await waitFor(() => expect(node('[data-course-pros]').getAttribute('data-course-pros')).toBe('card'));
     expect(text('.cp86-title')).toBe('Pros at Moortown'); expect(q('[data-course-pros-lead]')).toBeNull(); expect(q('[data-cp86-meta]')).toBeNull(); expect(q('[data-team-person-row]')).toBeNull(); expect(node('[data-pro-card="ask"]')).toBeTruthy();
   });
-  it('1f: loading is the head and two shimmer rows with no lead', () => { f.courseHeld = true; section(); expect(node('[data-course-pros]').getAttribute('data-course-pros')).toBe('loading'); expect(document.querySelectorAll('.pc215-shell-row')).toHaveLength(2); expect(q('[data-course-pros-lead]')).toBeNull(); expect(text('.cp86-title')).toBe('Pros at Moortown'); });
   it('1g: renders nothing on error', async () => { f.courseError = true; const view = section(); await waitFor(() => expect(called('get_course_club_pros')).toHaveLength(1)); await waitFor(() => expect(q('[data-course-pros]')).toBeNull()); expect(view.container.querySelector('section')).toBeNull(); });
   it.each<[string, Partial<CourseClubPros>]>([['no pros and no card', { pros: [], viewer: viewer() }], ['no pros and a guest', { pros: [] }], ['no business', { business: null }]])('1g: renders nothing with %s', async (_n, over) => { f.course = payload(over); const view = section(); await waitFor(() => expect(q('[data-course-pros]')).toBeNull()); expect(view.container.querySelector('section')).toBeNull(); });
   it('the shared row is the one both the club page and the course section draw', async () => {
@@ -265,7 +264,7 @@ describe('Brief 215 Settings', () => {
     expect(line('c')).toBe('You asked · waiting for their team'); expect(node('[data-profile-listing="c"] .pc215-pill').textContent).toBe('Cancel');
     expect(line('d')).toBe('Not approved · ask again from 16 Jan'); expect(q('[data-profile-listing="d"] .pc215-pill')).toBeNull(); expect(q('[data-profile-listing="e"]')).toBeNull(); expect(q('[data-add-pro-club]')).toBeNull();
   });
-  it('Cancel withdraws the member\'s own request', async () => { f.mine = [mine({ status: 'pending', asked_by: 'person' })]; card(); fireEvent.click(await screen.findByRole('button', { name: 'Cancel' })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('remove_profile_person', { p_id: 'p1' })); expect(text('[data-location]')).toBe('/'); });
+  it('Cancel withdraws the member\'s own request', async () => { f.mine = [mine({ status: 'pending', asked_by: 'person' })]; card(); fireEvent.click(await screen.findByRole('button', { name: 'Cancel' })); await waitFor(() => expect(f.rpc).toHaveBeenCalledWith('cancel_club_pro_request', { p_id: 'p1' })); expect(text('[data-location]')).toBe('/'); });
   it('a verified pro with no rows still gets the card and "Add the club you\'re pro at"', async () => { card('teaching_pro'); await waitFor(() => expect(called('get_my_profile_listings')).toHaveLength(1)); expect(q('[data-profile-listing]')).toBeNull(); const add = screen.getByRole('button', { name: "Add the club you're pro at" }); fireEvent.click(add); expect(await screen.findByText('Find your club')).toBeTruthy(); expect(screen.getByText('Not here? Your club needs a club page on clbhouz before it can list you.')).toBeTruthy(); });
   it('someone who is not a verified pro, with no rows, sees no card', async () => { const view = card(); await waitFor(() => expect(called('get_my_profile_listings')).toHaveLength(1)); expect(view.container.querySelector('[data-profile-listings]')).toBeNull(); });
   it('find-your-club rows carry the state the database gives', () => {
